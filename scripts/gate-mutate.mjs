@@ -35,7 +35,7 @@
 // unjustified survivor in a file with no risk axis is a warning, never a failure.
 // GATE_STRYKER_CMD (a node script) replaces the Stryker binary — tests only.
 
-import { cli as gcli, cliShort as gcliShort } from "./plugin-root.mjs";
+import { cli as gcli, cliShort as gcliShort, engineEnv } from "./plugin-root.mjs";
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
@@ -2583,6 +2583,8 @@ async function strykerOnce(root, pkg, ranges, tests, extraArgs, slot, label = ""
         GATE_MUTATE_PASS: String(pass),
       }),
       GATE_MUTATE_PROGRESS: progress,
+      // Where the package's stryker.config.mjs loads stryker-gate-options.mjs from.
+      ...engineEnv(),
       // One mutant per line on every pass (stryker-line-cap.mjs); only `off` in this process's env runs them all.
       GATE_MUTATE_PER_LINE: lineCapMode(process.env),
       ...(ignore ? { GATE_MUTATE_STATIC: "ignore" } : {}),

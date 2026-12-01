@@ -25,6 +25,23 @@ export const SCRIPTS = dirname(fileURLToPath(import.meta.url));
 export const PLUGIN_ROOT = dirname(SCRIPTS);
 export const PLUGIN_NAME = "gated-pipeline";
 
+// GATED_ENGINE: the absolute path of this engine's scripts directory, for
+// project code that imports an engine module (a stryker.config.mjs loading
+// stryker-gate-options.mjs, a project script, a project's own pipeline tests).
+// The plugin cache path changes with every version, so a project never writes
+// it down: it reads the variable, which is set
+//   - by bin/gated for every tool it runs (and so for their children: the
+//     commands gate-mechanic runs, Stryker under gate-mutate);
+//   - by the Stryker runs of gate-mutate, retire and test-dedupe (engineEnv),
+//     however they were started;
+//   - by the SessionStart hook (session-marker) through CLAUDE_ENV_FILE, for
+//     every command the Bash tool runs;
+//   - by hand outside Claude Code: `gated path` prints it, or a checkout of the
+//     pinned tag gives `<checkout>/scripts` (CI).
+// Import with `await import(pathToFileURL(join(process.env.GATED_ENGINE, "<module>.mjs")).href)`.
+export const ENGINE_ENV = "GATED_ENGINE";
+export const engineEnv = () => ({ [ENGINE_ENV]: SCRIPTS });
+
 // The absolute path of engine script `name` (with or without `.mjs`).
 export function scriptPath(name) {
   return join(SCRIPTS, name.endsWith(".mjs") ? name : `${name}.mjs`);

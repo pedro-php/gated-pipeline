@@ -53,7 +53,7 @@
 // evidence's mutex (`<evidence>.lock`), re-reading the file there, so verifies
 // of different packages sharing one evidence never drop each other's batch.
 
-import { cli as gcli, cliShort as gcliShort } from "./plugin-root.mjs";
+import { cli as gcli, cliShort as gcliShort, engineEnv } from "./plugin-root.mjs";
 import {
   existsSync,
   mkdirSync,
@@ -1115,7 +1115,8 @@ async function strykerRun(slot, root, entry, tests, mutate, reportRel) {
         `  jsonReporter: { ...(base.jsonReporter ?? {}), fileName: ${JSON.stringify(reportRel)} },\n};\n`,
     );
     const args = ["run", config, "--mutate", mutate.join(","), "--disableBail", "--coverageAnalysis", "perTest"];
-    const env = strykerChildEnv(process.env, { GATE_MUTATE_TESTS: JSON.stringify(tests), GATE_MUTATE_FILES: JSON.stringify([...before.keys()]) });
+    // GATED_ENGINE: where the package's stryker.config.mjs loads stryker-gate-options.mjs from.
+    const env = { ...strykerChildEnv(process.env, { GATE_MUTATE_TESTS: JSON.stringify(tests), GATE_MUTATE_FILES: JSON.stringify([...before.keys()]) }), ...engineEnv() };
     const r = await slot.run(join(pkgDir, "node_modules", ".bin", "stryker"), args, { cwd: pkgDir, env });
     log(r, `stryker ${entry.id}`);
     for (const name of readdirSync(pkgDir)) if (/^stryker-setup-\d+\.js$/.test(name)) rmSync(join(pkgDir, name), { force: true });

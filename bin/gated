@@ -13,19 +13,36 @@
 set -eu
 here=$(dirname "$0")
 root=$(cd "$here/.." && pwd -P)
+# Project code that imports an engine module finds it here (plugin-root.mjs ›
+# ENGINE_ENV): every tool and every process it starts sees it.
+GATED_ENGINE="$root/scripts"
+export GATED_ENGINE
 tool=${1:-}
 case "$tool" in
   wf|backwards-proof|gate-diff|gate-mechanic|gate-mutate|gate-stats|go-run|heavy-slot|\
   interface-check|llm-mutants|merge-approved|night-run|node-options|okf-check|red-check|\
   retire|spec-extract|spec-rows|summary-facts|summary-page|test-dedupe|test-output|\
-  test-weight|token-ledger|token-report|worktree-env|config|okf-migrate) ;;
+  test-weight|token-ledger|token-report|worktree-env|config|okf-migrate|hook-tests) ;;
   root)
     # The plugin's directory: its agents/, protocol/ and templates/ are read from there.
     echo "$root"
     exit 0 ;;
+  path)
+    # `gated path` — the engine directory (the value of GATED_ENGINE);
+    # `gated path <module>` — the absolute path of one engine module, for a
+    # project script or config that imports it. Read-only: it runs nothing.
+    mod=${2:-}
+    if [ -z "$mod" ]; then echo "$GATED_ENGINE"; exit 0; fi
+    case "$mod" in
+      */*|.*) echo "gated path: \"$mod\" is not a module name" >&2; exit 64 ;;
+    esac
+    case "$mod" in *.mjs) ;; *) mod="$mod.mjs" ;; esac
+    if [ ! -f "$GATED_ENGINE/$mod" ]; then echo "gated path: no engine module \"$mod\"" >&2; exit 66; fi
+    echo "$GATED_ENGINE/$mod"
+    exit 0 ;;
   ""|-h|--help)
     echo "usage: gated <tool> [args…]" >&2
-    echo "tools: wf gate-mechanic gate-mutate gate-diff gate-stats spec-extract spec-rows interface-check red-check summary-facts summary-page heavy-slot night-run test-output token-report token-ledger backwards-proof merge-approved retire llm-mutants okf-check test-dedupe test-weight go-run node-options worktree-env config okf-migrate root" >&2
+    echo "tools: wf gate-mechanic gate-mutate gate-diff gate-stats spec-extract spec-rows interface-check red-check summary-facts summary-page heavy-slot night-run test-output token-report token-ledger backwards-proof merge-approved retire llm-mutants okf-check test-dedupe test-weight go-run node-options worktree-env config okf-migrate hook-tests root path" >&2
     exit 64 ;;
   *)
     echo "gated: unknown or private tool \"$tool\" (see gated --help)" >&2

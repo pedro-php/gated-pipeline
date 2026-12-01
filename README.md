@@ -66,12 +66,43 @@ the plugin): `gated wf start|stage|get|…`, `gated gate-mechanic`,
 that are hooks (`interview-record`, `unlock-record`, `answer-gate`, …) are not
 callable through `gated`.
 
+### Project code that needs the engine
+
+The engine's path changes with every plugin version, so a project never writes
+it down. `GATED_ENGINE` holds the absolute path of the engine's `scripts/`
+directory: `gated` sets it for every tool and every process a tool starts
+(Stryker under `gate-mutate`, `retire`, `test-dedupe`; the commands
+`gate-mechanic` runs), and the plugin's SessionStart hook exports it to the
+Bash tool. `gated path` prints it; `gated path <module>` prints one module's
+path. A project file loads an engine module with
+
+```js
+import { pathToFileURL } from 'node:url';
+if (!process.env.GATED_ENGINE) throw new Error('GATED_ENGINE is not set: run through `gated`');
+const { gateJestOptions, gateStrykerOptions } = await import(pathToFileURL(`${process.env.GATED_ENGINE}/stryker-gate-options.mjs`).href);
+```
+
+(that is how a `stryker.config.mjs` takes the gate's Stryker options). Outside
+Claude Code, set it from a checkout of the pinned tag. A small helper with no
+pipeline meaning (`run-as-main`) is better inlined.
+
+A project that ran the pipeline vendored may keep tests in `.claude/hooks`
+that check its own content against the pipeline and import the engine by
+relative path. `gated hook-tests [file…]` runs them unchanged: it builds the
+vendored layout in a temporary git worktree of the project (its uncommitted
+changes and `node_modules` brought in; this engine, its test kits, agents and
+protocol under `.claude`; the plugin's hooks and `Bash(gated *)` written back
+as vendored settings), with the project's `gated.config.json` as the registry
+of the fixture repos the tests make. `gate-mechanic` runs it when the project
+has `.claude/hooks/*.test.mjs`.
+
 ## How the plugin protects itself
 
 The engine lives in `~/.claude/plugins/cache/…`, outside the project. The
 `guard-engine` hook denies edits under `~/.claude/plugins` (and the plugin data
 directory), shell commands that name it other than plain readers, and `gated`
-calls to private tools. An item records the plugin version at `wf start`;
+calls to private tools. Naming the engine through `$GATED_ENGINE`,
+`$(gated path …)` or `$(gated root)` in a command counts as naming it. An item records the plugin version at `wf start`;
 `wf stage` refuses if the engine changed under it. `wf start` also refuses
 until the plugin's SessionStart hook has run in the session — enable the
 plugin, then start a new session (or `/reload-plugins`).

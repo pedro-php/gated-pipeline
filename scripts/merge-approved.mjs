@@ -403,8 +403,9 @@ export function checksOverrideMatches(approval, { dev, red }) {
 // `stopped()`: the signal the CLI took (its name), or null — once it says one, no further check starts.
 function runPreMerge({ root, files, mergeCommit, prepareTree, tmp, runCheck, avisos, stopped }) {
   const devReg = mergedRegistry(root);
-  // The registry the merge leaves may differ from development's only when the branch touches what builds it.
-  const registryMayChange = Boolean(devReg.error) || files.some((f) => /^(\.claude\/hooks\/|packages\/)/.test(f));
+  // The registry the merge leaves may differ from development's only when the branch touches what builds it:
+  // gated.config.json (the plugin's registry), the vendored engine, a package.
+  const registryMayChange = Boolean(devReg.error) || files.some((f) => /^(\.claude\/hooks\/|packages\/|gated\.config\.json$)/.test(f));
   if (!registryMayChange && preMergePlan(files, { dev: devReg, merged: undefined, exists: () => true }).plan.length === 0) return { checks: [], skipped: [] };
   const commit = mergeCommit();
   if (!commit.ok) return { fail: `git merge falhou (nada foi mergeado): ${commit.err || commit.out}` };

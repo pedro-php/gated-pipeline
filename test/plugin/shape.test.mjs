@@ -5,48 +5,9 @@
 // project's .claude/hooks; this one pins what only the plugin layout does.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
-
-const PLUGIN = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
-const FIXTURE_CONFIG = join(PLUGIN, 'test', 'fixtures', 'gated.config.json');
-
-function install() {
-  const home = mkdtempSync(join(tmpdir(), 'gp-home-'));
-  const cache = join(home, '.claude', 'plugins', 'cache', 'pedro-php-gated', 'gated-pipeline', '0.3.0');
-  for (const d of ['scripts', 'protocol', 'agents', 'templates', 'skills', 'bin', 'hooks', '.claude-plugin']) cpSync(join(PLUGIN, d), join(cache, d), { recursive: true });
-  const project = join(home, 'work', 'proj');
-  mkdirSync(project, { recursive: true });
-  const git = (...a) => spawnSync('git', a, { cwd: project, encoding: 'utf8' });
-  git('init', '-q', '-b', 'development');
-  git('config', 'user.email', 't@t');
-  git('config', 'user.name', 't');
-  writeFileSync(join(project, '.gitignore'), '.claude/state/\n');
-  git('add', '-A');
-  git('commit', '-qm', 'base');
-  git('checkout', '-qb', 'feature/x');
-  return { home, cache, project };
-}
-
-function run(t, cmd, args, { cwd = t.project, input, env = {} } = {}) {
-  const e = { ...process.env, HOME: t.home, PATH: `${join(t.cache, 'bin')}:${process.env.PATH}`, CLAUDE_CODE_SESSION_ID: 's-1', ...env };
-  delete e.NODE_TEST_CONTEXT;
-  delete e.GATED_DEFAULT_CONFIG;
-  delete e.CLAUDE_PLUGIN_DATA;
-  const r = spawnSync(cmd, args, { cwd, encoding: 'utf8', input, env: e });
-  let json = null;
-  try {
-    json = JSON.parse(r.stdout);
-  } catch {
-    /* not JSON */
-  }
-  return { ...r, json };
-}
-const hook = (t, name, payload) => run(t, 'node', [join(t.cache, 'scripts', `${name}.mjs`)], { input: JSON.stringify({ cwd: t.project, session_id: 's-1', ...payload }) });
-const decision = (r) => r.json?.hookSpecificOutput?.permissionDecision ?? 'allow';
+import { FIXTURE_CONFIG, decision, hook, install, run } from './kit.mjs';
 
 test('wf start refuses until the plugin SessionStart hook ran in the session, then writes state into the project only', () => {
   const t = install();

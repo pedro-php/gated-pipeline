@@ -25,7 +25,7 @@ export const PUBLIC_TOOLS = new Set([
   "wf", "backwards-proof", "gate-diff", "gate-mechanic", "gate-mutate", "gate-stats", "go-run", "heavy-slot",
   "interface-check", "llm-mutants", "merge-approved", "night-run", "node-options", "okf-check", "red-check",
   "retire", "spec-extract", "spec-rows", "summary-facts", "summary-page", "test-dedupe", "test-output",
-  "test-weight", "token-ledger", "token-report", "worktree-env", "config", "okf-migrate", "root",
+  "test-weight", "token-ledger", "token-report", "worktree-env", "config", "okf-migrate", "hook-tests", "root", "path",
 ]);
 const READERS = new Set(["cat", "grep", "ls", "head", "tail", "wc", "diff", "stat"]);
 
@@ -105,7 +105,11 @@ export function bashDenial(cmd, home = homedir()) {
         "A pass, an unlock or an answer forged from a shell would open a gate by itself.";
   }
   const text = cmd.replace(/["']/g, "").replace(/\$\{?HOME\}?/g, home).replace(/(^|[\s=:])~(?=\/)/g, `$1${home}`);
-  const names = /\.claude\/plugins(\/|\b)/.test(text) || protectedDirs(home).some((d) => text.includes(d));
+  // GATED_ENGINE and `gated path|root` in a substitution spell the engine's
+  // directory without naming it: `node "$(gated path interview-record)"` would
+  // run a hook from a shell. They count as naming it.
+  const viaEngine = /\$\{?GATED_ENGINE\b|(\$\(|`)\s*gated\s+(path|root)\b/.test(cmd);
+  const names = viaEngine || /\.claude\/plugins(\/|\b)/.test(text) || protectedDirs(home).some((d) => text.includes(d));
   if (!names) return null;
   if (stmts.every((w) => READERS.has((w[0] ?? "").split("/").pop()))) return null;
   return "Blocked: this command names the installed plugins' directory (~/.claude/plugins), where the gated pipeline's engine and data live. " +

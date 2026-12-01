@@ -45,7 +45,7 @@
 // and passwords are masked (`***`) in everything the FACTS carry.
 
 import { cli as gcli, cliShort as gcliShort } from "./plugin-root.mjs";
-import { engineScript, engineCommand, VENDORED, scriptPath, agentType, bareAgent, PROTOCOL_DIR } from "./plugin-root.mjs";
+import { engineScript, engineCommand, nodeCommand, VENDORED, scriptPath, agentType, bareAgent, PROTOCOL_DIR } from "./plugin-root.mjs";
 import { spawnSync } from "node:child_process";
 import { cpSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, renameSync, rmSync, statSync, utimesSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -98,7 +98,8 @@ const QUEUE_EXITS = new Set([HEAVY_PREEMPTED_EXIT, HEAVY_MEM_KILLED_EXIT]);
 // Fix gate-roda-go-submodulo (AC-6, R-4, R-5): what must hold before a Go step
 // runs (and after it). Short reasons, never a host path or raw output.
 // The Go module's directory is its registry id (packages.mjs names it, no other module does).
-const GO_DIR = hookRegistry().find((e) => e.runner === "go").id;
+// A project without a Go module has none: nothing of Go to check.
+const GO_DIR = hookRegistry().find((e) => e.runner === "go")?.id ?? null;
 // Written by `worktree-env.mjs` at the root of a materialized submodule copy (its gitlink sha).
 const COPY_MARKER = ".worktree-gitlink";
 
@@ -120,6 +121,7 @@ export function goPreconditions(options) {
   const { root, base = "development", touchesGo = false, phase = "before" } = options;
   const run = options.git ?? runGit;
   const docker = options.docker ?? ((args) => spawnSync("docker", args, { encoding: "utf8" }));
+  if (!GO_DIR) return [];
   const sub = join(root, GO_DIR);
   if (!existsSync(sub)) return [];
   const inSub = forkGit(sub, { run });
@@ -320,14 +322,16 @@ export function planCommands({ packages, scope, tests, files = [], registry = ho
       return false;
     }
   };
+  // Under the plugin they run through hook-tests.mjs: the layout they were
+  // written for (engine beside them), rebuilt over the project.
   if (scope === "all" && (VENDORED || ownHookTests())) {
-    cmds.push({ pkg: "hooks", kind: "test", cmd: "node --test .claude/hooks/*.test.mjs" });
+    cmds.push({ pkg: "hooks", kind: "test", cmd: VENDORED ? "node --test .claude/hooks/*.test.mjs" : nodeCommand("hook-tests") });
     hooksTested = true;
   }
   if (scope === "specific") {
     const hookTests = tests.filter((t) => /^\.claude\/hooks\/[^/]+\.test\.mjs$/.test(t));
     if (hookTests.length) {
-      cmds.push({ pkg: "hooks", kind: "test", cmd: `node --test ${hookTests.join(" ")}` });
+      cmds.push({ pkg: "hooks", kind: "test", cmd: VENDORED ? `node --test ${hookTests.join(" ")}` : `${nodeCommand("hook-tests")} ${hookTests.join(" ")}` });
       hooksTested = true;
     }
   }

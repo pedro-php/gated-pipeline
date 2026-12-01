@@ -15,7 +15,7 @@
 // the one exception is `<report>.stryker.log`, the tail of a failed Stryker run, kept under `reports/`
 // (outside git) and never printed. Tests that read source as text stay out of the Stryker test set.
 
-import { cli as gcli, cliShort as gcliShort } from "./plugin-root.mjs";
+import { cli as gcli, cliShort as gcliShort, engineEnv } from "./plugin-root.mjs";
 import { createHash } from "node:crypto";
 import { spawnSync } from "node:child_process";
 import { existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from "node:fs";
@@ -1495,7 +1495,8 @@ async function runMutation(root, entry, { tests, mutate, reportRel, timeoutMs, d
         `  jsonReporter: { ...(base.jsonReporter ?? {}), fileName: ${JSON.stringify(reportRel)} },\n};\n`,
     );
     const args = ["run", config, "--mutate", mutate.join(","), "--disableBail", "--coverageAnalysis", "perTest", ...(dryRun ? ["--dryRunOnly", "--logLevel", "info"] : [])];
-    const env = strykerChildEnv(process.env, { GATE_MUTATE_TESTS: JSON.stringify(tests), GATE_MUTATE_FILES: JSON.stringify([...before.keys()]) });
+    // GATED_ENGINE: where the package's stryker.config.mjs loads stryker-gate-options.mjs from.
+    const env = { ...strykerChildEnv(process.env, { GATE_MUTATE_TESTS: JSON.stringify(tests), GATE_MUTATE_FILES: JSON.stringify([...before.keys()]) }), ...engineEnv() };
     const t0 = Date.now();
     const r = await slot.run(join(pkgDir, "node_modules", ".bin", "stryker"), args, { cwd: pkgDir, env, ...(timeoutMs ? { timeout: timeoutMs } : {}) });
     const wallMs = Date.now() - t0;

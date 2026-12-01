@@ -329,13 +329,6 @@ worktree-env-registry.test.mjs :: AC-8.d: worktreeLocal of pacote descoberto de 
 worktree-env.gateway-go-worktree-precondition.gate.test.mjs :: AC-2.i: the temp dirs prepare builds beside a target (.<name>.tmp-<pid>-<hex>) are ignored by git
 worktree-env.gateway-go-worktree-precondition.gate.test.mjs :: AC-7.a: run.mjs refusing on the principal cites git submodule update --init --recursive, not --prepare
 
-# Tests that read the APPS constant of packages.mjs as text: the registry moved to
-# gated.config.json (test/fixtures/gated.config.json holds the same apps).
-mobile-npm-ci-peer-conflict-merge.test.mjs :: mobile-npm-ci-peer-conflict AC-4 (merge-approved-checa-antes AC-2.g): a merged entry without postMerge is refused with the registry line; the development registry plans server
-mobile-npm-ci-peer-conflict-merge.test.mjs :: mobile-npm-ci-peer-conflict AC-4.a (merge-approved-checa-antes AC-2): a new app of the merged registry is planned pre-merge — ci --ignore-scripts, then its postMerge
-mobile-npm-ci-peer-conflict-merge.test.mjs :: mobile-npm-ci-peer-conflict AC-4.e (merge-approved-checa-antes AC-2.d/e): a merged registry that swaps typecheck for build plans the union, development first
-mobile-npm-ci-peer-conflict-merge.test.mjs :: mobile-npm-ci-peer-conflict AC-4.f (merge-approved-checa-antes AC-3.c): a merged-registry command that commandProgram refuses runs nothing and refuses the merge
-
 # Tests that already failed in the source repository at the imported commit (9440fc4).
 gate-mutate-real-stryker.test.mjs :: AC-20.a: rodada que reaproveita premutate exit 1 → mesmo conjunto morto/vivo da execução cheia
 gate-mutate-real-stryker.test.mjs :: AC-20.b: rodada que carrega do premutate depois de mudar 1 de 2 arquivos-fonte → mesmo conjunto morto/vivo da execução cheia

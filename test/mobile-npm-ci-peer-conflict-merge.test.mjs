@@ -6,7 +6,7 @@
 // Run: unset NODE_TEST_CONTEXT; node --test .claude/hooks/mobile-npm-ci-peer-conflict-merge.test.mjs
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { rmSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, rmSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createRequire } from 'node:module';
 import { makeRepo, git, write, commitAll } from './test-kit.mjs';
@@ -19,43 +19,57 @@ after(() => {
 });
 
 const PKG = '.claude/hooks/packages.mjs';
-const SERVER_POST = 'postMerge: ["npm --prefix server run typecheck"]';
+const SERVER_POST = ['npm --prefix server run typecheck'];
 const REGISTRY_LINE = 'não rodou: registro do merge — registro do merge inválido';
 
 function approve(root, sha) {
   write(root, '.claude/state/approvals/fix__b.json', JSON.stringify({ branch: 'fix/b', sha, override: null, decision: 'MERGE', at: new Date().toISOString() }));
 }
 
-// A registry entry for the app `novo`, mirrored from the real `landing` one.
-const novoEntry = (postMerge) =>
-  `  {
-    id: "novo",
-    commands: { lint: "npm --prefix novo run lint", build: "npm --prefix novo run build", typecheck: null, test: "npm --prefix novo test" },
-    runner: "vitest",
-    testFile: /\\.test\\.tsx?$/,
-    riskAxes: [],
-    postMerge: ${JSON.stringify(postMerge)},
-    readsKnowledge: false,
-    emitsEvents: false,
-    permsByContent: false,
-    tenancySource: null,
-    repositoriesOnly: false,
-    searchDirs: ["src"],
-    searchHtml: false,
-    sourceDirs: ["src"],
-    visualProof: false,
-    worktreeLocal: null,
-    foldsTests: true,
-    companionTests: [],
-  },
-`;
-
-const addNovo = (root, postMerge) => {
-  const f = join(root, PKG);
-  const t = readFileSync(f, 'utf8');
-  assert.ok(t.includes('const APPS = [\n'));
-  writeFileSync(f, t.replace('const APPS = [\n', `const APPS = [\n${novoEntry(postMerge)}`));
+// The registry lives in gated.config.json (the repository's, else the default
+// one the engine falls back to): a branch changes it by committing its own.
+const CONFIG = 'gated.config.json';
+function editConfig(root, change) {
+  const own = join(root, CONFIG);
+  const from = existsSync(own) ? own : process.env.GATED_DEFAULT_CONFIG;
+  assert.ok(from && existsSync(from), 'a gated.config.json for the fixture (GATED_DEFAULT_CONFIG)');
+  const config = JSON.parse(readFileSync(from, 'utf8'));
+  change(config);
+  writeFileSync(own, JSON.stringify(config, null, 2) + '\n');
+}
+const entryOf = (config, id) => {
+  const e = config.packages.find((p) => p.id === id);
+  assert.ok(e, `${id} in the registry`);
+  return e;
 };
+
+// A registry entry for the app `novo`, mirrored from the real `landing` one, first in the registry.
+const addNovo = (root, postMerge) =>
+  editConfig(root, (config) => {
+    const landing = entryOf(config, 'landing');
+    config.packages.unshift({
+      ...landing,
+      id: 'novo',
+      commands: { lint: 'npm --prefix novo run lint', build: 'npm --prefix novo run build', typecheck: null, test: 'npm --prefix novo test' },
+      runner: 'vitest',
+      testFile: { regex: '\\.test\\.tsx?$' },
+      riskAxes: [],
+      postMerge,
+      prepareMerge: [],
+      readsKnowledge: false,
+      emitsEvents: false,
+      permsByContent: false,
+      tenancySource: null,
+      repositoriesOnly: false,
+      searchDirs: ['src'],
+      searchHtml: false,
+      sourceDirs: ['src'],
+      visualProof: false,
+      worktreeLocal: null,
+      foldsTests: true,
+      companionTests: [],
+    });
+  });
 
 // Builds the fixture: base on development, `change(root)` on fix/b, the fixture's own
 // merge-approved loaded before the merge. `serverPre` is the pre-merge plan of server by the
@@ -158,9 +172,11 @@ test(`mobile-npm-ci-peer-conflict AC-4.${row('d').ex} (merge-approved-checa-ante
 test(`mobile-npm-ci-peer-conflict AC-4.${row('e').ex} (merge-approved-checa-antes AC-2.d/e): a merged registry that swaps typecheck for build plans the union, development first`, async () => {
   const fx = await scenario({
     change: (r) => {
-      const t = readFileSync(join(r, PKG), 'utf8');
-      assert.ok(t.includes(SERVER_POST));
-      writeFileSync(join(r, PKG), t.replace(SERVER_POST, 'postMerge: ["npm --prefix server run build"]'));
+      editConfig(r, (config) => {
+        const server = entryOf(config, 'server');
+        assert.deepEqual(server.postMerge, SERVER_POST);
+        server.postMerge = ['npm --prefix server run build'];
+      });
       touchServer(r);
     },
   });
@@ -210,9 +226,11 @@ test('mobile-npm-ci-peer-conflict AC-4: mergedRegistry returns { entries } for a
 test('mobile-npm-ci-peer-conflict AC-4 (merge-approved-checa-antes AC-2.g): a merged entry without postMerge is refused with the registry line; the development registry plans server', async () => {
   const fx = await scenario({
     change: (r) => {
-      const t = readFileSync(join(r, PKG), 'utf8');
-      assert.ok(t.includes(`    ${SERVER_POST},\n`));
-      writeFileSync(join(r, PKG), t.replace(`    ${SERVER_POST},\n`, ''));
+      editConfig(r, (config) => {
+        const server = entryOf(config, 'server');
+        assert.deepEqual(server.postMerge, SERVER_POST);
+        delete server.postMerge;
+      });
       touchServer(r);
     },
   });

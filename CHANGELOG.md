@@ -17,3 +17,13 @@ rewrite of it. Earlier 0.x releases (the simplified rebuild) are replaced.
 - Items record the plugin version; `wf stage` refuses after an engine change.
 - Agents are namespaced `gated-pipeline:<name>`.
 - New skill `/gated-pipeline:setup`.
+- `GATED_ENGINE` (the engine's `scripts/` path) for project code that loads an
+  engine module: set by `gated`, by the Stryker runs of `gate-mutate`,
+  `retire` and `test-dedupe`, and exported to the Bash tool at SessionStart;
+  `gated path [module]` prints it.
+- `gated hook-tests`: runs a project's own `.claude/hooks/*.test.mjs` in the
+  vendored layout they were written for; `gate-mechanic` runs it.
+- `gate-mechanic` no longer fails to load in a project without a Go package.
+- `merge-approved` re-plans from the merged tree when a branch changes only
+  `gated.config.json` (it looked for registry changes under `.claude/hooks/`
+  and `packages/` only).

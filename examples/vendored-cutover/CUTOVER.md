@@ -1,44 +1,288 @@
-# Acme cut-over (Track B)
+# Acme cut-over
 
-Staged, not applied: Acme keeps its vendored pipeline until this runs as
-one `/fix` in that repository, after `v0.3.0` of this plugin is tagged.
+Acme keeps its vendored pipeline (`.claude/hooks`, `.claude/agents`, the
+pipeline skills) until this cut-over runs as **one `/fix` in Acme**, gated
+by that vendored pipeline for the last time, after `v0.3.0` of this plugin is
+tagged. The engine is the one Acme runs today: `IMPORTED_FROM` names the
+snapshot (`9440fc4`), and Acme's `.claude/` has not changed since.
 
-## What the `/fix` changes in Acme
-
-1. **Add** `gated.config.json` at the root — `examples/vendored-cutover/gated.config.json`.
-   It is serialized from the `APPS` and `RISK_AXES` constants of
-   `.claude/hooks/packages.mjs` and `risk-paths.mjs` at `9440fc4`, with two
-   edits: the Go commands call `gated go-run …`, and the `pipeline` risk axis
-   watches `.claude/**` and `gated.config.json` instead of `.claude/hooks/**`.
-2. **Merge** `examples/vendored-cutover/settings.snippet.json` into
-   `.claude/settings.json`:
-   - `extraKnownMarketplaces` + `enabledPlugins` pin the plugin to `v0.3.0`;
-   - the 17 `Bash(node .claude/hooks/<tool>.mjs *)` rules and
-     `Bash(node --test .claude/hooks *)` become one `Bash(gated *)`;
-   - the per-app `npm --prefix …` rules and `node scripts/e2e/run.mjs` stay;
-   - the whole `hooks` block is removed (the plugin's `hooks/hooks.json`
-     registers the same hooks).
-   The config sets `"okf": true`: Acme's `docs/` is an OKF bundle.
-3. **Remove** `scripts/okf-migrate.mjs` (it imports `../.claude/hooks/okf-check.mjs`;
-   the plugin ships it as `gated okf-migrate`), `.claude/hooks/`, `.claude/agents/` (the 12 pipeline agents),
-   `.claude/skills/{feature,fix,hotfix,retire,heavy-config,_pipeline}`, and
-   `docs/templates/` only if Acme does not want to keep its own templates
-   (the project copy overrides the plugin's).
-4. **Rename** in Acme's own docs and CLAUDE.md: `/feature` →
-   `/gated-pipeline:feature` (and the others), `node .claude/hooks/X.mjs` →
-   `gated X`, agent `X` → `gated-pipeline:X`.
+The mechanical part is a script, `examples/vendored-cutover/cutover.mjs`, run from a
+checkout of this repository at the tag Acme pins. It was run on a clone of
+Acme; the "Verified" section gives the results. The prose renames (step 7)
+are written by hand in the same `/fix`.
 
 ## Order
 
-1. Tag `v0.3.0` here.
-2. No pipeline item open in Acme (`.claude/state/current.json` absent in
-   every worktree): an item started on the vendored engine cannot continue on
-   the plugin.
-3. Run the `/fix` with the vendored pipeline (it is the last item it gates).
-4. Start a new session; `/gated-pipeline:setup` reports `gated.config.json: ok`.
-5. Smoke test: `/gated-pipeline:fix` on a one-line change in `server/`.
+1. Tag `v0.3.0` here (CI green on `main`).
+2. No pipeline item open in Acme: `.claude/state/current.json` absent in
+   every worktree. An item started on the vendored engine cannot continue on the
+   plugin; `cutover.mjs` refuses while one is open.
+3. In Acme, start the `/fix` (vendored pipeline). Its change:
+   ```
+   git clone --branch v0.3.0 https://github.com/pedro-php/gated-pipeline /tmp/gp
+   node /tmp/gp/examples/vendored-cutover/cutover.mjs .      # --dry-run first
+   ```
+   plus steps 6–8 below by hand. Its tests: `gated hook-tests` cannot run yet
+   (the plugin is not enabled in the session that runs the `/fix`), so the
+   gate runs them as `GATED_ENGINE=/tmp/gp/scripts node /tmp/gp/scripts/hook-tests.mjs`.
+4. Merge, start a new session; `/gated-pipeline:setup` reports
+   `gated.config.json: ok` and `printenv GATED_ENGINE` names the plugin cache.
+5. Smoke test: `/gated-pipeline:fix` on a one-line change in `server/`, through
+   to the mutation gate (proves the Stryker config path, step 3).
+
+## What the `/fix` changes in Acme
+
+### 1. `gated.config.json` (script)
+
+`examples/vendored-cutover/gated.config.json` at the root. It is serialized from the
+`APPS` and `RISK_AXES` constants of `.claude/hooks/packages.mjs` and
+`risk-paths.mjs` at `9440fc4`, with two edits: the Go commands call
+`gated go-run …`, and the `pipeline` risk axis watches `.claude/**` and
+`gated.config.json` instead of `.claude/hooks/**`. `"okf": true`: Acme's
+`docs/` is an OKF bundle.
+
+### 2. `.claude/settings.json` (script)
+
+- `extraKnownMarketplaces` + `enabledPlugins` pin the plugin to `v0.3.0`
+  (`examples/vendored-cutover/settings.snippet.json`);
+- the 17 `Bash(node .claude/hooks/<tool>.mjs *)` rules and
+  `Bash(node --test .claude/hooks *)` become one `Bash(gated *)`;
+- the whole `hooks` block is removed (the plugin's `hooks/hooks.json`
+  registers the same hooks, plus `session-marker` and `guard-engine`);
+- **kept**: `env.CLAUDE_AUTOCOMPACT_PCT_OVERRIDE`, the per-app
+  `npm --prefix …` rules, `node scripts/e2e/run.mjs` and every other rule.
+
+### 3. The six `stryker.config.mjs` (script)
+
+`server`, `socket`, `frontend`, `mobile`, `landing`, `packages/contracts` import
+`stryker-gate-options.mjs` by a relative path into `.claude/hooks`, which goes
+away; the plugin's own path changes with every version. They load it through
+**`GATED_ENGINE`**, the absolute path of the engine's `scripts/` directory:
+
+```js
+// before
+import { gateJestOptions, gateStrykerOptions, RUNNER_HEAP } from '../.claude/hooks/stryker-gate-options.mjs';
+// after
+import { pathToFileURL as gatedEngineUrl } from 'node:url';
+if (!process.env.GATED_ENGINE) throw new Error('GATED_ENGINE is not set: run Stryker through `gated gate-mutate`');
+const { gateJestOptions, gateStrykerOptions, RUNNER_HEAP } = await import(gatedEngineUrl(`${process.env.GATED_ENGINE}/stryker-gate-options.mjs`).href);
+```
+
+`frontend` and `landing` import `gateReporterOptions` instead of
+`gateJestOptions`; `packages/contracts` had `../../`. The rest of each config is
+unchanged. `gate-mutate`, `retire` and `test-dedupe` set `GATED_ENGINE` on
+every Stryker they start (`plugin-root.mjs › engineEnv`), whatever started them
+(a `gated` call, a hook, the night run). By hand:
+`GATED_ENGINE="$(gated path)" npx stryker run`. The comments naming
+`.claude/hooks/gate-mutate.mjs` in the configs, in
+`{frontend,landing}/vitest.stryker.config.mjs` and in two frontend tests become
+`` `gated gate-mutate` ``; `packages/contracts/scripts/ensure-built.cjs` names
+`gated.config.json` instead of `.claude/hooks/packages.mjs`.
+
+### 4. Project scripts that import engine modules (script)
+
+Supported mechanism: **`GATED_ENGINE`**, set
+
+- by `bin/gated` for every tool it runs and every process those start (the
+  commands `gate-mechanic` runs, Stryker under `gate-mutate`);
+- by the Stryker runs of `gate-mutate`, `retire`, `test-dedupe`;
+- by the plugin's SessionStart hook (`session-marker`) through
+  `CLAUDE_ENV_FILE`, for every command the Bash tool runs;
+- outside Claude Code: `gated path` prints it (`gated path <module>` prints one
+  module's path); CI sets it from a checkout of the pinned tag.
+
+A script imports with
+`await import(pathToFileURL(join(process.env.GATED_ENGINE, '<module>.mjs')).href)`
+and fails loud when the variable is unset. Never write the cache path down.
+
+Rule for which way a script goes: **inline** a helper that carries no pipeline
+semantics and that runs where the plugin may not be; **`GATED_ENGINE`** for
+anything that must behave as the engine does (its queue, its state).
+
+| File | Imports | After |
+|---|---|---|
+| `scripts/ajuda/capturas.mjs` | `run-as-main.mjs` | `runAsMain` inlined (12 lines) |
+| `scripts/ci/find-tested-ancestor.mjs` | `run-as-main.mjs` | `runAsMain` inlined — it runs in GitHub CI (`main.yml`), where the plugin is not installed |
+| `scripts/e2e/run.mjs` | `heavy-slot.mjs` (`withHeavySlot`), `worktree-env.mjs` (`checkEnv`), `state.mjs` (`mainRoot`) | `await import` through `GATED_ENGINE` (exit 2 with a message when unset); its two `node .claude/hooks/worktree-env.mjs --prepare…` hints become `gated worktree-env --prepare…` |
+
+`scripts/e2e/run.mjs` also runs in CI (`development.yml`, job `e2e`): **add**,
+before its `e2e` step (by hand, step 8):
+
+```yaml
+      # The gated-pipeline engine run.mjs imports (heavy queue, worktree checks), at the pinned tag.
+      - uses: actions/checkout@v7.0.1
+        with:
+          repository: pedro-php/gated-pipeline
+          ref: v0.3.0
+          path: .gated-pipeline
+      - run: echo "GATED_ENGINE=$GITHUB_WORKSPACE/.gated-pipeline/scripts" >> "$GITHUB_ENV"
+```
+
+### 5. The tests of Acme's own content (script)
+
+`test/not-run.txt` of this repository lists the tests of the imported suite
+that this repository does not run — **74 files**. They check Acme, not the
+engine: CLAUDE.md / `docs/knowledge` wording, the Stryker pins, configs and
+installed runners of the six packages, the server/socket SWC config, the
+landing Stryker kit, MEMORY.md size, Acme's settings and history. None is
+dropped:
+
+| Group in `not-run.txt` | Files | Tests |
+|---|---|---|
+| cannot load outside Acme (read its CLAUDE.md, docs, `server/` at load) | 5 | whole files |
+| check Acme's content | 57 | 315 |
+| already failing in Acme at `9440fc4` | 24 | 134 |
+
+They **stay where they are, byte-identical**: `.claude/hooks/<file>`. Their
+imports do **not** change. They import the engine (`./state.mjs`,
+`./gate-mechanic.mjs`, …) and its test kits (`./test-kit.mjs`,
+`./heavy-kit.mjs`, …) by relative path, and 340 lines address the engine,
+`.claude/skills/_pipeline` and `.claude/agents` by path (fixture repos copy the
+whole `.claude/hooks`); rewriting that by hand would change what they test.
+Instead they run where those paths hold:
+
+**`gated hook-tests`** (`scripts/hook-tests.mjs`) builds the vendored layout in a
+temporary directory, a real checkout of the project: a detached `git worktree`
+of `HEAD`, the uncommitted changes copied in, the ignored entries
+(`node_modules`, `packages/contracts/dist`, `.env`) linked, the submodule's
+files linked. Into it go the engine, the plugin's test kits, `agents/` and
+`protocol/` (rendered back to the vendored names) under `.claude`, beside the
+project's own `.claude/hooks` files (a file the project has is the project's);
+`.claude/settings.json` gets what the plugin wires, written back as vendored
+settings (its hooks as `$CLAUDE_PROJECT_DIR/.claude/hooks/…`, `Bash(gated *)` as
+one `Bash(node .claude/hooks/<tool>.mjs *)` per tool); all of it is committed
+there, so `git status` is the project's. Fixture repositories the tests make
+take the project's `gated.config.json` as their registry (the vendored engine
+had it built in). `GATED_ENGINE` names the engine copy. The worktree is removed
+at the end (`GATED_KEEP_MIRROR=1` keeps it). A real checkout, not links: git
+refuses paths "beyond a symbolic link", and jest, tsc and npm resolve real
+paths. It runs every
+`.claude/hooks/*.test.mjs` of the project. A project file named like a test file
+of the plugin is the project's copy of it: only the tests `not-run.txt` lists
+for that file run there (the rest are the engine's, run in this repository's
+CI). `gate-mechanic` runs `gated hook-tests` at scope `all` whenever the project
+has `.claude/hooks/*.test.mjs`, and `gated hook-tests <file>…` for the
+`.claude/hooks` tests of a `specific` scope.
+
+What leaves `.claude/hooks`: every other file (engine modules, test kits,
+fixtures, the engine's own tests). Kits are not kept: the plugin's, of the same
+version as the engine, are laid beside the tests.
+
+The 24 files "already failing at `9440fc4`" fail in Acme today; they move
+as they are, and the `/fix` does not fix them (see "Verified").
+
+Four tests of `mobile-npm-ci-peer-conflict-merge.test.mjs` patched the `APPS`
+constant of `packages.mjs`; they now edit the fixture's `gated.config.json` and
+run in this repository (they found that `merge-approved` did not re-plan from
+the merged tree when a branch changed only `gated.config.json`; fixed). The
+file leaves Acme with the engine.
+
+The e2e runner's queue tests use the engine's test kits too
+(`../../.claude/hooks/heavy-kit.mjs`, `heavy-preempt-kit.mjs`,
+`heavy-slot.mjs`) and copy `.claude/hooks` into their fixture trees. They
+**move into `.claude/hooks`** (same depth, so `REPO` is unchanged) and run
+through `gated hook-tests`; the only edit is `'../../.claude/hooks/X'` →
+`'./X'`:
+`run-local-signal`, `run-queue-env`, `run-queue-preempt`,
+`run-queue-same-worktree`, `run-queue-signal`, `run-queue`,
+`run-signal-grace` (`.test.mjs`) and `run-queue-kit.mjs`.
+
+### 6. Removed (script)
+
+`.claude/hooks/*` except the files of step 5; `.claude/agents/` (the 12
+pipeline agents); `.claude/skills/{feature,fix,hotfix,retire,heavy-config,_pipeline}`;
+`scripts/okf-migrate.mjs` (the plugin ships it as `gated okf-migrate`).
+
+**Kept**: `.claude/tools/`, `.claude/test-harness.json`,
+`.claude/skills/{deploy-dev,deploy-prod,rollback-prod}`, `docs/templates/`
+(the project's templates override the plugin's), `.claude/settings.json` `env`.
+
+### 7. Renames in Acme's prose (by hand)
+
+Every mention of the vendored engine in the docs Acme keeps:
+
+| File | Mentions of `.claude/(hooks\|skills\|agents)` at `9440fc4` |
+|---|---|
+| `CLAUDE.md` | 2 |
+| `README.md` | 1 |
+| `docs/knowledge/pipeline.md` | 8 |
+| `docs/knowledge/conventions.md` | 5 |
+| `docs/knowledge/okf.md` | 2 |
+| `docs/knowledge/architecture.md` | 1 |
+| `docs/knowledge/conventions-frontend.md` | 1 |
+| `docs/knowledge/modules/landing.md` | 1 |
+| `.gitignore` (comments) | 2 |
+
+Rules: `node .claude/hooks/X.mjs …` and `X.mjs …` (a tool) → `gated X …`;
+`.claude/hooks/X.mjs` as a place → "the plugin's `scripts/X.mjs`"
+(`gated path X`); `.claude/skills/_pipeline/…` → the plugin's `protocol/…`;
+`.claude/agents/X.md` → agent `gated-pipeline:X`; `/feature`, `/fix`,
+`/hotfix`, `/retire`, `/heavy-config` → `/gated-pipeline:<skill>`. Hook names in
+prose (`guard-stage`, `answer-gate`, …) stay. `docs/features/` and
+`docs/reports/` are history: not renamed.
+
+Then: `git grep -nE '\.claude/(hooks|skills|agents)' -- ':!docs/features' ':!docs/reports' ':!spec-rows' ':!.claude/hooks'`
+prints nothing. `CLAUDE.md` and `docs/knowledge/pipeline.md` are read by content
+tests of step 5 (`auto-protocol`, `cascade-docs`, `gate-conv-v2-protocol`,
+`branch-first-mainline-docs`, `agent-effort-reduce`): those assert on
+the wording, so the `/fix` updates each asserted phrase to the renamed text in
+the same change, never by deleting the assertion.
+
+### 8. CI (by hand)
+
+The `GATED_ENGINE` step of section 4 in `development.yml` › `e2e`.
+
+## Verified
+
+Run on two clones of Acme at `1eee59a` (its `.claude/` identical to
+`9440fc4`), `node_modules` copied from the working checkout:
+
+- **baseline**: the not-run tests, vendored, in place (`node --test`, the same
+  selection as `hook-tests`);
+- **cut over**: `cutover.mjs`, then `gated hook-tests` with this plugin.
+
+Baseline: 516 not-run tests ran, **495 pass, 21 fail** — the 21 fail in
+Acme today (Stryker pins of `mobile`, the Go spec tables of `gateway-go`,
+`socket` typecheck on the tree, `git status` of the item…); plus the 7 e2e queue
+files in `scripts/e2e`: **83 pass, 0 fail**.
+
+Cut over, first run: 39 tests that pass in the baseline failed. Causes, all in
+`hook-tests`'s layout, none in the tests: fixture repos had no registry (21:
+the real-Stryker rounds, `test:db` preflight, socket red-check…), the
+symlinked root (10: `git check-ignore` beyond a link, jest/tsc/npm real paths,
+`okf-migrate --anonymize` over the real docs), the vendored settings the
+plugin replaces (2: `AC-55`, `night-run AC-15`), the `APPS` text (4, moved
+here), a fixture dir left by the deletions (2). Fixed as described above.
+
+After the fixes:
+
+- the 18 files those 39 tests are in, rerun: every one passes, except the 4
+  `APPS` tests (moved here, `npm test` runs them: 10/10 pass);
+- a full `gated hook-tests` run was stopped by the machine running low on
+  memory (Acme's own pipeline items were linting in other worktrees) after
+  403 results: **388 pass, 15 fail, all 15 failing in the baseline too; no
+  test that passes in the baseline fails**. The rest of the full run (the 7
+  e2e queue files among them) is to be repeated before the `/fix` merges —
+  its gate runs it anyway.
 
 ## Rollback
 
 Revert the `/fix` merge commit: the vendored hooks, agents and skills come
-back, the plugin entry goes away.
+back, the plugin entry and `gated.config.json` go away.
+
+## Changing the engine after the cut-over
+
+The engine is not edited in Acme any more (`guard-engine` denies writes
+under `~/.claude/plugins`). A change to it:
+
+1. is made **in this repository**, on a branch, through a pull request whose CI
+   (`npm test`, `claude plugin validate . --strict`) is green;
+2. ships as a **new tag** (`vX.Y.Z`, version in `.claude-plugin/plugin.json`
+   and `package.json`, an entry in `CHANGELOG.md`);
+3. reaches Acme by a **pin bump** in Acme: the `ref` in
+   `.claude/settings.json` › `extraKnownMarketplaces` and in the `e2e`
+   checkout of `development.yml`, in one commit, with `gated hook-tests` green
+   against the new tag;
+4. only while **no pipeline item is open** in any Acme worktree: an item
+   records the engine version at `wf start` and `wf stage` refuses when it
+   changed underneath (finish or bail the item first).
