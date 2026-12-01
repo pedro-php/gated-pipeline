@@ -1,33 +1,34 @@
 ---
 name: retire
-description: Retire lane — the one lane that deletes existing tests, merges them into it.each or moves their setup to a harness, always with proof (dead mutants, line coverage, a judge's refutation), never touching code. Invoke with /retire <path|glob>.
+description: Retire lane — the one lane that deletes existing tests, merges them into it.each or moves their setup to a harness, always with proof (dead mutants, line coverage, a judge's refutation), never touching code. Invoke with /gated-pipeline:retire <path|glob>.
 disable-model-invocation: true
+allowed-tools: Bash(gated *)
 argument-hint: "<path|glob>"
 ---
 # /retire — retire tests with proof
 
-The core protocol is `node .claude/hooks/wf.mjs protocol core`; every `wf.mjs start` / `wf.mjs stage <next>` reply carries the slices of the stage it enters. The lane has no implementation stage: `specs → tests → validation → docs`. A retire never changes code (`src sujo` refuses it).
+The core protocol is `gated wf protocol core`; every `gated wf start` / `gated wf stage <next>` reply carries the slices of the stage it enters. The lane has no implementation stage: `specs → tests → validation → docs`. A retire never changes code (`src sujo` refuses it).
 
 ## Start
 1. Branch first, as in `/feature`.
-2. `node .claude/hooks/wf.mjs start <slug> retire <path|glob>` — the target is canonical and must hold runnable tests.
+2. `gated wf start <slug> retire <path|glob>` — the target is canonical and must hold runnable tests.
 
 ## Specs (one approval: the plan)
-1. **Interview and scope.** First the interview (`interview-scope`, `interview-edges`, `interview-tenancy` samples until dry, register of premises), which `plan-question` requires. Write `## Escopo da aposentadoria` of the retire doc: `Alvo:` and the `**Premissas**` register. `node .claude/hooks/retire.mjs collect` gathers the nominations that the feature/fix docs list under `## Candidatos a aposentar` (it reads them, it never writes there). There is no scope approval and no batch line.
-2. **Subjects.** `node .claude/hooks/retire.mjs subjects` lists the subjects of the target (tests, sources, fingerprint); it runs nothing.
-3. **Pickers.** One `retire-picker` agent (Opus) per subject, all in one message, in parallel. The prompt carries the subject, its `tests`, `source` and `fingerprint`. Each answers its lines as text after a `MODEL: <id>` line (record it with `wf.mjs model retire-picker <id>`); you write the rest of that answer to a file outside the repo exactly as it came, sem editar (no edit, no merge by hand), and run `node .claude/hooks/retire.mjs plan <subject> <file>`, which validates the lines and joins them under `## Especificações`. `plan` lists each refused line in `refused` and keeps the others; a short title that names one literal test is completed to the full name and the line number goes to `completed` (numbers only; a short title that names two or more tests is refused `título ambíguo`); the subject is then read, even when every line was refused, and a second `plan` of it is refused with `assunto já no plano` (single pass): never fix a line yourself and never ask its picker again. Only a refusal of the whole file (exit 1, nothing written, such as `plano velho` or `arquivo do escolhedor sem impressão`) leaves the subject unread: run `subjects` again and give it a new picker.
-4. **Plan.** Publish the plan page, link it under `## Plano publicado`, then ask the question `wf.mjs plan-question` prints (`Aprovar plano` / `Revisar plano`). An empty plan (every subject read, no line) skips the question and goes to docs.
-5. `wf.mjs resume` says which step is next.
+1. **Interview and scope.** First the interview (`interview-scope`, `interview-edges`, `interview-tenancy` samples until dry, register of premises), which `plan-question` requires. Write `## Escopo da aposentadoria` of the retire doc: `Alvo:` and the `**Premissas**` register. `gated retire collect` gathers the nominations that the feature/fix docs list under `## Candidatos a aposentar` (it reads them, it never writes there). There is no scope approval and no batch line.
+2. **Subjects.** `gated retire subjects` lists the subjects of the target (tests, sources, fingerprint); it runs nothing.
+3. **Pickers.** One `gated-pipeline:retire-picker` agent (Opus) per subject, all in one message, in parallel. The prompt carries the subject, its `tests`, `source` and `fingerprint`. Each answers its lines as text after a `MODEL: <id>` line (record it with `gated wf model retire-picker <id>`); you write the rest of that answer to a file outside the repo exactly as it came, sem editar (no edit, no merge by hand), and run `gated retire plan <subject> <file>`, which validates the lines and joins them under `## Especificações`. `plan` lists each refused line in `refused` and keeps the others; a short title that names one literal test is completed to the full name and the line number goes to `completed` (numbers only; a short title that names two or more tests is refused `título ambíguo`); the subject is then read, even when every line was refused, and a second `plan` of it is refused with `assunto já no plano` (single pass): never fix a line yourself and never ask its picker again. Only a refusal of the whole file (exit 1, nothing written, such as `plano velho` or `arquivo do escolhedor sem impressão`) leaves the subject unread: run `subjects` again and give it a new picker.
+4. **Plan.** Publish the plan page, link it under `## Plano publicado`, then ask the question `gated wf plan-question` prints (`Aprovar plano` / `Revisar plano`). An empty plan (every subject read, no line) skips the question and goes to docs.
+5. `gated wf resume` says which step is next.
 An item of the old flow (`L-n` lines under `## Escopo da aposentadoria`) is refused by every `retire.mjs` command but `check`: start the item again.
 
 ## Run
 - **tests** — the retirement and its proof, per subject:
   1. one `test-owner` per file applies the approved `P-n` lines; nothing outside the approved plan. When `apagar` leaves a file with no test, the whole file goes. In a merge, each row of the table renders the exact original title of its member (for example, title `'%s'` with the title in the row). In short: never run two restore commands at once;
-  2. `retire.mjs prove <subject>` proves the subject: line coverage before and after off the risk paths; on a risk path, Stryker only over the lines the risk candidates cover. It restores every candidate that lost a kill or a covered line;
-  3. for each candidate still out, in this order: the `validator-refute` proposes a witness (patch) or none; `retire.mjs witness <P-n> <patch>` judges it; then `wf.mjs cascade witness <P-n> <found|none|missing>` routes it. Only a confirmed witness is settled by the Sonnet; a route `opus` voids that verdict for `retire.mjs check` until a `validator-depth` proposes and `retire.mjs witness` judges again;
-  4. every candidate that fails a proof goes back with its reason: `retire.mjs restore <P-n|G-n> --reason <motivo>` — no FAIL, no round spent.
-  `stage validation` refuses while a subject lacks the proof of its current tree or a removed candidate lacks its witness verdict (`retire.mjs check`).
-- **validation** — só o mecânico: the gate mechanic plus `retire.mjs check`, no judge. A FAIL is fixed only by `retire.mjs restore <P-n|G-n> --reason <motivo>`, never by editing code.
+  2. `gated retire prove <subject>` proves the subject: line coverage before and after off the risk paths; on a risk path, Stryker only over the lines the risk candidates cover. It restores every candidate that lost a kill or a covered line;
+  3. for each candidate still out, in this order: the `validator-refute` proposes a witness (patch) or none; `gated retire witness <P-n> <patch>` judges it; then `gated wf cascade witness <P-n> <found|none|missing>` routes it. Only a confirmed witness is settled by the Sonnet; a route `opus` voids that verdict for `gated retire check` until a `validator-depth` proposes and `gated retire witness` judges again;
+  4. every candidate that fails a proof goes back with its reason: `gated retire restore <P-n|G-n> --reason <motivo>` — no FAIL, no round spent.
+  `stage validation` refuses while a subject lacks the proof of its current tree or a removed candidate lacks its witness verdict (`gated retire check`).
+- **validation** — só o mecânico: the gate mechanic plus `gated retire check`, no judge. A FAIL is fixed only by `gated retire restore <P-n|G-n> --reason <motivo>`, never by editing code.
 - **docs** — summary page, then `finish` and the merge question, as in `/feature`.
 
-Only the user approves the plan and the merge. After specs the run never stops for the user: no way forward → `wf.mjs bail "<motivo>"`.
+Only the user approves the plan and the merge. After specs the run never stops for the user: no way forward → `gated wf bail "<motivo>"`.

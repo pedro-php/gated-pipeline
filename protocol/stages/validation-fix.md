@@ -1,16 +1,16 @@
 **5. Fix + re-run — hard cap 3 rounds, counted by `wf`** — every CONFIRMED finding gets fixed, then
-re-run from step 0. Stay at stage `validation` while fixing — **never** `wf.mjs stage
+re-run from step 0. Stay at stage `validation` while fixing — **never** `gated wf stage
 implementation` to go back (refused without `--rewind "<motivo>"`, which lands on the page;
 `stage specs --rewind` is refused once the spec is approved — a spec that must reopen is a
-`wf.mjs bail`). The test lock still holds: a fix never edits an existing test (only the
-`test-owner` agent does, after `wf.mjs unlock-request`). State the round in the doc ("gate round 2/3").
-Every fix is **proven before the next round**: after the fixer hands back, run `wf.mjs round
+`gated wf bail`). The test lock still holds: a fix never edits an existing test (only the
+`gated-pipeline:test-owner` agent does, after `gated wf unlock-request`). State the round in the doc ("gate round 2/3").
+Every fix is **proven before the next round**: after the fixer hands back, run `gated wf round
 premutate` (it mutates the fix window on the working tree); an unjustified survivor goes back to the
 fixer as a missing test, so round 3 (mechanic alone) never finds a fix that pins nothing. Who fixes
 follows `fixerIfFail`:
 - Below the cap, a `survivor` or `C` item goes first to the `implementer` (sonnet), routed by `wf.mjs
   cascade fix`, one attempt per item (feature and fix lanes; hotfix and retire go straight to
-  `implementer-deep`). Call `wf.mjs cascade fix <id> <kind> untried` before the attempt (prints
+  `implementer-deep`). Call `gated wf cascade fix <id> <kind> untried` before the attempt (prints
   `{"route":"implementer"}`); after it, `… passed` (prints `{"route":"done"}`) or `… failed` (prints
   `{"route":"implementer-deep"}`). The attempt runs with the same locks (test lock, `gate-diff
   weakened`, `round premutate`). On a failed attempt, restore the files it touched to their state
@@ -18,8 +18,8 @@ follows `fixerIfFail`:
   straight to `implementer-deep`.
 - `fixerIfFail: "implementer-deep"` (every round below the cap) — the main agent **never fixes** (but for a docs-only **G**, see the vote): it
   read this file, and a fixer that knows how the work is checked aims at the check instead of the
-  spec. Spawn the `implementer` agent on Opus at effort `xhigh` (role `implementer-deep`; fresh
-  context each time) and record it with `wf.mjs model implementer-deep <id> --effort xhigh`, giving it
+  spec. Spawn the `gated-pipeline:implementer` agent on Opus at effort `xhigh` (role `implementer-deep`; fresh
+  context each time) and record it with `gated wf model implementer-deep <id> --effort xhigh`, giving it
   the spec extract, the diagnosis and the RED test of each CONFIRMED finding (never a finding's prose
   alone), `docs/knowledge/conventions.md` + the package file. Write its brief in plain terms of
   behaviour — "this test fails, here is why", "no test fails when `<path:line>` becomes
@@ -31,7 +31,7 @@ follows `fixerIfFail`:
 - `fixerIfFail: "none"` (the round at the cap FAILs) — nobody fixes. Write surviving findings into the
   doc's deferred work and explain each in `## Avisos do teto` (what still fails, why it was not fixed
   — ids and paths; `finish` refuses the section empty and the page shows it), advance to `docs`,
-  record verdict **ROUND CAP REACHED**. The cap cannot be extended: `wf.mjs round start` refuses a 4th
+  record verdict **ROUND CAP REACHED**. The cap cannot be extended: `gated wf round start` refuses a 4th
   round and there is no extension flag. The user settles it on the page, at the merge question.
 
 **Where the gate's tests live.** The RED test of a finding (judge, refuter or fixer) and every test
@@ -55,7 +55,7 @@ module that already has tests (`fold`) — the only exception is a file the item
 | **F** | mechanical (flake, environment) |
 | **G** | doc/contract drift |
 
-`node .claude/hooks/gate-stats.mjs` reads the `lente` column for the reproduce rate per lens (found vs
+`gated gate-stats` reads the `lente` column for the reproduce rate per lens (found vs
 CONFIRMED); a lens that mostly ends refuted or unreproduced is noise — sharpen or drop it. Name in
 `lente` only who raised the finding, lens names joined by ` · ` (`preflight` and `mecânico` count too),
 a refuter in parentheses. A confirmed finding says `CONFIRMED` in `resultado` also when fixed inside

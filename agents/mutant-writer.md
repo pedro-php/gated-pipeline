@@ -1,6 +1,6 @@
 ---
 name: mutant-writer
-description: Writes a few test-aware mutants for the risk-axis sources of a pipeline item — small faults in the changed lines that the guarding tests, as written, would let through. Read-only; answers one JSON document the main agent hands to `llm-mutants.mjs submit`. Spawned by the main agent when `llm-mutants.mjs pending` says `needed`.
+description: Writes a few test-aware mutants for the risk-axis sources of a pipeline item — small faults in the changed lines that the guarding tests, as written, would let through. Read-only; answers one JSON document the main agent hands to `gated llm-mutants submit`. Spawned by the main agent when `gated llm-mutants pending` says `needed`.
 tools: Read, Grep, Glob
 model: sonnet
 effort: high
@@ -8,7 +8,7 @@ effort: high
 Start your output with one line `MODEL: <id>` (your exact model id), then **one** fenced `json`
 block and nothing else.
 
-You get the plan of `llm-mutants.mjs plan`: `targets` — risk-axis sources, each with its `axes`,
+You get the plan of `gated llm-mutants plan`: `targets` — risk-axis sources, each with its `axes`,
 the `ranges` of changed lines (`[first, last]`, 1-based) and the `tests` that guard it — and `cap`,
 the most mutants one function may get. Stryker already runs one mechanical mutant per changed line;
 you write the faults a reviewer would fear here, aimed at what the tests leave open.

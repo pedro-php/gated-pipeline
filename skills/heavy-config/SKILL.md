@@ -1,7 +1,8 @@
 ---
 name: heavy-config
-description: Show or change the limits of this machine's heavy queue — slots, memory of a heavy step, Stryker concurrency, wait ceiling, held warning, mutation sample, hotfix preemption grace. Invoke with /heavy-config [<key> <value>].
+description: Show or change the limits of this machine's heavy queue — slots, memory of a heavy step, Stryker concurrency, wait ceiling, held warning, mutation sample, hotfix preemption grace. Invoke with /gated-pipeline:heavy-config [<key> <value>].
 disable-model-invocation: true
+allowed-tools: Bash(gated *)
 argument-hint: "[<key> <value>]"
 ---
 # /heavy-config — limits of the heavy queue
@@ -12,7 +13,7 @@ limit — a variable only tightens one. The file is written by the `answer-gate.
 when the user answers the exact question below.
 
 ## 1. Show
-Run `node .claude/hooks/heavy-slot.mjs config` and show the user the values, the origin of
+Run `gated heavy-slot config` and show the user the values, the origin of
 each (`default`, `file` or `env`) and anything listed in `invalid`.
 
 | key | range | what it limits |
@@ -35,12 +36,12 @@ With no arguments, stop here.
    widens the margin of the estimate the page shows. A smaller `preemptGraceMinutes` ends other
    worktrees' steps sooner for a `/hotfix incident` (they exit 75 and run again); `0` makes an
    incident wait for a free slot like everyone else.
-2. Build the question with `node .claude/hooks/heavy-slot.mjs config-question <key> <value>`.
+2. Build the question with `gated heavy-slot config-question <key> <value>`.
    A refusal (exit 1) means an unknown key or a value out of range: report it and stop.
 3. Ask it with `AskUserQuestion`, using the printed `question` text **verbatim** and exactly the
    two options `approve` and `reject` (`Definir`, `Manter`). Any other wording, or an answer typed
    as free text, changes nothing.
-4. Run `node .claude/hooks/heavy-slot.mjs config` again and show the result. On `Definir` the key
+4. Run `gated heavy-slot config` again and show the result. On `Definir` the key
    now has origin `file`; if it does not, the question no longer matched the current value — build
    it again from step 2.
 

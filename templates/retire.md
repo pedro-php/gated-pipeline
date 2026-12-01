@@ -6,7 +6,7 @@ timestamp: 2026-11-24T14:38:07Z
 ---
 <!-- Template para docs de /retire — a faixa que aposenta testes com prova. Sem código: só testes, docs/ e .claude/test-harness.json. -->
 <!-- Regras OKF deste doc (docs/knowledge/okf.md):
-     - o frontmatter (type, title, description, timestamp) é gerado por `wf.mjs start` — não o copie do template;
+     - o frontmatter (type, title, description, timestamp) é gerado por `gated wf start` — não o copie do template;
      - `description`: troque o texto provisório por uma frase em pt-BR sobre o que o item entrega, até o estágio docs;
      - links internos raiz-absolutos (`/knowledge/…`), nunca relativos — o `finish` confere. -->
 
@@ -24,7 +24,7 @@ Alvo: `<caminho ou glob>`
 - <premissa> — perguntado Q-<n> → <resposta>
 
 ## Especificações
-<!-- Formato da linha do plano, gravada por `retire.mjs plan` (não escreva à mão): **P-n** — apagar · `<arquivo de teste>` › `<título completo>` · <motivo> · coberto por `<arquivo de teste>` › `<título completo>` · achado · risco: não -->
+<!-- Formato da linha do plano, gravada por `gated retire plan` (não escreva à mão): **P-n** — apagar · `<arquivo de teste>` › `<título completo>` · <motivo> · coberto por `<arquivo de teste>` › `<título completo>` · achado · risco: não -->
 
 ## Regras
 - **R-1** — só testes, `docs/` e `.claude/test-harness.json` mudam: nenhum código de produção é tocado.
@@ -33,7 +33,7 @@ Alvo: `<caminho ou glob>`
 - <link da página do plano>
 
 ## Validação
-<!-- A prova roda no estágio tests, assunto a assunto: `retire.mjs prove <assunto>` (cobertura antes e depois; em caminho de risco, Stryker só sobre as linhas dos candidatos de risco); depois um validator-depth propõe testemunhas que `retire.mjs witness <P-n> <patch>` julga; candidato que falha volta por `retire.mjs restore`. O `stage validation` recusa assunto sem prova da árvore atual ou candidato sem veredito. A validação é só o mecânico (portão + `retire.mjs check`), sem juiz; um FAIL se conserta só com `retire.mjs restore <P-n|G-n> --reason <motivo>`. -->
+<!-- A prova roda no estágio tests, assunto a assunto: `gated retire prove <assunto>` (cobertura antes e depois; em caminho de risco, Stryker só sobre as linhas dos candidatos de risco); depois um validator-depth propõe testemunhas que `gated retire witness <P-n> <patch>` julga; candidato que falha volta por `gated retire restore`. O `stage validation` recusa assunto sem prova da árvore atual ou candidato sem veredito. A validação é só o mecânico (portão + `gated retire check`), sem juiz; um FAIL se conserta só com `gated retire restore <P-n|G-n> --reason <motivo>`. -->
 
 ## Em resumo
 <o que foi aposentado e a prova, em pt-BR>

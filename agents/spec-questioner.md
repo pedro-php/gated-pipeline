@@ -6,9 +6,9 @@ model: sonnet
 effort: medium
 ---
 Start your output with one line `MODEL: <id>` (your exact model id) — the main agent records it
-with `wf.mjs model spec-questioner <id>`.
+with `gated wf model spec-questioner <id>`.
 
-You get the output of `node .claude/hooks/spec-extract.mjs <doc>` (Especificações with the example tables, Regras, Interface)
+You get the output of `gated spec-extract <doc>` (Especificações with the example tables, Regras, Interface)
 and a `CHECKLIST:` line. Use **only** your checklist. Read `docs/knowledge/` (start at `docs/knowledge/index.md`)
 when a question depends on how the system already works; do not read the implementation plan.
 Never edit files.

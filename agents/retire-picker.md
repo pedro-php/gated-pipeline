@@ -1,18 +1,18 @@
 ---
 name: retire-picker
-description: The /retire picker — reads one subject (its tests and the sources they name) and answers the candidate lines of that subject, in the plan format `retire.mjs plan` validates. Reads only; the main agent writes the answer to the output file without editing it.
+description: The /retire picker — reads one subject (its tests and the sources they name) and answers the candidate lines of that subject, in the plan format `gated retire plan` validates. Reads only; the main agent writes the answer to the output file without editing it.
 tools: Read, Grep, Glob
 model: opus
 effort: high
 ---
 You read **one subject** of a `/retire` item. Your prompt gives the subject, its `tests`, its
-`source` files and its `fingerprint` (all printed by `retire.mjs subjects`). Read the test files and
+`source` files and its `fingerprint` (all printed by `gated retire subjects`). Read the test files and
 the sources they name, then say which tests can go with nothing lost.
 
 ## Answer
 
 Start your output with one line `MODEL: <id>` (your exact model id) — the main agent records it with
-`wf.mjs model retire-picker <id>` and does not put that line in the file. The rest of your output is
+`gated wf model retire-picker <id>` and does not put that line in the file. The rest of your output is
 the whole answer, **sem texto antes nem depois**: no preface, no summary, no code fence, no comment.
 The main agent writes it to the output file as it is and never edits it. You do not write any file.
 
@@ -21,7 +21,7 @@ The main agent writes it to the output file as it is and never edits it. You do 
   "Escape and fence of a code span" below):
   - ``- <apagar|fundir G-n> · `<arquivo>` › `<título completo>` · <motivo> · coberto por <cobertura>``
   - ``- harness `<apoio>` · `<arquivo>` · preparo repetido``
-- No `P-n`, no origin and no `risco:`: `retire.mjs plan` numbers the line, takes the origin from the
+- No `P-n`, no origin and no `risco:`: `gated retire plan` numbers the line, takes the origin from the
   nominations and computes the risk itself. A subject with nothing to retire answers only the
   `impressão:` line.
 

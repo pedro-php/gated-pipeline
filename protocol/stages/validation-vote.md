@@ -4,7 +4,7 @@
 |---|---|
 | Mechanic reports non-zero exit (lint/build/typecheck/test/`test:db`/e2e) | **FAIL** immediately, no vote — deterministic beats opinion |
 | Convention grep hit (incl. a new test reading `src/` as text), unjustified weakened test, unjustified surviving mutant, `gate-diff`/`gate-mutate` exit 2 (Stryker failed, tree changed after `round start`, dead run restored, instrumented target, phantom still standing after the `--disableBail` retry) | **FAIL** — mechanical, not debatable |
-| Any `justified` weakened test (a weakening in a file of the unlock history, `destravado: <motivo>`, or a deleted locked test the approved spec removes, `removido pela spec: <motivo>`) | not a FAIL: read every `justified` entry in FACTS and summarize each in the doc's `## Testes enfraquecidos` (file, what changed, why) — `finish` refuses that section empty. A weakening in a file nobody unlocked stays `unjustified` → FAIL: restore the assertion, or route it through `wf.mjs unlock-request` + the `test-owner` |
+| Any `justified` weakened test (a weakening in a file of the unlock history, `destravado: <motivo>`, or a deleted locked test the approved spec removes, `removido pela spec: <motivo>`) | not a FAIL: read every `justified` entry in FACTS and summarize each in the doc's `## Testes enfraquecidos` (file, what changed, why) — `finish` refuses that section empty. A weakening in a file nobody unlocked stays `unjustified` → FAIL: restore the assertion, or route it through `gated wf unlock-request` + the `test-owner` |
 | Any `justified` survivor (a `## Mutantes equivalentes` entry, new or earlier) | add it to the round's refute batch with the `mutator → replacement` FACTS shows: a failing test where the mutant changes observable behavior refutes its equivalence → unjustified → FAIL. No `Refute <id>:` line → not justified yet: the next batched run, then unjustified |
 | `blocker`/`major` without `Repro:` (concrete input/state → concrete wrong output) | downgraded to `minor` |
 | `blocker`/`major` from exactly one lens | refute **mandatory**: add it to the refute batch, to be refuted by a failing test, not by arguing, ignoring any fix already made. No test and no argument breaks the claim → it stands. Refuted → "noted", not blocking. Real but hard to reproduce → `## Riscos não provados` |
@@ -23,8 +23,8 @@ one lens and each `justified` survivor, in round 3 too — into **one batched re
 prompt gives the finding or the mutant, never the lens. The agent answers one line per item, `Refute
 <id>: stands | refuted | real, not reproduced`, with the item's test (a finding: fails on the current
 code; a mutant: fails only with the mutation). Its test lives in a scratch file outside the tree,
-which `wf.mjs cascade refute --test` refuses: copy it into the item's package (next to the module's
-tests, titled as reported), then route every line with `wf.mjs cascade refute <id> <answer> --test
+which `gated wf cascade refute --test` refuses: copy it into the item's package (next to the module's
+tests, titled as reported), then route every line with `gated wf cascade refute <id> <answer> --test
 <copied file> --name <title>` (a mutant also `--mutant <path:line>`). The copy stays only as the
 failing test of a finding that stands (proof `red`); otherwise delete it. The Sonnet settles an item
 only when `cascade refute` prints `"route":"sonnet"`; send to the `validator-depth` batch (`LENS:
@@ -45,7 +45,7 @@ the batch rules handle.
 
 A confirmed finding keeps `CONFIRMED` in its `resultado` also when fixed inside the round: the
 docs-only **G** row is `CONFIRMED — G — corrigido na rodada`. A cell without it reads as unconfirmed
-to `gate-stats.mjs --lens`, and the lens that alone caught it could be folded.
+to `gated gate-stats --lens`, and the lens that alone caught it could be folded.
 
 Dedup by `(file:line, claim)` — the same defect described differently at the same site is one finding,
 agreed by two lenses. Take the **highest** severity any judge assigned to a confirmed finding; never

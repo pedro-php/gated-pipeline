@@ -24,11 +24,11 @@ Deterministic — no skip, no soften, no interpretation.
    `Dimensions.get('window')` is no hit. Report every hit with `file:line`.
 6b. **Source read as text** — an added test line that reads a `src/` file as text (`readFileSync`/
    `readSource` with a `src/` path) → report it; reading `prisma/migrations/**` SQL does not count.
-6c. **Spec rows** — `node .claude/hooks/spec-rows.mjs check`, every round: `spec-rows/<slug>.json` must
+6c. **Spec rows** — `gated spec-rows check`, every round: `spec-rows/<slug>.json` must
    equal what the doc generates (an edited cell, a missing file, a contested row that does not exist).
    A difference is `Spec rows: drift` and a mechanical failure: fix the code, never the JSON.
-6d. **OKF structure** — every round, the `docs/` bundle in structure mode (`node
-   .claude/hooks/okf-check.mjs --root docs --structure`, card `docs/knowledge/okf.md`): frontmatter,
+6d. **OKF structure** — every round, the `docs/` bundle in structure mode (`gated
+   okf-check --root docs --structure`, card `docs/knowledge/okf.md`): frontmatter,
    types, links, personal data. A problem is `OKF (structure): fail — …`, a mechanical failure with no
    vote; a repository without `docs/index.md` is `skipped`. A stale index, a pending stamp and the
-   provisional `description` are left to `wf.mjs finish` (not a finding).
+   provisional `description` are left to `gated wf finish` (not a finding).

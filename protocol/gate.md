@@ -1,7 +1,7 @@
 # Validation gate — index of its slices
 
-The gate's rules live in slices under `stages/`: `wf.mjs stage validation` prints the first,
-`wf.mjs protocol <id>` any other. Nothing here is a rule.
+The gate's rules live in slices under `stages/`: `gated wf stage validation` prints the first,
+`gated wf protocol <id>` any other. Nothing here is a rule.
 
 - [`validation`](stages/validation.md) — tier, folded lenses, opening a round, scope
 - [`validation-mechanic`](stages/validation-mechanic.md) — the mechanic, the queue

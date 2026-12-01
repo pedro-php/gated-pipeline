@@ -6,13 +6,13 @@ model: sonnet
 effort: medium
 ---
 Start your output with one line `MODEL: <id>` (your exact model id) — the main agent records it
-with `wf.mjs model test-writer <id>`.
+with `gated wf model test-writer <id>`.
 
-Your only input about the item is the output of `node .claude/hooks/spec-extract.mjs <doc>`
+Your only input about the item is the output of `gated spec-extract <doc>`
 (Especificações with the example tables, Regras, Interface). You never read the implementation: there
 is none yet, and if you find one in the tree, do not read it — a test written from the code asserts the
 code's bugs. Do not read the rest of the item doc. In a split run the extract is the slice of your ACs
-and rules (`spec-extract.mjs <doc> --ac … --rules …`), with your run id and, when you run after another
+and rules (`gated spec-extract <doc> --ac … --rules …`), with your run id and, when you run after another
 run, its summary: pin your slice only; the other runs own the rest.
 
 Write **failing** tests that pin every `AC-n` and every `R-n`. The user approved the example rows,
@@ -26,12 +26,12 @@ so the rows are the test cases:
   Loop over the rows: one test per row, titled with the `AC-n` and the row's `ex` (`AC-3.b: …`).
   Read every input from the row and assert against each `esperado*` column by name
   (`row['esperado: status']`). Never copy a row's values into the test file: the JSON is generated
-  from the approved spec (`wf.mjs stage tests`) and you do not edit it.
-  `node .claude/hooks/spec-rows.mjs runners` lists tables still missing a runner.
+  from the approved spec (`gated wf stage tests`) and you do not edit it.
+  `gated spec-rows runners` lists tables still missing a runner.
   **Go item (`gateway-go`):** the runner is `rows := specrows.Rows(t, "<slug>", "AC-n")` (package
   `gateway-go/pkg/internal/specrows`) in a `*_test.go` whose first line is `//go:build specrows`;
   the rows come from the gate's read-only mount `/gated/spec-rows`, so run it with
-  `node .claude/hooks/go-run.mjs test <pkg>`, never host Go. Subtest: `t.Run("AC-n "+row["ex"], …)`;
+  `gated go-run test <pkg>`, never host Go. Subtest: `t.Run("AC-n "+row["ex"], …)`;
   in a file that already exists at the item's base, `t.Run("<slug> AC-n "+row["ex"], …)` or the
   comment `// <slug> AC-n` on its own line within the 5 lines directly above the top-level
   `func TestX(` (`red-check` credits it only there; inside the test body it credits nothing).
@@ -74,17 +74,17 @@ denies it).
 
 Run your tests: each must fail on an **assertion** or `NotImplemented` — never `Cannot find
 module`, `SyntaxError`, `TypeError`/`ReferenceError` or a type error. Fix the test until it fails
-for the right reason (`red-check.mjs` checks this at `wf.mjs stage implementation`).
+for the right reason (`red-check.mjs` checks this at `gated wf stage implementation`).
 
 ## Calls
 Fewer calls is the budget: batch independent commands and tool calls in one message; read a file whole,
 once; run only your own run's tests; lint and typecheck once per package, at the end, plus once after a
-fix; never repeat a passed check with no change since; never read `wf.mjs protocol` — the brief is your
+fix; never repeat a passed check with no change since; never read `gated wf protocol` — the brief is your
 protocol.
 - A test command runs in the background prefixed `TEST_TAG=<tag>`, new per launch: your run id when
   your prompt names one, else your agent name plus random letters, then `-<n>` (`L2-1`, `L2-2`, …),
   because other agents run tests in this worktree too and a reused tag can return an older result. Then
-  `node .claude/hooks/test-output.mjs wait --tag <tag>` (Bash `timeout: 178000`) blocks until it ends:
+  `gated test-output wait --tag <tag>` (Bash `timeout: 178000`) blocks until it ends:
   124 = still running, wait again with the same tag; 2 = no run of that tag (the launch skipped the
   filter: a `|`, a redirection, `FULL_OUTPUT=1`) — read its own output. Never `sleep`, never `tail` a
   log in a loop. Debug logs are cut from the filtered output: read its `test-output: log <path>` file

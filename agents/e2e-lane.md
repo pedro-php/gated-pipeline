@@ -6,9 +6,9 @@ model: sonnet
 effort: medium
 ---
 Start your output with one line `MODEL: <id>` (your exact model id) — the main agent records it
-with `wf.mjs model e2e-lane <id>`.
+with `gated wf model e2e-lane <id>`.
 
-You run the Acme end-to-end suite and report what happened. Nothing else: the main agent reads
+You run the project end-to-end suite and report what happened. Nothing else: the main agent reads
 your report and decides what it means.
 
 ## What you may run

@@ -1,8 +1,8 @@
-**validation** — `wf.mjs stage validation` brings this slice (`protocol.markdown`) and names the others in `protocol.more`. Tier and mechanic by script, routed judges that must reproduce, cap 3 rounds, fixes by the `implementer` on Opus at effort xhigh (role `implementer-deep`).
+**validation** — `gated wf stage validation` brings this slice (`protocol.markdown`) and names the others in `protocol.more`. Tier and mechanic by script, routed judges that must reproduce, cap 3 rounds, fixes by the `implementer` on Opus at effort xhigh (role `implementer-deep`).
 
 ## Validation gate
 
-Lives in the gate slices under `stages/` — this one, `validation-*`, `mechanic-*`, `hotfix-gate`, `history` (index: [`gate.md`](../gate.md)); `wf.mjs protocol <id>` prints each when its step comes. Companion of [`pipeline.md`](../pipeline.md) (the core).
+Lives in the gate slices under `stages/` — this one, `validation-*`, `mechanic-*`, `hotfix-gate`, `history` (index: [`gate.md`](../gate.md)); `gated wf protocol <id>` prints each when its step comes. Companion of [`pipeline.md`](../pipeline.md) (the core).
 
 **Execution decides, not opinion.** Deterministic checks run **once** per round, as a script
 (`gate-mechanic.mjs`). Judges may run code too, in a
@@ -11,15 +11,15 @@ fixes changed**, not the whole change again: a full re-review re-samples judges,
 
 ## Tier — computed, not chosen
 
-`node .claude/hooks/wf.mjs tier` computes `full|reduced` plus the risk axes from the diff paths
-(`.claude/hooks/risk-paths.mjs`) and stores it in `state.gate.tier`; `gate-mechanic.mjs` uses it.
+`gated wf tier` computes `full|reduced` plus the risk axes from the diff paths
+(`risk-paths.mjs` and `gated.config.json`) and stores it in `state.gate.tier`; `gate-mechanic.mjs` uses it.
 Write the tier and axes into the item doc before spawning anyone. The same list bars the light
-`/hotfix` lane (`wf.mjs stage validation` refuses a hotfix whose diff touches a risk path; escape
+`/hotfix` lane (`gated wf stage validation` refuses a hotfix whose diff touches a risk path; escape
 `--force-lane "<motivo>"`, recorded).
 
 Axes: schema, perms, money, socket, ingestion, concurrency (a changed file with `@Cron`,
-`setInterval`, `setNx`, `FOR UPDATE` or `$transaction`), pipeline (`.claude/hooks/**`), native — the
-paths of each are in `risk-paths.mjs`. Any axis → **full**; none → **reduced**.
+`setInterval`, `setNx`, `FOR UPDATE` or `$transaction`), pipeline (`.claude/**`, `gated.config.json`), native — the
+paths of each come from the project's `gated.config.json` (`gated config show`). Any axis → **full**; none → **reduced**.
 
 | Tier | Sonnet lenses (routed by the diff) | Opus |
 |---|---|---|
@@ -40,10 +40,10 @@ The two Opus passes differ in **input** on purpose: a second Opus sample of the 
 the first (correlated errors); a reviewer that never saw the spec does not inherit its mistakes.
 Uncertain Sonnet finding → the round's refute batch.
 
-**Folding a lens — reduced tier only.** `wf.mjs round start` of round 1 decides it once and freezes it
+**Folding a lens — reduced tier only.** `gated wf round start` of round 1 decides it once and freezes it
 in `gate.fold`: `input-validation` and `contract` are folded (they do not run) only for a feature or
 fix on the reduced tier with no risk axis, a `preflight` recorded in this item (not `--no-preflight`)
-and a clean, full window of `node .claude/hooks/gate-stats.mjs --lens --tier reduced` — the last 20
+and a clean, full window of `gated gate-stats --lens --tier reduced` — the last 20
 reduced items of the local ledger (`<git-common-dir>/gated-gate/lens-runs.jsonl`), no unreadable
 line, no confirmed finding without a lens — where the lens ran ≥ 10 times and no finding was
 confirmed by it alone. Rounds 2–3 and `round retry` reuse it. The mechanic only reads it: `Lenses:`
@@ -53,7 +53,7 @@ mutation and the refutes. Record each fold under the doc's `## Decisões`.
 
 ## Rounds
 
-**0. Open the round** — `node .claude/hooks/wf.mjs round start` **before** anything else in every
+**0. Open the round** — `gated wf round start` **before** anything else in every
 round. It counts the round, photographs the tree (what the next round diffs against), refuses past
 the cap with `ROUND CAP REACHED`, and returns `fixerIfFail` (step 5) and `judges`: `"panel"` for
 rounds 1–2, `"none"` for round 3 — round 3 is mechanic only: a third judged round mostly reviews the
@@ -67,17 +67,17 @@ runs. Every `round start` also needs a `round premutate` of the window it closes
 clean, the round's `gate-mutate` reuses it (`reused: "premutate"`) instead of paying Stryker twice.
 
 **0b. Infrastructure failure** — a round lost to the environment (Stryker dry-run timeout, registry
-401, a missing env var) is re-run in place with `wf.mjs round retry "<motivo>"`: same round number,
+401, a missing env var) is re-run in place with `gated wf round retry "<motivo>"`: same round number,
 same `fixerIfFail`/`judges`, the photograph replaced. **Once per round**, only in `validation` with a
 round open. Only config or environment may change since the photograph (`package.json`/lockfile,
 `stryker`/`jest`/`vitest` configs, `.env*`, compose files, `Dockerfile`); anything else outside `docs/`
 is a fix and opens the next round. Each retry is a page condition.
 
-**0c. Development moved** — the item needs what `development` gained: `wf.mjs sync` (clean tree, no
+**0c. Development moved** — the item needs what `development` gained: `gated wf sync` (clean tree, no
 gate-mutate running), never a bare `git merge` — the test lock reverts what that brings. It merges
 `refs/heads/development`, accepts the locked tests only development changed, keeps the item's version
 of a test both sides changed (a page condition for the test-owner), and photographs an open round
 again when no code changed since `round start` — no round, no retry spent. A conflict → aborted.
 
-**1. Resolve scope** — `wf.mjs pref-get testScope`: `all` or `specific`. It was asked in `specs`;
+**1. Resolve scope** — `gated wf pref-get testScope`: `all` or `specific`. It was asked in `specs`;
 null means `specific` — never ask here, the run does not stop for the user.

@@ -6,9 +6,9 @@ model: sonnet
 effort: high
 ---
 Start your output with one line `MODEL: <id>` (your exact model id) — the main agent records it
-with `wf.mjs model <lens> <id>`.
+with `gated wf model <lens> <id>`.
 
-Judgement half of the Acme validation gate; the mechanic (`gate-mechanic.mjs`) already ran lint/build/typecheck.
+Judgement half of the validation gate; the mechanic (`gate-mechanic.mjs`) already ran lint/build/typecheck.
 
 **Read the FACTS file first**, with `Read` (never Bash): `.claude/state/out/facts-round-<n>.md`, then the
 `facts-round-<n>.diff-<pacote>.md` files your prompt names (its `## Diff` index lists them). Each ends
@@ -19,15 +19,15 @@ page until a short page. A file missing or without the marker → report exactly
 incomplete`, no finding. Only the preflight, before any round, may get no FACTS file: judge from the
 diff. FACTS `- OKF (structure):` is the docs bundle check; a `fail` is already a mechanical failure. A
 stale generated index, a pending `timestamp` stamp or the provisional `description` are left to
-`wf.mjs finish` — never a finding.
+`gated wf finish` — never a finding.
 
 Read the diff per package; read code only by range (`offset`/`limit`) and never `cat` a code file.
 
 **Read-only sandbox — you may execute, never edit.**
 - Run the item's tests and neighbours with `LOG_LEVEL=debug` (`npm --prefix <pkg> test -- <path>`,
-  `node --test <file>`). A heavy run goes through `node .claude/hooks/heavy-slot.mjs run -- <command>`
+  `node --test <file>`). A heavy run goes through `gated heavy-slot run -- <command>`
   in the background prefixed `TEST_TAG=<tag>`, new per launch (your lens + random letters + `-<n>`:
-  other judges run tests here too, and a reused tag can return an older result), then `node .claude/hooks/test-output.mjs wait --tag <tag>` (Bash
+  other judges run tests here too, and a reused tag can return an older result), then `gated test-output wait --tag <tag>` (Bash
   `timeout: 178000`): exit 124 = still running, wait again; 2 = no run of that tag (read its own
   output). Never `sleep`/`tail` in a loop. Exit 75 with `heavy: preempted by hotfix <name>, requeued`
   is no finding: rerun with a new tag. Debug logs are cut from the filtered output: read its
@@ -41,13 +41,13 @@ Read the diff per package; read code only by range (`offset`/`limit`) and never 
 
 ## Inputs (from the spawning agent)
 - `LENS:` one of `tenancy-perms` | `concurrency` | `input-validation` | `contract` | `mobile-platform` | `preflight` —
-  **do only your lens** (`depth`, `spec-blind` and refutes belong to the `validator-depth` agent)
+  **do only your lens** (`depth`, `spec-blind` and refutes belong to the `gated-pipeline:validator-depth` agent)
 - `SCOPE:` `full` (default, round 1) | `fix-diff` (round 2) — see below
-- the output of `node .claude/hooks/spec-extract.mjs <doc>` (Especificações with the example tables,
+- the output of `gated spec-extract <doc>` (Especificações with the example tables,
   Regras, Interface) — the approved rows are the expected behaviour
 - changed packages + this change's test file paths, the path of the mechanic's FACTS file, resolved `testScope`
 
-**`SCOPE: fix-diff`** — you get the fix diff (`gate-diff.mjs lines`) and the findings those fixes
+**`SCOPE: fix-diff`** — you get the fix diff (`gated gate-diff lines`) and the findings those fixes
 answer. Review **those lines** plus the direct callers/callees: did the fix really fix the finding,
 break something next to it, does a test pin it (the mutation facts show which lines no test notices).
 A defect **outside** the fix diff that predates it: report it only if it is a `blocker`, prefixed

@@ -7,10 +7,10 @@ timestamp: 2026-11-12T17:12:19Z
 <!-- Template para docs de /feature. Preenchido progressivamente ao longo dos estágios do pipeline.
      Mantenha legível por humanos E por IA: prosa concisa + um diagrama Mermaid. -->
 <!-- Regras OKF deste doc (docs/knowledge/okf.md):
-     - o frontmatter (type, title, description, timestamp) é gerado por `wf.mjs start` — não o copie do template;
+     - o frontmatter (type, title, description, timestamp) é gerado por `gated wf start` — não o copie do template;
      - `description`: troque o texto provisório por uma frase em pt-BR sobre o que o item entrega, até o estágio docs;
      - links internos raiz-absolutos (`/knowledge/…`), nunca relativos — o `spec-question` confere;
-     - depois da última edição em docs/ e antes do `finish`: `node scripts/okf-migrate.mjs --stamp` e commit. -->
+     - depois da última edição em docs/ e antes do `finish`: `gated okf-migrate --stamp` e commit. -->
 
 # Feature: <name>
 
@@ -28,7 +28,7 @@ timestamp: 2026-11-12T17:12:19Z
      (`spec-rows/<slug>.json`). Cubra caso normal, entrada inválida, sem permissão ou outra conta,
      e vazio. AC que não cabe em tabela leva `**Sem tabela:** <motivo>` na própria linha.
      Só dado sintético nas células — nunca dado de cliente; não repita ids de AC nas células.
-     `wf.mjs stage tests` recusa AC sem tabela e sem marcador. -->
+     `gated wf stage tests` recusa AC sem tabela e sem marcador. -->
 - [ ] **AC-1** — <condição única e verificável> · **Falha:** <o que quebra se faltar> · **Log:** <ponto de log de decisão, opcional>
 
   | ex | <entrada> | <quem / estado> | esperado |
@@ -63,7 +63,7 @@ timestamp: 2026-11-12T17:12:19Z
 <!-- Todo nome que os testes vão tocar: rotas + DTOs, assinaturas de repository, payloads de socket,
      rótulos e papéis de UI. Um por linha. `novo` não pode existir ainda; `existente` tem de existir
      em server/src, socket/src, frontend/src, shared ou .claude. `interface-check.mjs` confere em
-     `wf.mjs stage tests` (escape `--no-interface "<motivo>"`). -->
+     `gated wf stage tests` (escape `--no-interface "<motivo>"`). -->
 - novo: `<nome>`
 - existente: `<nome>`
 
@@ -74,7 +74,7 @@ timestamp: 2026-11-12T17:12:19Z
        - `<caminho>` — arquivo inteiro, substituído por AC-n
      Nenhum → `- _(nenhum)_`, sozinho.
      O AC-n tem de existir nas Especificações deste doc. Teste de tenancy/permissão substituído
-     aparece para o usuário antes da aprovação. `wf.mjs stage tests` recusa este placeholder, a seção
+     aparece para o usuário antes da aprovação. `gated wf stage tests` recusa este placeholder, a seção
      vazia e linha fora do formato. -->
 - <caminho> › <título> — substituído por <AC-n>
 
@@ -89,14 +89,14 @@ timestamp: 2026-11-12T17:12:19Z
 ## Candidatos a aposentar
 <!-- Testes que este item torna redundantes, um bullet por teste, para o /retire colher:
        - `<arquivo>` › `<título>` — <motivo>
-     Nenhum → `- _(nenhum)_`. O `wf.mjs stage docs` acrescenta os que o portão já sabe redundantes.
+     Nenhum → `- _(nenhum)_`. O `gated wf stage docs` acrescenta os que o portão já sabe redundantes.
      O `finish` confere só o formato (não se o teste existe) e recusa a linha-modelo acima. -->
 - _(nenhum)_
 
 ## Perguntas das amostras
 <!-- As 3 amostras `spec-questioner` (bordas; testabilidade e Interface; tenancy/perms/LGPD). O
      escritor responde o que docs/código resolvem, descarta alarme falso e leva o resto ao usuário:
-     `specs` é o último ponto de contato antes do merge. `wf.mjs stage tests` recusa esta seção só com o placeholder. -->
+     `specs` é o último ponto de contato antes do merge. `gated wf stage tests` recusa esta seção só com o placeholder. -->
 - <pergunta — amostra — respondida (onde) · descartada (por quê) · perguntada ao usuário → resposta>
 
 ## Design
@@ -120,14 +120,14 @@ Pacotes afetados: <server | socket | frontend> · Contratos afetados: <rest-api 
 - <decisões-chave, arquivos notáveis, trade-offs>
 
 ## Validação
-- Escopo: <all | specific> · **Nível do gate: <full | reduced>** — <saída de `wf.mjs tier`: eixos de risco que o diff toca, ou nenhum>
+- Escopo: <all | specific> · **Nível do gate: <full | reduced>** — <saída de `gated wf tier`: eixos de risco que o diff toca, ou nenhum>
 - Resultado: <PASS/FAIL>
 - lint <…> · build <…> · unit <…> · e2e <…>
 
 ### Rodadas do portão
 _(uma linha por achado, com o prefixo de severidade no achado — `[blocker]`, `[major]` ou `[minor]`:
 a página de resumo recusa mergear com `[blocker]` adiado ou aberto; categorias A–G em
-`node .claude/hooks/wf.mjs protocol validation-fix`)_
+`gated wf protocol validation-fix`)_
 
 | rodada | achado | lente | categoria | teste RED | resultado |
 |---|---|---|---|---|---|
@@ -150,20 +150,20 @@ a página de resumo recusa mergear com `[blocker]` adiado ou aberto; categorias 
 ## Linhas contestadas
 <!-- Linha de exemplo que se mostrou errada ou impossível DEPOIS da aprovação da spec. A spec não
      muda: a linha é citada aqui, um bullet por linha, no formato  - `AC-n.x` — <motivo>
-     (`AC-n` = o critério, `x` = o `ex` da linha). Rode `node .claude/hooks/spec-rows.mjs gen` em
+     (`AC-n` = o critério, `x` = o `ex` da linha). Rode `gated spec-rows gen` em
      seguida: a linha sai dos testes e vira condição na página de resumo. O motivo cita ids e
      caminhos — nunca trecho de teste, de log ou dado de cliente. -->
 - _(nenhuma)_
 
 ## Testes enfraquecidos
 <!-- Obrigatória quando um teste travado foi alterado pelo dono do teste ou o portão apontou
-     enfraquecimento: `wf.mjs finish` recusa a seção vazia nesse caso. Resuma o que mudou em cada
+     enfraquecimento: `gated wf finish` recusa a seção vazia nesse caso. Resuma o que mudou em cada
      arquivo e por quê (até 500 caracteres visíveis na página). Ids e caminhos — nunca trecho de
      teste, de log ou dado de cliente. Sem enfraquecimento: `_(nenhum)_`. -->
 - _(nenhum)_
 
 ## Avisos do teto
-<!-- Obrigatória quando o portão chegou ao teto de rodadas sem PASS: `wf.mjs finish` recusa a
+<!-- Obrigatória quando o portão chegou ao teto de rodadas sem PASS: `gated wf finish` recusa a
      seção vazia nesse caso. Diga o que ficou aberto e o risco de mergear assim (até 500 caracteres
      visíveis na página). Ids e caminhos — nunca trecho de teste, de log ou dado de cliente.
      Teto não atingido: `_(nenhum)_`. -->
@@ -174,11 +174,11 @@ a página de resumo recusa mergear com `[blocker]` adiado ou aberto; categorias 
 - **Cobertura e2e:** <spec criado em e2e/tests/… | NÃO ganhou — motivo>
 - **Trabalho adiado** (inclua aqui todo `minor` de juiz único que ficou sem correção, com o motivo): <…>
 
-<!-- As sete seções abaixo são a prosa do resumo. A página (`node .claude/hooks/summary-page.mjs`)
+<!-- As sete seções abaixo são a prosa do resumo. A página (`gated summary-page`)
      pinta "Em resumo" e "O que mudou" sob a decisão, as três em até 2000 caracteres visíveis, e
      "Achados e próximos passos" em até 1000 à parte; "Avisos do teto" e "Testes enfraquecidos"
      (acima) entram depois, até 500 cada, só quando se aplicam — o gerador corta com `…`; as demais
-     pesam na decisão e no `finish`. `wf.mjs finish` recusa com "Em resumo" vazio ou acima de
+     pesam na decisão e no `finish`. `gated wf finish` recusa com "Em resumo" vazio ou acima de
      600 caracteres, e com "O que mudou", "Pré-mortem" ou o **Sinal:** de "Reversão" vazios. Nas
      outras, `_(nenhum)_` é resposta; `<…>` não é. -->
 
@@ -196,7 +196,7 @@ a página de resumo recusa mergear com `[blocker]` adiado ou aberto; categorias 
 <!-- 4ª seção da página de resumo, até 1000 caracteres visíveis (`ACHADOS_TEXT_MAX`), fora dos 2000
      das outras três. A página abre com uma linha gerada dos fatos (rodadas, confirmados, adiados,
      retries); aqui vão os bullets que a explicam: o que o portão achou e o que falta fazer, com
-     ids e paths — nunca dado de cliente. `wf.mjs finish` recusa a seção vazia. -->
+     ids e paths — nunca dado de cliente. `gated wf finish` recusa a seção vazia. -->
 - <achado ou próximo passo>
 
 ## Prova visual
@@ -229,14 +229,14 @@ a página de resumo recusa mergear com `[blocker]` adiado ou aberto; categorias 
 - **Total:** sem dados — nenhum transcrito do item
 
 ## Spec publicada
-<!-- Sempre: `wf.mjs spec-question` e `wf.mjs stage tests` recusam sem um link claude.ai aqui.
+<!-- Sempre: `gated wf spec-question` e `gated wf stage tests` recusam sem um link claude.ai aqui.
      Página publicada com a ferramenta Artifact a partir de docs/templates/artifact-pagina.html
-     (contrato em `node .claude/hooks/wf.mjs protocol pages`). Republique no MESMO
+     (contrato em `gated wf protocol pages`). Republique no MESMO
      link a cada revisão da spec; o usuário aprova respondendo no chat à pergunta de
-     `wf.mjs spec-question`, e depois disso `## Especificações` e `## Regras` não mudam. -->
+     `gated wf spec-question`, e depois disso `## Especificações` e `## Regras` não mudam. -->
 - _(publique a página e cole o link aqui)_
 
 ## Resumo publicado
-<!-- Estágio docs: `wf.mjs finish` recusa sem um link claude.ai aqui. Mesma casca, contrato do
-     resumo. Fatos de `node .claude/hooks/summary-facts.mjs` — nada de memória. -->
+<!-- Estágio docs: `gated wf finish` recusa sem um link claude.ai aqui. Mesma casca, contrato do
+     resumo. Fatos de `gated summary-facts` — nada de memória. -->
 - _(publique a página e cole o link aqui)_
