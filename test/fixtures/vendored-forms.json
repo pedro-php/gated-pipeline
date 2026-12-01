@@ -1,0 +1,438 @@
+{
+ "$comment": "Tool references of the shipped md as the source repository wrote them (vendored), in order — generated from e96eb5d. scripts/run-tests.mjs renders the md back to that form for the suite.",
+ "files": {
+  "agents/e2e-lane.md": [
+   "wf:short"
+  ],
+  "agents/implementer.md": [
+   "wf:short",
+   "wf:short",
+   "spec-extract:long",
+   "spec-extract:short",
+   "okf-check:long",
+   "wf:short",
+   "heavy-slot:long",
+   "test-output:long"
+  ],
+  "agents/mutant-writer.md": [
+   "llm-mutants:short",
+   "llm-mutants:short",
+   "llm-mutants:short"
+  ],
+  "agents/pipeline-stage.md": [
+   "wf:short",
+   "wf:long",
+   "wf:long",
+   "test-output:long",
+   "test-output:long",
+   "wf:short",
+   "wf:short",
+   "wf:short"
+  ],
+  "agents/retire-picker.md": [
+   "retire:short",
+   "retire:short",
+   "wf:short",
+   "retire:short"
+  ],
+  "agents/spec-questioner.md": [
+   "wf:short",
+   "spec-extract:long"
+  ],
+  "agents/spec-writer.md": [
+   "wf:short",
+   "wf:long",
+   "wf:short",
+   "wf:short",
+   "wf:short",
+   "wf:short"
+  ],
+  "agents/test-owner.md": [
+   "wf:short",
+   "wf:long",
+   "spec-extract:long"
+  ],
+  "agents/test-writer.md": [
+   "wf:short",
+   "spec-extract:long",
+   "spec-extract:short",
+   "wf:short",
+   "spec-rows:long",
+   "go-run:long",
+   "wf:short",
+   "wf:short",
+   "test-output:long"
+  ],
+  "agents/validator-depth.md": [
+   "wf:short",
+   "spec-extract:long",
+   "gate-diff:short"
+  ],
+  "agents/validator-judge.md": [
+   "wf:short",
+   "wf:short",
+   "heavy-slot:long",
+   "test-output:long",
+   "spec-extract:long",
+   "gate-diff:short"
+  ],
+  "agents/validator-refute.md": [
+   "wf:short",
+   "wf:short",
+   "test-output:long",
+   "wf:short"
+  ],
+  "protocol/gate.md": [
+   "wf:short",
+   "wf:short"
+  ],
+  "protocol/pipeline.md": [
+   "wf:short",
+   "wf:short",
+   "wf:long",
+   "wf:long",
+   "wf:long",
+   "wf:long",
+   "wf:long",
+   "wf:long",
+   "wf:long",
+   "wf:long",
+   "wf:long",
+   "wf:long",
+   "wf:long",
+   "wf:long",
+   "wf:long",
+   "wf:long",
+   "wf:long",
+   "wf:long",
+   "wf:long",
+   "wf:long",
+   "wf:long",
+   "wf:long",
+   "wf:long",
+   "wf:long",
+   "wf:long",
+   "wf:long",
+   "wf:short",
+   "wf:short",
+   "wf:short",
+   "heavy-slot:short",
+   "wf:short",
+   "wf:short",
+   "wf:short",
+   "wf:short",
+   "wf:short"
+  ],
+  "protocol/stages/agents.md": [
+   "spec-extract:long",
+   "wf:short",
+   "wf:long",
+   "wf:short",
+   "wf:short",
+   "wf:short"
+  ],
+  "protocol/stages/docs.md": [
+   "wf:short",
+   "okf-migrate:short",
+   "okf-migrate:okf",
+   "wf:short",
+   "wf:short",
+   "wf:short"
+  ],
+  "protocol/stages/history.md": [
+   "wf:short"
+  ],
+  "protocol/stages/implementation.md": [
+   "spec-extract:short",
+   "wf:long:wrapped",
+   "wf:short",
+   "spec-rows:long",
+   "wf:short",
+   "wf:short",
+   "wf:long",
+   "gate-mutate:long"
+  ],
+  "protocol/stages/mechanic-checklist.md": [
+   "gate-mechanic:long",
+   "packages:path"
+  ],
+  "protocol/stages/mechanic-conventions.md": [
+   "spec-rows:long",
+   "okf-check:long:wrapped",
+   "wf:short"
+  ],
+  "protocol/stages/mechanic-facts.md": [
+   "gate-diff:short",
+   "gate-diff:short",
+   "wf:short",
+   "wf:short"
+  ],
+  "protocol/stages/mechanic-integrity.md": [
+   "gate-diff:long",
+   "gate-mutate:long",
+   "stryker-gate-options:path",
+   "llm-mutants:short",
+   "llm-mutants:long",
+   "llm-mutants:short",
+   "llm-mutants:short",
+   "wf:short"
+  ],
+  "protocol/stages/merge.md": [
+   "wf:short",
+   "merge-approved:long",
+   "wf:short",
+   "okf-migrate:okf",
+   "wf:short"
+  ],
+  "protocol/stages/pages.md": [
+   "summary-facts:long",
+   "summary-page:long",
+   "wf:short",
+   "wf:short",
+   "summary-page:short",
+   "wf:short",
+   "wf:short",
+   "wf:short"
+  ],
+  "protocol/stages/specs.md": [
+   "wf:short",
+   "wf:short",
+   "wf:short",
+   "wf:short",
+   "spec-rows:short",
+   "wf:short"
+  ],
+  "protocol/stages/tests.md": [
+   "wf:long",
+   "spec-extract:long",
+   "test-output:short",
+   "wf:short",
+   "wf:short",
+   "spec-rows:short",
+   "spec-rows:short"
+  ],
+  "protocol/stages/validation-fix.md": [
+   "wf:short",
+   "wf:short",
+   "wf:short",
+   "wf:short",
+   "wf:short",
+   "wf:short",
+   "wf:short",
+   "gate-stats:long"
+  ],
+  "protocol/stages/validation-judges.md": [
+   "spec-extract:long",
+   "wf:short",
+   "gate-diff:long",
+   "gate-diff:short",
+   "wf:short",
+   "wf:short",
+   "wf:short",
+   "wf:short"
+  ],
+  "protocol/stages/validation-mechanic.md": [
+   "gate-mechanic:long",
+   "gate-mechanic:long",
+   "wf:long",
+   "wf:long:wrapped",
+   "test-output:short",
+   "wf:short",
+   "heavy-slot:short",
+   "test-output:long",
+   "wf:short",
+   "heavy-slot:short",
+   "heavy-slot:long:wrapped",
+   "wf:short",
+   "heavy-slot:short",
+   "wf:long",
+   "heavy-slot:path",
+   "heavy-slot:long",
+   "heavy-slot:short",
+   "heavy-slot:long:wrapped"
+  ],
+  "protocol/stages/validation-proof.md": [
+   "backwards-proof:long",
+   "gate-diff:short",
+   "gate-diff:short"
+  ],
+  "protocol/stages/validation-vote.md": [
+   "wf:short",
+   "wf:short",
+   "wf:short",
+   "gate-stats:short"
+  ],
+  "protocol/stages/validation.md": [
+   "wf:short",
+   "wf:short",
+   "wf:long",
+   "risk-paths:path",
+   "wf:short",
+   "wf:short",
+   "gate-stats:long",
+   "wf:long",
+   "wf:short",
+   "wf:short",
+   "wf:short"
+  ],
+  "skills/feature/SKILL.md": [
+   "wf:long",
+   "wf:short",
+   "wf:short",
+   "wf:short",
+   "wf:short",
+   "wf:short",
+   "wf:short",
+   "wf:long",
+   "wf:long",
+   "wf:short",
+   "wf:short",
+   "wf:short",
+   "wf:short",
+   "wf:short",
+   "wf:short",
+   "spec-rows:short",
+   "wf:short",
+   "wf:short",
+   "wf:short",
+   "wf:short",
+   "okf-migrate:okf",
+   "wf:short",
+   "wf:short",
+   "summary-facts:long",
+   "wf:short"
+  ],
+  "skills/fix/SKILL.md": [
+   "wf:long",
+   "wf:short",
+   "wf:short",
+   "wf:short",
+   "wf:short",
+   "wf:short",
+   "wf:short",
+   "wf:long",
+   "wf:long",
+   "wf:short",
+   "wf:short",
+   "wf:short",
+   "wf:short",
+   "wf:short",
+   "wf:short",
+   "okf-migrate:okf",
+   "summary-page:long",
+   "wf:short",
+   "wf:short",
+   "wf:short",
+   "wf:short",
+   "summary-facts:long"
+  ],
+  "skills/heavy-config/SKILL.md": [
+   "heavy-slot:long",
+   "heavy-slot:long",
+   "heavy-slot:long"
+  ],
+  "skills/hotfix/SKILL.md": [
+   "wf:short",
+   "wf:short",
+   "wf:short",
+   "risk-paths:path",
+   "wf:short",
+   "wf:short",
+   "wf:short",
+   "wf:long",
+   "wf:long",
+   "wf:short",
+   "wf:short",
+   "wf:short",
+   "wf:short",
+   "wf:short",
+   "okf-migrate:okf",
+   "summary-page:long",
+   "wf:short",
+   "wf:short",
+   "wf:short",
+   "wf:short",
+   "wf:short"
+  ],
+  "skills/retire/SKILL.md": [
+   "wf:long",
+   "wf:short",
+   "wf:short",
+   "wf:long",
+   "retire:long",
+   "retire:long",
+   "wf:short",
+   "retire:long",
+   "wf:short",
+   "wf:short",
+   "retire:short",
+   "retire:short",
+   "wf:short",
+   "retire:short",
+   "retire:short",
+   "retire:short",
+   "retire:short",
+   "retire:short",
+   "retire:short",
+   "wf:short"
+  ],
+  "templates/feature.md": [
+   "wf:short",
+   "okf-migrate:okf",
+   "wf:short",
+   "wf:short",
+   "wf:short",
+   "wf:short",
+   "wf:short",
+   "wf:short",
+   "wf:long",
+   "spec-rows:long",
+   "wf:short",
+   "wf:short",
+   "summary-page:long",
+   "wf:short",
+   "wf:short",
+   "wf:short",
+   "wf:short",
+   "wf:long",
+   "wf:short",
+   "wf:short",
+   "summary-facts:long"
+  ],
+  "templates/fix.md": [
+   "wf:short",
+   "okf-migrate:okf",
+   "wf:short",
+   "wf:short",
+   "wf:short",
+   "wf:short",
+   "wf:short",
+   "wf:long",
+   "spec-rows:long",
+   "wf:short",
+   "wf:short",
+   "wf:short",
+   "wf:short",
+   "wf:short",
+   "wf:short",
+   "wf:short"
+  ],
+  "templates/hotfix.md": [
+   "wf:short",
+   "okf-migrate:okf",
+   "wf:short",
+   "wf:short",
+   "wf:short",
+   "wf:short"
+  ],
+  "templates/retire.md": [
+   "wf:short",
+   "retire:short",
+   "retire:short",
+   "retire:short",
+   "retire:short",
+   "retire:short",
+   "retire:short"
+  ]
+ }
+}

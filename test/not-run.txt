@@ -1,0 +1,473 @@
+# Tests of the imported suite that scripts/run-tests.mjs does not run.
+# A line is a test file, or `<file> :: <test name>`. GATED_RUN_ALL=1 runs the named tests anyway.
+
+# Test files that cannot load outside the source repository (they read its CLAUDE.md,
+# docs/knowledge or server/ when loaded).
+gate-followups-preflight.test.mjs
+gate-protocol.test.mjs
+heavy-e2e-docs.test.mjs
+heavy-swc-docs.test.mjs
+mobile-package-surfaces.test.mjs
+
+# Tests that check the source repository's own content: its docs (CLAUDE.md, docs/knowledge,
+# docs/features, docs/reports), its apps (server/, frontend/, mobile/, landing/,
+# packages/contracts) with their installed Stryker/Jest, its .claude/test-harness.json,
+# its .gitignore and its git history — or that run such tests as children.
+agent-effort-reduce.test.mjs :: AC-6.c: `docs/knowledge/pipeline.md` — contém `implementer-deep`; nenhuma linha reprovada pela regra acima
+agent-turn-pool-regate.test.mjs :: AC-1: pl-docs.test.mjs exits 0 with an oversized MEMORY.md (NÃO pushado, no entregues.md) under HOME
+auto-protocol.test.mjs :: AC-49: CLAUDE.md names no removed command — /approve, /unlock, spec-mutant, --no-spec-page, pause mode
+auto-protocol.test.mjs :: AC-49: docs/knowledge/pipeline.md names no removed command — /approve, /unlock, spec-mutant, --no-spec-page, pause mode
+auto-protocol.test.mjs :: AC-49: the protocol asks for many questions in specs, because it is the last point of contact with the user
+auto-protocol.test.mjs :: AC-49: the protocol hands a stuck run to wf.mjs bail
+auto-protocol.test.mjs :: AC-49: the protocol says /hotfix is exempt from the specs stage
+auto-protocol.test.mjs :: AC-49: the protocol says the merge is approved by the question of wf.mjs merge-question
+auto-protocol.test.mjs :: AC-49: the protocol says the spec is always published and approved by a question built by wf.mjs spec-question
+auto-settings.test.mjs :: AC-55: every hook module is registered in settings.json, imported by another hook, or named in a skill, an agent or CLAUDE.md
+branch-first-mainline-docs.test.mjs :: AC-7: the pipeline card (docs/knowledge/pipeline.md) names mainline-question and EnterWorktree
+cascade-docs.test.mjs :: cascata-modelo-barato-primeiro AC-10 f CLAUDE.md: a FAIL goes to the implementer first, then to the implementer on Opus xhigh (role implementer-deep)
+gate-conv-v2-protocol.test.mjs :: gate-conv-v2 AC-16: CLAUDE.md and both pipeline cards name the Achados e próximos passos section
+gate-followups-memory.test.mjs :: AC-5.a: MEMORY.md 9000 bytes → pl-docs.test.mjs exit 0
+gate-followups-memory.test.mjs :: AC-5.b: MEMORY.md 8192 bytes → pl-docs.test.mjs exit 0
+gate-followups-memory.test.mjs :: AC-5.c: MEMORY.md 8193 bytes → pl-docs.test.mjs exit 0
+gate-followups-memory.test.mjs :: AC-5.d: MEMORY.md 100 bytes contendo `NÃO pushado` → pl-docs.test.mjs exit 0
+gate-followups-memory.test.mjs :: AC-5.e: MEMORY.md 100 bytes, sem `entregues.md` na mesma pasta → pl-docs.test.mjs exit 0
+gate-followups-memory.test.mjs :: AC-5.f: MEMORY.md ausente → pl-docs.test.mjs exit 0
+gate-followups-protocol.test.mjs :: AC-14.f: `docs/knowledge/conventions-server.md` contém `container descartável` · não contém `Um schema por worker`
+gate-followups-testdb-tail.test.mjs :: AC-2: the container image is the postgres service image of the repository docker-compose.yaml
+gate-mechanic-usuario-css.test.mjs :: AC-1.n: planCommands frontend test command (esperado: comando de teste do frontend)
+gate-mutate-env-child.test.mjs :: premutate-server-rapido AC-1.a: GATE_MUTATE_STATIC `ignore` in server gives ignoreStatic `true`
+gate-mutate-env-child.test.mjs :: premutate-server-rapido AC-1.b: GATE_MUTATE_STATIC `ignore` in socket gives ignoreStatic `true`
+gate-mutate-env-child.test.mjs :: premutate-server-rapido AC-1.c: GATE_MUTATE_STATIC `ignore` in frontend gives ignoreStatic `true`
+gate-mutate-env-child.test.mjs :: premutate-server-rapido AC-1.d: GATE_MUTATE_STATIC `ignore` in mobile gives ignoreStatic `true`
+gate-mutate-env-child.test.mjs :: premutate-server-rapido AC-1.e: GATE_MUTATE_STATIC `ignore` in landing gives ignoreStatic `true`
+gate-mutate-env-child.test.mjs :: premutate-server-rapido AC-1.f: GATE_MUTATE_STATIC `ignore` in packages/contracts gives ignoreStatic `true`
+gate-mutate-env-child.test.mjs :: premutate-server-rapido AC-1.g: GATE_MUTATE_STATIC `1` in server gives ignoreStatic `false`
+gate-mutate-env-child.test.mjs :: premutate-server-rapido AC-1.h: GATE_MUTATE_STATIC `IGNORE` in frontend gives ignoreStatic `false`
+gate-mutate-env-child.test.mjs :: premutate-server-rapido AC-1.i: GATE_MUTATE_STATIC ausente in server gives ignoreStatic `false`
+gate-mutate-env-child.test.mjs :: premutate-server-rapido AC-1.j: GATE_MUTATE_STATIC `""` in packages/contracts gives ignoreStatic `false`
+gate-mutate-reuse-t1-versions.test.mjs :: AC-1.a: `server` — package.json and package-lock.json pin Stryker
+gate-mutate-reuse-t1-versions.test.mjs :: AC-1.b: `socket` — package.json and package-lock.json pin Stryker
+gate-mutate-reuse-t1-versions.test.mjs :: AC-1.c: `frontend` — package.json and package-lock.json pin Stryker
+gate-mutate-reuse-t1-versions.test.mjs :: AC-1.d: `mobile` — package.json and package-lock.json pin Stryker
+gate-mutate-reuse-t1-versions.test.mjs :: AC-1.e: `landing` — package.json and package-lock.json pin Stryker
+gate-mutate-reuse-t1-versions.test.mjs :: AC-1.f: `packages/contracts` — package.json and package-lock.json pin Stryker
+gate-mutate-reuse-t1-versions.test.mjs :: AC-1.g: qualquer dos seis — package.json and package-lock.json pin Stryker
+gate-mutate-reuse-t6-protocol.test.mjs :: AC-21.e: `docs/knowledge/pipeline.md` says the new rule
+gate-mutate-static-protocol.test.mjs :: premutate-server-rapido AC-17.d: `docs/knowledge/pipeline.md` says the 3 passes, the progress and the lock
+gate-mutate.test.mjs :: gate-rodadas AC-11: Stryker is pinned in every package with the right runner and config
+guard-long-wait.test.mjs :: stage-wait-under-180s AC-3.e: `docs/knowledge/pipeline.md`
+heavy-docs.test.mjs :: AC-50: pipeline.md has "Fila de passos pesados" — per-machine queue in heavy-slot.mjs, hotfix first, config only by the user, oom_score_adj, status/run, never kill another worktree's step; card has Mermaid; slot limit 2 and FIFO in the protocol; index.md links it
+heavy-docs.test.mjs :: AC-51: the section recommends CLAUDE_CODE_DISABLE_BG_SHELL_PRESSURE_REAP=1, why (reaper of 28/09, instrumented tree, scope + oom_score_adj now), and that it only counts at session start
+heavy-preempt-docs.test.mjs :: AC-19 (re-pinned, pipeline-essencial AC-7): the card queue section — hotfix first, only an incident past the grace preempts (exit 75, no round spent), grace from the machine config via /heavy-config, never kill another worktree step
+heavy-stryker-config.test.mjs :: AC-31: the three configs export maxTestRunnerReuse: 25
+heavy-stryker-config.test.mjs :: AC-32: testRunnerNodeArgs caps the heap at 1536 MB per runner; socket keeps --experimental-vm-modules first
+heavy-stryker-config.test.mjs :: AC-33: concurrency is GATE_MUTATE_CONCURRENCY when it is an integer from 1 up to the configured value, else 4
+heavy-stryker-config.test.mjs :: AC-36: GATE_MUTATE_FILES absent, empty or [] — disableTypeChecks is false
+heavy-stryker-config.test.mjs :: AC-51: GATE_MUTATE_CONCURRENCY above the default never raises the Stryker concurrency
+heavy-stryker-config.test.mjs :: AC-52 AC-51: an invalid mutateConcurrency in the file (out of 1–16, not an integer, a string) leaves the default 4
+heavy-stryker-config.test.mjs :: AC-52 AC-51: over the config file, GATE_MUTATE_CONCURRENCY only tightens — below the file wins, above is ignored
+heavy-stryker-config.test.mjs :: AC-52: the three Stryker configs take their concurrency from mutateConcurrency of the heavy-queue config file
+heavy-swc-config.test.mjs :: AC-54: server/package.json jest.transform has exactly the ^.+\.(t|j)s$ key, deep-equal to SERVER_SWC
+heavy-swc-config.test.mjs :: AC-55: server/test/jest-e2e.json and server/test/db/jest.db.config.json use SERVER_SWC under the one ^.+\.(t|j)s$ key
+heavy-swc-config.test.mjs :: AC-56: ts-jest is gone from both packages — manifests, lockfile roots, every lockfile key — and no lockfile package is an orphan
+heavy-swc-config.test.mjs :: AC-57: socket/jest.config.js — no preset, SOCKET_SWC transform, ESM settings kept; the test script is unchanged
+heavy-swc-config.test.mjs :: AC-58: @swc/core 1.16.2 and @swc/jest 0.2.39 pinned exactly in both manifests and lockfiles, dev-only
+heavy-swc-config.test.mjs :: AC-59: both lockfiles carry the linux-x64 gnu and musl @swc/core 1.16.2 binaries, optional, x64/linux
+hooks-suite-env.test.mjs :: AC-1.a: heavy-docs.test.mjs with FULL_OUTPUT=ausente passes
+hooks-suite-env.test.mjs :: AC-1.i: heavy-docs.test.mjs with FULL_OUTPUT=1 passes
+hooks-suite-env.test.mjs :: hooks-tests-vermelhos AC-5: agent-turn-pool-regate.test.mjs passes under the gate env
+hooks-suite-env.test.mjs :: hooks-tests-vermelhos AC-5: gate-followups-memory.test.mjs passes under the gate env
+interview-docs.test.mjs :: AC-22.j: `docs/knowledge/pipeline.md` → `entrevista` e `interview: 1`
+interview-docs.test.mjs :: AC-22.m: `CLAUDE.md` → `interview` na linha das specs
+interview-docs.test.mjs :: interview-minors AC-13.a: `.nvmrc` · conteúdo, aparado → `24.18.0`
+interview-docs.test.mjs :: interview-minors AC-13.b: `package.json` da raiz · `engines.node` → `24.18.0`
+interview-docs.test.mjs :: interview-minors AC-13.c: `package.json` da raiz · `private` → `true`
+interview-docs.test.mjs :: interview-minors AC-14.a: impressora com a saída em qualquer consumidor de stdin → `echo`, `| sh` e `stdin`
+interview-docs.test.mjs :: interview-minors AC-14.b: `--no-interview` montado por partes num subagente → `--no-interview` e `por partes`
+interview-docs.test.mjs :: interview-minors AC-14.c: comparação com o node 24 fora do portão → `AC-15` e `node-options.test.mjs`
+landing-stryker.test.mjs :: AC-8.a: landing Stryker kit — `testRunner` / `inPlace` / `coverageAnalysis` → `vitest` / `true` / `perTest`
+landing-stryker.test.mjs :: AC-8.b: landing Stryker kit — `vitest.configFile` → `vitest.stryker.config.mjs`
+landing-stryker.test.mjs :: AC-8.c: landing Stryker kit — ambiente sem `GATE_MUTATE_*` → `concurrency` e `maxTestRunnerReuse` iguais aos de `gateStrykerOptions(env)` com o mesmo ambiente
+landing-stryker.test.mjs :: AC-8.d: landing Stryker kit — `GATE_MUTATE_CONCURRENCY=2` → `concurrency: 2`
+landing-stryker.test.mjs :: AC-8.f: landing Stryker kit — `jsonReporter.fileName` / `tempDirName` → `reports/mutation/mutation.json` / `.stryker-tmp`
+landing-stryker.test.mjs :: AC-9.a: `landing/package.json` `devDependencies["@stryker-mutator/core"]` → igual ao do `frontend/package.json`, formato `x.y.z` exato
+landing-stryker.test.mjs :: AC-9.b: `landing/package.json` `devDependencies["@stryker-mutator/vitest-runner"]` → igual ao do `frontend/package.json`, formato `x.y.z` exato
+landing-stryker.test.mjs :: AC-9.c: `landing/package-lock.json` `packages["node_modules/@stryker-mutator/core"].version` → igual a (a)
+landing-stryker.test.mjs :: AC-9.d: `landing/package-lock.json` `packages["node_modules/@stryker-mutator/vitest-runner"].version` → igual a (b)
+landing-stryker.test.mjs :: AC-9.e: `landing/package-lock.json` `packages[""].devDependencies` → contém as duas chaves com as mesmas versões
+merge-question-asked-twice-docs.test.mjs :: AC-5.b: docs/knowledge/pipeline.md states the phrase and cites okfResolved
+merge-question-asked-twice-docs.test.mjs :: AC-5.c: docs/knowledge/okf.md states the phrase and cites okfResolved
+mobile-lens-docs.test.mjs :: mobile-expo-fundacao AC-16 docs name the native axis
+mobile-npm-ci-peer-conflict-install.test.mjs :: AC-2.a: planCommands files `mobile/package-lock.json` scope specific → um `install` de mobile, `npm --prefix mobile ci --ignore-scripts --dry-run`, antes do `lint` de mobile
+mobile-npm-ci-peer-conflict-install.test.mjs :: AC-2.b: planCommands files `mobile/package.json` e `mobile/package-lock.json` scope specific → exatamente um `install` de mobile
+mobile-npm-ci-peer-conflict-install.test.mjs :: AC-2.c: planCommands files `server/package.json` scope all → um `install` de server, `npm --prefix server ci --ignore-scripts --dry-run`
+mobile-npm-ci-peer-conflict-install.test.mjs :: AC-2.d: planCommands files `packages/contracts/package-lock.json` scope specific → um `install` de `packages/contracts` (`--prefix packages/contracts`); nenhum `install` dos consumidores
+mobile-npm-ci-peer-conflict-install.test.mjs :: AC-2.h: planCommands files `server/package.json` e `mobile/package-lock.json` scope specific → `install` de server logo antes do `lint` de server; `install` de mobile logo antes do `lint` de mobile
+mobile-npm-ci-peer-conflict-install.test.mjs :: AC-3.a: install exit 1 (ERESOLVE) → mechanicFailed `true`
+mobile-npm-ci-peer-conflict-install.test.mjs :: AC-3.b: install exit 0 → mechanicFailed `false` (sem outra falha)
+mobile-npm-ci-peer-conflict-install.test.mjs :: AC-3.c: install exit `null` (timeout ou npm ausente) → mechanicFailed `true`
+mobile-npm-ci-peer-conflict-pin.test.mjs :: AC-1.a: `npm --prefix mobile ci --ignore-scripts --dry-run`
+mobile-npm-ci-peer-conflict-pin.test.mjs :: AC-1.b: `dependencies["react-dom"]` de `mobile/package.json`
+mobile-npm-ci-peer-conflict-pin.test.mjs :: AC-1.c: entrada `node_modules/react-dom` de `mobile/package-lock.json`
+mobile-npm-ci-peer-conflict-pin.test.mjs :: AC-1.d: entrada `""` (raiz) de `mobile/package-lock.json`
+mobile-npm-ci-peer-conflict-pin.test.mjs :: R-1: react-dom is pinned to the react version in manifest and lockfile
+mobile-stryker.test.mjs :: AC-8.b: mobile Stryker kit — `jest.projectType` → `custom`
+mobile-stryker.test.mjs :: AC-8.c: mobile Stryker kit — ambiente sem `GATE_MUTATE_*` → `concurrency`, `maxTestRunnerReuse`, `disableTypeChecks`, `disableBail` e `jest.enableFindRelatedTests` iguais aos de `gateStrykerOptions(env)` com o mesmo ambiente; `jest.config` = `{}`
+mobile-stryker.test.mjs :: AC-8.d: mobile Stryker kit — `GATE_MUTATE_CONCURRENCY=2` → `concurrency: 2`
+mobile-stryker.test.mjs :: AC-8.e: mobile Stryker kit — `GATE_MUTATE_TESTS=["src/screens/HomeScreen.test.tsx"]` → `new RegExp(jest.config.testRegex)` casa `/src/screens/HomeScreen.test.tsx`, não casa `/src/theme/tokens.test.ts`; `enableFindRelatedTests: false`
+mobile-stryker.test.mjs :: AC-8.f: mobile Stryker kit — `GATE_MUTATE_TESTS=["src/screens/[id].test.tsx"]` → `new RegExp(jest.config.testRegex)` casa `/src/screens/[id].test.tsx`, não casa `/src/screens/i.test.tsx`
+mobile-stryker.test.mjs :: AC-8.g: mobile Stryker kit — `GATE_MUTATE_TESTS=[]` → `jest.config` = `{}`
+mobile-stryker.test.mjs :: AC-8.h: mobile Stryker kit — `jsonReporter.fileName` · `tempDirName` · `cleanTempDir` · `reporters` · `ignorePatterns` → `reports/mutation/mutation.json` · `.stryker-tmp` · `always` · `["json", "clear-text"]` · `["dist", "coverage", "reports"]`
+night-run.test.mjs :: night-run AC-15: settings.json allows the night-run command and the pipeline card documents "Run noturno"
+okf-pipeline.test.mjs :: AC-25.a: `CLAUDE.md` cites `docs/knowledge/index.md`, no INDEX.md / README.md
+okf-pipeline.test.mjs :: AC-28: okf-migrate --check --anonymize over the real docs/ anonymizes nothing and skips exactly the listed files that still hold data
+okf-pipeline.test.mjs :: AC-29.a: `docs/knowledge/okf.md` contains frontmatter com `type: Guide`
+okf-pipeline.test.mjs :: AC-29.b: `docs/knowledge/okf.md` contains `--root`
+okf-pipeline.test.mjs :: AC-29.c: `docs/knowledge/okf.md` contains `--check`
+okf-pipeline.test.mjs :: AC-29.d: `docs/knowledge/okf.md` contains `okf:generated`
+okf-pipeline.test.mjs :: AC-29.e: `docs/knowledge/okf.md` contains `okf:index:start`
+okf-pipeline.test.mjs :: AC-29.f: `docs/knowledge/okf.md` contains `log.md`
+okf-pipeline.test.mjs :: AC-29.g: `docs/knowledge/okf.md` contains `finish`
+okf-pipeline.test.mjs :: AC-29.h: `docs/knowledge/okf.md` contains `bail`
+okf-pipeline.test.mjs :: AC-29.i: `docs/knowledge/okf.md` contains `Template` (o vocabulário inteiro de `type`)
+okf-pipeline.test.mjs :: AC-29.j: `docs/knowledge/index.md` contains link `/knowledge/okf.md`
+okf-pipeline.test.mjs :: AC-29.k: `docs/knowledge/okf.md` contains `só no repositório` (o bundle não é publicado fora do repositório)
+okf-pipeline.test.mjs :: AC-29.l: `docs/knowledge/okf.md` contains `testScope` (até o item 2, quem roda `all` re-roda o script antes da validação)
+okf-pipeline.test.mjs :: AC-29.m: `docs/knowledge/okf.md` contains `--anonymize`
+okf-pipeline.test.mjs :: AC-29.n: `docs/knowledge/okf.md` contains `.okf-pii-allow.json`
+okf-pipeline.test.mjs :: AC-29.o: `docs/knowledge/okf.md` contains `pii-suspect`
+okf-pipeline2-real.test.mjs :: AC-23.a: docs/knowledge/okf.md → não contém `Até o item 2`
+okf-pipeline2-real.test.mjs :: AC-23.b: docs/knowledge/okf.md → contém `--stamp`
+okf-pipeline2-real.test.mjs :: AC-23.c: docs/knowledge/okf.md → contém `--structure`
+okf-pipeline2-real.test.mjs :: AC-23.d: docs/knowledge/okf.md → contém `--no-okf`
+okf-pipeline2-real.test.mjs :: AC-23.e: docs/knowledge/okf.md → contém `testScope`
+okf-pipeline2-real.test.mjs :: AC-23.f: docs/knowledge/pipeline.md → um bloco `mermaid` que contém `okf-migrate`
+okf-pipeline2-real.test.mjs :: AC-23.g: CLAUDE.md → contém `docs/knowledge/okf.md`
+okf-pipeline2-real.test.mjs :: AC-23.h: CLAUDE.md → até 6144 bytes
+okf-pipeline2-real.test.mjs :: AC-6.a: features/2026-09-30-autocontratacao-assinatura.md in docs/.okf-pii-allow.json → não, max —
+okf-pipeline2-real.test.mjs :: AC-6.b: features/2026-07-16-automacao-bloco-condicao.md in docs/.okf-pii-allow.json → não, max —
+okf-pipeline2-real.test.mjs :: AC-6.c: features/2026-10-05-docs-open-knowledge-format.md in docs/.okf-pii-allow.json → sim, max igual à contagem de `findPii` no doc
+okf-pipeline2-real.test.mjs :: AC-6.d: knowledge/modules/landing.md in docs/.okf-pii-allow.json → sim, max igual à contagem de `findPii` no doc
+okf-pipeline2-real.test.mjs :: AC-6.e: fixes/2026-08-13-comprovante-regras-fuso-nome.md in docs/.okf-pii-allow.json → sim, max igual à contagem de `findPii` no doc
+okf-pipeline2-real.test.mjs :: AC-6.f: analise-concorrencia-acme.md in docs/.okf-pii-allow.json → sim (decisão do usuário), max igual à contagem de `findPii` no doc
+okf-pipeline2-real.test.mjs :: AC-6.g: features/2026-10-05-pipeline-escreve-okf.md in docs/.okf-pii-allow.json → não, max —
+okf-pipeline2-real.test.mjs :: AC-6: every entry of docs/.okf-pii-allow.json has a max ≥ 1 equal to the findPii count of its doc
+okf-pipeline2-real.test.mjs :: AC-7.a: docs/reports/relatorio-e2e-debounce-2026-08-24.md → type `Report`, description `descriptionProblems` = `[]`
+okf-pipeline2-real.test.mjs :: AC-7.b: docs/reports/prompt-e2e-agente-chrome.md → type `Prompt`, description `descriptionProblems` = `[]`
+okf-pipeline2-real.test.mjs :: AC-7.c: docs/qa/prompt-claude-chrome-agentes-clinica.md → type `Prompt`, description `descriptionProblems` = `[]`
+okf-pipeline2-real.test.mjs :: AC-7.d: docs/reunions/Ata_Reuniao_Planejamento_Estrategico.md → type `Minutes`, description `descriptionProblems` = `[]`
+okf-pipeline2-real.test.mjs :: AC-7.e: docs/analise-concorrencia-acme.md → type `Analysis`, description `descriptionProblems` = `[]`
+okf-pipeline2-real.test.mjs :: AC-7: docs/reports/, docs/qa/, docs/reunions/ and docs/templates/ each have an index.md
+pacote-contracts.test.mjs :: AC-18.a: `name` — `@acme/contracts`
+pacote-contracts.test.mjs :: AC-18.aa: `devDependencies.eslint-config-prettier` — `10.1.8`
+pacote-contracts.test.mjs :: AC-18.ab: `packages/contracts/.prettierrc` — `{"singleQuote":true,"trailingComma":"all"}`
+pacote-contracts.test.mjs :: AC-18.b: `private` — `true`
+pacote-contracts.test.mjs :: AC-18.c: `dependencies` — ausente
+pacote-contracts.test.mjs :: AC-18.d: `devDependencies.typescript` — `5.9.3`
+pacote-contracts.test.mjs :: AC-18.e: `devDependencies.jest` — `30.4.2`
+pacote-contracts.test.mjs :: AC-18.f: `devDependencies.@swc/jest` — `0.2.39`
+pacote-contracts.test.mjs :: AC-18.g: `devDependencies.@swc/core` — `1.16.2`
+pacote-contracts.test.mjs :: AC-18.h: `devDependencies.@types/jest` — `30.0.0`
+pacote-contracts.test.mjs :: AC-18.i: `devDependencies.@types/node` — `24.13.2`
+pacote-contracts.test.mjs :: AC-18.j: `devDependencies.eslint` — `9.39.4`
+pacote-contracts.test.mjs :: AC-18.k: `devDependencies.@eslint/js` — `9.39.4`
+pacote-contracts.test.mjs :: AC-18.l: `devDependencies.typescript-eslint` — `8.62.1`
+pacote-contracts.test.mjs :: AC-18.m: `devDependencies.globals` — `16.5.0`
+pacote-contracts.test.mjs :: AC-18.n: `devDependencies.@stryker-mutator/core` — core e runner `"10.1.1"`
+pacote-contracts.test.mjs :: AC-18.o: `devDependencies.@stryker-mutator/jest-runner` — core e runner `"10.1.1"`
+pacote-contracts.test.mjs :: AC-18.p: versões de `devDependencies` — todas exatas (sem `^` nem `~`)
+pacote-contracts.test.mjs :: AC-18.q: `scripts.lint` — não contém `--fix`
+pacote-contracts.test.mjs :: AC-18.r: `scripts.test` — `jest`
+pacote-contracts.test.mjs :: AC-18.s: `exports["."].require.default` — `./dist/cjs/index.js`
+pacote-contracts.test.mjs :: AC-18.t: `exports["."].require.types` — `./dist/cjs/index.d.ts`
+pacote-contracts.test.mjs :: AC-18.u: `exports["."].import.default` — `./dist/esm/index.js`
+pacote-contracts.test.mjs :: AC-18.v: `exports["."].import.types` — `./dist/esm/index.d.ts`
+pacote-contracts.test.mjs :: AC-18.w: `packages/contracts/package-lock.json` `lockfileVersion` — `3`
+pacote-contracts.test.mjs :: AC-18.x: `packages/contracts/package-lock.json` `packages[""].name` — `@acme/contracts`
+pacote-contracts.test.mjs :: AC-18.y: `devDependencies.prettier` — `3.9.4`
+pacote-contracts.test.mjs :: AC-18.z: `devDependencies.eslint-plugin-prettier` — `5.5.6`
+pacote-contracts.test.mjs :: AC-19.a: `npm --prefix packages/contracts run lint` sai `0`
+pacote-contracts.test.mjs :: AC-19.b: `npm --prefix packages/contracts run typecheck` sai `0`
+pacote-contracts.test.mjs :: AC-19.c: `npm --prefix packages/contracts run build` sai `0`
+pacote-contracts.test.mjs :: AC-19.d: `npm --prefix packages/contracts test` sai `0`
+pacote-contracts.test.mjs :: AC-19.e: `npx jest --listTests` em `packages/contracts` lista `src/index.spec.ts`
+pacote-contracts.test.mjs :: AC-19.f: `npx jest --listTests` em `packages/contracts` não lista nada sob `dist/` nem `node_modules/`
+pacote-contracts.test.mjs :: AC-20.a: `packages/contracts/dist/cjs/package.json` `{"type":"commonjs"}`
+pacote-contracts.test.mjs :: AC-20.b: `packages/contracts/dist/esm/package.json` `{"type":"module"}`
+pacote-contracts.test.mjs :: AC-20.c: `packages/contracts/dist/cjs/index.d.ts` existe
+pacote-contracts.test.mjs :: AC-20.d: `packages/contracts/dist/esm/index.d.ts` existe
+pacote-contracts.test.mjs :: AC-20.e: `packages/contracts/dist/esm/perms/index.js` existe
+pacote-contracts.test.mjs :: AC-20.f: `packages/contracts/dist/cjs/index.spec.js` ausente
+pacote-contracts.test.mjs :: AC-20.g: `packages/contracts/dist/esm/index.spec.js` ausente
+pacote-contracts.test.mjs :: AC-21.a: `require` (via `exports`) `PERMS_PLACEHOLDER` (markers replaced by arquitetura-a1-a2 AC-19)
+pacote-contracts.test.mjs :: AC-21.b: `require` (via `exports`) `LIVE_EVENTS_PLACEHOLDER` (markers replaced by arquitetura-a1-a2 AC-19)
+pacote-contracts.test.mjs :: AC-21.c: `require` (via `exports`) `RELATORIOS_PLACEHOLDER` (markers replaced by arquitetura-a1-a2 AC-19)
+pacote-contracts.test.mjs :: AC-21.d: `import` (via `exports`) `PERMS_PLACEHOLDER` (markers replaced by arquitetura-a1-a2 AC-19)
+pacote-contracts.test.mjs :: AC-21.e: `import` (via `exports`) nomes exportados, em ordem alfabética (markers replaced by arquitetura-a1-a2 AC-19)
+pacote-contracts.test.mjs :: AC-21.f: `require` (via `exports`) nomes exportados, em ordem alfabética (markers replaced by arquitetura-a1-a2 AC-19)
+pacote-contracts.test.mjs :: AC-22.b: `stryker.config.mjs` `inPlace` → `true`
+pacote-contracts.test.mjs :: AC-22.c: `stryker.config.mjs` `jsonReporter.fileName` → `reports/mutation/mutation.json`
+pacote-contracts.test.mjs :: AC-22.d: `stryker.config.mjs` `maxTestRunnerReuse` → `25`
+pacote-contracts.test.mjs :: AC-22.e: `stryker.config.mjs` `testRunnerNodeArgs` → `["--max-old-space-size=1536"]`
+pacote-contracts.test.mjs :: AC-22.f: `stryker.config.mjs` `jest.configFile` → `jest.config.js`
+pacote-contracts.test.mjs :: AC-22.g: `stryker.config.mjs` `disableTypeChecks` sem `GATE_MUTATE_FILES` → `false`
+pacote-contracts.test.mjs :: AC-22.h: `stryker.config.mjs` `concurrency` com `GATE_MUTATE_CONCURRENCY=2` → `2`
+pacote-contracts.test.mjs :: AC-22.i: Jest `testRegex` sobre `src/perms/codec.spec.ts` → casa
+pacote-contracts.test.mjs :: AC-22.j: Jest `testRegex` sobre `src/perms/codec.test.ts` → não casa
+pacote-contracts.test.mjs :: AC-22.k: Jest transform `@swc/jest` `module.type` → `commonjs`
+pacote-contracts.test.mjs :: AC-22.l: Jest `maxWorkers` → `4`
+pacote-contracts.test.mjs :: AC-22.m: `git check-ignore packages/contracts/reports/mutation/mutation.json` → ignorado
+pacote-contracts.test.mjs :: AC-22.n: `git check-ignore packages/contracts/.stryker-tmp/sandbox-1/a.ts` → ignorado
+pacote-contracts.test.mjs :: AC-22.o: `git check-ignore packages/contracts/dist/cjs/index.js` → ignorado
+pacote-contracts.test.mjs :: AC-22.p: `git check-ignore packages/contracts/node_modules` → ignorado
+pacote-contracts.test.mjs :: AC-22.r: `git check-ignore packages/contracts/.env` → ignorado
+pacote-contracts.test.mjs :: R-5: every devDependency packages/contracts shares with server has the same version
+pacote-docs.test.mjs :: AC-23.a: `CLAUDE.md` › lista de pacotes do topo contains `packages/`
+pacote-docs.test.mjs :: AC-23.i: `docs/knowledge/pipeline.md` › tabela de eixos, linha `socket` contains `packages/*/src/live-events/**`
+pacote-docs.test.mjs :: AC-23.j: `docs/knowledge/conventions-packages.md` › arquivo contains `*.spec.ts`
+pacote-docs.test.mjs :: AC-23.k: `docs/knowledge/INDEX.md` › tabela contains `conventions-packages.md`
+pipeline-essencial.test.mjs :: AC-2.b: `.claude/tools/package.json` — sem chave `jscpd` em dependências
+pipeline-essencial.test.mjs :: AC-2.c: `.claude/tools/package-lock.json` — nenhuma chave de pacote contendo `jscpd`
+pipeline-essencial.test.mjs :: AC-7.c: blocos Mermaid no card
+pipeline-essencial.test.mjs :: AC-7.d: links internos do card sem arquivo
+pipeline-essencial.test.mjs :: AC-7.e: título com "Histórico" no card
+pipeline-essencial.test.mjs :: AC-9: a **Juiz cego:** line records the restoration count
+pipeline-essencial.test.mjs :: AC-9: every estado is presente or "removida — <evidence>", never ausente
+pipeline-essencial.test.mjs :: AC-9: every onde depois of a presente row is an existing path
+pipeline-essencial.test.mjs :: AC-9: the inventory table has the header and at least one data row
+pipeline-essencial.test.mjs :: AC-9: the item doc has an Inventário de regras section
+pl-docs.test.mjs :: AC-12: server has test:db with its own Jest config, and *.db-spec.ts is a test file
+pl-docs.test.mjs :: AC-13 AC-18: per-package conventions cover fakes and decision logs
+pl-docs.test.mjs :: AC-14: fast-check is pinned in server and frontend
+pl-docs.test.mjs :: AC-19: the validator agent is gone and nothing live refers to it
+pl-docs.test.mjs :: AC-30: CLAUDE.md is at most 6 KB and carries no incident history
+pl-docs.test.mjs :: AC-31: pipeline and gate are split; conventions are split per package
+pl-docs.test.mjs :: AC-32: no markdown link in docs/, .claude/ or CLAUDE.md is broken (file and anchor)
+pl-docs.test.mjs :: AC-32: the five big cards are folders with an index.md index
+pl-docs.test.mjs :: AC-34: the pipeline card exists and index.md links it
+resumo-tres-secoes.test.mjs :: AC-36: pipeline.md and CLAUDE.md describe the page with the 2000-character limit
+retire-lane-okf.test.mjs :: AC-24.g: `docs/knowledge/okf.md` → lista os 14 tipos de a, na mesma ordem
+retire-llm-docs.test.mjs :: retire-lane-llm-speedup AC-23.k: (só chaves) `git check-ignore server/reports/mutation/dedupe/limpa-demo/mutation.json` → exit 0 (ignorado)
+retire-llm-docs.test.mjs :: retire-lane-llm-speedup AC-24.b: `docs/knowledge/pipeline.md`, seção `Aposentar testes`
+retire-llm-docs.test.mjs :: retire-lane-llm-speedup AC-24.e: `docs/features/2026-11-03-retire-lane.md`
+spec-rows-round1.test.mjs :: AC-24.b: conventions-server.md prescribes the `import` form of the loader for server specs
+stryker-find-related-tests.test.mjs :: AC-2.a: server jest.enableFindRelatedTests with GATE_MUTATE_TESTS=`["src/a.spec.ts"]`
+stryker-find-related-tests.test.mjs :: AC-2.b: socket jest.enableFindRelatedTests with GATE_MUTATE_TESTS=`["src/a.spec.ts"]`
+stryker-find-related-tests.test.mjs :: AC-2.c: packages/contracts jest.enableFindRelatedTests with GATE_MUTATE_TESTS=`["src/a.spec.ts"]`
+stryker-find-related-tests.test.mjs :: AC-2.d: server jest.enableFindRelatedTests with GATE_MUTATE_TESTS=_(ausente)_
+stryker-find-related-tests.test.mjs :: AC-2.e: socket jest.enableFindRelatedTests with GATE_MUTATE_TESTS=`[]`
+stryker-find-related-tests.test.mjs :: AC-2.f: packages/contracts jest.enableFindRelatedTests with GATE_MUTATE_TESTS=_(ausente)_
+stryker-find-related-tests.test.mjs :: AC-3.a: server jest.config with GATE_MUTATE_TESTS=`["src/a.spec.ts","src/b.spec.ts"]`
+stryker-find-related-tests.test.mjs :: AC-3.b: socket jest.config with GATE_MUTATE_TESTS=`["src/a.spec.ts"]`
+stryker-find-related-tests.test.mjs :: AC-3.c: packages/contracts jest.config with GATE_MUTATE_TESTS=`[]`
+stryker-jest-per-file.test.mjs :: GATE_MUTATE_PER_FILE=off puts a Jest package back on the stock runner; the Vitest package never leaves its own
+stryker-jest-per-file.test.mjs :: every Jest package runs its mutants through the per-file runner; the progress reporter stays loaded beside it
+stryker-jest-per-file.test.mjs :: the map of a Stryker run lives in the temp directory under the pid of its main process, and goes away with it
+stryker-line-cap.test.mjs :: frontend/stryker.config.mjs loads the cap plugin with the switch on, and not without it
+stryker-line-cap.test.mjs :: landing/stryker.config.mjs loads the cap plugin with the switch on, and not without it
+stryker-line-cap.test.mjs :: mobile/stryker.config.mjs loads the cap plugin with the switch on, and not without it
+stryker-line-cap.test.mjs :: packages/contracts/stryker.config.mjs loads the cap plugin with the switch on, and not without it
+stryker-line-cap.test.mjs :: server/stryker.config.mjs loads the cap plugin with the switch on, and not without it
+stryker-line-cap.test.mjs :: socket/stryker.config.mjs loads the cap plugin with the switch on, and not without it
+stryker-progress-reporter.test.mjs :: premutate-server-rapido AC-11: a mutant Stryker plans and then reports keeps its plan key and report position, so progressPlan resumes it
+templates.test.mjs :: AC-15: e2e/evidencia/ is ignored by git
+test-dedupe.test.mjs :: AC-15: the recorded evidence exists, passes checkEvidence and carries before/after countTestLoc of server, frontend and socket
+test-dedupe.test.mjs :: AC-16: the ledger has OKF frontmatter (type: Report) and, below it, exactly ledgerMarkdown of the recorded evidence
+test-redundancy-preflight.test.mjs :: test-redundancy-reduce AC-6: the report lists each of the 13 mutant and gate files exactly once
+test-redundancy-registry.test.mjs :: AC-1.a: registryEntryFor(frontend/src/usuario/HomePage.busca.test.tsx) → frontend/src/usuario/test-utils/homepage-harness.tsx
+test-redundancy-registry.test.mjs :: AC-1.b: registryEntryFor(server/src/agent/agent-session.service.spec.ts) → server/src/agent/test-utils/agent-session-harness.ts
+test-redundancy-registry.test.mjs :: AC-1.c: registryEntryFor(server/src/chat/ingestion.service.grupo.spec.ts) → server/src/chat/test-utils/ingestion-harness.ts
+test-redundancy-registry.test.mjs :: AC-1.d: registryEntryFor(server/src/chat/send.service.spec.ts) → server/src/chat/test-utils/send-harness.ts
+test-redundancy-registry.test.mjs :: AC-1.e: registryEntryFor(frontend/src/usuario/AgentesModal.test.tsx) → frontend/src/usuario/test-utils/agentes-modal-harness.tsx
+test-redundancy-registry.test.mjs :: AC-1.j: registryEntryFor(server/src/webhooks/webhooks.captura.spec.ts) → server/src/webhooks/test-utils/webhooks-harness.ts
+test-redundancy-registry.test.mjs :: AC-1.k: registryEntryFor(server/src/webhooks/webhooks.entrega.envio.spec.ts) → server/src/webhooks/test-utils/webhooks-harness.ts
+test-redundancy-registry.test.mjs :: AC-1.m: registryEntryFor(server/src/chat/conversation.service.spec.ts) → server/src/chat/test-utils/conversation-harness.ts
+test-redundancy-registry.test.mjs :: AC-1.n: registryEntryFor(server/src/chat/exemplo.service.spec.ts) → (nenhum)
+test-redundancy-registry.test.mjs :: AC-2: the registry covers every group, `check` exits 0 and harnessHits over the tree is []
+test-redundancy-registry.test.mjs :: AC-3.a: frontend/src/usuario/HomePage*.test.tsx → duplicadas depois menor que antes
+test-redundancy-registry.test.mjs :: AC-3.b: server/src/agent/agent-session.service*.spec.ts → duplicadas depois menor que antes
+test-redundancy-registry.test.mjs :: AC-3.c: server/src/chat/ingestion*.spec.ts → duplicadas depois menor que antes
+test-redundancy-registry.test.mjs :: AC-3.d: server/src/chat/send.service*.spec.ts → duplicadas depois menor que antes
+test-redundancy-registry.test.mjs :: AC-3.e: frontend/src/usuario/AgentesModal*.test.tsx → duplicadas depois menor que antes
+test-redundancy-registry.test.mjs :: AC-3.f: frontend/src/usuario/CalendarLauncher*.test.tsx → duplicadas depois menor que antes
+test-redundancy-registry.test.mjs :: AC-3.g: server/src/agent/agent-tool-executor*.spec.ts → duplicadas depois menor que antes
+test-redundancy-registry.test.mjs :: AC-3.h: frontend/src/usuario/AutomationCanvas*.test.tsx → duplicadas depois menor que antes
+test-redundancy-registry.test.mjs :: AC-3.i: frontend/src/usuario/ConfigModal*.test.tsx → duplicadas depois menor que antes
+test-redundancy-registry.test.mjs :: AC-3.j: server/src/webhooks/webhooks.*.spec.ts → duplicadas depois menor que antes
+test-redundancy-registry.test.mjs :: AC-3.k: server/src/chat/conversation.service*.spec.ts → duplicadas depois menor que antes
+test-redundancy-registry.test.mjs :: AC-3.l: server/src/chat/grupo.service*.spec.ts → duplicadas depois menor que antes
+test-redundancy-registry.test.mjs :: AC-6: every mutant/.gate. file of the groups appears in the report exactly once, joined or not joinable
+test-redundancy-registry.test.mjs :: AC-7: the report carries the group table, test counts, destinations and the levers not built
+test-redundancy-webhooks-module.test.mjs :: test-redundancy-reduce AC-8.f: on the real registry a new webhooks area file has the area module and is a fold hit
+test-redundancy-webhooks-module.test.mjs :: test-redundancy-reduce AC-8.f: the real registry declares one module entry per webhooks area, in the spec order, with the harness and helpers
+test-redundancy-webhooks-module.test.mjs :: test-redundancy-reduce AC-8.g (control): on the real registry a file of a new webhooks area has no module, and webhooks.swagger.spec.ts is in no area entry
+test-redundancy-wiring.test.mjs :: AC-15.k: docs/knowledge/conventions-server.md contém arquivo de teste existente, não contém `<module>.<slug>.gate.spec.ts`
+test-redundancy-wiring.test.mjs :: AC-15.l: docs/knowledge/conventions-frontend.md contém arquivo de teste existente, não contém `<module>.<slug>.gate.test.tsx`
+test-redundancy-wiring.test.mjs :: pipeline-essencial AC-7 / AC-2 (replaces AC-15.i/j): the cut card cites neither jscpd nor the gate-only test file naming
+test-weight-cli.test.mjs :: AC-9: in this repository, check exits 0 against development; F and S are registered with their harnesses (S strict); every mutants file left in F ∪ S is listed não juntável in the report
+test-weight.test-weight-reduce.gate.test.mjs :: AC-4: the real S file — dropping INSTAGRAM from its describe.each loses the tests of that describe
+token-diet-docs.test.mjs :: AC-1.a: `docs/knowledge/pipeline.md` (só a seção) — `pipeline-compact` presente
+token-diet-docs.test.mjs :: AC-1.b: `docs/knowledge/pipeline.md` (só a seção) — `200k` presente
+token-diet-docs.test.mjs :: AC-1.c: `docs/knowledge/pipeline.md` (só a seção) — `autoCompactWindow` presente
+token-diet-docs.test.mjs :: AC-1.d: `docs/knowledge/pipeline.md` (só a seção) — `CLAUDE_CODE_AUTO_COMPACT_WINDOW` presente
+token-diet-docs.test.mjs :: AC-1.e: `docs/knowledge/pipeline.md` (só a seção) — `/compact` presente
+token-diet-docs.test.mjs :: AC-1.f: `docs/knowledge/pipeline.md` (só a seção) — `wf.mjs protocol core` presente
+token-diet-docs.test.mjs :: AC-1.g: `docs/knowledge/index.md` — `Reinício de contexto` presente
+token-diet-docs.test.mjs :: AC-28.j: `docs/knowledge/pipeline.md` — `Sonnet × Opus` presente
+token-diet-docs.test.mjs :: AC-28.k: `docs/knowledge/pipeline.md` — `medir o ganho` presente
+token-diet-docs.test.mjs :: AC-7.a: `CLAUDE.md` contém `wf.mjs protocol` · não contém `read only at`
+token-diet-docs.test.mjs :: AC-7.f: `docs/knowledge/pipeline.md` contém `stages/` · não contém `read only at`
+token-diet-docs.test.mjs :: AC-7: CLAUDE.md stays at most 6144 bytes after pointing at the slices
+unique-kills.test.mjs :: AC-26.a: server/stryker.config.mjs → disableBail true
+unique-kills.test.mjs :: AC-26.b: frontend/stryker.config.mjs → disableBail true
+unique-kills.test.mjs :: AC-26.c: socket/stryker.config.mjs → disableBail true
+unique-kills.test.mjs :: AC-26.d: landing/stryker.config.mjs → disableBail true
+unique-kills.test.mjs :: AC-26.e: packages/contracts/stryker.config.mjs → disableBail true
+unlock-prompt.test.mjs :: AC-14: every protocol, skill, agent and card file describes wf.mjs unlock-request
+unlock-prompt.test.mjs :: AC-28: the test-owner agent and the protocol no longer describe a permission prompt for a locked test
+worktree-env-registry.test.mjs :: AC-8.d: worktreeLocal of pacote descoberto de `packages/`
+worktree-env.gateway-go-worktree-precondition.gate.test.mjs :: AC-2.i: the temp dirs prepare builds beside a target (.<name>.tmp-<pid>-<hex>) are ignored by git
+worktree-env.gateway-go-worktree-precondition.gate.test.mjs :: AC-7.a: run.mjs refusing on the principal cites git submodule update --init --recursive, not --prepare
+
+# Tests that read the APPS constant of packages.mjs as text: the registry moved to
+# gated.config.json (test/fixtures/gated.config.json holds the same apps).
+mobile-npm-ci-peer-conflict-merge.test.mjs :: mobile-npm-ci-peer-conflict AC-4 (merge-approved-checa-antes AC-2.g): a merged entry without postMerge is refused with the registry line; the development registry plans server
+mobile-npm-ci-peer-conflict-merge.test.mjs :: mobile-npm-ci-peer-conflict AC-4.a (merge-approved-checa-antes AC-2): a new app of the merged registry is planned pre-merge — ci --ignore-scripts, then its postMerge
+mobile-npm-ci-peer-conflict-merge.test.mjs :: mobile-npm-ci-peer-conflict AC-4.e (merge-approved-checa-antes AC-2.d/e): a merged registry that swaps typecheck for build plans the union, development first
+mobile-npm-ci-peer-conflict-merge.test.mjs :: mobile-npm-ci-peer-conflict AC-4.f (merge-approved-checa-antes AC-3.c): a merged-registry command that commandProgram refuses runs nothing and refuses the merge
+
+# Tests that already failed in the source repository at the imported commit (9440fc4).
+gate-mutate-real-stryker.test.mjs :: AC-20.a: rodada que reaproveita premutate exit 1 → mesmo conjunto morto/vivo da execução cheia
+gate-mutate-real-stryker.test.mjs :: AC-20.b: rodada que carrega do premutate depois de mudar 1 de 2 arquivos-fonte → mesmo conjunto morto/vivo da execução cheia
+gate-mutate-real-stryker.test.mjs :: AC-20.c: segunda execução da rodada na mesma árvore, base `round-1` → mesmo conjunto morto/vivo da execução cheia, sem chamada ao Stryker
+gate-mutate-real-stryker.test.mjs :: AC-20.d: premutate depois de mudar só o doc do item → mesmo conjunto morto/vivo da execução cheia, sem chamada ao Stryker
+gate-mutate-real-stryker.test.mjs :: AC-20.e: execução dividida de antemão (`split.reason` `"remembered"`, limite `1`) → mesmo conjunto morto/vivo da execução inteira
+gate-mutate-real-stryker.test.mjs :: AC-20.g: qualquer caso, depois de terminar → diretório do fixture ausente do disco
+gate-mutate-real-stryker.test.mjs :: gate-mutate-reuse-speedup AC-20.a verdict: the reuse verdict = the full run verdict
+gate-mutate-real-stryker.test.mjs :: gate-mutate-reuse-speedup AC-20.c verdict: the repeat verdict = the full run verdict
+gate-mutate-real-stryker.test.mjs :: gate-mutate-reuse-speedup AC-20.d verdict: the doc-only verdict = the full run survivors
+gate-mutate-real-stryker.test.mjs :: premutate-server-rapido AC-12.f: with the real Stryker, an exit-2 pass 1 whose verdicts are all in the progress file is resumed with no Stryker call
+gate-mutate-real-stryker.test.mjs :: premutate-server-rapido AC-13.h: with the real Stryker, a resume on a changed tree asks Stryker for the planned mutant with no verdict under the key Stryker gives it
+gate-mutate-real-stryker.test.mjs :: premutate-server-rapido AC-16.a: constante de módulo em `src/a.ts`, morta por teste de `src/a.spec.ts` → mesmo par (mortos, vivos) (`Killed`, `killedBy` só testes de `src/a.spec.ts`; `testsCompleted` = número de testes de `src/a.spec.ts`)
+gate-mutate-real-stryker.test.mjs :: premutate-server-rapido AC-16.b: constante de módulo em `src/a.ts` usada por `src/b.ts`, morta só por teste de `src/b.spec.ts` (`src/b.ts` também no diff) → mesmo par (mortos, vivos) (`Killed` na passada 3, `killedInFullGuard` `1`; passada 2 `Survived`)
+gate-mutate-real-stryker.test.mjs :: premutate-server-rapido AC-16.c: constante de módulo em `src/a.ts` que nenhum teste lê → mesmo par (mortos, vivos) (sobrevivente `Survived`; passada 2 `Survived`; passada 3 `Survived`)
+go-bridge-retired.test.mjs :: AC-9.d: cada um dos 16 ACs com tabela que a ponte rodava (números 1, 2, 3, 14, 15, 16, 17, 19, 20, 23, 26, 27, 28, 29, 30 e 31 do slug `evolution-otimizacao-e1-e6`)
+go-bridge-retired.test.mjs :: AC-9.e: `runnerProblemsOf` sobre os `*_test.go` de `gateway-go/pkg` com as tabelas de `spec-rows/evolution-otimizacao-e1-e6.json`, só os 16 ACs da linha d
+go-bridge-retired.test.mjs :: AC-9.f: `gateway-go/pkg/events/routing/fixture_r2_test.go`
+go-bridge-retired.test.mjs :: AC-9.g: funções `TestAC18ProcessStreams256MiBUnder32MiBHeap`, `TestAC21NoRawHTTPClientOutsideHttpfetch`, `TestAC22TooLargeIs400CitingTheLimit` e `TestR2FixtureMatchesCallWebhookPublishedEvents`
+go-bridge-retired.test.mjs :: AC-9.h: `LoadConfig`, `CaptureOutput`, `Recover` e `Row.Col` em `gateway-go/pkg/internal/specrows/specrows.go`
+go-bridge-retired.test.mjs :: AC-9.i: primeira linha de cada um dos 8 arquivos de `gateway-go/pkg` que hoje têm `//go:build specrows` (os 7 de tabela e `fixture_r2_test.go`)
+go-bridge-retired.test.mjs :: AC-9.j: ocorrências de `t.Skip(` nesses 8 arquivos
+heavy-socket-typecheck.test.mjs :: AC-64: the whole suites npm test runs resolve their transform to @swc/jest (jest --showConfig, no test run)
+heavy-socket-typecheck.test.mjs :: AC-65: socket typecheck script over tsconfig.typecheck.json — extends ./tsconfig.json, noEmit, lists every spec and test helper, nothing from dist
+heavy-socket-typecheck.test.mjs :: AC-67: npm --prefix socket run typecheck exits 0 on the item tree
+heavy-stryker-config.test.mjs :: AC-34: GATE_MUTATE_FILES=["src/a.ts"] — disableTypeChecks matches src/a.ts and not src/b.ts nor src/a.spec.ts
+heavy-stryker-config.test.mjs :: AC-35: property — any list of names over glob-special characters matches exactly itself
+heavy-stryker-config.test.mjs :: AC-35: several files — the glob matches exactly them, special glob characters escaped
+heavy-swc-config.test.mjs :: AC-60: Stryker reads the same transform as npm test — server (package.json jest) and socket (jest.config.js), with and without GATE_MUTATE_TESTS
+hooks-followups-main.test.mjs :: hooks-followups R-2 no hook or script code statement uses both process.argv[1] and import.meta.url
+hooks-suite-env.test.mjs :: AC-1.b: okf-pipeline.test.mjs with FULL_OUTPUT=ausente passes
+landing-stryker.test.mjs :: AC-14: landing eslint config, loaded as a module, globally ignores reports/, .stryker-tmp/ and stryker-setup-*.js — and still lints src
+landing-stryker.test.mjs :: AC-8.e: landing Stryker kit — `GATE_MUTATE_FILES=["src/App.tsx"]` → `disableTypeChecks` casa `src/App.tsx`, não casa `src/main.tsx`
+landing-stryker.test.mjs :: AC-8.g: landing Stryker kit — `vitest.stryker.config.mjs` resolvido (`{mode: 'test', command: 'serve'}`) com `GATE_MUTATE_TESTS=["src/App.test.tsx"]` → `test.include = ["src/App.test.tsx"]`; `test.environment` = `jsdom`
+landing-stryker.test.mjs :: AC-8.h: landing Stryker kit — idem, sem `GATE_MUTATE_TESTS` → `test` igual ao de `vite.config.ts` resolvido com o mesmo env
+llm-mutants-gate-holes.test.mjs :: a justified survivor carries the mutation, in the JSON and in the FACTS line
+llm-mutants.test.mjs :: a surviving mutant fails; justified under `## Mutantes equivalentes` with its id, it passes
+mobile-stryker-real.test.mjs :: hoisted jest-environment-node has the same major as jest
+mobile-stryker-real.test.mjs :: mobile jest config names the jest-expo environment so Stryker wraps it, not plain node
+mobile-stryker-real.test.mjs :: mobile jest config uses testRegex, not testMatch (Stryker injects testRegex)
+mobile-stryker.test.mjs :: AC-8.a: mobile Stryker kit — `testRunner` / `inPlace` / `coverageAnalysis` → `jest` / `true` / `perTest`
+mobile-stryker.test.mjs :: AC-8.i: mobile Stryker kit — `npx jest --showConfig` rodado em `mobile/` → `preset`/transform do `jest-expo`; `testEnvironment` do preset; nenhum `testTimeout` global
+okf-estrutura-development-docs.test.mjs :: AC-1.a: okf-check --structure on the árvore do conserto, `features/2026-09-30-midia-armazenamento-m1-m5.md` → 0 structure error(s)
+okf-estrutura-development-docs.test.mjs :: AC-1.b: okf-check --structure on the árvore do conserto, `fixes/2026-10-05-midia-revalidacao-e-corridas.md` → 0 structure error(s)
+okf-estrutura-development-docs.test.mjs :: AC-1.c: okf-check --structure on the árvore do conserto, `knowledge/modules/chat/miniaturas-poster-e-armazenamento-frio-feature-midia-armazenamento.md` → 0 structure error(s)
+okf-estrutura-development-docs.test.mjs :: AC-1.d: okf-check --structure on the árvore do conserto, `knowledge/contracts/rest-api/endpoints.md` → 0 structure error(s)
+okf-estrutura-development-docs.test.mjs :: AC-1.e: okf-check --structure on the árvore do conserto, `knowledge/contracts/socket-events/superficie-http-do-socket-porta-port-padrao-4000.md` → 0 structure error(s)
+okf-estrutura-development-docs.test.mjs :: AC-1.f: okf-check --structure on the árvore do conserto, `knowledge/modules/canais.md` → 0 structure error(s)
+okf-estrutura-development-docs.test.mjs :: AC-1.g: okf-check --structure on the árvore do conserto, `knowledge/modules/chat/mensagens-de-localizacao-feature-location-messages.md` → 0 structure error(s)
+okf-estrutura-development-docs.test.mjs :: AC-1.h: okf-check --structure on the árvore do conserto, `knowledge/modules/chat/teto-de-download-automatico-feature-teto-download-automatico.md` → 0 structure error(s)
+okf-estrutura-development-docs.test.mjs :: AC-1.i: okf-check --structure on the árvore do conserto, `knowledge/modules/contas.md` → 0 structure error(s)
+okf-estrutura-development-docs.test.mjs :: AC-1.j: okf-check --structure on the árvore do conserto, `knowledge/modules/gateway-go.md` → 0 structure error(s)
+okf-estrutura-development-docs.test.mjs :: AC-1.k: okf-check --structure on the árvore do conserto, `knowledge/modules/meta.md` → 0 structure error(s)
+okf-estrutura-development-docs.test.mjs :: AC-1.l: okf-check --structure on the árvore do conserto, `knowledge/okf.md` → 0 structure error(s)
+okf-estrutura-development-docs.test.mjs :: AC-1.m: okf-check --structure on the árvore do conserto, `docs/` inteiro → 0 structure error(s)
+okf-estrutura-development-docs.test.mjs :: AC-1.n: okf-check --structure on the árvore do conserto, `docs/` inteiro, cópia temporária com `knowledge/modules/canais.md` da base → 1 structure error(s)
+okf-estrutura-development-docs.test.mjs :: AC-2.a: `okf-migrate --check` on cópia temporária da árvore do conserto → changed 0, exit 0
+okf-estrutura-development-docs.test.mjs :: AC-2.b: `okf-migrate --check` on cópia temporária com `knowledge/modules/canais.md` da base → changed 1, exit 1
+okf-estrutura-development-docs.test.mjs :: AC-3.a: in knowledge/modules/canais.md the link ../../features/2026-09-30-midia-armazenamento-m1-m5.md → /features/2026-09-30-midia-armazenamento-m1-m5.md in the árvore do conserto
+okf-estrutura-development-docs.test.mjs :: AC-3.b: in knowledge/contracts/socket-events/superficie-http-do-socket-porta-port-padrao-4000.md the link ../rest-api/endpoints.md → /knowledge/contracts/rest-api/endpoints.md in the árvore do conserto
+okf-estrutura-development-docs.test.mjs :: AC-3.c: in knowledge/modules/chat/miniaturas-poster-e-armazenamento-frio-feature-midia-armazenamento.md the link ../canais.md → /knowledge/modules/canais.md in the árvore do conserto
+okf-estrutura-development-docs.test.mjs :: AC-3.d: in knowledge/modules/chat/miniaturas-poster-e-armazenamento-frio-feature-midia-armazenamento.md the link ./mensagens-de-localizacao-feature-location-messages.md → /knowledge/modules/chat/mensagens-de-localizacao-feature-location-messages.md in the árvore do conserto
+okf-estrutura-development-docs.test.mjs :: AC-3.e: in knowledge/modules/chat/miniaturas-poster-e-armazenamento-frio-feature-midia-armazenamento.md the link ../../contracts/socket-events/eventos-canais-asyncapi.md → /knowledge/contracts/socket-events/eventos-canais-asyncapi.md in the árvore do conserto
+okf-estrutura-development-docs.test.mjs :: AC-3.f: in knowledge/modules/gateway-go.md the link ./chat/miniaturas-poster-e-armazenamento-frio-feature-midia-armazenamento.md#armazenamento-frio-e-expiração-de-media_keys → /knowledge/modules/chat/miniaturas-poster-e-armazenamento-frio-feature-midia-armazenamento.md#armazenamento-frio-e-expiração-de-media_keys in the árvore do conserto
+okf-estrutura-development-docs.test.mjs :: AC-3.g: in knowledge/contracts/rest-api/endpoints.md the link ../../modules/chat/teto-de-download-automatico-feature-teto-download-automatico.md → /knowledge/modules/chat/teto-de-download-automatico-feature-teto-download-automatico.md in the árvore do conserto
+okf-estrutura-development-docs.test.mjs :: AC-3.h: in knowledge/modules/meta.md the link /features/2026-07-28-meta-auth-embedded-signup.md → /features/2026-07-28-meta-auth-embedded-signup.md in the árvore do conserto
+okf-estrutura-development-docs.test.mjs :: AC-4.a: features/2026-09-30-midia-armazenamento-m1-m5.md → body igual à base, frontmatter novo, com `type`, `title`, `description` e `timestamp` válidos
+okf-estrutura-development-docs.test.mjs :: AC-4.b: fixes/2026-10-05-midia-revalidacao-e-corridas.md → body igual à base, frontmatter novo, com `type`, `title`, `description` e `timestamp` válidos
+okf-estrutura-development-docs.test.mjs :: AC-4.c: knowledge/modules/chat/miniaturas-poster-e-armazenamento-frio-feature-midia-armazenamento.md → body igual à base, frontmatter novo, com `type`, `title`, `description` e `timestamp` válidos
+okf-estrutura-development-docs.test.mjs :: AC-4.d: knowledge/contracts/rest-api/endpoints.md → body igual à base, frontmatter igual à base fora `timestamp`
+okf-estrutura-development-docs.test.mjs :: AC-4.e: knowledge/contracts/socket-events/superficie-http-do-socket-porta-port-padrao-4000.md → body igual à base, frontmatter igual à base fora `timestamp`
+okf-estrutura-development-docs.test.mjs :: AC-4.f: knowledge/modules/canais.md → body igual à base, frontmatter igual à base fora `timestamp`
+okf-estrutura-development-docs.test.mjs :: AC-4.g: knowledge/modules/chat/mensagens-de-localizacao-feature-location-messages.md → body igual à base, frontmatter igual à base fora `timestamp`
+okf-estrutura-development-docs.test.mjs :: AC-4.h: knowledge/modules/chat/teto-de-download-automatico-feature-teto-download-automatico.md → body igual à base, frontmatter igual à base fora `timestamp`
+okf-estrutura-development-docs.test.mjs :: AC-4.i: knowledge/modules/contas.md → body igual à base, frontmatter igual à base fora `timestamp`
+okf-estrutura-development-docs.test.mjs :: AC-4.j: knowledge/modules/gateway-go.md → body igual à base, frontmatter igual à base fora `timestamp`
+okf-estrutura-development-docs.test.mjs :: AC-4.k: knowledge/modules/meta.md → body igual à base, frontmatter igual à base fora `timestamp`
+okf-estrutura-development-docs.test.mjs :: AC-5.a: features/index.md, linha com `/features/2026-09-30-midia-armazenamento-m1-m5.md` → presente
+okf-estrutura-development-docs.test.mjs :: AC-5.b: fixes/index.md, linha com `/fixes/2026-10-05-midia-revalidacao-e-corridas.md` → presente
+okf-estrutura-development-docs.test.mjs :: AC-5.c: log.md, linha `2026-09-30 · Feature` com `/features/2026-09-30-midia-armazenamento-m1-m5.md` → presente
+okf-estrutura-development-docs.test.mjs :: AC-5.d: log.md, linha `2026-10-05 · Fix` com `/fixes/2026-10-05-midia-revalidacao-e-corridas.md` → presente
+okf-estrutura-development-docs.test.mjs :: AC-5.e: log.md, número de linhas de item → 200
+okf-estrutura-development-docs.test.mjs :: AC-5.f: log.md, linha com `/fixes/2026-09-02-horario-input-minutos-cortados.md` → ausente
+okf-estrutura-development-docs.test.mjs :: AC-5.g: fixes/index.md, linha com `/fixes/2026-09-02-horario-input-minutos-cortados.md` → presente
+okf-estrutura-development-docs.test.mjs :: AC-5.h: knowledge/modules/chat/index.md, arquivo inteiro → igual à base
+okf-estrutura-development-docs.test.mjs :: AC-6.a: features/2026-09-30-midia-armazenamento-m1-m5.md `description` → `Mídia mais leve e segura: figurinha convertida sem estourar a memória, uma cópia por conteúdo no balde, miniaturas na conversa e armazenamento frio que nunca apaga.`
+okf-estrutura-development-docs.test.mjs :: AC-6.b: fixes/2026-10-05-midia-revalidacao-e-corridas.md `description` → `Revalidação da mídia M1–M5 sobre development e conserto das três corridas em que uma resposta HTTP ou o Baixar desfazia miniatura ou pôster já entregues.`
+okf-estrutura-development-docs.test.mjs :: AC-6.c: knowledge/modules/chat/miniaturas-poster-e-armazenamento-frio-feature-midia-armazenamento.md `title` → `Miniaturas, pôster e armazenamento frio`
+okf-estrutura-development-docs.test.mjs :: AC-6.d: knowledge/modules/chat/miniaturas-poster-e-armazenamento-frio-feature-midia-armazenamento.md `description` → `Miniaturas WebP e pôster de vídeo da mídia, o armazenamento frio diário que nunca apaga e a expiração de media_keys (feature midia-armazenamento-m1-m5).`
+okf-estrutura-development-docs.test.mjs :: AC-6.e: features/2026-09-30-midia-armazenamento-m1-m5.md `descriptionProblems` da `description` → `[]`
+okf-estrutura-development-docs.test.mjs :: AC-6.f: fixes/2026-10-05-midia-revalidacao-e-corridas.md `descriptionProblems` da `description` → `[]`
+okf-estrutura-development-docs.test.mjs :: AC-6.g: knowledge/modules/chat/miniaturas-poster-e-armazenamento-frio-feature-midia-armazenamento.md `descriptionProblems` da `description` → `[]`
+okf-estrutura-development-docs.test.mjs :: AC-7.a: regra `pii-suspect` do `checkBundle` completo da cópia da árvore do conserto, filtrada aos 15 arquivos do problema → 0
+okf-estrutura-development-docs.test.mjs :: AC-7.b: ocorrências de `findPii` nos 4 campos de frontmatter escritos à mão, que precisam existir → 0
+okf-estrutura-development-docs.test.mjs :: AC-7.c: campo `anonymized` de `okf-migrate --check` sobre a cópia da árvore do conserto → `[]`
+okf-estrutura-development-docs.test.mjs :: AC-7.d: campo `anonymizeSkipped` da mesma execução → `[]`
+okf-estrutura-development-docs.test.mjs :: AC-7.e: `docs/.okf-pii-allow.json` → igual à base
+okf-estrutura-development-docs.test.mjs :: AC-8.a: `scripts/okf-migrate.mjs` → igual à base
+okf-estrutura-development-docs.test.mjs :: AC-8.b: `.claude/hooks/okf-check.mjs` → igual à base
+okf-estrutura-development-docs.test.mjs :: AC-8.c: `.claude/hooks/gate-mechanic.mjs` → igual à base
+okf-estrutura-development-docs.test.mjs :: AC-8.d: `.claude/hooks/wf.mjs` → igual à base
+okf-estrutura-development-docs.test.mjs :: AC-8.e: `.claude/hooks/summary-facts.mjs` → igual à base
+okf-estrutura-development-docs.test.mjs :: AC-8.f: arquivos fora de `docs/` que mudam, fora `spec-rows/okf-estrutura-development.json`, `*.test.mjs` novos e `.claude/hooks/merge-approved.mjs` → nenhum
+okf-estrutura-development-docs.test.mjs :: AC-8.g: arquivos de `docs/` que mudam → os 15 arquivos do problema e `fixes/2026-10-07-okf-estrutura-development.md`
+okf-estrutura-development-docs.test.mjs :: R-1: every relative link of the 11 files at the base becomes, in the árvore do conserto, the root-absolute resolve(dir(file), L) with its ?query and #anchor byte for byte
+okf-estrutura-development-merge-corrida.test.mjs :: AC-9 R-3: a normal merge gives the same result, merge commit and post-merge checks as merge-approved.mjs before this item (only the okf, okfResolved and tokens fields are new)
+okf-pipeline.test.mjs :: AC-30: after the migration the suites that read docs/ stay green
+pacote-contracts.test.mjs :: AC-22.a: `stryker.config.mjs` `testRunner` → `jest`
+pacote-docs.test.mjs :: R-1: no hook module but packages.mjs names more than one app as a path, a regex alternative or a whole string, nor a packages/<name> path
+pipeline-essencial.test.mjs :: AC-7.a: palavras de fatias + agentes
+pipeline-essencial.test.mjs :: AC-7.b: palavras do card
+pipeline-essencial.test.mjs :: hooks-tests-vermelhos AC-4.a: palavras de fatias + agentes, árvore final do item
+red-check-socket.test.mjs :: AC-11: a socket spec runs its Jest with --experimental-vm-modules and fails for the right reason (its assertion)
+red-check-socket.test.mjs :: AC-11: in a mixed list only the socket runner gets the flag; an existing NODE_OPTIONS survives everywhere and server/frontend results are unchanged
+stryker-find-related-tests.test.mjs :: AC-4: real Jest — findRelatedTests drops a spec behind a `/*` comment; the testRegex path lists it
+stryker-jest-per-file.depth.test.mjs :: a test of another file whose name contains a covering id runs as it does under the stock runner: same verdict, same tests
+stryker-jest-per-file.depth.test.mjs :: tests named like members of Object.prototype are mapped like any other, in the same process and across processes
+stryker-jest-per-file.depth.test.mjs :: the dry run fails
+stryker-jest-per-file.depth.test.mjs :: the dry run reports a test without its file
+stryker-jest-per-file.depth.test.mjs :: the plugin factory — the path Stryker takes — hands back the stock runner narrowed per file
+stryker-jest-per-file.test.mjs :: a covering test the map does not know
+stryker-jest-per-file.test.mjs :: a dry run that fails writes no map
+stryker-jest-per-file.test.mjs :: a map file that is not a map
+stryker-jest-per-file.test.mjs :: a mutant loads only the test file that covers it, with the same name filter and the same verdict
+stryker-jest-per-file.test.mjs :: a test name two files declare loads both files
+stryker-jest-per-file.test.mjs :: covering tests of two files load exactly those two; a file name with regex characters is matched literally
+stryker-jest-per-file.test.mjs :: no map file yet
+stryker-jest-per-file.test.mjs :: one mutant never leaks its files into the next run
+stryker-jest-per-file.test.mjs :: static mutant (no test filter)
+stryker-jest-per-file.test.mjs :: the break: the stock runner hands Jest no file for a mutant covered by one test — every guarding file is loaded
+stryker-jest-per-file.test.mjs :: the map crosses processes: a runner that never did the dry run narrows from the file another one wrote
+stryker-jest-per-file.test.mjs :: the module is a Stryker plugin: a test runner named gate-jest, built from the injector
+stryker-line-cap.test.mjs :: loaded with the switch on in a package, the plugin caps the Instrumenter the Stryker core imports
+stryker-line-cap.test.mjs :: the real Stryker instrumenter, capped, returns one mutant per line and leaves the instrumented code alone
+test-output.test.mjs :: AC-4.b: `git status` → vazio, exit 0
