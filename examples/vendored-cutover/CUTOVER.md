@@ -274,36 +274,44 @@ The `GATED_ENGINE` step of section 4 in `development.yml` › `e2e`.
 
 ## Verified
 
-Run on two clones of Acme at `1eee59a` (its `.claude/` identical to
-`9440fc4`), `node_modules` copied from the working checkout:
+Full run, 2026-12-01, on two clones of Acme `development` at `64d101218`
+(`.claude/{hooks,agents,skills}` identical to `9440fc4`: `git diff --quiet`
+exit 0), each with `node_modules` and `packages/contracts/dist` linked from
+the working checkout, one run at a time, `--test-concurrency=2`:
 
-- **baseline**: the not-run tests, vendored, in place (`node --test`, the same
-  selection as `hook-tests`);
-- **cut over**: `cutover.mjs`, then `gated hook-tests` with this plugin.
+- **baseline**: no cut-over; the tests `gated hook-tests` selects (the 74
+  `not-run.txt` files of `.claude/hooks`, whole or by name, the same `plan()`)
+  run vendored in place with `node --test`, plus the 7 e2e queue files in
+  `scripts/e2e`;
+- **cut over**: `cutover.mjs` at plugin `8bcbd96`, the plugin installed from
+  GitHub at that commit into the clone (project scope, so the engine ran from
+  `~/.claude/plugins/cache/…`), then `gated hook-tests` (81 files, the 7 e2e
+  queue files among them).
 
-Baseline: 516 not-run tests ran, **495 pass, 21 fail** — the 21 fail in
-Acme today (Stryker pins of `mobile`, the Go spec tables of `gateway-go`,
-`socket` typecheck on the tree, `git status` of the item…); plus the 7 e2e queue
-files in `scripts/e2e`: **83 pass, 0 fail**.
+| | Tests | Pass | Fail |
+|---|---|---|---|
+| baseline, pipeline content tests | 512 | 494 | 18 |
+| baseline, e2e queue files | 82 | 82 | 0 |
+| **baseline total** | **594** | **576** | **18** |
+| **cut over, `gated hook-tests`** | **594** | **576** | **18** |
 
-Cut over, first run: 39 tests that pass in the baseline failed. Causes, all in
-`hook-tests`'s layout, none in the tests: fixture repos had no registry (21:
-the real-Stryker rounds, `test:db` preflight, socket red-check…), the
-symlinked root (10: `git check-ignore` beyond a link, jest/tsc/npm real paths,
-`okf-migrate --anonymize` over the real docs), the vendored settings the
-plugin replaces (2: `AC-55`, `night-run AC-15`), the `APPS` text (4, moved
-here), a fixture dir left by the deletions (2). Fixed as described above.
+The same 594 test names ran in both; the 18 failures are the same tests (they
+fail in Acme today: the `mobile` Stryker pins and `package.json` versions,
+the `gateway-go` spec tables (submodule not populated), protocol word
+ceilings, the `git status` of an item, `packages.mjs` text). **No test that
+passes in the baseline fails after the cut-over.**
 
-After the fixes:
+A first cut-over run at `fe0e047` had 2 more failures (gate-rodadas AC-11,
+retire-lane-llm-speedup AC-23.k): that clone had run `gated gate-mutate`, so
+`server/reports/` existed and `hook-tests` laid it into its mirror as links,
+where git refuses paths "beyond a symbolic link". Fixed in `suite-mirror.mjs`
+(an ignored tree is real directories down to linked files) with
+`test/plugin/mirror-ignored.test.mjs`; both pass in the run above, which kept
+those reports.
 
-- the 18 files those 39 tests are in, rerun: every one passes, except the 4
-  `APPS` tests (moved here, `npm test` runs them: 10/10 pass);
-- a full `gated hook-tests` run was stopped by the machine running low on
-  memory (Acme's own pipeline items were linting in other worktrees) after
-  403 results: **388 pass, 15 fail, all 15 failing in the baseline too; no
-  test that passes in the baseline fails**. The rest of the full run (the 7
-  e2e queue files among them) is to be repeated before the `/fix` merges —
-  its gate runs it anyway.
+Earlier, partial runs (39 failures from `hook-tests`'s layout, fixed: fixture
+repos without a registry, the symlinked root, the vendored settings, the
+`APPS` text, a leftover fixture dir) are in this file's history.
 
 ## Rollback
 
