@@ -4,7 +4,10 @@ Acme keeps its vendored pipeline (`.claude/hooks`, `.claude/agents`, the
 pipeline skills) until this cut-over runs as **one `/fix` in Acme**, gated
 by that vendored pipeline for the last time, after `v0.3.0` of this plugin is
 tagged. The engine is the one Acme runs today: `IMPORTED_FROM` names the
-snapshot (`9440fc4`), and Acme's `.claude/` has not changed since.
+snapshot (`9440fc4`). `cutover.mjs` refuses, changing nothing, unless
+`git diff --quiet 9440fc4 HEAD -- .claude/hooks .claude/agents .claude/skills`
+holds (and the same against the working tree): a change made to the vendored
+engine since the import would be lost, so it is ported to the plugin first.
 
 The mechanical part is a script, `examples/vendored-cutover/cutover.mjs`, run from a
 checkout of this repository at the tag Acme pins. It was run on a clone of
@@ -64,7 +67,7 @@ away; the plugin's own path changes with every version. They load it through
 import { gateJestOptions, gateStrykerOptions, RUNNER_HEAP } from '../.claude/hooks/stryker-gate-options.mjs';
 // after
 import { pathToFileURL as gatedEngineUrl } from 'node:url';
-if (!process.env.GATED_ENGINE) throw new Error('GATED_ENGINE is not set: run Stryker through `gated gate-mutate`');
+if (!process.env.GATED_ENGINE) throw new Error("GATED_ENGINE is not set. Run Stryker through `gated gate-mutate`, or by hand: GATED_ENGINE=\"$(gated path)\" npx stryker run");
 const { gateJestOptions, gateStrykerOptions, RUNNER_HEAP } = await import(gatedEngineUrl(`${process.env.GATED_ENGINE}/stryker-gate-options.mjs`).href);
 ```
 
@@ -78,6 +81,9 @@ every Stryker they start (`plugin-root.mjs › engineEnv`), whatever started the
 `{frontend,landing}/vitest.stryker.config.mjs` and in two frontend tests become
 `` `gated gate-mutate` ``; `packages/contracts/scripts/ensure-built.cjs` names
 `gated.config.json` instead of `.claude/hooks/packages.mjs`.
+
+A plain `npx stryker run` still fails loud, with the command that works in the
+message (pinned by `test/plugin/cutover.test.mjs`).
 
 ### 4. Project scripts that import engine modules (script)
 
@@ -117,6 +123,19 @@ before its `e2e` step (by hand, step 8):
           path: .gated-pipeline
       - run: echo "GATED_ENGINE=$GITHUB_WORKSPACE/.gated-pipeline/scripts" >> "$GITHUB_ENV"
 ```
+
+### 4b. Kept files that name an engine tool (script)
+
+- `.claude/skills/deploy-dev/SKILL.md:67`: the failure hint
+  `node .claude/hooks/worktree-env.mjs --prepare` becomes
+  `gated worktree-env --prepare`.
+- `docs/templates/{feature,fix,hotfix,retire}.md` override the plugin's
+  templates. At `9440fc4` they are the text the plugin imported, naming the
+  tools by vendored path (`node .claude/hooks/wf.mjs protocol …`,
+  `wf.mjs stage tests`, …); the plugin's copies are the same text with the
+  tools renamed. The script replaces the four with the plugin's, and refuses
+  if Acme edited one since `9440fc4` (then rename it by hand).
+  `index.md` and `artifact-pagina.html` name no tool and stay.
 
 ### 5. The tests of Acme's own content (script)
 
@@ -195,7 +214,8 @@ pipeline agents); `.claude/skills/{feature,fix,hotfix,retire,heavy-config,_pipel
 
 **Kept**: `.claude/tools/`, `.claude/test-harness.json`,
 `.claude/skills/{deploy-dev,deploy-prod,rollback-prod}`, `docs/templates/`
-(the project's templates override the plugin's), `.claude/settings.json` `env`.
+(the project's templates override the plugin's; four replaced, step 4b),
+`.claude/settings.json` `env`.
 
 ### 7. Renames in Acme's prose (by hand)
 
@@ -218,11 +238,24 @@ Rules: `node .claude/hooks/X.mjs …` and `X.mjs …` (a tool) → `gated X …`
 (`gated path X`); `.claude/skills/_pipeline/…` → the plugin's `protocol/…`;
 `.claude/agents/X.md` → agent `gated-pipeline:X`; `/feature`, `/fix`,
 `/hotfix`, `/retire`, `/heavy-config` → `/gated-pipeline:<skill>`. Hook names in
-prose (`guard-stage`, `answer-gate`, …) stay. `docs/features/` and
-`docs/reports/` are history: not renamed.
+prose (`guard-stage`, `answer-gate`, …) stay.
 
-Then: `git grep -nE '\.claude/(hooks|skills|agents)' -- ':!docs/features' ':!docs/reports' ':!spec-rows' ':!.claude/hooks'`
-prints nothing. `CLAUDE.md` and `docs/knowledge/pipeline.md` are read by content
+History is not renamed: it records the layout of its day. On a cut-over clone
+of `64d101218`, before the renames, `git grep -nE '\.claude/(hooks|skills|agents)'`
+outside `.claude/hooks/` gives 5119 lines: the 23 of the table above, and these:
+
+| Excluded | Hits | What it is |
+|---|---|---|
+| `docs/features/`, `docs/fixes/`, `docs/hotfixes/`, `docs/retires/`, `docs/reports/` | 4599 | one doc per pipeline item, written when it ran |
+| `spec-rows/` | 476 | the example tables of finished items |
+| `reports/`, `research_notes/` | 21 | dated research write-ups (mutation-testing speed-up) |
+| `.claude/hooks/` | — | the content tests of step 5, byte-identical by design |
+
+Then: `git grep -nE '\.claude/(hooks|skills|agents)' -- ':!docs/features' ':!docs/fixes' ':!docs/hotfixes' ':!docs/retires' ':!docs/reports' ':!reports' ':!research_notes' ':!spec-rows' ':!.claude/hooks'`
+prints nothing. `examples/vendored-cutover/step7-renames.patch` is one way to write the
+renames, made on that clone (it leaves the grep empty, exit 1); apply it with
+`git apply --3way` or use it as a guide. It does not touch the content tests
+below. `CLAUDE.md` and `docs/knowledge/pipeline.md` are read by content
 tests of step 5 (`auto-protocol`, `cascade-docs`, `gate-conv-v2-protocol`,
 `branch-first-mainline-docs`, `agent-effort-reduce`): those assert on
 the wording, so the `/fix` updates each asserted phrase to the renamed text in

@@ -1,0 +1,212 @@
+diff --git a/.gitignore b/.gitignore
+index 3ace208f2..227943288 100644
+--- a/.gitignore
++++ b/.gitignore
+@@ -52,7 +52,7 @@ lerna-debug.log*
+ # Test / coverage
+ coverage/
+ .nyc_output/
+-# Mutation testing (.claude/hooks/gate-mutate.mjs → Stryker). `**/` because a
++# Mutation testing (`gated gate-mutate` → Stryker). `**/` because a
+ # pattern with a slash in the middle is anchored to the repo root, and the
+ # reports land inside each package (server/, socket/, frontend/).
+ .stryker-tmp/
+@@ -67,7 +67,7 @@ stryker-setup-*.js
+ .ensure-built.lock
+ .ensure-built.lock.reap*
+ 
+-# The temp dir .claude/hooks/worktree-env.mjs builds beside a submodule or a
++# The temp dir `gated worktree-env` builds beside a submodule or a
+ # node_modules before renaming it in place (`.<name>.tmp-<pid>-<hex>`, fix
+ # gateway-go-worktree-precondition): a prepare killed midway leaves one, and
+ # `git add -A` would sweep the copy in. No `/`: valid at any depth.
+diff --git a/CLAUDE.md b/CLAUDE.md
+index 3aec21532..3bfaf70f5 100644
+--- a/CLAUDE.md
++++ b/CLAUDE.md
+@@ -9,7 +9,7 @@ Monorepo, **apps deployed apart** + `packages/<nome>/`:
+ 
+ ## Development workflow — always use the pipeline
+ 
+-All feature/fix work go through **specs → tests → implementation → validation → docs**, then user approve merge. Card: `docs/knowledge/pipeline.md`. Protocol: `.claude/skills/_pipeline/pipeline.md` (core) + `stages/` via `wf.mjs protocol <id>`. State only via `wf.mjs` (never hand-edit `.claude/state/`).
++All feature/fix work go through **specs → tests → implementation → validation → docs**, then user approve merge. Card: `docs/knowledge/pipeline.md`. Protocol: `protocol/pipeline.md` do plugin (core) + `stages/` via `wf.mjs protocol <id>`. State only via `wf.mjs` (never hand-edit `.claude/state/`).
+ 
+ - **`/feature <desc>`** — new capability.
+ - **`/fix <desc>`** — repair or refactor; regression-test first.
+@@ -41,7 +41,7 @@ One flow. Specs = last contact with user — ask everything there (`interview` f
+ 3. Judges run code read-only: `validator-judge` routed Sonnet lenses + on full tier `validator-depth` Opus `depth` + `spec-blind`. Finding = failing test. Round 3 = mechanic only.
+ 4. Vote: any mechanic failure, grep hit, unjustified weakened test or risk-path surviving mutant = FAIL (off risk path = warning). Weakening in a `test-owner`-unlocked file = justified, on page. A justified survivor passes only if the refute judge fails to break its equivalence. `blocker`/`major` without `Repro:` = minor. 1-lens finding must survive **mandatory refute** (refuter writes failing test); counts only when RED; else "did not reproduce" → deferred, or `## Riscos não provados`. Never average. Single-judge `minor` → doc deferred work.
+ 
+-**Prove every fix backwards — by command.** `gate-mutate` per package; `backwards-proof.mjs` for `.claude/hooks/`; elsewhere revert + RED by hand. Test GREEN with and without fix pin nothing — repair or delete.
++**Prove every fix backwards — by command.** `gate-mutate` per package; `gated backwards-proof` for the pipeline content tests; elsewhere revert + RED by hand. Test GREEN with and without fix pin nothing — repair or delete.
+ 
+ **E2E is declared, never omitted.** New user-facing flow without e2e → deferred work, named, with reason.
+ 
+diff --git a/README.md b/README.md
+index f673299d6..17ce86035 100644
+--- a/README.md
++++ b/README.md
+@@ -127,7 +127,7 @@ hook blocks implementation source before spec + tests exist.
+ | `/fix <desc>`       | Repair/refactor, regression-test first | Asks pause vs. auto     |
+ | `/hotfix <desc>`    | Quick fix, minimal ceremony            | Always auto             |
+ 
+-Protocol lives in `.claude/skills/_pipeline/pipeline.md`; the working agreement is
++Protocol lives in `protocol/pipeline.md` do plugin; the working agreement is
+ [`CLAUDE.md`](CLAUDE.md). Docs are the curated source of truth — start at
+ [`docs/knowledge/index.md`](docs/knowledge/index.md).
+ 
+diff --git a/docs/knowledge/architecture.md b/docs/knowledge/architecture.md
+index 993e1fa11..80de2f5fc 100644
+--- a/docs/knowledge/architecture.md
++++ b/docs/knowledge/architecture.md
+@@ -124,7 +124,7 @@ Convenções: [conventions-packages.md](/knowledge/conventions-packages.md).
+   passadas pelo ambiente do processo; elas ganham das do `.env`, então o e2e nunca sobe nas portas da
+   stack de dev do mesmo worktree.
+ - **Dev num worktree** — `prepareEnv` (`wf.mjs start` ou `worktree-env.mjs --prepare`) grava no `.env`
+-  do worktree um **bloco estável e exclusivo** de 9 portas de host (`.claude/hooks/worktree-ports.mjs`):
++  do worktree um **bloco estável e exclusivo** de 9 portas de host (`scripts/worktree-ports.mjs` do plugin (`gated path worktree-ports`)):
+   base `20000 + 16 · (sha256(nome) mod 798)`, faixa 20000–32767 (abaixo das portas efêmeras de onde o
+   `run.mjs` sorteia), pulando portas de outros worktrees e portas em LISTEN. Valor válido já gravado é
+   mantido (a URL não muda sob uma stack de pé). `.env` ausente nasce do `.env.example` do próprio
+diff --git a/docs/knowledge/conventions-frontend.md b/docs/knowledge/conventions-frontend.md
+index 476d81acf..25a080bb7 100644
+--- a/docs/knowledge/conventions-frontend.md
++++ b/docs/knowledge/conventions-frontend.md
+@@ -247,7 +247,7 @@ Parte de [conventions.md](/knowledge/conventions.md) (regras comuns a todos os p
+   regra a regra (`cssRuleKey`): regra fora dele reprova a suíte do frontend e trava o
+   `deploy-dev-local.sh`. O arquivo é travado — edição via `wf.mjs unlock-request` + `test-owner`. Em
+   escopo `specific` o portão acrescenta esse teste por último sempre que um `.css` sob `src/usuario/`
+-  muda (`companionTests` da entrada `frontend` em `.claude/hooks/packages.mjs`, aplicado por
++  muda (`companionTests` da entrada `frontend` em `scripts/packages.mjs` do plugin (`gated path packages`), aplicado por
+   `planCommands`; fix [`usuario-css-gate-swal-teardown`](/fixes/2026-10-27-usuario-css-gate-swal-teardown.md);
+   precedentes [`css-split-etiqueta-subgroup`](/fixes/2026-10-27-css-split-etiqueta-subgroup.md), b3d06f8d).
+ - **Animação usa keyframes do próprio arquivo ou do `base.css`.** Keyframes num chunk preguiçoso não
+diff --git a/docs/knowledge/conventions.md b/docs/knowledge/conventions.md
+index cbf35ac40..5e939548f 100644
+--- a/docs/knowledge/conventions.md
++++ b/docs/knowledge/conventions.md
+@@ -160,7 +160,7 @@ os juízes do portão leem ao rodar os testes com `LOG_LEVEL=debug`.
+   `getByRole('button', { name: 'Funil' })` casar três elementos e o Playwright falha em strict mode.
+   Use `exact: true` quando o rótulo for exato, e nomes de fixture que não colidam.
+ - **Worktree novo:** `wf.mjs start` já prepara o ambiente (conteúdo de `gateway-go` e
+-  `node_modules`); fora dele, `node .claude/hooks/worktree-env.mjs --prepare`, e
++  `node_modules`); fora dele, `gated worktree-env --prepare`, e
+   `scripts/e2e/run.mjs` recusa antes do build se faltar algo (ver
+   [Ambiente da worktree](/knowledge/pipeline.md)). Falta ainda `npm --prefix e2e run install:browsers`.
+   Item que **edita** `gateway-go` precisa do submódulo de verdade: apague a cópia e rode
+@@ -196,17 +196,17 @@ os juízes do portão leem ao rodar os testes com `LOG_LEVEL=debug`.
+ 
+ - **Filho `node --test` cuja saída é lida como TAP pede TAP e limpa o env.** No Node 24 o repórter
+   padrão é `spec`: passe `--test-reporter=tap` nos argumentos e rode o filho com
+-  `withoutTestReporter(process.env)` (`.claude/hooks/red-check.mjs`) — o portão põe
++  `withoutTestReporter(process.env)` (`scripts/red-check.mjs` do plugin (`gated path red-check`)) — o portão põe
+   `--test-reporter=tap` no `NODE_OPTIONS` e dois repórteres fazem o Node recusar. Guarda:
+   `hooks-suite-env.test.mjs` (varredura de texto R-1 + pino AC-5 sob o env do portão).
+ - **Módulo copiado para diretório temporário leva os imports.** Use `copyModuleTree(origem, destino,
+-  nome)` de `.claude/hooks/test-kit.mjs`: copia os imports relativos (estáticos, `export … from`,
++  nome)` de `scripts/test-kit.mjs` do plugin (`gated path test-kit`): copia os imports relativos (estáticos, `export … from`,
+   `import()` literal) e falha nomeando o import que falta ou sai da pasta.
+ - **Plano comparado com o merge-base:** `planWithNodeOptionsGate(plano)` (`test-kit.mjs`) põe o passo
+   `node-options.mjs gate` uma vez, só se faltar, como o planejador de `gate-mechanic.mjs`.
+-- **Teto de palavras do protocolo:** `.claude/skills/_pipeline/**/*.md` + `.claude/agents/*.md` ≤ 19642
++- **Teto de palavras do protocolo:** the plugin's `protocol/**/*.md` + `agents/*.md` ≤ 19642
+   palavras (`pipeline-essencial.test.mjs`); texto novo ali corta outro, não sobe o teto.
+-- `Escopo: specific` roda só os testes de hooks tocados: rode `node --test .claude/hooks/*.test.mjs`
++- `Escopo: specific` roda só os testes de hooks tocados: rode `gated hook-tests`
+   antes de entregar um item que mexe em `.claude/`.
+ 
+ ```mermaid
+diff --git a/docs/knowledge/modules/landing.md b/docs/knowledge/modules/landing.md
+index 6dba16d76..5e18c0dd1 100644
+--- a/docs/knowledge/modules/landing.md
++++ b/docs/knowledge/modules/landing.md
+@@ -249,7 +249,7 @@ docker build -t gated-landing ./landing   # a imagem de verdade
+ 
+ ## No pipeline (fix [landing-no-registro](/fixes/2026-10-01-landing-no-registro.md))
+ 
+-A landing é o 4º app **declarado** no registro de pacotes do pipeline (`.claude/hooks/packages.mjs`;
++A landing é o 4º app **declarado** no registro de pacotes do pipeline (`scripts/packages.mjs` do plugin (`gated path packages`);
+ ver [pipeline.md › Pacotes compartilhados](/knowledge/pipeline.md#pacotes-compartilhados-packagesnome)):
+ portão roda `lint`, `build` e os testes dela; `red-check` usa o runner Vitest; mudança nela cobra
+ `## Prova visual`; o pós-merge roda `npm --prefix landing run build`.
+diff --git a/docs/knowledge/okf.md b/docs/knowledge/okf.md
+index 089192f01..fa4075ef8 100644
+--- a/docs/knowledge/okf.md
++++ b/docs/knowledge/okf.md
+@@ -141,7 +141,7 @@ bundle (raiz padrão: `docs/` do repositório). É idempotente: a segunda execu
+   intocado), `2` para raiz ruim, flag desconhecida, colisão `INDEX.md`/`README.md`/`index.md` na
+   mesma pasta, lista de exceções fora do formato, `--stamp` sem base ou erro interno.
+ 
+-`node .claude/hooks/okf-check.mjs [--root <dir>] [--structure]` — valida, só leitura. Saída
++`gated okf-check [--root <dir>] [--structure]` — valida, só leitura. Saída
+ `{ ok, errors: [{ file, rule, detail }] }`; exit `0` ok, `1` com erro, `2` raiz ruim ou arquivo
+ ilegível. Regras: `frontmatter-missing`, `frontmatter-invalid`, `type-unknown`, `field-missing`,
+ `timestamp-invalid`, `tags-invalid`, `resource-invalid`, `link-relative`, `link-broken`,
+@@ -230,7 +230,7 @@ pergunta se repete.
+    fora disso), antes da aprovação, mergeie `development` na worktree, resolva o que ele cita (nunca
+    arquivo gerado à mão: aceite qualquer lado e re-rode `node scripts/okf-migrate.mjs --stamp`),
+    commite e pergunte de novo.
+-3. Rode `node .claude/hooks/okf-check.mjs` (tem de dar `ok: true`).
++3. Rode `gated okf-check` (tem de dar `ok: true`).
+ 4. Branch criada **antes** do `pipeline-escreve-okf` (commit `9d7c4943`): mergeie `development` nela e rode
+    `node scripts/okf-migrate.mjs --stamp` **antes** da pergunta de merge. Sem isso o `finish` dela passa
+    sem checar o OKF e o `merge-approved.mjs` recusa o merge se o bundle resultante tiver erro de
+diff --git a/docs/knowledge/pipeline.md b/docs/knowledge/pipeline.md
+index 6a7db75b1..46be6076d 100644
+--- a/docs/knowledge/pipeline.md
++++ b/docs/knowledge/pipeline.md
+@@ -106,13 +106,13 @@ O `gate-mutate` julga o estático em 3 passadas (`ignoreStatic`; guardas do pró
+ 4. **Conserto** em contexto novo até o teto de 3 rodadas; a 3ª falha vira trabalho adiado e
+    **ROUND CAP REACHED** na página.
+ 
+-O texto operacional está em `.claude/skills/_pipeline/gate.md` (índice) e nas fatias `validation-*`,
++O texto operacional está em `protocol/gate.md` do plugin (índice) e nas fatias `validation-*`,
+ `mechanic-*`, `hotfix-gate`.
+ 
+ ## Fila de passos pesados
+ 
+ Passos pesados (testes do mecânico, `test:db`, suíte de hooks, `gate-mutate`) dividem uma fila por
+-máquina (`.claude/hooks/heavy-slot.mjs`): o `/hotfix` entra antes de qualquer passo normal e só um
++máquina (`scripts/heavy-slot.mjs` do plugin (`gated path heavy-slot`)): o `/hotfix` entra antes de qualquer passo normal e só um
+ `incident` que esperou além da carência preempta um passo normal (saída 75, refaça sem gastar
+ rodada). Saída 76 é morte por memória: `heavy-slot.mjs wait-mem`, depois o mesmo comando. Vagas,
+ limites de memória e carência vêm da configuração da máquina (`heavy-slot.mjs config`, só o usuário
+@@ -130,7 +130,7 @@ Ela só vale no início da sessão: exportá-la depois não muda nada.
+ Docs primeiro, código por último: comece em `docs/knowledge/index.md` e abra o card ou contrato certo.
+ Subagentes recebem o `spec-extract`, não o doc inteiro, mais as convenções do pacote que tocam. O
+ protocolo chega em **fatias** (`wf.mjs stage`, `wf.mjs protocol <id>`; o núcleo é
+-`.claude/skills/_pipeline/pipeline.md`, cada estágio é `stages/<id>.md`, cada fatia ≤ 8192 bytes).
++`protocol/pipeline.md` do plugin, cada estágio é `stages/<id>.md`, cada fatia ≤ 8192 bytes).
+ Modelos ficam fixados na frontmatter de cada agente; os papéis `implementer-deep`, `depth-recheck` e
+ `spec-blind-recheck` relançam `implementer` e `validator-depth` em outro modelo e esforço, registrados
+ com `wf.mjs model <papel> <id> --effort <e>`.
+@@ -147,7 +147,7 @@ cada estágio com o `brief` de `wf.mjs resume`.
+ 
+ `merge-approved.mjs` faz o merge local e, se o único conflito são carimbos OKF regenerados, resolve sozinho (`okfResolved`): **não mergeie development na branch depois da aprovação**; outro conflito recusa o merge.
+ 
+-As checagens de typecheck/build dos pacotes tocados (e dos que os consomem) rodam **antes** do commit de merge, numa árvore temporária destacada com o resultado exato do merge (`<tmpdir>/gated-merge-check-<pid>-<aleatório>`, removida em todo fim de execução, inclusive SIGINT/SIGTERM); o checkout principal nunca é tocado. Vermelha, ou que não rodou, recusa (exit 1) e `development` não anda; só o e2e do item roda depois do merge (exit 3 vermelho, 4 fila encerrada). Depois de uma recusa por checagem, rode `wf.mjs merge-question` de novo: a pergunta traz as linhas vermelhas e o rótulo `Mergear mesmo assim`, que grava um `checksOverride` válido só para a mesma branch, o mesmo sha de `development` e exatamente essas linhas; checagem verde não precisa dele. Plano: `preMergePlan` (`.claude/hooks/merge-approved.mjs`), com o campo `prepareMerge` de `.claude/hooks/packages.mjs` (server: `npm --prefix server run prisma:generate`).
++As checagens de typecheck/build dos pacotes tocados (e dos que os consomem) rodam **antes** do commit de merge, numa árvore temporária destacada com o resultado exato do merge (`<tmpdir>/gated-merge-check-<pid>-<aleatório>`, removida em todo fim de execução, inclusive SIGINT/SIGTERM); o checkout principal nunca é tocado. Vermelha, ou que não rodou, recusa (exit 1) e `development` não anda; só o e2e do item roda depois do merge (exit 3 vermelho, 4 fila encerrada). Depois de uma recusa por checagem, rode `wf.mjs merge-question` de novo: a pergunta traz as linhas vermelhas e o rótulo `Mergear mesmo assim`, que grava um `checksOverride` válido só para a mesma branch, o mesmo sha de `development` e exatamente essas linhas; checagem verde não precisa dele. Plano: `preMergePlan` (`scripts/merge-approved.mjs` do plugin (`gated path merge-approved`)), com o campo `prepareMerge` de `scripts/packages.mjs` do plugin (`gated path packages`) (server: `npm --prefix server run prisma:generate`).
+ 
+ ```mermaid
+ flowchart LR
+@@ -175,7 +175,7 @@ ainda no buffer cortaria a resposta que o pipeline lê.
+ 
+ ## Pacotes compartilhados (`packages/<nome>/`)
+ 
+-Bibliotecas TypeScript compartilhadas entram no registro de pacotes (`.claude/hooks/packages.mjs`):
++Bibliotecas TypeScript compartilhadas entram no registro de pacotes (`scripts/packages.mjs` do plugin (`gated path packages`)):
+ lint, build, typecheck e a suíte inteira rodam para o pacote e para todo consumidor (dependência
+ `file:`). Regras de código em [conventions-packages.md](/knowledge/conventions-packages.md).
+ 
+@@ -226,8 +226,8 @@ flowchart LR
+ 
+ | O quê | Onde |
+ |---|---|
+-| Núcleo do protocolo, CLI de estado, regras de caminho | `.claude/skills/_pipeline/pipeline.md` |
+-| Fatias por estágio e passo do portão | `.claude/skills/_pipeline/stages/<id>.md` |
+-| Papéis e prompts dos agentes | `.claude/agents/*.md` |
++| Núcleo do protocolo, CLI de estado, regras de caminho | `protocol/pipeline.md` do plugin |
++| Fatias por estágio e passo do portão | `protocol/stages/<id>.md` do plugin |
++| Papéis e prompts dos agentes | the plugin's `agents/*.md` |
+ | Convenções de código | [conventions.md](/knowledge/conventions.md) e `conventions-<pacote>.md` |
+ | Esta feature de enxugamento | [pipeline-essencial](/features/2026-11-16-pipeline-essencial.md) |
