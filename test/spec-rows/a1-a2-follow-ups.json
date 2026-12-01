@@ -1,0 +1,388 @@
+{
+  "slug": "a1-a2-follow-ups",
+  "fingerprint": "5b1bc489b2dd42c29907fdc7511b0d04b70c87b066e147fb73a0cc32758e5398",
+  "acs": {
+    "AC-1": {
+      "columns": [
+        "papel",
+        "esperado: ensurePartition chamado"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "papel": "api",
+          "esperado: ensurePartition chamado": "nenhuma vez"
+        },
+        {
+          "ex": "b",
+          "papel": "worker",
+          "esperado: ensurePartition chamado": "com 0 e depois 1"
+        },
+        {
+          "ex": "c",
+          "papel": "all",
+          "esperado: ensurePartition chamado": "com 0 e depois 1"
+        },
+        {
+          "ex": "d",
+          "papel": "sem AppRoleService",
+          "esperado: ensurePartition chamado": "com 0 e depois 1"
+        }
+      ]
+    },
+    "AC-2": {
+      "columns": [
+        "linha em `server/src/x/x.module.ts`",
+        "esperado: acusada"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "linha em `server/src/x/x.module.ts`": "`import { PrismaModule } from '../prisma/prisma.module';`",
+          "esperado: acusada": "não"
+        },
+        {
+          "ex": "b",
+          "linha em `server/src/x/x.module.ts`": "`export { PrismaModule } from './prisma/prisma.module';`",
+          "esperado: acusada": "não"
+        },
+        {
+          "ex": "c",
+          "linha em `server/src/x/x.module.ts`": "`const m = await import('../prisma/prisma.module');`",
+          "esperado: acusada": "não"
+        },
+        {
+          "ex": "d",
+          "linha em `server/src/x/x.module.ts`": "`const m = require('../prisma/prisma.module');`",
+          "esperado: acusada": "não"
+        },
+        {
+          "ex": "e",
+          "linha em `server/src/x/x.module.ts`": "`return this.prisma.user.findMany();`",
+          "esperado: acusada": "sim"
+        },
+        {
+          "ex": "f",
+          "linha em `server/src/x/x.module.ts`": "`await prisma.$transaction(fn);`",
+          "esperado: acusada": "sim"
+        },
+        {
+          "ex": "g",
+          "linha em `server/src/x/x.module.ts`": "`` await tx.$queryRaw`select 1`; ``",
+          "esperado: acusada": "sim"
+        },
+        {
+          "ex": "h",
+          "linha em `server/src/x/x.module.ts`": "`// this.prisma.user.findMany()`",
+          "esperado: acusada": "não"
+        },
+        {
+          "ex": "i",
+          "linha em `server/src/x/x.module.ts`": "`import { x } from './y'; await this.prisma.user.count();`",
+          "esperado: acusada": "sim"
+        },
+        {
+          "ex": "j",
+          "linha em `server/src/x/x.module.ts`": "`} from '../prisma/prisma.module';` (fim de import em várias linhas)",
+          "esperado: acusada": "não"
+        },
+        {
+          "ex": "k",
+          "linha em `server/src/x/x.module.ts`": "`const s = 'prisma.user';`",
+          "esperado: acusada": "sim"
+        }
+      ]
+    },
+    "AC-3": {
+      "columns": [
+        "caminho listado em Regras",
+        "estado do arquivo",
+        "spec",
+        "esperado: arquivo"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "caminho listado em Regras": "sim, com motivo",
+          "estado do arquivo": "apagado",
+          "spec": "aprovada, igual",
+          "esperado: arquivo": "continua apagado"
+        },
+        {
+          "ex": "b",
+          "caminho listado em Regras": "sim, com motivo",
+          "estado do arquivo": "alterado",
+          "spec": "aprovada, igual",
+          "esperado: arquivo": "restaurado"
+        },
+        {
+          "ex": "c",
+          "caminho listado em Regras": "não",
+          "estado do arquivo": "apagado",
+          "spec": "aprovada, igual",
+          "esperado: arquivo": "restaurado"
+        },
+        {
+          "ex": "d",
+          "caminho listado em Regras": "sim, motivo só com espaços",
+          "estado do arquivo": "apagado",
+          "spec": "aprovada, igual",
+          "esperado: arquivo": "restaurado"
+        },
+        {
+          "ex": "e",
+          "caminho listado em Regras": "só fora de Regras (em Decisões)",
+          "estado do arquivo": "apagado",
+          "spec": "aprovada, igual",
+          "esperado: arquivo": "restaurado"
+        },
+        {
+          "ex": "f",
+          "caminho listado em Regras": "sim, com motivo",
+          "estado do arquivo": "apagado",
+          "spec": "mudou depois da aprovação",
+          "esperado: arquivo": "restaurado"
+        },
+        {
+          "ex": "g",
+          "caminho listado em Regras": "sim, com motivo",
+          "estado do arquivo": "apagado",
+          "spec": "sem aprovação",
+          "esperado: arquivo": "restaurado"
+        },
+        {
+          "ex": "h",
+          "caminho listado em Regras": "outro arquivo listado",
+          "estado do arquivo": "este apagado",
+          "spec": "aprovada, igual",
+          "esperado: arquivo": "restaurado"
+        },
+        {
+          "ex": "i",
+          "caminho listado em Regras": "sim, com `./` na frente",
+          "estado do arquivo": "apagado",
+          "spec": "aprovada, igual",
+          "esperado: arquivo": "restaurado"
+        },
+        {
+          "ex": "j",
+          "caminho listado em Regras": "sim, separador `-`",
+          "estado do arquivo": "apagado",
+          "spec": "aprovada, igual",
+          "esperado: arquivo": "continua apagado"
+        },
+        {
+          "ex": "k",
+          "caminho listado em Regras": "sim, dentro de bloco de código em Regras",
+          "estado do arquivo": "apagado",
+          "spec": "aprovada, igual",
+          "esperado: arquivo": "restaurado"
+        }
+      ]
+    },
+    "AC-4": {
+      "columns": [
+        "Regras lista",
+        "arquivo no disco",
+        "esperado: condição"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "Regras lista": "`a.spec.ts` travado, motivo `obsoleto`",
+          "arquivo no disco": "ausente",
+          "esperado: condição": "`teste removido pela spec: a.spec.ts — obsoleto`"
+        },
+        {
+          "ex": "b",
+          "Regras lista": "`a.spec.ts`",
+          "arquivo no disco": "presente",
+          "esperado: condição": "nenhuma"
+        },
+        {
+          "ex": "c",
+          "Regras lista": "nada",
+          "arquivo no disco": "—",
+          "esperado: condição": "nenhuma"
+        },
+        {
+          "ex": "d",
+          "Regras lista": "`b.spec.ts` nunca travado",
+          "arquivo no disco": "ausente",
+          "esperado: condição": "nenhuma"
+        }
+      ]
+    },
+    "AC-6": {
+      "columns": [
+        "beat (agora = `now`)",
+        "esperado"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "beat (agora = `now`)": "`now` em dígitos",
+          "esperado": "ok"
+        },
+        {
+          "ex": "b",
+          "beat (agora = `now`)": "`now` com espaço antes",
+          "esperado": "ausente"
+        },
+        {
+          "ex": "c",
+          "beat (agora = `now`)": "`now` com espaço depois",
+          "esperado": "ausente"
+        },
+        {
+          "ex": "d",
+          "beat (agora = `now`)": "`now` em notação científica (`1.75968e12`-like)",
+          "esperado": "ausente"
+        },
+        {
+          "ex": "e",
+          "beat (agora = `now`)": "`now` com sinal `+`",
+          "esperado": "ausente"
+        },
+        {
+          "ex": "f",
+          "beat (agora = `now`)": "`now` com casa decimal `.0`",
+          "esperado": "ausente"
+        },
+        {
+          "ex": "g",
+          "beat (agora = `now`)": "texto vazio",
+          "esperado": "ausente"
+        },
+        {
+          "ex": "h",
+          "beat (agora = `now`)": "null",
+          "esperado": "ausente"
+        },
+        {
+          "ex": "i",
+          "beat (agora = `now`)": "`now` com quebra de linha no fim",
+          "esperado": "ausente"
+        },
+        {
+          "ex": "j",
+          "beat (agora = `now`)": "`now` negativo (sinal `-`)",
+          "esperado": "ausente"
+        },
+        {
+          "ex": "k",
+          "beat (agora = `now`)": "`now` em dígitos arábico-índicos",
+          "esperado": "ausente"
+        }
+      ]
+    },
+    "AC-7": {
+      "columns": [
+        "APP_ROLE",
+        "esperado: motivo",
+        "esperado: erro de resolveAppRole"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "APP_ROLE": "ausente",
+          "esperado: motivo": "default",
+          "esperado: erro de resolveAppRole": "nenhum"
+        },
+        {
+          "ex": "b",
+          "APP_ROLE": "vazio",
+          "esperado: motivo": "default",
+          "esperado: erro de resolveAppRole": "nenhum"
+        },
+        {
+          "ex": "c",
+          "APP_ROLE": "três espaços",
+          "esperado: motivo": "default",
+          "esperado: erro de resolveAppRole": "nenhum"
+        },
+        {
+          "ex": "d",
+          "APP_ROLE": "`api`",
+          "esperado: motivo": "env",
+          "esperado: erro de resolveAppRole": "nenhum"
+        },
+        {
+          "ex": "e",
+          "APP_ROLE": "` worker `",
+          "esperado: motivo": "env",
+          "esperado: erro de resolveAppRole": "nenhum"
+        },
+        {
+          "ex": "f",
+          "APP_ROLE": "`API`",
+          "esperado: motivo": "env",
+          "esperado: erro de resolveAppRole": "`InvalidAppRoleError`"
+        },
+        {
+          "ex": "g",
+          "APP_ROLE": "tab e quebra de linha",
+          "esperado: motivo": "default",
+          "esperado: erro de resolveAppRole": "nenhum"
+        },
+        {
+          "ex": "h",
+          "APP_ROLE": "` API `",
+          "esperado: motivo": "env",
+          "esperado: erro de resolveAppRole": "`InvalidAppRoleError`"
+        }
+      ]
+    },
+    "AC-8": {
+      "columns": [
+        "evento",
+        "dados (mesmo sid)",
+        "esperado"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "evento": "`agent.previa.item`",
+          "dados (mesmo sid)": "sem `item`",
+          "esperado": "lista inalterada, sem erro"
+        },
+        {
+          "ex": "b",
+          "evento": "`agent.previa.item`",
+          "dados (mesmo sid)": "com `item` novo",
+          "esperado": "item aparece"
+        },
+        {
+          "ex": "c",
+          "evento": "`agent.previa.estado`",
+          "dados (mesmo sid)": "sem `estado`",
+          "esperado": "estado anterior mantido"
+        },
+        {
+          "ex": "d",
+          "evento": "`agent.previa.estado`",
+          "dados (mesmo sid)": "`estado` novo",
+          "esperado": "estado novo mostrado"
+        },
+        {
+          "ex": "e",
+          "evento": "`agent.previa.item`",
+          "dados (mesmo sid)": "`item: null`",
+          "esperado": "lista inalterada, sem erro"
+        },
+        {
+          "ex": "f",
+          "evento": "`agent.previa.estado`",
+          "dados (mesmo sid)": "`estado: null`",
+          "esperado": "estado anterior mantido"
+        },
+        {
+          "ex": "g",
+          "evento": "`agent.previa.item`",
+          "dados (mesmo sid)": "outro sid, com `item`",
+          "esperado": "lista inalterada"
+        }
+      ]
+    }
+  }
+}

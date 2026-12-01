@@ -1,0 +1,255 @@
+{
+  "slug": "merge-question-asked-twice",
+  "fingerprint": "3c6644b9e98df759dcd60c4c731179aed5d5a94753c4d90d73d9d248f00dc777",
+  "acs": {
+    "AC-1": {
+      "columns": [
+        "conflito no merge",
+        "aprovação",
+        "esperado: ok",
+        "esperado: okfResolved",
+        "esperado: conteúdo"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "conflito no merge": "`docs/log.md` e `docs/fixes/index.md`, os dois lados acrescentaram um item",
+          "aprovação": "Mergear",
+          "esperado: ok": "true",
+          "esperado: okfResolved": "`docs/fixes/index.md`, `docs/log.md`",
+          "esperado: conteúdo": "os dois arquivos listam os itens dos dois lados"
+        },
+        {
+          "ex": "b",
+          "conflito no merge": "`docs/index.md` curado, só no bloco `okf:index` e no `timestamp:`",
+          "aprovação": "Mergear",
+          "esperado: ok": "true",
+          "esperado: okfResolved": "`docs/index.md`",
+          "esperado: conteúdo": "texto curado fora do bloco igual ao dos dois lados"
+        },
+        {
+          "ex": "c",
+          "conflito no merge": "`docs/knowledge/c.md`, só no `timestamp:` (corpos mergeados sem conflito)",
+          "aprovação": "Mergear",
+          "esperado: ok": "true",
+          "esperado: okfResolved": "`docs/knowledge/c.md`",
+          "esperado: conteúdo": "`timestamp` = o mais recente dos dois; corpo com as mudanças dos dois lados"
+        },
+        {
+          "ex": "d",
+          "conflito no merge": "carimbo em `docs/knowledge/c.md` com `merge.conflictStyle=diff3`",
+          "aprovação": "Mergear",
+          "esperado: ok": "true",
+          "esperado: okfResolved": "`docs/knowledge/c.md`",
+          "esperado: conteúdo": "`timestamp` = o mais recente dos dois"
+        },
+        {
+          "ex": "e",
+          "conflito no merge": "nenhum",
+          "aprovação": "Mergear",
+          "esperado: ok": "true",
+          "esperado: okfResolved": "vazio",
+          "esperado: conteúdo": "igual ao merge de hoje (`--no-ff`, pais `[development, X]`)"
+        },
+        {
+          "ex": "f",
+          "conflito no merge": "`docs/log.md` regenerado",
+          "aprovação": "Mergear mesmo assim (override, página NÃO MERGEAR)",
+          "esperado: ok": "true",
+          "esperado: okfResolved": "`docs/log.md`",
+          "esperado: conteúdo": "campo `okf` = `clean (override)`"
+        },
+        {
+          "ex": "g",
+          "conflito no merge": "carimbo em `docs/knowledge/c.md`: `2026-01-01T10:00:00Z` × `2026-01-01T07:00:00-03:00` (mesmo instante)",
+          "aprovação": "Mergear",
+          "esperado: ok": "true",
+          "esperado: okfResolved": "`docs/knowledge/c.md`",
+          "esperado: conteúdo": "`timestamp` = o do lado de `development`"
+        }
+      ]
+    },
+    "AC-2": {
+      "columns": [
+        "conflito no merge",
+        "esperado: ok",
+        "esperado: reason começa com"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "conflito no merge": "mesma linha do corpo de `docs/knowledge/c.md` editada nos dois lados",
+          "esperado: ok": "false",
+          "esperado: reason começa com": "git merge falhou"
+        },
+        {
+          "ex": "b",
+          "conflito no merge": "`server/src/x.ts` (fora de `docs/`)",
+          "esperado: ok": "false",
+          "esperado: reason começa com": "git merge falhou"
+        },
+        {
+          "ex": "c",
+          "conflito no merge": "`docs/index.md` curado, fora do bloco `okf:index`",
+          "esperado: ok": "false",
+          "esperado: reason começa com": "git merge falhou"
+        },
+        {
+          "ex": "d",
+          "conflito no merge": "carimbo e corpo no mesmo `docs/knowledge/c.md`",
+          "esperado: ok": "false",
+          "esperado: reason começa com": "git merge falhou"
+        },
+        {
+          "ex": "e",
+          "conflito no merge": "`docs/log.md` regenerado + `server/src/x.ts`",
+          "esperado: ok": "false",
+          "esperado: reason começa com": "git merge falhou"
+        },
+        {
+          "ex": "f",
+          "conflito no merge": "`docs/knowledge/c.md` apagado num lado, editado no outro",
+          "esperado: ok": "false",
+          "esperado: reason começa com": "git merge falhou"
+        },
+        {
+          "ex": "g",
+          "conflito no merge": "carimbo em `docs/knowledge/c.md` com um lado `timestamp: ontem` (não ISO)",
+          "esperado: ok": "false",
+          "esperado: reason começa com": "git merge falhou"
+        },
+        {
+          "ex": "h",
+          "conflito no merge": "bloco de conflito com `timestamp:` e mais uma linha de frontmatter (`title:`) num lado",
+          "esperado: ok": "false",
+          "esperado: reason começa com": "git merge falhou"
+        },
+        {
+          "ex": "i",
+          "conflito no merge": "`docs/log.md` apagado num lado, regenerado no outro",
+          "esperado: ok": "false",
+          "esperado: reason começa com": "git merge falhou"
+        },
+        {
+          "ex": "j",
+          "conflito no merge": "corpo de `docs/knowledge/c.md`, aprovação `Mergear mesmo assim` (override)",
+          "esperado: ok": "false",
+          "esperado: reason começa com": "git merge falhou"
+        }
+      ]
+    },
+    "AC-3": {
+      "columns": [
+        "merge da branch em development",
+        "esperado: saída",
+        "esperado: stdout",
+        "esperado: mensagem cita"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "merge da branch em development": "sem conflito",
+          "esperado: saída": "0",
+          "esperado: stdout": "a pergunta `Mergear <branch> @ <sha8> em development? Página: <veredito>`",
+          "esperado: mensagem cita": "—"
+        },
+        {
+          "ex": "b",
+          "merge da branch em development": "só `docs/log.md` regenerado",
+          "esperado: saída": "0",
+          "esperado: stdout": "a pergunta",
+          "esperado: mensagem cita": "—"
+        },
+        {
+          "ex": "c",
+          "merge da branch em development": "corpo de `docs/knowledge/c.md`",
+          "esperado: saída": "≠ 0",
+          "esperado: stdout": "vazio",
+          "esperado: mensagem cita": "`docs/knowledge/c.md` e `okf-migrate.mjs --stamp`"
+        },
+        {
+          "ex": "d",
+          "merge da branch em development": "`server/src/x.ts` e `docs/log.md`",
+          "esperado: saída": "≠ 0",
+          "esperado: stdout": "vazio",
+          "esperado: mensagem cita": "`server/src/x.ts`, e não `docs/log.md`"
+        },
+        {
+          "ex": "e",
+          "merge da branch em development": "branch já contida em development",
+          "esperado: saída": "0",
+          "esperado: stdout": "a pergunta (o `merge-approved` segue recusando `nada foi mergeado`)",
+          "esperado: mensagem cita": "—"
+        },
+        {
+          "ex": "f",
+          "merge da branch em development": "repositório sem `refs/heads/development`",
+          "esperado: saída": "≠ 0",
+          "esperado: stdout": "vazio",
+          "esperado: mensagem cita": "`development`"
+        }
+      ]
+    },
+    "AC-4": {
+      "columns": [
+        "situação",
+        "esperado: ok",
+        "esperado: reason começa com",
+        "esperado: development"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "situação": "outro commit entra em development entre a conferência e o merge",
+          "esperado: ok": "false",
+          "esperado: reason começa com": "development mudou",
+          "esperado: development": "o commit alheio, sem merge desta execução"
+        },
+        {
+          "ex": "b",
+          "situação": "`docs/log.md` modificado e não commitado no checkout principal",
+          "esperado: ok": "false",
+          "esperado: reason começa com": "git merge falhou",
+          "esperado: development": "inalterado; o arquivo local com os mesmos bytes"
+        },
+        {
+          "ex": "c",
+          "situação": "nada concorrente",
+          "esperado: ok": "true",
+          "esperado: reason começa com": "—",
+          "esperado: development": "commit de merge cuja árvore é a conferida"
+        },
+        {
+          "ex": "d",
+          "situação": "`docs/outro.md` (que o merge não toca) modificado e não commitado no checkout",
+          "esperado: ok": "true",
+          "esperado: reason começa com": "—",
+          "esperado: development": "commit de merge; `docs/outro.md` local com os mesmos bytes"
+        }
+      ]
+    },
+    "AC-5": {
+      "columns": [
+        "arquivo",
+        "esperado: frase"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "arquivo": "`.claude/skills/_pipeline/stages/merge.md`",
+          "esperado: frase": "`never merge development into the branch after the approval`"
+        },
+        {
+          "ex": "b",
+          "arquivo": "`docs/knowledge/pipeline.md`",
+          "esperado: frase": "`não mergeie development na branch depois da aprovação`"
+        },
+        {
+          "ex": "c",
+          "arquivo": "`docs/knowledge/okf.md`",
+          "esperado: frase": "`não mergeie development na branch depois da aprovação`"
+        }
+      ]
+    }
+  }
+}

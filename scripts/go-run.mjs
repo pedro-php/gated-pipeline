@@ -1,0 +1,225 @@
+// Fix gate-roda-go-submodulo — runs the Go of the `gateway-go/` submodule in a
+// pinned, isolated container.
+//
+// Library (pure): goArgv(subcommand, args, options) → full docker argv;
+//   goImage(dockerfileText) → 'golang:<x.y.z>-trixie'; GREMLINS_VERSION.
+//   options: { name, uid, gid, image, cacheDir, runDir, modulePath, parentGitPath,
+//              specRowsPath?, sharedPath? } — the last two are optional read-only data
+//   mounts (/gated/spec-rows, /gated/shared); GOFLAGS always carries -tags=specrows.
+//   dataMounts(root) → { specRowsPath?, sharedPath? } for the real directories of the root.
+// CLI: node .claude/hooks/go-run.mjs <vet|build|test|test-json|mutate> [-- <pkgs>|<base>]
+//   runs goArgv as the command of a heavy-queue slot, names the container and
+//   `docker kill`s it on a signal, a timeout or a hotfix preemption (exit 75).
+
+import { spawnSync } from 'node:child_process';
+import { copyFileSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import { homedir, tmpdir } from 'node:os';
+import { join, resolve, isAbsolute } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+export const GREMLINS_VERSION = 'v0.6.0';
+
+const SUBCOMMANDS = new Set(['vet', 'build', 'test', 'test-json', 'mutate']);
+const OUT_OF_MODULE = 'pacote fora do módulo';
+const BAD_ARG = 'argumento recusado';
+
+function normalizePackage(raw) {
+  if (typeof raw !== 'string' || raw === '' || raw.startsWith('-') || !/^[A-Za-z0-9._/-]+$/.test(raw)) {
+    throw new Error(`${BAD_ARG}: ${JSON.stringify(raw)}`);
+  }
+  if (isAbsolute(raw) || raw.split('/').includes('..')) throw new Error(`${OUT_OF_MODULE}: ${raw}`);
+  const parts = raw.split('/').filter((p) => p !== '' && p !== '.');
+  return parts.length === 0 ? '.' : `./${parts.join('/')}`;
+}
+
+function packagesOf(args) {
+  const out = [];
+  for (const a of args) {
+    const p = normalizePackage(a);
+    if (!out.includes(p)) out.push(p);
+  }
+  return out.length ? out : ['./...'];
+}
+
+function commandOf(subcommand, args, options) {
+  if (subcommand === 'mutate') {
+    const base = args[0];
+    if (args.length !== 1 || typeof base !== 'string' || !/^[0-9a-f]{7,40}$/i.test(base)) {
+      throw new Error(`base recusada: ${JSON.stringify(base)}`);
+    }
+    const script =
+      `go install github.com/go-gremlins/gremlins/cmd/gremlins@${GREMLINS_VERSION} && ` +
+      `PATH="$GOBIN:$PATH" gremlins unleash --diff ${base} --output ${options.runDir}/gremlins.json .`;
+    return ['sh', '-c', script];
+  }
+  const pkgs = packagesOf(args);
+  if (subcommand === 'vet') return ['go', 'vet', ...pkgs];
+  if (subcommand === 'build') return ['go', 'build', ...pkgs];
+  if (subcommand === 'test') return ['go', 'test', '-race', ...pkgs];
+  return ['go', 'test', '-race', '-json', ...pkgs];
+}
+
+function dataMountOf(option, value, target) {
+  if (value === undefined) return [];
+  // eslint-disable-next-line no-control-regex
+  if (typeof value !== 'string' || !isAbsolute(value) || resolve(value) !== value || /[:,\u0000-\u001f\u007f]/.test(value)) {
+    throw new Error(`caminho de montagem recusado: ${option}`);
+  }
+  return ['-v', `${value}:${target}:ro`];
+}
+
+export function goArgv(subcommand, args, options) {
+  if (!SUBCOMMANDS.has(subcommand)) throw new Error(`subcomando desconhecido: ${subcommand}`);
+  const { name, uid, gid, image, cacheDir, runDir, modulePath, parentGitPath, specRowsPath, sharedPath } = options;
+  const dataVolumes = [
+    ...dataMountOf('specRowsPath', specRowsPath, '/gated/spec-rows'),
+    ...dataMountOf('sharedPath', sharedPath, '/gated/shared'),
+  ];
+  const command = commandOf(subcommand, args ?? [], options);
+  const env = [
+    'CGO_ENABLED=1',
+    'GOPROXY=https://proxy.golang.org,direct',
+    'GOFLAGS=-mod=readonly -tags=specrows',
+    `GOCACHE=${cacheDir}/go-build`,
+    `GOMODCACHE=${cacheDir}/mod`,
+    `GOBIN=${cacheDir}/bin`,
+    `HOME=${runDir}`,
+  ];
+  return [
+    'docker', 'run', '--rm', '--init',
+    '--name', name,
+    '--user', `${uid}:${gid}`,
+    '--cap-drop', 'ALL',
+    '--security-opt', 'no-new-privileges',
+    ...env.flatMap((e) => ['-e', e]),
+    '-v', `${modulePath}:${modulePath}`,
+    '-v', `${parentGitPath}:${parentGitPath}:ro`,
+    '-v', `${cacheDir}:${cacheDir}`,
+    '-v', `${runDir}:${runDir}`,
+    ...dataVolumes,
+    '-w', modulePath,
+    image,
+    ...command,
+  ];
+}
+
+export function goImage(dockerfileText) {
+  for (const raw of String(dockerfileText ?? '').split(/\r?\n/)) {
+    const line = raw.trim();
+    if (line === '' || line.startsWith('#')) continue;
+    const m = /^FROM\s+(?:--platform=\S+\s+)?(\S+)/i.exec(line);
+    if (!m) continue;
+    const ref = m[1];
+    if (!/^golang(?::|@|$)/.test(ref)) continue;
+    if (ref.includes('@')) throw new Error('imagem Go por digest não suportada');
+    const tag = /^golang:(\d+\.\d+\.\d+)(?:-[A-Za-z][A-Za-z0-9._-]*)?$/.exec(ref);
+    if (!tag) throw new Error('versão Go sem patch no Dockerfile');
+    return `golang:${tag[1]}-trixie`;
+  }
+  throw new Error('Dockerfile sem FROM golang');
+}
+
+// ---- CLI -------------------------------------------------------------------
+
+const TIMEOUT_MS = 30 * 60 * 1000;
+
+function git(root, args) {
+  const r = spawnSync('git', args, { cwd: root, encoding: 'utf8' });
+  return r.status === 0 ? r.stdout.trim() : '';
+}
+
+export async function runGo(subcommand, args, { root, timeoutMs = TIMEOUT_MS } = {}) {
+  const modulePath = resolve(root, 'gateway-go');
+  const image = goImage(readFileSync(join(modulePath, 'Dockerfile'), 'utf8'));
+  const cacheDir = join(process.env.XDG_CACHE_HOME || join(homedir(), '.cache'), 'gated-go');
+  mkdirSync(join(cacheDir, 'go-build'), { recursive: true });
+  mkdirSync(join(cacheDir, 'mod'), { recursive: true });
+  mkdirSync(join(cacheDir, 'bin'), { recursive: true });
+  const runDir = mkdtempSync(join(tmpdir(), 'gated-go-run-'));
+  const common = git(root, ['rev-parse', '--path-format=absolute', '--git-common-dir']);
+  const parentGitPath = common || join(root, '.git');
+  const name = `gate-go-${process.pid}-${Date.now().toString(36)}`;
+  const argv = goArgv(subcommand, args, {
+    name, uid: process.getuid(), gid: process.getgid(), image, cacheDir, runDir, modulePath, parentGitPath,
+    ...dataMounts(root),
+  });
+  const kill = () => spawnSync('docker', ['kill', name], { stdio: 'ignore' });
+  const dropRunDir = () => rmSync(runDir, { recursive: true, force: true });
+  const { withHeavySlot, HEAVY_PREEMPTED_EXIT, HEAVY_MEM_KILLED_EXIT } = await import('./heavy-slot.mjs');
+  // 75/76 out of go-run mean the queue (a hotfix preemption, a memory kill) and
+  // nothing else: its callers stop on them (fix gate-roda-go-submodulo round 2,
+  // AC-6). A container that exits 75/76 by itself failed — that is a 1.
+  const QUEUE = new Set([HEAVY_PREEMPTED_EXIT, HEAVY_MEM_KILLED_EXIT]);
+  // Under an ancestor's slot (the mechanic's) a signal reaches this process.
+  const onSignal = () => { kill(); };
+  process.once('SIGINT', onSignal);
+  process.once('SIGTERM', onSignal);
+  let status = 1;
+  try {
+    // The container runs as the slot's command: a hotfix preemption, a memory
+    // kill or a signal ends it there, and the teardown kills the container
+    // (docker kill) before the process exits 75/76.
+    status = await withHeavySlot('run', async (slot) => {
+      const timer = setTimeout(kill, timeoutMs);
+      try {
+        const res = await slot.run(argv[0], argv.slice(1), { cwd: root, passthrough: true });
+        const code = res.status ?? 1;
+        return QUEUE.has(code) ? 1 : code;
+      } finally {
+        clearTimeout(timer);
+      }
+    }, { root, onTeardown: () => { kill(); dropRunDir(); } });
+    return status;
+  } finally {
+    // gate-mutate asks for the gremlins report by a path of its own; the run dir is removed below.
+    const copyTo = process.env.GO_RUN_REPORT_FILE;
+    const report = join(runDir, 'gremlins.json');
+    if (subcommand === 'mutate' && copyTo) {
+      if (existsSync(report)) copyFileSync(report, copyTo);
+      // gremlins v0.6.0 writes no report when it finds no mutant, and exits 0:
+      // that run is an empty report. Without one after a failure, no file.
+      else if (status === 0) writeFileSync(copyTo, NO_MUTANT_REPORT);
+    }
+    process.off('SIGINT', onSignal);
+    process.off('SIGTERM', onSignal);
+    dropRunDir();
+  }
+}
+
+const NO_MUTANT_REPORT = `${JSON.stringify({ files: [] })}\n`;
+
+import { runAsMain } from './run-as-main.mjs';
+const mainArgv1 = process.argv[1];
+const mainUrl = import.meta.url;
+if (runAsMain(mainArgv1, mainUrl)) {
+  const [sub, ...rest] = process.argv.slice(2);
+  const args = rest[0] === '--' ? rest.slice(1) : rest;
+  const root = git(process.cwd(), ['rev-parse', '--show-toplevel']) || process.cwd();
+  try {
+    process.exitCode = await runGo(sub, args, { root });
+  } catch (e) {
+    process.stderr.write(`go-run: ${e.message}\n`);
+    process.exitCode = 2;
+  }
+}
+
+// Read-only data directories of the repository root that exist as real directories
+// (never a symlink, never created: `docker run -v` would create a missing one as root).
+export function dataMounts(root) {
+  const out = {};
+  let real;
+  try {
+    real = realpathSync(root);
+  } catch {
+    return out;
+  }
+  for (const [option, dir] of [['specRowsPath', 'spec-rows'], ['sharedPath', 'shared']]) {
+    const path = join(real, dir);
+    try {
+      if (lstatSync(path).isDirectory()) out[option] = path;
+    } catch {
+      // unreadable or absent: option absent
+    }
+  }
+  return out;
+}

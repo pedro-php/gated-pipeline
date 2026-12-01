@@ -1,0 +1,45 @@
+
+ RUN  v4.1.9 /repo/vitestproj
+
+ ❯ src/a.test.js (1 test | 1 failed) 7ms
+     × fails early 6ms
+ ❯ src/z.test.js (1 test | 1 failed) 6ms
+     × fails late 5ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/a.test.js > a > fails early
+AssertionError: expected 1 to be 2 // Object.is equality
+
+- Expected
++ Received
+
+- 2
++ 1
+
+ ❯ src/a.test.js:1:59
+      1| describe("a", () => { it("fails early", () => { expect(1).toBe(2); });…
+       |                                                           ^
+      2|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/z.test.js > z > fails late
+AssertionError: expected 'late' to be 'LATE' // Object.is equality
+
+Expected: "LATE"
+Received: "late"
+
+ ❯ src/z.test.js:1:63
+      1| describe("z", () => { it("fails late", () => { expect("late").toBe("LA…
+       |                                                               ^
+      2|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  2 failed | 300 passed (302)
+      Tests  2 failed | 300 passed (302)
+   Start at  15:46:53
+   Duration  2.76s (transform 11.69s, setup 0ms, import 17.46s, tests 782ms, environment 30ms)
+

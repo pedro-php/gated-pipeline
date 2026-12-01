@@ -1,0 +1,2679 @@
+{
+  "slug": "midia-armazenamento-m1-m5",
+  "fingerprint": "4db303343273dd91d0c07c85d125ce1a005aa34a2ba032b9eb756f88997c907e",
+  "acs": {
+    "AC-1": {
+      "columns": [
+        "thread",
+        "`sizeBytes` do asset",
+        "bytes no armazenamento (blocos de 64 KiB)",
+        "esperado: status",
+        "esperado: fork chamado",
+        "esperado: bytes lidos",
+        "esperado: deliveryError"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "thread": "conversa",
+          "`sizeBytes` do asset": "17 MB",
+          "bytes no armazenamento (blocos de 64 KiB)": "17 MB",
+          "esperado: status": "failed",
+          "esperado: fork chamado": "não",
+          "esperado: bytes lidos": "0",
+          "esperado: deliveryError": "Esta imagem tem mais de 16 MB, o limite para virar figurinha. Escolha uma versão mais leve."
+        },
+        {
+          "ex": "b",
+          "thread": "grupo",
+          "`sizeBytes` do asset": "17 MB",
+          "bytes no armazenamento (blocos de 64 KiB)": "17 MB",
+          "esperado: status": "failed",
+          "esperado: fork chamado": "não",
+          "esperado: bytes lidos": "0",
+          "esperado: deliveryError": "Esta imagem tem mais de 16 MB, o limite para virar figurinha. Escolha uma versão mais leve."
+        },
+        {
+          "ex": "c",
+          "thread": "conversa",
+          "`sizeBytes` do asset": "ausente",
+          "bytes no armazenamento (blocos de 64 KiB)": "17 MB",
+          "esperado: status": "failed",
+          "esperado: fork chamado": "não",
+          "esperado: bytes lidos": "16 842 752",
+          "esperado: deliveryError": "Esta imagem tem mais de 16 MB, o limite para virar figurinha. Escolha uma versão mais leve."
+        },
+        {
+          "ex": "d",
+          "thread": "conversa",
+          "`sizeBytes` do asset": "1 MB (declarado errado)",
+          "bytes no armazenamento (blocos de 64 KiB)": "17 MB",
+          "esperado: status": "failed",
+          "esperado: fork chamado": "não",
+          "esperado: bytes lidos": "16 842 752",
+          "esperado: deliveryError": "Esta imagem tem mais de 16 MB, o limite para virar figurinha. Escolha uma versão mais leve."
+        },
+        {
+          "ex": "e",
+          "thread": "conversa",
+          "`sizeBytes` do asset": "16 777 216 B",
+          "bytes no armazenamento (blocos de 64 KiB)": "GIF legível de 16 777 216 B, 10 quadros",
+          "esperado: status": "sent",
+          "esperado: fork chamado": "sim",
+          "esperado: bytes lidos": "16 777 216",
+          "esperado: deliveryError": "nulo"
+        },
+        {
+          "ex": "f",
+          "thread": "conversa",
+          "`sizeBytes` do asset": "17 MB",
+          "bytes no armazenamento (blocos de 64 KiB)": "asset já em `wpp-sticker/`",
+          "esperado: status": "sent",
+          "esperado: fork chamado": "sim",
+          "esperado: bytes lidos": "0",
+          "esperado: deliveryError": "nulo"
+        }
+      ]
+    },
+    "AC-2": {
+      "columns": [
+        "fonte",
+        "esperado: status",
+        "esperado: conversão chamada",
+        "esperado: deliveryError"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "fonte": "GIF 512×512, 301 quadros",
+          "esperado: status": "failed",
+          "esperado: conversão chamada": "não",
+          "esperado: deliveryError": "Esta animação tem 301 quadros, acima do limite de 300 para figurinha. Use um trecho mais curto."
+        },
+        {
+          "ex": "b",
+          "fonte": "GIF 512×512, 300 quadros",
+          "esperado: status": "sent",
+          "esperado: conversão chamada": "sim",
+          "esperado: deliveryError": "nulo"
+        },
+        {
+          "ex": "c",
+          "fonte": "WebP animado 256×256, 1000 quadros",
+          "esperado: status": "failed",
+          "esperado: conversão chamada": "não",
+          "esperado: deliveryError": "Esta animação tem 1000 quadros, acima do limite de 300 para figurinha. Use um trecho mais curto."
+        },
+        {
+          "ex": "d",
+          "fonte": "GIF 512×512, 1 quadro",
+          "esperado: status": "sent",
+          "esperado: conversão chamada": "sim",
+          "esperado: deliveryError": "nulo"
+        }
+      ]
+    },
+    "AC-3": {
+      "columns": [
+        "fonte",
+        "esperado: status",
+        "esperado: conversão chamada",
+        "esperado: deliveryError"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "fonte": "1 KB de bytes aleatórios declarados `image/gif`",
+          "esperado: status": "failed",
+          "esperado: conversão chamada": "não",
+          "esperado: deliveryError": "Não foi possível ler esta imagem para virar figurinha. Tente outro arquivo."
+        },
+        {
+          "ex": "b",
+          "fonte": "GIF 1 quadro 8000×6000 (48 MP)",
+          "esperado: status": "failed",
+          "esperado: conversão chamada": "não",
+          "esperado: deliveryError": "Não foi possível ler esta imagem para virar figurinha. Tente outro arquivo."
+        },
+        {
+          "ex": "c",
+          "fonte": "0 bytes declarados `image/webp`",
+          "esperado: status": "failed",
+          "esperado: conversão chamada": "não",
+          "esperado: deliveryError": "Não foi possível ler esta imagem para virar figurinha. Tente outro arquivo."
+        },
+        {
+          "ex": "d",
+          "fonte": "GIF 2 quadros 1000×1000",
+          "esperado: status": "sent",
+          "esperado: conversão chamada": "sim",
+          "esperado: deliveryError": "nulo"
+        }
+      ]
+    },
+    "AC-53": {
+      "columns": [
+        "caminho",
+        "fonte",
+        "esperado: resultado",
+        "esperado: texto"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "caminho": "worker",
+          "fonte": "GIF 300 quadros 512×512 (78 643 200 px)",
+          "esperado: resultado": "sent",
+          "esperado: texto": "nulo"
+        },
+        {
+          "ex": "b",
+          "caminho": "worker",
+          "fonte": "GIF 100 quadros 1000×1000 (100 000 000 px)",
+          "esperado: resultado": "failed",
+          "esperado: texto": "Esta animação é grande demais para virar figurinha. Use um trecho mais curto ou menor."
+        },
+        {
+          "ex": "c",
+          "caminho": "`POST /media/upload?kind=sticker`",
+          "fonte": "GIF 100 quadros 1000×1000",
+          "esperado: resultado": "HTTP 400",
+          "esperado: texto": "Esta animação é grande demais para virar figurinha. Use um trecho mais curto ou menor."
+        },
+        {
+          "ex": "d",
+          "caminho": "`POST /media/upload?kind=sticker`",
+          "fonte": "GIF 3 quadros 6000×6000 (108 000 000 px)",
+          "esperado: resultado": "HTTP 400",
+          "esperado: texto": "Esta animação é grande demais para virar figurinha. Use um trecho mais curto ou menor."
+        },
+        {
+          "ex": "e",
+          "caminho": "worker",
+          "fonte": "GIF 301 quadros 512×512",
+          "esperado: resultado": "failed",
+          "esperado: texto": "Esta animação tem 301 quadros, acima do limite de 300 para figurinha. Use um trecho mais curto."
+        },
+        {
+          "ex": "f",
+          "caminho": "`POST /media/upload?kind=sticker`",
+          "fonte": "PNG 1 quadro 8000×6000",
+          "esperado: resultado": "HTTP 400",
+          "esperado: texto": "Não foi possível ler esta imagem para virar figurinha. Tente outro arquivo."
+        },
+        {
+          "ex": "g",
+          "caminho": "`POST /media/upload?kind=sticker`",
+          "fonte": "WebP 512×512, 1 quadro, 40 KB",
+          "esperado: resultado": "HTTP 201 (guardado sem conversão)",
+          "esperado: texto": "nulo"
+        }
+      ]
+    },
+    "AC-4": {
+      "columns": [
+        "`inspect`",
+        "conversão",
+        "esperado: status",
+        "esperado: deliveryError"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "`inspect`": "GIF 512×512, 10 quadros",
+          "conversão": "lança (quadro truncado)",
+          "esperado: status": "failed",
+          "esperado: deliveryError": "Não foi possível converter esta imagem em figurinha. Tente outro arquivo."
+        },
+        {
+          "ex": "b",
+          "`inspect`": "GIF 512×512, 10 quadros",
+          "conversão": "devolve WebP",
+          "esperado: status": "sent",
+          "esperado: deliveryError": "nulo"
+        }
+      ]
+    },
+    "AC-5": {
+      "columns": [
+        "resposta do armazenamento",
+        "esperado: status",
+        "esperado: deliveryError"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "resposta do armazenamento": "HTTP 404",
+          "esperado: status": "failed",
+          "esperado: deliveryError": "Não foi possível ler o arquivo da figurinha no armazenamento (HTTP 404)."
+        },
+        {
+          "ex": "b",
+          "resposta do armazenamento": "HTTP 403",
+          "esperado: status": "failed",
+          "esperado: deliveryError": "Não foi possível ler o arquivo da figurinha no armazenamento (HTTP 403)."
+        },
+        {
+          "ex": "c",
+          "resposta do armazenamento": "HTTP 200 com GIF legível",
+          "esperado: status": "sent",
+          "esperado: deliveryError": "nulo"
+        }
+      ]
+    },
+    "AC-6": {
+      "columns": [
+        "entrada de `toAnimatedWebp`",
+        "esperado"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "entrada de `toAnimatedWebp`": "PNG 1 quadro 7000×7000 (49 MP)",
+          "esperado": "lança erro de limite de pixels"
+        },
+        {
+          "ex": "b",
+          "entrada de `toAnimatedWebp`": "GIF 2 quadros 7000×7000 (98 MP no total)",
+          "esperado": "lança erro de limite de pixels"
+        },
+        {
+          "ex": "c",
+          "entrada de `toAnimatedWebp`": "GIF 3 quadros 6000×6000 (108 MP no total)",
+          "esperado": "lança erro de limite de pixels"
+        },
+        {
+          "ex": "d",
+          "entrada de `toAnimatedWebp`": "GIF 20 quadros 64×64",
+          "esperado": "WebP 512×512 com 20 quadros"
+        },
+        {
+          "ex": "e",
+          "entrada de `toAnimatedWebp`": "PNG 1 quadro 2000×2000",
+          "esperado": "WebP 512×512 com 1 quadro"
+        }
+      ]
+    },
+    "AC-7": {
+      "columns": [
+        "em curso",
+        "evento",
+        "esperado: começa já"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "em curso": "nenhuma",
+          "evento": "chega figurinha do worker",
+          "esperado: começa já": "sim"
+        },
+        {
+          "ex": "b",
+          "em curso": "1 upload de figurinha",
+          "evento": "chega miniatura",
+          "esperado: começa já": "sim"
+        },
+        {
+          "ex": "c",
+          "em curso": "1 upload de figurinha + 1 figurinha do worker",
+          "evento": "chega miniatura",
+          "esperado: começa já": "não"
+        },
+        {
+          "ex": "d",
+          "em curso": "2 miniaturas",
+          "evento": "chega upload de figurinha",
+          "esperado: começa já": "não"
+        },
+        {
+          "ex": "e",
+          "em curso": "2 figurinhas do worker",
+          "evento": "chega figurinha do worker",
+          "esperado: começa já": "não"
+        },
+        {
+          "ex": "f",
+          "em curso": "2 figurinhas do worker, 1 miniatura esperando",
+          "evento": "uma figurinha em curso lança",
+          "esperado: começa já": "sim (a miniatura)"
+        }
+      ]
+    },
+    "AC-8": {
+      "columns": [
+        "caminho",
+        "tempo sem vaga",
+        "esperado: resultado",
+        "esperado: texto"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "caminho": "worker (conversa)",
+          "tempo sem vaga": "30 s",
+          "esperado: resultado": "mensagem failed",
+          "esperado: texto": "O servidor está convertendo outras figurinhas agora. Tente de novo em instantes."
+        },
+        {
+          "ex": "b",
+          "caminho": "worker (grupo)",
+          "tempo sem vaga": "30 s",
+          "esperado: resultado": "mensagem failed",
+          "esperado: texto": "O servidor está convertendo outras figurinhas agora. Tente de novo em instantes."
+        },
+        {
+          "ex": "c",
+          "caminho": "`POST /media/upload?kind=sticker`",
+          "tempo sem vaga": "30 s",
+          "esperado: resultado": "HTTP 503",
+          "esperado: texto": "O servidor está convertendo outras figurinhas agora. Tente de novo em instantes."
+        },
+        {
+          "ex": "d",
+          "caminho": "worker (conversa)",
+          "tempo sem vaga": "vaga liberada aos 29 s",
+          "esperado: resultado": "converte",
+          "esperado: texto": "nulo"
+        },
+        {
+          "ex": "e",
+          "caminho": "worker (conversa)",
+          "tempo sem vaga": "expirou aos 30 s; vaga liberada aos 31 s",
+          "esperado: resultado": "a tarefa não roda",
+          "esperado: texto": "O servidor está convertendo outras figurinhas agora. Tente de novo em instantes."
+        }
+      ]
+    },
+    "AC-9": {
+      "columns": [
+        "origem",
+        "falha",
+        "esperado: chamada",
+        "esperado: status da mensagem"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "origem": "agente `enviar_figurinha` (conversa)",
+          "falha": "fila expirou",
+          "esperado: chamada": "resolve",
+          "esperado: status da mensagem": "failed"
+        },
+        {
+          "ex": "b",
+          "origem": "automação com figurinha",
+          "falha": "301 quadros",
+          "esperado: chamada": "resolve",
+          "esperado: status da mensagem": "failed"
+        },
+        {
+          "ex": "c",
+          "origem": "mensagem agendada com figurinha",
+          "falha": "fonte ilegível",
+          "esperado: chamada": "resolve",
+          "esperado: status da mensagem": "failed"
+        },
+        {
+          "ex": "d",
+          "origem": "agente `enviar_figurinha` (conversa)",
+          "falha": "nenhuma",
+          "esperado: chamada": "resolve",
+          "esperado: status da mensagem": "sent"
+        }
+      ]
+    },
+    "AC-10": {
+      "columns": [
+        "módulo importado",
+        "esperado: `sharp.concurrency()`"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "módulo importado": "`server/src/media/sharp-runtime.ts`",
+          "esperado: `sharp.concurrency()`": "1"
+        },
+        {
+          "ex": "b",
+          "módulo importado": "`server/src/chat/sticker-animation.service.ts`",
+          "esperado: `sharp.concurrency()`": "1"
+        }
+      ]
+    },
+    "AC-11": {
+      "columns": [
+        "arquivo",
+        "serviço",
+        "variáveis fornecidas",
+        "esperado"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "arquivo": "`server/Dockerfile`",
+          "serviço": "estágio final",
+          "variáveis fornecidas": "nenhuma",
+          "esperado": "`UV_THREADPOOL_SIZE=16`"
+        },
+        {
+          "ex": "b",
+          "arquivo": "`docker-compose.deploy.yaml` (config resolvida)",
+          "serviço": "app",
+          "variáveis fornecidas": "nenhuma",
+          "esperado": "`NODE_OPTIONS=--max-old-space-size=614`"
+        },
+        {
+          "ex": "c",
+          "arquivo": "`docker-compose.deploy.yaml` (config resolvida)",
+          "serviço": "app",
+          "variáveis fornecidas": "`APP_HEAP_MB=460`",
+          "esperado": "`NODE_OPTIONS=--max-old-space-size=460`"
+        },
+        {
+          "ex": "d",
+          "arquivo": "`docker-compose.deploy.yaml` (config resolvida)",
+          "serviço": "socket",
+          "variáveis fornecidas": "nenhuma",
+          "esperado": "sem `NODE_OPTIONS`"
+        },
+        {
+          "ex": "e",
+          "arquivo": "`.env.development.example`",
+          "serviço": "—",
+          "variáveis fornecidas": "—",
+          "esperado": "`APP_HEAP_MB=460`"
+        },
+        {
+          "ex": "f",
+          "arquivo": "`.env.prod.example`",
+          "serviço": "—",
+          "variáveis fornecidas": "—",
+          "esperado": "`# APP_HEAP_MB=614`"
+        }
+      ]
+    },
+    "AC-16": {
+      "columns": [
+        "caminho",
+        "bytes baixados",
+        "content-type",
+        "esperado: chave"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "caminho": "webhook",
+          "bytes baixados": "\"abc\"",
+          "content-type": "image/jpeg",
+          "esperado: chave": "canal-media/sha256/ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad.jpeg"
+        },
+        {
+          "ex": "b",
+          "caminho": "reentrega do mesmo webhook",
+          "bytes baixados": "\"abc\"",
+          "content-type": "image/jpeg",
+          "esperado: chave": "canal-media/sha256/ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad.jpeg"
+        },
+        {
+          "ex": "c",
+          "caminho": "Baixar (`rehostUrl`)",
+          "bytes baixados": "\"abc\"",
+          "content-type": "image/png",
+          "esperado: chave": "canal-media/sha256/ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad.png"
+        },
+        {
+          "ex": "d",
+          "caminho": "webhook",
+          "bytes baixados": "\"abd\"",
+          "content-type": "image/jpeg",
+          "esperado: chave": "canal-media/sha256/a52d159f262b2c6ddb724a61840befc36eb30c88877a4030b65cbe86298449c9.jpeg"
+        },
+        {
+          "ex": "e",
+          "caminho": "webhook",
+          "bytes baixados": "\"\" (0 bytes)",
+          "content-type": "image/jpeg",
+          "esperado: chave": "nenhuma (anexo sem `acmeMediaUrl`)"
+        },
+        {
+          "ex": "f",
+          "caminho": "webhook acima do teto da caixa (`content-length`)",
+          "bytes baixados": "nenhum",
+          "content-type": "image/jpeg",
+          "esperado: chave": "nenhuma (anexo `acmeMediaSkipped`)"
+        }
+      ]
+    },
+    "AC-17": {
+      "columns": [
+        "caminho",
+        "`mediaId`",
+        "bytes baixados",
+        "mimetype",
+        "esperado: chave"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "caminho": "recebimento",
+          "`mediaId`": "wamid-sint-1",
+          "bytes baixados": "\"abc\"",
+          "mimetype": "image/jpeg",
+          "esperado: chave": "meta-media/sha256/ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad.jpeg"
+        },
+        {
+          "ex": "b",
+          "caminho": "recebimento (encaminhada)",
+          "`mediaId`": "wamid-sint-2",
+          "bytes baixados": "\"abc\"",
+          "mimetype": "image/jpeg",
+          "esperado: chave": "meta-media/sha256/ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad.jpeg"
+        },
+        {
+          "ex": "c",
+          "caminho": "Baixar (`rehost`)",
+          "`mediaId`": "wamid-sint-3",
+          "bytes baixados": "\"abc\"",
+          "mimetype": "video/mp4",
+          "esperado: chave": "meta-media/sha256/ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad.mp4"
+        },
+        {
+          "ex": "d",
+          "caminho": "recebimento sem mimetype",
+          "`mediaId`": "wamid-sint-4",
+          "bytes baixados": "\"abd\"",
+          "mimetype": "ausente",
+          "esperado: chave": "meta-media/sha256/a52d159f262b2c6ddb724a61840befc36eb30c88877a4030b65cbe86298449c9.octet-stream"
+        },
+        {
+          "ex": "e",
+          "caminho": "recebimento",
+          "`mediaId`": "wamid-sint-5",
+          "bytes baixados": "\"\" (0 bytes)",
+          "mimetype": "image/jpeg",
+          "esperado: chave": "nenhuma (sem URL)"
+        }
+      ]
+    },
+    "AC-18": {
+      "columns": [
+        "objeto no balde",
+        "classe",
+        "situação",
+        "esperado: PutObject",
+        "esperado: CopyObject",
+        "esperado: retorno"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "objeto no balde": "ausente (404 `NotFound`)",
+          "classe": "—",
+          "situação": "nenhuma",
+          "esperado: PutObject": "1",
+          "esperado: CopyObject": "0",
+          "esperado: retorno": "URL da chave"
+        },
+        {
+          "ex": "b",
+          "objeto no balde": "presente",
+          "classe": "STANDARD",
+          "situação": "nenhuma",
+          "esperado: PutObject": "0",
+          "esperado: CopyObject": "0",
+          "esperado: retorno": "URL da chave"
+        },
+        {
+          "ex": "c",
+          "objeto no balde": "presente",
+          "classe": "GLACIER_IR",
+          "situação": "nenhuma",
+          "esperado: PutObject": "0",
+          "esperado: CopyObject": "1 (para STANDARD)",
+          "esperado: retorno": "URL da chave"
+        },
+        {
+          "ex": "d",
+          "objeto no balde": "presente",
+          "classe": "REDUCED_REDUNDANCY",
+          "situação": "nenhuma",
+          "esperado: PutObject": "0",
+          "esperado: CopyObject": "1 (para STANDARD)",
+          "esperado: retorno": "URL da chave"
+        },
+        {
+          "ex": "e",
+          "objeto no balde": "desconhecido",
+          "classe": "—",
+          "situação": "HeadObject lança erro de rede",
+          "esperado: PutObject": "1",
+          "esperado: CopyObject": "0",
+          "esperado: retorno": "URL da chave"
+        },
+        {
+          "ex": "f",
+          "objeto no balde": "presente",
+          "classe": "GLACIER_IR",
+          "situação": "CopyObject lança",
+          "esperado: PutObject": "0",
+          "esperado: CopyObject": "1",
+          "esperado: retorno": "URL da chave"
+        },
+        {
+          "ex": "g",
+          "objeto no balde": "ausente",
+          "classe": "—",
+          "situação": "duas chamadas simultâneas com os mesmos bytes",
+          "esperado: PutObject": "2",
+          "esperado: CopyObject": "0",
+          "esperado: retorno": "a mesma URL nas duas"
+        },
+        {
+          "ex": "h",
+          "objeto no balde": "—",
+          "classe": "—",
+          "situação": "0 bytes",
+          "esperado: PutObject": "0",
+          "esperado: CopyObject": "0",
+          "esperado: retorno": "null"
+        }
+      ]
+    },
+    "AC-19": {
+      "columns": [
+        "desfecho",
+        "esperado: arquivos temporários restantes"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "desfecho": "gravou",
+          "esperado: arquivos temporários restantes": "0"
+        },
+        {
+          "ex": "b",
+          "desfecho": "objeto já existia",
+          "esperado: arquivos temporários restantes": "0"
+        },
+        {
+          "ex": "c",
+          "desfecho": "upload lançou",
+          "esperado: arquivos temporários restantes": "0"
+        },
+        {
+          "ex": "d",
+          "desfecho": "download abortou no meio",
+          "esperado: arquivos temporários restantes": "0"
+        }
+      ]
+    },
+    "AC-20": {
+      "columns": [
+        "objeto (tamanho)",
+        "referências",
+        "esperado: conta A",
+        "esperado: conta B",
+        "esperado: órfão"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "objeto (tamanho)": "gateway-go-medias/sha256/h1.jpg (100 B)",
+          "referências": "mediaUrl em A e em B",
+          "esperado: conta A": "100",
+          "esperado: conta B": "100",
+          "esperado: órfão": "0"
+        },
+        {
+          "ex": "b",
+          "objeto (tamanho)": "gateway-go-medias/sha256/h1.jpg (100 B)",
+          "referências": "mediaUrl em duas mensagens de A",
+          "esperado: conta A": "100",
+          "esperado: conta B": "0",
+          "esperado: órfão": "0"
+        },
+        {
+          "ex": "c",
+          "objeto (tamanho)": "canal-media/sha256/h2.jpeg (50 B)",
+          "referências": "mediaUrl em A",
+          "esperado: conta A": "50",
+          "esperado: conta B": "0",
+          "esperado: órfão": "0"
+        },
+        {
+          "ex": "d",
+          "objeto (tamanho)": "meta-media/sha256/h3.jpeg (70 B)",
+          "referências": "mediaUrl em B",
+          "esperado: conta A": "0",
+          "esperado: conta B": "70",
+          "esperado: órfão": "0"
+        },
+        {
+          "ex": "e",
+          "objeto (tamanho)": "meta-media/wamid-sint-1.jpeg (30 B, layout antigo)",
+          "referências": "mediaUrl em A",
+          "esperado: conta A": "30",
+          "esperado: conta B": "0",
+          "esperado: órfão": "0"
+        },
+        {
+          "ex": "f",
+          "objeto (tamanho)": "gateway-go-medias/sha256/h1.jpg.thumb.webp (10 B)",
+          "referências": "thumbUrl em A",
+          "esperado: conta A": "10",
+          "esperado: conta B": "0",
+          "esperado: órfão": "0"
+        },
+        {
+          "ex": "g",
+          "objeto (tamanho)": "canal-media/sha256/h4.png (40 B)",
+          "referências": "nenhuma",
+          "esperado: conta A": "0",
+          "esperado: conta B": "0",
+          "esperado: órfão": "40"
+        },
+        {
+          "ex": "h",
+          "objeto (tamanho)": "production/A/wpp-video-poster/m1.jpg (5 B)",
+          "referências": "chave com a conta",
+          "esperado: conta A": "5",
+          "esperado: conta B": "0",
+          "esperado: órfão": "0"
+        },
+        {
+          "ex": "i",
+          "objeto (tamanho)": "gateway-go-medias/sha256/h5.jpg (20 B)",
+          "referências": "mediaUrl em mensagem `del = true` de A",
+          "esperado: conta A": "20",
+          "esperado: conta B": "0",
+          "esperado: órfão": "0"
+        },
+        {
+          "ex": "j",
+          "objeto (tamanho)": "gateway-go-medias/sha256/h6.jpg (60 B)",
+          "referências": "mediaUrl em A e na conta C, apagada",
+          "esperado: conta A": "60",
+          "esperado: conta B": "0",
+          "esperado: órfão": "0"
+        }
+      ]
+    },
+    "AC-21": {
+      "columns": [
+        "submensagem",
+        "`width`",
+        "`height`",
+        "esperado: content.width",
+        "esperado: content.height"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "submensagem": "imageMessage",
+          "`width`": "1080",
+          "`height`": "1920",
+          "esperado: content.width": "1080",
+          "esperado: content.height": "1920"
+        },
+        {
+          "ex": "b",
+          "submensagem": "videoMessage",
+          "`width`": "640",
+          "`height`": "360",
+          "esperado: content.width": "640",
+          "esperado: content.height": "360"
+        },
+        {
+          "ex": "c",
+          "submensagem": "imageMessage",
+          "`width`": "ausente",
+          "`height`": "ausente",
+          "esperado: content.width": "ausente",
+          "esperado: content.height": "ausente"
+        },
+        {
+          "ex": "d",
+          "submensagem": "imageMessage",
+          "`width`": "0",
+          "`height`": "0",
+          "esperado: content.width": "ausente",
+          "esperado: content.height": "ausente"
+        },
+        {
+          "ex": "e",
+          "submensagem": "stickerMessage",
+          "`width`": "512",
+          "`height`": "512",
+          "esperado: content.width": "ausente",
+          "esperado: content.height": "ausente"
+        },
+        {
+          "ex": "f",
+          "submensagem": "imageMessage",
+          "`width`": "1080",
+          "`height`": "ausente",
+          "esperado: content.width": "ausente",
+          "esperado: content.height": "ausente"
+        }
+      ]
+    },
+    "AC-22": {
+      "columns": [
+        "origem",
+        "tipo",
+        "estado da mídia",
+        "esperado: content.thumbPending",
+        "esperado: miniatura agendada"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "origem": "Evolution (contato)",
+          "tipo": "image",
+          "estado da mídia": "`mediaUrl` no balde, image/jpeg",
+          "esperado: content.thumbPending": "true",
+          "esperado: miniatura agendada": "sim"
+        },
+        {
+          "ex": "b",
+          "origem": "Cloud API",
+          "tipo": "image",
+          "estado da mídia": "`mediaUrl` no balde, image/jpeg",
+          "esperado: content.thumbPending": "true",
+          "esperado: miniatura agendada": "sim"
+        },
+        {
+          "ex": "c",
+          "origem": "Messenger",
+          "tipo": "image",
+          "estado da mídia": "`mediaUrl` no balde, image/png",
+          "esperado: content.thumbPending": "true",
+          "esperado: miniatura agendada": "sim"
+        },
+        {
+          "ex": "d",
+          "origem": "Instagram",
+          "tipo": "image",
+          "estado da mídia": "`mediaUrl` no balde, image/jpeg",
+          "esperado: content.thumbPending": "true",
+          "esperado: miniatura agendada": "sim"
+        },
+        {
+          "ex": "e",
+          "origem": "eco do próprio aparelho (Evolution)",
+          "tipo": "image",
+          "estado da mídia": "`mediaUrl` no balde, image/jpeg",
+          "esperado: content.thumbPending": "true",
+          "esperado: miniatura agendada": "sim"
+        },
+        {
+          "ex": "f",
+          "origem": "compositor (conversa)",
+          "tipo": "image",
+          "estado da mídia": "asset `wpp-media/`, image/webp",
+          "esperado: content.thumbPending": "true",
+          "esperado: miniatura agendada": "sim"
+        },
+        {
+          "ex": "g",
+          "origem": "compositor (grupo)",
+          "tipo": "image",
+          "estado da mídia": "asset `wpp-media/`, image/jpeg",
+          "esperado: content.thumbPending": "true",
+          "esperado: miniatura agendada": "sim"
+        },
+        {
+          "ex": "h",
+          "origem": "Baixar concluído (`MediaFetchService.fetch`)",
+          "tipo": "image",
+          "estado da mídia": "`mediaUrl` novo, image/jpeg",
+          "esperado: content.thumbPending": "true",
+          "esperado: miniatura agendada": "sim"
+        },
+        {
+          "ex": "i",
+          "origem": "Evolution",
+          "tipo": "image",
+          "estado da mídia": "`mediaPending` (teto)",
+          "esperado: content.thumbPending": "ausente",
+          "esperado: miniatura agendada": "não"
+        },
+        {
+          "ex": "j",
+          "origem": "Evolution",
+          "tipo": "image",
+          "estado da mídia": "`unavailable`",
+          "esperado: content.thumbPending": "ausente",
+          "esperado: miniatura agendada": "não"
+        },
+        {
+          "ex": "k",
+          "origem": "Evolution",
+          "tipo": "image",
+          "estado da mídia": "`mediaUrl` no balde, image/gif",
+          "esperado: content.thumbPending": "ausente",
+          "esperado: miniatura agendada": "não"
+        },
+        {
+          "ex": "l",
+          "origem": "Evolution",
+          "tipo": "sticker",
+          "estado da mídia": "`mediaUrl` no balde",
+          "esperado: content.thumbPending": "ausente",
+          "esperado: miniatura agendada": "não"
+        },
+        {
+          "ex": "m",
+          "origem": "Evolution",
+          "tipo": "video",
+          "estado da mídia": "`mediaUrl` no balde",
+          "esperado: content.thumbPending": "ausente",
+          "esperado: miniatura agendada": "não"
+        },
+        {
+          "ex": "n",
+          "origem": "Evolution",
+          "tipo": "image",
+          "estado da mídia": "armazenamento não configurado",
+          "esperado: content.thumbPending": "ausente",
+          "esperado: miniatura agendada": "não"
+        },
+        {
+          "ex": "o",
+          "origem": "Evolution",
+          "tipo": "image",
+          "estado da mídia": "`mediaUrl` externo (fora do balde)",
+          "esperado: content.thumbPending": "ausente",
+          "esperado: miniatura agendada": "não"
+        }
+      ]
+    },
+    "AC-23": {
+      "columns": [
+        "original",
+        "esperado: chave da miniatura",
+        "esperado: tamanho",
+        "esperado: content.width",
+        "esperado: content.height"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "original": "gateway-go-medias/sha256/h1.jpg, JPEG 4000×3000",
+          "esperado: chave da miniatura": "gateway-go-medias/sha256/h1.jpg.thumb.webp",
+          "esperado: tamanho": "320×240",
+          "esperado: content.width": "4000",
+          "esperado: content.height": "3000"
+        },
+        {
+          "ex": "b",
+          "original": "production/c1/wpp-media/h2.png, PNG 600×1200",
+          "esperado: chave da miniatura": "production/c1/wpp-media/h2.png.thumb.webp",
+          "esperado: tamanho": "160×320",
+          "esperado: content.width": "600",
+          "esperado: content.height": "1200"
+        },
+        {
+          "ex": "c",
+          "original": "canal-media/sha256/h3.webp, WebP 200×100",
+          "esperado: chave da miniatura": "canal-media/sha256/h3.webp.thumb.webp",
+          "esperado: tamanho": "200×100",
+          "esperado: content.width": "200",
+          "esperado: content.height": "100"
+        },
+        {
+          "ex": "d",
+          "original": "meta-media/sha256/h4.jpeg, JPEG 4000×3000 com EXIF orientation 6",
+          "esperado: chave da miniatura": "meta-media/sha256/h4.jpeg.thumb.webp",
+          "esperado: tamanho": "240×320",
+          "esperado: content.width": "3000",
+          "esperado: content.height": "4000"
+        },
+        {
+          "ex": "e",
+          "original": "gateway-go-medias/sha256/h5.jpg, JPEG 1080×1920, `content.width` já 1080",
+          "esperado: chave da miniatura": "gateway-go-medias/sha256/h5.jpg.thumb.webp",
+          "esperado: tamanho": "180×320",
+          "esperado: content.width": "1080",
+          "esperado: content.height": "1920"
+        }
+      ]
+    },
+    "AC-24": {
+      "columns": [
+        "situação",
+        "esperado: content.thumbUrl",
+        "esperado: content.thumbPending",
+        "esperado: evento emitido"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "situação": "original de 17 MB",
+          "esperado: content.thumbUrl": "ausente",
+          "esperado: content.thumbPending": "ausente",
+          "esperado: evento emitido": "sim"
+        },
+        {
+          "ex": "b",
+          "situação": "original JPEG 8000×6000 (48 MP)",
+          "esperado: content.thumbUrl": "ausente",
+          "esperado: content.thumbPending": "ausente",
+          "esperado: evento emitido": "sim"
+        },
+        {
+          "ex": "c",
+          "situação": "bytes ilegíveis declarados image/jpeg",
+          "esperado: content.thumbUrl": "ausente",
+          "esperado: content.thumbPending": "ausente",
+          "esperado: evento emitido": "sim"
+        },
+        {
+          "ex": "d",
+          "situação": "leitura do original responde HTTP 404",
+          "esperado: content.thumbUrl": "ausente",
+          "esperado: content.thumbPending": "ausente",
+          "esperado: evento emitido": "sim"
+        },
+        {
+          "ex": "e",
+          "situação": "fila expirou na 1ª tentativa; a 2ª, 60 s depois, gera",
+          "esperado: content.thumbUrl": "URL da miniatura",
+          "esperado: content.thumbPending": "ausente",
+          "esperado: evento emitido": "sim (uma vez, ao fim)"
+        },
+        {
+          "ex": "f",
+          "situação": "fila expirou nas duas tentativas",
+          "esperado: content.thumbUrl": "ausente",
+          "esperado: content.thumbPending": "ausente",
+          "esperado: evento emitido": "sim (uma vez, ao fim)"
+        },
+        {
+          "ex": "g",
+          "situação": "codificação lança (erro do sharp)",
+          "esperado: content.thumbUrl": "ausente",
+          "esperado: content.thumbPending": "ausente",
+          "esperado: evento emitido": "sim"
+        },
+        {
+          "ex": "h",
+          "situação": "mensagem apagada (`del`) antes do fim",
+          "esperado: content.thumbUrl": "inalterado",
+          "esperado: content.thumbPending": "inalterado",
+          "esperado: evento emitido": "não"
+        }
+      ]
+    },
+    "AC-25": {
+      "columns": [
+        "miniatura no balde",
+        "mensagem nova",
+        "esperado: originais baixados",
+        "esperado: uploads",
+        "esperado: content.thumbUrl"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "miniatura no balde": "existe (gerada para conta A)",
+          "mensagem nova": "conta A, mesma imagem encaminhada",
+          "esperado: originais baixados": "0",
+          "esperado: uploads": "0",
+          "esperado: content.thumbUrl": "URL da miniatura existente"
+        },
+        {
+          "ex": "b",
+          "miniatura no balde": "existe (gerada para conta A)",
+          "mensagem nova": "conta B, mesma chave global",
+          "esperado: originais baixados": "0",
+          "esperado: uploads": "0",
+          "esperado: content.thumbUrl": "URL da miniatura existente"
+        },
+        {
+          "ex": "c",
+          "miniatura no balde": "não existe",
+          "mensagem nova": "conta A",
+          "esperado: originais baixados": "1",
+          "esperado: uploads": "1",
+          "esperado: content.thumbUrl": "URL da miniatura nova"
+        }
+      ]
+    },
+    "AC-26": {
+      "columns": [
+        "conta do patch",
+        "mensagem",
+        "acontece entre leitura e escrita",
+        "patch",
+        "esperado: conteúdo final",
+        "esperado: retorno"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "conta do patch": "c1",
+          "mensagem": "image de c1 {mediaUrl: U1, thumbPending: true}",
+          "acontece entre leitura e escrita": "nada",
+          "patch": "{thumbUrl: T1}",
+          "esperado: conteúdo final": "{mediaUrl: U1, thumbUrl: T1}",
+          "esperado: retorno": "conteúdo final"
+        },
+        {
+          "ex": "b",
+          "conta do patch": "c1",
+          "mensagem": "image de c1 {mediaUrl: U1, caption: \"oi\", thumbPending: true}",
+          "acontece entre leitura e escrita": "legenda editada para \"olá\"",
+          "patch": "{thumbUrl: T1}",
+          "esperado: conteúdo final": "{mediaUrl: U1, caption: \"olá\", thumbUrl: T1}",
+          "esperado: retorno": "conteúdo final"
+        },
+        {
+          "ex": "c",
+          "conta do patch": "c1",
+          "mensagem": "text de c1 {text: \"oi\"}",
+          "acontece entre leitura e escrita": "nada",
+          "patch": "{thumbUrl: T1}",
+          "esperado: conteúdo final": "inalterado",
+          "esperado: retorno": "null"
+        },
+        {
+          "ex": "d",
+          "conta do patch": "c1",
+          "mensagem": "image de c1 com `del = true`",
+          "acontece entre leitura e escrita": "nada",
+          "patch": "{thumbUrl: T1}",
+          "esperado: conteúdo final": "inalterado",
+          "esperado: retorno": "null"
+        },
+        {
+          "ex": "e",
+          "conta do patch": "c1",
+          "mensagem": "inexistente",
+          "acontece entre leitura e escrita": "nada",
+          "patch": "{thumbUrl: T1}",
+          "esperado: conteúdo final": "—",
+          "esperado: retorno": "null"
+        },
+        {
+          "ex": "f",
+          "conta do patch": "c2",
+          "mensagem": "image de c1 {mediaUrl: U1, thumbPending: true}",
+          "acontece entre leitura e escrita": "nada",
+          "patch": "{thumbUrl: T1}",
+          "esperado: conteúdo final": "inalterado",
+          "esperado: retorno": "null"
+        }
+      ]
+    },
+    "AC-27": {
+      "columns": [
+        "campo no conteúdo pendente",
+        "esperado: após Baixar"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "campo no conteúdo pendente": "width 1080",
+          "esperado: após Baixar": "width 1080"
+        },
+        {
+          "ex": "b",
+          "campo no conteúdo pendente": "height 1920",
+          "esperado: após Baixar": "height 1920"
+        },
+        {
+          "ex": "c",
+          "campo no conteúdo pendente": "posterUrl P1",
+          "esperado: após Baixar": "posterUrl P1"
+        },
+        {
+          "ex": "d",
+          "campo no conteúdo pendente": "nenhum desses",
+          "esperado: após Baixar": "nenhum desses"
+        }
+      ]
+    },
+    "AC-55": {
+      "columns": [
+        "conteúdo",
+        "media_keys",
+        "esperado: status",
+        "esperado: mensagem"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "conteúdo": "{unavailable: true} (expirada)",
+          "media_keys": "NULL",
+          "esperado: status": "422",
+          "esperado: mensagem": "este arquivo não pode mais ser baixado (a origem não deixou como buscá-lo)"
+        },
+        {
+          "ex": "b",
+          "conteúdo": "{mediaPending: true}",
+          "media_keys": "NULL",
+          "esperado: status": "422",
+          "esperado: mensagem": "este arquivo não pode mais ser baixado (a origem não deixou como buscá-lo)"
+        },
+        {
+          "ex": "c",
+          "conteúdo": "{mediaPending: true}",
+          "media_keys": "{mediaKey: k1}",
+          "esperado: status": "200",
+          "esperado: mensagem": "nulo"
+        }
+      ]
+    },
+    "AC-28": {
+      "columns": [
+        "submensagem",
+        "`JPEGThumbnail`",
+        "esperado: job `video-poster`",
+        "esperado: base64 em content"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "submensagem": "videoMessage com `mediaUrl`",
+          "`JPEGThumbnail`": "JPEG válido em base64",
+          "esperado: job `video-poster`": "sim",
+          "esperado: base64 em content": "não"
+        },
+        {
+          "ex": "b",
+          "submensagem": "videoMessage pendente (teto)",
+          "`JPEGThumbnail`": "JPEG válido em base64",
+          "esperado: job `video-poster`": "sim",
+          "esperado: base64 em content": "não"
+        },
+        {
+          "ex": "c",
+          "submensagem": "videoMessage",
+          "`JPEGThumbnail`": "ausente",
+          "esperado: job `video-poster`": "não",
+          "esperado: base64 em content": "não"
+        },
+        {
+          "ex": "d",
+          "submensagem": "videoMessage",
+          "`JPEGThumbnail`": "\"\"",
+          "esperado: job `video-poster`": "não",
+          "esperado: base64 em content": "não"
+        },
+        {
+          "ex": "e",
+          "submensagem": "imageMessage",
+          "`JPEGThumbnail`": "JPEG válido em base64",
+          "esperado: job `video-poster`": "não",
+          "esperado: base64 em content": "não"
+        }
+      ]
+    },
+    "AC-29": {
+      "columns": [
+        "job",
+        "esperado: chave gravada",
+        "esperado: content.posterUrl",
+        "esperado: evento emitido"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "job": "conta c1, mensagem m1 de c1, JPEG válido",
+          "esperado: chave gravada": "production/c1/wpp-video-poster/m1.jpg",
+          "esperado: content.posterUrl": "URL do balde da chave",
+          "esperado: evento emitido": "sim"
+        },
+        {
+          "ex": "b",
+          "job": "conta c1, base64 que decodifica em 0 bytes",
+          "esperado: chave gravada": "nenhuma",
+          "esperado: content.posterUrl": "ausente",
+          "esperado: evento emitido": "não"
+        },
+        {
+          "ex": "c",
+          "job": "conta c1, mensagem m2 apagada antes do job",
+          "esperado: chave gravada": "production/c1/wpp-video-poster/m2.jpg (fica órfão)",
+          "esperado: content.posterUrl": "inalterado",
+          "esperado: evento emitido": "não"
+        },
+        {
+          "ex": "d",
+          "job": "conta c2, mensagem m3 de c1",
+          "esperado: chave gravada": "production/c2/wpp-video-poster/m3.jpg (fica órfão)",
+          "esperado: content.posterUrl": "inalterado",
+          "esperado: evento emitido": "não"
+        }
+      ]
+    },
+    "AC-30": {
+      "columns": [
+        "campo",
+        "valor",
+        "esperado"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "campo": "thumbUrl",
+          "valor": "URL do nosso balde, chave gateway-go-medias/sha256/h1.jpg.thumb.webp",
+          "esperado": "/api/media/{token com k = gateway-go-medias/sha256/h1.jpg.thumb.webp}"
+        },
+        {
+          "ex": "b",
+          "campo": "posterUrl",
+          "valor": "URL do nosso balde, chave production/c1/wpp-video-poster/m1.jpg",
+          "esperado": "/api/media/{token com k = production/c1/wpp-video-poster/m1.jpg}"
+        },
+        {
+          "ex": "c",
+          "campo": "thumbUrl",
+          "valor": "https://cdn.exemplo.invalid/t.webp",
+          "esperado": "https://cdn.exemplo.invalid/t.webp"
+        },
+        {
+          "ex": "d",
+          "campo": "width",
+          "valor": "1080",
+          "esperado": "1080"
+        }
+      ]
+    },
+    "AC-31": {
+      "columns": [
+        "thread",
+        "esperado: canal",
+        "esperado: conversationId",
+        "esperado: groupId",
+        "esperado: attendantId"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "thread": "conversa cv1 do atendente u1 na caixa i1",
+          "esperado: canal": "socket:inbox:i1",
+          "esperado: conversationId": "cv1",
+          "esperado: groupId": "null",
+          "esperado: attendantId": "u1"
+        },
+        {
+          "ex": "b",
+          "thread": "conversa cv2 sem dono na caixa i1",
+          "esperado: canal": "socket:inbox:i1",
+          "esperado: conversationId": "cv2",
+          "esperado: groupId": "null",
+          "esperado: attendantId": "null"
+        },
+        {
+          "ex": "c",
+          "thread": "grupo g1 na caixa i1",
+          "esperado: canal": "socket:inbox:i1",
+          "esperado: conversationId": "null",
+          "esperado: groupId": "g1",
+          "esperado: attendantId": "ausente"
+        }
+      ]
+    },
+    "AC-57": {
+      "columns": [
+        "caminho",
+        "objeto já existia",
+        "esperado"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "caminho": "anexo do Messenger (`hydrateInbound`) com \"abc\" image/jpeg",
+          "objeto já existia": "não",
+          "esperado": "`acmeMediaUrl` da chave canal-media/sha256/ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad.jpeg e `acmeMimetype` image/jpeg"
+        },
+        {
+          "ex": "b",
+          "caminho": "anexo do Messenger (`hydrateInbound`) com \"abc\" image/jpeg",
+          "objeto já existia": "sim, gravado para outra conta",
+          "esperado": "`acmeMediaUrl` da chave canal-media/sha256/ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad.jpeg e `acmeMimetype` image/jpeg"
+        },
+        {
+          "ex": "c",
+          "caminho": "`message.thumb.update` de miniatura criada",
+          "objeto já existia": "não",
+          "esperado": "chaves de `data`: conversationId, groupId, inboxId, contaId, attendantId, messageUid, content"
+        },
+        {
+          "ex": "d",
+          "caminho": "`message.thumb.update` de miniatura reaproveitada",
+          "objeto já existia": "sim",
+          "esperado": "chaves de `data`: conversationId, groupId, inboxId, contaId, attendantId, messageUid, content"
+        }
+      ]
+    },
+    "AC-32": {
+      "columns": [
+        "frame",
+        "conexão",
+        "esperado"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "frame": "conversa cv1 do atendente u1",
+          "conexão": "u1",
+          "esperado": "entregue"
+        },
+        {
+          "ex": "b",
+          "frame": "conversa cv1 do atendente u1",
+          "conexão": "u2, atendente sem acesso à conversa",
+          "esperado": "não entregue"
+        },
+        {
+          "ex": "c",
+          "frame": "grupo g1",
+          "conexão": "usuário com `conversation.view` na caixa",
+          "esperado": "entregue"
+        },
+        {
+          "ex": "d",
+          "frame": "grupo g1",
+          "conexão": "usuário sem `conversation.view` na caixa",
+          "esperado": "não entregue"
+        }
+      ]
+    },
+    "AC-33": {
+      "columns": [
+        "item",
+        "esperado"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "item": "mensagem `message.thumb.update`",
+          "esperado": "existe"
+        },
+        {
+          "ex": "b",
+          "item": "`x-redis-channel`",
+          "esperado": "socket:inbox:<inboxId>"
+        },
+        {
+          "ex": "c",
+          "item": "propriedades de `data`",
+          "esperado": "conversationId, groupId, inboxId, contaId, attendantId, messageUid, content"
+        }
+      ]
+    },
+    "AC-34": {
+      "columns": [
+        "agora (UTC)",
+        "ttl (s)",
+        "esperado: e (UTC)"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "agora (UTC)": "2026-09-30T10:00:00Z",
+          "ttl (s)": "86400",
+          "esperado: e (UTC)": "2026-10-02T00:00:00Z"
+        },
+        {
+          "ex": "b",
+          "agora (UTC)": "2026-09-30T23:59:59Z",
+          "ttl (s)": "86400",
+          "esperado: e (UTC)": "2026-10-02T00:00:00Z"
+        },
+        {
+          "ex": "c",
+          "agora (UTC)": "2026-10-01T00:00:00Z",
+          "ttl (s)": "86400",
+          "esperado: e (UTC)": "2026-10-03T00:00:00Z"
+        },
+        {
+          "ex": "d",
+          "agora (UTC)": "2026-09-30T10:20:00Z",
+          "ttl (s)": "3600",
+          "esperado: e (UTC)": "2026-09-30T12:00:00Z"
+        },
+        {
+          "ex": "e",
+          "agora (UTC)": "2026-09-30T10:20:00Z",
+          "ttl (s)": "-10",
+          "esperado: e (UTC)": "2026-09-30T10:19:50Z"
+        }
+      ]
+    },
+    "AC-35": {
+      "columns": [
+        "chave",
+        "agora (UTC)",
+        "esperado: Cache-Control do 302",
+        "esperado: validade da pré-assinatura (s)"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "chave": "gateway-go-medias/sha256/h1.jpg",
+          "agora (UTC)": "10:20:00",
+          "esperado: Cache-Control do 302": "private, max-age=2400",
+          "esperado: validade da pré-assinatura (s)": "7200"
+        },
+        {
+          "ex": "b",
+          "chave": "gateway-go-medias/sha256/h1.jpg",
+          "agora (UTC)": "10:59:59",
+          "esperado: Cache-Control do 302": "private, max-age=1",
+          "esperado: validade da pré-assinatura (s)": "7200"
+        },
+        {
+          "ex": "c",
+          "chave": "production/c1/wpp-media/h2.jpg",
+          "agora (UTC)": "10:00:00",
+          "esperado: Cache-Control do 302": "private, max-age=3600",
+          "esperado: validade da pré-assinatura (s)": "7200"
+        },
+        {
+          "ex": "d",
+          "chave": "meta-media/wamid-sint-1.jpeg",
+          "agora (UTC)": "10:20:00",
+          "esperado: Cache-Control do 302": "private, max-age=2400",
+          "esperado: validade da pré-assinatura (s)": "7200"
+        },
+        {
+          "ex": "e",
+          "chave": "gateway-go-medias/sha256/h1.jpg.thumb.webp",
+          "agora (UTC)": "10:20:00",
+          "esperado: Cache-Control do 302": "private, max-age=2400",
+          "esperado: validade da pré-assinatura (s)": "7200"
+        },
+        {
+          "ex": "f",
+          "chave": "production/c1/wpp-profile-picture/5511900000001.jpg",
+          "agora (UTC)": "10:20:00",
+          "esperado: Cache-Control do 302": "no-store",
+          "esperado: validade da pré-assinatura (s)": "60"
+        },
+        {
+          "ex": "g",
+          "chave": "production/usuario-profile-picture/u1.jpg",
+          "agora (UTC)": "10:20:00",
+          "esperado: Cache-Control do 302": "no-store",
+          "esperado: validade da pré-assinatura (s)": "60"
+        },
+        {
+          "ex": "h",
+          "chave": "token adulterado",
+          "agora (UTC)": "10:20:00",
+          "esperado: Cache-Control do 302": "— (HTTP 400)",
+          "esperado: validade da pré-assinatura (s)": "—"
+        }
+      ]
+    },
+    "AC-36": {
+      "columns": [
+        "chave",
+        "1º pedido",
+        "2º pedido",
+        "esperado: Location igual"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "chave": "gateway-go-medias/sha256/h1.jpg",
+          "1º pedido": "10:05:00",
+          "2º pedido": "10:55:00",
+          "esperado: Location igual": "sim"
+        },
+        {
+          "ex": "b",
+          "chave": "gateway-go-medias/sha256/h1.jpg",
+          "1º pedido": "10:55:00",
+          "2º pedido": "11:05:00",
+          "esperado: Location igual": "não"
+        },
+        {
+          "ex": "c",
+          "chave": "production/c1/wpp-profile-picture/5511900000001.jpg",
+          "1º pedido": "10:05:00",
+          "2º pedido": "10:05:30",
+          "esperado: Location igual": "não"
+        }
+      ]
+    },
+    "AC-37": {
+      "columns": [
+        "conteúdo",
+        "esperado: src",
+        "esperado: loading",
+        "esperado: decoding",
+        "esperado: width",
+        "esperado: height",
+        "esperado: lightbox"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "conteúdo": "thumbUrl /api/media/T1, mediaUrl /api/media/O1",
+          "esperado: src": "/api/media/T1",
+          "esperado: loading": "lazy",
+          "esperado: decoding": "async",
+          "esperado: width": "ausente",
+          "esperado: height": "ausente",
+          "esperado: lightbox": "/api/media/O1"
+        },
+        {
+          "ex": "b",
+          "conteúdo": "thumbUrl T1, mediaUrl O1, 1080×1920",
+          "esperado: src": "/api/media/T1",
+          "esperado: loading": "lazy",
+          "esperado: decoding": "async",
+          "esperado: width": "203",
+          "esperado: height": "360",
+          "esperado: lightbox": "/api/media/O1"
+        },
+        {
+          "ex": "c",
+          "conteúdo": "thumbUrl T1, mediaUrl O1, 4000×3000",
+          "esperado: src": "/api/media/T1",
+          "esperado: loading": "lazy",
+          "esperado: decoding": "async",
+          "esperado: width": "320",
+          "esperado: height": "240",
+          "esperado: lightbox": "/api/media/O1"
+        }
+      ]
+    },
+    "AC-38": {
+      "columns": [
+        "thumbUrl",
+        "thumbPending",
+        "`sentAt`",
+        "bolha montada há",
+        "esperado: elemento",
+        "esperado: src"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "thumbUrl": "ausente",
+          "thumbPending": "true",
+          "`sentAt`": "há 10 s",
+          "bolha montada há": "10 s",
+          "esperado: elemento": "caixa \"Carregando imagem\"",
+          "esperado: src": "nenhum"
+        },
+        {
+          "ex": "b",
+          "thumbUrl": "ausente",
+          "thumbPending": "true",
+          "`sentAt`": "há 119 s",
+          "bolha montada há": "1 s",
+          "esperado: elemento": "caixa \"Carregando imagem\"",
+          "esperado: src": "nenhum"
+        },
+        {
+          "ex": "c",
+          "thumbUrl": "ausente",
+          "thumbPending": "true",
+          "`sentAt`": "há 121 s",
+          "bolha montada há": "1 s",
+          "esperado: elemento": "img",
+          "esperado: src": "/api/media/O1"
+        },
+        {
+          "ex": "d",
+          "thumbUrl": "ausente",
+          "thumbPending": "ausente",
+          "`sentAt`": "há 10 s",
+          "bolha montada há": "10 s",
+          "esperado: elemento": "img",
+          "esperado: src": "/api/media/O1"
+        },
+        {
+          "ex": "e",
+          "thumbUrl": "ausente",
+          "thumbPending": "ausente",
+          "`sentAt`": "há 400 dias",
+          "bolha montada há": "1 s",
+          "esperado: elemento": "img",
+          "esperado: src": "/api/media/O1"
+        },
+        {
+          "ex": "f",
+          "thumbUrl": "/api/media/T1",
+          "thumbPending": "true",
+          "`sentAt`": "há 10 s",
+          "bolha montada há": "10 s",
+          "esperado: elemento": "img",
+          "esperado: src": "/api/media/T1"
+        },
+        {
+          "ex": "g",
+          "thumbUrl": "ausente",
+          "thumbPending": "true",
+          "`sentAt`": "daqui a 1 h",
+          "bolha montada há": "10 s",
+          "esperado: elemento": "caixa \"Carregando imagem\"",
+          "esperado: src": "nenhum"
+        },
+        {
+          "ex": "h",
+          "thumbUrl": "ausente",
+          "thumbPending": "true",
+          "`sentAt`": "daqui a 1 h",
+          "bolha montada há": "121 s",
+          "esperado: elemento": "img",
+          "esperado: src": "/api/media/O1"
+        },
+        {
+          "ex": "i",
+          "thumbUrl": "ausente",
+          "thumbPending": "true",
+          "`sentAt`": "há 100 s ao montar; 21 s depois, sem frame",
+          "bolha montada há": "21 s",
+          "esperado: elemento": "img",
+          "esperado: src": "/api/media/O1"
+        }
+      ]
+    },
+    "AC-54": {
+      "columns": [
+        "carga",
+        "esperado: src final",
+        "esperado: trocas de src"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "carga": "T1 carrega",
+          "esperado: src final": "/api/media/T1",
+          "esperado: trocas de src": "0"
+        },
+        {
+          "ex": "b",
+          "carga": "T1 dá erro",
+          "esperado: src final": "/api/media/O1",
+          "esperado: trocas de src": "1"
+        },
+        {
+          "ex": "c",
+          "carga": "T1 dá erro e O1 dá erro",
+          "esperado: src final": "/api/media/O1",
+          "esperado: trocas de src": "1"
+        }
+      ]
+    },
+    "AC-39": {
+      "columns": [
+        "width",
+        "height",
+        "esperado: largura",
+        "esperado: altura"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "width": "1080",
+          "height": "1920",
+          "esperado: largura": "203",
+          "esperado: altura": "360"
+        },
+        {
+          "ex": "b",
+          "width": "4000",
+          "height": "3000",
+          "esperado: largura": "320",
+          "esperado: altura": "240"
+        },
+        {
+          "ex": "c",
+          "width": "200",
+          "height": "100",
+          "esperado: largura": "200",
+          "esperado: altura": "100"
+        },
+        {
+          "ex": "d",
+          "width": "600",
+          "height": "1200",
+          "esperado: largura": "180",
+          "esperado: altura": "360"
+        },
+        {
+          "ex": "e",
+          "width": "ausente",
+          "height": "ausente",
+          "esperado: largura": "240",
+          "esperado: altura": "240"
+        },
+        {
+          "ex": "f",
+          "width": "0",
+          "height": "0",
+          "esperado: largura": "240",
+          "esperado: altura": "240"
+        },
+        {
+          "ex": "g",
+          "width": "1080",
+          "height": "ausente",
+          "esperado: largura": "240",
+          "esperado: altura": "240"
+        },
+        {
+          "ex": "h",
+          "width": "20000",
+          "height": "1",
+          "esperado: largura": "320",
+          "esperado: altura": "1"
+        },
+        {
+          "ex": "i",
+          "width": "1",
+          "height": "20000",
+          "esperado: largura": "1",
+          "esperado: altura": "360"
+        }
+      ]
+    },
+    "AC-40": {
+      "columns": [
+        "frame",
+        "bolha na tela",
+        "esperado"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "frame": "m1 com thumbUrl T1",
+          "bolha na tela": "m1 em caixa reservada",
+          "esperado": "img de m1 com src /api/media/T1"
+        },
+        {
+          "ex": "b",
+          "frame": "m1 sem thumbUrl e sem thumbPending",
+          "bolha na tela": "m1 em caixa reservada",
+          "esperado": "img de m1 com src /api/media/O1"
+        },
+        {
+          "ex": "c",
+          "frame": "m9 com thumbUrl T9",
+          "bolha na tela": "m1 em caixa reservada",
+          "esperado": "m1 continua em caixa reservada"
+        },
+        {
+          "ex": "d",
+          "frame": "vídeo v1 com posterUrl P1",
+          "bolha na tela": "v1 sem pôster",
+          "esperado": "vídeo de v1 com poster /api/media/P1"
+        },
+        {
+          "ex": "e",
+          "frame": "m1 com thumbUrl T1",
+          "bolha na tela": "m1 em caixa reservada",
+          "esperado": "rótulo \"editada\" ausente em m1"
+        }
+      ]
+    },
+    "AC-41": {
+      "columns": [
+        "posterUrl",
+        "dimensões",
+        "esperado: poster",
+        "esperado: preload",
+        "esperado: largura inicial"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "posterUrl": "/api/media/P1",
+          "dimensões": "640×360",
+          "esperado: poster": "/api/media/P1",
+          "esperado: preload": "none",
+          "esperado: largura inicial": "320px"
+        },
+        {
+          "ex": "b",
+          "posterUrl": "ausente",
+          "dimensões": "640×360",
+          "esperado: poster": "ausente",
+          "esperado: preload": "metadata",
+          "esperado: largura inicial": "320px"
+        },
+        {
+          "ex": "c",
+          "posterUrl": "ausente",
+          "dimensões": "ausente",
+          "esperado: poster": "ausente",
+          "esperado: preload": "metadata",
+          "esperado: largura inicial": "ausente"
+        },
+        {
+          "ex": "d",
+          "posterUrl": "/api/media/P1",
+          "dimensões": "ausente",
+          "esperado: poster": "/api/media/P1",
+          "esperado: preload": "none",
+          "esperado: largura inicial": "ausente"
+        }
+      ]
+    },
+    "AC-42": {
+      "columns": [
+        "elemento",
+        "esperado: loading",
+        "esperado: decoding"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "elemento": "figurinha na bolha",
+          "esperado: loading": "lazy",
+          "esperado: decoding": "async"
+        },
+        {
+          "ex": "b",
+          "elemento": "comprovante Pix na bolha",
+          "esperado: loading": "lazy",
+          "esperado: decoding": "async"
+        },
+        {
+          "ex": "c",
+          "elemento": "foto de produto no card",
+          "esperado: loading": "lazy",
+          "esperado: decoding": "async"
+        },
+        {
+          "ex": "d",
+          "elemento": "figurinha na grade da galeria",
+          "esperado: loading": "lazy",
+          "esperado: decoding": "async"
+        },
+        {
+          "ex": "e",
+          "elemento": "avatar próprio no trilho",
+          "esperado: loading": "lazy",
+          "esperado: decoding": "async"
+        },
+        {
+          "ex": "f",
+          "elemento": "mapa da localização",
+          "esperado: loading": "lazy",
+          "esperado: decoding": "async"
+        },
+        {
+          "ex": "g",
+          "elemento": "imagem no lightbox",
+          "esperado: loading": "ausente",
+          "esperado: decoding": "ausente"
+        }
+      ]
+    },
+    "AC-43": {
+      "columns": [
+        "ambiente do job",
+        "chave",
+        "idade",
+        "classe listada",
+        "referência",
+        "esperado: CopyObject"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "ambiente do job": "production",
+          "chave": "gateway-go-medias/sha256/h1.jpg",
+          "idade": "91 dias",
+          "classe listada": "STANDARD",
+          "referência": "—",
+          "esperado: CopyObject": "sim, GLACIER_IR, mesma chave"
+        },
+        {
+          "ex": "b",
+          "ambiente do job": "production",
+          "chave": "gateway-go-medias/sha256/h1.jpg",
+          "idade": "89 dias",
+          "classe listada": "STANDARD",
+          "referência": "—",
+          "esperado: CopyObject": "não"
+        },
+        {
+          "ex": "c",
+          "ambiente do job": "production",
+          "chave": "gateway-go-medias/sha256/h1.jpg",
+          "idade": "90 dias exatos",
+          "classe listada": "STANDARD",
+          "referência": "—",
+          "esperado: CopyObject": "sim, GLACIER_IR, mesma chave"
+        },
+        {
+          "ex": "d",
+          "ambiente do job": "production",
+          "chave": "meta-media/wamid-sint-1.jpeg",
+          "idade": "120 dias",
+          "classe listada": "STANDARD",
+          "referência": "—",
+          "esperado: CopyObject": "sim, GLACIER_IR, mesma chave"
+        },
+        {
+          "ex": "e",
+          "ambiente do job": "production",
+          "chave": "canal-media/sha256/h2.png",
+          "idade": "120 dias",
+          "classe listada": "ausente",
+          "referência": "—",
+          "esperado: CopyObject": "sim, GLACIER_IR, mesma chave"
+        },
+        {
+          "ex": "f",
+          "ambiente do job": "production",
+          "chave": "production/c1/wpp-media/h3.jpg",
+          "idade": "120 dias",
+          "classe listada": "STANDARD",
+          "referência": "asset sem referência",
+          "esperado: CopyObject": "sim, GLACIER_IR, mesma chave"
+        },
+        {
+          "ex": "g",
+          "ambiente do job": "production",
+          "chave": "production/c1/wpp-media/h4.jpg",
+          "idade": "120 dias",
+          "classe listada": "STANDARD",
+          "referência": "asset de c1 em `templates`",
+          "esperado: CopyObject": "não"
+        },
+        {
+          "ex": "h",
+          "ambiente do job": "production",
+          "chave": "production/c1/wpp-media/h5.jpg",
+          "idade": "120 dias",
+          "classe listada": "STANDARD",
+          "referência": "asset de c1 em `sticker_gallery_items`",
+          "esperado: CopyObject": "não"
+        },
+        {
+          "ex": "i",
+          "ambiente do job": "production",
+          "chave": "production/c1/wpp-media/h6.jpg",
+          "idade": "120 dias",
+          "classe listada": "STANDARD",
+          "referência": "asset de c1 em `meta_templates`",
+          "esperado: CopyObject": "não"
+        },
+        {
+          "ex": "j",
+          "ambiente do job": "production",
+          "chave": "production/c1/wpp-media/h7.jpg",
+          "idade": "120 dias",
+          "classe listada": "STANDARD",
+          "referência": "asset de c1 em `appointment_attachments`",
+          "esperado: CopyObject": "não"
+        },
+        {
+          "ex": "k",
+          "ambiente do job": "production",
+          "chave": "production/c2/wpp-media/h4.jpg",
+          "idade": "120 dias",
+          "classe listada": "STANDARD",
+          "referência": "asset de c2 sem referência (h4 de c1 fixado)",
+          "esperado: CopyObject": "sim, GLACIER_IR, mesma chave"
+        },
+        {
+          "ex": "l",
+          "ambiente do job": "production",
+          "chave": "production/c1/wpp-media/h9.jpg",
+          "idade": "120 dias",
+          "classe listada": "STANDARD",
+          "referência": "asset em `broadcasts` e `scheduled_messages` (sem FK)",
+          "esperado: CopyObject": "sim, GLACIER_IR, mesma chave"
+        },
+        {
+          "ex": "m",
+          "ambiente do job": "production",
+          "chave": "gateway-go-medias/sha256/h1.jpg.thumb.webp",
+          "idade": "120 dias",
+          "classe listada": "STANDARD",
+          "referência": "—",
+          "esperado: CopyObject": "não"
+        },
+        {
+          "ex": "n",
+          "ambiente do job": "production",
+          "chave": "production/c1/wpp-location-thumb/m1.jpg",
+          "idade": "120 dias",
+          "classe listada": "STANDARD",
+          "referência": "—",
+          "esperado: CopyObject": "não"
+        },
+        {
+          "ex": "o",
+          "ambiente do job": "production",
+          "chave": "production/c1/wpp-profile-picture/5511900000001.jpg",
+          "idade": "120 dias",
+          "classe listada": "STANDARD",
+          "referência": "—",
+          "esperado: CopyObject": "não"
+        },
+        {
+          "ex": "p",
+          "ambiente do job": "production",
+          "chave": "production/c1/wpp-sticker/h8.webp",
+          "idade": "120 dias",
+          "classe listada": "STANDARD",
+          "referência": "—",
+          "esperado: CopyObject": "não"
+        },
+        {
+          "ex": "q",
+          "ambiente do job": "production",
+          "chave": "production/c1/wpp-video-poster/m2.jpg",
+          "idade": "120 dias",
+          "classe listada": "STANDARD",
+          "referência": "—",
+          "esperado: CopyObject": "não"
+        },
+        {
+          "ex": "r",
+          "ambiente do job": "production",
+          "chave": "gateway-go-medias/sha256/h10.jpg",
+          "idade": "120 dias",
+          "classe listada": "GLACIER_IR",
+          "referência": "—",
+          "esperado: CopyObject": "não"
+        },
+        {
+          "ex": "s",
+          "ambiente do job": "production",
+          "chave": "development/c1/wpp-media/h3.jpg",
+          "idade": "120 dias",
+          "classe listada": "STANDARD",
+          "referência": "—",
+          "esperado: CopyObject": "não"
+        },
+        {
+          "ex": "t",
+          "ambiente do job": "development",
+          "chave": "gateway-go-medias/sha256/h1.jpg",
+          "idade": "120 dias",
+          "classe listada": "STANDARD",
+          "referência": "—",
+          "esperado: CopyObject": "não"
+        },
+        {
+          "ex": "u",
+          "ambiente do job": "development",
+          "chave": "development/c1/wpp-media/h3.jpg",
+          "idade": "120 dias",
+          "classe listada": "STANDARD",
+          "referência": "asset sem referência",
+          "esperado: CopyObject": "sim, GLACIER_IR, mesma chave"
+        },
+        {
+          "ex": "v",
+          "ambiente do job": "production",
+          "chave": "gateway-go-medias/sha256/h11.jpg, copiado na execução anterior do dia",
+          "idade": "5 min",
+          "classe listada": "GLACIER_IR",
+          "referência": "—",
+          "esperado: CopyObject": "não"
+        },
+        {
+          "ex": "w",
+          "ambiente do job": "production",
+          "chave": "balde sem nenhum objeto",
+          "idade": "—",
+          "classe listada": "—",
+          "referência": "—",
+          "esperado: CopyObject": "nenhuma cópia"
+        }
+      ]
+    },
+    "AC-44": {
+      "columns": [
+        "variáveis",
+        "objetos elegíveis",
+        "esperado: cópias",
+        "esperado: classe usada",
+        "esperado: aviso no log"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "variáveis": "nenhuma",
+          "objetos elegíveis": "1 de 91 dias",
+          "esperado: cópias": "1",
+          "esperado: classe usada": "GLACIER_IR",
+          "esperado: aviso no log": "não"
+        },
+        {
+          "ex": "b",
+          "variáveis": "`MEDIA_COLD_STORAGE_CLASS=REDUCED_REDUNDANCY`",
+          "objetos elegíveis": "1 de 91 dias",
+          "esperado: cópias": "1",
+          "esperado: classe usada": "REDUCED_REDUNDANCY",
+          "esperado: aviso no log": "não"
+        },
+        {
+          "ex": "c",
+          "variáveis": "`MEDIA_COLD_STORAGE_CLASS=` (vazia)",
+          "objetos elegíveis": "1 de 91 dias",
+          "esperado: cópias": "1",
+          "esperado: classe usada": "GLACIER_IR",
+          "esperado: aviso no log": "não"
+        },
+        {
+          "ex": "d",
+          "variáveis": "`MEDIA_COLD_AFTER_DAYS=30`",
+          "objetos elegíveis": "1 de 31 dias",
+          "esperado: cópias": "1",
+          "esperado: classe usada": "GLACIER_IR",
+          "esperado: aviso no log": "não"
+        },
+        {
+          "ex": "e",
+          "variáveis": "`MEDIA_COLD_AFTER_DAYS=0`",
+          "objetos elegíveis": "1 de 0 dias",
+          "esperado: cópias": "1",
+          "esperado: classe usada": "GLACIER_IR",
+          "esperado: aviso no log": "não"
+        },
+        {
+          "ex": "f",
+          "variáveis": "`MEDIA_COLD_AFTER_DAYS=abc`",
+          "objetos elegíveis": "1 de 89 dias",
+          "esperado: cópias": "0",
+          "esperado: classe usada": "—",
+          "esperado: aviso no log": "sim"
+        },
+        {
+          "ex": "g",
+          "variáveis": "`MEDIA_COLD_AFTER_DAYS=-5`",
+          "objetos elegíveis": "1 de 89 dias",
+          "esperado: cópias": "0",
+          "esperado: classe usada": "—",
+          "esperado: aviso no log": "sim"
+        },
+        {
+          "ex": "h",
+          "variáveis": "`MEDIA_COLD_MAX_PER_RUN=2`",
+          "objetos elegíveis": "5 de 91 dias",
+          "esperado: cópias": "2",
+          "esperado: classe usada": "GLACIER_IR",
+          "esperado: aviso no log": "não"
+        },
+        {
+          "ex": "i",
+          "variáveis": "`MEDIA_COLD_MAX_PER_RUN=0`",
+          "objetos elegíveis": "5 de 91 dias",
+          "esperado: cópias": "5",
+          "esperado: classe usada": "GLACIER_IR",
+          "esperado: aviso no log": "sim"
+        },
+        {
+          "ex": "j",
+          "variáveis": "`MEDIA_COLD_MAX_PER_RUN=xyz`",
+          "objetos elegíveis": "5 de 91 dias",
+          "esperado: cópias": "5",
+          "esperado: classe usada": "GLACIER_IR",
+          "esperado: aviso no log": "sim"
+        },
+        {
+          "ex": "k",
+          "variáveis": "`MEDIA_COLD_ENABLED=false`",
+          "objetos elegíveis": "1 de 91 dias",
+          "esperado: cópias": "0 (nenhuma listagem)",
+          "esperado: classe usada": "—",
+          "esperado: aviso no log": "não"
+        },
+        {
+          "ex": "l",
+          "variáveis": "`MEDIA_COLD_ENABLED=FALSE`",
+          "objetos elegíveis": "1 de 91 dias",
+          "esperado: cópias": "0 (nenhuma listagem)",
+          "esperado: classe usada": "—",
+          "esperado: aviso no log": "não"
+        },
+        {
+          "ex": "m",
+          "variáveis": "`MEDIA_COLD_ENABLED=sim`",
+          "objetos elegíveis": "1 de 91 dias",
+          "esperado: cópias": "1",
+          "esperado: classe usada": "GLACIER_IR",
+          "esperado: aviso no log": "não"
+        }
+      ]
+    },
+    "AC-45": {
+      "columns": [
+        "ambiente",
+        "trava",
+        "elegíveis",
+        "esperado: chave da trava",
+        "esperado: listagens",
+        "esperado: cópias",
+        "esperado: trava ao fim"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "ambiente": "production",
+          "trava": "livre",
+          "elegíveis": "3",
+          "esperado: chave da trava": "lock:media-cold:production",
+          "esperado: listagens": "≥ 1",
+          "esperado: cópias": "3",
+          "esperado: trava ao fim": "liberada"
+        },
+        {
+          "ex": "b",
+          "ambiente": "production",
+          "trava": "tomada por outra réplica",
+          "elegíveis": "3",
+          "esperado: chave da trava": "lock:media-cold:production",
+          "esperado: listagens": "0",
+          "esperado: cópias": "0",
+          "esperado: trava ao fim": "intocada"
+        },
+        {
+          "ex": "c",
+          "ambiente": "development",
+          "trava": "`lock:media-cold:production` tomada",
+          "elegíveis": "3 em development/",
+          "esperado: chave da trava": "lock:media-cold:development",
+          "esperado: listagens": "≥ 1",
+          "esperado: cópias": "3",
+          "esperado: trava ao fim": "liberada"
+        },
+        {
+          "ex": "d",
+          "ambiente": "production",
+          "trava": "Redis não configurado",
+          "elegíveis": "3",
+          "esperado: chave da trava": "—",
+          "esperado: listagens": "≥ 1",
+          "esperado: cópias": "3",
+          "esperado: trava ao fim": "—"
+        },
+        {
+          "ex": "e",
+          "ambiente": "production",
+          "trava": "livre, listagem lança",
+          "elegíveis": "3",
+          "esperado: chave da trava": "lock:media-cold:production",
+          "esperado: listagens": "1",
+          "esperado: cópias": "0",
+          "esperado: trava ao fim": "liberada"
+        }
+      ]
+    },
+    "AC-46": {
+      "columns": [
+        "cenário",
+        "esperado: cópias tentadas",
+        "esperado: ordem",
+        "esperado: job"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "cenário": "3 elegíveis numa página, 2º `CopyObject` lança",
+          "esperado: cópias tentadas": "3",
+          "esperado: ordem": "—",
+          "esperado: job": "termina sem lançar"
+        },
+        {
+          "ex": "b",
+          "cenário": "2 páginas com 2 elegíveis cada",
+          "esperado: cópias tentadas": "4",
+          "esperado: ordem": "cópias da 1ª página antes do pedido da 2ª",
+          "esperado: job": "termina sem lançar"
+        },
+        {
+          "ex": "c",
+          "cenário": "2ª página da listagem lança",
+          "esperado: cópias tentadas": "2",
+          "esperado: ordem": "cópias da 1ª página feitas",
+          "esperado: job": "termina sem lançar"
+        }
+      ]
+    },
+    "AC-47": {
+      "columns": [
+        "variáveis",
+        "idade",
+        "media_keys",
+        "content",
+        "esperado: media_keys",
+        "esperado: content",
+        "esperado: linha"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "variáveis": "nenhuma",
+          "idade": "31 dias",
+          "media_keys": "{mediaKey: k1}",
+          "content": "{mediaPending: true, mediaSize: 1048576, caption: \"oi\"}",
+          "esperado: media_keys": "NULL",
+          "esperado: content": "{unavailable: true, mediaSize: 1048576, caption: \"oi\"}",
+          "esperado: linha": "existe"
+        },
+        {
+          "ex": "b",
+          "variáveis": "nenhuma",
+          "idade": "29 dias",
+          "media_keys": "{mediaKey: k1}",
+          "content": "{mediaPending: true}",
+          "esperado: media_keys": "{mediaKey: k1}",
+          "esperado: content": "{mediaPending: true}",
+          "esperado: linha": "existe"
+        },
+        {
+          "ex": "c",
+          "variáveis": "nenhuma",
+          "idade": "31 dias",
+          "media_keys": "NULL",
+          "content": "{mediaUrl: U1}",
+          "esperado: media_keys": "NULL",
+          "esperado: content": "{mediaUrl: U1}",
+          "esperado: linha": "existe"
+        },
+        {
+          "ex": "d",
+          "variáveis": "nenhuma",
+          "idade": "31 dias, `del = true`",
+          "media_keys": "{mediaKey: k1}",
+          "content": "{mediaPending: true}",
+          "esperado: media_keys": "NULL",
+          "esperado: content": "{unavailable: true}",
+          "esperado: linha": "existe"
+        },
+        {
+          "ex": "e",
+          "variáveis": "nenhuma",
+          "idade": "31 dias, conta c2",
+          "media_keys": "{mediaKey: k2}",
+          "content": "{mediaPending: true, filename: \"doc.pdf\"}",
+          "esperado: media_keys": "NULL",
+          "esperado: content": "{unavailable: true, filename: \"doc.pdf\"}",
+          "esperado: linha": "existe"
+        },
+        {
+          "ex": "f",
+          "variáveis": "`MEDIA_KEYS_EXPIRE_DAYS=10`",
+          "idade": "11 dias",
+          "media_keys": "{mediaKey: k1}",
+          "content": "{mediaPending: true}",
+          "esperado: media_keys": "NULL",
+          "esperado: content": "{unavailable: true}",
+          "esperado: linha": "existe"
+        },
+        {
+          "ex": "g",
+          "variáveis": "`MEDIA_KEYS_EXPIRE_DAYS=0`",
+          "idade": "11 dias",
+          "media_keys": "{mediaKey: k1}",
+          "content": "{mediaPending: true}",
+          "esperado: media_keys": "{mediaKey: k1}",
+          "esperado: content": "{mediaPending: true}",
+          "esperado: linha": "existe"
+        },
+        {
+          "ex": "h",
+          "variáveis": "`MEDIA_COLD_ENABLED=false`",
+          "idade": "31 dias",
+          "media_keys": "{mediaKey: k1}",
+          "content": "{mediaPending: true}",
+          "esperado: media_keys": "NULL",
+          "esperado: content": "{unavailable: true}",
+          "esperado: linha": "existe"
+        }
+      ]
+    },
+    "AC-48": {
+      "columns": [
+        "cenário",
+        "esperado"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "cenário": "migração aplicada",
+          "esperado": "índice `messages_media_keys_pendentes_idx` existe, parcial em `media_keys IS NOT NULL`"
+        },
+        {
+          "ex": "b",
+          "cenário": "10 000 mensagens de ruído sem `media_keys` e 5 alvos, `ANALYZE`",
+          "esperado": "`expirePendingMediaKeys` usa `messages_media_keys_pendentes_idx`"
+        }
+      ]
+    },
+    "AC-49": {
+      "columns": [
+        "rota",
+        "esperado: documentado"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "rota": "GET /media/{token}",
+          "esperado: documentado": "header `Cache-Control` na resposta 302"
+        },
+        {
+          "ex": "b",
+          "rota": "POST /media/upload",
+          "esperado: documentado": "resposta 503"
+        }
+      ]
+    },
+    "AC-56": {
+      "columns": [
+        "evento",
+        "esperado: chaves",
+        "esperado: valores com chave de objeto, URL, nome de arquivo, legenda ou base64"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "evento": "media.sticker.decided",
+          "esperado: chaves": "event, contaId, conversationId, decision, reason",
+          "esperado: valores com chave de objeto, URL, nome de arquivo, legenda ou base64": "nenhum"
+        },
+        {
+          "ex": "b",
+          "evento": "media.thumb.decided",
+          "esperado: chaves": "event, contaId, conversationId, decision, reason",
+          "esperado: valores com chave de objeto, URL, nome de arquivo, legenda ou base64": "nenhum"
+        },
+        {
+          "ex": "c",
+          "evento": "media.cold.decided",
+          "esperado: chaves": "event, contaId, conversationId, decision, reason",
+          "esperado: valores com chave de objeto, URL, nome de arquivo, legenda ou base64": "nenhum"
+        },
+        {
+          "ex": "d",
+          "evento": "media.keys.expired",
+          "esperado: chaves": "event, contaId, conversationId, decision, reason",
+          "esperado: valores com chave de objeto, URL, nome de arquivo, legenda ou base64": "nenhum"
+        }
+      ]
+    },
+    "AC-50": {
+      "columns": [
+        "asset salvo na galeria",
+        "ação",
+        "esperado: rótulo do tique"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "asset salvo na galeria": "17 MB de bytes sintéticos `image/gif`",
+          "ação": "clicar na figurinha da galeria",
+          "esperado: rótulo do tique": "Não entregue — Esta imagem tem mais de 16 MB, o limite para virar figurinha. Escolha uma versão mais leve."
+        },
+        {
+          "ex": "b",
+          "asset salvo na galeria": "1 KB de bytes sintéticos `image/gif`",
+          "ação": "clicar na figurinha da galeria",
+          "esperado: rótulo do tique": "Não entregue — Não foi possível ler esta imagem para virar figurinha. Tente outro arquivo."
+        }
+      ]
+    },
+    "AC-51": {
+      "columns": [
+        "passo",
+        "esperado: chave no token do src",
+        "esperado: loading"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "passo": "enviar `foto.jpg` sintético 1200×800 e esperar a bolha",
+          "esperado: chave no token do src": "termina em `.jpg.thumb.webp`",
+          "esperado: loading": "lazy"
+        },
+        {
+          "ex": "b",
+          "passo": "abrir a imagem no lightbox",
+          "esperado: chave no token do src": "termina em `.jpg` (sem `.thumb.webp`)",
+          "esperado: loading": "ausente"
+        }
+      ]
+    },
+    "AC-52": {
+      "columns": [
+        "passo",
+        "esperado"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "passo": "classe do original da imagem enviada, após o job",
+          "esperado": "REDUCED_REDUNDANCY"
+        },
+        {
+          "ex": "b",
+          "passo": "classe da `.thumb.webp` dessa imagem",
+          "esperado": "STANDARD"
+        },
+        {
+          "ex": "c",
+          "passo": "reabrir a conversa",
+          "esperado": "a bolha mostra a miniatura"
+        },
+        {
+          "ex": "d",
+          "passo": "GET /api/media/{token do original} sem seguir redirecionamento",
+          "esperado": "302"
+        },
+        {
+          "ex": "e",
+          "passo": "documento enviado antes do job, GET /messages/{uid}/download",
+          "esperado": "200"
+        }
+      ]
+    }
+  }
+}

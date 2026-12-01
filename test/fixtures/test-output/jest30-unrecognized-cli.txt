@@ -1,0 +1,7 @@
+● Unrecognized CLI Parameter:
+
+  Unrecognized option "testNamePatern". Did you mean "testNamePattern"?
+
+  CLI Options Documentation:
+  https://jestjs.io/docs/cli
+

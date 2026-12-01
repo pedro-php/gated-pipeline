@@ -1,0 +1,8 @@
+Imported from Acme development at 9440fc4fa45e78ac86d83e000c94bc6aaed7e5e4 (2026-12-01).
+
+.claude/hooks/*.mjs        -> scripts/ (engine) and test/ (*.test.mjs, *-kit.mjs, fixtures/)
+.claude/agents/*.md        -> agents/
+.claude/skills/{feature,fix,hotfix,retire,heavy-config} -> skills/
+.claude/skills/_pipeline/  -> protocol/
+docs/templates/            -> templates/
+spec-rows/ (slugs the tests name) -> test/spec-rows/

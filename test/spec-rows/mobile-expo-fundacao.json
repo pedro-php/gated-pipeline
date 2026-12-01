@@ -1,0 +1,1535 @@
+{
+  "slug": "mobile-expo-fundacao",
+  "fingerprint": "0309496f958495320526dbdb756da9f66ed35dd19686758063bf688c303670c6",
+  "acs": {
+    "AC-1": {
+      "columns": [
+        "caso",
+        "esperado"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "caso": "`kind` / `dir` / `id`",
+          "esperado": "`app` / `mobile` / `mobile`"
+        },
+        {
+          "ex": "b",
+          "caso": "`commands.lint`",
+          "esperado": "`npm --prefix mobile run lint`"
+        },
+        {
+          "ex": "c",
+          "caso": "`commands.build`",
+          "esperado": "`npm --prefix mobile run build`"
+        },
+        {
+          "ex": "d",
+          "caso": "`commands.typecheck`",
+          "esperado": "`npm --prefix mobile run typecheck`"
+        },
+        {
+          "ex": "e",
+          "caso": "`commands.test`",
+          "esperado": "`npm --prefix mobile test`"
+        },
+        {
+          "ex": "f",
+          "caso": "`runner`",
+          "esperado": "`jest`"
+        },
+        {
+          "ex": "g",
+          "caso": "`testFile` contra `src/screens/HomeScreen.test.tsx` · `src/theme/tokens.test.ts` · `src/screens/HomeScreen.tsx` · `src/x.spec.ts` · `src/x.test.js`",
+          "esperado": "casa · casa · não casa · não casa · não casa"
+        },
+        {
+          "ex": "h",
+          "caso": "`postMerge`",
+          "esperado": "`[\"npm --prefix mobile run typecheck\", \"npm --prefix mobile run build\"]`"
+        },
+        {
+          "ex": "i",
+          "caso": "`visualProof` · `readsKnowledge` · `emitsEvents` · `permsByContent` · `repositoriesOnly` · `tenancySource` · `dbTests`",
+          "esperado": "`true` · `false` · `false` · `false` · `false` · `null` · `null`"
+        },
+        {
+          "ex": "j",
+          "caso": "`searchDirs` · `sourceDirs` · `searchHtml`",
+          "esperado": "`[\"src\"]` · `[\"src\"]` · `false`"
+        },
+        {
+          "ex": "k",
+          "caso": "`stryker` · `foldsTests` · `worktreeLocal` · `companionTests` · `consumers`",
+          "esperado": "`true` · `true` · `null` · `[]` · `[]`"
+        },
+        {
+          "ex": "l",
+          "caso": "`platformLens` · `webApisBanned`",
+          "esperado": "`\"mobile-platform\"` · `true`"
+        },
+        {
+          "ex": "m",
+          "caso": "`riskAxes` (relativos ao pacote) casam `app.json` · `app.config.ts` · `app.config.js` · `eas.json` · `package.json` · `package-lock.json` · `plugins/withX.js` · `android/app/build.gradle`",
+          "esperado": "todos `native`"
+        },
+        {
+          "ex": "n",
+          "caso": "`riskAxes` casam `assets/icon.png` · `tsconfig.json` · `babel.config.js` · `metro.config.js` · `jest.config.js` · `README.md` · `src/a.ts`",
+          "esperado": "nenhum"
+        },
+        {
+          "ex": "o",
+          "caso": "`contentAxes`",
+          "esperado": "lista de pares `[eixo, RegExp]`; todo eixo = `native`; um par por gatilho: módulos `expo-secure-store`, `expo-notifications`, `expo-linking`, `expo-task-manager`, `@react-native-async-storage/async-storage`, `expo-file-system`, `expo-sharing`, `expo-contacts`, `expo-clipboard`, `expo-camera`, `expo-image-picker`, `expo-location` (nome entre aspas) e chamadas `PermissionsAndroid.request(`, `requestPermissionsAsync(`, `Linking.openURL(`"
+        },
+        {
+          "ex": "p",
+          "caso": "ordem dos ids de app em `entries`",
+          "esperado": "`server, socket, frontend, landing, mobile, gateway-go`"
+        },
+        {
+          "ex": "q",
+          "caso": "raiz sem diretório `mobile/`",
+          "esperado": "entrada declarada igual; `problems` vazio"
+        },
+        {
+          "ex": "r",
+          "caso": "raiz com `packages/mobile/package.json`",
+          "esperado": "duas entradas distintas: id `packages/mobile` (package, dir `packages/mobile`) e id `mobile` (app)"
+        },
+        {
+          "ex": "s",
+          "caso": "raiz com `mobile/package.json` ilegível",
+          "esperado": "`problems` contém `package.json ilegível: mobile/package.json`"
+        }
+      ]
+    },
+    "AC-2": {
+      "columns": [
+        "path",
+        "esperado"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "path": "`mobile/src/screens/HomeScreen.tsx`",
+          "esperado": "`mobile`"
+        },
+        {
+          "ex": "b",
+          "path": "`mobile/app.json`",
+          "esperado": "`mobile`"
+        },
+        {
+          "ex": "c",
+          "path": "`mobile`",
+          "esperado": "`mobile`"
+        },
+        {
+          "ex": "d",
+          "path": "`mobilex/src/a.ts`",
+          "esperado": "`null`"
+        },
+        {
+          "ex": "e",
+          "path": "`docs/mobile/a.md`",
+          "esperado": "`null`"
+        },
+        {
+          "ex": "f",
+          "path": "`packages/mobile/src/a.ts`",
+          "esperado": "`packages/mobile`"
+        }
+      ]
+    },
+    "AC-3": {
+      "columns": [
+        "path",
+        "esperado"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "path": "`mobile/src/app/index.tsx`",
+          "esperado": "`src`"
+        },
+        {
+          "ex": "b",
+          "path": "`mobile/src/theme/tokens.ts`",
+          "esperado": "`src`"
+        },
+        {
+          "ex": "c",
+          "path": "`mobile/src`",
+          "esperado": "`src`"
+        },
+        {
+          "ex": "d",
+          "path": "`mobile/src/screens/HomeScreen.test.tsx`",
+          "esperado": "`test`"
+        },
+        {
+          "ex": "e",
+          "path": "`mobile/src/__mocks__/x.ts`",
+          "esperado": "`test`"
+        },
+        {
+          "ex": "f",
+          "path": "`mobile/src/fixtures/a.json`",
+          "esperado": "`test`"
+        },
+        {
+          "ex": "g",
+          "path": "`mobile/src/jest.setup.ts`",
+          "esperado": "`test`"
+        },
+        {
+          "ex": "h",
+          "path": "`mobile/src/__tests__/config.test.ts`",
+          "esperado": "`test`"
+        },
+        {
+          "ex": "i",
+          "path": "`mobile/src/test-utils/render.tsx`",
+          "esperado": "`test`"
+        },
+        {
+          "ex": "j",
+          "path": "`mobile/src/x.spec.tsx`",
+          "esperado": "`src`"
+        },
+        {
+          "ex": "k",
+          "path": "`mobile/app.json`",
+          "esperado": "`other`"
+        },
+        {
+          "ex": "l",
+          "path": "`mobile/package.json`",
+          "esperado": "`other`"
+        },
+        {
+          "ex": "m",
+          "path": "`mobile/assets/icon.png`",
+          "esperado": "`other`"
+        },
+        {
+          "ex": "n",
+          "path": "`mobile/stryker.config.mjs`",
+          "esperado": "`other`"
+        },
+        {
+          "ex": "o",
+          "path": "`mobile/jest.config.js`",
+          "esperado": "`other`"
+        },
+        {
+          "ex": "p",
+          "path": "`mobile/jest.setup.ts`",
+          "esperado": "`other`"
+        },
+        {
+          "ex": "q",
+          "path": "`mobile/dist/a.js`",
+          "esperado": "`other`"
+        },
+        {
+          "ex": "r",
+          "path": "`mobile/node_modules/x/index.ts`",
+          "esperado": "`other`"
+        },
+        {
+          "ex": "s",
+          "path": "`mobilex/src/a.ts`",
+          "esperado": "`other`"
+        },
+        {
+          "ex": "t",
+          "path": "`frontend/src/main.tsx`",
+          "esperado": "`src`"
+        }
+      ]
+    },
+    "AC-4": {
+      "columns": [
+        "estágio",
+        "path escrito (Write)",
+        "esperado"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "estágio": "`specs`",
+          "path escrito (Write)": "`mobile/src/screens/HomeScreen.tsx`",
+          "esperado": "negado"
+        },
+        {
+          "ex": "b",
+          "estágio": "`tests`",
+          "path escrito (Write)": "`mobile/src/screens/HomeScreen.tsx`",
+          "esperado": "negado"
+        },
+        {
+          "ex": "c",
+          "estágio": "`tests`",
+          "path escrito (Write)": "`mobile/src/screens/HomeScreen.test.tsx`",
+          "esperado": "permitido"
+        },
+        {
+          "ex": "d",
+          "estágio": "`implementation`",
+          "path escrito (Write)": "`mobile/src/screens/HomeScreen.tsx`",
+          "esperado": "permitido"
+        },
+        {
+          "ex": "e",
+          "estágio": "`specs`",
+          "path escrito (Write)": "`mobile/app.json`",
+          "esperado": "permitido"
+        }
+      ]
+    },
+    "AC-5": {
+      "columns": [
+        "packages",
+        "scope",
+        "tests",
+        "arquivos",
+        "esperado: comandos do mobile"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "packages": "`mobile`",
+          "scope": "`specific`",
+          "tests": "`mobile/src/screens/HomeScreen.test.tsx`",
+          "arquivos": "—",
+          "esperado: comandos do mobile": "lint, build, typecheck, `npm --prefix mobile test -- src/screens/HomeScreen.test.tsx`"
+        },
+        {
+          "ex": "b",
+          "packages": "`mobile`",
+          "scope": "`all`",
+          "tests": "—",
+          "arquivos": "—",
+          "esperado: comandos do mobile": "lint, build, typecheck, `npm --prefix mobile test`"
+        },
+        {
+          "ex": "c",
+          "packages": "`mobile`",
+          "scope": "`specific`",
+          "tests": "—",
+          "arquivos": "`mobile/app.json`",
+          "esperado: comandos do mobile": "lint, build, typecheck, sem test"
+        },
+        {
+          "ex": "d",
+          "packages": "`mobile`",
+          "scope": "`specific`",
+          "tests": "—",
+          "arquivos": "`mobile/README.md`",
+          "esperado: comandos do mobile": "lint, build, typecheck, sem test"
+        },
+        {
+          "ex": "e",
+          "packages": "`frontend`",
+          "scope": "`specific`",
+          "tests": "`frontend/src/a.test.tsx`",
+          "arquivos": "—",
+          "esperado: comandos do mobile": "nenhum"
+        },
+        {
+          "ex": "f",
+          "packages": "`frontend`",
+          "scope": "`all`",
+          "tests": "—",
+          "arquivos": "—",
+          "esperado: comandos do mobile": "nenhum"
+        },
+        {
+          "ex": "g",
+          "packages": "`mobile`",
+          "scope": "`specific`",
+          "tests": "`mobile/src/a.test.tsx`",
+          "arquivos": "card em `docs/knowledge/`",
+          "esperado: comandos do mobile": "lint, build, typecheck, `npm --prefix mobile test -- src/a.test.tsx`"
+        },
+        {
+          "ex": "h",
+          "packages": "`mobile`",
+          "scope": "`specific`",
+          "tests": "`mobile/src/screens/A.test.tsx`, `mobile/src/theme/b.test.ts`",
+          "arquivos": "—",
+          "esperado: comandos do mobile": "um só `npm --prefix mobile test -- src/screens/A.test.tsx src/theme/b.test.ts`"
+        },
+        {
+          "ex": "i",
+          "packages": "`landing`, `mobile`",
+          "scope": "`specific`",
+          "tests": "`landing/src/a.test.tsx`, `mobile/src/b.test.tsx`",
+          "arquivos": "—",
+          "esperado: comandos do mobile": "comandos da landing antes dos do mobile; mobile testa só `src/b.test.tsx`"
+        }
+      ]
+    },
+    "AC-6": {
+      "columns": [
+        "arquivos",
+        "esperado"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "arquivos": "`mobile/src/screens/HomeScreen.test.tsx`",
+          "esperado": "`plan.mobile = [mobile/src/screens/HomeScreen.test.tsx]`"
+        },
+        {
+          "ex": "b",
+          "arquivos": "`mobile/src/theme/tokens.test.ts`",
+          "esperado": "`plan.mobile` contém o arquivo"
+        },
+        {
+          "ex": "c",
+          "arquivos": "`mobile/src/screens/HomeScreen.tsx`",
+          "esperado": "em plano nenhum"
+        },
+        {
+          "ex": "d",
+          "arquivos": "`frontend/src/a.test.tsx`",
+          "esperado": "em `plan.frontend`; chave `mobile` ausente"
+        },
+        {
+          "ex": "e",
+          "arquivos": "`mobile/src/x.spec.ts`",
+          "esperado": "em plano nenhum"
+        },
+        {
+          "ex": "f",
+          "arquivos": "`mobilex/src/a.test.tsx`",
+          "esperado": "em plano nenhum"
+        },
+        {
+          "ex": "g",
+          "arquivos": "`frontend/src/a.test.tsx`, `mobile/src/b.test.tsx`",
+          "esperado": "`plan.frontend = [frontend/src/a.test.tsx]`, `plan.mobile = [mobile/src/b.test.tsx]`"
+        },
+        {
+          "ex": "h",
+          "arquivos": "`[]`",
+          "esperado": "chave `mobile` ausente"
+        }
+      ]
+    },
+    "AC-7": {
+      "columns": [
+        "arquivo (classe, faixas)",
+        "esperado"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "arquivo (classe, faixas)": "`mobile/src/screens/HomeScreen.tsx` (src, 10–12)",
+          "esperado": "`packages.mobile` contém `src/screens/HomeScreen.tsx:10-12`"
+        },
+        {
+          "ex": "b",
+          "arquivo (classe, faixas)": "`mobile/src/theme/tokens.ts` (src, 3–4)",
+          "esperado": "`packages.mobile` contém `src/theme/tokens.ts:3-4`"
+        },
+        {
+          "ex": "c",
+          "arquivo (classe, faixas)": "`mobile/app.json` (other)",
+          "esperado": "`notMutated` `not-source`"
+        },
+        {
+          "ex": "d",
+          "arquivo (classe, faixas)": "`mobile/src/screens/HomeScreen.test.tsx` (test)",
+          "esperado": "ignorado"
+        },
+        {
+          "ex": "e",
+          "arquivo (classe, faixas)": "`mobile/src/a.ts` (src, apagado)",
+          "esperado": "`notMutated` `deleted`"
+        },
+        {
+          "ex": "f",
+          "arquivo (classe, faixas)": "`mobile/src/a.ts` (src, sem faixas)",
+          "esperado": "`notMutated` `deletion-only`"
+        },
+        {
+          "ex": "g",
+          "arquivo (classe, faixas)": "`mobile/src/types.d.ts` (src, 1–2)",
+          "esperado": "`notMutated` `not-source`"
+        },
+        {
+          "ex": "h",
+          "arquivo (classe, faixas)": "`mobile/src/data.json` (src, 1–2)",
+          "esperado": "`notMutated` `not-source`"
+        }
+      ]
+    },
+    "AC-8": {
+      "columns": [
+        "config / ambiente",
+        "esperado"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "config / ambiente": "`testRunner` / `inPlace` / `coverageAnalysis`",
+          "esperado": "`jest` / `true` / `perTest`"
+        },
+        {
+          "ex": "b",
+          "config / ambiente": "`jest.projectType`",
+          "esperado": "`custom`"
+        },
+        {
+          "ex": "c",
+          "config / ambiente": "ambiente sem `GATE_MUTATE_*`",
+          "esperado": "`concurrency`, `maxTestRunnerReuse`, `disableTypeChecks`, `disableBail` e `jest.enableFindRelatedTests` iguais aos de `gateStrykerOptions(env)` com o mesmo ambiente; `jest.config` = `{}`"
+        },
+        {
+          "ex": "d",
+          "config / ambiente": "`GATE_MUTATE_CONCURRENCY=2`",
+          "esperado": "`concurrency: 2`"
+        },
+        {
+          "ex": "e",
+          "config / ambiente": "`GATE_MUTATE_TESTS=[\"src/screens/HomeScreen.test.tsx\"]`",
+          "esperado": "`new RegExp(jest.config.testRegex)` casa `/src/screens/HomeScreen.test.tsx`, não casa `/src/theme/tokens.test.ts`; `enableFindRelatedTests: false`"
+        },
+        {
+          "ex": "f",
+          "config / ambiente": "`GATE_MUTATE_TESTS=[\"src/screens/[id].test.tsx\"]`",
+          "esperado": "`new RegExp(jest.config.testRegex)` casa `/src/screens/[id].test.tsx`, não casa `/src/screens/i.test.tsx`"
+        },
+        {
+          "ex": "g",
+          "config / ambiente": "`GATE_MUTATE_TESTS=[]`",
+          "esperado": "`jest.config` = `{}`"
+        },
+        {
+          "ex": "h",
+          "config / ambiente": "`jsonReporter.fileName` · `tempDirName` · `cleanTempDir` · `reporters` · `ignorePatterns`",
+          "esperado": "`reports/mutation/mutation.json` · `.stryker-tmp` · `always` · `[\"json\", \"clear-text\"]` · `[\"dist\", \"coverage\", \"reports\"]`"
+        },
+        {
+          "ex": "i",
+          "config / ambiente": "`npx jest --showConfig` rodado em `mobile/`",
+          "esperado": "`preset`/transform do `jest-expo`; `testEnvironment` do preset; nenhum `testTimeout` global"
+        }
+      ]
+    },
+    "AC-9": {
+      "columns": [
+        "verificação (JSON parseado)",
+        "esperado"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "verificação (JSON parseado)": "toda versão em `dependencies` e `devDependencies` de `mobile/package.json`",
+          "esperado": "formato `x.y.z` exato (sem `^`, `~`, `*`, `latest`, faixa, tag, `git+`, `file:` ou alias `npm:`)"
+        },
+        {
+          "ex": "b",
+          "verificação (JSON parseado)": "`overrides` · `resolutions` · `peerDependencies` · `optionalDependencies`",
+          "esperado": "ausentes, ou toda versão no formato de (a)"
+        },
+        {
+          "ex": "c",
+          "verificação (JSON parseado)": "`dependencies.expo`",
+          "esperado": "`58.0.23`"
+        },
+        {
+          "ex": "d",
+          "verificação (JSON parseado)": "`devDependencies[\"@stryker-mutator/core\"]` e `[\"@stryker-mutator/jest-runner\"]`",
+          "esperado": "iguais aos de `server/package.json`"
+        },
+        {
+          "ex": "e",
+          "verificação (JSON parseado)": "`devDependencies.jest`",
+          "esperado": "igual ao de `server/package.json`"
+        },
+        {
+          "ex": "f",
+          "verificação (JSON parseado)": "presença",
+          "esperado": "`dependencies`: `expo-router`, `expo-constants`, `expo-splash-screen`, `react`, `react-native`; `devDependencies`: `jest-expo`, `@testing-library/react-native`, `typescript`, `eslint`"
+        },
+        {
+          "ex": "g",
+          "verificação (JSON parseado)": "`mobile/package-lock.json` `lockfileVersion` · `packages[\"\"]`",
+          "esperado": "`3` · mesmas chaves e versões de (a)"
+        },
+        {
+          "ex": "h",
+          "verificação (JSON parseado)": "`mobile/package-lock.json` `packages[\"node_modules/expo\"].version`",
+          "esperado": "`58.0.23`"
+        },
+        {
+          "ex": "i",
+          "verificação (JSON parseado)": "`scripts`",
+          "esperado": "contém `lint`, `typecheck`, `test`, `build`, `start`; `build` = `EXPO_NO_TELEMETRY=1 expo export --platform android --output-dir dist`; `lint` sem `--fix`"
+        },
+        {
+          "ex": "j",
+          "verificação (JSON parseado)": "`name` · `private` · `main`",
+          "esperado": "`@acme/mobile` · `true` · `expo-router/entry`"
+        }
+      ]
+    },
+    "AC-10": {
+      "columns": [
+        "entrada da Interface",
+        "onde o texto existe",
+        "esperado"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "entrada da Interface": "`existente: tokenNoMobile`",
+          "onde o texto existe": "`mobile/src/…` (fonte)",
+          "esperado": "aprovado"
+        },
+        {
+          "ex": "b",
+          "entrada da Interface": "`existente: tokenNoMobile`",
+          "onde o texto existe": "só em `mobile/src/…test.tsx`",
+          "esperado": "aprovado"
+        },
+        {
+          "ex": "c",
+          "entrada da Interface": "`novo: tokenNoMobile`",
+          "onde o texto existe": "`mobile/src/…`",
+          "esperado": "reprovado (já existe)"
+        },
+        {
+          "ex": "d",
+          "entrada da Interface": "`existente: tokenSoNoDist`",
+          "onde o texto existe": "só em `mobile/dist/…`",
+          "esperado": "reprovado"
+        },
+        {
+          "ex": "e",
+          "entrada da Interface": "`existente: tokenSoNosModulos`",
+          "onde o texto existe": "só em `mobile/node_modules/…`",
+          "esperado": "reprovado"
+        },
+        {
+          "ex": "f",
+          "entrada da Interface": "`existente: tokenSoNoExpo`",
+          "onde o texto existe": "só em `mobile/.expo/…`",
+          "esperado": "reprovado"
+        },
+        {
+          "ex": "g",
+          "entrada da Interface": "`novo: tokenNoMobile`",
+          "onde o texto existe": "só `tokenNoMobileExtra` em `mobile/src/…`",
+          "esperado": "aprovado (palavra inteira)"
+        },
+        {
+          "ex": "h",
+          "entrada da Interface": "`novo: tokenX`",
+          "onde o texto existe": "raiz sem `mobile/`",
+          "esperado": "aprovado, sem erro"
+        }
+      ]
+    },
+    "AC-11": {
+      "columns": [
+        "arquivo alterado",
+        "conteúdo",
+        "esperado: eixos"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "arquivo alterado": "`mobile/app.json`",
+          "conteúdo": "qualquer",
+          "esperado: eixos": "`native`"
+        },
+        {
+          "ex": "b",
+          "arquivo alterado": "`mobile/app.config.ts`",
+          "conteúdo": "qualquer",
+          "esperado: eixos": "`native`"
+        },
+        {
+          "ex": "c",
+          "arquivo alterado": "`mobile/eas.json`",
+          "conteúdo": "qualquer",
+          "esperado: eixos": "`native`"
+        },
+        {
+          "ex": "d",
+          "arquivo alterado": "`mobile/package.json`",
+          "conteúdo": "qualquer",
+          "esperado: eixos": "`native`"
+        },
+        {
+          "ex": "e",
+          "arquivo alterado": "`mobile/package-lock.json`",
+          "conteúdo": "qualquer",
+          "esperado: eixos": "`native`"
+        },
+        {
+          "ex": "f",
+          "arquivo alterado": "`mobile/plugins/withX.js` · `mobile/android/app/build.gradle`",
+          "conteúdo": "qualquer",
+          "esperado: eixos": "`native`"
+        },
+        {
+          "ex": "g",
+          "arquivo alterado": "`mobile/src/session/store.ts`",
+          "conteúdo": "`import * as SecureStore from 'expo-secure-store'`",
+          "esperado: eixos": "`native`"
+        },
+        {
+          "ex": "h",
+          "arquivo alterado": "`mobile/src/session/store.ts`",
+          "conteúdo": "`const S = require('expo-secure-store')`",
+          "esperado: eixos": "`native`"
+        },
+        {
+          "ex": "i",
+          "arquivo alterado": "`mobile/src/push/register.ts`",
+          "conteúdo": "`await import(\"expo-notifications\")`",
+          "esperado: eixos": "`native`"
+        },
+        {
+          "ex": "j",
+          "arquivo alterado": "`mobile/src/links.ts`",
+          "conteúdo": "`from 'expo-linking'`",
+          "esperado: eixos": "`native`"
+        },
+        {
+          "ex": "k",
+          "arquivo alterado": "`mobile/src/bg.ts`",
+          "conteúdo": "`from 'expo-task-manager'`",
+          "esperado: eixos": "`native`"
+        },
+        {
+          "ex": "l",
+          "arquivo alterado": "`mobile/src/kv.ts`",
+          "conteúdo": "`from '@react-native-async-storage/async-storage'`",
+          "esperado: eixos": "`native`"
+        },
+        {
+          "ex": "m",
+          "arquivo alterado": "`mobile/src/f.ts`",
+          "conteúdo": "`from 'expo-file-system'` · `from 'expo-sharing'`",
+          "esperado: eixos": "`native`"
+        },
+        {
+          "ex": "n",
+          "arquivo alterado": "`mobile/src/c.ts`",
+          "conteúdo": "`from 'expo-contacts'` · `from 'expo-clipboard'`",
+          "esperado: eixos": "`native`"
+        },
+        {
+          "ex": "o",
+          "arquivo alterado": "`mobile/src/cam.ts`",
+          "conteúdo": "`from 'expo-camera'` · `from 'expo-image-picker'`",
+          "esperado: eixos": "`native`"
+        },
+        {
+          "ex": "p",
+          "arquivo alterado": "`mobile/src/loc.ts`",
+          "conteúdo": "`from 'expo-location'`",
+          "esperado: eixos": "`native`"
+        },
+        {
+          "ex": "q",
+          "arquivo alterado": "`mobile/src/perm.ts`",
+          "conteúdo": "`PermissionsAndroid.request(`",
+          "esperado: eixos": "`native`"
+        },
+        {
+          "ex": "r",
+          "arquivo alterado": "`mobile/src/cam.ts`",
+          "conteúdo": "`requestPermissionsAsync(`",
+          "esperado: eixos": "`native`"
+        },
+        {
+          "ex": "s",
+          "arquivo alterado": "`mobile/src/open.ts`",
+          "conteúdo": "`Linking.openURL(url)`",
+          "esperado: eixos": "`native`"
+        },
+        {
+          "ex": "t",
+          "arquivo alterado": "`mobile/src/m.ts`",
+          "conteúdo": "import em várias linhas terminando em `} from 'expo-secure-store';`",
+          "esperado: eixos": "`native`"
+        },
+        {
+          "ex": "u",
+          "arquivo alterado": "`mobile/src/m.ts`",
+          "conteúdo": "`// usa 'expo-notifications' depois` (comentário com o nome entre aspas)",
+          "esperado: eixos": "`native` (falso positivo aceito: só sobe o tier)"
+        },
+        {
+          "ex": "v",
+          "arquivo alterado": "`mobile/src/screens/HomeScreen.tsx`",
+          "conteúdo": "`<Text>{strings.emBreve}</Text>`",
+          "esperado: eixos": "nenhum"
+        },
+        {
+          "ex": "w",
+          "arquivo alterado": "`mobile/src/m.ts`",
+          "conteúdo": "`// expo-notifications fica para o MO6` (sem aspas)",
+          "esperado: eixos": "nenhum"
+        },
+        {
+          "ex": "x",
+          "arquivo alterado": "`frontend/src/a.ts`",
+          "conteúdo": "`from 'expo-secure-store'`",
+          "esperado: eixos": "nenhum"
+        },
+        {
+          "ex": "y",
+          "arquivo alterado": "`mobile/src/screens/A.test.tsx` · `mobile/src/__mocks__/x.ts` · `mobile/src/jest.setup.ts`",
+          "conteúdo": "`from 'expo-notifications'`",
+          "esperado: eixos": "nenhum"
+        },
+        {
+          "ex": "z",
+          "arquivo alterado": "`mobile/src/a.ts` (apagado) · `mobile/assets/icon.png` · `mobile/tsconfig.json`",
+          "conteúdo": "—",
+          "esperado: eixos": "nenhum"
+        },
+        {
+          "ex": "aa",
+          "arquivo alterado": "ordem com `mobile/app.json` + `server/prisma/schema.prisma` + `.claude/hooks/x.mjs` + arquivo com `$transaction(`",
+          "conteúdo": "—",
+          "esperado: eixos": "`schema, native, pipeline, concurrency`"
+        },
+        {
+          "ex": "ab",
+          "arquivo alterado": "`tierFor` de (a) / de (v)",
+          "conteúdo": "—",
+          "esperado: eixos": "`full` / `reduced`"
+        }
+      ]
+    },
+    "AC-12": {
+      "columns": [
+        "arquivos",
+        "eixos",
+        "tier",
+        "esperado: lentes"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "arquivos": "`mobile/src/screens/HomeScreen.tsx`",
+          "eixos": "—",
+          "tier": "`reduced`",
+          "esperado: lentes": "`input-validation, mobile-platform`"
+        },
+        {
+          "ex": "b",
+          "arquivos": "`mobile/app.json`",
+          "eixos": "`native`",
+          "tier": "`full`",
+          "esperado: lentes": "`input-validation, mobile-platform, depth, spec-blind`"
+        },
+        {
+          "ex": "c",
+          "arquivos": "`mobile/src/screens/HomeScreen.test.tsx`",
+          "eixos": "—",
+          "tier": "`reduced`",
+          "esperado: lentes": "`input-validation`"
+        },
+        {
+          "ex": "d",
+          "arquivos": "`mobile/src/__mocks__/x.ts` · `mobile/src/jest.setup.ts`",
+          "eixos": "—",
+          "tier": "`reduced`",
+          "esperado: lentes": "`input-validation`"
+        },
+        {
+          "ex": "e",
+          "arquivos": "`frontend/src/a.tsx`",
+          "eixos": "—",
+          "tier": "`reduced`",
+          "esperado: lentes": "`input-validation`"
+        },
+        {
+          "ex": "f",
+          "arquivos": "`mobile/src/a.tsx`, `server/src/x.controller.ts`",
+          "eixos": "—",
+          "tier": "`reduced`",
+          "esperado: lentes": "`tenancy-perms, input-validation, contract, mobile-platform`"
+        },
+        {
+          "ex": "g",
+          "arquivos": "`mobile/README.md` · `mobile/assets/icon.png` · `mobile/tsconfig.json`",
+          "eixos": "—",
+          "tier": "`reduced`",
+          "esperado: lentes": "`input-validation`"
+        },
+        {
+          "ex": "h",
+          "arquivos": "`FOLDABLE_LENSES`",
+          "eixos": "—",
+          "tier": "—",
+          "esperado: lentes": "inalterado: `input-validation, contract`"
+        }
+      ]
+    },
+    "AC-13": {
+      "columns": [
+        "arquivo",
+        "linha adicionada",
+        "esperado: `webApis`"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "arquivo": "`mobile/src/a.ts`",
+          "linha adicionada": "`window.addEventListener('x', f)`",
+          "esperado: `webApis`": "contém `mobile/src/a.ts:<linha>`"
+        },
+        {
+          "ex": "b",
+          "arquivo": "`mobile/src/a.ts`",
+          "linha adicionada": "`document.title = 'x'`",
+          "esperado: `webApis`": "contém"
+        },
+        {
+          "ex": "c",
+          "arquivo": "`mobile/src/a.ts`",
+          "linha adicionada": "`localStorage.setItem('k', v)`",
+          "esperado: `webApis`": "contém"
+        },
+        {
+          "ex": "d",
+          "arquivo": "`mobile/src/a.ts`",
+          "linha adicionada": "`sessionStorage.clear()`",
+          "esperado: `webApis`": "contém"
+        },
+        {
+          "ex": "e",
+          "arquivo": "`mobile/src/a.ts`",
+          "linha adicionada": "`navigator.userAgent`",
+          "esperado: `webApis`": "contém"
+        },
+        {
+          "ex": "f",
+          "arquivo": "`mobile/src/a.ts`",
+          "linha adicionada": "`const w = globalThis.window.x`",
+          "esperado: `webApis`": "contém"
+        },
+        {
+          "ex": "g",
+          "arquivo": "`mobile/src/a.ts`",
+          "linha adicionada": "`import { createRoot } from 'react-dom/client'`",
+          "esperado: `webApis`": "contém"
+        },
+        {
+          "ex": "h",
+          "arquivo": "`mobile/src/a.ts`",
+          "linha adicionada": "`import ReactDOM from 'react-dom'`",
+          "esperado: `webApis`": "contém"
+        },
+        {
+          "ex": "i",
+          "arquivo": "`mobile/src/a.ts`",
+          "linha adicionada": "`import { Link } from 'react-router-dom'`",
+          "esperado: `webApis`": "contém"
+        },
+        {
+          "ex": "j",
+          "arquivo": "`mobile/src/a.ts`",
+          "linha adicionada": "`import x from '../../frontend/src/x'`",
+          "esperado: `webApis`": "contém"
+        },
+        {
+          "ex": "k",
+          "arquivo": "`mobile/src/a.ts`",
+          "linha adicionada": "`const x = require('../../../frontend/src/x')`",
+          "esperado: `webApis`": "contém"
+        },
+        {
+          "ex": "l",
+          "arquivo": "`mobile/src/a.ts`",
+          "linha adicionada": "`import x from '@acme/frontend'`",
+          "esperado: `webApis`": "contém"
+        },
+        {
+          "ex": "m",
+          "arquivo": "`mobile/src/a.ts`",
+          "linha adicionada": "`// window.foo é web`",
+          "esperado: `webApis`": "vazio"
+        },
+        {
+          "ex": "n",
+          "arquivo": "`mobile/src/a.ts`",
+          "linha adicionada": "` * document.title no comentário de bloco`",
+          "esperado: `webApis`": "vazio"
+        },
+        {
+          "ex": "o",
+          "arquivo": "`mobile/src/a.ts`",
+          "linha adicionada": "`const t = \"window.x\"`",
+          "esperado: `webApis`": "vazio"
+        },
+        {
+          "ex": "p",
+          "arquivo": "`mobile/src/a.ts`",
+          "linha adicionada": "`const { width } = Dimensions.get('window')`",
+          "esperado: `webApis`": "vazio"
+        },
+        {
+          "ex": "q",
+          "arquivo": "`mobile/src/a.ts`",
+          "linha adicionada": "`const w = window.x; // web-ok: polyfill do RN`",
+          "esperado: `webApis`": "vazio"
+        },
+        {
+          "ex": "r",
+          "arquivo": "`mobile/src/a.ts`",
+          "linha adicionada": "`// web-ok` numa linha e `window.x` na seguinte",
+          "esperado: `webApis`": "contém a linha de `window.x`"
+        },
+        {
+          "ex": "s",
+          "arquivo": "`mobile/src/a.ts`",
+          "linha adicionada": "`const myWindow = 1; const documentId = 2`",
+          "esperado: `webApis`": "vazio"
+        },
+        {
+          "ex": "t",
+          "arquivo": "`mobile/src/a.ts`",
+          "linha adicionada": "`fetch(url)` · `alert('x')`",
+          "esperado: `webApis`": "vazio"
+        },
+        {
+          "ex": "u",
+          "arquivo": "`mobile/src/a.test.tsx` · `mobile/src/__mocks__/x.ts` · `mobile/src/jest.setup.ts`",
+          "linha adicionada": "`window.x = 1`",
+          "esperado: `webApis`": "vazio"
+        },
+        {
+          "ex": "v",
+          "arquivo": "`frontend/src/a.ts`",
+          "linha adicionada": "`window.addEventListener('x', f)`",
+          "esperado: `webApis`": "vazio"
+        },
+        {
+          "ex": "w",
+          "arquivo": "`mobile/src/a.ts`",
+          "linha adicionada": "linha **removida** `window.x`",
+          "esperado: `webApis`": "vazio"
+        },
+        {
+          "ex": "x",
+          "arquivo": "FACTS com `webApis` não vazio · vazio · sem a chave",
+          "linha adicionada": "—",
+          "esperado: `webApis`": "`mechanicFailed` verdadeiro · falso · falso"
+        }
+      ]
+    },
+    "AC-14": {
+      "columns": [
+        "arquivos mergeados",
+        "`node_modules` no principal",
+        "esperado: plano"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "arquivos mergeados": "`mobile/src/screens/HomeScreen.tsx`",
+          "`node_modules` no principal": "ausente em `mobile/`",
+          "esperado: plano": "`npm --prefix mobile ci --ignore-scripts`, depois `npm --prefix mobile run typecheck`, depois `npm --prefix mobile run build`"
+        },
+        {
+          "ex": "b",
+          "arquivos mergeados": "`mobile/src/screens/HomeScreen.tsx`",
+          "`node_modules` no principal": "presente em `mobile/`",
+          "esperado: plano": "só `npm --prefix mobile run typecheck`, `npm --prefix mobile run build`"
+        },
+        {
+          "ex": "c",
+          "arquivos mergeados": "`mobile/README.md`",
+          "`node_modules` no principal": "presente em `mobile/`",
+          "esperado: plano": "os mesmos de (b)"
+        },
+        {
+          "ex": "d",
+          "arquivos mergeados": "`frontend/src/a.tsx`",
+          "`node_modules` no principal": "presente em `frontend/`",
+          "esperado: plano": "só `npm --prefix frontend run build`"
+        },
+        {
+          "ex": "e",
+          "arquivos mergeados": "`frontend/src/a.tsx`",
+          "`node_modules` no principal": "ausente em `frontend/`",
+          "esperado: plano": "`npm --prefix frontend ci --ignore-scripts`, depois `npm --prefix frontend run build`"
+        },
+        {
+          "ex": "f",
+          "arquivos mergeados": "`server/src/a.ts`",
+          "`node_modules` no principal": "ausente em `server/`",
+          "esperado: plano": "`npm --prefix server ci --ignore-scripts` antes do `postMerge` do server"
+        },
+        {
+          "ex": "g",
+          "arquivos mergeados": "`frontend/src/a.tsx`, `mobile/src/b.tsx`",
+          "`node_modules` no principal": "ausente nos dois",
+          "esperado: plano": "ordem do registro: `ci` + `postMerge` do frontend, depois `ci` + `postMerge` do mobile"
+        },
+        {
+          "ex": "h",
+          "arquivos mergeados": "`gateway-go/cmd/x.go`",
+          "`node_modules` no principal": "—",
+          "esperado: plano": "sem `npm … ci` para `gateway-go`"
+        },
+        {
+          "ex": "i",
+          "arquivos mergeados": "`docs/a.md`",
+          "`node_modules` no principal": "—",
+          "esperado: plano": "vazio"
+        }
+      ]
+    },
+    "AC-15": {
+      "columns": [
+        "entrada",
+        "esperado"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "entrada": "`jscpdGlobs(\"mobile\")`",
+          "esperado": "`[\"src/**/*.test.ts\", \"src/**/*.test.tsx\"]`"
+        },
+        {
+          "ex": "b",
+          "entrada": "`jscpdPackages([\"mobile/src/screens/HomeScreen.test.tsx\"])`",
+          "esperado": "`[\"mobile\"]`"
+        },
+        {
+          "ex": "c",
+          "entrada": "`jscpdPackages([\"mobile/src/screens/HomeScreen.tsx\"])`",
+          "esperado": "`[]`"
+        },
+        {
+          "ex": "d",
+          "entrada": "`jscpdPackages([\"mobile/src/a.test.tsx\", \"frontend/src/b.test.tsx\", \"mobile/src/c.test.ts\"])`",
+          "esperado": "`[\"frontend\", \"mobile\"]` (ordem do registro, sem repetir)"
+        },
+        {
+          "ex": "e",
+          "entrada": "`jscpdGlobs(\"frontend\")`",
+          "esperado": "inalterado: `[\"src/**/*.test.ts\", \"src/**/*.test.tsx\"]`"
+        }
+      ]
+    },
+    "AC-16": {
+      "columns": [
+        "arquivo",
+        "verificação",
+        "esperado"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "arquivo": "`.claude/settings.json` (JSON)",
+          "verificação": "`permissions.allow`",
+          "esperado": "contém `Bash(npm --prefix mobile run lint *)`, `Bash(npm --prefix mobile run typecheck *)`, `Bash(npm --prefix mobile run build *)` (mesmo nível do frontend)"
+        },
+        {
+          "ex": "b",
+          "arquivo": "`.github/workflows/ci.yml` (YAML)",
+          "verificação": "matriz `lint-unit` `pkg`",
+          "esperado": "contém `mobile`; nenhum passo do job com `if:` que exclua `mobile`"
+        },
+        {
+          "ex": "c",
+          "arquivo": "`.github/workflows/ci.yml` (YAML)",
+          "verificação": "passo com `if: matrix.pkg == 'mobile'`",
+          "esperado": "`run` = `npm --prefix mobile run typecheck`"
+        },
+        {
+          "ex": "d",
+          "arquivo": "`.claude/agents/validator-judge.md`",
+          "verificação": "`description`, linha `LENS:` e seção `### LENS: mobile-platform`",
+          "esperado": "listam `mobile-platform`; a seção cita teclado, área segura, botão voltar, retomada (app em segundo plano) e permissão negada"
+        },
+        {
+          "ex": "e",
+          "arquivo": "`.claude/agents/implementer.md`, `implementer-deep.md`, `test-writer.md`",
+          "verificação": "links",
+          "esperado": "apontam para `docs/knowledge/conventions-mobile.md`, que existe"
+        },
+        {
+          "ex": "f",
+          "arquivo": "`.claude/skills/_pipeline/stages/tests.md`",
+          "verificação": "texto",
+          "esperado": "cita `conventions-mobile.md` e `mobile/` → Jest + jest-expo + RNTL `*.test.tsx`, nunca sob `src/app/`"
+        },
+        {
+          "ex": "g",
+          "arquivo": "`CLAUDE.md`",
+          "verificação": "texto",
+          "esperado": "lista `mobile/` (Expo, Jest `*.test.tsx`) entre os apps"
+        },
+        {
+          "ex": "h",
+          "arquivo": "`docs/knowledge/conventions-mobile.md`",
+          "verificação": "seções",
+          "esperado": "`## Sessão e privacidade` diz: token só em `expo-secure-store`, nunca AsyncStorage; nenhum identificador do aparelho (`installationId`, `deviceId`, Android ID) enviado ou logado; e `## Layout` diz: nenhum teste sob `src/app/`"
+        }
+      ]
+    },
+    "AC-17": {
+      "columns": [
+        "campo (`expo.*`)",
+        "esperado"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "campo (`expo.*`)": "`name` · `slug` · `scheme`",
+          "esperado": "`Acme` · `acme` · `acme`"
+        },
+        {
+          "ex": "b",
+          "campo (`expo.*`)": "`version` · `android.versionCode`",
+          "esperado": "`0.1.0` (string) · `1` (número inteiro)"
+        },
+        {
+          "ex": "c",
+          "campo (`expo.*`)": "`android.package`",
+          "esperado": "`com.example.acme`"
+        },
+        {
+          "ex": "d",
+          "campo (`expo.*`)": "`orientation` · `userInterfaceStyle`",
+          "esperado": "`portrait` · `automatic`"
+        },
+        {
+          "ex": "e",
+          "campo (`expo.*`)": "`icon`",
+          "esperado": "`./assets/icon.png`; arquivo existe, PNG 1024×1024 (lido do cabeçalho IHDR)"
+        },
+        {
+          "ex": "f",
+          "campo (`expo.*`)": "`android.adaptiveIcon.foregroundImage` · `backgroundColor`",
+          "esperado": "`./assets/adaptive-icon.png` (existe, PNG 1024×1024) · `#0b8f6e`"
+        },
+        {
+          "ex": "g",
+          "campo (`expo.*`)": "plugin `expo-splash-screen`: `image` · `backgroundColor` · `dark.image` · `dark.backgroundColor`",
+          "esperado": "`./assets/splash.png` · `#e7eeea` · `./assets/splash-dark.png` · `#060d0a`; os dois existem, PNG 1024×1024"
+        },
+        {
+          "ex": "h",
+          "campo (`expo.*`)": "`plugins`",
+          "esperado": "contém `expo-router` e `expo-splash-screen`"
+        },
+        {
+          "ex": "i",
+          "campo (`expo.*`)": "`experiments.typedRoutes`",
+          "esperado": "`true`"
+        },
+        {
+          "ex": "j",
+          "campo (`expo.*`)": "`android.permissions` (JSON)",
+          "esperado": "`[]` (a casca não pede permissão; o manifesto gerado fica para o build de loja)"
+        },
+        {
+          "ex": "k",
+          "campo (`expo.*`)": "`ios`",
+          "esperado": "ausente ou sem `bundleIdentifier` (iOS fica para a fase 5)"
+        }
+      ]
+    },
+    "AC-18": {
+      "columns": [
+        "token",
+        "esperado: claro",
+        "esperado: escuro"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "token": "`bg`",
+          "esperado: claro": "`#e7eeea`",
+          "esperado: escuro": "`#060d0a`"
+        },
+        {
+          "ex": "b",
+          "token": "`s1`",
+          "esperado: claro": "`#ffffff`",
+          "esperado: escuro": "`#111e18`"
+        },
+        {
+          "ex": "c",
+          "token": "`s2`",
+          "esperado: claro": "`#f4f8f6`",
+          "esperado: escuro": "`#0b1712`"
+        },
+        {
+          "ex": "d",
+          "token": "`s3`",
+          "esperado: claro": "`#eaf1ee`",
+          "esperado: escuro": "`#1c2c25`"
+        },
+        {
+          "ex": "e",
+          "token": "`bd`",
+          "esperado: claro": "`#e2e9e5`",
+          "esperado: escuro": "`rgba(255, 255, 255, 0.09)`"
+        },
+        {
+          "ex": "f",
+          "token": "`bdStrong`",
+          "esperado: claro": "`#ccd8d2`",
+          "esperado: escuro": "`rgba(255, 255, 255, 0.18)`"
+        },
+        {
+          "ex": "g",
+          "token": "`tx`",
+          "esperado: claro": "`#10201b`",
+          "esperado: escuro": "`#e7eee9`"
+        },
+        {
+          "ex": "h",
+          "token": "`td`",
+          "esperado: claro": "`#56655e`",
+          "esperado: escuro": "`#93a49b`"
+        },
+        {
+          "ex": "i",
+          "token": "`tf`",
+          "esperado: claro": "`#93a29a`",
+          "esperado: escuro": "`#64756c`"
+        },
+        {
+          "ex": "j",
+          "token": "`pr`",
+          "esperado: claro": "`#0b8f6e`",
+          "esperado: escuro": "`#14b589`"
+        },
+        {
+          "ex": "k",
+          "token": "`pi`",
+          "esperado: claro": "`#ffffff`",
+          "esperado: escuro": "`#05120c`"
+        },
+        {
+          "ex": "l",
+          "token": "`danger`",
+          "esperado: claro": "`#d14343`",
+          "esperado: escuro": "`#e86a6a`"
+        },
+        {
+          "ex": "m",
+          "token": "chaves",
+          "esperado: claro": "exatamente as 12 acima nos dois temas, mesmas chaves",
+          "esperado: escuro": "—"
+        }
+      ]
+    },
+    "AC-19": {
+      "columns": [
+        "`useColorScheme()`",
+        "esperado: `scheme`",
+        "esperado: `tokens.bg`"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "`useColorScheme()`": "`light`",
+          "esperado: `scheme`": "`light`",
+          "esperado: `tokens.bg`": "`#e7eeea`"
+        },
+        {
+          "ex": "b",
+          "`useColorScheme()`": "`dark`",
+          "esperado: `scheme`": "`dark`",
+          "esperado: `tokens.bg`": "`#060d0a`"
+        },
+        {
+          "ex": "c",
+          "`useColorScheme()`": "`null`",
+          "esperado: `scheme`": "`light`",
+          "esperado: `tokens.bg`": "`#e7eeea`"
+        },
+        {
+          "ex": "d",
+          "`useColorScheme()`": "`undefined`",
+          "esperado: `scheme`": "`light`",
+          "esperado: `tokens.bg`": "`#e7eeea`"
+        },
+        {
+          "ex": "e",
+          "`useColorScheme()`": "`unspecified`",
+          "esperado: `scheme`": "`light`",
+          "esperado: `tokens.bg`": "`#e7eeea`"
+        },
+        {
+          "ex": "f",
+          "`useColorScheme()`": "`light`, depois `dark` sem desmontar",
+          "esperado: `scheme`": "`dark` no novo render",
+          "esperado: `tokens.bg`": "`#060d0a`"
+        }
+      ]
+    },
+    "AC-20": {
+      "columns": [
+        "versão",
+        "esquema",
+        "esperado: na tela",
+        "esperado: fundo da tela"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "versão": "`0.1.0`",
+          "esquema": "`light`",
+          "esperado: na tela": "papel `image` com nome `Acme`, `source` de `assets/logo.png`; papel `header` com nome `Acme`; `Em breve: suas conversas aqui.`; `Versão 0.1.0`",
+          "esperado: fundo da tela": "`#e7eeea`"
+        },
+        {
+          "ex": "b",
+          "versão": "`0.1.0`",
+          "esquema": "`dark`",
+          "esperado: na tela": "os mesmos textos; imagem `source` de `assets/logo-dark.png`",
+          "esperado: fundo da tela": "`#060d0a`"
+        },
+        {
+          "ex": "c",
+          "versão": "`2.3.4`",
+          "esquema": "`light`",
+          "esperado: na tela": "`Versão 2.3.4`",
+          "esperado: fundo da tela": "`#e7eeea`"
+        },
+        {
+          "ex": "d",
+          "versão": "`expoConfig` ausente",
+          "esquema": "`light`",
+          "esperado: na tela": "nenhum texto começando com `Versão`; demais textos presentes",
+          "esperado: fundo da tela": "`#e7eeea`"
+        },
+        {
+          "ex": "e",
+          "versão": "`\"\"` · `\"  \"` · `null`",
+          "esquema": "`light`",
+          "esperado: na tela": "nenhum texto começando com `Versão`",
+          "esperado: fundo da tela": "`#e7eeea`"
+        }
+      ]
+    },
+    "AC-21": {
+      "columns": [
+        "erro",
+        "`__DEV__`",
+        "ação",
+        "esperado"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "erro": "`new Error(\"boom interno\")`",
+          "`__DEV__`": "`false`",
+          "ação": "—",
+          "esperado": "texto `Algo deu errado`; papel `button` `Tentar de novo`; `boom interno` e a pilha **ausentes**; `console.error` não chamado"
+        },
+        {
+          "ex": "b",
+          "erro": "`new Error(\"boom interno\")`",
+          "`__DEV__`": "`true`",
+          "ação": "—",
+          "esperado": "mesmos textos de (a), `boom interno` ausente na tela; `console.error` chamado 1 vez com o erro"
+        },
+        {
+          "ex": "c",
+          "erro": "`new Error(\"boom interno\")`",
+          "`__DEV__`": "`false`",
+          "ação": "toca `Tentar de novo`",
+          "esperado": "`retry` chamado 1 vez"
+        },
+        {
+          "ex": "d",
+          "erro": "`new Error(\"boom interno\")`",
+          "`__DEV__`": "`false`",
+          "ação": "toca 2 vezes",
+          "esperado": "`retry` chamado 2 vezes, sem lançar"
+        },
+        {
+          "ex": "e",
+          "erro": "`new Error(\"\")` · erro `\"texto solto\"` (não `Error`)",
+          "`__DEV__`": "`false`",
+          "ação": "—",
+          "esperado": "mesmos textos de (a); `texto solto` ausente"
+        },
+        {
+          "ex": "f",
+          "erro": "`new Error(\"x\")`, esquema `dark`",
+          "`__DEV__`": "`false`",
+          "ação": "—",
+          "esperado": "fundo `#060d0a`"
+        },
+        {
+          "ex": "g",
+          "erro": "`_layout.tsx`",
+          "`__DEV__`": "—",
+          "ação": "importado (com `expo-router` simulado)",
+          "esperado": "exporta `ErrorBoundary` === `ErrorFallback`"
+        }
+      ]
+    },
+    "AC-22": {
+      "columns": [
+        "caso",
+        "esperado"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "caso": "`npm --prefix mobile run build` (timeout do próprio teste, nunca global)",
+          "esperado": "sai `0`"
+        },
+        {
+          "ex": "b",
+          "caso": "`mobile/dist/` depois de (a)",
+          "esperado": "contém bundle Android (`_expo/static/js/android/*.hbc` ou `.js`) e `metadata.json`"
+        }
+      ]
+    },
+    "AC-23": {
+      "columns": [
+        "verificação",
+        "esperado"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "verificação": "`mobile/.gitignore`",
+          "esperado": "ignora `node_modules/`, `dist/`, `.expo/`, `reports/`, `.stryker-tmp/`, `.env*`, `google-services.json`, `*.jks`, `*.keystore`"
+        },
+        {
+          "ex": "b",
+          "verificação": "`git check-ignore` de `mobile/.env`, `mobile/release.keystore`, `mobile/dist/a.js`",
+          "esperado": "os três ignorados"
+        },
+        {
+          "ex": "c",
+          "verificação": "arquivos sob `mobile/src/app/`",
+          "esperado": "nenhum casa `testFile` nem está em `__tests__/`"
+        },
+        {
+          "ex": "d",
+          "verificação": "`mobile/eslint.config.mjs` `ignores`",
+          "esperado": "contém `dist`, `.expo`, `reports`, `.stryker-tmp`"
+        }
+      ]
+    }
+  }
+}

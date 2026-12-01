@@ -1,0 +1,900 @@
+{
+  "slug": "cascata-modelo-barato-primeiro",
+  "fingerprint": "c86ebc9329985224384485c063db587013b0e6bd2fe4a134544a0a35b4c6c1f7",
+  "acs": {
+    "AC-1": {
+      "columns": [
+        "lane",
+        "round",
+        "esperado"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "lane": "feature",
+          "round": "1",
+          "esperado": "sonnet"
+        },
+        {
+          "ex": "b",
+          "lane": "fix",
+          "round": "2",
+          "esperado": "sonnet"
+        },
+        {
+          "ex": "c",
+          "lane": "feature",
+          "round": "3",
+          "esperado": "opus"
+        },
+        {
+          "ex": "d",
+          "lane": "fix",
+          "round": "3",
+          "esperado": "opus"
+        },
+        {
+          "ex": "e",
+          "lane": "retire",
+          "round": "null",
+          "esperado": "sonnet"
+        },
+        {
+          "ex": "f",
+          "lane": "hotfix",
+          "round": "1",
+          "esperado": "opus"
+        },
+        {
+          "ex": "g",
+          "lane": "hotfix",
+          "round": "3",
+          "esperado": "opus"
+        },
+        {
+          "ex": "h",
+          "lane": "feature",
+          "round": "4",
+          "esperado": "erro"
+        },
+        {
+          "ex": "i",
+          "lane": "feature",
+          "round": "0",
+          "esperado": "erro"
+        },
+        {
+          "ex": "j",
+          "lane": "feature",
+          "round": "null",
+          "esperado": "erro"
+        },
+        {
+          "ex": "k",
+          "lane": "retire",
+          "round": "1",
+          "esperado": "erro"
+        },
+        {
+          "ex": "l",
+          "lane": "hotfix",
+          "round": "null",
+          "esperado": "erro"
+        },
+        {
+          "ex": "m",
+          "lane": "Feature",
+          "round": "1",
+          "esperado": "erro"
+        },
+        {
+          "ex": "n",
+          "lane": "feature",
+          "round": "\"1\"",
+          "esperado": "erro"
+        }
+      ]
+    },
+    "AC-2": {
+      "columns": [
+        "kind",
+        "answer",
+        "proof",
+        "esperado"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "kind": "finding",
+          "answer": "stands",
+          "proof": "red",
+          "esperado": "accept"
+        },
+        {
+          "ex": "b",
+          "kind": "finding",
+          "answer": "stands",
+          "proof": "none",
+          "esperado": "opus"
+        },
+        {
+          "ex": "c",
+          "kind": "finding",
+          "answer": "stands",
+          "proof": "wrong-reason",
+          "esperado": "opus"
+        },
+        {
+          "ex": "d",
+          "kind": "finding",
+          "answer": "stands",
+          "proof": "mutant-only",
+          "esperado": "opus"
+        },
+        {
+          "ex": "e",
+          "kind": "finding",
+          "answer": "refuted",
+          "proof": "none",
+          "esperado": "opus"
+        },
+        {
+          "ex": "f",
+          "kind": "finding",
+          "answer": "refuted",
+          "proof": "red",
+          "esperado": "opus"
+        },
+        {
+          "ex": "g",
+          "kind": "finding",
+          "answer": "real-not-reproduced",
+          "proof": "none",
+          "esperado": "opus"
+        },
+        {
+          "ex": "h",
+          "kind": "finding",
+          "answer": "missing",
+          "proof": "none",
+          "esperado": "opus"
+        },
+        {
+          "ex": "i",
+          "kind": "mutant",
+          "answer": "refuted",
+          "proof": "mutant-only",
+          "esperado": "accept"
+        },
+        {
+          "ex": "j",
+          "kind": "mutant",
+          "answer": "refuted",
+          "proof": "red",
+          "esperado": "opus"
+        },
+        {
+          "ex": "k",
+          "kind": "mutant",
+          "answer": "refuted",
+          "proof": "none",
+          "esperado": "opus"
+        },
+        {
+          "ex": "l",
+          "kind": "mutant",
+          "answer": "stands",
+          "proof": "mutant-only",
+          "esperado": "opus"
+        },
+        {
+          "ex": "m",
+          "kind": "mutant",
+          "answer": "missing",
+          "proof": "none",
+          "esperado": "opus"
+        },
+        {
+          "ex": "n",
+          "kind": "witness",
+          "answer": "found",
+          "proof": "confirmed",
+          "esperado": "accept"
+        },
+        {
+          "ex": "o",
+          "kind": "witness",
+          "answer": "found",
+          "proof": "rejected",
+          "esperado": "opus"
+        },
+        {
+          "ex": "p",
+          "kind": "witness",
+          "answer": "found",
+          "proof": "none",
+          "esperado": "opus"
+        },
+        {
+          "ex": "q",
+          "kind": "witness",
+          "answer": "none",
+          "proof": "none",
+          "esperado": "opus"
+        },
+        {
+          "ex": "r",
+          "kind": "witness",
+          "answer": "missing",
+          "proof": "none",
+          "esperado": "opus"
+        },
+        {
+          "ex": "s",
+          "kind": "outro",
+          "answer": "stands",
+          "proof": "red",
+          "esperado": "erro"
+        },
+        {
+          "ex": "t",
+          "kind": "finding",
+          "answer": "maybe",
+          "proof": "red",
+          "esperado": "erro"
+        },
+        {
+          "ex": "u",
+          "kind": "finding",
+          "answer": "stands",
+          "proof": "confirmed",
+          "esperado": "erro"
+        },
+        {
+          "ex": "v",
+          "kind": "witness",
+          "answer": "stands",
+          "proof": "confirmed",
+          "esperado": "erro"
+        },
+        {
+          "ex": "w",
+          "kind": "mutant",
+          "answer": "refuted",
+          "proof": "rejected",
+          "esperado": "erro"
+        }
+      ]
+    },
+    "AC-3": {
+      "columns": [
+        "kind",
+        "round",
+        "sonnet",
+        "esperado"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "kind": "survivor",
+          "round": "1",
+          "sonnet": "untried",
+          "esperado": "implementer"
+        },
+        {
+          "ex": "b",
+          "kind": "C",
+          "round": "2",
+          "sonnet": "untried",
+          "esperado": "implementer"
+        },
+        {
+          "ex": "c",
+          "kind": "survivor",
+          "round": "1",
+          "sonnet": "passed",
+          "esperado": "done"
+        },
+        {
+          "ex": "d",
+          "kind": "C",
+          "round": "2",
+          "sonnet": "passed",
+          "esperado": "done"
+        },
+        {
+          "ex": "e",
+          "kind": "survivor",
+          "round": "1",
+          "sonnet": "failed",
+          "esperado": "implementer-deep"
+        },
+        {
+          "ex": "f",
+          "kind": "C",
+          "round": "2",
+          "sonnet": "failed",
+          "esperado": "implementer-deep"
+        },
+        {
+          "ex": "g",
+          "kind": "A",
+          "round": "1",
+          "sonnet": "untried",
+          "esperado": "implementer-deep"
+        },
+        {
+          "ex": "h",
+          "kind": "B",
+          "round": "2",
+          "sonnet": "untried",
+          "esperado": "implementer-deep"
+        },
+        {
+          "ex": "i",
+          "kind": "G",
+          "round": "1",
+          "sonnet": "untried",
+          "esperado": "implementer-deep"
+        },
+        {
+          "ex": "j",
+          "kind": "survivor",
+          "round": "3",
+          "sonnet": "untried",
+          "esperado": "none"
+        },
+        {
+          "ex": "k",
+          "kind": "A",
+          "round": "3",
+          "sonnet": "untried",
+          "esperado": "none"
+        },
+        {
+          "ex": "l",
+          "kind": "survivor",
+          "round": "3",
+          "sonnet": "passed",
+          "esperado": "none"
+        },
+        {
+          "ex": "m",
+          "kind": "A",
+          "round": "1",
+          "sonnet": "failed",
+          "esperado": "erro"
+        },
+        {
+          "ex": "n",
+          "kind": "D",
+          "round": "1",
+          "sonnet": "untried",
+          "esperado": "erro"
+        },
+        {
+          "ex": "o",
+          "kind": "E",
+          "round": "2",
+          "sonnet": "untried",
+          "esperado": "erro"
+        },
+        {
+          "ex": "p",
+          "kind": "survivor",
+          "round": "4",
+          "sonnet": "untried",
+          "esperado": "erro"
+        },
+        {
+          "ex": "q",
+          "kind": "survivor",
+          "round": "1",
+          "sonnet": "again",
+          "esperado": "erro"
+        }
+      ]
+    },
+    "AC-4": {
+      "columns": [
+        "lane",
+        "stage",
+        "launches",
+        "esperado"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "lane": "feature",
+          "stage": "tests",
+          "launches": "0",
+          "esperado": "sonnet"
+        },
+        {
+          "ex": "b",
+          "lane": "fix",
+          "stage": "implementation",
+          "launches": "0",
+          "esperado": "sonnet"
+        },
+        {
+          "ex": "c",
+          "lane": "feature",
+          "stage": "docs",
+          "launches": "0",
+          "esperado": "sonnet"
+        },
+        {
+          "ex": "d",
+          "lane": "retire",
+          "stage": "tests",
+          "launches": "0",
+          "esperado": "sonnet"
+        },
+        {
+          "ex": "e",
+          "lane": "retire",
+          "stage": "docs",
+          "launches": "0",
+          "esperado": "sonnet"
+        },
+        {
+          "ex": "f",
+          "lane": "feature",
+          "stage": "tests",
+          "launches": "1",
+          "esperado": "opus"
+        },
+        {
+          "ex": "g",
+          "lane": "fix",
+          "stage": "implementation",
+          "launches": "1",
+          "esperado": "opus"
+        },
+        {
+          "ex": "h",
+          "lane": "fix",
+          "stage": "docs",
+          "launches": "2",
+          "esperado": "opus"
+        },
+        {
+          "ex": "i",
+          "lane": "feature",
+          "stage": "validation",
+          "launches": "0",
+          "esperado": "opus"
+        },
+        {
+          "ex": "j",
+          "lane": "retire",
+          "stage": "validation",
+          "launches": "0",
+          "esperado": "opus"
+        },
+        {
+          "ex": "k",
+          "lane": "feature",
+          "stage": "specs",
+          "launches": "0",
+          "esperado": "erro"
+        },
+        {
+          "ex": "l",
+          "lane": "retire",
+          "stage": "implementation",
+          "launches": "0",
+          "esperado": "erro"
+        },
+        {
+          "ex": "m",
+          "lane": "hotfix",
+          "stage": "validation",
+          "launches": "0",
+          "esperado": "erro"
+        },
+        {
+          "ex": "n",
+          "lane": "feature",
+          "stage": "tests",
+          "launches": "-1",
+          "esperado": "erro"
+        },
+        {
+          "ex": "o",
+          "lane": "feature",
+          "stage": "tests",
+          "launches": "1.5",
+          "esperado": "erro"
+        }
+      ]
+    },
+    "AC-5": {
+      "columns": [
+        "estado antes",
+        "esperado: model",
+        "esperado: state.cascade.runner"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "estado antes": "feature em tests, 0 lançamentos, sem `cascade`",
+          "esperado: model": "sonnet",
+          "esperado: state.cascade.runner": "tests: [sonnet]"
+        },
+        {
+          "ex": "b",
+          "estado antes": "feature em tests, 1 lançamento, runner tests: [sonnet]",
+          "esperado: model": "opus",
+          "esperado: state.cascade.runner": "tests: [sonnet, opus]"
+        },
+        {
+          "ex": "c",
+          "estado antes": "feature em validation, 0 lançamentos",
+          "esperado: model": "opus",
+          "esperado: state.cascade.runner": "validation: [opus]"
+        },
+        {
+          "ex": "d",
+          "estado antes": "feature em docs, 1 lançamento, respawn",
+          "esperado: model": "opus",
+          "esperado: state.cascade.runner": "docs: [sonnet, opus]"
+        },
+        {
+          "ex": "e",
+          "estado antes": "feature em specs, spec aprovada (move-to-tests)",
+          "esperado: model": "ausente",
+          "esperado: state.cascade.runner": "inalterado"
+        },
+        {
+          "ex": "f",
+          "estado antes": "hotfix em validation (none)",
+          "esperado: model": "ausente",
+          "esperado: state.cascade.runner": "inalterado"
+        },
+        {
+          "ex": "g",
+          "estado antes": "fix em implementation, 3 lançamentos (bail)",
+          "esperado: model": "ausente",
+          "esperado: state.cascade.runner": "inalterado"
+        }
+      ]
+    },
+    "AC-6": {
+      "columns": [
+        "estado",
+        "comando",
+        "teste",
+        "esperado: exit",
+        "esperado: state.cascade.refute"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "estado": "feature, validation, rodada 1",
+          "comando": "refute R1 stands --test t --name n",
+          "teste": "falha por asserção",
+          "esperado: exit": "0",
+          "esperado: state.cascade.refute": "{1/R1: sonnet}"
+        },
+        {
+          "ex": "b",
+          "estado": "feature, validation, rodada 1",
+          "comando": "refute R1 stands --test t --name n",
+          "teste": "passa",
+          "esperado: exit": "0",
+          "esperado: state.cascade.refute": "{1/R1: opus}"
+        },
+        {
+          "ex": "c",
+          "estado": "feature, validation, rodada 1",
+          "comando": "refute R1 stands --test t --name n",
+          "teste": "falha por import",
+          "esperado: exit": "0",
+          "esperado: state.cascade.refute": "{1/R1: opus}"
+        },
+        {
+          "ex": "d",
+          "estado": "feature, validation, rodada 2",
+          "comando": "refute R2 refuted --test t --name n --mutant p:9",
+          "teste": "passa; mutante morto",
+          "esperado: exit": "0",
+          "esperado: state.cascade.refute": "{2/R2: sonnet}"
+        },
+        {
+          "ex": "e",
+          "estado": "feature, validation, rodada 2",
+          "comando": "refute R2 refuted --test t --name n --mutant p:9",
+          "teste": "passa; mutante vivo",
+          "esperado: exit": "0",
+          "esperado: state.cascade.refute": "{2/R2: opus}"
+        },
+        {
+          "ex": "f",
+          "estado": "feature, validation, rodada 1",
+          "comando": "refute R3 refuted",
+          "teste": "—",
+          "esperado: exit": "0",
+          "esperado: state.cascade.refute": "{1/R3: opus}"
+        },
+        {
+          "ex": "g",
+          "estado": "rodada 1 com {1/R1: sonnet}",
+          "comando": "refute R1 missing",
+          "teste": "—",
+          "esperado: exit": "0",
+          "esperado: state.cascade.refute": "{1/R1: opus}"
+        },
+        {
+          "ex": "h",
+          "estado": "feature, validation, rodada 3",
+          "comando": "refute R1 stands --test t --name n",
+          "teste": "falha por asserção",
+          "esperado: exit": "1",
+          "esperado: state.cascade.refute": "inalterado"
+        },
+        {
+          "ex": "i",
+          "estado": "hotfix, validation, rodada 1",
+          "comando": "refute R1 stands --test t --name n",
+          "teste": "falha por asserção",
+          "esperado: exit": "1",
+          "esperado: state.cascade.refute": "inalterado"
+        },
+        {
+          "ex": "j",
+          "estado": "feature, implementation",
+          "comando": "refute R1 stands --test t --name n",
+          "teste": "falha por asserção",
+          "esperado: exit": "1",
+          "esperado: state.cascade.refute": "inalterado"
+        },
+        {
+          "ex": "k",
+          "estado": "feature, validation, rodada 1",
+          "comando": "refute __proto__ stands",
+          "teste": "—",
+          "esperado: exit": "1",
+          "esperado: state.cascade.refute": "inalterado"
+        },
+        {
+          "ex": "l",
+          "estado": "feature, validation, rodada 1",
+          "comando": "refute R1 maybe",
+          "teste": "—",
+          "esperado: exit": "1",
+          "esperado: state.cascade.refute": "inalterado"
+        }
+      ]
+    },
+    "AC-7": {
+      "columns": [
+        "estado",
+        "comando",
+        "veredito gravado",
+        "esperado: exit",
+        "esperado: state.cascade"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "estado": "retire, tests",
+          "comando": "witness P-2 found",
+          "veredito gravado": "testemunha",
+          "esperado: exit": "0",
+          "esperado: state.cascade": "witness: {P-2: sonnet}"
+        },
+        {
+          "ex": "b",
+          "estado": "retire, tests",
+          "comando": "witness P-2 found",
+          "veredito gravado": "não reproduziu",
+          "esperado: exit": "0",
+          "esperado: state.cascade": "witness: {P-2: opus}"
+        },
+        {
+          "ex": "c",
+          "estado": "retire, tests",
+          "comando": "witness P-3 none",
+          "veredito gravado": "sem testemunha",
+          "esperado: exit": "0",
+          "esperado: state.cascade": "witness: {P-3: opus}"
+        },
+        {
+          "ex": "d",
+          "estado": "retire, tests",
+          "comando": "witness P-4 found",
+          "veredito gravado": "—",
+          "esperado: exit": "0",
+          "esperado: state.cascade": "witness: {P-4: opus}"
+        },
+        {
+          "ex": "e",
+          "estado": "retire, validation",
+          "comando": "witness P-2 found",
+          "veredito gravado": "testemunha",
+          "esperado: exit": "1",
+          "esperado: state.cascade": "inalterado"
+        },
+        {
+          "ex": "f",
+          "estado": "feature, tests",
+          "comando": "witness P-2 found",
+          "veredito gravado": "—",
+          "esperado: exit": "1",
+          "esperado: state.cascade": "inalterado"
+        },
+        {
+          "ex": "g",
+          "estado": "feature, validation, rodada 1",
+          "comando": "fix S-3 survivor passed",
+          "veredito gravado": "—",
+          "esperado: exit": "0",
+          "esperado: state.cascade": "fix: {1/S-3: sonnet}"
+        },
+        {
+          "ex": "h",
+          "estado": "feature, validation, rodada 2",
+          "comando": "fix S-1 C failed",
+          "veredito gravado": "—",
+          "esperado: exit": "0",
+          "esperado: state.cascade": "fix: {2/S-1: opus}"
+        },
+        {
+          "ex": "i",
+          "estado": "feature, validation, rodada 1",
+          "comando": "fix S-4 survivor untried",
+          "veredito gravado": "—",
+          "esperado: exit": "0",
+          "esperado: state.cascade": "inalterado"
+        },
+        {
+          "ex": "j",
+          "estado": "feature, validation, rodada 1",
+          "comando": "fix F-1 A untried",
+          "veredito gravado": "—",
+          "esperado: exit": "0",
+          "esperado: state.cascade": "inalterado"
+        },
+        {
+          "ex": "k",
+          "estado": "feature, implementation",
+          "comando": "fix S-3 survivor passed",
+          "veredito gravado": "—",
+          "esperado: exit": "1",
+          "esperado: state.cascade": "inalterado"
+        },
+        {
+          "ex": "l",
+          "estado": "feature, validation, rodada 1",
+          "comando": "fix S-3 D untried",
+          "veredito gravado": "—",
+          "esperado: exit": "1",
+          "esperado: state.cascade": "inalterado"
+        }
+      ]
+    },
+    "AC-8": {
+      "columns": [
+        "cascade",
+        "esperado: linha"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "cascade": "refute {1/R1: sonnet, 1/R2: sonnet, 2/R1: opus}",
+          "esperado: linha": "Cascata: refutações 2 no Sonnet, 1 ao Opus"
+        },
+        {
+          "ex": "b",
+          "cascade": "fix {1/S-1: sonnet, 1/S-2: opus}",
+          "esperado: linha": "Cascata: correções 1 no Sonnet, 1 no implementer-deep"
+        },
+        {
+          "ex": "c",
+          "cascade": "runner {tests: [sonnet], implementation: [sonnet, opus], docs: [sonnet]}",
+          "esperado: linha": "Cascata: runner tests sonnet, implementation sonnet→opus, docs sonnet"
+        },
+        {
+          "ex": "d",
+          "cascade": "witness {P-1: sonnet, P-2: opus}",
+          "esperado: linha": "Cascata: testemunhas 1 no Sonnet, 1 ao Opus"
+        },
+        {
+          "ex": "e",
+          "cascade": "refute {1/R1: opus}; runner {validation: [opus], tests: [sonnet]}",
+          "esperado: linha": "Cascata: refutações 0 no Sonnet, 1 ao Opus · runner tests sonnet, validation opus"
+        },
+        {
+          "ex": "f",
+          "cascade": "refute {1/R1: sonnet}; fix {1/S-1: opus}; witness {P-1: sonnet}; runner {docs: [sonnet, opus, opus]}",
+          "esperado: linha": "Cascata: refutações 1 no Sonnet, 0 ao Opus · correções 0 no Sonnet, 1 no implementer-deep · testemunhas 1 no Sonnet, 0 ao Opus · runner docs sonnet→opus→opus"
+        },
+        {
+          "ex": "g",
+          "cascade": "{refute: {}, runner: {tests: []}}",
+          "esperado: linha": "sem linha"
+        },
+        {
+          "ex": "h",
+          "cascade": "null",
+          "esperado: linha": "sem linha"
+        }
+      ]
+    },
+    "AC-9": {
+      "columns": [
+        "campo",
+        "esperado"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "campo": "model",
+          "esperado": "sonnet"
+        },
+        {
+          "ex": "b",
+          "campo": "effort",
+          "esperado": "high"
+        },
+        {
+          "ex": "c",
+          "campo": "tools",
+          "esperado": "igual ao de `validator-depth.md`"
+        },
+        {
+          "ex": "d",
+          "campo": "corpo contém",
+          "esperado": "`MODEL:` · `Refute <id>:` · `stands` · `refuted` · `real, not reproduced` · `at most 6 items` · `Witness <P-n>:` · `none`"
+        }
+      ]
+    },
+    "AC-10": {
+      "columns": [
+        "arquivo",
+        "esperado: contém",
+        "esperado: não contém"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "arquivo": "`.claude/skills/_pipeline/stages/agents.md`",
+          "esperado: contém": "model from `wf.mjs resume`",
+          "esperado: não contém": "Never move a reasoning role to Sonnet"
+        },
+        {
+          "ex": "b",
+          "arquivo": "`.claude/skills/_pipeline/stages/validation-judges.md`",
+          "esperado: contém": "`validator-refute` · rounds 1–2",
+          "esperado: não contém": "—"
+        },
+        {
+          "ex": "c",
+          "arquivo": "`.claude/skills/_pipeline/stages/validation-vote.md`",
+          "esperado: contém": "`validator-refute` · `wf.mjs cascade refute` · `accept` · `missing` · batched runs of at most 6 items each, split in order above 6",
+          "esperado: não contém": "—"
+        },
+        {
+          "ex": "d",
+          "arquivo": "`.claude/skills/_pipeline/stages/validation-fix.md`",
+          "esperado: contém": "`wf.mjs cascade fix` · `implementer` · restore · `implementer-deep`",
+          "esperado: não contém": "—"
+        },
+        {
+          "ex": "e",
+          "arquivo": "`.claude/skills/retire/SKILL.md`",
+          "esperado: contém": "`validator-refute` · `wf.mjs cascade witness`",
+          "esperado: não contém": "um validator-depth por lote"
+        },
+        {
+          "ex": "f",
+          "arquivo": "`CLAUDE.md`",
+          "esperado: contém": "`implementer` first",
+          "esperado: não contém": "—"
+        }
+      ]
+    }
+  }
+}

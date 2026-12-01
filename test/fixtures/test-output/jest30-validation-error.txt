@@ -1,0 +1,8 @@
+● Validation Error:
+
+  Module no-such-transformer in the transform option was not found.
+         <rootDir> is: /repo/jv
+
+  Configuration Documentation:
+  https://jestjs.io/docs/configuration
+

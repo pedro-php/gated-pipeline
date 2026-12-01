@@ -1,0 +1,1563 @@
+FAIL /repo/jestverb/src/a.test.js
+  ● a › fails early
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 2
+    Received: 1
+
+    > 1 | describe("a", () => { it("fails early", () => { expect(1).toBe(2); }); });
+        |                                                           ^
+      2 |
+
+      at Object.toBe (src/a.test.js:1:59)
+
+  console.log
+    debug decision p001
+
+      at Object.log (src/p001.test.js:1:31)
+
+  console.log
+    debug decision p003
+
+      at Object.log (src/p003.test.js:1:31)
+
+  console.log
+    debug decision p002
+
+      at Object.log (src/p002.test.js:1:31)
+
+  console.log
+    debug decision p004
+
+      at Object.log (src/p004.test.js:1:31)
+
+  console.log
+    debug decision p005
+
+      at Object.log (src/p005.test.js:1:31)
+
+  console.log
+    debug decision p006
+
+      at Object.log (src/p006.test.js:1:31)
+
+  console.log
+    debug decision p007
+
+      at Object.log (src/p007.test.js:1:31)
+
+  console.log
+    debug decision p008
+
+      at Object.log (src/p008.test.js:1:31)
+
+  console.log
+    debug decision p009
+
+      at Object.log (src/p009.test.js:1:31)
+
+  console.log
+    debug decision p010
+
+      at Object.log (src/p010.test.js:1:31)
+
+  console.log
+    debug decision p011
+
+      at Object.log (src/p011.test.js:1:31)
+
+  console.log
+    debug decision p012
+
+      at Object.log (src/p012.test.js:1:31)
+
+  console.log
+    debug decision p013
+
+      at Object.log (src/p013.test.js:1:31)
+
+  console.log
+    debug decision p014
+
+      at Object.log (src/p014.test.js:1:31)
+
+  console.log
+    debug decision p015
+
+      at Object.log (src/p015.test.js:1:31)
+
+  console.log
+    debug decision p016
+
+      at Object.log (src/p016.test.js:1:31)
+
+  console.log
+    debug decision p017
+
+      at Object.log (src/p017.test.js:1:31)
+
+  console.log
+    debug decision p018
+
+      at Object.log (src/p018.test.js:1:31)
+
+  console.log
+    debug decision p019
+
+      at Object.log (src/p019.test.js:1:31)
+
+  console.log
+    debug decision p020
+
+      at Object.log (src/p020.test.js:1:31)
+
+  console.log
+    debug decision p021
+
+      at Object.log (src/p021.test.js:1:31)
+
+  console.log
+    debug decision p022
+
+      at Object.log (src/p022.test.js:1:31)
+
+  console.log
+    debug decision p023
+
+      at Object.log (src/p023.test.js:1:31)
+
+  console.log
+    debug decision p024
+
+      at Object.log (src/p024.test.js:1:31)
+
+  console.log
+    debug decision p025
+
+      at Object.log (src/p025.test.js:1:31)
+
+  console.log
+    debug decision p026
+
+      at Object.log (src/p026.test.js:1:31)
+
+  console.log
+    debug decision p027
+
+      at Object.log (src/p027.test.js:1:31)
+
+  console.log
+    debug decision p028
+
+      at Object.log (src/p028.test.js:1:31)
+
+  console.log
+    debug decision p029
+
+      at Object.log (src/p029.test.js:1:31)
+
+  console.log
+    debug decision p030
+
+      at Object.log (src/p030.test.js:1:31)
+
+  console.log
+    debug decision p031
+
+      at Object.log (src/p031.test.js:1:31)
+
+  console.log
+    debug decision p032
+
+      at Object.log (src/p032.test.js:1:31)
+
+  console.log
+    debug decision p033
+
+      at Object.log (src/p033.test.js:1:31)
+
+  console.log
+    debug decision p034
+
+      at Object.log (src/p034.test.js:1:31)
+
+  console.log
+    debug decision p035
+
+      at Object.log (src/p035.test.js:1:31)
+
+  console.log
+    debug decision p036
+
+      at Object.log (src/p036.test.js:1:31)
+
+  console.log
+    debug decision p037
+
+      at Object.log (src/p037.test.js:1:31)
+
+  console.log
+    debug decision p038
+
+      at Object.log (src/p038.test.js:1:31)
+
+  console.log
+    debug decision p039
+
+      at Object.log (src/p039.test.js:1:31)
+
+  console.log
+    debug decision p040
+
+      at Object.log (src/p040.test.js:1:31)
+
+  console.log
+    debug decision p041
+
+      at Object.log (src/p041.test.js:1:31)
+
+  console.log
+    debug decision p042
+
+      at Object.log (src/p042.test.js:1:31)
+
+  console.log
+    debug decision p043
+
+      at Object.log (src/p043.test.js:1:31)
+
+  console.log
+    debug decision p044
+
+      at Object.log (src/p044.test.js:1:31)
+
+  console.log
+    debug decision p045
+
+      at Object.log (src/p045.test.js:1:31)
+
+  console.log
+    debug decision p046
+
+      at Object.log (src/p046.test.js:1:31)
+
+  console.log
+    debug decision p047
+
+      at Object.log (src/p047.test.js:1:31)
+
+  console.log
+    debug decision p048
+
+      at Object.log (src/p048.test.js:1:31)
+
+  console.log
+    debug decision p050
+
+      at Object.log (src/p050.test.js:1:31)
+
+  console.log
+    debug decision p049
+
+      at Object.log (src/p049.test.js:1:31)
+
+  console.log
+    debug decision p051
+
+      at Object.log (src/p051.test.js:1:31)
+
+  console.log
+    debug decision p052
+
+      at Object.log (src/p052.test.js:1:31)
+
+  console.log
+    debug decision p053
+
+      at Object.log (src/p053.test.js:1:31)
+
+  console.log
+    debug decision p054
+
+      at Object.log (src/p054.test.js:1:31)
+
+  console.log
+    debug decision p056
+
+      at Object.log (src/p056.test.js:1:31)
+
+  console.log
+    debug decision p055
+
+      at Object.log (src/p055.test.js:1:31)
+
+  console.log
+    debug decision p058
+
+      at Object.log (src/p058.test.js:1:31)
+
+  console.log
+    debug decision p057
+
+      at Object.log (src/p057.test.js:1:31)
+
+  console.log
+    debug decision p060
+
+      at Object.log (src/p060.test.js:1:31)
+
+  console.log
+    debug decision p059
+
+      at Object.log (src/p059.test.js:1:31)
+
+  console.log
+    debug decision p061
+
+      at Object.log (src/p061.test.js:1:31)
+
+  console.log
+    debug decision p062
+
+      at Object.log (src/p062.test.js:1:31)
+
+  console.log
+    debug decision p064
+
+      at Object.log (src/p064.test.js:1:31)
+
+  console.log
+    debug decision p063
+
+      at Object.log (src/p063.test.js:1:31)
+
+  console.log
+    debug decision p065
+
+      at Object.log (src/p065.test.js:1:31)
+
+  console.log
+    debug decision p066
+
+      at Object.log (src/p066.test.js:1:31)
+
+  console.log
+    debug decision p067
+
+      at Object.log (src/p067.test.js:1:31)
+
+  console.log
+    debug decision p068
+
+      at Object.log (src/p068.test.js:1:31)
+
+  console.log
+    debug decision p069
+
+      at Object.log (src/p069.test.js:1:31)
+
+  console.log
+    debug decision p070
+
+      at Object.log (src/p070.test.js:1:31)
+
+  console.log
+    debug decision p071
+
+      at Object.log (src/p071.test.js:1:31)
+
+  console.log
+    debug decision p072
+
+      at Object.log (src/p072.test.js:1:31)
+
+  console.log
+    debug decision p073
+
+      at Object.log (src/p073.test.js:1:31)
+
+  console.log
+    debug decision p074
+
+      at Object.log (src/p074.test.js:1:31)
+
+  console.log
+    debug decision p075
+
+      at Object.log (src/p075.test.js:1:31)
+
+  console.log
+    debug decision p076
+
+      at Object.log (src/p076.test.js:1:31)
+
+  console.log
+    debug decision p077
+
+      at Object.log (src/p077.test.js:1:31)
+
+  console.log
+    debug decision p078
+
+      at Object.log (src/p078.test.js:1:31)
+
+  console.log
+    debug decision p079
+
+      at Object.log (src/p079.test.js:1:31)
+
+  console.log
+    debug decision p080
+
+      at Object.log (src/p080.test.js:1:31)
+
+  console.log
+    debug decision p081
+
+      at Object.log (src/p081.test.js:1:31)
+
+  console.log
+    debug decision p082
+
+      at Object.log (src/p082.test.js:1:31)
+
+  console.log
+    debug decision p083
+
+      at Object.log (src/p083.test.js:1:31)
+
+  console.log
+    debug decision p084
+
+      at Object.log (src/p084.test.js:1:31)
+
+  console.log
+    debug decision p085
+
+      at Object.log (src/p085.test.js:1:31)
+
+  console.log
+    debug decision p086
+
+      at Object.log (src/p086.test.js:1:31)
+
+  console.log
+    debug decision p087
+
+      at Object.log (src/p087.test.js:1:31)
+
+  console.log
+    debug decision p088
+
+      at Object.log (src/p088.test.js:1:31)
+
+  console.log
+    debug decision p089
+
+      at Object.log (src/p089.test.js:1:31)
+
+  console.log
+    debug decision p090
+
+      at Object.log (src/p090.test.js:1:31)
+
+  console.log
+    debug decision p091
+
+      at Object.log (src/p091.test.js:1:31)
+
+  console.log
+    debug decision p092
+
+      at Object.log (src/p092.test.js:1:31)
+
+  console.log
+    debug decision p093
+
+      at Object.log (src/p093.test.js:1:31)
+
+  console.log
+    debug decision p094
+
+      at Object.log (src/p094.test.js:1:31)
+
+  console.log
+    debug decision p095
+
+      at Object.log (src/p095.test.js:1:31)
+
+  console.log
+    debug decision p096
+
+      at Object.log (src/p096.test.js:1:31)
+
+  console.log
+    debug decision p097
+
+      at Object.log (src/p097.test.js:1:31)
+
+  console.log
+    debug decision p098
+
+      at Object.log (src/p098.test.js:1:31)
+
+  console.log
+    debug decision p099
+
+      at Object.log (src/p099.test.js:1:31)
+
+  console.log
+    debug decision p100
+
+      at Object.log (src/p100.test.js:1:31)
+
+  console.log
+    debug decision p101
+
+      at Object.log (src/p101.test.js:1:31)
+
+  console.log
+    debug decision p102
+
+      at Object.log (src/p102.test.js:1:31)
+
+  console.log
+    debug decision p103
+
+      at Object.log (src/p103.test.js:1:31)
+
+  console.log
+    debug decision p104
+
+      at Object.log (src/p104.test.js:1:31)
+
+  console.log
+    debug decision p105
+
+      at Object.log (src/p105.test.js:1:31)
+
+  console.log
+    debug decision p106
+
+      at Object.log (src/p106.test.js:1:31)
+
+  console.log
+    debug decision p107
+
+      at Object.log (src/p107.test.js:1:31)
+
+  console.log
+    debug decision p108
+
+      at Object.log (src/p108.test.js:1:31)
+
+  console.log
+    debug decision p109
+
+      at Object.log (src/p109.test.js:1:31)
+
+  console.log
+    debug decision p110
+
+      at Object.log (src/p110.test.js:1:31)
+
+  console.log
+    debug decision p111
+
+      at Object.log (src/p111.test.js:1:31)
+
+  console.log
+    debug decision p112
+
+      at Object.log (src/p112.test.js:1:31)
+
+  console.log
+    debug decision p113
+
+      at Object.log (src/p113.test.js:1:31)
+
+  console.log
+    debug decision p114
+
+      at Object.log (src/p114.test.js:1:31)
+
+  console.log
+    debug decision p115
+
+      at Object.log (src/p115.test.js:1:31)
+
+  console.log
+    debug decision p116
+
+      at Object.log (src/p116.test.js:1:31)
+
+  console.log
+    debug decision p117
+
+      at Object.log (src/p117.test.js:1:31)
+
+  console.log
+    debug decision p118
+
+      at Object.log (src/p118.test.js:1:31)
+
+  console.log
+    debug decision p119
+
+      at Object.log (src/p119.test.js:1:31)
+
+  console.log
+    debug decision p120
+
+      at Object.log (src/p120.test.js:1:31)
+
+  console.log
+    debug decision p121
+
+      at Object.log (src/p121.test.js:1:31)
+
+  console.log
+    debug decision p122
+
+      at Object.log (src/p122.test.js:1:31)
+
+  console.log
+    debug decision p123
+
+      at Object.log (src/p123.test.js:1:31)
+
+  console.log
+    debug decision p124
+
+      at Object.log (src/p124.test.js:1:31)
+
+  console.log
+    debug decision p125
+
+      at Object.log (src/p125.test.js:1:31)
+
+  console.log
+    debug decision p126
+
+      at Object.log (src/p126.test.js:1:31)
+
+  console.log
+    debug decision p127
+
+      at Object.log (src/p127.test.js:1:31)
+
+  console.log
+    debug decision p128
+
+      at Object.log (src/p128.test.js:1:31)
+
+  console.log
+    debug decision p129
+
+      at Object.log (src/p129.test.js:1:31)
+
+  console.log
+    debug decision p130
+
+      at Object.log (src/p130.test.js:1:31)
+
+  console.log
+    debug decision p131
+
+      at Object.log (src/p131.test.js:1:31)
+
+  console.log
+    debug decision p132
+
+      at Object.log (src/p132.test.js:1:31)
+
+  console.log
+    debug decision p134
+
+      at Object.log (src/p134.test.js:1:31)
+
+  console.log
+    debug decision p133
+
+      at Object.log (src/p133.test.js:1:31)
+
+  console.log
+    debug decision p135
+
+      at Object.log (src/p135.test.js:1:31)
+
+  console.log
+    debug decision p136
+
+      at Object.log (src/p136.test.js:1:31)
+
+  console.log
+    debug decision p137
+
+      at Object.log (src/p137.test.js:1:31)
+
+  console.log
+    debug decision p138
+
+      at Object.log (src/p138.test.js:1:31)
+
+  console.log
+    debug decision p139
+
+      at Object.log (src/p139.test.js:1:31)
+
+  console.log
+    debug decision p140
+
+      at Object.log (src/p140.test.js:1:31)
+
+  console.log
+    debug decision p141
+
+      at Object.log (src/p141.test.js:1:31)
+
+  console.log
+    debug decision p142
+
+      at Object.log (src/p142.test.js:1:31)
+
+  console.log
+    debug decision p143
+
+      at Object.log (src/p143.test.js:1:31)
+
+  console.log
+    debug decision p144
+
+      at Object.log (src/p144.test.js:1:31)
+
+  console.log
+    debug decision p145
+
+      at Object.log (src/p145.test.js:1:31)
+
+  console.log
+    debug decision p146
+
+      at Object.log (src/p146.test.js:1:31)
+
+  console.log
+    debug decision p147
+
+      at Object.log (src/p147.test.js:1:31)
+
+  console.log
+    debug decision p148
+
+      at Object.log (src/p148.test.js:1:31)
+
+  console.log
+    debug decision p149
+
+      at Object.log (src/p149.test.js:1:31)
+
+  console.log
+    debug decision p150
+
+      at Object.log (src/p150.test.js:1:31)
+
+  console.log
+    debug decision p151
+
+      at Object.log (src/p151.test.js:1:31)
+
+  console.log
+    debug decision p152
+
+      at Object.log (src/p152.test.js:1:31)
+
+  console.log
+    debug decision p153
+
+      at Object.log (src/p153.test.js:1:31)
+
+  console.log
+    debug decision p154
+
+      at Object.log (src/p154.test.js:1:31)
+
+  console.log
+    debug decision p155
+
+      at Object.log (src/p155.test.js:1:31)
+
+  console.log
+    debug decision p156
+
+      at Object.log (src/p156.test.js:1:31)
+
+  console.log
+    debug decision p158
+
+      at Object.log (src/p158.test.js:1:31)
+
+  console.log
+    debug decision p157
+
+      at Object.log (src/p157.test.js:1:31)
+
+  console.log
+    debug decision p159
+
+      at Object.log (src/p159.test.js:1:31)
+
+  console.log
+    debug decision p160
+
+      at Object.log (src/p160.test.js:1:31)
+
+  console.log
+    debug decision p161
+
+      at Object.log (src/p161.test.js:1:31)
+
+  console.log
+    debug decision p162
+
+      at Object.log (src/p162.test.js:1:31)
+
+  console.log
+    debug decision p163
+
+      at Object.log (src/p163.test.js:1:31)
+
+  console.log
+    debug decision p164
+
+      at Object.log (src/p164.test.js:1:31)
+
+  console.log
+    debug decision p165
+
+      at Object.log (src/p165.test.js:1:31)
+
+  console.log
+    debug decision p166
+
+      at Object.log (src/p166.test.js:1:31)
+
+  console.log
+    debug decision p167
+
+      at Object.log (src/p167.test.js:1:31)
+
+  console.log
+    debug decision p168
+
+      at Object.log (src/p168.test.js:1:31)
+
+  console.log
+    debug decision p169
+
+      at Object.log (src/p169.test.js:1:31)
+
+  console.log
+    debug decision p170
+
+      at Object.log (src/p170.test.js:1:31)
+
+  console.log
+    debug decision p171
+
+      at Object.log (src/p171.test.js:1:31)
+
+  console.log
+    debug decision p172
+
+      at Object.log (src/p172.test.js:1:31)
+
+  console.log
+    debug decision p173
+
+      at Object.log (src/p173.test.js:1:31)
+
+  console.log
+    debug decision p174
+
+      at Object.log (src/p174.test.js:1:31)
+
+  console.log
+    debug decision p175
+
+      at Object.log (src/p175.test.js:1:31)
+
+  console.log
+    debug decision p176
+
+      at Object.log (src/p176.test.js:1:31)
+
+  console.log
+    debug decision p177
+
+      at Object.log (src/p177.test.js:1:31)
+
+  console.log
+    debug decision p178
+
+      at Object.log (src/p178.test.js:1:31)
+
+  console.log
+    debug decision p179
+
+      at Object.log (src/p179.test.js:1:31)
+
+  console.log
+    debug decision p180
+
+      at Object.log (src/p180.test.js:1:31)
+
+  console.log
+    debug decision p181
+
+      at Object.log (src/p181.test.js:1:31)
+
+  console.log
+    debug decision p182
+
+      at Object.log (src/p182.test.js:1:31)
+
+  console.log
+    debug decision p183
+
+      at Object.log (src/p183.test.js:1:31)
+
+  console.log
+    debug decision p184
+
+      at Object.log (src/p184.test.js:1:31)
+
+  console.log
+    debug decision p185
+
+      at Object.log (src/p185.test.js:1:31)
+
+  console.log
+    debug decision p186
+
+      at Object.log (src/p186.test.js:1:31)
+
+  console.log
+    debug decision p187
+
+      at Object.log (src/p187.test.js:1:31)
+
+  console.log
+    debug decision p188
+
+      at Object.log (src/p188.test.js:1:31)
+
+  console.log
+    debug decision p189
+
+      at Object.log (src/p189.test.js:1:31)
+
+  console.log
+    debug decision p190
+
+      at Object.log (src/p190.test.js:1:31)
+
+  console.log
+    debug decision p191
+
+      at Object.log (src/p191.test.js:1:31)
+
+  console.log
+    debug decision p192
+
+      at Object.log (src/p192.test.js:1:31)
+
+  console.log
+    debug decision p193
+
+      at Object.log (src/p193.test.js:1:31)
+
+  console.log
+    debug decision p194
+
+      at Object.log (src/p194.test.js:1:31)
+
+  console.log
+    debug decision p195
+
+      at Object.log (src/p195.test.js:1:31)
+
+  console.log
+    debug decision p196
+
+      at Object.log (src/p196.test.js:1:31)
+
+  console.log
+    debug decision p197
+
+      at Object.log (src/p197.test.js:1:31)
+
+  console.log
+    debug decision p198
+
+      at Object.log (src/p198.test.js:1:31)
+
+  console.log
+    debug decision p199
+
+      at Object.log (src/p199.test.js:1:31)
+
+  console.log
+    debug decision p200
+
+      at Object.log (src/p200.test.js:1:31)
+
+  console.log
+    debug decision p201
+
+      at Object.log (src/p201.test.js:1:31)
+
+  console.log
+    debug decision p202
+
+      at Object.log (src/p202.test.js:1:31)
+
+  console.log
+    debug decision p203
+
+      at Object.log (src/p203.test.js:1:31)
+
+  console.log
+    debug decision p204
+
+      at Object.log (src/p204.test.js:1:31)
+
+  console.log
+    debug decision p205
+
+      at Object.log (src/p205.test.js:1:31)
+
+  console.log
+    debug decision p206
+
+      at Object.log (src/p206.test.js:1:31)
+
+  console.log
+    debug decision p207
+
+      at Object.log (src/p207.test.js:1:31)
+
+  console.log
+    debug decision p208
+
+      at Object.log (src/p208.test.js:1:31)
+
+  console.log
+    debug decision p209
+
+      at Object.log (src/p209.test.js:1:31)
+
+  console.log
+    debug decision p210
+
+      at Object.log (src/p210.test.js:1:31)
+
+  console.log
+    debug decision p211
+
+      at Object.log (src/p211.test.js:1:31)
+
+  console.log
+    debug decision p212
+
+      at Object.log (src/p212.test.js:1:31)
+
+  console.log
+    debug decision p213
+
+      at Object.log (src/p213.test.js:1:31)
+
+  console.log
+    debug decision p214
+
+      at Object.log (src/p214.test.js:1:31)
+
+  console.log
+    debug decision p215
+
+      at Object.log (src/p215.test.js:1:31)
+
+  console.log
+    debug decision p216
+
+      at Object.log (src/p216.test.js:1:31)
+
+  console.log
+    debug decision p217
+
+      at Object.log (src/p217.test.js:1:31)
+
+  console.log
+    debug decision p218
+
+      at Object.log (src/p218.test.js:1:31)
+
+  console.log
+    debug decision p219
+
+      at Object.log (src/p219.test.js:1:31)
+
+  console.log
+    debug decision p221
+
+      at Object.log (src/p221.test.js:1:31)
+
+  console.log
+    debug decision p220
+
+      at Object.log (src/p220.test.js:1:31)
+
+  console.log
+    debug decision p223
+
+      at Object.log (src/p223.test.js:1:31)
+
+  console.log
+    debug decision p222
+
+      at Object.log (src/p222.test.js:1:31)
+
+  console.log
+    debug decision p225
+
+      at Object.log (src/p225.test.js:1:31)
+
+  console.log
+    debug decision p224
+
+      at Object.log (src/p224.test.js:1:31)
+
+  console.log
+    debug decision p227
+
+      at Object.log (src/p227.test.js:1:31)
+
+  console.log
+    debug decision p226
+
+      at Object.log (src/p226.test.js:1:31)
+
+  console.log
+    debug decision p228
+
+      at Object.log (src/p228.test.js:1:31)
+
+  console.log
+    debug decision p229
+
+      at Object.log (src/p229.test.js:1:31)
+
+  console.log
+    debug decision p230
+
+      at Object.log (src/p230.test.js:1:31)
+
+  console.log
+    debug decision p231
+
+      at Object.log (src/p231.test.js:1:31)
+
+  console.log
+    debug decision p232
+
+      at Object.log (src/p232.test.js:1:31)
+
+  console.log
+    debug decision p233
+
+      at Object.log (src/p233.test.js:1:31)
+
+  console.log
+    debug decision p234
+
+      at Object.log (src/p234.test.js:1:31)
+
+  console.log
+    debug decision p235
+
+      at Object.log (src/p235.test.js:1:31)
+
+  console.log
+    debug decision p236
+
+      at Object.log (src/p236.test.js:1:31)
+
+  console.log
+    debug decision p237
+
+      at Object.log (src/p237.test.js:1:31)
+
+  console.log
+    debug decision p239
+
+      at Object.log (src/p239.test.js:1:31)
+
+  console.log
+    debug decision p238
+
+      at Object.log (src/p238.test.js:1:31)
+
+  console.log
+    debug decision p240
+
+      at Object.log (src/p240.test.js:1:31)
+
+  console.log
+    debug decision p241
+
+      at Object.log (src/p241.test.js:1:31)
+
+  console.log
+    debug decision p242
+
+      at Object.log (src/p242.test.js:1:31)
+
+  console.log
+    debug decision p243
+
+      at Object.log (src/p243.test.js:1:31)
+
+  console.log
+    debug decision p244
+
+      at Object.log (src/p244.test.js:1:31)
+
+  console.log
+    debug decision p245
+
+      at Object.log (src/p245.test.js:1:31)
+
+  console.log
+    debug decision p247
+
+      at Object.log (src/p247.test.js:1:31)
+
+  console.log
+    debug decision p246
+
+      at Object.log (src/p246.test.js:1:31)
+
+  console.log
+    debug decision p248
+
+      at Object.log (src/p248.test.js:1:31)
+
+  console.log
+    debug decision p249
+
+      at Object.log (src/p249.test.js:1:31)
+
+  console.log
+    debug decision p250
+
+      at Object.log (src/p250.test.js:1:31)
+
+  console.log
+    debug decision p251
+
+      at Object.log (src/p251.test.js:1:31)
+
+  console.log
+    debug decision p252
+
+      at Object.log (src/p252.test.js:1:31)
+
+  console.log
+    debug decision p253
+
+      at Object.log (src/p253.test.js:1:31)
+
+  console.log
+    debug decision p254
+
+      at Object.log (src/p254.test.js:1:31)
+
+  console.log
+    debug decision p255
+
+      at Object.log (src/p255.test.js:1:31)
+
+  console.log
+    debug decision p256
+
+      at Object.log (src/p256.test.js:1:31)
+
+  console.log
+    debug decision p257
+
+      at Object.log (src/p257.test.js:1:31)
+
+  console.log
+    debug decision p258
+
+      at Object.log (src/p258.test.js:1:31)
+
+  console.log
+    debug decision p259
+
+      at Object.log (src/p259.test.js:1:31)
+
+  console.log
+    debug decision p260
+
+      at Object.log (src/p260.test.js:1:31)
+
+  console.log
+    debug decision p261
+
+      at Object.log (src/p261.test.js:1:31)
+
+  console.log
+    debug decision p262
+
+      at Object.log (src/p262.test.js:1:31)
+
+  console.log
+    debug decision p263
+
+      at Object.log (src/p263.test.js:1:31)
+
+  console.log
+    debug decision p264
+
+      at Object.log (src/p264.test.js:1:31)
+
+  console.log
+    debug decision p265
+
+      at Object.log (src/p265.test.js:1:31)
+
+  console.log
+    debug decision p266
+
+      at Object.log (src/p266.test.js:1:31)
+
+  console.log
+    debug decision p267
+
+      at Object.log (src/p267.test.js:1:31)
+
+  console.log
+    debug decision p268
+
+      at Object.log (src/p268.test.js:1:31)
+
+  console.log
+    debug decision p269
+
+      at Object.log (src/p269.test.js:1:31)
+
+  console.log
+    debug decision p270
+
+      at Object.log (src/p270.test.js:1:31)
+
+  console.log
+    debug decision p271
+
+      at Object.log (src/p271.test.js:1:31)
+
+  console.log
+    debug decision p272
+
+      at Object.log (src/p272.test.js:1:31)
+
+  console.log
+    debug decision p274
+
+      at Object.log (src/p274.test.js:1:31)
+
+  console.log
+    debug decision p273
+
+      at Object.log (src/p273.test.js:1:31)
+
+  console.log
+    debug decision p275
+
+      at Object.log (src/p275.test.js:1:31)
+
+  console.log
+    debug decision p276
+
+      at Object.log (src/p276.test.js:1:31)
+
+  console.log
+    debug decision p278
+
+      at Object.log (src/p278.test.js:1:31)
+
+  console.log
+    debug decision p277
+
+      at Object.log (src/p277.test.js:1:31)
+
+  console.log
+    debug decision p279
+
+      at Object.log (src/p279.test.js:1:31)
+
+  console.log
+    debug decision p280
+
+      at Object.log (src/p280.test.js:1:31)
+
+  console.log
+    debug decision p282
+
+      at Object.log (src/p282.test.js:1:31)
+
+  console.log
+    debug decision p281
+
+      at Object.log (src/p281.test.js:1:31)
+
+  console.log
+    debug decision p283
+
+      at Object.log (src/p283.test.js:1:31)
+
+  console.log
+    debug decision p284
+
+      at Object.log (src/p284.test.js:1:31)
+
+  console.log
+    debug decision p285
+
+      at Object.log (src/p285.test.js:1:31)
+
+  console.log
+    debug decision p286
+
+      at Object.log (src/p286.test.js:1:31)
+
+  console.log
+    debug decision p287
+
+      at Object.log (src/p287.test.js:1:31)
+
+  console.log
+    debug decision p288
+
+      at Object.log (src/p288.test.js:1:31)
+
+  console.log
+    debug decision p289
+
+      at Object.log (src/p289.test.js:1:31)
+
+  console.log
+    debug decision p290
+
+      at Object.log (src/p290.test.js:1:31)
+
+  console.log
+    debug decision p292
+
+      at Object.log (src/p292.test.js:1:31)
+
+  console.log
+    debug decision p291
+
+      at Object.log (src/p291.test.js:1:31)
+
+  console.log
+    debug decision p293
+
+      at Object.log (src/p293.test.js:1:31)
+
+  console.log
+    debug decision p294
+
+      at Object.log (src/p294.test.js:1:31)
+
+  console.log
+    debug decision p295
+
+      at Object.log (src/p295.test.js:1:31)
+
+  console.log
+    debug decision p296
+
+      at Object.log (src/p296.test.js:1:31)
+
+  console.log
+    debug decision p298
+
+      at Object.log (src/p298.test.js:1:31)
+
+  console.log
+    debug decision p297
+
+      at Object.log (src/p297.test.js:1:31)
+
+  console.log
+    debug decision p299
+
+      at Object.log (src/p299.test.js:1:31)
+
+  console.log
+    debug decision p300
+
+      at Object.log (src/p300.test.js:1:31)
+
+FAIL /repo/jestverb/src/z.test.js
+  ● z › fails late
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "LATE"
+    Received: "late"
+
+    > 1 | describe("z", () => { it("fails late", () => { expect("late").toBe("LATE"); }); });
+        |                                                               ^
+      2 |
+
+      at Object.toBe (src/z.test.js:1:63)
+
+Summary of all failing tests
+FAIL src/a.test.js
+  ● a › fails early
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 2
+    Received: 1
+
+    > 1 | describe("a", () => { it("fails early", () => { expect(1).toBe(2); }); });
+        |                                                           ^
+      2 |
+
+      at Object.toBe (src/a.test.js:1:59)
+
+FAIL src/z.test.js
+  ● z › fails late
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "LATE"
+    Received: "late"
+
+    > 1 | describe("z", () => { it("fails late", () => { expect("late").toBe("LATE"); }); });
+        |                                                               ^
+      2 |
+
+      at Object.toBe (src/z.test.js:1:63)
+
+
+Test Suites: 2 failed, 300 passed, 302 total
+Tests:       2 failed, 300 passed, 302 total
+Snapshots:   0 total
+Time:        2.931 s
+Ran all test suites.

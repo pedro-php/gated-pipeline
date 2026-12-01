@@ -1,0 +1,45 @@
+{
+  "item": "x",
+  "slug": "x",
+  "type": "feature",
+  "stage": "implementation",
+  "mode": "auto",
+  "session": "s-1",
+  "testScope": null,
+  "created": "2026-09-24",
+  "artifacts": {
+    "doc": "docs/features/2026-09-24-x.md",
+    "tests": []
+  },
+  "touched": "2026-09-24T12:30:14.094Z",
+  "specPageWaived": "spec de uma linha",
+  "redCheck": {
+    "okAcs": [
+      "AC-1"
+    ],
+    "e2eOnly": [],
+    "dbOnly": [],
+    "files": [
+      "lib/calc.test.mjs"
+    ]
+  },
+  "specMutants": {
+    "total": 3,
+    "killed": [
+      "1",
+      "3"
+    ],
+    "survived": [],
+    "invalid": [],
+    "equivalent": [
+      "2"
+    ]
+  },
+  "testLock": {
+    "files": [
+      "lib/calc.test.mjs",
+      "old/legacy.test.mjs"
+    ],
+    "snapshot": "c637de6063f2917c9c26a6f33c1957e0e2bb4b18"
+  }
+}

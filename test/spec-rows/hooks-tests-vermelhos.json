@@ -1,0 +1,186 @@
+{
+  "slug": "hooks-tests-vermelhos",
+  "fingerprint": "bacb0f4c332f4850eafae9f7a2659cd1784829b84837a1b1ba1edb30cceb8abd",
+  "acs": {
+    "AC-1": {
+      "columns": [
+        "módulo de origem e seus imports",
+        "esperado: copiados em destino",
+        "esperado: resultado"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "módulo de origem e seus imports": "`go-run.mjs` copiado como `go-run-real.mjs`; importa `./run-as-main.mjs` e, dinâmico, `./heavy-slot.mjs`",
+          "esperado: copiados em destino": "`go-run-real.mjs`, `run-as-main.mjs`, `heavy-slot.mjs` e os imports relativos deste",
+          "esperado: resultado": "stub com `GO_STUB_EXIT=75` → `runItemTests` lança `QueueExit` com `exit` 75"
+        },
+        {
+          "ex": "b",
+          "módulo de origem e seus imports": "o mesmo, `GO_STUB_EXIT=76`",
+          "esperado: copiados em destino": "os mesmos de a",
+          "esperado: resultado": "`QueueExit` com `exit` 76"
+        },
+        {
+          "ex": "c",
+          "módulo de origem e seus imports": "`a.mjs` importa `./b.mjs`; `b.mjs` importa `./sub/c.mjs`",
+          "esperado: copiados em destino": "`a.mjs`, `b.mjs`, `sub/c.mjs`",
+          "esperado: resultado": "os três carregam no destino"
+        },
+        {
+          "ex": "d",
+          "módulo de origem e seus imports": "`a.mjs` importa `./b.mjs`; `b.mjs` importa `./a.mjs`",
+          "esperado: copiados em destino": "`a.mjs`, `b.mjs`, cada um uma vez",
+          "esperado: resultado": "termina sem laço"
+        },
+        {
+          "ex": "e",
+          "módulo de origem e seus imports": "`a.mjs` importa `node:fs` e `pacote-x`",
+          "esperado: copiados em destino": "`a.mjs`",
+          "esperado: resultado": "nada além de `a.mjs`"
+        },
+        {
+          "ex": "f",
+          "módulo de origem e seus imports": "`a.mjs` importa `./falta.mjs`, que não existe",
+          "esperado: copiados em destino": "—",
+          "esperado: resultado": "erro cuja mensagem traz `./falta.mjs` e `a.mjs`"
+        },
+        {
+          "ex": "g",
+          "módulo de origem e seus imports": "`a.mjs` sem import nenhum",
+          "esperado: copiados em destino": "`a.mjs`",
+          "esperado: resultado": "—"
+        },
+        {
+          "ex": "h",
+          "módulo de origem e seus imports": "`a.mjs` faz `await import('./d.mjs')`",
+          "esperado: copiados em destino": "`a.mjs`, `d.mjs`",
+          "esperado: resultado": "—"
+        },
+        {
+          "ex": "i",
+          "módulo de origem e seus imports": "`a.mjs` faz `export { x } from './e.mjs'` e `import './f.mjs'`",
+          "esperado: copiados em destino": "`a.mjs`, `e.mjs`, `f.mjs`",
+          "esperado: resultado": "—"
+        },
+        {
+          "ex": "j",
+          "módulo de origem e seus imports": "`a.mjs` importa `./b`, sem extensão; existe só `b.mjs`",
+          "esperado: copiados em destino": "—",
+          "esperado: resultado": "erro cuja mensagem traz `./b`"
+        },
+        {
+          "ex": "k",
+          "módulo de origem e seus imports": "`origem` aponta para um arquivo que não existe",
+          "esperado: copiados em destino": "—",
+          "esperado: resultado": "erro cuja mensagem traz o caminho de `origem`"
+        },
+        {
+          "ex": "l",
+          "módulo de origem e seus imports": "`sub/a.mjs` é a origem e importa `../fora.mjs`",
+          "esperado: copiados em destino": "—",
+          "esperado: resultado": "erro cuja mensagem traz `../fora.mjs`; nada escrito fora de `destino`"
+        }
+      ]
+    },
+    "AC-2": {
+      "columns": [
+        "plano antigo (passos, em ordem)",
+        "esperado: passos devolvidos"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "plano antigo (passos, em ordem)": "hooks `node --test .claude/hooks/*.test.mjs`",
+          "esperado: passos devolvidos": "o mesmo, depois hooks `node .claude/hooks/node-options.mjs gate`"
+        },
+        {
+          "ex": "b",
+          "plano antigo (passos, em ordem)": "hooks `node --test .claude/hooks/*.test.mjs`, hooks `node .claude/hooks/node-options.mjs gate`",
+          "esperado: passos devolvidos": "igual ao antigo"
+        },
+        {
+          "ex": "c",
+          "plano antigo (passos, em ordem)": "vazio (`[]`)",
+          "esperado: passos devolvidos": "vazio"
+        },
+        {
+          "ex": "d",
+          "plano antigo (passos, em ordem)": "hooks `node --test .claude/hooks/a.test.mjs`, hooks `node --test .claude/hooks/b.test.mjs`",
+          "esperado: passos devolvidos": "os dois, depois hooks `node .claude/hooks/node-options.mjs gate` uma vez"
+        },
+        {
+          "ex": "e",
+          "plano antigo (passos, em ordem)": "hooks `node .claude/hooks/node-options.mjs gate` sozinho",
+          "esperado: passos devolvidos": "igual ao antigo"
+        },
+        {
+          "ex": "f",
+          "plano antigo (passos, em ordem)": "hooks `node .claude/hooks/node-options.mjs gate`, depois hooks `node --test .claude/hooks/*.test.mjs`",
+          "esperado: passos devolvidos": "igual ao antigo"
+        },
+        {
+          "ex": "g",
+          "plano antigo (passos, em ordem)": "scripts `node --test scripts/*.test.mjs`, sem passo de hooks",
+          "esperado: passos devolvidos": "igual ao antigo"
+        },
+        {
+          "ex": "h",
+          "plano antigo (passos, em ordem)": "hooks `node --test .claude/hooks/*.test.mjs`, scripts `node .claude/hooks/node-options.mjs gate`",
+          "esperado: passos devolvidos": "o antigo, com hooks `node .claude/hooks/node-options.mjs gate` logo depois do passo de hooks"
+        }
+      ]
+    },
+    "AC-3": {
+      "columns": [
+        "arquivo",
+        "esperado: argumentos do filho",
+        "esperado: resultado"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "arquivo": "`hooks-suite-env.test.mjs` (`runChild`)",
+          "esperado: argumentos do filho": "trazem `--test-reporter=tap`",
+          "esperado: resultado": "os 11 testes de ambiente do arquivo verdes"
+        },
+        {
+          "ex": "b",
+          "arquivo": "`gate-followups-memory.test.mjs` (filho `pl-docs.test.mjs`)",
+          "esperado: argumentos do filho": "trazem `--test-reporter=tap`",
+          "esperado: resultado": "exit conferido como hoje; numa falha, a mensagem lista as linhas `not ok` do filho"
+        },
+        {
+          "ex": "c",
+          "arquivo": "`agent-turn-pool-regate.test.mjs`",
+          "esperado: argumentos do filho": "já trazem `--test-reporter=tap`",
+          "esperado: resultado": "sem mudança"
+        },
+        {
+          "ex": "d",
+          "arquivo": "`gate-mechanic-node-tests-yaml.test.mjs`",
+          "esperado: argumentos do filho": "já trazem `--test-reporter=tap`",
+          "esperado: resultado": "sem mudança"
+        }
+      ]
+    },
+    "AC-4": {
+      "columns": [
+        "medida",
+        "esperado"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "medida": "palavras de fatias + agentes, árvore final do item",
+          "esperado": "≤ 19642 (fixado pelo teste de palavras de `pipeline-essencial.test.mjs`)"
+        },
+        {
+          "ex": "b",
+          "medida": "teto em `spec-rows/pipeline-essencial.json`",
+          "esperado": "19642 (fixado por um teste novo em `pipeline-essencial.test.mjs` que lê o JSON)"
+        }
+      ]
+    }
+  }
+}

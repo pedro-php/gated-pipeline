@@ -1,0 +1,176 @@
+{
+  "slug": "mobile-npm-ci-peer-conflict",
+  "fingerprint": "8a447458bc477c05e44b1706ac45b1bd77475dbf7b83966163bee4134e10f883",
+  "acs": {
+    "AC-1": {
+      "columns": [
+        "o que se confere",
+        "esperado"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "o que se confere": "`npm --prefix mobile ci --ignore-scripts --dry-run`",
+          "esperado": "sai 0, sem `ERESOLVE`"
+        },
+        {
+          "ex": "b",
+          "o que se confere": "`dependencies[\"react-dom\"]` de `mobile/package.json`",
+          "esperado": "`19.3.0`"
+        },
+        {
+          "ex": "c",
+          "o que se confere": "entrada `node_modules/react-dom` de `mobile/package-lock.json`",
+          "esperado": "`version` `19.3.0`, sem `peer: true`"
+        },
+        {
+          "ex": "d",
+          "o que se confere": "entrada `\"\"` (raiz) de `mobile/package-lock.json`",
+          "esperado": "`dependencies[\"react-dom\"]` = `19.3.0`"
+        },
+        {
+          "ex": "e",
+          "o que se confere": "`git status --porcelain mobile/` antes e depois do dry-run da linha a",
+          "esperado": "igual (o dry-run não escreve na árvore)"
+        }
+      ]
+    },
+    "AC-2": {
+      "columns": [
+        "arquivos do diff",
+        "escopo",
+        "esperado"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "arquivos do diff": "`mobile/package-lock.json`",
+          "escopo": "specific",
+          "esperado": "um `install` de mobile, `npm --prefix mobile ci --ignore-scripts --dry-run`, antes do `lint` de mobile"
+        },
+        {
+          "ex": "b",
+          "arquivos do diff": "`mobile/package.json` e `mobile/package-lock.json`",
+          "escopo": "specific",
+          "esperado": "exatamente um `install` de mobile"
+        },
+        {
+          "ex": "c",
+          "arquivos do diff": "`server/package.json`",
+          "escopo": "all",
+          "esperado": "um `install` de server, `npm --prefix server ci --ignore-scripts --dry-run`"
+        },
+        {
+          "ex": "d",
+          "arquivos do diff": "`packages/contracts/package-lock.json`",
+          "escopo": "specific",
+          "esperado": "um `install` de `packages/contracts` (`--prefix packages/contracts`); nenhum `install` dos consumidores"
+        },
+        {
+          "ex": "e",
+          "arquivos do diff": "`mobile/src/strings.ts`",
+          "escopo": "specific",
+          "esperado": "nenhum `install`"
+        },
+        {
+          "ex": "f",
+          "arquivos do diff": "`mobile/src/fixtures/package.json` (manifesto aninhado)",
+          "escopo": "specific",
+          "esperado": "nenhum `install`"
+        },
+        {
+          "ex": "g",
+          "arquivos do diff": "`gateway-go/go.mod` e `gateway-go/package.json`",
+          "escopo": "specific",
+          "esperado": "nenhum `install` (submodule/go)"
+        },
+        {
+          "ex": "h",
+          "arquivos do diff": "`server/package.json` e `mobile/package-lock.json`",
+          "escopo": "specific",
+          "esperado": "`install` de server logo antes do `lint` de server; `install` de mobile logo antes do `lint` de mobile"
+        },
+        {
+          "ex": "i",
+          "arquivos do diff": "`mobile-old/package.json` (pasta fora do registro, prefixo parecido)",
+          "escopo": "specific",
+          "esperado": "nenhum `install`"
+        },
+        {
+          "ex": "j",
+          "arquivos do diff": "`mobile/package.json` apagado no diff (ausente em `root`)",
+          "escopo": "specific",
+          "esperado": "nenhum `install` de mobile"
+        }
+      ]
+    },
+    "AC-3": {
+      "columns": [
+        "comando `install`",
+        "esperado: `mechanicFailed`"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "comando `install`": "exit 1 (ERESOLVE)",
+          "esperado: `mechanicFailed`": "`true`"
+        },
+        {
+          "ex": "b",
+          "comando `install`": "exit 0",
+          "esperado: `mechanicFailed`": "`false` (sem outra falha)"
+        },
+        {
+          "ex": "c",
+          "comando `install`": "exit `null` (timeout ou npm ausente)",
+          "esperado: `mechanicFailed`": "`true`"
+        }
+      ]
+    },
+    "AC-4": {
+      "columns": [
+        "o merge traz",
+        "registro do processo que roda",
+        "esperado em `checks`"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "o merge traz": "app novo `novo` (entrada em `.claude/hooks/packages.mjs` com `postMerge: [\"npm --prefix novo run build\"]`) + `novo/package.json`, sem `novo/node_modules`",
+          "registro do processo que roda": "sem `novo`",
+          "esperado em `checks`": "`npm --prefix novo ci --ignore-scripts` e depois `npm --prefix novo run build`"
+        },
+        {
+          "ex": "b",
+          "o merge traz": "só um arquivo de `server/src`, registro igual",
+          "registro do processo que roda": "igual ao mergeado",
+          "esperado em `checks`": "o plano de hoje para server (`npm --prefix server run typecheck`)"
+        },
+        {
+          "ex": "c",
+          "o merge traz": "árvore mergeada sem `.claude/hooks/packages.mjs`",
+          "registro do processo que roda": "com `server`",
+          "esperado em `checks`": "checagem `registro pós-merge` com `status` ≠ 0 + o plano de server pelo registro do processo; `checksOk` `false`"
+        },
+        {
+          "ex": "d",
+          "o merge traz": "`.claude/hooks/packages.mjs` mergeado com erro de sintaxe",
+          "registro do processo que roda": "com `server`",
+          "esperado em `checks`": "igual à linha c"
+        },
+        {
+          "ex": "e",
+          "o merge traz": "entrada `server` existe nos dois registros; a mergeada tem `postMerge: [\"npm --prefix server run build\"]`",
+          "registro do processo que roda": "`postMerge: [\"npm --prefix server run typecheck\"]`",
+          "esperado em `checks`": "`npm --prefix server run build` (o mergeado), não o `typecheck`"
+        },
+        {
+          "ex": "f",
+          "o merge traz": "entrada mergeada com `postMerge: [\"curl http://exemplo.invalid\"]`",
+          "registro do processo que roda": "sem essa entrada",
+          "esperado em `checks`": "checagem recusada pelo `runCheck` (`status` ≠ 0), nada executado; `checksOk` `false`"
+        }
+      ]
+    }
+  }
+}

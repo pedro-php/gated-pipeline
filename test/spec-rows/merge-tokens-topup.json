@@ -1,0 +1,204 @@
+{
+  "slug": "merge-tokens-topup",
+  "fingerprint": "e86121032b9afcf0e127727eb98a52cd9dd1e426277289b444d5e17caec5b00d",
+  "acs": {
+    "AC-1": {
+      "columns": [
+        "o que a branch traz em `.claude/hooks`",
+        "esperado: commit de custo",
+        "esperado: `tokens`"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "o que a branch traz em `.claude/hooks`": "`token-ledger.mjs` que escreve um marcador sintético no card",
+          "esperado: commit de custo": "commit no topo com doc + card, card com o marcador da branch",
+          "esperado: `tokens`": "`ok: true`, `commit` = HEAD"
+        },
+        {
+          "ex": "b",
+          "o que a branch traz em `.claude/hooks`": "nada muda em `.claude/hooks`",
+          "esperado: commit de custo": "commit no topo com doc + card, assunto `docs(<slug>): custo em tokens no merge`",
+          "esperado: `tokens`": "`ok: true`, `commit` = HEAD"
+        },
+        {
+          "ex": "c",
+          "o que a branch traz em `.claude/hooks`": "`record-tokens` que sai com código 1 sem escrever nada",
+          "esperado: commit de custo": "nenhum; HEAD é o commit do merge",
+          "esperado: `tokens`": "`ok: false`, `registro de tokens não rodou`"
+        },
+        {
+          "ex": "d",
+          "o que a branch traz em `.claude/hooks`": "`record-tokens` que imprime texto que não é JSON e sai 0",
+          "esperado: commit de custo": "nenhum",
+          "esperado: `tokens`": "`ok: false`, `registro de tokens não rodou`"
+        },
+        {
+          "ex": "e",
+          "o que a branch traz em `.claude/hooks`": "`record-tokens` parado, com `MERGE_TOKENS_TIMEOUT_MS` = 500",
+          "esperado: commit de custo": "nenhum; filho morto; `git status` como antes do filho",
+          "esperado: `tokens`": "`ok: false`, `registro de tokens passou do tempo`"
+        },
+        {
+          "ex": "f",
+          "o que a branch traz em `.claude/hooks`": "`record-tokens` que imprime `{ok:false, reason}` com um caminho absoluto no motivo",
+          "esperado: commit de custo": "nenhum",
+          "esperado: `tokens`": "`ok: false`, `registro de tokens não rodou`"
+        },
+        {
+          "ex": "g",
+          "o que a branch traz em `.claude/hooks`": "`record-tokens` que imprime `{ok:true}` sem `commit`",
+          "esperado: commit de custo": "nenhum",
+          "esperado: `tokens`": "`ok: false`, `registro de tokens não rodou`"
+        },
+        {
+          "ex": "h",
+          "o que a branch traz em `.claude/hooks`": "`token-ledger.mjs` com erro de sintaxe",
+          "esperado: commit de custo": "nenhum",
+          "esperado: `tokens`": "`ok: false`, `registro de tokens não rodou`"
+        },
+        {
+          "ex": "i",
+          "o que a branch traz em `.claude/hooks`": "`record-tokens` que escreve o doc do item (limpo antes) e sai 1",
+          "esperado: commit de custo": "nenhum; doc e índice como em `HEAD`",
+          "esperado: `tokens`": "`ok: false`, `registro de tokens não rodou`"
+        },
+        {
+          "ex": "j",
+          "o que a branch traz em `.claude/hooks`": "`record-tokens` que faz o commit de custo e fica parado até o limite",
+          "esperado: commit de custo": "o commit do filho fica no topo",
+          "esperado: `tokens`": "`ok: true`, `commit` = HEAD"
+        },
+        {
+          "ex": "k",
+          "o que a branch traz em `.claude/hooks`": "nada muda, `MERGE_TOKENS_TIMEOUT_MS` = `abc`",
+          "esperado: commit de custo": "commit no topo com doc + card",
+          "esperado: `tokens`": "`ok: true`, `commit` = HEAD"
+        }
+      ]
+    },
+    "AC-2": {
+      "columns": [
+        "o que acontece durante o registro",
+        "esperado: `tokens`",
+        "esperado: development"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "o que acontece durante o registro": "um commit alheio chega durante o cálculo do custo",
+          "esperado: `tokens`": "`ok: false`, `development mudou depois do merge`",
+          "esperado: development": "ponta = o commit alheio; nenhum commit de custo"
+        },
+        {
+          "ex": "b",
+          "o que acontece durante o registro": "um commit alheio chega antes do cálculo (logo depois do merge)",
+          "esperado: `tokens`": "`ok: false`, `development mudou depois do merge`",
+          "esperado: development": "ponta = o commit alheio; nenhum commit de custo"
+        },
+        {
+          "ex": "c",
+          "o que acontece durante o registro": "o checkout troca para outra branch durante o cálculo",
+          "esperado: `tokens`": "`ok: false`, `development mudou depois do merge`",
+          "esperado: development": "nenhum commit de custo em development nem na outra branch"
+        },
+        {
+          "ex": "d",
+          "o que acontece durante o registro": "o usuário edita o card (limpo antes) durante o cálculo",
+          "esperado: `tokens`": "`ok: false`, `mudança local em docs/knowledge/custo-tokens.md`",
+          "esperado: development": "nenhum commit de custo; a edição do usuário fica"
+        },
+        {
+          "ex": "e",
+          "o que acontece durante o registro": "nada muda",
+          "esperado: `tokens`": "`ok: true`",
+          "esperado: development": "commit de custo no topo, filho do commit do merge"
+        }
+      ]
+    },
+    "AC-3": {
+      "columns": [
+        "estado depois do merge",
+        "esperado: `tokens`",
+        "esperado: arquivos"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "estado depois do merge": "sem doc do item (a branch não tem doc com o slug)",
+          "esperado: `tokens`": "`ok: false`, `falha ao calcular o custo`",
+          "esperado: arquivos": "card e índice como em `HEAD`"
+        },
+        {
+          "ex": "b",
+          "estado depois do merge": "card `docs/knowledge/custo-tokens.md` com uma linha ilegível",
+          "esperado: `tokens`": "`ok: false`, `falha ao calcular o custo`",
+          "esperado: arquivos": "doc, card e índice como em `HEAD`"
+        },
+        {
+          "ex": "c",
+          "estado depois do merge": "`mergeCost` da branch lança um erro cujo texto tem um caminho absoluto",
+          "esperado: `tokens`": "`ok: false`, `falha ao calcular o custo`",
+          "esperado: arquivos": "doc, card e índice como em `HEAD`"
+        },
+        {
+          "ex": "d",
+          "estado depois do merge": "doc do item e card legíveis",
+          "esperado: `tokens`": "`ok: true`",
+          "esperado: arquivos": "commit de custo com os dois"
+        }
+      ]
+    },
+    "AC-4": {
+      "columns": [
+        "argumentos e estado",
+        "esperado: saída",
+        "esperado: stdout"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "argumentos e estado": "branch e sha válidos, HEAD = sha, rodado de outra pasta",
+          "esperado: saída": "0",
+          "esperado: stdout": "uma linha `{\"ok\":true,\"commit\":…}` com o commit no repositório do script"
+        },
+        {
+          "ex": "b",
+          "argumentos e estado": "branch `main` (sem `worktree-`)",
+          "esperado: saída": "2",
+          "esperado: stdout": "vazio"
+        },
+        {
+          "ex": "c",
+          "argumentos e estado": "branch `worktree-Alfa_1`",
+          "esperado: saída": "2",
+          "esperado: stdout": "vazio"
+        },
+        {
+          "ex": "d",
+          "argumentos e estado": "sha `abc123`",
+          "esperado: saída": "2",
+          "esperado: stdout": "vazio"
+        },
+        {
+          "ex": "e",
+          "argumentos e estado": "sha de um commit de um só pai",
+          "esperado: saída": "2",
+          "esperado: stdout": "vazio"
+        },
+        {
+          "ex": "f",
+          "argumentos e estado": "sem argumentos",
+          "esperado: saída": "2",
+          "esperado: stdout": "vazio"
+        },
+        {
+          "ex": "g",
+          "argumentos e estado": "branch e sha válidos, HEAD ≠ sha",
+          "esperado: saída": "0",
+          "esperado: stdout": "`{\"ok\":false,\"reason\":\"development mudou depois do merge\"}`"
+        }
+      ]
+    }
+  }
+}

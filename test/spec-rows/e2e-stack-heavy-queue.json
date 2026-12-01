@@ -1,0 +1,466 @@
+{
+  "slug": "e2e-stack-heavy-queue",
+  "fingerprint": "25015a0139cd7579b9aa3310819787333c8416d3ac69772cd45889a3d1415fd0",
+  "acs": {
+    "AC-1": {
+      "columns": [
+        "flags",
+        "fila ao chamar",
+        "esperado: fila",
+        "esperado: docker/npm",
+        "esperado: saída"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "flags": "(nenhuma)",
+          "fila ao chamar": "2 vagas ocupadas por outras worktrees",
+          "esperado: fila": "entrada `e2e` `waiting`; o aviso `heavy: #N in queue` da fila no stderr",
+          "esperado: docker/npm": "nenhum comando enquanto espera",
+          "esperado: saída": "—"
+        },
+        {
+          "ex": "b",
+          "flags": "(nenhuma)",
+          "fila ao chamar": "1 vaga livre",
+          "esperado: fila": "entrada `e2e` `running` durante todo comando",
+          "esperado: docker/npm": "`down -v` (limpeza), `up -d --build`, esperas, Playwright, `down -v`",
+          "esperado: saída": "0 com Playwright verde; entrada removida"
+        },
+        {
+          "ex": "c",
+          "flags": "(nenhuma)",
+          "fila ao chamar": "1 vaga livre, Playwright falha",
+          "esperado: fila": "entrada ainda `running` durante o `logs` e o `down -v`",
+          "esperado: docker/npm": "`logs --tail 100`, `down -v`",
+          "esperado: saída": "1; entrada removida"
+        },
+        {
+          "ex": "d",
+          "flags": "(nenhuma)",
+          "fila ao chamar": "1 vaga livre, `up` falha",
+          "esperado: fila": "entrada ainda `running` durante o `down -v`",
+          "esperado: docker/npm": "`logs`, `down -v`",
+          "esperado: saída": "1; entrada removida"
+        },
+        {
+          "ex": "e",
+          "flags": "(nenhuma)",
+          "fila ao chamar": "1 vaga livre, Playwright falha e `down -v` falha",
+          "esperado: fila": "entrada removida mesmo assim",
+          "esperado: docker/npm": "`teardown warning` no stderr",
+          "esperado: saída": "1"
+        },
+        {
+          "ex": "f",
+          "flags": "`--keep`",
+          "fila ao chamar": "1 vaga livre",
+          "esperado: fila": "entrada removida ao fim do Playwright",
+          "esperado: docker/npm": "sem `down -v` final; stack de pé",
+          "esperado: saída": "0"
+        },
+        {
+          "ex": "g",
+          "flags": "`--no-build`",
+          "fila ao chamar": "1 vaga livre",
+          "esperado: fila": "entrada `e2e` `running`",
+          "esperado: docker/npm": "`up -d` sem `--build`",
+          "esperado: saída": "0"
+        },
+        {
+          "ex": "h",
+          "flags": "`--dry-run`",
+          "fila ao chamar": "2 vagas ocupadas",
+          "esperado: fila": "nenhum `queue.json` criado",
+          "esperado: docker/npm": "nenhum",
+          "esperado: saída": "plano impresso na hora, 0"
+        },
+        {
+          "ex": "i",
+          "flags": "`--image-tag lixo`",
+          "fila ao chamar": "2 vagas ocupadas",
+          "esperado: fila": "nenhum `queue.json` criado",
+          "esperado: docker/npm": "nenhum",
+          "esperado: saída": "2 (recusa de hoje), sem esperar"
+        },
+        {
+          "ex": "j",
+          "flags": "(nenhuma), worktree incompleta",
+          "fila ao chamar": "2 vagas ocupadas",
+          "esperado: fila": "nenhum `queue.json` criado",
+          "esperado: docker/npm": "nenhum",
+          "esperado: saída": "2 (`worktree incomplete`), sem esperar"
+        }
+      ]
+    },
+    "AC-2": {
+      "columns": [
+        "sobra do projeto desta worktree",
+        "outra worktree com stack de pé",
+        "esperado"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "sobra do projeto desta worktree": "stack de `--keep` anterior",
+          "outra worktree com stack de pé": "—",
+          "esperado": "`down -v -p <projeto desta worktree>` antes do `up`"
+        },
+        {
+          "ex": "b",
+          "sobra do projeto desta worktree": "nada",
+          "outra worktree com stack de pé": "—",
+          "esperado": "o mesmo `down -v` roda (sem efeito) antes do `up`"
+        },
+        {
+          "ex": "c",
+          "sobra do projeto desta worktree": "nada",
+          "outra worktree com stack de pé": "stack `--keep` da worktree B",
+          "esperado": "nenhum comando com o `-p` de B"
+        }
+      ]
+    },
+    "AC-3": {
+      "columns": [
+        "flags",
+        "fila ao chamar",
+        "esperado"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "flags": "(nenhuma)",
+          "fila ao chamar": "2 vagas ocupadas",
+          "esperado": "nenhum `e2e plan:` enquanto espera"
+        },
+        {
+          "ex": "b",
+          "flags": "(nenhuma)",
+          "fila ao chamar": "vaga liberada depois",
+          "esperado": "`e2e plan:` depois da admissão, antes de qualquer `docker`"
+        },
+        {
+          "ex": "c",
+          "flags": "`--dry-run`",
+          "fila ao chamar": "2 vagas ocupadas",
+          "esperado": "`e2e plan:` na hora"
+        }
+      ]
+    },
+    "AC-4": {
+      "columns": [
+        "`CI`",
+        "`HEAVY_SLOT_ID`",
+        "fila ao chamar",
+        "esperado"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "`CI`": "`true`",
+          "`HEAVY_SLOT_ID`": "—",
+          "fila ao chamar": "2 vagas ocupadas",
+          "esperado": "nenhum `queue.json` criado; `docker` na hora"
+        },
+        {
+          "ex": "b",
+          "`CI`": "`0`",
+          "`HEAVY_SLOT_ID`": "—",
+          "fila ao chamar": "2 vagas ocupadas",
+          "esperado": "igual a a"
+        },
+        {
+          "ex": "c",
+          "`CI`": "`false`",
+          "`HEAVY_SLOT_ID`": "—",
+          "fila ao chamar": "2 vagas ocupadas",
+          "esperado": "igual a a"
+        },
+        {
+          "ex": "d",
+          "`CI`": "vazia (`\"\"`)",
+          "`HEAVY_SLOT_ID`": "—",
+          "fila ao chamar": "2 vagas ocupadas",
+          "esperado": "espera como AC-1.a"
+        },
+        {
+          "ex": "e",
+          "`CI`": "ausente",
+          "`HEAVY_SLOT_ID`": "—",
+          "fila ao chamar": "2 vagas ocupadas",
+          "esperado": "espera como AC-1.a"
+        },
+        {
+          "ex": "f",
+          "`CI`": "`true`",
+          "`HEAVY_SLOT_ID`": "id de um slot vivo ancestral",
+          "fila ao chamar": "2 vagas ocupadas",
+          "esperado": "igual a a"
+        }
+      ]
+    },
+    "AC-5": {
+      "columns": [
+        "`HEAVY_SLOT_ID`",
+        "fila",
+        "esperado"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "`HEAVY_SLOT_ID`": "slot `run` vivo, ancestral",
+          "fila": "a outra vaga ocupada",
+          "esperado": "uma entrada só (`run`); `docker` sem esperar"
+        },
+        {
+          "ex": "b",
+          "`HEAVY_SLOT_ID`": "entrada viva de **outra** worktree, não ancestral",
+          "fila": "2 vagas ocupadas",
+          "esperado": "entra na fila e espera"
+        },
+        {
+          "ex": "c",
+          "`HEAVY_SLOT_ID`": "id que não existe na fila",
+          "fila": "2 vagas ocupadas",
+          "esperado": "entra na fila e espera"
+        },
+        {
+          "ex": "d",
+          "`HEAVY_SLOT_ID`": "vazio (`\"\"`)",
+          "fila": "2 vagas ocupadas",
+          "esperado": "entra na fila e espera"
+        }
+      ]
+    },
+    "AC-6": {
+      "columns": [
+        "item da worktree",
+        "fila ao chamar",
+        "esperado"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "item da worktree": "`/hotfix incident` em `validation`",
+          "fila ao chamar": "2 vagas ocupadas, 1 `normal` esperando antes",
+          "esperado": "`lane: hotfix`; admitido antes do `normal`"
+        },
+        {
+          "ex": "b",
+          "item da worktree": "`/hotfix small` em `tests`",
+          "fila ao chamar": "idem",
+          "esperado": "`lane: hotfix`; admitido antes do `normal`"
+        },
+        {
+          "ex": "c",
+          "item da worktree": "`/fix` em `validation`",
+          "fila ao chamar": "idem",
+          "esperado": "`lane: normal`; admitido depois, por `seq`"
+        },
+        {
+          "ex": "d",
+          "item da worktree": "sem item (`run.mjs` à mão)",
+          "fila ao chamar": "idem",
+          "esperado": "`lane: normal`"
+        }
+      ]
+    },
+    "AC-7": {
+      "columns": [
+        "estado do e2e ao receber o pedido",
+        "flags",
+        "esperado"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "estado do e2e ao receber o pedido": "Playwright rodando",
+          "flags": "(nenhuma)",
+          "esperado": "Playwright encerrado; `down -v`; ticket `e2e`; saída 75"
+        },
+        {
+          "ex": "b",
+          "estado do e2e ao receber o pedido": "`up --build` rodando",
+          "flags": "`--keep`",
+          "esperado": "`up` encerrado; `down -v` mesmo assim; saída 75"
+        },
+        {
+          "ex": "c",
+          "estado do e2e ao receber o pedido": "Playwright rodando, `down -v` falha",
+          "flags": "(nenhuma)",
+          "esperado": "ticket gravado; vaga liberada; saída 75"
+        },
+        {
+          "ex": "d",
+          "estado do e2e ao receber o pedido": "pedido visto depois do `down -v` final",
+          "flags": "(nenhuma)",
+          "esperado": "trabalho pronto vence; código normal (0 ou 1)"
+        },
+        {
+          "ex": "e",
+          "estado do e2e ao receber o pedido": "reexecução na mesma worktree com ticket `e2e` válido",
+          "flags": "(nenhuma)",
+          "esperado": "consome o ticket e volta à posição de antes"
+        },
+        {
+          "ex": "f",
+          "estado do e2e ao receber o pedido": "duas worktrees com e2e rodando, a mais nova é a vítima",
+          "flags": "(nenhuma)",
+          "esperado": "só o projeto da vítima recebe `down -v`"
+        }
+      ]
+    },
+    "AC-8": {
+      "columns": [
+        "evento",
+        "flags",
+        "esperado"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "evento": "Playwright morto por SIGKILL",
+          "flags": "(nenhuma)",
+          "esperado": "`down -v`; saída 76 com a mensagem"
+        },
+        {
+          "ex": "b",
+          "evento": "`up --build` morto por SIGKILL",
+          "flags": "`--keep`",
+          "esperado": "`down -v`; saída 76"
+        },
+        {
+          "ex": "c",
+          "evento": "Playwright morto por SIGKILL e `down -v` falha",
+          "flags": "(nenhuma)",
+          "esperado": "saída 76"
+        },
+        {
+          "ex": "d",
+          "evento": "`wait-mem --step e2e`",
+          "flags": "—",
+          "esperado": "não recusa por uso (stderr sem `usage:`)"
+        },
+        {
+          "ex": "e",
+          "evento": "`wait-mem --step E2E`",
+          "flags": "—",
+          "esperado": "recusa por uso"
+        }
+      ]
+    },
+    "AC-9": {
+      "columns": [
+        "estado",
+        "sinal",
+        "flags",
+        "esperado"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "estado": "`waiting`",
+          "sinal": "SIGINT",
+          "flags": "(nenhuma)",
+          "esperado": "entrada removida; nenhum `docker`; saída 130"
+        },
+        {
+          "ex": "b",
+          "estado": "Playwright rodando",
+          "sinal": "SIGTERM",
+          "flags": "(nenhuma)",
+          "esperado": "`down -v`; entrada removida; saída 143"
+        },
+        {
+          "ex": "c",
+          "estado": "Playwright rodando",
+          "sinal": "SIGTERM",
+          "flags": "`--keep`",
+          "esperado": "sem `down -v`; entrada removida; saída 143"
+        },
+        {
+          "ex": "d",
+          "estado": "dentro de slot pai (AC-5.a), Playwright rodando",
+          "sinal": "SIGTERM",
+          "flags": "(nenhuma)",
+          "esperado": "`down -v`; saída 143"
+        }
+      ]
+    },
+    "AC-10": {
+      "columns": [
+        "situação",
+        "esperado"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "situação": "fora de repositório git, sem `HEAVY_SLOT_DIR`",
+          "esperado": "erro `heavy: cannot resolve git common dir`; saída ≠ 0; nenhum `docker`"
+        },
+        {
+          "ex": "b",
+          "situação": "diretório da fila sem permissão de escrita",
+          "esperado": "erro `heavy:`; saída ≠ 0; nenhum `docker`"
+        },
+        {
+          "ex": "c",
+          "situação": "sem `systemd-run --user`",
+          "esperado": "roda na fila sem scope, como os outros tipos"
+        }
+      ]
+    },
+    "AC-11": {
+      "columns": [
+        "comando",
+        "quem",
+        "onde",
+        "esperado"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "comando": "`CI=1 node scripts/e2e/run.mjs`",
+          "quem": "principal",
+          "onde": "worktree",
+          "esperado": "negado, cita `node scripts/e2e/run.mjs`"
+        },
+        {
+          "ex": "b",
+          "comando": "`CI=true node scripts/e2e/run.mjs --keep`",
+          "quem": "`pipeline-stage`",
+          "onde": "worktree",
+          "esperado": "negado"
+        },
+        {
+          "ex": "c",
+          "comando": "`FOO=1 CI= node scripts/e2e/run.mjs`",
+          "quem": "principal",
+          "onde": "worktree",
+          "esperado": "negado"
+        },
+        {
+          "ex": "d",
+          "comando": "`node scripts/e2e/run.mjs`",
+          "quem": "principal",
+          "onde": "worktree",
+          "esperado": "permitido"
+        },
+        {
+          "ex": "e",
+          "comando": "`CI=1 node scripts/e2e/run.mjs`",
+          "quem": "principal",
+          "onde": "checkout principal",
+          "esperado": "permitido"
+        },
+        {
+          "ex": "f",
+          "comando": "`CI=1 npm --prefix server run lint`",
+          "quem": "principal",
+          "onde": "worktree",
+          "esperado": "não negado por esta regra"
+        }
+      ]
+    }
+  }
+}

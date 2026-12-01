@@ -1,0 +1,2111 @@
+{
+  "slug": "retire-lane",
+  "fingerprint": "a2f12a7db48b5f8331a375c61aeb4a120e3fdf9dc06f44c726d954d67ca23965",
+  "acs": {
+    "AC-1": {
+      "columns": [
+        "comando",
+        "árvore",
+        "esperado: saída",
+        "esperado: estado"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "comando": "`start limpa-demo retire server/src/demo/**`",
+          "árvore": "`server/src/demo/demo.service.spec.ts` existe",
+          "esperado: saída": "exit 0 · doc `docs/retires/<hoje>-limpa-demo.md` com `type: Retire`",
+          "esperado: estado": "`type` = `retire` · `stage` = `specs` · `retireScope` = `server/src/demo/**`"
+        },
+        {
+          "ex": "b",
+          "comando": "`start limpa-demo retire`",
+          "árvore": "igual a a",
+          "esperado: saída": "exit 1 · `start <slug> retire <caminho|glob>`",
+          "esperado: estado": "nenhum item · nenhum doc"
+        },
+        {
+          "ex": "c",
+          "comando": "`start limpa-demo retire server/src/nada/**`",
+          "árvore": "nenhum arquivo casa",
+          "esperado: saída": "exit 1 · `nenhum arquivo de teste no alvo`",
+          "esperado: estado": "nenhum item · nenhum doc"
+        },
+        {
+          "ex": "d",
+          "comando": "`start limpa-demo retire .claude/hooks/*.test.mjs`",
+          "árvore": "os arquivos existem",
+          "esperado: saída": "exit 1 · `alvo fora de server/src, socket/src ou frontend/src`",
+          "esperado: estado": "nenhum item"
+        },
+        {
+          "ex": "e",
+          "comando": "`start limpa-demo retire server/src/demo/**`",
+          "árvore": "só `demo.db-spec.ts` e `demo.e2e-spec.ts` em `server/src/demo/`",
+          "esperado: saída": "exit 1 · `nenhum arquivo de teste no alvo`",
+          "esperado: estado": "nenhum item"
+        },
+        {
+          "ex": "f",
+          "comando": "`start limpa-demo retire server/src/../../etc/**`",
+          "árvore": "qualquer",
+          "esperado: saída": "exit 1 · `alvo inválido: ..`",
+          "esperado: estado": "nenhum item"
+        },
+        {
+          "ex": "g",
+          "comando": "`start limpa-demo retire /tmp/demo/**`",
+          "árvore": "qualquer",
+          "esperado: saída": "exit 1 · `alvo inválido: caminho absoluto`",
+          "esperado: estado": "nenhum item"
+        },
+        {
+          "ex": "h",
+          "comando": "`start limpa-demo retire server/node_modules/**`",
+          "árvore": "qualquer",
+          "esperado: saída": "exit 1 · `alvo fora de server/src, socket/src ou frontend/src`",
+          "esperado: estado": "nenhum item"
+        },
+        {
+          "ex": "i",
+          "comando": "`start limpa-demo retire ./frontend/src/demo/`",
+          "árvore": "`frontend/src/demo/Demo.test.tsx` existe",
+          "esperado: saída": "exit 0",
+          "esperado: estado": "`retireScope` = `frontend/src/demo`"
+        },
+        {
+          "ex": "j",
+          "comando": "`start limpa-demo retire server/src/demo/**`",
+          "árvore": "outro item ativo em `tests`",
+          "esperado: saída": "exit 1 · `already active`",
+          "esperado: estado": "item anterior intacto"
+        },
+        {
+          "ex": "k",
+          "comando": "`start Limpa retire server/src/demo/**`",
+          "árvore": "igual a a",
+          "esperado: saída": "exit 1 · `is not kebab-case`",
+          "esperado: estado": "nenhum item"
+        },
+        {
+          "ex": "l",
+          "comando": "`start limpa-demo retire server/src/demo/**`",
+          "árvore": "`docs/retires/<hoje>-limpa-demo.md` já existe",
+          "esperado: saída": "exit 1 · `já existe`",
+          "esperado: estado": "nenhum item · doc existente intacto"
+        }
+      ]
+    },
+    "AC-2": {
+      "columns": [
+        "estágio atual",
+        "comando",
+        "condição",
+        "esperado"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "estágio atual": "specs",
+          "comando": "`stage tests`",
+          "condição": "escopo e plano aprovados, as duas páginas ligadas",
+          "esperado": "exit 0 · `stage` = `tests`"
+        },
+        {
+          "ex": "b",
+          "estágio atual": "specs",
+          "comando": "`stage implementation`",
+          "condição": "igual a a",
+          "esperado": "exit 1 · `a retire has no 'implementation' stage`"
+        },
+        {
+          "ex": "c",
+          "estágio atual": "specs",
+          "comando": "`stage validation`",
+          "condição": "igual a a",
+          "esperado": "exit 1 · `stages move one step at a time`"
+        },
+        {
+          "ex": "d",
+          "estágio atual": "tests",
+          "comando": "`stage validation`",
+          "condição": "`retireProblems` = [] · sem `models.preflight` · sem `gate.premutate`",
+          "esperado": "exit 0 · `stage` = `validation`"
+        },
+        {
+          "ex": "e",
+          "estágio atual": "validation",
+          "comando": "`stage docs`",
+          "condição": "nenhuma",
+          "esperado": "exit 0 · `stage` = `docs`"
+        },
+        {
+          "ex": "f",
+          "estágio atual": "specs",
+          "comando": "`stage tests`",
+          "condição": "doc sem `## Interface` nem `## Perguntas das amostras` · igual a a",
+          "esperado": "exit 0"
+        },
+        {
+          "ex": "g",
+          "estágio atual": "tests",
+          "comando": "`stage validation`",
+          "condição": "`retireProblems` = [`sem refutação: P-1`]",
+          "esperado": "exit 1 · `sem refutação: P-1`"
+        }
+      ]
+    },
+    "AC-3": {
+      "columns": [
+        "indicação no doc",
+        "alvo",
+        "árvore",
+        "esperado: candidatos",
+        "esperado: pulados"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "indicação no doc": "`docs/features/x.md`: `server/src/demo/demo.service.spec.ts` › `DemoService soma dois valores` — redundante no portão",
+          "alvo": "`server/src/demo/**`",
+          "árvore": "o teste existe",
+          "esperado: candidatos": "esse teste · origem `docs/features/x.md`",
+          "esperado: pulados": "[]"
+        },
+        {
+          "ex": "b",
+          "indicação no doc": "igual a a",
+          "alvo": "`frontend/src/**`",
+          "árvore": "o teste existe",
+          "esperado: candidatos": "[]",
+          "esperado: pulados": "[]"
+        },
+        {
+          "ex": "c",
+          "indicação no doc": "`server/src/demo/velho.spec.ts` › `Velho calcula` — duplicado",
+          "alvo": "`server/src/demo/**`",
+          "árvore": "o arquivo não existe",
+          "esperado: candidatos": "[]",
+          "esperado: pulados": "`server/src/demo/velho.spec.ts › Velho calcula — não existe mais`"
+        },
+        {
+          "ex": "d",
+          "indicação no doc": "`server/src/demo/demo.service.spec.ts` › `DemoService título sumido` — duplicado",
+          "alvo": "`server/src/demo/**`",
+          "árvore": "arquivo existe, título não",
+          "esperado: candidatos": "[]",
+          "esperado: pulados": "`… › DemoService título sumido — título não encontrado`"
+        },
+        {
+          "ex": "e",
+          "indicação no doc": "a linha de a em `docs/features/x.md` e em `docs/fixes/y.md`",
+          "alvo": "`server/src/demo/**`",
+          "árvore": "o teste existe",
+          "esperado: candidatos": "um candidato · origens `docs/features/x.md` · `docs/fixes/y.md`",
+          "esperado: pulados": "[]"
+        },
+        {
+          "ex": "f",
+          "indicação no doc": "`- _(nenhum)_` em todos os docs",
+          "alvo": "`server/src/demo/**`",
+          "árvore": "qualquer",
+          "esperado: candidatos": "[]",
+          "esperado: pulados": "[]"
+        },
+        {
+          "ex": "g",
+          "indicação no doc": "a linha de a só em `docs/hotfixes/z.md`",
+          "alvo": "`server/src/demo/**`",
+          "árvore": "o teste existe",
+          "esperado: candidatos": "[]",
+          "esperado: pulados": "[]"
+        },
+        {
+          "ex": "h",
+          "indicação no doc": "`docs/features/x.md`: `- algum teste redundante`",
+          "alvo": "`server/src/demo/**`",
+          "árvore": "qualquer",
+          "esperado: candidatos": "[]",
+          "esperado: pulados": "`docs/features/x.md: linha fora do formato`"
+        },
+        {
+          "ex": "i",
+          "indicação no doc": "a linha de a com `-` ASCII antes do motivo",
+          "alvo": "`server/src/demo/**`",
+          "árvore": "o teste existe",
+          "esperado: candidatos": "[]",
+          "esperado: pulados": "`docs/features/x.md: linha fora do formato`"
+        },
+        {
+          "ex": "j",
+          "indicação no doc": "a linha de a sem motivo depois de ` — `",
+          "alvo": "`server/src/demo/**`",
+          "árvore": "o teste existe",
+          "esperado: candidatos": "[]",
+          "esperado: pulados": "`docs/features/x.md: linha fora do formato`"
+        },
+        {
+          "ex": "k",
+          "indicação no doc": "`server/src/demo/demo.service.spec.ts` › `DemoService soma › com sinal` — duplicado",
+          "alvo": "`server/src/demo/**`",
+          "árvore": "o teste existe com esse nome",
+          "esperado: candidatos": "esse teste",
+          "esperado: pulados": "[]"
+        },
+        {
+          "ex": "l",
+          "indicação no doc": "`server/src/demo/demo.db-spec.ts` › `DemoRepo grava` — duplicado",
+          "alvo": "`server/src/demo/**`",
+          "árvore": "o teste existe",
+          "esperado: candidatos": "[]",
+          "esperado: pulados": "`… › DemoRepo grava — protegido: db-spec fora do Stryker`"
+        },
+        {
+          "ex": "m",
+          "indicação no doc": "`server/src/demo/../outro/outro.spec.ts` › `Outro calcula` — duplicado",
+          "alvo": "`server/src/**`",
+          "árvore": "qualquer",
+          "esperado: candidatos": "[]",
+          "esperado: pulados": "`… › Outro calcula — caminho inválido`"
+        },
+        {
+          "ex": "n",
+          "indicação no doc": "`server/src/demo/demo.service.spec.ts` › `DemoService repete` — duplicado",
+          "alvo": "`server/src/demo/**`",
+          "árvore": "dois testes com esse nome no arquivo",
+          "esperado: candidatos": "[]",
+          "esperado: pulados": "`… › DemoService repete — título repetido no arquivo`"
+        },
+        {
+          "ex": "o",
+          "indicação no doc": "`docs/features/x.md` com duas seções `## Candidatos a aposentar`, a linha de a só na segunda",
+          "alvo": "`server/src/demo/**`",
+          "árvore": "o teste existe",
+          "esperado: candidatos": "[]",
+          "esperado: pulados": "`docs/features/x.md: seção repetida`"
+        },
+        {
+          "ex": "p",
+          "indicação no doc": "`- _(nenhum)_` e a linha de a na mesma seção",
+          "alvo": "`server/src/demo/**`",
+          "árvore": "o teste existe",
+          "esperado: candidatos": "esse teste",
+          "esperado: pulados": "[]"
+        }
+      ]
+    },
+    "AC-4": {
+      "columns": [
+        "assuntos (arquivos de src cobertos)",
+        "esperado: lotes",
+        "esperado: não analisados"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "assuntos (arquivos de src cobertos)": "server a (20) · b (30) · c (15), sem arquivo em comum",
+          "esperado: lotes": "[a, b] · [c]",
+          "esperado: não analisados": "[]"
+        },
+        {
+          "ex": "b",
+          "assuntos (arquivos de src cobertos)": "server a (60)",
+          "esperado: lotes": "[a]",
+          "esperado: não analisados": "[]"
+        },
+        {
+          "ex": "c",
+          "assuntos (arquivos de src cobertos)": "server a (61)",
+          "esperado: lotes": "[]",
+          "esperado: não analisados": "a — `acima do teto: 61 arquivos`"
+        },
+        {
+          "ex": "d",
+          "assuntos (arquivos de src cobertos)": "server a (0)",
+          "esperado: lotes": "[]",
+          "esperado: não analisados": "a — `nada a mutar`"
+        },
+        {
+          "ex": "e",
+          "assuntos (arquivos de src cobertos)": "server a (10, dois deles também de b) · b (52)",
+          "esperado: lotes": "[a, b]",
+          "esperado: não analisados": "[]"
+        },
+        {
+          "ex": "f",
+          "assuntos (arquivos de src cobertos)": "nenhum assunto",
+          "esperado: lotes": "[]",
+          "esperado: não analisados": "[]"
+        },
+        {
+          "ex": "g",
+          "assuntos (arquivos de src cobertos)": "server a (60) · b (60), sem arquivo em comum",
+          "esperado: lotes": "[a] · [b]",
+          "esperado: não analisados": "[]"
+        },
+        {
+          "ex": "h",
+          "assuntos (arquivos de src cobertos)": "server a (5) · socket b (5)",
+          "esperado: lotes": "[a] · [b]",
+          "esperado: não analisados": "[]"
+        },
+        {
+          "ex": "i",
+          "assuntos (arquivos de src cobertos)": "server `demo/a` (40) · `demo/B` (40)",
+          "esperado: lotes": "[`demo/B`] · [`demo/a`]",
+          "esperado: não analisados": "[]"
+        },
+        {
+          "ex": "j",
+          "assuntos (arquivos de src cobertos)": "server a (61) · b (5)",
+          "esperado: lotes": "[b]",
+          "esperado: não analisados": "a — `acima do teto: 61 arquivos`"
+        }
+      ]
+    },
+    "AC-5": {
+      "columns": [
+        "entrada",
+        "esperado"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "entrada": "`estimateMinutes` com 600 mutantes, 12 s, concorrência 4",
+          "esperado": "30"
+        },
+        {
+          "ex": "b",
+          "entrada": "`estimateMinutes` com 0 mutantes, 12 s, concorrência 4",
+          "esperado": "0"
+        },
+        {
+          "ex": "c",
+          "entrada": "`budgetBatches` com L-1 1000 · L-2 900 · L-3 700",
+          "esperado": "lotes L-1 · L-3 · L-2 `não analisado: orçamento estimado`"
+        },
+        {
+          "ex": "d",
+          "entrada": "`measure L-1` com gasto de `limpa-demo` = 1800",
+          "esperado": "exit 2 · `orçamento gasto`"
+        },
+        {
+          "ex": "e",
+          "entrada": "`measure L-1` com gasto de `outro-retire` = 1800 e de `limpa-demo` = 0",
+          "esperado": "mede"
+        },
+        {
+          "ex": "f",
+          "entrada": "`measure L-1` sem aprovação do escopo",
+          "esperado": "exit 1 · `sem aprovação do escopo`"
+        },
+        {
+          "ex": "g",
+          "entrada": "`measure L-9`, escopo aprovado só com L-1",
+          "esperado": "exit 1 · `L-9 não está no escopo aprovado`"
+        },
+        {
+          "ex": "h",
+          "entrada": "`measure L-1` falha depois de 20 min, gasto antes 100",
+          "esperado": "exit 2 · gasto = 120 · L-1 em `não analisado: medição falhou`"
+        },
+        {
+          "ex": "i",
+          "entrada": "`measure L-2` com gasto 1790, L-2 leva 40 min",
+          "esperado": "mede até o fim · gasto = 1830"
+        }
+      ]
+    },
+    "AC-6": {
+      "columns": [
+        "mortos (teste → mutantes), mesmo assunto",
+        "indicados",
+        "outros fatos",
+        "esperado: no plano",
+        "esperado: rejeitados"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "mortos (teste → mutantes), mesmo assunto": "T → m1 · U → m1, m2 · V → m3",
+          "indicados": "T",
+          "outros fatos": "nenhum",
+          "esperado: no plano": "T (`indicado`)",
+          "esperado: rejeitados": "[]"
+        },
+        {
+          "ex": "b",
+          "mortos (teste → mutantes), mesmo assunto": "T → m3 · U → m1",
+          "indicados": "T",
+          "outros fatos": "nenhum",
+          "esperado: no plano": "[]",
+          "esperado: rejeitados": "T — `mutante só morto por ele: m3`"
+        },
+        {
+          "ex": "c",
+          "mortos (teste → mutantes), mesmo assunto": "T → r1 · U → r1",
+          "indicados": "T",
+          "outros fatos": "r1 em arquivo com eixo de risco",
+          "esperado: no plano": "[]",
+          "esperado: rejeitados": "T — `piso de risco: r1`"
+        },
+        {
+          "ex": "d",
+          "mortos (teste → mutantes), mesmo assunto": "T → m1 · U → m1 · V → m2",
+          "indicados": "T · U",
+          "outros fatos": "nenhum",
+          "esperado: no plano": "U (`indicado`)",
+          "esperado: rejeitados": "T — `mutante só morto por ele: m1`"
+        },
+        {
+          "ex": "e",
+          "mortos (teste → mutantes), mesmo assunto": "T → m1 · U → m1, m2",
+          "indicados": "nenhum",
+          "outros fatos": "nenhum",
+          "esperado: no plano": "T (`achado`)",
+          "esperado: rejeitados": "[]"
+        },
+        {
+          "ex": "f",
+          "mortos (teste → mutantes), mesmo assunto": "T → m1 · U → m1",
+          "indicados": "T",
+          "outros fatos": "T chama `specRows`",
+          "esperado: no plano": "[]",
+          "esperado: rejeitados": "T — `protegido: runner de specRows`"
+        },
+        {
+          "ex": "g",
+          "mortos (teste → mutantes), mesmo assunto": "T → m1, único teste de `demo.extra.spec.ts` · U → m1 em `demo.service.spec.ts`",
+          "indicados": "T",
+          "outros fatos": "nenhum",
+          "esperado: no plano": "[]",
+          "esperado: rejeitados": "T — `último teste do arquivo`"
+        },
+        {
+          "ex": "h",
+          "mortos (teste → mutantes), mesmo assunto": "T → m1 · U → m1, mesmo arquivo",
+          "indicados": "T",
+          "outros fatos": "T nomeia um id de critério que nenhum outro teste do arquivo nomeia",
+          "esperado: no plano": "[]",
+          "esperado: rejeitados": "T — `id de critério deixaria de ser nomeado`"
+        },
+        {
+          "ex": "i",
+          "mortos (teste → mutantes), mesmo assunto": "T → nada · U → m1",
+          "indicados": "T",
+          "outros fatos": "T cobre só arquivo sem eixo de risco",
+          "esperado: no plano": "T (`indicado`)",
+          "esperado: rejeitados": "[]"
+        },
+        {
+          "ex": "j",
+          "mortos (teste → mutantes), mesmo assunto": "T → m1 · W → m1, W em `server/src/outro/outro.spec.ts`",
+          "indicados": "T",
+          "outros fatos": "W é de outro assunto",
+          "esperado: no plano": "[]",
+          "esperado: rejeitados": "T — `mutante só morto por ele: m1`",
+          "contestada": "com os fatos da linha, T é o único teste do seu arquivo na medição; pela ordem de motivos do próprio AC-6, `último teste do arquivo` vem antes de `mutante só morto por ele`, então o motivo esperado contradiz o texto do AC"
+        },
+        {
+          "ex": "k",
+          "mortos (teste → mutantes), mesmo assunto": "T → m1 · U → m1, mesmo arquivo",
+          "indicados": "T · T",
+          "outros fatos": "nenhum",
+          "esperado: no plano": "T (`indicado`)",
+          "esperado: rejeitados": "[]"
+        },
+        {
+          "ex": "l",
+          "mortos (teste → mutantes), mesmo assunto": "U → m1 · V → m1",
+          "indicados": "T",
+          "outros fatos": "T não está na medição",
+          "esperado: no plano": "[]",
+          "esperado: rejeitados": "T — `sem medição`"
+        },
+        {
+          "ex": "m",
+          "mortos (teste → mutantes), mesmo assunto": "T → nada, único teste de `demo.extra.spec.ts`",
+          "indicados": "T",
+          "outros fatos": "nenhum",
+          "esperado: no plano": "[]",
+          "esperado: rejeitados": "T — `último teste do arquivo`"
+        },
+        {
+          "ex": "n",
+          "mortos (teste → mutantes), mesmo assunto": "T → nada · U → m1",
+          "indicados": "T",
+          "outros fatos": "T cobre arquivo com eixo de risco",
+          "esperado: no plano": "[]",
+          "esperado: rejeitados": "T — `protegido: sem mortos em caminho de risco`"
+        },
+        {
+          "ex": "o",
+          "mortos (teste → mutantes), mesmo assunto": "T → m1 · U → m1 · V → m2, mesmo arquivo",
+          "indicados": "nenhum",
+          "outros fatos": "nenhum",
+          "esperado: no plano": "U (`achado`)",
+          "esperado: rejeitados": "[]"
+        }
+      ]
+    },
+    "AC-7": {
+      "columns": [
+        "linha(s) do plano",
+        "esperado: entradas",
+        "esperado: problemas"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "linha(s) do plano": "`- **P-1** — apagar · \\`server/src/demo/demo.service.spec.ts\\` › \\`DemoService soma dois valores\\` · indicado · risco: não — m1 também morto por DemoService soma três valores`",
+          "esperado: entradas": "P-1 · `apagar` · esse arquivo e título · `indicado` · risco `não`",
+          "esperado: problemas": "[]"
+        },
+        {
+          "ex": "b",
+          "linha(s) do plano": "duas linhas `fundir G-1`, P-2 e P-3, no mesmo arquivo",
+          "esperado: entradas": "P-2 e P-3 · `fundir` · grupo `G-1`",
+          "esperado: problemas": "[]"
+        },
+        {
+          "ex": "c",
+          "linha(s) do plano": "`- **P-4** — harness \\`server/src/demo/test-utils/demo-harness.ts\\` · \\`server/src/demo/demo.service.spec.ts\\` · achado · risco: não — preparo repetido em 6 testes`",
+          "esperado: entradas": "P-4 · `harness` · harness e arquivo · título vazio",
+          "esperado: problemas": "[]"
+        },
+        {
+          "ex": "d",
+          "linha(s) do plano": "a de a com `sumir` no lugar de `apagar`",
+          "esperado: entradas": "[]",
+          "esperado: problemas": "`P-1: ação desconhecida: sumir`"
+        },
+        {
+          "ex": "e",
+          "linha(s) do plano": "duas linhas P-1 válidas",
+          "esperado: entradas": "a primeira",
+          "esperado: problemas": "`P-1 repetido`"
+        },
+        {
+          "ex": "f",
+          "linha(s) do plano": "uma só linha `fundir G-1`",
+          "esperado: entradas": "[]",
+          "esperado: problemas": "`G-1: fundir pede ao menos dois testes`"
+        },
+        {
+          "ex": "g",
+          "linha(s) do plano": "nenhuma linha P-n",
+          "esperado: entradas": "[]",
+          "esperado: problemas": "`plano vazio`"
+        },
+        {
+          "ex": "h",
+          "linha(s) do plano": "a de a com `server/src/demo/demo.service.ts`",
+          "esperado: entradas": "[]",
+          "esperado: problemas": "`P-1: não é arquivo de teste`"
+        },
+        {
+          "ex": "i",
+          "linha(s) do plano": "`fundir G-1` com P-2 e P-3 em arquivos diferentes",
+          "esperado: entradas": "[]",
+          "esperado: problemas": "`G-1: fusão em arquivos diferentes`"
+        },
+        {
+          "ex": "j",
+          "linha(s) do plano": "a de a com `P-0`",
+          "esperado: entradas": "[]",
+          "esperado: problemas": "`P-0: número inválido`"
+        },
+        {
+          "ex": "k",
+          "linha(s) do plano": "a de a com `P-01`",
+          "esperado: entradas": "[]",
+          "esperado: problemas": "`P-01: número inválido`"
+        },
+        {
+          "ex": "l",
+          "linha(s) do plano": "P-1 e P-3 válidas, sem P-2",
+          "esperado: entradas": "P-1 · P-3",
+          "esperado: problemas": "[]"
+        },
+        {
+          "ex": "m",
+          "linha(s) do plano": "a de a com `risco: talvez`",
+          "esperado: entradas": "[]",
+          "esperado: problemas": "`P-1: risco deve ser sim ou não`"
+        },
+        {
+          "ex": "n",
+          "linha(s) do plano": "a de a com `outro` no lugar de `indicado`",
+          "esperado: entradas": "[]",
+          "esperado: problemas": "`P-1: origem deve ser indicado ou achado`"
+        },
+        {
+          "ex": "o",
+          "linha(s) do plano": "a de a sem texto depois de ` — `",
+          "esperado: entradas": "[]",
+          "esperado: problemas": "`P-1: prova vazia`"
+        },
+        {
+          "ex": "p",
+          "linha(s) do plano": "a de a e P-2 com a mesma chave",
+          "esperado: entradas": "P-1",
+          "esperado: problemas": "`P-2: mesmo teste de P-1`"
+        },
+        {
+          "ex": "q",
+          "linha(s) do plano": "a de c sem `\\`<arquivo>\\``",
+          "esperado: entradas": "[]",
+          "esperado: problemas": "`P-4: harness sem arquivo de teste`"
+        },
+        {
+          "ex": "r",
+          "linha(s) do plano": "a de c com harness `server/src/demo/demo.other.spec.ts`",
+          "esperado: entradas": "[]",
+          "esperado: problemas": "`P-4: harness não é arquivo de apoio`"
+        },
+        {
+          "ex": "s",
+          "linha(s) do plano": "a de a com título `DemoService soma › com sinal`",
+          "esperado: entradas": "P-1 com esse título",
+          "esperado: problemas": "[]"
+        }
+      ]
+    },
+    "AC-8": {
+      "columns": [
+        "item",
+        "doc",
+        "comando",
+        "esperado"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "item": "retire em specs",
+          "doc": "escopo com L-1 · link em `## Escopo publicado`",
+          "comando": "`scope-question`",
+          "esperado": "exit 0 · `question` = `Aprovar o escopo de aposentadoria de limpa-demo? (impressão <8 hex>)` · `approve` = `Aprovar escopo` · `reject` = `Revisar escopo`"
+        },
+        {
+          "ex": "b",
+          "item": "retire em specs",
+          "doc": "escopo com L-1, sem link",
+          "comando": "`scope-question`",
+          "esperado": "exit 1 · `publique a página do escopo`"
+        },
+        {
+          "ex": "c",
+          "item": "retire em specs",
+          "doc": "escopo sem L-n · link",
+          "comando": "`scope-question`",
+          "esperado": "exit 1 · `escopo sem lote`"
+        },
+        {
+          "ex": "d",
+          "item": "retire em specs",
+          "doc": "escopo com alvo `server/src/outro/**` · `retireScope` = `server/src/demo/**` · link",
+          "comando": "`scope-question`",
+          "esperado": "exit 1 · `alvo diferente do item`"
+        },
+        {
+          "ex": "e",
+          "item": "retire em specs",
+          "doc": "plano válido · link do plano · escopo não aprovado",
+          "comando": "`plan-question`",
+          "esperado": "exit 1 · `aprove o escopo antes do plano`"
+        },
+        {
+          "ex": "f",
+          "item": "retire em specs",
+          "doc": "escopo aprovado e editado depois · plano válido · link",
+          "comando": "`plan-question`",
+          "esperado": "exit 1 · `o escopo mudou depois da aprovação`"
+        },
+        {
+          "ex": "g",
+          "item": "retire em specs",
+          "doc": "escopo aprovado · plano válido · link em `## Plano publicado`",
+          "comando": "`plan-question`",
+          "esperado": "exit 0 · `question` = `Aprovar o plano de aposentadoria de limpa-demo? (impressão <8 hex>)` · `approve` = `Aprovar plano` · `reject` = `Revisar plano`"
+        },
+        {
+          "ex": "h",
+          "item": "retire em specs",
+          "doc": "escopo aprovado · plano válido, sem link",
+          "comando": "`plan-question`",
+          "esperado": "exit 1 · `publique a página do plano`"
+        },
+        {
+          "ex": "i",
+          "item": "retire em specs",
+          "doc": "escopo aprovado · plano vazio · link",
+          "comando": "`plan-question`",
+          "esperado": "exit 1 · `plano vazio`"
+        },
+        {
+          "ex": "j",
+          "item": "retire em specs",
+          "doc": "escopo aprovado · P-1 com `sumir` · link",
+          "comando": "`plan-question`",
+          "esperado": "exit 1 · `P-1: ação desconhecida: sumir`"
+        },
+        {
+          "ex": "k",
+          "item": "retire em specs",
+          "doc": "escopo aprovado só com L-1 · P-1 num assunto fora de L-1 · link",
+          "comando": "`plan-question`",
+          "esperado": "exit 1 · `P-1: fora do escopo aprovado`"
+        },
+        {
+          "ex": "l",
+          "item": "feature em specs",
+          "doc": "spec válida, página ligada",
+          "comando": "`plan-question`",
+          "esperado": "exit 1 · `o escopo e o plano só são aprovados em specs de um /retire`"
+        },
+        {
+          "ex": "m",
+          "item": "retire em tests",
+          "doc": "igual a g",
+          "comando": "`scope-question`",
+          "esperado": "exit 1 · `o escopo e o plano só são aprovados em specs de um /retire`"
+        },
+        {
+          "ex": "n",
+          "item": "retire em specs",
+          "doc": "igual a g",
+          "comando": "`spec-question`",
+          "esperado": "exit 1 · `the spec is approved only in the 'specs' stage of a /feature or /fix`"
+        },
+        {
+          "ex": "o",
+          "item": "retire em specs",
+          "doc": "igual a g · um link interno relativo no doc",
+          "comando": "`plan-question`",
+          "esperado": "exit 1 · `bundle OKF inválido`"
+        },
+        {
+          "ex": "p",
+          "item": "retire em specs",
+          "doc": "igual a g",
+          "comando": "`plan-question` duas vezes",
+          "esperado": "as duas saídas iguais"
+        }
+      ]
+    },
+    "AC-9": {
+      "columns": [
+        "pergunta",
+        "resposta",
+        "quem pergunta",
+        "item",
+        "esperado"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "pergunta": "a exata de `scope-question`",
+          "resposta": "`Aprovar escopo`",
+          "quem pergunta": "sessão principal",
+          "item": "retire em specs",
+          "esperado": "`scope-approval.json` com `slug` = `limpa-demo` e a impressão do escopo"
+        },
+        {
+          "ex": "b",
+          "pergunta": "a exata de `plan-question`",
+          "resposta": "`Aprovar plano`",
+          "quem pergunta": "sessão principal",
+          "item": "retire em specs, escopo aprovado",
+          "esperado": "`spec-approval.json` com `slug` = `limpa-demo` e a impressão do plano"
+        },
+        {
+          "ex": "c",
+          "pergunta": "a exata de `plan-question`",
+          "resposta": "`Revisar plano`",
+          "quem pergunta": "sessão principal",
+          "item": "igual a b",
+          "esperado": "nada gravado"
+        },
+        {
+          "ex": "d",
+          "pergunta": "a de `plan-question` com a impressão de outra versão",
+          "resposta": "`Aprovar plano`",
+          "quem pergunta": "sessão principal",
+          "item": "igual a b",
+          "esperado": "nada gravado"
+        },
+        {
+          "ex": "e",
+          "pergunta": "a exata de `plan-question`",
+          "resposta": "`Aprovar plano`",
+          "quem pergunta": "subagente (`agent_type` presente)",
+          "item": "igual a b",
+          "esperado": "nada gravado"
+        },
+        {
+          "ex": "f",
+          "pergunta": "`Aprovar o plano de aposentadoria de x? (impressão a1b2c3d4)`",
+          "resposta": "`Aprovar plano`",
+          "quem pergunta": "sessão principal",
+          "item": "feature em specs",
+          "esperado": "nada gravado"
+        },
+        {
+          "ex": "g",
+          "pergunta": "a exata de `plan-question`",
+          "resposta": "`Aprovar plano`",
+          "quem pergunta": "sessão principal",
+          "item": "retire já em tests",
+          "esperado": "nada gravado"
+        },
+        {
+          "ex": "h",
+          "pergunta": "a de `plan-question`, P-1 editado com `sumir` antes da resposta",
+          "resposta": "`Aprovar plano`",
+          "quem pergunta": "sessão principal",
+          "item": "igual a b",
+          "esperado": "nada gravado"
+        }
+      ]
+    },
+    "AC-10": {
+      "columns": [
+        "situação",
+        "comando",
+        "esperado"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "situação": "escopo e plano aprovados, links, fora da fila",
+          "comando": "`stage tests`",
+          "esperado": "exit 0 · `scopeApproved.fingerprint` e `specApproved.fingerprint` gravados"
+        },
+        {
+          "ex": "b",
+          "situação": "igual a a, sem link do plano",
+          "comando": "`stage tests`",
+          "esperado": "exit 1 · `Plano publicado`"
+        },
+        {
+          "ex": "c",
+          "situação": "link, plano sem aprovação",
+          "comando": "`stage tests`",
+          "esperado": "exit 1 · `sem aprovação da spec de limpa-demo`"
+        },
+        {
+          "ex": "d",
+          "situação": "P-1 editado depois da aprovação",
+          "comando": "`stage tests`",
+          "esperado": "exit 1 · `aprovação é de outra versão`"
+        },
+        {
+          "ex": "e",
+          "situação": "igual a a, entrada `queued` na fila noturna",
+          "comando": "`stage tests`",
+          "esperado": "exit 1 · `item adiado para`"
+        },
+        {
+          "ex": "f",
+          "situação": "em tests, P-1 editado depois da aprovação",
+          "comando": "`stage validation`",
+          "esperado": "exit 1 · `a spec mudou depois da aprovação`"
+        },
+        {
+          "ex": "g",
+          "situação": "em tests, `## Escopo da aposentadoria` editado depois da aprovação",
+          "comando": "`stage validation`",
+          "esperado": "exit 1 · `o escopo mudou depois da aprovação`"
+        },
+        {
+          "ex": "h",
+          "situação": "plano com `P-1 repetido` e sem link",
+          "comando": "`stage tests`",
+          "esperado": "exit 1 · `P-1 repetido` e nada sobre `Plano publicado`"
+        },
+        {
+          "ex": "i",
+          "situação": "em tests, P-1 editado e depois devolvido ao texto aprovado",
+          "comando": "`stage validation`",
+          "esperado": "exit 0"
+        },
+        {
+          "ex": "j",
+          "situação": "plano aprovado, escopo nunca aprovado",
+          "comando": "`stage tests`",
+          "esperado": "exit 1 · `sem aprovação do escopo`"
+        }
+      ]
+    },
+    "AC-11": {
+      "columns": [
+        "item",
+        "comando",
+        "esperado"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "item": "retire em specs, escopo e plano aprovados",
+          "comando": "`defer --at 23:00`",
+          "esperado": "exit 0 · entrada `queued` com o slug"
+        },
+        {
+          "ex": "b",
+          "item": "retire em specs, só escopo aprovado",
+          "comando": "`defer --at 23:00`",
+          "esperado": "exit 1 · `aprove o plano antes de adiar`"
+        },
+        {
+          "ex": "c",
+          "item": "hotfix em tests",
+          "comando": "`defer --at 23:00`",
+          "esperado": "exit 1 · `defer só em specs, depois da aprovação`"
+        },
+        {
+          "ex": "d",
+          "item": "entrada `done` de `limpa-demo`, estado arquivado, `docs/retires/2026-11-03-limpa-demo.md` com link em `## Resumo publicado`",
+          "comando": "`statusJson`",
+          "esperado": "`page` = o link do resumo"
+        },
+        {
+          "ex": "e",
+          "item": "igual a d sem o doc",
+          "comando": "`statusJson`",
+          "esperado": "`page` = `null`"
+        },
+        {
+          "ex": "f",
+          "item": "adiado; P-1 editado antes do disparo; a sessão noturna roda `stage tests`",
+          "comando": "`stage tests`",
+          "esperado": "exit 1 · `aprovação é de outra versão`"
+        }
+      ]
+    },
+    "AC-12": {
+      "columns": [
+        "estágio",
+        "ação",
+        "plano aprovado",
+        "esperado"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "estágio": "tests",
+          "ação": "Edit `server/src/demo/demo.service.spec.ts`",
+          "plano aprovado": "cita esse arquivo",
+          "esperado": "permitido"
+        },
+        {
+          "ex": "b",
+          "estágio": "tests",
+          "ação": "Edit `server/src/demo/outro.service.spec.ts`",
+          "plano aprovado": "não cita",
+          "esperado": "recusado · `fora do plano aprovado`"
+        },
+        {
+          "ex": "c",
+          "estágio": "tests",
+          "ação": "Edit `server/src/demo/demo.service.ts`",
+          "plano aprovado": "cita o teste do arquivo",
+          "esperado": "recusado · `um /retire não muda código`"
+        },
+        {
+          "ex": "d",
+          "estágio": "validation",
+          "ação": "Edit `server/src/demo/demo.service.ts`",
+          "plano aprovado": "igual a c",
+          "esperado": "recusado · `um /retire não muda código`"
+        },
+        {
+          "ex": "e",
+          "estágio": "tests",
+          "ação": "Write novo `server/src/demo/test-utils/demo-harness.ts`",
+          "plano aprovado": "linha `harness` com esse caminho",
+          "esperado": "permitido"
+        },
+        {
+          "ex": "f",
+          "estágio": "tests",
+          "ação": "Write novo `server/src/demo/test-utils/outro-harness.ts`",
+          "plano aprovado": "não cita",
+          "esperado": "recusado · `fora do plano aprovado`"
+        },
+        {
+          "ex": "g",
+          "estágio": "tests",
+          "ação": "Edit `.claude/test-harness.json`",
+          "plano aprovado": "qualquer",
+          "esperado": "permitido"
+        },
+        {
+          "ex": "h",
+          "estágio": "tests",
+          "ação": "Edit `server/package.json`",
+          "plano aprovado": "qualquer",
+          "esperado": "recusado · `um /retire não muda código`"
+        },
+        {
+          "ex": "i",
+          "estágio": "docs",
+          "ação": "Edit `docs/retires/2026-11-03-limpa-demo.md`",
+          "plano aprovado": "qualquer",
+          "esperado": "permitido"
+        },
+        {
+          "ex": "j",
+          "estágio": "specs",
+          "ação": "Edit `server/src/demo/demo.service.spec.ts`",
+          "plano aprovado": "cita esse arquivo",
+          "esperado": "recusado (o estágio `specs` não escreve teste)"
+        },
+        {
+          "ex": "k",
+          "estágio": "specs",
+          "ação": "Edit `docs/retires/2026-11-03-limpa-demo.md`",
+          "plano aprovado": "qualquer",
+          "esperado": "permitido"
+        },
+        {
+          "ex": "l",
+          "estágio": "tests",
+          "ação": "Edit `server/src/demo/demo.db-spec.ts`",
+          "plano aprovado": "não cita",
+          "esperado": "recusado · `fora do plano aprovado`"
+        },
+        {
+          "ex": "m",
+          "estágio": "tests",
+          "ação": "Edit `docs/knowledge/pipeline.md`",
+          "plano aprovado": "qualquer",
+          "esperado": "permitido"
+        },
+        {
+          "ex": "n",
+          "estágio": "implementation de uma feature",
+          "ação": "Edit `server/src/demo/demo.service.ts`",
+          "plano aprovado": "não se aplica",
+          "esperado": "permitido"
+        },
+        {
+          "ex": "o",
+          "estágio": "tests → `stage validation`",
+          "ação": "`server/src/demo/demo.service.ts` modificado, fora do índice",
+          "plano aprovado": "qualquer",
+          "esperado": "exit 1 · `src sujo: server/src/demo/demo.service.ts`"
+        },
+        {
+          "ex": "p",
+          "estágio": "specs → `stage tests`",
+          "ação": "`server/src/demo/novo.ts` novo, não rastreado",
+          "plano aprovado": "qualquer",
+          "esperado": "exit 1 · `src sujo: server/src/demo/novo.ts`"
+        },
+        {
+          "ex": "q",
+          "estágio": "validation → `stage docs`",
+          "ação": "`server/src/demo/demo.service.ts` mudado num commit do item",
+          "plano aprovado": "qualquer",
+          "esperado": "exit 1 · `src sujo: server/src/demo/demo.service.ts`"
+        },
+        {
+          "ex": "r",
+          "estágio": "validation → `stage docs`",
+          "ação": "`src/` limpo",
+          "plano aprovado": "qualquer",
+          "esperado": "exit 0"
+        }
+      ]
+    },
+    "AC-13": {
+      "columns": [
+        "antes (teste → mutantes)",
+        "removidos",
+        "depois: mutantes mortos",
+        "esperado: restaurados",
+        "esperado: motivo"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "antes (teste → mutantes)": "T → m1 · U → m1, m2",
+          "removidos": "T",
+          "depois: mutantes mortos": "m1 · m2",
+          "esperado: restaurados": "[]",
+          "esperado: motivo": "nenhum"
+        },
+        {
+          "ex": "b",
+          "antes (teste → mutantes)": "T → m1 · U → m2",
+          "removidos": "T",
+          "depois: mutantes mortos": "m2",
+          "esperado: restaurados": "T",
+          "esperado: motivo": "`mutante deixou de morrer: m1`"
+        },
+        {
+          "ex": "c",
+          "antes (teste → mutantes)": "T → r1 · U → r1 · V → r1, r1 em arquivo de risco",
+          "removidos": "T · U",
+          "depois: mutantes mortos": "r1 (só V)",
+          "esperado: restaurados": "T · U",
+          "esperado: motivo": "`piso de risco: r1 (1 de 2)`"
+        },
+        {
+          "ex": "d",
+          "antes (teste → mutantes)": "T → m1 · U → m1, os dois do grupo G-1 · W novo do grupo",
+          "removidos": "T · U",
+          "depois: mutantes mortos": "m1 (por W)",
+          "esperado: restaurados": "[]",
+          "esperado: motivo": "nenhum"
+        },
+        {
+          "ex": "e",
+          "antes (teste → mutantes)": "T → m1 · U → m1, m2",
+          "removidos": "T",
+          "depois: mutantes mortos": "medição saiu 2",
+          "esperado: restaurados": "T (lote inteiro)",
+          "esperado: motivo": "`verificação falhou: medição saiu 2`"
+        },
+        {
+          "ex": "f",
+          "antes (teste → mutantes)": "T → m1 · U → m1",
+          "removidos": "nenhum",
+          "depois: mutantes mortos": "m1",
+          "esperado: restaurados": "[]",
+          "esperado: motivo": "nenhum · `tree` gravado"
+        },
+        {
+          "ex": "g",
+          "antes (teste → mutantes)": "T → nada · U → m1",
+          "removidos": "T",
+          "depois: mutantes mortos": "m1",
+          "esperado: restaurados": "[]",
+          "esperado: motivo": "nenhum"
+        },
+        {
+          "ex": "h",
+          "antes (teste → mutantes)": "T → m1 · U → m2",
+          "removidos": "T",
+          "depois: mutantes mortos": "m1 com `Timeout` · m2",
+          "esperado: restaurados": "T",
+          "esperado: motivo": "`mutante deixou de morrer: m1`"
+        },
+        {
+          "ex": "i",
+          "antes (teste → mutantes)": "T → m1 · U → m1, m2",
+          "removidos": "T",
+          "depois: mutantes mortos": "relatório JSON cortado",
+          "esperado: restaurados": "T (lote inteiro)",
+          "esperado: motivo": "`verificação falhou: relatório inválido`"
+        },
+        {
+          "ex": "j",
+          "antes (teste → mutantes)": "T → m1 · U → m1, m2",
+          "removidos": "T",
+          "depois: mutantes mortos": "runner passa do tempo",
+          "esperado: restaurados": "T (lote inteiro)",
+          "esperado: motivo": "`verificação falhou: tempo esgotado`"
+        },
+        {
+          "ex": "k",
+          "antes (teste → mutantes)": "igual a b, já restaurado",
+          "removidos": "nenhum",
+          "depois: mutantes mortos": "m1 · m2",
+          "esperado: restaurados": "[]",
+          "esperado: motivo": "nenhum"
+        }
+      ]
+    },
+    "AC-14": {
+      "columns": [
+        "antes: linhas cobertas",
+        "depois: linhas cobertas",
+        "linhas próprias dos removidos",
+        "esperado: perdidas",
+        "esperado: restaurados"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "antes: linhas cobertas": "`demo.service.ts` 1–10",
+          "depois: linhas cobertas": "`demo.service.ts` 1–10",
+          "linhas próprias dos removidos": "T: 3, 4",
+          "esperado: perdidas": "[]",
+          "esperado: restaurados": "[]"
+        },
+        {
+          "ex": "b",
+          "antes: linhas cobertas": "`demo.service.ts` 1–10",
+          "depois: linhas cobertas": "`demo.service.ts` 1–6, 8–10",
+          "linhas próprias dos removidos": "T: 7",
+          "esperado: perdidas": "`demo.service.ts:7`",
+          "esperado: restaurados": "T"
+        },
+        {
+          "ex": "c",
+          "antes: linhas cobertas": "`demo.service.ts` 1–10",
+          "depois: linhas cobertas": "`demo.service.ts` 1–6, 8–12",
+          "linhas próprias dos removidos": "T e U do grupo G-1: 7",
+          "esperado: perdidas": "`demo.service.ts:7`",
+          "esperado: restaurados": "G-1 inteiro"
+        },
+        {
+          "ex": "d",
+          "antes: linhas cobertas": "`demo.service.ts` 1–10",
+          "depois: linhas cobertas": "`demo.service.ts` 1–9",
+          "linhas próprias dos removidos": "T: 3 · U: 4",
+          "esperado: perdidas": "`demo.service.ts:10`",
+          "esperado: restaurados": "lote inteiro (`perda sem dono`)"
+        },
+        {
+          "ex": "e",
+          "antes: linhas cobertas": "`a.ts` 1–5",
+          "depois: linhas cobertas": "`a.ts` ausente",
+          "linhas próprias dos removidos": "T: 1–5",
+          "esperado: perdidas": "`a.ts:1` · `a.ts:2` · `a.ts:3` · `a.ts:4` · `a.ts:5`",
+          "esperado: restaurados": "T"
+        },
+        {
+          "ex": "f",
+          "antes: linhas cobertas": "nenhuma linha",
+          "depois: linhas cobertas": "nenhuma linha",
+          "linhas próprias dos removidos": "T: nenhuma",
+          "esperado: perdidas": "[]",
+          "esperado: restaurados": "[]"
+        },
+        {
+          "ex": "g",
+          "antes: linhas cobertas": "`demo.service.ts` 1–10",
+          "depois: linhas cobertas": "`demo.service.ts` 1–10 · `novo.ts` 1–3",
+          "linhas próprias dos removidos": "T: 3",
+          "esperado: perdidas": "[]",
+          "esperado: restaurados": "[]"
+        }
+      ]
+    },
+    "AC-15": {
+      "columns": [
+        "ação",
+        "antes",
+        "depois",
+        "esperado: resultado",
+        "esperado: motivo"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "ação": "`fundir G-1`",
+          "antes": "T → m1 · U → m2 · V → m3, os três nomeiam o mesmo id de critério",
+          "depois": "W (`it.each`, 3 linhas) → m1 · m2 · m3, nomeia o id",
+          "esperado: resultado": "fica",
+          "esperado: motivo": "nenhum"
+        },
+        {
+          "ex": "b",
+          "ação": "`fundir G-1`",
+          "antes": "igual a a",
+          "depois": "W → m1 · m2",
+          "esperado: resultado": "volta G-1",
+          "esperado: motivo": "`mutante deixou de morrer: m3`"
+        },
+        {
+          "ex": "c",
+          "ação": "`fundir G-1`",
+          "antes": "igual a a",
+          "depois": "W → m1 · m2 · m3, sem o id no nome",
+          "esperado: resultado": "volta G-1",
+          "esperado: motivo": "`id de critério deixaria de ser nomeado`"
+        },
+        {
+          "ex": "d",
+          "ação": "`harness`",
+          "antes": "arquivo mata m1 · m2 e cobre `demo.service.ts` 1–10",
+          "depois": "mata m1 · m2 e cobre 1–10",
+          "esperado: resultado": "fica",
+          "esperado: motivo": "nenhum"
+        },
+        {
+          "ex": "e",
+          "ação": "`harness`",
+          "antes": "igual a d",
+          "depois": "mata m1 · m2 e cobre 1–9",
+          "esperado: resultado": "volta o arquivo · harness apagado",
+          "esperado: motivo": "`perdeu cobertura: demo.service.ts:10`"
+        },
+        {
+          "ex": "f",
+          "ação": "`fundir G-1`",
+          "antes": "igual a a",
+          "depois": "W com `.only`",
+          "esperado: resultado": "volta G-1",
+          "esperado: motivo": "`only adicionado`"
+        },
+        {
+          "ex": "g",
+          "ação": "`fundir G-1`",
+          "antes": "igual a a",
+          "depois": "W → m1 · m2 · m3 · m4",
+          "esperado: resultado": "fica",
+          "esperado: motivo": "nenhum"
+        },
+        {
+          "ex": "h",
+          "ação": "`fundir G-1`",
+          "antes": "igual a a",
+          "depois": "W com o id só no `describe` em volta",
+          "esperado: resultado": "fica",
+          "esperado: motivo": "nenhum"
+        },
+        {
+          "ex": "i",
+          "ação": "`fundir G-1`",
+          "antes": "igual a a",
+          "depois": "W com `it.skip` numa linha",
+          "esperado: resultado": "volta G-1",
+          "esperado: motivo": "`skip adicionado`"
+        }
+      ]
+    },
+    "AC-16": {
+      "columns": [
+        "patch",
+        "aposentado com o patch",
+        "resto do lote com o patch",
+        "esperado: veredito",
+        "esperado: candidato"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "patch": "muda `server/src/demo/demo.service.ts`, aplica",
+          "aposentado com o patch": "falha",
+          "resto do lote com o patch": "passa",
+          "esperado: veredito": "`testemunha`",
+          "esperado: candidato": "volta"
+        },
+        {
+          "ex": "b",
+          "patch": "igual a a",
+          "aposentado com o patch": "passa",
+          "resto do lote com o patch": "passa",
+          "esperado: veredito": "`não reproduziu`",
+          "esperado: candidato": "segue aposentado"
+        },
+        {
+          "ex": "c",
+          "patch": "igual a a",
+          "aposentado com o patch": "falha",
+          "resto do lote com o patch": "falha",
+          "esperado: veredito": "`não reproduziu`",
+          "esperado: candidato": "segue aposentado"
+        },
+        {
+          "ex": "d",
+          "patch": "não aplica",
+          "aposentado com o patch": "não roda",
+          "resto do lote com o patch": "não roda",
+          "esperado: veredito": "`não reproduziu`",
+          "esperado: candidato": "segue aposentado"
+        },
+        {
+          "ex": "e",
+          "patch": "nenhum proposto",
+          "aposentado com o patch": "não roda",
+          "resto do lote com o patch": "não roda",
+          "esperado: veredito": "`sem testemunha`",
+          "esperado: candidato": "segue aposentado"
+        },
+        {
+          "ex": "f",
+          "patch": "caminho `server/src/demo/../outro/outro.ts`",
+          "aposentado com o patch": "não roda",
+          "resto do lote com o patch": "não roda",
+          "esperado: veredito": "exit 1 · `recusado: caminho inválido`",
+          "esperado: candidato": "sem veredito"
+        },
+        {
+          "ex": "g",
+          "patch": "caminho absoluto",
+          "aposentado com o patch": "não roda",
+          "resto do lote com o patch": "não roda",
+          "esperado: veredito": "exit 1 · `recusado: caminho inválido`",
+          "esperado: candidato": "sem veredito"
+        },
+        {
+          "ex": "h",
+          "patch": "`server/src/demo/link.ts`, link simbólico para fora",
+          "aposentado com o patch": "não roda",
+          "resto do lote com o patch": "não roda",
+          "esperado: veredito": "exit 1 · `recusado: link simbólico`",
+          "esperado: candidato": "sem veredito"
+        },
+        {
+          "ex": "i",
+          "patch": "muda `server/src/outro/outro.ts`, fora da fonte do lote",
+          "aposentado com o patch": "não roda",
+          "resto do lote com o patch": "não roda",
+          "esperado: veredito": "exit 1 · `recusado: fora do lote`",
+          "esperado: candidato": "sem veredito"
+        },
+        {
+          "ex": "j",
+          "patch": "muda `server/src/demo/demo.service.spec.ts`",
+          "aposentado com o patch": "não roda",
+          "resto do lote com o patch": "não roda",
+          "esperado: veredito": "exit 1 · `recusado: fora do lote`",
+          "esperado: candidato": "sem veredito"
+        },
+        {
+          "ex": "k",
+          "patch": "igual a a",
+          "aposentado com o patch": "runner passa do tempo",
+          "resto do lote com o patch": "não roda",
+          "esperado: veredito": "`não reproduziu` · `src/` igual a antes",
+          "esperado: candidato": "segue aposentado"
+        },
+        {
+          "ex": "l",
+          "patch": "dois trechos, o segundo não aplica",
+          "aposentado com o patch": "não roda",
+          "resto do lote com o patch": "não roda",
+          "esperado: veredito": "`não reproduziu` · `src/` igual a antes",
+          "esperado: candidato": "segue aposentado"
+        },
+        {
+          "ex": "m",
+          "patch": "igual a a, outra execução com a marca do pacote",
+          "aposentado com o patch": "não roda",
+          "resto do lote com o patch": "não roda",
+          "esperado: veredito": "exit 2 · `outra execução no pacote`",
+          "esperado: candidato": "sem veredito"
+        }
+      ]
+    },
+    "AC-17": {
+      "columns": [
+        "situação",
+        "comando",
+        "esperado: arquivos",
+        "esperado: evidência",
+        "esperado: `gate.round`"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "situação": "P-2 e P-1 apagados no mesmo arquivo",
+          "comando": "`restore P-2 --reason \"mutante deixou de morrer: m1\"`",
+          "esperado: arquivos": "bloco de P-2 igual à base · P-1 segue apagado",
+          "esperado: evidência": "`kept` = [P-2 com o motivo]",
+          "esperado: `gate.round`": "0"
+        },
+        {
+          "ex": "b",
+          "situação": "P-9 não está no plano",
+          "comando": "`restore P-9 --reason \"portão\"`",
+          "esperado: arquivos": "inalterados",
+          "esperado: evidência": "exit 1 · `P-9 não está no plano`",
+          "esperado: `gate.round`": "0"
+        },
+        {
+          "ex": "c",
+          "situação": "P-3 já restaurado",
+          "comando": "`restore P-3 --reason \"portão\"`",
+          "esperado: arquivos": "inalterados",
+          "esperado: evidência": "uma só entrada de P-3",
+          "esperado: `gate.round`": "0"
+        },
+        {
+          "ex": "d",
+          "situação": "G-1 fundido em W",
+          "comando": "`restore G-1 --reason \"perdeu cobertura: demo.service.ts:10\"`",
+          "esperado: arquivos": "T e U de volta · W fora",
+          "esperado: evidência": "`kept` tem todos de G-1",
+          "esperado: `gate.round`": "0"
+        },
+        {
+          "ex": "e",
+          "situação": "em validation, rodada 1 aberta",
+          "comando": "`restore P-2 --reason \"portão\"`",
+          "esperado: arquivos": "bloco de P-2 igual à base",
+          "esperado: evidência": "`kept` tem P-2",
+          "esperado: `gate.round`": "1"
+        },
+        {
+          "ex": "f",
+          "situação": "P-2 apagado",
+          "comando": "`restore P-2` sem `--reason`",
+          "esperado: arquivos": "inalterados",
+          "esperado: evidência": "exit 1 · `--reason`",
+          "esperado: `gate.round`": "0"
+        },
+        {
+          "ex": "g",
+          "situação": "P-2 apagado",
+          "comando": "`restore P-2 --reason \"expect(soma(1, 2)).toBe(3)\"`",
+          "esperado: arquivos": "inalterados",
+          "esperado: evidência": "exit 1 · `motivo fora da lista`",
+          "esperado: `gate.round`": "0"
+        },
+        {
+          "ex": "h",
+          "situação": "G-1 com P-2 já restaurado, P-3 fundido",
+          "comando": "`restore G-1 --reason \"portão\"`",
+          "esperado: arquivos": "P-2 e P-3 iguais à base",
+          "esperado: evidência": "uma entrada por membro",
+          "esperado: `gate.round`": "0"
+        },
+        {
+          "ex": "i",
+          "situação": "P-4 harness aplicado",
+          "comando": "`restore P-4 --reason \"perdeu cobertura: demo.service.ts:10\"`",
+          "esperado: arquivos": "arquivo de teste igual à base · harness apagado",
+          "esperado: evidência": "`kept` tem P-4",
+          "esperado: `gate.round`": "0"
+        },
+        {
+          "ex": "j",
+          "situação": "P-2 ainda não editado",
+          "comando": "`restore P-2 --reason \"portão\"`",
+          "esperado: arquivos": "inalterados",
+          "esperado: evidência": "`kept` tem P-2",
+          "esperado: `gate.round`": "0"
+        },
+        {
+          "ex": "k",
+          "situação": "bloco de P-2 editado à mão, diferente da base e do plano",
+          "comando": "`restore P-2 --reason \"portão\"`",
+          "esperado: arquivos": "bloco de P-2 igual à base",
+          "esperado: evidência": "`kept` tem P-2",
+          "esperado: `gate.round`": "0"
+        }
+      ]
+    },
+    "AC-18": {
+      "columns": [
+        "diff contra a base",
+        "evidência",
+        "esperado"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "diff contra a base": "remove P-1 de `server/src/demo/demo.service.spec.ts`",
+          "evidência": "`tree` de L-1 atual · P-1 `sem testemunha`",
+          "esperado": "[]"
+        },
+        {
+          "ex": "b",
+          "diff contra a base": "igual a a + `server/src/demo/demo.service.ts`",
+          "evidência": "igual a a",
+          "esperado": "[`fora da faixa: server/src/demo/demo.service.ts`]"
+        },
+        {
+          "ex": "c",
+          "diff contra a base": "igual a a + remove `DemoService outro caso` (fora do plano)",
+          "evidência": "igual a a",
+          "esperado": "[`fora do plano: server/src/demo/demo.service.spec.ts › DemoService outro caso`]"
+        },
+        {
+          "ex": "d",
+          "diff contra a base": "remove o único teste de `server/src/demo/demo.extra.spec.ts` (P-5)",
+          "evidência": "`tree` de L-1 atual · P-5 `sem testemunha`",
+          "esperado": "[`arquivo de teste vazio: server/src/demo/demo.extra.spec.ts`]"
+        },
+        {
+          "ex": "e",
+          "diff contra a base": "igual a a, o arquivo editado depois do `verify`",
+          "evidência": "`tree` de L-1 de outra árvore",
+          "esperado": "[`lote L-1 sem verificação da árvore atual`]"
+        },
+        {
+          "ex": "f",
+          "diff contra a base": "igual a a",
+          "evidência": "`tree` atual · P-1 sem veredito",
+          "esperado": "[`sem refutação: P-1`]"
+        },
+        {
+          "ex": "g",
+          "diff contra a base": "vazio",
+          "evidência": "nenhuma",
+          "esperado": "[]"
+        },
+        {
+          "ex": "h",
+          "diff contra a base": "igual a a + `.claude/test-harness.json` e `docs/retires/2026-11-03-limpa-demo.md`",
+          "evidência": "igual a a",
+          "esperado": "[]"
+        },
+        {
+          "ex": "i",
+          "diff contra a base": "igual a a + acrescenta `DemoService caso novo`",
+          "evidência": "igual a a",
+          "esperado": "[`fora do plano: server/src/demo/demo.service.spec.ts › DemoService caso novo`]"
+        },
+        {
+          "ex": "j",
+          "diff contra a base": "igual a a + muda `server/src/demo/fixtures/demo.json`, sem linha `harness`",
+          "evidência": "igual a a",
+          "esperado": "[`fora do plano: server/src/demo/fixtures/demo.json`]"
+        },
+        {
+          "ex": "k",
+          "diff contra a base": "renomeia `demo.extra.spec.ts` para `demo.extra2.spec.ts`",
+          "evidência": "igual a a",
+          "esperado": "[`arquivo de teste vazio: server/src/demo/demo.extra.spec.ts`, `fora do plano: server/src/demo/demo.extra2.spec.ts`]"
+        },
+        {
+          "ex": "l",
+          "diff contra a base": "igual a a",
+          "evidência": "arquivo ausente",
+          "esperado": "[`evidência ausente`]"
+        },
+        {
+          "ex": "m",
+          "diff contra a base": "igual a a",
+          "evidência": "`tree` atual · P-1 `sem testemunha` · base do item fora do repositório",
+          "esperado": "[`base não encontrada`]"
+        }
+      ]
+    },
+    "AC-19": {
+      "columns": [
+        "item",
+        "situação",
+        "esperado"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "item": "retire em validation",
+          "situação": "`round get`",
+          "esperado": "`cap` = 3"
+        },
+        {
+          "ex": "b",
+          "item": "retire",
+          "situação": "mecânico com `retireProblems` = [`fora do plano: x`]",
+          "esperado": "FACTS com `retire: fora do plano: x` · mecânico falha"
+        },
+        {
+          "ex": "c",
+          "item": "retire",
+          "situação": "mecânico com `retireProblems` = []",
+          "esperado": "nenhuma linha `retire:` de falha"
+        },
+        {
+          "ex": "d",
+          "item": "retire",
+          "situação": "`test-removed` de `server/src/demo/demo.service.spec.ts › DemoService soma dois valores` = P-1",
+          "esperado": "justificado · `aposentado pelo plano: P-1`"
+        },
+        {
+          "ex": "e",
+          "item": "retire",
+          "situação": "`test-removed` de um teste fora do plano",
+          "esperado": "não justificado"
+        },
+        {
+          "ex": "f",
+          "item": "retire",
+          "situação": "`assertion-removed` num teste do grupo G-1",
+          "esperado": "justificado · `aposentado pelo plano: G-1`"
+        },
+        {
+          "ex": "g",
+          "item": "retire",
+          "situação": "`skip-added` em P-1",
+          "esperado": "não justificado"
+        },
+        {
+          "ex": "h",
+          "item": "feature",
+          "situação": "`test-removed` sem destrave nem remoção na spec",
+          "esperado": "não justificado"
+        },
+        {
+          "ex": "i",
+          "item": "retire",
+          "situação": "P-3 em `kept`, bloco igual à base",
+          "esperado": "nenhum achado de P-3"
+        }
+      ]
+    },
+    "AC-20": {
+      "columns": [
+        "item e evidência",
+        "gate",
+        "esperado: fatos",
+        "esperado: decisão"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "item e evidência": "retire · 4 aprovados: P-1 e P-2 apagados, P-3 mantido (`mutante deixou de morrer: m1`), P-4 harness",
+          "gate": "PASS · `retireProblems` = []",
+          "esperado: fatos": "`approved` 4 · `retired` 2 · `merged` 0 · `harness` 1 · `kept` [P-3]",
+          "esperado: decisão": "`MERGE`"
+        },
+        {
+          "ex": "b",
+          "item e evidência": "igual a a",
+          "gate": "PASS · `retireProblems` = [`fora do plano: x`]",
+          "esperado: fatos": "igual a a",
+          "esperado: decisão": "`NÃO MERGEAR`"
+        },
+        {
+          "ex": "c",
+          "item e evidência": "retire · os 3 aprovados mantidos",
+          "gate": "PASS · `retireProblems` = []",
+          "esperado: fatos": "`retired` 0 · `kept` com os 3",
+          "esperado: decisão": "`MERGE`"
+        },
+        {
+          "ex": "d",
+          "item e evidência": "feature",
+          "gate": "PASS",
+          "esperado: fatos": "sem chave `retire`",
+          "esperado: decisão": "inalterada"
+        },
+        {
+          "ex": "e",
+          "item e evidência": "igual a a",
+          "gate": "PASS · sem registro de juiz",
+          "esperado: fatos": "`missing` sem entrada de juiz",
+          "esperado: decisão": "`MERGE`"
+        },
+        {
+          "ex": "f",
+          "item e evidência": "igual a a, `kept` de P-3 com `key` na evidência",
+          "gate": "PASS",
+          "esperado: fatos": "cada item de `kept` só com `id` e `reason`",
+          "esperado: decisão": "`MERGE`"
+        },
+        {
+          "ex": "g",
+          "item e evidência": "retire, harness acrescentou linhas: `testLines` 500 → 520",
+          "gate": "PASS · `retireProblems` = []",
+          "esperado: fatos": "`testLines` = { 500, 520 }",
+          "esperado: decisão": "`MERGE`"
+        },
+        {
+          "ex": "h",
+          "item e evidência": "retire sem evidência",
+          "gate": "PASS · `retireProblems` = [`evidência ausente`]",
+          "esperado: fatos": "`retire` = `null`",
+          "esperado: decisão": "`NÃO MERGEAR`"
+        }
+      ]
+    },
+    "AC-21": {
+      "columns": [
+        "item",
+        "seção no doc",
+        "esperado"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "item": "feature com `nominations`",
+          "seção no doc": "`- _(nenhum)_`",
+          "esperado": "conclui"
+        },
+        {
+          "ex": "b",
+          "item": "feature com `nominations`",
+          "seção no doc": "ausente",
+          "esperado": "exit 1 · `## Candidatos a aposentar`"
+        },
+        {
+          "ex": "c",
+          "item": "fix com `nominations`",
+          "seção no doc": "`- algum teste redundante`",
+          "esperado": "exit 1 · `linha fora do formato`"
+        },
+        {
+          "ex": "d",
+          "item": "fix com `nominations`",
+          "seção no doc": "`- \\`server/src/demo/demo.service.spec.ts\\` › \\`DemoService soma dois valores\\` — coberto pelo novo teste de soma`",
+          "esperado": "conclui"
+        },
+        {
+          "ex": "e",
+          "item": "feature sem `nominations` (aberta antes deste item)",
+          "seção no doc": "ausente",
+          "esperado": "conclui"
+        },
+        {
+          "ex": "f",
+          "item": "hotfix",
+          "seção no doc": "ausente",
+          "esperado": "conclui"
+        },
+        {
+          "ex": "g",
+          "item": "feature com `nominations`",
+          "seção no doc": "`- \\`<arquivo>\\` › \\`<título>\\` — <motivo>`",
+          "esperado": "exit 1 · `placeholder`"
+        },
+        {
+          "ex": "h",
+          "item": "`start x feature`, template com a seção",
+          "seção no doc": "doc semeado com `- _(nenhum)_`",
+          "esperado": "estado com `nominations` = `true`"
+        },
+        {
+          "ex": "i",
+          "item": "`start x feature`, sem template na árvore",
+          "seção no doc": "sem doc",
+          "esperado": "estado sem `nominations`"
+        },
+        {
+          "ex": "j",
+          "item": "feature com `nominations`",
+          "seção no doc": "`- _(nenhum)_` e a linha de d",
+          "esperado": "conclui"
+        },
+        {
+          "ex": "k",
+          "item": "feature com `nominations`",
+          "seção no doc": "a linha de d com `-` ASCII antes do motivo",
+          "esperado": "exit 1 · `linha fora do formato`"
+        },
+        {
+          "ex": "l",
+          "item": "feature com `nominations`",
+          "seção no doc": "a linha de d com um teste que já não existe",
+          "esperado": "conclui"
+        }
+      ]
+    },
+    "AC-22": {
+      "columns": [
+        "relatório do portão",
+        "seção antes",
+        "esperado: seção depois"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "relatório do portão": "`server/src/demo/demo.service.spec.ts › DemoService soma de novo` com classe `redundante`",
+          "seção antes": "`- _(nenhum)_`",
+          "esperado: seção depois": "`- \\`server/src/demo/demo.service.spec.ts\\` › \\`DemoService soma de novo\\` — redundante no portão`"
+        },
+        {
+          "ex": "b",
+          "relatório do portão": "igual a a",
+          "seção antes": "já tem a linha de a",
+          "esperado: seção depois": "igual (uma linha)"
+        },
+        {
+          "ex": "c",
+          "relatório do portão": "igual a a",
+          "seção antes": "linha do agente com outro teste",
+          "esperado: seção depois": "as duas linhas"
+        },
+        {
+          "ex": "d",
+          "relatório do portão": "nenhum `redundante`",
+          "seção antes": "`- _(nenhum)_`",
+          "esperado: seção depois": "`- _(nenhum)_`"
+        },
+        {
+          "ex": "e",
+          "relatório do portão": "pacote sem relatório",
+          "seção antes": "`- _(nenhum)_`",
+          "esperado: seção depois": "`- _(nenhum)_`"
+        },
+        {
+          "ex": "f",
+          "relatório do portão": "só `útil` e `nomeia critério`",
+          "seção antes": "`- _(nenhum)_`",
+          "esperado: seção depois": "`- _(nenhum)_`"
+        },
+        {
+          "ex": "g",
+          "relatório do portão": "igual a a",
+          "seção antes": "seção ausente",
+          "esperado: seção depois": "seção criada com a linha de a"
+        },
+        {
+          "ex": "h",
+          "relatório do portão": "`socket/src/a/a.spec.ts › A x` e `server/src/demo/demo.service.spec.ts › DemoService y`, os dois `redundante`",
+          "seção antes": "`- _(nenhum)_`",
+          "esperado: seção depois": "a linha de `server/…` antes da de `socket/…`"
+        },
+        {
+          "ex": "i",
+          "relatório do portão": "`server/src/demo/demo.service.spec.ts › DemoService usa \\`x\\``, `redundante`",
+          "seção antes": "`- _(nenhum)_`",
+          "esperado: seção depois": "`- _(nenhum)_` · stdout `não indicado: server/src/demo/demo.service.spec.ts`"
+        }
+      ]
+    },
+    "AC-23": {
+      "columns": [
+        "estágio",
+        "aprovações",
+        "esperado: fatias",
+        "esperado: ação"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "estágio": "start",
+          "aprovações": "não se aplica",
+          "esperado: fatias": "core · agents · pages",
+          "esperado: ação": "não se aplica"
+        },
+        {
+          "ex": "b",
+          "estágio": "specs",
+          "aprovações": "nenhuma",
+          "esperado: fatias": "agents · pages",
+          "esperado: ação": "`ask-scope-approval`"
+        },
+        {
+          "ex": "c",
+          "estágio": "specs",
+          "aprovações": "só escopo",
+          "esperado: fatias": "agents · pages",
+          "esperado: ação": "`ask-plan-approval`"
+        },
+        {
+          "ex": "d",
+          "estágio": "specs",
+          "aprovações": "escopo e plano",
+          "esperado: fatias": "agents · pages",
+          "esperado: ação": "`move-to-tests`"
+        },
+        {
+          "ex": "e",
+          "estágio": "tests",
+          "aprovações": "não se aplica",
+          "esperado: fatias": "agents",
+          "esperado: ação": "`spawn-stage`"
+        },
+        {
+          "ex": "f",
+          "estágio": "validation",
+          "aprovações": "não se aplica",
+          "esperado: fatias": "agents · mechanic-conventions",
+          "esperado: ação": "`spawn-stage`"
+        },
+        {
+          "ex": "g",
+          "estágio": "docs",
+          "aprovações": "não se aplica",
+          "esperado: fatias": "docs · pages · merge",
+          "esperado: ação": "`spawn-stage`"
+        },
+        {
+          "ex": "h",
+          "estágio": "implementation",
+          "aprovações": "não se aplica",
+          "esperado: fatias": "null",
+          "esperado: ação": "não se aplica"
+        },
+        {
+          "ex": "i",
+          "estágio": "tests, `resume --slices`",
+          "aprovações": "não se aplica",
+          "esperado: fatias": "agents",
+          "esperado: ação": "`skill` = `.claude/skills/retire/SKILL.md`"
+        },
+        {
+          "ex": "j",
+          "estágio": "specs",
+          "aprovações": "só plano (escopo mudado depois)",
+          "esperado: fatias": "agents · pages",
+          "esperado: ação": "`ask-scope-approval`"
+        }
+      ]
+    },
+    "AC-24": {
+      "columns": [
+        "entrada",
+        "esperado"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "entrada": "`OKF_TYPES`",
+          "esperado": "Feature · Fix · Hotfix · Retire · Module · Contract · Convention · Guide · Index · Template · Report · Prompt · Minutes · Analysis"
+        },
+        {
+          "ex": "b",
+          "entrada": "`retires/2026-11-03-limpa-demo.md` no `okf-migrate`",
+          "esperado": "`type: Retire`"
+        },
+        {
+          "ex": "c",
+          "entrada": "`features/2026-11-03-x.md` no `okf-migrate`",
+          "esperado": "`type: Feature`"
+        },
+        {
+          "ex": "d",
+          "entrada": "`seedItemDoc` com `type` = `retire` e o template de retire",
+          "esperado": "frontmatter com `type: Retire` · `title: \"Limpa demo\"`"
+        },
+        {
+          "ex": "e",
+          "entrada": "`seedItemDoc` com `type` = `aposenta`",
+          "esperado": "lança `okf-seed: tipo desconhecido: aposenta`"
+        },
+        {
+          "ex": "f",
+          "entrada": "bundle com `retires/2026-11-03-limpa-demo.md`, `okf-migrate --stamp`",
+          "esperado": "`log.md` tem a linha do retire"
+        },
+        {
+          "ex": "g",
+          "entrada": "`docs/knowledge/okf.md`",
+          "esperado": "lista os 14 tipos de a, na mesma ordem"
+        }
+      ]
+    },
+    "AC-25": {
+      "columns": [
+        "arquivo",
+        "esperado"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "arquivo": "`.claude/skills/retire/SKILL.md`",
+          "esperado": "`name: retire` · `disable-model-invocation: true` · `argument-hint` presente"
+        },
+        {
+          "ex": "b",
+          "arquivo": "`.claude/skills/retire/SKILL.md`",
+          "esperado": "contém `um validator-depth por lote` · `só o mecânico` · `retire.mjs restore`"
+        },
+        {
+          "ex": "c",
+          "arquivo": "`docs/templates/retire.md`",
+          "esperado": "`type: Template` · seções `## Escopo da aposentadoria` · `## Escopo publicado` · `## Especificações` · `## Regras` · `## Plano publicado` · `## Validação` · `## Em resumo` · `## O que mudou` · `## Achados e próximos passos` · `## Pré-mortem` · `## Reversão` · `## Resumo publicado`"
+        },
+        {
+          "ex": "d",
+          "arquivo": "`docs/templates/retire.md`",
+          "esperado": "sem `## Interface` · sem `## Candidatos a aposentar`"
+        },
+        {
+          "ex": "e",
+          "arquivo": "`frontend/package.json` › `devDependencies`",
+          "esperado": "`\"@vitest/coverage-v8\": \"4.1.9\"` · `vitest` = `4.1.9`"
+        },
+        {
+          "ex": "f",
+          "arquivo": "`frontend/package-lock.json` › `node_modules/@vitest/coverage-v8` e `node_modules/vitest`",
+          "esperado": "as duas `version` = `4.1.9`"
+        },
+        {
+          "ex": "g",
+          "arquivo": "`frontend/package.json` › `overrides`",
+          "esperado": "sem entrada para `vitest` nem `@vitest/coverage-v8`"
+        }
+      ]
+    }
+  }
+}

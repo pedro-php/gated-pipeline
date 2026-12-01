@@ -1,0 +1,327 @@
+{
+  "slug": "agent-effort-reduce",
+  "fingerprint": "9e2986f1f22a9bdd57981b9da33d858c811bed1bc35e969ebd7ef995b184b5d8",
+  "acs": {
+    "AC-1": {
+      "columns": [
+        "agente",
+        "esperado: model",
+        "esperado: effort"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "agente": "implementer",
+          "esperado: model": "opus",
+          "esperado: effort": "high"
+        },
+        {
+          "ex": "b",
+          "agente": "implementer-deep",
+          "esperado: model": "opus",
+          "esperado: effort": "xhigh"
+        },
+        {
+          "ex": "c",
+          "agente": "test-owner",
+          "esperado: model": "opus",
+          "esperado: effort": "medium"
+        },
+        {
+          "ex": "d",
+          "agente": "survivor-hunter",
+          "esperado: model": "opus",
+          "esperado: effort": "medium"
+        },
+        {
+          "ex": "e",
+          "agente": "validator-depth",
+          "esperado: model": "opus",
+          "esperado: effort": "xhigh"
+        },
+        {
+          "ex": "f",
+          "agente": "spec-writer",
+          "esperado: model": "opus",
+          "esperado: effort": "high"
+        },
+        {
+          "ex": "g",
+          "agente": "test-writer",
+          "esperado: model": "opus",
+          "esperado: effort": "high"
+        },
+        {
+          "ex": "h",
+          "agente": "validator-judge",
+          "esperado: model": "sonnet",
+          "esperado: effort": "high"
+        },
+        {
+          "ex": "i",
+          "agente": "spec-questioner",
+          "esperado: model": "sonnet",
+          "esperado: effort": "medium"
+        },
+        {
+          "ex": "j",
+          "agente": "e2e-lane",
+          "esperado: model": "sonnet",
+          "esperado: effort": "medium"
+        }
+      ]
+    },
+    "AC-2": {
+      "columns": [
+        "arquivo",
+        "esperado"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "arquivo": "implementer-deep.md vs implementer.md, corpo",
+          "esperado": "igual depois da troca de nome"
+        },
+        {
+          "ex": "b",
+          "arquivo": "implementer-deep.md vs implementer.md, `model:` e `tools:`",
+          "esperado": "iguais"
+        },
+        {
+          "ex": "c",
+          "arquivo": "implementer-deep.md vs implementer.md, `name:` e `effort:`",
+          "esperado": "diferem: `implementer-deep`/`xhigh` contra `implementer`/`high`"
+        },
+        {
+          "ex": "d",
+          "arquivo": "implementer-deep.md, corpo",
+          "esperado": "nenhuma palavra proibida"
+        },
+        {
+          "ex": "e",
+          "arquivo": "implementer-deep.md",
+          "esperado": "linha `MODEL:` manda gravar com `wf.mjs model implementer-deep <id>`"
+        },
+        {
+          "ex": "f",
+          "arquivo": "implementer.md",
+          "esperado": "linha `MODEL:` manda gravar com `wf.mjs model implementer <id>`"
+        }
+      ]
+    },
+    "AC-3": {
+      "columns": [
+        "tipo",
+        "comando",
+        "rodada",
+        "esperado: fixerIfFail"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "tipo": "fix",
+          "comando": "round start",
+          "rodada": "1",
+          "esperado: fixerIfFail": "implementer-deep"
+        },
+        {
+          "ex": "b",
+          "tipo": "fix",
+          "comando": "round start",
+          "rodada": "2",
+          "esperado: fixerIfFail": "implementer-deep"
+        },
+        {
+          "ex": "c",
+          "tipo": "fix",
+          "comando": "round start",
+          "rodada": "3",
+          "esperado: fixerIfFail": "none"
+        },
+        {
+          "ex": "d",
+          "tipo": "fix",
+          "comando": "round retry",
+          "rodada": "1",
+          "esperado: fixerIfFail": "implementer-deep"
+        },
+        {
+          "ex": "e",
+          "tipo": "fix",
+          "comando": "round retry",
+          "rodada": "3",
+          "esperado: fixerIfFail": "none"
+        },
+        {
+          "ex": "f",
+          "tipo": "hotfix",
+          "comando": "round start",
+          "rodada": "1",
+          "esperado: fixerIfFail": "none"
+        }
+      ]
+    },
+    "AC-4": {
+      "columns": [
+        "papel",
+        "frontmatter do agente",
+        "esperado: efforts[papel]",
+        "esperado: models[papel]"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "papel": "implementer",
+          "frontmatter do agente": "o do repo",
+          "esperado: efforts[papel]": "high",
+          "esperado: models[papel]": "o id passado"
+        },
+        {
+          "ex": "b",
+          "papel": "implementer-deep",
+          "frontmatter do agente": "o do repo",
+          "esperado: efforts[papel]": "xhigh",
+          "esperado: models[papel]": "o id passado"
+        },
+        {
+          "ex": "c",
+          "papel": "test-owner",
+          "frontmatter do agente": "o do repo",
+          "esperado: efforts[papel]": "medium",
+          "esperado: models[papel]": "o id passado"
+        },
+        {
+          "ex": "d",
+          "papel": "lens:concurrency",
+          "frontmatter do agente": "o do repo",
+          "esperado: efforts[papel]": "high",
+          "esperado: models[papel]": "o id passado"
+        },
+        {
+          "ex": "e",
+          "papel": "tenancy-perms",
+          "frontmatter do agente": "o do repo",
+          "esperado: efforts[papel]": "high",
+          "esperado: models[papel]": "o id passado"
+        },
+        {
+          "ex": "f",
+          "papel": "preflight",
+          "frontmatter do agente": "o do repo",
+          "esperado: efforts[papel]": "high",
+          "esperado: models[papel]": "o id passado"
+        },
+        {
+          "ex": "g",
+          "papel": "depth",
+          "frontmatter do agente": "o do repo",
+          "esperado: efforts[papel]": "xhigh",
+          "esperado: models[papel]": "o id passado"
+        },
+        {
+          "ex": "h",
+          "papel": "spec-blind",
+          "frontmatter do agente": "o do repo",
+          "esperado: efforts[papel]": "xhigh",
+          "esperado: models[papel]": "o id passado"
+        },
+        {
+          "ex": "i",
+          "papel": "refute",
+          "frontmatter do agente": "o do repo",
+          "esperado: efforts[papel]": "xhigh",
+          "esperado: models[papel]": "o id passado"
+        },
+        {
+          "ex": "j",
+          "papel": "papel-inexistente",
+          "frontmatter do agente": "—",
+          "esperado: efforts[papel]": "unknown",
+          "esperado: models[papel]": "o id passado"
+        },
+        {
+          "ex": "k",
+          "papel": "agente-x",
+          "frontmatter do agente": "arquivo sem linha `effort:`",
+          "esperado: efforts[papel]": "unknown",
+          "esperado: models[papel]": "o id passado"
+        },
+        {
+          "ex": "l",
+          "papel": "agente-y",
+          "frontmatter do agente": "`effort: max`",
+          "esperado: efforts[papel]": "unknown",
+          "esperado: models[papel]": "o id passado"
+        },
+        {
+          "ex": "m",
+          "papel": "implementer gravado duas vezes, ids diferentes",
+          "frontmatter do agente": "o do repo",
+          "esperado: efforts[papel]": "high",
+          "esperado: models[papel]": "o segundo id"
+        }
+      ]
+    },
+    "AC-5": {
+      "columns": [
+        "estado",
+        "esperado: efforts no JSON"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "estado": "`efforts` = implementer→high, depth→xhigh",
+          "esperado: efforts no JSON": "o mesmo objeto"
+        },
+        {
+          "ex": "b",
+          "estado": "sem `efforts` (item antigo)",
+          "esperado: efforts no JSON": "`{}`"
+        },
+        {
+          "ex": "c",
+          "estado": "`efforts` = null",
+          "esperado: efforts no JSON": "`{}`"
+        },
+        {
+          "ex": "d",
+          "estado": "`efforts` = lista",
+          "esperado: efforts no JSON": "`{}`"
+        }
+      ]
+    },
+    "AC-6": {
+      "columns": [
+        "arquivo",
+        "esperado"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "arquivo": "`.claude/skills/_pipeline/stages/validation-fix.md`",
+          "esperado": "contém `subagent_type: \"implementer-deep\"` e não contém `subagent_type: \"implementer\"`"
+        },
+        {
+          "ex": "b",
+          "arquivo": "`.claude/skills/_pipeline/stages/implementation.md`",
+          "esperado": "contém `(opus, high)` e não contém `xhigh`"
+        },
+        {
+          "ex": "c",
+          "arquivo": "`docs/knowledge/pipeline.md`",
+          "esperado": "contém `implementer-deep`; nenhuma linha reprovada pela regra acima"
+        },
+        {
+          "ex": "d",
+          "arquivo": "linha `implementer em high; implementer-deep em xhigh`",
+          "esperado": "passa"
+        },
+        {
+          "ex": "e",
+          "arquivo": "linha `implementer (Opus, xhigh)`",
+          "esperado": "reprovada"
+        }
+      ]
+    }
+  }
+}
