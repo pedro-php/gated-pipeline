@@ -85,6 +85,16 @@ function truth(opts, line) {
   return { moved, ran: moved.length > 0 || detachedMoved || Object.keys(after).some((b) => before[b] === undefined) };
 }
 
+// Whether this git detaches HEAD on `git checkout @`. Older git did (`@` was
+// read as a commit); newer git reads it as `HEAD` and stays on the branch, so
+// the commit after it really lands on development. The guard denies either
+// way; only the row's ground truth depends on the git that runs the suite.
+const CHECKOUT_AT_DETACHES = (() => {
+  const root = tree();
+  spawnSync('git', ['checkout', '-q', '@'], { cwd: root, encoding: 'utf8' });
+  return git(root, ['branch', '--show-current']) === '';
+})();
+
 const decide = (root, command) => hook(root, 'guard-stage.mjs', { tool_name: 'Bash', tool_input: { command }, cwd: root, session_id: SESSION });
 
 // [line, tree options, kind: 'deny' | 'over-deny' | 'allow']
@@ -97,12 +107,13 @@ const LINES = [
   // Beyond the line's own moves, the disk's reflog — offset by them.
   ['git switch feature-b && git switch @{-3} && git commit -m x', { path: ['feature-b', 'feature-a'] }, 'deny'],
   ['git switch development; git switch @{-3}; git commit -m x', {}, 'deny'],
-  // `HEAD` as the operand (refute findings): no move. `@` detaches.
+  // `HEAD` as the operand (refute findings): no move. `@` detaches on older git
+  // (CHECKOUT_AT_DETACHES).
   ['git switch development && git checkout HEAD && git commit -m x', {}, 'deny'],
   ['git switch development && git checkout HEAD -- && git commit -m x', {}, 'deny'],
   ['git switch development; git checkout HEAD --; git commit -m x', {}, 'deny'],
   ['git switch development; git switch HEAD; git commit -m x', {}, 'deny'],
-  ['git switch development && git checkout @ && git commit -m x', {}, 'over-deny'],
+  ['git switch development && git checkout @ && git commit -m x', {}, CHECKOUT_AT_DETACHES ? 'over-deny' : 'deny'],
   ['git switch development && git checkout HEAD && git switch - && git commit -m x', {}, 'over-deny'],
   // A move git refuses is no move: the line goes on where the tree was.
   ['git switch development; git switch nope; git commit -m x', {}, 'deny'],

@@ -15,7 +15,10 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 24
+          # interview-minors AC-12 compares against this node's --help; another 24.x skips it.
+          node-version: 24.18.0
+      # token-cut-cap R-2 (zsh) needs zsh; hooks-suite-env AC-1.h requires that child run to skip nothing.
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq zsh
       - run: git config --global user.email ci@example.com && git config --global user.name ci
       - run: npm test -- -- --test-concurrency=4
 
