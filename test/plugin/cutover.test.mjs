@@ -1,13 +1,13 @@
 // examples/vendored-cutover/cutover.mjs: what it writes into a project's stryker.config.mjs,
 // and its refusal when the project's vendored pipeline is not the imported one.
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { PLUGIN } from './kit.mjs';
-import { GATED_ENGINE_UNSET, engineDrift, importedFrom, strykerImport } from '../../examples/vendored-cutover/cutover.mjs';
+import { GATED_ENGINE_UNSET, engineDrift, importedFrom, releaseCommit, strykerImport } from '../../examples/vendored-cutover/cutover.mjs';
 
 // A stryker.config.mjs as the cut-over leaves it, next to a stand-in engine.
 function strykerConfig() {
@@ -83,4 +83,31 @@ test('cutover.mjs run as a script on a tree whose engine drifted changes nothing
   assert.equal(r.status, 1);
   assert.match(r.stderr, /^cutover: the vendored pipeline is not the one this plugin imported: 9440fc4fa45e78ac86d83e000c94bc6aaed7e5e4 is not in this repository/);
   assert.equal(git('status', '--porcelain').stdout, '?? .claude/\n');
+});
+
+test('the snippet is pinned to the release commit: the plugin checkout must be at tag v<version>', () => {
+  const plugin = mkdtempSync(join(tmpdir(), 'gp-release-'));
+  const git = (...a) => spawnSync('git', a, { cwd: plugin, encoding: 'utf8' });
+  git('init', '-q');
+  git('config', 'user.email', 't@t');
+  git('config', 'user.name', 't');
+  mkdirSync(join(plugin, '.claude-plugin'));
+  writeFileSync(join(plugin, '.claude-plugin', 'plugin.json'), JSON.stringify({ version: '9.8.7' }));
+  git('add', '-A');
+  git('commit', '-qm', 'one');
+  const one = git('rev-parse', 'HEAD').stdout.trim();
+  assert.throws(() => releaseCommit(plugin), /is not at v9\.8\.7 .*no v9\.8\.7 tag/);
+  assert.equal(releaseCommit(plugin, { allowUntagged: true }), one);
+  git('tag', 'v9.8.7');
+  assert.equal(releaseCommit(plugin), one);
+  writeFileSync(join(plugin, '.claude-plugin', 'plugin.json'), JSON.stringify({ version: '9.8.7', x: 1 }));
+  assert.throws(() => releaseCommit(plugin), /uncommitted changes/);
+  git('commit', '-qam', 'two');
+  assert.throws(() => releaseCommit(plugin), new RegExp(`v9\\.8\\.7 is ${one.slice(0, 7)}`));
+});
+
+test('the settings snippet names the plugin marketplace by github repo; cutover.mjs sets its ref', () => {
+  const snippet = JSON.parse(readFileSync(join(PLUGIN, 'examples', 'vendored-cutover', 'settings.snippet.json'), 'utf8'));
+  const { source } = snippet.extraKnownMarketplaces['pedro-php-gated'];
+  assert.deepEqual({ source: source.source, repo: source.repo }, { source: 'github', repo: 'pedro-php/gated-pipeline' });
 });

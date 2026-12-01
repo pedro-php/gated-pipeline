@@ -27,3 +27,7 @@ rewrite of it. Earlier 0.x releases (the simplified rebuild) are replaced.
 - `merge-approved` re-plans from the merged tree when a branch changes only
   `gated.config.json` (it looked for registry changes under `.claude/hooks/`
   and `packages/` only).
+- `examples/vendored-cutover/`: the cut-over script refuses a vendored engine that
+  drifted from `IMPORTED_FROM`, renames the kept skill and item templates to
+  `gated <tool>`, and makes `stryker.config.mjs` name the fix when
+  `GATED_ENGINE` is unset.

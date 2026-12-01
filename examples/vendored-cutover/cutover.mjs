@@ -3,7 +3,7 @@
 // (CUTOVER.md › "What the /fix changes"). Run from this plugin's checkout, at
 // the tag Acme pins, on an Acme worktree with no pipeline item open:
 //
-//   node examples/vendored-cutover/cutover.mjs <gated-root> [--dry-run]
+//   node examples/vendored-cutover/cutover.mjs <gated-root> [--dry-run] [--allow-untagged]
 //
 // It edits files and removes the vendored engine; it never commits. Every
 // step checks what it expects to find and stops, changing nothing more, when
@@ -61,11 +61,28 @@ export function engineDrift(root, sha) {
   return null;
 }
 
+// The commit the snippet pins: a tag can be moved, a commit cannot. The marketplace
+// `ref` takes a full commit SHA (Claude Code >= 2.1.324). It is the commit of this
+// checkout, which must be the release tag `v<plugin.json version>`; `allowUntagged`
+// (--allow-untagged, for trials on a branch) pins the untagged HEAD instead.
+export function releaseCommit(plugin = PLUGIN, { allowUntagged = false } = {}) {
+  const git = (...a) => spawnSync("git", ["-C", plugin, ...a], { encoding: "utf8" });
+  const head = git("rev-parse", "HEAD").stdout.trim();
+  if (!/^[0-9a-f]{40}$/.test(head)) throw new Error(`${plugin} is not a git checkout`);
+  const version = JSON.parse(readFileSync(join(plugin, ".claude-plugin", "plugin.json"), "utf8")).version;
+  const tag = `v${version}`;
+  const tagged = git("rev-parse", "-q", "--verify", `refs/tags/${tag}^{commit}`).stdout.trim();
+  if (tagged !== head && !allowUntagged) throw new Error(`${plugin} is not at ${tag} (HEAD ${head.slice(0, 7)}${tagged ? `, ${tag} is ${tagged.slice(0, 7)}` : `, no ${tag} tag`}): check out the tag`);
+  if (git("status", "--porcelain", "--untracked-files=no").stdout.trim() && !allowUntagged) throw new Error(`${plugin} has uncommitted changes`);
+  return head;
+}
+
 if (runAsMain(process.argv[1], import.meta.url)) main();
 
 function main() {
   const args = process.argv.slice(2);
   const DRY = args.includes("--dry-run");
+  const ALLOW_UNTAGGED = args.includes("--allow-untagged");
   const root = resolve(args.find((a) => !a.startsWith("--")) ?? "");
   const log = (m) => process.stdout.write(`${DRY ? "[dry] " : ""}${m}\n`);
   function die(m) {
@@ -82,6 +99,13 @@ function main() {
   {
     const drift = engineDrift(root, importedFrom());
     if (drift) die(`the vendored pipeline is not the one this plugin imported: ${drift}. Port the change to the plugin first.`);
+  }
+  // The release this cut-over pins, checked before anything is written.
+  let sha;
+  try {
+    sha = releaseCommit(PLUGIN, { allowUntagged: ALLOW_UNTAGGED || DRY });
+  } catch (e) {
+    die(e.message);
   }
 
   const read = (rel) => readFileSync(join(root, rel), "utf8");
@@ -121,13 +145,14 @@ function main() {
     const snippet = JSON.parse(readFileSync(join(HERE, "settings.snippet.json"), "utf8"));
     if (!settings.hooks) die(`${rel} has no hooks block: already cut over?`);
     delete settings.hooks;
+    for (const m of Object.values(snippet.extraKnownMarketplaces)) m.source.ref = sha;
     settings.extraKnownMarketplaces = { ...(settings.extraKnownMarketplaces ?? {}), ...snippet.extraKnownMarketplaces };
     settings.enabledPlugins = { ...(settings.enabledPlugins ?? {}), ...snippet.enabledPlugins };
     const allow = (settings.permissions?.allow ?? []).filter((r) => !r.startsWith("Bash(node .claude/hooks/") && r !== "Bash(node --test .claude/hooks *)");
     settings.permissions = { ...(settings.permissions ?? {}), allow: [...allow, ...snippet.permissions.allow.filter((r) => !allow.includes(r))] };
     // env (CLAUDE_AUTOCOMPACT_PCT_OVERRIDE) and the other permissions stay.
     write(rel, JSON.stringify(settings, null, 2) + "\n");
-    log(`edited ${rel}: hooks removed, plugin pinned, ${settings.permissions.allow.length} allow rules`);
+    log(`edited ${rel}: hooks removed, plugin pinned to ${sha}, ${settings.permissions.allow.length} allow rules`);
   }
 
   // 3. The six stryker.config.mjs load the engine's options through GATED_ENGINE.

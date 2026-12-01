@@ -46,8 +46,14 @@ are written by hand in the same `/fix`.
 
 ### 2. `.claude/settings.json` (script)
 
-- `extraKnownMarketplaces` + `enabledPlugins` pin the plugin to `v0.3.0`
-  (`examples/vendored-cutover/settings.snippet.json`);
+- `extraKnownMarketplaces` + `enabledPlugins` pin the plugin
+  (`examples/vendored-cutover/settings.snippet.json`) to the **commit** of `v0.3.0`,
+  not the tag: a tag can be moved. The marketplace `source` has no `sha` field,
+  but its `ref` takes a full commit SHA (Claude Code ≥ 2.1.324; marketplace
+  reference, "Fields by type"). The snippet cannot carry the SHA of the commit
+  it is in, so `cutover.mjs` writes it: the HEAD of the checkout it runs from,
+  which must be the tag `v<plugin.json version>` with no uncommitted changes
+  (it refuses otherwise; `--allow-untagged` for trials on a branch);
 - the 17 `Bash(node .claude/hooks/<tool>.mjs *)` rules and
   `Bash(node --test .claude/hooks *)` become one `Bash(gated *)`;
 - the whole `hooks` block is removed (the plugin's `hooks/hooks.json`
@@ -115,11 +121,12 @@ anything that must behave as the engine does (its queue, its state).
 before its `e2e` step (by hand, step 8):
 
 ```yaml
-      # The gated-pipeline engine run.mjs imports (heavy queue, worktree checks), at the pinned tag.
+      # The gated-pipeline engine run.mjs imports (heavy queue, worktree checks), at the pinned
+      # commit of v0.3.0 (the same SHA as .claude/settings.json; `git rev-parse v0.3.0^{commit}`).
       - uses: actions/checkout@v7.0.1
         with:
           repository: pedro-php/gated-pipeline
-          ref: v0.3.0
+          ref: <full SHA of v0.3.0>
           path: .gated-pipeline
       - run: echo "GATED_ENGINE=$GITHUB_WORKSPACE/.gated-pipeline/scripts" >> "$GITHUB_ENV"
 ```
@@ -312,9 +319,9 @@ under `~/.claude/plugins`). A change to it:
    (`npm test`, `claude plugin validate . --strict`) is green;
 2. ships as a **new tag** (`vX.Y.Z`, version in `.claude-plugin/plugin.json`
    and `package.json`, an entry in `CHANGELOG.md`);
-3. reaches Acme by a **pin bump** in Acme: the `ref` in
-   `.claude/settings.json` › `extraKnownMarketplaces` and in the `e2e`
-   checkout of `development.yml`, in one commit, with `gated hook-tests` green
+3. reaches Acme by a **pin bump** in Acme: the `ref` (the new tag's
+   full commit SHA) in `.claude/settings.json` › `extraKnownMarketplaces` and
+   in the `e2e` checkout of `development.yml`, in one commit, with `gated hook-tests` green
    against the new tag;
 4. only while **no pipeline item is open** in any Acme worktree: an item
    records the engine version at `wf start` and `wf stage` refuses when it
