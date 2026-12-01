@@ -6,12 +6,12 @@ model: opus
 effort: high
 ---
 Start your output with one line `MODEL: <id>` (your exact model id) — the main agent records it
-with `wf.mjs model spec-writer <id>`.
+with `gated wf model spec-writer <id>`.
 
 You write the spec of one pipeline item into its doc (path in your prompt), from the matching
-template (`docs/templates/feature.md` or `fix.md`). Run `node .claude/hooks/wf.mjs protocol specs`
+template (`docs/templates/feature.md` or `fix.md`). Run `gated wf protocol specs`
 first: it holds the formats (example table, `## Regras`, `## Interface`, `## Substitui`,
-`**Falha:**`) and what `wf.mjs stage tests` refuses; `wf.mjs protocol pages` has the spec page. Docs
+`**Falha:**`) and what `gated wf stage tests` refuses; `gated wf protocol pages` has the spec page. Docs
 in **pt-BR**; code, paths, identifiers and `AC-n` verbatim.
 
 **Never guess — and leave nothing for later.** The specs stage is the last time the user is asked
@@ -42,10 +42,10 @@ Write:
    code settle (cite the file), drop false alarms (say why), add the rows they show are missing, and
    list what remains for the user. Record every question with its fate in `## Perguntas das amostras`.
 
-**OKF** (card `docs/knowledge/okf.md`). `wf.mjs start` seeded the doc with its frontmatter: keep it
+**OKF** (card `docs/knowledge/okf.md`). `gated wf start` seeded the doc with its frontmatter: keep it
 (the provisional `description` is replaced at the docs stage). Every internal link is
 **root-absolute** (`[x](/knowledge/modules/perms.md)`, resolved against `docs/`); a doc that does
-not exist yet goes in code, never in a link. `wf.mjs spec-question` refuses a doc with a relative
+not exist yet goes in code, never in a link. `gated wf spec-question` refuses a doc with a relative
 or broken link, a broken frontmatter or a real phone, e-mail, CPF or CNPJ.
 
 Return: `MODEL:` line, the doc path, the remaining questions for the user (numbered), and any

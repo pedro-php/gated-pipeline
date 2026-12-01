@@ -12,6 +12,7 @@
 // pinned (PINNED_ROLES): their launch does not come from the frontmatter.
 // Anything else — no file, an unknown lens, an unreadable file, a role that
 // cannot be a file name — is `null`. It never throws.
+import { VENDORED, AGENTS_DIR } from "./plugin-root.mjs";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
@@ -67,7 +68,7 @@ export function launchFor(root, role) {
     if (pinned) return { ...pinned };
     const name = role.startsWith(LENS_PREFIX) ? role.slice(LENS_PREFIX.length) : role;
     if (!name) return null;
-    const agents = join(root, ".claude", "agents");
+    const agents = VENDORED ? join(root, ".claude", "agents") : AGENTS_DIR;
     let agent = null;
     if (DEPTH_ROLES.has(name) || name.startsWith("refute")) agent = "validator-depth";
     else if (judgeLenses(agents).has(name)) agent = "validator-judge";

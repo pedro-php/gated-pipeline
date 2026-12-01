@@ -623,6 +623,24 @@ const slotParent = (root, args, outFile, pidFile) =>
   ].join('\n');
 
 const SIGNAL_COL = 'sinal recebido na fase `outside`';
+// Resolves once `sig` is no longer pending for `pid` (/proc/<pid>/status ShdPnd and SigPnd), or
+// at once where there is no /proc; 5 s at most.
+async function signalTaken(pid, sig) {
+  const { constants } = await import('node:os');
+  const bit = 1n << BigInt(constants.signals[sig] - 1);
+  const end = Date.now() + 5000;
+  while (Date.now() < end) {
+    let status;
+    try {
+      status = readFileSync(`/proc/${pid}/status`, 'utf8');
+    } catch {
+      return;
+    }
+    const pending = [...status.matchAll(/^(?:ShdPnd|SigPnd):\s*([0-9a-f]+)$/gm)].reduce((acc, m) => acc | BigInt(`0x${m[1]}`), 0n);
+    if (!(pending & bit)) return;
+    await new Promise((r) => setTimeout(r, 1));
+  }
+}
 const rows1 = specRows('retire-lane-hooks-red', 'AC-1');
 for (const row of rows1) {
   test(`retire-lane-hooks-red AC-1.${row.ex}: ${String(row[SIGNAL_COL])} → ${String(row['esperado: código de saída'])}`, async () => {
@@ -658,7 +676,20 @@ for (const row of rows1) {
       runner = Number(readFileSync(pidFile, 'utf8'));
       const w = Number(readFileSync(witnessPid, 'utf8'));
       assert.notEqual(read(root, DEMO_SRC), SRC20, 'the patch is on the source while the runner runs');
-      for (const sig of String(row[SIGNAL_COL]).match(/SIG[A-Z]+/g)) process.kill(w, sig);
+      // "e logo depois": the next signal goes once the previous one left the process's pending set
+      // (taken by one of its threads, so libuv has queued it). Two signals sent back to back may be
+      // taken by two threads in either order, and the second would then be handled first.
+      let prev = null;
+      for (const sig of String(row[SIGNAL_COL]).match(/SIG[A-Z]+/g)) {
+        if (prev) await signalTaken(w, prev);
+        try {
+          process.kill(w, sig);
+        } catch (e) {
+          // A later signal may find the witness already gone: the exit code below still answers.
+          if (!prev || e.code !== 'ESRCH') throw e;
+        }
+        prev = sig;
+      }
       await waitForFile(outFile, `the witness ended: ${text}`);
       await parentDone;
       assert.equal(Number(readFileSync(outFile, 'utf8')), Number(row['esperado: código de saída']), text);

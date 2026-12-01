@@ -31,11 +31,11 @@ the round: a header (item, round, tier, scope, changed packages, item tests), th
 `## Diff` (one line per package, `- <pacote>: <arquivo> (<n> linhas)` or `(empty)`) and the last line
 `<!-- end of facts -->`. The diff goes to one file per package, `facts-round-<n>.diff-<pacote>.md`,
 ending with the same marker, with 20 lines of context: rounds 0–1 the whole change against the
-merge-base with `development`, untracked files included; round ≥ 2 the `gate-diff.mjs lines` JSON, a
-blank line, then the `diff --git` blocks of `gate-diff.mjs hunks`. A path's package comes from the
+merge-base with `development`, untracked files included; round ≥ 2 the `gated gate-diff lines` JSON, a
+blank line, then the `diff --git` blocks of `gated gate-diff hunks`. A path's package comes from the
 registry (`packages/<nome>` → `<nome>`), the rest is `.claude`, `docs`, `e2e` or `raiz`; a moved file
 is a removal in the old package and a creation in the new. Each judge reads only the files of its
 packages — a convention, not a lock. Left out: the item doc, `docs/features|fixes|hotfixes/**` and
 `spec-rows/**` (`<omitido: spec>`), `.env*`, an untracked binary or file over 256 KiB; secrets are
 masked (`***`). It is output, not state: ignored by git, outside every photograph, deleted by
-`wf.mjs finish` and `wf.mjs abandon`.
+`gated wf finish` and `gated wf abandon`.

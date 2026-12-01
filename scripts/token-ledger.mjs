@@ -1,4 +1,6 @@
 // Token ledger (item token-ledger): calls, attribution, stages, roles, section, card and CLI.
+import { cli as gcli, cliShort as gcliShort } from "./plugin-root.mjs";
+import { stripAgentPrefix } from './plugin-root.mjs';
 import { accessSync, constants, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, statSync, writeFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { basename, dirname, join, relative, resolve, sep } from 'node:path';
@@ -63,7 +65,7 @@ function collect(dirs) {
 function metaOf(path) {
   try {
     const j = JSON.parse(readFileSync(path.replace(/\.jsonl$/, '.meta.json'), 'utf8'));
-    return { agentType: j?.agentType, description: j?.description };
+    return { agentType: stripAgentPrefix(j?.agentType), description: j?.description };
   } catch {
     return {};
   }
@@ -505,7 +507,7 @@ export function renderCard({ docs = [], outsideDays = [], oldestDay = null, cove
     '---',
     '# Custo em tokens por item, faixa e dia',
     '',
-    'Gerado por `token-ledger.mjs card`; não edite. Fonte: a seção de custo de cada doc de item e os transcritos.',
+    `Gerado por \`${gcliShort("token-ledger")} card\`; não edite. Fonte: a seção de custo de cada doc de item e os transcritos.`,
     '',
     '## Por item',
     '',

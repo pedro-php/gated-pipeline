@@ -1,9 +1,9 @@
 ## Mechanic checklist
 
-What `node .claude/hooks/gate-mechanic.mjs` does. It never opens a round, never moves a stage, never
+What `gated gate-mechanic` does. It never opens a round, never moves a stage, never
 writes pipeline state and never judges.
 
-**Commands, by scope** — per package of the registry (`.claude/hooks/packages.mjs`: the three apps and
+**Commands, by scope** — per package of the registry (`gated.config.json` › `packages`: the three apps and
 every `packages/<nome>/`; `packages/` first, providers before consumers, then `server`, `socket`,
 `frontend`): `lint`, `build`, `test` of each (`typecheck` too for `packages/<nome>`; each script only
 if the package has it; `lint:ci` before `lint`). For `server` lint it runs `npm --prefix server run
@@ -20,7 +20,7 @@ the harness's skip mark (`*.db-spec.ts suites are skipped`) ran no db-spec: `fai
 db-specs → exit <code>`, whatever the exit. Every command runs by argv, never through a shell: `npm` is
 the login shell's, `node` the Node running the mechanic.
 
-- **all** — lint + build every changed package, all unit tests, all hook tests (`node --test
+- **all** — lint + build every changed package, all unit tests, the project's own hook tests if it keeps any (`node --test
   .claude/hooks/*.test.mjs`), then e2e: `node scripts/e2e/run.mjs` (isolated `docker compose` stack +
   Playwright).
 - **specific** (default) — lint + build changed packages only, then only this change's tests (hook

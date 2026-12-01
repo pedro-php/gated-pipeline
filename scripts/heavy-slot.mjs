@@ -54,6 +54,8 @@
 // (tickets.json, HEAVY_TICKET_TTL_MS) and exits HEAVY_PREEMPTED_EXIT (75); the
 // re-run of the same step consumes the ticket and keeps its place.
 
+import { cli as gcli, cliShort as gcliShort } from "./plugin-root.mjs";
+import { namesScript } from "./plugin-root.mjs";
 import { spawn, spawnSync } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import {
@@ -235,7 +237,7 @@ function fsNow(dir) {
 const LOCK_RETRY_MS = 15;
 const KINDS = new Set(["mechanic", "mutate", "run", "e2e"]);
 const USAGE =
-  "usage: node .claude/hooks/heavy-slot.mjs status | config | config-question <key> <value> | wait-mem --step <mechanic|premutate|target|run|e2e> | run -- <cmd> [args…]";
+  `usage: ${gcli("heavy-slot")} status | config | config-question <key> <value> | wait-mem --step <mechanic|premutate|target|run|e2e> | run -- <cmd> [args…]`;
 const NO_SYSTEMD = "heavy: systemd-run --user unavailable — running without memory containment";
 
 // ------------------------------------------------------------------- /proc
@@ -1182,7 +1184,7 @@ function renderStatus(st, warnMs) {
 // ----------------------------------------------------------- heavy running
 
 const HEAVY_SCRIPTS = ["gate-mechanic.mjs", "gate-mutate.mjs"];
-const isHook = (arg, name) => arg === `.claude/hooks/${name}` || arg.endsWith(`/.claude/hooks/${name}`);
+const isHook = (arg, name) => namesScript(arg, name);
 
 // Whether `dir` is the top of a git tree: its `.git` is a directory (a
 // checkout of its own) or a file whose `gitdir:` names a linked worktree's
@@ -2059,7 +2061,7 @@ async function cli(argv) {
     return 0;
   }
   if (sub === "config-question") {
-    if (rest.length !== 2) throw new Error("usage: node .claude/hooks/heavy-slot.mjs config-question <key> <value>");
+    if (rest.length !== 2) throw new Error(`usage: ${gcli("heavy-slot")} config-question <key> <value>`);
     process.stdout.write(JSON.stringify(configQuestion(rest[0], rest[1], {})) + "\n");
     return 0;
   }

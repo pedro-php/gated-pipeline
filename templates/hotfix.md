@@ -6,10 +6,10 @@ timestamp: 2026-11-12T16:31:52Z
 ---
 <!-- Template para docs de /hotfix — faixa leve (incident | small). Corpo ≤ ~15 linhas, sem Mermaid. -->
 <!-- Regras OKF deste doc (docs/knowledge/okf.md):
-     - o frontmatter (type, title, description, timestamp) é gerado por `wf.mjs start` — não o copie do template;
+     - o frontmatter (type, title, description, timestamp) é gerado por `gated wf start` — não o copie do template;
      - `description`: troque o texto provisório por uma frase em pt-BR sobre o que o item entrega, até o estágio docs;
      - links internos raiz-absolutos (`/knowledge/…`), nunca relativos — o `finish` confere;
-     - depois da última edição em docs/ e antes do `finish`: `node scripts/okf-migrate.mjs --stamp` e commit. -->
+     - depois da última edição em docs/ e antes do `finish`: `gated okf-migrate --stamp` e commit. -->
 
 # Hotfix: <name>
 
@@ -52,19 +52,19 @@ lint <…> · build <…> · test <…> · juiz `depth` <sem blocker | blocker c
 <!-- 4ª seção da página de resumo, até 1000 caracteres visíveis (`ACHADOS_TEXT_MAX`), fora dos 2000
      das outras três. A página abre com uma linha gerada dos fatos (rodadas, confirmados, adiados,
      retries); aqui vão os bullets que a explicam: o que o portão achou e o que falta fazer, com
-     ids e paths — nunca dado de cliente. `wf.mjs finish` recusa a seção vazia. -->
+     ids e paths — nunca dado de cliente. `gated wf finish` recusa a seção vazia. -->
 - <achado ou próximo passo>
 
 ## Testes enfraquecidos
 <!-- Obrigatória quando um teste travado foi alterado pelo dono do teste ou o portão apontou
-     enfraquecimento: `wf.mjs finish` recusa a seção vazia nesse caso. Resuma o que mudou em cada
+     enfraquecimento: `gated wf finish` recusa a seção vazia nesse caso. Resuma o que mudou em cada
      arquivo e por quê (até 500 caracteres visíveis na página). Ids e caminhos — nunca trecho de
      teste, de log ou dado de cliente. Sem enfraquecimento: `_(nenhum)_`. -->
 - _(nenhum)_
 
 ## Avisos do teto
 <!-- Obrigatória quando a rodada única do hotfix terminou sem PASS (o teto do hotfix é 1 rodada):
-     `wf.mjs finish` recusa a seção vazia nesse caso. Diga o que ficou aberto e o risco de mergear
+     `gated wf finish` recusa a seção vazia nesse caso. Diga o que ficou aberto e o risco de mergear
      assim (até 500 caracteres visíveis na página). Ids e caminhos — nunca trecho de teste, de log
      ou dado de cliente. Rodada com PASS: `_(nenhum)_`. -->
 - _(nenhum)_
@@ -86,7 +86,7 @@ lint <…> · build <…> · test <…> · juiz `depth` <sem blocker | blocker c
 - <decisão — por quê — consequência>
 
 ## Resumo publicado
-<!-- Hotfix não tem estágio specs nem modo pause: só a página de resumo, e `wf.mjs finish` recusa
+<!-- Hotfix não tem estágio specs nem modo pause: só a página de resumo, e `gated wf finish` recusa
      sem o link. Sem rede/sem tempo: `finish --no-summary "<motivo>"` e o motivo fica no arquivo. -->
 - _(publique a página e cole o link aqui)_
 

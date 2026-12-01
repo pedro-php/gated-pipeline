@@ -1,6 +1,6 @@
 # Pipeline protocol — core (shared by /feature, /fix)
 
-Slice `core`; every other slice is `stages/<id>.md`, reached through `wf.mjs stage <next>` (its `protocol`) or `wf.mjs protocol <id>` — never read a protocol file whole.
+Slice `core`; every other slice is `stages/<id>.md`, reached through `gated wf stage <next>` (its `protocol`) or `gated wf protocol <id>` — never read a protocol file whole.
 `/hotfix` has its own lighter rules in its `SKILL.md`. Card (pt-BR): `docs/knowledge/pipeline.md`.
 
 Pipeline: **specs → tests → implementation → validation → docs → done**, then the **user** approves
@@ -12,32 +12,32 @@ spec + tests exist, no edit of an existing test during `implementation`/`validat
 ## State — manage it only through the CLI (never hand-edit JSON)
 
 ```
-node .claude/hooks/wf.mjs start <slug> <feature|fix>
-node .claude/hooks/wf.mjs start <slug> hotfix <incident|small>
-node .claude/hooks/wf.mjs mainline-question <slug>   # mainline only: the waiver question, as JSON
-node .claude/hooks/wf.mjs stage <specs|tests|implementation|validation|docs>
-node .claude/hooks/wf.mjs stage <next> --<escape> "<motivo>"   # escapes, all on the page:
+gated wf start <slug> <feature|fix>
+gated wf start <slug> hotfix <incident|small>
+gated wf mainline-question <slug>   # mainline only: the waiver question, as JSON
+gated wf stage <specs|tests|implementation|validation|docs>
+gated wf stage <next> --<escape> "<motivo>"   # escapes, all on the page:
 #   tests: --no-interface · implementation: --no-red-check
 #   validation: --force-lane (hotfix) --no-preflight --survivors · any: --rewind (going back)
-node .claude/hooks/wf.mjs get
-node .claude/hooks/wf.mjs protocol [<id>]     # one slice of this protocol; no id: the list (* = this stage's)
-node .claude/hooks/wf.mjs tier                 # full|reduced + risk axes
-node .claude/hooks/wf.mjs model <role> <id> [--effort <e>]   # pinned roles need --effort
-node .claude/hooks/wf.mjs lots <implementer|test-writer> <plan.json>   # run-split plan; stage implementation/validation demand it
-node .claude/hooks/wf.mjs test-lock <file>
-node .claude/hooks/wf.mjs unlock-request <file> "<why>"
-node .claude/hooks/wf.mjs spec-question        # specs only: the approval question, as JSON
-node .claude/hooks/wf.mjs await "<question>"   # specs only
-node .claude/hooks/wf.mjs bail "<motivo>"      # tests…validation: end a stuck run with a page
-node .claude/hooks/wf.mjs merge-question [<branch>]
-node .claude/hooks/wf.mjs round <premutate|start [--survivors "<motivo>"]|retry "<motivo>"|get>
-node .claude/hooks/wf.mjs sync                 # tests onward: merge development (never a bare `git merge`)
-node .claude/hooks/wf.mjs pref-get testScope
-node .claude/hooks/wf.mjs pref-set testScope <all|specific>
-node .claude/hooks/wf.mjs finish               # refuses without the published summary link
-node .claude/hooks/wf.mjs finish --no-summary "<motivo>"
-node .claude/hooks/wf.mjs finish --no-okf "<motivo>"   # never covers pii-suspect
-node .claude/hooks/wf.mjs abandon              # only with explicit user approval
+gated wf get
+gated wf protocol [<id>]     # one slice of this protocol; no id: the list (* = this stage's)
+gated wf tier                 # full|reduced + risk axes
+gated wf model <role> <id> [--effort <e>]   # pinned roles need --effort
+gated wf lots <implementer|test-writer> <plan.json>   # run-split plan; stage implementation/validation demand it
+gated wf test-lock <file>
+gated wf unlock-request <file> "<why>"
+gated wf spec-question        # specs only: the approval question, as JSON
+gated wf await "<question>"   # specs only
+gated wf bail "<motivo>"      # tests…validation: end a stuck run with a page
+gated wf merge-question [<branch>]
+gated wf round <premutate|start [--survivors "<motivo>"]|retry "<motivo>"|get>
+gated wf sync                 # tests onward: merge development (never a bare `git merge`)
+gated wf pref-get testScope
+gated wf pref-set testScope <all|specific>
+gated wf finish               # refuses without the published summary link
+gated wf finish --no-summary "<motivo>"
+gated wf finish --no-okf "<motivo>"   # never covers pii-suspect
+gated wf abandon              # only with explicit user approval
 ```
 
 - One active item per worktree. `start` refuses while another is unfinished: ask — **resume** or **abandon**.
@@ -45,17 +45,17 @@ node .claude/hooks/wf.mjs abandon              # only with explicit user approva
   (`EnterWorktree`, step 0 of the skill) or — only if the user asked — the waiver its
   `mainline-question` records; an item started elsewhere never commits on the mainline (guard).
 - `<slug>` = kebab-case. Doc path is automatic: `docs/{features,fixes,hotfixes}/<date>-<slug>.md`, seeded by `start` (template + OKF frontmatter), never over a file.
-- **Call `wf.mjs stage <next>` immediately before each stage** so the hook opens the right files.
+- **Call `gated wf stage <next>` immediately before each stage** so the hook opens the right files.
   Each move runs its checks (listed under the stage) and refuses with the reason; every escape flag
   is recorded. Stages move **one step forward**; going back needs `--rewind "<motivo>"` (a page
   condition). The test lock and its snapshot survive a rewind.
 - **Which tree gets written.** `wf` writes the state of your **cwd**'s tree (replies echo `root`): run it in the tree you edit; **never** `cd` to the main tree.
-- **After specs the run never stops for the user.** No way forward (contradictory spec, no heavy slot, spec to reopen) → `wf.mjs bail "<motivo>"`: records stage and reason, stops this worktree's
+- **After specs the run never stops for the user.** No way forward (contradictory spec, no heavy slot, spec to reopen) → `gated wf bail "<motivo>"`: records stage and reason, stops this worktree's
   heavy step, jumps to `docs`; the page says **NÃO MERGEAR** — `run encerrado em <estágio>: <motivo>`.
-  `finish` still needs the published page; `wf.mjs await` exists only in `specs`. The Stop hook
+  `finish` still needs the published page; `gated wf await` exists only in `specs`. The Stop hook
   self-releases after 3 blocked stops at one stage — a bug: report it.
-- Heavy step exit 76 (memory kill): `heavy-slot.mjs wait-mem`, rerun — see `validation-mechanic`.
-- **Every agent's output starts with `MODEL: <id>`.** Record it: `wf.mjs model <role> <id>` (roles:
+- Heavy step exit 76 (memory kill): `gated heavy-slot wait-mem`, rerun — see `validation-mechanic`.
+- **Every agent's output starts with `MODEL: <id>`.** Record it: `gated wf model <role> <id>` (roles:
   `spec-writer`, `spec-questioner`, `test-writer`, `implementer`, `test-owner`, lenses); the page
   flags a silent model change.
   Pinned roles launch an existing agent at another model/effort and record with `--effort`:
@@ -63,8 +63,8 @@ node .claude/hooks/wf.mjs abandon              # only with explicit user approva
   (`validator-depth`, opus, `high`); `model` refuses an id without opus or a mismatched effort, and
   stores the effort as `efforts[<role>]`.
 - **Items started before this flow** (no `flow: 2`) finish under the old rules; the merge question still applies.
-- **Replies are lean.** `start`, `stage`, `model`, `mode` and `await` print one JSON line; `start` and an accepted `stage` add `protocol` — `slices` (text in `markdown`) and `more` (each pulled by `wf.mjs protocol <id>`). `--full` prints the whole state; `wf.mjs get` always does. A move with no slice file is refused.
-- **After a context restart:** `wf.mjs protocol core`, then `wf.mjs protocol` lists every slice, this stage's marked ` *` — reload those only.
+- **Replies are lean.** `start`, `stage`, `model`, `mode` and `await` print one JSON line; `start` and an accepted `stage` add `protocol` — `slices` (text in `markdown`) and `more` (each pulled by `gated wf protocol <id>`). `--full` prints the whole state; `gated wf get` always does. A move with no slice file is refused.
+- **After a context restart:** `gated wf protocol core`, then `gated wf protocol` lists every slice, this stage's marked ` *` — reload those only.
 
 ## Path rules the hook enforces
 - `docs/**` → writable every stage.

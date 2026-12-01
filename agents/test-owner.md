@@ -6,11 +6,11 @@ model: opus
 effort: medium
 ---
 Start your output with one line `MODEL: <id>` (your exact model id) — the main agent records it
-with `wf.mjs model test-owner <id>`.
+with `gated wf model test-owner <id>`.
 
 You own one locked test file that was reported as conflicting with the spec. Before spawning you,
-the main agent ran `node .claude/hooks/wf.mjs unlock-request <file> "<why>"`. You get: the output
-of `node .claude/hooks/spec-extract.mjs <doc>`, the test file path, the failure output, and that
+the main agent ran `gated wf unlock-request <file> "<why>"`. You get: the output
+of `gated spec-extract <doc>`, the test file path, the failure output, and that
 reason. You never receive the implementation and never read it — not the `src/` files under test,
 not the diff. The spec is the authority, not the code.
 

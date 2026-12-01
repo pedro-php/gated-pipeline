@@ -1,24 +1,24 @@
-**implementation** — done by the `implementer` subagent (sonnet, medium), never by you. Its brief is the spec extract, the test paths and the conventions files (`docs/knowledge/conventions.md` + the package file) — **nothing about what happens after it hands back**. It ships documented API surfaces (REST → Swagger `@Api*`; socket event → entry in `docs/knowledge/contracts/socket-events/`), DB access only in `*.repository.ts`, and the spec's `**Log:**` points (`debug`; `event`, `contaId`, `conversationId`, `decision`, `reason` — ids only).
+**implementation** — done by the `gated-pipeline:implementer` subagent (sonnet, medium), never by you. Its brief is the spec extract, the test paths and the conventions files (`docs/knowledge/conventions.md` + the package file) — **nothing about what happens after it hands back**. It ships documented API surfaces (REST → Swagger `@Api*`; socket event → entry in `docs/knowledge/contracts/socket-events/`), DB access only in `*.repository.ts`, and the spec's `**Log:**` points (`debug`; `event`, `contaId`, `conversationId`, `decision`, `reason` — ids only).
 - **Split into runs** exactly as in the `tests` slice (≤ 6 runs, each `AC-n` in one run, each `R-n` in
   at least one, `parallel` or `after:<id>`, flag of an empty list left out, a run in sequence gets the
-  report of the run before, `TEST_TAG=<run id>-<n>` per launch), each brief's slice is `spec-extract.mjs <doc> --ac … --rules …`, recorded with `node
-  .claude/hooks/wf.mjs lots implementer <plan.json>` (`stage validation` refuses without it) and `wf.mjs
+  report of the run before, `TEST_TAG=<run id>-<n>` per launch), each brief's slice is `gated spec-extract <doc> --ac … --rules …`, recorded with `gated
+  wf lots implementer <plan.json>` (`stage validation` refuses without it) and `wf.mjs
   model implementer <id>` per run, the parallel runs spawned in one message.
-- **A test that conflicts with the spec** → `wf.mjs unlock-request <file> "<why>"`, then spawn the `test-owner` agent (opus, fresh context: spec extract, test, failure, reason — never the implementation). Its edit is allowed at once and recorded (`via: "test-owner"`); the page says `teste alterado pelo dono do teste: <arquivo>` and any weakening is summarized in `## Testes enfraquecidos`.
-- **An example row that is wrong** → the run continues: add `` - `AC-n.x` — <motivo> `` under `## Linhas contestadas`, run `node .claude/hooks/spec-rows.mjs gen` (`specRows` then skips that row). The page carries `linha de exemplo contestada: AC-n.x — <motivo>` — never a plain MERGE. Never edit the table.
+- **A test that conflicts with the spec** → `gated wf unlock-request <file> "<why>"`, then spawn the `gated-pipeline:test-owner` agent (opus, fresh context: spec extract, test, failure, reason — never the implementation). Its edit is allowed at once and recorded (`via: "test-owner"`); the page says `teste alterado pelo dono do teste: <arquivo>` and any weakening is summarized in `## Testes enfraquecidos`.
+- **An example row that is wrong** → the run continues: add `` - `AC-n.x` — <motivo> `` under `## Linhas contestadas`, run `gated spec-rows gen` (`specRows` then skips that row). The page carries `linha de exemplo contestada: AC-n.x — <motivo>` — never a plain MERGE. Never edit the table.
 
 **Leaving implementation** — `stage validation` needs the `preflight` judge and `round premutate` on this tree ([`gate.md`](../gate.md) › "Before round 1").
 
 ## Before round 1 — preflight and premutate
 
-Round 1 should **verify**, not discover. Before `wf.mjs stage validation` (feature/fix):
+Round 1 should **verify**, not discover. Before `gated wf stage validation` (feature/fix):
 
 1. **Preflight** — spawn **one** `validator-judge` with `LENS: preflight` (`model: "sonnet"`): the
    routed lenses combined, the spec extract, the diff. It does not vote; what it reproduces goes to
-   the `implementer` agent (as in step 5), outside any counted round. Record it: `wf.mjs model preflight <id>`. `stage validation`
+   the `gated-pipeline:implementer` agent (as in step 5), outside any counted round. Record it: `gated wf model preflight <id>`. `stage validation`
    refuses without it; skip on purpose with `--no-preflight "<motivo>"` (a page condition).
-2. **Premutate** — `node .claude/hooks/wf.mjs round premutate` runs
-   `node .claude/hooks/gate-mutate.mjs --pending` (the fix window on the working tree, no drift
+2. **Premutate** — `gated wf round premutate` runs
+   `gated gate-mutate --pending` (the fix window on the working tree, no drift
    guard) and records `{ round, tree, exit, rewinds, result }`. Only the window's **first** premutate
    mutates it whole (`fullRun: { reason }`); later ones are **incremental**: Stryker gets the lines
    changed since the record's tree, the previous survivors and the touched dead mutants (with up to 8

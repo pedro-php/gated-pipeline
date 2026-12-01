@@ -28,7 +28,8 @@ const LOT_ID = /^[A-Za-z0-9-]{1,16}$/;
 const AC_ID = /^AC-\d+$/;
 const RULE_ID = /^R-\d+$/;
 const FIELDS = ["id", "acs", "rules", "packages", "mode"];
-const HOOK_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
+import { engineProject } from "./plugin-root.mjs";
+const HOOK_ROOT = engineProject();
 
 const isRecord = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
 const shown = (v) => {

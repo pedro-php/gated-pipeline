@@ -1,14 +1,15 @@
 ---
 name: hotfix
-description: Light lane for a change describable in one sentence — an incident (something broken now) or a small change. No specs stage: regression test + minimal fix, one parallel gate round, short changelog doc. Invoke with /hotfix <what is broken>.
+description: Light lane for a change describable in one sentence — an incident (something broken now) or a small change. No specs stage: regression test + minimal fix, one parallel gate round, short changelog doc. Invoke with /gated-pipeline:hotfix <what is broken>.
 disable-model-invocation: true
+allowed-tools: Bash(gated *)
 argument-hint: "[what is broken]"
 ---
 # /hotfix — light lane (incident or small change)
 
-Mostly self-contained: beyond the slices the `wf.mjs start` / `wf.mjs stage` replies carry
+Mostly self-contained: beyond the slices the `gated wf start` / `gated wf stage` replies carry
 (`protocol.markdown`), read only the protocol slices named below — this lane's gate is
-`wf.mjs protocol hotfix-gate`. Speed comes from staying small — every rule below
+`gated wf protocol hotfix-gate`. Speed comes from staying small — every rule below
 trades review depth for wall-clock, which is only safe on a small diff that touches no risk path.
 The lane has **no specs stage**: no spec page, no example tables, no approval question — it starts
 at `tests`.
@@ -20,19 +21,19 @@ follow-up `/fix`; `small` fixes them in the same round.
 
 ## Fit check — enforced
 The lane carries no schema/migration, perms, money, socket, ingestion, concurrency, pipeline or native
-change (the axes of `.claude/hooks/risk-paths.mjs`, slice `validation` › "Tier"). `wf.mjs stage validation`
+change (the axes of `risk-paths.mjs` and `gated.config.json`, slice `validation` › "Tier"). `gated wf stage validation`
 **refuses** a hotfix whose diff touches a risk path. Move the work to `/fix`, or — only when the
-user says so — `wf.mjs stage validation --force-lane "<motivo>"` (recorded, shown on the page).
+user says so — `gated wf stage validation --force-lane "<motivo>"` (recorded, shown on the page).
 
 ## Run — straight through, never stopping for the user
-0. **Branch first.** `wf.mjs start` refuses on `development`/`main` and on a detached HEAD, whatever
+0. **Branch first.** `gated wf start` refuses on `development`/`main` and on a detached HEAD, whatever
    the kind. Already in an item worktree → step 1. Otherwise, unless the user asked to work on the
    mainline, do not ask anything: `EnterWorktree` (name = the slug), then
    `git merge --ff-only development` in it (its base may lag), then start there. Only when the user
    asked for the mainline: ask, with `AskUserQuestion`, exactly the `question` and labels
-   `node .claude/hooks/wf.mjs mainline-question <slug>` prints — its approve records a waiver for
+   `gated wf mainline-question <slug>` prints — its approve records a waiver for
    this session and this slug, which `start` consumes; the reject → the worktree way.
-1. `node .claude/hooks/wf.mjs start <kebab-slug> hotfix <incident|small>` — lands at stage `tests`;
+1. `gated wf start <kebab-slug> hotfix <incident|small>` — lands at stage `tests`;
    the reply carries the doc path.
 2. Doc seeded by `start` from `docs/templates/hotfix.md`, OKF frontmatter included: fill **O que
    quebrou** now, the rest at the end. Never guess
@@ -42,16 +43,16 @@ user says so — `wf.mjs stage validation --force-lane "<motivo>"` (recorded, sh
 3. **tests** — one regression test reproducing the break (`*.spec.ts` / `*.test.tsx`). Run it,
    see it **RED** for the right reason (an assertion, not an import error). Skip only if truly
    impractical — reason goes in the doc.
-4. `wf.mjs stage implementation` — minimal change. Read only the section of
+4. `gated wf stage implementation` — minimal change. Read only the section of
    `docs/knowledge/conventions.md` / `conventions-<package>.md` you touch. Lint/type-clean first
    time. No refactor, no neighbour cleanup, no scope creep. Existing tests are locked from here
-   (hook); a conflicting test → `wf.mjs unlock-request <file> "<why>"`, then the `test-owner` edits it
+   (hook); a conflicting test → `gated wf unlock-request <file> "<why>"`, then the `test-owner` edits it
    (recorded, shown on the page). Regression test
    RED before + GREEN after **is** the backwards proof.
-5. `wf.mjs stage validation` — **one round**. In the **same message**:
+5. `gated wf stage validation` — **one round**. In the **same message**:
    - spawn one `validator-depth` (opus) with: `LENS: depth`,
      `MODE: hotfix — no FACTS (checks running concurrently)`, `KIND: <incident|small>`, doc path,
-     changed files, test path. Record its first line with `wf.mjs model depth <id>`.
+     changed files, test path. Record its first line with `gated wf model depth <id>`.
    - run the checks **yourself**, changed packages only, each once:
      - lint: `npm --prefix server run lint:ci` (never plain `lint` — it is `--fix`) ·
        `npm --prefix socket run lint` · `npm --prefix frontend run lint` ·
@@ -70,21 +71,21 @@ user says so — `wf.mjs stage validation --force-lane "<motivo>"` (recorded, sh
    suggested `/fix <slug>`. **minor** → **Adiado**. Still red after that one fix pass → write it in
    the doc, verdict **ROUND CAP REACHED**, and explain it under `## Avisos do teto` (`finish` refuses
    that section empty).
-6. `wf.mjs stage docs` — it regenerates and stamps the bundle (`okfStamp`). Finish the template:
+6. `gated wf stage docs` — it regenerates and stamps the bundle (`okfStamp`). Finish the template:
    body ≤ ~15 lines, no Mermaid, no knowledge-card edits (a card that is now wrong = one line in
    **Adiado**). Replace the provisional `description` with one pt-BR sentence; after the last edit
-   in `docs/`, `node scripts/okf-migrate.mjs --stamp` and commit — `finish` checks the full OKF
+   in `docs/`, `gated okf-migrate --stamp` and commit — `finish` checks the full OKF
    bundle (escape `finish --no-okf "<motivo>"`, never over `pii-suspect`). Write the one-line prose sections
    (`Em resumo` — one paragraph, ≤ 600 characters —, `O que mudou`, `Pré-mortem`, `Reversão` with `**Sinal:**`, …; `## Testes enfraquecidos` when a test was unlocked or weakened), generate the **summary page** with
-   `node .claude/hooks/summary-page.mjs --out <scratchpad>/resumo.html` (contract in
+   `gated summary-page --out <scratchpad>/resumo.html` (contract in
    slice `pages`), publish it and paste the link under
-   `## Resumo publicado`. Then `wf.mjs finish`. Incident still hot and the page can wait?
-   `wf.mjs finish --no-summary "<motivo>"`, and the follow-up `/fix` publishes it.
-7. **Merge question.** After `finish`, run `wf.mjs merge-question` and ask the user with
+   `## Resumo publicado`. Then `gated wf finish`. Incident still hot and the page can wait?
+   `gated wf finish --no-summary "<motivo>"`, and the follow-up `/fix` publishes it.
+7. **Merge question.** After `finish`, run `gated wf merge-question` and ask the user with
    `AskUserQuestion` — exactly the printed `question` and labels — next to the page link
    (slice `merge`, "Merge — only the user approves"). Never merge without the recorded answer,
    never push.
 
-No way forward (blocked, needs a decision nobody can take mid-run)? `wf.mjs bail "<motivo>"`: it
-jumps to `docs`, and the page says NÃO MERGEAR with the reason. There is no `wf.mjs await` in this
+No way forward (blocked, needs a decision nobody can take mid-run)? `gated wf bail "<motivo>"`: it
+jumps to `docs`, and the page says NÃO MERGEAR with the reason. There is no `gated wf await` in this
 lane.

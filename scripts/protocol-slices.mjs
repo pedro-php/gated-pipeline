@@ -12,6 +12,7 @@
 
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import { VENDORED, PLUGIN_ROOT } from "./plugin-root.mjs";
 
 // In the order of the spec's map (AC-2): the core, the cross-stage rules,
 // then the stages from specs to the merge, the gate's slices in between.
@@ -41,7 +42,10 @@ export const SLICE_IDS = Object.freeze([
 // The most bytes a slice may hold (R-2): what one read costs an agent.
 export const PROTOCOL_SLICE_MAX = 8192;
 
-const PROTOCOL_DIR = join(".claude", "skills", "_pipeline");
+// A vendored copy reads the protocol the project holds; the plugin reads its
+// own (protocol/ next to scripts/), whatever project it serves.
+const PROTOCOL_DIR = VENDORED ? join(".claude", "skills", "_pipeline") : "protocol";
+const base = (root) => (VENDORED ? root : PLUGIN_ROOT);
 
 // The file of slice `id`, relative to the repository root.
 function sliceRel(id) {
@@ -55,7 +59,7 @@ export function sliceText(root, id) {
   const rel = sliceRel(id);
   let text;
   try {
-    text = readFileSync(join(root, rel), "utf8");
+    text = readFileSync(join(base(root), rel), "utf8");
   } catch (e) {
     if (e?.code === "ENOENT") throw new Error(`slice file missing: ${rel}`);
     throw new Error(`slice file unreadable: ${rel} (${e?.code ?? e?.message ?? e})`);
@@ -73,7 +77,7 @@ export function protocolText(root) {
 // hook fixtures have none: there `wf` replies without a `protocol` key. Where
 // it exists, every slice a move names must read, or the move is refused.
 export function protocolPresent(root) {
-  return existsSync(join(root, PROTOCOL_DIR));
+  return existsSync(join(base(root), PROTOCOL_DIR));
 }
 
 // What the gate pulls after `validation` (feature/fix), by `wf.mjs protocol <id>`.

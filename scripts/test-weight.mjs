@@ -31,6 +31,7 @@
 // apply to it, by the literal fixtures it reaches and by the mock surface of
 // the file where it runs.
 
+import { cli as gcli, cliShort as gcliShort } from "./plugin-root.mjs";
 import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { posix, resolve } from "node:path";
@@ -1734,7 +1735,7 @@ export function substituiProblems(doc) {
 
 // ------------------------------------------------------------------------ CLI
 
-const USAGE = "uso: node .claude/hooks/test-weight.mjs check|measure [--root <dir>] [--base <ref>]";
+const USAGE = `uso: ${gcli("test-weight")} check|measure [--root <dir>] [--base <ref>]`;
 
 function git(root, args) {
   const r = spawnSync("git", args, { cwd: root, encoding: "utf8", maxBuffer: 256 * 1024 * 1024 });

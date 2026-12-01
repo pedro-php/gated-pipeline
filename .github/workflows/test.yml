@@ -1,0 +1,35 @@
+name: test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  unit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          # interview-minors AC-12 compares against this node's --help; another 24.x skips it.
+          node-version: 24.18.0
+      # token-cut-cap R-2 (zsh) needs zsh; hooks-suite-env AC-1.h requires that child run to skip nothing.
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq zsh
+      - run: git config --global user.email ci@example.com && git config --global user.name ci
+      - run: npm test -- -- --test-concurrency=4
+
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm install --global @anthropic-ai/claude-code
+      - run: claude plugin validate . --strict
+      # The shipped text names the pipeline's tools as `gated <tool>`, never a vendored path.
+      - run: "! grep -rn 'node .claude/hooks' agents skills protocol templates"

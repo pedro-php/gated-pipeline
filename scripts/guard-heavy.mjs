@@ -1,4 +1,6 @@
 #!/usr/bin/env node
+import { cli as gcli, cliShort as gcliShort } from "./plugin-root.mjs";
+import { bareAgent } from "./plugin-root.mjs";
 // guard-heavy — PreToolUse(Bash) rail (fix heavy-step-queue). Inside
 // .claude/worktrees/<name>/, the MAIN agent may not start a raw test runner
 // (`npm test*`, `npm run test*`, `npx jest|vitest|stryker|playwright`): it
@@ -71,16 +73,16 @@ export function denyReason(command) {
     if (run && (ciExported || CI_WORD.test(` ${run[1]}`))) {
       return (
         `Setting CI on the e2e stack skips the heavy-step queue. Run it as \`node scripts/e2e/run.mjs\` ` +
-        "(without CI): the e2e stack enters the queue as kind e2e. Check the queue with `node .claude/hooks/heavy-slot.mjs status`."
+        `(without CI): the e2e stack enters the queue as kind e2e. Check the queue with \`${gcli("heavy-slot")} status\`.`
       );
     }
     if (CI_EXPORT.test(seg)) ciExported = true;
     const bare = seg.replace(ASSIGN, "");
     const npx = bare.match(NPX);
     let use = null;
-    if (npx?.[1] === "stryker") use = "node .claude/hooks/wf.mjs round premutate";
+    if (npx?.[1] === "stryker") use = `${gcli("wf")} round premutate`;
     else if (npx?.[1] === "playwright") use = "node scripts/e2e/run.mjs";
-    else if (npx || NPM_TEST.test(bare)) use = `node .claude/hooks/heavy-slot.mjs run -- ${bare}`;
+    else if (npx || NPM_TEST.test(bare)) use = `${gcli("heavy-slot")} run -- ${bare}`;
     if (!use) continue;
     // Only the test segment is suggested: a `cd dir &&` or VAR=value prefix of
     // the original line is NOT carried over, so say so instead of implying it.
@@ -91,7 +93,7 @@ export function denyReason(command) {
     return (
       `\`${seg}\` would run a test suite outside the heavy-step queue (at most 2 heavy steps per machine, ` +
       `memory-contained). Run it as \`${use}\`${moved}. ` +
-      "Check the queue with `node .claude/hooks/heavy-slot.mjs status`; never kill a step waiting in it."
+      `Check the queue with \`${gcli("heavy-slot")} status\`; never kill a step waiting in it.`
     );
   }
   return null;
@@ -102,7 +104,7 @@ function main() {
     const input = readHookInput();
     const command = input?.tool_input?.command;
     const inWorktree = typeof input?.cwd === "string" && WORKTREE.test(input.cwd);
-    if (input?.tool_name === "Bash" && (!input.agent_id || input.agent_type === "pipeline-stage") && inWorktree && typeof command === "string") {
+    if (input?.tool_name === "Bash" && (!input.agent_id || bareAgent(input.agent_type) === "pipeline-stage") && inWorktree && typeof command === "string") {
       const reason = denyReason(command);
       if (reason) {
         process.stdout.write(

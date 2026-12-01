@@ -268,7 +268,18 @@ export const iso = (d) => new Date(d).toISOString().replace(/\.\d{3}Z$/, 'Z');
 
 // ------------------------------------------------------------------ git
 
-const GIT_ENV = { GIT_CONFIG_GLOBAL: '/dev/null', GIT_CONFIG_SYSTEM: '/dev/null' };
+// No auto maintenance/gc: git ≥ 2.47 detaches `maintenance run --auto` after a
+// commit, and a background process writing .git/objects races a copy of the
+// fixture (okf-pipeline2-stamp R-2 copies it with cpSync).
+const GIT_ENV = {
+  GIT_CONFIG_GLOBAL: '/dev/null',
+  GIT_CONFIG_SYSTEM: '/dev/null',
+  GIT_CONFIG_COUNT: '2',
+  GIT_CONFIG_KEY_0: 'maintenance.auto',
+  GIT_CONFIG_VALUE_0: 'false',
+  GIT_CONFIG_KEY_1: 'gc.auto',
+  GIT_CONFIG_VALUE_1: '0',
+};
 
 export function git(dir, args, env = {}) {
   const r = spawnSync('git', args, { cwd: dir, encoding: 'utf8', env: { ...process.env, ...GIT_ENV, ...env } });

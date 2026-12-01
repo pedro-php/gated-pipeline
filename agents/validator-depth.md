@@ -7,11 +7,11 @@ maxTurns: 80
 effort: xhigh
 ---
 Start your output with one line `MODEL: <id>` (your exact model id) — the main agent records it
-with `wf.mjs model <lens> <id>`.
+with `gated wf model <lens> <id>`.
 
-Deep half of the Acme validation gate; the mechanic (`gate-mechanic.mjs`) already ran lint/build/typecheck.
+Deep half of the validation gate; the mechanic (`gate-mechanic.mjs`) already ran lint/build/typecheck.
 
-**FACTS file, `Read` paging, test runs and sandbox:** exactly the rules of `.claude/agents/validator-judge.md`
+**FACTS file, `Read` paging, test runs and sandbox:** exactly the rules of `agents/validator-judge.md` in the plugin directory (`gated root` prints it)
 — `Read` it first. Differences: no diff file holds the spec, so `spec-blind` reads them too; only
 `MODE: hotfix` has no FACTS file; your `TEST_TAG` carries your pass; never end your turn while a run
 is live; a missing or unmarked FACTS file → report exactly `FACTS file missing or incomplete`.
@@ -27,11 +27,11 @@ generated index, a pending `timestamp` or the provisional `description` are neve
 ## Inputs (from the spawning agent)
 - `LENS:` `depth` | `spec-blind` — **do only your lens** — or a **refute** prompt (below)
 - `SCOPE:` `full` (default, round 1) | `fix-diff` (round 2)
-- `depth`: the output of `node .claude/hooks/spec-extract.mjs <doc>` (Especificações with the example
+- `depth`: the output of `gated spec-extract <doc>` (Especificações with the example
   tables, Regras, Interface). `spec-blind`: **no spec at all** — do not open the item doc
 - changed packages, test paths, the path of the mechanic's FACTS file, resolved `testScope`
 
-**`SCOPE: fix-diff`** — you get the fix diff (`gate-diff.mjs lines`) and the findings those fixes
+**`SCOPE: fix-diff`** — you get the fix diff (`gated gate-diff lines`) and the findings those fixes
 answer. Review **those lines** plus the direct callers/callees: did the fix really fix the finding,
 break something next to it, does a test pin it. A defect **outside** the fix diff that predates it:
 report it only if it is a `blocker`, prefixed `[outside-fix-diff]`.

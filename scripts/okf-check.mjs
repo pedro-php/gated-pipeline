@@ -36,6 +36,7 @@
 // scripts/okf-migrate.mjs, so the migration and the validator read markdown,
 // links, paths, personal data and the base with one ruler.
 
+import { engineScript, okfEnabled, okfMigrateScript } from "./plugin-root.mjs";
 import { spawnSync } from "node:child_process";
 import { lstatSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, posix, resolve } from "node:path";
@@ -1184,6 +1185,7 @@ export function checkBundle(root, opts = {}) {
 
 // Whether `<repo>/docs/index.md` is a file: the repository has a bundle.
 function hasBundle(repo) {
+  if (!okfEnabled(repo)) return false;
   try {
     return statSync(join(repo, "docs", "index.md")).isFile();
   } catch {
@@ -1228,13 +1230,13 @@ export function okfStatus(repoRoot, opts = {}) {
     if (!hasBundle(repo)) return { skipped: "docs/index.md ausente", ok: true, problems: [] };
     const problems = [];
     const failures = [];
-    const check = runScript(repo, [".claude/hooks/okf-check.mjs", "--root", "docs", ...(mode === "structure" ? ["--structure"] : [])]);
+    const check = runScript(repo, [engineScript(repo, "okf-check"), "--root", "docs", ...(mode === "structure" ? ["--structure"] : [])]);
     const errors = check.json?.errors;
     if ((check.code === 0 || check.code === 1) && Array.isArray(errors) && errors.every((e) => e && isText(e.file) && isText(e.rule) && (e.detail === undefined || isText(e.detail)))) {
       for (const e of errors) problems.push(`${e.file} ${e.rule}${e.detail ? ` ${e.detail}` : ""}`);
     } else failures.push(`okf-check exit ${check.code}`);
     if (mode !== "structure") {
-      const migrate = runScript(repo, ["scripts/okf-migrate.mjs", "--root", "docs", "--check", "--stamp"]);
+      const migrate = runScript(repo, [okfMigrateScript(repo), "--root", "docs", "--check", "--stamp"]);
       const files = migrate.json?.files;
       if ((migrate.code === 0 || migrate.code === 1) && Array.isArray(files) && files.every(isText)) {
         for (const f of [...files].sort(byteCompare)) problems.push(`${f} a regenerar`);

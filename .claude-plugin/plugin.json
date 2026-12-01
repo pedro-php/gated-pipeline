@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
+  "name": "gated-pipeline",
+  "displayName": "Gated pipeline",
+  "version": "0.3.0",
+  "description": "specs → tests → implementation → validation → docs, with hook-enforced stage gates, a test lock, mutation proof, judge lenses and human approval of the spec and of the merge.",
+  "author": {
+    "name": "pedro-php"
+  },
+  "repository": "https://github.com/pedro-php/gated-pipeline",
+  "license": "Apache-2.0",
+  "keywords": [
+    "tdd",
+    "mutation-testing",
+    "quality-gate",
+    "spec-driven",
+    "stryker"
+  ],
+  "engines": {
+    "claude-code": ">=2.1.323"
+  }
+}

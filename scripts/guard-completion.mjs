@@ -13,6 +13,7 @@
 // Every release ends the hook with `await exitAfterFlush(0)`: exit 0, and
 // nothing after it runs.
 
+import { cli as gcli, cliShort as gcliShort } from "./plugin-root.mjs";
 import { readHookInput, findRoot, ownRoot, readState, writeState, isLive, isLegacy, stamp } from "./state.mjs";
 import { exitAfterFlush } from "./exit-after-flush.mjs";
 
@@ -125,13 +126,13 @@ if (rounds[state.stage] > MAX_STOP_ROUNDS) await exitAfterFlush(0);
 // docs — there the way out is the page and `finish`.
 const inDocs = state.stage === "docs";
 const next = inDocs
-  ? "Docs is the last stage: publish the summary page, paste its link under '## Resumo publicado' in the item doc, then complete the item with `node .claude/hooks/wf.mjs finish` — that is the only way to reach 'done'."
-  : "Advance with `node .claude/hooks/wf.mjs stage <next>` and keep going.";
+  ? `Docs is the last stage: publish the summary page, paste its link under '## Resumo publicado' in the item doc, then complete the item with \`${gcli("wf")} finish\` — that is the only way to reach 'done'.`
+  : `Advance with \`${gcli("wf")} stage <next>\` and keep going.`;
 const waited =
   ceilingHit === null
     ? ""
     : `A heavy step of this worktree has kept this stage waiting for ${ceilingHit}h (ceiling ${ceilingHours}h per wait). ` +
-      (inDocs ? "" : `End the run: \`node .claude/hooks/wf.mjs bail "fila pesada há ${ceilingHit}h"\` — it ends that step and frees its slot. `);
+      (inDocs ? "" : `End the run: \`${gcli("wf")} bail "fila pesada há ${ceilingHit}h"\` — it ends that step and frees its slot. `);
 
 process.stdout.write(
   JSON.stringify({
@@ -143,7 +144,7 @@ process.stdout.write(
       next +
       (inDocs
         ? ""
-        : ' The run does not stop in the middle: if it cannot go on, end it with `node .claude/hooks/wf.mjs bail "<motivo>"`' +
+        : ` The run does not stop in the middle: if it cannot go on, end it with \`${gcli("wf")} bail "<motivo>"\`` +
           " — straight to docs, and the page says NÃO MERGEAR.") +
       " Do not hand-edit .claude/state/.",
   })

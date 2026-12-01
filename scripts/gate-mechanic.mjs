@@ -44,6 +44,8 @@
 // `mechanic` slot; when that cannot come up, the mechanic fails. The DB URLs
 // and passwords are masked (`***`) in everything the FACTS carry.
 
+import { cli as gcli, cliShort as gcliShort } from "./plugin-root.mjs";
+import { engineScript, engineCommand, nodeCommand, VENDORED, scriptPath, agentType, bareAgent, PROTOCOL_DIR } from "./plugin-root.mjs";
 import { spawnSync } from "node:child_process";
 import { cpSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, renameSync, rmSync, statSync, utimesSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -96,7 +98,8 @@ const QUEUE_EXITS = new Set([HEAVY_PREEMPTED_EXIT, HEAVY_MEM_KILLED_EXIT]);
 // Fix gate-roda-go-submodulo (AC-6, R-4, R-5): what must hold before a Go step
 // runs (and after it). Short reasons, never a host path or raw output.
 // The Go module's directory is its registry id (packages.mjs names it, no other module does).
-const GO_DIR = hookRegistry().find((e) => e.runner === "go").id;
+// A project without a Go module has none: nothing of Go to check.
+const GO_DIR = hookRegistry().find((e) => e.runner === "go")?.id ?? null;
 // Written by `worktree-env.mjs` at the root of a materialized submodule copy (its gitlink sha).
 const COPY_MARKER = ".worktree-gitlink";
 
@@ -118,6 +121,7 @@ export function goPreconditions(options) {
   const { root, base = "development", touchesGo = false, phase = "before" } = options;
   const run = options.git ?? runGit;
   const docker = options.docker ?? ((args) => spawnSync("docker", args, { encoding: "utf8" }));
+  if (!GO_DIR) return [];
   const sub = join(root, GO_DIR);
   if (!existsSync(sub)) return [];
   const inSub = forkGit(sub, { run });
@@ -309,19 +313,30 @@ export function planCommands({ packages, scope, tests, files = [], registry = ho
   for (const e of registry.filter((x) => readers.includes(x.id) && fullTests.has(x.id) && !planned.has(x.id)))
     cmds.push({ pkg: e.id, kind: "test", cmd: e.commands.test });
   let hooksTested = false;
-  if (scope === "all") {
-    cmds.push({ pkg: "hooks", kind: "test", cmd: "node --test .claude/hooks/*.test.mjs" });
+  // The project's own hook tests: always for a vendored engine; under the
+  // plugin only when the project keeps .claude/hooks/*.test.mjs of its own.
+  const ownHookTests = () => {
+    try {
+      return readdirSync(join(root, ".claude", "hooks")).some((f) => f.endsWith(".test.mjs"));
+    } catch {
+      return false;
+    }
+  };
+  // Under the plugin they run through hook-tests.mjs: the layout they were
+  // written for (engine beside them), rebuilt over the project.
+  if (scope === "all" && (VENDORED || ownHookTests())) {
+    cmds.push({ pkg: "hooks", kind: "test", cmd: VENDORED ? "node --test .claude/hooks/*.test.mjs" : nodeCommand("hook-tests") });
     hooksTested = true;
   }
   if (scope === "specific") {
     const hookTests = tests.filter((t) => /^\.claude\/hooks\/[^/]+\.test\.mjs$/.test(t));
     if (hookTests.length) {
-      cmds.push({ pkg: "hooks", kind: "test", cmd: `node --test ${hookTests.join(" ")}` });
+      cmds.push({ pkg: "hooks", kind: "test", cmd: VENDORED ? `node --test ${hookTests.join(" ")}` : `${nodeCommand("hook-tests")} ${hookTests.join(" ")}` });
       hooksTested = true;
     }
   }
   // The node 24 comparison of the pinned option list, once, right after the hooks tests.
-  if (hooksTested) cmds.push({ pkg: "hooks", kind: "test", cmd: "node .claude/hooks/node-options.mjs gate" });
+  if (hooksTested) cmds.push({ pkg: "hooks", kind: "test", cmd: `${gcli("node-options")} gate` });
   const scriptTests = scriptsTestFiles({ scope, tests, files, root });
   if (scriptTests.length) cmds.push({ pkg: "scripts", kind: "test", cmd: `node --test ${scriptTests.join(" ")}` });
   if (scope === "all") cmds.push({ pkg: "e2e", kind: "e2e", cmd: "node scripts/e2e/run.mjs", timeout: E2E_TIMEOUT_MS });
@@ -1251,7 +1266,7 @@ function byPackage(items, pathOf, registry) {
 // packages }` (a Map package → text; empty when the fix diff shows no line) or
 // `{ note }` when gate-diff could not give it.
 function fixDiff(root, registry, doc) {
-  const r = spawnSync(process.execPath, [join(root, ".claude", "hooks", "gate-diff.mjs"), "lines"], {
+  const r = spawnSync(process.execPath, [engineScript(root, "gate-diff.mjs"), "lines"], {
     cwd: root,
     encoding: "utf8",
     maxBuffer: 64 * 1024 * 1024,
@@ -1267,7 +1282,7 @@ function fixDiff(root, registry, doc) {
   const files = Array.isArray(json?.files) ? json.files : [];
   const shown = files.reduce((n, f) => n + (f?.ranges ?? []).reduce((m, [from, to]) => m + Math.max(0, to - from + 1), 0), 0);
   if (shown <= 0) return { packages: new Map() };
-  const h = spawnSync(process.execPath, [join(root, ".claude", "hooks", "gate-diff.mjs"), "hunks"], {
+  const h = spawnSync(process.execPath, [engineScript(root, "gate-diff.mjs"), "hunks"], {
     cwd: root,
     encoding: "utf8",
     maxBuffer: 256 * 1024 * 1024,
@@ -1429,7 +1444,7 @@ export function writeFactsFile(root, facts) {
 }
 
 function runJsonTool(root, script, args = []) {
-  const r = spawnSync(process.execPath, [join(root, ".claude/hooks", script), ...args], {
+  const r = spawnSync(process.execPath, [engineScript(root, script), ...args], {
     cwd: root,
     encoding: "utf8",
     timeout: 3_600_000,
@@ -1870,7 +1885,7 @@ export function redundantTests(root, files, slug, base = forkBase(root)) {
 }
 
 async function slotJsonTool(slot, root, script, args = []) {
-  const r = await slot.run(process.execPath, [join(root, ".claude/hooks", script), ...args], { cwd: root, timeout: 3_600_000 });
+  const r = await slot.run(process.execPath, [engineScript(root, script), ...args], { cwd: root, timeout: 3_600_000 });
   let json = null;
   try {
     json = JSON.parse(r.stdout);

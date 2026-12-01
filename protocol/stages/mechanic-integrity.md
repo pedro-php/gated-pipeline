@@ -2,14 +2,14 @@
 Both read the photographs `wf.mjs` stored (round 1: the snapshot taken when `implementation`
 started; later rounds: the previous `round start`); neither changes code.
 
-7. **Weakened tests** — `node .claude/hooks/gate-diff.mjs weakened`. Exit 1 = unjustified hits.
+7. **Weakened tests** — `gated gate-diff weakened`. Exit 1 = unjustified hits.
    Report every `unjustified` hit (`path — kind — line — text`) **and every `justified` one with
    its `justification`**, marked **new this round** when `newThisRound`. Exit 2 = the tree changed
    after `round start` (quote the paths). Never fold justified entries into `clean`: the main agent
    must see each excuse the gate accepted.
-8. **Mutation** — `node .claude/hooks/gate-mutate.mjs`. Round 1 mutates the whole change vs
+8. **Mutation** — `gated gate-mutate`. Round 1 mutates the whole change vs
    `development`; later rounds the fix lines. Stryker options:
-   `.claude/hooks/stryker-gate-options.mjs`. It runs **last and alone**, after every
+   the plugin's `scripts/stryker-gate-options.mjs`. It runs **last and alone**, after every
    lint/build/test command has exited: it mutates source in place, and a test that reads source as
    text would see instrumented code. Exit 2 also covers a tree that changed after `round start`, a
    dead run it restored, and a target still holding `stryMutAct_`. A **phantom** (`Survived` with
@@ -37,11 +37,11 @@ started; later rounds: the previous `round start`); neither changes code.
    shown with its axis, never a FAIL. An `Ignored` mutant is never in the verdict: the merge replaces it.
    **One mutant per line**: `gate-mutate` keeps one mutant per changed line (`line cap <pkg>:
    <kept>/<candidates> mutants` in the `Mutants` line); `GATE_MUTATE_PER_LINE=off` runs them all.
-   **LLM mutants** (`llm-mutants.mjs run`, right after `gate-mutate`, only with a risk-axis source
+   **LLM mutants** (`gated llm-mutants run`, right after `gate-mutate`, only with a risk-axis source
    in the diff): mutants the `mutant-writer` wrote from the guarding tests, each run against them.
-   **Before every mechanic run**: `node .claude/hooks/llm-mutants.mjs pending`; `needed` → give the
-   output of `llm-mutants.mjs plan` to one `mutant-writer`, save its JSON in the scratchpad,
-   `llm-mutants.mjs submit <file>`, `wf.mjs model mutant-writer <id>`. FACTS line `LLM mutants:` —
+   **Before every mechanic run**: `gated llm-mutants pending`; `needed` → give the
+   output of `gated llm-mutants plan` to one `mutant-writer`, save its JSON in the scratchpad,
+   `gated llm-mutants submit <file>`, `gated wf model mutant-writer <id>`. FACTS line `LLM mutants:` —
    `MISSING` (a risk-axis file with no valid mutant nor reasoned skip) and `FAIL` (an unjustified
    survivor, or no run) fail the mechanic. A survivor is a risk-path survivor: a killing test, or a
    line under `## Mutantes equivalentes` with `path:line` **and** its `llm:<id>`, refuted like any

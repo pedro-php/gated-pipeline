@@ -1,0 +1,43 @@
+{
+  "$comment": "The source repository's .claude/settings.json without its hooks: the test mirror adds them from hooks/hooks.json.",
+  "env": {
+    "CLAUDE_AUTOCOMPACT_PCT_OVERRIDE": "20"
+  },
+  "permissions": {
+    "allow": [
+      "Bash(node .claude/hooks/wf.mjs *)",
+      "Bash(node .claude/hooks/gate-mechanic.mjs *)",
+      "Bash(node .claude/hooks/gate-mutate.mjs *)",
+      "Bash(node .claude/hooks/gate-diff.mjs *)",
+      "Bash(node .claude/hooks/gate-stats.mjs *)",
+      "Bash(node .claude/hooks/spec-extract.mjs *)",
+      "Bash(node .claude/hooks/spec-rows.mjs *)",
+      "Bash(node .claude/hooks/interface-check.mjs *)",
+      "Bash(node .claude/hooks/red-check.mjs *)",
+      "Bash(node .claude/hooks/summary-facts.mjs *)",
+      "Bash(node .claude/hooks/summary-page.mjs *)",
+      "Bash(node .claude/hooks/heavy-slot.mjs *)",
+      "Bash(node .claude/hooks/night-run.mjs *)",
+      "Bash(node .claude/hooks/test-output.mjs *)",
+      "Bash(node .claude/hooks/token-report.mjs *)",
+      "Bash(node .claude/hooks/backwards-proof.mjs *)",
+      "Bash(node .claude/hooks/merge-approved.mjs *)",
+      "Bash(node --test .claude/hooks *)",
+      "Bash(node scripts/e2e/run.mjs *)",
+      "Bash(npm --prefix server run lint:ci *)",
+      "Bash(npm --prefix server run typecheck *)",
+      "Bash(npm --prefix server run build *)",
+      "Bash(npm --prefix socket run lint *)",
+      "Bash(npm --prefix socket run typecheck *)",
+      "Bash(npm --prefix socket run build *)",
+      "Bash(npm --prefix frontend run lint *)",
+      "Bash(npm --prefix frontend run build *)",
+      "Bash(npm --prefix mobile run lint *)",
+      "Bash(npm --prefix mobile run typecheck *)",
+      "Bash(npm --prefix mobile run build *)",
+      "Bash(npm --prefix packages/contracts run lint *)",
+      "Bash(npm --prefix packages/contracts run typecheck *)",
+      "Bash(npm --prefix packages/contracts run build *)"
+    ]
+  }
+}

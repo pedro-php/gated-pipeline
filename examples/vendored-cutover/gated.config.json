@@ -1,0 +1,582 @@
+{
+  "$comment": "gated.config.json for the Acme monorepo after the cut-over (Track B). Generated from the engine constants it replaces.",
+  "branches": {
+    "base": "development",
+    "mainline": [
+      "development",
+      "main"
+    ]
+  },
+  "okf": true,
+  "packages": [
+    {
+      "kind": "app",
+      "stryker": true,
+      "prepareMerge": [
+        "npm --prefix server run prisma:generate"
+      ],
+      "platformLens": null,
+      "webApisBanned": false,
+      "webAppDirs": [],
+      "contentAxes": [],
+      "specFilesAreTests": true,
+      "id": "server",
+      "commands": {
+        "lint": "npm --prefix server run lint:ci",
+        "build": "npm --prefix server run build",
+        "typecheck": "npm --prefix server run typecheck",
+        "test": "npm --prefix server test"
+      },
+      "runner": "jest",
+      "testFile": {
+        "regex": "\\.(spec|e2e-spec)\\.ts$"
+      },
+      "riskAxes": [
+        [
+          "schema",
+          {
+            "regex": "^prisma\\/"
+          }
+        ],
+        [
+          "socket",
+          {
+            "regex": "^src\\/realtime\\/"
+          }
+        ],
+        [
+          "ingestion",
+          {
+            "regex": "^src\\/chat\\/ingestion[^/]*$"
+          }
+        ],
+        [
+          "ingestion",
+          {
+            "regex": "^src\\/chat\\/receipt[^/]*$"
+          }
+        ]
+      ],
+      "postMerge": [
+        "npm --prefix server run typecheck"
+      ],
+      "readsKnowledge": true,
+      "emitsEvents": true,
+      "permsByContent": true,
+      "tenancySource": {
+        "regex": "^src\\/.*\\.(controller|repository|service)\\.ts$"
+      },
+      "repositoriesOnly": true,
+      "dbTests": {
+        "command": "npm --prefix server run test:db",
+        "paths": [
+          {
+            "regex": "\\.db-spec\\.ts$"
+          },
+          {
+            "regex": "^prisma\\/"
+          },
+          {
+            "regex": "^test\\/db\\/"
+          }
+        ],
+        "skippedMark": {
+          "regex": "\\*\\.db-spec\\.ts suites are skipped"
+        }
+      },
+      "searchDirs": [
+        "src",
+        "test",
+        "prisma"
+      ],
+      "searchHtml": false,
+      "sourceDirs": [
+        "src"
+      ],
+      "visualProof": false,
+      "worktreeLocal": {
+        "copy": [
+          ".prisma",
+          "@prisma/client"
+        ],
+        "after": "npm --prefix server run prisma:generate"
+      },
+      "foldsTests": true,
+      "companionTests": []
+    },
+    {
+      "kind": "app",
+      "stryker": true,
+      "prepareMerge": [],
+      "platformLens": null,
+      "webApisBanned": false,
+      "webAppDirs": [],
+      "contentAxes": [],
+      "specFilesAreTests": true,
+      "id": "socket",
+      "commands": {
+        "lint": "npm --prefix socket run lint",
+        "build": "npm --prefix socket run build",
+        "typecheck": "npm --prefix socket run typecheck",
+        "test": "npm --prefix socket test"
+      },
+      "runner": "jest-esm",
+      "testFile": {
+        "regex": "\\.spec\\.ts$"
+      },
+      "riskAxes": [
+        [
+          "socket",
+          {
+            "regex": "^src\\/"
+          }
+        ]
+      ],
+      "postMerge": [
+        "npm --prefix socket run build"
+      ],
+      "readsKnowledge": true,
+      "emitsEvents": true,
+      "permsByContent": false,
+      "tenancySource": null,
+      "repositoriesOnly": false,
+      "searchDirs": [
+        "src"
+      ],
+      "searchHtml": false,
+      "sourceDirs": [
+        "src"
+      ],
+      "visualProof": false,
+      "worktreeLocal": null,
+      "foldsTests": true,
+      "companionTests": []
+    },
+    {
+      "kind": "app",
+      "stryker": true,
+      "prepareMerge": [],
+      "platformLens": null,
+      "webApisBanned": false,
+      "webAppDirs": [],
+      "contentAxes": [],
+      "specFilesAreTests": true,
+      "id": "frontend",
+      "commands": {
+        "lint": "npm --prefix frontend run lint",
+        "build": "npm --prefix frontend run build",
+        "typecheck": null,
+        "test": "npm --prefix frontend test"
+      },
+      "runner": "vitest",
+      "testFile": {
+        "regex": "\\.test\\.tsx?$"
+      },
+      "riskAxes": [],
+      "postMerge": [
+        "npm --prefix frontend run build"
+      ],
+      "readsKnowledge": false,
+      "emitsEvents": false,
+      "permsByContent": false,
+      "tenancySource": null,
+      "repositoriesOnly": false,
+      "searchDirs": [
+        "src"
+      ],
+      "searchHtml": false,
+      "sourceDirs": [
+        "src"
+      ],
+      "visualProof": true,
+      "worktreeLocal": null,
+      "foldsTests": true,
+      "companionTests": [
+        {
+          "when": {
+            "regex": "^src\\/usuario\\/.*\\.css$"
+          },
+          "test": "src/usuario-css-split.test.ts"
+        }
+      ]
+    },
+    {
+      "kind": "app",
+      "stryker": true,
+      "prepareMerge": [],
+      "platformLens": null,
+      "webApisBanned": false,
+      "webAppDirs": [],
+      "contentAxes": [],
+      "specFilesAreTests": true,
+      "id": "landing",
+      "commands": {
+        "lint": "npm --prefix landing run lint",
+        "build": "npm --prefix landing run build",
+        "typecheck": null,
+        "test": "npm --prefix landing test"
+      },
+      "runner": "vitest",
+      "testFile": {
+        "regex": "\\.test\\.tsx?$"
+      },
+      "riskAxes": [],
+      "postMerge": [
+        "npm --prefix landing run build"
+      ],
+      "readsKnowledge": false,
+      "emitsEvents": false,
+      "permsByContent": false,
+      "tenancySource": null,
+      "repositoriesOnly": false,
+      "searchDirs": [
+        "src",
+        "public"
+      ],
+      "searchHtml": true,
+      "sourceDirs": [
+        "src",
+        "public"
+      ],
+      "visualProof": true,
+      "worktreeLocal": null,
+      "foldsTests": false,
+      "companionTests": []
+    },
+    {
+      "kind": "app",
+      "stryker": true,
+      "prepareMerge": [],
+      "platformLens": "mobile-platform",
+      "webApisBanned": true,
+      "webAppDirs": [
+        "frontend"
+      ],
+      "contentAxes": [
+        [
+          "native",
+          {
+            "regex": "[\"']expo-secure-store(?:\\/[^\"'\\n]*)?[\"']"
+          }
+        ],
+        [
+          "native",
+          {
+            "regex": "[\"']expo-notifications(?:\\/[^\"'\\n]*)?[\"']"
+          }
+        ],
+        [
+          "native",
+          {
+            "regex": "[\"']expo-linking(?:\\/[^\"'\\n]*)?[\"']"
+          }
+        ],
+        [
+          "native",
+          {
+            "regex": "[\"']expo-task-manager(?:\\/[^\"'\\n]*)?[\"']"
+          }
+        ],
+        [
+          "native",
+          {
+            "regex": "[\"']@react-native-async-storage\\/async-storage(?:\\/[^\"'\\n]*)?[\"']"
+          }
+        ],
+        [
+          "native",
+          {
+            "regex": "[\"']expo-file-system(?:\\/[^\"'\\n]*)?[\"']"
+          }
+        ],
+        [
+          "native",
+          {
+            "regex": "[\"']expo-sharing(?:\\/[^\"'\\n]*)?[\"']"
+          }
+        ],
+        [
+          "native",
+          {
+            "regex": "[\"']expo-contacts(?:\\/[^\"'\\n]*)?[\"']"
+          }
+        ],
+        [
+          "native",
+          {
+            "regex": "[\"']expo-clipboard(?:\\/[^\"'\\n]*)?[\"']"
+          }
+        ],
+        [
+          "native",
+          {
+            "regex": "[\"']expo-camera(?:\\/[^\"'\\n]*)?[\"']"
+          }
+        ],
+        [
+          "native",
+          {
+            "regex": "[\"']expo-image-picker(?:\\/[^\"'\\n]*)?[\"']"
+          }
+        ],
+        [
+          "native",
+          {
+            "regex": "[\"']expo-location(?:\\/[^\"'\\n]*)?[\"']"
+          }
+        ],
+        [
+          "native",
+          {
+            "regex": "PermissionsAndroid\\.request\\("
+          }
+        ],
+        [
+          "native",
+          {
+            "regex": "requestPermissionsAsync\\("
+          }
+        ],
+        [
+          "native",
+          {
+            "regex": "Linking\\.openURL\\("
+          }
+        ]
+      ],
+      "specFilesAreTests": false,
+      "id": "mobile",
+      "commands": {
+        "lint": "npm --prefix mobile run lint",
+        "build": "npm --prefix mobile run build",
+        "typecheck": "npm --prefix mobile run typecheck",
+        "test": "npm --prefix mobile test"
+      },
+      "runner": "jest",
+      "testFile": {
+        "regex": "\\.test\\.tsx?$"
+      },
+      "riskAxes": [
+        [
+          "native",
+          {
+            "regex": "^(app\\.json|app\\.config\\.[cm]?[jt]s|eas\\.json|package\\.json|package-lock\\.json)$"
+          }
+        ],
+        [
+          "native",
+          {
+            "regex": "^(plugins|android|ios)\\/"
+          }
+        ]
+      ],
+      "postMerge": [
+        "npm --prefix mobile run typecheck",
+        "npm --prefix mobile run build"
+      ],
+      "readsKnowledge": false,
+      "emitsEvents": false,
+      "permsByContent": false,
+      "tenancySource": null,
+      "repositoriesOnly": false,
+      "dbTests": null,
+      "searchDirs": [
+        "src"
+      ],
+      "searchHtml": false,
+      "sourceDirs": [
+        "src"
+      ],
+      "visualProof": true,
+      "worktreeLocal": null,
+      "foldsTests": true,
+      "companionTests": []
+    },
+    {
+      "kind": "submodule",
+      "stryker": false,
+      "prepareMerge": [],
+      "platformLens": null,
+      "webApisBanned": false,
+      "webAppDirs": [],
+      "contentAxes": [],
+      "specFilesAreTests": true,
+      "id": "gateway-go",
+      "commands": {
+        "lint": "gated go-run vet",
+        "build": "gated go-run build",
+        "typecheck": null,
+        "test": "gated go-run test"
+      },
+      "runner": "go",
+      "testFile": {
+        "regex": "_test\\.go$"
+      },
+      "riskAxes": [
+        [
+          "concurrency",
+          {
+            "regex": "^(cmd|pkg)\\/"
+          }
+        ]
+      ],
+      "postMerge": [],
+      "readsKnowledge": false,
+      "emitsEvents": false,
+      "permsByContent": false,
+      "tenancySource": null,
+      "repositoriesOnly": false,
+      "searchDirs": [
+        "cmd",
+        "pkg"
+      ],
+      "searchHtml": false,
+      "sourceDirs": [
+        "cmd",
+        "pkg"
+      ],
+      "visualProof": false,
+      "worktreeLocal": null,
+      "foldsTests": false,
+      "companionTests": []
+    }
+  ],
+  "discover": {
+    "packagesDir": "packages",
+    "defaults": {
+      "runner": "jest",
+      "testFile": {
+        "regex": "\\.spec\\.ts$"
+      },
+      "riskAxes": [
+        [
+          "socket",
+          {
+            "regex": "^src\\/live-events\\/"
+          }
+        ]
+      ],
+      "prepareMerge": [],
+      "worktreeLocal": null,
+      "readsKnowledge": false,
+      "emitsEvents": false,
+      "permsByContent": true,
+      "tenancySource": null,
+      "repositoriesOnly": false,
+      "dbTests": null,
+      "searchDirs": [
+        "."
+      ],
+      "searchHtml": false,
+      "sourceDirs": [
+        "src"
+      ],
+      "visualProof": false,
+      "foldsTests": false,
+      "companionTests": [],
+      "platformLens": null,
+      "webApisBanned": false,
+      "webAppDirs": [],
+      "contentAxes": [],
+      "specFilesAreTests": true
+    }
+  },
+  "riskAxes": [
+    [
+      "schema",
+      []
+    ],
+    [
+      "perms",
+      [
+        {
+          "regex": "^shared\\/perms\\.json$"
+        },
+        {
+          "regex": "(^|\\/)perms\\/"
+        },
+        {
+          "regex": "\\.guard\\.ts$"
+        },
+        {
+          "regex": "(^|\\/)guards\\/"
+        }
+      ]
+    ],
+    [
+      "money",
+      [
+        {
+          "regex": "(^|\\/)custos[^/]*\\/"
+        },
+        {
+          "regex": "(^|\\/)pix[^/]*\\/"
+        },
+        {
+          "regex": "(^|\\/)planos[^/]*\\/"
+        }
+      ]
+    ],
+    [
+      "socket",
+      []
+    ],
+    [
+      "ingestion",
+      [
+        {
+          "regex": "(^|\\/)evolution\\/"
+        },
+        {
+          "regex": "(^|\\/)meta\\/[^/]*webhook[^/]*$"
+        },
+        {
+          "regex": "(^|\\/)canais\\/"
+        }
+      ]
+    ],
+    [
+      "native",
+      []
+    ],
+    [
+      "pipeline",
+      [
+        {
+          "regex": "^\\.claude\\/"
+        },
+        {
+          "regex": "^gated\\.config\\.json$"
+        }
+      ]
+    ]
+  ],
+  "concurrency": [
+    {
+      "regex": "@Cron\\("
+    },
+    {
+      "regex": "\\bsetInterval\\("
+    },
+    {
+      "regex": "\\bsetNx\\("
+    },
+    {
+      "regex": "FOR UPDATE"
+    },
+    {
+      "regex": "\\$transaction\\("
+    }
+  ],
+  "permsContent": [
+    {
+      "regex": "@RequirePerm\\("
+    },
+    {
+      "regex": "@Public\\("
+    },
+    {
+      "regex": "\\bcontaId\\b"
+    }
+  ]
+}

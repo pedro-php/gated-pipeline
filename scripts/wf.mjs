@@ -55,6 +55,8 @@
 // Run the copy that lives under the tree you are editing. Every response
 // echoes `root`, so a split is visible rather than silent.
 
+import { cli as gcli, cliShort as gcliShort } from "./plugin-root.mjs";
+import { engineScript, engineCommand, VENDORED, scriptPath, agentType, bareAgent, PROTOCOL_DIR, templatePath, pluginVersion, sessionMarkerPath, okfEnabled, okfMigrateScript, okfMigrateCli } from "./plugin-root.mjs";
 import { readFileSync, readdirSync, existsSync, mkdirSync, realpathSync, renameSync, statSync, writeFileSync } from "node:fs";
 import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import {
@@ -138,8 +140,10 @@ function flagValue(name) {
 // never see it; pick the script and the session's gate never sees it. Both
 // freeze the pipeline silently, which is the bug this file exists to fix — so
 // refuse, name both paths, and let the caller resolve it.
+// Only a vendored copy can live in another tree than the cwd: the plugin's
+// scripts belong to no project and serve the tree of the cwd.
 const cwdRoot = findRoot(process.cwd());
-const selfRoot = ownRoot();
+const selfRoot = VENDORED ? ownRoot() : cwdRoot;
 if (cwdRoot !== selfRoot) {
   process.stderr.write(
     `wf: root mismatch — this script lives in ${selfRoot} but the cwd resolves to ${cwdRoot}.\n` +
@@ -302,8 +306,8 @@ function refuseIncompleteEnv(step) {
   const how = isMain
     ? "run `git submodule update --init --recursive`"
     : missing.some((m) => m.endsWith("(desatualizado)"))
-      ? "run `node .claude/hooks/worktree-env.mjs --prepare --replace-stale`"
-      : "run `node .claude/hooks/worktree-env.mjs --prepare`";
+      ? `run \`${gcli("worktree-env")} --prepare --replace-stale\``
+      : `run \`${gcli("worktree-env")} --prepare\``;
   fail(`${step} needs a complete environment — missing: ${missing.join(", ")}. ${how}, then run it again`);
 }
 
@@ -379,7 +383,7 @@ async function refuseIfFrozen(state) {
   if (state.specApproved && rowsFingerprint(readDoc(state) ?? "") !== state.specApproved.fingerprint)
     fail(
       `${FROZEN}: '## Especificações' / '## Regras' of ${state.artifacts?.doc ?? "the item doc"} are not the ones the user approved. ` +
-        'Put them back, or end the run: node .claude/hooks/wf.mjs bail "<motivo>"'
+        `Put them back, or end the run: ${gcli("wf")} bail "<motivo>"`
     );
 }
 
@@ -589,8 +593,9 @@ function refuseWithoutLots(state, doc, role) {
 // nothing below runs (the hook fixtures have none). Checked here, before the
 // lazy imports, so a copy of wf.mjs + state.mjs alone keeps working.
 const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
-const STAMP_CMD = "node scripts/okf-migrate.mjs --stamp";
+const STAMP_CMD = `${okfMigrateCli()} --stamp`;
 function hasOkfBundle() {
+  if (!okfEnabled(root)) return false;
   try {
     return statSync(join(root, "docs", "index.md")).isFile();
   } catch {
@@ -608,7 +613,7 @@ async function seedItemDocFile(state) {
   if (existsSync(abs)) return "exists";
   let templateText;
   try {
-    templateText = readFileSync(join(root, "docs", "templates", `${state.type}.md`), "utf8");
+    templateText = readFileSync(templatePath(root, `${state.type}.md`), "utf8");
   } catch {
     // A retire always has its doc (the scope and the plan are written into it): a tree without
     // docs/templates/retire.md gets the bare skeleton of the headings the lane reads.
@@ -634,7 +639,7 @@ async function seedItemDocFile(state) {
 // null without a bundle.
 function okfStampRun() {
   if (!hasOkfBundle()) return null;
-  const r = spawnSync(process.execPath, [join("scripts", "okf-migrate.mjs"), "--root", "docs", "--stamp"], {
+  const r = spawnSync(process.execPath, [VENDORED ? join("scripts", "okf-migrate.mjs") : okfMigrateScript(root), "--root", "docs", "--stamp"], {
     cwd: root,
     encoding: "utf8",
     maxBuffer: 256 * 1024 * 1024,
@@ -785,7 +790,7 @@ function mainlineStartWaiver(slug, branch) {
     fail(
       `start: ${branch} is the mainline — an item runs on its own branch. Create the item's worktree (EnterWorktree, ` +
         "then `git merge --ff-only development` in it) and start there. Only when the user asked to work on " +
-        `${branch} directly: ask the question \`node .claude/hooks/wf.mjs mainline-question ${slug}\` prints ` +
+        `${branch} directly: ask the question \`${gcli("wf")} mainline-question ${slug}\` prints ` +
         `(AskUserQuestion, exact text and labels), then start again. (${why}; nothing was started)`
     );
   return w;
@@ -899,6 +904,18 @@ switch (cmd) {
     // The modes are gone: every item runs by itself after specs. A `pause` or
     // `auto` left over from the old command line is accepted and ignored.
     if (type === "retire" && !c) fail("usage: start <slug> retire <caminho|glob>");
+    // The plugin's hooks must be running in this session: without them the
+    // pipeline would run with no guard at all (plugin-root › sessionMarkerPath).
+    if (!VENDORED) {
+      const sid = currentSession();
+      if (!sid) fail("start: no session id (CLAUDE_CODE_SESSION_ID) — run the pipeline from a Claude Code session with the gated-pipeline plugin enabled");
+      if (!existsSync(sessionMarkerPath(mainRoot(root), sid)))
+        fail(
+          "start: the gated-pipeline hooks have not run in this session (no SessionStart marker). " +
+            "The guards would not run either. Check that the plugin is enabled (`claude plugin list`), that managed settings do not " +
+            "set allowManagedHooksOnly, then start a new session (or run /reload-plugins) and try again."
+        );
+    }
     if (type !== "hotfix" && type !== "retire" && c !== undefined && !["pause", "auto"].includes(c))
       fail(`start takes no '${c}': start <slug> <feature|fix> (the pause/auto modes were removed)`);
     // PL-1: /hotfix is also the small lane. An incident defers majors to a
@@ -960,6 +977,9 @@ switch (cmd) {
       // a `wf start` from a subagent must not stamp it: the parent's Stop
       // payload would never match and the gate would be off for the whole item.
       session: currentSession(),
+      // The engine version the item started with: `stage` refuses another one,
+      // so the rules cannot change between two rounds of the same item.
+      ...(VENDORED ? {} : { pluginVersion: pluginVersion() }),
       testScope: readPrefs(root).testScope || null,
       ...(type === "hotfix" ? { hotfixKind: c } : {}),
       ...(retireScope ? { retireScope } : {}),
@@ -1029,6 +1049,11 @@ switch (cmd) {
     // 'done' belongs to `finish` alone. Setting it here silences the Stop gate
     // without archiving, leaving a second, divergent notion of "done".
     if (a === "done") fail("use `finish` to complete an item, not `stage done`");
+    if (!VENDORED && state.pluginVersion && state.pluginVersion !== pluginVersion())
+      fail(
+        `stage: this item started on gated-pipeline ${state.pluginVersion} and the engine now is ${pluginVersion() || "unknown"} — ` +
+          "the gate's rules would change in the middle of the item. Finish it on its version (`claude plugin install gated-pipeline@<marketplace>` pinned to it, then /reload-plugins), or abandon it with the user's approval."
+      );
     const order = ORDER[state.type] ?? ORDER.feature;
     const at = order.indexOf(state.stage);
     const to = order.indexOf(a);
@@ -1052,7 +1077,7 @@ switch (cmd) {
       if (a === "specs" && !isLegacy(state) && state.specApproved)
         fail(
           "the spec was approved by the user and is not reopened by the run. If the run cannot go on with it, " +
-            'end it: node .claude/hooks/wf.mjs bail "<motivo>"'
+            `end it: ${gcli("wf")} bail "<motivo>"`
         );
       rewind = flagValue("--rewind");
       if (!rewind)
@@ -1078,7 +1103,7 @@ switch (cmd) {
         fail(
           "pause mode leaves 'specs' through a published spec page: publish the spec artifact " +
             `and link it under '## Spec publicada' in ${state.artifacts?.doc ?? "the item doc"} ` +
-            '(see `wf.mjs protocol pages`). To skip it on purpose: stage tests --no-spec-page "<motivo>"'
+            `(see \`${gcliShort("wf")} protocol pages\`). To skip it on purpose: stage tests --no-spec-page "<motivo>"`
         );
       }
     }
@@ -1135,7 +1160,7 @@ switch (cmd) {
     if (state.type === "retire" && from === "specs" && a === "tests") {
       if (!doc) fail(`the retire doc ${state.artifacts?.doc ?? ""} does not exist — write it before leaving specs`);
       const { planOf } = await import("./retire.mjs");
-      const ask = (sub) => `ask the user the question \`node .claude/hooks/wf.mjs ${sub}\` prints (AskUserQuestion, exact text and labels)`;
+      const ask = (sub) => `ask the user the question \`${gcli("wf")} ${sub}\` prints (AskUserQuestion, exact text and labels)`;
       const plan = planOf(doc);
       if (plan.problems.length) fail(`plano com problema: ${plan.problems[0]}`);
       if (plan.empty) fail("plano vazio: nada a aposentar — siga com stage docs");
@@ -1169,9 +1194,9 @@ switch (cmd) {
       if (!hasPublished(doc, "Spec publicada"))
         fail(
           "the spec leaves 'specs' through its published page: publish the spec artifact and link it " +
-            `under '## Spec publicada' in ${state.artifacts?.doc ?? "the item doc"} (see \`wf.mjs protocol pages\`)`
+            `under '## Spec publicada' in ${state.artifacts?.doc ?? "the item doc"} (see \`${gcliShort("wf")} protocol pages\`)`
         );
-      const ask = "ask the user the question `node .claude/hooks/wf.mjs spec-question` prints (AskUserQuestion, exact text and labels)";
+      const ask = `ask the user the question \`${gcli("wf")} spec-question\` prints (AskUserQuestion, exact text and labels)`;
       const approval = readSpecApproval();
       if (!approval || approval.slug !== state.slug) fail(`sem aprovação da spec de ${state.slug}: ${ask}`);
       if (approval.fingerprint !== rowsFingerprint(doc))
@@ -1188,7 +1213,7 @@ switch (cmd) {
       specApprovedRemovals = specRemovals(doc).map((r) => r.path);
       // The rows file is generated here, from the approved doc — by wf, never
       // by an agent.
-      const gen = spawnSync(process.execPath, [join(root, ".claude", "hooks", "spec-rows.mjs"), "gen"], { cwd: root, encoding: "utf8" });
+      const gen = spawnSync(process.execPath, [engineScript(root, "spec-rows.mjs"), "gen"], { cwd: root, encoding: "utf8" });
       if (gen.status !== 0) fail(`spec-rows gen failed: ${(gen.stderr || gen.stdout || "").trim()}`);
     }
 
@@ -1282,7 +1307,7 @@ switch (cmd) {
       if (!preflightWaived && !state.models?.preflight) {
         fail(
           "stage validation needs an independent preflight judge run first: run it, then record it with " +
-            '`wf.mjs model preflight <model-id>` (see `wf.mjs protocol implementation`), or skip on purpose: stage validation --no-preflight "<motivo>"'
+            `\`${gcliShort("wf")} model preflight <model-id>\` (see \`${gcliShort("wf")} protocol implementation\`), or skip on purpose: stage validation --no-preflight "<motivo>"`
         );
       }
       if (!premutateExempt(state)) {
@@ -1290,7 +1315,7 @@ switch (cmd) {
         const pre = gate.premutate;
         let treeHeld = null;
         const treeNow = await photograph(root);
-        if (!pre) fail(`stage validation needs the fix window proven first: run \`wf.mjs round premutate\`${PREEMPTED_HINT}`);
+        if (!pre) fail(`stage validation needs the fix window proven first: run \`${gcliShort("wf")} round premutate\`${PREEMPTED_HINT}`);
         // Mechanical first: a failed run has no tree to compare.
         else if (pre.exit === 2)
           fail("`round premutate` failed mechanically — fix it, then run `round premutate` again");
@@ -1413,7 +1438,7 @@ switch (cmd) {
     }
     fail(
       "the pause/auto modes were removed (os modos foram removidos): every item runs by itself from the end of 'specs' " +
-        'to the merge question. To end a run that cannot go on: node .claude/hooks/wf.mjs bail "<motivo>"'
+        `to the merge question. To end a run that cannot go on: ${gcli("wf")} bail "<motivo>"`
     );
     break;
   }
@@ -1426,7 +1451,7 @@ switch (cmd) {
     if (!isLegacy(state) && state.stage !== "specs")
       fail(
         `await exists only in 'specs' (item is at '${state.stage}'): the run does not stop in the middle. ` +
-          'If it cannot go on, end it: node .claude/hooks/wf.mjs bail "<motivo>"'
+          `If it cannot go on, end it: ${gcli("wf")} bail "<motivo>"`
       );
     if (!a) fail("usage: await <question or reason>");
     // Sanctioned hand-back: worth exactly ONE stop — the Stop gate consumes it.
@@ -1573,7 +1598,7 @@ switch (cmd) {
     if (merged.conflict)
       fail(
         `merge-question: merging ${branch} into development would conflict in files the resolver does not handle: ${merged.okfUnresolved.join(", ")}. ` +
-          "In the item's worktree: merge `development`, resolve those files, run `node scripts/okf-migrate.mjs --stamp`, commit, and run `merge-question` again"
+          "In the item's worktree: merge `development`, resolve those files, run `" + okfMigrateCli() + " --stamp`, commit, and run `merge-question` again"
       );
     line(mergeQuestionFor(branch, sha, pageDecision(root, branch) ?? "indisponível", readChecksRefusal(root, branch, sha)));
     break;
@@ -1660,7 +1685,7 @@ switch (cmd) {
     const doc = state.artifacts?.doc ?? null;
     const withBrief =
       tail.action === "spawn-stage" || (tail.action === "publish-summary" && tail.respawn === true)
-        ? { agent: "pipeline-stage", brief: R.briefFor({ item: state.item, stage: state.stage, root, doc }) }
+        ? { agent: agentType("pipeline-stage"), brief: R.briefFor({ item: state.item, stage: state.stage, root, doc }) }
         : {};
     line({
       item: state.item,
@@ -1785,7 +1810,7 @@ switch (cmd) {
       const reg = readSent(root, RECIPIENT);
       const sha = sha256(text);
       if (!again && reg[a]?.sha === sha) {
-        process.stdout.write(`protocol ${a}: unchanged since it was sent to this context — node .claude/hooks/wf.mjs protocol ${a} --again prints it again\n`);
+        process.stdout.write(`protocol ${a}: unchanged since it was sent to this context — ${gcli("wf")} protocol ${a} --again prints it again\n`);
         writeSent(root, RECIPIENT, reg);
         break;
       }
@@ -1829,7 +1854,7 @@ switch (cmd) {
       const calledAt = Date.now();
       // stderr streams live: gate-mutate's queue wait line (heavy-step-queue
       // AC-16) must reach the caller while it waits, not after it exits.
-      const r = spawnSync("node", [join(root, ".claude", "hooks", "gate-mutate.mjs"), "--pending"], {
+      const r = spawnSync("node", [engineScript(root, "gate-mutate.mjs"), "--pending"], {
         cwd: root,
         encoding: "utf8",
         maxBuffer: 256 * 1024 * 1024,
@@ -1869,7 +1894,7 @@ switch (cmd) {
         if (ticket) {
           process.stdout.write(r.stdout || "");
           process.stderr.write(
-            "wf: round premutate was preempted by a hotfix (exit 75) — nothing was recorded; run `wf.mjs round premutate` again (no round is spent)\n"
+            `wf: round premutate was preempted by a hotfix (exit 75) — nothing was recorded; run \`${gcliShort("wf")} round premutate\` again (no round is spent)\n`
           );
           await exitAfterFlush(HEAVY_PREEMPTED);
         }
@@ -1976,13 +2001,13 @@ switch (cmd) {
     const waived = (p) =>
       (gate.premutateWaivers ?? []).some((w) => w.round === p.round && w.tree === p.tree);
     if (!premutateExempt(state)) {
-      if (!premutate) fail(`round start needs the fix window proven first: run \`wf.mjs round premutate\`${PREEMPTED_HINT}`);
+      if (!premutate) fail(`round start needs the fix window proven first: run \`${gcliShort("wf")} round premutate\`${PREEMPTED_HINT}`);
       else if (premutate.exit === 2)
-        fail("`round premutate` failed mechanically — fix it, then run `wf.mjs round premutate` again");
+        fail(`\`round premutate\` failed mechanically — fix it, then run \`${gcliShort("wf")} round premutate\` again`);
       else if (premutate.round !== gate.round)
-        fail(`round start needs a fresh \`round premutate\` of this window — run \`wf.mjs round premutate\` again${PREEMPTED_HINT}`);
+        fail(`round start needs a fresh \`round premutate\` of this window — run \`${gcliShort("wf")} round premutate\` again${PREEMPTED_HINT}`);
       else if (!(treeHeld = await premutateTreeHolds(root, state, premutate.tree, snapshot)).ok)
-        fail(`the tree changed since \`round premutate\` — run \`wf.mjs round premutate\` again before opening the round${treeHeld.note}${PREEMPTED_HINT}`);
+        fail(`the tree changed since \`round premutate\` — run \`${gcliShort("wf")} round premutate\` again before opening the round${treeHeld.note}${PREEMPTED_HINT}`);
       else if (premutate.exit === 1 && !survivorsReason && !waived(premutate))
         fail(
           '`round premutate` found unjustified survivors — justify them under "## Mutantes equivalentes", ' +
@@ -2085,8 +2110,8 @@ switch (cmd) {
       docRow,
       next: [
         ...(rephotographed ? [`round ${gate.round} was photographed again (no round spent): re-run its mechanic`] : []),
-        ...(r.premutateDropped ? ["a Stryker config changed: run `wf.mjs round premutate` again"] : []),
-        ...(r.kept.length ? [`both sides changed ${r.kept.join(", ")}: the item's version stayed — \`wf.mjs unlock-request <file> "<why>"\` and the test-owner brings development's change in`] : []),
+        ...(r.premutateDropped ? [`a Stryker config changed: run \`${gcliShort("wf")} round premutate\` again`] : []),
+        ...(r.kept.length ? [`both sides changed ${r.kept.join(", ")}: the item's version stayed — \`${gcliShort("wf")} unlock-request <file> "<why>"\` and the test-owner brings development's change in`] : []),
       ],
     });
     break;
@@ -2225,7 +2250,7 @@ switch (cmd) {
       fail(
         "the docs stage ends with a published summary: publish the summary artifact and link it " +
           `under '## Resumo publicado' in ${state.artifacts?.doc ?? "the item doc"} ` +
-          '(facts: node .claude/hooks/summary-facts.mjs). To finish without one: finish --no-summary "<motivo>"'
+          `(facts: ${gcli("summary-facts")}). To finish without one: finish --no-summary "<motivo>"`
       );
     }
     // The page is rendered from the doc: a link to a page whose doc has no
@@ -2234,7 +2259,7 @@ switch (cmd) {
     if (hollow.length) {
       fail(
         `the summary page is rendered from ${state.artifacts?.doc ?? "the item doc"}, which lacks: ` +
-          `${hollow.join(", ")}. Write them, re-render (node .claude/hooks/summary-page.mjs) and ` +
+          `${hollow.join(", ")}. Write them, re-render (${gcli("summary-page")}) and ` +
           'republish to the same link. To finish without a page: finish --no-summary "<motivo>"'
       );
     }
@@ -2280,12 +2305,12 @@ switch (cmd) {
         `bundle OKF inválido — ${okfProblems.length} problema(s)${scope}:\n` +
           `${shown.join("\n")}\n` +
           (dead
-            ? "Make the validator run — node .claude/hooks/okf-check.mjs says why (an unreadable file, an unreadable " +
+            ? `Make the validator run — ${gcli("okf-check")} says why (an unreadable file, an unreadable ` +
               `docs/.okf-pii-allow.json, docs/ not a plain directory) —, then ${STAMP_CMD}, commit and finish again`
             : okfWaived
-              ? "Remove or anonymize the data (node scripts/okf-migrate.mjs --anonymize), or list the doc with its count in docs/.okf-pii-allow.json; then " +
+              ? "Remove or anonymize the data (" + okfMigrateCli() + " --anonymize), or list the doc with its count in docs/.okf-pii-allow.json; then " +
                 `${STAMP_CMD}, commit and finish again`
-              : `Regenerate and stamp: ${STAMP_CMD}; fix what the validator lists (node .claude/hooks/okf-check.mjs), write the descriptions, ` +
+              : `Regenerate and stamp: ${STAMP_CMD}; fix what the validator lists (${gcli("okf-check")}), write the descriptions, ` +
                 'commit and finish again. For a bundle this item did not break: finish --no-okf "<motivo>" (never covers pii-suspect)')
       );
     }

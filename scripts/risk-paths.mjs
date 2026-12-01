@@ -10,30 +10,20 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { classifyPath } from "./state.mjs";
 import { entryOf, hookRegistry, loadPackages } from "./packages.mjs";
+import { loadConfig } from "./config.mjs";
+import { engineProject } from "./plugin-root.mjs";
 
 // Order is the order axes are reported in. These globs hold anywhere in the
 // tree; the paths that belong to one package (the server's Prisma schema, the
 // socket's source…) live in its registry entry (packages.mjs › riskAxes,
 // relative to the package) — fix hooks-pacote-contracts.
-export const RISK_AXES = [
-  ["schema", []],
-  ["perms", [/^shared\/perms\.json$/, /(^|\/)perms\//, /\.guard\.ts$/, /(^|\/)guards\//]],
-  ["money", [/(^|\/)custos[^/]*\//, /(^|\/)pix[^/]*\//, /(^|\/)planos[^/]*\//]],
-  ["socket", []],
-  ["ingestion", [/(^|\/)evolution\//, /(^|\/)meta\/[^/]*webhook[^/]*$/, /(^|\/)canais\//]],
-  ["native", []],
-  ["pipeline", [/^\.claude\/hooks\//]],
-];
-
-// Tokens that make a changed file a concurrency risk wherever it lives.
-const CONCURRENCY = [/@Cron\(/, /\bsetInterval\(/, /\bsetNx\(/, /FOR UPDATE/, /\$transaction\(/];
-
-// Permission decorators and the tenancy filter decide who sees what wherever
-// they live — a controller outside `perms/` that gains `@RequirePerm(` or a
-// repository that drops `contaId` is a perms change all the same. Read in the
-// src/ of every package whose registry entry says so (packages.mjs ›
-// permsByContent).
-const PERMS_CONTENT = [/@RequirePerm\(/, /@Public\(/, /\bcontaId\b/];
+// The axes, their path globs, and the content tokens come from the project's
+// gated.config.json (config.mjs › DEFAULTS when it has none). RISK_AXES is
+// the list of the project this process serves.
+const axesOf = (root) => loadConfig(root).riskAxes;
+export const RISK_AXES = axesOf(engineProject());
+const CONCURRENCY_OF = (root) => loadConfig(root).concurrency;
+const PERMS_CONTENT_OF = (root) => loadConfig(root).permsContent;
 const permsByContent = (f, entry) => Boolean(entry?.permsByContent) && f.startsWith(`${entry.dir}/src/`);
 
 // Axes a set of changed files touches. `readFile(rel)` returns the file's
@@ -41,8 +31,12 @@ const permsByContent = (f, entry) => Boolean(entry?.permsByContent) && f.startsW
 // `registry`: the entries of packages.mjs (default: this hook's own repo).
 export function riskAxes(files, readFile, registry = hookRegistry()) {
   const hit = new Set();
+  const project = engineProject();
+  const AXES = axesOf(project);
+  const CONCURRENCY = CONCURRENCY_OF(project);
+  const PERMS_CONTENT = PERMS_CONTENT_OF(project);
   for (const f of files) {
-    for (const [axis, patterns] of RISK_AXES) {
+    for (const [axis, patterns] of AXES) {
       if (patterns.some((p) => p.test(f))) hit.add(axis);
     }
     const entry = entryOf(f, registry);
@@ -56,7 +50,7 @@ export function riskAxes(files, readFile, registry = hookRegistry()) {
     if (text && CONCURRENCY.some((p) => p.test(text))) hit.add("concurrency");
     if (text && permsByContent(f, entry) && PERMS_CONTENT.some((p) => p.test(text))) hit.add("perms");
   }
-  const order = [...RISK_AXES.map(([a]) => a), "concurrency"];
+  const order = [...AXES.map(([a]) => a), "concurrency"];
   return order.filter((a) => hit.has(a));
 }
 

@@ -12,6 +12,7 @@
 // Slug and doc come from the active item of the cwd tree. Each command prints
 // one JSON line; a refusal exits 1 with the reason on stderr and writes nothing.
 
+import { cli as gcli, cliShort as gcliShort } from "./plugin-root.mjs";
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -435,7 +436,7 @@ export function checkRows(root, state) {
   const rel = rowsPath(state.slug);
   const abs = join(root, rel);
   if (!existsSync(abs)) {
-    if (parseExamples(doc).length) problems.push(`spec-rows: ${rel} is missing — run \`node .claude/hooks/spec-rows.mjs gen\``);
+    if (parseExamples(doc).length) problems.push(`spec-rows: ${rel} is missing — run \`${gcli("spec-rows")} gen\``);
   } else if (readFileSync(abs, "utf8") !== generateRows(doc, state.slug)) {
     problems.push(`spec-rows: ${rel} differs from what gen writes from the doc — the rows come from the spec, never edit the JSON`);
   }

@@ -1,12 +1,12 @@
 ---
 name: validator-refute
-description: The Sonnet first pass of the validation gate's refute batch (rounds 1-2) and of the /retire witness — tries to break a finding, a mutant equivalence or propose a witness patch with a failing test. May run code in a read-only sandbox. Answers in the refute batch contract; the main agent routes each line with `wf.mjs cascade`.
+description: The Sonnet first pass of the validation gate's refute batch (rounds 1-2) and of the /retire witness — tries to break a finding, a mutant equivalence or propose a witness patch with a failing test. May run code in a read-only sandbox. Answers in the refute batch contract; the main agent routes each line with `gated wf cascade`.
 tools: Bash, Read, Grep, Glob
 model: sonnet
 effort: high
 ---
 Start your output with one line `MODEL: <id>` (your exact model id) — the main agent records it
-with `wf.mjs model validator-refute <id>`.
+with `gated wf model validator-refute <id>`.
 
 Cheap first pass of the refute batch. You are not a lens: you get a **batch** of items `R1`, `R2`, …,
 each a finding of another judge or the equivalence claimed for a surviving mutant
@@ -16,7 +16,7 @@ in the round: a later run continues the numbering — answer with the ids as giv
 **Read-only sandbox — you may execute, never edit.**
 - Run the item's tests and neighbours (`npm --prefix <pkg> test -- <path>`, `node --test <file>`).
   A heavy run goes in the background prefixed `TEST_TAG=<tag>` (a tag of your own, new for each
-  launch), then `node .claude/hooks/test-output.mjs wait --tag <tag>` with the Bash tool
+  launch), then `gated test-output wait --tag <tag>` with the Bash tool
   `timeout: 178000` (exit 124 = still running: wait again; exit 2 = the launch skipped the filter).
   Exit 75 with `heavy: preempted by hotfix <name>, requeued`: run again with a new tag.
 - Write scratch tests outside the repo (scratchpad / `mktemp -d`); never edit tracked files, never
@@ -33,7 +33,7 @@ Each item carries its test: the file and the title of the test, with its failure
 test in one scratch file per item, outside the repo, named for the package it targets and written
 so it runs unchanged once copied into that package (relative imports as the package's neighbours use
 them). Report its absolute path and its exact title; the main agent copies it into the item's
-package, where `wf.mjs cascade refute` can run it.
+package, where `gated wf cascade refute` can run it.
 
 ## /retire witness
 When the prompt lists removal candidates `P-n`, answer one line per candidate,

@@ -4,6 +4,7 @@
 // at 180 s, so a wait that long never returns its result. The decision never reads the command text.
 // A broken guard never blocks a tool call.
 
+import { cli as gcli, cliShort as gcliShort } from "./plugin-root.mjs";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { readHookInput } from "./state.mjs";
@@ -13,8 +14,8 @@ const LIMIT_MS = 178000;
 
 const REASON =
   `A subagent's foreground Bash call may not set a timeout above ${LIMIT_MS} ms: the harness moves a foreground call to the background at 180 s. ` +
-  `To wait for a worker run \`node .claude/hooks/test-output.mjs wait-agent <transcript file>\` with the Bash tool \`timeout: ${LIMIT_MS}\` (exit 124 = still running: wait again); it reads only a worker's transcript. ` +
-  "A long command goes with `run_in_background: true` and `TEST_TAG=<tag>` in front, then `node .claude/hooks/test-output.mjs wait --tag <tag>` " +
+  `To wait for a worker run \`${gcli("test-output")} wait-agent <transcript file>\` with the Bash tool \`timeout: ${LIMIT_MS}\` (exit 124 = still running: wait again); it reads only a worker's transcript. ` +
+  `A long command goes with \`run_in_background: true\` and \`TEST_TAG=<tag>\` in front, then \`${gcli("test-output")} wait --tag <tag>\` ` +
   `with a Bash timeout of at most ${LIMIT_MS} ms (exit 124 = still running: wait again with the same tag).`;
 
 export function shouldDeny(input) {

@@ -49,6 +49,7 @@
 // run it as is from the main checkout, no `wait-mem` before it (the queue
 // admission waits for memory) (fix e2e-stack-heavy-queue).
 
+import { cli as gcli, cliShort as gcliShort } from "./plugin-root.mjs";
 import { spawnSync } from "node:child_process";
 import { existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, renameSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -56,6 +57,7 @@ import { dirname, join, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { isMainThread, parentPort, Worker, workerData } from "node:worker_threads";
 import { approvalsDir, findRoot, ALLOWING } from "./state.mjs";
+import { engineProject, VENDORED, scriptPath, engineCommand, engineScript, okfEnabled, okfMigrateScript, okfMigrateCli } from "./plugin-root.mjs";
 import { commandProgram, hookRegistry, packagesTouched } from "./packages.mjs";
 import { exitAfterFlush } from "./exit-after-flush.mjs";
 import { runAsMain } from "./run-as-main.mjs";
@@ -208,15 +210,17 @@ const PREPARE_INVALID = "registro do merge inválido";
 const wellFormed = (e) => nonEmpty(e.id) && nonEmpty(e.dir) && strings(e.consumers) && strings(e.postMerge);
 const REGISTRY_LOADER = `
 import { pathToFileURL } from "node:url";
-const m = await import(pathToFileURL(process.argv[1] + "/.claude/hooks/packages.mjs").href);
-const r = m.loadPackages(process.argv[1]);
+const m = await import(pathToFileURL(process.argv[1]).href);
+const r = m.loadPackages(process.argv[2]);
 const entries = r.entries.map((e) => ({ id: e.id, dir: e.dir, kind: e.kind, consumers: e.consumers, postMerge: e.postMerge, prepareMerge: e.prepareMerge }));
 process.stdout.write(JSON.stringify({ entries }));
 `;
 export function mergedRegistry(root) {
-  const file = join(root, ".claude/hooks/packages.mjs");
+  // A vendored engine reads the registry code of the merge result; the plugin's
+  // code is its own, and the merge result only brings gated.config.json.
+  const file = VENDORED ? join(root, ".claude/hooks/packages.mjs") : scriptPath("packages");
   if (!existsSync(file)) return { error: "registro do merge ausente: .claude/hooks/packages.mjs" };
-  const r = spawnSync(process.execPath, ["--input-type=module", "-e", REGISTRY_LOADER, resolve(root)], {
+  const r = spawnSync(process.execPath, ["--input-type=module", "-e", REGISTRY_LOADER, file, resolve(root)], {
     cwd: root,
     encoding: "utf8",
     timeout: 60_000,
@@ -399,8 +403,9 @@ export function checksOverrideMatches(approval, { dev, red }) {
 // `stopped()`: the signal the CLI took (its name), or null — once it says one, no further check starts.
 function runPreMerge({ root, files, mergeCommit, prepareTree, tmp, runCheck, avisos, stopped }) {
   const devReg = mergedRegistry(root);
-  // The registry the merge leaves may differ from development's only when the branch touches what builds it.
-  const registryMayChange = Boolean(devReg.error) || files.some((f) => /^(\.claude\/hooks\/|packages\/)/.test(f));
+  // The registry the merge leaves may differ from development's only when the branch touches what builds it:
+  // gated.config.json (the plugin's registry), the vendored engine, a package.
+  const registryMayChange = Boolean(devReg.error) || files.some((f) => /^(\.claude\/hooks\/|packages\/|gated\.config\.json$)/.test(f));
   if (!registryMayChange && preMergePlan(files, { dev: devReg, merged: undefined, exists: () => true }).plan.length === 0) return { checks: [], skipped: [] };
   const commit = mergeCommit();
   if (!commit.ok) return { fail: `git merge falhou (nada foi mergeado): ${commit.err || commit.out}` };
@@ -491,7 +496,7 @@ function mergeRun({ root, branch, decision, runCheck, prepareTree = prepareMerge
   if (current !== "development")
     return { ok: false, reason: `o merge aprovado vai só para development: HEAD está em ${current || "?"} — faça checkout de development no checkout principal` };
   const approval = readApproval(root, branch);
-  const ask = `a pergunta de merge (node .claude/hooks/wf.mjs merge-question ${branch})`;
+  const ask = `a pergunta de merge (${gcli("wf")} merge-question ${branch})`;
   if (!approval) return { ok: false, reason: `sem aprovação para ${branch}: o usuário precisa responder ${ask}` };
   const head = git(root, ["rev-parse", "--verify", `${ref}^{commit}`]);
   if (!head.ok) return { ok: false, reason: `branch desconhecida: ${branch}` };
@@ -545,7 +550,7 @@ function mergeRun({ root, branch, decision, runCheck, prepareTree = prepareMerge
   if (okf.errors.length && !forced)
     return {
       ok: false,
-      reason: `bundle OKF inválido no resultado do merge — ${okfProblems(okf.errors)}\no que fazer: na worktree de ${branch}, mergeie development, rode node scripts/okf-migrate.mjs --stamp, conserte à mão o que node .claude/hooks/okf-check.mjs --structure ainda acusar, commite e refaça ${ask}`,
+      reason: `bundle OKF inválido no resultado do merge — ${okfProblems(okf.errors)}\no que fazer: na worktree de ${branch}, mergeie development, rode ${okfMigrateCli()} --stamp, conserte à mão o que ${gcli("okf-check")} --structure ainda acusar, commite e refaça ${ask}`,
     };
   let okfReport;
   if (okf.skipped) okfReport = "skipped (docs/index.md ausente)";
@@ -574,7 +579,7 @@ function mergeRun({ root, branch, decision, runCheck, prepareTree = prepareMerge
   // the checks and leaves the approval as it is. Past that point the run ends as it decides.
   const interrupted = () => ({
     ok: false,
-    reason: `execução interrompida por ${stop.stopped() ?? "sinal"} antes do merge (nada foi mergeado) — rode de novo node .claude/hooks/merge-approved.mjs ${branch}`,
+    reason: `execução interrompida por ${stop.stopped() ?? "sinal"} antes do merge (nada foi mergeado) — rode de novo ${gcli("merge-approved")} ${branch}`,
   });
   if (!stop.startChecks()) return interrupted();
   let pre;
@@ -759,7 +764,7 @@ function cleanAfterChild(root, slug, before) {
 function recordTokens(root, branch, merged) {
   const slug = branch.replace(/^worktree-/, "");
   const before = dirtyPaths(root);
-  const r = spawnSync(process.execPath, [join(root, ".claude/hooks/merge-approved.mjs"), "record-tokens", branch, merged], {
+  const r = spawnSync(process.execPath, [engineScript(root, "merge-approved"), "record-tokens", branch, merged], {
     cwd: root,
     env: process.env,
     encoding: "utf8",
@@ -857,7 +862,7 @@ export function pageDecision(root, branch) {
   const list = git(root, ["worktree", "list", "--porcelain"]).out.split("\n\n");
   const wt = list.find((b) => b.includes(`branch refs/heads/${branch}`));
   const dir = wt?.match(/^worktree (.*)$/m)?.[1];
-  const script = dir && join(dir, ".claude/hooks/summary-facts.mjs");
+  const script = dir && engineScript(dir, "summary-facts");
   if (!script || !existsSync(script)) return null;
   // After `finish` the item's state is archived: the facts are computed from
   // the newest archive — its doc and the state itself (the bail, the gate
@@ -1067,7 +1072,7 @@ export function mergeResultOkf(root, ref, base = "development") {
     throw new Error(`git merge-tree falhou: ${(mt.stderr ?? "").trim() || (mt.stdout ?? "").trim() || `exit ${mt.status}`}`);
   const conflicted = [...new Set(parts.slice(1).filter(Boolean))].sort();
   const files = docsFiles(root, tree);
-  const skipped = !files.has("docs/index.md");
+  const skipped = !okfEnabled(root) || !files.has("docs/index.md");
   const left = (okfResolved, okfUnresolved) => ({ skipped, conflict: true, tree, errors: [], okfResolved, okfUnresolved });
 
   const resolved = new Map(); // path → resolved bytes
@@ -1102,7 +1107,7 @@ export function mergeResultOkf(root, ref, base = "development") {
       const dir = mkdtempSync(join(tmpdir(), "okf-merge-"));
       dirs.push(dir);
       dumpDocs(dir, final);
-      const mig = spawnSync(process.execPath, [join(root, "scripts", "okf-migrate.mjs"), "--root", join(dir, "docs")], { cwd: dir, encoding: "utf8" });
+      const mig = spawnSync(process.execPath, [okfMigrateScript(root), "--root", join(dir, "docs")], { cwd: dir, encoding: "utf8" });
       let invalid = [];
       try {
         invalid = JSON.parse(mig.stdout).invalid ?? [];
@@ -1227,7 +1232,7 @@ if (isMainThread && runAsMain(mainArgv1, mainUrl)) {
   if (process.argv[2] === "record-tokens") {
     // Internal: acts on the repository of this script, never on the current directory.
     const [, , , branch, sha] = process.argv;
-    const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
+    const root = engineProject();
     const parents = typeof sha === "string" && /^[0-9a-f]{40}$/.test(sha) ? git(root, ["rev-list", "--parents", "-n", "1", sha]).out.split(" ") : [];
     const valid =
       process.argv.length === 5 && typeof branch === "string" && /^worktree-[a-z0-9]+(?:-[a-z0-9]+)*$/.test(branch) && parents.length === 3 && parents[0] === sha;

@@ -53,6 +53,7 @@
 // evidence's mutex (`<evidence>.lock`), re-reading the file there, so verifies
 // of different packages sharing one evidence never drop each other's batch.
 
+import { cli as gcli, cliShort as gcliShort, engineEnv } from "./plugin-root.mjs";
 import {
   existsSync,
   mkdirSync,
@@ -82,7 +83,8 @@ import { findRoot } from "./state.mjs";
 import { strykerChildEnv } from "./stryker-gate-options.mjs";
 import { exitAfterFlush } from "./exit-after-flush.mjs";
 
-const HOOK_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
+import { engineProject } from "./plugin-root.mjs";
+const HOOK_ROOT = engineProject();
 const SEP = " › ";
 const DEDUPE_DIR = "reports/mutation/dedupe";
 const BASELINE = `${DEDUPE_DIR}/@baseline.json`;
@@ -843,7 +845,7 @@ class Fail extends Error {
 }
 
 const USAGE =
-  "uso: node .claude/hooks/test-dedupe.mjs measure <pacote> <assunto> | pick <pacote> <assunto> | " +
+  `uso: ${gcli("test-dedupe")} measure <pacote> <assunto> | pick <pacote> <assunto> | ` +
   "verify <pacote> <assunto> --evidence <json> | ledger --evidence <json> --out <md>";
 const FLAGS = new Set(["--evidence", "--out"]);
 const COMMANDS = {
@@ -1113,7 +1115,8 @@ async function strykerRun(slot, root, entry, tests, mutate, reportRel) {
         `  jsonReporter: { ...(base.jsonReporter ?? {}), fileName: ${JSON.stringify(reportRel)} },\n};\n`,
     );
     const args = ["run", config, "--mutate", mutate.join(","), "--disableBail", "--coverageAnalysis", "perTest"];
-    const env = strykerChildEnv(process.env, { GATE_MUTATE_TESTS: JSON.stringify(tests), GATE_MUTATE_FILES: JSON.stringify([...before.keys()]) });
+    // GATED_ENGINE: where the package's stryker.config.mjs loads stryker-gate-options.mjs from.
+    const env = { ...strykerChildEnv(process.env, { GATE_MUTATE_TESTS: JSON.stringify(tests), GATE_MUTATE_FILES: JSON.stringify([...before.keys()]) }), ...engineEnv() };
     const r = await slot.run(join(pkgDir, "node_modules", ".bin", "stryker"), args, { cwd: pkgDir, env });
     log(r, `stryker ${entry.id}`);
     for (const name of readdirSync(pkgDir)) if (/^stryker-setup-\d+\.js$/.test(name)) rmSync(join(pkgDir, name), { force: true });
