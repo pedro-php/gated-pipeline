@@ -31,7 +31,7 @@
 import { spawnSync } from "node:child_process";
 import { cpSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { dirname, join, resolve } from "node:path";
+import { basename, dirname, join, resolve } from "node:path";
 import { PLUGIN_ROOT } from "./plugin-root.mjs";
 import { PUBLIC_TOOLS } from "./guard-engine.mjs";
 
@@ -117,6 +117,18 @@ function checkoutProject(project, mirror) {
     mkdirSync(to, { recursive: true });
     for (const name of readdirSync(from)) if (name !== ".git" && !existsSync(join(to, name))) symlinkSync(join(from, name), join(to, name));
   };
+  // An ignored tree as real directories down to its files, which are linked:
+  // a test may ask git about any path in it (`git check-ignore
+  // server/reports/mutation/x.json`), and git refuses one beyond a link. A
+  // node_modules is linked whole (packages resolve through it; it is big).
+  const linkTree = (from, to) => {
+    mkdirSync(to, { recursive: true });
+    for (const d of readdirSync(from, { withFileTypes: true })) {
+      if (d.name === ".git" || existsSync(join(to, d.name))) continue;
+      if (d.isDirectory() && d.name !== "node_modules") linkTree(join(from, d.name), join(to, d.name));
+      else symlinkSync(join(from, d.name), join(to, d.name));
+    }
+  };
   for (const entry of zlist(gitIn(project, "ls-files", "-z", "--others", "--ignored", "--exclude-standard", "--directory"))) {
     const rel = entry.replace(/\/$/, "");
     const from = join(project, rel);
@@ -129,7 +141,7 @@ function checkoutProject(project, mirror) {
     } catch {
       continue;
     }
-    if (dir) linkInto(from, to);
+    if (dir) (basename(rel) === "node_modules" ? linkInto : linkTree)(from, to);
     else {
       mkdirSync(dirname(to), { recursive: true });
       symlinkSync(from, to);
