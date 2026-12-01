@@ -1,0 +1,326 @@
+{
+  "slug": "e2e-rabbitmq-porta-por-worktree",
+  "fingerprint": "bd753d5de1b08fb2a586eb05fa1daf61ea24e909b87887ea2eb78dca480db90e",
+  "acs": {
+    "AC-1": {
+      "columns": [
+        "amqpUrl",
+        "managementUrl",
+        "esperado: base.href",
+        "esperado: vhost",
+        "esperado: authorization"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "amqpUrl": "amqp://acme:segredo@127.0.0.1:5672",
+          "managementUrl": "(ausente)",
+          "esperado: base.href": "http://127.0.0.1:15672/",
+          "esperado: vhost": "/",
+          "esperado: authorization": "Basic de acme:segredo"
+        },
+        {
+          "ex": "b",
+          "amqpUrl": "amqp://u:p@rabbitmq:5672/prod",
+          "managementUrl": "(ausente)",
+          "esperado: base.href": "http://rabbitmq:15672/",
+          "esperado: vhost": "prod",
+          "esperado: authorization": "Basic de u:p"
+        },
+        {
+          "ex": "c",
+          "amqpUrl": "amqp://u:p@rabbitmq:5672",
+          "managementUrl": "http://mgmt.local:9999",
+          "esperado: base.href": "http://mgmt.local:9999/",
+          "esperado: vhost": "/",
+          "esperado: authorization": "Basic de u:p"
+        },
+        {
+          "ex": "d",
+          "amqpUrl": "amqp://rabbitmq:5672",
+          "managementUrl": "(ausente)",
+          "esperado: base.href": "http://rabbitmq:15672/",
+          "esperado: vhost": "/",
+          "esperado: authorization": "Basic de guest:guest"
+        },
+        {
+          "ex": "e",
+          "amqpUrl": "amqp://al%40ca:p%3As@rabbitmq:5672/%2F",
+          "managementUrl": "(ausente)",
+          "esperado: base.href": "http://rabbitmq:15672/",
+          "esperado: vhost": "/",
+          "esperado: authorization": "Basic de al@ca:p:s"
+        },
+        {
+          "ex": "f",
+          "amqpUrl": "não é url",
+          "managementUrl": "(ausente)",
+          "esperado: base.href": "lança erro cuja mensagem não contém a entrada",
+          "esperado: vhost": "—",
+          "esperado: authorization": "—"
+        }
+      ]
+    },
+    "AC-2": {
+      "columns": [
+        "nome",
+        "current",
+        "claimed",
+        "isBound verdadeiro para",
+        "esperado"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "nome": "wt-alfa",
+          "current": "vazio",
+          "claimed": "vazio",
+          "isBound verdadeiro para": "nenhuma",
+          "esperado": "APP_PORT=23104, FRONTEND_PORT=23105, SOCKET_PORT=23106, POSTGRES_PORT=23107, REDIS_PORT=23108, RABBITMQ_PORT=23109, RABBITMQ_MGMT_PORT=23110, EVOLUTION_PORT=23111, LANDING_PORT=23112"
+        },
+        {
+          "ex": "b",
+          "nome": "wt-beta",
+          "current": "vazio",
+          "claimed": "vazio",
+          "isBound verdadeiro para": "nenhuma",
+          "esperado": "APP_PORT=27936 … LANDING_PORT=27944 (base 27936, mesma ordem)"
+        },
+        {
+          "ex": "c",
+          "nome": "wt-alfa",
+          "current": "as 9 no padrão (APP_PORT=3000 …)",
+          "claimed": "vazio",
+          "isBound verdadeiro para": "nenhuma",
+          "esperado": "igual à linha a"
+        },
+        {
+          "ex": "d",
+          "nome": "wt-alfa",
+          "current": "as 9 da linha a",
+          "claimed": "vazio",
+          "isBound verdadeiro para": "as 9 da linha a (stack do próprio worktree de pé)",
+          "esperado": "igual à linha a"
+        },
+        {
+          "ex": "e",
+          "nome": "wt-alfa",
+          "current": "vazio",
+          "claimed": "{23104}",
+          "isBound verdadeiro para": "nenhuma",
+          "esperado": "APP_PORT=23113; as outras 8 como na linha a"
+        },
+        {
+          "ex": "f",
+          "nome": "wt-alfa",
+          "current": "vazio",
+          "claimed": "vazio",
+          "isBound verdadeiro para": "23109",
+          "esperado": "RABBITMQ_PORT=23113; as outras 8 como na linha a"
+        },
+        {
+          "ex": "g",
+          "nome": "wt-alfa",
+          "current": "RABBITMQ_MGMT_PORT=25000",
+          "claimed": "vazio",
+          "isBound verdadeiro para": "nenhuma",
+          "esperado": "RABBITMQ_MGMT_PORT=25000; as outras 8 como na linha a"
+        },
+        {
+          "ex": "h",
+          "nome": "wt-alfa",
+          "current": "RABBITMQ_MGMT_PORT=25000",
+          "claimed": "{25000}",
+          "isBound verdadeiro para": "nenhuma",
+          "esperado": "igual à linha a"
+        },
+        {
+          "ex": "i",
+          "nome": "wt-alfa",
+          "current": "APP_PORT=40000",
+          "claimed": "vazio",
+          "isBound verdadeiro para": "nenhuma",
+          "esperado": "igual à linha a"
+        },
+        {
+          "ex": "j",
+          "nome": "wt-alfa",
+          "current": "APP_PORT=abc",
+          "claimed": "vazio",
+          "isBound verdadeiro para": "nenhuma",
+          "esperado": "igual à linha a"
+        },
+        {
+          "ex": "k",
+          "nome": "wt-alfa",
+          "current": "APP_PORT=25000, FRONTEND_PORT=25000",
+          "claimed": "vazio",
+          "isBound verdadeiro para": "nenhuma",
+          "esperado": "APP_PORT=25000, FRONTEND_PORT=23105; as outras 7 como na linha a"
+        },
+        {
+          "ex": "l",
+          "nome": "wt-847",
+          "current": "vazio",
+          "claimed": "{32752, 32761…32767}",
+          "isBound verdadeiro para": "nenhuma",
+          "esperado": "APP_PORT=20000 (a busca dá a volta); FRONTEND_PORT=32753 … LANDING_PORT=32760"
+        },
+        {
+          "ex": "m",
+          "nome": "wt-alfa",
+          "current": "vazio",
+          "claimed": "todas as portas 20000–32767",
+          "isBound verdadeiro para": "nenhuma",
+          "esperado": "lança erro \"sem porta livre\""
+        }
+      ]
+    },
+    "AC-3": {
+      "columns": [
+        "árvore",
+        "estado",
+        "esperado: .env",
+        "esperado: retorno"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "árvore": "worktree",
+          "estado": "`.env` ausente",
+          "esperado: .env": "criado a partir do `.env.example` do próprio worktree com as 9 chaves trocadas pelas derivadas, modo 0600",
+          "esperado: retorno": "written=true"
+        },
+        {
+          "ex": "b",
+          "árvore": "worktree",
+          "estado": "`.env` com `FOO=bar`, `APP_PORT=3000`, sem `LANDING_PORT`, sem quebra de linha final",
+          "esperado: .env": "`FOO=bar` e a ordem das linhas intactas; `APP_PORT` reescrita na mesma linha; `LANDING_PORT` numa linha nova no fim",
+          "esperado: retorno": "written=true"
+        },
+        {
+          "ex": "c",
+          "árvore": "worktree",
+          "estado": "`.env` já com as 9 derivadas",
+          "esperado: .env": "byte a byte igual, mtime inalterado",
+          "esperado: retorno": "written=false"
+        },
+        {
+          "ex": "d",
+          "árvore": "worktree",
+          "estado": "`.env` com CRLF, `# APP_PORT=1` comentado e `APP_PORT=3000` duas vezes",
+          "esperado: .env": "CRLF mantido; comentário intacto; as duas linhas `APP_PORT=` com o valor derivado",
+          "esperado: retorno": "written=true"
+        },
+        {
+          "ex": "e",
+          "árvore": "worktree",
+          "estado": "`.env` modo 0640 com `APP_PORT=3000`",
+          "esperado: .env": "modo 0640 mantido",
+          "esperado: retorno": "written=true"
+        },
+        {
+          "ex": "f",
+          "árvore": "worktree",
+          "estado": "`.env` é link simbólico (vivo ou quebrado)",
+          "esperado: .env": "não tocado, nem o alvo",
+          "esperado: retorno": "written=false, warning cita `.env`"
+        },
+        {
+          "ex": "g",
+          "árvore": "worktree",
+          "estado": "`.env` é diretório",
+          "esperado: .env": "não tocado",
+          "esperado: retorno": "written=false, warning cita `.env`"
+        },
+        {
+          "ex": "h",
+          "árvore": "checkout principal (`root` = `main`, também com barra final)",
+          "estado": "qualquer",
+          "esperado: .env": "não tocado",
+          "esperado: retorno": "written=false, sem warning"
+        },
+        {
+          "ex": "i",
+          "árvore": "worktree",
+          "estado": "`.env` e `.env.example` ausentes",
+          "esperado: .env": "não criado",
+          "esperado: retorno": "written=false, warning cita `.env.example`"
+        },
+        {
+          "ex": "j",
+          "árvore": "worktree",
+          "estado": "outro worktree tem `.env` com `APP_PORT=23104` (e este se chama wt-alfa)",
+          "esperado: .env": "APP_PORT=23113",
+          "esperado: retorno": "written=true"
+        },
+        {
+          "ex": "k",
+          "árvore": "worktree",
+          "estado": "o `.env` de outro worktree é link simbólico, ou ilegível, ou com `APP_PORT=lixo`, ou o caminho não existe",
+          "esperado: .env": "ignorado: as 9 portas como sem esse vizinho",
+          "esperado: retorno": "written=true"
+        },
+        {
+          "ex": "l",
+          "árvore": "worktree",
+          "estado": "`listWorktrees` lança",
+          "esperado: .env": "grava sem vizinhos",
+          "esperado: retorno": "written=true, warning cita `git worktree list`"
+        },
+        {
+          "ex": "m",
+          "árvore": "worktree",
+          "estado": "`deriveWorktreePorts` lança (sem porta livre)",
+          "esperado: .env": "não tocado",
+          "esperado: retorno": "written=false, warning cita `.env`"
+        },
+        {
+          "ex": "n",
+          "árvore": "worktree",
+          "estado": "`.env` com `JWT_SECRET=s3gr3do-x` e link simbólico",
+          "esperado: .env": "não tocado",
+          "esperado: retorno": "warning não contém `s3gr3do-x` nem nenhum valor do `.env`"
+        }
+      ]
+    },
+    "AC-4": {
+      "columns": [
+        "árvore",
+        "estado do .env",
+        "esperado: done",
+        "esperado: warnings"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "árvore": "worktree",
+          "estado do .env": "ausente",
+          "esperado: done": "contém `.env`",
+          "esperado: warnings": "sem aviso de `.env`"
+        },
+        {
+          "ex": "b",
+          "árvore": "worktree",
+          "estado do .env": "já com as 9 derivadas",
+          "esperado: done": "não contém `.env`",
+          "esperado: warnings": "sem aviso de `.env`"
+        },
+        {
+          "ex": "c",
+          "árvore": "worktree",
+          "estado do .env": "link simbólico",
+          "esperado: done": "não contém `.env`",
+          "esperado: warnings": "contém o aviso que cita `.env`"
+        },
+        {
+          "ex": "d",
+          "árvore": "checkout principal",
+          "estado do .env": "qualquer",
+          "esperado: done": "não contém `.env`",
+          "esperado: warnings": "sem aviso de `.env`"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,201 @@
+{
+  "slug": "hooks-tests-red-development",
+  "fingerprint": "5ea8517acc00dce189f7fc2c02738370473163c713ceefaf2b26e16b539ea8d8",
+  "acs": {
+    "AC-1": {
+      "columns": [
+        "arquivo",
+        "FULL_OUTPUT",
+        "vermelho hoje por",
+        "esperado: falhas"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "arquivo": "`heavy-docs.test.mjs`",
+          "FULL_OUTPUT": "ausente",
+          "vermelho hoje por": "bullet do card longe do porquê",
+          "esperado: falhas": "0"
+        },
+        {
+          "ex": "b",
+          "arquivo": "`okf-pipeline.test.mjs`",
+          "FULL_OUTPUT": "ausente",
+          "vermelho hoje por": "roda o `heavy-docs`",
+          "esperado: falhas": "0"
+        },
+        {
+          "ex": "c",
+          "arquivo": "`gate-mutate-phantom-retry.test.mjs`",
+          "FULL_OUTPUT": "ausente",
+          "vermelho hoje por": "teste de SIGKILL espera 2",
+          "esperado: falhas": "0"
+        },
+        {
+          "ex": "d",
+          "arquivo": "`gate-mutate-split.test.mjs`",
+          "FULL_OUTPUT": "ausente",
+          "vermelho hoje por": "teste de SIGKILL espera 2",
+          "esperado: falhas": "0"
+        },
+        {
+          "ex": "e",
+          "arquivo": "`token-cut-step.test.mjs`",
+          "FULL_OUTPUT": "1",
+          "vermelho hoje por": "kit herda `FULL_OUTPUT`",
+          "esperado: falhas": "0"
+        },
+        {
+          "ex": "f",
+          "arquivo": "`token-cut-dedupe.test.mjs`",
+          "FULL_OUTPUT": "1",
+          "vermelho hoje por": "kit herda `FULL_OUTPUT`",
+          "esperado: falhas": "0"
+        },
+        {
+          "ex": "g",
+          "arquivo": "`token-cut-preflight.test.mjs`",
+          "FULL_OUTPUT": "1",
+          "vermelho hoje por": "kit herda `FULL_OUTPUT`",
+          "esperado: falhas": "0"
+        },
+        {
+          "ex": "h",
+          "arquivo": "`token-cut-cap.test.mjs`",
+          "FULL_OUTPUT": "1",
+          "vermelho hoje por": "— (controle)",
+          "esperado: falhas": "0"
+        },
+        {
+          "ex": "i",
+          "arquivo": "`heavy-docs.test.mjs`",
+          "FULL_OUTPUT": "1",
+          "vermelho hoje por": "bullet do card longe do porquê",
+          "esperado: falhas": "0"
+        },
+        {
+          "ex": "j",
+          "arquivo": "`gate-mutate-split.test.mjs`",
+          "FULL_OUTPUT": "1",
+          "vermelho hoje por": "teste de SIGKILL espera 2",
+          "esperado: falhas": "0"
+        },
+        {
+          "ex": "k",
+          "arquivo": "`token-cut-step.test.mjs`",
+          "FULL_OUTPUT": "ausente",
+          "vermelho hoje por": "— (controle)",
+          "esperado: falhas": "0"
+        }
+      ]
+    },
+    "AC-2": {
+      "columns": [
+        "`package.json` de tools na árvore",
+        "`node_modules` de tools no principal",
+        "`node_modules` de tools na árvore antes",
+        "esperado: `done` contém `.claude/tools/node_modules`",
+        "esperado: `jscpd/package.json` e `.bin/jscpd` resolvem na árvore",
+        "esperado: principal intacto"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "`package.json` de tools na árvore": "sim",
+          "`node_modules` de tools no principal": "sim",
+          "`node_modules` de tools na árvore antes": "ausente",
+          "esperado: `done` contém `.claude/tools/node_modules`": "sim",
+          "esperado: `jscpd/package.json` e `.bin/jscpd` resolvem na árvore": "sim",
+          "esperado: principal intacto": "sim"
+        },
+        {
+          "ex": "b",
+          "`package.json` de tools na árvore": "sim",
+          "`node_modules` de tools no principal": "sim",
+          "`node_modules` de tools na árvore antes": "link do diretório inteiro do principal",
+          "esperado: `done` contém `.claude/tools/node_modules`": "sim",
+          "esperado: `jscpd/package.json` e `.bin/jscpd` resolvem na árvore": "sim",
+          "esperado: principal intacto": "sim"
+        },
+        {
+          "ex": "c",
+          "`package.json` de tools na árvore": "sim",
+          "`node_modules` de tools no principal": "sim",
+          "`node_modules` de tools na árvore antes": "já preparado por um `prepareEnv` anterior",
+          "esperado: `done` contém `.claude/tools/node_modules`": "não",
+          "esperado: `jscpd/package.json` e `.bin/jscpd` resolvem na árvore": "sim",
+          "esperado: principal intacto": "sim"
+        },
+        {
+          "ex": "d",
+          "`package.json` de tools na árvore": "sim",
+          "`node_modules` de tools no principal": "não",
+          "`node_modules` de tools na árvore antes": "ausente",
+          "esperado: `done` contém `.claude/tools/node_modules`": "não",
+          "esperado: `jscpd/package.json` e `.bin/jscpd` resolvem na árvore": "não",
+          "esperado: principal intacto": "sim"
+        },
+        {
+          "ex": "e",
+          "`package.json` de tools na árvore": "não",
+          "`node_modules` de tools no principal": "sim",
+          "`node_modules` de tools na árvore antes": "ausente",
+          "esperado: `done` contém `.claude/tools/node_modules`": "não",
+          "esperado: `jscpd/package.json` e `.bin/jscpd` resolvem na árvore": "não",
+          "esperado: principal intacto": "sim"
+        }
+      ]
+    },
+    "AC-3": {
+      "columns": [
+        "`node_modules` de tools no principal",
+        "`node_modules` de tools na árvore",
+        "scope",
+        "esperado: rótulo em `missing`",
+        "esperado: `ok`"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "`node_modules` de tools no principal": "sim",
+          "`node_modules` de tools na árvore": "ausente",
+          "scope": "—",
+          "esperado: rótulo em `missing`": "`.claude/tools/node_modules`",
+          "esperado: `ok`": "false"
+        },
+        {
+          "ex": "b",
+          "`node_modules` de tools no principal": "sim",
+          "`node_modules` de tools na árvore": "link do diretório inteiro do principal",
+          "scope": "—",
+          "esperado: rótulo em `missing`": "`.claude/tools/node_modules (compartilhado)`",
+          "esperado: `ok`": "false"
+        },
+        {
+          "ex": "c",
+          "`node_modules` de tools no principal": "sim",
+          "`node_modules` de tools na árvore": "ausente",
+          "scope": "`e2e`",
+          "esperado: rótulo em `missing`": "—",
+          "esperado: `ok`": "true"
+        },
+        {
+          "ex": "d",
+          "`node_modules` de tools no principal": "sim",
+          "`node_modules` de tools na árvore": "preparado por `prepareEnv`",
+          "scope": "—",
+          "esperado: rótulo em `missing`": "—",
+          "esperado: `ok`": "true"
+        },
+        {
+          "ex": "e",
+          "`node_modules` de tools no principal": "não",
+          "`node_modules` de tools na árvore": "ausente",
+          "scope": "—",
+          "esperado: rótulo em `missing`": "—",
+          "esperado: `ok`": "true"
+        }
+      ]
+    }
+  }
+}

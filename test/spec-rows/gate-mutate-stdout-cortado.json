@@ -1,0 +1,339 @@
+{
+  "slug": "gate-mutate-stdout-cortado",
+  "fingerprint": "4563f71a82da87b1656c487fadd57bf2fe9f941fc1e24ff2670323242ad7c1b1",
+  "acs": {
+    "AC-1": {
+      "columns": [
+        "bytes no stdout",
+        "bytes no stderr",
+        "destino",
+        "código pedido",
+        "esperado: bytes recebidos no stdout",
+        "esperado: bytes recebidos no stderr",
+        "esperado: código de saída"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "bytes no stdout": "2 000 000",
+          "bytes no stderr": "0",
+          "destino": "pipe lido até o fim",
+          "código pedido": "1",
+          "esperado: bytes recebidos no stdout": "2 000 000",
+          "esperado: bytes recebidos no stderr": "0",
+          "esperado: código de saída": "1"
+        },
+        {
+          "ex": "b",
+          "bytes no stdout": "1 000 000",
+          "bytes no stderr": "0",
+          "destino": "pipe lido até o fim",
+          "código pedido": "0",
+          "esperado: bytes recebidos no stdout": "1 000 000",
+          "esperado: bytes recebidos no stderr": "0",
+          "esperado: código de saída": "0"
+        },
+        {
+          "ex": "c",
+          "bytes no stdout": "0",
+          "bytes no stderr": "2 000 000",
+          "destino": "pipe lido até o fim",
+          "código pedido": "2",
+          "esperado: bytes recebidos no stdout": "0",
+          "esperado: bytes recebidos no stderr": "2 000 000",
+          "esperado: código de saída": "2"
+        },
+        {
+          "ex": "d",
+          "bytes no stdout": "8 000 000",
+          "bytes no stderr": "8 000 000",
+          "destino": "pipes lidos em paralelo",
+          "código pedido": "3",
+          "esperado: bytes recebidos no stdout": "8 000 000",
+          "esperado: bytes recebidos no stderr": "8 000 000",
+          "esperado: código de saída": "3"
+        },
+        {
+          "ex": "e",
+          "bytes no stdout": "1 024",
+          "bytes no stderr": "1 024",
+          "destino": "arquivo",
+          "código pedido": "0",
+          "esperado: bytes recebidos no stdout": "1 024",
+          "esperado: bytes recebidos no stderr": "1 024",
+          "esperado: código de saída": "0"
+        },
+        {
+          "ex": "f",
+          "bytes no stdout": "0",
+          "bytes no stderr": "0",
+          "destino": "pipe lido até o fim",
+          "código pedido": "0",
+          "esperado: bytes recebidos no stdout": "0",
+          "esperado: bytes recebidos no stderr": "0",
+          "esperado: código de saída": "0"
+        }
+      ]
+    },
+    "AC-2": {
+      "columns": [
+        "bytes escritos no stdout",
+        "bytes escritos no stderr",
+        "o que o destino faz",
+        "código pedido",
+        "esperado: termina em até 10 s",
+        "esperado: código de saída",
+        "esperado: pilha de erro no stderr"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "bytes escritos no stdout": "2 000 000",
+          "bytes escritos no stderr": "0",
+          "o que o destino faz": "leitor do stdout fecha após 1 024 bytes",
+          "código pedido": "1",
+          "esperado: termina em até 10 s": "sim",
+          "esperado: código de saída": "1",
+          "esperado: pilha de erro no stderr": "não"
+        },
+        {
+          "ex": "b",
+          "bytes escritos no stdout": "2 000 000",
+          "bytes escritos no stderr": "0",
+          "o que o destino faz": "leitor do stdout fecha antes de ler",
+          "código pedido": "0",
+          "esperado: termina em até 10 s": "sim",
+          "esperado: código de saída": "0",
+          "esperado: pilha de erro no stderr": "não"
+        },
+        {
+          "ex": "c",
+          "bytes escritos no stdout": "0",
+          "bytes escritos no stderr": "2 000 000",
+          "o que o destino faz": "leitor do stderr fecha após 1 024 bytes, stdout lido",
+          "código pedido": "2",
+          "esperado: termina em até 10 s": "sim",
+          "esperado: código de saída": "2",
+          "esperado: pilha de erro no stderr": "não"
+        },
+        {
+          "ex": "d",
+          "bytes escritos no stdout": "2 000 000",
+          "bytes escritos no stderr": "2 000 000",
+          "o que o destino faz": "os dois leitores fecham antes de ler",
+          "código pedido": "2",
+          "esperado: termina em até 10 s": "sim",
+          "esperado: código de saída": "2",
+          "esperado: pilha de erro no stderr": "não"
+        },
+        {
+          "ex": "e",
+          "bytes escritos no stdout": "10",
+          "bytes escritos no stderr": "0",
+          "o que o destino faz": "stdout já destruído antes da chamada",
+          "código pedido": "3",
+          "esperado: termina em até 10 s": "sim",
+          "esperado: código de saída": "3",
+          "esperado: pilha de erro no stderr": "não"
+        }
+      ]
+    },
+    "AC-3": {
+      "columns": [
+        "bytes escritos no stdout",
+        "`HOOK_FLUSH_TIMEOUT_MS`",
+        "leitor",
+        "código pedido",
+        "esperado: tempo até sair",
+        "esperado: código de saída"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "bytes escritos no stdout": "2 000 000",
+          "`HOOK_FLUSH_TIMEOUT_MS`": "500",
+          "leitor": "nunca lê, nunca fecha",
+          "código pedido": "2",
+          "esperado: tempo até sair": "entre 500 ms e 5 s",
+          "esperado: código de saída": "2"
+        },
+        {
+          "ex": "b",
+          "bytes escritos no stdout": "2 000 000",
+          "`HOOK_FLUSH_TIMEOUT_MS`": "500",
+          "leitor": "lê tudo",
+          "código pedido": "0",
+          "esperado: tempo até sair": "menos de 5 s, saída inteira",
+          "esperado: código de saída": "0"
+        },
+        {
+          "ex": "c",
+          "bytes escritos no stdout": "2 000 000",
+          "`HOOK_FLUSH_TIMEOUT_MS`": "`abc`",
+          "leitor": "nunca lê, nunca fecha",
+          "código pedido": "1",
+          "esperado: tempo até sair": "entre 30 s e 35 s",
+          "esperado: código de saída": "1"
+        },
+        {
+          "ex": "d",
+          "bytes escritos no stdout": "10",
+          "`HOOK_FLUSH_TIMEOUT_MS`": "500",
+          "leitor": "nunca lê, nunca fecha",
+          "código pedido": "0",
+          "esperado: tempo até sair": "menos de 500 ms",
+          "esperado: código de saída": "0"
+        }
+      ]
+    },
+    "AC-4": {
+      "columns": [
+        "primeira chamada",
+        "segunda chamada",
+        "esperado: código de saída"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "primeira chamada": "2",
+          "segunda chamada": "0",
+          "esperado: código de saída": "2"
+        },
+        {
+          "ex": "b",
+          "primeira chamada": "0",
+          "segunda chamada": "1",
+          "esperado: código de saída": "0"
+        },
+        {
+          "ex": "c",
+          "primeira chamada": "1",
+          "segunda chamada": "1",
+          "esperado: código de saída": "1"
+        }
+      ]
+    },
+    "AC-5": {
+      "columns": [
+        "JSON do gate-mutate",
+        "código do gate-mutate",
+        "leitor do wf",
+        "esperado: result gravado",
+        "esperado: tree gravada",
+        "esperado: exit gravado",
+        "esperado: stdout do wf"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "JSON do gate-mutate": "~2 000 000 bytes, 1 sobrevivente sem justificativa em arquivo de eixo de risco",
+          "código do gate-mutate": "1",
+          "leitor do wf": "lê tudo",
+          "esperado: result gravado": "objeto com 1 sobrevivente",
+          "esperado: tree gravada": "foto da árvore",
+          "esperado: exit gravado": "1",
+          "esperado: stdout do wf": "o JSON inteiro, válido"
+        },
+        {
+          "ex": "b",
+          "JSON do gate-mutate": "~300 000 bytes, limpo",
+          "código do gate-mutate": "0",
+          "leitor do wf": "lê tudo",
+          "esperado: result gravado": "objeto sem sobrevivente",
+          "esperado: tree gravada": "foto da árvore",
+          "esperado: exit gravado": "0",
+          "esperado: stdout do wf": "o JSON inteiro, válido"
+        },
+        {
+          "ex": "c",
+          "JSON do gate-mutate": "~1 000 bytes, limpo",
+          "código do gate-mutate": "0",
+          "leitor do wf": "lê tudo",
+          "esperado: result gravado": "objeto sem sobrevivente",
+          "esperado: tree gravada": "foto da árvore",
+          "esperado: exit gravado": "0",
+          "esperado: stdout do wf": "o JSON inteiro, válido"
+        },
+        {
+          "ex": "d",
+          "JSON do gate-mutate": "~2 000 000 bytes, Stryker falso sai com erro",
+          "código do gate-mutate": "2",
+          "leitor do wf": "lê tudo",
+          "esperado: result gravado": "objeto com `errors` não vazio",
+          "esperado: tree gravada": "foto da árvore",
+          "esperado: exit gravado": "2",
+          "esperado: stdout do wf": "o JSON inteiro, válido"
+        },
+        {
+          "ex": "e",
+          "JSON do gate-mutate": "~2 000 000 bytes, limpo",
+          "código do gate-mutate": "0",
+          "leitor do wf": "fecha após 1 024 bytes",
+          "esperado: result gravado": "objeto sem sobrevivente",
+          "esperado: tree gravada": "foto da árvore",
+          "esperado: exit gravado": "0",
+          "esperado: stdout do wf": "começo do JSON, sem pilha de erro"
+        }
+      ]
+    },
+    "AC-6": {
+      "columns": [
+        "script e chamada",
+        "saída provocada",
+        "esperado: saída recebida",
+        "esperado: código de saída"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "script e chamada": "`gate-mutate.mjs --pending` com Stryker falso (`GATE_STRYKER_CMD`), 1 sobrevivente em arquivo de eixo de risco",
+          "saída provocada": "JSON ~2 000 000 bytes",
+          "esperado: saída recebida": "inteira, JSON válido",
+          "esperado: código de saída": "1"
+        },
+        {
+          "ex": "b",
+          "script e chamada": "`wf.mjs get`",
+          "saída provocada": "estado ~2 000 000 bytes",
+          "esperado: saída recebida": "inteira, JSON válido",
+          "esperado: código de saída": "0"
+        },
+        {
+          "ex": "c",
+          "script e chamada": "`gate-mechanic.mjs --json` com um comando do escopo falhando",
+          "saída provocada": "FACTS ~2 000 000 bytes",
+          "esperado: saída recebida": "inteira, JSON válido",
+          "esperado: código de saída": "1"
+        },
+        {
+          "ex": "d",
+          "script e chamada": "`gate-diff.mjs weakened` com 1 enfraquecimento sem justificativa",
+          "saída provocada": "relatório ~2 000 000 bytes",
+          "esperado: saída recebida": "inteira (contagem de bytes e marcador final)",
+          "esperado: código de saída": "1"
+        },
+        {
+          "ex": "e",
+          "script e chamada": "`heavy-slot.mjs run -- <filho que imprime 2 000 000 bytes no stdout e 2 000 000 no stderr e sai 3>`",
+          "saída provocada": "saída do filho",
+          "esperado: saída recebida": "inteira nos dois fluxos, em ordem",
+          "esperado: código de saída": "3"
+        },
+        {
+          "ex": "f",
+          "script e chamada": "`heavy-slot.mjs run -- <filho que imprime 2 000 000 bytes e sai 0>`",
+          "saída provocada": "saída do filho",
+          "esperado: saída recebida": "inteira",
+          "esperado: código de saída": "0"
+        },
+        {
+          "ex": "g",
+          "script e chamada": "`spec-extract.mjs <doc grande>`",
+          "saída provocada": "extrato ~2 000 000 bytes",
+          "esperado: saída recebida": "inteira",
+          "esperado: código de saída": "0"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,670 @@
+{
+  "slug": "okf-estrutura-development",
+  "fingerprint": "5577bf859e7a1d66eaf6ea569efa6fa9f58695b7dec8ab2c0f1543d4aec4c25f",
+  "acs": {
+    "AC-1": {
+      "columns": [
+        "arquivo",
+        "estado na base",
+        "esperado: erros de estrutura"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "arquivo": "`features/2026-09-30-midia-armazenamento-m1-m5.md`",
+          "estado na base": "sem frontmatter",
+          "esperado: erros de estrutura": "0"
+        },
+        {
+          "ex": "b",
+          "arquivo": "`fixes/2026-10-05-midia-revalidacao-e-corridas.md`",
+          "estado na base": "sem frontmatter",
+          "esperado: erros de estrutura": "0"
+        },
+        {
+          "ex": "c",
+          "arquivo": "`knowledge/modules/chat/miniaturas-poster-e-armazenamento-frio-feature-midia-armazenamento.md`",
+          "estado na base": "sem frontmatter e 6 links relativos",
+          "esperado: erros de estrutura": "0"
+        },
+        {
+          "ex": "d",
+          "arquivo": "`knowledge/contracts/rest-api/endpoints.md`",
+          "estado na base": "6 links relativos",
+          "esperado: erros de estrutura": "0"
+        },
+        {
+          "ex": "e",
+          "arquivo": "`knowledge/contracts/socket-events/superficie-http-do-socket-porta-port-padrao-4000.md`",
+          "estado na base": "2 links relativos",
+          "esperado: erros de estrutura": "0"
+        },
+        {
+          "ex": "f",
+          "arquivo": "`knowledge/modules/canais.md`",
+          "estado na base": "1 link relativo",
+          "esperado: erros de estrutura": "0"
+        },
+        {
+          "ex": "g",
+          "arquivo": "`knowledge/modules/chat/mensagens-de-localizacao-feature-location-messages.md`",
+          "estado na base": "1 link relativo",
+          "esperado: erros de estrutura": "0"
+        },
+        {
+          "ex": "h",
+          "arquivo": "`knowledge/modules/chat/teto-de-download-automatico-feature-teto-download-automatico.md`",
+          "estado na base": "2 links relativos",
+          "esperado: erros de estrutura": "0"
+        },
+        {
+          "ex": "i",
+          "arquivo": "`knowledge/modules/contas.md`",
+          "estado na base": "1 link relativo",
+          "esperado: erros de estrutura": "0"
+        },
+        {
+          "ex": "j",
+          "arquivo": "`knowledge/modules/gateway-go.md`",
+          "estado na base": "1 link relativo",
+          "esperado: erros de estrutura": "0"
+        },
+        {
+          "ex": "k",
+          "arquivo": "`knowledge/modules/meta.md`",
+          "estado na base": "1 link relativo",
+          "esperado: erros de estrutura": "0"
+        },
+        {
+          "ex": "l",
+          "arquivo": "`knowledge/okf.md`",
+          "estado na base": "já limpo",
+          "esperado: erros de estrutura": "0"
+        },
+        {
+          "ex": "m",
+          "arquivo": "`docs/` inteiro",
+          "estado na base": "24 erros em 11 arquivos",
+          "esperado: erros de estrutura": "0"
+        },
+        {
+          "ex": "n",
+          "arquivo": "`docs/` inteiro, cópia temporária com `knowledge/modules/canais.md` da base",
+          "estado na base": "1 link relativo devolvido",
+          "esperado: erros de estrutura": "1"
+        }
+      ]
+    },
+    "AC-2": {
+      "columns": [
+        "comando",
+        "árvore",
+        "esperado: changed",
+        "esperado: broken, outside, invalid",
+        "esperado: exit"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "comando": "`okf-migrate --check`",
+          "árvore": "cópia temporária da árvore do conserto",
+          "esperado: changed": "0",
+          "esperado: broken, outside, invalid": "`[]`",
+          "esperado: exit": "0"
+        },
+        {
+          "ex": "b",
+          "comando": "`okf-migrate --check`",
+          "árvore": "cópia temporária com `knowledge/modules/canais.md` da base",
+          "esperado: changed": "1",
+          "esperado: broken, outside, invalid": "`[]`",
+          "esperado: exit": "1"
+        }
+      ]
+    },
+    "AC-3": {
+      "columns": [
+        "arquivo",
+        "alvo na base",
+        "esperado: alvo no item"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "arquivo": "`knowledge/modules/canais.md`",
+          "alvo na base": "`../../features/2026-09-30-midia-armazenamento-m1-m5.md`",
+          "esperado: alvo no item": "`/features/2026-09-30-midia-armazenamento-m1-m5.md`"
+        },
+        {
+          "ex": "b",
+          "arquivo": "`knowledge/contracts/socket-events/superficie-http-do-socket-porta-port-padrao-4000.md`",
+          "alvo na base": "`../rest-api/endpoints.md`",
+          "esperado: alvo no item": "`/knowledge/contracts/rest-api/endpoints.md`"
+        },
+        {
+          "ex": "c",
+          "arquivo": "`knowledge/modules/chat/miniaturas-poster-e-armazenamento-frio-feature-midia-armazenamento.md`",
+          "alvo na base": "`../canais.md`",
+          "esperado: alvo no item": "`/knowledge/modules/canais.md`"
+        },
+        {
+          "ex": "d",
+          "arquivo": "`knowledge/modules/chat/miniaturas-poster-e-armazenamento-frio-feature-midia-armazenamento.md`",
+          "alvo na base": "`./mensagens-de-localizacao-feature-location-messages.md`",
+          "esperado: alvo no item": "`/knowledge/modules/chat/mensagens-de-localizacao-feature-location-messages.md`"
+        },
+        {
+          "ex": "e",
+          "arquivo": "`knowledge/modules/chat/miniaturas-poster-e-armazenamento-frio-feature-midia-armazenamento.md`",
+          "alvo na base": "`../../contracts/socket-events/eventos-canais-asyncapi.md`",
+          "esperado: alvo no item": "`/knowledge/contracts/socket-events/eventos-canais-asyncapi.md`"
+        },
+        {
+          "ex": "f",
+          "arquivo": "`knowledge/modules/gateway-go.md`",
+          "alvo na base": "`./chat/miniaturas-poster-e-armazenamento-frio-feature-midia-armazenamento.md#armazenamento-frio-e-expiração-de-media_keys`",
+          "esperado: alvo no item": "`/knowledge/modules/chat/miniaturas-poster-e-armazenamento-frio-feature-midia-armazenamento.md#armazenamento-frio-e-expiração-de-media_keys`"
+        },
+        {
+          "ex": "g",
+          "arquivo": "`knowledge/contracts/rest-api/endpoints.md`",
+          "alvo na base": "`../../modules/chat/teto-de-download-automatico-feature-teto-download-automatico.md`",
+          "esperado: alvo no item": "`/knowledge/modules/chat/teto-de-download-automatico-feature-teto-download-automatico.md`"
+        },
+        {
+          "ex": "h",
+          "arquivo": "`knowledge/modules/meta.md`",
+          "alvo na base": "`/features/2026-07-28-meta-auth-embedded-signup.md`",
+          "esperado: alvo no item": "`/features/2026-07-28-meta-auth-embedded-signup.md`"
+        }
+      ]
+    },
+    "AC-4": {
+      "columns": [
+        "arquivo",
+        "esperado: corpo fora os alvos de link",
+        "esperado: frontmatter"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "arquivo": "`features/2026-09-30-midia-armazenamento-m1-m5.md`",
+          "esperado: corpo fora os alvos de link": "igual à base",
+          "esperado: frontmatter": "novo, com `type`, `title`, `description` e `timestamp` válidos"
+        },
+        {
+          "ex": "b",
+          "arquivo": "`fixes/2026-10-05-midia-revalidacao-e-corridas.md`",
+          "esperado: corpo fora os alvos de link": "igual à base",
+          "esperado: frontmatter": "novo, com `type`, `title`, `description` e `timestamp` válidos"
+        },
+        {
+          "ex": "c",
+          "arquivo": "`knowledge/modules/chat/miniaturas-poster-e-armazenamento-frio-feature-midia-armazenamento.md`",
+          "esperado: corpo fora os alvos de link": "igual à base",
+          "esperado: frontmatter": "novo, com `type`, `title`, `description` e `timestamp` válidos"
+        },
+        {
+          "ex": "d",
+          "arquivo": "`knowledge/contracts/rest-api/endpoints.md`",
+          "esperado: corpo fora os alvos de link": "igual à base",
+          "esperado: frontmatter": "igual à base fora `timestamp`"
+        },
+        {
+          "ex": "e",
+          "arquivo": "`knowledge/contracts/socket-events/superficie-http-do-socket-porta-port-padrao-4000.md`",
+          "esperado: corpo fora os alvos de link": "igual à base",
+          "esperado: frontmatter": "igual à base fora `timestamp`"
+        },
+        {
+          "ex": "f",
+          "arquivo": "`knowledge/modules/canais.md`",
+          "esperado: corpo fora os alvos de link": "igual à base",
+          "esperado: frontmatter": "igual à base fora `timestamp`"
+        },
+        {
+          "ex": "g",
+          "arquivo": "`knowledge/modules/chat/mensagens-de-localizacao-feature-location-messages.md`",
+          "esperado: corpo fora os alvos de link": "igual à base",
+          "esperado: frontmatter": "igual à base fora `timestamp`"
+        },
+        {
+          "ex": "h",
+          "arquivo": "`knowledge/modules/chat/teto-de-download-automatico-feature-teto-download-automatico.md`",
+          "esperado: corpo fora os alvos de link": "igual à base",
+          "esperado: frontmatter": "igual à base fora `timestamp`"
+        },
+        {
+          "ex": "i",
+          "arquivo": "`knowledge/modules/contas.md`",
+          "esperado: corpo fora os alvos de link": "igual à base",
+          "esperado: frontmatter": "igual à base fora `timestamp`"
+        },
+        {
+          "ex": "j",
+          "arquivo": "`knowledge/modules/gateway-go.md`",
+          "esperado: corpo fora os alvos de link": "igual à base",
+          "esperado: frontmatter": "igual à base fora `timestamp`"
+        },
+        {
+          "ex": "k",
+          "arquivo": "`knowledge/modules/meta.md`",
+          "esperado: corpo fora os alvos de link": "igual à base",
+          "esperado: frontmatter": "igual à base fora `timestamp`"
+        }
+      ]
+    },
+    "AC-5": {
+      "columns": [
+        "arquivo",
+        "procura",
+        "esperado"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "arquivo": "`features/index.md`",
+          "procura": "linha com `/features/2026-09-30-midia-armazenamento-m1-m5.md`",
+          "esperado": "presente"
+        },
+        {
+          "ex": "b",
+          "arquivo": "`fixes/index.md`",
+          "procura": "linha com `/fixes/2026-10-05-midia-revalidacao-e-corridas.md`",
+          "esperado": "presente"
+        },
+        {
+          "ex": "c",
+          "arquivo": "`log.md`",
+          "procura": "linha `2026-09-30 · Feature` com `/features/2026-09-30-midia-armazenamento-m1-m5.md`",
+          "esperado": "presente"
+        },
+        {
+          "ex": "d",
+          "arquivo": "`log.md`",
+          "procura": "linha `2026-10-05 · Fix` com `/fixes/2026-10-05-midia-revalidacao-e-corridas.md`",
+          "esperado": "presente"
+        },
+        {
+          "ex": "e",
+          "arquivo": "`log.md`",
+          "procura": "número de linhas de item",
+          "esperado": "200"
+        },
+        {
+          "ex": "f",
+          "arquivo": "`log.md`",
+          "procura": "linha com `/fixes/2026-09-02-horario-input-minutos-cortados.md`",
+          "esperado": "ausente"
+        },
+        {
+          "ex": "g",
+          "arquivo": "`fixes/index.md`",
+          "procura": "linha com `/fixes/2026-09-02-horario-input-minutos-cortados.md`",
+          "esperado": "presente"
+        },
+        {
+          "ex": "h",
+          "arquivo": "`knowledge/modules/chat/index.md`",
+          "procura": "arquivo inteiro",
+          "esperado": "igual à base"
+        }
+      ]
+    },
+    "AC-6": {
+      "columns": [
+        "arquivo",
+        "campo",
+        "esperado"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "arquivo": "`features/2026-09-30-midia-armazenamento-m1-m5.md`",
+          "campo": "`description`",
+          "esperado": "`Mídia mais leve e segura: figurinha convertida sem estourar a memória, uma cópia por conteúdo no balde, miniaturas na conversa e armazenamento frio que nunca apaga.`"
+        },
+        {
+          "ex": "b",
+          "arquivo": "`fixes/2026-10-05-midia-revalidacao-e-corridas.md`",
+          "campo": "`description`",
+          "esperado": "`Revalidação da mídia M1–M5 sobre development e conserto das três corridas em que uma resposta HTTP ou o Baixar desfazia miniatura ou pôster já entregues.`"
+        },
+        {
+          "ex": "c",
+          "arquivo": "`knowledge/modules/chat/miniaturas-poster-e-armazenamento-frio-feature-midia-armazenamento.md`",
+          "campo": "`title`",
+          "esperado": "`Miniaturas, pôster e armazenamento frio`"
+        },
+        {
+          "ex": "d",
+          "arquivo": "`knowledge/modules/chat/miniaturas-poster-e-armazenamento-frio-feature-midia-armazenamento.md`",
+          "campo": "`description`",
+          "esperado": "`Miniaturas WebP e pôster de vídeo da mídia, o armazenamento frio diário que nunca apaga e a expiração de media_keys (feature midia-armazenamento-m1-m5).`"
+        },
+        {
+          "ex": "e",
+          "arquivo": "`features/2026-09-30-midia-armazenamento-m1-m5.md`",
+          "campo": "`descriptionProblems` da `description`",
+          "esperado": "`[]`"
+        },
+        {
+          "ex": "f",
+          "arquivo": "`fixes/2026-10-05-midia-revalidacao-e-corridas.md`",
+          "campo": "`descriptionProblems` da `description`",
+          "esperado": "`[]`"
+        },
+        {
+          "ex": "g",
+          "arquivo": "`knowledge/modules/chat/miniaturas-poster-e-armazenamento-frio-feature-midia-armazenamento.md`",
+          "campo": "`descriptionProblems` da `description`",
+          "esperado": "`[]`"
+        }
+      ]
+    },
+    "AC-7": {
+      "columns": [
+        "alvo",
+        "esperado"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "alvo": "regra `pii-suspect` do `checkBundle` completo da cópia da árvore do conserto, filtrada aos 15 arquivos do problema",
+          "esperado": "0"
+        },
+        {
+          "ex": "b",
+          "alvo": "ocorrências de `findPii` nos 4 campos de frontmatter escritos à mão, que precisam existir",
+          "esperado": "0"
+        },
+        {
+          "ex": "c",
+          "alvo": "campo `anonymized` de `okf-migrate --check` sobre a cópia da árvore do conserto",
+          "esperado": "`[]`"
+        },
+        {
+          "ex": "d",
+          "alvo": "campo `anonymizeSkipped` da mesma execução",
+          "esperado": "`[]`"
+        },
+        {
+          "ex": "e",
+          "alvo": "`docs/.okf-pii-allow.json`",
+          "esperado": "igual à base"
+        }
+      ]
+    },
+    "AC-8": {
+      "columns": [
+        "caminho",
+        "esperado"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "caminho": "`scripts/okf-migrate.mjs`",
+          "esperado": "igual à base"
+        },
+        {
+          "ex": "b",
+          "caminho": "`.claude/hooks/okf-check.mjs`",
+          "esperado": "igual à base"
+        },
+        {
+          "ex": "c",
+          "caminho": "`.claude/hooks/gate-mechanic.mjs`",
+          "esperado": "igual à base"
+        },
+        {
+          "ex": "d",
+          "caminho": "`.claude/hooks/wf.mjs`",
+          "esperado": "igual à base"
+        },
+        {
+          "ex": "e",
+          "caminho": "`.claude/hooks/summary-facts.mjs`",
+          "esperado": "igual à base"
+        },
+        {
+          "ex": "f",
+          "caminho": "arquivos fora de `docs/` que mudam, fora `spec-rows/okf-estrutura-development.json`, `*.test.mjs` novos e `.claude/hooks/merge-approved.mjs`",
+          "esperado": "nenhum"
+        },
+        {
+          "ex": "g",
+          "caminho": "arquivos de `docs/` que mudam",
+          "esperado": "os 15 arquivos do problema e `fixes/2026-10-07-okf-estrutura-development.md`"
+        }
+      ]
+    },
+    "AC-9": {
+      "columns": [
+        "`docs/` em development",
+        "mudança da branch",
+        "esperado: ok",
+        "esperado: development"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "`docs/` em development": "limpo",
+          "mudança da branch": "`docs/features/x.md` novo, com frontmatter",
+          "esperado: ok": "`true`",
+          "esperado: development": "com o commit de merge"
+        },
+        {
+          "ex": "b",
+          "`docs/` em development": "limpo",
+          "mudança da branch": "`docs/features/x.md` novo, sem frontmatter",
+          "esperado: ok": "`false`",
+          "esperado: development": "inalterado"
+        },
+        {
+          "ex": "c",
+          "`docs/` em development": "limpo",
+          "mudança da branch": "card com o link relativo `../a.md`",
+          "esperado: ok": "`false`",
+          "esperado: development": "inalterado"
+        },
+        {
+          "ex": "d",
+          "`docs/` em development": "limpo",
+          "mudança da branch": "card com link para `/knowledge/nao-existe.md`",
+          "esperado: ok": "`false`",
+          "esperado: development": "inalterado"
+        },
+        {
+          "ex": "e",
+          "`docs/` em development": "`docs/features/y.md` sem frontmatter",
+          "mudança da branch": "põe frontmatter em `docs/features/y.md`",
+          "esperado: ok": "`true`",
+          "esperado: development": "com o commit de merge"
+        },
+        {
+          "ex": "f",
+          "`docs/` em development": "`docs/features/y.md` sem frontmatter",
+          "mudança da branch": "só `server/src/a.ts`",
+          "esperado: ok": "`false`",
+          "esperado: development": "inalterado"
+        },
+        {
+          "ex": "g",
+          "`docs/` em development": "sem `docs/index.md`",
+          "mudança da branch": "`docs/x.md` novo, sem frontmatter",
+          "esperado: ok": "`true`",
+          "esperado: development": "com o commit de merge"
+        },
+        {
+          "ex": "h",
+          "`docs/` em development": "limpo",
+          "mudança da branch": "só `server/src/a.ts`",
+          "esperado: ok": "`true`",
+          "esperado: development": "com o commit de merge"
+        }
+      ]
+    },
+    "AC-10": {
+      "columns": [
+        "resultado do merge",
+        "esperado: reason começa com",
+        "esperado: reason contém",
+        "esperado: exit"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "resultado do merge": "`docs/features/x.md` sem frontmatter",
+          "esperado: reason começa com": "`bundle OKF inválido no resultado do merge — 1 problema(s)`",
+          "esperado: reason contém": "`features/x.md frontmatter-missing`",
+          "esperado: exit": "1"
+        },
+        {
+          "ex": "b",
+          "resultado do merge": "12 links relativos em `docs/knowledge/c.md`",
+          "esperado: reason começa com": "`bundle OKF inválido no resultado do merge — 12 problema(s)`",
+          "esperado: reason contém": "`(+2)`",
+          "esperado: exit": "1"
+        },
+        {
+          "ex": "c",
+          "resultado do merge": "`docs/features/x.md` sem frontmatter",
+          "esperado: reason começa com": "`bundle OKF inválido no resultado do merge`",
+          "esperado: reason contém": "`node scripts/okf-migrate.mjs --stamp`",
+          "esperado: exit": "1"
+        },
+        {
+          "ex": "d",
+          "resultado do merge": "conflito de texto em `docs/knowledge/c.md`, que as duas branches editam",
+          "esperado: reason começa com": "`git merge falhou (desfeito)`",
+          "esperado: reason contém": "`docs/knowledge/c.md`",
+          "esperado: exit": "1"
+        }
+      ]
+    },
+    "AC-11": {
+      "columns": [
+        "checkout principal antes",
+        "esperado: HEAD de development",
+        "esperado: estado depois"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "checkout principal antes": "limpo",
+          "esperado: HEAD de development": "igual ao de antes",
+          "esperado: estado depois": "`git status --porcelain` vazio"
+        },
+        {
+          "ex": "b",
+          "checkout principal antes": "`notas.txt` não commitado, com `rascunho`",
+          "esperado: HEAD de development": "igual ao de antes",
+          "esperado: estado depois": "`notas.txt` com `rascunho`"
+        },
+        {
+          "ex": "c",
+          "checkout principal antes": "limpo",
+          "esperado: HEAD de development": "igual ao de antes",
+          "esperado: estado depois": "sem `.git/MERGE_HEAD`"
+        },
+        {
+          "ex": "d",
+          "checkout principal antes": "limpo",
+          "esperado: HEAD de development": "igual ao de antes",
+          "esperado: estado depois": "arquivo de aprovação da branch byte a byte igual"
+        }
+      ]
+    },
+    "AC-12": {
+      "columns": [
+        "`docs/` commitado em development",
+        "árvore de trabalho do checkout principal",
+        "mudança da branch",
+        "esperado: ok"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "`docs/` commitado em development": "limpo",
+          "árvore de trabalho do checkout principal": "`docs/rascunho.md` sem frontmatter, não commitado",
+          "mudança da branch": "só `server/src/a.ts`",
+          "esperado: ok": "`true`"
+        },
+        {
+          "ex": "b",
+          "`docs/` commitado em development": "`docs/features/y.md` sem frontmatter",
+          "árvore de trabalho do checkout principal": "`docs/features/y.md` com frontmatter, não commitado",
+          "mudança da branch": "só `server/src/a.ts`",
+          "esperado: ok": "`false`"
+        }
+      ]
+    },
+    "AC-13": {
+      "columns": [
+        "aprovação",
+        "decisão da página",
+        "resultado do merge",
+        "esperado: ok",
+        "esperado: okf"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "aprovação": "`override` gravado",
+          "decisão da página": "`NÃO MERGEAR`",
+          "resultado do merge": "`docs/features/x.md` sem frontmatter",
+          "esperado: ok": "`true`",
+          "esperado: okf": "`fail (override) — 1 problema(s)` seguido de `features/x.md frontmatter-missing`"
+        },
+        {
+          "ex": "b",
+          "aprovação": "`override` gravado",
+          "decisão da página": "`NÃO MERGEAR`",
+          "resultado do merge": "limpo",
+          "esperado: ok": "`true`",
+          "esperado: okf": "`clean (override)`"
+        },
+        {
+          "ex": "c",
+          "aprovação": "sem override",
+          "decisão da página": "`MERGE`",
+          "resultado do merge": "`docs/features/x.md` sem frontmatter",
+          "esperado: ok": "`false`",
+          "esperado: okf": "ausente"
+        },
+        {
+          "ex": "d",
+          "aprovação": "sem override",
+          "decisão da página": "`MERGE`",
+          "resultado do merge": "limpo",
+          "esperado: ok": "`true`",
+          "esperado: okf": "`clean`"
+        },
+        {
+          "ex": "e",
+          "aprovação": "sem override",
+          "decisão da página": "`MERGE`",
+          "resultado do merge": "sem `docs/index.md`",
+          "esperado: ok": "`true`",
+          "esperado: okf": "`skipped (docs/index.md ausente)`"
+        },
+        {
+          "ex": "f",
+          "aprovação": "`override` gravado",
+          "decisão da página": "`NÃO MERGEAR`",
+          "resultado do merge": "conflito de texto em `docs/knowledge/c.md`",
+          "esperado: ok": "`false`",
+          "esperado: okf": "ausente"
+        },
+        {
+          "ex": "g",
+          "aprovação": "`override` gravado",
+          "decisão da página": "`NÃO MERGEAR`",
+          "resultado do merge": "12 links relativos em `docs/knowledge/c.md`",
+          "esperado: ok": "`true`",
+          "esperado: okf": "`fail (override) — 12 problema(s)` com 10 linhas e `(+2)`"
+        }
+      ]
+    }
+  }
+}

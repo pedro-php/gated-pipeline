@@ -1,0 +1,1253 @@
+{
+  "slug": "dedupe-redundant-tests",
+  "fingerprint": "3b055f96619efa9731f3b79cb16ab00691a35022a98f9c509571e063d8990a56",
+  "acs": {
+    "AC-1": {
+      "columns": [
+        "relatório",
+        "esperado: kills",
+        "esperado: semAtribuicao"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "relatório": "m1:Killed[t1,t2]",
+          "esperado: kills": "t1{m1}; t2{m1}",
+          "esperado: semAtribuicao": "[]"
+        },
+        {
+          "ex": "b",
+          "relatório": "m1:Killed[t1] cov[t1,t2]; m2:Survived cov[t1,t2]",
+          "esperado: kills": "t1{m1}; t2{}",
+          "esperado: semAtribuicao": "[]"
+        },
+        {
+          "ex": "c",
+          "relatório": "m1:Timeout cov[t1]",
+          "esperado: kills": "t1{}",
+          "esperado: semAtribuicao": "[m1]"
+        },
+        {
+          "ex": "d",
+          "relatório": "m1:RuntimeError cov[t1]",
+          "esperado: kills": "t1{}",
+          "esperado: semAtribuicao": "[m1]"
+        },
+        {
+          "ex": "e",
+          "relatório": "m1:Killed[] cov[t1]",
+          "esperado: kills": "t1{}",
+          "esperado: semAtribuicao": "[m1]"
+        },
+        {
+          "ex": "f",
+          "relatório": "m1:NoCoverage; testFiles vazio",
+          "esperado: kills": "(nenhum teste)",
+          "esperado: semAtribuicao": "[]"
+        },
+        {
+          "ex": "g",
+          "relatório": "arquivos sem mutante; testFiles com t1",
+          "esperado: kills": "t1{}",
+          "esperado: semAtribuicao": "[]"
+        },
+        {
+          "ex": "h",
+          "relatório": "`{}`",
+          "esperado: kills": "erro `relatório Stryker inválido`",
+          "esperado: semAtribuicao": "—"
+        },
+        {
+          "ex": "i",
+          "relatório": "m1:Killed[t9] (id 9 fora de testFiles)",
+          "esperado: kills": "erro `id de teste desconhecido: 9`",
+          "esperado: semAtribuicao": "—"
+        },
+        {
+          "ex": "j",
+          "relatório": "id 1 em server/src/a/x.spec.ts e em server/src/a/x.extra.spec.ts",
+          "esperado: kills": "erro `id de teste repetido: 1`",
+          "esperado: semAtribuicao": "—"
+        },
+        {
+          "ex": "k",
+          "relatório": "ids 1 e 2, os dois com nome t1 no mesmo arquivo",
+          "esperado: kills": "erro `chave de teste repetida: server/src/a/x.spec.ts › t1`",
+          "esperado: semAtribuicao": "—"
+        },
+        {
+          "ex": "l",
+          "relatório": "m1:Ignored cov[t1]; m2:CompileError cov[t1]",
+          "esperado: kills": "t1{}",
+          "esperado: semAtribuicao": "[]"
+        },
+        {
+          "ex": "m",
+          "relatório": "m1:Killed[t1] cov[t1]; m2:Timeout cov[t1,t2]",
+          "esperado: kills": "t1{m1}; t2{}",
+          "esperado: semAtribuicao": "[m2]"
+        }
+      ]
+    },
+    "AC-2": {
+      "columns": [
+        "kills",
+        "protegidos",
+        "esperado: removidos",
+        "esperado: gêmeos"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "kills": "t1{m1,m2}; t2{m1,m2}",
+          "protegidos": "[]",
+          "esperado: removidos": "[t2]",
+          "esperado: gêmeos": "t2 → [t1]"
+        },
+        {
+          "ex": "b",
+          "kills": "t1{m1,m2}; t2{m1}",
+          "protegidos": "[]",
+          "esperado: removidos": "[t2]",
+          "esperado: gêmeos": "t2 → [t1]"
+        },
+        {
+          "ex": "c",
+          "kills": "t1{m1}; t2{m2}",
+          "protegidos": "[]",
+          "esperado: removidos": "[]",
+          "esperado: gêmeos": "—"
+        },
+        {
+          "ex": "d",
+          "kills": "t1{m1,m2}; t2{m2,m3}; t3{m1,m3}",
+          "protegidos": "[]",
+          "esperado: removidos": "[t3]",
+          "esperado: gêmeos": "t3 → [t1, t2]"
+        },
+        {
+          "ex": "e",
+          "kills": "t1{m1}; t2{m1}; t3{m1}",
+          "protegidos": "[]",
+          "esperado: removidos": "[t3, t2]",
+          "esperado: gêmeos": "t3 → [t1]; t2 → [t1]"
+        },
+        {
+          "ex": "f",
+          "kills": "t1{m1}; t2{m1}",
+          "protegidos": "[t2]",
+          "esperado: removidos": "[t1]",
+          "esperado: gêmeos": "t1 → [t2]"
+        },
+        {
+          "ex": "g",
+          "kills": "t1{m1}; t2{m1}",
+          "protegidos": "[t1, t2]",
+          "esperado: removidos": "[]",
+          "esperado: gêmeos": "—"
+        },
+        {
+          "ex": "h",
+          "kills": "(vazio)",
+          "protegidos": "[]",
+          "esperado: removidos": "[]",
+          "esperado: gêmeos": "—"
+        },
+        {
+          "ex": "i",
+          "kills": "t1{m1}; t2{m1}",
+          "protegidos": "[t9]",
+          "esperado: removidos": "[t2]",
+          "esperado: gêmeos": "t2 → [t1]"
+        },
+        {
+          "ex": "j",
+          "kills": "t1{m1}; T1{m1}",
+          "protegidos": "[]",
+          "esperado: removidos": "[t1]",
+          "esperado: gêmeos": "t1 → [T1]"
+        },
+        {
+          "ex": "k",
+          "kills": "t1{m1}; t2{m2}; t3{m1,m2}; t4{m1,m2}",
+          "protegidos": "[]",
+          "esperado: removidos": "[t2, t1, t4]",
+          "esperado: gêmeos": "t2 → [t3]; t1 → [t3]; t4 → [t3]"
+        }
+      ]
+    },
+    "AC-3": {
+      "columns": [
+        "primeiro",
+        "segundo",
+        "esperado: removidos"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "primeiro": "server/src/a/x.service.spec.ts:t1{m1}",
+          "segundo": "server/src/a/x.service.spec.ts:t2{m1}",
+          "esperado: removidos": "[server/src/a/x.service.spec.ts › t2]"
+        },
+        {
+          "ex": "b",
+          "primeiro": "server/src/a/x.service.spec.ts:t1{m1}",
+          "segundo": "server/src/a/x.service.extra.spec.ts:t2{m1}",
+          "esperado: removidos": "[server/src/a/x.service.spec.ts › t1]"
+        },
+        {
+          "ex": "c",
+          "primeiro": "server/src/a/x.service.spec.ts:t1{m1}",
+          "segundo": "server/src/a/x.controller.spec.ts:t2{m1}",
+          "esperado: removidos": "[server/src/a/x.service.spec.ts › t1]"
+        },
+        {
+          "ex": "d",
+          "primeiro": "server/src/a/x.service.spec.ts:t1{m1}",
+          "segundo": "server/src/b/y.service.spec.ts:t2{m1}",
+          "esperado: removidos": "[]"
+        },
+        {
+          "ex": "e",
+          "primeiro": "frontend/src/usuario/HomePage.fixar.test.tsx:t1{m1}",
+          "segundo": "frontend/src/usuario/HomePage.lista.test.tsx:t2{m1}",
+          "esperado: removidos": "[frontend/src/usuario/HomePage.lista.test.tsx › t2]"
+        },
+        {
+          "ex": "f",
+          "primeiro": "frontend/src/usuario/HomePage.fixar.test.tsx:t1{m1}",
+          "segundo": "frontend/src/usuario/FunilBoard.test.tsx:t2{m1}",
+          "esperado: removidos": "[]"
+        },
+        {
+          "ex": "g",
+          "primeiro": "server/src/a/__tests__/x.spec.ts:t1{m1}",
+          "segundo": "server/src/a/x.spec.ts:t2{m1}",
+          "esperado: removidos": "[]"
+        }
+      ]
+    },
+    "AC-4": {
+      "columns": [
+        "kills",
+        "esperado: removidos"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "kills": "t1{m1@server/src/perms/p.ts}; t2{m1@server/src/perms/p.ts}",
+          "esperado: removidos": "[]"
+        },
+        {
+          "ex": "b",
+          "kills": "t1{m1@server/src/perms/p.ts}; t2{m1@server/src/perms/p.ts}; t3{m1@server/src/perms/p.ts}",
+          "esperado: removidos": "[t3]"
+        },
+        {
+          "ex": "c",
+          "kills": "t1{m1@server/src/chat/c.ts}; t2{m1@server/src/chat/c.ts}",
+          "esperado: removidos": "[t2]"
+        },
+        {
+          "ex": "d",
+          "kills": "t1{m1@socket/src/s.ts}; t2{m1@socket/src/s.ts}",
+          "esperado: removidos": "[]"
+        },
+        {
+          "ex": "e",
+          "kills": "t1{m1@server/src/chat/c.ts, m2@server/src/billing/pix/q.ts}; t2{m1@server/src/chat/c.ts, m2@server/src/billing/pix/q.ts}",
+          "esperado: removidos": "[]"
+        },
+        {
+          "ex": "f",
+          "kills": "t1{m1@frontend/src/a/b.tsx}; t2{m1@frontend/src/a/b.tsx}",
+          "esperado: removidos": "[t2]"
+        }
+      ]
+    },
+    "AC-5": {
+      "columns": [
+        "kills",
+        "ids",
+        "esperado: removidos"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "kills": "t1{m1}; t2{m1}",
+          "ids": "t1: [⟨AC3⟩]; t2: [⟨AC3⟩]",
+          "esperado: removidos": "[t2]"
+        },
+        {
+          "ex": "b",
+          "kills": "t1{m1}; t2{m1}",
+          "ids": "t1: []; t2: [⟨AC3⟩]",
+          "esperado: removidos": "[t1]"
+        },
+        {
+          "ex": "c",
+          "kills": "t1{m1}; t2{m1}",
+          "ids": "t1: [⟨AC2⟩]; t2: [⟨AC3⟩]",
+          "esperado: removidos": "[]"
+        },
+        {
+          "ex": "d",
+          "kills": "t1{m1}; t2{m1}; t3{m1}",
+          "ids": "t1: [⟨R1⟩]; t2: []; t3: []",
+          "esperado: removidos": "[t3, t2]"
+        },
+        {
+          "ex": "e",
+          "kills": "t1{m1}; t2{m1}",
+          "ids": "t1: []; t2: []",
+          "esperado: removidos": "[t2]"
+        },
+        {
+          "ex": "f",
+          "kills": "t1{m1@server/src/perms/p.ts}; t2{m1@server/src/perms/p.ts}; t3{m1@server/src/perms/p.ts}",
+          "ids": "t3: [⟨AC3⟩]",
+          "esperado: removidos": "[t2]"
+        }
+      ]
+    },
+    "AC-6": {
+      "columns": [
+        "kills",
+        "esperado: removidos"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "kills": "server/src/a/x.spec.ts:t1{m1}; server/src/a/x.extra.spec.ts:t2{m1}",
+          "esperado: removidos": "[]"
+        },
+        {
+          "ex": "b",
+          "kills": "server/src/a/x.spec.ts:t1{m1}; server/src/a/x.spec.ts:t3{m1}; server/src/a/x.extra.spec.ts:t2{m1}",
+          "esperado: removidos": "[server/src/a/x.spec.ts › t3]"
+        },
+        {
+          "ex": "c",
+          "kills": "server/src/a/x.spec.ts:t1{}; server/src/a/x.extra.spec.ts:t2{m1}",
+          "esperado: removidos": "[]"
+        },
+        {
+          "ex": "d",
+          "kills": "(vazio)",
+          "esperado: removidos": "[]"
+        }
+      ]
+    },
+    "AC-18": {
+      "columns": [
+        "kills",
+        "ids",
+        "protegidos",
+        "esperado: removidos",
+        "esperado: gêmeos"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "kills": "t1{}; t2{m1}",
+          "ids": "—",
+          "protegidos": "[]",
+          "esperado: removidos": "[t1]",
+          "esperado: gêmeos": "t1 → []"
+        },
+        {
+          "ex": "b",
+          "kills": "t1{}; t2{m1}; t3{m1}",
+          "ids": "—",
+          "protegidos": "[]",
+          "esperado: removidos": "[t1, t3]",
+          "esperado: gêmeos": "t1 → []; t3 → [t2]"
+        },
+        {
+          "ex": "c",
+          "kills": "t1{}; t2{}",
+          "ids": "—",
+          "protegidos": "[]",
+          "esperado: removidos": "[t2]",
+          "esperado: gêmeos": "t2 → []"
+        },
+        {
+          "ex": "d",
+          "kills": "t1{}; t2{m1}",
+          "ids": "t1: [⟨AC4⟩]; t2: []",
+          "protegidos": "[]",
+          "esperado: removidos": "[]",
+          "esperado: gêmeos": "—"
+        },
+        {
+          "ex": "e",
+          "kills": "t1{}; t2{m1}",
+          "ids": "—",
+          "protegidos": "[t1]",
+          "esperado: removidos": "[]",
+          "esperado: gêmeos": "—"
+        },
+        {
+          "ex": "f",
+          "kills": "t1{}; t2{m1}",
+          "ids": "t1: [⟨AC4⟩]; t2: [⟨AC4⟩]",
+          "protegidos": "[]",
+          "esperado: removidos": "[t1]",
+          "esperado: gêmeos": "t1 → []"
+        }
+      ]
+    },
+    "AC-19": {
+      "columns": [
+        "texto",
+        "esperado"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "texto": "it.skip('a', () => {})",
+          "esperado": "[server/src/a/x.spec.ts › a]"
+        },
+        {
+          "ex": "b",
+          "texto": "it.todo('b')",
+          "esperado": "[server/src/a/x.spec.ts › b]"
+        },
+        {
+          "ex": "c",
+          "texto": "xit('c', () => {})",
+          "esperado": "[server/src/a/x.spec.ts › c]"
+        },
+        {
+          "ex": "d",
+          "texto": "describe.skip('d', () => { it('e', () => {}) })",
+          "esperado": "[server/src/a/x.spec.ts › d e]"
+        },
+        {
+          "ex": "e",
+          "texto": "describe('g', () => { test.skip('h', () => {}) })",
+          "esperado": "[server/src/a/x.spec.ts › g h]"
+        },
+        {
+          "ex": "f",
+          "texto": "it('f', () => {})",
+          "esperado": "[]"
+        },
+        {
+          "ex": "g",
+          "texto": "\"\"",
+          "esperado": "[]"
+        },
+        {
+          "ex": "h",
+          "texto": "// it.skip('x', () => {})",
+          "esperado": "[]"
+        },
+        {
+          "ex": "i",
+          "texto": "it.skip.each([1])('n %s', () => {})",
+          "esperado": "[]"
+        },
+        {
+          "ex": "j",
+          "texto": "it.skip(`t ${a}`, () => {})",
+          "esperado": "[]"
+        },
+        {
+          "ex": "k",
+          "texto": "it.concurrent.skip(\"k\", () => {})",
+          "esperado": "[server/src/a/x.spec.ts › k]"
+        },
+        {
+          "ex": "l",
+          "texto": "describe.skip('d', () => { describe('e', () => { it('f', () => {}) }) })",
+          "esperado": "[server/src/a/x.spec.ts › d e f]"
+        },
+        {
+          "ex": "m",
+          "texto": "it.only('m', () => {})",
+          "esperado": "[]"
+        },
+        {
+          "ex": "n",
+          "texto": "const s = \"it.skip('n', f)\"",
+          "esperado": "[]"
+        }
+      ]
+    },
+    "AC-7": {
+      "columns": [
+        "arquivo",
+        "fatos",
+        "esperado"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "arquivo": "server/src/x.repository.db-spec.ts",
+          "fatos": "—",
+          "esperado": "\"db-spec fora do Stryker\""
+        },
+        {
+          "ex": "b",
+          "arquivo": "server/src/config/env.guard.spec.ts",
+          "fatos": "o arquivo lê `src/` como texto (`readsSourceAsText`)",
+          "esperado": "\"lê fonte como texto\""
+        },
+        {
+          "ex": "c",
+          "arquivo": "server/src/a/x.spec.ts",
+          "fatos": "o arquivo chama `specRows(`",
+          "esperado": "\"runner de specRows\""
+        },
+        {
+          "ex": "d",
+          "arquivo": "server/src/a/x.spec.ts",
+          "fatos": "cobre m1, mutante sem atribuição",
+          "esperado": "\"cobre mutante sem atribuição\""
+        },
+        {
+          "ex": "e",
+          "arquivo": "server/src/a/x.spec.ts",
+          "fatos": "o arquivo cobre server/src/b/y.ts, fora dos arquivos mutados do lote",
+          "esperado": "\"cobertura fora do lote\""
+        },
+        {
+          "ex": "f",
+          "arquivo": "e2e/tests/x.spec.ts",
+          "fatos": "—",
+          "esperado": "\"fora dos três pacotes\""
+        },
+        {
+          "ex": "g",
+          "arquivo": ".claude/hooks/x.test.mjs",
+          "fatos": "—",
+          "esperado": "\"fora dos três pacotes\""
+        },
+        {
+          "ex": "h",
+          "arquivo": "landing/src/x.test.tsx",
+          "fatos": "—",
+          "esperado": "\"fora dos três pacotes\""
+        },
+        {
+          "ex": "i",
+          "arquivo": "frontend/src/a/B.test.tsx",
+          "fatos": "o teste é `it.skip`",
+          "esperado": "null"
+        },
+        {
+          "ex": "j",
+          "arquivo": "server/src/a/x.spec.ts",
+          "fatos": "nenhum dos fatos acima",
+          "esperado": "null"
+        },
+        {
+          "ex": "k",
+          "arquivo": "\"\"",
+          "fatos": "—",
+          "esperado": "erro `arquivo de teste vazio`"
+        },
+        {
+          "ex": "l",
+          "arquivo": "server/src/x.repository.db-spec.ts",
+          "fatos": "o arquivo também lê `src/` como texto",
+          "esperado": "\"db-spec fora do Stryker\""
+        },
+        {
+          "ex": "m",
+          "arquivo": "server/test/app.spec.ts",
+          "fatos": "—",
+          "esperado": "\"fora de src/\""
+        },
+        {
+          "ex": "n",
+          "arquivo": "server/src/a/x.e2e-spec.ts",
+          "fatos": "—",
+          "esperado": "\"fora de src/\""
+        },
+        {
+          "ex": "o",
+          "arquivo": "e2e/tests/x.spec.ts",
+          "fatos": "o arquivo chama `specRows(`",
+          "esperado": "\"fora dos três pacotes\""
+        },
+        {
+          "ex": "p",
+          "arquivo": "server/src/a/x.spec.ts",
+          "fatos": "K vazio; cobre server/src/perms/p.ts",
+          "esperado": "\"sem mortos em caminho de risco\""
+        },
+        {
+          "ex": "q",
+          "arquivo": "server/src/a/x.spec.ts",
+          "fatos": "K vazio; cobre só server/src/chat/c.ts",
+          "esperado": "null"
+        },
+        {
+          "ex": "r",
+          "arquivo": "socket/src/a.spec.ts",
+          "fatos": "K vazio; cobre socket/src/a.ts",
+          "esperado": "\"sem mortos em caminho de risco\""
+        }
+      ]
+    },
+    "AC-8": {
+      "columns": [
+        "pacote",
+        "assunto",
+        "esperado"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "pacote": "server",
+          "assunto": "src/agent/agent-session",
+          "esperado": "reports/mutation/dedupe/src__agent__agent-session.json"
+        },
+        {
+          "ex": "b",
+          "pacote": "frontend",
+          "assunto": "src/usuario/HomePage",
+          "esperado": "reports/mutation/dedupe/src__usuario__HomePage.json"
+        },
+        {
+          "ex": "c",
+          "pacote": "socket",
+          "assunto": "src/http",
+          "esperado": "reports/mutation/dedupe/src__http.json"
+        },
+        {
+          "ex": "d",
+          "pacote": "server",
+          "assunto": "\"\"",
+          "esperado": "erro `assunto vazio`"
+        },
+        {
+          "ex": "e",
+          "pacote": "server",
+          "assunto": "../x",
+          "esperado": "erro `assunto inválido: ../x`"
+        },
+        {
+          "ex": "f",
+          "pacote": "landing",
+          "assunto": "src/a",
+          "esperado": "erro `pacote fora do escopo: landing`"
+        },
+        {
+          "ex": "g",
+          "pacote": "server",
+          "assunto": "src/a__b",
+          "esperado": "erro `assunto inválido: src/a__b`"
+        },
+        {
+          "ex": "h",
+          "pacote": "server",
+          "assunto": "/src/a",
+          "esperado": "erro `assunto inválido: /src/a`"
+        },
+        {
+          "ex": "i",
+          "pacote": "server",
+          "assunto": "src/../x",
+          "esperado": "erro `assunto inválido: src/../x`"
+        },
+        {
+          "ex": "j",
+          "pacote": "server",
+          "assunto": "test/h",
+          "esperado": "erro `assunto inválido: test/h`"
+        },
+        {
+          "ex": "k",
+          "pacote": "Server",
+          "assunto": "src/a",
+          "esperado": "erro `pacote fora do escopo: Server`"
+        },
+        {
+          "ex": "l",
+          "pacote": "e2e",
+          "assunto": "src/a",
+          "esperado": "erro `pacote fora do escopo: e2e`"
+        }
+      ]
+    },
+    "AC-9": {
+      "columns": [
+        "antes",
+        "depois",
+        "esperado"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "antes": "m1:Killed; m2:Survived",
+          "depois": "m1:Killed; m2:Survived",
+          "esperado": "[]"
+        },
+        {
+          "ex": "b",
+          "antes": "m1:Killed",
+          "depois": "m1:Survived",
+          "esperado": "[\"mutante deixou de morrer: m1\"]"
+        },
+        {
+          "ex": "c",
+          "antes": "m1:Killed",
+          "depois": "(m1 ausente)",
+          "esperado": "[\"mutante ausente depois: m1\"]"
+        },
+        {
+          "ex": "d",
+          "antes": "m1:Survived",
+          "depois": "m1:Killed",
+          "esperado": "[]"
+        },
+        {
+          "ex": "e",
+          "antes": "m1:Killed",
+          "depois": "m1:Timeout",
+          "esperado": "[\"mutante deixou de morrer: m1\"]"
+        },
+        {
+          "ex": "f",
+          "antes": "(vazio)",
+          "depois": "(vazio)",
+          "esperado": "[]"
+        },
+        {
+          "ex": "g",
+          "antes": "m1:Killed",
+          "depois": "m1:NoCoverage",
+          "esperado": "[\"mutante deixou de morrer: m1\"]"
+        },
+        {
+          "ex": "h",
+          "antes": "m1:Killed",
+          "depois": "m1:Killed; m2:Survived",
+          "esperado": "[\"mutante novo depois: m2\"]"
+        },
+        {
+          "ex": "i",
+          "antes": "m1:Killed; m2:Killed",
+          "depois": "m1:Survived; m2:Survived",
+          "esperado": "[\"mutante deixou de morrer: m1\", \"mutante deixou de morrer: m2\"]"
+        },
+        {
+          "ex": "j",
+          "antes": "m1:Timeout",
+          "depois": "m1:Survived",
+          "esperado": "[]"
+        }
+      ]
+    },
+    "AC-10": {
+      "columns": [
+        "cobertura antes",
+        "cobertura depois",
+        "esperado"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "cobertura antes": "x.ts L 40/50 R 10/20",
+          "cobertura depois": "x.ts L 40/50 R 10/20",
+          "esperado": "[]"
+        },
+        {
+          "ex": "b",
+          "cobertura antes": "x.ts L 40/50 R 10/20",
+          "cobertura depois": "x.ts L 39/50 R 10/20",
+          "esperado": "[\"linhas cobertas caíram em x.ts: 40 → 39\"]"
+        },
+        {
+          "ex": "c",
+          "cobertura antes": "x.ts L 40/50 R 10/20",
+          "cobertura depois": "x.ts L 40/50 R 9/20",
+          "esperado": "[\"ramos cobertos caíram em x.ts: 10 → 9\"]"
+        },
+        {
+          "ex": "d",
+          "cobertura antes": "x.ts L 40/50 R 10/20",
+          "cobertura depois": "(x.ts ausente)",
+          "esperado": "[\"arquivo sem cobertura depois: x.ts\"]"
+        },
+        {
+          "ex": "e",
+          "cobertura antes": "x.ts L 40/50 R 10/20",
+          "cobertura depois": "x.ts L 45/50 R 12/20",
+          "esperado": "[]"
+        },
+        {
+          "ex": "f",
+          "cobertura antes": "(vazio)",
+          "cobertura depois": "(vazio)",
+          "esperado": "[]"
+        },
+        {
+          "ex": "g",
+          "cobertura antes": "x.ts L 40/50 R 10/20",
+          "cobertura depois": "x.ts L 39/50 R 9/20",
+          "esperado": "[\"linhas cobertas caíram em x.ts: 40 → 39\", \"ramos cobertos caíram em x.ts: 10 → 9\"]"
+        },
+        {
+          "ex": "h",
+          "cobertura antes": "x.ts L 40/50 R 10/20",
+          "cobertura depois": "x.ts L 40/49 R 10/20",
+          "esperado": "[\"total de linhas mudou em x.ts: 50 → 49\"]"
+        },
+        {
+          "ex": "i",
+          "cobertura antes": "x.ts L 4/5 R 0/0",
+          "cobertura depois": "x.ts L 4/5 R 0/0",
+          "esperado": "[]"
+        },
+        {
+          "ex": "j",
+          "cobertura antes": "x.ts L 40/50 R 10/20",
+          "cobertura depois": "x.ts L 40/50 R 10/20; y.ts L 3/9 R 0/2",
+          "esperado": "[]"
+        }
+      ]
+    },
+    "AC-11": {
+      "columns": [
+        "testes antes",
+        "removidos do arquivo",
+        "testes depois",
+        "esperado"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "testes antes": "x.spec.ts: 10",
+          "removidos do arquivo": "2",
+          "testes depois": "x.spec.ts: 8",
+          "esperado": "[]"
+        },
+        {
+          "ex": "b",
+          "testes antes": "x.spec.ts: 10",
+          "removidos do arquivo": "2",
+          "testes depois": "x.spec.ts: 7",
+          "esperado": "[\"contagem de x.spec.ts: esperado 8, achado 7\"]"
+        },
+        {
+          "ex": "c",
+          "testes antes": "x.spec.ts: 10 (3 fundidos num .each de 3 linhas)",
+          "removidos do arquivo": "0",
+          "testes depois": "x.spec.ts: 10",
+          "esperado": "[]"
+        },
+        {
+          "ex": "d",
+          "testes antes": "x.spec.ts: 10",
+          "removidos do arquivo": "2",
+          "testes depois": "(x.spec.ts ausente)",
+          "esperado": "[\"arquivo de teste sumiu: x.spec.ts\"]"
+        },
+        {
+          "ex": "e",
+          "testes antes": "(vazio)",
+          "removidos do arquivo": "0",
+          "testes depois": "(vazio)",
+          "esperado": "[]"
+        },
+        {
+          "ex": "f",
+          "testes antes": "x.spec.ts: 10",
+          "removidos do arquivo": "0",
+          "testes depois": "x.spec.ts: 11",
+          "esperado": "[\"contagem de x.spec.ts: esperado 10, achado 11\"]"
+        },
+        {
+          "ex": "g",
+          "testes antes": "x.spec.ts: 10",
+          "removidos do arquivo": "0",
+          "testes depois": "x.spec.ts: 10; y.spec.ts: 2",
+          "esperado": "[\"arquivo de teste novo: y.spec.ts\"]"
+        }
+      ]
+    },
+    "AC-12": {
+      "columns": [
+        "arquivos",
+        "esperado: teste",
+        "esperado: fonte"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "arquivos": "src/a.ts (10); src/a.spec.ts (20)",
+          "esperado: teste": "20",
+          "esperado: fonte": "10"
+        },
+        {
+          "ex": "b",
+          "arquivos": "src/a.tsx (5); src/a.test.tsx (7); src/b.test.ts (3)",
+          "esperado: teste": "10",
+          "esperado: fonte": "5"
+        },
+        {
+          "ex": "c",
+          "arquivos": "src/x.repository.ts (6); src/x.repository.db-spec.ts (4)",
+          "esperado: teste": "4",
+          "esperado: fonte": "6"
+        },
+        {
+          "ex": "d",
+          "arquivos": "test/app.e2e-spec.ts (8); test/h.spec.ts (2); src/a.ts (1)",
+          "esperado: teste": "2",
+          "esperado: fonte": "1"
+        },
+        {
+          "ex": "e",
+          "arquivos": "node_modules/p/a.spec.ts (50); src/a.ts (1)",
+          "esperado: teste": "0",
+          "esperado: fonte": "1"
+        },
+        {
+          "ex": "f",
+          "arquivos": "(pacote vazio)",
+          "esperado: teste": "0",
+          "esperado: fonte": "0"
+        },
+        {
+          "ex": "g",
+          "arquivos": "src/a.ts com o texto \"a\\nb\\nc\" (sem \\n final)",
+          "esperado: teste": "0",
+          "esperado: fonte": "2"
+        },
+        {
+          "ex": "h",
+          "arquivos": "src/__mocks__/m.ts (4); src/tipos.d.ts (3)",
+          "esperado: teste": "0",
+          "esperado: fonte": "7"
+        },
+        {
+          "ex": "i",
+          "arquivos": "src/a/dist/b.spec.ts (5); src/a/coverage/c.ts (2); src/a.ts (1)",
+          "esperado: teste": "0",
+          "esperado: fonte": "1"
+        }
+      ]
+    },
+    "AC-13": {
+      "columns": [
+        "entrada",
+        "esperado: linha"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "entrada": "server; server/src/a/x.spec.ts; t2; removed; gêmeos [server/src/a/x.spec.ts › t1]; mortos 2; ids []; eixo —; Δ -9",
+          "esperado: linha": "| server | server/src/a/x.spec.ts | t2 | removido | server/src/a/x.spec.ts › t1 | 2 | — | — | -9 |"
+        },
+        {
+          "ex": "b",
+          "entrada": "server; server/src/perms/p.spec.ts; t4; merged; gêmeos [server/src/perms/p.spec.ts › casos]; mortos 5; ids [⟨AC3⟩]; eixo perms; Δ -14",
+          "esperado: linha": "| server | server/src/perms/p.spec.ts | t4 | fundido | server/src/perms/p.spec.ts › casos | 5 | ⟨AC3⟩ | perms | -14 |"
+        },
+        {
+          "ex": "c",
+          "entrada": "frontend; frontend/src/a/B.test.tsx; t3; removed; gêmeos [frontend/src/a/B.test.tsx › t1, frontend/src/a/B.test.tsx › t2]; mortos 4; ids [⟨AC1⟩, ⟨R2⟩]; eixo —; Δ -20",
+          "esperado: linha": "| frontend | frontend/src/a/B.test.tsx | t3 | removido | frontend/src/a/B.test.tsx › t1; frontend/src/a/B.test.tsx › t2 | 4 | ⟨AC1⟩, ⟨R2⟩ | — | -20 |"
+        },
+        {
+          "ex": "d",
+          "entrada": "lote server/src/a/x revertido, perdeu m1",
+          "esperado: linha": "- server/src/a/x — revertido: mutante deixou de morrer: m1"
+        },
+        {
+          "ex": "e",
+          "entrada": "evidência sem entradas",
+          "esperado: linha": "só o título, o cabeçalho e o separador da tabela"
+        },
+        {
+          "ex": "f",
+          "entrada": "socket; socket/src/http.spec.ts; t5; removed; gêmeos []; mortos 0; ids []; eixo socket; Δ -6",
+          "esperado: linha": "| socket | socket/src/http.spec.ts | t5 | removido | sem mortos | 0 | — | socket | -6 |"
+        },
+        {
+          "ex": "g",
+          "entrada": "server; server/src/a/x.spec.ts; teste \"a | b\"; removed; gêmeos [server/src/a/x.spec.ts › t1]; mortos 2; ids []; eixo —; Δ -9",
+          "esperado: linha": "| server | server/src/a/x.spec.ts | a \\| b | removido | server/src/a/x.spec.ts › t1 | 2 | — | — | -9 |"
+        },
+        {
+          "ex": "h",
+          "entrada": "server; server/src/a/x.spec.ts; teste \"envia para (11) 99999-0001\"; removed; gêmeos [server/src/a/x.spec.ts › t1]; mortos 1; ids []; eixo —; Δ -5",
+          "esperado: linha": "| server | server/src/a/x.spec.ts | envia para [omitido] | removido | server/src/a/x.spec.ts › t1 | 1 | — | — | -5 |"
+        },
+        {
+          "ex": "i",
+          "entrada": "server; server/src/a/x.spec.ts; teste \"avisa contato@exemplo.com\"; removed; gêmeos [server/src/a/x.spec.ts › t1]; mortos 1; ids []; eixo —; Δ -5",
+          "esperado: linha": "| server | server/src/a/x.spec.ts | avisa [omitido] | removido | server/src/a/x.spec.ts › t1 | 1 | — | — | -5 |"
+        },
+        {
+          "ex": "j",
+          "entrada": "server; server/src/a/x.spec.ts; teste \"mostra <x>\"; removed; gêmeos [server/src/a/x.spec.ts › t1]; mortos 1; ids []; eixo —; Δ -5",
+          "esperado: linha": "| server | server/src/a/x.spec.ts | mostra &lt;x&gt; | removido | server/src/a/x.spec.ts › t1 | 1 | — | — | -5 |"
+        },
+        {
+          "ex": "k",
+          "entrada": "server; server/src/a/x.spec.ts; teste \"linha um\" + quebra de linha + \"linha dois\"; removed; gêmeos [server/src/a/x.spec.ts › t1]; mortos 1; ids []; eixo —; Δ -5",
+          "esperado: linha": "| server | server/src/a/x.spec.ts | linha um linha dois | removido | server/src/a/x.spec.ts › t1 | 1 | — | — | -5 |"
+        },
+        {
+          "ex": "l",
+          "entrada": "lote server/src/b/y não analisado, acima do teto (61 > 60)",
+          "esperado: linha": "- server/src/b/y — não analisado: acima do teto (61 > 60)"
+        },
+        {
+          "ex": "m",
+          "entrada": "server; server/src/a/x.spec.ts; t6; merged; gêmeos [server/src/a/x.spec.ts › casos]; mortos 3; ids []; eixo —; Δ +3",
+          "esperado: linha": "| server | server/src/a/x.spec.ts | t6 | fundido | server/src/a/x.spec.ts › casos | 3 | — | — | +3 |"
+        },
+        {
+          "ex": "n",
+          "entrada": "server; server/src/a/x.spec.ts; t2; removed; gêmeos []; mortos 2",
+          "esperado: linha": "erro `evidência com problemas: rode checkEvidence`"
+        }
+      ]
+    },
+    "AC-14": {
+      "columns": [
+        "evidência",
+        "esperado"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "evidência": "(a base)",
+          "esperado": "[]"
+        },
+        {
+          "ex": "b",
+          "evidência": "t2 com gêmeos []",
+          "esperado": "[\"removido sem gêmeo: server/src/a/x.spec.ts › t2\"]"
+        },
+        {
+          "ex": "c",
+          "evidência": "t1 também removido no lote",
+          "esperado": "[\"gêmeo removido: server/src/a/x.spec.ts › t1\"]"
+        },
+        {
+          "ex": "d",
+          "evidência": "perdidos [m1]",
+          "esperado": "[\"lote server/src/a/x perdeu mutante: m1\"]"
+        },
+        {
+          "ex": "e",
+          "evidência": "lote revertido, perdidos [m1], sem entradas; server teste 100 → 100",
+          "esperado": "[]"
+        },
+        {
+          "ex": "f",
+          "evidência": "cobertura caída em x.ts",
+          "esperado": "[\"lote server/src/a/x perdeu cobertura: x.ts\"]"
+        },
+        {
+          "ex": "g",
+          "evidência": "61 arquivos mutados",
+          "esperado": "[\"lote server/src/a/x acima do teto: 61 > 60\"]"
+        },
+        {
+          "ex": "h",
+          "evidência": "1810 min gastos antes do lote",
+          "esperado": "[\"lote server/src/a/x começou com orçamento gasto\"]"
+        },
+        {
+          "ex": "i",
+          "evidência": "server teste 100 → 100",
+          "esperado": "[\"linhas de teste não caíram em server\"]"
+        },
+        {
+          "ex": "j",
+          "evidência": "lotes [] e não analisados []",
+          "esperado": "[\"evidência sem lotes\"]"
+        },
+        {
+          "ex": "k",
+          "evidência": "contagem errada em x.spec.ts",
+          "esperado": "[\"lote server/src/a/x contagem errada: x.spec.ts\"]"
+        },
+        {
+          "ex": "l",
+          "evidência": "t2 com mortos 0 e gêmeos []; server teste 100 → 94",
+          "esperado": "[]"
+        },
+        {
+          "ex": "m",
+          "evidência": "null",
+          "esperado": "[\"evidência inválida\"]"
+        },
+        {
+          "ex": "n",
+          "evidência": "60 arquivos mutados",
+          "esperado": "[]"
+        },
+        {
+          "ex": "o",
+          "evidência": "1799 min gastos antes do lote",
+          "esperado": "[]"
+        },
+        {
+          "ex": "p",
+          "evidência": "1800 min gastos antes do lote",
+          "esperado": "[\"lote server/src/a/x começou com orçamento gasto\"]"
+        },
+        {
+          "ex": "q",
+          "evidência": "0 arquivos mutados",
+          "esperado": "[\"lote server/src/a/x sem arquivo mutado\"]"
+        },
+        {
+          "ex": "r",
+          "evidência": "t1 fora de afterTests",
+          "esperado": "[\"gêmeo ausente depois: server/src/a/x.spec.ts › t1\"]"
+        },
+        {
+          "ex": "s",
+          "evidência": "o lote server/src/a/x aparece duas vezes, iguais",
+          "esperado": "[\"lote repetido: server/src/a/x\"]"
+        },
+        {
+          "ex": "t",
+          "evidência": "lote com verified false",
+          "esperado": "[\"lote sem verificação: server/src/a/x\"]"
+        },
+        {
+          "ex": "u",
+          "evidência": "entrada de server/src/b/y.spec.ts no lote server/src/a/x",
+          "esperado": "[\"entrada fora do lote server/src/a/x: server/src/b/y.spec.ts\"]"
+        },
+        {
+          "ex": "v",
+          "evidência": "lote revertido com a entrada t2; server teste 100 → 100",
+          "esperado": "[\"lote revertido com entradas: server/src/a/x\"]"
+        },
+        {
+          "ex": "w",
+          "evidência": "lote revertido com 61 arquivos mutados, sem entradas; server teste 100 → 100",
+          "esperado": "[\"lote server/src/a/x acima do teto: 61 > 60\"]"
+        },
+        {
+          "ex": "x",
+          "evidência": "lotes []; não analisados [server/src/b/y]; server teste 100 → 100",
+          "esperado": "[]"
+        },
+        {
+          "ex": "y",
+          "evidência": "61 arquivos mutados e perdidos [m1]",
+          "esperado": "[\"lote server/src/a/x acima do teto: 61 > 60\", \"lote server/src/a/x perdeu mutante: m1\"]"
+        }
+      ]
+    },
+    "AC-20": {
+      "columns": [
+        "texto",
+        "esperado"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "texto": "⟨AC3⟩ recusa outra conta",
+          "esperado": "[⟨AC3⟩]"
+        },
+        {
+          "ex": "b",
+          "texto": "⟨R2⟩ e ⟨AC10⟩",
+          "esperado": "[⟨AC10⟩, ⟨R2⟩]"
+        },
+        {
+          "ex": "c",
+          "texto": "⟨AC3⟩ e ⟨AC3⟩ de novo",
+          "esperado": "[⟨AC3⟩]"
+        },
+        {
+          "ex": "d",
+          "texto": "// ⟨R1⟩ num comentário do bloco",
+          "esperado": "[⟨R1⟩]"
+        },
+        {
+          "ex": "e",
+          "texto": "X⟨AC3⟩ grudado",
+          "esperado": "[]"
+        },
+        {
+          "ex": "f",
+          "texto": "ac-3 em minúsculas",
+          "esperado": "[]"
+        },
+        {
+          "ex": "g",
+          "texto": "A C - 3 separado",
+          "esperado": "[]"
+        },
+        {
+          "ex": "h",
+          "texto": "\"\"",
+          "esperado": "[]"
+        }
+      ]
+    },
+    "AC-21": {
+      "columns": [
+        "argumentos",
+        "esperado: saída",
+        "esperado: arquivo de saída"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "argumentos": "(nenhum)",
+          "esperado: saída": "2",
+          "esperado: arquivo de saída": "—"
+        },
+        {
+          "ex": "b",
+          "argumentos": "frobnicate",
+          "esperado: saída": "2",
+          "esperado: arquivo de saída": "—"
+        },
+        {
+          "ex": "c",
+          "argumentos": "ledger --evidence (evidência limpa) --out (arquivo temporário)",
+          "esperado: saída": "0",
+          "esperado: arquivo de saída": "igual a ledgerMarkdown da evidência"
+        },
+        {
+          "ex": "d",
+          "argumentos": "ledger --evidence (a evidência da linha b do critério 14) --out (arquivo temporário)",
+          "esperado: saída": "1",
+          "esperado: arquivo de saída": "não criado"
+        },
+        {
+          "ex": "e",
+          "argumentos": "ledger --evidence (JSON cortado no meio) --out (arquivo temporário)",
+          "esperado: saída": "2",
+          "esperado: arquivo de saída": "não criado"
+        },
+        {
+          "ex": "f",
+          "argumentos": "measure landing src/a",
+          "esperado: saída": "2",
+          "esperado: arquivo de saída": "—"
+        },
+        {
+          "ex": "g",
+          "argumentos": "pick server src/a__b",
+          "esperado: saída": "2",
+          "esperado: arquivo de saída": "—"
+        },
+        {
+          "ex": "h",
+          "argumentos": "ledger --out (arquivo temporário)",
+          "esperado: saída": "2",
+          "esperado: arquivo de saída": "não criado"
+        }
+      ]
+    }
+  }
+}

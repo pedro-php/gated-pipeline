@@ -1,0 +1,274 @@
+{
+  "slug": "esc-funil-followups",
+  "fingerprint": "694240e28615c8a0506756882851cb319acd1783200de508f342f9fb4f4fd081",
+  "acs": {
+    "AC-1": {
+      "columns": [
+        "inspetor aberto em",
+        "ação",
+        "esperado: inspetor",
+        "esperado: editor"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "inspetor aberto em": "bloco A (clicado)",
+          "ação": "Esc com o foco no bloco A selecionado",
+          "esperado: inspetor": "fechado (\"Clique num bloco para editar\")",
+          "esperado: editor": "continua aberto"
+        },
+        {
+          "ex": "b",
+          "inspetor aberto em": "bloco A (clicado)",
+          "ação": "lote `[select A false]` (o que o xyflow manda num clique numa seta ou no arraste de outro bloco)",
+          "esperado: inspetor": "fechado",
+          "esperado: editor": "continua aberto"
+        },
+        {
+          "ex": "c",
+          "inspetor aberto em": "bloco A (clicado)",
+          "ação": "lote `[select A false, select B true]` e clique no bloco B",
+          "esperado: inspetor": "aberto em B",
+          "esperado: editor": "continua aberto"
+        },
+        {
+          "ex": "d",
+          "inspetor aberto em": "bloco A (clicado)",
+          "ação": "clique no bloco B e lote `[select B true, select A false]`",
+          "esperado: inspetor": "aberto em B",
+          "esperado: editor": "continua aberto"
+        },
+        {
+          "ex": "e",
+          "inspetor aberto em": "bloco A (clicado)",
+          "ação": "lote `[select B false]` (outro bloco ou id desconhecido)",
+          "esperado: inspetor": "aberto em A",
+          "esperado: editor": "continua aberto"
+        },
+        {
+          "ex": "f",
+          "inspetor aberto em": "nenhum",
+          "ação": "lote `[select A false]`",
+          "esperado: inspetor": "nenhum",
+          "esperado: editor": "continua aberto"
+        },
+        {
+          "ex": "g",
+          "inspetor aberto em": "Início (clicado)",
+          "ação": "lote `[select Início false]`",
+          "esperado: inspetor": "fechado",
+          "esperado: editor": "continua aberto"
+        },
+        {
+          "ex": "h",
+          "inspetor aberto em": "bloco A (clicado)",
+          "ação": "lote `[select B true]` sem clique (arraste ou caixa de seleção)",
+          "esperado: inspetor": "aberto em A",
+          "esperado: editor": "continua aberto"
+        },
+        {
+          "ex": "i",
+          "inspetor aberto em": "nenhum",
+          "ação": "Esc no canvas, nada selecionado",
+          "esperado: inspetor": "nenhum",
+          "esperado: editor": "fecha (sai do editor, 1 Esc)"
+        },
+        {
+          "ex": "j",
+          "inspetor aberto em": "bloco A (clicado)",
+          "ação": "Delete com A selecionado",
+          "esperado: inspetor": "fechado",
+          "esperado: editor": "continua aberto"
+        }
+      ]
+    },
+    "AC-2": {
+      "columns": [
+        "target",
+        "key",
+        "esperado: preventDefault",
+        "esperado: lança"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "target": "nó `Text` dentro de um `.react-flow__node.selected`",
+          "key": "Escape",
+          "esperado: preventDefault": "não",
+          "esperado: lança": "não"
+        },
+        {
+          "ex": "b",
+          "target": "`document`",
+          "key": "Escape",
+          "esperado: preventDefault": "não",
+          "esperado: lança": "não"
+        },
+        {
+          "ex": "c",
+          "target": "`null`",
+          "key": "Escape",
+          "esperado: preventDefault": "não",
+          "esperado: lança": "não"
+        },
+        {
+          "ex": "d",
+          "target": "`div` dentro de um `.react-flow__node.selected`",
+          "key": "Escape",
+          "esperado: preventDefault": "sim",
+          "esperado: lança": "não"
+        },
+        {
+          "ex": "e",
+          "target": "`div` dentro de um `.react-flow__node` sem `.selected`",
+          "key": "Escape",
+          "esperado: preventDefault": "não",
+          "esperado: lança": "não"
+        },
+        {
+          "ex": "f",
+          "target": "`div` dentro de um `.react-flow__node.selected`",
+          "key": "Enter",
+          "esperado: preventDefault": "não",
+          "esperado: lança": "não"
+        }
+      ]
+    },
+    "AC-3": {
+      "columns": [
+        "atendente da conversa",
+        "esperado: badge no cabeçalho",
+        "esperado: elementos interativos no badge"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "atendente da conversa": "Carla Mendes",
+          "esperado: badge no cabeçalho": "`.chat-panel-attendant` com nome \"Carla Mendes\", `title` \"Carla Mendes\", `aria-label` \"Atendente: Carla Mendes\"",
+          "esperado: elementos interativos no badge": "nenhum (`role=\"button\"`, `tabindex`, `role=\"tooltip\"`)"
+        },
+        {
+          "ex": "b",
+          "atendente da conversa": "Bo",
+          "esperado: badge no cabeçalho": "nome \"Bo\" inteiro",
+          "esperado: elementos interativos no badge": "nenhum"
+        },
+        {
+          "ex": "c",
+          "atendente da conversa": "(sem atendente)",
+          "esperado: badge no cabeçalho": "nenhum `.chat-panel-attendant`",
+          "esperado: elementos interativos no badge": "nenhum"
+        }
+      ]
+    },
+    "AC-4": {
+      "columns": [
+        "seletor",
+        "esperado"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "seletor": "`.chat-attendant-tooltip`",
+          "esperado": "ausente"
+        },
+        {
+          "ex": "b",
+          "seletor": "`.chat-attendant-tooltip--below`",
+          "esperado": "ausente"
+        },
+        {
+          "ex": "c",
+          "seletor": "`.chat-row-attendant` (inclusive `svg` e tema escuro)",
+          "esperado": "ausente"
+        },
+        {
+          "ex": "d",
+          "seletor": "`.chat-panel-attendant` (base, `svg`, tema escuro)",
+          "esperado": "presente, mesmas declarações"
+        },
+        {
+          "ex": "e",
+          "seletor": "`.chat-attendant-wrap`",
+          "esperado": "presente, mesmas declarações"
+        }
+      ]
+    },
+    "AC-5": {
+      "columns": [
+        "justificados",
+        "esperado: linhas"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "justificados": "(nenhum)",
+          "esperado: linhas": "(nenhuma)"
+        },
+        {
+          "ex": "b",
+          "justificados": "frontend/src/x.test.tsx — suíte isolada",
+          "esperado: linhas": "Arquivo de teste novo justificado: frontend/src/x.test.tsx — suíte isolada"
+        },
+        {
+          "ex": "c",
+          "justificados": "frontend/src/x.test.tsx — m1 · server/src/y.spec.ts — m2",
+          "esperado: linhas": "Arquivos de teste novos justificados: 2 (arquivos e motivos em \"Arquivos de teste novos\" no doc)"
+        },
+        {
+          "ex": "d",
+          "justificados": "11 arquivos, cada um com motivo de 200 caracteres",
+          "esperado: linhas": "Arquivos de teste novos justificados: 11 (arquivos e motivos em \"Arquivos de teste novos\" no doc)"
+        },
+        {
+          "ex": "e",
+          "justificados": "frontend/src/x.test.tsx — m1 · (file vazio) — m2",
+          "esperado: linhas": "Arquivo de teste novo justificado: frontend/src/x.test.tsx — m1"
+        },
+        {
+          "ex": "f",
+          "justificados": "(file vazio) — m1",
+          "esperado: linhas": "(nenhuma)"
+        }
+      ]
+    },
+    "AC-6": {
+      "columns": [
+        "justificados",
+        "bullets do doc",
+        "esperado: bullets inteiros",
+        "esperado: texto da seção ≤ 1000"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "justificados": "11 (motivo de 200 caracteres cada)",
+          "bullets do doc": "3 × 150 caracteres",
+          "esperado: bullets inteiros": "os 3",
+          "esperado: texto da seção ≤ 1000": "sim"
+        },
+        {
+          "ex": "b",
+          "justificados": "1 (motivo de 40 caracteres)",
+          "bullets do doc": "2 × 150 caracteres",
+          "esperado: bullets inteiros": "os 2",
+          "esperado: texto da seção ≤ 1000": "sim"
+        },
+        {
+          "ex": "c",
+          "justificados": "(nenhum)",
+          "bullets do doc": "3 × 150 caracteres",
+          "esperado: bullets inteiros": "os 3",
+          "esperado: texto da seção ≤ 1000": "sim"
+        },
+        {
+          "ex": "d",
+          "justificados": "11 (motivo de 200 caracteres cada)",
+          "bullets do doc": "3 × 400 caracteres",
+          "esperado: bullets inteiros": "o 1º e o 2º; o 3º sai cortado",
+          "esperado: texto da seção ≤ 1000": "sim"
+        }
+      ]
+    }
+  }
+}

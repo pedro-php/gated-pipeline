@@ -1,0 +1,309 @@
+{
+  "slug": "hooks-followups",
+  "fingerprint": "dd8b90f2808c394740c489380dc2dbe9b96402f92267aa5c3d4c804440672082",
+  "acs": {
+    "AC-1": {
+      "columns": [
+        "referência (depois dos imports)",
+        "mudança em `próximo`",
+        "esperado"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "referência (depois dos imports)": "``const strip = (c) => String(c).replace(/`/g, '');`` + `test('um', …)`",
+          "mudança em `próximo`": "acrescenta `test('dois', () => { assert.equal(strip('b'), 'b'); });` no fim",
+          "esperado": "`[]`"
+        },
+        {
+          "ex": "b",
+          "referência (depois dos imports)": "``const strip = (c) => String(c).replace(/`/g, '');`` + `function helper() {` / `  return strip('a');` / `}` + `test('um', …)`",
+          "mudança em `próximo`": "insere `  strip('z');` antes de `  return strip('a');`",
+          "esperado": "`[\"declaração mudou: helper\"]`"
+        },
+        {
+          "ex": "c",
+          "referência (depois dos imports)": "`function helper() {` / `  return 1;` / `}` + `test('um', …)`",
+          "mudança em `próximo`": "insere `  // nota` antes de `  return 1;`",
+          "esperado": "`[\"declaração mudou: helper\"]`"
+        },
+        {
+          "ex": "d",
+          "referência (depois dos imports)": "``const T = ` `` / `{ aberto` / `` `; `` + `function helper() {` / `  return T;` / `}` + `test('um', …)`",
+          "mudança em `próximo`": "insere `  globalThis.x = 1;` antes do `}` de `helper`",
+          "esperado": "`[\"declaração mudou: helper\"]`"
+        },
+        {
+          "ex": "e",
+          "referência (depois dos imports)": "``const SQL = ` `` / `select 1` / `` `; `` + `test('um', …)`",
+          "mudança em `próximo`": "acrescenta `test('dois', () => { assert.ok(SQL.length); });` no fim",
+          "esperado": "`[]`"
+        },
+        {
+          "ex": "f",
+          "referência (depois dos imports)": "`test('um', () => { assert.ok(1); });`",
+          "mudança em `próximo`": "acrescenta `test('dois', () => { assert.equal('{'.length, 1); });` no fim",
+          "esperado": "`[]`"
+        },
+        {
+          "ex": "g",
+          "referência (depois dos imports)": "`function helper() { const s = '{';` / `  return s;` / `}` + `test('um', …)`",
+          "mudança em `próximo`": "insere `  globalThis.y = 2;` antes de `  return s;`",
+          "esperado": "`[\"declaração mudou: helper\"]`"
+        }
+      ]
+    },
+    "AC-2": {
+      "columns": [
+        "referência (depois dos imports)",
+        "mudança em `próximo`",
+        "esperado"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "referência (depois dos imports)": "`test('um', () => { assert.ok(1); });`",
+          "mudança em `próximo`": "acrescenta `const re = /[(]/;` e `test('dois', () => { assert.ok(re.test('(')); });` no fim",
+          "esperado": "`[]`"
+        },
+        {
+          "ex": "b",
+          "referência (depois dos imports)": "`test('um', () => { assert.ok(1); });`",
+          "mudança em `próximo`": "acrescenta ``const s = `)`;`` e `test('dois', () => { assert.equal(s, ')'); });` no fim",
+          "esperado": "`[]`"
+        },
+        {
+          "ex": "c",
+          "referência (depois dos imports)": "`describe('a', () => {` / `  test('um', …);` / `  test('dois', …);` / `});`",
+          "mudança em `próximo`": "insere `});` e `describe('b', () => {` logo depois de `  test('um', …);`",
+          "esperado": "`[\"contexto mudou: linha 5: bloco inserido fecha um escopo existente\"]`"
+        },
+        {
+          "ex": "d",
+          "referência (depois dos imports)": "`describe('a', () => {` / `  test('um', …);` / `  test('dois', …);` / `});`",
+          "mudança em `próximo`": "insere `describe('b', () => {` logo depois de `  test('um', …);` e `});` logo depois de `  test('dois', …);`",
+          "esperado": "`[\"contexto mudou: linha 5: bloco inserido abre um escopo sobre linhas existentes\"]`"
+        }
+      ]
+    },
+    "AC-3": {
+      "columns": [
+        "referência (depois dos imports)",
+        "próximo",
+        "esperado"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "referência (depois dos imports)": "`test('um', () => { assert.ok(1); });`",
+          "próximo": "a referência + ``const t = `aberto`` no fim",
+          "esperado": "`[\"não analisável: x.test.mjs\"]`"
+        },
+        {
+          "ex": "b",
+          "referência (depois dos imports)": "``const t = `aberto`` + `test('um', () => { assert.ok(1); });`",
+          "próximo": "a referência + `test('dois', () => { assert.ok(2); });` no fim",
+          "esperado": "`[\"não analisável: x.test.mjs\"]`"
+        },
+        {
+          "ex": "c",
+          "referência (depois dos imports)": "`null`",
+          "próximo": "`test('um', () => { assert.ok(1); });`",
+          "esperado": "`[\"referência ilegível\"]`"
+        },
+        {
+          "ex": "d",
+          "referência (depois dos imports)": "``const t = `aberto``",
+          "próximo": "a referência + ``const u = `outro`` no fim (os dois lados ilegíveis)",
+          "esperado": "`[\"não analisável: x.test.mjs\"]` (uma vez só)"
+        }
+      ]
+    },
+    "AC-4": {
+      "columns": [
+        "argv1",
+        "url",
+        "esperado"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "argv1": "`D/link/h.mjs`",
+          "url": "`file://D/real/h.mjs`",
+          "esperado": "`true`"
+        },
+        {
+          "ex": "b",
+          "argv1": "`D/real/h.mjs`",
+          "url": "`file://D/real/h.mjs`",
+          "esperado": "`true`"
+        },
+        {
+          "ex": "c",
+          "argv1": "`D/real/outro.mjs` (existe)",
+          "url": "`file://D/real/h.mjs`",
+          "esperado": "`false`"
+        },
+        {
+          "ex": "d",
+          "argv1": "`undefined`",
+          "url": "`file://D/real/h.mjs`",
+          "esperado": "`false`"
+        },
+        {
+          "ex": "e",
+          "argv1": "`D/real/nao-existe.mjs`",
+          "url": "`file://D/real/h.mjs`",
+          "esperado": "`false`"
+        },
+        {
+          "ex": "f",
+          "argv1": "`''`",
+          "url": "`file://D/real/h.mjs`",
+          "esperado": "`false`"
+        },
+        {
+          "ex": "g",
+          "argv1": "`D/solto.mjs`",
+          "url": "`file://D/real/h.mjs`",
+          "esperado": "`false`"
+        },
+        {
+          "ex": "h",
+          "argv1": "`D/real` (diretório)",
+          "url": "`file://D/real/h.mjs`",
+          "esperado": "`false`"
+        }
+      ]
+    },
+    "AC-5": {
+      "columns": [
+        "comando",
+        "esperado"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "comando": "`node L/.claude/hooks/spec-extract.mjs F`",
+          "esperado": "mesma saída e código que `node <raiz real>/.claude/hooks/spec-extract.mjs F`; saída não vazia"
+        },
+        {
+          "ex": "b",
+          "comando": "`node L/.claude/hooks/run-as-main.mjs`",
+          "esperado": "código 0 e saída vazia (o módulo não tem CLI)"
+        }
+      ]
+    },
+    "AC-6": {
+      "columns": [
+        "registrados",
+        "inferidos",
+        "esperado"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "registrados": "`V 21:34` · `R1 22:00`",
+          "inferidos": "`start/S 10:00` · `T 12:00` · `I 15:00` · `V 21:34`",
+          "esperado": "`start/S 10:00` · `T 12:00` · `I 15:00` · `V 21:34` (registrado) · `R1 22:00`"
+        },
+        {
+          "ex": "b",
+          "registrados": "`V 21:34`",
+          "inferidos": "`start/S 10:00` · `V 21:30` · `R1 21:50`",
+          "esperado": "`start/S 10:00` · `V 21:30` · `V 21:34` (registrado)"
+        },
+        {
+          "ex": "c",
+          "registrados": "`start/S 10:00` · `T 12:00`",
+          "inferidos": "`start/S 09:00` · `T 12:30`",
+          "esperado": "`start/S 09:00` · `start/S 10:00` · `T 12:00` (dois `start` ficam: o estágio é o do último evento ≤ horário, então 09:30 é `specs`)"
+        },
+        {
+          "ex": "d",
+          "registrados": "`V 21:34`",
+          "inferidos": "_(nenhum)_",
+          "esperado": "`V 21:34`"
+        },
+        {
+          "ex": "e",
+          "registrados": "_(nenhum)_",
+          "inferidos": "`start/S 10:00` · `T 12:00`",
+          "esperado": "`start/S 10:00` · `T 12:00`"
+        },
+        {
+          "ex": "f",
+          "registrados": "`V 21:34`",
+          "inferidos": "`V 21:34` (mesmo instante)",
+          "esperado": "`V 21:34` (registrado)"
+        }
+      ]
+    },
+    "AC-7": {
+      "columns": [
+        "chamada (horário · custo)",
+        "transcrito disponível",
+        "esperado: estágio",
+        "esperado: total da seção"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "chamada (horário · custo)": "11:00 · US$ 1,00",
+          "transcrito disponível": "sim",
+          "esperado: estágio": "`specs`",
+          "esperado: total da seção": "US$ 1,00"
+        },
+        {
+          "ex": "b",
+          "chamada (horário · custo)": "13:00 · US$ 1,00",
+          "transcrito disponível": "sim",
+          "esperado: estágio": "`tests`",
+          "esperado: total da seção": "US$ 1,00"
+        },
+        {
+          "ex": "c",
+          "chamada (horário · custo)": "22:00 · US$ 1,00",
+          "transcrito disponível": "sim",
+          "esperado: estágio": "`validation r0`",
+          "esperado: total da seção": "US$ 1,00"
+        },
+        {
+          "ex": "d",
+          "chamada (horário · custo)": "11:00 · US$ 1,00",
+          "transcrito disponível": "não (sem `wf.mjs` no transcrito)",
+          "esperado: estágio": "`pré-início`",
+          "esperado: total da seção": "US$ 1,00"
+        },
+        {
+          "ex": "e",
+          "chamada (horário · custo)": "11:00 · US$ 1,00 e 22:00 · US$ 1,00",
+          "transcrito disponível": "sim",
+          "esperado: estágio": "`specs` US$ 1,00 e `validation r0` US$ 1,00",
+          "esperado: total da seção": "US$ 2,00"
+        },
+        {
+          "ex": "f",
+          "chamada (horário · custo)": "21:34 (instante do registrado) · US$ 1,00",
+          "transcrito disponível": "sim",
+          "esperado: estágio": "`validation r0`",
+          "esperado: total da seção": "US$ 1,00"
+        },
+        {
+          "ex": "g",
+          "chamada (horário · custo)": "09:00 (antes de todo inferido) · US$ 1,00",
+          "transcrito disponível": "sim",
+          "esperado: estágio": "`pré-início`",
+          "esperado: total da seção": "US$ 1,00"
+        },
+        {
+          "ex": "h",
+          "chamada (horário · custo)": "11:00 · US$ 1,00",
+          "transcrito disponível": "só `wf.mjs start alfa` com resultado de erro",
+          "esperado: estágio": "`pré-início`",
+          "esperado: total da seção": "US$ 1,00"
+        }
+      ]
+    }
+  }
+}

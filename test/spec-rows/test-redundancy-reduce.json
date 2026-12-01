@@ -1,0 +1,1776 @@
+{
+  "slug": "test-redundancy-reduce",
+  "fingerprint": "c6c123feea947d65dad2ed28c35f6b2019df3003163bf64fff1b878d331f81d3",
+  "acs": {
+    "AC-1": {
+      "columns": [
+        "arquivo de teste",
+        "esperado: harness",
+        "esperado: helpers"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "arquivo de teste": "frontend/src/usuario/HomePage.busca.test.tsx",
+          "esperado: harness": "frontend/src/usuario/test-utils/homepage-harness.tsx",
+          "esperado: helpers": "true"
+        },
+        {
+          "ex": "b",
+          "arquivo de teste": "server/src/agent/agent-session.service.spec.ts",
+          "esperado: harness": "server/src/agent/test-utils/agent-session-harness.ts",
+          "esperado: helpers": "true"
+        },
+        {
+          "ex": "c",
+          "arquivo de teste": "server/src/chat/ingestion.service.grupo.spec.ts",
+          "esperado: harness": "server/src/chat/test-utils/ingestion-harness.ts",
+          "esperado: helpers": "true"
+        },
+        {
+          "ex": "d",
+          "arquivo de teste": "server/src/chat/send.service.spec.ts",
+          "esperado: harness": "server/src/chat/test-utils/send-harness.ts",
+          "esperado: helpers": "true"
+        },
+        {
+          "ex": "e",
+          "arquivo de teste": "frontend/src/usuario/AgentesModal.test.tsx",
+          "esperado: harness": "frontend/src/usuario/test-utils/agentes-modal-harness.tsx",
+          "esperado: helpers": "true"
+        },
+        {
+          "ex": "f",
+          "arquivo de teste": "frontend/src/usuario/CalendarLauncher.test.tsx",
+          "esperado: harness": "frontend/src/usuario/test-utils/calendar-launcher-harness.tsx",
+          "esperado: helpers": "true",
+          "contestada": "`frontend/src/usuario/CalendarLauncher.test.tsx` não declara nem cita nenhum nome exportado por `calendar-launcher-harness.tsx`; registrá-lo obrigaria um import sem uso só para calar `sem harness`"
+        },
+        {
+          "ex": "g",
+          "arquivo de teste": "server/src/agent/agent-tool-executor.spec.ts",
+          "esperado: harness": "server/src/agent/test-utils/agent-tool-executor-harness.ts",
+          "esperado: helpers": "true",
+          "contestada": "`server/src/agent/agent-tool-executor.spec.ts` mantém um `AGENT` próprio, de texto diferente do exportado por `agent-tool-executor-harness.ts`; não há preâmbulo copiado a importar"
+        },
+        {
+          "ex": "h",
+          "arquivo de teste": "frontend/src/usuario/AutomationCanvas.test.tsx",
+          "esperado: harness": "frontend/src/usuario/test-utils/automation-canvas-harness.tsx",
+          "esperado: helpers": "true",
+          "contestada": "`frontend/src/usuario/AutomationCanvas.test.tsx` mantém `AUTOMATION` e `setup` próprios, de texto diferente dos exportados por `automation-canvas-harness.tsx`; não há preâmbulo copiado a importar"
+        },
+        {
+          "ex": "i",
+          "arquivo de teste": "frontend/src/usuario/ConfigModal.test.tsx",
+          "esperado: harness": "frontend/src/usuario/test-utils/config-modal-harness.tsx",
+          "esperado: helpers": "true",
+          "contestada": "`frontend/src/usuario/ConfigModal.test.tsx` mantém um `inboxes` próprio, de texto diferente do exportado por `config-modal-harness.tsx`; não há preâmbulo copiado a importar"
+        },
+        {
+          "ex": "j",
+          "arquivo de teste": "server/src/webhooks/webhooks.captura.spec.ts",
+          "esperado: harness": "server/src/webhooks/test-utils/webhooks-harness.ts",
+          "esperado: helpers": "true"
+        },
+        {
+          "ex": "k",
+          "arquivo de teste": "server/src/webhooks/webhooks.entrega.envio.spec.ts",
+          "esperado: harness": "server/src/webhooks/test-utils/webhooks-harness.ts",
+          "esperado: helpers": "true"
+        },
+        {
+          "ex": "l",
+          "arquivo de teste": "server/src/chat/grupo.service.spec.ts",
+          "esperado: harness": "server/src/chat/test-utils/conversation-harness.ts",
+          "esperado: helpers": "true",
+          "contestada": "a consolidação pôs os auxiliares de `grupo*.spec.ts` em `server/src/chat/test-utils/grupo-harness.ts` (o `scope` deles colide com o de `conversation-harness.ts`); `grupo.service.spec.ts` importa `grupo-harness.ts`, não `conversation-harness.ts`"
+        },
+        {
+          "ex": "m",
+          "arquivo de teste": "server/src/chat/conversation.service.spec.ts",
+          "esperado: harness": "server/src/chat/test-utils/conversation-harness.ts",
+          "esperado: helpers": "true"
+        },
+        {
+          "ex": "n",
+          "arquivo de teste": "server/src/chat/exemplo.service.spec.ts",
+          "esperado: harness": "(nenhum)",
+          "esperado: helpers": "(nenhum)"
+        }
+      ]
+    },
+    "AC-3": {
+      "columns": [
+        "grupo",
+        "esperado: duplicadas depois"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "grupo": "frontend/src/usuario/HomePage*.test.tsx",
+          "esperado: duplicadas depois": "menor que antes"
+        },
+        {
+          "ex": "b",
+          "grupo": "server/src/agent/agent-session.service*.spec.ts",
+          "esperado: duplicadas depois": "menor que antes"
+        },
+        {
+          "ex": "c",
+          "grupo": "server/src/chat/ingestion*.spec.ts",
+          "esperado: duplicadas depois": "menor que antes"
+        },
+        {
+          "ex": "d",
+          "grupo": "server/src/chat/send.service*.spec.ts",
+          "esperado: duplicadas depois": "menor que antes"
+        },
+        {
+          "ex": "e",
+          "grupo": "frontend/src/usuario/AgentesModal*.test.tsx",
+          "esperado: duplicadas depois": "menor que antes"
+        },
+        {
+          "ex": "f",
+          "grupo": "frontend/src/usuario/CalendarLauncher*.test.tsx",
+          "esperado: duplicadas depois": "menor que antes"
+        },
+        {
+          "ex": "g",
+          "grupo": "server/src/agent/agent-tool-executor*.spec.ts",
+          "esperado: duplicadas depois": "menor que antes"
+        },
+        {
+          "ex": "h",
+          "grupo": "frontend/src/usuario/AutomationCanvas*.test.tsx",
+          "esperado: duplicadas depois": "menor que antes"
+        },
+        {
+          "ex": "i",
+          "grupo": "frontend/src/usuario/ConfigModal*.test.tsx",
+          "esperado: duplicadas depois": "menor que antes"
+        },
+        {
+          "ex": "j",
+          "grupo": "server/src/webhooks/webhooks.*.spec.ts",
+          "esperado: duplicadas depois": "menor que antes"
+        },
+        {
+          "ex": "k",
+          "grupo": "server/src/chat/conversation.service*.spec.ts",
+          "esperado: duplicadas depois": "menor que antes"
+        },
+        {
+          "ex": "l",
+          "grupo": "server/src/chat/grupo.service*.spec.ts",
+          "esperado: duplicadas depois": "menor que antes"
+        }
+      ]
+    },
+    "AC-4": {
+      "columns": [
+        "registro",
+        "auxiliar antes",
+        "auxiliar depois",
+        "esperado: problemas"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "registro": "helpers: true",
+          "auxiliar antes": "`function makeService() { return new S(fakeRepo()) }` no arquivo",
+          "auxiliar depois": "a mesma declaração no harness, importada",
+          "esperado: problemas": "(nenhum)"
+        },
+        {
+          "ex": "b",
+          "registro": "helpers: true",
+          "auxiliar antes": "`function makeService() { return new S(fakeRepo()) }`",
+          "auxiliar depois": "`function makeService(o = {}) { return new S(o.repo ?? fakeRepo()) }` no harness",
+          "esperado: problemas": "auxiliar mudou: makeService"
+        },
+        {
+          "ex": "c",
+          "registro": "helpers: true",
+          "auxiliar antes": "`const AGENT = makeAgent({ nome: 'Bot' })`",
+          "auxiliar depois": "`const AGENT = makeAgent({ nome: 'Robô' })` no harness",
+          "esperado: problemas": "auxiliar mudou: AGENT"
+        },
+        {
+          "ex": "d",
+          "registro": "helpers: true",
+          "auxiliar antes": "`function fakeRepo() { return { find: () => null } }`, chamado por `makeService`",
+          "auxiliar depois": "`function fakeRepo() { return { find: () => ({}) } }` no harness",
+          "esperado: problemas": "auxiliar mudou: fakeRepo"
+        },
+        {
+          "ex": "e",
+          "registro": "helpers: true",
+          "auxiliar antes": "`function makeService() { return new S(fakeRepo()) }`",
+          "auxiliar depois": "a mesma declaração com um comentário e outra quebra de linha",
+          "esperado: problemas": "(nenhum)"
+        },
+        {
+          "ex": "f",
+          "registro": "helpers: true",
+          "auxiliar antes": "`function semUso() { return 1 }`, que nenhum teste chama",
+          "auxiliar depois": "`function semUso() { return 2 }`",
+          "esperado: problemas": "(nenhum)"
+        },
+        {
+          "ex": "g",
+          "registro": "sem helpers",
+          "auxiliar antes": "`function build() { return 1 }`",
+          "auxiliar depois": "`function build() { return 1 + 0 }`",
+          "esperado: problemas": "(nenhum)"
+        },
+        {
+          "ex": "h",
+          "registro": "helpers: true",
+          "auxiliar antes": "`function makeService() { return new S(fakeRepo()) }`",
+          "auxiliar depois": "importado de `./test-utils/inexistente`",
+          "esperado: problemas": "auxiliar ilegível: makeService"
+        },
+        {
+          "ex": "i",
+          "registro": "helpers: true",
+          "auxiliar antes": "`function fakeRepo(rows) { return { find: (c) => rows.filter((r) => r.contaId === c) } }`",
+          "auxiliar depois": "`function fakeRepo(rows) { return { find: () => rows } }` no harness",
+          "esperado: problemas": "auxiliar mudou: fakeRepo"
+        }
+      ]
+    },
+    "AC-5": {
+      "columns": [
+        "entrada do registro",
+        "esperado: problemas"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "entrada do registro": "`{ files, harness, module: true }`",
+          "esperado: problemas": "(nenhum)"
+        },
+        {
+          "ex": "b",
+          "entrada do registro": "`{ files, harness, helpers: true }`",
+          "esperado: problemas": "(nenhum)"
+        },
+        {
+          "ex": "c",
+          "entrada do registro": "`{ files, harness, module: 'sim' }`",
+          "esperado: problemas": "registro inválido: module"
+        },
+        {
+          "ex": "d",
+          "entrada do registro": "`{ files, harness, helpers: 'sim' }`",
+          "esperado: problemas": "registro inválido: helpers"
+        },
+        {
+          "ex": "e",
+          "entrada do registro": "`{ files, harness }`",
+          "esperado: problemas": "(nenhum)"
+        }
+      ]
+    },
+    "AC-8": {
+      "columns": [
+        "arquivo",
+        "fontes no diretório",
+        "registro",
+        "esperado: módulo"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "arquivo": "server/src/chat/send.service.fork.spec.ts",
+          "fontes no diretório": "send.service.ts",
+          "registro": "(nenhum)",
+          "esperado: módulo": "server/src/chat/send.service"
+        },
+        {
+          "ex": "b",
+          "arquivo": "server/src/chat/send.service.spec.ts",
+          "fontes no diretório": "send.service.ts",
+          "registro": "(nenhum)",
+          "esperado: módulo": "server/src/chat/send.service"
+        },
+        {
+          "ex": "c",
+          "arquivo": "frontend/src/usuario/HomePage.busca.test.tsx",
+          "fontes no diretório": "HomePage.tsx",
+          "registro": "(nenhum)",
+          "esperado: módulo": "frontend/src/usuario/HomePage"
+        },
+        {
+          "ex": "d",
+          "arquivo": "server/src/chat/grupo.service.fila.spec.ts",
+          "fontes no diretório": "grupo.ts · grupo.service.ts",
+          "registro": "(nenhum)",
+          "esperado: módulo": "server/src/chat/grupo.service"
+        },
+        {
+          "ex": "e",
+          "arquivo": "frontend/src/usuario/homepage.busca.test.tsx",
+          "fontes no diretório": "HomePage.tsx",
+          "registro": "(nenhum)",
+          "esperado: módulo": "(nenhum)"
+        },
+        {
+          "ex": "f",
+          "arquivo": "server/src/webhooks/webhooks.captura-lote.spec.ts",
+          "fontes no diretório": "webhooks.module.ts",
+          "registro": "server/src/webhooks/webhooks.captura*.spec.ts com module: true",
+          "esperado: módulo": "server/src/webhooks/webhooks.captura*.spec.ts"
+        },
+        {
+          "ex": "g",
+          "arquivo": "server/src/webhooks/webhooks.nova-area.spec.ts",
+          "fontes no diretório": "webhooks.module.ts",
+          "registro": "server/src/webhooks/webhooks.captura*.spec.ts com module: true",
+          "esperado: módulo": "(nenhum)"
+        },
+        {
+          "ex": "h",
+          "arquivo": "server/src/webhooks/webhooks.captura.spec.ts",
+          "fontes no diretório": "webhooks.module.ts",
+          "registro": "server/src/webhooks/webhooks.captura*.spec.ts e depois server/src/webhooks/webhooks.*.spec.ts, ambas com module: true",
+          "esperado: módulo": "server/src/webhooks/webhooks.captura*.spec.ts"
+        },
+        {
+          "ex": "i",
+          "arquivo": "socket/src/rooms.join.spec.ts",
+          "fontes no diretório": "rooms.ts",
+          "registro": "(nenhum)",
+          "esperado: módulo": "socket/src/rooms"
+        },
+        {
+          "ex": "j",
+          "arquivo": "server/src/webhooks/webhook.repository.unit.spec.ts",
+          "fontes no diretório": "webhook.repository.ts",
+          "registro": "(nenhum)",
+          "esperado: módulo": "server/src/webhooks/webhook.repository"
+        },
+        {
+          "ex": "k",
+          "arquivo": "landing/src/exemplo.extra.test.ts",
+          "fontes no diretório": "exemplo.ts",
+          "registro": "(nenhum)",
+          "esperado: módulo": "(nenhum)"
+        },
+        {
+          "ex": "l",
+          "arquivo": "packages/contracts/src/eventos.extra.spec.ts",
+          "fontes no diretório": "eventos.ts",
+          "registro": "(nenhum)",
+          "esperado: módulo": "(nenhum)"
+        },
+        {
+          "ex": "m",
+          "arquivo": ".claude/hooks/exemplo.test.mjs",
+          "fontes no diretório": "exemplo.mjs",
+          "registro": "(nenhum)",
+          "esperado: módulo": "(nenhum)"
+        },
+        {
+          "ex": "n",
+          "arquivo": "e2e/tests/agenda.spec.ts",
+          "fontes no diretório": "(nenhum)",
+          "registro": "(nenhum)",
+          "esperado: módulo": "(nenhum)"
+        },
+        {
+          "ex": "o",
+          "arquivo": "server/src/chat/send.service.ts",
+          "fontes no diretório": "send.service.ts",
+          "registro": "(nenhum)",
+          "esperado: módulo": "(nenhum)"
+        },
+        {
+          "ex": "p",
+          "arquivo": "server/src/chat/send.service.fork.db-spec.ts",
+          "fontes no diretório": "send.service.ts",
+          "registro": "(nenhum)",
+          "esperado: módulo": "server/src/chat/send.service"
+        }
+      ]
+    },
+    "AC-9": {
+      "columns": [
+        "arquivo adicionado",
+        "arquivos do módulo no merge-base, ainda na árvore",
+        "justificado",
+        "esperado: acerto"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "arquivo adicionado": "server/src/chat/send.service.fork.spec.ts",
+          "arquivos do módulo no merge-base, ainda na árvore": "send.service.spec.ts",
+          "justificado": "não",
+          "esperado: acerto": "arquivo de teste novo em módulo com testes: server/src/chat/send.service.fork.spec.ts → server/src/chat/send.service (1 existentes)"
+        },
+        {
+          "ex": "b",
+          "arquivo adicionado": "frontend/src/usuario/useAgenda.test.ts",
+          "arquivos do módulo no merge-base, ainda na árvore": "(nenhum)",
+          "justificado": "não",
+          "esperado: acerto": "(nenhum)"
+        },
+        {
+          "ex": "c",
+          "arquivo adicionado": "server/src/chat/send.service.fork.spec.ts",
+          "arquivos do módulo no merge-base, ainda na árvore": "send.service.spec.ts",
+          "justificado": "sim",
+          "esperado: acerto": "(nenhum)"
+        },
+        {
+          "ex": "d",
+          "arquivo adicionado": "server/src/chat/send.service.fork.db-spec.ts",
+          "arquivos do módulo no merge-base, ainda na árvore": "send.service.spec.ts",
+          "justificado": "não",
+          "esperado: acerto": "(nenhum)"
+        },
+        {
+          "ex": "e",
+          "arquivo adicionado": "server/src/chat/send.service.exemplo-item.gate.spec.ts",
+          "arquivos do módulo no merge-base, ainda na árvore": "send.service.spec.ts · send.service.provider.spec.ts",
+          "justificado": "não",
+          "esperado: acerto": "arquivo de teste novo em módulo com testes: server/src/chat/send.service.exemplo-item.gate.spec.ts → server/src/chat/send.service (2 existentes)"
+        },
+        {
+          "ex": "f",
+          "arquivo adicionado": "server/src/webhooks/webhooks.nova-area.spec.ts",
+          "arquivos do módulo no merge-base, ainda na árvore": "(módulo nulo)",
+          "justificado": "não",
+          "esperado: acerto": "(nenhum)"
+        },
+        {
+          "ex": "g",
+          "arquivo adicionado": "server/src/webhooks/webhooks.captura-lote.spec.ts",
+          "arquivos do módulo no merge-base, ainda na árvore": "webhooks.captura.spec.ts · webhooks.captura-array.spec.ts",
+          "justificado": "não",
+          "esperado: acerto": "arquivo de teste novo em módulo com testes: server/src/webhooks/webhooks.captura-lote.spec.ts → server/src/webhooks/webhooks.captura*.spec.ts (2 existentes)"
+        },
+        {
+          "ex": "h",
+          "arquivo adicionado": ".claude/hooks/exemplo-item.test.mjs",
+          "arquivos do módulo no merge-base, ainda na árvore": "(módulo nulo)",
+          "justificado": "não",
+          "esperado: acerto": "(nenhum)"
+        },
+        {
+          "ex": "i",
+          "arquivo adicionado": "server/src/chat/send.service.provedor.spec.ts, renomeado de send.service.provider.spec.ts",
+          "arquivos do módulo no merge-base, ainda na árvore": "send.service.spec.ts",
+          "justificado": "não",
+          "esperado: acerto": "arquivo de teste novo em módulo com testes: server/src/chat/send.service.provedor.spec.ts → server/src/chat/send.service (1 existentes)"
+        },
+        {
+          "ex": "j",
+          "arquivo adicionado": "server/src/chat/send.service.novo.spec.ts",
+          "arquivos do módulo no merge-base, ainda na árvore": "(send.service.spec.ts apagado na árvore)",
+          "justificado": "não",
+          "esperado: acerto": "(nenhum)"
+        },
+        {
+          "ex": "k",
+          "arquivo adicionado": "(nenhum arquivo adicionado)",
+          "arquivos do módulo no merge-base, ainda na árvore": "(nenhum)",
+          "justificado": "não",
+          "esperado: acerto": "(nenhum)"
+        }
+      ]
+    },
+    "AC-10": {
+      "columns": [
+        "seção no doc",
+        "esperado: arquivos justificados"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "seção no doc": "`## Arquivos de teste novos` ⏎ `` - `server/src/chat/send.service.fork.spec.ts` — suíte lenta isolada do resto ``",
+          "esperado: arquivos justificados": "server/src/chat/send.service.fork.spec.ts"
+        },
+        {
+          "ex": "b",
+          "seção no doc": "`## Arquivos de teste novos` ⏎ `` - `server/src/chat/send.service.fork.spec.ts` — ``",
+          "esperado: arquivos justificados": "(nenhum)"
+        },
+        {
+          "ex": "c",
+          "seção no doc": "`## Arquivos de teste novos` ⏎ `- server/src/chat/send.service.fork.spec.ts — sem crase`",
+          "esperado: arquivos justificados": "(nenhum)"
+        },
+        {
+          "ex": "d",
+          "seção no doc": "`## Arquivos de teste novos` ⏎ `- _(nenhum)_`",
+          "esperado: arquivos justificados": "(nenhum)"
+        },
+        {
+          "ex": "e",
+          "seção no doc": "(seção ausente)",
+          "esperado: arquivos justificados": "(nenhum)"
+        },
+        {
+          "ex": "f",
+          "seção no doc": "`## Arquivos de teste novos` ⏎ `` - `a/x.spec.ts` — motivo um `` ⏎ `` - `b/y.test.tsx` — motivo dois ``",
+          "esperado: arquivos justificados": "a/x.spec.ts · b/y.test.tsx"
+        },
+        {
+          "ex": "g",
+          "seção no doc": "`## Arquivos de teste novos` ⏎ `` - `a/x.spec.ts` — `` seguido de três espaços",
+          "esperado: arquivos justificados": "(nenhum)"
+        },
+        {
+          "ex": "h",
+          "seção no doc": "`## Arquivos de teste novos` ⏎ `` - `a/x.spec.ts` – motivo com meia-risca ``",
+          "esperado: arquivos justificados": "(nenhum)"
+        },
+        {
+          "ex": "i",
+          "seção no doc": "`## Decisões` ⏎ `` - `a/x.spec.ts` — motivo fora da seção ``",
+          "esperado: arquivos justificados": "(nenhum)"
+        }
+      ]
+    },
+    "AC-11": {
+      "columns": [
+        "greps.fold",
+        "arquivos justificados",
+        "esperado: mechanicFailed",
+        "esperado: FATOS contém"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "greps.fold": "arquivo de teste novo em módulo com testes: a/x.fork.spec.ts → a/x (1 existentes)",
+          "arquivos justificados": "(nenhum)",
+          "esperado: mechanicFailed": "sim",
+          "esperado: FATOS contém": "arquivo de teste novo em módulo com testes"
+        },
+        {
+          "ex": "b",
+          "greps.fold": "(vazio)",
+          "arquivos justificados": "(nenhum)",
+          "esperado: mechanicFailed": "não",
+          "esperado: FATOS contém": "(nenhum)"
+        },
+        {
+          "ex": "c",
+          "greps.fold": "(vazio)",
+          "arquivos justificados": "a/x.fork.spec.ts",
+          "esperado: mechanicFailed": "não",
+          "esperado: FATOS contém": "fold justificado: a/x.fork.spec.ts"
+        }
+      ]
+    },
+    "AC-12": {
+      "columns": [
+        "adicionado",
+        "esperado: acerto"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "adicionado": "server/src/webhooks/webhooks.captura-mutantes.spec.ts",
+          "esperado: acerto": "sim"
+        },
+        {
+          "ex": "b",
+          "adicionado": "server/src/webhooks/webhooks.servico-mutantes-2.spec.ts",
+          "esperado: acerto": "sim"
+        },
+        {
+          "ex": "c",
+          "adicionado": "server/src/chat/exemplo_mutants.spec.ts",
+          "esperado: acerto": "sim"
+        },
+        {
+          "ex": "d",
+          "adicionado": "server/src/chat/exemplo.mutante.spec.ts",
+          "esperado: acerto": "sim"
+        },
+        {
+          "ex": "e",
+          "adicionado": "server/src/chat/exemplo.mutants.spec.ts",
+          "esperado: acerto": "sim"
+        },
+        {
+          "ex": "f",
+          "adicionado": "server/src/chat/permutantes.spec.ts",
+          "esperado: acerto": "não"
+        },
+        {
+          "ex": "g",
+          "adicionado": "server/src/chat/exemplo.exemplo-item.gate.spec.ts",
+          "esperado: acerto": "não"
+        },
+        {
+          "ex": "h",
+          "adicionado": "server/src/chat/mutantes-helper.ts",
+          "esperado: acerto": "não"
+        },
+        {
+          "ex": "i",
+          "adicionado": "server/src/mutantes/exemplo.spec.ts",
+          "esperado: acerto": "não"
+        }
+      ]
+    },
+    "AC-13": {
+      "columns": [
+        "texto",
+        "arquivo existia na base",
+        "esperado: ids"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "texto": "`it('C3.a: soma')`",
+          "arquivo existia na base": "não",
+          "esperado: ids": "C3"
+        },
+        {
+          "ex": "b",
+          "texto": "`it('C3.a: soma')`",
+          "arquivo existia na base": "sim",
+          "esperado: ids": "(nenhum)"
+        },
+        {
+          "ex": "c",
+          "texto": "`it('exemplo-item C3.a: soma')`",
+          "arquivo existia na base": "sim",
+          "esperado: ids": "C3"
+        },
+        {
+          "ex": "d",
+          "texto": "`it('exemplo-item C3.a: soma')`",
+          "arquivo existia na base": "não",
+          "esperado: ids": "C3"
+        },
+        {
+          "ex": "e",
+          "texto": "`it('outro-item C3.a: soma')`",
+          "arquivo existia na base": "sim",
+          "esperado: ids": "(nenhum)"
+        },
+        {
+          "ex": "f",
+          "texto": "`describe('exemplo-item G2', () => {})`",
+          "arquivo existia na base": "sim",
+          "esperado: ids": "G2"
+        },
+        {
+          "ex": "g",
+          "texto": "`it('exemplo-itemC3')`",
+          "arquivo existia na base": "sim",
+          "esperado: ids": "(nenhum)"
+        },
+        {
+          "ex": "h",
+          "texto": "`it('sub-exemplo-item C3')`",
+          "arquivo existia na base": "sim",
+          "esperado: ids": "(nenhum)"
+        },
+        {
+          "ex": "i",
+          "texto": "`it('exemplo-item C3 e C4')`",
+          "arquivo existia na base": "sim",
+          "esperado: ids": "C3"
+        },
+        {
+          "ex": "j",
+          "texto": "(vazio)",
+          "arquivo existia na base": "sim",
+          "esperado: ids": "(nenhum)"
+        },
+        {
+          "ex": "k",
+          "texto": "`it('exemplo-item C30.a: soma')`",
+          "arquivo existia na base": "sim",
+          "esperado: ids": "C30"
+        },
+        {
+          "ex": "l",
+          "texto": "`it('exemplo-item  C3.a: soma')`, dois espaços",
+          "arquivo existia na base": "sim",
+          "esperado: ids": "(nenhum)"
+        },
+        {
+          "ex": "m",
+          "texto": "`it('exemplo-item C3 e exemplo-item G2')`",
+          "arquivo existia na base": "sim",
+          "esperado: ids": "C3 · G2"
+        }
+      ]
+    },
+    "AC-14": {
+      "columns": [
+        "leitor",
+        "arquivo existia na base",
+        "título do teste",
+        "esperado: critério 2 creditado"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "leitor": "red-check",
+          "arquivo existia na base": "sim",
+          "título do teste": "`C2.a: velho`",
+          "esperado: critério 2 creditado": "não"
+        },
+        {
+          "ex": "b",
+          "leitor": "red-check",
+          "arquivo existia na base": "sim",
+          "título do teste": "`exemplo-item C2.a: novo`",
+          "esperado: critério 2 creditado": "sim"
+        },
+        {
+          "ex": "c",
+          "leitor": "red-check",
+          "arquivo existia na base": "não",
+          "título do teste": "`C2.a: novo`",
+          "esperado: critério 2 creditado": "sim"
+        },
+        {
+          "ex": "d",
+          "leitor": "acCoverage",
+          "arquivo existia na base": "sim",
+          "título do teste": "`C2.a: velho`",
+          "esperado: critério 2 creditado": "não"
+        },
+        {
+          "ex": "e",
+          "leitor": "acCoverage",
+          "arquivo existia na base": "sim",
+          "título do teste": "`exemplo-item C2.a: novo`",
+          "esperado: critério 2 creditado": "sim"
+        },
+        {
+          "ex": "f",
+          "leitor": "acEvidence",
+          "arquivo existia na base": "sim",
+          "título do teste": "`C2.a: velho`",
+          "esperado: critério 2 creditado": "não"
+        },
+        {
+          "ex": "g",
+          "leitor": "acEvidence",
+          "arquivo existia na base": "sim",
+          "título do teste": "`exemplo-item C2.a: novo`",
+          "esperado: critério 2 creditado": "sim"
+        },
+        {
+          "ex": "h",
+          "leitor": "acEvidence",
+          "arquivo existia na base": "não, expandido de submódulo",
+          "título do teste": "`C2 da web`",
+          "esperado: critério 2 creditado": "sim"
+        }
+      ]
+    },
+    "AC-15": {
+      "columns": [
+        "arquivo",
+        "esperado: contém",
+        "esperado: não contém"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "arquivo": ".claude/skills/_pipeline/stages/validation-fix.md",
+          "esperado: contém": "existing test file of the module",
+          "esperado: não contém": "`<module>.<slug>.gate.`"
+        },
+        {
+          "ex": "b",
+          "arquivo": ".claude/skills/_pipeline/stages/validation-fix.md",
+          "esperado: contém": "## Arquivos de teste novos",
+          "esperado: não contém": "(nenhum)"
+        },
+        {
+          "ex": "c",
+          "arquivo": ".claude/agents/test-writer.md",
+          "esperado: contém": "existing test file of the module",
+          "esperado: não contém": "(nenhum)"
+        },
+        {
+          "ex": "d",
+          "arquivo": ".claude/agents/test-writer.md",
+          "esperado: contém": "`<slug> AC-n`",
+          "esperado: não contém": "(nenhum)"
+        },
+        {
+          "ex": "e",
+          "arquivo": ".claude/agents/test-writer.md",
+          "esperado: contém": "## Arquivos de teste novos",
+          "esperado: não contém": "(nenhum)"
+        },
+        {
+          "ex": "f",
+          "arquivo": ".claude/agents/implementer-deep.md",
+          "esperado: contém": "existing test file",
+          "esperado: não contém": "gate"
+        },
+        {
+          "ex": "g",
+          "arquivo": ".claude/agents/implementer-deep.md",
+          "esperado: contém": "append",
+          "esperado: não contém": "(nenhum)"
+        },
+        {
+          "ex": "h",
+          "arquivo": ".claude/agents/implementer.md",
+          "esperado: contém": "existing test file",
+          "esperado: não contém": "gate"
+        },
+        {
+          "ex": "i",
+          "arquivo": "docs/knowledge/pipeline.md",
+          "esperado: contém": "## Arquivos de teste novos",
+          "esperado: não contém": "`<module>.<slug>.gate.<spec|test>`"
+        },
+        {
+          "ex": "j",
+          "arquivo": "docs/knowledge/pipeline.md",
+          "esperado: contém": "jscpd",
+          "esperado: não contém": "(nenhum)"
+        },
+        {
+          "ex": "k",
+          "arquivo": "docs/knowledge/conventions-server.md",
+          "esperado: contém": "arquivo de teste existente",
+          "esperado: não contém": "`<module>.<slug>.gate.spec.ts`"
+        },
+        {
+          "ex": "l",
+          "arquivo": "docs/knowledge/conventions-frontend.md",
+          "esperado: contém": "arquivo de teste existente",
+          "esperado: não contém": "`<module>.<slug>.gate.test.tsx`"
+        },
+        {
+          "ex": "m",
+          "arquivo": "docs/templates/fix.md",
+          "esperado: contém": "## Arquivos de teste novos",
+          "esperado: não contém": "(nenhum)"
+        },
+        {
+          "ex": "n",
+          "arquivo": "docs/templates/feature.md",
+          "esperado: contém": "## Arquivos de teste novos",
+          "esperado: não contém": "(nenhum)"
+        }
+      ]
+    },
+    "AC-16": {
+      "columns": [
+        "referência",
+        "próximo",
+        "esperado: problemas"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "referência": "`it('a', () => { expect(1).toBe(1) })`",
+          "próximo": "`it('a', () => { expect(1).toBe(1) })` ⏎ `it('b', () => { expect(2).toBe(2) })`",
+          "esperado: problemas": "(nenhum)"
+        },
+        {
+          "ex": "b",
+          "referência": "`describe('d', () => {` ⏎ `it('a', () => {})` ⏎ `})`",
+          "próximo": "`describe('d', () => {` ⏎ `it('a', () => {})` ⏎ `it('b', () => {})` ⏎ `})`",
+          "esperado: problemas": "(nenhum)"
+        },
+        {
+          "ex": "c",
+          "referência": "`import { x } from './x'` ⏎ `it('a', () => { x() })`",
+          "próximo": "`import { x } from './x'` ⏎ `import { y } from './y'` ⏎ `it('a', () => { x() })` ⏎ `it('b', () => { y() })`",
+          "esperado: problemas": "(nenhum)"
+        },
+        {
+          "ex": "d",
+          "referência": "`it('a', () => { expect(1).toBe(1) })`",
+          "próximo": "`it('a', () => { expect(1).toBe(2) })`",
+          "esperado: problemas": "linha removida: 1"
+        },
+        {
+          "ex": "e",
+          "referência": "`it('a', () => {})` ⏎ `it('b', () => {})`",
+          "próximo": "`it('a', () => {})`",
+          "esperado: problemas": "linha removida: 2"
+        },
+        {
+          "ex": "f",
+          "referência": "`it('a', () => {` ⏎ `expect(1).toBe(1)` ⏎ `})`",
+          "próximo": "`it('a', () => {` ⏎ `expect(1).toBe(1)` ⏎ `expect(2).toBe(2)` ⏎ `})`",
+          "esperado: problemas": "corpo mudou: it:'a'"
+        },
+        {
+          "ex": "g",
+          "referência": "`it('a', () => {})`",
+          "próximo": "`beforeEach(() => { reset() })` ⏎ `it('a', () => {})`",
+          "esperado: problemas": "contexto mudou: it:'a'"
+        },
+        {
+          "ex": "h",
+          "referência": "`it('a', () => {})`",
+          "próximo": "`it('a', () => {})` ⏎ `it('a', () => {})`",
+          "esperado: problemas": "duplicado: it:'a'"
+        },
+        {
+          "ex": "i",
+          "referência": "`it('a', () => {})`",
+          "próximo": "`it('a', () => {})` ⏎ `it.only('b', () => {})`",
+          "esperado: problemas": "only: it:'b'"
+        },
+        {
+          "ex": "j",
+          "referência": "`it('a', () => {})`",
+          "próximo": "`it('a', () => {})` ⏎ `it('b', () => {`",
+          "esperado: problemas": "não analisável: server/src/chat/exemplo.spec.ts"
+        },
+        {
+          "ex": "k",
+          "referência": "`it('a', () => {})`",
+          "próximo": "`it('a', () => {})`",
+          "esperado: problemas": "(nenhum)"
+        },
+        {
+          "ex": "l",
+          "referência": "`it('a', () => {})` ⏎ (linha em branco) ⏎ `it('b', () => {})`",
+          "próximo": "`it('a', () => {})` ⏎ `it('b', () => {})`",
+          "esperado: problemas": "linha removida: 2"
+        },
+        {
+          "ex": "m",
+          "referência": "(nula)",
+          "próximo": "`it('a', () => {})`",
+          "esperado: problemas": "referência ilegível"
+        },
+        {
+          "ex": "n",
+          "referência": "`function f() {` ⏎ `return 1` ⏎ `}` ⏎ `it('a', () => { f() })`",
+          "próximo": "`function f() {` ⏎ `log()` ⏎ `return 1` ⏎ `}` ⏎ `it('a', () => { f() })`",
+          "esperado: problemas": "declaração mudou: f"
+        },
+        {
+          "ex": "o",
+          "referência": "harness: `export function fakeRepo(rows) {` ⏎ `return { find: (c) => rows.filter((r) => r.contaId === c) }` ⏎ `}`",
+          "próximo": "o mesmo, com `rows = []` inserido antes do `return`",
+          "esperado: problemas": "declaração mudou: fakeRepo"
+        },
+        {
+          "ex": "p",
+          "referência": "harness: `export function fakeRepo(rows) {` ⏎ `return { find: (c) => rows.filter((r) => r.contaId === c) }` ⏎ `}`",
+          "próximo": "o mesmo ⏎ `export function fakeLog() { return [] }`",
+          "esperado: problemas": "(nenhum)"
+        },
+        {
+          "ex": "q",
+          "referência": "`describe('d', () => {` ⏎ `it('a', () => {})` ⏎ `})`",
+          "próximo": "`describe('d', () => {` ⏎ `beforeEach(() => { reset() })` ⏎ `it('a', () => {})` ⏎ `})`",
+          "esperado: problemas": "contexto mudou: it:'a'"
+        },
+        {
+          "ex": "r",
+          "referência": "`it('a', () => {})`",
+          "próximo": "`jest.mock('./hmac')` ⏎ `it('a', () => {})`",
+          "esperado: problemas": "contexto mudou: it:'a'"
+        },
+        {
+          "ex": "s",
+          "referência": "`it('a', () => {})` com fim de linha CRLF",
+          "próximo": "`it('a', () => {})` ⏎ `it('b', () => {})` com fim de linha LF",
+          "esperado: problemas": "(nenhum)"
+        },
+        {
+          "ex": "t",
+          "referência": "`it('a', () => {})` ⏎ `it('b', () => {})`",
+          "próximo": "`it('a', () => {})` ⏎ (linha em branco) ⏎ `it('b', () => {})`",
+          "esperado: problemas": "(nenhum)"
+        }
+      ]
+    },
+    "AC-17": {
+      "columns": [
+        "agente",
+        "ferramenta",
+        "mudança",
+        "esperado: decisão",
+        "esperado: motivo contém"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "agente": "implementer-deep",
+          "ferramenta": "Edit",
+          "mudança": "acréscimo puro de um teste",
+          "esperado: decisão": "allow",
+          "esperado: motivo contém": "(nenhum)"
+        },
+        {
+          "ex": "b",
+          "agente": "implementer",
+          "ferramenta": "Edit",
+          "mudança": "acréscimo puro de um teste",
+          "esperado: decisão": "allow",
+          "esperado: motivo contém": "(nenhum)"
+        },
+        {
+          "ex": "c",
+          "agente": "implementer-deep",
+          "ferramenta": "MultiEdit",
+          "mudança": "acréscimo puro em dois pontos",
+          "esperado: decisão": "allow",
+          "esperado: motivo contém": "(nenhum)"
+        },
+        {
+          "ex": "d",
+          "agente": "implementer-deep",
+          "ferramenta": "Write",
+          "mudança": "arquivo inteiro igual à referência mais um teste",
+          "esperado: decisão": "allow",
+          "esperado: motivo contém": "(nenhum)"
+        },
+        {
+          "ex": "e",
+          "agente": "implementer-deep",
+          "ferramenta": "Edit",
+          "mudança": "troca de uma linha existente",
+          "esperado: decisão": "deny",
+          "esperado: motivo contém": "linha removida"
+        },
+        {
+          "ex": "f",
+          "agente": "implementer-deep",
+          "ferramenta": "Edit",
+          "mudança": "acréscimo de uma linha dentro de um teste existente",
+          "esperado: decisão": "deny",
+          "esperado: motivo contém": "corpo mudou"
+        },
+        {
+          "ex": "g",
+          "agente": "test-writer",
+          "ferramenta": "Edit",
+          "mudança": "acréscimo puro de um teste",
+          "esperado: decisão": "deny",
+          "esperado: motivo contém": "only the test-owner"
+        },
+        {
+          "ex": "h",
+          "agente": "(agente principal, sem agent_type)",
+          "ferramenta": "Edit",
+          "mudança": "acréscimo puro de um teste",
+          "esperado: decisão": "deny",
+          "esperado: motivo contém": "only the test-owner"
+        },
+        {
+          "ex": "i",
+          "agente": "validator-depth",
+          "ferramenta": "Edit",
+          "mudança": "acréscimo puro de um teste",
+          "esperado: decisão": "deny",
+          "esperado: motivo contém": "only the test-owner"
+        },
+        {
+          "ex": "j",
+          "agente": "implementer-deep",
+          "ferramenta": "Edit",
+          "mudança": "acréscimo puro, referência ilegível",
+          "esperado: decisão": "deny",
+          "esperado: motivo contém": "referência ilegível"
+        },
+        {
+          "ex": "k",
+          "agente": "implementer-deep",
+          "ferramenta": "Edit",
+          "mudança": "`old_string` que não está no arquivo",
+          "esperado: decisão": "deny",
+          "esperado: motivo contém": "não analisável"
+        },
+        {
+          "ex": "l",
+          "agente": "test-owner com pedido desta sessão",
+          "ferramenta": "Edit",
+          "mudança": "troca de uma linha existente",
+          "esperado: decisão": "allow",
+          "esperado: motivo contém": "(nenhum)"
+        },
+        {
+          "ex": "m",
+          "agente": "implementer-deep",
+          "ferramenta": "Edit",
+          "mudança": "linha nova dentro de um auxiliar do harness travado",
+          "esperado: decisão": "deny",
+          "esperado: motivo contém": "declaração mudou"
+        }
+      ]
+    },
+    "AC-18": {
+      "columns": [
+        "sequência",
+        "esperado: conteúdo no fim",
+        "esperado: versão protegida"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "sequência": "Edit permitido acrescenta o teste b; depois um Bash que não toca o arquivo",
+          "esperado: conteúdo no fim": "referência mais o teste b",
+          "esperado: versão protegida": "append"
+        },
+        {
+          "ex": "b",
+          "sequência": "Edit permitido acrescenta o teste b; depois um Bash que reescreve a linha 1",
+          "esperado: conteúdo no fim": "referência mais o teste b, linha 1 original",
+          "esperado: versão protegida": "append"
+        },
+        {
+          "ex": "c",
+          "sequência": "Bash acrescenta o teste b com `>>`, sem Edit",
+          "esperado: conteúdo no fim": "referência",
+          "esperado: versão protegida": "(nenhuma)"
+        },
+        {
+          "ex": "d",
+          "sequência": "Edit negado (troca de linha); depois um Bash qualquer",
+          "esperado: conteúdo no fim": "referência",
+          "esperado: versão protegida": "(nenhuma)"
+        },
+        {
+          "ex": "e",
+          "sequência": "dois Edits permitidos seguidos, testes b e c",
+          "esperado: conteúdo no fim": "referência mais os testes b e c",
+          "esperado: versão protegida": "append"
+        },
+        {
+          "ex": "f",
+          "sequência": "Edit permitido; a versão protegida gravada fica ilegível; depois um Bash",
+          "esperado: conteúdo no fim": "referência",
+          "esperado: versão protegida": "(ilegível, ignorada)"
+        },
+        {
+          "ex": "g",
+          "sequência": "Edit permitido; outro processo muda o arquivo antes do PostToolUse",
+          "esperado: conteúdo no fim": "referência",
+          "esperado: versão protegida": "(nenhuma)"
+        }
+      ]
+    },
+    "AC-19": {
+      "columns": [
+        "registros na trava",
+        "esperado: appends"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "registros na trava": "um acréscimo de implementer-deep em server/src/chat/send.service.spec.ts",
+          "esperado: appends": "server/src/chat/send.service.spec.ts"
+        },
+        {
+          "ex": "b",
+          "registros na trava": "nenhum",
+          "esperado: appends": "(nenhum)"
+        },
+        {
+          "ex": "c",
+          "registros na trava": "dois acréscimos no mesmo arquivo server/src/chat/send.service.spec.ts",
+          "esperado: appends": "server/src/chat/send.service.spec.ts"
+        },
+        {
+          "ex": "d",
+          "registros na trava": "um desbloqueio do test-owner em server/src/chat/send.service.spec.ts",
+          "esperado: appends": "(nenhum)"
+        },
+        {
+          "ex": "e",
+          "registros na trava": "uma linha com JSON inválido e um acréscimo em server/src/chat/send.service.spec.ts",
+          "esperado: appends": "server/src/chat/send.service.spec.ts"
+        }
+      ]
+    },
+    "AC-29": {
+      "columns": [
+        "appends",
+        "justificados",
+        "esperado: linhas na página",
+        "esperado: condições de decide vindas deles"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "appends": "server/src/chat/send.service.spec.ts",
+          "justificados": "(nenhum)",
+          "esperado: linhas na página": "Acréscimo em teste travado: server/src/chat/send.service.spec.ts",
+          "esperado: condições de decide vindas deles": "(nenhuma)"
+        },
+        {
+          "ex": "b",
+          "appends": "(nenhum)",
+          "justificados": "server/src/chat/send.service.fork.spec.ts — suíte lenta isolada",
+          "esperado: linhas na página": "Arquivo de teste novo justificado: server/src/chat/send.service.fork.spec.ts — suíte lenta isolada",
+          "esperado: condições de decide vindas deles": "(nenhuma)"
+        },
+        {
+          "ex": "c",
+          "appends": "(nenhum)",
+          "justificados": "(nenhum)",
+          "esperado: linhas na página": "(nenhuma)",
+          "esperado: condições de decide vindas deles": "(nenhuma)"
+        },
+        {
+          "ex": "d",
+          "appends": "a/x.spec.ts · b/y.test.tsx",
+          "justificados": "(nenhum)",
+          "esperado: linhas na página": "Acréscimo em teste travado: a/x.spec.ts · b/y.test.tsx",
+          "esperado: condições de decide vindas deles": "(nenhuma)"
+        }
+      ]
+    },
+    "AC-20": {
+      "columns": [
+        "base %",
+        "árvore %",
+        "esperado: status",
+        "esperado: Δ pp"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "base %": "10.74",
+          "árvore %": "10.84",
+          "esperado: status": "ok",
+          "esperado: Δ pp": "0.1"
+        },
+        {
+          "ex": "b",
+          "base %": "10.74",
+          "árvore %": "10.85",
+          "esperado: status": "fail",
+          "esperado: Δ pp": "0.11"
+        },
+        {
+          "ex": "c",
+          "base %": "10.74",
+          "árvore %": "9.50",
+          "esperado: status": "ok",
+          "esperado: Δ pp": "-1.24"
+        },
+        {
+          "ex": "d",
+          "base %": "20.34",
+          "árvore %": "20.34",
+          "esperado: status": "ok",
+          "esperado: Δ pp": "0"
+        },
+        {
+          "ex": "e",
+          "base %": "10.7449",
+          "árvore %": "10.8451",
+          "esperado: status": "ok",
+          "esperado: Δ pp": "0.1"
+        },
+        {
+          "ex": "f",
+          "base %": "10.7449",
+          "árvore %": "10.8551",
+          "esperado: status": "fail",
+          "esperado: Δ pp": "0.11"
+        },
+        {
+          "ex": "g",
+          "base %": "(sem base)",
+          "árvore %": "3.20",
+          "esperado: status": "ok",
+          "esperado: Δ pp": "(nulo)"
+        },
+        {
+          "ex": "h",
+          "base %": "10.74",
+          "árvore %": "(erro)",
+          "esperado: status": "fail",
+          "esperado: Δ pp": "(nulo)"
+        },
+        {
+          "ex": "i",
+          "base %": "0",
+          "árvore %": "0",
+          "esperado: status": "ok",
+          "esperado: Δ pp": "0"
+        },
+        {
+          "ex": "j",
+          "base %": "0",
+          "árvore %": "0.5",
+          "esperado: status": "fail",
+          "esperado: Δ pp": "0.5"
+        }
+      ]
+    },
+    "AC-21": {
+      "columns": [
+        "pacote",
+        "esperado: padrões"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "pacote": "server",
+          "esperado: padrões": "src/**/*.spec.ts · src/**/*.db-spec.ts"
+        },
+        {
+          "ex": "b",
+          "pacote": "frontend",
+          "esperado: padrões": "src/**/*.test.ts · src/**/*.test.tsx"
+        },
+        {
+          "ex": "c",
+          "pacote": "socket",
+          "esperado: padrões": "src/**/*.spec.ts"
+        },
+        {
+          "ex": "d",
+          "pacote": "landing",
+          "esperado: padrões": "(nenhum)"
+        },
+        {
+          "ex": "e",
+          "pacote": "packages/contracts",
+          "esperado: padrões": "(nenhum)"
+        },
+        {
+          "ex": "f",
+          "pacote": ".claude",
+          "esperado: padrões": "(nenhum)"
+        },
+        {
+          "ex": "g",
+          "pacote": "e2e",
+          "esperado: padrões": "(nenhum)"
+        }
+      ]
+    },
+    "AC-22": {
+      "columns": [
+        "arquivos mudados",
+        "esperado: pacotes"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "arquivos mudados": "server/src/chat/send.service.spec.ts",
+          "esperado: pacotes": "server"
+        },
+        {
+          "ex": "b",
+          "arquivos mudados": "server/src/chat/send.service.ts",
+          "esperado: pacotes": "(nenhum)"
+        },
+        {
+          "ex": "c",
+          "arquivos mudados": "frontend/src/usuario/HomePage.test.tsx · socket/src/rooms.spec.ts",
+          "esperado: pacotes": "frontend · socket"
+        },
+        {
+          "ex": "d",
+          "arquivos mudados": ".claude/hooks/exemplo.test.mjs",
+          "esperado: pacotes": "(nenhum)"
+        },
+        {
+          "ex": "e",
+          "arquivos mudados": "server/src/webhooks/webhook.repository.db-spec.ts",
+          "esperado: pacotes": "server"
+        },
+        {
+          "ex": "f",
+          "arquivos mudados": "server/src/chat/exemplo.spec.ts (apagado)",
+          "esperado: pacotes": "server"
+        },
+        {
+          "ex": "g",
+          "arquivos mudados": "(nenhum)",
+          "esperado: pacotes": "(nenhum)"
+        },
+        {
+          "ex": "h",
+          "arquivos mudados": "landing/src/exemplo.test.ts",
+          "esperado: pacotes": "(nenhum)"
+        }
+      ]
+    },
+    "AC-23": {
+      "columns": [
+        "situação",
+        "esperado: jscpd roda na base",
+        "esperado: cache gravado"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "situação": "primeira medição de server no merge-base 1a2b3c4",
+          "esperado: jscpd roda na base": "sim",
+          "esperado: cache gravado": "sim"
+        },
+        {
+          "ex": "b",
+          "situação": "segunda medição, mesma chave",
+          "esperado: jscpd roda na base": "não",
+          "esperado: cache gravado": "não"
+        },
+        {
+          "ex": "c",
+          "situação": "merge-base diferente",
+          "esperado: jscpd roda na base": "sim",
+          "esperado: cache gravado": "sim"
+        },
+        {
+          "ex": "d",
+          "situação": "mesma base, versão do jscpd diferente",
+          "esperado: jscpd roda na base": "sim",
+          "esperado: cache gravado": "sim"
+        },
+        {
+          "ex": "e",
+          "situação": "mesma base, opção `--min-lines` diferente",
+          "esperado: jscpd roda na base": "sim",
+          "esperado: cache gravado": "sim"
+        },
+        {
+          "ex": "f",
+          "situação": "mesma base, outro pacote",
+          "esperado: jscpd roda na base": "sim",
+          "esperado: cache gravado": "sim"
+        },
+        {
+          "ex": "g",
+          "situação": "arquivo de cache com JSON inválido",
+          "esperado: jscpd roda na base": "sim",
+          "esperado: cache gravado": "sim"
+        },
+        {
+          "ex": "h",
+          "situação": "arquivo de cache com JSON válido sem `percentage`",
+          "esperado: jscpd roda na base": "sim",
+          "esperado: cache gravado": "sim"
+        },
+        {
+          "ex": "i",
+          "situação": "diretório de cache não gravável",
+          "esperado: jscpd roda na base": "sim",
+          "esperado: cache gravado": "não"
+        }
+      ]
+    },
+    "AC-24": {
+      "columns": [
+        "resultado",
+        "esperado: linha FATOS",
+        "esperado: mechanicFailed"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "resultado": "server base 10.74, árvore 10.80",
+          "esperado: linha FATOS": "jscpd server: base 10.74% · árvore 10.80% · Δ +0.06 pp",
+          "esperado: mechanicFailed": "não"
+        },
+        {
+          "ex": "b",
+          "resultado": "server base 10.74, árvore 10.85",
+          "esperado: linha FATOS": "jscpd server: base 10.74% · árvore 10.85% · Δ +0.11 pp — FAIL",
+          "esperado: mechanicFailed": "sim"
+        },
+        {
+          "ex": "c",
+          "resultado": "frontend base 20.34, árvore 19.10",
+          "esperado: linha FATOS": "jscpd frontend: base 20.34% · árvore 19.10% · Δ -1.24 pp",
+          "esperado: mechanicFailed": "não"
+        },
+        {
+          "ex": "d",
+          "resultado": "server, `run` termina com sinal SIGKILL ou código 137",
+          "esperado: linha FATOS": "jscpd server: fail — sem memória",
+          "esperado: mechanicFailed": "sim"
+        },
+        {
+          "ex": "e",
+          "resultado": "nenhum pacote com teste mudado",
+          "esperado: linha FATOS": "jscpd: nenhum pacote com teste mudado",
+          "esperado: mechanicFailed": "não"
+        },
+        {
+          "ex": "f",
+          "resultado": "socket sem base, árvore 3.20",
+          "esperado: linha FATOS": "jscpd socket: sem base · árvore 3.20%",
+          "esperado: mechanicFailed": "não"
+        },
+        {
+          "ex": "g",
+          "resultado": "server, `run` passa de `timeoutMs`",
+          "esperado: linha FATOS": "jscpd server: fail — tempo esgotado",
+          "esperado: mechanicFailed": "sim"
+        },
+        {
+          "ex": "h",
+          "resultado": "server base 10.74, árvore sem arquivo de teste",
+          "esperado: linha FATOS": "jscpd server: base 10.74% · árvore 0.00% · Δ -10.74 pp",
+          "esperado: mechanicFailed": "não"
+        }
+      ]
+    },
+    "AC-25": {
+      "columns": [
+        "instalação em .claude/tools",
+        "esperado"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "instalação em .claude/tools": "jscpd 4.0.5 instalado",
+          "esperado": ".claude/tools/node_modules/.bin/jscpd"
+        },
+        {
+          "ex": "b",
+          "instalação em .claude/tools": "node_modules ausente",
+          "esperado": "jscpd: fail — não instalado (npm ci --prefix .claude/tools)"
+        },
+        {
+          "ex": "c",
+          "instalação em .claude/tools": "jscpd 4.0.6 instalado",
+          "esperado": "jscpd: fail — versão 4.0.6, esperada 4.0.5"
+        }
+      ]
+    },
+    "AC-30": {
+      "columns": [
+        "saída do jscpd",
+        "esperado: chaves do cache",
+        "esperado: trecho no cache ou nos FATOS"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "saída do jscpd": "`statistics.total` com 10.74% e `duplicates` com `fragment`",
+          "esperado: chaves do cache": "key · percentage · lines · duplicatedLines · sources",
+          "esperado: trecho no cache ou nos FATOS": "não"
+        },
+        {
+          "ex": "b",
+          "saída do jscpd": "`statistics.total` com 0 linhas e `duplicates` vazio",
+          "esperado: chaves do cache": "key · percentage · lines · duplicatedLines · sources",
+          "esperado: trecho no cache ou nos FATOS": "não"
+        }
+      ]
+    },
+    "AC-26": {
+      "columns": [
+        "config",
+        "esperado: disableBail"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "config": "server/stryker.config.mjs",
+          "esperado: disableBail": "true"
+        },
+        {
+          "ex": "b",
+          "config": "frontend/stryker.config.mjs",
+          "esperado: disableBail": "true"
+        },
+        {
+          "ex": "c",
+          "config": "socket/stryker.config.mjs",
+          "esperado: disableBail": "true"
+        },
+        {
+          "ex": "d",
+          "config": "landing/stryker.config.mjs",
+          "esperado: disableBail": "true"
+        },
+        {
+          "ex": "e",
+          "config": "packages/contracts/stryker.config.mjs",
+          "esperado: disableBail": "true"
+        },
+        {
+          "ex": "f",
+          "config": "gateStrykerOptions(env)",
+          "esperado: disableBail": "true"
+        }
+      ]
+    },
+    "AC-27": {
+      "columns": [
+        "teste novo",
+        "mata",
+        "mortos pelos antigos",
+        "esperado: classe"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "teste novo": "`soma zero`, em arquivo que já existia",
+          "mata": "m1",
+          "mortos pelos antigos": "m1 · m2",
+          "esperado: classe": "redundante"
+        },
+        {
+          "ex": "b",
+          "teste novo": "`soma zero`",
+          "mata": "m3",
+          "mortos pelos antigos": "m1 · m2",
+          "esperado: classe": "útil"
+        },
+        {
+          "ex": "c",
+          "teste novo": "`soma zero`",
+          "mata": "m1 · m3",
+          "mortos pelos antigos": "m1 · m2",
+          "esperado: classe": "útil"
+        },
+        {
+          "ex": "d",
+          "teste novo": "`exemplo-item C2.a: soma zero`, em arquivo que já existia",
+          "mata": "m1",
+          "mortos pelos antigos": "m1 · m2",
+          "esperado: classe": "nomeia critério"
+        },
+        {
+          "ex": "e",
+          "teste novo": "`soma zero`, cobre m1 que sobrevive",
+          "mata": "(nenhum)",
+          "mortos pelos antigos": "m2",
+          "esperado: classe": "sem dados"
+        },
+        {
+          "ex": "f",
+          "teste novo": "`soma zero`, listado em `testFiles` sem cobrir mutante",
+          "mata": "(nenhum)",
+          "mortos pelos antigos": "m1",
+          "esperado: classe": "sem dados"
+        },
+        {
+          "ex": "g",
+          "teste novo": "`soma zero`",
+          "mata": "m1, `Killed` sem killedBy",
+          "mortos pelos antigos": "m2",
+          "esperado: classe": "sem dados"
+        },
+        {
+          "ex": "h",
+          "teste novo": "`soma zero`",
+          "mata": "m1 com status `Timeout`",
+          "mortos pelos antigos": "m2",
+          "esperado: classe": "sem dados"
+        },
+        {
+          "ex": "i",
+          "teste novo": "título `${row.ex} soma`",
+          "mata": "m1",
+          "mortos pelos antigos": "m1",
+          "esperado: classe": "não comparável"
+        },
+        {
+          "ex": "j",
+          "teste novo": "`novo um` e `novo dois`, ambos matam só m5",
+          "mata": "m5",
+          "mortos pelos antigos": "m1",
+          "esperado: classe": "útil"
+        },
+        {
+          "ex": "k",
+          "teste novo": "`soma zero`",
+          "mata": "m1",
+          "mortos pelos antigos": "(nenhum)",
+          "esperado: classe": "útil"
+        },
+        {
+          "ex": "l",
+          "teste novo": "`soma zero`, movido de outro arquivo do pacote onde existia no merge-base",
+          "mata": "m1",
+          "mortos pelos antigos": "m1 · m2",
+          "esperado: classe": "(nenhum)"
+        },
+        {
+          "ex": "m",
+          "teste novo": "(nenhum teste novo)",
+          "mata": "(nenhum)",
+          "mortos pelos antigos": "m1",
+          "esperado: classe": "(nenhum)"
+        }
+      ]
+    },
+    "AC-28": {
+      "columns": [
+        "classe",
+        "arquivo do mutante morto",
+        "esperado: FATOS contém",
+        "esperado: mechanicFailed"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "classe": "redundante",
+          "arquivo do mutante morto": "server/src/chat/exemplo.util.ts, sem `contaId`",
+          "esperado: FATOS contém": "teste redundante (aviso): soma zero",
+          "esperado: mechanicFailed": "não"
+        },
+        {
+          "ex": "b",
+          "classe": "redundante",
+          "arquivo do mutante morto": "server/src/perms/exemplo.service.ts",
+          "esperado: FATOS contém": "teste redundante — FAIL (perms): soma zero",
+          "esperado: mechanicFailed": "sim"
+        },
+        {
+          "ex": "c",
+          "classe": "redundante",
+          "arquivo do mutante morto": "server/src/chat/exemplo.service.ts, com `contaId`",
+          "esperado: FATOS contém": "teste redundante — FAIL (perms): soma zero",
+          "esperado: mechanicFailed": "sim"
+        },
+        {
+          "ex": "d",
+          "classe": "útil",
+          "arquivo do mutante morto": "server/src/perms/exemplo.service.ts",
+          "esperado: FATOS contém": "(nenhum)",
+          "esperado: mechanicFailed": "não"
+        },
+        {
+          "ex": "e",
+          "classe": "nomeia critério",
+          "arquivo do mutante morto": "server/src/perms/exemplo.service.ts",
+          "esperado: FATOS contém": "(nenhum)",
+          "esperado: mechanicFailed": "não"
+        },
+        {
+          "ex": "f",
+          "classe": "sem dados",
+          "arquivo do mutante morto": "server/src/perms/exemplo.service.ts",
+          "esperado: FATOS contém": "morte única: sem dados — soma zero",
+          "esperado: mechanicFailed": "não"
+        },
+        {
+          "ex": "g",
+          "classe": "não comparável",
+          "arquivo do mutante morto": "server/src/perms/exemplo.service.ts",
+          "esperado: FATOS contém": "morte única: não comparável — soma zero",
+          "esperado: mechanicFailed": "não"
+        },
+        {
+          "ex": "h",
+          "classe": "(relatório Stryker ausente)",
+          "arquivo do mutante morto": "(nenhum)",
+          "esperado: FATOS contém": "morte única: sem relatório",
+          "esperado: mechanicFailed": "não"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,991 @@
+{
+  "slug": "gate-roda-go-submodulo",
+  "fingerprint": "cb9cad5559afcca40624808aaf8e11163c05f397fac4039050dbc5f076614dea",
+  "acs": {
+    "AC-1": {
+      "columns": [
+        "caminho",
+        "esperado: pacote",
+        "esperado: classe",
+        "esperado: eixos",
+        "esperado: tier"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "caminho": "`gateway-go/pkg/gatewaylib/service/gatewaylib.go`",
+          "esperado: pacote": "`gateway-go`",
+          "esperado: classe": "`src`",
+          "esperado: eixos": "`concurrency`",
+          "esperado: tier": "`full`"
+        },
+        {
+          "ex": "b",
+          "caminho": "`gateway-go/cmd/gateway-go/main.go`",
+          "esperado: pacote": "`gateway-go`",
+          "esperado: classe": "`src`",
+          "esperado: eixos": "`concurrency`",
+          "esperado: tier": "`full`"
+        },
+        {
+          "ex": "c",
+          "caminho": "`gateway-go/pkg/instance/service/stale_client_test.go`",
+          "esperado: pacote": "`gateway-go`",
+          "esperado: classe": "`test`",
+          "esperado: eixos": "`concurrency`",
+          "esperado: tier": "`full`"
+        },
+        {
+          "ex": "d",
+          "caminho": "`gateway-go/pkg/x/testdata/carga.json`",
+          "esperado: pacote": "`gateway-go`",
+          "esperado: classe": "`test`",
+          "esperado: eixos": "`concurrency`",
+          "esperado: tier": "`full`"
+        },
+        {
+          "ex": "e",
+          "caminho": "`gateway-go/testdata/raiz.json`",
+          "esperado: pacote": "`gateway-go`",
+          "esperado: classe": "`test`",
+          "esperado: eixos": "nenhum",
+          "esperado: tier": "`reduced`"
+        },
+        {
+          "ex": "f",
+          "caminho": "`gateway-go/internal/x.go`",
+          "esperado: pacote": "`gateway-go`",
+          "esperado: classe": "`other`",
+          "esperado: eixos": "nenhum",
+          "esperado: tier": "`reduced`"
+        },
+        {
+          "ex": "g",
+          "caminho": "`gateway-go/Dockerfile`",
+          "esperado: pacote": "`gateway-go`",
+          "esperado: classe": "`other`",
+          "esperado: eixos": "nenhum",
+          "esperado: tier": "`reduced`"
+        },
+        {
+          "ex": "h",
+          "caminho": "`gateway-go/gateway-lib/client.go`",
+          "esperado: pacote": "`gateway-go`",
+          "esperado: classe": "`other`",
+          "esperado: eixos": "nenhum",
+          "esperado: tier": "`reduced`"
+        },
+        {
+          "ex": "i",
+          "caminho": "`gateway-go/gateway-lib/client_test.go`",
+          "esperado: pacote": "`gateway-go`",
+          "esperado: classe": "`other`",
+          "esperado: eixos": "nenhum",
+          "esperado: tier": "`reduced`"
+        },
+        {
+          "ex": "j",
+          "caminho": "`gateway-go` (o gitlink)",
+          "esperado: pacote": "`gateway-go`",
+          "esperado: classe": "`other`",
+          "esperado: eixos": "nenhum",
+          "esperado: tier": "`reduced`"
+        },
+        {
+          "ex": "k",
+          "caminho": "`gateway-gox/pkg/a.go`",
+          "esperado: pacote": "nenhum",
+          "esperado: classe": "`other`",
+          "esperado: eixos": "nenhum",
+          "esperado: tier": "`reduced`"
+        },
+        {
+          "ex": "l",
+          "caminho": "`docs/knowledge/modules/gateway-go.md`",
+          "esperado: pacote": "nenhum",
+          "esperado: classe": "`docs`",
+          "esperado: eixos": "nenhum",
+          "esperado: tier": "`reduced`"
+        },
+        {
+          "ex": "m",
+          "caminho": "`server/src/chat/chat.service.ts`",
+          "esperado: pacote": "`server`",
+          "esperado: classe": "`src`",
+          "esperado: eixos": "nenhum",
+          "esperado: tier": "`reduced`"
+        }
+      ]
+    },
+    "AC-2": {
+      "columns": [
+        "estado do submódulo `gateway-go`",
+        "esperado: arquivos `gateway-go…` na lista"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "estado do submódulo `gateway-go`": "commit novo muda `pkg/a/x.go`, gitlink atualizado no pai",
+          "esperado: arquivos `gateway-go…` na lista": "`gateway-go`, `gateway-go/pkg/a/x.go`"
+        },
+        {
+          "ex": "b",
+          "estado do submódulo `gateway-go`": "gitlink igual à base, `pkg/b/y.go` editado sem commit",
+          "esperado: arquivos `gateway-go…` na lista": "`gateway-go/pkg/b/y.go`"
+        },
+        {
+          "ex": "c",
+          "estado do submódulo `gateway-go`": "gitlink igual à base, `pkg/c/n_test.go` novo não rastreado",
+          "esperado: arquivos `gateway-go…` na lista": "`gateway-go/pkg/c/n_test.go`"
+        },
+        {
+          "ex": "d",
+          "estado do submódulo `gateway-go`": "commit novo apaga `pkg/a/velho.go`",
+          "esperado: arquivos `gateway-go…` na lista": "`gateway-go`, `gateway-go/pkg/a/velho.go`"
+        },
+        {
+          "ex": "e",
+          "estado do submódulo `gateway-go`": "commit novo renomeia `pkg/a/x.go` para `pkg/a/y.go`",
+          "esperado: arquivos `gateway-go…` na lista": "`gateway-go`, `gateway-go/pkg/a/x.go`, `gateway-go/pkg/a/y.go`"
+        },
+        {
+          "ex": "f",
+          "estado do submódulo `gateway-go`": "commit novo muda `pkg/a/x.go` e ele segue editado sem commit",
+          "esperado: arquivos `gateway-go…` na lista": "`gateway-go`, `gateway-go/pkg/a/x.go` (uma vez)"
+        },
+        {
+          "ex": "g",
+          "estado do submódulo `gateway-go`": "commit novo cria `pkg/a/ação com espaço.go`",
+          "esperado: arquivos `gateway-go…` na lista": "`gateway-go`, `gateway-go/pkg/a/ação com espaço.go`"
+        },
+        {
+          "ex": "h",
+          "estado do submódulo `gateway-go`": "`logs/run.log` novo, ignorado pelo `.gitignore` do submódulo",
+          "esperado: arquivos `gateway-go…` na lista": "nenhum"
+        },
+        {
+          "ex": "i",
+          "estado do submódulo `gateway-go`": "submódulo intocado",
+          "esperado: arquivos `gateway-go…` na lista": "nenhum"
+        },
+        {
+          "ex": "j",
+          "estado do submódulo `gateway-go`": "cópia sem git (`worktree-env --prepare`)",
+          "esperado: arquivos `gateway-go…` na lista": "nenhum"
+        },
+        {
+          "ex": "k",
+          "estado do submódulo `gateway-go`": "diretório vazio (não inicializado)",
+          "esperado: arquivos `gateway-go…` na lista": "nenhum"
+        },
+        {
+          "ex": "l",
+          "estado do submódulo `gateway-go`": "gitlink do pai aponta para commit que não existe no repositório do submódulo",
+          "esperado: arquivos `gateway-go…` na lista": "`gateway-go`"
+        },
+        {
+          "ex": "m",
+          "estado do submódulo `gateway-go`": "commit novo muda só o gitlink aninhado `gateway-lib`",
+          "esperado: arquivos `gateway-go…` na lista": "`gateway-go`, `gateway-go/gateway-lib`"
+        }
+      ]
+    },
+    "AC-3": {
+      "columns": [
+        "subcomando",
+        "argumentos",
+        "esperado: comando Go no fim do argv"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "subcomando": "`vet`",
+          "argumentos": "nenhum",
+          "esperado: comando Go no fim do argv": "`go vet ./...`"
+        },
+        {
+          "ex": "b",
+          "subcomando": "`build`",
+          "argumentos": "nenhum",
+          "esperado: comando Go no fim do argv": "`go build ./...`"
+        },
+        {
+          "ex": "c",
+          "subcomando": "`test`",
+          "argumentos": "`pkg/a pkg/b`",
+          "esperado: comando Go no fim do argv": "`go test -race ./pkg/a ./pkg/b`"
+        },
+        {
+          "ex": "d",
+          "subcomando": "`test`",
+          "argumentos": "nenhum",
+          "esperado: comando Go no fim do argv": "`go test -race ./...`"
+        },
+        {
+          "ex": "e",
+          "subcomando": "`test`",
+          "argumentos": "`./pkg/a/ pkg/a`",
+          "esperado: comando Go no fim do argv": "`go test -race ./pkg/a`"
+        },
+        {
+          "ex": "f",
+          "subcomando": "`test`",
+          "argumentos": "`.`",
+          "esperado: comando Go no fim do argv": "`go test -race .`"
+        },
+        {
+          "ex": "g",
+          "subcomando": "`test-json`",
+          "argumentos": "`pkg/a`",
+          "esperado: comando Go no fim do argv": "`go test -race -json ./pkg/a`"
+        },
+        {
+          "ex": "h",
+          "subcomando": "`test-json`",
+          "argumentos": "nenhum",
+          "esperado: comando Go no fim do argv": "`go test -race -json ./...`"
+        },
+        {
+          "ex": "i",
+          "subcomando": "`mutate`",
+          "argumentos": "base `0a1b2c3`",
+          "esperado: comando Go no fim do argv": "`sh -c` com `go install github.com/go-gremlins/gremlins/cmd/gremlins@v0.6.0` e depois `gremlins unleash --diff 0a1b2c3 --output <runDir>/gremlins.json .`"
+        },
+        {
+          "ex": "j",
+          "subcomando": "`test`",
+          "argumentos": "`../fora`",
+          "esperado: comando Go no fim do argv": "recusa: `pacote fora do módulo`"
+        },
+        {
+          "ex": "k",
+          "subcomando": "`test`",
+          "argumentos": "`pkg/../../x`",
+          "esperado: comando Go no fim do argv": "recusa: `pacote fora do módulo`"
+        },
+        {
+          "ex": "l",
+          "subcomando": "`test`",
+          "argumentos": "`/etc`",
+          "esperado: comando Go no fim do argv": "recusa: `pacote fora do módulo`"
+        },
+        {
+          "ex": "m",
+          "subcomando": "`test`",
+          "argumentos": "`-run=x`",
+          "esperado: comando Go no fim do argv": "recusa: `argumento recusado`"
+        },
+        {
+          "ex": "n",
+          "subcomando": "`test`",
+          "argumentos": "`pkg/a;rm`",
+          "esperado: comando Go no fim do argv": "recusa: `argumento recusado`"
+        },
+        {
+          "ex": "o",
+          "subcomando": "`test`",
+          "argumentos": "texto vazio",
+          "esperado: comando Go no fim do argv": "recusa: `argumento recusado`"
+        },
+        {
+          "ex": "p",
+          "subcomando": "`mutate`",
+          "argumentos": "base `0a1b2c3;rm`",
+          "esperado: comando Go no fim do argv": "recusa: `base recusada`"
+        },
+        {
+          "ex": "q",
+          "subcomando": "`mutate`",
+          "argumentos": "base `main`",
+          "esperado: comando Go no fim do argv": "recusa: `base recusada`"
+        },
+        {
+          "ex": "r",
+          "subcomando": "`fmt`",
+          "argumentos": "nenhum",
+          "esperado: comando Go no fim do argv": "recusa: `subcomando desconhecido`"
+        }
+      ]
+    },
+    "AC-4": {
+      "columns": [
+        "Dockerfile",
+        "esperado: imagem"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "Dockerfile": "`FROM golang:1.27.0-alpine AS build`",
+          "esperado: imagem": "`golang:1.27.0-trixie`"
+        },
+        {
+          "ex": "b",
+          "Dockerfile": "`FROM golang:1.28.1-alpine AS build`",
+          "esperado: imagem": "`golang:1.28.1-trixie`"
+        },
+        {
+          "ex": "c",
+          "Dockerfile": "`FROM golang:1.27.0 AS build`",
+          "esperado: imagem": "`golang:1.27.0-trixie`"
+        },
+        {
+          "ex": "d",
+          "Dockerfile": "`FROM golang:1.27.0-alpine3.22 AS build`",
+          "esperado: imagem": "`golang:1.27.0-trixie`"
+        },
+        {
+          "ex": "e",
+          "Dockerfile": "`from --platform=linux/amd64 golang:1.27.0-bookworm`",
+          "esperado: imagem": "`golang:1.27.0-trixie`"
+        },
+        {
+          "ex": "f",
+          "Dockerfile": "`# FROM golang:1.20.0` na linha 1 e `FROM golang:1.27.0-alpine` na linha 2",
+          "esperado: imagem": "`golang:1.27.0-trixie`"
+        },
+        {
+          "ex": "g",
+          "Dockerfile": "`FROM golang:1.27.0-alpine AS a` e depois `FROM golang:1.28.0-alpine AS b`",
+          "esperado: imagem": "`golang:1.27.0-trixie`"
+        },
+        {
+          "ex": "h",
+          "Dockerfile": "`FROM golang:1.27-alpine AS build`",
+          "esperado: imagem": "recusa: `versão Go sem patch no Dockerfile`"
+        },
+        {
+          "ex": "i",
+          "Dockerfile": "`FROM golang:latest AS build`",
+          "esperado: imagem": "recusa: `versão Go sem patch no Dockerfile`"
+        },
+        {
+          "ex": "j",
+          "Dockerfile": "`FROM golang:1.27.0rc1-alpine`",
+          "esperado: imagem": "recusa: `versão Go sem patch no Dockerfile`"
+        },
+        {
+          "ex": "k",
+          "Dockerfile": "`FROM golang:${GO_VERSION}-alpine`",
+          "esperado: imagem": "recusa: `versão Go sem patch no Dockerfile`"
+        },
+        {
+          "ex": "l",
+          "Dockerfile": "`FROM golang:1.27.0@sha256:abc`",
+          "esperado: imagem": "recusa: `imagem Go por digest não suportada`"
+        },
+        {
+          "ex": "m",
+          "Dockerfile": "só `FROM alpine:3.22.2`",
+          "esperado: imagem": "recusa: `Dockerfile sem FROM golang`"
+        },
+        {
+          "ex": "n",
+          "Dockerfile": "texto vazio",
+          "esperado: imagem": "recusa: `Dockerfile sem FROM golang`"
+        }
+      ]
+    },
+    "AC-5": {
+      "columns": [
+        "escopo",
+        "arquivos mudados",
+        "esperado: `test` de Go",
+        "esperado: `vet` e `build`"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "escopo": "`specific`",
+          "arquivos mudados": "`gateway-go/pkg/a/x.go`, `gateway-go/pkg/b/y_test.go`",
+          "esperado: `test` de Go": "`node .claude/hooks/go-run.mjs test -- pkg/a pkg/b`",
+          "esperado: `vet` e `build`": "sim"
+        },
+        {
+          "ex": "b",
+          "escopo": "`specific`",
+          "arquivos mudados": "`gateway-go/pkg/a/x.go`, `gateway-go/pkg/a/z.go`",
+          "esperado: `test` de Go": "`node .claude/hooks/go-run.mjs test -- pkg/a`",
+          "esperado: `vet` e `build`": "sim"
+        },
+        {
+          "ex": "c",
+          "escopo": "`specific`",
+          "arquivos mudados": "`gateway-go/cmd/gateway-go/main.go`",
+          "esperado: `test` de Go": "`node .claude/hooks/go-run.mjs test -- cmd/gateway-go`",
+          "esperado: `vet` e `build`": "sim"
+        },
+        {
+          "ex": "d",
+          "escopo": "`specific`",
+          "arquivos mudados": "`gateway-go/pkg/a/testdata/caso.go`",
+          "esperado: `test` de Go": "`node .claude/hooks/go-run.mjs test -- pkg/a`",
+          "esperado: `vet` e `build`": "sim"
+        },
+        {
+          "ex": "e",
+          "escopo": "`specific`",
+          "arquivos mudados": "`gateway-go/pkg/velho/x.go` apagado, diretório sumiu",
+          "esperado: `test` de Go": "nenhum",
+          "esperado: `vet` e `build`": "sim"
+        },
+        {
+          "ex": "f",
+          "escopo": "`specific`",
+          "arquivos mudados": "`gateway-go/go.mod`, `gateway-go/pkg/a/x.go`",
+          "esperado: `test` de Go": "`node .claude/hooks/go-run.mjs test`",
+          "esperado: `vet` e `build`": "sim"
+        },
+        {
+          "ex": "g",
+          "escopo": "`specific`",
+          "arquivos mudados": "`gateway-go/go.sum`",
+          "esperado: `test` de Go": "`node .claude/hooks/go-run.mjs test`",
+          "esperado: `vet` e `build`": "sim"
+        },
+        {
+          "ex": "h",
+          "escopo": "`specific`",
+          "arquivos mudados": "`gateway-go/Dockerfile`",
+          "esperado: `test` de Go": "`node .claude/hooks/go-run.mjs test`",
+          "esperado: `vet` e `build`": "sim"
+        },
+        {
+          "ex": "i",
+          "escopo": "`specific`",
+          "arquivos mudados": "`gateway-go`, `gateway-go/gateway-lib`",
+          "esperado: `test` de Go": "`node .claude/hooks/go-run.mjs test`",
+          "esperado: `vet` e `build`": "sim"
+        },
+        {
+          "ex": "j",
+          "escopo": "`specific`",
+          "arquivos mudados": "51 `.go` em 51 pacotes diferentes",
+          "esperado: `test` de Go": "`node .claude/hooks/go-run.mjs test`",
+          "esperado: `vet` e `build`": "sim"
+        },
+        {
+          "ex": "k",
+          "escopo": "`all`",
+          "arquivos mudados": "`gateway-go/pkg/a/x.go`",
+          "esperado: `test` de Go": "`node .claude/hooks/go-run.mjs test`",
+          "esperado: `vet` e `build`": "sim"
+        },
+        {
+          "ex": "l",
+          "escopo": "`specific`",
+          "arquivos mudados": "`gateway-go/docs/README.md`",
+          "esperado: `test` de Go": "nenhum",
+          "esperado: `vet` e `build`": "sim"
+        },
+        {
+          "ex": "m",
+          "escopo": "`specific`",
+          "arquivos mudados": "`server/src/chat/chat.service.ts`, `gateway-go/pkg/a/x.go`",
+          "esperado: `test` de Go": "`node .claude/hooks/go-run.mjs test -- pkg/a` (e os do server, como hoje)",
+          "esperado: `vet` e `build`": "sim"
+        },
+        {
+          "ex": "n",
+          "escopo": "`all`",
+          "arquivos mudados": "`server/src/chat/chat.service.ts`",
+          "esperado: `test` de Go": "nenhum",
+          "esperado: `vet` e `build`": "não"
+        }
+      ]
+    },
+    "AC-6": {
+      "columns": [
+        "estado",
+        "item toca `gateway-go`",
+        "esperado"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "estado": "submódulo real, limpo, HEAD = gitlink do item",
+          "item toca `gateway-go`": "sim",
+          "esperado": "ok"
+        },
+        {
+          "ex": "b",
+          "estado": "submódulo real, `pkg/a/x.go` editado sem commit",
+          "item toca `gateway-go`": "sim",
+          "esperado": "`edições não commitadas em gateway-go`"
+        },
+        {
+          "ex": "c",
+          "estado": "submódulo real, `pkg/a/n_test.go` não rastreado",
+          "item toca `gateway-go`": "sim",
+          "esperado": "`edições não commitadas em gateway-go`"
+        },
+        {
+          "ex": "d",
+          "estado": "submódulo real, só `logs/run.log` ignorado",
+          "item toca `gateway-go`": "sim",
+          "esperado": "ok"
+        },
+        {
+          "ex": "e",
+          "estado": "HEAD do submódulo à frente ou atrás do gitlink do item",
+          "item toca `gateway-go`": "sim",
+          "esperado": "`ponteiro de gateway-go não adicionado no repositório pai`"
+        },
+        {
+          "ex": "f",
+          "estado": "b e e ao mesmo tempo",
+          "item toca `gateway-go`": "sim",
+          "esperado": "os dois motivos"
+        },
+        {
+          "ex": "g",
+          "estado": "gitlink do item ou da base ausente no repositório do submódulo",
+          "item toca `gateway-go`": "sim",
+          "esperado": "`commit do gitlink ausente em gateway-go`"
+        },
+        {
+          "ex": "h",
+          "estado": "cópia sem git, igual ao gitlink do item",
+          "item toca `gateway-go`": "não",
+          "esperado": "ok"
+        },
+        {
+          "ex": "i",
+          "estado": "cópia sem git, um arquivo rastreado diferente ou um não rastreado fora do `.gitignore`",
+          "item toca `gateway-go`": "—",
+          "esperado": "`gateway-go é cópia sem git com edições — inicialize o submódulo real`"
+        },
+        {
+          "ex": "j",
+          "estado": "cópia sem git, repositório do submódulo do checkout principal ausente ou ilegível",
+          "item toca `gateway-go`": "—",
+          "esperado": "`não dá para conferir a cópia de gateway-go`"
+        },
+        {
+          "ex": "k",
+          "estado": "diretório vazio",
+          "item toca `gateway-go`": "—",
+          "esperado": "`gateway-go vazio — inicialize o submódulo`"
+        },
+        {
+          "ex": "l",
+          "estado": "submódulo real, limpo, `docker info` falha",
+          "item toca `gateway-go`": "sim",
+          "esperado": "`docker indisponível para Go`"
+        },
+        {
+          "ex": "m",
+          "estado": "submódulo real, limpo, `docker info` falha",
+          "item toca `gateway-go`": "não",
+          "esperado": "ok"
+        },
+        {
+          "ex": "n",
+          "estado": "`gateway-go/Dockerfile` recusado pelo `goImage`",
+          "item toca `gateway-go`": "sim",
+          "esperado": "a mensagem do `goImage`"
+        },
+        {
+          "ex": "o",
+          "estado": "depois de um passo Go: arquivo rastreado mudou ou não rastreado novo fora do `.gitignore`",
+          "item toca `gateway-go`": "sim",
+          "esperado": "`passo Go alterou gateway-go`"
+        },
+        {
+          "ex": "p",
+          "estado": "depois de um passo Go: só `logs/` (ignorado) novo",
+          "item toca `gateway-go`": "sim",
+          "esperado": "ok"
+        }
+      ]
+    },
+    "AC-7": {
+      "columns": [
+        "resultado no `go test -json`",
+        "esperado: status",
+        "esperado: motivo",
+        "esperado: ids"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "resultado no `go test -json`": "`TestX` falha com `x_test.go:12: got 1, want 2`, `// AC-1` 2 linhas acima",
+          "esperado: status": "`failed`",
+          "esperado: motivo": "certo",
+          "esperado: ids": "`AC-1`"
+        },
+        {
+          "ex": "b",
+          "resultado no `go test -json`": "o mesmo, `// AC-1` 6 linhas acima",
+          "esperado: status": "ignorado",
+          "esperado: motivo": "—",
+          "esperado: ids": "nenhum"
+        },
+        {
+          "ex": "c",
+          "resultado no `go test -json`": "subteste `t.Run(\"AC-2 a\")` de `TestX` falha com `got 1, want 2`",
+          "esperado: status": "`failed`",
+          "esperado: motivo": "certo",
+          "esperado: ids": "`AC-2`"
+        },
+        {
+          "ex": "d",
+          "resultado no `go test -json`": "subteste `t.Run(\"AC-1 e AC-2\")` de `TestX` falha",
+          "esperado: status": "`failed`",
+          "esperado: motivo": "certo",
+          "esperado: ids": "`AC-1`, `AC-2`"
+        },
+        {
+          "ex": "e",
+          "resultado no `go test -json`": "subteste `t.Run(\"AC-10 a\")` de `TestX` falha",
+          "esperado: status": "`failed`",
+          "esperado: motivo": "certo",
+          "esperado: ids": "`AC-10`"
+        },
+        {
+          "ex": "f",
+          "resultado no `go test -json`": "`TestX` falha com `panic: NotImplemented`",
+          "esperado: status": "`failed`",
+          "esperado: motivo": "certo",
+          "esperado: ids": "os do teste"
+        },
+        {
+          "ex": "g",
+          "resultado no `go test -json`": "`TestX` falha com `panic: NotImplemented: pkg.Nova`",
+          "esperado: status": "`failed`",
+          "esperado: motivo": "certo",
+          "esperado: ids": "os do teste"
+        },
+        {
+          "ex": "h",
+          "resultado no `go test -json`": "`TestX` falha com `panic: not implemented`",
+          "esperado: status": "`failed`",
+          "esperado: motivo": "errado",
+          "esperado: ids": "os do teste"
+        },
+        {
+          "ex": "i",
+          "resultado no `go test -json`": "`TestX` falha com `WARNING: DATA RACE` e `race detected during execution of test`",
+          "esperado: status": "`failed`",
+          "esperado: motivo": "certo",
+          "esperado: ids": "os do teste"
+        },
+        {
+          "ex": "j",
+          "resultado no `go test -json`": "o binário cai com `fatal error: concurrent map writes` durante `TestX`",
+          "esperado: status": "`failed`",
+          "esperado: motivo": "certo",
+          "esperado: ids": "os do `TestX`"
+        },
+        {
+          "ex": "k",
+          "resultado no `go test -json`": "o binário cai com `fatal error: concurrent map read and map write` com `TestX` e `TestY` em paralelo",
+          "esperado: status": "`failed`",
+          "esperado: motivo": "certo",
+          "esperado: ids": "os de `TestX` e `TestY`"
+        },
+        {
+          "ex": "l",
+          "resultado no `go test -json`": "`TestX` falha com `panic: runtime error: invalid memory address`",
+          "esperado: status": "`failed`",
+          "esperado: motivo": "errado",
+          "esperado: ids": "os do teste"
+        },
+        {
+          "ex": "m",
+          "resultado no `go test -json`": "`TestX` falha com `panic: assignment to entry in nil map`",
+          "esperado: status": "`failed`",
+          "esperado: motivo": "errado",
+          "esperado: ids": "os do teste"
+        },
+        {
+          "ex": "n",
+          "resultado no `go test -json`": "`fatal error: all goroutines are asleep - deadlock!`",
+          "esperado: status": "`failed`",
+          "esperado: motivo": "errado",
+          "esperado: ids": "os do teste em execução"
+        },
+        {
+          "ex": "o",
+          "resultado no `go test -json`": "`panic: test timed out after 10m0s`",
+          "esperado: status": "`failed`",
+          "esperado: motivo": "errado",
+          "esperado: ids": "os do teste em execução"
+        },
+        {
+          "ex": "p",
+          "resultado no `go test -json`": "pacote não compila (`FailedBuild`, `undefined: NovaFuncao`)",
+          "esperado: status": "`failed`",
+          "esperado: motivo": "errado",
+          "esperado: ids": "ids dos `*_test.go` do item no pacote"
+        },
+        {
+          "ex": "q",
+          "resultado no `go test -json`": "pacote com `[setup failed]`",
+          "esperado: status": "`failed`",
+          "esperado: motivo": "errado",
+          "esperado: ids": "ids dos `*_test.go` do item no pacote"
+        },
+        {
+          "ex": "r",
+          "resultado no `go test -json`": "saída vazia",
+          "esperado: status": "`failed`",
+          "esperado: motivo": "errado",
+          "esperado: ids": "ids dos `*_test.go` do item no pacote"
+        },
+        {
+          "ex": "s",
+          "resultado no `go test -json`": "`TestX` com `// AC-3` chama `t.Skip`",
+          "esperado: status": "`skipped`",
+          "esperado: motivo": "—",
+          "esperado: ids": "`AC-3`"
+        },
+        {
+          "ex": "t",
+          "resultado no `go test -json`": "`TestX` com `// AC-3` passa",
+          "esperado: status": "`passed`",
+          "esperado: motivo": "—",
+          "esperado: ids": "`AC-3`"
+        }
+      ]
+    },
+    "AC-8": {
+      "columns": [
+        "testes do item",
+        "esperado: chave do plano",
+        "esperado: comando"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "testes do item": "`gateway-go/pkg/a/x_test.go`, `gateway-go/pkg/b/y_test.go`",
+          "esperado: chave do plano": "`gateway-go`",
+          "esperado: comando": "`node .claude/hooks/go-run.mjs test-json -- pkg/a pkg/b`"
+        },
+        {
+          "ex": "b",
+          "testes do item": "`gateway-go/pkg/a/x_test.go`, `gateway-go/pkg/a/z_test.go`",
+          "esperado: chave do plano": "`gateway-go`",
+          "esperado: comando": "`node .claude/hooks/go-run.mjs test-json -- pkg/a`"
+        },
+        {
+          "ex": "c",
+          "testes do item": "`gateway-go/pkg/a/testdata/carga.json`",
+          "esperado: chave do plano": "nenhuma",
+          "esperado: comando": "nenhum"
+        },
+        {
+          "ex": "d",
+          "testes do item": "`server/src/a.spec.ts`, `gateway-go/pkg/a/x_test.go`",
+          "esperado: chave do plano": "`server` e `gateway-go`",
+          "esperado: comando": "o do server como hoje, e `node .claude/hooks/go-run.mjs test-json -- pkg/a`"
+        }
+      ]
+    },
+    "AC-9": {
+      "columns": [
+        "estágio",
+        "caminho",
+        "na lista da trava",
+        "esperado"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "estágio": "`implementation`",
+          "caminho": "`gateway-go/pkg/a/x_test.go`",
+          "na lista da trava": "sim",
+          "esperado": "recusa (travado)"
+        },
+        {
+          "ex": "b",
+          "estágio": "`implementation`",
+          "caminho": "`gateway-go/pkg/a/testdata/carga.json`",
+          "na lista da trava": "sim",
+          "esperado": "recusa (travado)"
+        },
+        {
+          "ex": "c",
+          "estágio": "`implementation`",
+          "caminho": "`gateway-go/pkg/a/novo_test.go`",
+          "na lista da trava": "não",
+          "esperado": "o mesmo que `server/src/novo.spec.ts` novo"
+        },
+        {
+          "ex": "d",
+          "estágio": "`tests`",
+          "caminho": "`gateway-go/pkg/a/novo_test.go`",
+          "na lista da trava": "não",
+          "esperado": "permite"
+        },
+        {
+          "ex": "e",
+          "estágio": "`tests`",
+          "caminho": "`gateway-go/pkg/a/x.go` (existente)",
+          "na lista da trava": "—",
+          "esperado": "recusa (fonte no estágio tests)"
+        },
+        {
+          "ex": "f",
+          "estágio": "`tests`",
+          "caminho": "`gateway-go/pkg/a/stub.go` novo com `// @pipeline-stub` e `panic(\"NotImplemented\")`",
+          "na lista da trava": "—",
+          "esperado": "permite"
+        },
+        {
+          "ex": "g",
+          "estágio": "`tests`",
+          "caminho": "`gateway-go/pkg/a/stub.go` novo com `panic(\"NotImplemented\")` sem o marcador",
+          "na lista da trava": "—",
+          "esperado": "recusa"
+        },
+        {
+          "ex": "h",
+          "estágio": "`tests`",
+          "caminho": "`gateway-go/pkg/a/stub.go` novo com o marcador e `return nil`",
+          "na lista da trava": "—",
+          "esperado": "recusa"
+        },
+        {
+          "ex": "i",
+          "estágio": "`implementation`",
+          "caminho": "`gateway-go/pkg/a/x.go`",
+          "na lista da trava": "—",
+          "esperado": "permite"
+        },
+        {
+          "ex": "j",
+          "estágio": "`implementation`",
+          "caminho": "`gateway-go/gateway-lib/client_test.go`",
+          "na lista da trava": "não",
+          "esperado": "permite"
+        }
+      ]
+    },
+    "AC-10": {
+      "columns": [
+        "arquivo do item",
+        "estado",
+        "esperado"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "arquivo do item": "`gateway-go/pkg/a/x.go`",
+          "estado": "mudado nas linhas 10–12",
+          "esperado": "planejado: `pkg/a/x.go:10-12`"
+        },
+        {
+          "ex": "b",
+          "arquivo do item": "`gateway-go/pkg/a/x_test.go` sozinho",
+          "estado": "mudado",
+          "esperado": "`notMutated` `test-only`"
+        },
+        {
+          "ex": "c",
+          "arquivo do item": "`gateway-go/pkg/a/x.go` e `gateway-go/pkg/a/x_test.go`",
+          "estado": "mudados",
+          "esperado": "`x.go` planejado; `x_test.go` fora de `notMutated`"
+        },
+        {
+          "ex": "d",
+          "arquivo do item": "`gateway-go/pkg/a/testdata/carga.json` sozinho",
+          "estado": "mudado",
+          "esperado": "`notMutated` `test-only`"
+        },
+        {
+          "ex": "e",
+          "arquivo do item": "`gateway-go/go.mod`",
+          "estado": "mudado",
+          "esperado": "`notMutated` `not-source`"
+        },
+        {
+          "ex": "f",
+          "arquivo do item": "`gateway-go/pkg/a/velho.go`",
+          "estado": "apagado",
+          "esperado": "`notMutated` `deleted`"
+        },
+        {
+          "ex": "g",
+          "arquivo do item": "`gateway-go/pkg/a/x.go` renomeado para `gateway-go/pkg/a/y.go`",
+          "estado": "renomeado",
+          "esperado": "`x.go` `deleted`; `y.go` planejado"
+        },
+        {
+          "ex": "h",
+          "arquivo do item": "`gateway-go/gateway-lib/client.go`",
+          "estado": "mudado",
+          "esperado": "`notMutated` `not-source`"
+        },
+        {
+          "ex": "i",
+          "arquivo do item": "`gateway-go/pkg/a/x.go`",
+          "estado": "planejado, relatório sem mutante nele",
+          "esperado": "`notMutated` `no-mutants`"
+        }
+      ]
+    },
+    "AC-11": {
+      "columns": [
+        "status no relatório",
+        "esperado"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "status no relatório": "`LIVED` em `pkg/a/x.go:12`",
+          "esperado": "sobrevivente `gateway-go/pkg/a/x.go:12` → FAIL (eixo `concurrency`)"
+        },
+        {
+          "ex": "b",
+          "status no relatório": "`NOT COVERED` em `pkg/a/x.go:14`",
+          "esperado": "sobrevivente `gateway-go/pkg/a/x.go:14` → FAIL"
+        },
+        {
+          "ex": "c",
+          "status no relatório": "`LIVED` em `/caminho/do/modulo/pkg/a/x.go:12`",
+          "esperado": "sobrevivente `gateway-go/pkg/a/x.go:12`"
+        },
+        {
+          "ex": "d",
+          "status no relatório": "dois `LIVED` iguais em `pkg/a/x.go:12`",
+          "esperado": "um sobrevivente"
+        },
+        {
+          "ex": "e",
+          "status no relatório": "`KILLED`",
+          "esperado": "morto"
+        },
+        {
+          "ex": "f",
+          "status no relatório": "`TIMED OUT`",
+          "esperado": "morto"
+        },
+        {
+          "ex": "g",
+          "status no relatório": "`NOT VIABLE`",
+          "esperado": "não conta"
+        },
+        {
+          "ex": "h",
+          "status no relatório": "`RUNNABLE`, `SKIPPED` ou status desconhecido em `pkg/a/x.go:20`",
+          "esperado": "`notRun` `gateway-go/pkg/a/x.go:20` → `notMutated` `not-run`"
+        },
+        {
+          "ex": "i",
+          "status no relatório": "`LIVED` em `pkg/a/x.go:12` com `gateway-go/pkg/a/x.go:12` em `## Mutantes equivalentes`",
+          "esperado": "justificado"
+        },
+        {
+          "ex": "j",
+          "status no relatório": "`LIVED` em `pkg/a/x.go:12` com `pkg/a/x.go:12` (sem prefixo) em `## Mutantes equivalentes`",
+          "esperado": "não justificado → FAIL"
+        },
+        {
+          "ex": "k",
+          "status no relatório": "texto ausente ou JSON inválido",
+          "esperado": "lança `gremlins sem relatório` → FAIL"
+        }
+      ]
+    }
+  }
+}

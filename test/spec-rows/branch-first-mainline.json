@@ -1,0 +1,575 @@
+{
+  "slug": "branch-first-mainline",
+  "fingerprint": "5b36192fee70d2abf11a5e1100b69681ca93ebfcc3a4eb3422a31c9a67e1627a",
+  "acs": {
+    "AC-1": {
+      "columns": [
+        "tipo",
+        "branch atual",
+        "aviso de dispensa",
+        "sessão atual",
+        "esperado",
+        "esperado: estado"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "tipo": "fix",
+          "branch atual": "development",
+          "aviso de dispensa": "nenhum",
+          "sessão atual": "s1",
+          "esperado": "recusa, saída ≠ 0; mensagem contém `EnterWorktree` e `mainline-question`",
+          "esperado: estado": "nenhum item, nenhum doc criado"
+        },
+        {
+          "ex": "b",
+          "tipo": "feature",
+          "branch atual": "main",
+          "aviso de dispensa": "nenhum",
+          "sessão atual": "s1",
+          "esperado": "recusa; mensagem contém `EnterWorktree`",
+          "esperado: estado": "nenhum item"
+        },
+        {
+          "ex": "c",
+          "tipo": "hotfix small",
+          "branch atual": "development",
+          "aviso de dispensa": "nenhum",
+          "sessão atual": "s1",
+          "esperado": "recusa",
+          "esperado: estado": "nenhum item"
+        },
+        {
+          "ex": "d",
+          "tipo": "fix",
+          "branch atual": "(HEAD destacado)",
+          "aviso de dispensa": "nenhum",
+          "sessão atual": "s1",
+          "esperado": "recusa; mensagem contém `check out a branch` e não contém `mainline-question`",
+          "esperado: estado": "nenhum item"
+        },
+        {
+          "ex": "e",
+          "tipo": "fix",
+          "branch atual": "worktree-x",
+          "aviso de dispensa": "nenhum",
+          "sessão atual": "s1",
+          "esperado": "inicia",
+          "esperado: estado": "`startBranch` = worktree-x; sem `mainlineWaived`"
+        },
+        {
+          "ex": "f",
+          "tipo": "fix",
+          "branch atual": "development",
+          "aviso de dispensa": "{ meu-item, development, s1 }",
+          "sessão atual": "s1",
+          "esperado": "inicia",
+          "esperado: estado": "`startBranch` = development; `mainlineWaived` = { branch: development, at: ISO }; aviso apagado"
+        },
+        {
+          "ex": "g",
+          "tipo": "fix",
+          "branch atual": "development",
+          "aviso de dispensa": "{ outro-item, development, s1 }",
+          "sessão atual": "s1",
+          "esperado": "recusa",
+          "esperado: estado": "aviso continua lá"
+        },
+        {
+          "ex": "h",
+          "tipo": "fix",
+          "branch atual": "development",
+          "aviso de dispensa": "{ meu-item, development, s2 }",
+          "sessão atual": "s1",
+          "esperado": "recusa",
+          "esperado: estado": "aviso continua lá"
+        },
+        {
+          "ex": "i",
+          "tipo": "fix",
+          "branch atual": "development",
+          "aviso de dispensa": "{ meu-item, main, s1 }",
+          "sessão atual": "s1",
+          "esperado": "recusa",
+          "esperado: estado": "aviso continua lá"
+        },
+        {
+          "ex": "j",
+          "tipo": "fix",
+          "branch atual": "development",
+          "aviso de dispensa": "{ meu-item, development, s1 }",
+          "sessão atual": "(sem id)",
+          "esperado": "recusa",
+          "esperado: estado": "aviso continua lá"
+        },
+        {
+          "ex": "k",
+          "tipo": "fix",
+          "branch atual": "development",
+          "aviso de dispensa": "{ meu-item, development, sem campo session }",
+          "sessão atual": "(sem id)",
+          "esperado": "recusa",
+          "esperado: estado": "aviso continua lá"
+        },
+        {
+          "ex": "l",
+          "tipo": "fix",
+          "branch atual": "worktree-x",
+          "aviso de dispensa": "{ meu-item, development, s1 }",
+          "sessão atual": "s1",
+          "esperado": "inicia",
+          "esperado: estado": "sem `mainlineWaived`; aviso continua lá"
+        },
+        {
+          "ex": "m",
+          "tipo": "fix",
+          "branch atual": "development",
+          "aviso de dispensa": "{ meu-item, development, s1 } com slug pedido `Meu_Item`",
+          "sessão atual": "s1",
+          "esperado": "recusa por slug",
+          "esperado: estado": "aviso continua lá"
+        },
+        {
+          "ex": "n",
+          "tipo": "hotfix incident",
+          "branch atual": "main",
+          "aviso de dispensa": "{ meu-item, main, s1 }",
+          "sessão atual": "s1",
+          "esperado": "inicia",
+          "esperado: estado": "`mainlineWaived` = { branch: main, at: ISO }"
+        }
+      ]
+    },
+    "AC-2": {
+      "columns": [
+        "branch atual",
+        "item ativo na árvore",
+        "aviso pendente",
+        "slug",
+        "esperado"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "branch atual": "development",
+          "item ativo na árvore": "nenhum",
+          "aviso pendente": "nenhum",
+          "slug": "meu-item",
+          "esperado": "`question` = `Trabalhar o item meu-item direto em development, sem worktree?`, `approve` = `Trabalhar em development`, `reject` = `Criar worktree`"
+        },
+        {
+          "ex": "b",
+          "branch atual": "main",
+          "item ativo na árvore": "nenhum",
+          "aviso pendente": "nenhum",
+          "slug": "meu-item",
+          "esperado": "`question` = `Trabalhar o item meu-item direto em main, sem worktree?`, `approve` = `Trabalhar em main`"
+        },
+        {
+          "ex": "c",
+          "branch atual": "worktree-x",
+          "item ativo na árvore": "nenhum",
+          "aviso pendente": "nenhum",
+          "slug": "meu-item",
+          "esperado": "recusa: fora da linha principal não há o que dispensar"
+        },
+        {
+          "ex": "d",
+          "branch atual": "(HEAD destacado)",
+          "item ativo na árvore": "nenhum",
+          "aviso pendente": "nenhum",
+          "slug": "meu-item",
+          "esperado": "recusa"
+        },
+        {
+          "ex": "e",
+          "branch atual": "development",
+          "item ativo na árvore": "`outro` em tests",
+          "aviso pendente": "nenhum",
+          "slug": "meu-item",
+          "esperado": "recusa: item ativo"
+        },
+        {
+          "ex": "f",
+          "branch atual": "development",
+          "item ativo na árvore": "nenhum",
+          "aviso pendente": "nenhum",
+          "slug": "Meu_Item",
+          "esperado": "recusa: slug não é kebab-case"
+        },
+        {
+          "ex": "g",
+          "branch atual": "development",
+          "item ativo na árvore": "nenhum",
+          "aviso pendente": "nenhum",
+          "slug": "(sem slug)",
+          "esperado": "recusa: uso"
+        },
+        {
+          "ex": "h",
+          "branch atual": "development",
+          "item ativo na árvore": "nenhum",
+          "aviso pendente": "{ meu-item, development }",
+          "slug": "meu-item",
+          "esperado": "imprime a mesma pergunta de a"
+        }
+      ]
+    },
+    "AC-3": {
+      "columns": [
+        "pergunta respondida",
+        "resposta",
+        "quem respondeu",
+        "branch na hora",
+        "item ativo",
+        "esperado"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "pergunta respondida": "a exata de `mainline-question meu-item` em development",
+          "resposta": "`Trabalhar em development`",
+          "quem respondeu": "agente principal, sessão s1",
+          "branch na hora": "development",
+          "item ativo": "nenhum",
+          "esperado": "grava { slug: meu-item, branch: development, session: s1, at: ISO }"
+        },
+        {
+          "ex": "b",
+          "pergunta respondida": "a exata",
+          "resposta": "`Criar worktree`",
+          "quem respondeu": "agente principal",
+          "branch na hora": "development",
+          "item ativo": "nenhum",
+          "esperado": "nada gravado"
+        },
+        {
+          "ex": "c",
+          "pergunta respondida": "a exata",
+          "resposta": "`Trabalhar em development`",
+          "quem respondeu": "subagente",
+          "branch na hora": "development",
+          "item ativo": "nenhum",
+          "esperado": "nada gravado"
+        },
+        {
+          "ex": "d",
+          "pergunta respondida": "texto de `main`",
+          "resposta": "`Trabalhar em main`",
+          "quem respondeu": "agente principal",
+          "branch na hora": "development",
+          "item ativo": "nenhum",
+          "esperado": "nada gravado"
+        },
+        {
+          "ex": "e",
+          "pergunta respondida": "a exata",
+          "resposta": "`Trabalhar em development`",
+          "quem respondeu": "agente principal",
+          "branch na hora": "development",
+          "item ativo": "`outro` em tests",
+          "esperado": "nada gravado"
+        },
+        {
+          "ex": "f",
+          "pergunta respondida": "a exata, com um espaço a mais",
+          "resposta": "`Trabalhar em development`",
+          "quem respondeu": "agente principal",
+          "branch na hora": "development",
+          "item ativo": "nenhum",
+          "esperado": "nada gravado"
+        },
+        {
+          "ex": "g",
+          "pergunta respondida": "a exata",
+          "resposta": "texto livre `pode sim`",
+          "quem respondeu": "agente principal",
+          "branch na hora": "development",
+          "item ativo": "nenhum",
+          "esperado": "nada gravado"
+        },
+        {
+          "ex": "h",
+          "pergunta respondida": "a exata",
+          "resposta": "`trabalhar em development` (caixa diferente)",
+          "quem respondeu": "agente principal",
+          "branch na hora": "development",
+          "item ativo": "nenhum",
+          "esperado": "nada gravado"
+        },
+        {
+          "ex": "i",
+          "pergunta respondida": "a exata de development",
+          "resposta": "`Trabalhar em development`",
+          "quem respondeu": "agente principal",
+          "branch na hora": "worktree-x",
+          "item ativo": "nenhum",
+          "esperado": "nada gravado"
+        },
+        {
+          "ex": "j",
+          "pergunta respondida": "a exata para `outro-item`, com aviso de meu-item já gravado",
+          "resposta": "`Trabalhar em development`",
+          "quem respondeu": "agente principal",
+          "branch na hora": "development",
+          "item ativo": "nenhum",
+          "esperado": "aviso passa a ser { slug: outro-item, … }"
+        }
+      ]
+    },
+    "AC-4": {
+      "columns": [
+        "comando",
+        "branch da árvore alvo",
+        "item ativo na árvore alvo",
+        "dispensa no item",
+        "esperado"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "comando": "`git commit -m x`",
+          "branch da árvore alvo": "development",
+          "item ativo na árvore alvo": "sim, em implementation, `startBranch` worktree-x",
+          "dispensa no item": "não",
+          "esperado": "nega; mensagem contém `worktree` e `merge-approved.mjs`"
+        },
+        {
+          "ex": "b",
+          "comando": "`git commit -m x`",
+          "branch da árvore alvo": "development",
+          "item ativo na árvore alvo": "sim, em implementation",
+          "dispensa no item": "sim",
+          "esperado": "permite"
+        },
+        {
+          "ex": "c",
+          "comando": "`git commit -m x`",
+          "branch da árvore alvo": "development",
+          "item ativo na árvore alvo": "nenhum",
+          "dispensa no item": "—",
+          "esperado": "permite"
+        },
+        {
+          "ex": "d",
+          "comando": "`git commit -m x`",
+          "branch da árvore alvo": "development",
+          "item ativo na árvore alvo": "sim, em done",
+          "dispensa no item": "não",
+          "esperado": "permite"
+        },
+        {
+          "ex": "e",
+          "comando": "`git cherry-pick abc1234`",
+          "branch da árvore alvo": "main",
+          "item ativo na árvore alvo": "sim, em tests",
+          "dispensa no item": "não",
+          "esperado": "nega"
+        },
+        {
+          "ex": "f",
+          "comando": "`git revert HEAD`",
+          "branch da árvore alvo": "development",
+          "item ativo na árvore alvo": "sim, em docs",
+          "dispensa no item": "não",
+          "esperado": "nega"
+        },
+        {
+          "ex": "g",
+          "comando": "`git am p.patch`",
+          "branch da árvore alvo": "development",
+          "item ativo na árvore alvo": "sim, em specs",
+          "dispensa no item": "não",
+          "esperado": "nega"
+        },
+        {
+          "ex": "h",
+          "comando": "`git rebase outra`",
+          "branch da árvore alvo": "development",
+          "item ativo na árvore alvo": "sim, em validation",
+          "dispensa no item": "não",
+          "esperado": "nega"
+        },
+        {
+          "ex": "i",
+          "comando": "`git merge --squash outra`",
+          "branch da árvore alvo": "development",
+          "item ativo na árvore alvo": "sim, em tests",
+          "dispensa no item": "não",
+          "esperado": "nega"
+        },
+        {
+          "ex": "j",
+          "comando": "`git commit -m x`",
+          "branch da árvore alvo": "worktree-x",
+          "item ativo na árvore alvo": "sim, em implementation",
+          "dispensa no item": "não",
+          "esperado": "permite"
+        },
+        {
+          "ex": "k",
+          "comando": "`git -C <árvore principal> commit -m x`, rodado de outra worktree",
+          "branch da árvore alvo": "development",
+          "item ativo na árvore alvo": "sim, na árvore principal",
+          "dispensa no item": "não",
+          "esperado": "nega"
+        },
+        {
+          "ex": "l",
+          "comando": "`git rebase --continue`",
+          "branch da árvore alvo": "development",
+          "item ativo na árvore alvo": "sim, em tests",
+          "dispensa no item": "não",
+          "esperado": "nega"
+        },
+        {
+          "ex": "m",
+          "comando": "`git status`",
+          "branch da árvore alvo": "development",
+          "item ativo na árvore alvo": "sim, em tests",
+          "dispensa no item": "não",
+          "esperado": "permite"
+        },
+        {
+          "ex": "n",
+          "comando": "`git commit --amend --no-edit`",
+          "branch da árvore alvo": "development",
+          "item ativo na árvore alvo": "sim, em tests",
+          "dispensa no item": "não",
+          "esperado": "nega"
+        },
+        {
+          "ex": "o",
+          "comando": "`cd <árvore principal> && git commit -m x`, rodado de outra worktree",
+          "branch da árvore alvo": "development",
+          "item ativo na árvore alvo": "sim, na árvore principal",
+          "dispensa no item": "não",
+          "esperado": "nega"
+        },
+        {
+          "ex": "p",
+          "comando": "`git -C <árvore principal> commit -m x`, cwd numa worktree com item ativo",
+          "branch da árvore alvo": "development",
+          "item ativo na árvore alvo": "nenhum na árvore principal",
+          "dispensa no item": "—",
+          "esperado": "permite"
+        },
+        {
+          "ex": "q",
+          "comando": "`git rebase --abort`",
+          "branch da árvore alvo": "development",
+          "item ativo na árvore alvo": "sim, em tests",
+          "dispensa no item": "não",
+          "esperado": "permite"
+        },
+        {
+          "ex": "r",
+          "comando": "`git -c user.name=x commit -m x`",
+          "branch da árvore alvo": "development",
+          "item ativo na árvore alvo": "sim, em tests",
+          "dispensa no item": "não",
+          "esperado": "nega"
+        },
+        {
+          "ex": "s",
+          "comando": "`git commit -m x`",
+          "branch da árvore alvo": "development",
+          "item ativo na árvore alvo": "sim, em tests, sem `startBranch` (legado)",
+          "dispensa no item": "não",
+          "esperado": "permite"
+        },
+        {
+          "ex": "t",
+          "comando": "`node .claude/hooks/merge-approved.mjs outra`",
+          "branch da árvore alvo": "development",
+          "item ativo na árvore alvo": "sim, em tests",
+          "dispensa no item": "não",
+          "esperado": "permite (o script não é um comando git)"
+        }
+      ]
+    },
+    "AC-5": {
+      "columns": [
+        "branch atual",
+        "item da árvore",
+        "argumento",
+        "esperado"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "branch atual": "development",
+          "item da árvore": "done, `mainlineWaived` development",
+          "argumento": "—",
+          "esperado": "recusa: mensagem contém `ran on development by user waiver` e `nothing to merge`"
+        },
+        {
+          "ex": "b",
+          "branch atual": "main",
+          "item da árvore": "tests, `mainlineWaived` main",
+          "argumento": "—",
+          "esperado": "recusa: mensagem contém `ran on main by user waiver`"
+        },
+        {
+          "ex": "c",
+          "branch atual": "development",
+          "item da árvore": "nenhum",
+          "argumento": "—",
+          "esperado": "recusa com a mensagem de hoje (`is where item branches are merged`)"
+        },
+        {
+          "ex": "d",
+          "branch atual": "worktree-x",
+          "item da árvore": "done, sem dispensa",
+          "argumento": "—",
+          "esperado": "pergunta de merge como hoje"
+        },
+        {
+          "ex": "e",
+          "branch atual": "development",
+          "item da árvore": "done, `mainlineWaived` development",
+          "argumento": "`outra`",
+          "esperado": "pergunta de merge de `outra` como hoje"
+        }
+      ]
+    },
+    "AC-6": {
+      "columns": [
+        "`mainlineWaived` no estado",
+        "resto dos fatos",
+        "esperado: veredito",
+        "esperado: condições de `decide()`"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "`mainlineWaived` no estado": "{ branch: development }",
+          "resto dos fatos": "limpo",
+          "esperado: veredito": "MERGE COM CONDIÇÕES",
+          "esperado: condições de `decide()`": "contém `trabalho direto em development: dispensado pelo usuário`"
+        },
+        {
+          "ex": "b",
+          "`mainlineWaived` no estado": "ausente",
+          "resto dos fatos": "limpo",
+          "esperado: veredito": "MERGE",
+          "esperado: condições de `decide()`": "nenhuma com `dispensado pelo usuário`"
+        },
+        {
+          "ex": "c",
+          "`mainlineWaived` no estado": "{ branch: main }",
+          "resto dos fatos": "gate FAIL",
+          "esperado: veredito": "NÃO MERGEAR",
+          "esperado: condições de `decide()`": "contém `trabalho direto em main: dispensado pelo usuário`"
+        },
+        {
+          "ex": "d",
+          "`mainlineWaived` no estado": "{ branch: development }",
+          "resto dos fatos": "um achado adiado",
+          "esperado: veredito": "MERGE COM CONDIÇÕES",
+          "esperado: condições de `decide()`": "as duas condições listadas"
+        }
+      ]
+    }
+  }
+}

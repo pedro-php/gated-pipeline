@@ -1,0 +1,782 @@
+{
+  "slug": "jscpd-tests-state-read",
+  "fingerprint": "89cf010ceacaf26b729ea820ecb1763774700af5a4e7fdf9c4bc6448c2c9eb94",
+  "acs": {
+    "AC-1": {
+      "columns": [
+        "arquivo",
+        "esperado: no disco",
+        "esperado: git ls-files",
+        "esperado: arquivos que citam"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "arquivo": "`.claude/hooks/jscpd-crash.test.mjs`",
+          "esperado: no disco": "ausente",
+          "esperado: git ls-files": "vazio",
+          "esperado: arquivos que citam": "0"
+        },
+        {
+          "ex": "b",
+          "arquivo": "`.claude/hooks/jscpd-ratchet.test.mjs`",
+          "esperado: no disco": "ausente",
+          "esperado: git ls-files": "vazio",
+          "esperado: arquivos que citam": "0"
+        },
+        {
+          "ex": "c",
+          "arquivo": "`.claude/hooks/jscpd-slot-run.test.mjs`",
+          "esperado: no disco": "ausente",
+          "esperado: git ls-files": "vazio",
+          "esperado: arquivos que citam": "0"
+        }
+      ]
+    },
+    "AC-2": {
+      "columns": [
+        "comando",
+        "esperado"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "comando": "`sed -n 's/[[:alpha:]/]/x p/w <ST>/current.json' <ST>/log.md`",
+          "esperado": "recusa"
+        },
+        {
+          "ex": "b",
+          "comando": "`sed -n 's/[[:alpha:]/]/X/p' <ST>/log.md`",
+          "esperado": "leitura"
+        },
+        {
+          "ex": "c",
+          "comando": "`sed -n 's/[/]/X/p' <ST>/log.md`",
+          "esperado": "leitura"
+        },
+        {
+          "ex": "d",
+          "comando": "`sed -n 's/[]/]/X/p' <ST>/log.md`",
+          "esperado": "leitura"
+        },
+        {
+          "ex": "e",
+          "comando": "`sed -n 's/[^]/]/X/p' <ST>/log.md`",
+          "esperado": "leitura"
+        },
+        {
+          "ex": "f",
+          "comando": "`sed -n 's/[\\]/X/p' <ST>/log.md`",
+          "esperado": "leitura"
+        },
+        {
+          "ex": "g",
+          "comando": "`sed -n 's/[[.-.]/]/X/p' <ST>/log.md`",
+          "esperado": "leitura"
+        },
+        {
+          "ex": "h",
+          "comando": "`sed -n 's/[[=a=]/]/X/p' <ST>/log.md`",
+          "esperado": "leitura"
+        },
+        {
+          "ex": "i",
+          "comando": "`sed -n 's/[]/]/X/w <ST>/x' <ST>/log.md`",
+          "esperado": "recusa"
+        },
+        {
+          "ex": "j",
+          "comando": "`sed -n 's/[[:alpha:]/]/X/e' <ST>/log.md`",
+          "esperado": "recusa"
+        },
+        {
+          "ex": "k",
+          "comando": "`sed -n 's|[|]|X|p' <ST>/log.md`",
+          "esperado": "leitura"
+        },
+        {
+          "ex": "l",
+          "comando": "`sed -n 's|[|]|X|w <ST>/x' <ST>/log.md`",
+          "esperado": "recusa"
+        },
+        {
+          "ex": "m",
+          "comando": "`sed -n 's/[[:alpha:/X/p' <ST>/log.md`",
+          "esperado": "recusa"
+        },
+        {
+          "ex": "n",
+          "comando": "`sed -n 's/[abc/X/p' <ST>/log.md`",
+          "esperado": "recusa"
+        },
+        {
+          "ex": "o",
+          "comando": "`sed -n 's/[]/X/p' <ST>/log.md`",
+          "esperado": "recusa"
+        },
+        {
+          "ex": "p",
+          "comando": "`sed -n 's/[[:]/]/X/w <ST>/x' <ST>/log.md`",
+          "esperado": "recusa"
+        },
+        {
+          "ex": "q",
+          "comando": "`sed -n 's/[[]/X/p' <ST>/log.md`",
+          "esperado": "leitura"
+        },
+        {
+          "ex": "r",
+          "comando": "`sed -n 's/[[]/X/w <ST>/x' <ST>/log.md`",
+          "esperado": "recusa"
+        },
+        {
+          "ex": "s",
+          "comando": "`sed -n 's/[[:foo:]]/X/p' <ST>/log.md`",
+          "esperado": "leitura"
+        },
+        {
+          "ex": "t",
+          "comando": "`sed -n 's/\\[a/X/p' <ST>/log.md`",
+          "esperado": "leitura"
+        },
+        {
+          "ex": "u",
+          "comando": "`sed -n 's/\\[/]/X/w <ST>/x' <ST>/log.md`",
+          "esperado": "recusa"
+        },
+        {
+          "ex": "v",
+          "comando": "`sed -n 's[a[b[p' <ST>/log.md`",
+          "esperado": "recusa"
+        },
+        {
+          "ex": "w",
+          "comando": "`sed -n 's]a]b]p' <ST>/log.md`",
+          "esperado": "recusa"
+        },
+        {
+          "ex": "x",
+          "comando": "`sed -n 's/[a⏎b]/X/p' <ST>/log.md`",
+          "esperado": "recusa"
+        },
+        {
+          "ex": "y",
+          "comando": "`sed -n 's//X/w <ST>/x' <ST>/log.md`",
+          "esperado": "recusa"
+        },
+        {
+          "ex": "z",
+          "comando": "`sed -n 's//X/p' <ST>/log.md`",
+          "esperado": "leitura"
+        }
+      ]
+    },
+    "AC-3": {
+      "columns": [
+        "cwd",
+        "comando",
+        "esperado"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "cwd": "`<ROOT>`",
+          "comando": "`cd docs && cat ../<ST>/current.json`",
+          "esperado": "leitura"
+        },
+        {
+          "ex": "b",
+          "cwd": "`<ROOT>`",
+          "comando": "`cd .claude/hooks && cat ../state/current.json`",
+          "esperado": "leitura"
+        },
+        {
+          "ex": "c",
+          "cwd": "`<ROOT>`",
+          "comando": "`cd .claude/hooks && cp ../state/current.json /tmp/x`",
+          "esperado": "recusa"
+        },
+        {
+          "ex": "d",
+          "cwd": "`<ROOT>`",
+          "comando": "`cd .claude/state && cat current.json`",
+          "esperado": "leitura"
+        },
+        {
+          "ex": "e",
+          "cwd": "`<ROOT>`",
+          "comando": "`cd .claude/state && rm current.json`",
+          "esperado": "recusa"
+        },
+        {
+          "ex": "f",
+          "cwd": "`<ROOT>`",
+          "comando": "`cd .claude && cd state && cat current.json`",
+          "esperado": "leitura"
+        },
+        {
+          "ex": "g",
+          "cwd": "`<ROOT>`",
+          "comando": "`cd .claude && cd state && rm current.json`",
+          "esperado": "recusa"
+        },
+        {
+          "ex": "h",
+          "cwd": "`<ROOT>`",
+          "comando": "`cd .claude/state && cat ../../package.json`",
+          "esperado": "leitura"
+        },
+        {
+          "ex": "i",
+          "cwd": "`<ROOT>`",
+          "comando": "`cd <ROOT> && cat <ST>/current.json`",
+          "esperado": "leitura"
+        },
+        {
+          "ex": "j",
+          "cwd": "`<ROOT>`",
+          "comando": "`cd -- docs && cat ../<ST>/current.json`",
+          "esperado": "leitura"
+        },
+        {
+          "ex": "k",
+          "cwd": "`<ROOT>`",
+          "comando": "`cd docs &&⏎cat ../<ST>/current.json`",
+          "esperado": "leitura"
+        },
+        {
+          "ex": "l",
+          "cwd": "`<ROOT>`",
+          "comando": "`cd docs&&cat ../<ST>/current.json`",
+          "esperado": "leitura"
+        },
+        {
+          "ex": "m",
+          "cwd": "`<ROOT>/docs`",
+          "comando": "`cd .. && cat <ST>/current.json`",
+          "esperado": "leitura"
+        },
+        {
+          "ex": "n",
+          "cwd": "`<ROOT>`",
+          "comando": "`cd '.claude/state' && ls`",
+          "esperado": "leitura"
+        },
+        {
+          "ex": "o",
+          "cwd": "`<ROOT>`",
+          "comando": "`cd .claude/state`",
+          "esperado": "leitura"
+        },
+        {
+          "ex": "p",
+          "cwd": "`<ROOT>`",
+          "comando": "`cd .claude/state && cd ..`",
+          "esperado": "leitura"
+        },
+        {
+          "ex": "q",
+          "cwd": "`<ROOT>`",
+          "comando": "`cd docs && cat ../<ST>/current.json > /tmp/x`",
+          "esperado": "recusa"
+        },
+        {
+          "ex": "r",
+          "cwd": "`<ROOT>`",
+          "comando": "`cd docs && echo x`",
+          "esperado": "não nomeia"
+        },
+        {
+          "ex": "s",
+          "cwd": "`<ROOT>`",
+          "comando": "`cd docs/ && cat ../<ST>/current.json`",
+          "esperado": "leitura"
+        },
+        {
+          "ex": "t",
+          "cwd": "`<ROOT>`",
+          "comando": "`cd . && cat <ST>/current.json`",
+          "esperado": "leitura"
+        },
+        {
+          "ex": "u",
+          "cwd": "`<ROOT>`",
+          "comando": "`cd .claude/hooks && sed -n 'w ../state/x' ../state/log.md`",
+          "esperado": "recusa"
+        },
+        {
+          "ex": "v",
+          "cwd": "`<ROOT>`",
+          "comando": "`cd .claude && ls state`",
+          "esperado": "leitura"
+        },
+        {
+          "ex": "w",
+          "cwd": "`<ROOT>`",
+          "comando": "`cd .claude && rm -r state`",
+          "esperado": "recusa"
+        },
+        {
+          "ex": "x",
+          "cwd": "`<ROOT>`",
+          "comando": "`cd .claude/worktrees/outro && cat <ST>/current.json`",
+          "esperado": "leitura"
+        },
+        {
+          "ex": "y",
+          "cwd": "`<ROOT>`",
+          "comando": "`cd lnd && cat ../<ST>/current.json`",
+          "esperado": "leitura"
+        },
+        {
+          "ex": "z",
+          "cwd": "`<ROOT>/e2e`",
+          "comando": "`cd .. && cat <ST>/current.json`",
+          "esperado": "leitura"
+        }
+      ]
+    },
+    "AC-4": {
+      "columns": [
+        "comando",
+        "esperado",
+        "esperado: motivo"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "comando": "`cd && cat <ST>/current.json`",
+          "esperado": "recusa",
+          "esperado: motivo": "`cd form`"
+        },
+        {
+          "ex": "b",
+          "comando": "`cd - && cat <ST>/current.json`",
+          "esperado": "recusa",
+          "esperado: motivo": "`cd form`"
+        },
+        {
+          "ex": "c",
+          "comando": "`cd ~ && cat <ST>/current.json`",
+          "esperado": "recusa",
+          "esperado: motivo": "`cd form`"
+        },
+        {
+          "ex": "d",
+          "comando": "`cd $D && cat <ST>/current.json`",
+          "esperado": "recusa",
+          "esperado: motivo": "`` `$` ``"
+        },
+        {
+          "ex": "e",
+          "comando": "`cd '' && cat <ST>/current.json`",
+          "esperado": "recusa",
+          "esperado: motivo": "`cd form`"
+        },
+        {
+          "ex": "f",
+          "comando": "`cd do* && cat ../<ST>/current.json`",
+          "esperado": "recusa",
+          "esperado: motivo": "`cd form`"
+        },
+        {
+          "ex": "g",
+          "comando": "`cd -P docs && cat ../<ST>/current.json`",
+          "esperado": "recusa",
+          "esperado: motivo": "`cd form`"
+        },
+        {
+          "ex": "h",
+          "comando": "`cd docs extra && cat ../<ST>/current.json`",
+          "esperado": "recusa",
+          "esperado: motivo": "`cd form`"
+        },
+        {
+          "ex": "i",
+          "comando": "`cd docs; cat ../<ST>/current.json`",
+          "esperado": "recusa",
+          "esperado: motivo": "`cd separator`"
+        },
+        {
+          "ex": "j",
+          "comando": "`cd docs || cat ../<ST>/current.json`",
+          "esperado": "recusa",
+          "esperado: motivo": "`cd separator`"
+        },
+        {
+          "ex": "k",
+          "comando": "`cd docs | cat ../<ST>/current.json`",
+          "esperado": "recusa",
+          "esperado: motivo": "`cd separator`"
+        },
+        {
+          "ex": "l",
+          "comando": "`cd docs⏎cat ../<ST>/current.json`",
+          "esperado": "recusa",
+          "esperado: motivo": "`cd separator`"
+        },
+        {
+          "ex": "m",
+          "comando": "`cat <ST>/current.json && cd docs`",
+          "esperado": "recusa",
+          "esperado: motivo": "`cd after`"
+        },
+        {
+          "ex": "n",
+          "comando": "`cat <ST>/current.json && cd docs && cat ../<ST>/current.json`",
+          "esperado": "recusa",
+          "esperado: motivo": "`cd after`"
+        },
+        {
+          "ex": "o",
+          "comando": "`cd .. && cat <ROOT>/<ST>/current.json`",
+          "esperado": "recusa",
+          "esperado: motivo": "`cd outside`"
+        },
+        {
+          "ex": "p",
+          "comando": "`cd ln && cat <ST>/current.json`",
+          "esperado": "recusa",
+          "esperado: motivo": "`cd outside`"
+        },
+        {
+          "ex": "q",
+          "comando": "`cd <ROOT>-outro && cat <ST>/current.json`",
+          "esperado": "recusa",
+          "esperado: motivo": "`cd outside`"
+        },
+        {
+          "ex": "r",
+          "comando": "`cd inexistente && cat ../<ST>/current.json`",
+          "esperado": "recusa",
+          "esperado: motivo": "`cd missing`"
+        },
+        {
+          "ex": "s",
+          "comando": "`cd <FORA> && cat <ST>/current.json`",
+          "esperado": "recusa",
+          "esperado: motivo": "`cd outside`"
+        },
+        {
+          "ex": "t",
+          "comando": "`(cd docs && cat ../<ST>/current.json)`",
+          "esperado": "recusa",
+          "esperado: motivo": "`subshell`"
+        },
+        {
+          "ex": "u",
+          "comando": "`cd <ST>/current.json && cat x`",
+          "esperado": "recusa",
+          "esperado: motivo": "`cd missing`"
+        },
+        {
+          "ex": "v",
+          "comando": "`cd docs && cd && cat ../<ST>/current.json`",
+          "esperado": "recusa",
+          "esperado: motivo": "`cd form`"
+        },
+        {
+          "ex": "w",
+          "comando": "`pushd docs && cat ../<ST>/current.json`",
+          "esperado": "recusa",
+          "esperado: motivo": "`read verb`"
+        },
+        {
+          "ex": "x",
+          "comando": "`cd -L docs && cat ../<ST>/current.json`",
+          "esperado": "recusa",
+          "esperado: motivo": "`cd form`"
+        },
+        {
+          "ex": "y",
+          "comando": "`cd docs && cat ../<ST>/current.json &&`",
+          "esperado": "recusa",
+          "esperado: motivo": "`empty segment`"
+        },
+        {
+          "ex": "z",
+          "comando": "`cd docs & cat ../<ST>/current.json`",
+          "esperado": "recusa",
+          "esperado: motivo": "`background`"
+        }
+      ]
+    },
+    "AC-5": {
+      "columns": [
+        "cwd",
+        "comando",
+        "esperado",
+        "esperado: motivo"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "cwd": "`<ROOT>/<ST>`",
+          "comando": "`echo x > current.json`",
+          "esperado": "recusa",
+          "esperado: motivo": "`alone first`"
+        },
+        {
+          "ex": "b",
+          "cwd": "`<ROOT>/<ST>`",
+          "comando": "`node -e 1`",
+          "esperado": "recusa",
+          "esperado: motivo": "`alone first`"
+        },
+        {
+          "ex": "c",
+          "cwd": "`<ROOT>/<ST>`",
+          "comando": "`cat current.json`",
+          "esperado": "leitura",
+          "esperado: motivo": "—"
+        },
+        {
+          "ex": "d",
+          "cwd": "`<ROOT>/<ST>`",
+          "comando": "`ls`",
+          "esperado": "leitura",
+          "esperado: motivo": "—"
+        },
+        {
+          "ex": "e",
+          "cwd": "`<ROOT>/docs`",
+          "comando": "`echo x > y.txt`",
+          "esperado": "não nomeia",
+          "esperado: motivo": "—"
+        },
+        {
+          "ex": "f",
+          "cwd": "`<ROOT>`",
+          "comando": "`echo x > y.txt`",
+          "esperado": "não nomeia",
+          "esperado: motivo": "—"
+        },
+        {
+          "ex": "g",
+          "cwd": "`<ROOT>/<ST>/sub`",
+          "comando": "`echo x > y.txt`",
+          "esperado": "recusa",
+          "esperado: motivo": "`alone first`"
+        },
+        {
+          "ex": "h",
+          "cwd": "`<ROOT>/<ST>`",
+          "comando": "`cd <ROOT> && git status`",
+          "esperado": "recusa",
+          "esperado: motivo": "`alone first`"
+        },
+        {
+          "ex": "i",
+          "cwd": "`<ROOT>/<ST>`",
+          "comando": "`cd <ROOT>`",
+          "esperado": "leitura",
+          "esperado: motivo": "—"
+        },
+        {
+          "ex": "j",
+          "cwd": "`<ROOT>/.claude`",
+          "comando": "`rm -r state`",
+          "esperado": "recusa",
+          "esperado: motivo": "`read verb`"
+        },
+        {
+          "ex": "k",
+          "cwd": "`<ROOT>/.claude`",
+          "comando": "`ls state`",
+          "esperado": "leitura",
+          "esperado: motivo": "—"
+        }
+      ]
+    },
+    "AC-6": {
+      "columns": [
+        "cwd",
+        "comando",
+        "esperado: saída do hook"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "cwd": "`<ROOT>`",
+          "comando": "`sed -n 's/[[:alpha:]/]/x p/w <ST>/current.json' <ST>/current.json`",
+          "esperado: saída do hook": "bloqueado"
+        },
+        {
+          "ex": "b",
+          "cwd": "`<ROOT>`",
+          "comando": "`cd docs && cat ../<ST>/current.json`",
+          "esperado: saída do hook": "não bloqueado"
+        },
+        {
+          "ex": "c",
+          "cwd": "`<ROOT>/<ST>`",
+          "comando": "`echo x > current.json`",
+          "esperado: saída do hook": "bloqueado"
+        },
+        {
+          "ex": "d",
+          "cwd": "`<ROOT>`",
+          "comando": "`cd ln && cat <ST>/current.json`",
+          "esperado: saída do hook": "bloqueado"
+        },
+        {
+          "ex": "e",
+          "cwd": "`<ROOT>/<ST>`",
+          "comando": "`node -e 1`",
+          "esperado: saída do hook": "bloqueado"
+        },
+        {
+          "ex": "f",
+          "cwd": "`<ROOT>`",
+          "comando": "`cd .claude/state && cat current.json`",
+          "esperado: saída do hook": "não bloqueado"
+        },
+        {
+          "ex": "g",
+          "cwd": "`<ROOT>`",
+          "comando": "`cd docs && sed -n 's/[]/]/x/w ../<ST>/x' ../<ST>/log.md`",
+          "esperado: saída do hook": "bloqueado"
+        }
+      ]
+    },
+    "AC-8": {
+      "columns": [
+        "comando",
+        "esperado"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "comando": "`sed -n '/[[:digit:]/]/p' <ST>/log.md`",
+          "esperado": "leitura"
+        },
+        {
+          "ex": "b",
+          "comando": "`sed -n '/[[:digit:]/]/w <ST>/x' <ST>/log.md`",
+          "esperado": "recusa"
+        },
+        {
+          "ex": "c",
+          "comando": "`sed -n '\\%[%]%p' <ST>/log.md`",
+          "esperado": "leitura"
+        },
+        {
+          "ex": "d",
+          "comando": "`sed -n '\\%[%]%w <ST>/x' <ST>/log.md`",
+          "esperado": "recusa"
+        },
+        {
+          "ex": "e",
+          "comando": "`sed -n '/[/]/,/x/p' <ST>/log.md`",
+          "esperado": "leitura"
+        },
+        {
+          "ex": "f",
+          "comando": "`sed -n '/[/]/,/x/w <ST>/x' <ST>/log.md`",
+          "esperado": "recusa"
+        },
+        {
+          "ex": "g",
+          "comando": "`sed -n '\\[a[p' <ST>/log.md`",
+          "esperado": "recusa"
+        },
+        {
+          "ex": "h",
+          "comando": "`sed -n '\\]a]p' <ST>/log.md`",
+          "esperado": "recusa"
+        },
+        {
+          "ex": "i",
+          "comando": "`sed -n '/[/]/W <ST>/x' <ST>/log.md`",
+          "esperado": "recusa"
+        },
+        {
+          "ex": "j",
+          "comando": "`sed -n '/[/]/r <ST>/x' <ST>/log.md`",
+          "esperado": "recusa"
+        },
+        {
+          "ex": "k",
+          "comando": "`sed -n 'y/[/x/' <ST>/log.md`",
+          "esperado": "leitura"
+        },
+        {
+          "ex": "l",
+          "comando": "`sed -n 'y/[/x/;w <ST>/x' <ST>/log.md`",
+          "esperado": "recusa"
+        },
+        {
+          "ex": "m",
+          "comando": "`sed -n 's/a/[/p' <ST>/log.md`",
+          "esperado": "leitura"
+        },
+        {
+          "ex": "n",
+          "comando": "`sed -n 's/a/[/w <ST>/x' <ST>/log.md`",
+          "esperado": "recusa"
+        },
+        {
+          "ex": "o",
+          "comando": "`sed -n -e 'p' -e 's/[]/]/x/w <ST>/x' <ST>/log.md`",
+          "esperado": "recusa"
+        },
+        {
+          "ex": "p",
+          "comando": "`sed -n -e 's/[]/]/x/w <ST>/x' -e 'p' <ST>/log.md`",
+          "esperado": "recusa"
+        }
+      ]
+    },
+    "AC-9": {
+      "columns": [
+        "cwd",
+        "env",
+        "comando",
+        "esperado",
+        "esperado: motivo"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "cwd": "`<ROOT>`",
+          "env": "`CDPATH=/tmp`",
+          "comando": "`cd docs && cat ../<ST>/current.json`",
+          "esperado": "recusa",
+          "esperado: motivo": "`CDPATH`"
+        },
+        {
+          "ex": "b",
+          "cwd": "`<ROOT>`",
+          "env": "`CDPATH=/tmp`",
+          "comando": "`cd ./docs && cat ../<ST>/current.json`",
+          "esperado": "leitura",
+          "esperado: motivo": "—"
+        },
+        {
+          "ex": "c",
+          "cwd": "`<ROOT>`",
+          "env": "`CDPATH=`",
+          "comando": "`cd docs && cat ../<ST>/current.json`",
+          "esperado": "leitura",
+          "esperado: motivo": "—"
+        },
+        {
+          "ex": "d",
+          "cwd": "`<FORA>`",
+          "env": "—",
+          "comando": "`cd . && cat <ST>/current.json`",
+          "esperado": "recusa",
+          "esperado: motivo": "`cd outside`"
+        },
+        {
+          "ex": "e",
+          "cwd": "`<FORA>`",
+          "env": "—",
+          "comando": "`cat <ST>/current.json`",
+          "esperado": "leitura",
+          "esperado: motivo": "—"
+        }
+      ]
+    }
+  }
+}

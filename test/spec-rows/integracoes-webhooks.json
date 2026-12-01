@@ -1,0 +1,1552 @@
+{
+  "slug": "integracoes-webhooks",
+  "fingerprint": "1dccdd2814215200d7d8f2a8fd5d6a44e04abaf06e09bc15b189e91da846d32d",
+  "acs": {
+    "AC-1": {
+      "columns": [
+        "entrada",
+        "esperado: status",
+        "esperado: depois"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "entrada": "linha existente de `planos` e de `contas` após a migração",
+          "esperado: status": "—",
+          "esperado: depois": "`recurso_webhooks` false, `limite_webhooks` 5"
+        },
+        {
+          "ex": "b",
+          "entrada": "`PATCH /planos/:uid` `{ recursoWebhooks: true, limiteWebhooks: 10 }`",
+          "esperado: status": "200",
+          "esperado: depois": "plano com `recursoWebhooks` true, `limiteWebhooks` 10"
+        },
+        {
+          "ex": "c",
+          "entrada": "`PATCH /planos/:uid` `{ limiteWebhooks: null }`",
+          "esperado: status": "200",
+          "esperado: depois": "`limiteWebhooks` null"
+        },
+        {
+          "ex": "d",
+          "entrada": "`PATCH /planos/:uid` `{ limiteWebhooks: -1 }`",
+          "esperado: status": "400",
+          "esperado: depois": "sem mudança"
+        },
+        {
+          "ex": "e",
+          "entrada": "`PATCH /planos/:uid` `{ limiteWebhooks: 1.5 }`",
+          "esperado: status": "400",
+          "esperado: depois": "sem mudança"
+        },
+        {
+          "ex": "f",
+          "entrada": "`PATCH /planos/:uid` `{ recursoWebhooks: \"sim\" }`",
+          "esperado: status": "400",
+          "esperado: depois": "sem mudança"
+        },
+        {
+          "ex": "g",
+          "entrada": "`PATCH /contas/:uid` com `planoId` de plano `recursoWebhooks` true, `limiteWebhooks` 3",
+          "esperado: status": "200",
+          "esperado: depois": "conta com `recurso_webhooks` true, `limite_webhooks` 3"
+        },
+        {
+          "ex": "h",
+          "entrada": "`shared/perms.json` depois do item",
+          "esperado: status": "—",
+          "esperado: depois": "igual ao de antes (nenhuma entrada nova)"
+        }
+      ]
+    },
+    "AC-2": {
+      "columns": [
+        "rota",
+        "quem",
+        "recurso_webhooks",
+        "esperado"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "rota": "`POST /integracoes/webhooks`",
+          "quem": "com `api.manage`",
+          "recurso_webhooks": "true",
+          "esperado": "201"
+        },
+        {
+          "ex": "b",
+          "rota": "`POST /integracoes/webhooks`",
+          "quem": "sem `api.manage`",
+          "recurso_webhooks": "true",
+          "esperado": "403"
+        },
+        {
+          "ex": "c",
+          "rota": "`POST /integracoes/webhooks`",
+          "quem": "com `api.manage`",
+          "recurso_webhooks": "false",
+          "esperado": "409 `PLANO_RECURSO`, `recurso` webhooks"
+        },
+        {
+          "ex": "d",
+          "rota": "`GET /integracoes/webhooks`",
+          "quem": "com `api.manage`",
+          "recurso_webhooks": "false",
+          "esperado": "200"
+        },
+        {
+          "ex": "e",
+          "rota": "`POST /integracoes/webhooks/:uid/pausar`",
+          "quem": "com `api.manage`",
+          "recurso_webhooks": "false",
+          "esperado": "200"
+        },
+        {
+          "ex": "f",
+          "rota": "`DELETE /integracoes/webhooks/:uid`",
+          "quem": "com `api.manage`",
+          "recurso_webhooks": "false",
+          "esperado": "204"
+        },
+        {
+          "ex": "g",
+          "rota": "`POST /integracoes/webhooks/:uid/retomar`",
+          "quem": "com `api.manage`",
+          "recurso_webhooks": "false",
+          "esperado": "409 `PLANO_RECURSO`"
+        },
+        {
+          "ex": "h",
+          "rota": "`POST /integracoes/webhooks/:uid/teste`",
+          "quem": "com `api.manage`",
+          "recurso_webhooks": "false",
+          "esperado": "409 `PLANO_RECURSO`"
+        },
+        {
+          "ex": "i",
+          "rota": "`GET /integracoes/webhooks`",
+          "quem": "`Bearer alz_…` de chave ativa",
+          "recurso_webhooks": "true",
+          "esperado": "401"
+        },
+        {
+          "ex": "j",
+          "rota": "`GET /integracoes/webhooks`",
+          "quem": "sem credencial",
+          "recurso_webhooks": "true",
+          "esperado": "401"
+        },
+        {
+          "ex": "k",
+          "rota": "`PATCH /integracoes/webhooks/:uid`",
+          "quem": "com `api.manage`",
+          "recurso_webhooks": "false",
+          "esperado": "409 `PLANO_RECURSO`"
+        }
+      ]
+    },
+    "AC-3": {
+      "columns": [
+        "corpo (resumo)",
+        "esperado: status",
+        "esperado: resultado"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "corpo (resumo)": "nome `CRM`, url `https://hooks.exemplo.com/alz`, eventos `[message.received]`, 1 caixa",
+          "esperado: status": "201",
+          "esperado: resultado": "situação `ativo`, `segredo` casa `^whsec_[A-Za-z0-9_-]{43}$`, `prefixo` `whsec_…` + 4 últimos"
+        },
+        {
+          "ex": "b",
+          "corpo (resumo)": "url `http://hooks.exemplo.com/alz`",
+          "esperado: status": "400",
+          "esperado: resultado": "nada gravado"
+        },
+        {
+          "ex": "c",
+          "corpo (resumo)": "url `https://hooks.exemplo.com:8443/alz`",
+          "esperado: status": "400",
+          "esperado: resultado": "nada gravado"
+        },
+        {
+          "ex": "d",
+          "corpo (resumo)": "url `https://hooks.exemplo.com:443/alz`",
+          "esperado: status": "201",
+          "esperado: resultado": "gravado"
+        },
+        {
+          "ex": "e",
+          "corpo (resumo)": "url `https://10.0.0.5/alz`",
+          "esperado: status": "400",
+          "esperado: resultado": "nada gravado"
+        },
+        {
+          "ex": "f",
+          "corpo (resumo)": "url `https://localhost/alz`",
+          "esperado: status": "400",
+          "esperado: resultado": "nada gravado"
+        },
+        {
+          "ex": "g",
+          "corpo (resumo)": "url `https://user:senha@hooks.exemplo.com/`",
+          "esperado: status": "400",
+          "esperado: resultado": "nada gravado"
+        },
+        {
+          "ex": "h",
+          "corpo (resumo)": "eventos `[]`",
+          "esperado: status": "400",
+          "esperado: resultado": "nada gravado"
+        },
+        {
+          "ex": "i",
+          "corpo (resumo)": "eventos `[ping]`",
+          "esperado: status": "400",
+          "esperado: resultado": "nada gravado"
+        },
+        {
+          "ex": "j",
+          "corpo (resumo)": "eventos `[message.received]`, `inboxIds` `[]`",
+          "esperado: status": "400",
+          "esperado: resultado": "nada gravado"
+        },
+        {
+          "ex": "k",
+          "corpo (resumo)": "eventos `[contact.created]`, 2 caixas",
+          "esperado: status": "201",
+          "esperado: resultado": "caixas gravadas `[]`"
+        },
+        {
+          "ex": "l",
+          "corpo (resumo)": "eventos `[message.received, message.received]`",
+          "esperado: status": "201",
+          "esperado: resultado": "eventos `[message.received]`"
+        },
+        {
+          "ex": "m",
+          "corpo (resumo)": "nome com 61 code points",
+          "esperado: status": "400",
+          "esperado: resultado": "nada gravado"
+        },
+        {
+          "ex": "n",
+          "corpo (resumo)": "nome `\"   \"`",
+          "esperado: status": "400",
+          "esperado: resultado": "nada gravado"
+        },
+        {
+          "ex": "o",
+          "corpo (resumo)": "eventos `[order.created]`",
+          "esperado: status": "400",
+          "esperado: resultado": "nada gravado"
+        },
+        {
+          "ex": "p",
+          "corpo (resumo)": "`inboxIds` `[\"abc\"]`",
+          "esperado: status": "400",
+          "esperado: resultado": "nada gravado"
+        },
+        {
+          "ex": "q",
+          "corpo (resumo)": "201 caixas distintas",
+          "esperado: status": "400",
+          "esperado: resultado": "nada gravado"
+        },
+        {
+          "ex": "r",
+          "corpo (resumo)": "url com 2.049 caracteres",
+          "esperado: status": "400",
+          "esperado: resultado": "nada gravado"
+        },
+        {
+          "ex": "s",
+          "corpo (resumo)": "url `https://[::1]/h`",
+          "esperado: status": "400",
+          "esperado: resultado": "nada gravado"
+        },
+        {
+          "ex": "t",
+          "corpo (resumo)": "url `https://0x7f.1/h`",
+          "esperado: status": "400",
+          "esperado: resultado": "nada gravado"
+        },
+        {
+          "ex": "u",
+          "corpo (resumo)": "nome com caractere de controle `U+0007`",
+          "esperado: status": "400",
+          "esperado: resultado": "nada gravado"
+        },
+        {
+          "ex": "v",
+          "corpo (resumo)": "nome com 60 emojis",
+          "esperado: status": "201",
+          "esperado: resultado": "gravado"
+        }
+      ]
+    },
+    "AC-4": {
+      "columns": [
+        "editor tem",
+        "pede",
+        "esperado"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "editor tem": "`conversation.view.all` + `conversation.view` em A e B",
+          "pede": "`message.received` em A, B",
+          "esperado": "201"
+        },
+        {
+          "ex": "b",
+          "editor tem": "`conversation.view` em A e B, sem `conversation.view.all`",
+          "pede": "`message.received` em A",
+          "esperado": "403 `WEBHOOK_ACIMA_DO_EDITOR`"
+        },
+        {
+          "ex": "c",
+          "editor tem": "`conversation.view.all` + `conversation.view` só em A",
+          "pede": "`message.sent` em A, B",
+          "esperado": "403, `inboxIds` `[A]`"
+        },
+        {
+          "ex": "d",
+          "editor tem": "vínculo só com A",
+          "pede": "`contact.created` + caixa B (descartada)",
+          "esperado": "201 se tem `contact.view`"
+        },
+        {
+          "ex": "e",
+          "editor tem": "sem `contact.view`",
+          "pede": "`contact.updated`",
+          "esperado": "403, `eventos` `[]`"
+        },
+        {
+          "ex": "f",
+          "editor tem": "`funil.view` em A, sem em B",
+          "pede": "`funnel.stage_changed` em A, B",
+          "esperado": "403"
+        },
+        {
+          "ex": "g",
+          "editor tem": "caixa de outra conta",
+          "pede": "`message.received` nela",
+          "esperado": "403"
+        },
+        {
+          "ex": "h",
+          "editor tem": "caixa excluída",
+          "pede": "`message.received` nela",
+          "esperado": "403"
+        },
+        {
+          "ex": "i",
+          "editor tem": "dono da conta sem perms explícitas",
+          "pede": "todos os 9 eventos, todas as caixas vivas",
+          "esperado": "201"
+        },
+        {
+          "ex": "j",
+          "editor tem": "editor sem `contact.view` edita só o `nome` de webhook com `contact.updated`",
+          "pede": "`PATCH { nome }`",
+          "esperado": "403"
+        }
+      ]
+    },
+    "AC-5": {
+      "columns": [
+        "editor tem `message.media.download` em",
+        "caixas",
+        "eventos",
+        "esperado: incluir_link_midia"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "editor tem `message.media.download` em": "A, B",
+          "caixas": "A, B",
+          "eventos": "`message.received`",
+          "esperado: incluir_link_midia": "true"
+        },
+        {
+          "ex": "b",
+          "editor tem `message.media.download` em": "A",
+          "caixas": "A, B",
+          "eventos": "`message.received`",
+          "esperado: incluir_link_midia": "false"
+        },
+        {
+          "ex": "c",
+          "editor tem `message.media.download` em": "nenhuma",
+          "caixas": "A",
+          "eventos": "`message.sent`",
+          "esperado: incluir_link_midia": "false"
+        },
+        {
+          "ex": "d",
+          "editor tem `message.media.download` em": "A",
+          "caixas": "A",
+          "eventos": "`conversation.closed`",
+          "esperado: incluir_link_midia": "false"
+        },
+        {
+          "ex": "e",
+          "editor tem `message.media.download` em": "A, B (edição que tira B)",
+          "caixas": "A",
+          "eventos": "`message.received`",
+          "esperado: incluir_link_midia": "true"
+        },
+        {
+          "ex": "f",
+          "editor tem `message.media.download` em": "nenhuma; edita só `nome` de webhook com `true`",
+          "caixas": "A",
+          "eventos": "`message.received`",
+          "esperado: incluir_link_midia": "true (preservado)"
+        },
+        {
+          "ex": "g",
+          "editor tem `message.media.download` em": "nenhuma; edita `inboxIds` de webhook com `true`",
+          "caixas": "A",
+          "eventos": "`message.received`",
+          "esperado: incluir_link_midia": "false"
+        }
+      ]
+    },
+    "AC-6": {
+      "columns": [
+        "estado",
+        "pedido",
+        "esperado"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "estado": "limite 2, 1 ativo + 1 pausado",
+          "pedido": "criar",
+          "esperado": "409 `PLANO_LIMITE`, `usado` 2, `limiteValor` 2"
+        },
+        {
+          "ex": "b",
+          "estado": "limite 2, 1 ativo + 1 excluído",
+          "pedido": "criar",
+          "esperado": "201"
+        },
+        {
+          "ex": "c",
+          "estado": "limite null, 50 existentes",
+          "pedido": "criar",
+          "esperado": "201"
+        },
+        {
+          "ex": "d",
+          "estado": "limite 0",
+          "pedido": "criar",
+          "esperado": "409 `PLANO_LIMITE`"
+        },
+        {
+          "ex": "e",
+          "estado": "existe `CRM` ativo",
+          "pedido": "criar `crm`",
+          "esperado": "409 `WEBHOOK_NOME_DUPLICADO`"
+        },
+        {
+          "ex": "f",
+          "estado": "existe `CRM` excluído",
+          "pedido": "criar `CRM`",
+          "esperado": "201"
+        },
+        {
+          "ex": "g",
+          "estado": "limite 1, nenhum; duas criações simultâneas",
+          "pedido": "criar ×2",
+          "esperado": "uma 201, outra 409 `PLANO_LIMITE`"
+        },
+        {
+          "ex": "h",
+          "estado": "existe `CRM` e `ERP`",
+          "pedido": "editar `ERP` → nome `Crm`",
+          "esperado": "409 `WEBHOOK_NOME_DUPLICADO`"
+        },
+        {
+          "ex": "i",
+          "estado": "limite 1, 1 ativo",
+          "pedido": "editar o próprio",
+          "esperado": "200"
+        }
+      ]
+    },
+    "AC-7": {
+      "columns": [
+        "pedido",
+        "esperado: status",
+        "esperado: depois"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "pedido": "`{ url: \"https://novo.exemplo.com/h\" }`",
+          "esperado: status": "200",
+          "esperado: depois": "url nova, mesmo `prefixo`"
+        },
+        {
+          "ex": "b",
+          "pedido": "`{}`",
+          "esperado: status": "200",
+          "esperado: depois": "sem mudança"
+        },
+        {
+          "ex": "c",
+          "pedido": "uid em MAIÚSCULAS do próprio webhook",
+          "esperado: status": "200",
+          "esperado: depois": "editado"
+        },
+        {
+          "ex": "d",
+          "pedido": "uid `abc`",
+          "esperado: status": "400",
+          "esperado: depois": "—"
+        },
+        {
+          "ex": "e",
+          "pedido": "uid de webhook de outra conta",
+          "esperado: status": "404",
+          "esperado: depois": "—"
+        },
+        {
+          "ex": "f",
+          "pedido": "uid de webhook excluído",
+          "esperado: status": "404",
+          "esperado: depois": "—"
+        },
+        {
+          "ex": "g",
+          "pedido": "`{ eventos: [message.received], inboxIds: [] }`",
+          "esperado: status": "400",
+          "esperado: depois": "sem mudança"
+        },
+        {
+          "ex": "h",
+          "pedido": "webhook `pausado`, `{ nome: \"X\" }`",
+          "esperado: status": "200",
+          "esperado: depois": "continua `pausado`"
+        },
+        {
+          "ex": "i",
+          "pedido": "caixas A, B, 2 pendentes de B; `{ inboxIds: [A] }`",
+          "esperado: status": "200",
+          "esperado: depois": "as 2 de B `cancelada`"
+        },
+        {
+          "ex": "j",
+          "pedido": "1 pendente; `{ url: \"https://novo.exemplo.com/h\" }`",
+          "esperado: status": "200",
+          "esperado: depois": "a próxima tentativa vai para a URL nova"
+        }
+      ]
+    },
+    "AC-8": {
+      "columns": [
+        "estado",
+        "esperado"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "estado": "conta com 2 webhooks + 1 excluído",
+          "esperado": "2 itens, o mais novo primeiro"
+        },
+        {
+          "ex": "b",
+          "estado": "webhook de outra conta",
+          "esperado": "não aparece"
+        },
+        {
+          "ex": "c",
+          "estado": "nenhuma entrega ainda",
+          "esperado": "`ultimaEntrega` null"
+        },
+        {
+          "ex": "d",
+          "estado": "última entrega `falhou` com `http_500`",
+          "esperado": "`ultimaEntrega.situacao` falhou, `status` 500"
+        },
+        {
+          "ex": "e",
+          "estado": "criador desvinculado da conta",
+          "esperado": "`criador.removido` true, webhook segue ativo"
+        },
+        {
+          "ex": "f",
+          "estado": "qualquer item",
+          "esperado": "sem campo `segredo`, sem texto cifrado"
+        },
+        {
+          "ex": "g",
+          "estado": "desligado por 410",
+          "esperado": "`situacao` desligado, `motivoDesligamento` gone"
+        }
+      ]
+    },
+    "AC-9": {
+      "columns": [
+        "situação",
+        "ação",
+        "esperado: status",
+        "esperado: depois"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "situação": "ativo, 3 pendentes",
+          "ação": "pausar",
+          "esperado: status": "200",
+          "esperado: depois": "`pausado`, 3 entregas `cancelada`"
+        },
+        {
+          "ex": "b",
+          "situação": "pausado",
+          "ação": "pausar",
+          "esperado: status": "200",
+          "esperado: depois": "`pausado_em` igual ao primeiro"
+        },
+        {
+          "ex": "c",
+          "situação": "pausado",
+          "ação": "retomar",
+          "esperado: status": "200",
+          "esperado: depois": "`ativo`"
+        },
+        {
+          "ex": "d",
+          "situação": "desligado (falhas)",
+          "ação": "retomar",
+          "esperado: status": "200",
+          "esperado: depois": "`ativo`, `falhandoDesde` null"
+        },
+        {
+          "ex": "e",
+          "situação": "ativo, 2 pendentes",
+          "ação": "excluir",
+          "esperado: status": "204",
+          "esperado: depois": "some da lista, 2 `cancelada`"
+        },
+        {
+          "ex": "f",
+          "situação": "excluído",
+          "ação": "excluir de novo",
+          "esperado: status": "204",
+          "esperado: depois": "sem mudança"
+        },
+        {
+          "ex": "g",
+          "situação": "excluído",
+          "ação": "pausar",
+          "esperado: status": "404",
+          "esperado: depois": "—"
+        },
+        {
+          "ex": "h",
+          "situação": "desligado",
+          "ação": "pausar",
+          "esperado: status": "200",
+          "esperado: depois": "grava `pausado_em`; situação segue `desligado`"
+        },
+        {
+          "ex": "i",
+          "situação": "ativo",
+          "ação": "retomar",
+          "esperado: status": "200",
+          "esperado: depois": "sem mudança"
+        },
+        {
+          "ex": "j",
+          "situação": "5 entregas entregues",
+          "ação": "excluir",
+          "esperado: status": "204",
+          "esperado: depois": "`corpo` nulo nas 5"
+        },
+        {
+          "ex": "k",
+          "situação": "webhook de outra conta",
+          "ação": "pausar / retomar / excluir",
+          "esperado: status": "404",
+          "esperado: depois": "—"
+        }
+      ]
+    },
+    "AC-10": {
+      "columns": [
+        "estado",
+        "instante da tentativa",
+        "esperado: `v1` no cabeçalho"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "estado": "segredo S1, sem rotação",
+          "instante da tentativa": "qualquer",
+          "esperado: `v1` no cabeçalho": "1, com S1"
+        },
+        {
+          "ex": "b",
+          "estado": "rotação S1→S2 em T",
+          "instante da tentativa": "T + 1 h",
+          "esperado: `v1` no cabeçalho": "2: S2, S1"
+        },
+        {
+          "ex": "c",
+          "estado": "rotação S1→S2 em T",
+          "instante da tentativa": "T + 24 h",
+          "esperado: `v1` no cabeçalho": "1, com S2"
+        },
+        {
+          "ex": "d",
+          "estado": "rotação S1→S2 em T, S2→S3 em T + 1 h",
+          "instante da tentativa": "T + 2 h",
+          "esperado: `v1` no cabeçalho": "2: S3, S2"
+        },
+        {
+          "ex": "e",
+          "estado": "duas rotações simultâneas a partir de S1",
+          "instante da tentativa": "depois",
+          "esperado: `v1` no cabeçalho": "o vigente é o segredo de uma das respostas e o anterior é o da outra ou S1"
+        },
+        {
+          "ex": "f",
+          "estado": "webhook desligado, rotação em T",
+          "instante da tentativa": "T + 1 h",
+          "esperado: `v1` no cabeçalho": "200; segue desligado"
+        },
+        {
+          "ex": "g",
+          "estado": "webhook excluído",
+          "instante da tentativa": "—",
+          "esperado: `v1` no cabeçalho": "404"
+        }
+      ]
+    },
+    "AC-27": {
+      "columns": [
+        "usuário (teto)",
+        "webhook",
+        "ação",
+        "esperado"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "usuário (teto)": "sem `conversation.view.all`",
+          "webhook": "`message.received` em A",
+          "ação": "retomar",
+          "esperado": "403 `WEBHOOK_ACIMA_DO_EDITOR`"
+        },
+        {
+          "ex": "b",
+          "usuário (teto)": "sem `conversation.view.all`",
+          "webhook": "`message.received` em A",
+          "ação": "gerar segredo",
+          "esperado": "403 `WEBHOOK_ACIMA_DO_EDITOR`"
+        },
+        {
+          "ex": "c",
+          "usuário (teto)": "sem `conversation.view.all`",
+          "webhook": "`message.received` em A",
+          "ação": "enviar teste",
+          "esperado": "403 `WEBHOOK_ACIMA_DO_EDITOR`"
+        },
+        {
+          "ex": "d",
+          "usuário (teto)": "sem `conversation.view.all`",
+          "webhook": "`message.received` em A",
+          "ação": "pausar",
+          "esperado": "200"
+        },
+        {
+          "ex": "e",
+          "usuário (teto)": "sem `conversation.view.all`",
+          "webhook": "`message.received` em A",
+          "ação": "excluir",
+          "esperado": "204"
+        },
+        {
+          "ex": "f",
+          "usuário (teto)": "sem `conversation.view.all`",
+          "webhook": "`message.received` em A",
+          "ação": "ver entregas",
+          "esperado": "200"
+        },
+        {
+          "ex": "g",
+          "usuário (teto)": "cobre tudo",
+          "webhook": "`message.received` em A",
+          "ação": "retomar",
+          "esperado": "200"
+        },
+        {
+          "ex": "h",
+          "usuário (teto)": "criador saiu da conta; usuário cobre tudo",
+          "webhook": "`message.received` em A",
+          "ação": "retomar",
+          "esperado": "200"
+        }
+      ]
+    },
+    "AC-11": {
+      "columns": [
+        "evento de origem",
+        "webhook",
+        "esperado: entregas"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "evento de origem": "`message.received` (`sentByMe` false) na caixa A da conta C",
+          "webhook": "C, ativo, `message.received`, caixas A",
+          "esperado: entregas": "1, tipo `message.received`"
+        },
+        {
+          "ex": "b",
+          "evento de origem": "o mesmo",
+          "webhook": "C, ativo, `message.received`, caixas B",
+          "esperado: entregas": "0"
+        },
+        {
+          "ex": "c",
+          "evento de origem": "o mesmo",
+          "webhook": "outra conta, ativo, `message.received`, todas as caixas dela",
+          "esperado: entregas": "0"
+        },
+        {
+          "ex": "d",
+          "evento de origem": "o mesmo",
+          "webhook": "C, pausado",
+          "esperado: entregas": "0"
+        },
+        {
+          "ex": "e",
+          "evento de origem": "o mesmo",
+          "webhook": "C, ativo, mas conta sem `recurso_webhooks`",
+          "esperado: entregas": "0"
+        },
+        {
+          "ex": "f",
+          "evento de origem": "`message.received` com `sentByMe` true",
+          "webhook": "C, `message.received`",
+          "esperado: entregas": "0"
+        },
+        {
+          "ex": "g",
+          "evento de origem": "`message.received` com `sentByMe` true",
+          "webhook": "C, `message.sent`, caixa A",
+          "esperado: entregas": "1, tipo `message.sent`"
+        },
+        {
+          "ex": "h",
+          "evento de origem": "`message.received` com `sentBySystem` true",
+          "webhook": "C, `message.sent` + `message.received`",
+          "esperado: entregas": "0"
+        },
+        {
+          "ex": "i",
+          "evento de origem": "`message.received` de **grupo** na caixa A",
+          "webhook": "C, `message.received`, caixas A",
+          "esperado: entregas": "1, `data.groupUid` preenchido"
+        },
+        {
+          "ex": "j",
+          "evento de origem": "`contact.create` na conta C",
+          "webhook": "C, `contact.created`, caixas `[]`",
+          "esperado: entregas": "1"
+        },
+        {
+          "ex": "k",
+          "evento de origem": "`message.status`",
+          "webhook": "C, todos os eventos",
+          "esperado: entregas": "0"
+        },
+        {
+          "ex": "l",
+          "evento de origem": "`conversation.moved` de A para B (dois quadros)",
+          "webhook": "C, `conversation.transferred`, caixas A, B",
+          "esperado: entregas": "1"
+        },
+        {
+          "ex": "m",
+          "evento de origem": "`message.received` na caixa A",
+          "webhook": "dois webhooks ativos de C que o assinam",
+          "esperado: entregas": "2, mesmo `evento_id`"
+        },
+        {
+          "ex": "n",
+          "evento de origem": "`conversation.create` de grupo",
+          "webhook": "C, `conversation.opened`",
+          "esperado: entregas": "0"
+        },
+        {
+          "ex": "o",
+          "evento de origem": "`conversation.moved` de A para B (dois quadros)",
+          "webhook": "C, `conversation.transferred`, caixas A",
+          "esperado: entregas": "1 (a origem também recebe)"
+        },
+        {
+          "ex": "p",
+          "evento de origem": "o mesmo",
+          "webhook": "C, `conversation.transferred`, caixas B",
+          "esperado: entregas": "1"
+        },
+        {
+          "ex": "q",
+          "evento de origem": "`message.received` na caixa A",
+          "webhook": "C, ativo, conta C não `Active`",
+          "esperado: entregas": "0"
+        }
+      ]
+    },
+    "AC-12": {
+      "columns": [
+        "situação",
+        "esperado: socket",
+        "esperado: entrega"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "situação": "repositório lança na captura",
+          "esperado: socket": "quadro publicado",
+          "esperado: entrega": "nenhuma, log `webhook.captura`"
+        },
+        {
+          "ex": "b",
+          "situação": "Redis fora na leitura da assinatura",
+          "esperado: socket": "quadro publicado",
+          "esperado: entrega": "capturada lendo o banco"
+        },
+        {
+          "ex": "c",
+          "situação": "webhook criado na réplica 1; evento na réplica 2 logo depois do 201",
+          "esperado: socket": "quadro publicado",
+          "esperado: entrega": "1"
+        },
+        {
+          "ex": "d",
+          "situação": "webhook pausado na réplica 1; evento na réplica 2 logo depois do 200",
+          "esperado: socket": "quadro publicado",
+          "esperado: entrega": "0"
+        }
+      ]
+    },
+    "AC-13": {
+      "columns": [
+        "evento",
+        "webhook",
+        "esperado: data"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "evento": "texto recebido em conversa",
+          "webhook": "qualquer",
+          "esperado: data": "`conversationUid`, `groupUid` null, `inboxUid`, `contact {uid,name,phone}`, `message {uid,type,content,sentAt,origin}`, `media` null"
+        },
+        {
+          "ex": "b",
+          "evento": "imagem recebida já armazenada",
+          "webhook": "`incluir_link_midia` true",
+          "esperado: data": "`media.url` começa com `https://` e termina em `/api/media/<token>`"
+        },
+        {
+          "ex": "c",
+          "evento": "a mesma",
+          "webhook": "`incluir_link_midia` false",
+          "esperado: data": "`media` sem `url`, com `mimetype`, `fileName`, `size`"
+        },
+        {
+          "ex": "d",
+          "evento": "imagem ainda baixando",
+          "webhook": "`incluir_link_midia` true",
+          "esperado: data": "`media` sem `url`"
+        },
+        {
+          "ex": "e",
+          "evento": "`etiquetas.contato` com 2 etiquetas",
+          "webhook": "`contact.tags_changed`",
+          "esperado: data": "`tags` com 2 itens `{uid,name}`"
+        },
+        {
+          "ex": "f",
+          "evento": "`etiquetas.contato` com 0 etiquetas",
+          "webhook": "`contact.tags_changed`",
+          "esperado: data": "`tags` `[]`"
+        },
+        {
+          "ex": "g",
+          "evento": "conversa devolvida à fila",
+          "webhook": "`conversation.transferred`",
+          "esperado: data": "`attendant` null, `inboxUid` da caixa"
+        },
+        {
+          "ex": "h",
+          "evento": "card movido de etapa",
+          "webhook": "`funnel.stage_changed`",
+          "esperado: data": "`funnel {uid,name}`, `stage {uid,name}`, `conversationUid`"
+        },
+        {
+          "ex": "i",
+          "evento": "qualquer",
+          "webhook": "qualquer",
+          "esperado: data": "`id` casa `^evt_[0-9a-f-]{36}$`, `accountId` = uid da conta, `occurredAt` = instante da captura em ISO UTC com ms"
+        },
+        {
+          "ex": "j",
+          "evento": "texto recebido em **grupo**",
+          "webhook": "qualquer",
+          "esperado: data": "`groupUid` preenchido, `conversationUid` null, `contact` null, `sender {phone,name}`"
+        },
+        {
+          "ex": "k",
+          "evento": "contato só com LID",
+          "webhook": "qualquer",
+          "esperado: data": "`contact.phone` null"
+        },
+        {
+          "ex": "l",
+          "evento": "imagem sem legenda",
+          "webhook": "qualquer",
+          "esperado: data": "`message.content` null"
+        },
+        {
+          "ex": "m",
+          "evento": "`conversation.moved` de A para B",
+          "webhook": "`conversation.transferred`",
+          "esperado: data": "`inboxUid` = B"
+        }
+      ]
+    },
+    "AC-14": {
+      "columns": [
+        "resposta do receptor",
+        "esperado: situação",
+        "esperado: tentativas"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "resposta do receptor": "200 em 120 ms",
+          "esperado: situação": "entregue, `ultimo_status` 200, `ultimo_erro` null, `ultima_duracao_ms` 120",
+          "esperado: tentativas": "1"
+        },
+        {
+          "ex": "b",
+          "resposta do receptor": "204",
+          "esperado: situação": "entregue",
+          "esperado: tentativas": "1"
+        },
+        {
+          "ex": "c",
+          "resposta do receptor": "cabeçalho recebido",
+          "esperado: situação": "—",
+          "esperado: tentativas": "`X-Acme-Signature` com `t` = segundos de agora e `v1` = HMAC conferível; `X-Acme-Event-Id` = `id` do corpo; `X-Acme-Delivery-Attempt` 1"
+        },
+        {
+          "ex": "d",
+          "resposta do receptor": "papel `api`",
+          "esperado: situação": "—",
+          "esperado: tentativas": "nenhuma tentativa feita nesse processo"
+        }
+      ]
+    },
+    "AC-15": {
+      "columns": [
+        "resposta / erro",
+        "tentativa",
+        "esperado"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "resposta / erro": "500",
+          "tentativa": "1",
+          "esperado": "pendente, próxima em `criada_em + 1 min`, `ultimo_erro` `http_500`"
+        },
+        {
+          "ex": "b",
+          "resposta / erro": "timeout (11 s)",
+          "tentativa": "3",
+          "esperado": "próxima em `criada_em + 30 min`, `ultimo_erro` `timeout`"
+        },
+        {
+          "ex": "c",
+          "resposta / erro": "302 com `Location`",
+          "tentativa": "1",
+          "esperado": "`ultimo_erro` `redirecionamento`, `Location` não chamado"
+        },
+        {
+          "ex": "d",
+          "resposta / erro": "500",
+          "tentativa": "8",
+          "esperado": "`falhou`, `falhou_em` = agora"
+        },
+        {
+          "ex": "e",
+          "resposta / erro": "410",
+          "tentativa": "2",
+          "esperado": "webhook `desligado`, motivo `gone`; entrega `falhou`; pendentes do webhook `cancelada`"
+        },
+        {
+          "ex": "f",
+          "resposta / erro": "404",
+          "tentativa": "1",
+          "esperado": "pendente (repete)"
+        },
+        {
+          "ex": "g",
+          "resposta / erro": "DNS não resolve",
+          "tentativa": "1",
+          "esperado": "`ultimo_erro` `dns`"
+        },
+        {
+          "ex": "h",
+          "resposta / erro": "worker atrasado: tentativa 2 vencida há 10 min, falha",
+          "tentativa": "2",
+          "esperado": "enviada agora; a 3ª vence em `agora + 1 min`"
+        },
+        {
+          "ex": "i",
+          "resposta / erro": "200 com corpo de 50 MB",
+          "tentativa": "1",
+          "esperado": "entregue; lidos no máximo 64 KB"
+        },
+        {
+          "ex": "j",
+          "resposta / erro": "corpo da resposta termina em 10,1 s",
+          "tentativa": "1",
+          "esperado": "`timeout`"
+        },
+        {
+          "ex": "k",
+          "resposta / erro": "entrega cancelada (pausa) com o POST em voo; volta 200",
+          "tentativa": "1",
+          "esperado": "continua `cancelada`"
+        },
+        {
+          "ex": "l",
+          "resposta / erro": "worker cai depois de reservar; lease vence",
+          "tentativa": "1",
+          "esperado": "outra réplica envia como tentativa 2"
+        }
+      ]
+    },
+    "AC-16": {
+      "columns": [
+        "DNS de `hooks.exemplo.com`",
+        "esperado"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "DNS de `hooks.exemplo.com`": "`203.0.113.10`",
+          "esperado": "conecta em `203.0.113.10`"
+        },
+        {
+          "ex": "b",
+          "DNS de `hooks.exemplo.com`": "`10.1.2.3`",
+          "esperado": "`destino_bloqueado`, nenhuma conexão"
+        },
+        {
+          "ex": "c",
+          "DNS de `hooks.exemplo.com`": "`203.0.113.10` e `127.0.0.1`",
+          "esperado": "`destino_bloqueado`"
+        },
+        {
+          "ex": "d",
+          "DNS de `hooks.exemplo.com`": "`::ffff:192.168.0.1`",
+          "esperado": "`destino_bloqueado`"
+        },
+        {
+          "ex": "e",
+          "DNS de `hooks.exemplo.com`": "público no cadastro, `169.254.169.254` na tentativa",
+          "esperado": "`destino_bloqueado`"
+        }
+      ]
+    },
+    "AC-17": {
+      "columns": [
+        "falhando_desde",
+        "tentativa agora",
+        "esperado"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "falhando_desde": "null",
+          "tentativa agora": "falha",
+          "esperado": "`falhando_desde` = agora, segue ativo"
+        },
+        {
+          "ex": "b",
+          "falhando_desde": "agora − 71 h",
+          "tentativa agora": "falha",
+          "esperado": "ativo"
+        },
+        {
+          "ex": "c",
+          "falhando_desde": "agora − 72 h",
+          "tentativa agora": "falha",
+          "esperado": "desligado `falhas`, pendentes `cancelada`, 1 e-mail ao dono"
+        },
+        {
+          "ex": "d",
+          "falhando_desde": "agora − 80 h",
+          "tentativa agora": "sucesso",
+          "esperado": "`falhando_desde` null, ativo"
+        },
+        {
+          "ex": "e",
+          "falhando_desde": "agora − 72 h, SMTP desligado",
+          "tentativa agora": "falha",
+          "esperado": "desligado, nenhum e-mail, sem erro"
+        },
+        {
+          "ex": "f",
+          "falhando_desde": "agora − 72 h, SMTP lança",
+          "tentativa agora": "falha",
+          "esperado": "desligado, log de erro"
+        },
+        {
+          "ex": "g",
+          "falhando_desde": "duas tentativas falhas simultâneas acima de 72 h",
+          "tentativa agora": "falha ×2",
+          "esperado": "1 e-mail"
+        },
+        {
+          "ex": "h",
+          "falhando_desde": "resposta 410",
+          "tentativa agora": "falha",
+          "esperado": "desligado `gone`, 1 e-mail"
+        }
+      ]
+    },
+    "AC-18": {
+      "columns": [
+        "estado na hora da tentativa",
+        "esperado"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "estado na hora da tentativa": "webhook pausado depois da captura",
+          "esperado": "`cancelada`, nada enviado"
+        },
+        {
+          "ex": "b",
+          "estado na hora da tentativa": "conta perdeu `recurso_webhooks`",
+          "esperado": "`cancelada`, nada enviado"
+        },
+        {
+          "ex": "c",
+          "estado na hora da tentativa": "webhook excluído",
+          "esperado": "`cancelada`, nada enviado"
+        },
+        {
+          "ex": "d",
+          "estado na hora da tentativa": "ativo, recurso",
+          "esperado": "enviado"
+        }
+      ]
+    },
+    "AC-19": {
+      "columns": [
+        "receptor",
+        "esperado"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "receptor": "200",
+          "esperado": "`{ ok: true, status: 200, erro: null }`"
+        },
+        {
+          "ex": "b",
+          "receptor": "500",
+          "esperado": "`{ ok: false, status: 500, erro: \"http_500\" }`"
+        },
+        {
+          "ex": "c",
+          "receptor": "DNS privado",
+          "esperado": "`{ ok: false, status: null, erro: \"destino_bloqueado\" }`"
+        },
+        {
+          "ex": "d",
+          "receptor": "sétimo teste no mesmo minuto",
+          "esperado": "429"
+        },
+        {
+          "ex": "e",
+          "receptor": "webhook desligado",
+          "esperado": "teste enviado; webhook continua desligado"
+        },
+        {
+          "ex": "f",
+          "receptor": "segredo em rotação",
+          "esperado": "2 `v1` no cabeçalho"
+        },
+        {
+          "ex": "g",
+          "receptor": "webhook de outra conta ou excluído",
+          "esperado": "404"
+        }
+      ]
+    },
+    "AC-20": {
+      "columns": [
+        "pedido",
+        "esperado"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "pedido": "sem parâmetros, 60 entregas",
+          "esperado": "50 itens, mais nova primeiro"
+        },
+        {
+          "ex": "b",
+          "pedido": "`antes` = uid da 50ª",
+          "esperado": "10 itens seguintes"
+        },
+        {
+          "ex": "c",
+          "pedido": "`limite=0`",
+          "esperado": "400"
+        },
+        {
+          "ex": "d",
+          "pedido": "webhook de outra conta",
+          "esperado": "404"
+        },
+        {
+          "ex": "e",
+          "pedido": "qualquer item",
+          "esperado": "campos `uid, eventoId, tipo, criadaEm, situacao, tentativas, ultimoStatus, ultimaDuracaoMs, ultimoErro, entregueEm`; sem `corpo`"
+        },
+        {
+          "ex": "f",
+          "pedido": "`antes` = uid de entrega de outro webhook",
+          "esperado": "400"
+        },
+        {
+          "ex": "g",
+          "pedido": "3 entregas no mesmo instante, `limite=2` e depois `antes`",
+          "esperado": "ordem por `uid` decrescente, sem repetir nem pular"
+        }
+      ]
+    },
+    "AC-21": {
+      "columns": [
+        "entrega",
+        "esperado"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "entrega": "entregue há 31 dias",
+          "esperado": "apagada"
+        },
+        {
+          "ex": "b",
+          "entrega": "entregue há 29 dias",
+          "esperado": "fica"
+        },
+        {
+          "ex": "c",
+          "entrega": "falhou há 40 dias",
+          "esperado": "apagada"
+        },
+        {
+          "ex": "d",
+          "entrega": "webhook excluído há 60 dias",
+          "esperado": "linha do webhook fica"
+        }
+      ]
+    },
+    "AC-22": {
+      "columns": [
+        "admin",
+        "ação",
+        "esperado"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "admin": "com `conta.update`",
+          "ação": "listar",
+          "esperado": "200, webhooks da conta"
+        },
+        {
+          "ex": "b",
+          "admin": "sem `conta.update`",
+          "ação": "listar",
+          "esperado": "403"
+        },
+        {
+          "ex": "c",
+          "admin": "com `conta.update`",
+          "ação": "pausar",
+          "esperado": "200, `pausado`"
+        },
+        {
+          "ex": "d",
+          "admin": "com `conta.update`",
+          "ação": "excluir",
+          "esperado": "204"
+        },
+        {
+          "ex": "e",
+          "admin": "com `conta.update`, conta sem recurso",
+          "ação": "retomar",
+          "esperado": "409 `PLANO_RECURSO`"
+        },
+        {
+          "ex": "f",
+          "admin": "conta inexistente",
+          "ação": "listar",
+          "esperado": "404"
+        },
+        {
+          "ex": "g",
+          "admin": "webhook de outra conta",
+          "ação": "pausar",
+          "esperado": "404"
+        }
+      ]
+    },
+    "AC-23": {
+      "columns": [
+        "perms",
+        "recursos.webhooks",
+        "webhooks da conta",
+        "esperado"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "perms": "`api.manage`",
+          "recursos.webhooks": "true",
+          "webhooks da conta": "0",
+          "esperado": "aba Webhooks com botão \"Novo webhook\""
+        },
+        {
+          "ex": "b",
+          "perms": "`api.manage`",
+          "recursos.webhooks": "false",
+          "webhooks da conta": "0",
+          "esperado": "sem aba Webhooks"
+        },
+        {
+          "ex": "c",
+          "perms": "`api.manage`",
+          "recursos.webhooks": "false",
+          "webhooks da conta": "1",
+          "esperado": "aba com o aviso, sem \"Novo webhook\", sem \"Enviar teste\""
+        },
+        {
+          "ex": "d",
+          "perms": "sem `api.manage`",
+          "recursos.webhooks": "true",
+          "webhooks da conta": "1",
+          "esperado": "sem aba Webhooks"
+        },
+        {
+          "ex": "e",
+          "perms": "`api.manage`, sem `recursos.api`, sem chave",
+          "recursos.webhooks": "true",
+          "webhooks da conta": "0",
+          "esperado": "menu Integrações com só a aba Webhooks"
+        }
+      ]
+    },
+    "AC-24": {
+      "columns": [
+        "situação",
+        "esperado"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "situação": "usuário sem `contact.view`",
+          "esperado": "eventos de contato não aparecem"
+        },
+        {
+          "ex": "b",
+          "situação": "marcou só `contact.created`",
+          "esperado": "campo de caixas escondido"
+        },
+        {
+          "ex": "c",
+          "situação": "limite 2, 2 webhooks",
+          "esperado": "\"2 de 2 webhooks\", botão com `data-limite-bloqueado`"
+        },
+        {
+          "ex": "d",
+          "situação": "criou",
+          "esperado": "diálogo com campo \"Segredo de assinatura\" somente leitura"
+        },
+        {
+          "ex": "e",
+          "situação": "clicou \"Concluir\"",
+          "esperado": "o texto do segredo não está mais no DOM"
+        },
+        {
+          "ex": "f",
+          "situação": "limite null",
+          "esperado": "\"N webhooks\", sem \"de M\""
+        }
+      ]
+    },
+    "AC-25": {
+      "columns": [
+        "estado",
+        "esperado"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "estado": "ativo, nunca entregue",
+          "esperado": "\"Ativo\", \"Última entrega: nenhuma\", botão \"Pausar\""
+        },
+        {
+          "ex": "b",
+          "estado": "pausado",
+          "esperado": "\"Pausado\", botão \"Retomar\""
+        },
+        {
+          "ex": "c",
+          "estado": "desligado `falhas`",
+          "esperado": "\"Desligado por falhas\", botão \"Retomar\""
+        },
+        {
+          "ex": "d",
+          "estado": "desligado `gone`",
+          "esperado": "\"Desligado: o destino respondeu 410\""
+        },
+        {
+          "ex": "e",
+          "estado": "\"Enviar teste\" com 200",
+          "esperado": "\"Teste entregue (200)\""
+        },
+        {
+          "ex": "f",
+          "estado": "\"Enviar teste\" com `destino_bloqueado`",
+          "esperado": "\"Teste falhou: destino bloqueado\""
+        },
+        {
+          "ex": "g",
+          "estado": "\"Excluir\" e cancelar a confirmação",
+          "esperado": "nenhuma chamada `DELETE`"
+        }
+      ]
+    }
+  }
+}

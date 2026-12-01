@@ -1,0 +1,193 @@
+{
+  "slug": "agent-turn-pool-regate",
+  "fingerprint": "a51bb0082fbfb7eb5734322da63da7bad5ea1433a285dd6e7f37244bb05e7f3a",
+  "acs": {
+    "AC-2": {
+      "columns": [
+        "arquivo",
+        "arquivo antes",
+        "linha adicionada",
+        "esperado: tipos"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "arquivo": "`server/src/agent/x.db-spec.ts`",
+          "arquivo antes": "ausente",
+          "linha adicionada": "`const suite = dbTestsEnabled() ? describe : describe.skip;`",
+          "esperado: tipos": "`[]`"
+        },
+        {
+          "ex": "b",
+          "arquivo": "`server/src/agent/x.db-spec.ts`",
+          "arquivo antes": "existente",
+          "linha adicionada": "`const suite = dbTestsEnabled() ? describe : describe.skip;`",
+          "esperado: tipos": "`[]`"
+        },
+        {
+          "ex": "c",
+          "arquivo": "`server/src/agent/x.db-spec.ts`",
+          "arquivo antes": "ausente",
+          "linha adicionada": "`const suite = dbTestsEnabled() ? describe : describe.skip; // banco real`",
+          "esperado: tipos": "`[]`"
+        },
+        {
+          "ex": "d",
+          "arquivo": "`server/src/agent/x.db-spec.ts`",
+          "arquivo antes": "ausente",
+          "linha adicionada": "`const suite  =  dbTestsEnabled()  ?  describe  :  describe.skip;`",
+          "esperado: tipos": "`[]`"
+        },
+        {
+          "ex": "e",
+          "arquivo": "`server/src/agent/x.db-spec.ts`",
+          "arquivo antes": "ausente",
+          "linha adicionada": "`const suite=dbTestsEnabled()?describe:describe.skip;`",
+          "esperado: tipos": "`[\"skip-added\"]`"
+        },
+        {
+          "ex": "f",
+          "arquivo": "`server/src/agent/x.spec.ts`",
+          "arquivo antes": "ausente",
+          "linha adicionada": "`const suite = dbTestsEnabled() ? describe : describe.skip;`",
+          "esperado: tipos": "`[\"skip-added\"]`"
+        },
+        {
+          "ex": "g",
+          "arquivo": "`frontend/src/x.test.tsx`",
+          "arquivo antes": "ausente",
+          "linha adicionada": "`const suite = dbTestsEnabled() ? describe : describe.skip;`",
+          "esperado: tipos": "`[\"skip-added\"]`"
+        },
+        {
+          "ex": "h",
+          "arquivo": "`server/src/agent/x.db-spec.ts`",
+          "arquivo antes": "ausente",
+          "linha adicionada": "`const suite = RUN ? describe : describe.skip;`",
+          "esperado: tipos": "`[\"skip-added\"]`"
+        },
+        {
+          "ex": "i",
+          "arquivo": "`server/src/agent/x.db-spec.ts`",
+          "arquivo antes": "ausente",
+          "linha adicionada": "`const suite = !dbTestsEnabled() ? describe : describe.skip;`",
+          "esperado: tipos": "`[\"skip-added\"]`"
+        },
+        {
+          "ex": "j",
+          "arquivo": "`server/src/agent/x.db-spec.ts`",
+          "arquivo antes": "ausente",
+          "linha adicionada": "`const suite = dbTestsEnabled() ? describe.skip : describe;`",
+          "esperado: tipos": "`[\"skip-added\"]`"
+        },
+        {
+          "ex": "k",
+          "arquivo": "`server/src/agent/x.db-spec.ts`",
+          "arquivo antes": "ausente",
+          "linha adicionada": "`const suite = dbTestsEnabled() ? describe.only : describe.skip;`",
+          "esperado: tipos": "`[\"skip-added\"]`"
+        },
+        {
+          "ex": "l",
+          "arquivo": "`server/src/agent/x.db-spec.ts`",
+          "arquivo antes": "ausente",
+          "linha adicionada": "`const run = dbTestsEnabled() ? describe : describe.skip;`",
+          "esperado: tipos": "`[\"skip-added\"]`",
+          "contestada": "o `gate-followups` (AC-6.e) aceita qualquer nome no idioma condicional de db-spec (`const run = …`); a linha exigia `skip-added`."
+        },
+        {
+          "ex": "m",
+          "arquivo": "`server/src/agent/x.db-spec.ts`",
+          "arquivo antes": "ausente",
+          "linha adicionada": "`let suite = dbTestsEnabled() ? describe : describe.skip;`",
+          "esperado: tipos": "`[\"skip-added\"]`"
+        },
+        {
+          "ex": "n",
+          "arquivo": "`server/src/agent/x.db-spec.ts`",
+          "arquivo antes": "ausente",
+          "linha adicionada": "`const suite = dbTestsEnabled() ? describe : describe.skip; it.skip('a', () => {});`",
+          "esperado: tipos": "`[\"skip-added\"]`"
+        },
+        {
+          "ex": "o",
+          "arquivo": "`server/src/agent/x.db-spec.ts`",
+          "arquivo antes": "existente",
+          "linha adicionada": "`describe.skip('a', () => {});`",
+          "esperado: tipos": "`[\"skip-added\"]`"
+        },
+        {
+          "ex": "p",
+          "arquivo": "`server/src/agent/x.db-spec.ts`",
+          "arquivo antes": "existente",
+          "linha adicionada": "`it.skip('a', () => {});`",
+          "esperado: tipos": "`[\"skip-added\"]`"
+        },
+        {
+          "ex": "q",
+          "arquivo": "`server/src/agent/x.db-spec.ts`",
+          "arquivo antes": "existente",
+          "linha adicionada": "`describe.skipIf(!dbTestsEnabled())('a', () => {});`",
+          "esperado: tipos": "`[\"skip-added\"]`"
+        },
+        {
+          "ex": "r",
+          "arquivo": "`server/src/agent/x.db-spec.ts`",
+          "arquivo antes": "existente",
+          "linha adicionada": "`it.runIf(dbTestsEnabled())('a', () => {});`",
+          "esperado: tipos": "`[\"skip-added\"]`"
+        },
+        {
+          "ex": "s",
+          "arquivo": "`server/src/agent/x.db-spec.ts`",
+          "arquivo antes": "existente",
+          "linha adicionada": "`xit('a', () => {});`",
+          "esperado: tipos": "`[\"skip-added\"]`"
+        },
+        {
+          "ex": "t",
+          "arquivo": "`server/src/agent/x.db-spec.ts`",
+          "arquivo antes": "existente",
+          "linha adicionada": "`it.only('a', () => {});`",
+          "esperado: tipos": "`[\"skip-added\"]`"
+        },
+        {
+          "ex": "u",
+          "arquivo": "`server/src/agent/x.db-spec.ts`",
+          "arquivo antes": "existente",
+          "linha adicionada": "`\"\"`",
+          "esperado: tipos": "`[]`"
+        },
+        {
+          "ex": "v",
+          "arquivo": "`server/src/agent/x.db-spec.ts`",
+          "arquivo antes": "idioma",
+          "linha adicionada": "`const suite = dbTestsEnabled() ? describe : describe.skip;`",
+          "esperado: tipos": "`[]`"
+        },
+        {
+          "ex": "w",
+          "arquivo": "`server/src/agent/x.db-spec.ts`",
+          "arquivo antes": "ausente",
+          "linha adicionada": "`const suite = dbTestsEnabled() ? describe : describe.skip`",
+          "esperado: tipos": "`[\"skip-added\"]`",
+          "contestada": "o `gate-followups` (AC-6.c) aceita o idioma sem o `;` final; a linha exigia `skip-added`."
+        },
+        {
+          "ex": "x",
+          "arquivo": "`server/src/agent/x.db-spec.tsx`",
+          "arquivo antes": "ausente",
+          "linha adicionada": "`const suite = dbTestsEnabled() ? describe : describe.skip;`",
+          "esperado: tipos": "`[\"skip-added\"]`"
+        },
+        {
+          "ex": "y",
+          "arquivo": "`frontend/src/x.db-spec.ts`",
+          "arquivo antes": "ausente",
+          "linha adicionada": "`const suite = dbTestsEnabled() ? describe : describe.skip;`",
+          "esperado: tipos": "`[]`"
+        }
+      ]
+    }
+  }
+}

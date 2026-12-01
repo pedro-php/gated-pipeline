@@ -1,0 +1,377 @@
+{
+  "slug": "stryker-split-chunks",
+  "fingerprint": "df16242f9555c17fd0691f0a3efad0dd437cfc051dd2850fc85621b69a9a007b",
+  "acs": {
+    "AC-1": {
+      "columns": [
+        "arquivos mutados",
+        "1º run do pacote",
+        "esperado: runs do Stryker",
+        "esperado: exit"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "arquivos mutados": "a.ts, b.ts",
+          "1º run do pacote": "sai 1, stdout com `ran out of memory`",
+          "esperado: runs do Stryker": "3 (inteiro + 2 fatias)",
+          "esperado: exit": "regra do AC-5 (0 se tudo morto)"
+        },
+        {
+          "ex": "b",
+          "arquivos mutados": "a.ts, b.ts",
+          "1º run do pacote": "sai 0",
+          "esperado: runs do Stryker": "1",
+          "esperado: exit": "0"
+        },
+        {
+          "ex": "c",
+          "arquivos mutados": "a.ts, b.ts",
+          "1º run do pacote": "sai 1 sem a frase",
+          "esperado: runs do Stryker": "1",
+          "esperado: exit": "2, erro `stryker exited 1`"
+        },
+        {
+          "ex": "d",
+          "arquivos mutados": "a.ts",
+          "1º run do pacote": "sai 1 com a frase",
+          "esperado: runs do Stryker": "1",
+          "esperado: exit": "2, erro `ran out of memory with a single mutated file: server/a.ts`"
+        },
+        {
+          "ex": "e",
+          "arquivos mutados": "a.ts, b.ts",
+          "1º run do pacote": "sai 0, stdout com a frase",
+          "esperado: runs do Stryker": "1",
+          "esperado: exit": "0"
+        },
+        {
+          "ex": "f",
+          "arquivos mutados": "a.ts, b.ts",
+          "1º run do pacote": "morto por SIGKILL sem a frase",
+          "esperado: runs do Stryker": "1",
+          "esperado: exit": "2, erro `stryker exited SIGKILL`"
+        },
+        {
+          "ex": "g",
+          "arquivos mutados": "a.ts, b.ts",
+          "1º run do pacote": "sai 1, só stderr com `Ran Out Of Memory`",
+          "esperado: runs do Stryker": "3",
+          "esperado: exit": "regra do AC-5"
+        }
+      ]
+    },
+    "AC-2": {
+      "columns": [
+        "arquivos",
+        "quem estoura / falha",
+        "esperado: fatias rodadas (em ordem)",
+        "esperado: erros"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "arquivos": "a, b, c, d",
+          "quem estoura / falha": "inteiro; {a,b} estoura",
+          "esperado: fatias rodadas (em ordem)": "{a,b} → {a} → {b} → {c,d}",
+          "esperado: erros": "nenhum"
+        },
+        {
+          "ex": "b",
+          "arquivos": "a, b, c",
+          "quem estoura / falha": "inteiro",
+          "esperado: fatias rodadas (em ordem)": "{a,b} → {c}",
+          "esperado: erros": "nenhum"
+        },
+        {
+          "ex": "c",
+          "arquivos": "a, b",
+          "quem estoura / falha": "inteiro; {a} estoura",
+          "esperado: fatias rodadas (em ordem)": "{a} → {b}",
+          "esperado: erros": "1, nomeia `a`"
+        },
+        {
+          "ex": "d",
+          "arquivos": "a, b, c, d",
+          "quem estoura / falha": "inteiro; {a,b} e {c,d} estouram",
+          "esperado: fatias rodadas (em ordem)": "{a,b} → {a} → {b} → {c,d} → {c} → {d}",
+          "esperado: erros": "nenhum"
+        },
+        {
+          "ex": "e",
+          "arquivos": "a, b, c, d",
+          "quem estoura / falha": "inteiro; {a,b} sai 1 sem a frase",
+          "esperado: fatias rodadas (em ordem)": "{a,b} → {c,d}",
+          "esperado: erros": "1, `stryker exited 1`"
+        },
+        {
+          "ex": "f",
+          "arquivos": "B.ts, a.ts",
+          "quem estoura / falha": "inteiro",
+          "esperado: fatias rodadas (em ordem)": "{B.ts} → {a.ts}",
+          "esperado: erros": "nenhum"
+        }
+      ]
+    },
+    "AC-3": {
+      "columns": [
+        "teste",
+        "o que ele importa",
+        "fatias",
+        "esperado: o teste entra em"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "teste": "`a.spec.ts` (irmão de a.ts, não mudado)",
+          "o que ele importa": "—",
+          "fatias": "{a}, {b}",
+          "esperado: o teste entra em": "{a}"
+        },
+        {
+          "ex": "b",
+          "teste": "`x.spec.ts` (mudado)",
+          "o que ele importa": "`./a`",
+          "fatias": "{a}, {b}",
+          "esperado: o teste entra em": "{a}"
+        },
+        {
+          "ex": "c",
+          "teste": "`x.spec.ts` (mudado)",
+          "o que ele importa": "`./h`, e `h.ts` importa `./b.js`",
+          "fatias": "{a}, {b}",
+          "esperado: o teste entra em": "{b}"
+        },
+        {
+          "ex": "d",
+          "teste": "`x.spec.ts` (mudado)",
+          "o que ele importa": "`./a` e `./b`",
+          "fatias": "{a}, {b}",
+          "esperado: o teste entra em": "{a} e {b}"
+        },
+        {
+          "ex": "e",
+          "teste": "`x.spec.ts` (mudado)",
+          "o que ele importa": "`./z` (não mutado, não alcança a nem b)",
+          "fatias": "{a}, {b}",
+          "esperado: o teste entra em": "nenhuma"
+        },
+        {
+          "ex": "f",
+          "teste": "`x.spec.ts` (mudado)",
+          "o que ele importa": "`./a` e lê fonte como texto",
+          "fatias": "{a}, {b}",
+          "esperado: o teste entra em": "nenhuma (`excludedTests`)"
+        },
+        {
+          "ex": "g",
+          "teste": "`x.spec.ts` (mudado)",
+          "o que ele importa": "`./dir`, e `dir/index.ts` importa `../b`",
+          "fatias": "{a}, {b}",
+          "esperado: o teste entra em": "{b}"
+        },
+        {
+          "ex": "h",
+          "teste": "`x.spec.ts` (mudado)",
+          "o que ele importa": "`./p`, `p.ts` importa `./q`, `q.ts` importa `./p` e `./a`",
+          "fatias": "{a}, {b}",
+          "esperado: o teste entra em": "{a}"
+        },
+        {
+          "ex": "i",
+          "teste": "`x.spec.ts` (mudado)",
+          "o que ele importa": "`jest.mock('./b')` e `import('./a')`",
+          "fatias": "{a}, {b}",
+          "esperado: o teste entra em": "{a} e {b}"
+        },
+        {
+          "ex": "j",
+          "teste": "`x.spec.ts` (mudado)",
+          "o que ele importa": "`lodash` e `../../outro-pacote/a`",
+          "fatias": "{a}, {b}",
+          "esperado: o teste entra em": "nenhuma"
+        },
+        {
+          "ex": "k",
+          "teste": "`x.spec.ts` (mudado)",
+          "o que ele importa": "`./nao-existe`",
+          "fatias": "{a}, {b}",
+          "esperado: o teste entra em": "nenhuma"
+        }
+      ]
+    },
+    "AC-4": {
+      "columns": [
+        "fatias",
+        "testes",
+        "esperado: Stryker roda em",
+        "esperado: exit"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "fatias": "{a}, {c}",
+          "testes": "{a}: `a.spec.ts`; {c}: nenhum",
+          "esperado: Stryker roda em": "{a}",
+          "esperado: exit": "1 (`NoTest` em c)"
+        },
+        {
+          "ex": "b",
+          "fatias": "{a}, {b}",
+          "testes": "nenhum em nenhuma",
+          "esperado: Stryker roda em": "nenhuma",
+          "esperado: exit": "1 (`NoTest` em a e b)"
+        }
+      ]
+    },
+    "AC-5": {
+      "columns": [
+        "fatia {a,b}",
+        "fatia {c}",
+        "esperado: sobreviventes",
+        "esperado: `files` do mutation.json",
+        "esperado: exit"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "fatia {a,b}": "tudo morto",
+          "fatia {c}": "1 sobrevivente em eixo de risco",
+          "esperado: sobreviventes": "o de c",
+          "esperado: `files` do mutation.json": "a, b, c",
+          "esperado: exit": "1"
+        },
+        {
+          "ex": "b",
+          "fatia {a,b}": "tudo morto",
+          "fatia {c}": "tudo morto",
+          "esperado: sobreviventes": "nenhum",
+          "esperado: `files` do mutation.json": "a, b, c",
+          "esperado: exit": "0"
+        },
+        {
+          "ex": "c",
+          "fatia {a,b}": "1 sobrevivente fora de risco",
+          "fatia {c}": "estoura sozinho",
+          "esperado: sobreviventes": "o de a/b",
+          "esperado: `files` do mutation.json": "a, b",
+          "esperado: exit": "2"
+        },
+        {
+          "ex": "d",
+          "fatia {a,b}": "relatório ilegível",
+          "fatia {c}": "tudo morto",
+          "esperado: sobreviventes": "nenhum",
+          "esperado: `files` do mutation.json": "c",
+          "esperado: exit": "2"
+        }
+      ]
+    },
+    "AC-6": {
+      "columns": [
+        "fatia",
+        "fantasmas",
+        "retry",
+        "esperado"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "fatia": "{a}",
+          "fantasmas": "1 em a.ts",
+          "retry": "ok",
+          "esperado": "1 run `--disableBail` só com faixas de a.ts e testes de {a}"
+        },
+        {
+          "ex": "b",
+          "fatia": "{b}",
+          "fantasmas": "nenhum",
+          "retry": "—",
+          "esperado": "nenhum retry"
+        },
+        {
+          "ex": "c",
+          "fatia": "{a}",
+          "fantasmas": "1 em a.ts",
+          "retry": "sai 1 com `ran out of memory`",
+          "esperado": "sem novo fatiamento; erro de fantasma em a.ts"
+        }
+      ]
+    },
+    "AC-7": {
+      "columns": [
+        "amostra",
+        "estoura",
+        "esperado"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "amostra": "ligada (`GATE_MUTATE_SAMPLE`)",
+          "estoura": "sim",
+          "esperado": "união das faixas das fatias = faixas do run sem estouro, mesma árvore"
+        },
+        {
+          "ex": "b",
+          "amostra": "desligada",
+          "estoura": "sim",
+          "esperado": "união das faixas das fatias = todas as faixas do pacote"
+        }
+      ]
+    },
+    "AC-8": {
+      "columns": [
+        "caso",
+        "esperado: `split`"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "caso": "server fatiado em {a,b},{c}, ambas ok",
+          "esperado: `split`": "`[{pkg:\"server\",reason:\"out-of-memory\",chunks:[{files:[\"a.ts\",\"b.ts\"],tests:2,status:\"ok\"},{files:[\"c.ts\"],tests:1,status:\"ok\"}]}]`"
+        },
+        {
+          "ex": "b",
+          "caso": "nenhum pacote estourou",
+          "esperado: `split`": "ausente"
+        },
+        {
+          "ex": "c",
+          "caso": "{a} estoura sozinho, {b} ok",
+          "esperado: `split`": "chunks `[{files:[\"a.ts\"],status:\"out-of-memory\"},{files:[\"b.ts\"],status:\"ok\"}]`"
+        },
+        {
+          "ex": "d",
+          "caso": "{a,b,c,d}: {a,b} estoura",
+          "esperado: `split`": "chunks: {a,b} `out-of-memory`, {a} `ok`, {b} `ok`, {c,d} `ok`"
+        },
+        {
+          "ex": "e",
+          "caso": "{c} sem testes",
+          "esperado: `split`": "chunk `{files:[\"c.ts\"],tests:0,status:\"no-tests\"}`"
+        }
+      ]
+    },
+    "AC-9": {
+      "columns": [
+        "desfecho",
+        "esperado: fontes ao fim",
+        "esperado: próxima fatia"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "desfecho": "fatias ok",
+          "esperado: fontes ao fim": "iguais às de antes",
+          "esperado: próxima fatia": "roda"
+        },
+        {
+          "ex": "b",
+          "desfecho": "fatia {a} estoura deixando a.ts instrumentado",
+          "esperado: fontes ao fim": "iguais às de antes",
+          "esperado: próxima fatia": "roda sobre a.ts restaurado"
+        }
+      ]
+    }
+  }
+}

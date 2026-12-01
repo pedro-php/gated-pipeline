@@ -1,0 +1,272 @@
+{
+  "slug": "depth-diff-cap-batch-refute",
+  "fingerprint": "56017f16ff59639c1de99bbd698fd91a5ac67b45c4e97d651c2720ad75e38443",
+  "acs": {
+    "AC-1": {
+      "columns": [
+        "arquivo em `development`",
+        "mudança no item",
+        "esperado: no arquivo de diff",
+        "esperado: fora do arquivo de diff"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "arquivo em `development`": "`server/src/a.ts`, 100 linhas `export const l<i> = <i>;`",
+          "mudança no item": "linha 50 trocada",
+          "esperado: no arquivo de diff": "linhas 30 a 49 e 51 a 70 como contexto e a linha 50 nova como `+`",
+          "esperado: fora do arquivo de diff": "linhas 29 e 71"
+        },
+        {
+          "ex": "b",
+          "arquivo em `development`": "`server/src/a.ts`, 100 linhas",
+          "mudança no item": "linha 3 trocada",
+          "esperado: no arquivo de diff": "contexto das linhas 1–2 e 4–23",
+          "esperado: fora do arquivo de diff": "linha 24"
+        },
+        {
+          "ex": "c",
+          "arquivo em `development`": "`server/src/a.ts`, 100 linhas",
+          "mudança no item": "linhas 10 e 45 trocadas (34 linhas entre elas)",
+          "esperado: no arquivo de diff": "um só hunk `@@`, das linhas 1 a 65",
+          "esperado: fora do arquivo de diff": "linha 66"
+        },
+        {
+          "ex": "d",
+          "arquivo em `development`": "`server/src/a.ts`, 100 linhas",
+          "mudança no item": "linha 100 trocada",
+          "esperado: no arquivo de diff": "contexto das linhas 80–99",
+          "esperado: fora do arquivo de diff": "linha 79"
+        },
+        {
+          "ex": "e",
+          "arquivo em `development`": "— (não rastreado novo `server/src/n.ts`, 5 linhas)",
+          "mudança no item": "criado",
+          "esperado: no arquivo de diff": "as 5 linhas como `+`, como hoje",
+          "esperado: fora do arquivo de diff": "—"
+        },
+        {
+          "ex": "f",
+          "arquivo em `development`": "`server/.env.test`",
+          "mudança no item": "valor trocado",
+          "esperado: no arquivo de diff": "`(omitido: .env)`, como hoje",
+          "esperado: fora do arquivo de diff": "o valor"
+        }
+      ]
+    },
+    "AC-2": {
+      "columns": [
+        "situação",
+        "esperado: stdout",
+        "esperado: exit"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "situação": "rodada 2; a correção trocou a linha 50 de `server/src/b.ts` (100 linhas)",
+          "esperado: stdout": "bloco `diff --git a/server/src/b.ts`, hunk das linhas 30 a 70, linha 50 nova como `+`",
+          "esperado: exit": "0"
+        },
+        {
+          "ex": "b",
+          "situação": "rodada 1",
+          "esperado: stdout": "vazio",
+          "esperado: exit": "0"
+        },
+        {
+          "ex": "c",
+          "situação": "rodada 2; a árvore mudou fora de `docs/` depois do `round start`",
+          "esperado: stdout": "vazio; stderr contém `the tree changed after round start`",
+          "esperado: exit": "2"
+        },
+        {
+          "ex": "d",
+          "situação": "rodada 2; o `development` avançou e mudou `server/src/dev.ts`, que o item não toca, e foi mergeado (base movida, como em `gate-followups-window`)",
+          "esperado: stdout": "sem bloco de `server/src/dev.ts`",
+          "esperado: exit": "0"
+        },
+        {
+          "ex": "e",
+          "situação": "rodada 2; a correção só apagou linhas de `server/src/b.ts`",
+          "esperado: stdout": "bloco de `server/src/b.ts` com as linhas apagadas como `-`",
+          "esperado: exit": "0"
+        },
+        {
+          "ex": "f",
+          "situação": "rodada 2; a correção criou o arquivo não rastreado `server/src/novo.ts`",
+          "esperado: stdout": "bloco de `server/src/novo.ts` com todas as linhas como `+`",
+          "esperado: exit": "0"
+        },
+        {
+          "ex": "g",
+          "situação": "sem item ativo",
+          "esperado: stdout": "vazio; stderr `gate-diff: no active item`",
+          "esperado: exit": "1"
+        },
+        {
+          "ex": "h",
+          "situação": "`diffHunks(root, a, b, { context: -1 })` e `{ context: \"20\" }`",
+          "esperado: stdout": "`TypeError` lançado, git não roda",
+          "esperado: exit": "—"
+        }
+      ]
+    },
+    "AC-3": {
+      "columns": [
+        "correção da rodada 2",
+        "esperado: arquivo de diff",
+        "esperado: índice `## Diff`"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "correção da rodada 2": "troca a linha 50 de `server/src/b.ts`",
+          "esperado: arquivo de diff": "`diff-server`: o JSON de `lines`, linha em branco, o bloco de `server/src/b.ts` com contexto de 20 linhas",
+          "esperado: índice `## Diff`": "`- server: …`"
+        },
+        {
+          "ex": "b",
+          "correção da rodada 2": "troca `server/src/b.ts` e `.claude/hooks/x.mjs`",
+          "esperado: arquivo de diff": "`diff-server` só com o bloco de `server/src/b.ts`; `diff-.claude` só com o de `.claude/hooks/x.mjs`",
+          "esperado: índice `## Diff`": "uma linha por pacote, em ordem alfabética"
+        },
+        {
+          "ex": "c",
+          "correção da rodada 2": "só apaga linhas (nenhuma linha nova)",
+          "esperado: arquivo de diff": "nenhum",
+          "esperado: índice `## Diff`": "`(empty)`, como hoje"
+        },
+        {
+          "ex": "d",
+          "correção da rodada 2": "troca o doc do item, `spec-rows/<slug>.json` e `server/src/b.ts`",
+          "esperado: arquivo de diff": "nenhum texto do doc nem de `spec-rows/`; no lugar, o marcador da spec",
+          "esperado: índice `## Diff`": "`- server: …`"
+        },
+        {
+          "ex": "e",
+          "correção da rodada 2": "troca `server/.env.test` e `server/src/b.ts`",
+          "esperado: arquivo de diff": "`(omitido: .env)` no lugar do bloco do `.env.test`; o valor não aparece",
+          "esperado: índice `## Diff`": "`- server: …`"
+        },
+        {
+          "ex": "f",
+          "correção da rodada 2": "troca a linha 50 de `server/src/b.ts`; a linha 40, intocada, tem `postgresql://u:segredo@h/db`",
+          "esperado: arquivo de diff": "a senha mascarada `***` na linha de contexto",
+          "esperado: índice `## Diff`": "`- server: …`"
+        },
+        {
+          "ex": "g",
+          "correção da rodada 2": "troca `server/src/b.ts`, e `hunks` sai com exit 1",
+          "esperado: arquivo de diff": "o JSON de `lines` e `(gate-diff.mjs hunks exit 1)`; nenhum texto do stderr",
+          "esperado: índice `## Diff`": "`- server: …`"
+        },
+        {
+          "ex": "h",
+          "correção da rodada 2": "troca `server/src/b.ts` e apaga linhas de `server/src/c.ts`",
+          "esperado: arquivo de diff": "`diff-server` com os blocos dos dois arquivos",
+          "esperado: índice `## Diff`": "`- server: …`"
+        }
+      ]
+    },
+    "AC-4": {
+      "columns": [
+        "arquivo",
+        "esperado: o corpo contém"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "arquivo": "`.claude/agents/validator-depth.md`",
+          "esperado: o corpo contém": "`only by range` e ``never `cat` ``"
+        },
+        {
+          "ex": "b",
+          "arquivo": "`.claude/agents/validator-depth-recheck.md`",
+          "esperado: o corpo contém": "`only by range` e ``never `cat` ``"
+        },
+        {
+          "ex": "c",
+          "arquivo": "`.claude/skills/_pipeline/stages/validation-judges.md`",
+          "esperado: o corpo contém": "`20 lines of context`"
+        }
+      ]
+    },
+    "AC-5": {
+      "columns": [
+        "arquivo",
+        "esperado: `maxTurns` no frontmatter",
+        "esperado: o corpo contém"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "arquivo": "`.claude/agents/validator-depth.md`",
+          "esperado: `maxTurns` no frontmatter": "`80`",
+          "esperado: o corpo contém": "`Status: complete` e `Status: partial (turn cap)`"
+        },
+        {
+          "ex": "b",
+          "arquivo": "`.claude/agents/validator-depth-recheck.md`",
+          "esperado: `maxTurns` no frontmatter": "`80`",
+          "esperado: o corpo contém": "`Status: complete` e `Status: partial (turn cap)`"
+        },
+        {
+          "ex": "c",
+          "arquivo": "cada outro `.claude/agents/*.md`",
+          "esperado: `maxTurns` no frontmatter": "ausente",
+          "esperado: o corpo contém": "—"
+        },
+        {
+          "ex": "d",
+          "arquivo": "cada `.claude/agents/*.md`",
+          "esperado: `maxTurns` no frontmatter": "`autoCompactWindow` ausente",
+          "esperado: o corpo contém": "—"
+        },
+        {
+          "ex": "e",
+          "arquivo": "`.claude/skills/_pipeline/stages/validation-vote.md`",
+          "esperado: `maxTurns` no frontmatter": "—",
+          "esperado: o corpo contém": "`Status: partial (turn cap)`"
+        }
+      ]
+    },
+    "AC-6": {
+      "columns": [
+        "arquivo",
+        "esperado: contém"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "arquivo": "`.claude/skills/_pipeline/stages/validation-vote.md`",
+          "esperado: contém": "`one batched refute run`, `at most 6` e `no \\`Refute <id>:\\` line → stands`"
+        },
+        {
+          "ex": "b",
+          "arquivo": "`.claude/skills/_pipeline/stages/validation.md`",
+          "esperado: contém": "`batched refute` dentro do bloco `mermaid`"
+        },
+        {
+          "ex": "c",
+          "arquivo": "`.claude/skills/_pipeline/stages/validation-judges.md`",
+          "esperado: contém": "`never names the lens`"
+        },
+        {
+          "ex": "d",
+          "arquivo": "`.claude/agents/validator-depth.md`",
+          "esperado: contém": "`Refute <id>: stands | refuted | real, not reproduced`"
+        },
+        {
+          "ex": "e",
+          "arquivo": "`.claude/agents/validator-depth-recheck.md`",
+          "esperado: contém": "`Refute <id>: stands | refuted | real, not reproduced`"
+        },
+        {
+          "ex": "f",
+          "arquivo": "`.claude/skills/_pipeline/stages/validation-vote.md`",
+          "esperado: contém": "ainda, cada um numa só linha com `refute`: `mandatory`, ``Any `justified` survivor`` e `newThisRound: true`"
+        }
+      ]
+    }
+  }
+}

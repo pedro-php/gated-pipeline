@@ -1,0 +1,2182 @@
+{
+  "slug": "token-diet",
+  "fingerprint": "877b5831c523bd28f23ba231642406b64870885aaf432cb384f906a8c59b42ee",
+  "acs": {
+    "AC-1": {
+      "columns": [
+        "arquivo",
+        "termo procurado",
+        "esperado"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "arquivo": "`docs/knowledge/pipeline.md` (só a seção)",
+          "termo procurado": "`pipeline-compact`",
+          "esperado": "presente"
+        },
+        {
+          "ex": "b",
+          "arquivo": "`docs/knowledge/pipeline.md` (só a seção)",
+          "termo procurado": "`200k`",
+          "esperado": "presente"
+        },
+        {
+          "ex": "c",
+          "arquivo": "`docs/knowledge/pipeline.md` (só a seção)",
+          "termo procurado": "`autoCompactWindow`",
+          "esperado": "presente"
+        },
+        {
+          "ex": "d",
+          "arquivo": "`docs/knowledge/pipeline.md` (só a seção)",
+          "termo procurado": "`CLAUDE_CODE_AUTO_COMPACT_WINDOW`",
+          "esperado": "presente"
+        },
+        {
+          "ex": "e",
+          "arquivo": "`docs/knowledge/pipeline.md` (só a seção)",
+          "termo procurado": "`/compact`",
+          "esperado": "presente"
+        },
+        {
+          "ex": "f",
+          "arquivo": "`docs/knowledge/pipeline.md` (só a seção)",
+          "termo procurado": "`wf.mjs protocol core`",
+          "esperado": "presente"
+        },
+        {
+          "ex": "g",
+          "arquivo": "`docs/knowledge/index.md`",
+          "termo procurado": "`Reinício de contexto`",
+          "esperado": "presente"
+        }
+      ]
+    },
+    "AC-2": {
+      "columns": [
+        "id",
+        "texto movido para o arquivo (origem de hoje)",
+        "estado do arquivo",
+        "esperado: primeira linha começa com",
+        "esperado: contém",
+        "esperado: erro"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "id": "`core`",
+          "texto movido para o arquivo (origem de hoje)": "`pipeline.md`: topo, `## State`, `## Path rules`",
+          "estado do arquivo": "presente",
+          "esperado: primeira linha começa com": "`# Pipeline protocol — core`",
+          "esperado: contém": "`## Path rules the hook enforces`",
+          "esperado: erro": "—"
+        },
+        {
+          "ex": "b",
+          "id": "`agents`",
+          "texto movido para o arquivo (origem de hoje)": "`pipeline.md`: `## Token discipline` + as regras novas de brief e da faixa e2e",
+          "estado do arquivo": "presente",
+          "esperado: primeira linha começa com": "`## Token discipline`",
+          "esperado: contém": "`spec-extract.mjs`",
+          "esperado: erro": "—"
+        },
+        {
+          "ex": "c",
+          "id": "`specs`",
+          "texto movido para o arquivo (origem de hoje)": "`pipeline.md`: `## Stage duties` + parágrafo `**specs**`",
+          "estado do arquivo": "presente",
+          "esperado: primeira linha começa com": "`## Stage duties`",
+          "esperado: contém": "`wf.mjs spec-question`",
+          "esperado: erro": "—"
+        },
+        {
+          "ex": "d",
+          "id": "`pages`",
+          "texto movido para o arquivo (origem de hoje)": "`pipeline.md`: `## Páginas publicadas` inteira",
+          "estado do arquivo": "presente",
+          "esperado: primeira linha começa com": "`## Páginas publicadas`",
+          "esperado: contém": "`summary-page.mjs`",
+          "esperado: erro": "—"
+        },
+        {
+          "ex": "e",
+          "id": "`tests`",
+          "texto movido para o arquivo (origem de hoje)": "`pipeline.md`: parágrafo `**tests**`",
+          "estado do arquivo": "presente",
+          "esperado: primeira linha começa com": "`**tests** —`",
+          "esperado: contém": "`red-check.mjs`",
+          "esperado: erro": "—"
+        },
+        {
+          "ex": "f",
+          "id": "`implementation`",
+          "texto movido para o arquivo (origem de hoje)": "`pipeline.md`: `**implementation**` + `**Leaving implementation**`; `gate.md`: `## Before round 1`",
+          "estado do arquivo": "presente",
+          "esperado: primeira linha começa com": "`**implementation** —`",
+          "esperado: contém": "`wf.mjs round premutate`",
+          "esperado: erro": "—"
+        },
+        {
+          "ex": "g",
+          "id": "`validation`",
+          "texto movido para o arquivo (origem de hoje)": "`pipeline.md`: `**validation**` + `## Validation gate`; `gate.md`: topo, `## Tier` (com a regra de dobra nova), `## Rounds` passos 0, 0b e 1",
+          "estado do arquivo": "presente",
+          "esperado: primeira linha começa com": "`**validation** —`",
+          "esperado: contém": "`ROUND CAP REACHED`",
+          "esperado: erro": "—"
+        },
+        {
+          "ex": "h",
+          "id": "`validation-mechanic`",
+          "texto movido para o arquivo (origem de hoje)": "`gate.md`: passo `**2. Mechanic**`",
+          "estado do arquivo": "presente",
+          "esperado: primeira linha começa com": "`**2. Mechanic** —`",
+          "esperado: contém": "`survivor-hunter`",
+          "esperado: erro": "—"
+        },
+        {
+          "ex": "i",
+          "id": "`validation-judges`",
+          "texto movido para o arquivo (origem de hoje)": "`gate.md`: passo `**3. Judges**` + `## Validation scopes`",
+          "estado do arquivo": "presente",
+          "esperado: primeira linha começa com": "`**3. Judges**`",
+          "esperado: contém": "`SCOPE: fix-diff`",
+          "esperado: erro": "—"
+        },
+        {
+          "ex": "j",
+          "id": "`validation-vote`",
+          "texto movido para o arquivo (origem de hoje)": "`gate.md`: passo `**4. Vote**`",
+          "estado do arquivo": "presente",
+          "esperado: primeira linha começa com": "`**4. Vote** —`",
+          "esperado: contém": "`Dedup by`",
+          "esperado: erro": "—"
+        },
+        {
+          "ex": "k",
+          "id": "`validation-fix`",
+          "texto movido para o arquivo (origem de hoje)": "`gate.md`: passos 5 e 6",
+          "estado do arquivo": "presente",
+          "esperado: primeira linha começa com": "`**5. Fix + re-run`",
+          "esperado: contém": "`Rodadas do portão`",
+          "esperado: erro": "—"
+        },
+        {
+          "ex": "l",
+          "id": "`validation-proof`",
+          "texto movido para o arquivo (origem de hoje)": "`gate.md`: `## Prove every fix backwards`",
+          "estado do arquivo": "presente",
+          "esperado: primeira linha começa com": "`## Prove every fix backwards`",
+          "esperado: contém": "`mid-run`",
+          "esperado: erro": "—"
+        },
+        {
+          "ex": "m",
+          "id": "`mechanic-checklist`",
+          "texto movido para o arquivo (origem de hoje)": "`gate.md`: `## Mechanic checklist` até antes de `### Convention checks`",
+          "estado do arquivo": "presente",
+          "esperado: primeira linha começa com": "`## Mechanic checklist`",
+          "esperado: contém": "`test:db`",
+          "esperado: erro": "—"
+        },
+        {
+          "ex": "n",
+          "id": "`mechanic-conventions`",
+          "texto movido para o arquivo (origem de hoje)": "`gate.md`: `### Convention checks`",
+          "estado do arquivo": "presente",
+          "esperado: primeira linha começa com": "`### Convention checks`",
+          "esperado: contém": "`OKF structure`",
+          "esperado: erro": "—"
+        },
+        {
+          "ex": "o",
+          "id": "`mechanic-integrity`",
+          "texto movido para o arquivo (origem de hoje)": "`gate.md`: `### Integrity checks`",
+          "estado do arquivo": "presente",
+          "esperado: primeira linha começa com": "`### Integrity checks`",
+          "esperado: contém": "`phantom`",
+          "esperado: erro": "—"
+        },
+        {
+          "ex": "p",
+          "id": "`mechanic-facts`",
+          "texto movido para o arquivo (origem de hoje)": "`gate.md`: `### FACTS — the shape the mechanic prints`",
+          "estado do arquivo": "presente",
+          "esperado: primeira linha começa com": "`### FACTS — the shape`",
+          "esperado: contém": "`Lenses: <routed lenses>`",
+          "esperado: erro": "—"
+        },
+        {
+          "ex": "q",
+          "id": "`hotfix-gate`",
+          "texto movido para o arquivo (origem de hoje)": "`gate.md`: seção do gate do `/hotfix`",
+          "estado do arquivo": "presente",
+          "esperado: primeira linha começa com": "`` ## `/hotfix` gate ``",
+          "esperado: contém": "`MODE: hotfix`",
+          "esperado: erro": "—"
+        },
+        {
+          "ex": "r",
+          "id": "`history`",
+          "texto movido para o arquivo (origem de hoje)": "`gate.md`: `## History`",
+          "estado do arquivo": "presente",
+          "esperado: primeira linha começa com": "`## History`",
+          "esperado: contém": "`funil-conversas`",
+          "esperado: erro": "—"
+        },
+        {
+          "ex": "s",
+          "id": "`docs`",
+          "texto movido para o arquivo (origem de hoje)": "`pipeline.md`: `**docs**` + `**E2E is declared, never omitted**`",
+          "estado do arquivo": "presente",
+          "esperado: primeira linha começa com": "`**docs** —`",
+          "esperado: contém": "`okf-migrate.mjs --stamp`",
+          "esperado: erro": "—"
+        },
+        {
+          "ex": "t",
+          "id": "`merge`",
+          "texto movido para o arquivo (origem de hoje)": "`pipeline.md`: `## Merge — only the user approves`",
+          "estado do arquivo": "presente",
+          "esperado: primeira linha começa com": "`## Merge — only the user approves`",
+          "esperado: contém": "`merge-approved.mjs`",
+          "esperado: erro": "—"
+        },
+        {
+          "ex": "u",
+          "id": "`validation-vote`",
+          "texto movido para o arquivo (origem de hoje)": "—",
+          "estado do arquivo": "ausente",
+          "esperado: primeira linha começa com": "—",
+          "esperado: contém": "—",
+          "esperado: erro": "`slice file missing`"
+        },
+        {
+          "ex": "v",
+          "id": "`validation-vote`",
+          "texto movido para o arquivo (origem de hoje)": "—",
+          "estado do arquivo": "vazio",
+          "esperado: primeira linha começa com": "—",
+          "esperado: contém": "—",
+          "esperado: erro": "`slice file empty`"
+        },
+        {
+          "ex": "w",
+          "id": "`nope`",
+          "texto movido para o arquivo (origem de hoje)": "—",
+          "estado do arquivo": "—",
+          "esperado: primeira linha começa com": "—",
+          "esperado: contém": "—",
+          "esperado: erro": "`unknown slice 'nope'`"
+        },
+        {
+          "ex": "x",
+          "id": "(vazio)",
+          "texto movido para o arquivo (origem de hoje)": "—",
+          "estado do arquivo": "—",
+          "esperado: primeira linha começa com": "—",
+          "esperado: contém": "—",
+          "esperado: erro": "`unknown slice ''`"
+        }
+      ]
+    },
+    "AC-3": {
+      "columns": [
+        "argumentos",
+        "item ativo",
+        "esperado: exit",
+        "esperado: stdout começa com",
+        "esperado: ids marcados com *",
+        "esperado: stderr contém"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "argumentos": "`protocol core`",
+          "item ativo": "`item-a` em `validation`",
+          "esperado: exit": "0",
+          "esperado: stdout começa com": "`# Pipeline protocol — core`",
+          "esperado: ids marcados com *": "—",
+          "esperado: stderr contém": "—"
+        },
+        {
+          "ex": "b",
+          "argumentos": "`protocol validation-vote`",
+          "item ativo": "`item-a` em `validation`",
+          "esperado: exit": "0",
+          "esperado: stdout começa com": "`**4. Vote** —`",
+          "esperado: ids marcados com *": "—",
+          "esperado: stderr contém": "—"
+        },
+        {
+          "ex": "c",
+          "argumentos": "`protocol nope`",
+          "item ativo": "`item-a` em `validation`",
+          "esperado: exit": "1",
+          "esperado: stdout começa com": "—",
+          "esperado: ids marcados com *": "—",
+          "esperado: stderr contém": "`unknown slice nope`"
+        },
+        {
+          "ex": "d",
+          "argumentos": "`protocol`",
+          "item ativo": "`item-a` em `validation`",
+          "esperado: exit": "0",
+          "esperado: stdout começa com": "`core `",
+          "esperado: ids marcados com *": "`validation · agents`",
+          "esperado: stderr contém": "—"
+        },
+        {
+          "ex": "e",
+          "argumentos": "`protocol core`",
+          "item ativo": "nenhum",
+          "esperado: exit": "0",
+          "esperado: stdout começa com": "`# Pipeline protocol — core`",
+          "esperado: ids marcados com *": "—",
+          "esperado: stderr contém": "—"
+        },
+        {
+          "ex": "f",
+          "argumentos": "`protocol Core`",
+          "item ativo": "nenhum",
+          "esperado: exit": "1",
+          "esperado: stdout começa com": "—",
+          "esperado: ids marcados com *": "—",
+          "esperado: stderr contém": "`unknown slice Core`"
+        },
+        {
+          "ex": "g",
+          "argumentos": "`protocol core tests`",
+          "item ativo": "nenhum",
+          "esperado: exit": "1",
+          "esperado: stdout começa com": "—",
+          "esperado: ids marcados com *": "—",
+          "esperado: stderr contém": "`usage: protocol [<id>]`"
+        },
+        {
+          "ex": "h",
+          "argumentos": "`protocol`",
+          "item ativo": "nenhum",
+          "esperado: exit": "0",
+          "esperado: stdout começa com": "`core `",
+          "esperado: ids marcados com *": "`[]`",
+          "esperado: stderr contém": "—"
+        }
+      ]
+    },
+    "AC-4": {
+      "columns": [
+        "tipo",
+        "movimento",
+        "esperado: exit",
+        "esperado: `protocol.slices`",
+        "esperado: `protocol.more`"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "tipo": "feature",
+          "movimento": "`specs` → `tests` (spec aprovada)",
+          "esperado: exit": "0",
+          "esperado: `protocol.slices`": "`tests · agents`",
+          "esperado: `protocol.more`": "`[]`"
+        },
+        {
+          "ex": "b",
+          "tipo": "feature",
+          "movimento": "`tests` → `implementation`",
+          "esperado: exit": "0",
+          "esperado: `protocol.slices`": "`implementation · agents`",
+          "esperado: `protocol.more`": "`[]`"
+        },
+        {
+          "ex": "c",
+          "tipo": "feature",
+          "movimento": "`implementation` → `validation`",
+          "esperado: exit": "0",
+          "esperado: `protocol.slices`": "`validation · agents`",
+          "esperado: `protocol.more`": "`validation-mechanic · validation-judges · validation-vote · validation-fix · validation-proof · mechanic-checklist · mechanic-conventions · mechanic-integrity · mechanic-facts · history`"
+        },
+        {
+          "ex": "d",
+          "tipo": "fix",
+          "movimento": "`validation` → `docs`",
+          "esperado: exit": "0",
+          "esperado: `protocol.slices`": "`docs · pages · merge`",
+          "esperado: `protocol.more`": "`[]`"
+        },
+        {
+          "ex": "e",
+          "tipo": "hotfix",
+          "movimento": "`tests` → `implementation`",
+          "esperado: exit": "0",
+          "esperado: `protocol.slices`": "`agents`",
+          "esperado: `protocol.more`": "`[]`"
+        },
+        {
+          "ex": "f",
+          "tipo": "hotfix",
+          "movimento": "`implementation` → `validation`",
+          "esperado: exit": "0",
+          "esperado: `protocol.slices`": "`hotfix-gate · agents`",
+          "esperado: `protocol.more`": "`mechanic-conventions`"
+        },
+        {
+          "ex": "g",
+          "tipo": "hotfix",
+          "movimento": "`validation` → `docs`",
+          "esperado: exit": "0",
+          "esperado: `protocol.slices`": "`docs · pages · merge`",
+          "esperado: `protocol.more`": "`[]`"
+        },
+        {
+          "ex": "h",
+          "tipo": "fix",
+          "movimento": "`validation` → `implementation` com `--rewind \"motivo sintético\"`",
+          "esperado: exit": "0",
+          "esperado: `protocol.slices`": "`implementation · agents`",
+          "esperado: `protocol.more`": "`[]`"
+        },
+        {
+          "ex": "i",
+          "tipo": "feature",
+          "movimento": "`implementation` → `docs` (pula estágio)",
+          "esperado: exit": "1",
+          "esperado: `protocol.slices`": "ausente",
+          "esperado: `protocol.more`": "ausente"
+        },
+        {
+          "ex": "j",
+          "tipo": "feature",
+          "movimento": "`tests` → `implementation` com `stages/implementation.md` ausente",
+          "esperado: exit": "1",
+          "esperado: `protocol.slices`": "ausente",
+          "esperado: `protocol.more`": "ausente"
+        }
+      ]
+    },
+    "AC-5": {
+      "columns": [
+        "comando",
+        "estado",
+        "esperado: exit",
+        "esperado: `protocol.slices`"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "comando": "`start item-a feature`",
+          "estado": "sem item ativo",
+          "esperado: exit": "0",
+          "esperado: `protocol.slices`": "`core · agents · specs · pages`"
+        },
+        {
+          "ex": "b",
+          "comando": "`start item-b fix`",
+          "estado": "sem item ativo",
+          "esperado: exit": "0",
+          "esperado: `protocol.slices`": "`core · agents · specs · pages`"
+        },
+        {
+          "ex": "c",
+          "comando": "`start item-c hotfix small`",
+          "estado": "sem item ativo",
+          "esperado: exit": "0",
+          "esperado: `protocol.slices`": "`core · agents`"
+        },
+        {
+          "ex": "d",
+          "comando": "`start item-d feature`",
+          "estado": "`item-a` ativo",
+          "esperado: exit": "1",
+          "esperado: `protocol.slices`": "ausente"
+        }
+      ]
+    },
+    "AC-6": {
+      "columns": [
+        "arquivo de hoje",
+        "linha de hoje começa com",
+        "esperado: linha nova contém",
+        "esperado: fatia"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "arquivo de hoje": "`pipeline.md`",
+          "linha de hoje começa com": "`Two files: this one (read at start) and`",
+          "esperado: linha nova contém": "`stages/`",
+          "esperado: fatia": "`core`"
+        },
+        {
+          "ex": "b",
+          "arquivo de hoje": "`pipeline.md`",
+          "linha de hoje começa com": "`**validation** — read`",
+          "esperado: linha nova contém": "`wf.mjs stage validation`",
+          "esperado: fatia": "`validation`"
+        },
+        {
+          "ex": "c",
+          "arquivo de hoje": "`pipeline.md`",
+          "linha de hoje começa com": "`Lives in`",
+          "esperado: linha nova contém": "`wf.mjs protocol`",
+          "esperado: fatia": "`validation`"
+        },
+        {
+          "ex": "d",
+          "arquivo de hoje": "`gate.md`",
+          "linha de hoje começa com": "`paths, scope, and the mechanic's full`",
+          "esperado: linha nova contém": "`facts-round-`",
+          "esperado: fatia": "`validation-judges`"
+        }
+      ]
+    },
+    "AC-7": {
+      "columns": [
+        "arquivo",
+        "esperado: contém",
+        "esperado: não contém"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "arquivo": "`CLAUDE.md`",
+          "esperado: contém": "`wf.mjs protocol`",
+          "esperado: não contém": "`read only at`"
+        },
+        {
+          "ex": "b",
+          "arquivo": "`.claude/skills/feature/SKILL.md`",
+          "esperado: contém": "`wf.mjs protocol core`",
+          "esperado: não contém": "`first — authoritative protocol`"
+        },
+        {
+          "ex": "c",
+          "arquivo": "`.claude/skills/fix/SKILL.md`",
+          "esperado: contém": "`wf.mjs protocol core`",
+          "esperado: não contém": "`first (authoritative protocol)`"
+        },
+        {
+          "ex": "d",
+          "arquivo": "`.claude/skills/hotfix/SKILL.md`",
+          "esperado: contém": "`wf.mjs protocol hotfix-gate`",
+          "esperado: não contém": "`read only the sections of`"
+        },
+        {
+          "ex": "e",
+          "arquivo": "`.claude/agents/spec-writer.md`",
+          "esperado: contém": "`wf.mjs protocol specs`",
+          "esperado: não contém": "`` Protocol: `.claude/skills/_pipeline/pipeline.md` ``"
+        },
+        {
+          "ex": "f",
+          "arquivo": "`docs/knowledge/pipeline.md`",
+          "esperado: contém": "`stages/`",
+          "esperado: não contém": "`read only at`"
+        },
+        {
+          "ex": "g",
+          "arquivo": "todas as fatias (`protocolText`)",
+          "esperado: contém": "`wf.mjs protocol`",
+          "esperado: não contém": "`read [`"
+        }
+      ]
+    },
+    "AC-8": {
+      "columns": [
+        "arquivo",
+        "esperado: bytes ≤",
+        "esperado: contém",
+        "esperado: linhas de regra de hoje"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "arquivo": "`.claude/skills/_pipeline/pipeline.md`",
+          "esperado: bytes ≤": "8192",
+          "esperado: contém": "`## State — manage it only through the CLI`",
+          "esperado: linhas de regra de hoje": "só as do `core`"
+        },
+        {
+          "ex": "b",
+          "arquivo": "`.claude/skills/_pipeline/gate.md`",
+          "esperado: bytes ≤": "2048",
+          "esperado: contém": "`stages/validation-vote.md`",
+          "esperado: linhas de regra de hoje": "0"
+        },
+        {
+          "ex": "c",
+          "arquivo": "`.claude/skills/_pipeline/gate.md`",
+          "esperado: bytes ≤": "2048",
+          "esperado: contém": "`wf.mjs protocol`",
+          "esperado: linhas de regra de hoje": "0"
+        }
+      ]
+    },
+    "AC-9": {
+      "columns": [
+        "arquivo de teste",
+        "lê hoje",
+        "esperado: lê via `protocolText`",
+        "esperado: lê `gate.md` como fonte de regra"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "arquivo de teste": "`auto-protocol.test.mjs`",
+          "lê hoje": "`pipeline.md` e `gate.md`",
+          "esperado: lê via `protocolText`": "sim",
+          "esperado: lê `gate.md` como fonte de regra": "não"
+        },
+        {
+          "ex": "b",
+          "arquivo de teste": "`gate-conv-v2-protocol.test.mjs`",
+          "lê hoje": "`pipeline.md` e `gate.md`",
+          "esperado: lê via `protocolText`": "sim",
+          "esperado: lê `gate.md` como fonte de regra": "não"
+        },
+        {
+          "ex": "c",
+          "arquivo de teste": "`gate-protocol.test.mjs`",
+          "lê hoje": "`pipeline.md` + `gate.md`",
+          "esperado: lê via `protocolText`": "sim",
+          "esperado: lê `gate.md` como fonte de regra": "não"
+        },
+        {
+          "ex": "d",
+          "arquivo de teste": "`heavy-docs.test.mjs`",
+          "lê hoje": "`gate.md`",
+          "esperado: lê via `protocolText`": "sim",
+          "esperado: lê `gate.md` como fonte de regra": "não"
+        },
+        {
+          "ex": "e",
+          "arquivo de teste": "`heavy-swc-docs.test.mjs`",
+          "lê hoje": "`gate.md`",
+          "esperado: lê via `protocolText`": "sim",
+          "esperado: lê `gate.md` como fonte de regra": "não"
+        },
+        {
+          "ex": "f",
+          "arquivo de teste": "`mutate-target.test.mjs`",
+          "lê hoje": "`gate.md`",
+          "esperado: lê via `protocolText`": "sim",
+          "esperado: lê `gate.md` como fonte de regra": "não"
+        },
+        {
+          "ex": "g",
+          "arquivo de teste": "`pl-docs.test.mjs`",
+          "lê hoje": "`pipeline.md` e `gate.md`",
+          "esperado: lê via `protocolText`": "sim",
+          "esperado: lê `gate.md` como fonte de regra": "não"
+        },
+        {
+          "ex": "h",
+          "arquivo de teste": "`resumo-curto.test.mjs`",
+          "lê hoje": "`pipeline.md`",
+          "esperado: lê via `protocolText`": "sim",
+          "esperado: lê `gate.md` como fonte de regra": "não"
+        },
+        {
+          "ex": "i",
+          "arquivo de teste": "`resumo-tres-secoes.test.mjs`",
+          "lê hoje": "`pipeline.md`",
+          "esperado: lê via `protocolText`": "sim",
+          "esperado: lê `gate.md` como fonte de regra": "não"
+        },
+        {
+          "ex": "j",
+          "arquivo de teste": "`round2-mutate.test.mjs`",
+          "lê hoje": "`gate.md`",
+          "esperado: lê via `protocolText`": "sim",
+          "esperado: lê `gate.md` como fonte de regra": "não"
+        },
+        {
+          "ex": "k",
+          "arquivo de teste": "`templates.test.mjs`",
+          "lê hoje": "`pipeline.md`",
+          "esperado: lê via `protocolText`": "sim",
+          "esperado: lê `gate.md` como fonte de regra": "não"
+        },
+        {
+          "ex": "l",
+          "arquivo de teste": "`unlock-prompt.test.mjs`",
+          "lê hoje": "`pipeline.md` e `gate.md`",
+          "esperado: lê via `protocolText`": "sim",
+          "esperado: lê `gate.md` como fonte de regra": "não"
+        },
+        {
+          "ex": "m",
+          "arquivo de teste": "`gate-followups-protocol.test.mjs`",
+          "lê hoje": "caminho da linha (`gate-followups`)",
+          "esperado: lê via `protocolText`": "sim",
+          "esperado: lê `gate.md` como fonte de regra": "não"
+        },
+        {
+          "ex": "n",
+          "arquivo de teste": "`okf-pipeline.test.mjs`",
+          "lê hoje": "caminho da linha (`docs-open-knowledge-format`)",
+          "esperado: lê via `protocolText`": "sim",
+          "esperado: lê `gate.md` como fonte de regra": "não"
+        },
+        {
+          "ex": "o",
+          "arquivo de teste": "`pacote-docs.test.mjs`",
+          "lê hoje": "caminho da linha (`hooks-pacote-contracts`)",
+          "esperado: lê via `protocolText`": "sim",
+          "esperado: lê `gate.md` como fonte de regra": "não"
+        },
+        {
+          "ex": "p",
+          "arquivo de teste": "`mutate-incremental-facts.test.mjs`",
+          "lê hoje": "caminho da linha (`mutate-so-o-que-mudou`)",
+          "esperado: lê via `protocolText`": "sim",
+          "esperado: lê `gate.md` como fonte de regra": "não"
+        },
+        {
+          "ex": "q",
+          "arquivo de teste": "`okf-pipeline2-real.test.mjs`",
+          "lê hoje": "caminho da linha (`pipeline-escreve-okf`)",
+          "esperado: lê via `protocolText`": "sim",
+          "esperado: lê `gate.md` como fonte de regra": "não"
+        },
+        {
+          "ex": "r",
+          "arquivo de teste": "`gate-conv-v2-r1.test.mjs`",
+          "lê hoje": "caminho de fixture",
+          "esperado: lê via `protocolText`": "não",
+          "esperado: lê `gate.md` como fonte de regra": "não"
+        }
+      ]
+    },
+    "AC-10": {
+      "columns": [
+        "campo",
+        "esperado"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "campo": "frontmatter `name`",
+          "esperado": "`e2e-lane`"
+        },
+        {
+          "ex": "b",
+          "campo": "frontmatter `model`",
+          "esperado": "`sonnet`"
+        },
+        {
+          "ex": "c",
+          "campo": "frontmatter `effort`",
+          "esperado": "`medium`"
+        },
+        {
+          "ex": "d",
+          "campo": "frontmatter `tools` (como conjunto)",
+          "esperado": "`Bash · Read · Grep · Glob`"
+        },
+        {
+          "ex": "e",
+          "campo": "corpo contém",
+          "esperado": "`MODEL: <id>`"
+        },
+        {
+          "ex": "f",
+          "campo": "corpo contém",
+          "esperado": "`wf.mjs model e2e-lane`"
+        },
+        {
+          "ex": "g",
+          "campo": "corpo contém",
+          "esperado": "`node scripts/e2e/run.mjs`"
+        },
+        {
+          "ex": "h",
+          "campo": "corpo contém",
+          "esperado": "`never edit`"
+        },
+        {
+          "ex": "i",
+          "campo": "corpo contém",
+          "esperado": "`never paste`"
+        },
+        {
+          "ex": "j",
+          "campo": "corpo contém",
+          "esperado": "`EVIDENCE:`"
+        },
+        {
+          "ex": "k",
+          "campo": "corpo contém",
+          "esperado": "`TIMEOUT:`"
+        },
+        {
+          "ex": "l",
+          "campo": "corpo contém `docs/knowledge/index.md`",
+          "esperado": "não"
+        }
+      ]
+    },
+    "AC-11": {
+      "columns": [
+        "agente",
+        "esperado: `model`"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "agente": "`implementer.md`",
+          "esperado: `model`": "`opus`"
+        },
+        {
+          "ex": "b",
+          "agente": "`test-writer.md`",
+          "esperado: `model`": "`opus`"
+        },
+        {
+          "ex": "c",
+          "agente": "`test-owner.md`",
+          "esperado: `model`": "`opus`"
+        },
+        {
+          "ex": "d",
+          "agente": "`validator-depth.md` (depth, spec-blind e refutações)",
+          "esperado: `model`": "`opus`"
+        },
+        {
+          "ex": "e",
+          "agente": "`survivor-hunter.md`",
+          "esperado: `model`": "`opus`"
+        },
+        {
+          "ex": "f",
+          "agente": "`spec-writer.md`",
+          "esperado: `model`": "`opus`"
+        },
+        {
+          "ex": "g",
+          "agente": "`validator-judge.md`",
+          "esperado: `model`": "`sonnet`"
+        },
+        {
+          "ex": "h",
+          "agente": "`spec-questioner.md`",
+          "esperado: `model`": "`sonnet`"
+        },
+        {
+          "ex": "i",
+          "agente": "`e2e-lane.md`",
+          "esperado: `model`": "`sonnet`"
+        }
+      ]
+    },
+    "AC-12": {
+      "columns": [
+        "fatia",
+        "termo",
+        "esperado"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "fatia": "`agents`",
+          "termo": "`Scripted e2e runs go to subagent_type: \"e2e-lane\" (sonnet), never general-purpose; the main agent triages its report.`",
+          "esperado": "presente"
+        },
+        {
+          "ex": "b",
+          "fatia": "`validation-mechanic`",
+          "termo": "`e2e-lane`",
+          "esperado": "ausente"
+        },
+        {
+          "ex": "c",
+          "fatia": "`core`",
+          "termo": "`e2e-lane`",
+          "esperado": "ausente"
+        }
+      ]
+    },
+    "AC-13": {
+      "columns": [
+        "papel",
+        "estado do item",
+        "ledger",
+        "esperado: exit",
+        "esperado: linha nova no ledger",
+        "esperado: stderr contém"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "papel": "`contract`",
+          "estado do item": "`item-a`, rodada 1, tier `reduced`",
+          "ledger": "diretório padrão inexistente",
+          "esperado: exit": "0",
+          "esperado: linha nova no ledger": "`{\"slug\":\"item-a\",\"round\":1,\"lens\":\"contract\",\"tier\":\"reduced\"}` + `at`",
+          "esperado: stderr contém": "—"
+        },
+        {
+          "ex": "b",
+          "papel": "`preflight`",
+          "estado do item": "`item-a`, sem rodada, sem tier",
+          "ledger": "gravável",
+          "esperado: exit": "0",
+          "esperado: linha nova no ledger": "`{\"slug\":\"item-a\",\"round\":0,\"lens\":\"preflight\",\"tier\":null}` + `at`",
+          "esperado: stderr contém": "—"
+        },
+        {
+          "ex": "c",
+          "papel": "`implementer`",
+          "estado do item": "`item-a`, rodada 1",
+          "ledger": "gravável",
+          "esperado: exit": "0",
+          "esperado: linha nova no ledger": "ausente",
+          "esperado: stderr contém": "—"
+        },
+        {
+          "ex": "d",
+          "papel": "`input-validation`",
+          "estado do item": "`item-a`, rodada 1, tier `reduced`",
+          "ledger": "diretório não gravável",
+          "esperado: exit": "0",
+          "esperado: linha nova no ledger": "ausente",
+          "esperado: stderr contém": "`ledger not written`"
+        },
+        {
+          "ex": "e",
+          "papel": "`contract`",
+          "estado do item": "sem item ativo",
+          "ledger": "gravável",
+          "esperado: exit": "1",
+          "esperado: linha nova no ledger": "ausente",
+          "esperado: stderr contém": "`no active item`"
+        },
+        {
+          "ex": "f",
+          "papel": "`contract`",
+          "estado do item": "`item-a`, rodada 1, tier `reduced`",
+          "ledger": "`GATE_STATS_DIR` relativo (`tmp/ledger`)",
+          "esperado: exit": "0",
+          "esperado: linha nova no ledger": "ausente",
+          "esperado: stderr contém": "`ledger not written`"
+        },
+        {
+          "ex": "g",
+          "papel": "`contract`",
+          "estado do item": "`item-a`, rodada 1, tier `reduced`",
+          "ledger": "`GATE_STATS_DIR` dentro do repo",
+          "esperado: exit": "0",
+          "esperado: linha nova no ledger": "ausente",
+          "esperado: stderr contém": "`ledger not written`"
+        }
+      ]
+    },
+    "AC-14": {
+      "columns": [
+        "célula",
+        "esperado"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "célula": "`input-validation`",
+          "esperado": "`input-validation`"
+        },
+        {
+          "ex": "b",
+          "célula": "`contract, preflight`",
+          "esperado": "`contract · preflight`"
+        },
+        {
+          "ex": "c",
+          "célula": "`spec-blind (+ refute depth: stands)`",
+          "esperado": "`spec-blind`"
+        },
+        {
+          "ex": "d",
+          "célula": "`concurrency + refutação depth`",
+          "esperado": "`concurrency`"
+        },
+        {
+          "ex": "e",
+          "célula": "`refute (depth)`",
+          "esperado": "`[]`"
+        },
+        {
+          "ex": "f",
+          "célula": "`mecânico · contract`",
+          "esperado": "`mecânico · contract`"
+        },
+        {
+          "ex": "g",
+          "célula": "`<tenancy-perms · concurrency · input-validation>`",
+          "esperado": "`[]`"
+        },
+        {
+          "ex": "h",
+          "célula": "(vazio)",
+          "esperado": "`[]`"
+        },
+        {
+          "ex": "i",
+          "célula": "`depth → refute (depth)`",
+          "esperado": "`depth`"
+        },
+        {
+          "ex": "j",
+          "célula": "`Contract (1)`",
+          "esperado": "`contract`"
+        },
+        {
+          "ex": "k",
+          "célula": "`input-validation / contract`",
+          "esperado": "`input-validation · contract`"
+        },
+        {
+          "ex": "l",
+          "célula": "`mecanico; depth & spec-blind`",
+          "esperado": "`mecânico · depth · spec-blind`"
+        },
+        {
+          "ex": "m",
+          "célula": "`contract · contract`",
+          "esperado": "`contract`"
+        }
+      ]
+    },
+    "AC-15": {
+      "columns": [
+        "célula",
+        "esperado"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "célula": "`CONFIRMED`",
+          "esperado": "`true`"
+        },
+        {
+          "ex": "b",
+          "célula": "`confirmado (teste RED)`",
+          "esperado": "`true`"
+        },
+        {
+          "ex": "c",
+          "célula": "`não confirmado`",
+          "esperado": "`false`"
+        },
+        {
+          "ex": "d",
+          "célula": "`refutado`",
+          "esperado": "`false`"
+        },
+        {
+          "ex": "e",
+          "célula": "`não reproduziu`",
+          "esperado": "`false`"
+        },
+        {
+          "ex": "f",
+          "célula": "`corrigido antes da rodada (test-owner)`",
+          "esperado": "`false`"
+        },
+        {
+          "ex": "g",
+          "célula": "(vazio)",
+          "esperado": "`false`"
+        },
+        {
+          "ex": "h",
+          "célula": "`Confirmed`",
+          "esperado": "`true`"
+        },
+        {
+          "ex": "i",
+          "célula": "`não-confirmado`",
+          "esperado": "`false`"
+        },
+        {
+          "ex": "j",
+          "célula": "`unconfirmed`",
+          "esperado": "`false`"
+        },
+        {
+          "ex": "k",
+          "célula": "`CONFIRMED → depois refutado`",
+          "esperado": "`true`"
+        }
+      ]
+    },
+    "AC-16": {
+      "columns": [
+        "ledger",
+        "docs na árvore",
+        "opções",
+        "esperado: `runsSource`",
+        "esperado: `input-validation` (runs/found/confirmed/solo)",
+        "esperado: `contract` (runs/found/confirmed/solo)",
+        "esperado: `unattributedConfirmed` / `ledgerErrors`"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "ledger": "`item-a`: input-validation; `item-b`: input-validation e contract; ambos `reduced`",
+          "docs na árvore": "`item-a`: 1 linha `input-validation` CONFIRMED; `item-b`: 1 linha `input-validation · contract` CONFIRMED",
+          "opções": "`--lens`",
+          "esperado: `runsSource`": "`ledger`",
+          "esperado: `input-validation` (runs/found/confirmed/solo)": "`2/2/2/1`",
+          "esperado: `contract` (runs/found/confirmed/solo)": "`1/1/1/0`",
+          "esperado: `unattributedConfirmed` / `ledgerErrors`": "`0/0`"
+        },
+        {
+          "ex": "b",
+          "ledger": "ausente",
+          "docs na árvore": "os mesmos de a",
+          "opções": "`--lens`",
+          "esperado: `runsSource`": "`none`",
+          "esperado: `input-validation` (runs/found/confirmed/solo)": "`null/2/2/1`",
+          "esperado: `contract` (runs/found/confirmed/solo)": "`null/1/1/0`",
+          "esperado: `unattributedConfirmed` / `ledgerErrors`": "`0/0`"
+        },
+        {
+          "ex": "c",
+          "ledger": "`item-a` e `item-z`: input-validation",
+          "docs na árvore": "só `item-a`: 1 linha `input-validation` CONFIRMED",
+          "opções": "`--lens`",
+          "esperado: `runsSource`": "`ledger`",
+          "esperado: `input-validation` (runs/found/confirmed/solo)": "`1/1/1/1`",
+          "esperado: `contract` (runs/found/confirmed/solo)": "ausente",
+          "esperado: `unattributedConfirmed` / `ledgerErrors`": "`0/0`"
+        },
+        {
+          "ex": "d",
+          "ledger": "`item-a` (`reduced`) e `item-b` (`full`): input-validation",
+          "docs na árvore": "cada um: 1 linha `input-validation` CONFIRMED",
+          "opções": "`--lens --tier reduced`",
+          "esperado: `runsSource`": "`ledger`",
+          "esperado: `input-validation` (runs/found/confirmed/solo)": "`1/1/1/1`",
+          "esperado: `contract` (runs/found/confirmed/solo)": "ausente",
+          "esperado: `unattributedConfirmed` / `ledgerErrors`": "`0/0`"
+        },
+        {
+          "ex": "e",
+          "ledger": "`item-01` … `item-25`, input-validation, `reduced`, nessa ordem",
+          "docs na árvore": "todos; só `item-01` … `item-05` com 1 linha `input-validation` CONFIRMED",
+          "opções": "`--lens`",
+          "esperado: `runsSource`": "`ledger`",
+          "esperado: `input-validation` (runs/found/confirmed/solo)": "`20/0/0/0`",
+          "esperado: `contract` (runs/found/confirmed/solo)": "ausente",
+          "esperado: `unattributedConfirmed` / `ledgerErrors`": "`0/0`"
+        },
+        {
+          "ex": "f",
+          "ledger": "`item-a` e o item ativo `item-x`: input-validation",
+          "docs na árvore": "`item-a` sem linhas; `item-x`: 1 linha `input-validation` CONFIRMED",
+          "opções": "`--lens`",
+          "esperado: `runsSource`": "`ledger`",
+          "esperado: `input-validation` (runs/found/confirmed/solo)": "`1/0/0/0`",
+          "esperado: `contract` (runs/found/confirmed/solo)": "ausente",
+          "esperado: `unattributedConfirmed` / `ledgerErrors`": "`0/0`"
+        },
+        {
+          "ex": "g",
+          "ledger": "`item-a`: contract",
+          "docs na árvore": "`item-a`: 1 linha `contract` com resultado `não confirmado`",
+          "opções": "`--lens`",
+          "esperado: `runsSource`": "`ledger`",
+          "esperado: `input-validation` (runs/found/confirmed/solo)": "ausente",
+          "esperado: `contract` (runs/found/confirmed/solo)": "`1/1/0/0`",
+          "esperado: `unattributedConfirmed` / `ledgerErrors`": "`0/0`"
+        },
+        {
+          "ex": "h",
+          "ledger": "ausente",
+          "docs na árvore": "nenhum",
+          "opções": "`--lens`",
+          "esperado: `runsSource`": "`none`",
+          "esperado: `input-validation` (runs/found/confirmed/solo)": "ausente",
+          "esperado: `contract` (runs/found/confirmed/solo)": "ausente",
+          "esperado: `unattributedConfirmed` / `ledgerErrors`": "`0/0`"
+        },
+        {
+          "ex": "i",
+          "ledger": "`item-a`: input-validation + 1 linha truncada (`{\"slug\":\"item-`)",
+          "docs na árvore": "`item-a`: 1 linha `input-validation` CONFIRMED",
+          "opções": "`--lens`",
+          "esperado: `runsSource`": "`ledger`",
+          "esperado: `input-validation` (runs/found/confirmed/solo)": "`1/1/1/1`",
+          "esperado: `contract` (runs/found/confirmed/solo)": "ausente",
+          "esperado: `unattributedConfirmed` / `ledgerErrors`": "`0/1`"
+        },
+        {
+          "ex": "j",
+          "ledger": "`item-a`: input-validation",
+          "docs na árvore": "`item-a`: o mesmo achado nas rodadas 1 e 2, `input-validation`, CONFIRMED",
+          "opções": "`--lens`",
+          "esperado: `runsSource`": "`ledger`",
+          "esperado: `input-validation` (runs/found/confirmed/solo)": "`1/1/1/1`",
+          "esperado: `contract` (runs/found/confirmed/solo)": "ausente",
+          "esperado: `unattributedConfirmed` / `ledgerErrors`": "`0/0`"
+        },
+        {
+          "ex": "k",
+          "ledger": "`item-a`: input-validation",
+          "docs na árvore": "`item-a`: 1 linha com lente `<…>` e resultado `CONFIRMED` + 1 linha `input-validation` refutado",
+          "opções": "`--lens`",
+          "esperado: `runsSource`": "`ledger`",
+          "esperado: `input-validation` (runs/found/confirmed/solo)": "`1/1/0/0`",
+          "esperado: `contract` (runs/found/confirmed/solo)": "ausente",
+          "esperado: `unattributedConfirmed` / `ledgerErrors`": "`1/0`"
+        },
+        {
+          "ex": "l",
+          "ledger": "`item-a`: input-validation `reduced` e depois input-validation `full`",
+          "docs na árvore": "`item-a`: 1 linha `input-validation` CONFIRMED",
+          "opções": "`--lens --tier reduced`",
+          "esperado: `runsSource`": "`ledger`",
+          "esperado: `input-validation` (runs/found/confirmed/solo)": "ausente",
+          "esperado: `contract` (runs/found/confirmed/solo)": "ausente",
+          "esperado: `unattributedConfirmed` / `ledgerErrors`": "`0/0`"
+        },
+        {
+          "ex": "m",
+          "ledger": "`item-a`: input-validation",
+          "docs na árvore": "`item-a`",
+          "opções": "`--lens --tier medium`",
+          "esperado: `runsSource`": "— (exit 1, `usage`)",
+          "esperado: `input-validation` (runs/found/confirmed/solo)": "—",
+          "esperado: `contract` (runs/found/confirmed/solo)": "—",
+          "esperado: `unattributedConfirmed` / `ledgerErrors`": "—"
+        }
+      ]
+    },
+    "AC-17": {
+      "columns": [
+        "tipo",
+        "tier",
+        "eixos",
+        "lente",
+        "runs na janela",
+        "soloConfirmed",
+        "itens na janela",
+        "preflight",
+        "estatística",
+        "esperado: dobrada"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "tipo": "feature",
+          "tier": "`reduced`",
+          "eixos": "`[]`",
+          "lente": "`contract`",
+          "runs na janela": "12",
+          "soloConfirmed": "0",
+          "itens na janela": "20",
+          "preflight": "`ran`",
+          "estatística": "limpa",
+          "esperado: dobrada": "sim"
+        },
+        {
+          "ex": "b",
+          "tipo": "feature",
+          "tier": "`reduced`",
+          "eixos": "`[]`",
+          "lente": "`contract`",
+          "runs na janela": "12",
+          "soloConfirmed": "1",
+          "itens na janela": "20",
+          "preflight": "`ran`",
+          "estatística": "limpa",
+          "esperado: dobrada": "não"
+        },
+        {
+          "ex": "c",
+          "tipo": "feature",
+          "tier": "`reduced`",
+          "eixos": "`[]`",
+          "lente": "`contract`",
+          "runs na janela": "9",
+          "soloConfirmed": "0",
+          "itens na janela": "20",
+          "preflight": "`ran`",
+          "estatística": "limpa",
+          "esperado: dobrada": "não"
+        },
+        {
+          "ex": "d",
+          "tipo": "feature",
+          "tier": "`reduced`",
+          "eixos": "`[]`",
+          "lente": "`contract`",
+          "runs na janela": "10",
+          "soloConfirmed": "0",
+          "itens na janela": "20",
+          "preflight": "`ran`",
+          "estatística": "limpa",
+          "esperado: dobrada": "sim"
+        },
+        {
+          "ex": "e",
+          "tipo": "feature",
+          "tier": "`reduced`",
+          "eixos": "`[]`",
+          "lente": "`contract`",
+          "runs na janela": "12",
+          "soloConfirmed": "0",
+          "itens na janela": "19",
+          "preflight": "`ran`",
+          "estatística": "limpa",
+          "esperado: dobrada": "não"
+        },
+        {
+          "ex": "f",
+          "tipo": "feature",
+          "tier": "`full`",
+          "eixos": "`[]`",
+          "lente": "`contract`",
+          "runs na janela": "20",
+          "soloConfirmed": "0",
+          "itens na janela": "20",
+          "preflight": "`ran`",
+          "estatística": "limpa",
+          "esperado: dobrada": "não"
+        },
+        {
+          "ex": "g",
+          "tipo": "feature",
+          "tier": "`reduced`",
+          "eixos": "`[]`",
+          "lente": "`tenancy-perms`",
+          "runs na janela": "20",
+          "soloConfirmed": "0",
+          "itens na janela": "20",
+          "preflight": "`ran`",
+          "estatística": "limpa",
+          "esperado: dobrada": "não"
+        },
+        {
+          "ex": "h",
+          "tipo": "feature",
+          "tier": "`reduced`",
+          "eixos": "`[]`",
+          "lente": "`input-validation`",
+          "runs na janela": "20",
+          "soloConfirmed": "0",
+          "itens na janela": "20",
+          "preflight": "`waived`",
+          "estatística": "limpa",
+          "esperado: dobrada": "não"
+        },
+        {
+          "ex": "i",
+          "tipo": "feature",
+          "tier": "`reduced`",
+          "eixos": "`[]`",
+          "lente": "`input-validation`",
+          "runs na janela": "20",
+          "soloConfirmed": "0",
+          "itens na janela": "20",
+          "preflight": "`missing`",
+          "estatística": "limpa",
+          "esperado: dobrada": "não"
+        },
+        {
+          "ex": "j",
+          "tipo": "feature",
+          "tier": "`reduced`",
+          "eixos": "`[]`",
+          "lente": "`input-validation`",
+          "runs na janela": "—",
+          "soloConfirmed": "—",
+          "itens na janela": "—",
+          "preflight": "`ran`",
+          "estatística": "`runsSource` `none`",
+          "esperado: dobrada": "não"
+        },
+        {
+          "ex": "k",
+          "tipo": "feature",
+          "tier": "`reduced`",
+          "eixos": "`[]`",
+          "lente": "`input-validation`",
+          "runs na janela": "20",
+          "soloConfirmed": "0",
+          "itens na janela": "20",
+          "preflight": "`ran`",
+          "estatística": "limpa",
+          "esperado: dobrada": "sim"
+        },
+        {
+          "ex": "l",
+          "tipo": "feature",
+          "tier": "`reduced`",
+          "eixos": "`[]`",
+          "lente": "`concurrency`",
+          "runs na janela": "20",
+          "soloConfirmed": "0",
+          "itens na janela": "20",
+          "preflight": "`ran`",
+          "estatística": "limpa",
+          "esperado: dobrada": "não"
+        },
+        {
+          "ex": "m",
+          "tipo": "hotfix",
+          "tier": "`reduced`",
+          "eixos": "`[]`",
+          "lente": "`contract`",
+          "runs na janela": "12",
+          "soloConfirmed": "0",
+          "itens na janela": "20",
+          "preflight": "`ran`",
+          "estatística": "limpa",
+          "esperado: dobrada": "não"
+        },
+        {
+          "ex": "n",
+          "tipo": "feature",
+          "tier": "`reduced`",
+          "eixos": "`perms`",
+          "lente": "`contract`",
+          "runs na janela": "12",
+          "soloConfirmed": "0",
+          "itens na janela": "20",
+          "preflight": "`ran`",
+          "estatística": "limpa",
+          "esperado: dobrada": "não"
+        },
+        {
+          "ex": "o",
+          "tipo": "feature",
+          "tier": "`reduced`",
+          "eixos": "`[]`",
+          "lente": "`contract`",
+          "runs na janela": "12",
+          "soloConfirmed": "0",
+          "itens na janela": "20",
+          "preflight": "`ran`",
+          "estatística": "`unattributedConfirmed` 1",
+          "esperado: dobrada": "não"
+        },
+        {
+          "ex": "p",
+          "tipo": "feature",
+          "tier": "`reduced`",
+          "eixos": "`[]`",
+          "lente": "`contract`",
+          "runs na janela": "12",
+          "soloConfirmed": "0",
+          "itens na janela": "20",
+          "preflight": "`ran`",
+          "estatística": "`ledgerErrors` 1",
+          "esperado: dobrada": "não"
+        },
+        {
+          "ex": "q",
+          "tipo": "feature",
+          "tier": "`reduced`",
+          "eixos": "`[]`",
+          "lente": "`contract`",
+          "runs na janela": "0 (lente fora de `stats.lenses`)",
+          "soloConfirmed": "—",
+          "itens na janela": "20",
+          "preflight": "`ran`",
+          "estatística": "limpa",
+          "esperado: dobrada": "não"
+        }
+      ]
+    },
+    "AC-18": {
+      "columns": [
+        "momento",
+        "tier e eixos do diff",
+        "estatística",
+        "preflight",
+        "esperado: `gate.fold.folded`",
+        "esperado: recalculou"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "momento": "`round start` rodada 1",
+          "tier e eixos do diff": "`reduced`, `[]`",
+          "estatística": "contract 12 runs, 0 solo; janela cheia e limpa",
+          "preflight": "`ran`",
+          "esperado: `gate.fold.folded`": "`contract`",
+          "esperado: recalculou": "sim"
+        },
+        {
+          "ex": "b",
+          "momento": "`round start` rodada 2 (ledger mudou: contract com 1 solo)",
+          "tier e eixos do diff": "`reduced`, `[]`",
+          "estatística": "—",
+          "preflight": "`ran`",
+          "esperado: `gate.fold.folded`": "`contract`",
+          "esperado: recalculou": "não"
+        },
+        {
+          "ex": "c",
+          "momento": "`round start` rodada 1",
+          "tier e eixos do diff": "`full`, `pipeline`",
+          "estatística": "contract 12 runs, 0 solo",
+          "preflight": "`ran`",
+          "esperado: `gate.fold.folded`": "`[]`",
+          "esperado: recalculou": "sim"
+        },
+        {
+          "ex": "d",
+          "momento": "`round retry \"motivo sintético\"` na rodada 1",
+          "tier e eixos do diff": "`reduced`, `[]`",
+          "estatística": "—",
+          "preflight": "`ran`",
+          "esperado: `gate.fold.folded`": "igual ao gravado",
+          "esperado: recalculou": "não"
+        },
+        {
+          "ex": "e",
+          "momento": "`round start` rodada 1",
+          "tier e eixos do diff": "`reduced`, `[]`",
+          "estatística": "sem ledger",
+          "preflight": "`ran`",
+          "esperado: `gate.fold.folded`": "`[]`",
+          "esperado: recalculou": "sim"
+        }
+      ]
+    },
+    "AC-19": {
+      "columns": [
+        "`gate.fold.folded`",
+        "lentes roteadas",
+        "eixos agora",
+        "esperado: linha `Lenses:`",
+        "esperado: linha `Folded:`"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "`gate.fold.folded`": "`contract` (12 runs)",
+          "lentes roteadas": "`input-validation · contract`",
+          "eixos agora": "`[]`",
+          "esperado: linha `Lenses:`": "`Lenses: input-validation`",
+          "esperado: linha `Folded:`": "`Folded: contract — 0 solo-confirmed in 12 runs (last 20 reduced items)`"
+        },
+        {
+          "ex": "b",
+          "`gate.fold.folded`": "ausente",
+          "lentes roteadas": "`input-validation · contract`",
+          "eixos agora": "`[]`",
+          "esperado: linha `Lenses:`": "`Lenses: input-validation, contract`",
+          "esperado: linha `Folded:`": "ausente"
+        },
+        {
+          "ex": "c",
+          "`gate.fold.folded`": "`contract` (12 runs)",
+          "lentes roteadas": "`input-validation`",
+          "eixos agora": "`[]`",
+          "esperado: linha `Lenses:`": "`Lenses: input-validation`",
+          "esperado: linha `Folded:`": "ausente"
+        },
+        {
+          "ex": "d",
+          "`gate.fold.folded`": "`input-validation` (20 runs) · `contract` (12 runs)",
+          "lentes roteadas": "`input-validation · contract`",
+          "eixos agora": "`[]`",
+          "esperado: linha `Lenses:`": "`Lenses: none`",
+          "esperado: linha `Folded:`": "`Folded: input-validation — 0 solo-confirmed in 20 runs (last 20 reduced items) · contract — 0 solo-confirmed in 12 runs (last 20 reduced items)`"
+        },
+        {
+          "ex": "e",
+          "`gate.fold.folded`": "`contract` (12 runs)",
+          "lentes roteadas": "`input-validation · contract`",
+          "eixos agora": "`perms`",
+          "esperado: linha `Lenses:`": "`Lenses: input-validation, contract`",
+          "esperado: linha `Folded:`": "ausente",
+          "contestada": "impossível montar: com o eixo `perms` o tier é full e `lensesFor` acrescenta `tenancy-perms`, `depth` e `spec-blind`, então as lentes roteadas nunca são exatamente `input-validation · contract` (token-diet-fold.test.mjs)"
+        }
+      ]
+    },
+    "AC-20": {
+      "columns": [
+        "`gate.fold.folded` no estado",
+        "esperado: `gate.folded` nos fatos",
+        "esperado: trecho na página"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "`gate.fold.folded` no estado": "`contract` (12 runs)",
+          "esperado: `gate.folded` nos fatos": "`contract`",
+          "esperado: trecho na página": "`lente(s) dobrada(s) no preflight: contract (0 confirmados só por ela em 12 execuções)`"
+        },
+        {
+          "ex": "b",
+          "`gate.fold.folded` no estado": "`[]`",
+          "esperado: `gate.folded` nos fatos": "`[]`",
+          "esperado: trecho na página": "ausente"
+        },
+        {
+          "ex": "c",
+          "`gate.fold.folded` no estado": "ausente",
+          "esperado: `gate.folded` nos fatos": "`[]`",
+          "esperado: trecho na página": "ausente"
+        }
+      ]
+    },
+    "AC-21": {
+      "columns": [
+        "comando",
+        "trava de testes no estado",
+        "esperado: linhas no stdout",
+        "esperado: caracteres sem `protocol` ≤",
+        "esperado: `testLock.files`",
+        "esperado: `testLock.fileCount`"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "comando": "`model contract m-1`",
+          "trava de testes no estado": "4000 arquivos, 3 rodadas",
+          "esperado: linhas no stdout": "1",
+          "esperado: caracteres sem `protocol` ≤": "8000",
+          "esperado: `testLock.files`": "ausente",
+          "esperado: `testLock.fileCount`": "4000"
+        },
+        {
+          "ex": "b",
+          "comando": "`stage docs` (de `validation`)",
+          "trava de testes no estado": "4000 arquivos, 3 rodadas",
+          "esperado: linhas no stdout": "1",
+          "esperado: caracteres sem `protocol` ≤": "8000",
+          "esperado: `testLock.files`": "ausente",
+          "esperado: `testLock.fileCount`": "4000"
+        },
+        {
+          "ex": "c",
+          "comando": "`model contract m-1 --full`",
+          "trava de testes no estado": "4000 arquivos",
+          "esperado: linhas no stdout": "mais de 1",
+          "esperado: caracteres sem `protocol` ≤": "—",
+          "esperado: `testLock.files`": "4000 caminhos",
+          "esperado: `testLock.fileCount`": "ausente"
+        },
+        {
+          "ex": "d",
+          "comando": "`get`",
+          "trava de testes no estado": "4000 arquivos",
+          "esperado: linhas no stdout": "mais de 1",
+          "esperado: caracteres sem `protocol` ≤": "—",
+          "esperado: `testLock.files`": "4000 caminhos",
+          "esperado: `testLock.fileCount`": "ausente"
+        },
+        {
+          "ex": "e",
+          "comando": "`model contract m-1`",
+          "trava de testes no estado": "sem `testLock`",
+          "esperado: linhas no stdout": "1",
+          "esperado: caracteres sem `protocol` ≤": "8000",
+          "esperado: `testLock.files`": "ausente",
+          "esperado: `testLock.fileCount`": "ausente"
+        },
+        {
+          "ex": "f",
+          "comando": "`start item-a feature`",
+          "trava de testes no estado": "sem `testLock`",
+          "esperado: linhas no stdout": "1",
+          "esperado: caracteres sem `protocol` ≤": "8000",
+          "esperado: `testLock.files`": "ausente",
+          "esperado: `testLock.fileCount`": "ausente"
+        },
+        {
+          "ex": "g",
+          "comando": "`stage docs` (de `implementation`, recusado)",
+          "trava de testes no estado": "4000 arquivos",
+          "esperado: linhas no stdout": "0",
+          "esperado: caracteres sem `protocol` ≤": "0",
+          "esperado: `testLock.files`": "ausente",
+          "esperado: `testLock.fileCount`": "ausente"
+        },
+        {
+          "ex": "h",
+          "comando": "`model contract m-1`",
+          "trava de testes no estado": "`testLock` com `files` `[]`",
+          "esperado: linhas no stdout": "1",
+          "esperado: caracteres sem `protocol` ≤": "8000",
+          "esperado: `testLock.files`": "ausente",
+          "esperado: `testLock.fileCount`": "0"
+        },
+        {
+          "ex": "i",
+          "comando": "`await \"pergunta sintética\"` (em `specs`)",
+          "trava de testes no estado": "sem `testLock`",
+          "esperado: linhas no stdout": "1",
+          "esperado: caracteres sem `protocol` ≤": "8000",
+          "esperado: `testLock.files`": "ausente",
+          "esperado: `testLock.fileCount`": "ausente"
+        }
+      ]
+    },
+    "AC-22": {
+      "columns": [
+        "modo",
+        "arquivos mudados",
+        "linha `- Mutants:`",
+        "esperado: entradas sob `Changed files:`",
+        "esperado: linha `- Mutants:`",
+        "esperado: última linha"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "modo": "sem flag",
+          "arquivos mudados": "3",
+          "linha `- Mutants:`": "80 caracteres",
+          "esperado: entradas sob `Changed files:`": "3",
+          "esperado: linha `- Mutants:`": "inteira",
+          "esperado: última linha": "`Full output: .claude/state/out/facts-round-1.md`"
+        },
+        {
+          "ex": "b",
+          "modo": "sem flag",
+          "arquivos mudados": "10",
+          "linha `- Mutants:`": "80 caracteres",
+          "esperado: entradas sob `Changed files:`": "10",
+          "esperado: linha `- Mutants:`": "inteira",
+          "esperado: última linha": "`Full output: .claude/state/out/facts-round-1.md`"
+        },
+        {
+          "ex": "c",
+          "modo": "sem flag",
+          "arquivos mudados": "11",
+          "linha `- Mutants:`": "80 caracteres",
+          "esperado: entradas sob `Changed files:`": "10 + `- … +1 (Full output: .claude/state/out/facts-round-1.md)`",
+          "esperado: linha `- Mutants:`": "inteira",
+          "esperado: última linha": "`Full output: .claude/state/out/facts-round-1.md`"
+        },
+        {
+          "ex": "d",
+          "modo": "`--full`",
+          "arquivos mudados": "25",
+          "linha `- Mutants:`": "80 caracteres",
+          "esperado: entradas sob `Changed files:`": "25",
+          "esperado: linha `- Mutants:`": "inteira",
+          "esperado: última linha": "`- <25º caminho>`"
+        },
+        {
+          "ex": "e",
+          "modo": "sem flag",
+          "arquivos mudados": "3",
+          "linha `- Mutants:`": "1500 caracteres",
+          "esperado: entradas sob `Changed files:`": "3",
+          "esperado: linha `- Mutants:`": "inteira",
+          "esperado: última linha": "`Full output: .claude/state/out/facts-round-1.md`"
+        },
+        {
+          "ex": "f",
+          "modo": "sem flag",
+          "arquivos mudados": "3",
+          "linha `- Mutants:`": "1501 caracteres",
+          "esperado: entradas sob `Changed files:`": "3",
+          "esperado: linha `- Mutants:`": "1500 caracteres + `… (+1 chars — Full output)`",
+          "esperado: última linha": "`Full output: .claude/state/out/facts-round-1.md`"
+        },
+        {
+          "ex": "g",
+          "modo": "`--json`",
+          "arquivos mudados": "25",
+          "linha `- Mutants:`": "4000 caracteres",
+          "esperado: entradas sob `Changed files:`": "`files` com 25",
+          "esperado: linha `- Mutants:`": "`mutants` inteiro",
+          "esperado: última linha": "JSON válido"
+        },
+        {
+          "ex": "h",
+          "modo": "sem flag",
+          "arquivos mudados": "0",
+          "linha `- Mutants:`": "`clean`",
+          "esperado: entradas sob `Changed files:`": "0",
+          "esperado: linha `- Mutants:`": "`- Mutants: clean`",
+          "esperado: última linha": "`Full output: .claude/state/out/facts-round-1.md`"
+        },
+        {
+          "ex": "i",
+          "modo": "sem flag",
+          "arquivos mudados": "3",
+          "linha `- Mutants:`": "1500 caracteres terminando num emoji (par substituto)",
+          "esperado: entradas sob `Changed files:`": "3",
+          "esperado: linha `- Mutants:`": "inteira, sem par partido",
+          "esperado: última linha": "`Full output: .claude/state/out/facts-round-1.md`"
+        },
+        {
+          "ex": "j",
+          "modo": "sem flag, `.claude/state/out` não gravável",
+          "arquivos mudados": "3",
+          "linha `- Mutants:`": "80 caracteres",
+          "esperado: entradas sob `Changed files:`": "3",
+          "esperado: linha `- Mutants:`": "inteira",
+          "esperado: última linha": "`Full output: not written — ` + motivo"
+        }
+      ]
+    },
+    "AC-23": {
+      "columns": [
+        "arquivo",
+        "esperado: cita `spec-extract`",
+        "esperado: cita `docs/knowledge/index.md`",
+        "esperado: cita `conventions-`"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "arquivo": "`.claude/agents/implementer.md`",
+          "esperado: cita `spec-extract`": "sim",
+          "esperado: cita `docs/knowledge/index.md`": "não",
+          "esperado: cita `conventions-`": "sim"
+        },
+        {
+          "ex": "b",
+          "arquivo": "`.claude/agents/test-writer.md`",
+          "esperado: cita `spec-extract`": "sim",
+          "esperado: cita `docs/knowledge/index.md`": "não",
+          "esperado: cita `conventions-`": "sim"
+        },
+        {
+          "ex": "c",
+          "arquivo": "`.claude/agents/test-owner.md`",
+          "esperado: cita `spec-extract`": "sim",
+          "esperado: cita `docs/knowledge/index.md`": "não",
+          "esperado: cita `conventions-`": "—"
+        },
+        {
+          "ex": "d",
+          "arquivo": "`.claude/agents/validator-judge.md`",
+          "esperado: cita `spec-extract`": "sim",
+          "esperado: cita `docs/knowledge/index.md`": "não",
+          "esperado: cita `conventions-`": "—"
+        },
+        {
+          "ex": "e",
+          "arquivo": "`.claude/agents/validator-depth.md`",
+          "esperado: cita `spec-extract`": "sim",
+          "esperado: cita `docs/knowledge/index.md`": "não",
+          "esperado: cita `conventions-`": "—"
+        },
+        {
+          "ex": "f",
+          "arquivo": "`.claude/agents/survivor-hunter.md`",
+          "esperado: cita `spec-extract`": "—",
+          "esperado: cita `docs/knowledge/index.md`": "não",
+          "esperado: cita `conventions-`": "—"
+        },
+        {
+          "ex": "g",
+          "arquivo": "`.claude/agents/e2e-lane.md`",
+          "esperado: cita `spec-extract`": "—",
+          "esperado: cita `docs/knowledge/index.md`": "não",
+          "esperado: cita `conventions-`": "—"
+        },
+        {
+          "ex": "h",
+          "arquivo": "`.claude/agents/spec-writer.md`",
+          "esperado: cita `spec-extract`": "—",
+          "esperado: cita `docs/knowledge/index.md`": "sim",
+          "esperado: cita `conventions-`": "—"
+        },
+        {
+          "ex": "i",
+          "arquivo": "`.claude/agents/spec-questioner.md`",
+          "esperado: cita `spec-extract`": "sim",
+          "esperado: cita `docs/knowledge/index.md`": "sim",
+          "esperado: cita `conventions-`": "—"
+        },
+        {
+          "ex": "j",
+          "arquivo": "fatia `agents`",
+          "esperado: cita `spec-extract`": "sim",
+          "esperado: cita `docs/knowledge/index.md`": "sim",
+          "esperado: cita `conventions-`": "sim"
+        }
+      ]
+    },
+    "AC-24": {
+      "columns": [
+        "rodada",
+        "situação",
+        "esperado: arquivo",
+        "esperado: `## Diff` traz",
+        "esperado: proibido no arquivo"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "rodada": "1",
+          "situação": "mudança em `server/src/x/x.service.ts` + arquivo novo não rastreado `server/src/x/y.ts`",
+          "esperado: arquivo": "`.claude/state/out/facts-round-1.md`",
+          "esperado: `## Diff` traz": "os dois arquivos",
+          "esperado: proibido no arquivo": "caminho do doc do item"
+        },
+        {
+          "ex": "b",
+          "rodada": "2",
+          "situação": "`gate-diff.mjs lines` com 3 linhas",
+          "esperado: arquivo": "`.claude/state/out/facts-round-2.md`",
+          "esperado: `## Diff` traz": "as 3 linhas",
+          "esperado: proibido no arquivo": "`docs/features/`"
+        },
+        {
+          "ex": "c",
+          "rodada": "2",
+          "situação": "`gate-diff.mjs lines` sem linhas",
+          "esperado: arquivo": "`.claude/state/out/facts-round-2.md`",
+          "esperado: `## Diff` traz": "`(empty)`",
+          "esperado: proibido no arquivo": "`spec-rows/`"
+        },
+        {
+          "ex": "d",
+          "rodada": "0",
+          "situação": "`--json`",
+          "esperado: arquivo": "`.claude/state/out/facts-round-0.md`",
+          "esperado: `## Diff` traz": "a mudança inteira",
+          "esperado: proibido no arquivo": "caminho do doc do item"
+        },
+        {
+          "ex": "e",
+          "rodada": "1",
+          "situação": "segunda execução na mesma rodada",
+          "esperado: arquivo": "`.claude/state/out/facts-round-1.md` (um só, conteúdo da segunda)",
+          "esperado: `## Diff` traz": "a mudança inteira",
+          "esperado: proibido no arquivo": "—"
+        },
+        {
+          "ex": "f",
+          "rodada": "1",
+          "situação": "`.env.local` alterado",
+          "esperado: arquivo": "`.claude/state/out/facts-round-1.md`",
+          "esperado: `## Diff` traz": "`(omitido: .env)`",
+          "esperado: proibido no arquivo": "conteúdo do `.env.local`"
+        },
+        {
+          "ex": "g",
+          "rodada": "1",
+          "situação": "linha `API_KEY=abc123` num arquivo alterado",
+          "esperado: arquivo": "`.claude/state/out/facts-round-1.md`",
+          "esperado: `## Diff` traz": "`API_KEY=***`",
+          "esperado: proibido no arquivo": "`abc123`"
+        },
+        {
+          "ex": "h",
+          "rodada": "1",
+          "situação": "linha com `Bearer abc123`",
+          "esperado: arquivo": "`.claude/state/out/facts-round-1.md`",
+          "esperado: `## Diff` traz": "`Bearer ***`",
+          "esperado: proibido no arquivo": "`abc123`"
+        },
+        {
+          "ex": "i",
+          "rodada": "1",
+          "situação": "URL com usuário e senha antes do host",
+          "esperado: arquivo": "`.claude/state/out/facts-round-1.md`",
+          "esperado: `## Diff` traz": "`://***@`",
+          "esperado: proibido no arquivo": "a senha"
+        },
+        {
+          "ex": "j",
+          "rodada": "1",
+          "situação": "arquivo não rastreado de 300000 bytes",
+          "esperado: arquivo": "`.claude/state/out/facts-round-1.md`",
+          "esperado: `## Diff` traz": "`(omitido: grande, 300000 bytes)`",
+          "esperado: proibido no arquivo": "o conteúdo"
+        },
+        {
+          "ex": "k",
+          "rodada": "1",
+          "situação": "doc do item e `spec-rows/item-a.json` alterados",
+          "esperado: arquivo": "`.claude/state/out/facts-round-1.md`",
+          "esperado: `## Diff` traz": "`<omitido: spec>`",
+          "esperado: proibido no arquivo": "o texto da spec"
+        },
+        {
+          "ex": "l",
+          "rodada": "1",
+          "situação": "qualquer",
+          "esperado: arquivo": "`.claude/state/out/facts-round-1.md`",
+          "esperado: `## Diff` traz": "—",
+          "esperado: proibido no arquivo": "última linha diferente de `<!-- end of facts -->`"
+        }
+      ]
+    },
+    "AC-25": {
+      "columns": [
+        "momento da gravação",
+        "esperado: arquivo existe",
+        "esperado: exit de `gate-diff.mjs weakened`",
+        "esperado: em `git status --porcelain`"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "momento da gravação": "depois de `round start`",
+          "esperado: arquivo existe": "sim",
+          "esperado: exit de `gate-diff.mjs weakened`": "0",
+          "esperado: em `git status --porcelain`": "ausente"
+        },
+        {
+          "ex": "b",
+          "momento da gravação": "antes de `round start` (rodada 0)",
+          "esperado: arquivo existe": "sim",
+          "esperado: exit de `gate-diff.mjs weakened`": "0",
+          "esperado: em `git status --porcelain`": "ausente"
+        }
+      ]
+    },
+    "AC-26": {
+      "columns": [
+        "comando",
+        "arquivos antes",
+        "esperado: arquivos depois"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "comando": "`finish` (aceito)",
+          "arquivos antes": "`facts-round-1.md` · `facts-round-2.md`",
+          "esperado: arquivos depois": "nenhum"
+        },
+        {
+          "ex": "b",
+          "comando": "`abandon`",
+          "arquivos antes": "`facts-round-1.md`",
+          "esperado: arquivos depois": "nenhum"
+        },
+        {
+          "ex": "c",
+          "comando": "`finish` (recusado: sem página publicada)",
+          "arquivos antes": "`facts-round-1.md`",
+          "esperado: arquivos depois": "`facts-round-1.md`"
+        }
+      ]
+    },
+    "AC-27": {
+      "columns": [
+        "arquivo",
+        "esperado: contém",
+        "esperado: não contém"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "arquivo": "`.claude/agents/validator-judge.md`",
+          "esperado: contém": "`facts-round-`",
+          "esperado: não contém": "`FACTS are in your prompt`"
+        },
+        {
+          "ex": "b",
+          "arquivo": "`.claude/agents/validator-depth.md`",
+          "esperado: contém": "`facts-round-`",
+          "esperado: não contém": "`FACTS are in your prompt`"
+        },
+        {
+          "ex": "c",
+          "arquivo": "`.claude/agents/validator-judge.md`",
+          "esperado: contém": "`Folded:`",
+          "esperado: não contém": "`wf.mjs get`"
+        },
+        {
+          "ex": "d",
+          "arquivo": "`.claude/agents/validator-depth.md`",
+          "esperado: contém": "`FACTS file missing or incomplete`",
+          "esperado: não contém": "`wf.mjs get`"
+        },
+        {
+          "ex": "e",
+          "arquivo": "`.claude/agents/validator-judge.md`",
+          "esperado: contém": "`FACTS file missing or incomplete`",
+          "esperado: não contém": "—"
+        },
+        {
+          "ex": "f",
+          "arquivo": "fatia `validation-judges`",
+          "esperado: contém": "`facts-round-`",
+          "esperado: não contém": "`pasted verbatim`"
+        }
+      ]
+    },
+    "AC-28": {
+      "columns": [
+        "onde",
+        "termo",
+        "esperado"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "onde": "fatia `validation`",
+          "termo": "`gate-stats.mjs --lens`",
+          "esperado": "presente"
+        },
+        {
+          "ex": "b",
+          "onde": "fatia `validation`",
+          "termo": "`Lenses: none`",
+          "esperado": "presente"
+        },
+        {
+          "ex": "c",
+          "onde": "fatia `validation`",
+          "termo": "`## Decisões`",
+          "esperado": "presente"
+        },
+        {
+          "ex": "d",
+          "onde": "fatia `mechanic-facts`",
+          "termo": "`Folded:`",
+          "esperado": "presente"
+        },
+        {
+          "ex": "e",
+          "onde": "fatia `validation-mechanic`",
+          "termo": "`--full`",
+          "esperado": "presente"
+        },
+        {
+          "ex": "f",
+          "onde": "fatia `validation-vote`",
+          "termo": "`facts-round-`",
+          "esperado": "presente"
+        },
+        {
+          "ex": "g",
+          "onde": "`docs/knowledge/pipeline.md`",
+          "termo": "`e2e-lane`",
+          "esperado": "presente"
+        },
+        {
+          "ex": "h",
+          "onde": "`docs/knowledge/pipeline.md`",
+          "termo": "`gate-stats.mjs --lens`",
+          "esperado": "presente"
+        },
+        {
+          "ex": "i",
+          "onde": "`docs/knowledge/pipeline.md`",
+          "termo": "`facts-round-`",
+          "esperado": "presente"
+        },
+        {
+          "ex": "j",
+          "onde": "`docs/knowledge/pipeline.md`",
+          "termo": "`Sonnet × Opus`",
+          "esperado": "presente"
+        },
+        {
+          "ex": "k",
+          "onde": "`docs/knowledge/pipeline.md`",
+          "termo": "`medir o ganho`",
+          "esperado": "presente"
+        }
+      ]
+    }
+  }
+}

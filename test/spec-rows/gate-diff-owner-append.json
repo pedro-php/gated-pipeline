@@ -1,0 +1,529 @@
+{
+  "slug": "gate-diff-owner-append",
+  "fingerprint": "e57909945248f5398e757977d1642a8427439aebd13c21c560514a5ffd883e16",
+  "acs": {
+    "AC-1": {
+      "columns": [
+        "entrada protegida anterior do arquivo",
+        "gravação nova",
+        "esperado: `owner` da entrada nova"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "entrada protegida anterior do arquivo": "`via` `test-owner`, `sha` `S1`",
+          "gravação nova": "anexo",
+          "esperado: `owner` da entrada nova": "`S1`"
+        },
+        {
+          "ex": "b",
+          "entrada protegida anterior do arquivo": "`via` `append`, `owner` `S1`",
+          "gravação nova": "anexo",
+          "esperado: `owner` da entrada nova": "`S1`"
+        },
+        {
+          "ex": "c",
+          "entrada protegida anterior do arquivo": "`via` `append`, sem `owner`",
+          "gravação nova": "anexo",
+          "esperado: `owner` da entrada nova": "ausente"
+        },
+        {
+          "ex": "d",
+          "entrada protegida anterior do arquivo": "`via` `append`, `owner` `\"xyz\"`",
+          "gravação nova": "anexo",
+          "esperado: `owner` da entrada nova": "ausente"
+        },
+        {
+          "ex": "e",
+          "entrada protegida anterior do arquivo": "`via` `append`, `owner` `42` (número)",
+          "gravação nova": "anexo",
+          "esperado: `owner` da entrada nova": "ausente"
+        },
+        {
+          "ex": "f",
+          "entrada protegida anterior do arquivo": "nenhuma",
+          "gravação nova": "anexo",
+          "esperado: `owner` da entrada nova": "ausente"
+        },
+        {
+          "ex": "g",
+          "entrada protegida anterior do arquivo": "`via` `history`",
+          "gravação nova": "anexo",
+          "esperado: `owner` da entrada nova": "ausente"
+        },
+        {
+          "ex": "h",
+          "entrada protegida anterior do arquivo": "`via` `lock`",
+          "gravação nova": "anexo",
+          "esperado: `owner` da entrada nova": "ausente"
+        },
+        {
+          "ex": "i",
+          "entrada protegida anterior do arquivo": "`via` `append`, `owner` `S1`; o disco não mudou desde ela",
+          "gravação nova": "o mesmo anexo de novo",
+          "esperado: `owner` da entrada nova": "`S1`, uma só entrada do arquivo"
+        },
+        {
+          "ex": "j",
+          "entrada protegida anterior do arquivo": "`via` `append`, `owner` `S1`",
+          "gravação nova": "edição do `test-owner`",
+          "esperado: `owner` da entrada nova": "ausente (`via` `test-owner`)"
+        },
+        {
+          "ex": "k",
+          "entrada protegida anterior do arquivo": "`via` `append`, `owner` `S1`; o arquivo some do disco antes do hook",
+          "gravação nova": "anexo",
+          "esperado: `owner` da entrada nova": "nada gravado; a entrada anterior fica intacta"
+        }
+      ]
+    },
+    "AC-2": {
+      "columns": [
+        "sequência gravada",
+        "blob na árvore comparada",
+        "esperado"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "sequência gravada": "`dono(v1)` `anexo(v2)`",
+          "blob na árvore comparada": "`v2`",
+          "esperado": "justificado pelo destravamento"
+        },
+        {
+          "ex": "b",
+          "sequência gravada": "`dono(v1)` `anexo(v2)` `anexo(v3)`",
+          "blob na árvore comparada": "`v3`",
+          "esperado": "justificado pelo destravamento"
+        },
+        {
+          "ex": "c",
+          "sequência gravada": "`dono(v1)` `anexo(v2)` `dono(v3)`",
+          "blob na árvore comparada": "`v3`",
+          "esperado": "justificado pelo destravamento"
+        },
+        {
+          "ex": "d",
+          "sequência gravada": "`dono(v1)` `anexo(v2)` `dono(v3)` `anexo(v4)`",
+          "blob na árvore comparada": "`v4`",
+          "esperado": "justificado pelo destravamento"
+        },
+        {
+          "ex": "e",
+          "sequência gravada": "`dono(v1)`",
+          "blob na árvore comparada": "`v1`",
+          "esperado": "justificado pelo destravamento (como hoje)"
+        },
+        {
+          "ex": "f",
+          "sequência gravada": "`dono(v1)` `anexo(v2)`",
+          "blob na árvore comparada": "`v1`",
+          "esperado": "adulterado"
+        },
+        {
+          "ex": "g",
+          "sequência gravada": "`dono(v1)` `anexo(v2)`, depois edição não protegida para `v3`",
+          "blob na árvore comparada": "`v3`",
+          "esperado": "adulterado"
+        },
+        {
+          "ex": "h",
+          "sequência gravada": "`anexo(v2)` sem dono antes",
+          "blob na árvore comparada": "`v2`",
+          "esperado": "adulterado"
+        },
+        {
+          "ex": "i",
+          "sequência gravada": "`histórico(v1)` `anexo(v2)`",
+          "blob na árvore comparada": "`v2`",
+          "esperado": "adulterado"
+        },
+        {
+          "ex": "j",
+          "sequência gravada": "entrada `append` de `v2` sem `owner` (formato antigo)",
+          "blob na árvore comparada": "`v2`",
+          "esperado": "adulterado"
+        },
+        {
+          "ex": "k",
+          "sequência gravada": "entrada `append` de `v2` com `owner` `\"xyz\"`",
+          "blob na árvore comparada": "`v2`",
+          "esperado": "adulterado"
+        },
+        {
+          "ex": "l",
+          "sequência gravada": "entrada `append` de `v2` sem `owner`, depois `anexo(v3)`",
+          "blob na árvore comparada": "`v3`",
+          "esperado": "adulterado"
+        },
+        {
+          "ex": "m",
+          "sequência gravada": "arquivo X: `dono(v1)` `anexo(v2)`, blob `v2`; arquivo Y: `anexo(w2)` sem dono, blob `w2`",
+          "blob na árvore comparada": "—",
+          "esperado": "X justificado; Y adulterado"
+        },
+        {
+          "ex": "n",
+          "sequência gravada": "item sem `flow` (legado), `dono(v1)` `anexo(v2)`",
+          "blob na árvore comparada": "`v2`",
+          "esperado": "justificado pelo histórico, como hoje"
+        },
+        {
+          "ex": "o",
+          "sequência gravada": "`dono(v1)` `anexo(v2)` `dono(v3)`",
+          "blob na árvore comparada": "`v2`",
+          "esperado": "adulterado"
+        },
+        {
+          "ex": "p",
+          "sequência gravada": "`dono(v1)` `anexo(v2)`, depois `histórico(v2)`",
+          "blob na árvore comparada": "`v2`",
+          "esperado": "adulterado"
+        },
+        {
+          "ex": "q",
+          "sequência gravada": "entrada `append` de `v2` com `owner` de 40 hex que não é blob de nenhuma versão do arquivo",
+          "blob na árvore comparada": "`v2`",
+          "esperado": "justificado pelo destravamento (o gate confia no registro, Q-1)"
+        },
+        {
+          "ex": "r",
+          "sequência gravada": "entrada `append` de `v2` com `owner` de 40 hex em maiúsculas",
+          "blob na árvore comparada": "`v2`",
+          "esperado": "adulterado"
+        },
+        {
+          "ex": "s",
+          "sequência gravada": "entrada `append` de `v2` com `owner` de 64 hex",
+          "blob na árvore comparada": "`v2`",
+          "esperado": "adulterado"
+        },
+        {
+          "ex": "t",
+          "sequência gravada": "`dono(v1)` `anexo(v2)`, arquivo ausente na árvore comparada",
+          "blob na árvore comparada": "ausente",
+          "esperado": "adulterado, sem exceção"
+        }
+      ]
+    },
+    "AC-3": {
+      "columns": [
+        "último candidato no disparo",
+        "`last_assistant_message`",
+        "chega depois",
+        "esperado: `novas`",
+        "esperado: tempo até gravar"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "último candidato no disparo": "`válido 2`",
+          "`last_assistant_message`": "`válido 5`",
+          "chega depois": "nada",
+          "esperado: `novas`": "`2`",
+          "esperado: tempo até gravar": "< 3 s"
+        },
+        {
+          "ex": "b",
+          "último candidato no disparo": "`parcial`",
+          "`last_assistant_message`": "`válido 1`",
+          "chega depois": "nada",
+          "esperado: `novas`": "`1`",
+          "esperado: tempo até gravar": "< 3 s"
+        },
+        {
+          "ex": "c",
+          "último candidato no disparo": "nenhum",
+          "`last_assistant_message`": "`válido 0`",
+          "chega depois": "nada",
+          "esperado: `novas`": "`0`",
+          "esperado: tempo até gravar": "< 3 s"
+        },
+        {
+          "ex": "d",
+          "último candidato no disparo": "`parcial`",
+          "`last_assistant_message`": "`\"\"`",
+          "chega depois": "hand-back `válido 3` em `+500 ms`",
+          "esperado: `novas`": "`3`",
+          "esperado: tempo até gravar": "≥ 0,5 s e < 3 s"
+        },
+        {
+          "ex": "e",
+          "último candidato no disparo": "nenhum",
+          "`last_assistant_message`": "ausente",
+          "chega depois": "texto `válido 0` em `+800 ms`",
+          "esperado: `novas`": "`0`",
+          "esperado: tempo até gravar": "≥ 0,8 s e < 3 s"
+        },
+        {
+          "ex": "f",
+          "último candidato no disparo": "`parcial`",
+          "`last_assistant_message`": "`\"\"`",
+          "chega depois": "texto `parcial` em `+500 ms`, hand-back `válido 4` em `+1500 ms`",
+          "esperado: `novas`": "`4`",
+          "esperado: tempo até gravar": "≥ 1,5 s e < 3 s"
+        },
+        {
+          "ex": "g",
+          "último candidato no disparo": "`parcial`",
+          "`last_assistant_message`": "`\"\"`",
+          "chega depois": "nada",
+          "esperado: `novas`": "`null`",
+          "esperado: tempo até gravar": "≥ 3 s"
+        },
+        {
+          "ex": "h",
+          "último candidato no disparo": "`parcial`",
+          "`last_assistant_message`": "`\"Feito.\"`",
+          "chega depois": "nada",
+          "esperado: `novas`": "`null`",
+          "esperado: tempo até gravar": "≥ 3 s"
+        },
+        {
+          "ex": "i",
+          "último candidato no disparo": "relatório de `CHECKLIST:` de outra checklist com `NOVAS: 0`",
+          "`last_assistant_message`": "`\"\"`",
+          "chega depois": "nada",
+          "esperado: `novas`": "`null`",
+          "esperado: tempo até gravar": "≥ 3 s"
+        },
+        {
+          "ex": "j",
+          "último candidato no disparo": "`parcial`",
+          "`last_assistant_message`": "`\"\"`",
+          "chega depois": "hand-back `válido 2` em `+3500 ms`",
+          "esperado: `novas`": "`null`",
+          "esperado: tempo até gravar": "≥ 3 s"
+        },
+        {
+          "ex": "k",
+          "último candidato no disparo": "relatório com `MODEL:` e `CHECKLIST:` certos e `NOVAS: muitas`",
+          "`last_assistant_message`": "`válido 1`",
+          "chega depois": "nada",
+          "esperado: `novas`": "`1`",
+          "esperado: tempo até gravar": "< 3 s"
+        },
+        {
+          "ex": "l",
+          "último candidato no disparo": "`parcial`",
+          "`last_assistant_message`": "relatório de `CHECKLIST:` de outra checklist com `NOVAS: 0`",
+          "chega depois": "nada",
+          "esperado: `novas`": "`null`",
+          "esperado: tempo até gravar": "≥ 3 s"
+        },
+        {
+          "ex": "m",
+          "último candidato no disparo": "`parcial`",
+          "`last_assistant_message`": "`42` (número)",
+          "chega depois": "nada",
+          "esperado: `novas`": "`null`",
+          "esperado: tempo até gravar": "≥ 3 s"
+        },
+        {
+          "ex": "n",
+          "último candidato no disparo": "`válido 2`",
+          "`last_assistant_message`": "ausente",
+          "chega depois": "nada",
+          "esperado: `novas`": "`2`",
+          "esperado: tempo até gravar": "< 3 s"
+        },
+        {
+          "ex": "o",
+          "último candidato no disparo": "`parcial`",
+          "`last_assistant_message`": "`\"\"`",
+          "chega depois": "o transcript é apagado em `+300 ms`",
+          "esperado: `novas`": "`null`",
+          "esperado: tempo até gravar": "≥ 3 s"
+        },
+        {
+          "ex": "p",
+          "último candidato no disparo": "`parcial`",
+          "`last_assistant_message`": "`\"\"`",
+          "chega depois": "metade de uma linha JSON de hand-back `válido 1` em `+300 ms`, o resto em `+900 ms`",
+          "esperado: `novas`": "`1`",
+          "esperado: tempo até gravar": "≥ 0,9 s e < 3 s"
+        },
+        {
+          "ex": "q",
+          "último candidato no disparo": "`válido 2` e depois `parcial`",
+          "`last_assistant_message`": "`\"Feito.\"`",
+          "chega depois": "nada",
+          "esperado: `novas`": "`null`",
+          "esperado: tempo até gravar": "≥ 3 s"
+        }
+      ]
+    },
+    "AC-4": {
+      "columns": [
+        "runs antes, em ordem",
+        "disparo",
+        "esperado: runs depois, em ordem"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "runs antes, em ordem": "nenhum",
+          "disparo": "`A` escopo `2`",
+          "esperado: runs depois, em ordem": "`A`:escopo `2`"
+        },
+        {
+          "ex": "b",
+          "runs antes, em ordem": "`A`:escopo `null`, `B`:bordas `0`",
+          "disparo": "`A` escopo `1`",
+          "esperado: runs depois, em ordem": "`A`:escopo `1`, `B`:bordas `0`"
+        },
+        {
+          "ex": "c",
+          "runs antes, em ordem": "`A`:escopo `2`",
+          "disparo": "`A` escopo `null`",
+          "esperado: runs depois, em ordem": "`A`:escopo `2`"
+        },
+        {
+          "ex": "d",
+          "runs antes, em ordem": "`A`:escopo `2`",
+          "disparo": "`A` escopo `0`",
+          "esperado: runs depois, em ordem": "`A`:escopo `0`"
+        },
+        {
+          "ex": "e",
+          "runs antes, em ordem": "`A`:escopo `null`",
+          "disparo": "`A` escopo `null`",
+          "esperado: runs depois, em ordem": "`A`:escopo `null` (um só run)"
+        },
+        {
+          "ex": "f",
+          "runs antes, em ordem": "`A`:escopo `2`",
+          "disparo": "sem `agent_id`, escopo `1`",
+          "esperado: runs depois, em ordem": "`A`:escopo `2`, (sem agent):escopo `1`"
+        },
+        {
+          "ex": "g",
+          "runs antes, em ordem": "`B`:escopo `0`",
+          "disparo": "`A` escopo `1`",
+          "esperado: runs depois, em ordem": "`B`:escopo `0`, `A`:escopo `1`"
+        },
+        {
+          "ex": "h",
+          "runs antes, em ordem": "(sem agent):escopo `0`",
+          "disparo": "`agent_id` `\"\"`, escopo `1`",
+          "esperado: runs depois, em ordem": "(sem agent):escopo `0`, (sem agent):escopo `1`"
+        },
+        {
+          "ex": "i",
+          "runs antes, em ordem": "`A`:escopo `2` de outro `startToken`",
+          "disparo": "`A` escopo `0`",
+          "esperado: runs depois, em ordem": "`A`:escopo `0` (arquivo refeito, como hoje)"
+        },
+        {
+          "ex": "j",
+          "runs antes, em ordem": "`A`:escopo `1`, `B`:bordas `0`, `C`:tenancy `0` (passada fechada)",
+          "disparo": "`A` escopo `0`",
+          "esperado: runs depois, em ordem": "`A`:escopo `0`, `B`:bordas `0`, `C`:tenancy `0`"
+        },
+        {
+          "ex": "k",
+          "runs antes, em ordem": "(sem agent):escopo `0`",
+          "disparo": "`agent_id` `\"  \"`, escopo `1`",
+          "esperado: runs depois, em ordem": "(sem agent):escopo `0`, (sem agent):escopo `1`"
+        },
+        {
+          "ex": "l",
+          "runs antes, em ordem": "(sem agent):escopo `0`",
+          "disparo": "`agent_id` `7` (número), escopo `1`",
+          "esperado: runs depois, em ordem": "(sem agent):escopo `0`, (sem agent):escopo `1`"
+        }
+      ]
+    },
+    "AC-5": {
+      "columns": [
+        "runs, em ordem",
+        "esperado: `passes`",
+        "esperado: `dry`",
+        "esperado: `late`",
+        "esperado: `invalid`"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "runs, em ordem": "`escopo:1 escopo:null bordas:0 tenancy:0`",
+          "esperado: `passes`": "`1`",
+          "esperado: `dry`": "`false`",
+          "esperado: `late`": "`0`",
+          "esperado: `invalid`": "`0`"
+        },
+        {
+          "ex": "b",
+          "runs, em ordem": "`escopo:0 escopo:null bordas:0 tenancy:0`",
+          "esperado: `passes`": "`1`",
+          "esperado: `dry`": "`true`",
+          "esperado: `late`": "`0`",
+          "esperado: `invalid`": "`0`"
+        },
+        {
+          "ex": "c",
+          "runs, em ordem": "`escopo:0 escopo:null* bordas:0 tenancy:0`",
+          "esperado: `passes`": "`1`",
+          "esperado: `dry`": "`true`",
+          "esperado: `late`": "`0`",
+          "esperado: `invalid`": "`0`"
+        },
+        {
+          "ex": "d",
+          "runs, em ordem": "`escopo:null escopo:0 bordas:0 tenancy:0`",
+          "esperado: `passes`": "`1`",
+          "esperado: `dry`": "`true`",
+          "esperado: `late`": "`0`",
+          "esperado: `invalid`": "`0`"
+        },
+        {
+          "ex": "e",
+          "runs, em ordem": "`escopo:0 escopo:2 bordas:0 tenancy:0`",
+          "esperado: `passes`": "`1`",
+          "esperado: `dry`": "`false`",
+          "esperado: `late`": "`0`",
+          "esperado: `invalid`": "`0`"
+        },
+        {
+          "ex": "f",
+          "runs, em ordem": "`escopo:null escopo:null bordas:0 tenancy:0`",
+          "esperado: `passes`": "`0`",
+          "esperado: `dry`": "`false`",
+          "esperado: `late`": "`0`",
+          "esperado: `invalid`": "`1`"
+        },
+        {
+          "ex": "g",
+          "runs, em ordem": "`escopo:0 bordas:0 tenancy:0` · `escopo:null bordas:0 tenancy:0`",
+          "esperado: `passes`": "`1`",
+          "esperado: `dry`": "`true`",
+          "esperado: `late`": "`0`",
+          "esperado: `invalid`": "`1`"
+        },
+        {
+          "ex": "h",
+          "runs, em ordem": "`escopo:0 escopo:null escopo:null bordas:0 tenancy:0`",
+          "esperado: `passes`": "`1`",
+          "esperado: `dry`": "`true`",
+          "esperado: `late`": "`0`",
+          "esperado: `invalid`": "`0`"
+        },
+        {
+          "ex": "i",
+          "runs, em ordem": "`escopo:2 escopo:null escopo:0 bordas:0 tenancy:0`",
+          "esperado: `passes`": "`1`",
+          "esperado: `dry`": "`true`",
+          "esperado: `late`": "`0`",
+          "esperado: `invalid`": "`0`"
+        },
+        {
+          "ex": "j",
+          "runs, em ordem": "`escopo:0* escopo:null bordas:0 tenancy:0`",
+          "esperado: `passes`": "`0`",
+          "esperado: `dry`": "`false`",
+          "esperado: `late`": "`1`",
+          "esperado: `invalid`": "`0`"
+        }
+      ]
+    }
+  }
+}

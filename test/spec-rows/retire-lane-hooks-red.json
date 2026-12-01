@@ -1,0 +1,141 @@
+{
+  "slug": "retire-lane-hooks-red",
+  "fingerprint": "cf2e0913d19edf2827ca56c45fbbd647955b4a994d5ec79c7029d771b1e95566",
+  "acs": {
+    "AC-1": {
+      "columns": [
+        "sinal recebido na fase `outside`",
+        "esperado: código de saída",
+        "esperado: fonte"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "sinal recebido na fase `outside`": "`SIGINT`",
+          "esperado: código de saída": "130",
+          "esperado: fonte": "byte a byte igual, diário removido"
+        },
+        {
+          "ex": "b",
+          "sinal recebido na fase `outside`": "`SIGTERM`",
+          "esperado: código de saída": "143",
+          "esperado: fonte": "byte a byte igual, diário removido"
+        },
+        {
+          "ex": "c",
+          "sinal recebido na fase `outside`": "`SIGHUP`",
+          "esperado: código de saída": "129",
+          "esperado: fonte": "byte a byte igual, diário removido"
+        },
+        {
+          "ex": "d",
+          "sinal recebido na fase `outside`": "`SIGINT` e logo depois `SIGTERM`",
+          "esperado: código de saída": "130",
+          "esperado: fonte": "byte a byte igual, diário removido"
+        },
+        {
+          "ex": "e",
+          "sinal recebido na fase `outside`": "nenhum (scan de `hooks-sem-process-exit` sobre `retire.mjs`)",
+          "esperado: código de saída": "—",
+          "esperado: fonte": "nenhuma chamada `process.exit` em código"
+        }
+      ]
+    },
+    "AC-2": {
+      "columns": [
+        "entrada",
+        "esperado"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "entrada": "`canonicalTarget(\"server/src/agenda\")`",
+          "esperado": "alvo `server/src/agenda`"
+        },
+        {
+          "ex": "b",
+          "entrada": "`canonicalTarget(\"./frontend/src/\")`",
+          "esperado": "alvo `frontend/src`"
+        },
+        {
+          "ex": "c",
+          "entrada": "`canonicalTarget(\"landing/src\")`",
+          "esperado": "erro `alvo fora de server/src, socket/src ou frontend/src`"
+        },
+        {
+          "ex": "d",
+          "entrada": "`canonicalTarget(\"packages/contracts/src\")`",
+          "esperado": "erro `alvo fora de server/src, socket/src ou frontend/src`"
+        },
+        {
+          "ex": "e",
+          "entrada": "`canonicalTarget(\"gateway-go/cmd\")`",
+          "esperado": "erro `alvo fora de server/src, socket/src ou frontend/src`"
+        },
+        {
+          "ex": "f",
+          "entrada": "`canonicalTarget(\"server/srcx\")`",
+          "esperado": "erro `alvo fora de server/src, socket/src ou frontend/src`"
+        },
+        {
+          "ex": "g",
+          "entrada": "`canonicalTarget(\"socket\")`",
+          "esperado": "erro `alvo fora de server/src, socket/src ou frontend/src`"
+        },
+        {
+          "ex": "h",
+          "entrada": "`canonicalTarget(\"server/src/../../landing/src\")`",
+          "esperado": "erro `alvo inválido: ..`"
+        },
+        {
+          "ex": "i",
+          "entrada": "`parseScope`: linha de lote `L-1` com pacote `landing`",
+          "esperado": "problema `L-1: pacote inválido: landing`"
+        },
+        {
+          "ex": "j",
+          "entrada": "`parseScope`: linha de lote `L-1` com pacote `socket` e assunto `socket/src/x.ts`",
+          "esperado": "aceita, sem problema"
+        },
+        {
+          "ex": "k",
+          "entrada": "`parseScope`: linha de lote `L-1` com pacote `server` e assunto `socket/src/x.ts`",
+          "esperado": "problema `L-1: assunto fora do pacote`"
+        },
+        {
+          "ex": "l",
+          "entrada": "`targetTestFiles(root, \"server/src\")` num repo com testes em `server/src`, `landing/src` e `packages/contracts/src`",
+          "esperado": "só os de `server/src`, caminhos relativos, ordem de bytes"
+        }
+      ]
+    },
+    "AC-3": {
+      "columns": [
+        "prefixo da linha da base (`gate.md`)",
+        "esperado"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "prefixo da linha da base (`gate.md`)": "`` `heavy-slot.mjs run --`), the preflight judge, a refuter — launches it in the background and then polls ``",
+          "esperado": "em `LATER`, 1 linha da base, em nenhuma fatia"
+        },
+        {
+          "ex": "b",
+          "prefixo da linha da base (`gate.md`)": "`until the process exits, never ending its turn while the step still runs: a subagent is not woken by`",
+          "esperado": "em `LATER`, 1 linha da base, em nenhuma fatia"
+        },
+        {
+          "ex": "c",
+          "prefixo da linha da base (`gate.md`)": "as demais entradas de `LATER`",
+          "esperado": "inalteradas, cada uma ainda com 1 linha da base"
+        },
+        {
+          "ex": "d",
+          "prefixo da linha da base (`gate.md`)": "R-1 de `token-diet-slices`",
+          "esperado": "nenhuma linha perdida"
+        }
+      ]
+    }
+  }
+}

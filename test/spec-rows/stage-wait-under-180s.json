@@ -1,0 +1,517 @@
+{
+  "slug": "stage-wait-under-180s",
+  "fingerprint": "71a0f7bf4a4c9d2429d28c126e96772844c8763737318e94926a41d5e83ae7fa",
+  "acs": {
+    "AC-1": {
+      "columns": [
+        "comando",
+        "argumentos",
+        "a execução ou o worker",
+        "esperado: exit",
+        "esperado: volta em"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "comando": "`wait --tag t`",
+          "argumentos": "nenhum",
+          "a execução ou o worker": "nunca termina",
+          "esperado: exit": "124",
+          "esperado: volta em": "170 s"
+        },
+        {
+          "ex": "b",
+          "comando": "`wait --tag t`",
+          "argumentos": "`--max 900`",
+          "a execução ou o worker": "nunca termina",
+          "esperado: exit": "124",
+          "esperado: volta em": "175 s"
+        },
+        {
+          "ex": "c",
+          "comando": "`wait --tag t`",
+          "argumentos": "`--max 30`",
+          "a execução ou o worker": "nunca termina",
+          "esperado: exit": "124",
+          "esperado: volta em": "30 s"
+        },
+        {
+          "ex": "d",
+          "comando": "`wait-agent f`",
+          "argumentos": "nenhum",
+          "a execução ou o worker": "nunca termina",
+          "esperado: exit": "124",
+          "esperado: volta em": "170 s"
+        },
+        {
+          "ex": "e",
+          "comando": "`wait-agent f`",
+          "argumentos": "`--max 900`",
+          "a execução ou o worker": "nunca termina",
+          "esperado: exit": "124",
+          "esperado: volta em": "175 s"
+        },
+        {
+          "ex": "f",
+          "comando": "`wait-agent f`",
+          "argumentos": "`--max 0`",
+          "a execução ou o worker": "não importa",
+          "esperado: exit": "2",
+          "esperado: volta em": "na hora"
+        },
+        {
+          "ex": "g",
+          "comando": "`wait --tag t`",
+          "argumentos": "`--max 0`",
+          "a execução ou o worker": "não importa",
+          "esperado: exit": "2",
+          "esperado: volta em": "na hora"
+        },
+        {
+          "ex": "h",
+          "comando": "`wait-agent f`",
+          "argumentos": "`--max 176`",
+          "a execução ou o worker": "nunca termina",
+          "esperado: exit": "124",
+          "esperado: volta em": "175 s"
+        }
+      ]
+    },
+    "AC-2": {
+      "columns": [
+        "quem",
+        "timeout",
+        "run_in_background",
+        "esperado"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "quem": "subagente",
+          "timeout": "178001",
+          "run_in_background": "ausente",
+          "esperado": "nega; a mensagem cita `178000`, `wait-agent` e `run_in_background`"
+        },
+        {
+          "ex": "b",
+          "quem": "subagente",
+          "timeout": "178000",
+          "run_in_background": "ausente",
+          "esperado": "permite"
+        },
+        {
+          "ex": "c",
+          "quem": "subagente",
+          "timeout": "290000",
+          "run_in_background": "ausente",
+          "esperado": "nega"
+        },
+        {
+          "ex": "d",
+          "quem": "subagente",
+          "timeout": "ausente",
+          "run_in_background": "ausente",
+          "esperado": "permite"
+        },
+        {
+          "ex": "e",
+          "quem": "subagente",
+          "timeout": "600000",
+          "run_in_background": "`true`",
+          "esperado": "permite"
+        },
+        {
+          "ex": "f",
+          "quem": "principal, sem `agent_id`",
+          "timeout": "600000",
+          "run_in_background": "ausente",
+          "esperado": "permite"
+        },
+        {
+          "ex": "g",
+          "quem": "subagente",
+          "timeout": "`\"600000\"` em texto",
+          "run_in_background": "ausente",
+          "esperado": "permite"
+        },
+        {
+          "ex": "h",
+          "quem": "subagente",
+          "timeout": "178000.5",
+          "run_in_background": "ausente",
+          "esperado": "nega"
+        },
+        {
+          "ex": "i",
+          "quem": "subagente",
+          "timeout": "0",
+          "run_in_background": "ausente",
+          "esperado": "permite"
+        }
+      ]
+    },
+    "AC-3": {
+      "columns": [
+        "arquivo",
+        "esperado"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "arquivo": "todo `.claude/agents/*.md` que cita `test-output.mjs wait`",
+          "esperado": "contém `timeout: 178000`"
+        },
+        {
+          "ex": "b",
+          "arquivo": "todo `.claude/agents/*.md`",
+          "esperado": "sem `290000`, sem `270 s`, sem `280 s`"
+        },
+        {
+          "ex": "c",
+          "arquivo": "`.claude/agents/e2e-lane.md`",
+          "esperado": "contém `timeout: 178000`"
+        },
+        {
+          "ex": "d",
+          "arquivo": "`.claude/agents/pipeline-stage.md`",
+          "esperado": "sem `not woken`"
+        },
+        {
+          "ex": "e",
+          "arquivo": "`docs/knowledge/pipeline.md`",
+          "esperado": "contém `178000`; sem `290000`; sem `dá 124 para sempre`"
+        }
+      ]
+    },
+    "AC-4": {
+      "columns": [
+        "chamadas do tipo `main` no período",
+        "esperado: custo",
+        "esperado: calls"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "chamadas do tipo `main` no período": "1 Opus 5.5 com 1000000 de saída + 1 `<synthetic>` com tudo zero",
+          "esperado: custo": "`20,00`",
+          "esperado: calls": "1"
+        },
+        {
+          "ex": "b",
+          "chamadas do tipo `main` no período": "1 `<synthetic>` com tudo zero, só",
+          "esperado: custo": "sem linha `main`",
+          "esperado: calls": "sem linha `main`"
+        },
+        {
+          "ex": "c",
+          "chamadas do tipo `main` no período": "1 Opus 5.5 com 1000000 de saída + 1 modelo sem preço com 1 de saída",
+          "esperado: custo": "`?`",
+          "esperado: calls": "2"
+        },
+        {
+          "ex": "d",
+          "chamadas do tipo `main` no período": "1 modelo sem preço com tudo zero + 1 Opus 5.5 com 1000000 de saída",
+          "esperado: custo": "`20,00`",
+          "esperado: calls": "1"
+        },
+        {
+          "ex": "e",
+          "chamadas do tipo `main` no período": "1 `<synthetic>` com 1 de saída",
+          "esperado: custo": "`?`",
+          "esperado: calls": "1"
+        },
+        {
+          "ex": "f",
+          "chamadas do tipo `main` no período": "1 modelo sem preço só com leitura de cache",
+          "esperado: custo": "`?`",
+          "esperado: calls": "1"
+        },
+        {
+          "ex": "g",
+          "chamadas do tipo `main` no período": "1 Opus 5.5 com tudo zero + 1 Opus 5.5 com 1000000 de saída",
+          "esperado: custo": "`20,00`",
+          "esperado: calls": "1"
+        }
+      ]
+    },
+    "AC-5": {
+      "columns": [
+        "fim do transcript",
+        "`finished` no `.meta.json`",
+        "arquivo sem mudar há",
+        "esperado: exit",
+        "esperado: saída"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "fim do transcript": "`user` com bloco de texto `[Request interrupted by user]`",
+          "`finished` no `.meta.json`": "ausente",
+          "arquivo sem mudar há": "0 s",
+          "esperado: exit": "3",
+          "esperado: saída": "motivo `interrompido`"
+        },
+        {
+          "ex": "b",
+          "fim do transcript": "`user` com bloco de texto `[Request interrupted by user for tool use]`",
+          "`finished` no `.meta.json`": "`true`",
+          "arquivo sem mudar há": "0 s",
+          "esperado: exit": "3",
+          "esperado: saída": "motivo `interrompido`"
+        },
+        {
+          "ex": "c",
+          "fim do transcript": "`assistant` de modelo `<synthetic>`, `stop_sequence`, texto `E`",
+          "`finished` no `.meta.json`": "ausente",
+          "arquivo sem mudar há": "0 s",
+          "esperado: exit": "3",
+          "esperado: saída": "motivo `erro da API`, sem `E`"
+        },
+        {
+          "ex": "d",
+          "fim do transcript": "`SubagentHandback` `R`, depois `assistant` `<synthetic>`",
+          "`finished` no `.meta.json`": "`true`",
+          "arquivo sem mudar há": "0 s",
+          "esperado: exit": "0",
+          "esperado: saída": "`R`"
+        },
+        {
+          "ex": "e",
+          "fim do transcript": "`SubagentHandback` `R`, depois `[Request interrupted by user]`",
+          "`finished` no `.meta.json`": "`true`",
+          "arquivo sem mudar há": "0 s",
+          "esperado: exit": "0",
+          "esperado: saída": "`R`"
+        },
+        {
+          "ex": "f",
+          "fim do transcript": "`user` com `tool_result`, sem `toolEndsTurn`",
+          "`finished` no `.meta.json`": "`true`",
+          "arquivo sem mudar há": "601 s",
+          "esperado: exit": "3",
+          "esperado: saída": "motivo `sem fim no transcript`"
+        },
+        {
+          "ex": "g",
+          "fim do transcript": "`assistant` com `stop_reason` `tool_use`",
+          "`finished` no `.meta.json`": "`true`",
+          "arquivo sem mudar há": "601 s",
+          "esperado: exit": "3",
+          "esperado: saída": "motivo `sem fim no transcript`"
+        },
+        {
+          "ex": "h",
+          "fim do transcript": "`user` com `tool_result`, sem `toolEndsTurn`",
+          "`finished` no `.meta.json`": "`true`",
+          "arquivo sem mudar há": "590 s",
+          "esperado: exit": "124",
+          "esperado: saída": "`worker ainda rodando`"
+        },
+        {
+          "ex": "i",
+          "fim do transcript": "`user` com `tool_result`, sem `toolEndsTurn`",
+          "`finished` no `.meta.json`": "ausente",
+          "arquivo sem mudar há": "7200 s",
+          "esperado: exit": "124",
+          "esperado: saída": "`worker ainda rodando`"
+        },
+        {
+          "ex": "j",
+          "fim do transcript": "`user` com `tool_result`, sem `toolEndsTurn`",
+          "`finished` no `.meta.json`": "arquivo `.meta.json` não existe",
+          "arquivo sem mudar há": "7200 s",
+          "esperado: exit": "124",
+          "esperado: saída": "`worker ainda rodando`"
+        },
+        {
+          "ex": "k",
+          "fim do transcript": "`user` com `tool_result`, sem `toolEndsTurn`",
+          "`finished` no `.meta.json`": "`.meta.json` com JSON inválido",
+          "arquivo sem mudar há": "7200 s",
+          "esperado: exit": "124",
+          "esperado: saída": "`worker ainda rodando`"
+        },
+        {
+          "ex": "l",
+          "fim do transcript": "`user` com `tool_result`, sem `toolEndsTurn`",
+          "`finished` no `.meta.json`": "texto `\"true\"`",
+          "arquivo sem mudar há": "7200 s",
+          "esperado: exit": "124",
+          "esperado: saída": "`worker ainda rodando`"
+        },
+        {
+          "ex": "m",
+          "fim do transcript": "`user` com `tool_result` cujo conteúdo cita `[Request interrupted by user]`",
+          "`finished` no `.meta.json`": "ausente",
+          "arquivo sem mudar há": "0 s",
+          "esperado: exit": "124",
+          "esperado: saída": "`worker ainda rodando`"
+        },
+        {
+          "ex": "n",
+          "fim do transcript": "`assistant` de modelo real, `stop_sequence`, texto `R`",
+          "`finished` no `.meta.json`": "`true`",
+          "arquivo sem mudar há": "3 s",
+          "esperado: exit": "0",
+          "esperado: saída": "`R`"
+        },
+        {
+          "ex": "o",
+          "fim do transcript": "`user` com `tool_result`, sem `toolEndsTurn`",
+          "`finished` no `.meta.json`": "`true`",
+          "arquivo sem mudar há": "600 s",
+          "esperado: exit": "3",
+          "esperado: saída": "motivo `sem fim no transcript`"
+        },
+        {
+          "ex": "p",
+          "fim do transcript": "`[Request interrupted by user]`, depois `assistant` com `stop_reason` `tool_use`",
+          "`finished` no `.meta.json`": "`true`",
+          "arquivo sem mudar há": "0 s",
+          "esperado: exit": "124",
+          "esperado: saída": "`worker ainda rodando`"
+        },
+        {
+          "ex": "q",
+          "fim do transcript": "`user` com bloco de texto que cita `[Request interrupted by user]` no meio de outra frase",
+          "`finished` no `.meta.json`": "ausente",
+          "arquivo sem mudar há": "0 s",
+          "esperado: exit": "124",
+          "esperado: saída": "`worker ainda rodando`"
+        },
+        {
+          "ex": "r",
+          "fim do transcript": "`assistant` de modelo `<synthetic>`, `end_turn`, texto `E`",
+          "`finished` no `.meta.json`": "ausente",
+          "arquivo sem mudar há": "3 s",
+          "esperado: exit": "3",
+          "esperado: saída": "motivo `erro da API`, sem `E`"
+        },
+        {
+          "ex": "s",
+          "fim do transcript": "arquivo vazio",
+          "`finished` no `.meta.json`": "`true`",
+          "arquivo sem mudar há": "601 s",
+          "esperado: exit": "3",
+          "esperado: saída": "motivo `sem fim no transcript`"
+        }
+      ]
+    },
+    "AC-6": {
+      "columns": [
+        "antes do `end_turn` com texto `D`",
+        "esperado: exit",
+        "esperado: saída"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "antes do `end_turn` com texto `D`": "Bash com `run_in_background: true`, resultado `Command running in background with ID: X`, sem aviso",
+          "esperado: exit": "124",
+          "esperado: saída": "`worker ainda rodando`"
+        },
+        {
+          "ex": "b",
+          "antes do `end_turn` com texto `D`": "Bash, resultado `Command was moved to the background (ID: X) after running for 180s`, sem aviso",
+          "esperado: exit": "124",
+          "esperado: saída": "`worker ainda rodando`"
+        },
+        {
+          "ex": "c",
+          "antes do `end_turn` com texto `D`": "`Agent`, resultado `Async agent launched successfully` com `agentId: X`, sem aviso",
+          "esperado: exit": "124",
+          "esperado: saída": "`worker ainda rodando`"
+        },
+        {
+          "ex": "d",
+          "antes do `end_turn` com texto `D`": "a tarefa `X` e depois `origin.kind: task-notification` com `<task-id>X</task-id>`",
+          "esperado: exit": "0",
+          "esperado: saída": "`D`"
+        },
+        {
+          "ex": "e",
+          "antes do `end_turn` com texto `D`": "tarefas `X` e `Y`, aviso só de `X`",
+          "esperado: exit": "124",
+          "esperado: saída": "`worker ainda rodando`"
+        },
+        {
+          "ex": "f",
+          "antes do `end_turn` com texto `D`": "tarefa `X`, aviso só de `Z`",
+          "esperado: exit": "124",
+          "esperado: saída": "`worker ainda rodando`"
+        },
+        {
+          "ex": "g",
+          "antes do `end_turn` com texto `D`": "nenhuma tarefa",
+          "esperado: exit": "0",
+          "esperado: saída": "`D`"
+        },
+        {
+          "ex": "h",
+          "antes do `end_turn` com texto `D`": "tarefa `X` sem aviso, com `SubagentHandback` `R` antes",
+          "esperado: exit": "0",
+          "esperado: saída": "`R`"
+        },
+        {
+          "ex": "i",
+          "antes do `end_turn` com texto `D`": "`Read` cujo resultado cita `Command running in background with ID: X`",
+          "esperado: exit": "0",
+          "esperado: saída": "`D`"
+        },
+        {
+          "ex": "j",
+          "antes do `end_turn` com texto `D`": "Bash em primeiro plano cuja saída cita no meio `Command was moved to the background (ID: X)`",
+          "esperado: exit": "0",
+          "esperado: saída": "`D`"
+        },
+        {
+          "ex": "k",
+          "antes do `end_turn` com texto `D`": "tarefa `X1`, aviso só de `X`",
+          "esperado: exit": "124",
+          "esperado: saída": "`worker ainda rodando`"
+        },
+        {
+          "ex": "l",
+          "antes do `end_turn` com texto `D`": "nenhuma tarefa, `SubagentHandback` com mensagem vazia antes",
+          "esperado: exit": "0",
+          "esperado: saída": "`D`"
+        },
+        {
+          "ex": "m",
+          "antes do `end_turn` com texto `D`": "`Agent`, resultado `Async agent launched successfully` sem `agentId:`",
+          "esperado: exit": "0",
+          "esperado: saída": "`D`"
+        },
+        {
+          "ex": "n",
+          "antes do `end_turn` com texto `D`": "Bash com `run_in_background: true` que falhou, resultado sem o texto de lançamento",
+          "esperado: exit": "0",
+          "esperado: saída": "`D`"
+        }
+      ]
+    },
+    "AC-7": {
+      "columns": [
+        "arquivo",
+        "esperado"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "arquivo": "`.claude/agents/pipeline-stage.md`",
+          "esperado": "cita `exit 3`, `wf.mjs bail` e relançar uma vez"
+        },
+        {
+          "ex": "b",
+          "arquivo": "`.claude/agents/pipeline-stage.md`",
+          "esperado": "mantém que ociosidade sozinha nunca justifica bail (`idle alone`)"
+        },
+        {
+          "ex": "c",
+          "arquivo": "`docs/knowledge/pipeline.md`",
+          "esperado": "cita o exit 3 de `wait-agent`"
+        }
+      ]
+    }
+  }
+}

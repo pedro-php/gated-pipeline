@@ -1,0 +1,26 @@
+{
+  "session_id": "SESSION",
+  "transcript_path": "/tmp/capture/session.jsonl",
+  "cwd": "/tmp/capture/work",
+  "prompt_id": "e18848a2-c8a4-486f-b757-219d8b108aa9",
+  "permission_mode": "default",
+  "agent_id": "adef2dc3bc69c893a",
+  "agent_type": "spec-questioner",
+  "effort": {
+    "level": "medium"
+  },
+  "hook_event_name": "SubagentStop",
+  "stop_hook_active": false,
+  "agent_transcript_path": "subagent-stop-spec-questioner.transcript.jsonl",
+  "last_assistant_message": "MODEL: claude-haiku-5-5\nCHECKLIST: interview-scope\nNOVAS: 0",
+  "background_tasks": [
+    {
+      "id": "adef2dc3bc69c893a",
+      "type": "subagent",
+      "status": "running",
+      "description": "Question spec for demo-item",
+      "agent_type": "spec-questioner"
+    }
+  ],
+  "session_crons": []
+}

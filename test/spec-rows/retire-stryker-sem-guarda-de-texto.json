@@ -1,0 +1,194 @@
+{
+  "slug": "retire-stryker-sem-guarda-de-texto",
+  "fingerprint": "dc64096c37982ab6ca1ecbfb6a2a0e82f5442a71e0a3c1fc07d9a78638a5244d",
+  "acs": {
+    "AC-1": {
+      "columns": [
+        "testes do assunto",
+        "esperado: testes no Stryker",
+        "esperado: saída"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "testes do assunto": "`n.spec.ts`, `g.spec.ts`",
+          "esperado: testes no Stryker": "`n.spec.ts`",
+          "esperado: saída": "lote listado, `excludedTests` = [`g.spec.ts`], exit 0"
+        },
+        {
+          "ex": "b",
+          "testes do assunto": "`n.spec.ts`",
+          "esperado: testes no Stryker": "`n.spec.ts`",
+          "esperado: saída": "lote listado, `excludedTests` = [], exit 0"
+        },
+        {
+          "ex": "c",
+          "testes do assunto": "`g.spec.ts`",
+          "esperado: testes no Stryker": "Stryker não roda, cobertura não roda",
+          "esperado: saída": "assunto em `notAnalysed` com `só testes que leem fonte como texto`, exit 0"
+        },
+        {
+          "ex": "d",
+          "testes do assunto": "`n.spec.ts`, `m.spec.ts`",
+          "esperado: testes no Stryker": "`n.spec.ts`, `m.spec.ts`",
+          "esperado: saída": "lote listado, `excludedTests` = [], exit 0"
+        },
+        {
+          "ex": "e",
+          "testes do assunto": "`n.spec.ts`, `gm.spec.ts`",
+          "esperado: testes no Stryker": "`n.spec.ts`",
+          "esperado: saída": "lote listado, `excludedTests` = [`gm.spec.ts`], exit 0"
+        }
+      ]
+    },
+    "AC-2": {
+      "columns": [
+        "testes do lote",
+        "esperado: testes na cobertura",
+        "esperado: testes no Stryker",
+        "esperado: `@measure.json`",
+        "esperado: exit"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "testes do lote": "`n.spec.ts`, `g.spec.ts`",
+          "esperado: testes na cobertura": "`n.spec.ts`, `g.spec.ts`",
+          "esperado: testes no Stryker": "`n.spec.ts`",
+          "esperado: `@measure.json`": "`testFiles` = [`g.spec.ts`, `n.spec.ts`], `excludedTests` = [`g.spec.ts`], `skipped` = null",
+          "esperado: exit": "0"
+        },
+        {
+          "ex": "b",
+          "testes do lote": "`n.spec.ts`",
+          "esperado: testes na cobertura": "`n.spec.ts`",
+          "esperado: testes no Stryker": "`n.spec.ts`",
+          "esperado: `@measure.json`": "`excludedTests` = [], `skipped` = null",
+          "esperado: exit": "0"
+        },
+        {
+          "ex": "c",
+          "testes do lote": "`g.spec.ts`",
+          "esperado: testes na cobertura": "cobertura não roda",
+          "esperado: testes no Stryker": "Stryker não roda",
+          "esperado: `@measure.json`": "`skipped` = `só testes que leem fonte como texto`, `failed` = false",
+          "esperado: exit": "0"
+        }
+      ]
+    },
+    "AC-3": {
+      "columns": [
+        "testes do lote (agora)",
+        "candidato ativo",
+        "esperado: testes no Stryker",
+        "esperado: resultado"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "testes do lote (agora)": "`n.spec.ts`, `g.spec.ts`",
+          "candidato ativo": "um título de `n.spec.ts`",
+          "esperado: testes no Stryker": "`n.spec.ts`",
+          "esperado: resultado": "sem `medição falhou`; o candidato segue a prova de mortos e cobertura"
+        },
+        {
+          "ex": "b",
+          "testes do lote (agora)": "`n.spec.ts`",
+          "candidato ativo": "um título de `n.spec.ts`",
+          "esperado: testes no Stryker": "`n.spec.ts`",
+          "esperado: resultado": "sem `medição falhou`"
+        },
+        {
+          "ex": "c",
+          "testes do lote (agora)": "`g.spec.ts`",
+          "candidato ativo": "um título de `g.spec.ts`",
+          "esperado: testes no Stryker": "Stryker não roda",
+          "esperado: resultado": "o candidato volta: `verificação falhou: medição falhou`"
+        }
+      ]
+    },
+    "AC-4": {
+      "columns": [
+        "`tests`",
+        "esperado: Stryker chamado",
+        "esperado: retorno"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "`tests`": "[]",
+          "esperado: Stryker chamado": "não",
+          "esperado: retorno": "`{ error: \"sem teste para o Stryker\" }`"
+        },
+        {
+          "ex": "b",
+          "`tests`": "[`n.spec.ts`]",
+          "esperado: Stryker chamado": "sim",
+          "esperado: retorno": "resultado do run (sem esse erro)"
+        }
+      ]
+    },
+    "AC-5": {
+      "columns": [
+        "arquivo do candidato",
+        "outros testes do lote",
+        "esperado: candidato",
+        "esperado: motivo"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "arquivo do candidato": "`g.spec.ts`",
+          "outros testes do lote": "`n.spec.ts`",
+          "esperado: candidato": "volta",
+          "esperado: motivo": "`lê fonte como texto`"
+        },
+        {
+          "ex": "b",
+          "arquivo do candidato": "`n.spec.ts`",
+          "outros testes do lote": "`g.spec.ts`",
+          "esperado: candidato": "segue para a prova",
+          "esperado: motivo": "—"
+        }
+      ]
+    },
+    "AC-6": {
+      "columns": [
+        "saída do Stryker",
+        "log anterior",
+        "esperado: erro",
+        "esperado: log"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "saída do Stryker": "exit 1, stdout `X1`, stderr `Y1`",
+          "log anterior": "—",
+          "esperado: erro": "`Stryker saiu 1 (log: «relatório do lote sem .json».stryker.log)`",
+          "esperado: log": "existe, contém `X1` antes de `Y1`"
+        },
+        {
+          "ex": "b",
+          "saída do Stryker": "exit 0",
+          "log anterior": "existe",
+          "esperado: erro": "nenhum",
+          "esperado: log": "apagado"
+        },
+        {
+          "ex": "c",
+          "saída do Stryker": "exit 1, stdout de 500 linhas",
+          "log anterior": "—",
+          "esperado: erro": "`Stryker saiu 1 (log: …)`",
+          "esperado: log": "só as últimas 200 linhas de stdout, ≤ 64 KB"
+        },
+        {
+          "ex": "d",
+          "saída do Stryker": "morto por sinal `SIGKILL`",
+          "log anterior": "—",
+          "esperado: erro": "`Stryker saiu SIGKILL (log: …)`",
+          "esperado: log": "existe"
+        }
+      ]
+    }
+  }
+}
