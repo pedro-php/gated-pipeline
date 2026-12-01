@@ -13,6 +13,7 @@
 //
 // Same facts, same bytes.
 
+import { templatePath } from "./plugin-root.mjs";
 import { readFileSync, writeFileSync, existsSync, statSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { dirname, join } from "node:path";
@@ -43,7 +44,7 @@ function ul(items, render = inline, empty = '<p class="muted">nenhum</p>') {
 const section = (title, body, cls = "card") => `<section class="${cls}"><h2>${esc(title)}</h2>${body}</section>`;
 
 function stylesheet(root) {
-  const path = join(root, SHELL);
+  const path = templatePath(root, "artifact-pagina.html");
   if (!existsSync(path)) return "";
   const m = readFileSync(path, "utf8").match(/<style>([\s\S]*?)<\/style>/);
   return m ? m[1].trim() : "";

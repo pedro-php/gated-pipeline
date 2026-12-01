@@ -1,0 +1,35 @@
+#!/bin/sh
+# gated — run one of the pipeline's tools: `gated <tool> [args…]` runs
+# scripts/<tool>.mjs of this plugin. Claude Code puts bin/ on the Bash tool's
+# PATH while the plugin is enabled.
+#
+# `exec`, not a child: the running process is `node …/scripts/<tool>.mjs`, the
+# command line the heavy queue and the stage guard recognise.
+#
+# Only the tools the protocol tells the model to run are listed. The hooks —
+# interview-record, unlock-record, answer-gate, lock-restore, the guards — are
+# never run from a shell: a pass or an approval forged that way would open a
+# gate by itself.
+set -eu
+here=$(dirname "$0")
+root=$(cd "$here/.." && pwd -P)
+tool=${1:-}
+case "$tool" in
+  wf|backwards-proof|gate-diff|gate-mechanic|gate-mutate|gate-stats|go-run|heavy-slot|\
+  interface-check|llm-mutants|merge-approved|night-run|node-options|okf-check|red-check|\
+  retire|spec-extract|spec-rows|summary-facts|summary-page|test-dedupe|test-output|\
+  test-weight|token-ledger|token-report|worktree-env|config|okf-migrate) ;;
+  root)
+    # The plugin's directory: its agents/, protocol/ and templates/ are read from there.
+    echo "$root"
+    exit 0 ;;
+  ""|-h|--help)
+    echo "usage: gated <tool> [args…]" >&2
+    echo "tools: wf gate-mechanic gate-mutate gate-diff gate-stats spec-extract spec-rows interface-check red-check summary-facts summary-page heavy-slot night-run test-output token-report token-ledger backwards-proof merge-approved retire llm-mutants okf-check test-dedupe test-weight go-run node-options worktree-env config okf-migrate root" >&2
+    exit 64 ;;
+  *)
+    echo "gated: unknown or private tool \"$tool\" (see gated --help)" >&2
+    exit 64 ;;
+esac
+shift
+exec node "$root/scripts/$tool.mjs" "$@"

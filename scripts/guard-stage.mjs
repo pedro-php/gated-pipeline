@@ -15,6 +15,8 @@
 // silently bypass the gate. Each Bash write-target is checked against its own
 // root, so a single command touching multiple worktrees is gated per target.
 
+import { cli as gcli, cliShort as gcliShort } from "./plugin-root.mjs";
+import { bareAgent, agentType, protectedRoots, VENDORED, PLUGIN_NAME } from "./plugin-root.mjs";
 import { NODE_MODULES, NODE_CODE, NODE_VALUED, NODE_VALUED_LEGACY } from "./node-options.mjs";
 import {
   readHookInput,
@@ -135,7 +137,7 @@ const HEAVY_SET = new Map([
   [
     "HEAVY_SLOT_DIR",
     "Blocked: this command sets `HEAVY_SLOT_DIR` — it moves the heavy queue and its limits file away from this machine's. " +
-      "The limits change only by the user's answer (`heavy-slot.mjs config-question <key> <value>`); " +
+      `The limits change only by the user's answer (\`${gcliShort("heavy-slot")} config-question <key> <value>\`); ` +
       "`HEAVY_SLOTS` and the other variables may still tighten them.",
   ],
   // Test seams of the heavy queue: each swaps a piece of the memory limit —
@@ -144,7 +146,7 @@ const HEAVY_SET = new Map([
   ...["HEAVY_SYSTEMD_RUN", "HEAVY_SYSTEMCTL", "HEAVY_CGROUP_FS", "HEAVY_MEMINFO"].map((name) => [
     name,
     `Blocked: this command sets \`${name}\` — a test seam of the heavy queue that switches off its memory limit. ` +
-      "Heavy steps run under the limits of this machine (`node .claude/hooks/heavy-slot.mjs config` shows them); only the user changes them.",
+      `Heavy steps run under the limits of this machine (\`${gcli("heavy-slot")} config\` shows them); only the user changes them.`,
   ]),
 ]);
 // Builtins whose operands are variables they set or export.
@@ -361,9 +363,9 @@ function denyUserOnly(p) {
     deny(
       HEAVY_CONFIG.test(heavyPath)
         ? `Blocked: "${p}" holds the heavy-queue limits of this machine — only the user's answer changes it. ` +
-            "Show `node .claude/hooks/heavy-slot.mjs config`, build the question with `heavy-slot.mjs config-question <key> <value>` and ask it in the chat."
+            `Show \`${gcli("heavy-slot")} config\`, build the question with \`${gcliShort("heavy-slot")} config-question <key> <value>\` and ask it in the chat.`
         : `Blocked: "${p}" is in the heavy-queue directory of this machine (queue, tickets, mutex) — only heavy-slot.mjs writes there, under its mutex. ` +
-            "See the queue with `node .claude/hooks/heavy-slot.mjs status`; never edit it by hand."
+            `See the queue with \`${gcli("heavy-slot")} status\`; never edit it by hand.`
     );
   const root = findRoot(dirname(abs));
   const rel = relTo(root, abs);
@@ -374,12 +376,12 @@ function denyUserOnly(p) {
     );
   if (REQUESTS_ONLY.test(rel))
     deny(
-      `Blocked: "${p}" holds the unlock requests — only \`node .claude/hooks/wf.mjs unlock-request <file> "<why>"\` writes it.`
+      `Blocked: "${p}" holds the unlock requests — only \`${gcli("wf")} unlock-request <file> "<why>"\` writes it.`
     );
   if (WF_ONLY.test(rel))
     deny(
-      `Blocked: "${p}" is the pipeline state — only \`node .claude/hooks/wf.mjs\` writes it ` +
-        "(stage, round, bail, finish, abandon). Read it with `wf.mjs get`."
+      `Blocked: "${p}" is the pipeline state — only \`${gcli("wf")}\` writes it ` +
+        `(stage, round, bail, finish, abandon). Read it with \`${gcliShort("wf")} get\`.`
     );
 }
 
@@ -399,7 +401,7 @@ function readUnlocks(root) {
 // How a locked test gets unlocked — the tail of every denial.
 function howToUnlock(rel) {
   return (
-    `To change it, run \`node .claude/hooks/wf.mjs unlock-request ${rel} "<why>"\`, then have the test-owner agent ` +
+    `To change it, run \`${gcli("wf")} unlock-request ${rel} "<why>"\`, then have the ${agentType("test-owner")} agent ` +
     "edit it with Edit/Write: what it writes becomes the protected version of the file, and your reason goes on the summary page."
   );
 }
@@ -412,7 +414,7 @@ function request(root, rel) {
 // request of this session or an unlock it already made in it (AC-28) —
 // allowed without a prompt, in any permission mode.
 function refusal(root, rel) {
-  if (input.agent_type !== "test-owner")
+  if (bareAgent(input.agent_type) !== "test-owner")
     return "only the test-owner agent may edit a locked test — it works from the spec and never sees the implementation";
   if (!session) return "this call carries no session id, so no unlock request can be of its session";
   if (readUnlocks(root).includes(rel)) return null;
@@ -489,14 +491,14 @@ function guardTestLock(p) {
   // Test-redundancy-reduce AC-17: the implementer may still ADD to a locked
   // test (or a harness): the resulting content must be the reference plus
   // inserted lines, nothing else.
-  if (APPEND_AGENTS.has(input.agent_type) && ["Edit", "MultiEdit", "Write"].includes(input.tool_name)) {
+  if (APPEND_AGENTS.has(bareAgent(input.agent_type)) && ["Edit", "MultiEdit", "Write"].includes(input.tool_name)) {
     const next = contentAfter(abs);
     const problems =
       next === null
         ? ["não analisável: a edição não se aplica ao conteúdo do arquivo"]
         : appendOnlyProblems(referenceOf(root, state, rel), next, rel);
     if (!problems.length) {
-      appendEdit = { root, rel, content: next, agent: input.agent_type };
+      appendEdit = { root, rel, content: next, agent: bareAgent(input.agent_type) };
       return;
     }
     logBlocked(root, rel, state.stage);
@@ -721,9 +723,9 @@ function guardItemCommit(root, sub, rest, mainline, rebasing) {
       `Item "${state.item ?? state.slug}" of this tree started on ${state.startBranch} and has no mainline waiver — its ` +
       `commits go on its own branch. Go back to the item's worktree (or run \`git switch ${state.startBranch}\` as a command ` +
       `of its own) and commit there; it reaches ${on} only through the merge question ` +
-      "(`wf.mjs merge-question`) + `node .claude/hooks/merge-approved.mjs <branch>`. " +
+      `(\`${gcliShort("wf")} merge-question\`) + \`${gcli("merge-approved")} <branch>\`. ` +
       `To work directly on ${MAYBE}, the user asks for it and a new item starts there: in a tree on that branch with no ` +
-      "active item, ask the question `node .claude/hooks/wf.mjs mainline-question <slug>` prints, then `wf.mjs start <slug>` — " +
+      `active item, ask the question \`${gcli("wf")} mainline-question <slug>\` prints, then \`${gcliShort("wf")} start <slug>\` — ` +
       "the current item does not change."
   );
 }
@@ -914,7 +916,7 @@ function guardParse({ dir, sub, rest }, elsewhere) {
       if (head && git(cwd, ["rev-parse", "--verify", "-q", `${branch}^{commit}`]) !== head)
         deny(
           `Blocked: "${branch}" also names another ref (a tag?), so \`git merge ${branch}\` would not merge the branch the user approved. ` +
-            `Run \`node .claude/hooks/merge-approved.mjs ${branch}\` — it merges refs/heads/${branch}.`
+            `Run \`${gcli("merge-approved")} ${branch}\` — it merges refs/heads/${branch}.`
         );
       let approval = null;
       try {
@@ -926,8 +928,8 @@ function guardParse({ dir, sub, rest }, elsewhere) {
       if (!approval || !head || approval.sha !== head)
         deny(
           `Blocked: merging "${branch}" into ${cur} needs the user's approval of its current HEAD. ` +
-            `The user reviews the summary page and answers the merge question (\`node .claude/hooks/wf.mjs merge-question ${branch}\`); ` +
-            `then run \`node .claude/hooks/merge-approved.mjs ${branch}\`.` +
+            `The user reviews the summary page and answers the merge question (\`${gcli("wf")} merge-question ${branch}\`); ` +
+            `then run \`${gcli("merge-approved")} ${branch}\`.` +
             (approval ? " (The branch moved since it was approved.)" : "")
         );
       // User decision (gate round 2): a plain `git merge` stays allowed, but it
@@ -985,9 +987,9 @@ function guardParse({ dir, sub, rest }, elsewhere) {
 // route leaves the model retrying path variants until the turn dies.
 const guidance = {
   specs:
-    "You are in the SPECS stage: only docs/** is writable. Finish the spec doc and resolve open questions, then run `node .claude/hooks/wf.mjs stage tests` to unlock test files.",
+    `You are in the SPECS stage: only docs/** is writable. Finish the spec doc and resolve open questions, then run \`${gcli("wf")} stage tests\` to unlock test files.`,
   tests:
-    "You are in the TESTS stage: docs/** and test files are writable. Write the failing tests first, then run `node .claude/hooks/wf.mjs stage implementation` to unlock source. Do not skip ahead — the failing test is what the gate is for.",
+    `You are in the TESTS stage: docs/** and test files are writable. Write the failing tests first, then run \`${gcli("wf")} stage implementation\` to unlock source. Do not skip ahead — the failing test is what the gate is for.`,
 };
 
 // retire-lane AC-12: what a /retire item may write. Never code (class `src`), never a file of class
@@ -1079,9 +1081,9 @@ function guard(p, via) {
   const advice = foreign
     ? `That path belongs to another worktree (${root}), whose item "${state.item}" is at '${state.stage}'. Your own item is unaffected: write inside your own tree, or leave that file alone.`
     : stale
-      ? `This item has not been touched in over 12h. Revive it with \`node .claude/hooks/wf.mjs stage <next>\`, or close it with \`node .claude/hooks/wf.mjs abandon\` (needs user approval).`
+      ? `This item has not been touched in over 12h. Revive it with \`${gcli("wf")} stage <next>\`, or close it with \`${gcli("wf")} abandon\` (needs user approval).`
       : guidance[state.stage] ||
-        "Advance the pipeline stage with `node .claude/hooks/wf.mjs stage <next>` first.";
+        `Advance the pipeline stage with \`${gcli("wf")} stage <next>\` first.`;
 
   deny(
     `Blocked: '${cls}' file "${p}" cannot be written during the '${state.stage}' stage of "${state.item}"${via ? ` (via ${via})` : ""}. ` +
@@ -1656,7 +1658,7 @@ if (input.tool_name === "Bash") {
   if (cmd.includes("answer-gate"))
     deny(
       "Blocked: this command names `answer-gate` — the hook that records the user's answers runs only from Claude Code, " +
-        "after an AskUserQuestion. Ask the question (`wf.mjs spec-question`, `wf.mjs merge-question`, `wf.mjs mainline-question`) instead."
+        `after an AskUserQuestion. Ask the question (\`${gcliShort("wf")} spec-question\`, \`${gcliShort("wf")} merge-question\`, \`${gcliShort("wf")} mainline-question\`) instead.`
     );
 
   // specs-ask-many-questions AC-18: the run of interview-record.mjs and a
@@ -1681,7 +1683,7 @@ if (input.tool_name === "Bash") {
       `Blocked: this command names the pipeline state directory (.claude/state/…) and is not a strict read: ${stateRead.problem}. ` +
         "Only cat, head, tail, grep, ls, wc, diff, stat, sed -n, jq and find (listed predicates) may read it — one literal verb per segment, " +
         "joined by | || && ; or a newline, with no $, backtick, <, >, & of background or redirect except to /dev/null (and 2>&1). " +
-        "Or read the state with `node .claude/hooks/wf.mjs get`."
+        `Or read the state with \`${gcli("wf")} get\`.`
     );
   // The shell inside the state directory (jscpd-tests-state-read AC-5): every command names
   // it, and a write by a bare file name gets this verdict, not the one of the file it hits.
@@ -1716,13 +1718,13 @@ if (input.tool_name === "Bash") {
       deny(
         "Blocked: this command names the heavy-queue directory (gated-heavy, where config.json holds the limits of this machine) or " +
           "moves into it, and runs more than a plain read — only the user's answer changes the limits. Read them with " +
-          "`node .claude/hooks/heavy-slot.mjs config`; change one with `heavy-slot.mjs config-question <key> <value>`." +
+          `\`${gcli("heavy-slot")} config\`; change one with \`${gcliShort("heavy-slot")} config-question <key> <value>\`.` +
           mention
       );
     if (named)
       deny(
         "Blocked: this command names the pipeline state directory (.claude/state/…) or moves into it, and runs more than a plain read — " +
-          "only the pipeline hooks and wf.mjs write there. Read a file with cat/grep/head/tail alone, or the state with `node .claude/hooks/wf.mjs get`." +
+          `only the pipeline hooks and wf.mjs write there. Read a file with cat/grep/head/tail alone, or the state with \`${gcli("wf")} get\`.` +
           mention
       );
     if (blind !== null)

@@ -4,6 +4,7 @@
 // written only by that recipient's calls (tmp + rename). Every failure is
 // swallowed: an unreadable registry reads as empty, a failed write leaves the
 // reply whole.
+import { cli as gcli, cliShort as gcliShort } from "./plugin-root.mjs";
 import { createHash } from "node:crypto";
 import { mkdirSync, readFileSync, readdirSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -79,7 +80,7 @@ export function dedupe(protocol, reg, textOf) {
   const key = { ...protocol, markdown: sent.join("\n\n") };
   if (skipped.length) {
     key.unchanged = skipped;
-    key.again = "node .claude/hooks/wf.mjs protocol <id> --again";
+    key.again = `${gcli("wf")} protocol <id> --again`;
   }
   return { key, next };
 }

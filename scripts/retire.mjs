@@ -15,6 +15,7 @@
 // the one exception is `<report>.stryker.log`, the tail of a failed Stryker run, kept under `reports/`
 // (outside git) and never printed. Tests that read source as text stay out of the Stryker test set.
 
+import { cli as gcli, cliShort as gcliShort } from "./plugin-root.mjs";
 import { createHash } from "node:crypto";
 import { spawnSync } from "node:child_process";
 import { existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from "node:fs";
@@ -3358,7 +3359,7 @@ export async function retireCommand(root, argv, deps = retireDeps) {
   }
 }
 
-const USAGE = "uso: node .claude/hooks/retire.mjs collect | subjects | plan <assunto> <arquivo> | prove <assunto> | witness <P-n> <patch> | restore <P-n|G-n> --reason <motivo> | check";
+const USAGE = `uso: ${gcli("retire")} collect | subjects | plan <assunto> <arquivo> | prove <assunto> | witness <P-n> <patch> | restore <P-n|G-n> --reason <motivo> | check`;
 
 async function main(argv, deps = retireDeps) {
   const r = await retireCommand(findRoot(process.cwd()), argv, deps);

@@ -113,9 +113,10 @@ import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { segments } from "./guard-heavy.mjs";
 import { exitAfterFlush } from "./exit-after-flush.mjs";
+import { engineCommand, namesScript, VENDORED, engineProject } from "./plugin-root.mjs";
 
 const HOOKS_DIR = dirname(fileURLToPath(import.meta.url));
-const PREFIX = "node .claude/hooks/test-output.mjs run --b64 ";
+const PREFIX = `${engineCommand("test-output")} run --b64 `;
 const MAX_COMMAND_BYTES = 64 * 1024;
 const FAILURE_CAP = 200;
 const TAIL_LINES = 60;
@@ -312,16 +313,29 @@ export function testOutputRewrite(command, env = {}) {
 // of `[A-Za-z0-9_./:=@%+-]`, no quote, operator, redirection, `$(` or backtick.
 // Shared by the PreToolUse hook and `step`.
 const STEP_WORD = /^[A-Za-z0-9_./:=@%+-]+$/;
+// A script of the engine in any form a step names it: `gated <name>` (two
+// words, folded to `node <name>` here), `node .claude/hooks/<name>.mjs` or the
+// engine's absolute path.
 const STEP_HOOK = (name) => `.claude/hooks/${name}.mjs`;
+const isStepHook = (word, name) => word === STEP_HOOK(name) || word === `gated:${name}` || namesScript(word, name);
+function foldGated(w) {
+  const out = [];
+  for (let i = 0; i < w.length; i++) {
+    if (w[i] === "gated" && i + 1 < w.length) out.push("node", `gated:${w[++i]}`);
+    else out.push(w[i]);
+  }
+  return out;
+}
 export function isPipelineStep(command) {
   if (typeof command !== "string" || Buffer.byteLength(command, "utf8") > MAX_COMMAND_BYTES) return false;
-  const w = command.split(" ");
-  if (!w.every((x) => STEP_WORD.test(x))) return false;
+  const raw = command.split(" ");
+  if (!raw.every((x) => STEP_WORD.test(x))) return false;
+  const w = foldGated(raw);
   if (w[0] !== "node") return false;
-  const gate = (i) => w[i] === STEP_HOOK("gate-mechanic") || w[i] === STEP_HOOK("gate-mutate");
+  const gate = (i) => isStepHook(w[i], "gate-mechanic") || isStepHook(w[i], "gate-mutate");
   if (gate(1)) return true;
-  if (w[1] === STEP_HOOK("wf")) return w[2] === "round" && w[3] === "premutate";
-  if (w[1] === STEP_HOOK("heavy-slot")) return w[2] === "run" && w[3] === "--" && w[4] === "node" && w[5] === STEP_HOOK("gate-mutate");
+  if (isStepHook(w[1], "wf")) return w[2] === "round" && w[3] === "premutate";
+  if (isStepHook(w[1], "heavy-slot")) return w[2] === "run" && w[3] === "--" && w[4] === "node" && isStepHook(w[5], "gate-mutate");
   return false;
 }
 
@@ -480,7 +494,7 @@ const render = (text, logPath, exit) => [...filterTestOutput(text, exit), `test-
 // checkout outside a worktree) — never the cwd itself.
 async function outputDir() {
   const { heavyWorktreeRoot } = await import("./heavy-slot.mjs");
-  const root = heavyWorktreeRoot(process.cwd()) || resolve(HOOKS_DIR, "..", "..");
+  const root = heavyWorktreeRoot(process.cwd()) || engineProject();
   return join(root, ".claude", "state", "out", "test-output");
 }
 
@@ -1115,7 +1129,7 @@ async function openCapLog(mask, newContext) {
   try {
     const { factsFilePath } = await import("./gate-mechanic.mjs");
     const { heavyWorktreeRoot } = await import("./heavy-slot.mjs");
-    const root = heavyWorktreeRoot(process.cwd()) || resolve(HOOKS_DIR, "..", "..");
+    const root = heavyWorktreeRoot(process.cwd()) || engineProject();
     dir = join(dirname(factsFilePath(root, 1)), "bash-cap");
     let st = null;
     try {

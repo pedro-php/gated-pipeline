@@ -8,6 +8,7 @@
 //
 //   node .claude/hooks/red-check.mjs   → JSON evaluation for the active item
 
+import { cli as gcli, cliShort as gcliShort } from "./plugin-root.mjs";
 import { spawnSync } from "node:child_process";
 import { readFileSync, existsSync, mkdtempSync, rmSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
@@ -545,7 +546,7 @@ const isQueueExit = (code) => code === HEAVY_PREEMPTED_EXIT || code === HEAVY_ME
 function runGoTests(root, dir, files, ctx = null) {
   const packages = goPackagesOf(files, { root });
   if (!packages.length) return [];
-  const argv = commandArgv(`node .claude/hooks/go-run.mjs test-json -- ${packages.join(" ")}`);
+  const argv = commandArgv(`${gcli("go-run")} test-json -- ${packages.join(" ")}`);
   const env = { ...process.env };
   delete env.NODE_TEST_CONTEXT;
   const r = spawnSync(process.execPath, argv.slice(1), {

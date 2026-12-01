@@ -1,3 +1,4 @@
+import { engineProject, VENDORED, PLUGIN_ROOT } from './plugin-root.mjs';
 // Node's option sets (what the guard reads of a `node` line), the parser that
 // regenerates the valued list from `node --help`, and the gate step that
 // compares it against node 24.18.0 (interview-minors AC-10, AC-11, AC-12, AC-16).
@@ -65,7 +66,7 @@ export function runNode24Test({ home, root } = {}) {
   const ver = spawnSync(bin, ['--version'], { encoding: 'utf8' });
   const got = String(ver.stdout || '').trim();
   if (got !== 'v24.18.0') return missing(` (${bin} reports ${got || 'nothing'})`);
-  const r = spawnSync(bin, ['--test', '.claude/hooks/node-options.test.mjs'], { cwd: root, encoding: 'utf8' });
+  const r = spawnSync(bin, ['--test', ...(VENDORED ? ['.claude/hooks/node-options.test.mjs'] : [join(PLUGIN_ROOT, 'test', 'node-options.test.mjs')])], { cwd: root, encoding: 'utf8' });
   return { code: r.status ?? 1, output: `${r.stdout || ''}${r.stderr || ''}` };
 }
 
@@ -73,7 +74,7 @@ import { runAsMain } from './run-as-main.mjs';
 const mainArgv1 = process.argv[1];
 const mainUrl = import.meta.url;
 if (process.argv[2] === 'gate' && runAsMain(mainArgv1, mainUrl)) {
-  const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
+  const root = engineProject();
   const { code, output } = runNode24Test({ home: process.env.HOME, root });
   process.stdout.write(output);
   exitAfterFlush(code);

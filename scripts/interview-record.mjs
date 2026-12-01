@@ -1,5 +1,6 @@
 // SubagentStop hook: records each finished spec-questioner run in interview.json
 // (feature specs-ask-many-questions AC-5). Anything not applicable exits 0 silently.
+import { bareAgent } from './plugin-root.mjs';
 import { readFileSync, writeFileSync, renameSync, existsSync, mkdirSync } from 'node:fs';
 import { isAbsolute, resolve } from 'node:path';
 import { readHookInput, findRoot, readState, stateDir } from './state.mjs';
@@ -80,7 +81,7 @@ async function pickReport(tpath, entries, lastMessage, checklist) {
 }
 
 async function record(input) {
-  if (input.hook_event_name !== 'SubagentStop' || input.agent_type !== 'spec-questioner') return;
+  if (input.hook_event_name !== 'SubagentStop' || bareAgent(input.agent_type) !== 'spec-questioner') return;
   if (typeof input.agent_transcript_path !== 'string' || !input.agent_transcript_path) return;
   const root = findRoot(input.cwd || process.cwd());
   const state = readState(root);

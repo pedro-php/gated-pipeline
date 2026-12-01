@@ -17,12 +17,16 @@
 // This is the only hook module allowed to name the apps and the packages/
 // directory (R-1): the others ask the registry.
 
+import { cli as gcli, cliShort as gcliShort } from "./plugin-root.mjs";
 import { spawnSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, isAbsolute, join, posix, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
+import { engineProject, scriptPath, VENDORED } from "./plugin-root.mjs";
+import { loadConfig } from "./config.mjs";
 
-const PACKAGES_DIR = "packages";
+const PACKAGES_DIR_DEFAULT = "packages";
+const PACKAGES_DIR_NOW = () => packagesDir(engineProject());
 const NAME = /^[a-z0-9-]+$/;
 const DEPENDENCY_FIELDS = ["dependencies", "devDependencies"];
 
@@ -102,231 +106,18 @@ const PACKAGE_FACTS = {
   contentAxes: [],
   specFilesAreTests: true,
 };
-const APPS = [
-  {
-    id: "server",
-    // Never plain `lint`: it is `eslint --fix` and rewrites the tree under review.
-    commands: {
-      lint: "npm --prefix server run lint:ci",
-      build: "npm --prefix server run build",
-      typecheck: "npm --prefix server run typecheck",
-      test: "npm --prefix server test",
-    },
-    runner: "jest",
-    testFile: /\.(spec|e2e-spec)\.ts$/,
-    riskAxes: [
-      ["schema", /^prisma\//],
-      ["socket", /^src\/realtime\//],
-      ["ingestion", /^src\/chat\/ingestion[^/]*$/],
-      ["ingestion", /^src\/chat\/receipt[^/]*$/],
-    ],
-    postMerge: ["npm --prefix server run typecheck"],
-    // `run`, never `exec`: the pre-merge phase runs from the root of the merge tree, and `npm exec` runs its
-    // program in the caller's directory (no prisma/schema.prisma there); `npm run` runs it in server/.
-    prepareMerge: ["npm --prefix server run prisma:generate"],
-    readsKnowledge: true,
-    emitsEvents: true,
-    permsByContent: true,
-    tenancySource: /^src\/.*\.(controller|repository|service)\.ts$/,
-    repositoriesOnly: true,
-    dbTests: {
-      command: "npm --prefix server run test:db",
-      paths: [/\.db-spec\.ts$/, /^prisma\//, /^test\/db\//],
-      // test/db/global-setup.ts, when DATABASE_URL_TEST is unset or refuses it.
-      skippedMark: /\*\.db-spec\.ts suites are skipped/,
-    },
-    searchDirs: ["src", "test", "prisma"],
-    searchHtml: false,
-    sourceDirs: ["src"],
-    visualProof: false,
-    worktreeLocal: {
-      copy: [".prisma", "@prisma/client"],
-      after: "npm --prefix server run prisma:generate",
-    },
-    foldsTests: true,
-    companionTests: [],
-  },
-  {
-    id: "socket",
-    commands: {
-      lint: "npm --prefix socket run lint",
-      build: "npm --prefix socket run build",
-      typecheck: "npm --prefix socket run typecheck",
-      test: "npm --prefix socket test",
-    },
-    // ESM: its Jest runs only under --experimental-vm-modules.
-    runner: "jest-esm",
-    testFile: /\.spec\.ts$/,
-    riskAxes: [["socket", /^src\//]],
-    postMerge: ["npm --prefix socket run build"],
-    readsKnowledge: true,
-    emitsEvents: true,
-    permsByContent: false,
-    tenancySource: null,
-    repositoriesOnly: false,
-    searchDirs: ["src"],
-    searchHtml: false,
-    sourceDirs: ["src"],
-    visualProof: false,
-    worktreeLocal: null,
-    foldsTests: true,
-    companionTests: [],
-  },
-  {
-    id: "frontend",
-    commands: {
-      lint: "npm --prefix frontend run lint",
-      build: "npm --prefix frontend run build",
-      typecheck: null,
-      test: "npm --prefix frontend test",
-    },
-    runner: "vitest",
-    testFile: /\.test\.tsx?$/,
-    riskAxes: [],
-    // The frontend's `tsc` alone has passed while `build` failed: build is the check.
-    postMerge: ["npm --prefix frontend run build"],
-    readsKnowledge: false,
-    emitsEvents: false,
-    permsByContent: false,
-    tenancySource: null,
-    repositoriesOnly: false,
-    searchDirs: ["src"],
-    searchHtml: false,
-    sourceDirs: ["src"],
-    visualProof: true,
-    worktreeLocal: null,
-    foldsTests: true,
-    // usuario-css-split.test.ts checks the /home CSS split against its frozen
-    // snapshot, the check that stops the deploy: a changed `.css` under
-    // src/usuario/ (any depth, lowercase) runs it in `specific` too.
-    companionTests: [{ when: /^src\/usuario\/.*\.css$/, test: "src/usuario-css-split.test.ts" }],
-  },
-  {
-    // The marketing site (modules/landing.md), deployed on its own: React +
-    // Vite like the frontend, and the same kit. Its `build` is `tsc -b && vite
-    // build`, so it needs no typecheck of its own.
-    id: "landing",
-    commands: {
-      lint: "npm --prefix landing run lint",
-      build: "npm --prefix landing run build",
-      typecheck: null,
-      test: "npm --prefix landing test",
-    },
-    runner: "vitest",
-    testFile: /\.test\.tsx?$/,
-    riskAxes: [],
-    postMerge: ["npm --prefix landing run build"],
-    readsKnowledge: false,
-    emitsEvents: false,
-    permsByContent: false,
-    tenancySource: null,
-    repositoriesOnly: false,
-    // public/ holds the legal pages (termos, política de privacidade), served
-    // as written: product text, looked up and gated like src/.
-    searchDirs: ["src", "public"],
-    searchHtml: true,
-    sourceDirs: ["src", "public"],
-    visualProof: true,
-    worktreeLocal: null,
-    foldsTests: false,
-    companionTests: [],
-  },
-  {
-    // The native app (Expo, React Native; Android first), deployed apart. Its
-    // `build` is the Expo export check and its tests run in Jest (preset
-    // jest-expo). `native` is the risk axis of everything that changes what
-    // the installed app can do: its manifest, build config, plugins, the
-    // native projects and the lockfile — and, by content, the modules and
-    // calls that touch the device (secure storage, push, files, camera…).
-    id: "mobile",
-    commands: {
-      lint: "npm --prefix mobile run lint",
-      build: "npm --prefix mobile run build",
-      typecheck: "npm --prefix mobile run typecheck",
-      test: "npm --prefix mobile test",
-    },
-    runner: "jest",
-    testFile: /\.test\.tsx?$/,
-    riskAxes: [
-      ["native", /^(app\.json|app\.config\.[cm]?[jt]s|eas\.json|package\.json|package-lock\.json)$/],
-      ["native", /^(plugins|android|ios)\//],
-    ],
-    // Trigger = the module name between quotes (import, require or import()),
-    // bare or with a subpath (`expo-file-system/legacy`) — never a longer name
-    // (`expo-file-system-extra`); a comment quoting the name is an accepted
-    // false positive (raises the tier only).
-    contentAxes: [
-      ...[
-        "expo-secure-store",
-        "expo-notifications",
-        "expo-linking",
-        "expo-task-manager",
-        "@react-native-async-storage/async-storage",
-        "expo-file-system",
-        "expo-sharing",
-        "expo-contacts",
-        "expo-clipboard",
-        "expo-camera",
-        "expo-image-picker",
-        "expo-location",
-      ].map((m) => ["native", new RegExp(`["']${m.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&")}(?:/[^"'\\n]*)?["']`)]),
-      ["native", /PermissionsAndroid\.request\(/],
-      ["native", /requestPermissionsAsync\(/],
-      ["native", /Linking\.openURL\(/],
-    ],
-    platformLens: "mobile-platform",
-    webApisBanned: true,
-    webAppDirs: ["frontend"],
-    postMerge: ["npm --prefix mobile run typecheck", "npm --prefix mobile run build"],
-    readsKnowledge: false,
-    emitsEvents: false,
-    permsByContent: false,
-    tenancySource: null,
-    repositoriesOnly: false,
-    dbTests: null,
-    searchDirs: ["src"],
-    searchHtml: false,
-    sourceDirs: ["src"],
-    visualProof: true,
-    worktreeLocal: null,
-    foldsTests: true,
-    companionTests: [],
-    specFilesAreTests: false,
-  },
-  {
-    // The Go fork in the `gateway-go/` submodule (fix gate-roda-go-submodulo):
-    // static, so it does not depend on the submodule being on disk. Its Go runs
-    // through go-run.mjs; the mechanic plans those commands itself (runner "go"),
-    // so `commands` only names the whole-module test. Every file of cmd/ and
-    // pkg/ — test included, on purpose — is the concurrency axis.
-    id: "gateway-go",
-    kind: "submodule",
-    stryker: false,
-    commands: {
-      lint: "node .claude/hooks/go-run.mjs vet",
-      build: "node .claude/hooks/go-run.mjs build",
-      typecheck: null,
-      test: "node .claude/hooks/go-run.mjs test",
-    },
-    runner: "go",
-    testFile: /_test\.go$/,
-    riskAxes: [["concurrency", /^(cmd|pkg)\//]],
-    postMerge: [],
-    readsKnowledge: false,
-    emitsEvents: false,
-    permsByContent: false,
-    tenancySource: null,
-    repositoriesOnly: false,
-    searchDirs: ["cmd", "pkg"],
-    searchHtml: false,
-    sourceDirs: ["cmd", "pkg"],
-    visualProof: false,
-    worktreeLocal: null,
-    foldsTests: false,
-    companionTests: [],
-  },
-];
-const APP_IDS = APPS.map((a) => a.id);
+// The apps are DECLARED in the project's gated.config.json (`packages`), each
+// with the facts above; config.mjs loads and checks the file. A project
+// without one declares no app: its packages/<x> are still discovered.
+const APP_BASE = { kind: "app", stryker: true, prepareMerge: [], platformLens: null, webApisBanned: false, webAppDirs: [], contentAxes: [], specFilesAreTests: true };
+function appsOf(root) {
+  return loadConfig(root).packages.map((a) => ({ ...APP_BASE, ...a }));
+}
+// The apps of the project this process serves (path-only helpers have no root).
+let ownApps = null;
+const APPS_NOW = () => (ownApps ??= appsOf(engineProject()));
+const APP_IDS_NOW = () => APPS_NOW().map((a) => a.id);
+const packagesDir = (root) => loadConfig(root).discover?.packagesDir ?? "packages";
 
 // ------------------------------------------------------------------ paths
 
@@ -336,8 +127,9 @@ export function packageDirOf(relPath) {
   const p = posix.normalize(String(relPath ?? "").split(sep).join("/"));
   if (!p || p === "." || p.startsWith("../") || p.startsWith("/")) return null;
   const [first, second] = p.split("/");
-  if (APP_IDS.includes(first)) return first;
-  if (first === PACKAGES_DIR && second) return `${PACKAGES_DIR}/${second}`;
+  if (APP_IDS_NOW().includes(first)) return first;
+  const pd = PACKAGES_DIR_NOW();
+  if (first === pd && second) return `${pd}/${second}`;
   return null;
 }
 
@@ -346,7 +138,7 @@ export function packageDirOf(relPath) {
 // a declared app's own list, `src` for any packages/<x> — registered or not,
 // fail closed — and none for what is no package dir.
 export function sourceDirsOf(pkgDir) {
-  const app = APPS.find((a) => a.id === pkgDir);
+  const app = APPS_NOW().find((a) => a.id === pkgDir);
   if (app) return [...app.sourceDirs];
   return pkgDir && packageDirOf(pkgDir) === pkgDir ? [...PACKAGE_FACTS.sourceDirs] : [];
 }
@@ -354,7 +146,7 @@ export function sourceDirsOf(pkgDir) {
 // Whether `*.spec.*` files of the package are tests (see specFilesAreTests);
 // true for anything unregistered — fail closed.
 export function specFilesAreTests(pkgDir) {
-  const app = APPS.find((a) => a.id === pkgDir);
+  const app = APPS_NOW().find((a) => a.id === pkgDir);
   return app ? app.specFilesAreTests ?? true : true;
 }
 
@@ -380,8 +172,11 @@ function readPackageJson(file) {
   }
 }
 
+// What a discovered package gets beyond its scripts: the project's
+// `discover.defaults` over the generic ones.
+const discoverDefaults = (root) => loadConfig(root).discover?.defaults ?? {};
 function packageEntry(root, name, json) {
-  const dir = `${PACKAGES_DIR}/${name}`;
+  const dir = `${packagesDir(root)}/${name}`;
   const scripts = json.scripts && typeof json.scripts === "object" ? json.scripts : {};
   const has = (s) => Object.hasOwn(scripts, s);
   const run = (s) => `npm --prefix ${dir} run ${s}`;
@@ -401,10 +196,10 @@ function packageEntry(root, name, json) {
     testFile: /\.spec\.ts$/,
     stryker: existsSync(join(root, dir, "stryker.config.mjs")),
     consumers: [],
-    // Anchored at the root of src/: a frame of the socket contract.
-    riskAxes: [["socket", /^src\/live-events\//]],
+    riskAxes: [],
     postMerge: build ? [build] : [],
     ...PACKAGE_FACTS,
+    ...discoverDefaults(root),
   };
 }
 
@@ -412,13 +207,13 @@ function packageEntry(root, name, json) {
 function discover(root, problems) {
   let dirents;
   try {
-    dirents = readdirSync(join(root, PACKAGES_DIR), { withFileTypes: true });
+    dirents = readdirSync(join(root, packagesDir(root)), { withFileTypes: true });
   } catch {
     return [];
   }
   const found = [];
   for (const d of dirents.sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0))) {
-    const dir = `${PACKAGES_DIR}/${d.name}`;
+    const dir = `${packagesDir(root)}/${d.name}`;
     if (d.isSymbolicLink()) {
       problems.push(`não é diretório real: ${dir}`);
       continue;
@@ -509,14 +304,14 @@ export function loadPackages(root) {
   const base = resolve(root);
   const problems = [];
   const found = discover(base, problems);
-  const apps = APPS.map((a) => {
+  const apps = appsOf(base).map((a) => {
     const file = join(base, a.id, "package.json");
     let json = null;
     if (existsSync(file)) {
       json = readPackageJson(file);
       if (!json) problems.push(`package.json ilegível: ${a.id}/package.json`);
     }
-    return { entry: { dir: a.id, kind: "app", stryker: true, prepareMerge: [], consumers: [], platformLens: null, webApisBanned: false, webAppDirs: [], contentAxes: [], specFilesAreTests: true, ...a }, json };
+    return { entry: { dir: a.id, consumers: [], ...a }, json };
   });
   const all = [...found, ...apps];
   const dirs = new Set(all.map((x) => x.entry.dir));
@@ -559,9 +354,8 @@ export function loadPackages(root) {
 
 // The registry of the repo this hook lives in: the default of every planner
 // that takes an optional `registry`.
-const HOOK_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
 export function hookRegistry() {
-  return loadPackages(HOOK_ROOT).entries;
+  return loadPackages(engineProject()).entries;
 }
 
 // Every problem of the registry, plus `pacote não registrado` for each
@@ -571,8 +365,9 @@ export function registryProblems(root, files) {
   const out = new Set(loadPackages(root).problems);
   for (const f of files) {
     const parts = String(f).split("/");
-    if (parts[0] !== PACKAGES_DIR || !parts[1] || parts[2] !== "src" || parts.length < 4) continue;
-    const dir = `${PACKAGES_DIR}/${parts[1]}`;
+    const pd = packagesDir(root);
+    if (parts[0] !== pd || !parts[1] || parts[2] !== "src" || parts.length < 4) continue;
+    const dir = `${pd}/${parts[1]}`;
     if (existsSync(join(root, f)) && !existsSync(join(root, dir, "package.json"))) out.add(`pacote não registrado: ${dir}`);
   }
   return [...out].sort();
@@ -594,9 +389,16 @@ export const NPM_NOT_FOUND = "npm não encontrado pelo shell de login";
 // The argv of a planned command: its tokens, split on one space. Anything a
 // shell would read differently — an empty token, a metacharacter, another
 // program — is refused; nothing ever goes through a shell.
+// `gated <tool> …` names an engine script: it runs as `node <script> …`, and so
+// does the pre-plugin form `node .claude/hooks/<tool>.mjs …` when the engine is
+// the plugin (the project holds no copy).
+const ENGINE_TOOL = /^[a-z0-9-]+$/;
+const VENDORED_SCRIPT = /^\.claude\/hooks\/([a-z0-9-]+\.mjs)$/;
 export function commandArgv(cmd) {
   const text = typeof cmd === "string" ? cmd : "";
-  const argv = text.split(" ");
+  let argv = text.split(" ");
+  if (argv[0] === "gated" && ENGINE_TOOL.test(argv[1] ?? "")) argv = ["node", scriptPath(argv[1]), ...argv.slice(2)];
+  else if (argv[0] === "node" && !VENDORED && VENDORED_SCRIPT.test(argv[1] ?? "")) argv = ["node", scriptPath(VENDORED_SCRIPT.exec(argv[1])[1]), ...argv.slice(2)];
   if (!text || !argv.every((t) => TOKEN.test(t)) || !PROGRAMS.has(argv[0])) {
     throw new Error(`${COMMAND_REFUSED}: ${JSON.stringify(cmd)}`);
   }

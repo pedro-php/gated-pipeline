@@ -1,0 +1,14 @@
+{
+  "name": "pedro-php-gated",
+  "description": "The gated-pipeline Claude Code plugin, served from its own repository.",
+  "owner": {
+    "name": "pedro-php"
+  },
+  "plugins": [
+    {
+      "name": "gated-pipeline",
+      "source": "./",
+      "description": "Hook-gated spec → test → implementation → validation → docs pipeline."
+    }
+  ]
+}

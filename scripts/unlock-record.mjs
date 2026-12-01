@@ -12,6 +12,7 @@
 // it. That holds for every edit of the owner — the first, which unlocks, and
 // the later ones — and does not depend on the session.
 
+import { bareAgent } from "./plugin-root.mjs";
 import { appendFileSync, mkdirSync, readFileSync } from "node:fs";
 import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import {
@@ -32,8 +33,9 @@ import { exitAfterFlush } from "./exit-after-flush.mjs";
 function record(input) {
   if (!["Edit", "Write", "MultiEdit"].includes(input.tool_name)) return;
   const session = typeof input.session_id === "string" ? input.session_id : "";
-  const appender = APPEND_AGENTS.has(input.agent_type);
-  if (!appender && (!session || input.agent_type !== "test-owner")) return;
+  const agent = bareAgent(input.agent_type);
+  const appender = APPEND_AGENTS.has(agent);
+  if (!appender && (!session || agent !== "test-owner")) return;
   const p = input.tool_input?.file_path;
   if (typeof p !== "string" || !p) return;
   const abs = isAbsolute(p) ? p : resolve(input.cwd || ".", p);

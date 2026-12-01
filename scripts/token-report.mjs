@@ -2,6 +2,8 @@
 // Per-agent-type token and cost report over local Claude transcripts.
 // Read-only: writes nothing to disk. Output holds only numbers and agent types.
 // Usage: token-report.mjs --from <YYYY-MM-DD> --to <YYYY-MM-DD> [--root <dir>] [--json]
+import { stripAgentPrefix } from './plugin-root.mjs';
+import { engineProject } from './plugin-root.mjs';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { dirname, join } from 'node:path';
@@ -56,7 +58,7 @@ const files = (d, re) => {
 
 function agentTypeOf(jsonlPath) {
   try {
-    const t = JSON.parse(readFileSync(jsonlPath.replace(/\.jsonl$/, '.meta.json'), 'utf8'))?.agentType;
+    const t = stripAgentPrefix(JSON.parse(readFileSync(jsonlPath.replace(/\.jsonl$/, '.meta.json'), 'utf8'))?.agentType);
     return typeof t === 'string' && AGENT_TYPE_RE.test(t) ? t : 'unknown';
   } catch {
     return 'unknown';
@@ -153,7 +155,7 @@ export function buildReport(dirs, fromMs, toMs) {
 
 export function defaultDirs() {
   const here = dirname(fileURLToPath(import.meta.url));
-  const main = join(here, '..', '..').replace(/\/\.claude\/worktrees\/[^/]+$/, '');
+  const main = engineProject().replace(/\/\.claude\/worktrees\/[^/]+$/, '');
   const prefix = main.replace(/[/.]/g, '-');
   const projects = join(process.env.HOME || homedir(), '.claude', 'projects');
   return subdirs(projects).filter((d) => d.slice(projects.length + 1).startsWith(prefix));

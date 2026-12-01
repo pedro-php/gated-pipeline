@@ -17,6 +17,7 @@
 // `additionalContext` only when it restored, or failed to restore, something,
 // and logs each file in .claude/state/test-lock.log.
 
+import { cli as gcli, cliShort as gcliShort } from "./plugin-root.mjs";
 import { readHookInput, findRoot, readState, lockApplies, restoreLocked } from "./state.mjs";
 import { exitAfterFlush } from "./exit-after-flush.mjs";
 
@@ -33,7 +34,7 @@ function restore(input) {
   if (restored.length)
     parts.push(
       `lock-restore: the command changed locked test(s) ${restored.join(", ")} — restored to the protected version (what the test-owner last wrote, or what the lock photographed). ` +
-        'Tests are read-only now; to change one, run `node .claude/hooks/wf.mjs unlock-request <file> "<why>"` and have the test-owner agent edit it.'
+        `Tests are read-only now; to change one, run \`${gcli("wf")} unlock-request <file> "<why>"\` and have the test-owner agent edit it.`
     );
   if (failed.length)
     parts.push(

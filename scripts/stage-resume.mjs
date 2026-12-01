@@ -4,6 +4,7 @@
 // `state.stageAgents` = { stage, recipients: [<recipient>], launches }; only the
 // record of the CURRENT stage counts (another stage's record is 0/0).
 
+import { cli as gcli, cliShort as gcliShort } from "./plugin-root.mjs";
 import { runnerModel } from "./cascade.mjs";
 
 export const RECIPIENT_CAP = 2;
@@ -33,7 +34,7 @@ export function briefFor({ item, stage, root, doc }) {
     `You are the pipeline-stage agent for item '${item}', stage '${stage}'.`,
     `Root: ${root}`,
     `Doc: ${doc ?? "(none)"}`,
-    "First command, before anything else: node .claude/hooks/wf.mjs resume --slices",
+    `First command, before anything else: ${gcli("wf")} resume --slices`,
     "It prints the state and the rules of this stage; follow them and do the work of the stage.",
     "Report: at most 1500 characters, lines MODEL:, STAGE:, RESULT:, NEXT:, POINTERS: — ids and paths only; no log or test excerpts, no customer data, no secrets.",
   ].join("\n");

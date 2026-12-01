@@ -12,6 +12,7 @@ import { rowsFingerprint, checkExamples, visibleRegrasLines } from "./spec-rows.
 import { packageDirOf, sourceDirsOf, specFilesAreTests } from "./packages.mjs";
 import { exitAfterFlush } from "./exit-after-flush.mjs";
 import { waiverClause } from "./interview.mjs";
+import { findProjectRoot, engineProject } from "./plugin-root.mjs";
 
 export const STAGES = ["specs", "tests", "implementation", "validation", "docs", "done"];
 
@@ -46,13 +47,7 @@ export function readHookInput() {
 // Walk up from a starting directory to find the project root (the dir that
 // contains a `.claude` directory). Falls back to the start dir.
 export function findRoot(startDir) {
-  let dir = resolve(startDir || process.cwd());
-  while (true) {
-    if (existsSync(join(dir, ".claude"))) return dir;
-    const parent = dirname(dir);
-    if (parent === dir) return resolve(startDir || process.cwd());
-    dir = parent;
-  }
+  return findProjectRoot(startDir);
 }
 
 // The root that owns THESE hook files. Used only as a LAST RESORT and by
@@ -61,7 +56,7 @@ export function findRoot(startDir) {
 // checkout's copy, even for a worktree session, so the script's location does
 // NOT identify the tree being worked on. The session's cwd does.
 export function ownRoot() {
-  return findRoot(dirname(fileURLToPath(import.meta.url)));
+  return engineProject();
 }
 
 // An item older than this is treated as abandoned and stops gating.

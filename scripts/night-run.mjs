@@ -17,6 +17,8 @@
 // merge-approved.mjs, git merge or git push (R-3). Queue `reason` is always a fixed text; the
 // output of claude/systemctl goes to stderr only (R-4).
 
+import { cli as gcli, cliShort as gcliShort } from "./plugin-root.mjs";
+import { engineScript } from './plugin-root.mjs';
 import { spawnSync } from 'node:child_process';
 import {
   chmodSync,
@@ -200,7 +202,7 @@ export function unitFiles({ mainRoot, node, path }) {
     // not the rest of the unit's cgroup
     'KillMode=process',
     `WorkingDirectory=${mainRoot}`,
-    `ExecStart=${node} ${mainRoot}/.claude/hooks/night-run.mjs dispatch`,
+    `ExecStart=${node} ${engineScript(mainRoot, "night-run")} dispatch`,
     `Environment=PATH=${path}`,
     '',
     '[Install]',
@@ -372,9 +374,9 @@ const FORBIDDEN =
 export function runPrompt(slug) {
   return [
     `Night run of the item "${slug}".`,
-    'Run `node .claude/hooks/wf.mjs resume` and follow the pipeline until `finish`.',
+    `Run \`${gcli("wf")} resume\` and follow the pipeline until \`finish\`.`,
     FORBIDDEN,
-    'If there is no way forward, run `node .claude/hooks/wf.mjs bail "<reason>"`.',
+    `If there is no way forward, run \`${gcli("wf")} bail "<reason>"\`.`,
     `After \`finish\`, send one push with the PushNotification tool containing only: the slug "${slug}", the decision of the published page (MERGEAR, MERGE COM CONDIÇÕES or NÃO MERGEAR) and the link of the summary. Nothing from the doc, logs or tests.`,
   ].join('\n');
 }
@@ -382,7 +384,7 @@ export function runPrompt(slug) {
 export function nudgePrompt(slug) {
   return [
     `The night run of the item "${slug}" stopped. Continue it.`,
-    'Run `node .claude/hooks/wf.mjs resume` and carry on until `finish`, or run `node .claude/hooks/wf.mjs bail "<reason>"` if there is no way forward.',
+    `Run \`${gcli("wf")} resume\` and carry on until \`finish\`, or run \`${gcli("wf")} bail "<reason>"\` if there is no way forward.`,
     FORBIDDEN,
     `After \`finish\`, send one push with the PushNotification tool containing only the slug "${slug}", the decision of the published page (MERGEAR, MERGE COM CONDIÇÕES or NÃO MERGEAR) and the link of the summary.`,
   ].join('\n');

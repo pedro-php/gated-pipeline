@@ -35,6 +35,7 @@
 // unjustified survivor in a file with no risk axis is a warning, never a failure.
 // GATE_STRYKER_CMD (a node script) replaces the Stryker binary — tests only.
 
+import { cli as gcli, cliShort as gcliShort } from "./plugin-root.mjs";
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
@@ -951,7 +952,7 @@ export function planMutation(files, registry = hookRegistry(), { gitlink = GITLI
     if (!planned.some(([d, b]) => d === dir && guards(b)) && !(entry && strictApp(entry))) skip(f.path, "test-only");
   }
   // R-1: the Go mutation runs through go-run.mjs, a node command.
-  const commands = Object.fromEntries([...goIds].map((id) => [id, `node .claude/hooks/go-run.mjs mutate ${gitlink}`]));
+  const commands = Object.fromEntries([...goIds].map((id) => [id, `${gcli("go-run")} mutate ${gitlink}`]));
   return goIds.size ? { packages, notMutated, commands } : { packages, notMutated };
 }
 

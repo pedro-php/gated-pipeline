@@ -32,6 +32,7 @@ import { fileURLToPath } from "node:url";
 import { segments } from "./guard-heavy.mjs";
 import { isPipelineStep, testOutputRewrite } from "./test-output.mjs";
 import { findRoot } from "./state.mjs";
+import { VENDORED, engineCommand, namesScript, scriptPath, SCRIPTS } from "./plugin-root.mjs";
 import { clearSent } from "./protocol-sent.mjs";
 
 const MAX_COMMAND_BYTES = 64 * 1024;
@@ -44,6 +45,9 @@ const CD_WORDS = new Set(["cd", "pushd", "popd"]);
 const CMD_PREFIX = new Set(["if", "then", "elif", "else", "do", "while", "until", "time", "command", "builtin", "!", "{", "("]);
 const INTERPRETERS = new Set(["node", "bash", "sh", "zsh", "dash"]);
 const HOOK_SCRIPT = /(?:^|\/)\.claude\/hooks\/[^/\s]+$/;
+// A script of this engine, wherever it is installed (the plugin cache).
+const ownScript = (w) => w.startsWith(SCRIPTS + "/");
+const GATED = /(?:^|\/)gated$/;
 const E2E_SCRIPT = /(?:^|\/)scripts\/e2e\/run\.mjs$/;
 
 // Quote-aware scan: an unterminated quote, a trailing `\`, a background `&`
@@ -93,15 +97,16 @@ function commandWords(segment) {
 function runsProtectedScript(w) {
   const [cmd, ...args] = w;
   if (!cmd) return false;
-  if (HOOK_SCRIPT.test(cmd) || E2E_SCRIPT.test(cmd)) return true;
+  if (HOOK_SCRIPT.test(cmd) || E2E_SCRIPT.test(cmd) || ownScript(cmd) || GATED.test(cmd)) return true;
   if (!INTERPRETERS.has(cmd)) return false;
   const script = args.find((a) => !a.startsWith("-"));
-  return !!script && (HOOK_SCRIPT.test(script) || E2E_SCRIPT.test(script));
+  return !!script && (HOOK_SCRIPT.test(script) || E2E_SCRIPT.test(script) || ownScript(script));
 }
 
 function hasMarker(dir, marker = CAP_MARKER, script = "test-output.mjs") {
   try {
-    const file = resolve(dir, ".claude", "hooks", script);
+    // A vendored copy is the tree's own; the plugin's scripts are this engine.
+    const file = VENDORED ? resolve(dir, ".claude", "hooks", script) : scriptPath(script);
     return existsSync(file) && readFileSync(file, "utf8").includes(marker);
   } catch {
     return false;
@@ -110,7 +115,7 @@ function hasMarker(dir, marker = CAP_MARKER, script = "test-output.mjs") {
 
 // ---------------------------------------------------------------- kind: cap
 
-export const wrapCap = (body) => `{ ( ${body}\n); printf '\\n@@bash-cap-exit:%d\\n' "$?"; } 2>&1 | node .claude/hooks/test-output.mjs cap`;
+export const wrapCap = (body) => `{ ( ${body}\n); printf '\\n@@bash-cap-exit:%d\\n' "$?"; } 2>&1 | ${engineCommand("test-output")} cap`;
 
 // True when the resolved directory is, or lies under, `.claude/worktrees/<name>`:
 // consecutive segments `.claude`, `worktrees` and a non-empty name (no realpath,
@@ -151,7 +156,7 @@ function capRewrite(command, ctx) {
 
 const STEP_MARKER = "bash-output-filter:step";
 const STEP_COMMAND = /^TEST_TAG=([A-Za-z0-9_.:@%+=-]+) (\S.*)$/;
-const STEP_PREFIX = "node .claude/hooks/test-output.mjs step --b64 ";
+const STEP_PREFIX = `${engineCommand("test-output")} step --b64 `;
 
 // `TEST_TAG=<tag> <heavy pipeline step>` → `test-output.mjs step --b64 <b64>`
 // (bash-output-filter:step). The step is what `isPipelineStep` says, the same
@@ -168,7 +173,8 @@ function stepRewrite(command, ctx) {
 
 const RECIPIENT_MARKER = "bash-output-filter:recipient";
 const ID_RE = /^[A-Za-z0-9_-]{1,128}$/;
-const WF_COMMAND = /^node \.claude\/hooks\/wf\.mjs(?: (\S.*))?$/;
+// `gated wf …` (the plugin) or `node .claude/hooks/wf.mjs …` (a vendored copy).
+const WF_COMMAND = /^(gated wf|node \.claude\/hooks\/wf\.mjs)(?: (\S.*))?$/;
 const COMPOUND = /[|<>;&`\n]|\$\(/;
 
 // `agent-<agent_id>` when the event carries an agent, else `main-<session_id>`;
@@ -198,11 +204,11 @@ function recipientRewrite(command, ctx) {
   if (COMPOUND.test(body)) return null;
   const m = WF_COMMAND.exec(body);
   if (!m) return null;
-  if (/(?:^|\s)--recipient(?:[\s=]|$)/.test(m[1] ?? "")) return null;
+  if (/(?:^|\s)--recipient(?:[\s=]|$)/.test(m[2] ?? "")) return null;
   const key = recipientKey(ctx.input);
   if (!key) return null;
   if (!hasMarker(treeDir, RECIPIENT_MARKER, "wf.mjs")) return null;
-  return { rewrite: true, kind: "recipient", command: `${prefix}node .claude/hooks/wf.mjs --recipient ${key}${m[1] ? ` ${m[1]}` : ""}` };
+  return { rewrite: true, kind: "recipient", command: `${prefix}${m[1]} --recipient ${key}${m[2] ? ` ${m[2]}` : ""}` };
 }
 
 // Tried in order; the first kind that answers wins.
@@ -221,7 +227,7 @@ export function bashOutputRewrite(command, input = {}) {
     // only when the cwd holds the wrapper (else the command is kept).
     const test = testOutputRewrite(command, process.env);
     if (test.rewrite) {
-      return existsSync(resolve(cwd, ".claude", "hooks", "test-output.mjs")) ? { rewrite: true, kind: "test", command: test.command } : none;
+      return existsSync(VENDORED ? resolve(cwd, ".claude", "hooks", "test-output.mjs") : scriptPath("test-output")) ? { rewrite: true, kind: "test", command: test.command } : none;
     }
     const ctx = {
       input,

@@ -53,6 +53,7 @@
 // evidence's mutex (`<evidence>.lock`), re-reading the file there, so verifies
 // of different packages sharing one evidence never drop each other's batch.
 
+import { cli as gcli, cliShort as gcliShort } from "./plugin-root.mjs";
 import {
   existsSync,
   mkdirSync,
@@ -82,7 +83,8 @@ import { findRoot } from "./state.mjs";
 import { strykerChildEnv } from "./stryker-gate-options.mjs";
 import { exitAfterFlush } from "./exit-after-flush.mjs";
 
-const HOOK_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
+import { engineProject } from "./plugin-root.mjs";
+const HOOK_ROOT = engineProject();
 const SEP = " › ";
 const DEDUPE_DIR = "reports/mutation/dedupe";
 const BASELINE = `${DEDUPE_DIR}/@baseline.json`;
@@ -843,7 +845,7 @@ class Fail extends Error {
 }
 
 const USAGE =
-  "uso: node .claude/hooks/test-dedupe.mjs measure <pacote> <assunto> | pick <pacote> <assunto> | " +
+  `uso: ${gcli("test-dedupe")} measure <pacote> <assunto> | pick <pacote> <assunto> | ` +
   "verify <pacote> <assunto> --evidence <json> | ledger --evidence <json> --out <md>";
 const FLAGS = new Set(["--evidence", "--out"]);
 const COMMANDS = {
