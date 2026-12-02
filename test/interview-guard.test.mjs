@@ -32,24 +32,24 @@ function fixture() {
 }
 
 function payloadOf(row, root) {
-  const entrada = spans(row.entrada)[0];
+  const input = spans(row.input)[0];
   const agent = spans(row['`agent_type`'])[0];
-  const base = { tool_name: row.ferramenta, cwd: root, session_id: SESSION, ...(agent ? { agent_type: agent } : {}) };
-  if (row.ferramenta === 'Bash') return { ...base, tool_input: { command: entrada } };
-  return { ...base, tool_input: { file_path: join(root, entrada), content: '{}', new_string: '{}', old_string: '' } };
+  const base = { tool_name: row.tool, cwd: root, session_id: SESSION, ...(agent ? { agent_type: agent } : {}) };
+  if (row.tool === 'Bash') return { ...base, tool_input: { command: input } };
+  return { ...base, tool_input: { file_path: join(root, input), content: '{}', new_string: '{}', old_string: '' } };
 }
 
 for (const row of specRows('specs-ask-many-questions', 'AC-18')) {
-  test(`AC-18.${row.ex}: ${row.ferramenta} ${row.entrada} (agent_type ${row['`agent_type`']}) → ${row['esperado']}`, () => {
+  test(`AC-18.${row.ex}: ${row.tool} ${row.input} (agent_type ${row['`agent_type`']}) → ${row['expected']}`, () => {
     const root = fixture();
     const res = hook(root, 'guard-stage.mjs', payloadOf(row, root));
-    const esperado = String(row['esperado']);
-    if (/^negado/.test(esperado)) {
-      assert.equal(res.decision, 'deny', `must deny: ${row.entrada}`);
-      for (const s of spans(esperado)) assert.ok(res.reason.includes(s), `the denial names \`${s}\`: ${res.reason}`);
+    const expected = String(row['expected']);
+    if (/^denied/.test(expected)) {
+      assert.equal(res.decision, 'deny', `must deny: ${row.input}`);
+      for (const s of spans(expected)) assert.ok(res.reason.includes(s), `the denial names \`${s}\`: ${res.reason}`);
     } else {
-      assert.match(esperado, /^permitido/);
-      assert.equal(res.decision, 'allow', `must allow: ${row.entrada} — ${res.reason}`);
+      assert.match(expected, /^allowed/);
+      assert.equal(res.decision, 'allow', `must allow: ${row.input} — ${res.reason}`);
     }
   });
 }
@@ -250,32 +250,32 @@ export function agentOf(cell) {
 }
 
 for (const row of specRows('interview-minors', 'AC-6')) {
-  test(`interview-minors AC-6.${row.ex}: ${decodeCommand(row.comando).split('\n')[0]} → ${row.esperado}`, () => {
-    assert.match(row.esperado, /^permitido/);
-    allows(decodeCommand(row.comando));
+  test(`interview-minors AC-6.${row.ex}: ${decodeCommand(row.command).split('\n')[0]} → ${row.expected}`, () => {
+    assert.match(row.expected, /^allowed/);
+    allows(decodeCommand(row.command));
   });
 }
 
 for (const row of specRows('interview-minors', 'AC-18')) {
-  test(`interview-minors AC-18.${row.ex}: ${decodeCommand(row.comando)} → ${row.esperado}`, () => {
-    const command = decodeCommand(row.comando);
-    if (/^negado/.test(row.esperado)) {
+  test(`interview-minors AC-18.${row.ex}: ${decodeCommand(row.command)} → ${row.expected}`, () => {
+    const command = decodeCommand(row.command);
+    if (/^denied/.test(row.expected)) {
       const res = denies(command);
-      for (const s of spans(row['esperado: trecho do motivo'])) assert.ok(res.reason.includes(s), `the denial names \`${s}\`: ${res.reason}`);
+      for (const s of spans(row['expected: reason excerpt'])) assert.ok(res.reason.includes(s), `the denial names \`${s}\`: ${res.reason}`);
     } else {
-      assert.match(row.esperado, /^permitido/);
+      assert.match(row.expected, /^allowed/);
       allows(command);
     }
   });
 }
 
 for (const row of specRows('interview-minors', 'AC-19')) {
-  test(`interview-minors AC-19.${row.ex}: ${agentOf(row['`agent_type`']) ?? 'main'} ${decodeCommand(row.comando).split('\n')[0]} → ${row.esperado}`, () => {
-    const command = decodeCommand(row.comando);
+  test(`interview-minors AC-19.${row.ex}: ${agentOf(row['`agent_type`']) ?? 'main'} ${decodeCommand(row.command).split('\n')[0]} → ${row.expected}`, () => {
+    const command = decodeCommand(row.command);
     const agent = agentOf(row['`agent_type`']);
-    if (/^negado/.test(row.esperado)) denies(command, agent);
+    if (/^denied/.test(row.expected)) denies(command, agent);
     else {
-      assert.match(row.esperado, /^permitido/);
+      assert.match(row.expected, /^allowed/);
       allows(command, agent);
     }
   });
@@ -289,34 +289,34 @@ function codeSpan(cell) {
 }
 
 for (const row of specRows('interview-minors', 'AC-7')) {
-  test(`interview-minors AC-7.${row.ex}: ${codeSpan(row.comando).split('\n')[0]} → ${row.esperado}`, () => {
-    assert.match(row.esperado, /^negado/);
-    const res = denies(codeSpan(row.comando));
-    for (const s of spans(row['esperado: trecho do motivo'])) assert.ok(res.reason.includes(s), `the denial names \`${s}\`: ${res.reason}`);
+  test(`interview-minors AC-7.${row.ex}: ${codeSpan(row.command).split('\n')[0]} → ${row.expected}`, () => {
+    assert.match(row.expected, /^denied/);
+    const res = denies(codeSpan(row.command));
+    for (const s of spans(row['expected: reason excerpt'])) assert.ok(res.reason.includes(s), `the denial names \`${s}\`: ${res.reason}`);
   });
 }
 
 for (const row of specRows('interview-minors', 'AC-8')) {
-  test(`interview-minors AC-8.${row.ex}: ${agentOf(row['`agent_type`']) ?? 'main'} ${codeSpan(row.comando)} → ${row.esperado}`, () => {
-    const command = codeSpan(row.comando);
+  test(`interview-minors AC-8.${row.ex}: ${agentOf(row['`agent_type`']) ?? 'main'} ${codeSpan(row.command)} → ${row.expected}`, () => {
+    const command = codeSpan(row.command);
     const agent = agentOf(row['`agent_type`']);
-    if (/^negado/.test(row.esperado)) {
+    if (/^denied/.test(row.expected)) {
       const res = denies(command, agent);
-      for (const s of spans(row['esperado: trecho do motivo'])) assert.ok(res.reason.includes(s), `the denial names \`${s}\`: ${res.reason}`);
-      for (const s of spans(row['esperado: trecho ausente do motivo'])) assert.ok(!res.reason.includes(s), `the denial must not say \`${s}\`: ${res.reason}`);
+      for (const s of spans(row['expected: reason excerpt'])) assert.ok(res.reason.includes(s), `the denial names \`${s}\`: ${res.reason}`);
+      for (const s of spans(row['expected: excerpt absent from reason'])) assert.ok(!res.reason.includes(s), `the denial must not say \`${s}\`: ${res.reason}`);
     } else {
-      assert.match(row.esperado, /^permitido/);
+      assert.match(row.expected, /^allowed/);
       allows(command, agent);
     }
   });
 }
 
 for (const row of specRows('interview-minors', 'AC-9')) {
-  test(`interview-minors AC-9.${row.ex}: ${codeSpan(row.comando)} → ${row.esperado}`, () => {
-    const command = codeSpan(row.comando);
-    if (/^negado/.test(row.esperado)) denies(command);
+  test(`interview-minors AC-9.${row.ex}: ${codeSpan(row.command)} → ${row.expected}`, () => {
+    const command = codeSpan(row.command);
+    if (/^denied/.test(row.expected)) denies(command);
     else {
-      assert.match(row.esperado, /^permitido/);
+      assert.match(row.expected, /^allowed/);
       allows(command);
     }
   });
@@ -336,12 +336,12 @@ test('interview-minors R-1 an exempt instruction joined to a denied one by any s
   };
   const exempt = specRows('interview-minors', 'AC-6')
     .filter((r) => ['a', 'e', 'h'].includes(r.ex))
-    .map((r) => decodeCommand(r.comando))
+    .map((r) => decodeCommand(r.command))
     .filter((c) => !c.includes('\n'));
   assert.ok(exempt.length >= 2, 'at least two single-line exempt instructions from AC-6');
   const denied = specRows('interview-minors', 'AC-7')
     .filter((r) => ['f', 'n', 'o'].includes(r.ex))
-    .map((r) => codeSpan(r.comando))
+    .map((r) => codeSpan(r.command))
     .filter((c) => !c.includes('\n'));
   denied.push('node .claude/hooks/interview-record.mjs < in.json');
   for (const e of pick(exempt, 3)) {
@@ -406,7 +406,7 @@ test('interview-minors AC-6 the here-document of git commit -F - piped to sh is 
 
 test('interview-minors AC-7 a cat whose output is redirected inside a commit message substitution is not its text', () => {
   allows(`git commit -m "$(cat <<'EOF'\nfix: .claude/hooks/interview-record.mjs\nEOF\n)"`);
-  denies(`git commit -m "$(cat <<'EOF' > docs/notas.md\nfix: .claude/hooks/interview-record.mjs\nEOF\n)"`);
+  denies(`git commit -m "$(cat <<'EOF' > docs/notes.md\nfix: .claude/hooks/interview-record.mjs\nEOF\n)"`);
 });
 
 // interview-minors AC-6 (gate round 2): the here-document of a statement that carries text is that

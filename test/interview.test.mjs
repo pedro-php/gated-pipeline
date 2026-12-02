@@ -19,14 +19,14 @@ const numOrNull = (cell) => {
   return v === 'null' ? null : Number(v);
 };
 
-// Decode the "texto da mensagem final" cell into the message text.
+// Decode the "final message text" cell into the message text.
 function textOf(cell) {
   const c = String(cell);
   const s = spans(c);
   if (c === '`""`') return '';
-  if (/^texto sem linha/.test(c)) return 'um texto qualquer\nsem marcador algum\n';
-  if (/com espaço e `\\r` no fim/.test(c)) return `${s[0]} \r`;
-  if (/ numa linha e | seguida da linha /.test(c)) return s.join('\n');
+  if (/^text with no /.test(c)) return 'some text\nwith no marker at all\n';
+  if (/with a space and `\\r` at the end/.test(c)) return `${s[0]} \r`;
+  if (/ on one line and | followed by the line /.test(c)) return s.join('\n');
   assert.equal(s.length, 1, `unreadable text cell: ${c}`);
   return s[0];
 }
@@ -35,35 +35,35 @@ function textOf(cell) {
 const REPLACED_AC6 = new Set(['n']);
 for (const row of specRows('specs-ask-many-questions', 'AC-6')) {
   if (REPLACED_AC6.has(row.ex)) continue;
-  test(`specs-ask-many-questions AC-6.${row.ex}: parseNovas(${row['texto da mensagem final']})`, () => {
-    assert.equal(parseNovas(textOf(row['texto da mensagem final'])), numOrNull(row['esperado']));
+  test(`specs-ask-many-questions AC-6.${row.ex}: parseNovas(${row['final message text']})`, () => {
+    assert.equal(parseNovas(textOf(row['final message text'])), numOrNull(row['expected']));
   });
 }
 
-const NAMES = { escopo: 'interview-scope', bordas: 'interview-edges', tenancy: 'interview-tenancy' };
+const NAMES = { scope: 'interview-scope', edges: 'interview-edges', tenancy: 'interview-tenancy' };
 function runsOf(cell) {
   const c = String(cell);
   const s = spans(c);
-  const parts = /^três passadas, cada uma com /.test(c) ? [s[0], s[0], s[0]] : s;
+  const parts = /^three passes, each with /.test(c) ? [s[0], s[0], s[0]] : s;
   const runs = [];
   for (const part of parts) {
     for (const tok of part.split(/\s+/).filter((t) => t && t !== '[]')) {
-      const m = /^(escopo|bordas|tenancy):(\d+|null)(\*)?$/.exec(tok);
+      const m = /^(scope|edges|tenancy):(\d+|null)(\*)?$/.exec(tok);
       assert.ok(m, `unreadable run token: ${tok}`);
-      runs.push({ checklist: NAMES[m[1]], novas: m[2] === 'null' ? null : Number(m[2]), specWritten: Boolean(m[3]), at: '2026-11-11T10:00:00Z' });
+      runs.push({ checklist: NAMES[m[1]], newCount: m[2] === 'null' ? null : Number(m[2]), specWritten: Boolean(m[3]), at: '2026-11-11T10:00:00Z' });
     }
   }
   return runs;
 }
 
 for (const row of specRows('specs-ask-many-questions', 'AC-7')) {
-  test(`specs-ask-many-questions AC-7.${row.ex}: interviewStatus(${row['runs, em ordem']})`, () => {
-    const got = interviewStatus(runsOf(row['runs, em ordem']));
+  test(`specs-ask-many-questions AC-7.${row.ex}: interviewStatus(${row['runs, in order']})`, () => {
+    const got = interviewStatus(runsOf(row['runs, in order']));
     assert.deepEqual(got, {
-      passes: Number(spans(row['esperado: `passes`'])[0]),
-      dry: spans(row['esperado: `dry`'])[0] === 'true',
-      late: Number(spans(row['esperado: `late`'])[0]),
-      invalid: Number(spans(row['esperado: `invalid`'])[0]),
+      passes: Number(spans(row['expected: `passes`'])[0]),
+      dry: spans(row['expected: `dry`'])[0] === 'true',
+      late: Number(spans(row['expected: `late`'])[0]),
+      invalid: Number(spans(row['expected: `invalid`'])[0]),
     });
   });
 }
@@ -81,7 +81,7 @@ function mulberry32(a) {
 test('specs-ask-many-questions R-5: appending a run never lowers passes (seeded property, 400 cases)', () => {
   const rnd = mulberry32(20261111);
   const pick = (arr) => arr[Math.floor(rnd() * arr.length)];
-  const anyRun = () => ({ checklist: pick(INTERVIEW_CHECKLISTS), novas: pick([0, 0, 1, 3, null]), specWritten: rnd() < 0.2, at: '2026-11-11T10:00:00Z' });
+  const anyRun = () => ({ checklist: pick(INTERVIEW_CHECKLISTS), newCount: pick([0, 0, 1, 3, null]), specWritten: rnd() < 0.2, at: '2026-11-11T10:00:00Z' });
   for (let i = 0; i < 400; i++) {
     const runs = Array.from({ length: Math.floor(rnd() * 14) }, anyRun);
     const extra = anyRun();
@@ -112,21 +112,21 @@ function minorsTextOf(cell) {
   const c = String(cell).replace(/⏎/g, '\n');
   const s = [...c.matchAll(/`([^`]*)`/g)].map((m) => m[1]);
   if (c === '`""`') return '';
-  if (/uma linha vazia e de uma linha só com espaços/.test(c)) return `${s[0]}\n\n   `;
-  if (/com espaço e `\\r` no fim/.test(c)) return `${s[0]} \r`;
-  if (/numa linha e/.test(c)) return `${s[0]}\n${s[1]}`;
-  if (/cerca de código/.test(c)) return `${s[0]}\n\`\`\``;
-  if (/só com um tab/.test(c)) return `${s[0]}\n\t`;
-  if (/só com U\+00A0/.test(c)) return `${s[0]}\n `;
-  if (/seguida da linha/.test(c)) return `${s[0]}\n${s[1]}`;
+  if (/an empty line and by a line of only spaces/.test(c)) return `${s[0]}\n\n   `;
+  if (/with a space and `\\r` at the end/.test(c)) return `${s[0]} \r`;
+  if (/on one line and/.test(c)) return `${s[0]}\n${s[1]}`;
+  if (/code-fence line/.test(c)) return `${s[0]}\n\`\`\``;
+  if (/a line of only a tab/.test(c)) return `${s[0]}\n\t`;
+  if (/a line of only U\+00A0/.test(c)) return `${s[0]}\n `;
+  if (/followed by the line/.test(c)) return `${s[0]}\n${s[1]}`;
   assert.ok(s.length >= 1, `unreadable text cell: ${c}`);
   return s[0];
 }
 
 for (const row of specRows('interview-minors', 'AC-3')) {
-  test(`interview-minors AC-3.${row.ex}: parseNovas(${row.texto})`, () => {
-    const v = [...String(row.esperado).matchAll(/`([^`]*)`/g)][0][1];
-    assert.equal(parseNovas(minorsTextOf(row.texto)), v === 'null' ? null : Number(v));
+  test(`interview-minors AC-3.${row.ex}: parseNovas(${row.text})`, () => {
+    const v = [...String(row.expected).matchAll(/`([^`]*)`/g)][0][1];
+    assert.equal(parseNovas(minorsTextOf(row.text)), v === 'null' ? null : Number(v));
   });
 }
 
@@ -134,9 +134,9 @@ test('interview-minors R-3: a last real line decides; trailing blank/star lines 
   const rnd = mulberry32(20261112);
   const pick = (arr) => arr[Math.floor(rnd() * arr.length)];
   const WS = [' ', '\t', '\r', ' '];
-  const real = () => pick(['NOVAS: 0', 'NOVAS: 2', 'novas: 3', '**NOVAS: 1**', 'NOVAS:7.', 'NOVAS: 2 (duas)', 'obrigado', 'MODEL: m', '- NOVAS: 2', 'NOVAS: 1000', '```']);
+  const real = () => pick(['NEW: 0', 'NEW: 2', 'new: 3', '**NEW: 1**', 'NEW:7.', 'NEW: 2 (two)', 'thanks', 'MODEL: m', '- NEW: 2', 'NEW: 1000', '```']);
   const blank = () => Array.from({ length: Math.floor(rnd() * 4) }, () => pick([...WS, '*'])).join('');
-  const anyText = () => Array.from({ length: Math.floor(rnd() * 4) }, () => pick([real(), blank(), 'NOVAS: 0', 'pergunta?'])).join('\n');
+  const anyText = () => Array.from({ length: Math.floor(rnd() * 4) }, () => pick([real(), blank(), 'NEW: 0', 'question?'])).join('\n');
   for (let i = 0; i < 600; i++) {
     const t = anyText();
     const L = `${blank()}${real()}${blank()}`;

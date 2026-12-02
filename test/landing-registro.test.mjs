@@ -46,7 +46,7 @@ function put(root, rel, text) {
 
 const spans = (s) => [...String(s).matchAll(/`([^`]*)`/g)].map((m) => m[1]);
 const code = (s) => spans(s)[0] ?? String(s).trim();
-const spansNotDenied = (s) => [...String(s).matchAll(/(sem )?`([^`]*)`/g)].filter((m) => !m[1]).map((m) => m[2]);
+const spansNotDenied = (s) => [...String(s).matchAll(/(without )?`([^`]*)`/g)].filter((m) => !m[1]).map((m) => m[2]);
 const parse = (raw) => {
   try {
     return JSON.parse(raw);
@@ -98,17 +98,17 @@ function appsRoot(prefix) {
 const VALID_PKG = JSON.stringify({ name: '@acme/landing', version: '0.0.1', private: true, scripts: { lint: 'eslint src', build: 'tsc', typecheck: 'tsc --noEmit', test: 'jest' } });
 
 for (const row of specRows('landing-no-registro', 'AC-1')) {
-  test(`AC-1.${row.ex}: loadPackages landing entry — ${row.caso} → ${row['esperado']}`, () => {
-    const caso = row.caso;
-    const want = row['esperado'];
-    if (/raiz sem diretório `landing\/`/.test(caso)) {
+  test(`AC-1.${row.ex}: loadPackages landing entry — ${row.case} → ${row['expected']}`, () => {
+    const cell = row.case;
+    const want = row['expected'];
+    if (/root without a `landing\/` directory/.test(cell)) {
       const root = appsRoot('landing-ac1n-');
       const reg = loadPackages(root);
       assert.deepEqual(landingEntry(reg.entries), landingEntry(), 'the declared entry is the same with or without landing/ on disk');
       assert.deepEqual(reg.problems, []);
       return;
     }
-    if (/`packages\/landing\/package\.json`/.test(caso)) {
+    if (/`packages\/landing\/package\.json`/.test(cell)) {
       const root = appsRoot('landing-ac1o-');
       put(root, 'packages/landing/package.json', VALID_PKG);
       const entries = loadPackages(root).entries;
@@ -121,14 +121,14 @@ for (const row of specRows('landing-no-registro', 'AC-1')) {
       assert.equal(new Set(ids).size, ids.length, `distinct ids: ${JSON.stringify(ids)}`);
       return;
     }
-    if (/ilegível/.test(caso)) {
+    if (/unreadable/.test(cell)) {
       const root = appsRoot('landing-ac1p-');
-      put(root, `${spans(caso)[0]}`, '{');
+      put(root, `${spans(cell)[0]}`, '{');
       const reg = loadPackages(root);
       assert.ok(reg.problems.includes(spans(want)[1]), `problems: ${JSON.stringify(reg.problems)}`);
       return;
     }
-    if (/ordem dos ids de app/.test(caso)) {
+    if (/order of the app ids/.test(cell)) {
       const apps = repoRegistry()
         .filter((e) => e.kind === 'app')
         .map((e) => e.id);
@@ -138,15 +138,15 @@ for (const row of specRows('landing-no-registro', 'AC-1')) {
       return;
     }
     const entry = landingEntry();
-    if (/ contra /.test(caso)) {
-      const [fieldName, ...paths] = spans(caso);
-      const verdicts = want.split(/\s*·\s*/).map((v) => v.trim() === 'casa');
+    if (/ against /.test(cell)) {
+      const [fieldName, ...paths] = spans(cell);
+      const verdicts = want.split(/\s*·\s*/).map((v) => v.trim() === 'matches');
       assert.equal(paths.length, verdicts.length, 'one verdict per path');
       paths.forEach((p, i) => assert.equal(matches(entry[fieldName], p), verdicts[i], `${fieldName} vs ${p}`));
       return;
     }
-    const fields = spans(caso);
-    const values = want.trim() === 'lista vazia' ? [[]] : spans(want).map(parse);
+    const fields = spans(cell);
+    const values = want.trim() === 'empty list' ? [[]] : spans(want).map(parse);
     assert.equal(fields.length, values.length, 'one expected value per field');
     fields.forEach((f, i) => assert.deepEqual(field(entry, f), values[i], `landing.${f}`));
   });
@@ -155,29 +155,29 @@ for (const row of specRows('landing-no-registro', 'AC-1')) {
 // ------------------------------------------------------------------- AC-2
 
 for (const row of specRows('landing-no-registro', 'AC-2')) {
-  test(`AC-2.${row.ex}: packageDirOf(${row.path}) is ${row['esperado']}`, () => {
-    assert.deepEqual(packageDirOf(code(row.path)), value(row['esperado']));
+  test(`AC-2.${row.ex}: packageDirOf(${row.path}) is ${row['expected']}`, () => {
+    assert.deepEqual(packageDirOf(code(row.path)), value(row['expected']));
   });
 }
 
 // ------------------------------------------------------------------- AC-3
 
 for (const row of specRows('landing-no-registro', 'AC-3')) {
-  test(`AC-3.${row.ex}: classifyPath(${row.path}) is ${row['esperado']}`, () => {
+  test(`AC-3.${row.ex}: classifyPath(${row.path}) is ${row['expected']}`, () => {
     const root = tempRoot('landing-ac3-');
-    assert.equal(classifyPath(root, code(row.path)), value(row['esperado']));
+    assert.equal(classifyPath(root, code(row.path)), value(row['expected']));
   });
 }
 
 // ------------------------------------------------------------------- AC-4
 
-const DECISION = { negado: 'deny', permitido: 'allow' };
-const STAGE_COL = 'estágio';
-const PATH_COL = 'path escrito (Write)';
+const DECISION = { denied: 'deny', allowed: 'allow' };
+const STAGE_COL = 'stage';
+const PATH_COL = 'path written (Write)';
 const contentFor = (p) => (/\.html$/.test(p) ? '<p>x</p>\n' : /\.(test|spec)\.[jt]sx?$/.test(p) ? "it('a', () => {});\n" : /\.json$/.test(p) ? '{}\n' : 'export const a = 1;\n');
 
 for (const row of specRows('landing-no-registro', 'AC-4')) {
-  test(`AC-4.${row.ex}: guard-stage in ${row[STAGE_COL]} — Write ${row[PATH_COL]} is ${row['esperado']}`, () => {
+  test(`AC-4.${row.ex}: guard-stage in ${row[STAGE_COL]} — Write ${row[PATH_COL]} is ${row['expected']}`, () => {
     const root = makeRepo();
     temps.push(root);
     write(root, '.claude/state/current.json', JSON.stringify({ item: 'x', slug: 'x', type: 'fix', stage: code(row[STAGE_COL]), touched: new Date().toISOString() }, null, 2));
@@ -185,36 +185,36 @@ for (const row of specRows('landing-no-registro', 'AC-4')) {
     assert.equal(existsSync(join(root, target)), false, 'a Write in the rows is of a new file');
     const r = hook(root, 'guard-stage.mjs', { tool_name: 'Write', tool_input: { file_path: join(root, target), content: contentFor(target) } });
     assert.equal(r.status, 0, `the hook runs: ${r.stderr}`);
-    assert.equal(r.decision, DECISION[row['esperado'].trim()], `${row['esperado']} expected: ${r.reason}`);
+    assert.equal(r.decision, DECISION[row['expected'].trim()], `${row['expected']} expected: ${r.reason}`);
   });
 }
 
 // ------------------------------------------------------------------- AC-5
 
-const AC5_WANT = 'esperado: comandos da landing';
-// "—" is none; "card em `docs/knowledge/`" is a card file under that directory.
+const AC5_WANT = 'expected: landing commands';
+// "—" is none; "card in `docs/knowledge/`" is a card file under that directory.
 const filesOf = (cell) => (cell.trim() === '—' ? [] : spans(cell).map((s) => (s.endsWith('/') ? `${s}card.md` : s)));
 
 for (const row of specRows('landing-no-registro', 'AC-5')) {
-  test(`AC-5.${row.ex}: planCommands packages ${row.packages} scope ${row.scope} tests ${row.tests} files ${row.arquivos} → ${row[AC5_WANT]}`, () => {
+  test(`AC-5.${row.ex}: planCommands packages ${row.packages} scope ${row.scope} tests ${row.tests} files ${row.files} → ${row[AC5_WANT]}`, () => {
     const registry = repoRegistry();
     const tests = filesOf(row.tests);
-    const files = [...tests, ...filesOf(row.arquivos)];
+    const files = [...tests, ...filesOf(row.files)];
     const plan = planCommands({ packages: spans(row.packages), scope: code(row.scope), tests, files, registry });
     const cmds = plan.map((c) => c.cmd);
     const mine = cmds.filter((c) => LANDING_CMD.test(c));
     const want = row[AC5_WANT].trim();
-    if (want === 'nenhum') {
+    if (want === 'none') {
       assert.deepEqual(mine, [], `plan: ${JSON.stringify(cmds)}`);
       return;
     }
     const landing = landingEntry(registry);
-    if (/antes dos da landing/.test(want)) {
+    if (/before the landing ones/.test(want)) {
       const front = cmds.map((c, i) => (FRONTEND_CMD.test(c) ? i : -1)).filter((i) => i >= 0);
       const land = cmds.map((c, i) => (LANDING_CMD.test(c) ? i : -1)).filter((i) => i >= 0);
       assert.ok(front.length && land.length, `both packages planned: ${JSON.stringify(cmds)}`);
       assert.ok(Math.max(...front) < Math.min(...land), `frontend before landing: ${JSON.stringify(cmds)}`);
-      const only = /testa só `([^`]+)`/.exec(want)[1];
+      const only = /tests only `([^`]+)`/.exec(want)[1];
       assert.deepEqual(
         mine.filter((c) => c.startsWith(landing.commands.test)),
         [`${landing.commands.test} -- ${only}`],
@@ -223,7 +223,7 @@ for (const row of specRows('landing-no-registro', 'AC-5')) {
       return;
     }
     const expected = splitTop(want, [', '])
-      .filter((t) => t !== 'sem test')
+      .filter((t) => t !== 'no test')
       .map((t) => (t.startsWith('`') ? code(t) : landing.commands[t]));
     assert.deepEqual(mine, expected, `plan: ${JSON.stringify(cmds)}`);
   });
@@ -232,25 +232,25 @@ for (const row of specRows('landing-no-registro', 'AC-5')) {
 // ------------------------------------------------------------------- AC-6
 
 for (const row of specRows('landing-no-registro', 'AC-6')) {
-  test(`AC-6.${row.ex}: planRuns(${row.arquivos}) → ${row['esperado']}`, () => {
-    const files = spans(row.arquivos);
+  test(`AC-6.${row.ex}: planRuns(${row.files}) → ${row['expected']}`, () => {
+    const files = spans(row.files);
     const [file] = files;
     const plan = planRuns(files, repoRegistry());
     const at = `plan: ${JSON.stringify(plan)}`;
-    for (const clause of splitTop(row['esperado'], ['; '])) {
+    for (const clause of splitTop(row['expected'], ['; '])) {
       let m;
       if ((m = /^`plan\.(\w+) = \[(.*)\]`$/.exec(clause))) {
         assert.deepEqual(plan[m[1]], m[2].split(/,\s*/), at);
-      } else if ((m = /^`plan\.(\w+)` contém o arquivo$/.exec(clause))) {
+      } else if ((m = /^`plan\.(\w+)` contains the file$/.exec(clause))) {
         assert.ok((plan[m[1]] ?? []).includes(file), at);
-      } else if (/^em plano nenhum$/.test(clause)) {
+      } else if (/^in no plan$/.test(clause)) {
         assert.deepEqual(Object.entries(plan).filter(([, fs]) => fs.includes(file)).map(([g]) => g), [], at);
-      } else if ((m = /^em `plan\.(\w+)`$/.exec(clause))) {
+      } else if ((m = /^in `plan\.(\w+)`$/.exec(clause))) {
         assert.ok((plan[m[1]] ?? []).includes(file), at);
-      } else if ((m = /^`plan\.(\w+)` ausente$/.exec(clause))) {
+      } else if ((m = /^`plan\.(\w+)` absent$/.exec(clause))) {
         assert.equal(plan[m[1]], undefined, at);
       } else {
-        assert.fail(`unknown esperado clause: ${clause}`);
+        assert.fail(`unknown expected clause: ${clause}`);
       }
     }
   });
@@ -258,28 +258,28 @@ for (const row of specRows('landing-no-registro', 'AC-6')) {
 
 // ------------------------------------------------------------------- AC-7
 
-const AC7_COL = 'arquivo (classe, faixas)';
-// "`path` (src, 10–12)", "(src, apagado)", "(src, sem faixas)", "(other)", "(1–2)".
+const AC7_COL = 'file (class, ranges)';
+// "`path` (src, 10–12)", "(src, deleted)", "(src, no ranges)", "(other)", "(1–2)".
 function mutationEntry(part) {
   const path = spans(part)[0];
   const paren = /\(([^)]*)\)\s*$/.exec(part)?.[1] ?? '';
   const bits = paren.split(/,\s*/).map((b) => b.trim());
   const cls = bits.find((b) => ['src', 'test', 'other', 'docs'].includes(b)) ?? 'src';
   const range = /(\d+)\s*[–-]\s*(\d+)/.exec(paren);
-  const deleted = bits.includes('apagado');
-  const ranges = deleted || bits.includes('sem faixas') ? [] : range ? [[Number(range[1]), Number(range[2])]] : [[1, 1]];
+  const deleted = bits.includes('deleted');
+  const ranges = deleted || bits.includes('no ranges') ? [] : range ? [[Number(range[1]), Number(range[2])]] : [[1, 1]];
   return { path, class: cls, status: deleted ? 'deleted' : 'modified', ranges };
 }
 
 for (const row of specRows('landing-no-registro', 'AC-7')) {
-  test(`AC-7.${row.ex}: planMutation ${row[AC7_COL]} → ${row['esperado']}`, () => {
+  test(`AC-7.${row.ex}: planMutation ${row[AC7_COL]} → ${row['expected']}`, () => {
     const entries = splitTop(row[AC7_COL], [' + ']).map(mutationEntry);
     const plan = planMutation(entries, repoRegistry());
     const at = `plan: ${JSON.stringify(plan)}`;
-    const want = row['esperado'].trim();
+    const want = row['expected'].trim();
     const [only] = entries;
     let m;
-    if (want === 'ignorado') {
+    if (want === 'ignored') {
       const planned = Object.values(plan.packages ?? {}).flat();
       assert.ok(!planned.some((x) => x.startsWith(only.path.replace(/^landing\//, ''))), at);
       assert.deepEqual(plan.notMutated.filter((n) => n.path === only.path), [], at);
@@ -290,11 +290,11 @@ for (const row of specRows('landing-no-registro', 'AC-7')) {
       assert.deepEqual(plan.packages.landing ?? [], [], at);
       return;
     }
-    if ((m = /^`packages\.(\w+)` contém `([^`]+)`$/.exec(want))) {
+    if ((m = /^`packages\.(\w+)` contains `([^`]+)`$/.exec(want))) {
       assert.ok((plan.packages[m[1]] ?? []).includes(m[2]), at);
       return;
     }
-    if ((m = /^`packages\.(\w+) = \[(.*)\]`; (.*) em `notMutated`$/.exec(want))) {
+    if ((m = /^`packages\.(\w+) = \[(.*)\]`; (.*) in `notMutated`$/.exec(want))) {
       assert.deepEqual(plan.packages[m[1]], m[2].split(/,\s*/), at);
       const ext = m[3].trim();
       const notCoded = entries.filter((e) => e.path.endsWith(`.${ext}`));
@@ -302,45 +302,45 @@ for (const row of specRows('landing-no-registro', 'AC-7')) {
       for (const e of notCoded) assert.ok(plan.notMutated.some((n) => n.path === e.path), `${e.path} in notMutated — ${at}`);
       return;
     }
-    assert.fail(`unknown esperado: ${want}`);
+    assert.fail(`unknown expected: ${want}`);
   });
 }
 
 // ------------------------------------------------------------------ AC-10
 
-const AC10_IN = 'entrada da Interface';
-const AC10_WHERE = 'onde o texto existe';
+const AC10_IN = 'Interface entry';
+const AC10_WHERE = 'where the text exists';
 const htmlOf = (token) => `<!doctype html>\n<html><head><title>${token}</title></head><body><p>${token}</p></body></html>\n`;
 const tsOf = (token) => (/^[A-Za-z_$][\w$]*$/.test(token) ? `export const ${token} = 1;\n` : `export const ref = ${JSON.stringify(token)};\n`);
 const fileFor = (rel, token) => (rel.endsWith('.html') ? htmlOf(token) : tsOf(token));
 
 for (const row of specRows('landing-no-registro', 'AC-10')) {
-  test(`AC-10.${row.ex}: checkInterface(${row[AC10_IN]}) with the text ${row[AC10_WHERE]} → ${row['esperado']}`, () => {
+  test(`AC-10.${row.ex}: checkInterface(${row[AC10_IN]}) with the text ${row[AC10_WHERE]} → ${row['expected']}`, () => {
     const [kind, ...rest] = code(row[AC10_IN]).split(': ');
     const name = rest.join(': ');
     const where = row[AC10_WHERE];
     const root = makeRepo({ 'landing/package.json': JSON.stringify({ name: 'landing', private: true }) });
     temps.push(root);
     if (/symlink/.test(where)) {
-      const outside = tempRoot('landing-ac10-fora-');
+      const outside = tempRoot('landing-ac10-outside-');
       put(outside, 'x.html', htmlOf(name));
       const dir = spans(where)[0].replace(/\/$/, '');
       mkdirSync(join(root, dir), { recursive: true });
       symlinkSync(outside, join(root, dir, 'link'), 'dir');
-    } else if (!/em lugar nenhum/.test(where)) {
+    } else if (!/nowhere/.test(where)) {
       const target = spans(where)[0].replace('…', 'links.ts');
-      const token = /contém `([^`]+)`/.exec(where)?.[1] ?? name;
+      const token = /contains `([^`]+)`/.exec(where)?.[1] ?? name;
       put(root, target, fileFor(target, token));
     }
     commitAll(root, 'fixture');
     const res = checkInterface([{ kind, name }], repoSearch(root, loadPackages(root).entries));
-    assert.equal(res.ok, /^aprovado/.test(row['esperado'].trim()), `checkInterface: ${JSON.stringify(res)}`);
+    assert.equal(res.ok, /^approved/.test(row['expected'].trim()), `checkInterface: ${JSON.stringify(res)}`);
   });
 }
 
 // ------------------------------------------------------------------ AC-11
 
-const AC11_FILES = 'arquivos do diff';
+const AC11_FILES = 'diff files';
 
 function factsRepo() {
   const root = makeRepo({ '.gitignore': '.claude/state/\nnode_modules/\n' });
@@ -361,20 +361,20 @@ function facts(root) {
 }
 
 for (const row of specRows('landing-no-registro', 'AC-11')) {
-  test(`AC-11.${row.ex}: summary-facts for a diff of ${row[AC11_FILES]} → ${row['esperado']}`, { timeout: 120_000 }, () => {
+  test(`AC-11.${row.ex}: summary-facts for a diff of ${row[AC11_FILES]} → ${row['expected']}`, { timeout: 120_000 }, () => {
     const root = factsRepo();
     for (const f of spansNotDenied(row[AC11_FILES])) write(root, f, contentFor(f));
     const f = facts(root);
-    for (const clause of splitTop(row['esperado'], ['; '])) {
+    for (const clause of splitTop(row['expected'], ['; '])) {
       let m;
-      if ((m = /^`diff\.packages` contém `([^`]+)`$/.exec(clause))) {
+      if ((m = /^`diff\.packages` contains `([^`]+)`$/.exec(clause))) {
         assert.ok((f.diff?.packages ?? []).includes(m[1]), `diff.packages: ${JSON.stringify(f.diff?.packages)}`);
-      } else if ((m = /^`diff\.packages` sem `([^`]+)`$/.exec(clause))) {
+      } else if ((m = /^`diff\.packages` without `([^`]+)`$/.exec(clause))) {
         assert.ok(!(f.diff?.packages ?? []).includes(m[1]), `diff.packages: ${JSON.stringify(f.diff?.packages)}`);
       } else if ((m = /^`visual\.frontendTouched = (\w+)`$/.exec(clause))) {
         assert.equal(f.visual?.frontendTouched, JSON.parse(m[1]), 'visual.frontendTouched');
       } else {
-        assert.fail(`unknown esperado clause: ${clause}`);
+        assert.fail(`unknown expected clause: ${clause}`);
       }
     }
   });
@@ -383,32 +383,32 @@ for (const row of specRows('landing-no-registro', 'AC-11')) {
 // ------------------------------------------------------------------ AC-12
 
 for (const row of specRows('landing-no-registro', 'AC-12')) {
-  test(`AC-12.${row.ex}: postMergePlan(${row.arquivos}) → ${row['esperado']}`, () => {
+  test(`AC-12.${row.ex}: postMergePlan(${row.files}) → ${row['expected']}`, () => {
     const root = tempRoot('landing-ac12-');
-    const files = spansNotDenied(row.arquivos);
-    // A row that says nothing about node_modules has it on disk; "sem `x/node_modules`" has not.
-    const missing = /sem `([^`/]*)\/node_modules`/.exec(row.arquivos)?.[1];
+    const files = spansNotDenied(row.files);
+    // A row that says nothing about node_modules has it on disk; "without `x/node_modules`" has not.
+    const missing = /without `([^`/]*)\/node_modules`/.exec(row.files)?.[1];
     if (!missing) for (const d of ['landing', 'frontend', 'server', 'socket']) mkdirSync(join(root, d, 'node_modules'), { recursive: true });
     const exists = (p) => existsSync(isAbsolute(p) ? p : join(root, p));
     const plan = postMergePlan(files, { registry: repoRegistry(), exists });
-    if (/^nenhum comando da landing$/.test(row['esperado'].trim())) {
+    if (/^no landing command$/.test(row['expected'].trim())) {
       assert.deepEqual(plan.filter((c) => LANDING_CMD.test(c)), [], `plan: ${JSON.stringify(plan)}`);
     } else if (missing) {
       // Superseded by mobile-expo-fundacao AC-14: an app whose node_modules is missing now
       // gets `npm --prefix <dir> ci --ignore-scripts` before its postMerge, as packages do.
-      assert.deepEqual(plan, [`npm --prefix ${missing} ci --ignore-scripts`, ...value(row['esperado'])]);
+      assert.deepEqual(plan, [`npm --prefix ${missing} ci --ignore-scripts`, ...value(row['expected'])]);
     } else {
-      assert.deepEqual(plan, value(row['esperado']));
+      assert.deepEqual(plan, value(row['expected']));
     }
   });
 }
 
 // ------------------------------------------------------------------ AC-13
 
-const AC13_COL = 'arquivos (conteúdo)';
+const AC13_COL = 'files (content)';
 
 for (const row of specRows('landing-no-registro', 'AC-13')) {
-  test(`AC-13.${row.ex}: riskAxes/tierFor ${row[AC13_COL]} → ${row['esperado']}`, () => {
+  test(`AC-13.${row.ex}: riskAxes/tierFor ${row[AC13_COL]} → ${row['expected']}`, () => {
     const content = {};
     for (const part of splitTop(row[AC13_COL], [' + '])) {
       const [path, text = ''] = spans(part);
@@ -419,8 +419,8 @@ for (const row of specRows('landing-no-registro', 'AC-13')) {
     // The landing files are read through the landing entry, not as files of no package.
     for (const f of files.filter((x) => x.startsWith('landing/'))) assert.equal(entryOf(f, registry)?.id, 'landing', `entryOf(${f})`);
     const axes = riskAxes(files, (f) => content[f] ?? '', registry);
-    const [axisPart, tierPart] = row['esperado'].split(/\s*·\s*/);
-    const wantAxes = /^sem eixo/.test(axisPart.trim()) ? [] : spans(axisPart);
+    const [axisPart, tierPart] = row['expected'].split(/\s*·\s*/);
+    const wantAxes = /^no axis/.test(axisPart.trim()) ? [] : spans(axisPart);
     assert.deepEqual(axes, wantAxes, 'risk axes');
     assert.equal(tierFor(axes), spans(tierPart)[0], 'tier');
   });
@@ -522,7 +522,7 @@ const R1_POOL = [
   'shared/perms.json',
 ];
 const R1_CONTENTS = ['export const a = 1;', 'const x = contaId;', "@RequirePerm('x')", 'setInterval(() => {}, 1);', '<p>x</p>'];
-const R1_NAMES = ['ServerThing', 'FrontPublicToken', 'tokenSoNoRelatorio', 'DocToken', 'ContractsThing', 'nomeQueNaoExiste123'];
+const R1_NAMES = ['ServerThing', 'FrontPublicToken', 'tokenOnlyInReport', 'DocToken', 'ContractsThing', 'nameThatDoesNotExist123'];
 const isTestPath = (p) => /\.(spec|test|db-spec)\.[cm]?[jt]sx?$|^e2e\//.test(p);
 
 // Both roots get the same file set: the hook modules, no test file. `.claude`
@@ -545,7 +545,7 @@ test('R-1: for a diff with no path under landing/, every planner gives what it g
   for (const root of [oldRoot, newRoot]) {
     put(root, 'server/src/thing.ts', 'export const ServerThing = 1;\n');
     put(root, 'frontend/public/x.html', htmlOf('FrontPublicToken'));
-    put(root, 'e2e/playwright-report/index.html', htmlOf('tokenSoNoRelatorio'));
+    put(root, 'e2e/playwright-report/index.html', htmlOf('tokenOnlyInReport'));
     put(root, 'docs/landing/a.md', 'DocToken\n');
     put(root, 'packages/contracts/src/c.ts', 'export const ContractsThing = 1;\n');
     // Every app has its node_modules: an app missing it gets an `npm ci` now
@@ -559,7 +559,7 @@ test('R-1: for a diff with no path under landing/, every planner gives what it g
   const searchO = O.repoSearch(oldRoot, EO);
   const searchN = N.repoSearch(newRoot, EN);
   for (const name of R1_NAMES) {
-    for (const kind of ['existente', 'novo']) {
+    for (const kind of ['existing', 'new']) {
       assert.deepEqual(N.checkInterface([{ kind, name }], searchN).ok, O.checkInterface([{ kind, name }], searchO).ok, `checkInterface ${kind}: ${name}`);
     }
   }
@@ -602,7 +602,7 @@ test('R-1: for a diff with no path under landing/, every planner gives what it g
   assert.deepEqual(packagesTouched(['frontend/src/a.tsx'], EN), ['frontend']);
 });
 
-// hooks-tests-vermelhos AC-2: planWithNodeOptionsGate(plano).
+// hooks-tests-vermelhos AC-2: planWithNodeOptionsGate(plan).
 {
   const GATE = { pkg: 'hooks', kind: 'test', cmd: 'node .claude/hooks/node-options.mjs gate' };
   const H = (cmd) => ({ pkg: 'hooks', kind: 'test', cmd });
@@ -618,7 +618,7 @@ test('R-1: for a diff with no path under landing/, every planner gives what it g
     h: { old: [ALL, { ...GATE, pkg: 'scripts' }], want: [ALL, GATE, { ...GATE, pkg: 'scripts' }] },
   };
   for (const row of specRows('hooks-tests-vermelhos', 'AC-2')) {
-    test(`hooks-tests-vermelhos AC-2.${row.ex}: ${row['plano antigo (passos, em ordem)']} → ${row['esperado: passos devolvidos']}`, () => {
+    test(`hooks-tests-vermelhos AC-2.${row.ex}: ${row['old plan (steps, in order)']} → ${row['expected: steps returned']}`, () => {
       const { old, want } = PLANS[row.ex];
       const input = structuredClone(old);
       const got = planWithNodeOptionsGate(input);
