@@ -45,7 +45,7 @@ test('a stryker.config.mjs run with GATED_ENGINE loads the engine options from t
 });
 
 test('IMPORTED_FROM names the Acme commit the engine came from', () => {
-  assert.equal(importedFrom(PLUGIN), '9440fc4fa45e78ac86d83e000c94bc6aaed7e5e4');
+  assert.equal(importedFrom(PLUGIN), '30d0efec3ed801d591bd6dc3d621db0934492446');
 });
 
 test('the cut-over refuses a vendored pipeline that changed since the imported commit, committed or not', () => {
@@ -81,7 +81,7 @@ test('cutover.mjs run as a script on a tree whose engine drifted changes nothing
   writeFileSync(join(root, '.claude', 'hooks', 'wf.mjs'), '1\n');
   const r = spawnSync(process.execPath, [join(PLUGIN, 'examples', 'vendored-cutover', 'cutover.mjs'), root], { encoding: 'utf8' });
   assert.equal(r.status, 1);
-  assert.match(r.stderr, /^cutover: the vendored pipeline is not the one this plugin imported: 9440fc4fa45e78ac86d83e000c94bc6aaed7e5e4 is not in this repository/);
+  assert.match(r.stderr, /^cutover: the vendored pipeline is not the one this plugin imported: 30d0efec3ed801d591bd6dc3d621db0934492446 is not in this repository/);
   assert.equal(git('status', '--porcelain').stdout, '?? .claude/\n');
 });
 

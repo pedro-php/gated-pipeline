@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.3.1 — 2026-12-02
+
+Ports the one engine change Acme made after the 0.3.0 snapshot; nothing else.
+
+- `gate-mechanic` runs `scripts/path-names.test.mjs`, when the project has it,
+  in every scope that runs tests (`specific` and `all`), once and sorted with
+  the other script tests (Acme `30d0efec3`, folders-without-spaces AC-6).
+- `IMPORTED_FROM` moves to Acme `30d0efec3`, so `cutover.mjs` accepts
+  Acme's current `development`.
+
 ## 0.3.0 — 2026-12-01
 
 The plugin is now the pipeline that ran inside the Acme monorepo, not a

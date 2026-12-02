@@ -254,7 +254,7 @@ test('AC-26: FACTS list commands in planCommands order with each command\'s own 
 
   // FACTS: planCommands order, not execution order.
   const tests = ['.claude/hooks/zz-heavy.test.mjs', 'frontend/src/b.test.tsx', 'server/src/a.spec.ts'];
-  const plan = planCommands({ packages: ['server', 'frontend'], scope: 'specific', tests, files: facts.files }).map((c) => c.cmd);
+  const plan = planCommands({ packages: ['server', 'frontend'], scope: 'specific', tests, files: facts.files, root }).map((c) => c.cmd);
   assert.deepEqual(cmds, plan);
   const serverTest = cmds.findIndex((c) => c.startsWith('npm --prefix server test'));
   assert.ok(serverTest !== -1 && serverTest < cmds.indexOf('npm --prefix frontend run lint'), cmds.join('\n'));

@@ -1,0 +1,724 @@
+{
+  "slug": "folders-without-spaces",
+  "fingerprint": "041d7398ecf4b61e71e365806fe142290b7fcf09f417222a39138414c13e47e2",
+  "acs": {
+    "AC-1": {
+      "columns": [
+        "parte",
+        "tipo",
+        "esperado"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "parte": "`Agenda Redesign`",
+          "tipo": "pasta",
+          "esperado": "`agenda_redesign`"
+        },
+        {
+          "ex": "b",
+          "parte": "`Opiniões sobre clonagem de voz`",
+          "tipo": "pasta",
+          "esperado": "`opinioes_sobre_clonagem_de_voz`"
+        },
+        {
+          "ex": "c",
+          "parte": "`Edit bot table improvement-handoff (1)`",
+          "tipo": "pasta",
+          "esperado": "`edit_bot_table_improvement_handoff_1`"
+        },
+        {
+          "ex": "d",
+          "parte": "`Import dialog system redesign ` (espaço no fim)",
+          "tipo": "pasta",
+          "esperado": "`import_dialog_system_redesign`"
+        },
+        {
+          "ex": "e",
+          "parte": "`Relatórios v2.dc.html`",
+          "tipo": "arquivo",
+          "esperado": "`relatorios_v2.dc.html`"
+        },
+        {
+          "ex": "f",
+          "parte": "`Screenshot from 2026-07-16 16-12-46.png`",
+          "tipo": "arquivo",
+          "esperado": "`screenshot_from_2026_07_16_16_12_46.png`"
+        },
+        {
+          "ex": "g",
+          "parte": "`Acme Calendar (1).html`",
+          "tipo": "arquivo",
+          "esperado": "`acme_calendar_1.html`"
+        },
+        {
+          "ex": "h",
+          "parte": "`Notas  --  Final`",
+          "tipo": "pasta",
+          "esperado": "`notas_final`"
+        },
+        {
+          "ex": "i",
+          "parte": "`★ ★`",
+          "tipo": "pasta",
+          "esperado": "`sem_nome`"
+        },
+        {
+          "ex": "j",
+          "parte": "`★ ★.MD`",
+          "tipo": "arquivo",
+          "esperado": "`sem_nome.md`"
+        },
+        {
+          "ex": "k",
+          "parte": "`Agenda 2026.07.16.png`",
+          "tipo": "arquivo",
+          "esperado": "`agenda_2026_07_16.png`"
+        },
+        {
+          "ex": "l",
+          "parte": "`Notas v1.2`",
+          "tipo": "arquivo",
+          "esperado": "`notas_v1_2`"
+        },
+        {
+          "ex": "m",
+          "parte": "`Backup X.tar.GZ`",
+          "tipo": "arquivo",
+          "esperado": "`backup_x.tar.gz`"
+        },
+        {
+          "ex": "n",
+          "parte": "`Straße Ølund`",
+          "tipo": "pasta",
+          "esperado": "`strasse_olund`"
+        },
+        {
+          "ex": "o",
+          "parte": "`.Hidden dir`",
+          "tipo": "pasta",
+          "esperado": "`.hidden_dir`"
+        },
+        {
+          "ex": "p",
+          "parte": "`foo bar.`",
+          "tipo": "arquivo",
+          "esperado": "`foo_bar`"
+        }
+      ]
+    },
+    "AC-2": {
+      "columns": [
+        "caminhos",
+        "esperado"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "caminhos": "`docs/a.md`, `Dockerfile`, `templates/Modal_X/README.md`",
+          "esperado": "`[]`"
+        },
+        {
+          "ex": "b",
+          "caminhos": "`a b/c.md`",
+          "esperado": "`[{a b/c.md, espaco}]`"
+        },
+        {
+          "ex": "c",
+          "caminhos": "`x/a:b.md`, `x/a*b.md`, `x/t` + U+0009 + `b.md`",
+          "esperado": "`[{x/a*b.md, caractere}, {x/a:b.md, caractere}, {x/t` + U+0009 + `b.md, caractere}]`"
+        },
+        {
+          "ex": "d",
+          "caminhos": "`x/nome.`, `x/pasta./a.md`",
+          "esperado": "`[{x/nome., fim}, {x/pasta./a.md, fim}]`"
+        },
+        {
+          "ex": "e",
+          "caminhos": "`x/a b /c.md`",
+          "esperado": "`[{x/a b /c.md, espaco}, {x/a b /c.md, fim}]`"
+        },
+        {
+          "ex": "f",
+          "caminhos": "`x/nul.txt`, `x/Com1`, `x/aux/c.md`, `x/COM1.txt`",
+          "esperado": "`[{x/COM1.txt, reservado}, {x/Com1, reservado}, {x/aux/c.md, reservado}, {x/nul.txt, reservado}]`"
+        },
+        {
+          "ex": "g",
+          "caminhos": "`x/console.md`, `x/com10`, `x/lpt0`, `x/nula.md`",
+          "esperado": "`[]`"
+        },
+        {
+          "ex": "h",
+          "caminhos": "`x/A.md`, `x/a.md`, `x/a.MD`",
+          "esperado": "`[{x/a.MD, caixa}, {x/a.md, caixa}]`"
+        },
+        {
+          "ex": "i",
+          "caminhos": "`x/A/b.md`, `x/a/c.md`",
+          "esperado": "`[{x/a/c.md, caixa}]`"
+        },
+        {
+          "ex": "j",
+          "caminhos": "`x/a.md`, `x/a.md`",
+          "esperado": "`[]`"
+        },
+        {
+          "ex": "k",
+          "caminhos": "`x/a b:c `",
+          "esperado": "`[{x/a b:c , espaco}, {x/a b:c , caractere}, {x/a b:c , fim}]`"
+        },
+        {
+          "ex": "l",
+          "caminhos": "caminho de 200 caracteres ASCII sem outro problema",
+          "esperado": "`[]`"
+        },
+        {
+          "ex": "m",
+          "caminhos": "caminho de 201 caracteres ASCII sem outro problema",
+          "esperado": "`[{<o caminho>, longo}]`"
+        },
+        {
+          "ex": "n",
+          "caminhos": "caminho de 200 caracteres com 10 `ç` sem outro problema",
+          "esperado": "`[]`"
+        },
+        {
+          "ex": "o",
+          "caminhos": "caminho de 201 caracteres com uma parte `a b`",
+          "esperado": "`[{<o caminho>, espaco}, {<o caminho>, longo}]`"
+        },
+        {
+          "ex": "p",
+          "caminhos": "lista vazia",
+          "esperado": "`[]`"
+        }
+      ]
+    },
+    "AC-3": {
+      "columns": [
+        "caminhos",
+        "esperado"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "caminhos": "`A b/C d.md`, `A b/e.md`",
+          "esperado": "`[[A b, a_b], [a_b/C d.md, a_b/c_d.md]]`"
+        },
+        {
+          "ex": "b",
+          "caminhos": "`x/A (b).md`, `x/a_b.md`",
+          "esperado": "`[[x/A (b).md, x/a_b_2.md]]`"
+        },
+        {
+          "ex": "c",
+          "caminhos": "`x/A  b.md`, `x/A b.md`",
+          "esperado": "`[[x/A  b.md, x/a_b.md], [x/A b.md, x/a_b_2.md]]`"
+        },
+        {
+          "ex": "d",
+          "caminhos": "`x/A b.md`, `x/A_B.md`",
+          "esperado": "`[[x/A b.md, x/a_b_2.md]]`"
+        },
+        {
+          "ex": "e",
+          "caminhos": "`a/b.md`, `README.md`, `x/Ação.md`, `x/A(b).md`",
+          "esperado": "`[]`"
+        },
+        {
+          "ex": "f",
+          "caminhos": "lista vazia",
+          "esperado": "`[]`"
+        },
+        {
+          "ex": "g",
+          "caminhos": "`A b/C d/e f.md`",
+          "esperado": "`[[A b, a_b], [a_b/C d, a_b/c_d], [a_b/c_d/e f.md, a_b/c_d/e_f.md]]`"
+        },
+        {
+          "ex": "h",
+          "caminhos": "`A b/x.md`, `a_b/y.md`",
+          "esperado": "`[[A b, a_b_2]]`"
+        },
+        {
+          "ex": "i",
+          "caminhos": "`x/A b.md`, `x/A  b.md`, `x/A   b.md`",
+          "esperado": "`[[x/A   b.md, x/a_b.md], [x/A  b.md, x/a_b_2.md], [x/A b.md, x/a_b_3.md]]`"
+        },
+        {
+          "ex": "j",
+          "caminhos": "`x/A b.md`, `x/a_b.md`, `x/a_b_2.md`",
+          "esperado": "`[[x/A b.md, x/a_b_3.md]]`"
+        },
+        {
+          "ex": "k",
+          "caminhos": "`p/A b.md`, `q/A b.md`",
+          "esperado": "`[[p/A b.md, p/a_b.md], [q/A b.md, q/a_b.md]]`"
+        },
+        {
+          "ex": "l",
+          "caminhos": "`x/★ ★`, `x/✦ ✦`",
+          "esperado": "`[[x/★ ★, x/sem_nome], [x/✦ ✦, x/sem_nome_2]]`"
+        },
+        {
+          "ex": "m",
+          "caminhos": "`x/A b.dc.html`, `x/a_b.dc.html`",
+          "esperado": "`[[x/A b.dc.html, x/a_b_2.dc.html]]`"
+        },
+        {
+          "ex": "n",
+          "caminhos": "`x/A b`, `x/a_b/f.md`",
+          "esperado": "`[[x/A b, x/a_b_2]]`"
+        },
+        {
+          "ex": "o",
+          "caminhos": "`a_b/c_d.md`, `a_b/e.md` (saída da linha a aplicada)",
+          "esperado": "`[]`"
+        }
+      ]
+    },
+    "AC-4": {
+      "columns": [
+        "entrada",
+        "esperado: caminhos",
+        "esperado: problemas"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "entrada": "árvore deste repositório",
+          "esperado: caminhos": "—",
+          "esperado: problemas": "`[]`"
+        },
+        {
+          "ex": "b",
+          "entrada": "repositório temporário com `a b/c.md` e `Opiniões.md` commitados",
+          "esperado: caminhos": "`[Opiniões.md, a b/c.md]`",
+          "esperado: problemas": "`[{a b/c.md, espaco}]`"
+        }
+      ]
+    },
+    "AC-5": {
+      "columns": [
+        "caminho antigo",
+        "tipo",
+        "esperado: caminho novo"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "caminho antigo": "`reports/In app knowledge base and RAG.md`",
+          "tipo": "arquivo",
+          "esperado: caminho novo": "`reports/in_app_knowledge_base_and_rag.md`"
+        },
+        {
+          "ex": "b",
+          "caminho antigo": "`reports/Meta card type not accepted error.md`",
+          "tipo": "arquivo",
+          "esperado: caminho novo": "`reports/meta_card_type_not_accepted_error.md`"
+        },
+        {
+          "ex": "c",
+          "caminho antigo": "`reports/Opiniões sobre clonagem de voz.md`",
+          "tipo": "arquivo",
+          "esperado: caminho novo": "`reports/opinioes_sobre_clonagem_de_voz.md`"
+        },
+        {
+          "ex": "d",
+          "caminho antigo": "`reports/Pipeline mutation testing speedup.md`",
+          "tipo": "arquivo",
+          "esperado: caminho novo": "`reports/pipeline_mutation_testing_speedup.md`"
+        },
+        {
+          "ex": "e",
+          "caminho antigo": "`reports/WABA stuck in onboarding.md`",
+          "tipo": "arquivo",
+          "esperado: caminho novo": "`reports/waba_stuck_in_onboarding.md`"
+        },
+        {
+          "ex": "f",
+          "caminho antigo": "`research_notes/In app knowledge base and RAG`",
+          "tipo": "pasta",
+          "esperado: caminho novo": "`research_notes/in_app_knowledge_base_and_rag`"
+        },
+        {
+          "ex": "g",
+          "caminho antigo": "`research_notes/Meta card type not accepted error`",
+          "tipo": "pasta",
+          "esperado: caminho novo": "`research_notes/meta_card_type_not_accepted_error`"
+        },
+        {
+          "ex": "h",
+          "caminho antigo": "`research_notes/Opiniões sobre clonagem de voz`",
+          "tipo": "pasta",
+          "esperado: caminho novo": "`research_notes/opinioes_sobre_clonagem_de_voz`"
+        },
+        {
+          "ex": "i",
+          "caminho antigo": "`research_notes/Pipeline mutation testing speedup`",
+          "tipo": "pasta",
+          "esperado: caminho novo": "`research_notes/pipeline_mutation_testing_speedup`"
+        },
+        {
+          "ex": "j",
+          "caminho antigo": "`research_notes/WABA register error 10 fix`",
+          "tipo": "pasta",
+          "esperado: caminho novo": "`research_notes/waba_register_error_10_fix`"
+        },
+        {
+          "ex": "k",
+          "caminho antigo": "`research_notes/WABA stuck in onboarding`",
+          "tipo": "pasta",
+          "esperado: caminho novo": "`research_notes/waba_stuck_in_onboarding`"
+        },
+        {
+          "ex": "l",
+          "caminho antigo": "`templates/frontend/Agenda Redesign`",
+          "tipo": "pasta",
+          "esperado: caminho novo": "`templates/frontend/agenda_redesign`"
+        },
+        {
+          "ex": "m",
+          "caminho antigo": "`templates/frontend/Agenda Redesign/design_handoff_agenda_mobile/Agenda Mobile.dc.html`",
+          "tipo": "arquivo",
+          "esperado: caminho novo": "`templates/frontend/agenda_redesign/design_handoff_agenda_mobile/agenda_mobile.dc.html`"
+        },
+        {
+          "ex": "n",
+          "caminho antigo": "`templates/frontend/Acme funnel board rebuild`",
+          "tipo": "pasta",
+          "esperado: caminho novo": "`templates/frontend/acme_funnel_board_rebuild`"
+        },
+        {
+          "ex": "o",
+          "caminho antigo": "`templates/frontend/Banco de Conhecimento prototype improvements`",
+          "tipo": "pasta",
+          "esperado: caminho novo": "`templates/frontend/banco_de_conhecimento_prototype_improvements`"
+        },
+        {
+          "ex": "p",
+          "caminho antigo": "`templates/frontend/Banco de Conhecimento prototype improvements/design_handoff_banco_de_conhecimento/Banco de Conhecimento.dc.html`",
+          "tipo": "arquivo",
+          "esperado: caminho novo": "`templates/frontend/banco_de_conhecimento_prototype_improvements/design_handoff_banco_de_conhecimento/banco_de_conhecimento.dc.html`"
+        },
+        {
+          "ex": "q",
+          "caminho antigo": "`templates/frontend/Configurar a Conta wizard redesign`",
+          "tipo": "pasta",
+          "esperado: caminho novo": "`templates/frontend/configurar_a_conta_wizard_redesign`"
+        },
+        {
+          "ex": "r",
+          "caminho antigo": "`templates/frontend/Configurar a Conta wizard redesign/design_handoff_configurar_conta/Configurar a conta.dc.html`",
+          "tipo": "arquivo",
+          "esperado: caminho novo": "`templates/frontend/configurar_a_conta_wizard_redesign/design_handoff_configurar_conta/configurar_a_conta.dc.html`"
+        },
+        {
+          "ex": "s",
+          "caminho antigo": "`templates/frontend/Edit bot table improvement-handoff (1)`",
+          "tipo": "pasta",
+          "esperado: caminho novo": "`templates/frontend/edit_bot_table_improvement_handoff_1`"
+        },
+        {
+          "ex": "t",
+          "caminho antigo": "`templates/frontend/Edit bot table improvement-handoff (1)/edit-bot-table-improvement/project/Acme Agente.dc.html`",
+          "tipo": "arquivo",
+          "esperado: caminho novo": "`templates/frontend/edit_bot_table_improvement_handoff_1/edit-bot-table-improvement/project/acme_agente.dc.html`"
+        },
+        {
+          "ex": "u",
+          "caminho antigo": "`templates/frontend/Edit bot table improvement-handoff (1)/edit-bot-table-improvement/project/Acme Automacoes.dc.html`",
+          "tipo": "arquivo",
+          "esperado: caminho novo": "`templates/frontend/edit_bot_table_improvement_handoff_1/edit-bot-table-improvement/project/acme_automacoes.dc.html`"
+        },
+        {
+          "ex": "v",
+          "caminho antigo": "`templates/frontend/Edit bot table improvement-handoff (1)/edit-bot-table-improvement/project/Acme Novo Template.dc.html`",
+          "tipo": "arquivo",
+          "esperado: caminho novo": "`templates/frontend/edit_bot_table_improvement_handoff_1/edit-bot-table-improvement/project/acme_novo_template.dc.html`"
+        },
+        {
+          "ex": "w",
+          "caminho antigo": "`templates/frontend/Edit bot table improvement-handoff (1)/edit-bot-table-improvement/project/Acme Landing.dc.html`",
+          "tipo": "arquivo",
+          "esperado: caminho novo": "`templates/frontend/edit_bot_table_improvement_handoff_1/edit-bot-table-improvement/project/acme_landing.dc.html`"
+        },
+        {
+          "ex": "x",
+          "caminho antigo": "`templates/frontend/Edit bot table improvement-handoff (1)/edit-bot-table-improvement/project/uploads/Screenshot from 2026-07-16 16-12-46.png`",
+          "tipo": "arquivo",
+          "esperado: caminho novo": "`templates/frontend/edit_bot_table_improvement_handoff_1/edit-bot-table-improvement/project/uploads/screenshot_from_2026_07_16_16_12_46.png`"
+        },
+        {
+          "ex": "y",
+          "caminho antigo": "`templates/frontend/Edit bot table improvement-handoff (1)/edit-bot-table-improvement/project/uploads/Screenshot from 2026-07-16 16-12-53.png`",
+          "tipo": "arquivo",
+          "esperado: caminho novo": "`templates/frontend/edit_bot_table_improvement_handoff_1/edit-bot-table-improvement/project/uploads/screenshot_from_2026_07_16_16_12_53.png`"
+        },
+        {
+          "ex": "z",
+          "caminho antigo": "`templates/frontend/Edit bot table improvement-handoff (1)/edit-bot-table-improvement/project/uploads/Screenshot from 2026-07-20 10-43-21.png`",
+          "tipo": "arquivo",
+          "esperado: caminho novo": "`templates/frontend/edit_bot_table_improvement_handoff_1/edit-bot-table-improvement/project/uploads/screenshot_from_2026_07_20_10_43_21.png`"
+        },
+        {
+          "ex": "aa",
+          "caminho antigo": "`templates/frontend/Edit bot table improvement-handoff (1)/edit-bot-table-improvement/project/uploads/Screenshot from 2026-07-20 10-43-25.png`",
+          "tipo": "arquivo",
+          "esperado: caminho novo": "`templates/frontend/edit_bot_table_improvement_handoff_1/edit-bot-table-improvement/project/uploads/screenshot_from_2026_07_20_10_43_25.png`"
+        },
+        {
+          "ex": "ab",
+          "caminho antigo": "`templates/frontend/Edit bot table improvement-handoff (1)/edit-bot-table-improvement/project/uploads/frontend/Acme Calendar (1).html`",
+          "tipo": "arquivo",
+          "esperado: caminho novo": "`templates/frontend/edit_bot_table_improvement_handoff_1/edit-bot-table-improvement/project/uploads/frontend/acme_calendar_1.html`"
+        },
+        {
+          "ex": "ac",
+          "caminho antigo": "`templates/frontend/Edit bot table improvement-handoff (1)/edit-bot-table-improvement/project/uploads/frontend/Acme Cargos.html`",
+          "tipo": "arquivo",
+          "esperado: caminho novo": "`templates/frontend/edit_bot_table_improvement_handoff_1/edit-bot-table-improvement/project/uploads/frontend/acme_cargos.html`"
+        },
+        {
+          "ex": "ad",
+          "caminho antigo": "`templates/frontend/Edit bot table improvement-handoff (1)/edit-bot-table-improvement/project/uploads/frontend/Acme Disparos.html`",
+          "tipo": "arquivo",
+          "esperado: caminho novo": "`templates/frontend/edit_bot_table_improvement_handoff_1/edit-bot-table-improvement/project/uploads/frontend/acme_disparos.html`"
+        },
+        {
+          "ex": "ae",
+          "caminho antigo": "`templates/frontend/Edit bot table improvement-handoff (1)/edit-bot-table-improvement/project/uploads/frontend/Acme Etiquetas.html`",
+          "tipo": "arquivo",
+          "esperado: caminho novo": "`templates/frontend/edit_bot_table_improvement_handoff_1/edit-bot-table-improvement/project/uploads/frontend/acme_etiquetas.html`"
+        },
+        {
+          "ex": "af",
+          "caminho antigo": "`templates/frontend/Edit bot table improvement-handoff (1)/edit-bot-table-improvement/project/uploads/frontend/Editar usuario (standalone).html`",
+          "tipo": "arquivo",
+          "esperado: caminho novo": "`templates/frontend/edit_bot_table_improvement_handoff_1/edit-bot-table-improvement/project/uploads/frontend/editar_usuario_standalone.html`"
+        },
+        {
+          "ex": "ag",
+          "caminho antigo": "`templates/frontend/Event Messages`",
+          "tipo": "pasta",
+          "esperado: caminho novo": "`templates/frontend/event_messages`"
+        },
+        {
+          "ex": "ah",
+          "caminho antigo": "`templates/frontend/Frontend redesign discussion`",
+          "tipo": "pasta",
+          "esperado: caminho novo": "`templates/frontend/frontend_redesign_discussion`"
+        },
+        {
+          "ex": "ai",
+          "caminho antigo": "`templates/frontend/Frontend redesign discussion/design_handoff_relatorios/Relatórios v2.dc.html`",
+          "tipo": "arquivo",
+          "esperado: caminho novo": "`templates/frontend/frontend_redesign_discussion/design_handoff_relatorios/relatorios_v2.dc.html`"
+        },
+        {
+          "ex": "aj",
+          "caminho antigo": "`templates/frontend/Import dialog system redesign `",
+          "tipo": "pasta",
+          "esperado: caminho novo": "`templates/frontend/import_dialog_system_redesign`"
+        },
+        {
+          "ex": "ak",
+          "caminho antigo": "`templates/frontend/Import dialog system redesign /design_handoff_importar_conversa/Importar Conversa.dc.html`",
+          "tipo": "arquivo",
+          "esperado: caminho novo": "`templates/frontend/import_dialog_system_redesign/design_handoff_importar_conversa/importar_conversa.dc.html`"
+        },
+        {
+          "ex": "al",
+          "caminho antigo": "`templates/frontend/Mobile modal redesign variants`",
+          "tipo": "pasta",
+          "esperado: caminho novo": "`templates/frontend/mobile_modal_redesign_variants`"
+        },
+        {
+          "ex": "am",
+          "caminho antigo": "`templates/frontend/Mobile modal redesign variants/design_handoff_mobile_flow_builder/Flow Builder Mobile.dc.html`",
+          "tipo": "arquivo",
+          "esperado: caminho novo": "`templates/frontend/mobile_modal_redesign_variants/design_handoff_mobile_flow_builder/flow_builder_mobile.dc.html`"
+        },
+        {
+          "ex": "an",
+          "caminho antigo": "`templates/frontend/Modal design system rebuild`",
+          "tipo": "pasta",
+          "esperado: caminho novo": "`templates/frontend/modal_design_system_rebuild`"
+        },
+        {
+          "ex": "ao",
+          "caminho antigo": "`templates/frontend/Modal design system rebuild/design_handoff_novo_template_meta/Novo Template Meta.dc.html`",
+          "tipo": "arquivo",
+          "esperado: caminho novo": "`templates/frontend/modal_design_system_rebuild/design_handoff_novo_template_meta/novo_template_meta.dc.html`"
+        },
+        {
+          "ex": "ap",
+          "caminho antigo": "`templates/frontend/Modal design system update`",
+          "tipo": "pasta",
+          "esperado: caminho novo": "`templates/frontend/modal_design_system_update`"
+        },
+        {
+          "ex": "aq",
+          "caminho antigo": "`templates/frontend/Modal design system update/design_handoff_importar_contatos/Importar Contatos.dc.html`",
+          "tipo": "arquivo",
+          "esperado: caminho novo": "`templates/frontend/modal_design_system_update/design_handoff_importar_contatos/importar_contatos.dc.html`"
+        },
+        {
+          "ex": "ar",
+          "caminho antigo": "`templates/frontend/Modal with accordion etiquetas`",
+          "tipo": "pasta",
+          "esperado: caminho novo": "`templates/frontend/modal_with_accordion_etiquetas`"
+        },
+        {
+          "ex": "as",
+          "caminho antigo": "`templates/frontend/Modal with accordion etiquetas/design_handoff_disparos_modal/Disparos Modal.dc.html`",
+          "tipo": "arquivo",
+          "esperado: caminho novo": "`templates/frontend/modal_with_accordion_etiquetas/design_handoff_disparos_modal/disparos_modal.dc.html`"
+        },
+        {
+          "ex": "at",
+          "caminho antigo": "`templates/frontend/Modal_redesign_options/design_handoff_funis_modal/reference/Funis Modal.dc.html`",
+          "tipo": "arquivo",
+          "esperado: caminho novo": "`templates/frontend/Modal_redesign_options/design_handoff_funis_modal/reference/funis_modal.dc.html`"
+        },
+        {
+          "ex": "au",
+          "caminho antigo": "`templates/frontend/Pool Messages`",
+          "tipo": "pasta",
+          "esperado: caminho novo": "`templates/frontend/pool_messages`"
+        },
+        {
+          "ex": "av",
+          "caminho antigo": "`templates/frontend/Relatórios Demografia Frontend Rebuild`",
+          "tipo": "pasta",
+          "esperado: caminho novo": "`templates/frontend/relatorios_demografia_frontend_rebuild`"
+        },
+        {
+          "ex": "aw",
+          "caminho antigo": "`templates/frontend/Relatórios Demografia Frontend Rebuild/design_handoff_relatorios_demografia/Relatorios Demografia.dc.html`",
+          "tipo": "arquivo",
+          "esperado: caminho novo": "`templates/frontend/relatorios_demografia_frontend_rebuild/design_handoff_relatorios_demografia/relatorios_demografia.dc.html`"
+        },
+        {
+          "ex": "ax",
+          "caminho antigo": "`templates/frontend/Setor modal redesign`",
+          "tipo": "pasta",
+          "esperado: caminho novo": "`templates/frontend/setor_modal_redesign`"
+        },
+        {
+          "ex": "ay",
+          "caminho antigo": "`templates/frontend/Support modal redesign`",
+          "tipo": "pasta",
+          "esperado: caminho novo": "`templates/frontend/support_modal_redesign`"
+        },
+        {
+          "ex": "az",
+          "caminho antigo": "`templates/frontend/Support modal redesign/design_handoff_suporte_modal/Suporte Modal.dc.html`",
+          "tipo": "arquivo",
+          "esperado: caminho novo": "`templates/frontend/support_modal_redesign/design_handoff_suporte_modal/suporte_modal.dc.html`"
+        },
+        {
+          "ex": "ba",
+          "caminho antigo": "`templates/frontend/Vincular Caixas de Entrada`",
+          "tipo": "pasta",
+          "esperado: caminho novo": "`templates/frontend/vincular_caixas_de_entrada`"
+        },
+        {
+          "ex": "bb",
+          "caminho antigo": "`templates/frontend/Vincular Caixas de Entrada/design_handoff_vincular_caixas/Vincular Caixas.dc.html`",
+          "tipo": "arquivo",
+          "esperado: caminho novo": "`templates/frontend/vincular_caixas_de_entrada/design_handoff_vincular_caixas/vincular_caixas.dc.html`"
+        },
+        {
+          "ex": "bc",
+          "caminho antigo": "`templates/frontend/design_handoff_agente_ia_modal/Novo agente de IA.dc.html`",
+          "tipo": "arquivo",
+          "esperado: caminho novo": "`templates/frontend/design_handoff_agente_ia_modal/novo_agente_de_ia.dc.html`"
+        },
+        {
+          "ex": "bd",
+          "caminho antigo": "`templates/frontend/design_handoff_criar_nova_conta/Criar nova conta.dc.html`",
+          "tipo": "arquivo",
+          "esperado: caminho novo": "`templates/frontend/design_handoff_criar_nova_conta/criar_nova_conta.dc.html`"
+        },
+        {
+          "ex": "be",
+          "caminho antigo": "`templates/frontend/design_handoff_enviar_template/Enviar template.dc.html`",
+          "tipo": "arquivo",
+          "esperado: caminho novo": "`templates/frontend/design_handoff_enviar_template/enviar_template.dc.html`"
+        },
+        {
+          "ex": "bf",
+          "caminho antigo": "`templates/frontend/design_handoff_relatorios/Relatórios v2.dc.html`",
+          "tipo": "arquivo",
+          "esperado: caminho novo": "`templates/frontend/design_handoff_relatorios/relatorios_v2.dc.html`"
+        },
+        {
+          "ex": "bg",
+          "caminho antigo": "`templates/frontend/modal_atendentes/design_handoff_atendentes_modal/Atendentes Modal.dc.html`",
+          "tipo": "arquivo",
+          "esperado: caminho novo": "`templates/frontend/modal_atendentes/design_handoff_atendentes_modal/atendentes_modal.dc.html`"
+        },
+        {
+          "ex": "bh",
+          "caminho antigo": "`templates/landing/design_handoff_acme_landing/Acme Landing.dc.html`",
+          "tipo": "arquivo",
+          "esperado: caminho novo": "`templates/landing/design_handoff_acme_landing/acme_landing.dc.html`"
+        }
+      ]
+    },
+    "AC-6": {
+      "columns": [
+        "escopo",
+        "arquivos do item",
+        "`scripts/path-names.test.mjs` existe",
+        "esperado: comando `scripts`"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "escopo": "`specific`",
+          "arquivos do item": "`docs/x.md`",
+          "`scripts/path-names.test.mjs` existe": "sim",
+          "esperado: comando `scripts`": "`node --test scripts/path-names.test.mjs`"
+        },
+        {
+          "ex": "b",
+          "escopo": "`specific`",
+          "arquivos do item": "`scripts/env-check.mjs` (com `scripts/env-check.test.mjs`)",
+          "`scripts/path-names.test.mjs` existe": "sim",
+          "esperado: comando `scripts`": "`node --test scripts/env-check.test.mjs scripts/path-names.test.mjs`"
+        },
+        {
+          "ex": "c",
+          "escopo": "`specific`",
+          "arquivos do item": "`scripts/path-names.mjs`",
+          "`scripts/path-names.test.mjs` existe": "sim",
+          "esperado: comando `scripts`": "`node --test scripts/path-names.test.mjs`"
+        },
+        {
+          "ex": "d",
+          "escopo": "`all`",
+          "arquivos do item": "`docs/x.md`",
+          "`scripts/path-names.test.mjs` existe": "sim",
+          "esperado: comando `scripts`": "contém `scripts/path-names.test.mjs` uma vez"
+        },
+        {
+          "ex": "e",
+          "escopo": "`specific`",
+          "arquivos do item": "`docs/x.md`",
+          "`scripts/path-names.test.mjs` existe": "não",
+          "esperado: comando `scripts`": "nenhum"
+        },
+        {
+          "ex": "f",
+          "escopo": "`none`",
+          "arquivos do item": "`docs/x.md`",
+          "`scripts/path-names.test.mjs` existe": "sim",
+          "esperado: comando `scripts`": "nenhum"
+        }
+      ]
+    }
+  }
+}

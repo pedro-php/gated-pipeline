@@ -204,3 +204,40 @@ for (const [i, row] of specRows('deploy-followups', 'AC-2').entries()) {
     }
   });
 }
+
+// ---- folders-without-spaces AC-6
+
+const GUARD = 'scripts/path-names.test.mjs';
+const GUARD_COL = '`scripts/path-names.test.mjs` existe';
+const CMD_COL = 'esperado: comando `scripts`';
+
+for (const row of specRows('folders-without-spaces', 'AC-6')) {
+  test(`folders-without-spaces AC-6.${row.ex}: ${row[CMD_COL]}`, () => {
+    const scope = tokens(row.escopo)[0];
+    const itemFiles = fileTokens(row['arquivos do item']);
+    const tests = itemFiles.filter((f) => /\.test\.mjs$/.test(f));
+    const guardExists = /^sim/.test(row[GUARD_COL]);
+    const root = fixtureRoot([...itemFiles, ...(guardExists ? [GUARD] : [])]);
+    const cmds = scriptsCmds(plan(root, scope, itemFiles, tests));
+    const expected = row[CMD_COL];
+    if (none(expected)) {
+      assert.deepEqual(cmds, []);
+      return;
+    }
+    assert.equal(cmds.length, 1);
+    assert.equal(cmds[0].kind, 'test');
+    if (/contém/.test(expected)) {
+      assert.equal(cmds[0].cmd.split(' ').filter((p) => p === tokens(expected)[0]).length, 1);
+      return;
+    }
+    assert.equal(cmds[0].cmd, tokens(expected)[0]);
+  });
+}
+
+test('folders-without-spaces AC-6 the guard listed in the item tests and present is planned once, sorted with the others', () => {
+  const files = ['scripts/z.test.mjs', 'scripts/a.test.mjs'];
+  const root = fixtureRoot([...files, GUARD]);
+  const cmds = scriptsCmds(plan(root, 'specific', files, [...files, GUARD]));
+  assert.equal(cmds.length, 1);
+  assert.equal(cmds[0].cmd, `node --test scripts/a.test.mjs ${GUARD} scripts/z.test.mjs`);
+});
