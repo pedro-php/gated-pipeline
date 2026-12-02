@@ -3,11 +3,6 @@
 
 # Test files that cannot load outside the source repository (they read its CLAUDE.md,
 # docs/knowledge or server/ when loaded).
-gate-followups-preflight.test.mjs
-gate-protocol.test.mjs
-heavy-e2e-docs.test.mjs
-heavy-swc-docs.test.mjs
-mobile-package-surfaces.test.mjs
 
 # Tests that check the source repository's own content: its docs (CLAUDE.md, docs/knowledge,
 # docs/features, docs/reports), its apps (server/, frontend/, mobile/, landing/,
