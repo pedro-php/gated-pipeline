@@ -12,7 +12,7 @@
 //     four swaps in the header (the lines before the first `## `): `<name>`
 //     in the first H1, `<slug>` in the `- **Slug:**` line, `<YYYY-MM-DD>` in
 //     the `- **Date:**` line and, for a hotfix, `<incident | small>` in the
-//     `- **Tipo:**` line. A line that is missing is not swapped; nothing else
+//     `- **Kind:**` line. A line that is missing is not swapped; nothing else
 //     changes.
 //
 // A template whose frontmatter is invalid (unclosed block, BOM, `\r`, bad
@@ -23,7 +23,7 @@ import { PROVISIONAL_DESCRIPTION, isoSeconds, parseFrontmatter } from "./okf-che
 
 const ITEM_TYPES = { feature: "Feature", fix: "Fix", hotfix: "Hotfix", retire: "Retire" };
 
-// The title of a slug: `fila-de-envio` → `Fila de envio`.
+// The title of a slug: `send-queue` → `Send queue`.
 const titleOf = (slug) => {
   const t = slug.replaceAll("-", " ");
   return t.charAt(0).toUpperCase() + t.slice(1);
@@ -33,10 +33,10 @@ const titleOf = (slug) => {
 // { text } or { error: "template-invalid" }. Throws for an unknown type, a
 // slug that is not a string or an invalid `now`.
 export function seedItemDoc({ templateText, type, slug, date, now, hotfixKind }) {
-  if (!Object.hasOwn(ITEM_TYPES, type)) throw new Error(`okf-seed: tipo desconhecido: ${type}`);
-  if (typeof slug !== "string" || slug === "") throw new Error("okf-seed: slug ausente");
+  if (!Object.hasOwn(ITEM_TYPES, type)) throw new Error(`okf-seed: unknown type: ${type}`);
+  if (typeof slug !== "string" || slug === "") throw new Error("okf-seed: slug missing");
   const ms = (now instanceof Date ? now : new Date(now)).getTime();
-  if (!Number.isFinite(ms)) throw new Error("okf-seed: instante now inválido");
+  if (!Number.isFinite(ms)) throw new Error("okf-seed: invalid now instant");
   const parsed = parseFrontmatter(templateText);
   if (parsed.error) return { error: "template-invalid" };
   const lines = (parsed.data ? parsed.body : String(templateText)).split("\n");
@@ -54,7 +54,7 @@ export function seedItemDoc({ templateText, type, slug, date, now, hotfixKind })
   swap((l) => l.startsWith("# "), "<name>", title);
   swap((l) => l.startsWith("- **Slug:**"), "<slug>", slug);
   swap((l) => l.startsWith("- **Date:**"), "<YYYY-MM-DD>", date);
-  if (type === "hotfix") swap((l) => l.startsWith("- **Tipo:**"), "<incident | small>", hotfixKind);
+  if (type === "hotfix") swap((l) => l.startsWith("- **Kind:**"), "<incident | small>", hotfixKind);
 
   const frontmatter = [
     `type: ${ITEM_TYPES[type]}`,

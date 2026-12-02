@@ -215,17 +215,17 @@ function discover(root, problems) {
   for (const d of dirents.sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0))) {
     const dir = `${packagesDir(root)}/${d.name}`;
     if (d.isSymbolicLink()) {
-      problems.push(`não é diretório real: ${dir}`);
+      problems.push(`not a real directory: ${dir}`);
       continue;
     }
     if (!d.isDirectory() || !existsSync(join(root, dir, "package.json"))) continue;
     if (!NAME.test(d.name)) {
-      problems.push(`nome de pacote inválido: ${dir}`);
+      problems.push(`invalid package name: ${dir}`);
       continue;
     }
     const json = readPackageJson(join(root, dir, "package.json"));
     if (!json) {
-      problems.push(`package.json ilegível: ${dir}/package.json`);
+      problems.push(`unreadable package.json: ${dir}/package.json`);
       continue;
     }
     found.push({ entry: packageEntry(root, d.name, json), json });
@@ -286,7 +286,7 @@ function orderPackages(ids, edges, problems) {
   const comps = components(ids, edges);
   const compOf = new Map();
   comps.forEach((c, i) => c.forEach((id) => compOf.set(id, i)));
-  for (const c of comps) if (c.length > 1) problems.push(`ciclo de dependência file: ${c.join(", ")}`);
+  for (const c of comps) if (c.length > 1) problems.push(`file-dependency cycle: ${c.join(", ")}`);
   const placed = new Set();
   const order = [];
   const ready = (i) => comps[i].every((id) => (edges.get(id) ?? []).every((p) => compOf.get(p) === i || placed.has(compOf.get(p))));
@@ -309,7 +309,7 @@ export function loadPackages(root) {
     let json = null;
     if (existsSync(file)) {
       json = readPackageJson(file);
-      if (!json) problems.push(`package.json ilegível: ${a.id}/package.json`);
+      if (!json) problems.push(`unreadable package.json: ${a.id}/package.json`);
     }
     return { entry: { dir: a.id, consumers: [], ...a }, json };
   });
@@ -358,7 +358,7 @@ export function hookRegistry() {
   return loadPackages(engineProject()).entries;
 }
 
-// Every problem of the registry, plus `pacote não registrado` for each
+// Every problem of the registry, plus `unregistered package` for each
 // packages/<x> with a file of the diff present on disk under its src/ and no
 // package.json — in code order.
 export function registryProblems(root, files) {
@@ -368,7 +368,7 @@ export function registryProblems(root, files) {
     const pd = packagesDir(root);
     if (parts[0] !== pd || !parts[1] || parts[2] !== "src" || parts.length < 4) continue;
     const dir = `${pd}/${parts[1]}`;
-    if (existsSync(join(root, f)) && !existsSync(join(root, dir, "package.json"))) out.add(`pacote não registrado: ${dir}`);
+    if (existsSync(join(root, f)) && !existsSync(join(root, dir, "package.json"))) out.add(`unregistered package: ${dir}`);
   }
   return [...out].sort();
 }
@@ -383,8 +383,8 @@ export function registryFact(root, files) {
 
 const TOKEN = /^[A-Za-z0-9._/:=@*+,-]+$/;
 const PROGRAMS = new Set(["npm", "node"]);
-export const COMMAND_REFUSED = "comando recusado";
-export const NPM_NOT_FOUND = "npm não encontrado pelo shell de login";
+export const COMMAND_REFUSED = "command refused";
+export const NPM_NOT_FOUND = "npm not found by the login shell";
 
 // The argv of a planned command: its tokens, split on one space. Anything a
 // shell would read differently — an empty token, a metacharacter, another
@@ -444,7 +444,7 @@ export function resolveNpm() {
 
 // What runs for a planned command: `npm` → the login shell's npm, `node` →
 // the Node already running this hook. Throws `comando recusado` or
-// `npm não encontrado pelo shell de login`.
+// `npm not found by the login shell`.
 export function commandProgram(cmd) {
   const [first, ...args] = commandArgv(cmd);
   return { program: first === "npm" ? resolveNpm() : process.execPath, args };

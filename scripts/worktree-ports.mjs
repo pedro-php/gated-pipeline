@@ -76,7 +76,7 @@ export function deriveWorktreePorts({ name, current = {}, claimed = new Set(), i
           }
         }
       }
-      if (port === undefined) throw new Error('sem porta livre');
+      if (port === undefined) throw new Error('no free port');
     }
     used.add(port);
     out[key] = port;

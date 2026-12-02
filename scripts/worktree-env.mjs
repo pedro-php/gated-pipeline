@@ -186,11 +186,11 @@ export function checkEnv(root, { main = mainRoot(root), scope } = {}) {
     }
     const st = lstat(nm);
     if (!st) missing.push(label);
-    else if (st.isSymbolicLink()) missing.push(`${label} (compartilhado)`);
+    else if (st.isSymbolicLink()) missing.push(`${label} (shared)`);
     else {
       const { shared, absent } = modulesGaps(nm, join(main, dir, MODULES), local?.copy ?? []);
-      for (const c of shared) missing.push(`${label}/${c} (compartilhado)`);
-      if (absent.length > 0) missing.push(`${label} (incompleto)`);
+      for (const c of shared) missing.push(`${label}/${c} (shared)`);
+      if (absent.length > 0) missing.push(`${label} (incomplete)`);
     }
   }
   return { ok: missing.length === 0, missing };
@@ -260,7 +260,7 @@ function expectedGitlink(root, main, path, parent, known) {
   return stagedGitlink(git(join(main, parent), ["ls-files", "--stage", "--", name]));
 }
 
-export const STALE = "(desatualizado)";
+export const STALE = "(outdated)";
 
 // The expected gitlink when the full copy `path` is outdated, else null: no `.git` entry (a real
 // checkout is never touched), a known expected gitlink, and a marker missing, malformed or different.
@@ -272,12 +272,12 @@ function staleSha(root, main, path, parent, known) {
 }
 
 // Runs `git fetch origin <sha>` in `repo` at most once per (repo, sha) per call.
-// Returns "ok" or the reason it did not come: sem remoto origin, fetch excedeu o tempo, fetch falhou.
+// Returns "ok" or the reason it did not come: no origin remote, fetch timed out, fetch failed.
 function fetchOnce(ctx, repo, sha) {
   const key = `${repo}\0${sha}`;
   if (ctx.fetched.has(key)) return ctx.fetched.get(key);
   let result;
-  if (!git(repo, ["config", "--get", "remote.origin.url"])?.trim()) result = "sem remoto origin";
+  if (!git(repo, ["config", "--get", "remote.origin.url"])?.trim()) result = "no origin remote";
   else {
     // Without a configured variant git probes the ssh command (`-G`) before the real call: pin it.
     const variant = git(repo, ["config", "--get", "ssh.variant"])?.trim() ? [] : ["-c", "ssh.variant=ssh"];
@@ -286,8 +286,8 @@ function fetchOnce(ctx, repo, sha) {
       ["-c", "gc.auto=0", "-c", "maintenance.auto=false", ...variant, "fetch", "--no-tags", "--no-recurse-submodules", "origin", sha],
       { cwd: repo, env: fetchEnv(process.env), stdio: "ignore", timeout: ctx.fetchTimeoutMs, killSignal: "SIGKILL" },
     );
-    if (r.error?.code === "ETIMEDOUT") result = "fetch excedeu o tempo";
-    else result = r.status === 0 ? "ok" : "fetch falhou";
+    if (r.error?.code === "ETIMEDOUT") result = "fetch timed out";
+    else result = r.status === 0 ? "ok" : "fetch failed";
   }
   ctx.fetched.set(key, result);
   return result;
@@ -377,7 +377,7 @@ function writeTree(repo, sha, temp) {
 // in place, or null with the reason in `warnings`; nothing is left behind on failure.
 function materialize(ctx, path, repo, sha, target, warnings) {
   const temp = tempSibling(target);
-  let reason = "objeto incompleto";
+  let reason = "incomplete object";
   for (let attempt = 0; attempt < 2; attempt++) {
     let r;
     try {
@@ -388,7 +388,7 @@ function materialize(ctx, path, repo, sha, target, warnings) {
     if (r.status === "ok") return { temp, nested: r.nested };
     rmSync(temp, { recursive: true, force: true });
     if (r.status === "unsafe") {
-      warnings.push(`${path}: caminho inseguro no commit ${sha.slice(0, 7)} — nada materializado`);
+      warnings.push(`${path}: unsafe path in commit ${sha.slice(0, 7)} — nothing materialized`);
       return null;
     }
     if (attempt === 0) {
@@ -399,7 +399,7 @@ function materialize(ctx, path, repo, sha, target, warnings) {
       }
     }
   }
-  warnings.push(`${path}: commit ${sha.slice(0, 7)} indisponível no principal (${reason}) — rode \`git -C <principal>/${path} fetch origin ${sha}\``);
+  warnings.push(`${path}: commit ${sha.slice(0, 7)} unavailable in the main checkout (${reason}) — run \`git -C <main>/${path} fetch origin ${sha}\``);
   return null;
 }
 
@@ -503,7 +503,7 @@ function swap(ctx, path, target, built, warnings) {
   const old = join(dirname(target), `.${basename(target)}.tmp-old-${process.pid}-${randomBytes(3).toString("hex")}`);
   const fail = () => {
     rmSync(built.temp, { recursive: true, force: true });
-    warnings.push(`${path}: troca falhou — cópia antiga mantida`);
+    warnings.push(`${path}: swap failed — old copy kept`);
     return false;
   };
   if (hasNestedCheckout(target)) return fail();
@@ -529,7 +529,7 @@ function swap(ctx, path, target, built, warnings) {
   rmSync(old, { recursive: true, force: true });
   if (discarded.length > 0) {
     const more = discarded.length > 20 ? ` (+${discarded.length - 20})` : "";
-    warnings.push(`${path}: descartados na troca: ${discarded.slice(0, 20).join(", ")}${more}`);
+    warnings.push(`${path}: discarded in the swap: ${discarded.slice(0, 20).join(", ")}${more}`);
   }
   return true;
 }
@@ -552,7 +552,7 @@ function fillSubmodules(root, main, done, warnings, ctx) {
     }
     if (!isRealDir(target) || !isFull(repo)) return false;
     if (!ownRepo(repo)) {
-      warnings.push(`${path}: sem repositório git próprio no principal — nada materializado`);
+      warnings.push(`${path}: no git repository of its own in the main checkout — nothing materialized`);
       return false;
     }
     let sha = expectedGitlink(root, main, path, parent, known);
@@ -563,7 +563,7 @@ function fillSubmodules(root, main, done, warnings, ctx) {
     if (!built) return false;
     if (!place(built.temp, target)) return isFull(target);
     done.push(path);
-    if (unknown) warnings.push(`${path}: gitlink desconhecido — materializado o HEAD ${sha.slice(0, 7)} do principal`);
+    if (unknown) warnings.push(`${path}: unknown gitlink — materialized HEAD ${sha.slice(0, 7)} of the main checkout`);
     for (const [name, nsha] of built.nested) known.set(`${path}/${name}`, nsha);
     return true;
   });
@@ -665,7 +665,7 @@ function prepareModules(root, main, run, done, warnings) {
       } catch {
         label = "?";
       }
-      if (label !== null) warnings.push(`${local.after} falhou (exit ${label})`);
+      if (label !== null) warnings.push(`${local.after} failed (exit ${label})`);
     }
   }
 }
@@ -690,7 +690,7 @@ export function prepareEnv(
       if (res?.written) done.push(".env");
       if (res?.warning) warnings.push(res.warning);
     } catch {
-      warnings.push("não foi possível gravar as portas no .env");
+      warnings.push("could not write the ports to .env");
     }
   }
   return { done, warnings, missing: checkEnv(root, { main }).missing };
