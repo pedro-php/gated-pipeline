@@ -126,13 +126,13 @@ if (rounds[state.stage] > MAX_STOP_ROUNDS) await exitAfterFlush(0);
 // docs — there the way out is the page and `finish`.
 const inDocs = state.stage === "docs";
 const next = inDocs
-  ? `Docs is the last stage: publish the summary page, paste its link under '## Resumo publicado' in the item doc, then complete the item with \`${gcli("wf")} finish\` — that is the only way to reach 'done'.`
+  ? `Docs is the last stage: publish the summary page, paste its link under '## Published summary' in the item doc, then complete the item with \`${gcli("wf")} finish\` — that is the only way to reach 'done'.`
   : `Advance with \`${gcli("wf")} stage <next>\` and keep going.`;
 const waited =
   ceilingHit === null
     ? ""
     : `A heavy step of this worktree has kept this stage waiting for ${ceilingHit}h (ceiling ${ceilingHours}h per wait). ` +
-      (inDocs ? "" : `End the run: \`${gcli("wf")} bail "fila pesada há ${ceilingHit}h"\` — it ends that step and frees its slot. `);
+      (inDocs ? "" : `End the run: \`${gcli("wf")} bail "heavy queue for ${ceilingHit}h"\` — it ends that step and frees its slot. `);
 
 process.stdout.write(
   JSON.stringify({
@@ -144,8 +144,8 @@ process.stdout.write(
       next +
       (inDocs
         ? ""
-        : ` The run does not stop in the middle: if it cannot go on, end it with \`${gcli("wf")} bail "<motivo>"\`` +
-          " — straight to docs, and the page says NÃO MERGEAR.") +
+        : ` The run does not stop in the middle: if it cannot go on, end it with \`${gcli("wf")} bail "<reason>"\`` +
+          " — straight to docs, and the page says DO NOT MERGE.") +
       " Do not hand-edit .claude/state/.",
   })
 );

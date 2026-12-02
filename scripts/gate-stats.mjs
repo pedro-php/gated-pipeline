@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Gate statistics (feature pipeline-pl-1-33, PL-22). A lens earns its place by
 // the findings that reproduce as a failing test (CONFIRMED). This reads the
-// `Rodadas do portão` tables of the item docs and reports, per lens, how many
+// `Gate rounds` tables of the item docs and reports, per lens, how many
 // findings it raised and how many were confirmed. A lens that mostly produces
 // refuted or unreproduced findings is noise — drop it or sharpen its checklist.
 //
@@ -35,16 +35,16 @@ import { findRoot, mainRoot, readState } from "./state.mjs";
 import { exitAfterFlush } from "./exit-after-flush.mjs";
 
 function rowsOf(doc) {
-  return rowsFrom(doc, doc.indexOf("Rodadas do portão"));
+  return rowsFrom(doc, doc.indexOf("Gate rounds"));
 }
 
-// The table under the `Rodadas do portão` HEADING — a prose mention before it
-// (`ver \`Rodadas do portão\`` on a result line) is not the table. A doc with
+// The table under the `Gate rounds` HEADING — a prose mention before it
+// (`see \`Gate rounds\`` on a result line) is not the table. A doc with
 // no such heading falls back to the first mention, as `rowsOf` reads it.
-const ROUNDS_HEADING = /^#{1,6}[ \t]+Rodadas do portão[ \t]*\r?$/m;
+const ROUNDS_HEADING = /^#{1,6}[ \t]+Gate rounds[ \t]*\r?$/m;
 function roundRows(doc) {
   const heading = ROUNDS_HEADING.exec(doc);
-  return rowsFrom(doc, heading ? heading.index : doc.indexOf("Rodadas do portão"));
+  return rowsFrom(doc, heading ? heading.index : doc.indexOf("Gate rounds"));
 }
 
 // The six-column rows of the table that follows the line at `start`, up to
@@ -54,10 +54,10 @@ function rowsFrom(doc, start) {
   const rows = [];
   for (const line of doc.slice(start).split("\n").slice(1)) {
     if (/^#{1,3}\s/.test(line)) break;
-    if (!line.startsWith("|") || /^\|\s*-/.test(line) || /\|\s*rodada\s*\|/i.test(line)) continue;
+    if (!line.startsWith("|") || /^\|\s*-/.test(line) || /\|\s*round\s*\|/i.test(line)) continue;
     const cells = line.split("|").slice(1, -1).map((c) => c.trim());
     if (cells.length < 6) continue;
-    rows.push({ achado: cells[1], lente: cells[2], resultado: cells[5] });
+    rows.push({ finding: cells[1], lens: cells[2], result: cells[5] });
   }
   return rows;
 }
@@ -66,11 +66,11 @@ export function lensStats(docs) {
   const stats = {};
   for (const doc of docs) {
     for (const r of rowsOf(doc)) {
-      const lens = r.lente.toLowerCase();
+      const lens = r.lens.toLowerCase();
       if (!lens || lens.startsWith("<")) continue;
       stats[lens] ??= { total: 0, confirmed: 0, rate: 0 };
       stats[lens].total += 1;
-      if (/CONFIRMED|confirmad/i.test(r.resultado)) stats[lens].confirmed += 1;
+      if (/CONFIRMED|confirmed/i.test(r.result)) stats[lens].confirmed += 1;
     }
   }
   for (const s of Object.values(stats)) s.rate = s.total ? s.confirmed / s.total : 0;
@@ -88,15 +88,15 @@ export const FOLDABLE_LENSES = Object.freeze(["input-validation", "contract"]);
 
 // The judge lenses (gate-mechanic.mjs › lensesFor), the roles the ledger
 // records (a lens, or the preflight judge), and who may have raised a finding
-// in the `lente` column (also the mechanic).
+// in the `lens` column (also the mechanic).
 const LENSES = Object.freeze(["tenancy-perms", "concurrency", "input-validation", "contract", "mobile-platform", "depth", "spec-blind"]);
 const LEDGER_LENSES = Object.freeze([...LENSES, "preflight"]);
-const RAISERS = Object.freeze([...LEDGER_LENSES, "mecânico"]);
+const RAISERS = Object.freeze([...LEDGER_LENSES, "mechanic"]);
 const LEDGER_KEYS = ["at", "lens", "round", "slug", "tier"];
 const LEDGER_FILE = "lens-runs.jsonl";
 const SLUG = /^[a-z0-9-]+$/;
 
-// Who RAISED the finding of a `lente` cell — lens names in order of
+// Who RAISED the finding of a `lens` cell — lens names in order of
 // appearance, each once. Free text is the rule in the docs (150 labels), so
 // only known names count: the text inside parentheses or angle brackets goes
 // (a refuter, a count, a template placeholder), and so does every piece that
@@ -112,21 +112,21 @@ export function lensRaisers(cell) {
   for (const raw of text.split(/[·+,→/;&]/)) {
     const piece = raw.trim();
     if (!piece || piece.startsWith("refut")) continue;
-    const name = piece === "mecanico" ? "mecânico" : piece;
+    const name = piece;
     if (RAISERS.includes(name) && !out.includes(name)) out.push(name);
   }
   return out;
 }
 
-// Whether a `resultado` cell says the finding was confirmed: `confirmed` or
-// `confirmad(o|a|os|as)`, in any case, not negated right before it (`não`,
-// `nao`, `not`, `un`, with or without a hyphen). A cell with both forms is
+// Whether a `result` cell says the finding was confirmed: `confirmed`, in
+// any case, not negated right before it (`not`, `un`, with or without a
+// hyphen). A cell with both a negated and a plain `confirmed` is
 // confirmed — true is what keeps a lens from being folded.
 export function isConfirmedResult(cell) {
   const text = String(cell ?? "").toLowerCase();
-  for (const m of text.matchAll(/confirm(?:ed|ad(?:os|as|o|a))/g)) {
+  for (const m of text.matchAll(/confirmed/g)) {
     const before = text.slice(0, m.index);
-    if (!/(?:^|[^\p{L}])(?:não|nao|not|un)[\s-]*$/u.test(before)) return true;
+    if (!/(?:^|[^\p{L}])(?:not|un)[\s-]*$/u.test(before)) return true;
   }
   return false;
 }
@@ -268,16 +268,16 @@ const readText = (abs) => {
   }
 };
 
-// The tier an item doc states (`Nível do gate: full|reduced`), or null.
-const docTier = (text) => /N[íi]vel do gate:\s*\**\s*(full|reduced)/i.exec(text)?.[1]?.toLowerCase() ?? null;
+// The tier an item doc states (`Gate tier: full|reduced`), or null.
+const docTier = (text) => /Gate tier:\s*\**\s*(full|reduced)/i.exec(text)?.[1]?.toLowerCase() ?? null;
 
 // The `--lens` JSON: `{ runsSource, tier, window, items, lenses,
 // unattributedConfirmed, ledgerErrors }`. The window is the last LENS_WINDOW
 // slugs by the position of their last ledger line, filtered before the cut:
 // a doc in this tree, never the active item, and with `tier` only those whose
 // last line has that tier. Without a ledger, `runs` is null and the window is
-// the most recent docs with a `Rodadas do portão` table. Each finding (its
-// `achado` text) counts once per item.
+// the most recent docs with a `Gate rounds` table. Each finding (its
+// `finding` text) counts once per item.
 export function lensWindowStats(root, { tier = null, ledgerDir: dirOpt, activeSlug = null } = {}) {
   let dir = dirOpt;
   if (!dir) {
@@ -306,7 +306,7 @@ export function lensWindowStats(root, { tier = null, ledgerDir: dirOpt, activeSl
     items = [...docs]
       .filter(([slug]) => slug !== activeSlug)
       .map(([slug, d]) => ({ slug, date: d.date, text: readText(d.abs) }))
-      .filter((d) => d.text.includes("Rodadas do portão") && (!tier || docTier(d.text) === tier))
+      .filter((d) => d.text.includes("Gate rounds") && (!tier || docTier(d.text) === tier))
       .sort((x, y) => (x.date === y.date ? x.slug.localeCompare(y.slug) : x.date < y.date ? 1 : -1))
       .map((d) => d.slug)
       .slice(0, LENS_WINDOW);
@@ -322,14 +322,14 @@ export function lensWindowStats(root, { tier = null, ledgerDir: dirOpt, activeSl
   let unattributedConfirmed = 0;
   for (const slug of items) {
     if (ledger) for (const lens of lensesOf.get(slug) ?? []) entry(lens).runs += 1;
-    // One finding per `achado` text: its raisers over every row, confirmed
+    // One finding per `finding` text: its raisers over every row, confirmed
     // when any row confirms it.
     const findings = new Map();
     for (const row of roundRows(readText(docs.get(slug).abs))) {
-      const f = findings.get(row.achado) ?? { raisers: [], confirmed: false };
-      for (const r of lensRaisers(row.lente)) if (!f.raisers.includes(r)) f.raisers.push(r);
-      f.confirmed ||= isConfirmedResult(row.resultado);
-      findings.set(row.achado, f);
+      const f = findings.get(row.finding) ?? { raisers: [], confirmed: false };
+      for (const r of lensRaisers(row.lens)) if (!f.raisers.includes(r)) f.raisers.push(r);
+      f.confirmed ||= isConfirmedResult(row.result);
+      findings.set(row.finding, f);
     }
     for (const f of findings.values()) {
       if (f.confirmed && !f.raisers.length) unattributedConfirmed += 1;

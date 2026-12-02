@@ -11,8 +11,8 @@
 //   - HEAD is not `development` (merging the branch into itself, or into main);
 //   - there is no approval for the branch;
 //   - the branch moved after it was approved (the user reviewed another HEAD);
-//   - the summary page decided NÃO MERGEAR and the approval carries no override
-//     (the answer `Mergear mesmo assim` is one);
+//   - the summary page decided DO NOT MERGE and the approval carries no override
+//     (the answer `Merge anyway` is one);
 //   - the page decision is unavailable (neither computed now nor recorded with
 //     the approval) and there is no override — fail closed;
 //   - the merge brought nothing in ("Already up to date");
@@ -102,9 +102,9 @@ function git(root, args) {
 // branch: a move's destination, never its source) or { error }.
 function branchChanges(root, dev, tip) {
   const base = git(root, ["merge-base", dev, tip]);
-  if (!base.ok || !base.out) return { error: `git merge-base falhou (nada foi mergeado): ${base.err || `exit ${base.status}`}` };
+  if (!base.ok || !base.out) return { error: `git merge-base failed (nothing was merged): ${base.err || `exit ${base.status}`}` };
   const r = spawnSync("git", ["diff", "--name-status", "--no-renames", "-z", base.out, tip], { cwd: root, encoding: "utf8", maxBuffer: 1 << 28 });
-  if (r.status !== 0) return { error: `git diff falhou (nada foi mergeado): ${(r.stderr ?? "").trim() || `exit ${r.status}`}` };
+  if (r.status !== 0) return { error: `git diff failed (nothing was merged): ${(r.stderr ?? "").trim() || `exit ${r.status}`}` };
   // `<status>\0<path>\0` per file (no rename, so never a second path).
   const parts = r.stdout.split("\0");
   const files = [];
@@ -145,8 +145,8 @@ const isE2eCheck = (cmd) => cmd === E2E_CHECK || String(cmd).startsWith(`${E2E_C
 const CHECK_TIMEOUT_MS = 3_600_000;
 
 // A check runs by argv: `npm` is the login shell's, `node` the running Node.
-// A command that cannot run (`comando recusado`, `npm não encontrado pelo
-// shell de login`) is a failed check, and nothing ran. Every check gets an
+// A command that cannot run (`command refused`, `npm not found by the
+// login shell`) is a failed check, and nothing ran. Every check gets an
 // hour; the e2e check gets the budget of gate-mechanic's e2e step
 // (HEAVY_E2E_TIMEOUT_MS: the queue wait plus the run). `spawnCheck`: the
 // spawnSync the checks run through.
@@ -156,13 +156,13 @@ export function defaultRunCheck(root, spawnCheck = spawnSync) {
     try {
       run = commandProgram(cmd);
     } catch (e) {
-      return { status: 1, tail: e.message, reason: "comando recusado" };
+      return { status: 1, tail: e.message, reason: "command refused" };
     }
     const timeout = isE2eCheck(cmd) ? HEAVY_E2E_TIMEOUT_MS : CHECK_TIMEOUT_MS;
     const r = spawnCheck(run.program, run.args, { cwd, encoding: "utf8", timeout, maxBuffer: 64 * 1024 * 1024 });
     const out = `${r.stdout ?? ""}\n${r.stderr ?? ""}${r.error ? `\n${r.error.message}` : ""}`;
     const res = { status: r.status ?? 1, tail: out.trim().split("\n").slice(-TAIL_LINES).join("\n") };
-    return r.error?.code === "ETIMEDOUT" ? { ...res, reason: "passou do tempo" } : res;
+    return r.error?.code === "ETIMEDOUT" ? { ...res, reason: "timed out" } : res;
   };
 }
 
@@ -206,7 +206,7 @@ export function mergeExitCode(res) {
 // loaded file.
 const nonEmpty = (v) => typeof v === "string" && v !== "";
 const strings = (v) => Array.isArray(v) && v.every((s) => typeof s === "string");
-const PREPARE_INVALID = "registro do merge inválido";
+const PREPARE_INVALID = "merge registry invalid";
 const wellFormed = (e) => nonEmpty(e.id) && nonEmpty(e.dir) && strings(e.consumers) && strings(e.postMerge);
 const REGISTRY_LOADER = `
 import { pathToFileURL } from "node:url";
@@ -219,23 +219,23 @@ export function mergedRegistry(root) {
   // A vendored engine reads the registry code of the merge result; the plugin's
   // code is its own, and the merge result only brings gated.config.json.
   const file = VENDORED ? join(root, ".claude/hooks/packages.mjs") : scriptPath("packages");
-  if (!existsSync(file)) return { error: "registro do merge ausente: .claude/hooks/packages.mjs" };
+  if (!existsSync(file)) return { error: "merge registry missing: .claude/hooks/packages.mjs" };
   const r = spawnSync(process.execPath, ["--input-type=module", "-e", REGISTRY_LOADER, file, resolve(root)], {
     cwd: root,
     encoding: "utf8",
     timeout: 60_000,
     maxBuffer: 64 * 1024 * 1024,
   });
-  if (r.status !== 0) return { error: `registro do merge não carrega (exit ${r.status ?? "null"})` };
+  if (r.status !== 0) return { error: `merge registry does not load (exit ${r.status ?? "null"})` };
   let parsed;
   try {
     parsed = JSON.parse(r.stdout);
   } catch {
     /* falls through */
   }
-  if (!Array.isArray(parsed?.entries)) return { error: "registro do merge inválido" };
+  if (!Array.isArray(parsed?.entries)) return { error: "merge registry invalid" };
   if (!parsed.entries.every(wellFormed))
-    return { error: "registro do merge inválido: toda entrada precisa de id e dir (texto não vazio) e de consumers e postMerge (listas de texto)" };
+    return { error: "merge registry invalid: every entry needs id and dir (non-empty text) and consumers and postMerge (lists of text)" };
   // prepareMerge: absent = [], else a list of text (merge-approved-checa-antes AC-2).
   if (!parsed.entries.every((e) => e.prepareMerge === undefined || strings(e.prepareMerge))) return { error: PREPARE_INVALID };
   return { entries: parsed.entries.map((e) => ({ ...e, prepareMerge: e.prepareMerge ?? [] })) };
@@ -272,11 +272,11 @@ export function preMergePlan(files, { dev, merged, exists }) {
       ];
       for (const { dir, cmd } of steps) {
         if (exists(dir)) add(plan, cmd);
-        else add(skipped, `pulado: ${cmd} — pacote ausente no merge`);
+        else add(skipped, `skipped: ${cmd} — package missing in the merge`);
       }
     }
   }
-  if (merged?.error) plan.push(`não rodou: registro do merge — ${PREPARE_INVALID}`);
+  if (merged?.error) plan.push(`did not run: merge registry — ${PREPARE_INVALID}`);
   return { plan, skipped };
 }
 
@@ -295,7 +295,7 @@ export function prepareMergeTree(root, commit, tmp = injectedTmp ?? tmpdir()) {
     git(root, ["worktree", "remove", "--force", dir]);
     rmSync(dir, { recursive: true, force: true });
     git(root, ["worktree", "prune"]);
-    if (existsSync(dir)) throw new Error(`árvore temporária não removida: ${dir}`);
+    if (existsSync(dir)) throw new Error(`temporary tree not removed: ${dir}`);
   };
   if (!add.ok) {
     try {
@@ -303,7 +303,7 @@ export function prepareMergeTree(root, commit, tmp = injectedTmp ?? tmpdir()) {
     } catch {
       /* the failure below stands */
     }
-    throw new Error(`git worktree add falhou: ${add.err || add.out}`);
+    throw new Error(`git worktree add failed: ${add.err || add.out}`);
   }
   return { dir, cleanup };
 }
@@ -349,7 +349,7 @@ export function pruneMergeTrees(root, { tmp = tmpdir(), alive = pidAlive } = {})
     } catch {
       /* checked below */
     }
-    if (existsSync(dir)) warnings.push(`aviso: árvore temporária não removida: ${dir}`);
+    if (existsSync(dir)) warnings.push(`warning: temporary tree not removed: ${dir}`);
     else removed.push(dir);
   }
   git(root, ["worktree", "prune"]);
@@ -358,8 +358,8 @@ export function pruneMergeTrees(root, { tmp = tmpdir(), alive = pidAlive } = {})
 
 const TAIL_LINES = 20;
 // The line a check that did not pass shows in the refusal (and the line an override names).
-const checkLine = (c) => (c.reason ? `não rodou: ${c.cmd} — ${c.reason}` : `vermelho: ${c.cmd}`);
-const REGISTRY_LINE = "não rodou: registro do merge — ";
+const checkLine = (c) => (c.reason ? `did not run: ${c.cmd} — ${c.reason}` : `red: ${c.cmd}`);
+const REGISTRY_LINE = "did not run: merge registry — ";
 const prefixOf = (cmd) => /^npm --prefix (\S+) /.exec(cmd)?.[1] ?? null;
 const isCi = (cmd) => / ci --ignore-scripts$/.test(cmd);
 
@@ -408,13 +408,13 @@ function runPreMerge({ root, files, mergeCommit, prepareTree, tmp, runCheck, avi
   const registryMayChange = Boolean(devReg.error) || files.some((f) => /^(\.claude\/hooks\/|packages\/|gated\.config\.json$)/.test(f));
   if (!registryMayChange && preMergePlan(files, { dev: devReg, merged: undefined, exists: () => true }).plan.length === 0) return { checks: [], skipped: [] };
   const commit = mergeCommit();
-  if (!commit.ok) return { fail: `git merge falhou (nada foi mergeado): ${commit.err || commit.out}` };
+  if (!commit.ok) return { fail: `git merge failed (nothing was merged): ${commit.err || commit.out}` };
   const notRun = (cmd, reason) => ({ cmd, status: 1, tail: "", phase: "pre", reason });
   let tree;
   try {
     tree = prepareTree(root, commit.out, tmp);
   } catch {
-    return { checks: [notRun("árvore temporária", "preparo falhou")], skipped: [] };
+    return { checks: [notRun("temporary tree", "preparation failed")], skipped: [] };
   }
   const checks = [];
   let skipped = [];
@@ -430,16 +430,16 @@ function runPreMerge({ root, files, mergeCommit, prepareTree, tmp, runCheck, avi
     for (const cmd of planned.plan) {
       if (stopped()) break;
       if (cmd.startsWith(REGISTRY_LINE)) {
-        checks.push(notRun("registro do merge", cmd.slice(REGISTRY_LINE.length)));
+        checks.push(notRun("merge registry", cmd.slice(REGISTRY_LINE.length)));
         continue;
       }
       const dir = prepares.get(cmd) ?? prefixOf(cmd);
       if (dir && noInstall.has(dir)) {
-        checks.push(notRun(cmd, "instalação falhou"));
+        checks.push(notRun(cmd, "install failed"));
         continue;
       }
       if (dir && noPrepare.has(dir) && !prepares.has(cmd)) {
-        checks.push(notRun(cmd, "preparo falhou"));
+        checks.push(notRun(cmd, "preparation failed"));
         continue;
       }
       let res;
@@ -451,10 +451,10 @@ function runPreMerge({ root, files, mergeCommit, prepareTree, tmp, runCheck, avi
       const check = { cmd, ...res, status: typeof res.status === "number" ? res.status : 1, phase: "pre" };
       if (check.status !== 0) {
         if (isCi(cmd)) {
-          check.reason ??= "instalação falhou";
+          check.reason ??= "install failed";
           if (dir) noInstall.add(dir);
         } else if (prepares.has(cmd)) {
-          check.reason ??= "preparo falhou";
+          check.reason ??= "preparation failed";
           noPrepare.add(dir);
         }
       }
@@ -465,7 +465,7 @@ function runPreMerge({ root, files, mergeCommit, prepareTree, tmp, runCheck, avi
     try {
       tree.cleanup();
     } catch {
-      avisos.push(`aviso: árvore temporária não removida: ${tree.dir}`);
+      avisos.push(`warning: temporary tree not removed: ${tree.dir}`);
     }
   }
 }
@@ -473,8 +473,8 @@ function runPreMerge({ root, files, mergeCommit, prepareTree, tmp, runCheck, avi
 // A run nobody can interrupt (called in process): the checks always start and the run decides alone.
 const NO_STOP = { startChecks: () => true, stopped: () => null, decide: () => true };
 
-// decision: the verdict of the summary page ("MERGE" | "MERGE COM CONDIÇÕES" |
-// "NÃO MERGEAR" | null when it could not be computed). `stop`: the CLI's signal state (runStop),
+// decision: the verdict of the summary page ("MERGE" | "MERGE WITH CONDITIONS" |
+// "DO NOT MERGE" | null when it could not be computed). `stop`: the CLI's signal state (runStop),
 // NO_STOP when absent.
 export function mergeApproved(opts) {
   const avisos = [];
@@ -483,7 +483,7 @@ export function mergeApproved(opts) {
     if (res.ok) rmSync(checksRefusalPath(opts.root, opts.branch), { force: true });
     else if (res.red && res.dev) writeChecksRefusal(opts.root, opts.branch, readApproval(opts.root, opts.branch)?.sha, res.dev, res.red);
   } catch {
-    avisos.push("aviso: registro da recusa das checagens não gravado");
+    avisos.push("warning: record of the checks refusal not saved");
   }
   return avisos.length ? { ...res, avisos } : res;
 }
@@ -494,16 +494,16 @@ function mergeRun({ root, branch, decision, runCheck, prepareTree = prepareMerge
   const current = git(root, ["branch", "--show-current"]).out;
   const ref = `refs/heads/${branch}`;
   if (current !== "development")
-    return { ok: false, reason: `o merge aprovado vai só para development: HEAD está em ${current || "?"} — faça checkout de development no checkout principal` };
+    return { ok: false, reason: `the approved merge goes only into development: HEAD is on ${current || "?"} — check out development in the main checkout` };
   const approval = readApproval(root, branch);
-  const ask = `a pergunta de merge (${gcli("wf")} merge-question ${branch})`;
-  if (!approval) return { ok: false, reason: `sem aprovação para ${branch}: o usuário precisa responder ${ask}` };
+  const ask = `the merge question (${gcli("wf")} merge-question ${branch})`;
+  if (!approval) return { ok: false, reason: `no approval for ${branch}: the user must answer ${ask}` };
   const head = git(root, ["rev-parse", "--verify", `${ref}^{commit}`]);
-  if (!head.ok) return { ok: false, reason: `branch desconhecida: ${branch}` };
+  if (!head.ok) return { ok: false, reason: `unknown branch: ${branch}` };
   if (head.out !== approval.sha)
     return {
       ok: false,
-      reason: `a branch mudou depois da aprovação (aprovado ${approval.sha.slice(0, 8)}, agora ${head.out.slice(0, 8)}) — o usuário revisa de novo e responde ${ask}`,
+      reason: `the branch moved after approval (approved ${approval.sha.slice(0, 8)}, now ${head.out.slice(0, 8)}) — the user reviews again and answers ${ask}`,
     };
   // The decision computed now wins; the one recorded with the approval stands
   // in when the item's worktree is gone.
@@ -512,10 +512,10 @@ function mergeRun({ root, branch, decision, runCheck, prepareTree = prepareMerge
   if (!allows.ok && allows.why === "unavailable")
     return {
       ok: false,
-      reason: `decisão da página indisponível para ${branch} (nem calculada agora nem gravada na aprovação): só com override — ${ask} respondida com "Mergear mesmo assim"`,
+      reason: `page decision unavailable for ${branch} (neither computed now nor recorded in the approval): only with an override — ${ask} answered with "Merge anyway"`,
     };
   if (!allows.ok)
-    return { ok: false, reason: `a página decidiu ${verdict}: só com override — ${ask} respondida com "Mergear mesmo assim"` };
+    return { ok: false, reason: `the page decided ${verdict}: only with an override — ${ask} answered with "Merge anyway"` };
 
   // Leftovers of earlier runs (a dead pid) go before this run makes its own tree.
   avisos.push(...pruneMergeTrees(root, { tmp, alive }).warnings);
@@ -536,24 +536,24 @@ function mergeRun({ root, branch, decision, runCheck, prepareTree = prepareMerge
   try {
     okf = mergeResultOkf(root, tip, dev);
   } catch (e) {
-    return { ok: false, reason: `não foi possível conferir o bundle OKF no resultado do merge (nada foi mergeado): ${e.message}` };
+    return { ok: false, reason: `could not check the OKF bundle in the merge result (nothing was merged): ${e.message}` };
   }
   // A conflict the resolver does not own: nothing runs (no `git merge`, so the
   // index and the working tree are never touched) — all or nothing.
   if (okf.okfUnresolved.length)
     return {
       ok: false,
-      reason: `git merge falhou (desfeito): conflito que não é só de arquivo regenerado ou de carimbo — ${okf.okfUnresolved.join(", ")}`,
+      reason: `git merge failed (undone): a conflict that is not only in a regenerated or stamped file — ${okf.okfUnresolved.join(", ")}`,
       okfUnresolved: okf.okfUnresolved,
     };
   const forced = Boolean(approval.override);
   if (okf.errors.length && !forced)
     return {
       ok: false,
-      reason: `bundle OKF inválido no resultado do merge — ${okfProblems(okf.errors)}\no que fazer: na worktree de ${branch}, mergeie development, rode ${okfMigrateCli()} --stamp, conserte à mão o que ${gcli("okf-check")} --structure ainda acusar, commite e refaça ${ask}`,
+      reason: `OKF bundle invalid in the merge result — ${okfProblems(okf.errors)}\nwhat to do: in the worktree of ${branch}, merge development, run ${okfMigrateCli()} --stamp, fix by hand whatever ${gcli("okf-check")} --structure still reports, commit and redo ${ask}`,
     };
   let okfReport;
-  if (okf.skipped) okfReport = "skipped (docs/index.md ausente)";
+  if (okf.skipped) okfReport = "skipped (docs/index.md missing)";
   else if (!okf.errors.length) okfReport = forced ? "clean (override)" : "clean";
   else okfReport = `fail (override) — ${okfProblems(okf.errors)}`;
 
@@ -561,7 +561,7 @@ function mergeRun({ root, branch, decision, runCheck, prepareTree = prepareMerge
   // the merge would make. Nothing ran yet, so nothing to undo.
   const before = git(root, ["rev-parse", "HEAD"]).out;
   if (before !== dev || git(root, ["branch", "--show-current"]).out !== "development")
-    return { ok: false, reason: `development mudou durante a conferência do bundle OKF — refaça ${ask}` };
+    return { ok: false, reason: `development moved during the OKF bundle check — redo ${ask}` };
   const changes = branchChanges(root, dev, tip);
   if (changes.error) return { ok: false, reason: changes.error };
   const { files } = changes;
@@ -579,7 +579,7 @@ function mergeRun({ root, branch, decision, runCheck, prepareTree = prepareMerge
   // the checks and leaves the approval as it is. Past that point the run ends as it decides.
   const interrupted = () => ({
     ok: false,
-    reason: `execução interrompida por ${stop.stopped() ?? "sinal"} antes do merge (nada foi mergeado) — rode de novo ${gcli("merge-approved")} ${branch}`,
+    reason: `run interrupted by ${stop.stopped() ?? "signal"} before the merge (nothing was merged) — run ${gcli("merge-approved")} ${branch} again`,
   });
   if (!stop.startChecks()) return interrupted();
   let pre;
@@ -596,7 +596,7 @@ function mergeRun({ root, branch, decision, runCheck, prepareTree = prepareMerge
     // development read again after the last check: it must still be the one the tree was made from.
     const nowDev = git(root, ["rev-parse", "refs/heads/development^{commit}"]).out;
     if (nowDev !== dev || git(root, ["rev-parse", "HEAD"]).out !== dev)
-      return { ok: false, reason: `development mudou durante a conferência das checagens — refaça ${ask}`, checks: preChecks };
+      return { ok: false, reason: `development moved during the checks — redo ${ask}`, checks: preChecks };
   }
   const reds = preChecks.filter((c) => c.status !== 0);
   // The red lines the user's checksOverride let through (null: none).
@@ -605,7 +605,7 @@ function mergeRun({ root, branch, decision, runCheck, prepareTree = prepareMerge
     const red = reds.map(checkLine);
     if (!checksOverrideMatches(approval, { dev, red })) {
       const body = reds.map((c) => [checkLine(c), ...String(c.tail ?? "").split("\n").filter(Boolean).slice(-TAIL_LINES)].join("\n")).join("\n");
-      return { ok: false, reason: `checagens pré-merge não passaram (nada foi mergeado):\n${body}`, red, dev, checks: preChecks };
+      return { ok: false, reason: `pre-merge checks did not pass (nothing was merged):\n${body}`, red, dev, checks: preChecks };
     }
     for (const c of reds) c.override = true;
     overridden = red;
@@ -627,29 +627,29 @@ function mergeRun({ root, branch, decision, runCheck, prepareTree = prepareMerge
   // back (only if it is still our commit).
   if (okf.okfResolved.length) {
     const commit = mergeCommit();
-    if (!commit.ok) return { ok: false, reason: `git merge falhou (nada foi mergeado): ${commit.err || commit.out}` };
+    if (!commit.ok) return { ok: false, reason: `git merge failed (nothing was merged): ${commit.err || commit.out}` };
     const moved = git(root, ["update-ref", "-m", `merge: ${subject}`, "refs/heads/development", commit.out, dev]);
-    if (!moved.ok) return { ok: false, reason: `development mudou durante o merge — nada foi desfeito por esta execução; confira development e refaça ${ask}` };
+    if (!moved.ok) return { ok: false, reason: `development moved during the merge — this run undid nothing; check development and redo ${ask}` };
     const follow = git(root, ["read-tree", "-m", "-u", dev, commit.out]);
     if (!follow.ok) {
       const back = git(root, ["update-ref", "-m", `merge undone: ${subject}`, "refs/heads/development", dev, commit.out]);
       return {
         ok: false,
         reason: back.ok
-          ? `git merge falhou (desfeito): ${follow.err || follow.out}`
-          : `git merge falhou e development mudou durante o merge (${back.err || back.out}) — confira development e refaça ${ask}`,
+          ? `git merge failed (undone): ${follow.err || follow.out}`
+          : `git merge failed and development moved during the merge (${back.err || back.out}) — check development and redo ${ask}`,
       };
     }
   }
   const merge = okf.okfResolved.length ? { ok: true, out: "" } : git(root, ["merge", "--no-ff", "--no-edit", "-m", subject, tip]);
   if (!merge.ok) {
     git(root, ["merge", "--abort"]);
-    return { ok: false, reason: `git merge falhou (desfeito): ${merge.err || merge.out}` };
+    return { ok: false, reason: `git merge failed (undone): ${merge.err || merge.out}` };
   }
   // "Already up to date" exits 0 and merges nothing: not a merge.
   const merged = git(root, ["rev-parse", "HEAD"]).out;
   if (merged === before)
-    return { ok: false, reason: `nada foi mergeado: ${branch} já está contida em ${current} (${merge.out || "Already up to date"})` };
+    return { ok: false, reason: `nothing was merged: ${branch} is already contained in ${current} (${merge.out || "Already up to date"})` };
   // HEAD is the merge commit this run made only when its parents are exactly
   // [ORIG_HEAD, tip]: `git merge` sets ORIG_HEAD to the HEAD it started from,
   // also when it merges nothing. Anything else is someone else's commit —
@@ -658,18 +658,18 @@ function mergeRun({ root, branch, decision, runCheck, prepareTree = prepareMerge
   // merge — and nothing is reset: only our own commit is ever undone.
   const orig = okf.okfResolved.length ? dev : git(root, ["rev-parse", "--verify", "--quiet", "ORIG_HEAD"]).out;
   const ours = orig !== "" && git(root, ["rev-list", "--parents", "-n", "1", merged]).out === `${merged} ${orig} ${tip}`;
-  if (!ours) return { ok: false, reason: `development mudou durante o merge — nada foi desfeito por esta execução; confira development e refaça ${ask}` };
+  if (!ours) return { ok: false, reason: `development moved during the merge — this run undid nothing; check development and redo ${ask}` };
   // The merge commit holds exactly the tree the check read (R-3), or it is
   // undone: development moved between the pin above and `git merge`. Only this
   // merge commit is taken back (to its own first parent, whatever landed
   // before it stays); `--keep` keeps the uncommitted files of the checkout.
   if (git(root, ["rev-parse", `${merged}^{tree}`]).out !== okf.tree) {
-    const undo = git(root, ["rev-parse", "HEAD"]).out === merged ? git(root, ["reset", "-q", "--keep", orig]) : { ok: false, err: "development andou depois do merge" };
+    const undo = git(root, ["rev-parse", "HEAD"]).out === merged ? git(root, ["reset", "-q", "--keep", orig]) : { ok: false, err: "development moved after the merge" };
     return {
       ok: false,
       reason: undo.ok
-        ? `o commit de merge não tem a árvore conferida pelo bundle OKF (development mudou durante o merge) — desfeito; refaça ${ask}`
-        : `o commit de merge ${merged.slice(0, 8)} não tem a árvore conferida pelo bundle OKF e não foi desfeito (${undo.err || undo.out}) — desfaça à mão antes de refazer ${ask}`,
+        ? `the merge commit does not hold the tree the OKF bundle check read (development moved during the merge) — undone; redo ${ask}`
+        : `the merge commit ${merged.slice(0, 8)} does not hold the tree the OKF bundle check read and was not undone (${undo.err || undo.out}) — undo it by hand before redoing ${ask}`,
     };
   }
   // After the commit only the e2e check of postMergePlan runs: an empty registry leaves just that entry. It reads
@@ -702,17 +702,17 @@ function mergeRun({ root, branch, decision, runCheck, prepareTree = prepareMerge
 // index as before the child; the reason is from a closed set — never a path, an error message or the child's stderr.
 const TOKENS_TIMEOUT_DEFAULT_MS = 300_000;
 const TOKENS_MAX_BUFFER = 1024 * 1024;
-const CARD_REL = "docs/knowledge/custo-tokens.md";
-const NOT_RAN = "registro de tokens não rodou";
-const TIMED_OUT = "registro de tokens passou do tempo";
+const CARD_REL = "docs/knowledge/token-cost.md";
+const NOT_RAN = "token record did not run";
+const TIMED_OUT = "token record timed out";
 const CLOSED_REASONS = [
-  /^development mudou depois do merge$/,
-  /^mudança local em [^\s/][^\s]*$/,
-  /^falha ao gravar \(E[A-Z0-9]+\)$/,
-  /^falha no commit$/,
-  /^falha ao calcular o custo$/,
-  /^registro de tokens não rodou$/,
-  /^registro de tokens passou do tempo$/,
+  /^development moved after the merge$/,
+  /^local change in [^\s/][^\s]*$/,
+  /^write failed \(E[A-Z0-9]+\)$/,
+  /^commit failed$/,
+  /^cost computation failed$/,
+  /^token record did not run$/,
+  /^token record timed out$/,
 ];
 
 function tokensTimeout() {
@@ -748,7 +748,7 @@ function dirtyPaths(root) {
 function cleanAfterChild(root, slug, before) {
   const escaped = slug.replace(/[^a-z0-9-]/g, "");
   const docRe = new RegExp(`^docs/(?:[^/]+/)*\\d{4}-\\d{2}-\\d{2}-${escaped}\\.md$`);
-  const tmpRe = new RegExp(`^docs/(?:[^/]+/)*\\.(?:\\d{4}-\\d{2}-\\d{2}-${escaped}\\.md|custo-tokens\\.md)\\.\\d+\\.tmp$`);
+  const tmpRe = new RegExp(`^docs/(?:[^/]+/)*\\.(?:\\d{4}-\\d{2}-\\d{2}-${escaped}\\.md|token-cost\\.md)\\.\\d+\\.tmp$`);
   for (const p of dirtyPaths(root)) {
     if (before.has(p)) continue;
     if (p === CARD_REL || docRe.test(p)) {
@@ -781,7 +781,7 @@ function recordTokens(root, branch, merged) {
   try {
     const top = headNow();
     const parents = git(root, ["rev-list", "--parents", "-n", "1", top]).out.split(" ").slice(1);
-    if (parents.length === 1 && parents[0] === merged && git(root, ["log", "-1", "--format=%s", top]).out === `docs(${slug}): custo em tokens no merge`)
+    if (parents.length === 1 && parents[0] === merged && git(root, ["log", "-1", "--format=%s", top]).out === `docs(${slug}): token cost at merge`)
       return { ok: true, commit: top };
     cleanAfterChild(root, slug, before);
   } catch {
@@ -807,18 +807,18 @@ export async function recordTokensInProcess(root, branch, merged) {
   };
   const moved = () => git(root, ["rev-parse", "HEAD"]).out !== merged || git(root, ["branch", "--show-current"]).out !== "development";
   try {
-    if (moved()) return { ok: false, reason: "development mudou depois do merge" };
+    if (moved()) return { ok: false, reason: "development moved after the merge" };
     let plan;
     try {
       plan = mergeCost(root, slug);
     } catch {
       plan = { error: true };
     }
-    if (moved()) return { ok: false, reason: "development mudou depois do merge" };
-    if (!plan || plan.error) return { ok: false, reason: "falha ao calcular o custo" };
+    if (moved()) return { ok: false, reason: "development moved after the merge" };
+    if (!plan || plan.error) return { ok: false, reason: "cost computation failed" };
     for (const f of [plan.docPath, plan.cardPath]) {
       const dirty = git(root, ["diff", "--name-only", "HEAD", "--", f]).out || git(root, ["ls-files", "--others", "--exclude-standard", "--", f]).out;
-      if (dirty) return { ok: false, reason: `mudança local em ${f}` };
+      if (dirty) return { ok: false, reason: `local change in ${f}` };
     }
     const put = (f, text) => {
       mkdirSync(dirname(join(root, f)), { recursive: true });
@@ -837,13 +837,13 @@ export async function recordTokensInProcess(root, branch, merged) {
       }
     } catch (e) {
       restore();
-      return { ok: false, reason: `falha ao gravar (${/^E[A-Z0-9]+$/.test(e?.code ?? "") ? e.code : "EIO"})` };
+      return { ok: false, reason: `write failed (${/^E[A-Z0-9]+$/.test(e?.code ?? "") ? e.code : "EIO"})` };
     }
     const added = git(root, ["add", "--", ...files]);
-    const commit = added.ok ? git(root, ["commit", "-q", "-m", `docs(${slug}): custo em tokens no merge`, "--", ...files]) : added;
+    const commit = added.ok ? git(root, ["commit", "-q", "-m", `docs(${slug}): token cost at merge`, "--", ...files]) : added;
     if (!commit.ok) {
       restore();
-      return { ok: false, reason: "falha no commit" };
+      return { ok: false, reason: "commit failed" };
     }
     return { ok: true, commit: git(root, ["rev-parse", "HEAD"]).out };
   } catch {
@@ -852,7 +852,7 @@ export async function recordTokensInProcess(root, branch, merged) {
     } catch {
       /* nothing more to undo */
     }
-    return { ok: false, reason: "falha ao gravar (EIO)" };
+    return { ok: false, reason: "write failed (EIO)" };
   }
 }
 
@@ -898,14 +898,14 @@ export function pageDecision(root, branch) {
 // How many `<file> <rule> <detail>` lines a refusal or the `okf` field shows.
 const OKF_LINES = 10;
 
-// `<n> problema(s)`, then up to OKF_LINES lines `<file> <rule>[ <detail>]` in
+// `<n> problem(s)`, then up to OKF_LINES lines `<file> <rule>[ <detail>]` in
 // the validator's order and `(+k)` for the rest. The detail is what
-// okf-check reports (a link target, a field, `linha <n>`), never the text of
+// okf-check reports (a link target, a field, `line <n>`), never the text of
 // a doc.
 function okfProblems(errors) {
   const lines = errors.slice(0, OKF_LINES).map((e) => `${e.file} ${e.rule}${e.detail ? ` ${e.detail}` : ""}`);
   if (errors.length > OKF_LINES) lines.push(`(+${errors.length - OKF_LINES})`);
-  return [`${errors.length} problema(s)`, ...lines].join("\n");
+  return [`${errors.length} problem(s)`, ...lines].join("\n");
 }
 
 // The regular files under `docs/` of `tree`: repository path → blob bytes. A
@@ -913,7 +913,7 @@ function okfProblems(errors) {
 // them too).
 function docsFiles(root, tree) {
   const ls = spawnSync("git", ["ls-tree", "-r", "-z", "--full-tree", tree, "--", "docs"], { cwd: root, encoding: "utf8", maxBuffer: 1 << 30 });
-  if (ls.status !== 0) throw new Error(`git ls-tree falhou: ${(ls.stderr ?? "").trim() || `exit ${ls.status}`}`);
+  if (ls.status !== 0) throw new Error(`git ls-tree failed: ${(ls.stderr ?? "").trim() || `exit ${ls.status}`}`);
   const entries = [];
   for (const rec of ls.stdout.split("\0")) {
     const m = /^(?:100644|100755) blob ([0-9a-f]+)\t(docs\/.+)$/s.exec(rec);
@@ -922,13 +922,13 @@ function docsFiles(root, tree) {
   const files = new Map();
   if (!entries.length) return files;
   const cat = spawnSync("git", ["cat-file", "--batch"], { cwd: root, input: entries.map((e) => `${e.oid}\n`).join(""), maxBuffer: 1 << 30 });
-  if (cat.status !== 0) throw new Error(`git cat-file falhou: exit ${cat.status}`);
+  if (cat.status !== 0) throw new Error(`git cat-file failed: exit ${cat.status}`);
   const out = cat.stdout;
   let pos = 0;
   for (const e of entries) {
     const nl = out.indexOf(0x0a, pos);
     const header = nl < 0 ? [] : out.subarray(pos, nl).toString("utf8").split(" ");
-    if (header[1] !== "blob") throw new Error(`git cat-file falhou: ${e.path}`);
+    if (header[1] !== "blob") throw new Error(`git cat-file failed: ${e.path}`);
     const size = Number(header[2]);
     files.set(e.path, out.subarray(nl + 1, nl + 1 + size));
     pos = nl + 1 + size + 1;
@@ -1016,14 +1016,14 @@ function treeWith(root, tree, resolved) {
     const env = { ...process.env, GIT_INDEX_FILE: join(dir, "index") };
     const run = (args, input) => {
       const r = spawnSync("git", args, { cwd: root, env, input, encoding: "utf8", maxBuffer: 1 << 28 });
-      if (r.status !== 0) throw new Error(`git ${args[0]} falhou: ${(r.stderr ?? "").trim() || `exit ${r.status}`}`);
+      if (r.status !== 0) throw new Error(`git ${args[0]} failed: ${(r.stderr ?? "").trim() || `exit ${r.status}`}`);
       return r.stdout.trim();
     };
     run(["read-tree", tree]);
     let info = "";
     for (const [path, bytes] of resolved) {
       const oid = spawnSync("git", ["hash-object", "-w", "--stdin"], { cwd: root, input: bytes, encoding: "utf8" });
-      if (oid.status !== 0) throw new Error(`git hash-object falhou: exit ${oid.status}`);
+      if (oid.status !== 0) throw new Error(`git hash-object failed: exit ${oid.status}`);
       info += `100644 ${oid.stdout.trim()}\t${path}\n`;
     }
     if (info) run(["update-index", "--index-info"], info);
@@ -1069,7 +1069,7 @@ export function mergeResultOkf(root, ref, base = "development") {
   const parts = (mt.stdout ?? "").split("\0");
   const tree = parts[0];
   if ((mt.status !== 0 && mt.status !== 1) || !OID.test(tree))
-    throw new Error(`git merge-tree falhou: ${(mt.stderr ?? "").trim() || (mt.stdout ?? "").trim() || `exit ${mt.status}`}`);
+    throw new Error(`git merge-tree failed: ${(mt.stderr ?? "").trim() || (mt.stdout ?? "").trim() || `exit ${mt.status}`}`);
   const conflicted = [...new Set(parts.slice(1).filter(Boolean))].sort();
   const files = docsFiles(root, tree);
   const skipped = !okfEnabled(root) || !files.has("docs/index.md");
@@ -1213,7 +1213,7 @@ function mergeInWorker(root, branch, decision) {
     };
     for (const s of SIGNALS) process.on(s, onSignal);
     worker.on("message", (m) => m.result && done(m.result));
-    worker.on("error", (e) => done({ ok: false, reason: `erro ao mergear: ${e?.message ?? e}` }));
+    worker.on("error", (e) => done({ ok: false, reason: `error while merging: ${e?.message ?? e}` }));
   });
 }
 

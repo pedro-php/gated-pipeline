@@ -1010,7 +1010,7 @@ export function isNewJustification(lines, before = []) {
   return lines.some((l) => !before.includes(l));
 }
 
-export const WEAKENED_SECTION = "Testes alterados entre rodadas";
+export const WEAKENED_SECTION = "Tests changed between rounds";
 
 // pipeline-exemplos-autonomia AC-29: file → reason of the request behind its
 // latest recorded unlock. Only the history counts: a request nobody used to
@@ -1174,9 +1174,9 @@ async function main(argv) {
           planned.get(h)
             ? { ...h, justification: planned.get(h), newThisRound: false }
             : bySpec(h)
-            ? { ...h, justification: `removido pela spec: ${retired.get(h.path)}`, newThisRound: false }
+            ? { ...h, justification: `removed by the spec: ${retired.get(h.path)}`, newThisRound: false }
             : unlocked.has(h.path)
-              ? { ...h, justification: `destravado: ${unlocked.get(h.path)}`, newThisRound: false }
+              ? { ...h, justification: `unlocked: ${unlocked.get(h.path)}`, newThisRound: false }
               : {
                   ...h,
                   justification: listed.get(h.path).join(" | "),

@@ -30,7 +30,7 @@
 // changes outside the remutated lines, and a new node that starts on a
 // carried line is mutated only by a full run of the window.
 //
-// A survivor is justified only by `path:line` under `## Mutantes equivalentes`
+// A survivor is justified only by `path:line` under `## Equivalent mutants`
 // in the item doc, with the reason the mutation cannot change behaviour. An
 // unjustified survivor in a file with no risk axis is a warning, never a failure.
 // GATE_STRYKER_CMD (a node script) replaces the Stryker binary — tests only.
@@ -124,7 +124,7 @@ export const REPORT = "reports/mutation/mutation.json";
 // The raw report of the phantom retry, kept beside the merged REPORT
 // (fix gate-mutate-phantom-rerun).
 export const RETRY_REPORT = "reports/mutation/mutation-phantom-retry.json";
-export const EQUIVALENT_SECTION = "Mutantes equivalentes";
+export const EQUIVALENT_SECTION = "Equivalent mutants";
 // What a sampled run drew — JSON beside the package's report, keyed by the
 // window tree. summary-facts reads it.
 export const SAMPLE_FILE = "reports/mutation/gate-sample.json";
@@ -876,7 +876,7 @@ const MUTABLE = /\.[cm]?[jt]sx?$/;
 // RuntimeError, and that proves nothing about the mutant. A Timeout cannot be
 // told apart from a legitimate infinite loop, so it stays killed.
 const KILLED = new Set(["Killed", "Timeout", "CompileError"]);
-export const RUNTIME_ERROR_REASON = "worker morto por memória/erro de runtime";
+export const RUNTIME_ERROR_REASON = "worker killed by memory/runtime error";
 const TEST_FILE = /\.(spec|test)\.[cm]?[jt]sx?$/;
 const CODE_EXT = /\.[cm]?[jt]sx?$/;
 
@@ -1433,7 +1433,7 @@ export function parseGremlinsReport(jsonText, prefix) {
   } catch {
     report = null;
   }
-  if (!report || typeof report !== "object" || !Array.isArray(report.files)) throw new Error("gremlins sem relatório");
+  if (!report || typeof report !== "object" || !Array.isArray(report.files)) throw new Error("gremlins wrote no report");
   const survivors = [];
   const killed = [];
   const notRun = [];
@@ -2799,7 +2799,7 @@ function carryField(carry, mutate) {
   return { incremental: { baseTree: carry.baseTree, ...(carry.base ? { base: carry.base } : {}), remutated, carried, ...(Object.keys(reset).length ? { reset } : {}) } };
 }
 
-// Survivors against the `## Mutantes equivalentes` of the item doc of now (AC-8
+// Survivors against the `## Equivalent mutants` of the item doc of now (AC-8
 // reads the record's survivors through it again, never by their recorded class).
 function classifySurvivors(all, { root, state, from, hasAxis, sourceOf, isGoPath }) {
   const listed = sectionTokens(readItemDoc(root, state), EQUIVALENT_SECTION);
@@ -3294,7 +3294,7 @@ async function main(argv) {
   // the report is `no-mutants`, a mutant that did not run `not-run`.
   for (const id of carry?.repeat ? [] : goPkgs) {
     if (!gitlinks[id]) {
-      errors.push({ pkg: id, reason: "gitlink da base ausente" });
+      errors.push({ pkg: id, reason: "base gitlink missing" });
       continue;
     }
     const g = runGremlins(root, id, plan.commands[id]);

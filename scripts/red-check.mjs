@@ -67,7 +67,7 @@ export function classifyFailure(message) {
   return "wrong";
 }
 
-// Ids a test title can name: an `AC-n`, or a rule `R-n` of `## Regras`
+// Ids a test title can name: an `AC-n`, or a rule `R-n` of `## Rules`
 // (pipeline-exemplos-autonomia AC-4). Only ids the spec lists are ever matched.
 const acIdsIn = (text) => [...new Set([...String(text).matchAll(/\b(AC|R)-(\d+)\b/g)].map((m) => `${m[1]}-${m[2]}`))];
 const ruleIdsIn = (text) => [...new Set([...String(text).matchAll(/\*\*(R-\d+)\*\*/g)].map((m) => m[1]))];
@@ -579,10 +579,10 @@ function runGoTests(root, dir, files, ctx = null) {
 }
 
 // Ids the item's tests must prove RED: the ACs of the spec section, then the
-// rules declared as `- **R-n** — …` under `## Regras`.
+// rules declared as `- **R-n** — …` under `## Rules`.
 export function specAcIds(doc) {
-  const acs = acIdsIn(docSection(doc, "Especificações") ?? doc ?? "").filter((id) => id.startsWith("AC-"));
-  return [...acs, ...ruleIdsIn(docSection(doc, "Regras") ?? "")];
+  const acs = acIdsIn(docSection(doc, "Specifications") ?? doc ?? "").filter((id) => id.startsWith("AC-"));
+  return [...acs, ...ruleIdsIn(docSection(doc, "Rules") ?? "")];
 }
 
 // The item's test files: test-class files the item changed.
@@ -599,8 +599,8 @@ export function redCheck(root, doc) {
   if (acs.length) return { files, ...evaluateRed(acs, results) };
   // A hotfix has no ACs: its regression test(s) stand in for them — at least
   // one must fail for the right reason, and none for a wrong one.
-  const tagged = results.map((r) => ({ ...r, acs: ["regressão"] }));
-  const r = evaluateRed(["regressão"], tagged);
+  const tagged = results.map((r) => ({ ...r, acs: ["regression"] }));
+  const r = evaluateRed(["regression"], tagged);
   return { files, ...r };
 }
 
