@@ -16,7 +16,7 @@ independent work (spec extract, judge prompts, doc rows), never anything that ed
 test; the harness notifies you when the command exits. The Stop hook releases a stop while a heavy
 step of this worktree is alive, without counting it. Past the wait ceiling of one wait episode
 (`waitCeilingHours` of the machine config, 12 h by default) it blocks: end the run with `gated
-wf bail "fila pesada há <N>h"` (it stops this worktree's own step, frees its slot,
+wf bail "heavy queue for <N>h"` (it stops this worktree's own step, frees its slot,
 goes to `docs`; never another worktree's step).
 
 **Subagents poll.** Wait for a launched worker with `gated test-output wait-agent <transcript file>` (Bash `timeout: 178000`;

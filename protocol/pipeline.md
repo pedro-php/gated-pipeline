@@ -1,7 +1,7 @@
 # Pipeline protocol — core (shared by /feature, /fix)
 
 Slice `core`; every other slice is `stages/<id>.md`, reached through `gated wf stage <next>` (its `protocol`) or `gated wf protocol <id>` — never read a protocol file whole.
-`/hotfix` has its own lighter rules in its `SKILL.md`. Card (pt-BR): `docs/knowledge/pipeline.md`.
+`/hotfix` has its own lighter rules in its `SKILL.md`. Card: `docs/knowledge/pipeline.md`.
 
 Pipeline: **specs → tests → implementation → validation → docs → done**, then the **user** approves
 the merge. **One flow, no modes.** The user is present in `specs` only: the spec is published,
@@ -16,7 +16,7 @@ gated wf start <slug> <feature|fix>
 gated wf start <slug> hotfix <incident|small>
 gated wf mainline-question <slug>   # mainline only: the waiver question, as JSON
 gated wf stage <specs|tests|implementation|validation|docs>
-gated wf stage <next> --<escape> "<motivo>"   # escapes, all on the page:
+gated wf stage <next> --<escape> "<reason>"   # escapes, all on the page:
 #   tests: --no-interface · implementation: --no-red-check
 #   validation: --force-lane (hotfix) --no-preflight --survivors · any: --rewind (going back)
 gated wf get
@@ -28,15 +28,15 @@ gated wf test-lock <file>
 gated wf unlock-request <file> "<why>"
 gated wf spec-question        # specs only: the approval question, as JSON
 gated wf await "<question>"   # specs only
-gated wf bail "<motivo>"      # tests…validation: end a stuck run with a page
+gated wf bail "<reason>"      # tests…validation: end a stuck run with a page
 gated wf merge-question [<branch>]
-gated wf round <premutate|start [--survivors "<motivo>"]|retry "<motivo>"|get>
+gated wf round <premutate|start [--survivors "<reason>"]|retry "<reason>"|get>
 gated wf sync                 # tests onward: merge development (never a bare `git merge`)
 gated wf pref-get testScope
 gated wf pref-set testScope <all|specific>
 gated wf finish               # refuses without the published summary link
-gated wf finish --no-summary "<motivo>"
-gated wf finish --no-okf "<motivo>"   # never covers pii-suspect
+gated wf finish --no-summary "<reason>"
+gated wf finish --no-okf "<reason>"   # never covers pii-suspect
 gated wf abandon              # only with explicit user approval
 ```
 
@@ -47,11 +47,11 @@ gated wf abandon              # only with explicit user approval
 - `<slug>` = kebab-case. Doc path is automatic: `docs/{features,fixes,hotfixes}/<date>-<slug>.md`, seeded by `start` (template + OKF frontmatter), never over a file.
 - **Call `gated wf stage <next>` immediately before each stage** so the hook opens the right files.
   Each move runs its checks (listed under the stage) and refuses with the reason; every escape flag
-  is recorded. Stages move **one step forward**; going back needs `--rewind "<motivo>"` (a page
+  is recorded. Stages move **one step forward**; going back needs `--rewind "<reason>"` (a page
   condition). The test lock and its snapshot survive a rewind.
 - **Which tree gets written.** `wf` writes the state of your **cwd**'s tree (replies echo `root`): run it in the tree you edit; **never** `cd` to the main tree.
-- **After specs the run never stops for the user.** No way forward (contradictory spec, no heavy slot, spec to reopen) → `gated wf bail "<motivo>"`: records stage and reason, stops this worktree's
-  heavy step, jumps to `docs`; the page says **NÃO MERGEAR** — `run encerrado em <estágio>: <motivo>`.
+- **After specs the run never stops for the user.** No way forward (contradictory spec, no heavy slot, spec to reopen) → `gated wf bail "<reason>"`: records stage and reason, stops this worktree's
+  heavy step, jumps to `docs`; the page says **DO NOT MERGE** — `run ended at <stage>: <reason>`.
   `finish` still needs the published page; `gated wf await` exists only in `specs`. The Stop hook
   self-releases after 3 blocked stops at one stage — a bug: report it.
 - Heavy step exit 76 (memory kill): `gated heavy-slot wait-mem`, rerun — see `validation-mechanic`.
@@ -70,8 +70,8 @@ gated wf abandon              # only with explicit user approval
 - `docs/**` → writable every stage.
 - test files (`*.spec.ts`, `*.db-spec.ts`, `*.test.ts(x)`, `*.e2e-spec.ts`, anything under `e2e/`) → writable from tests stage on, and test-support code under `src/` (`__tests__/`, `__mocks__/`, `test-utils/`, `fixtures/`, `setupTests.*`, `{jest,vitest}.setup.*`).
 - **stubs** — at stage `tests`, a **new** file under `src/` may be created only when it carries the marker `@pipeline-stub` and only `throw new Error('NotImplemented…')` (no `if (`, `for (`, `while (`, `await `, `.map(`). Editing an existing `src/` file stays denied.
-- impl source (`server/src/**`, `socket/src/**`, `frontend/src/**`, `packages/<nome>/src/**`) → writable from implementation stage on.
-- **test lock** — entering `implementation` records every existing test file; during `implementation` and `validation` Edit/Write on them is denied to every agent but the `test-owner` holding an `unlock-request` of this session (see implementation). New test files are allowed. Bash is never denied because of the lock: `lock-restore.mjs` puts back from the snapshot any locked test a command changed or deleted and logs it in `test-lock.log` (on the page). Every unlock stays in `unlock-history.jsonl` until the next `start`. Exception: a deleted test listed as ``- **Remove** `<path>` — <why>`` in the approved `## Regras` stays deleted.
+- impl source (`server/src/**`, `socket/src/**`, `frontend/src/**`, `packages/<name>/src/**`) → writable from implementation stage on.
+- **test lock** — entering `implementation` records every existing test file; during `implementation` and `validation` Edit/Write on them is denied to every agent but the `test-owner` holding an `unlock-request` of this session (see implementation). New test files are allowed. Bash is never denied because of the lock: `lock-restore.mjs` puts back from the snapshot any locked test a command changed or deleted and logs it in `test-lock.log` (on the page). Every unlock stays in `unlock-history.jsonl` until the next `start`. Exception: a deleted test listed as ``- **Remove** `<path>` — <why>`` in the approved `## Rules` stays deleted.
 - Pipeline state files: `spec-approval.json` and `approvals/` → only the `answer-gate.mjs` hook, from the user's answer (Bash naming `answer-gate` is denied); `unlocks.json`, `unlock-history.jsonl`, `test-lock.log` → only the hooks (`unlock-record.mjs`, `lock-restore.mjs`, the guard); `current.json` and `unlock-requests.json` → only `wf.mjs`. `gated-heavy/` → no tool: `config.json` only the user (`/heavy-config`); `queue.json`, `tickets.json` only `heavy-slot.mjs`.
 - `git push`/`pull`/`reset`/`update-ref`/`branch -f`/`fetch` moving `development`/`main` → denied (also via `-C <dir>` or `cd`); `git merge <item branch>` → denied without a recorded approval of its `HEAD`.
 - everything else (configs, `package.json`) → always writable.

@@ -20,8 +20,8 @@ started; later rounds: the previous `round start`); neither changes code.
    = never generated in this tree — exit 2, never worked around). Exit 0 clean or only warnings · 1
    unjustified survivors (risk-axis files) · 2 mechanical failure (quote every `errors[].reason`,
    then the stderr tail). Report every `unjustified` survivor (`path:line — status — mutator →
-   replacement`; a `RuntimeError` never counts as killed and shows `worker morto por memória/erro de
-   runtime`), every `justified` one with `mutator → replacement` and `justification` (an entry is keyed
+   replacement`; a `RuntimeError` never counts as killed and shows `worker killed by memory/runtime
+   error`), every `justified` one with `mutator → replacement` and `justification` (an entry is keyed
    by `path:line` only, so the mutator shows a reused entry excusing a different mutant), and every
    `notMutated` entry with its `reason` (`deleted`, `deletion-only`, `non-code`, `test-only`,
    `not-source`, `outside-packages`, `no-stryker`) — each needs the manual proof. Also `arid` and
@@ -33,7 +33,7 @@ started; later rounds: the previous `round start`); neither changes code.
    `static <pkg>: R restricted, S full guard, K killed in full guard` (static mutants judged by pass 2
    against their own file's guards, those that needed pass 3, and those pass 3 killed) and `progress
    resumed: N` or `progress discarded: <reason>` (mutants carried from `mutate-progress.json`, or why
-   the partial file was dropped). A `não comparável` mutant is a partial kill in a risk-axis file:
+   the partial file was dropped). A `not comparable` mutant is a partial kill in a risk-axis file:
    shown with its axis, never a FAIL. An `Ignored` mutant is never in the verdict: the merge replaces it.
    **One mutant per line**: `gate-mutate` keeps one mutant per changed line (`line cap <pkg>:
    <kept>/<candidates> mutants` in the `Mutants` line); `GATE_MUTATE_PER_LINE=off` runs them all.
@@ -44,7 +44,7 @@ started; later rounds: the previous `round start`); neither changes code.
    `gated llm-mutants submit <file>`, `gated wf model mutant-writer <id>`. FACTS line `LLM mutants:` —
    `MISSING` (a risk-axis file with no valid mutant nor reasoned skip) and `FAIL` (an unjustified
    survivor, or no run) fail the mechanic. A survivor is a risk-path survivor: a killing test, or a
-   line under `## Mutantes equivalentes` with `path:line` **and** its `llm:<id>`, refuted like any
+   line under `## Equivalent mutants` with `path:line` **and** its `llm:<id>`, refuted like any
    justified survivor. Report `rejected`, `skipped` and `notCovered` entries as they come.
 9. **Lenses** — the judge lenses routed by the diff (`tenancy-perms`, `concurrency`,
    `input-validation`, `contract`; plus `depth` and `spec-blind` on the full tier).

@@ -5,7 +5,7 @@ concurrently with independent contexts: `subagent_type: "gated-pipeline:validato
 judge gets: the output of `gated spec-extract <doc>` (never the whole doc, whose
 round history would anchor it; `spec-blind` gets **no** spec at all), changed packages, test paths,
 scope, the path of the round's FACTS file and only the diff files of the packages it reviews
-(`facts-round-<n>.diff-<pacote>.md`, listed with their line counts under `## Diff` of the FACTS) —
+(`facts-round-<n>.diff-<package>.md`, listed with their line counts under `## Diff` of the FACTS) —
 never the FACTS nor a diff in the prompt. Copy the mechanic's `FACTS file: <n> lines` line into the
 prompt: the judge pages the file by it, and stops with `FACTS file missing or incomplete` when the file
 is missing or lacks `<!-- end of facts -->` (the file holds no spec, so `spec-blind` reads it too).

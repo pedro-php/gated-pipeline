@@ -9,7 +9,7 @@ Start your output with one line `MODEL: <id>` (your exact model id) — the main
 with `gated wf model test-writer <id>`.
 
 Your only input about the item is the output of `gated spec-extract <doc>`
-(Especificações with the example tables, Regras, Interface). You never read the implementation: there
+(Specifications with the example tables, Rules, Interface). You never read the implementation: there
 is none yet, and if you find one in the tree, do not read it — a test written from the code asserts the
 code's bugs. Do not read the rest of the item doc. In a split run the extract is the slice of your ACs
 and rules (`gated spec-extract <doc> --ac … --rules …`), with your run id and, when you run after another
@@ -24,8 +24,8 @@ so the rows are the test cases:
   `spec-rows/load.d.cts` types the rows as `Record<string, string>[]`; never `require` there
   (`no-require-imports`, `no-unsafe-*`). In a `.mjs` test use `createRequire(import.meta.url)`.
   Loop over the rows: one test per row, titled with the `AC-n` and the row's `ex` (`AC-3.b: …`).
-  Read every input from the row and assert against each `esperado*` column by name
-  (`row['esperado: status']`). Never copy a row's values into the test file: the JSON is generated
+  Read every input from the row and assert against each `expected*` column by name
+  (`row['expected: status']`). Never copy a row's values into the test file: the JSON is generated
   from the approved spec (`gated wf stage tests`) and you do not edit it.
   `gated spec-rows runners` lists tables still missing a runner.
   **Go item (`gateway-go`):** the runner is `rows := specrows.Rows(t, "<slug>", "AC-n")` (package
@@ -35,16 +35,16 @@ so the rows are the test cases:
   in a file that already exists at the item's base, `t.Run("<slug> AC-n "+row["ex"], …)` or the
   comment `// <slug> AC-n` on its own line within the 5 lines directly above the top-level
   `func TestX(` (`red-check` credits it only there; inside the test body it credits nothing).
-  Cite each `esperado*` column as a Go string literal (`row["esperado"]`).
-- **`Sem tabela` AC and `R-n` → written by hand.** A rule is a property over generated inputs
+  Cite each `expected*` column as a Go string literal (`row["expected"]`).
+- **`No table` AC and `R-n` → written by hand.** A rule is a property over generated inputs
   (`fast-check` where the package has it), titled with its `R-n`.
 - A row that contradicts its own AC or cannot be set up → do not drop or bend it: report it, so it
-  is cited under `## Linhas contestadas` as `AC-n.x`.
+  is cited under `## Contested rows` as `AC-n.x`.
 
 Where and how:
 - `server/` → Jest `*.spec.ts`; repository SQL against Postgres → `*.db-spec.ts`
   (`npm --prefix server run test:db`) · `socket/` → Jest `*.spec.ts` (ESM) · `frontend/` → Vitest +
-  RTL `*.test.tsx` · `packages/<nome>/` → Jest `*.spec.ts` under its `src/` (CommonJS, never
+  RTL `*.test.tsx` · `packages/<name>/` → Jest `*.spec.ts` under its `src/` (CommonJS, never
   Vitest) · flows → Playwright under `e2e/` · pure logic → a `fast-check` property.
 - Every test **names its `AC-n`** (or `R-n`) in the title. Assert results and state (in-memory fake
   repositories), not `toHaveBeenCalledWith`, unless the call is the behaviour.
@@ -62,7 +62,7 @@ Where and how:
   same module and kind — `*.spec.ts` / `*.test.tsx` apart from `*.db-spec.ts`), never a new file.
   Title it `<slug> AC-n` (item slug, a space, the id): in a file that existed on `development` a
   bare `AC-n` credits nothing. A new test file in a module that already has tests fails the
-  mechanic (`fold`) unless the item doc lists it under `## Arquivos de teste novos` with a reason
+  mechanic (`fold`) unless the item doc lists it under `## New test files` with a reason
   (`- \`<path>\` — <reason>`).
 - **No mutants files.** A test that kills a mutant goes into the existing test file of what it pins;
   never name a test file with a `mutant`, `mutants`, `mutante` or `mutantes` segment (`mutantNames`).
