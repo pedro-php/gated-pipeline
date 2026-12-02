@@ -17,7 +17,7 @@ converges.
 (`.claude/hooks/risk-paths.mjs`) and stores it in `state.gate.tier`; `gate-mechanic.mjs` uses it.
 Write the tier and its axes into the item doc before spawning anyone. The same list bars the light
 `/hotfix` lane (`wf.mjs stage validation` refuses a hotfix whose diff touches a risk path; escape
-`--force-lane "<motivo>"`, recorded).
+`--force-lane "<reason>"`, recorded).
 
 | Axis | Paths |
 |---|---|
@@ -54,7 +54,7 @@ flowchart TD
     P -- yes --> K{"≥2 lenses?"}
     K -- no --> V["mandatory refute<br/>(validator-depth, writes a failing test)"]
     V -- refuted --> N2[noted, not blocking]
-    V -- "real, hard to reproduce" --> U["## Riscos não provados"]
+    V -- "real, hard to reproduce" --> U["## Unproven risks"]
     V -- survives --> T
     K -- yes --> T["regression test"]
     T -- RED --> C[CONFIRMED → FAIL]
@@ -69,7 +69,7 @@ Round 1 should **verify**, not discover. Before `wf.mjs stage validation` (featu
 1. **Preflight** — spawn **one** `validator-judge` with `LENS: preflight` (`model: "sonnet"`): the
    routed lenses combined, the spec extract, the diff. It does not vote; what it reproduces goes to
    the `implementer` agent (as in step 5), outside any counted round. Record it: `wf.mjs model preflight <id>`. `stage validation`
-   refuses without it; skip on purpose with `--no-preflight "<motivo>"` (a page condition).
+   refuses without it; skip on purpose with `--no-preflight "<reason>"` (a page condition).
 2. **Premutate** — `node .claude/hooks/wf.mjs round premutate` runs
    `node .claude/hooks/gate-mutate.mjs --pending` (the fix window on the working tree, no drift
    guard) and records `{ round, tree, exit, rewinds, result }`. Only the window's **first** premutate
@@ -90,7 +90,7 @@ Round 1 should **verify**, not discover. Before `wf.mjs stage validation` (featu
    test config changed, a guarding test deleted). Exit 1 = an unjustified
    survivor in a **risk-axis** file (elsewhere a survivor is a warning and the exit stays 0): have
    tests added that kill it (step 5), then run it again. `stage validation` refuses a missing record,
-   one from another tree, or exit 2; exit 1 opens only with `--survivors "<motivo>"`, which
+   one from another tree, or exit 2; exit 1 opens only with `--survivors "<reason>"`, which
    **excuses nothing** — the round re-runs Stryker and the survivor still fails unless justified the
    usual way. `/hotfix` is exempt. A mechanical failure (a git error included) is reported as one, never as
    "tree changed". Coming back after `--rewind` (from `docs` too), prove the tree again with
@@ -107,12 +107,12 @@ one (nothing was fixed; no round is counted), and `gate-diff`/`gate-mutate` exit
 changes outside `docs/` after it — open the round only after the fixes and the RED regression tests
 are written, and do not edit code while it runs. Every `round start` also needs a `round premutate`
 of the window it closes (round N needs `premutate.round === N-1`) on the **same tree** it photographs;
-exit 1 needs `--survivors "<motivo>"` (or a waiver given on that same window and tree), exit 2 never
+exit 1 needs `--survivors "<reason>"` (or a waiver given on that same window and tree), exit 2 never
 opens. With the proof on that tree clean, the round's `gate-mutate` reuses it (`reused: "premutate"`)
 instead of paying Stryker twice.
 
 **0b. Infrastructure failure** — a round lost to the environment (Stryker dry-run timeout, registry
-401, a missing env var) is re-run in place with `wf.mjs round retry "<motivo>"`: same round number,
+401, a missing env var) is re-run in place with `wf.mjs round retry "<reason>"`: same round number,
 same `fixerIfFail`/`judges`, the photograph replaced. **Once per round**, only in `validation` with a
 round open. Only config or environment may change since the photograph — `package.json`/lockfile,
 `stryker`/`jest`/`vitest` configs, `.env*`, compose files, `Dockerfile`; anything else outside
@@ -135,7 +135,7 @@ The Stop hook releases a stop while a heavy step of this worktree is alive, with
 
 **Waiting past the ceiling** in one wait episode of the queue (`waitCeilingHours` of the machine
 config, 12 h by default) — the Stop hook stops releasing and blocks: end the run with
-`node .claude/hooks/wf.mjs bail "fila pesada há <N>h"`, which stops this worktree's own step, frees
+`node .claude/hooks/wf.mjs bail "heavy queue for <N>h"`, which stops this worktree's own step, frees
 its slot and goes to `docs`. Never another worktree's step.
 
 **Subagents poll.** A subagent that runs a heavy step — the fixer (its tests, through
@@ -157,7 +157,7 @@ re-run is the way out.
 
 **The queue.** Heavy steps — the mechanic's test phase, `test:db`, the hook suite and `gate-mutate`
 (`round premutate` included) — share one queue for the whole machine (`.claude/hooks/heavy-slot.mjs`;
-see `docs/knowledge/pipeline.md` › Fila de passos pesados): the steps of an active `/hotfix`
+see `docs/knowledge/pipeline.md` › Heavy step queue): the steps of an active `/hotfix`
 (`incident` or `small`) are admitted before every normal one, FIFO by arrival inside each lane; only
 a `/hotfix incident` that waited past `preemptGraceMinutes` makes the queue preempt a normal step.
 Slots (2 by default), memory limits, Stryker concurrency, the `held` warning, the wait ceiling and
@@ -195,7 +195,7 @@ again. A prediction is never a finding — only what Stryker confirmed is shown.
 concurrently with independent contexts: `subagent_type: "validator-judge"` (sonnet) for
 `tenancy-perms`, `concurrency`, `input-validation`, `contract`; `subagent_type: "validator-depth"`
 (opus) for `depth` and `spec-blind`. Identical prompt except the `LENS:` line. Every judge gets: the output of
-`node .claude/hooks/spec-extract.mjs <doc>` (Especificações with the example tables, Regras, Interface — never the whole doc,
+`node .claude/hooks/spec-extract.mjs <doc>` (Specifications with the example tables, Rules, Interface — never the whole doc,
 whose round history would anchor it; `spec-blind` gets **no** spec at all), changed packages, test
 paths, scope, and the mechanic's full `FACTS` block pasted verbatim. Record each judge's first line
 with `wf.mjs model <lens> <id>`.
@@ -215,16 +215,16 @@ Never let a judge see another judge's output — that collapses the ensemble to 
 |---|---|
 | Mechanic reports non-zero exit (lint/build/typecheck/test/`test:db`/e2e) | **FAIL** immediately, no vote — deterministic beats opinion |
 | Convention grep hit (incl. a new test reading `src/` as text), unjustified weakened test, unjustified surviving mutant, `gate-diff`/`gate-mutate` exit 2 (Stryker failed, tree changed after `round start`, dead run restored, instrumented target, phantom still standing after the `--disableBail` retry) | **FAIL** — mechanical, not debatable |
-| Any `justified` weakened test — `gate-diff.mjs weakened` marks `justified` every weakening in a file of the unlock history, with `justification` = `destravado: <motivo do pedido>` (the test owner changed it on purpose); a deleted locked test the approved spec removes (the `lock-restore` exception) is `justified` with `removido pela spec: <motivo>` | not a FAIL and not a stop: read every `justified` entry in FACTS, never just the verdict, and summarize each one in the doc's `## Testes enfraquecidos` (file, what changed, why) — `finish` refuses that section empty, and the page shows it. A weakening in a file nobody unlocked stays `unjustified` → FAIL: restore the assertion, or route it through `wf.mjs unlock-request` + the `test-owner` |
-| Any `justified` survivor — a `## Mutantes equivalentes` entry with `newThisRound: true` or an earlier one (an entry is keyed by `path:line` only, so an old entry can excuse a different mutant a later fix put on that line) | spawn **one** `validator-depth` (`LENS: depth`, opus) to refute the equivalence of the `mutator → replacement` FACTS shows for that survivor — a failing test where the mutant changes observable behavior. Refuted → the survivor counts as unjustified → FAIL |
+| Any `justified` weakened test — `gate-diff.mjs weakened` marks `justified` every weakening in a file of the unlock history, with `justification` = `unlocked: <reason of the request>` (the test owner changed it on purpose); a deleted locked test the approved spec removes (the `lock-restore` exception) is `justified` with `removed by the spec: <reason>` | not a FAIL and not a stop: read every `justified` entry in FACTS, never just the verdict, and summarize each one in the doc's `## Weakened tests` (file, what changed, why) — `finish` refuses that section empty, and the page shows it. A weakening in a file nobody unlocked stays `unjustified` → FAIL: restore the assertion, or route it through `wf.mjs unlock-request` + the `test-owner` |
+| Any `justified` survivor — a `## Equivalent mutants` entry with `newThisRound: true` or an earlier one (an entry is keyed by `path:line` only, so an old entry can excuse a different mutant a later fix put on that line) | spawn **one** `validator-depth` (`LENS: depth`, opus) to refute the equivalence of the `mutator → replacement` FACTS shows for that survivor — a failing test where the mutant changes observable behavior. Refuted → the survivor counts as unjustified → FAIL |
 | `blocker`/`major` without `Repro:` (concrete input/state → concrete wrong output) | downgraded to `minor` |
-| `blocker`/`major` from exactly one lens | the refute pass is **mandatory**: spawn **one** `validator-depth` (`LENS: depth`, opus) prompted to **refute** it by attempting a failing test, not by arguing, and tell it to ignore any fix already made. No test and no argument that breaks the claim → it stands. Refuted → "noted", not blocking. Real but hard to reproduce (race, cross-tenant leak) → the doc's `## Riscos não provados`, which is a merge condition. "Fixing costs less than arguing" is not a reason to skip it — every unneeded fix is a chance for a category-**B** defect |
+| `blocker`/`major` from exactly one lens | the refute pass is **mandatory**: spawn **one** `validator-depth` (`LENS: depth`, opus) prompted to **refute** it by attempting a failing test, not by arguing, and tell it to ignore any fix already made. No test and no argument that breaks the claim → it stands. Refuted → "noted", not blocking. Real but hard to reproduce (race, cross-tenant leak) → the doc's `## Unproven risks`, which is a merge condition. "Fixing costs less than arguing" is not a reason to skip it — every unneeded fix is a chance for a category-**B** defect |
 | `blocker`/`major` from ≥2 lenses, or surviving the refute | **reproduce it**: the regression test first (the judge's or refuter's failing test when there is one). RED on the current code → **CONFIRMED** → FAIL. Cannot make it RED → "did not reproduce": noted + deferred work — characterize it, do not fix it. Non-behavioral findings (doc/contract drift, Swagger/AsyncAPI accuracy, conventions) are confirmed without a test |
 | Round 2, a finding **outside** the fix diff that predates it | `blocker` → handled as above; `major`/`minor` → deferred work |
 | Round 2 under the full-panel exception (fix diff touches schema, concurrency, tenancy/perms or money): a finding **outside** the fix diff | fails only as a `blocker` with a RED test; `major`/`minor` → deferred work — the whole-change panel checks the fix's reach, it does not reopen the scope |
-| Category **G** finding that touches only `docs/**` | not a FAIL: the main agent fixes it inside the round (docs sit outside the drift guard) and records it as `G — corrigido na rodada` |
+| Category **G** finding that touches only `docs/**` | not a FAIL: the main agent fixes it inside the round (docs sit outside the drift guard) and records it as `G — fixed in the round` |
 | Surviving mutant on an **arid** line (inside a `logger.<m>(`/`this.logger.<m>(`/`console.<m>(` call or an `@Api<X>(` decorator, opener ≤ 30 lines above — `isAridLine`) | never counts: FACTS lists it under `arid` |
-| Unjustified survivor in a file with **no risk axis** (the axis is computed per survivor file, from its content on disk) | a **warning**, never a FAIL — in every round and in `--pending`: FACTS lists it under `warning`, the exit stays 0 and the page shows the count (`N mutante(s) vivo(s) fora de caminho de risco (aviso) em <pacote>`; with a sample, the estimate of the total) plus a generated line in the findings section naming up to 5 of them (`Mutantes vivos (aviso): <path>:<linha>, … (+K)`). Spend no round on it. In a risk-axis file (`.claude/hooks/**` included) it stays `unjustified` → FAIL |
+| Unjustified survivor in a file with **no risk axis** (the axis is computed per survivor file, from its content on disk) | a **warning**, never a FAIL — in every round and in `--pending`: FACTS lists it under `warning`, the exit stays 0 and the page shows the count (`N live mutant(s) outside a risk path (warning) in <package>`; with a sample, the estimate of the total) plus a generated line in the findings section naming up to 5 of them (`Live mutants (warning): <path>:<line>, … (+K)`). Spend no round on it. In a risk-axis file (`.claude/hooks/**` included) it stays `unjustified` → FAIL |
 | `minor` from 1 judge | noted, never fails the gate alone — **and recorded in the doc's deferred work, with the reason it was not fixed** |
 | Judges contradict on the same code | surface the disagreement in the report — never average it away |
 
@@ -234,7 +234,7 @@ confirmed finding; never average.
 
 **5. Fix + re-run — hard cap 3 rounds, counted by `wf`** — every CONFIRMED finding gets fixed, then
 re-run from step 0. Stay at stage `validation` while fixing — **never** `wf.mjs stage
-implementation` to go back (refused without `--rewind "<motivo>"`, which lands on the page;
+implementation` to go back (refused without `--rewind "<reason>"`, which lands on the page;
 `stage specs --rewind` is refused once the spec is approved — a spec that must reopen is a
 `wf.mjs bail`). The test lock still holds: a fix never edits an existing test (only the
 `test-owner` agent does, after `wf.mjs unlock-request`). State the round in the doc ("gate round 2/3").
@@ -251,17 +251,17 @@ fixer after it — from discovering that round 2's fix pins nothing. Who fixes f
   and leave out this file's vocabulary, the round history and who found what. It reconsiders the
   design behind the failures instead of patching each one, never edits an existing test, never adds
   `// Stryker disable` (a silenced line still fails) and works in the worktree paths only.
-  `## Testes alterados entre rodadas` and `## Mutantes equivalentes` are the main agent's to write, and a
-  `## Mutantes equivalentes` entry is settled by the refute row of step 4 — never granted to excuse a fix.
+  `## Tests changed between rounds` and `## Equivalent mutants` are the main agent's to write, and a
+  `## Equivalent mutants` entry is settled by the refute row of step 4 — never granted to excuse a fix.
 - `fixerIfFail: "none"` (the round at the cap FAILs) — nobody fixes. Write surviving findings into the doc's
-  deferred work and explain each one in `## Avisos do teto` (what still fails, why it was not fixed —
+  deferred work and explain each one in `## Cap warnings` (what still fails, why it was not fixed —
   ids and paths; `finish` refuses the section empty and the page shows it), advance to `docs`, record
   verdict **ROUND CAP REACHED**. The cap cannot be extended: `wf.mjs round start` refuses a 4th round
   and there is no extension flag. The user settles it on the page, at the merge question (see
   [History](#history--why-the-gate-looks-like-this)).
 
-**6. Record the round** in the doc's `Rodadas do portão` table — one row per finding:
-`rodada | achado | lente | categoria | teste RED | resultado`. Categories:
+**6. Record the round** in the doc's `Gate rounds` table — one row per finding:
+`round | finding | lens | category | RED test | result`. Categories:
 
 | Cat. | Meaning |
 |---|---|
@@ -273,20 +273,20 @@ fixer after it — from discovering that round 2's fix pins nothing. Who fixes f
 | **F** | mechanical (flake, environment) |
 | **G** | doc/contract drift |
 
-The `lente` column is what `node .claude/hooks/gate-stats.mjs` reads to compute the reproduce rate
+The `lens` column is what `node .claude/hooks/gate-stats.mjs` reads to compute the reproduce rate
 per lens (found vs CONFIRMED): a lens whose findings mostly end refuted or unreproduced is noise —
 sharpen its checklist or drop it.
 
 Record in the doc (the user reads it on the page, not in the transcript): verdict, mechanic
-one-liner, confirmed findings, judge disagreements, refuted-but-noted items, `## Riscos não provados`.
+one-liner, confirmed findings, judge disagreements, refuted-but-noted items, `## Unproven risks`.
 
 ## Prove every fix backwards — by command
 
 A test that passes with AND without the fix pins nothing — repair it or delete it. In `server/`,
-`socket/`, `frontend/` and `packages/<nome>/` source the proof is **mutation**: `gate-mutate.mjs` runs Stryker from
+`socket/`, `frontend/` and `packages/<name>/` source the proof is **mutation**: `gate-mutate.mjs` runs Stryker from
 round 1 — round 1 over the whole change vs `development`, later rounds over exactly the lines the
 previous round's fixes changed. In a file with a risk axis, a mutant that survives, has no covering
-test, or was silenced with `// Stryker disable` **fails the gate** unless the doc's `## Mutantes equivalentes` lists its
+test, or was silenced with `// Stryker disable` **fails the gate** unless the doc's `## Equivalent mutants` lists its
 `path:line` with the reason the mutation cannot change observable behavior **and** the refute judge
 cannot break it; in a file with no risk axis it is a warning on the page. Everything `gate-mutate` reports as `notMutated` — `deleted`, `deletion-only`,
 `non-code`, `test-only`, `not-source`, `outside-packages`, `no-stryker` — still gets the manual proof, recorded in
@@ -300,8 +300,8 @@ line of an `expect(...)` statement counts), remove a test case, delete a test fi
 `vitest`/`stryker` config files, test keys in `package.json`). `gate-diff.mjs weakened` runs from
 round 1 — round 1 against the snapshot taken when `implementation` started, later rounds against
 the previous round's photograph; a hit **fails the gate** unless the file is in the unlock history
-(`destravado: <motivo>` — the `test-owner` changed it) or the doc's `## Testes alterados entre rodadas`
-lists it; either way it is summarized in `## Testes enfraquecidos`.
+(`unlocked: <reason>` — the `test-owner` changed it) or the doc's `## Tests changed between rounds`
+lists it; either way it is summarized in `## Weakened tests`.
 
 **Merging `development` mid-run.** Prefer merging `development` into the branch before `round start`:
 every photograph records `merge-base HEAD development` (`gate.bases[round-1]`, `testLock.base`) and its
@@ -326,10 +326,10 @@ What `node .claude/hooks/gate-mechanic.mjs` does. It never opens a round, never 
 never writes pipeline state — that is the main agent's job. It never judges.
 
 **Commands, by scope** — per package of the registry (`.claude/hooks/packages.mjs`: the three
-apps and every `packages/<nome>/`), in registry order (packages of `packages/` first, providers
+apps and every `packages/<name>/`), in registry order (packages of `packages/` first, providers
 before consumers, then `server`, `socket`, `frontend`):
 `npm --prefix <server|socket|frontend> run lint|build|test`, and
-`npm --prefix packages/<nome> run lint|build|typecheck` + `npm --prefix packages/<nome> test`
+`npm --prefix packages/<name> run lint|build|typecheck` + `npm --prefix packages/<name> test`
 (each script only if the package has it; `lint:ci` before `lint`).
 For `server` lint it runs `npm --prefix server run lint:ci` — never plain `lint`, which is
 `eslint --fix` and rewrites the tree under review (that is also drift, exit 2). When `server`
@@ -337,13 +337,13 @@ changed it also runs `npm --prefix server run typecheck`, and when `socket` chan
 `npm --prefix socket run typecheck`: `@swc/jest` transpiles without
 type checking and the build tsconfigs exclude specs, so only this sees a spec that stopped typing. When a `*.repository.ts`, a `server/**/*.db-spec.ts`, `server/prisma/**` or `server/test/db/**` changed
 (diff against `merge-base HEAD development`, deletions included) it runs `npm --prefix server run test:db`
-against `DATABASE_URL_TEST` if reachable, else against a Postgres **container descartável**
+against `DATABASE_URL_TEST` if reachable, else against a throwaway Postgres **container**
 (`gate-testdb.mjs`: `docker` or `GATE_DOCKER_CMD`, random password via env only, `GATE_TESTDB_READY_MS`,
 removed at the end and on SIGINT/SIGTERM; leftovers of this worktree with a dead owner are swept first).
-No reachable DB and no container is a mechanical failure (`fail — <motivo>`), never a skip.
+No reachable DB and no container is a mechanical failure (`fail — <reason>`), never a skip.
 A `test:db` whose output carries the harness's skip mark (`*.db-spec.ts suites are skipped`, printed by
 `server/test/db/global-setup.ts` when it cannot connect — e.g. a TCP-reachable DB that refuses the login)
-ran no db-spec: `fail — test:db pulou os db-specs → exit <code>`, whatever the exit.
+ran no db-spec: `fail — test:db skipped the db-specs → exit <code>`, whatever the exit.
 Every command runs by argv, never through a shell: `npm` is the login shell's
 (`bash -lc 'command -v npm'`, probed once), `node` the Node running the mechanic.
 
@@ -352,7 +352,7 @@ Every command runs by argv, never through a shell: `npm` is the login shell's
   `docker compose` stack + Playwright).
 - **specific** (default) — lint + build changed packages only, then only this change's tests
   (hook tests of the item via `node --test <files>`). No e2e.
-- **all** and **specific**: a changed `packages/<nome>` runs its **whole** suite, and so does every
+- **all** and **specific**: a changed `packages/<name>` runs its **whole** suite, and so does every
   consumer of it (an app or package with a `file:` dependency on it, direct or not) — lint, build,
   typecheck and whole suite, after the package, each once.
 - **all** and **specific**: when `docs/knowledge/**` changed, the whole `server` and `socket`
@@ -383,8 +383,8 @@ Report every hit. Deterministic — no skip, no soften, no interpretation.
 5. **Pinned versions** — changed `package.json` files: `grep -nE '"[~^][0-9]' <file>` → report
    every hit. Changed Dockerfiles/compose images must pin full patch tag (no `latest`, no
    bare major) — report violations.
-6. **Docs language** — changed `docs/**` markdown must be pt-BR (code/paths/identifiers/`AC-n`
-   stay verbatim). Report English body prose in changed docs.
+6. **Docs language** — changed `docs/**` markdown must be English (code/paths/identifiers/`AC-n`
+   stay verbatim). Report Portuguese body prose in changed docs.
 6b. **Source read as text** — an added line in a test that reads a `src/` file as text
    (`readFileSync`/`readSource` with a `src/` path) → report it; reading `prisma/migrations/**` SQL
    does not count.
@@ -427,8 +427,8 @@ started; later rounds: the previous `round start`); neither changes code.
    as exit 2, never worked around). Exit 0 clean or only warnings · 1 unjustified survivors (risk-axis files) · 2 mechanical failure
    (quote every `errors[].reason` from stdout, then the stderr tail). Report every `unjustified`
    survivor (`path:line — status — mutator → replacement`; a `RuntimeError` — the runner died, often
-   by the heap cap or `MemoryMax` — never counts as killed and shows its reason `worker morto por
-   memória/erro de runtime` after the status), every `justified` one with its
+   by the heap cap or `MemoryMax` — never counts as killed and shows its reason `worker killed by
+   memory/runtime error` after the status), every `justified` one with its
    `mutator → replacement` and its `justification` (an entry is keyed by `path:line` only, so the
    mutator is what shows a reused entry now excusing a different mutant), and every `notMutated` entry with its `reason` (`deleted`, `deletion-only`,
    `non-code`, `test-only`, `not-source`, `outside-packages`, `no-stryker`) — each needs the manual proof. Also:
@@ -457,12 +457,12 @@ Convention greps:
 - Pinned versions: clean | <file:line ...>
 - Docs language: clean | <file:line ...>
 - Source-text tests: clean | <file:line ...>
-- OKF (structure): clean | skipped (docs/index.md ausente) | fail — <file rule detail · … (at most 10)> · +<n>
+- OKF (structure): clean | skipped (docs/index.md missing) | fail — <file rule detail · … (at most 10)> · +<n>
 - Spec rows: clean | drift <problem ...>
 - Registry: <problem · problem ...> (only when the package registry is not clean — a mechanical failure)
-- DB tests: ran → exit <code>[ (container descartável)] | fail — docker ausente | fail — container não subiu (<motivo>) | fail — container não ficou pronto (pg_isready em <ms> ms) | fail — test:db pulou os db-specs → exit <code>[ (container descartável)] | no repository changed
+- DB tests: ran → exit <code>[ (throwaway container)] | fail — docker missing | fail — container did not start (<reason>) | fail — container not ready (pg_isready in <ms> ms) | fail — test:db skipped the db-specs → exit <code>[ (throwaway container)] | no repository changed
 - Weakened tests: clean | <path — kind — line — text ...> · justified <path — kind — line — doc line> (mark each "new this round")
-- Mutants: clean | skipped (nothing to mutate) | exit 2 <reason> | <path:line — status [(worker morto por memória/erro de runtime)] — mutator → replacement ...> · justified <path:line — mutator → replacement — doc line> (mark each "new this round"; a `NoTest` survivor has no mutator: justified <path:line — doc line>) · arid <path:line — mutator> · warning <path:line — mutator → replacement> · sample <pkg>: <sampled>/<population> lines, <mutants> mutants, score <n>% ±<m> · notMutated <path — reason ...> · phantom retry <pkg>: <n> retried → <k> killed, <s> survived, <p> phantom[ — failed: <error>] · reused premutate · incremental: <r> remutated, <c> carried, base <8 of tree>[, reset <pkg>=<reason>] | full run: <reason> (last; never on exit 2)
+- Mutants: clean | skipped (nothing to mutate) | exit 2 <reason> | <path:line — status [(worker killed by memory/runtime error)] — mutator → replacement ...> · justified <path:line — mutator → replacement — doc line> (mark each "new this round"; a `NoTest` survivor has no mutator: justified <path:line — doc line>) · arid <path:line — mutator> · warning <path:line — mutator → replacement> · sample <pkg>: <sampled>/<population> lines, <mutants> mutants, score <n>% ±<m> · notMutated <path — reason ...> · phantom retry <pkg>: <n> retried → <k> killed, <s> survived, <p> phantom[ — failed: <error>] · reused premutate · incremental: <r> remutated, <c> carried, base <8 of tree>[, reset <pkg>=<reason>] | full run: <reason> (last; never on exit 2)
 Lenses: <routed lenses>
 Changed files:
 - <path> (+N/-M)
@@ -509,8 +509,8 @@ checks above apply only where the diff touches them.
 - **The run stopped in the middle, waiting for a click.** A justified weakening, a scope asked late,
   a queue wait and the manual checklist each parked a run until the user came back. Since
   `pipeline-exemplos-autonomia` the user is asked everything in `specs` and at the merge question;
-  in between every decision becomes a line of the page (`## Testes enfraquecidos`,
-  `## Avisos do teto`, the warning count) or a `wf.mjs bail`.
+  in between every decision becomes a line of the page (`## Weakened tests`,
+  `## Cap warnings`, the warning count) or a `wf.mjs bail`.
 - **A fixer that knows the check aims at the check.** The Opus 5.5 system card reports that naming
   the evaluator in the prompt takes mentions of it from 4.5% to 73–84% — hence the `implementer`
   agent, briefed with spec, tests and conventions only, for the first implementation and for every fix.

@@ -1,6 +1,6 @@
 **5. Fix + re-run — hard cap 3 rounds, counted by `wf`** — every CONFIRMED finding gets fixed, then
 re-run from step 0. Stay at stage `validation` while fixing — **never** `gated wf stage
-implementation` to go back (refused without `--rewind "<motivo>"`, which lands on the page;
+implementation` to go back (refused without `--rewind "<reason>"`, which lands on the page;
 `stage specs --rewind` is refused once the spec is approved — a spec that must reopen is a
 `gated wf bail`). The test lock still holds: a fix never edits an existing test (only the
 `gated-pipeline:test-owner` agent does, after `gated wf unlock-request`). State the round in the doc ("gate round 2/3").
@@ -26,10 +26,10 @@ follows `fixerIfFail`:
   `<replacement>`: add one" — without this file's vocabulary, the round history or who found what. It
   reconsiders the design behind the failures instead of patching each one, never edits an existing
   test, never adds `// Stryker disable` (a silenced line still fails) and works in the worktree paths
-  only. `## Testes alterados entre rodadas` and `## Mutantes equivalentes` are the main agent's to
+  only. `## Tests changed between rounds` and `## Equivalent mutants` are the main agent's to
   write; an equivalent-mutant entry is settled by the refute row of step 4, never granted to excuse a fix.
 - `fixerIfFail: "none"` (the round at the cap FAILs) — nobody fixes. Write surviving findings into the
-  doc's deferred work and explain each in `## Avisos do teto` (what still fails, why it was not fixed
+  doc's deferred work and explain each in `## Cap warnings` (what still fails, why it was not fixed
   — ids and paths; `finish` refuses the section empty and the page shows it), advance to `docs`,
   record verdict **ROUND CAP REACHED**. The cap cannot be extended: `gated wf round start` refuses a 4th
   round and there is no extension flag. The user settles it on the page, at the merge question.
@@ -40,10 +40,10 @@ importing its harness when `.claude/test-harness.json` registers one; with the t
 appends to a locked file (only inserted lines — `appendOnlyProblems`; the page lists it). Never a new
 `*.mutants.*` file (`mutantNames`), a file that skips its harness (`harness`) or a new test file in a
 module that already has tests (`fold`) — the only exception is a file the item doc justifies under
-`## Arquivos de teste novos`. Name the existing file in every fixer brief.
+`## New test files`. Name the existing file in every fixer brief.
 
-**6. Record the round** in the doc's `Rodadas do portão` table — one row per finding:
-`rodada | achado | lente | categoria | teste RED | resultado`. Categories:
+**6. Record the round** in the doc's `Gate rounds` table — one row per finding:
+`round | finding | lens | category | RED test | result`. Categories:
 
 | Cat. | Meaning |
 |---|---|
@@ -55,11 +55,11 @@ module that already has tests (`fold`) — the only exception is a file the item
 | **F** | mechanical (flake, environment) |
 | **G** | doc/contract drift |
 
-`gated gate-stats` reads the `lente` column for the reproduce rate per lens (found vs
+`gated gate-stats` reads the `lens` column for the reproduce rate per lens (found vs
 CONFIRMED); a lens that mostly ends refuted or unreproduced is noise — sharpen or drop it. Name in
-`lente` only who raised the finding, lens names joined by ` · ` (`preflight` and `mecânico` count too),
-a refuter in parentheses. A confirmed finding says `CONFIRMED` in `resultado` also when fixed inside
-the round (`CONFIRMED — G — corrigido na rodada`): `corrigido` alone reads as not confirmed.
+`lens` only who raised the finding, lens names joined by ` · ` (`preflight` and `mechanic` count too),
+a refuter in parentheses. A confirmed finding says `CONFIRMED` in `result` also when fixed inside
+the round (`CONFIRMED — G — fixed in the round`): `fixed` alone reads as not confirmed.
 
 Record in the doc (the user reads it on the page, not in the transcript): verdict, mechanic
-one-liner, confirmed findings, judge disagreements, refuted-but-noted items, `## Riscos não provados`.
+one-liner, confirmed findings, judge disagreements, refuted-but-noted items, `## Unproven risks`.

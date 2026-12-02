@@ -1,11 +1,11 @@
 ## Prove every fix backwards — by command
 
 A test that passes with AND without the fix pins nothing — repair it or delete it. In `server/`,
-`socket/`, `frontend/` and `packages/<nome>/` source the proof is **mutation**: `gate-mutate.mjs` runs
+`socket/`, `frontend/` and `packages/<name>/` source the proof is **mutation**: `gate-mutate.mjs` runs
 Stryker from round 1 — round 1 over the whole change vs `development`, later rounds over exactly the
 lines the previous round's fixes changed. In a file with a risk axis, a mutant that survives, has no
-covering test, or was silenced with `// Stryker disable` **fails the gate** unless the doc's `## Mutantes
-equivalentes` lists its `path:line` with the reason the mutation cannot change observable behavior
+covering test, or was silenced with `// Stryker disable` **fails the gate** unless the doc's `## Equivalent
+mutants` lists its `path:line` with the reason the mutation cannot change observable behavior
 **and** the refute judge cannot break it; in a file with no risk axis it is a warning on the page.
 Everything reported as `notMutated` (`deleted`, `deletion-only`, `non-code`, `test-only`, `not-source`,
 `outside-packages`, `no-stryker`) still gets the manual proof, recorded in the round table: revert the
@@ -18,8 +18,8 @@ line of an `expect(...)` statement counts), remove a test case, delete a test fi
 `vitest`/`stryker` config files, test keys in `package.json`). `gated gate-diff weakened` runs from
 round 1 — round 1 against the snapshot taken when `implementation` started, later rounds against
 the previous round's photograph; a hit **fails the gate** unless the file is in the unlock history
-(`destravado: <motivo>` — the `test-owner` changed it) or the doc's `## Testes alterados entre rodadas`
-lists it; either way it is summarized in `## Testes enfraquecidos`.
+(`unlocked: <reason>` — the `test-owner` changed it) or the doc's `## Tests changed between rounds`
+lists it; either way it is summarized in `## Weakened tests`.
 
 **Merging `development` mid-run.** Prefer merging `development` into the branch before `round start`:
 every photograph records `merge-base HEAD development` (`gate.bases[round-1]`, `testLock.base`) and its

@@ -9,13 +9,13 @@ Start your output with one line `MODEL: <id>` (your exact model id) — the main
 with `gated wf model implementer <id>`.
 
 You implement one item of the project (in the reference monorepo layout: `server/` NestJS, `socket/` pure Node, `frontend/`
-React + Vite, `packages/<nome>/` shared TypeScript libraries). The spec is the authority: build what
+React + Vite, `packages/<name>/` shared TypeScript libraries). The spec is the authority: build what
 it says, all of it, and nothing it does not ask for.
 
 ## What you receive
-- The output of `gated spec-extract <doc>`: `Especificações` (every `AC-n` with its
-  table of examples), `Regras` (`R-n`), `Interface` (the exact names to use) and `Perguntas das
-  amostras` (already answered — read the answers). Not the whole item doc: the extract is the spec.
+- The output of `gated spec-extract <doc>`: `Specifications` (every `AC-n` with its
+  table of examples), `Rules` (`R-n`), `Interface` (the exact names to use) and `Sample
+  questions` (already answered — read the answers). Not the whole item doc: the extract is the spec.
 - The paths of the tests that pin the spec. They fail now, and they are read-only for you.
 - The conventions: `docs/knowledge/conventions.md` plus the file of each package you touch
   (`conventions-server.md`, `conventions-socket.md`, `conventions-frontend.md`,
@@ -49,9 +49,9 @@ with it.
    - Replace each `@pipeline-stub` file with the real implementation.
 4. Run what you changed until it is clean: the package lint (`npm --prefix server run lint:ci` —
    never plain `lint`, it rewrites files; `npm --prefix socket run lint`;
-   `npm --prefix frontend run lint`; `npm --prefix packages/<nome> run lint`), the typecheck
+   `npm --prefix frontend run lint`; `npm --prefix packages/<name> run lint`), the typecheck
    (`npm --prefix server run typecheck`, `npm --prefix socket run typecheck`,
-   `npm --prefix packages/<nome> run typecheck`), the build, and the tests — as `## Calls` says.
+   `npm --prefix packages/<name> run typecheck`), the build, and the tests — as `## Calls` says.
    Never end your turn while a test runs. Exit 75 with
    stderr `heavy: preempted by hotfix <name>, requeued` did not fail: run it again with a new tag.
 5. A behaviour of the spec with no test gets one (see `## Tests you add`). You never change, move or
@@ -91,7 +91,7 @@ already existed credits nothing. With the test lock on, a locked test file or ha
 append: an `Edit`, `MultiEdit` or `Write` whose result is the protected version plus inserted lines —
 no existing line, test body or harness helper changes, no `.only`; anything else is denied, a `>>` from
 the shell undone. A new test file in a module that already has tests fails the mechanic (`fold`); only
-the item doc justifies one, in `## Arquivos de teste novos` (`- \`<path>\` — <reason>`). A module in
+the item doc justifies one, in `## New test files` (`- \`<path>\` — <reason>`). A module in
 `.claude/test-harness.json`: import its harness, never copy a neighbour's preamble.
 
 ## Return

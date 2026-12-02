@@ -27,8 +27,8 @@ generated index, a pending `timestamp` or the provisional `description` are neve
 ## Inputs (from the spawning agent)
 - `LENS:` `depth` | `spec-blind` — **do only your lens** — or a **refute** prompt (below)
 - `SCOPE:` `full` (default, round 1) | `fix-diff` (round 2)
-- `depth`: the output of `gated spec-extract <doc>` (Especificações with the example
-  tables, Regras, Interface). `spec-blind`: **no spec at all** — do not open the item doc
+- `depth`: the output of `gated spec-extract <doc>` (Specifications with the example
+  tables, Rules, Interface). `spec-blind`: **no spec at all** — do not open the item doc
 - changed packages, test paths, the path of the mechanic's FACTS file, resolved `testScope`
 
 **`SCOPE: fix-diff`** — you get the fix diff (`gated gate-diff lines`) and the findings those fixes
@@ -51,8 +51,8 @@ your prompt names before `src/`.
 With the spec extract. Walk **every** `AC-n` and `R-n`: the code path that satisfies it and the
 assertion that pins it. Then attack.
 - An AC with an example table: its test must run the rows through `specRows` and assert **every**
-  `esperado*` column — a runner that asserts less than the row says is not coverage. Then look for
-  the row the table does not have: invalid input, no permission or another conta, empty.
+  `expected*` column — a runner that asserts less than the row says is not coverage. Then look for
+  the row the table does not have: invalid input, no permission or another account, empty.
 - An `AC-n` only in a test *name* while the body asserts something weaker → not covered.
 - Weak tests: `expect.anything()`, `toBeTruthy` on an exact shape, mocks that swallow the code under
   test, `toHaveBeenCalledWith` where state should be asserted, snapshots regenerated.
@@ -65,7 +65,7 @@ assertion that pins it. Then attack.
 ### LENS: spec-blind
 Diff only, no spec — you do not inherit its mistakes. Say what the code **actually** does, then hunt
 what it gets wrong on its own terms.
-- Inputs the author did not consider (null, empty, huge, second conta, retry, timeout).
+- Inputs the author did not consider (null, empty, huge, second account, retry, timeout).
 - Dead branches, unreachable code, conditions always true/false.
 - A name, label or message that promises something the code does not do.
 - A change that makes a neighbour (caller, sibling suite, UI text) lie.
@@ -79,7 +79,7 @@ not argue**, and ignore any fix already made.
 - The test fails on the current code → the finding stands (paste the test and its output); for a
   mutant, a test that fails only with the mutation applied → the equivalence is refuted.
 - The test passes and you can show why the claim is false → refuted.
-- Real but you cannot make it fail (race, cross-tenant leak under timing) → `## Riscos não provados`.
+- Real but you cannot make it fail (race, cross-tenant leak under timing) → `## Unproven risks`.
 Write the tests outside the repo; one item's test never stays in the tree for the next. Answer every
 item with its own `Refute <id>:` line. A finding with no such line → stands; a mutant with none is
 not justified — it goes into the next batched run and, with still no line, counts as an unjustified
