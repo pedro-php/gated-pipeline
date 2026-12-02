@@ -27,28 +27,28 @@ after(async () => {
 const none = (cell) => /^—$/.test(cell.trim());
 const MSG = (kind) => `heavy: killed by memory pressure (${kind}) — run heavy-slot.mjs wait-mem in the background, then the same command`;
 
-// "0→1" → [0, 1]; "ilegível no fim" → [0, null]
+// "0→1" → [0, 1]; "unreadable at the end" → [0, null]
 function oomOf(cell) {
   const m = /(\d+)→(\d+)/.exec(cell);
   if (m) return [Number(m[1]), Number(m[2])];
-  assert.match(cell, /ilegível/, `AC-9: no reading of "${cell}"`);
+  assert.match(cell, /unreadable/, `AC-9: no reading of "${cell}"`);
   return [0, null];
 }
-const byQueueOf = (cell) => /preempção/.test(cell);
+const byQueueOf = (cell) => /preemption/.test(cell);
 
 // ---------------------------------------------------------------- AC-9, unit
 
 for (const row of specRows('heavy-step-oom-auto-resume', 'AC-9')) {
-  test(`AC-9.${row.ex}: heavyMemKilled — status ${row.status}, signal ${row.sinal}, oom_kill ${row['oom_kill antes→depois']}, ended by the queue: ${row['encerrado pela fila']} → ${row['esperado: saída do processo']}`, () => {
-    const [oomBefore, oomAfter] = oomOf(row['oom_kill antes→depois']);
+  test(`AC-9.${row.ex}: heavyMemKilled — status ${row.status}, signal ${row.signal}, oom_kill ${row['oom_kill before→after']}, ended by the queue: ${row['ended by the queue']} → ${row['expected: process output']}`, () => {
+    const [oomBefore, oomAfter] = oomOf(row['oom_kill before→after']);
     const got = heavyMemKilled({
       status: none(row.status) ? null : Number(row.status),
-      signal: none(row.sinal) ? null : row.sinal.trim(),
+      signal: none(row.signal) ? null : row.signal.trim(),
       oomBefore,
       oomAfter,
-      byQueue: byQueueOf(row['encerrado pela fila']),
+      byQueue: byQueueOf(row['ended by the queue']),
     });
-    assert.equal(got, row['esperado: saída do processo'].trim() === '76');
+    assert.equal(got, row['expected: process output'].trim() === '76');
   });
 }
 
@@ -72,7 +72,7 @@ const COMMAND = [
 ].join('\n');
 
 function runRow(row) {
-  const [, after] = oomOf(row['oom_kill antes→depois']);
+  const [, after] = oomOf(row['oom_kill before→after']);
   const sd = fakeSystemd();
   const dir = tmp('heavy-kill-q-');
   const cwd = gitRepo('kill-wt');
@@ -81,26 +81,26 @@ function runRow(row) {
     HEAVY_SLOT_DIR: dir,
     HEAVY_SLOT_KILL_GRACE_MS: '300',
     T_OOM_AFTER: after === null ? '-1' : String(after),
-    ...(none(row.sinal) ? { T_STATUS: row.status.trim() } : { T_SIGNAL: row.sinal.trim() }),
+    ...(none(row.signal) ? { T_STATUS: row.status.trim() } : { T_SIGNAL: row.signal.trim() }),
   });
   const r = spawnSync(process.execPath, [HEAVY_LIB, 'run', '--', process.execPath, '-e', COMMAND], { cwd, env, encoding: 'utf8', timeout: 60000 });
   return { r, dir, code: r.status ?? 128 + constants.signals[r.signal] };
 }
 
 for (const row of specRows('heavy-step-oom-auto-resume', 'AC-9')) {
-  const queued = byQueueOf(row['encerrado pela fila']);
-  const before = /^(\d+)→/.exec(row['oom_kill antes→depois']);
+  const queued = byQueueOf(row['ended by the queue']);
+  const before = /^(\d+)→/.exec(row['oom_kill before→after']);
   if (queued || (before && before[1] !== '0')) continue; // preemption: below; a non-zero start cannot be seeded from outside
-  test(`AC-9.${row.ex} via heavy-slot.mjs run: status ${row.status}, signal ${row.sinal}, oom_kill ${row['oom_kill antes→depois']} → ${row['esperado: saída do processo']}`, () => {
+  test(`AC-9.${row.ex} via heavy-slot.mjs run: status ${row.status}, signal ${row.signal}, oom_kill ${row['oom_kill before→after']} → ${row['expected: process output']}`, () => {
     const { r, dir, code } = runRow(row);
-    const want = row['esperado: saída do processo'].trim();
+    const want = row['expected: process output'].trim();
     if (want === '76') {
       assert.equal(code, HEAVY_MEM_KILLED_EXIT, `exit: ${r.stderr}`);
       assert.ok(r.stderr.includes(MSG('run')), `the stderr line: ${r.stderr}`);
       assert.deepEqual(readQueueFile(dir)?.entries ?? [], [], 'the slot is freed');
     } else {
       assert.ok(!r.stderr.includes('killed by memory pressure'), `an ordinary end: ${r.stderr}`);
-      const expected = none(row.sinal) ? Number(row.status) : 128 + constants.signals[row.sinal.trim()];
+      const expected = none(row.signal) ? Number(row.status) : 128 + constants.signals[row.signal.trim()];
       assert.equal(code, expected, `exit as the command's own: ${r.stderr}`);
     }
   });
@@ -108,17 +108,17 @@ for (const row of specRows('heavy-step-oom-auto-resume', 'AC-9')) {
 
 // A kill by the queue itself (preemption) stays 75, also when escalated to SIGKILL.
 for (const row of specRows('heavy-step-oom-auto-resume', 'AC-9')) {
-  if (!byQueueOf(row['encerrado pela fila'])) continue;
-  test(`AC-9.${row.ex} via heavy-slot.mjs run: the queue ends it (${row['encerrado pela fila']}) → ${row['esperado: saída do processo']}`, async () => {
+  if (!byQueueOf(row['ended by the queue'])) continue;
+  test(`AC-9.${row.ex} via heavy-slot.mjs run: the queue ends it (${row['ended by the queue']}) → ${row['expected: process output']}`, async () => {
     const dir = tmp('heavy-kill-pq-');
     const cwd = gitRepo('kill-pwt');
-    const ignore = /escalada/.test(row['encerrado pela fila']) ? "process.on('SIGTERM', () => {}); " : '';
+    const ignore = /escalated/.test(row['ended by the queue']) ? "process.on('SIGTERM', () => {}); " : '';
     const env = { HEAVY_SLOT_DIR: dir, HEAVY_SLOT_KILL_GRACE_MS: '300' };
     const owner = spawnNode('mem-run', HEAVY_LIB, ['run', '--', process.execPath, '-e', `${ignore}setInterval(() => {}, 1000);`], { cwd, env });
     await preemptRunning({ dir }, [owner]);
     const exited = await exitOf(owner, 15000);
     assert.ok(exited, `the owner exits: ${owner.stderr().slice(-800)}`);
-    assert.equal(owner.code, Number(/^(\d+)/.exec(row['esperado: saída do processo'])[1]), owner.stderr().slice(-800));
+    assert.equal(owner.code, Number(/^(\d+)/.exec(row['expected: process output'])[1]), owner.stderr().slice(-800));
     assert.ok(!owner.stderr().includes('killed by memory pressure'), owner.stderr());
   });
 }
@@ -158,11 +158,11 @@ const PREMUTATE_MSG =
 const FAKE_GATE_MUTATE = (code) => `process.exit(${code});\n`;
 
 for (const row of specRows('heavy-step-oom-auto-resume', 'AC-10')) {
-  test(`AC-10.${row.ex}: ${row.comando}, slot exits ${row['slot sai']} → exit ${row['esperado: exit']}, ${row['esperado: estado']}`, async () => {
-    const cmd = row.comando.replaceAll('`', '').trim();
-    const want = Number(row['esperado: exit']);
+  test(`AC-10.${row.ex}: ${row.command}, slot exits ${row['slot exits']} → exit ${row['expected: exit']}, ${row['expected: state']}`, async () => {
+    const cmd = row.command.replaceAll('`', '').trim();
+    const want = Number(row['expected: exit']);
     if (cmd === 'gate-mechanic.mjs') {
-      const slotExit = Number(/^(\d+)/.exec(row['slot sai'])[1]);
+      const slotExit = Number(/^(\d+)/.exec(row['slot exits'])[1]);
       const repo = flowRepo('mechanic', { pkgs: TWO_PKGS });
       const mlog = join(repo.root, 'mlog.mjs');
       const ready = join(tmp('heavy-kill-mech-'), 'ready');
@@ -213,7 +213,7 @@ for (const row of specRows('heavy-step-oom-auto-resume', 'AC-10')) {
     assert.equal(cmd, 'wf.mjs round premutate', `no setup for "${cmd}"`);
     const repo = flowRepo('mutate');
     const env = { HEAVY_SLOT_DIR: repo.dir, FAKE_REPORTS: repo.killed };
-    if (/^0$/.test(row['slot sai'].trim())) {
+    if (/^0$/.test(row['slot exits'].trim())) {
       const r = wfRun(repo.root, ['round', 'premutate'], env);
       assert.equal(r.status, want, `${r.stderr}${r.stdout}`);
       assert.equal(stateOf(repo.root).gate?.premutate?.exit, 0, 'gate.premutate recorded');
@@ -222,7 +222,7 @@ for (const row of specRows('heavy-step-oom-auto-resume', 'AC-10')) {
     const gm = join(repo.root, '.claude', 'hooks', 'gate-mutate.mjs');
     const real = readFileSync(gm, 'utf8');
     const stateBefore = currentJson(repo.root);
-    writeFileSync(gm, FAKE_GATE_MUTATE(Number(row['slot sai'].trim())));
+    writeFileSync(gm, FAKE_GATE_MUTATE(Number(row['slot exits'].trim())));
     try {
       const r = wfRun(repo.root, ['round', 'premutate'], env);
       assert.equal(r.status, want, `${r.stderr}${r.stdout}`);

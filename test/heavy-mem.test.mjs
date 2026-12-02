@@ -22,17 +22,17 @@ const bytes = (t) => {
 const ticks = (t) => [...t.matchAll(/`([^`]*)`/g)].map((m) => m[1]);
 
 for (const row of specRows('heavy-step-oom-auto-resume', 'AC-1')) {
-  test(`AC-1.${row.ex}: ${row.entrada}`, () => {
-    const ent = row.entrada;
-    const exp = row['esperado'];
-    if (ent.startsWith('limite:')) {
+  test(`AC-1.${row.ex}: ${row.input}`, () => {
+    const ent = row.input;
+    const exp = row.expected;
+    if (ent.startsWith('limit:')) {
       const m = /memTotal (null|[\d.]+G|\d+ bytes?|\d+), memMax (\S+)$/.exec(ent);
       const memTotal = /^\d+$/.test(m[1]) ? Number(m[1]) : bytes(m[1]);
       const got = heavyMemLimit({ memTotal, memMax: bytes(m[2]) });
       assert.equal(got, bytes(exp));
       return;
     }
-    const text = ent.startsWith('texto vazio') ? '' : `${ticks(ent).join('\n')}\n`;
+    const text = ent.startsWith('empty text') ? '' : `${ticks(ent).join('\n')}\n`;
     const got = heavyReadMemInfo(text);
     const t = /total (\S+)/.exec(exp);
     const a = /available (\S+)/.exec(exp);
@@ -69,14 +69,14 @@ function harness({ seq, pollMs, ceilingMs, ceilingHours, limit, stopAtSleep }) {
 }
 
 for (const row of specRows('heavy-step-oom-auto-resume', 'AC-2')) {
-  test(`AC-2.${row.ex}: ${row['available lido em sequência']}`, async () => {
-    const limit = bytes(row.limite);
-    const seq = row['available lido em sequência'].split(',').map(bytes);
+  test(`AC-2.${row.ex}: ${row['available read in sequence']}`, async () => {
+    const limit = bytes(row.limit);
+    const seq = row['available read in sequence'].split(',').map(bytes);
     const h = harness({ seq, pollMs: 1000, ceilingMs: 100 * HOUR, ceilingHours: 100, limit });
     const code = await heavyWaitForMemory(h.opts);
-    assert.equal(code, Number(row['esperado: resultado']));
-    const col = row['esperado: linhas escritas'];
-    const want = col === 'nenhuma' ? [] : ticks(col).map((l) => {
+    assert.equal(code, Number(row['expected: result']));
+    const col = row['expected: lines written'];
+    const want = col === 'none' ? [] : ticks(col).map((l) => {
       const x = l.replace('…', 'need 9.0G');
       return x.startsWith('(') ? `heavy: waiting for memory ${x}` : x;
     });
@@ -85,15 +85,15 @@ for (const row of specRows('heavy-step-oom-auto-resume', 'AC-2')) {
 }
 
 for (const row of specRows('heavy-step-oom-auto-resume', 'AC-3')) {
-  test(`AC-3.${row.ex}: ${row.waitCeilingHours}h teto, ${row['tempo decorrido na leitura']}`, async () => {
+  test(`AC-3.${row.ex}: ${row.waitCeilingHours}h ceiling, ${row['time elapsed at the read']}`, async () => {
     const hours = Number(row.waitCeilingHours);
     const ceilingMs = hours * HOUR;
-    const t = row['tempo decorrido na leitura'];
-    const m = /^(\d+)h(?:(\d+))?/.exec(t);
+    const t = row['time elapsed at the read'];
+    const m = /(\d+)h(?:(\d+))?/.exec(t);
     const elapsedMs = Number(m[1]) * HOUR + (m[2] ? Number(m[2]) * 60_000 : 0) + (/\+ 1 s/.test(t) ? 1000 : 0);
-    const recovers = /depois 10G/.test(row['available o tempo todo (limite 9G)']);
+    const recovers = /then 10G/.test(row['available the whole time (limit 9G)']);
     const seq = recovers ? [2 * GIB, 10 * GIB] : [2 * GIB];
-    const stays = /segue esperando/.test(row['esperado']);
+    const stays = /keeps waiting/.test(row.expected);
     const h = harness({ seq, pollMs: elapsedMs, ceilingMs, ceilingHours: hours, limit: 9 * GIB, stopAtSleep: stays ? 2 : 0 });
     let code = null;
     try {

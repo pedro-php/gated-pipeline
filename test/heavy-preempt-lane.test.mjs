@@ -79,44 +79,44 @@ function withEnv(pair, fn) {
 
 // The tree a row describes; returns the directory heavyLaneOf is called from.
 function arrangeAc1(row) {
-  const cell = row['`current.json` da worktree'];
-  const from = row['chamado de'];
-  if (/fora de reposit[óo]rio git/.test(from)) {
-    assert.match(cell, /arquivo ausente/, `AC-1.${row.ex}: no setup for "${cell}" outside git`);
+  const cell = row['worktree `current.json`'];
+  const from = row['called from'];
+  if (/outside a git repository/.test(from)) {
+    assert.match(cell, /file absent/, `AC-1.${row.ex}: no setup for "${cell}" outside git`);
     return tmp('heavy-lane-nogit-');
   }
-  if (/worktree ligada/.test(cell)) {
-    const m = /^`([^`]*)` na worktree ligada; `([^`]*)` no checkout principal$/.exec(cell.trim());
+  if (/linked worktree/.test(cell)) {
+    const m = /^`([^`]*)` in the linked worktree; `([^`]*)` in the main checkout$/.exec(cell.trim());
     if (!m) throw new Error(`AC-1.${row.ex}: no setup for "${cell}"`);
     const main = gitRepo('main-lane');
     const wt = join(dirname(main), 'wt-lane-linked');
     git(main, ['worktree', 'add', '-q', '-b', 'side-lane', wt]);
     setState(wt, m[1]);
     setState(main, m[2]);
-    assert.match(from, /raiz da worktree ligada/, `AC-1.${row.ex}: called from "${from}"`);
+    assert.match(from, /root of the linked worktree/, `AC-1.${row.ex}: called from "${from}"`);
     return wt;
   }
   const root = gitRepo('wt-lane');
-  if (/arquivo ausente/.test(cell)) setState(root, undefined);
+  if (/file absent/.test(cell)) setState(root, undefined);
   else {
     const t = ticks(cell);
     if (!t.length) throw new Error(`AC-1.${row.ex}: no setup for "${cell}"`);
     setState(root, t[0]);
   }
-  if (/^raiz da worktree$/.test(from.trim())) return root;
-  if (/subpasta `sub\/deep`/.test(from)) {
+  if (/^worktree root$/.test(from.trim())) return root;
+  if (/subfolder `sub\/deep`/.test(from)) {
     mkdirSync(join(root, 'sub', 'deep'), { recursive: true });
     return join(root, 'sub', 'deep');
   }
-  throw new Error(`AC-1.${row.ex}: no setup for "chamado de" = "${from}"`);
+  throw new Error(`AC-1.${row.ex}: no setup for "called from" = "${from}"`);
 }
 
 // ---------------------------------------------------------------------- AC-1
 
 for (const row of specRows('heavy-queue-hotfix-priority-preempt', 'AC-1')) {
-  test(`AC-1.${row.ex}: heavyLaneOf — ${row['`current.json` da worktree']} from ${row['chamado de']}, env ${row.ambiente} → lane ${row['esperado: `lane`']}, hotfixKind ${row['esperado: `hotfixKind`']}`, async () => {
+  test(`AC-1.${row.ex}: heavyLaneOf — ${row['worktree `current.json`']} from ${row['called from']}, env ${row.environment} → lane ${row['expected: `lane`']}, hotfixKind ${row['expected: `hotfixKind`']}`, async () => {
     const at = arrangeAc1(row);
-    const env = envOf(row.ambiente);
+    const env = envOf(row.environment);
     const hs = await heavyLib();
     assert.equal(typeof hs.heavyLaneOf, 'function', 'heavy-slot.mjs exports heavyLaneOf');
     let got;
@@ -124,21 +124,21 @@ for (const row of specRows('heavy-queue-hotfix-priority-preempt', 'AC-1')) {
       got = withEnv(env, () => hs.heavyLaneOf(at));
     }, 'heavyLaneOf never throws');
     assert.ok(got && typeof got === 'object', `an object { lane, hotfixKind }: ${JSON.stringify(got)}`);
-    assert.equal(got.lane, jsonCell(row['esperado: `lane`']), `lane: ${JSON.stringify(got)}`);
-    assert.equal(got.hotfixKind, jsonCell(row['esperado: `hotfixKind`']), `hotfixKind: ${JSON.stringify(got)}`);
+    assert.equal(got.lane, jsonCell(row['expected: `lane`']), `lane: ${JSON.stringify(got)}`);
+    assert.equal(got.hotfixKind, jsonCell(row['expected: `hotfixKind`']), `hotfixKind: ${JSON.stringify(got)}`);
   });
 }
 
 // ---------------------------------------------------------------------- AC-2
 
-// "`{...}`" → the object; "ausente" → undefined; row e/f carry extra text.
+// "`{...}`" → the object; "absent" → undefined; row e/f carry extra text.
 function ownerState(cell) {
-  if (/^ausente$/.test(cell.trim())) return { first: undefined };
+  if (/^absent$/.test(cell.trim())) return { first: undefined };
   const t = ticks(cell);
   if (!t.length) throw new Error(`AC-2: no setup for state "${cell}"`);
   const out = { first: t[0] };
-  if (/trocado pelo teste para/.test(cell)) out.switchTo = t[1];
-  if (/ticket `run` válido da worktree/.test(cell)) out.runTicket = true;
+  if (/swapped by the test for/.test(cell)) out.switchTo = t[1];
+  if (/valid `run` ticket of the worktree/.test(cell)) out.runTicket = true;
   return out;
 }
 
@@ -146,15 +146,15 @@ const NEW_ENTRY_CHECKS = (row, e) => {
   assert.ok(e, `AC-2.${row.ex}: the owner has an entry`);
   assert.ok('lane' in e, `the entry records lane: ${JSON.stringify(e)}`);
   assert.ok('hotfixKind' in e, `the entry records hotfixKind (null included): ${JSON.stringify(e)}`);
-  assert.equal(e.lane, jsonCell(row['esperado: `lane` da entrada']), `lane of the entry: ${JSON.stringify(e)}`);
-  assert.equal(e.hotfixKind, jsonCell(row['esperado: `hotfixKind` da entrada']), `hotfixKind of the entry: ${JSON.stringify(e)}`);
+  assert.equal(e.lane, jsonCell(row['expected: entry `lane`']), `lane of the entry: ${JSON.stringify(e)}`);
+  assert.equal(e.hotfixKind, jsonCell(row['expected: entry `hotfixKind`']), `hotfixKind of the entry: ${JSON.stringify(e)}`);
 };
 
 for (const row of specRows('heavy-queue-hotfix-priority-preempt', 'AC-2')) {
-  test(`AC-2.${row.ex}: state ${row['estado da worktree do dono']}, enters by ${row['como entra']} → entry lane ${row['esperado: `lane` da entrada']}, hotfixKind ${row['esperado: `hotfixKind` da entrada']}`, async () => {
+  test(`AC-2.${row.ex}: state ${row["state of the owner's worktree"]}, enters by ${row['how it enters']} → entry lane ${row['expected: entry `lane`']}, hotfixKind ${row['expected: entry `hotfixKind`']}`, async () => {
     const hs = await heavyLib();
-    const how = row['como entra'];
-    const st = ownerState(row['estado da worktree do dono']);
+    const how = row['how it enters'];
+    const st = ownerState(row["state of the owner's worktree"]);
     const dir = tmp('heavy-lane2-');
     const root = stateRepo('wt-lane2', st.first);
 
@@ -184,7 +184,7 @@ for (const row of specRows('heavy-queue-hotfix-priority-preempt', 'AC-2')) {
       return;
     }
 
-    if (/withHeavySlot\('run'\)` real/.test(how)) {
+    if (/real `withHeavySlot\('run'\)`/.test(how)) {
       assert.ok(st.switchTo, `AC-2.${row.ex}: the row switches the state while the entry waits`);
       const held = heldEntry({ seq: 1, worktree: '/x/other-wt', lane: 'normal', hotfixKind: null });
       writeQueue(dir, [held.e], 1);
@@ -208,7 +208,7 @@ for (const row of specRows('heavy-queue-hotfix-priority-preempt', 'AC-2')) {
       return;
     }
 
-    if (/reentrante/.test(how)) {
+    if (/reentrant/.test(how)) {
       assert.ok(st.runTicket, `AC-2.${row.ex}: the row carries a valid run ticket`);
       const parent = entry({ id: 'parent-P', kind: 'mechanic', pid: process.pid, pidStart: procStart(process.pid), worktree: root, seq: 1 });
       const other = heldEntry({ seq: 2, worktree: '/x/other-wt' });
@@ -220,13 +220,13 @@ for (const row of specRows('heavy-queue-hotfix-priority-preempt', 'AC-2')) {
       await o.exited;
       assert.ok(o.ev('start'), `the reentrant owner ran: ${o.stderr()}`);
       assert.equal(o.ev('start').reentrant, true, 'reentrant');
-      const expected = row['esperado: `lane` da entrada'];
-      assert.match(expected, /nenhuma entrada nova/);
-      assert.match(expected, /`tickets\.json` inalterado/);
+      const expected = row['expected: entry `lane`'];
+      assert.match(expected, /no new entry/);
+      assert.match(expected, /`tickets\.json` unchanged/);
       assert.equal(o.ev('start').queue?.entries?.length, 2, 'no new entry while it ran');
       assert.deepEqual(JSON.parse(readFileSync(join(dir, 'queue.json'), 'utf8')), queueBefore, 'queue.json untouched');
       assert.deepEqual(JSON.parse(readTicketsRaw(dir)), ticketsBefore, 'tickets.json untouched: a reentrant call never consumes a ticket');
-      assert.match(row['esperado: `hotfixKind` da entrada'], /^—$/);
+      assert.match(row['expected: entry `hotfixKind`'], /^—$/);
       return;
     }
     throw new Error(`AC-2.${row.ex}: no setup for "${how}"`);

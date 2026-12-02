@@ -39,25 +39,25 @@ const lines = (s) => s.split('\n').filter(Boolean);
 // The requester column → the fixture that asks (or a plain id / null).
 function requesterOf(cell) {
   const t = cell.trim();
-  if (/^nenhum$/.test(t)) return { none: true };
-  if (/^id que não está na fila$/.test(t)) return { ghost: true };
-  if (/^id de uma entrada `running`$/.test(t)) return { running: true };
-  const m = /^H vivo esperando, (.*)$/.exec(t);
+  if (/^none$/.test(t)) return { none: true };
+  if (/^id that is not in the queue$/.test(t)) return { ghost: true };
+  if (/^id of a `running` entry$/.test(t)) return { running: true };
+  const m = /^H alive and waiting, (.*)$/.exec(t);
   if (!m) throw new Error(`AC-9: no setup for requester "${cell}"`);
   const what = m[1];
   let x;
   if ((x = /^`branch` `([^`]+)`$/.exec(what))) return { over: { branch: x[1] } };
-  if ((x = /^`branch` `([^`]+)` seguido de (\d+) letras `(\w)`$/.exec(what))) return { over: { branch: x[1] + x[3].repeat(Number(x[2])) } };
-  if ((x = /^HEAD destacado, worktree `([^`]+)`$/.exec(what))) return { over: { branch: null, worktree: `/x/${x[1]}` } };
-  if ((x = /^HEAD destacado, pasta com quebra de linha entre `(\w+)` e `(\w+)`$/.exec(what))) return { over: { branch: null, worktree: `/x/${x[1]}\n${x[2]}` } };
+  if ((x = /^`branch` `([^`]+)` followed by (\d+) letters `(\w)`$/.exec(what))) return { over: { branch: x[1] + x[3].repeat(Number(x[2])) } };
+  if ((x = /^detached HEAD, worktree `([^`]+)`$/.exec(what))) return { over: { branch: null, worktree: `/x/${x[1]}` } };
+  if ((x = /^detached HEAD, folder with a line break between `(\w+)` and `(\w+)`$/.exec(what))) return { over: { branch: null, worktree: `/x/${x[1]}\n${x[2]}` } };
   throw new Error(`AC-9: no setup for requester "${cell}"`);
 }
 
 // The expected stderr cell → { line } (exact line) or { none } (no preemption line).
 function stderrOf(cell) {
   const t = cell.trim();
-  if (/^sem `heavy: preempted`$/.test(t)) return { none: true };
-  const m = /^`([^`]+)` \+ (\d+) letras `(\w)` \+ `([^`]+)`$/.exec(t);
+  if (/^no `heavy: preempted`$/.test(t)) return { none: true };
+  const m = /^`([^`]+)` \+ (\d+) letters `(\w)` \+ `([^`]+)`$/.exec(t);
   if (m) return { line: m[1] + m[3].repeat(Number(m[2])) + m[4] };
   const t2 = ticks(t);
   if (t2.length === 1) return { line: t2[0] };
@@ -89,11 +89,11 @@ async function ask(dir, victimId, who) {
 // ---------------------------------------------------------------------- AC-9
 
 for (const row of specRows('heavy-queue-hotfix-priority-preempt', 'AC-9')) {
-  test(`AC-9.${row.ex}: ${row['dono da vítima']}, request seen ${row['quando o pedido é visto']}, requester ${row.requerente} → exit ${row['esperado: exit']}, stderr ${row['esperado: stderr']}, then ${row['esperado: depois']}`, async () => {
-    const owner = row['dono da vítima'];
-    const when = row['quando o pedido é visto'];
-    const who = requesterOf(row.requerente);
-    const wantErr = stderrOf(row['esperado: stderr']);
+  test(`AC-9.${row.ex}: ${row["victim's owner"]}, request seen ${row['when the request is seen']}, requester ${row.requester} → exit ${row['expected: exit']}, stderr ${row['expected: stderr']}, then ${row['expected: after']}`, async () => {
+    const owner = row["victim's owner"];
+    const when = row['when the request is seen'];
+    const who = requesterOf(row.requester);
+    const wantErr = stderrOf(row['expected: stderr']);
     const dir = tmp('heavy-ox9-');
     const ctl = tmp('heavy-ox9-ctl-');
     const root = gitRepo('wt-victim9');
@@ -118,27 +118,27 @@ for (const row of specRows('heavy-queue-hotfix-priority-preempt', 'AC-9')) {
         trackPid(cmdPid);
       }
     } else {
-      const kit = /^`withHeavySlot\('(run|mechanic|mutate)'\)` do kit/.exec(owner.trim());
+      const kit = /^the kit's `withHeavySlot\('(run|mechanic|mutate)'\)`/.exec(owner.trim());
       if (!kit) throw new Error(`AC-9.${row.ex}: no setup for "${owner}"`);
       const env = { ...base, OWNER_KIND: kit[1], OWNER_OPTS: JSON.stringify({ slots: 1 }) };
       const touchSecond = { cmd: 'sh', args: ['-c', `touch '${second}'`] };
       let runs;
-      if (/com 2 comandos/.test(owner)) runs = [sleepCmd(pidFile), touchSecond];
-      else if (/fn em JS por 2 s e depois um 2º comando/.test(owner)) runs = [{ cmd: 'true' }, { waitMs: 2000 }, touchSecond];
+      if (/with 2 commands/.test(owner)) runs = [sleepCmd(pidFile), touchSecond];
+      else if (/fn in JS for 2 s and then a 2nd command/.test(owner)) runs = [{ cmd: 'true' }, { waitMs: 2000 }, touchSecond];
       else if (/`HEAVY_SLOT_KILL_GRACE_MS` 300/.test(owner)) {
         env.HEAVY_SLOT_KILL_GRACE_MS = '300';
         runs = [sleepCmd(pidFile, { ignoreTerm: true })];
-      } else if (/comando `sleep 2`/.test(owner)) runs = [sleepCmd(pidFile, { seconds: 2 })];
-      else if (/1 comando, fn segura em `OWNER_HOLD` depois dele/.test(owner)) {
+      } else if (/command `sleep 2`/.test(owner)) runs = [sleepCmd(pidFile, { seconds: 2 })];
+      else if (/1 command, fn holds on `OWNER_HOLD` after it/.test(owner)) {
         runs = [{ cmd: 'true' }];
         env.OWNER_HOLD = hold;
       } else runs = [sleepCmd(pidFile)];
-      if (/`finally` que grava um arquivo marcador/.test(owner)) env.OWNER_FINALLY = marker;
+      if (/`finally` that writes a marker file/.test(owner)) env.OWNER_FINALLY = marker;
       env.OWNER_RUNS = JSON.stringify(runs);
       o = spawnPreemptOwner('victim', { cwd: root, env });
       const start = await until(() => o.ev('start'), { owners: [o], what: 'the victim holds the slot' });
       victimId = start.id;
-      if (/entre os comandos/.test(when) || /depois do último `slot\.run`/.test(when)) {
+      if (/between the commands/.test(when) || /after the last `slot\.run`/.test(when)) {
         await until(() => o.ev('ran'), { owners: [o], what: 'the first command ran' });
       } else {
         cmdPid = await until(() => readPid(pidFile), { owners: [o], what: 'the command is running' });
@@ -147,10 +147,10 @@ for (const row of specRows('heavy-queue-hotfix-priority-preempt', 'AC-9')) {
     }
 
     const askedAt = await ask(dir, victimId, who);
-    if (/`\{"preemptGraceMinutes":0\}` gravado depois do pedido/.test(when)) writeConfig(dir, { preemptGraceMinutes: 0 });
+    if (/`\{"preemptGraceMinutes":0\}` written after the request/.test(when)) writeConfig(dir, { preemptGraceMinutes: 0 });
 
-    const after = row['esperado: depois'];
-    if (/`preemptBy` removido em até 1 s/.test(after)) {
+    const after = row['expected: after'];
+    if (/`preemptBy` removed within 1 s/.test(after)) {
       await until(() => !(readQueueFile(dir)?.entries ?? []).some((e) => e.id === victimId && e.preemptBy), {
         timeout: 1000,
         every: 10,
@@ -164,13 +164,13 @@ for (const row of specRows('heavy-queue-hotfix-priority-preempt', 'AC-9')) {
         deadAt = Date.now();
       })();
     }
-    if (/depois do último `slot\.run`/.test(when)) {
+    if (/after the last `slot\.run`/.test(when)) {
       await sleep(400); // 10 polls of the owner with the request on disk
       writeFileSync(hold, '');
     }
     const exited = await within(o.exited, 8000);
     assert.ok(exited, `the owner exits (stderr: ${o.stderr()})`);
-    assert.equal(o.code, Number(row['esperado: exit']), `exit code; stderr: ${o.stderr()}`);
+    assert.equal(o.code, Number(row['expected: exit']), `exit code; stderr: ${o.stderr()}`);
     if (wantErr.none) assert.doesNotMatch(o.stderr(), PREEMPTED);
     else {
       assert.ok(lines(o.stderr()).includes(wantErr.line), `stderr has the line ${JSON.stringify(wantErr.line)}: ${JSON.stringify(o.stderr())}`);
@@ -178,27 +178,27 @@ for (const row of specRows('heavy-queue-hotfix-priority-preempt', 'AC-9')) {
 
     for (const clause of after.split('; ')) {
       const c = clause.trim();
-      if (/^`sleep` morto$/.test(c)) {
+      if (/^`sleep` killed$/.test(c)) {
         await until(() => !alivePid(cmdPid), { timeout: 4000, what: 'the command killed' });
-      } else if (/^2º comando não começa$|^o 2º comando não começa$/.test(c)) {
+      } else if (/^2nd command does not start$|^the 2nd command does not start$/.test(c)) {
         assert.ok(!existsSync(second), 'the 2nd command never started');
-      } else if (/^log do dono sem `done` nem `error`$/.test(c)) {
+      } else if (/^owner's log with no `done` or `error`$/.test(c)) {
         assert.equal(o.ev('done'), undefined, `withHeavySlot never returned: ${JSON.stringify(o.log())}`);
         assert.equal(o.ev('error'), undefined, `withHeavySlot never threw: ${JSON.stringify(o.log())}`);
-      } else if (/^comando morto entre 300 ms e 3,3 s depois do pedido$/.test(c)) {
+      } else if (/^command killed between 300 ms and 3\.3 s after the request$/.test(c)) {
         await until(() => deadAt, { timeout: 5000, what: 'the command dies' });
         const ms = deadAt - askedAt;
         assert.ok(ms >= 300 && ms <= 3300, `the command died ${ms} ms after the request`);
-      } else if (/^marcador gravado antes do exit$/.test(c)) {
+      } else if (/^marker written before the exit$/.test(c)) {
         assert.ok(existsSync(marker), 'the closure finally ran');
         assert.ok(statSync(marker).mtimeMs <= o.exitAt + 5, 'written before the exit');
-      } else if (/^`preemptBy` removido em até 1 s$/.test(c)) {
+      } else if (/^`preemptBy` removed within 1 s$/.test(c)) {
         /* waited above */
-      } else if (/^nenhum ticket$/.test(c)) {
+      } else if (/^no ticket$/.test(c)) {
         assert.deepEqual(ticketList(dir), [], 'no ticket');
-      } else if (/^entrada removida na liberação$/.test(c)) {
+      } else if (/^entry removed on release$/.test(c)) {
         assert.ok(!entriesOf(dir).some((e) => e.id === victimId), 'the entry is gone');
-      } else if (/^uma só linha$/.test(c)) {
+      } else if (/^a single line$/.test(c)) {
         const hit = lines(o.stderr()).filter((l) => l.startsWith('heavy: preempted by hotfix'));
         assert.equal(hit.length, 1, `one preemption line: ${JSON.stringify(o.stderr())}`);
         assert.equal(hit[0], wantErr.line, 'the whole name on that one line');

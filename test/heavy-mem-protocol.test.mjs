@@ -27,7 +27,7 @@ const SUPERSEDED = new Set(['d']);
 for (const row of specRows('heavy-step-oom-auto-resume', 'AC-11')) {
   if (SUPERSEDED.has(row.ex)) continue;
   test(`AC-11.${row.ex}: protocol text pins the memory-kill paragraph — ${row.ex}`, () => {
-    const wanted = fragments(row['esperado: contém']);
+    const wanted = fragments(row['expected: contains']);
     assert.ok(wanted.length > 0);
     if (row.slice.includes('core')) {
       const core = readFileSync(join(PIPE, 'pipeline.md'), 'utf8');
@@ -65,9 +65,9 @@ function repo() {
 
 for (const row of specRows('heavy-step-oom-auto-resume', 'AC-12')) {
   test(`AC-12.${row.ex}: guard-stage on a Bash command naming HEAVY_MEMINFO — ${row.ex}`, () => {
-    const command = row['comando'].replace(/^`|`$/g, '');
+    const command = row.command.replace(/^`|`$/g, '');
     const r = hook(repo(), 'guard-stage.mjs', { session_id: 's-1', tool_name: 'Bash', tool_input: { command } });
-    if (row['esperado'].startsWith('negado')) {
+    if (row.expected.startsWith('denied')) {
       assert.equal(r.decision, 'deny', command);
       assert.ok(r.reason.includes('HEAVY_MEMINFO'), r.reason);
     } else {

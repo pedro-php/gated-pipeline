@@ -64,20 +64,20 @@ const isZombie = (pid) => {
 };
 
 for (const row of specRows('heavy-step-oom-auto-resume', 'AC-6')) {
-  test(`heavy-step-oom-auto-resume AC-6.${row.ex}: ${row['processo vivo']} in ${row.cwd} → ${row['esperado']}`, async () => {
+  test(`heavy-step-oom-auto-resume AC-6.${row.ex}: ${row['live process']} in ${row.cwd} → ${row.expected}`, async () => {
     const { heavyStepRunning } = await heavyLib();
     const parent = realpathSync(mkdtempSync(join(tmpdir(), 'heavy-mem6-')));
     const root = tree(parent, 'heavy-step-oom-auto-resume');
     const sibling = tree(parent, 'heavy-step-oom-auto-resume-2');
-    const proc = row['processo vivo'];
+    const proc = row['live process'];
     const where = row.cwd;
-    const cwd = /irmã/.test(where) ? sibling : /server\//.test(where) ? join(root, 'server') : root;
-    const script = /absoluto/.test(proc) ? join(root, '.claude', 'hooks', 'heavy-slot.mjs') : '.claude/hooks/heavy-slot.mjs';
+    const cwd = /sibling/.test(where) ? sibling : /server\//.test(where) ? join(root, 'server') : root;
+    const script = /absolute/.test(proc) ? join(root, '.claude', 'hooks', 'heavy-slot.mjs') : '.claude/hooks/heavy-slot.mjs';
     if (/^`grep /.test(proc)) {
       // `grep wait-mem heavy-slot.mjs` blocks opening a FIFO named heavy-slot.mjs.
       spawnSync('mkfifo', [join(cwd, 'heavy-slot.mjs')]);
       spawned.add(spawn('grep', ['wait-mem', 'heavy-slot.mjs'], { cwd, stdio: 'ignore' }));
-    } else if (/zumbi/.test(proc)) {
+    } else if (/zombie/.test(proc)) {
       // perl forks, execs the wait-mem twin in the child and never waits for it.
       const p = spawn(
         'perl',
@@ -94,7 +94,7 @@ for (const row of specRows('heavy-step-oom-auto-resume', 'AC-6')) {
       spawned.add(spawn(process.execPath, [script, ...args], { cwd, stdio: 'ignore' }));
     }
     await sleep(250);
-    assert.equal(heavyStepRunning(root), row['esperado'].startsWith('true'));
+    assert.equal(heavyStepRunning(root), row.expected.startsWith('true'));
   });
 }
 
@@ -112,14 +112,14 @@ function memFile(cell) {
 const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 for (const row of specRows('heavy-step-oom-auto-resume', 'AC-7')) {
-  test(`heavy-step-oom-auto-resume AC-7.${row.ex}: ${row['slots livres']} free, ${row['quem espera']} waiting, ${row.faixa}, ${row.MemAvailable} → ${row['esperado']}`, async () => {
+  test(`heavy-step-oom-auto-resume AC-7.${row.ex}: ${row['free slots']} free, ${row['who waits']} waiting, ${row.lane}, ${row.MemAvailable} → ${row.expected}`, async () => {
     const dir = tmp('heavy-mem7-');
     const ctl = tmp('heavy-mem7-ctl-');
     const meminfo = memFile(row.MemAvailable);
-    const reentrant = row['quem espera'] === 'reentrante';
-    const free = reentrant ? 0 : Number(row['slots livres']);
-    const waiters = reentrant ? 1 : parseInt(row['quem espera'], 10);
-    const recentM = /^(\d+)(?: \(há (\d+) s\))?/.exec(row['admitidas há < 60 s rodando']);
+    const reentrant = row['who waits'] === 'reentrant';
+    const free = reentrant ? 0 : Number(row['free slots']);
+    const waiters = reentrant ? 1 : parseInt(row['who waits'], 10);
+    const recentM = /^(\d+)(?: \((\d+) s ago\))?/.exec(row['admitted < 60 s ago, running']);
     const nRecent = Number(recentM[1]);
     const recentAge = recentM[2] ? Number(recentM[2]) : 600;
     const nRecentCounted = recentAge < 60 ? nRecent : 0;
@@ -173,13 +173,13 @@ for (const row of specRows('heavy-step-oom-auto-resume', 'AC-7')) {
     const owners = [];
     for (let i = 0; i < waiters; i++) {
       const name = `W${i + 1}`;
-      const root = stateRepo(`wt-mem7-${name}`, row.faixa === 'hotfix' ? HOTFIX_INCIDENT : FIX_STATE);
+      const root = stateRepo(`wt-mem7-${name}`, row.lane === 'hotfix' ? HOTFIX_INCIDENT : FIX_STATE);
       const o = spawnPreemptOwner(name, { cwd: root, env: { ...env, OWNER_HOLD: join(ctl, `release-${name}`) } });
       await until(() => entriesOf(dir).find((e) => e.pid === o.pid), { owners: [o], what: `${name} is queued` });
       owners.push(o);
     }
 
-    const exp = row['esperado'];
+    const exp = row.expected;
     const started = (o) => Boolean(o.ev('start'));
     const noStart = async (o, ms = 700) => {
       const hit = await observe(() => (started(o) ? o.name : null), { polls: Math.ceil(ms / 40) });
@@ -187,29 +187,29 @@ for (const row of specRows('heavy-step-oom-auto-resume', 'AC-7')) {
     };
     const memLine = (o) => /waiting for memory \(/.test(o.stderr());
 
-    if (/^admitida/.test(exp)) {
+    if (/^admitted/.test(exp)) {
       await until(() => started(owners[0]), { owners: [owners[0]], timeout: 8000, what: 'the entry is admitted' });
       assert.doesNotMatch(owners[0].stderr(), /waiting for memory/);
-      if (/aviso uma vez/.test(exp)) {
+      if (/warning once/.test(exp)) {
         const lines = owners[0].stderr().split('\n').filter((l) => l === 'heavy: cannot read meminfo — memory check skipped');
         assert.equal(lines.length, 1, owners[0].stderr());
       }
-    } else if (/^só a 1ª admitida/.test(exp)) {
+    } else if (/^only the 1st admitted/.test(exp)) {
       await until(() => started(owners[0]), { owners: [owners[0]], timeout: 8000, what: 'the first is admitted' });
       await until(() => memLine(owners[1]), { owners: [owners[1]], what: 'the second says it waits for memory' });
       await noStart(owners[1]);
       assert.match(owners[1].stderr(), /waiting for memory \(3\.0G free, need 9\.0G\)/);
-    } else if (/^espera slot/.test(exp)) {
+    } else if (/^waits for a slot/.test(exp)) {
       await until(() => /in queue, behind /.test(owners[0].stderr()), { owners: [owners[0]], what: 'the queue line' });
       await noStart(owners[0]);
       assert.doesNotMatch(owners[0].stderr(), /waiting for memory/);
-    } else if (/^a 2ª segue atrás/.test(exp)) {
+    } else if (/^the 2nd stays behind/.test(exp)) {
       await until(() => memLine(owners[0]), { owners: [owners[0]], what: 'the first waits for memory' });
       await noStart(owners[0]);
       await noStart(owners[1], 300);
       assert.equal(entriesOf(dir).filter((e) => e.state === 'waiting').length, 2);
     } else {
-      assert.match(exp, /^espera/, `AC-7.${row.ex}: no check for "${exp}"`);
+      assert.match(exp, /^waits/, `AC-7.${row.ex}: no check for "${exp}"`);
       const left = row.MemAvailable.trim().replace('G', '') * 1 - 9 * nRecentCounted;
       const wanted = new RegExp(esc(`waiting for memory (${left.toFixed(1)}G free, need 9.0G)`));
       const t = ticks(exp)[0];
@@ -226,14 +226,14 @@ test('heavy-step-oom-auto-resume AC-7: heavyMemAdmit — MemAvailable − limit 
   let checked = 0;
   for (const row of specRows('heavy-step-oom-auto-resume', 'AC-7')) {
     const m = /^(\d+)G$/.exec(row.MemAvailable.trim());
-    if (!m || !/^[1-9]\d*$/.test(row['slots livres'])) continue;
-    const cell = row['admitidas há < 60 s rodando'];
+    if (!m || !/^[1-9]\d*$/.test(row['free slots'])) continue;
+    const cell = row['admitted < 60 s ago, running'];
     const limit = 9 * GIB;
     const available = Number(m[1]) * GIB;
-    const recent = /há 61 s/.test(cell) ? 0 : Number(/^(\d+)/.exec(cell)[1]);
+    const recent = /61 s ago/.test(cell) ? 0 : Number(/^(\d+)/.exec(cell)[1]);
     const got = heavyMemAdmit({ available, limit, recent });
     assert.equal(got.free, available - limit * recent, `AC-7.${row.ex} free`);
-    if (/^só a 1ª admitida/.test(row['esperado'])) {
+    if (/^only the 1st admitted/.test(row.expected)) {
       // Two waiters: the 1st is admitted on its own check; the 2nd then sees the 1st as a
       // reservation admitted < 60 s ago and waits.
       assert.equal(got.admit, true, `AC-7.${row.ex} 1st admit`);
@@ -241,7 +241,7 @@ test('heavy-step-oom-auto-resume AC-7: heavyMemAdmit — MemAvailable − limit 
       assert.equal(second.free, available - limit * (recent + 1), `AC-7.${row.ex} 2nd free`);
       assert.equal(second.admit, false, `AC-7.${row.ex} 2nd admit`);
     } else {
-      assert.equal(got.admit, /^admitida/.test(row['esperado']), `AC-7.${row.ex} admit`);
+      assert.equal(got.admit, /^admitted/.test(row.expected), `AC-7.${row.ex} admit`);
     }
     checked += 1;
   }
@@ -263,13 +263,13 @@ test('heavy-step-oom-auto-resume AC-7: meminfo is read again at each poll — me
 // ---------------------------------------------------------------------- AC-8
 
 for (const row of specRows('heavy-step-oom-auto-resume', 'AC-8')) {
-  test(`heavy-step-oom-auto-resume AC-8.${row.ex}: ${row.hotfix}, waits for ${row['espera por']}, ${row['esperando há']} → ${row['esperado']}`, async () => {
+  test(`heavy-step-oom-auto-resume AC-8.${row.ex}: ${row.hotfix}, waits for ${row['waits for']}, ${row['waiting for']} → ${row.expected}`, async () => {
     const dir = tmp('heavy-mem8-');
     const ctl = tmp('heavy-mem8-ctl-');
-    const forMemory = /^memória/.test(row['espera por']);
-    const minutes = Number(/^(\d+) min/.exec(row['esperando há'])[1]);
-    const graceM = /graça (\d+)/.exec(row['esperando há']);
-    const nRunning = Number(row['normais rodando de outra worktree']);
+    const forMemory = /^memory/.test(row['waits for']);
+    const minutes = Number(/^(\d+) min/.exec(row['waiting for'])[1]);
+    const graceM = /grace (\d+)/.exec(row['waiting for']);
+    const nRunning = Number(row['normal ones running from another worktree']);
     const cfg = { slots: forMemory ? nRunning + 1 : nRunning, memHigh: '8G', memMax: '9G' };
     if (graceM) cfg.preemptGraceMinutes = Number(graceM[1]);
     writeConfig(dir, cfg);
@@ -292,13 +292,13 @@ for (const row of specRows('heavy-step-oom-auto-resume', 'AC-8')) {
       q.entries.find((e) => e.id === mine.id).enqueuedAt = new Date(Date.now() - minutes * 60_000).toISOString();
     });
 
-    if (/preemptBy/.test(row['esperado'])) {
+    if (/preemptBy/.test(row.expected)) {
       await until(() => entriesOf(dir).find((e) => e.id === newest.id)?.preemptBy?.id === mine.id, { timeout: 8000, what: 'preemptBy on the newest normal' });
       const others = entriesOf(dir).filter((e) => e.id !== newest.id && e.id !== mine.id);
       assert.ok(others.every((e) => !e.preemptBy), 'only the newest is asked');
       assert.equal(entriesOf(dir).find((e) => e.id === mine.id).state, 'waiting');
     } else {
-      assert.match(row['esperado'], /^nada/);
+      assert.match(row.expected, /^nothing/);
       if (forMemory) await until(() => /waiting for memory/.test(o.stderr()), { owners: [o], what: 'H waits only for memory' });
       const hit = await observe(() => entriesOf(dir).find((e) => e.preemptBy || e.preemptRequestedAt) ?? null);
       assert.equal(hit, null, `no preemption request: ${JSON.stringify(hit)}`);

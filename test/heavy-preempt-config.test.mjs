@@ -58,24 +58,24 @@ function envOf(cell) {
   return { [m[1]]: m[2] };
 }
 
-// "ausente" → no file; "`<text>`" → the file with that exact text.
+// "absent" → no file; "`<text>`" → the file with that exact text.
 function queueDirWith(cell) {
   const dir = tmp('heavy-pre-cfg-');
-  if (!/^ausente$/.test(cell.trim())) writeConfig(dir, unticked(cell));
+  if (!/^absent$/.test(cell.trim())) writeConfig(dir, unticked(cell));
   return dir;
 }
 
-const yesNo = (b) => (b ? 'sim' : 'não');
+const yesNo = (b) => (b ? 'yes' : 'no');
 
 // ---------------------------------------------------------------------- AC-5
 
 for (const row of specRows('heavy-queue-hotfix-priority-preempt', 'AC-5')) {
-  test(`AC-5.${row.ex}: config.json ${row['`config.json`']}, env ${row.ambiente} → preemptGraceMinutes ${row['esperado: valor']} from ${row['esperado: origem']}, invalid cites it: ${row['esperado: `invalid` cita `preemptGraceMinutes`']}`, () => {
+  test(`AC-5.${row.ex}: config.json ${row['`config.json`']}, env ${row.environment} → preemptGraceMinutes ${row['expected: value']} from ${row['expected: source']}, invalid cites it: ${row['expected: `invalid` names `preemptGraceMinutes`']}`, () => {
     const dir = queueDirWith(row['`config.json`']);
-    const c = graceConfig(dir, envOf(row.ambiente));
-    assert.equal(c.value, Number(row['esperado: valor']), 'value');
-    assert.equal(c.origin, unticked(row['esperado: origem']), 'origin');
-    assert.equal(yesNo(c.invalidText.includes(KEY)), row['esperado: `invalid` cita `preemptGraceMinutes`'], `invalid: ${c.invalidText}`);
+    const c = graceConfig(dir, envOf(row.environment));
+    assert.equal(c.value, Number(row['expected: value']), 'value');
+    assert.equal(c.origin, unticked(row['expected: source']), 'origin');
+    assert.equal(yesNo(c.invalidText.includes(KEY)), row['expected: `invalid` names `preemptGraceMinutes`'], `invalid: ${c.invalidText}`);
   });
 }
 
@@ -92,7 +92,7 @@ function answer(dir, questionText, label) {
     hook_event_name: 'PostToolUse',
     cwd: root,
     tool_name: 'AskUserQuestion',
-    tool_input: { questions: [{ question: questionText, header: 'Fila pesada', multiSelect: false, options: [{ label: 'Definir' }, { label: 'Manter' }] }] },
+    tool_input: { questions: [{ question: questionText, header: 'Heavy queue', multiSelect: false, options: [{ label: 'Set' }, { label: 'Keep' }] }] },
     tool_response: { answers: { [questionText]: label } },
   };
   const r = spawnSync(process.execPath, [join(root, '.claude', 'hooks', 'answer-gate.mjs')], {
@@ -110,22 +110,22 @@ const rawConfig = (dir) => (existsSync(join(dir, 'config.json')) ? readFileSync(
 const AC6 = specRows('heavy-queue-hotfix-priority-preempt', 'AC-6');
 
 for (const row of AC6) {
-  test(`AC-6.${row.ex}: ${row['comando ou resposta']} with config.json ${row['`config.json` antes']} → ${row['esperado: saída']}, exit ${row['esperado: exit']}, config.json ${row['esperado: `config.json` depois']}`, () => {
-    const dir = queueDirWith(row['`config.json` antes']);
-    const what = row['comando ou resposta'];
+  test(`AC-6.${row.ex}: ${row['command or answer']} with config.json ${row['`config.json` before']} → ${row['expected: output']}, exit ${row['expected: exit']}, config.json ${row['expected: `config.json` after']}`, () => {
+    const dir = queueDirWith(row['`config.json` before']);
+    const what = row['command or answer'];
     const command = /^`heavy-slot\.mjs (config-question \S+ \S+)`$/.exec(what.trim());
     let r;
     if (command) {
       r = runCli(command[1].split(' '), { env: { HEAVY_SLOT_DIR: dir } });
     } else {
-      const ans = /^resposta `(Definir|Manter)` à pergunta da linha (\w)$/.exec(what.trim());
+      const ans = /^answer `(Set|Keep)` to the question of row (\w)$/.exec(what.trim());
       if (!ans) throw new Error(`AC-6.${row.ex}: no setup for "${what}"`);
       const asked = AC6.find((x) => x.ex === ans[2]);
       assert.ok(asked, `AC-6: row ${ans[2]} exists`);
-      r = answer(dir, unticked(asked['esperado: saída']), ans[1]);
+      r = answer(dir, unticked(asked['expected: output']), ans[1]);
     }
-    assert.equal(r.status, Number(row['esperado: exit']), `exit: ${r.stdout}${r.stderr}`);
-    const said = row['esperado: saída'];
+    assert.equal(r.status, Number(row['expected: exit']), `exit: ${r.stdout}${r.stderr}`);
+    const said = row['expected: output'];
     if (/^—$/.test(said.trim())) {
       assert.equal(r.stdout.trim(), '', 'nothing is printed');
     } else if (r.status === 0) {
@@ -135,13 +135,13 @@ for (const row of AC6) {
       } catch {
         /* asserted below */
       }
-      assert.deepEqual(out, { question: unticked(said), approve: 'Definir', reject: 'Manter' }, `the question: ${r.stdout}`);
+      assert.deepEqual(out, { question: unticked(said), approve: 'Set', reject: 'Keep' }, `the question: ${r.stdout}`);
     } else {
       assert.equal(r.stdout.trim(), '', 'a refusal prints no question');
       assert.ok(r.stderr.split('\n').some((l) => l.trim() === unticked(said)), `stderr says "${unticked(said)}": ${r.stderr}`);
     }
-    const after = row['esperado: `config.json` depois'];
-    if (/^ausente$/.test(after.trim())) assert.equal(rawConfig(dir), null, 'no config.json');
+    const after = row['expected: `config.json` after'];
+    if (/^absent$/.test(after.trim())) assert.equal(rawConfig(dir), null, 'no config.json');
     else {
       let parsed = null;
       try {

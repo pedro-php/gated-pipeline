@@ -107,17 +107,17 @@ process.hrtime = hr;
 // ---------------------------------------------------------------------- AC-4
 
 for (const row of specRows('heavy-step-oom-auto-resume', 'AC-4')) {
-  test(`${SLUG} AC-4.${row.ex}: ${row['estado deixado nesta worktree']} / outra: ${row['outra worktree']} → ${row['esperado: exit']}`, async () => {
-    const state = row['estado deixado nesta worktree'].trim();
-    const other = row['outra worktree'].trim();
-    const wantExit = Number(/^\d+/.exec(row['esperado: exit'].trim())[0]);
+  test(`${SLUG} AC-4.${row.ex}: ${row['state left in this worktree']} / other: ${row['other worktree']} → ${row['expected: exit']}`, async () => {
+    const state = row['state left in this worktree'].trim();
+    const other = row['other worktree'].trim();
+    const wantExit = Number(/^\d+/.exec(row['expected: exit'].trim())[0]);
     const w = world();
     const check = {}; // what to assert after the call
-    const afterCell = row['esperado: depois'].trim();
+    const afterCell = row['expected: after'].trim();
 
-    if (state === 'nada') {
+    if (state === 'nothing') {
       check.porcelain = git(w.root, ['status', '--porcelain']);
-    } else if (/^`gate-backup\.json` \+ 2 arquivos com sobra do Stryker$/.test(state)) {
+    } else if (/^`gate-backup\.json` \+ 2 files with Stryker leftovers$/.test(state)) {
       put(w.root, 'server/src/b.ts', 'export const b = 1;\n');
       commit(w.root, 'b');
       put(w.root, 'server/src/a.ts', T_MUT);
@@ -125,39 +125,39 @@ for (const row of specRows('heavy-step-oom-auto-resume', 'AC-4')) {
       put(w.root, BACKUP, JSON.stringify({ 'src/a.ts': T, 'src/b.ts': 'export const b = 1;\n' }));
       check.files = { 'server/src/a.ts': T, 'server/src/b.ts': 'export const b = 1;\n' };
       check.noBackup = true;
-    } else if (/^marca `gate-run\.json` de pid morto$/.test(state)) {
+    } else if (/^`gate-run\.json` marker of a dead pid$/.test(state)) {
       put(w.root, MARK, JSON.stringify({ pid: deadPid(), pidStart: 1 }));
       check.noMark = true;
-    } else if (/^entrada viva desta worktree na fila/.test(state)) {
+    } else if (/^live entry of this worktree in the queue/.test(state)) {
       const h = heldEntry({ worktree: w.root, state: 'running' });
       writeQueue(w.dir, [h.e]);
       check.orphan = h;
-    } else if (/^arquivo `server\/src\/a\.ts` alterado com `stryMutAct_`, sem backup$/.test(state)) {
+    } else if (/^file `server\/src\/a\.ts` changed with `stryMutAct_`, no backup$/.test(state)) {
       put(w.root, 'server/src/a.ts', T_MUT);
       check.stderr = [/instrumented source without backup/, /server\/src\/a\.ts/];
-    } else if (/^`gate-backup\.json` ilegível, árvore limpa$/.test(state)) {
+    } else if (/^`gate-backup\.json` unreadable, clean tree$/.test(state)) {
       put(w.root, BACKUP, '{not json');
       check.noBackup = true;
-    } else if (/^backup lista arquivo editado depois/.test(state)) {
+    } else if (/^backup lists a file edited afterwards/.test(state)) {
       put(w.root, 'server/src/a.ts', T2);
       put(w.root, BACKUP, JSON.stringify({ 'src/a.ts': T }));
       check.files = { 'server/src/a.ts': T2 };
-    } else if (/^marca `gate-run\.json` de pid vivo fora da fila$/.test(state)) {
+    } else if (/^`gate-run\.json` marker of a live pid outside the queue$/.test(state)) {
       const s = sleeper();
       put(w.root, MARK, JSON.stringify({ pid: s.pid, pidStart: s.start }));
       check.markKept = true;
       check.stderr = [/a gate-mutate run is live/];
-    } else if (/^`stryMutAct_` só em `\.claude\/hooks\/gate-mutate\.test\.mjs`$/.test(state)) {
+    } else if (/^`stryMutAct_` only in `\.claude\/hooks\/gate-mutate\.test\.mjs`$/.test(state)) {
       put(w.root, '.claude/hooks/gate-mutate.test.mjs', '// plain\n');
       commit(w.root, 't');
       put(w.root, '.claude/hooks/gate-mutate.test.mjs', '// stryMutAct_ fixture\n');
-    } else if (/^12 arquivos alterados com `stryMutAct_`$/.test(state)) {
+    } else if (/^12 files changed with `stryMutAct_`$/.test(state)) {
       for (let i = 0; i < 12; i++) put(w.root, `server/src/f${i}.ts`, `export const f${i} = ${i};\n`);
       commit(w.root, 'f');
       for (let i = 0; i < 12; i++) put(w.root, `server/src/f${i}.ts`, `export const f${i} = stryMutAct_1(${i});\n`);
       check.listed = 10;
       check.stderr = [/instrumented source without backup/, /\(\+2 more\)/];
-    } else if (/^outro `wait-mem` vivo desta worktree$/.test(state)) {
+    } else if (/^another live `wait-mem` of this worktree$/.test(state)) {
       const low = join(tmp('heavy-mw-low-'), 'meminfo');
       meminfo(low, 1);
       const first = spawn(process.execPath, [cliOf(w.root), 'wait-mem', ...MECH], { cwd: w.root, env: envOf(w, { HEAVY_MEMINFO: low }), stdio: ['ignore', 'pipe', 'pipe'] });
@@ -173,7 +173,7 @@ for (const row of specRows('heavy-step-oom-auto-resume', 'AC-4')) {
     } else throw new Error(`AC-4.${row.ex}: no setup for "${state}"`);
 
     let otherW = null;
-    if (/^entrada viva e backup na outra$/.test(other)) {
+    if (/^live entry and backup in the other one$/.test(other)) {
       const dirOther = join(w.parent, 'other');
       git(w.root, ['worktree', 'add', '-q', '-b', 'other-branch', dirOther]);
       put(dirOther, 'server/src/a.ts', T_MUT);
@@ -216,34 +216,34 @@ for (const row of specRows('heavy-step-oom-auto-resume', 'AC-4')) {
 // "mechanic/validation/1" | "run/tests/null" → { step, stage, round }
 function registered(cell) {
   const t = cell.trim().replace(/`/g, '');
-  if (t === 'nada' || t === 'arquivo corrompido') return null;
-  const m = /^(\w+)\/(\w+)\/(\w+)( de outro item)?$/.exec(t);
+  if (t === 'nothing' || t === 'corrupted file') return null;
+  const m = /^(\w+)\/(\w+)\/(\w+)( of another item)?$/.exec(t);
   assert.ok(m, `no registration in "${cell}"`);
   return { step: m[1], stage: m[2], round: m[3] === 'null' ? null : Number(m[3]), foreign: Boolean(m[4]) };
 }
 
 function itemOf(cell) {
   const t = cell.trim();
-  if (/^sem `current\.json`$/.test(t)) return { stage: null };
-  const m = /^(\w+), (?:round (\d+)|sem `gate`)$/.exec(t);
+  if (/^no `current\.json`$/.test(t)) return { stage: null };
+  const m = /^(\w+), (?:round (\d+)|no `gate`)$/.exec(t);
   assert.ok(m, `no item state in "${cell}"`);
   return { stage: m[1], round: m[2] ? Number(m[2]) : null };
 }
 
 function argsOf(cell) {
   const t = cell.trim();
-  if (/^sem argumento$/.test(t)) return [];
+  if (/^no argument$/.test(t)) return [];
   const tk = ticks(t);
   assert.ok(tk.length >= 1, `no call in "${cell}"`);
   return tk[0].split(' ');
 }
 
 for (const row of specRows('heavy-step-oom-auto-resume', 'AC-5')) {
-  test(`${SLUG} AC-5.${row.ex}: já registrado ${row['já registrado']}, ${row.chamada}, ${row['estado do item']} → ${row['esperado: exit']}`, () => {
+  test(`${SLUG} AC-5.${row.ex}: already recorded ${row['already recorded']}, ${row.call}, ${row['item state']} → ${row['expected: exit']}`, () => {
     const w = world();
-    const wantExit = Number(/^\d+/.exec(row['esperado: exit'].trim())[0]);
-    const prior = registered(row['já registrado']);
-    const item = itemOf(row['estado do item']);
+    const wantExit = Number(/^\d+/.exec(row['expected: exit'].trim())[0]);
+    const prior = registered(row['already recorded']);
+    const item = itemOf(row['item state']);
     const low = join(tmp('heavy-mw-low-'), 'meminfo');
     meminfo(low, 1);
 
@@ -252,7 +252,7 @@ for (const row of specRows('heavy-step-oom-auto-resume', 'AC-5')) {
       const reg = waitMem(w, ['--step', prior.step]);
       assert.equal(reg.status, 0, `fixture: the first call registers: ${reg.stderr}`);
       assert.ok(existsSync(join(w.root, RESUMES)), 'fixture: the registration is on disk');
-    } else if (/corrompido/.test(row['já registrado'])) {
+    } else if (/corrupted/.test(row['already recorded'])) {
       put(w.root, RESUMES, '{not json ][');
     }
     setItem(w, item);
@@ -268,10 +268,10 @@ for (const row of specRows('heavy-step-oom-auto-resume', 'AC-5')) {
       writeFileSync(preload, JUMP_CLOCK);
       env.NODE_OPTIONS = `--import ${preload}`;
     }
-    const r = waitMem(w, argsOf(row.chamada), { env, timeout: 15000 });
+    const r = waitMem(w, argsOf(row.call), { env, timeout: 15000 });
     assert.equal(r.status, wantExit, `exit: ${r.stderr}`);
 
-    if (wantExit === 2 && /sem `current\.json`/.test(row['estado do item'])) assert.match(r.stderr, /no active pipeline item/);
+    if (wantExit === 2 && /no `current\.json`/.test(row['item state'])) assert.match(r.stderr, /no active pipeline item/);
     else if (wantExit === 2) assert.match(r.stderr, /usage|heavy-slot\.mjs/i);
     if (wantExit === 3) assert.match(r.stderr, /did not come back in 1h/);
     if (wantExit === 4) {
@@ -283,9 +283,9 @@ for (const row of specRows('heavy-step-oom-auto-resume', 'AC-5')) {
       assert.ok(file !== null, 'the registration file exists');
       assert.doesNotThrow(() => JSON.parse(file), 'the file is valid JSON');
       if (!prior) {
-        const again = waitMem(w, argsOf(row.chamada));
+        const again = waitMem(w, argsOf(row.call));
         assert.equal(again.status, 4, 'the same step in the same state is now refused');
-        assert.match(file, new RegExp(argsOf(row.chamada)[1]));
+        assert.match(file, new RegExp(argsOf(row.call)[1]));
         assert.match(file, new RegExp(item.stage));
       }
     }
@@ -305,12 +305,12 @@ for (const row of specRows('heavy-step-oom-auto-resume', 'AC-5')) {
 const resumesText = (cell) => JSON.stringify({ records: Array.from({ length: Number(/\d+/.exec(cell)[0]) }, (_, i) => ({ n: i })) });
 
 for (const row of specRows('heavy-step-oom-auto-resume', 'AC-13')) {
-  test(`${SLUG} AC-13.${row.ex}: ${row.comando}, antes ${row['arquivo antes']}, outra ${row['outra worktree']}`, () => {
+  test(`${SLUG} AC-13.${row.ex}: ${row.command}, before ${row['file before']}, other ${row['other worktree']}`, () => {
     const parent = tmp('heavy-mw13-');
     const dir = tmp('heavy-mw13-q-');
     const root = makeRepoAt(parent, 'wt', {});
     const extra = { HEAVY_SLOT_DIR: dir };
-    const cmd = ticks(row.comando)[0];
+    const cmd = ticks(row.command)[0];
     let args;
     if (/^wf\.mjs bail /.test(cmd)) {
       toImplementation(root, extra);
@@ -320,21 +320,21 @@ for (const row of specRows('heavy-step-oom-auto-resume', 'AC-13')) {
       args = ['start', m[1], m[2], 'auto'];
     } else throw new Error(`AC-13.${row.ex}: no setup for ${cmd}`);
 
-    const before = row['arquivo antes'].trim();
-    if (/^com \d+ registros?$/.test(before)) put(root, RESUMES, resumesText(before));
-    else assert.equal(before, 'ausente');
+    const before = row['file before'].trim();
+    if (/^with \d+ records?$/.test(before)) put(root, RESUMES, resumesText(before));
+    else assert.equal(before, 'absent');
 
     let otherDir = null;
     let otherText = null;
-    if (/^com \d+ registro$/.test(row['outra worktree'].trim())) {
+    if (/^with \d+ record$/.test(row['other worktree'].trim())) {
       otherDir = join(parent, 'other');
       git(root, ['worktree', 'add', '-q', '-b', 'other-branch', otherDir]);
-      otherText = resumesText(row['outra worktree']);
+      otherText = resumesText(row['other worktree']);
       put(otherDir, RESUMES, otherText);
-    } else assert.equal(row['outra worktree'].trim(), '—');
+    } else assert.equal(row['other worktree'].trim(), '—');
 
     const r = wfRun(root, args, extra);
-    assert.ok(row['esperado'].trim().length > 0, 'the row states the expected outcome');
+    assert.ok(row.expected.trim().length > 0, 'the row states the expected outcome');
     assert.equal(r.status, 0, `wf ${args.join(' ')}: ${r.stderr}${r.stdout}`);
     assert.ok(!existsSync(join(root, RESUMES)), 'the own mem-resumes.json is gone (or was never there)');
     if (otherDir) assert.equal(get(otherDir, RESUMES), otherText, 'the other worktree keeps its file');
