@@ -61,7 +61,7 @@ function scenario(claudeSrc) {
   const env = {
     PATH: process.env.PATH,
     HOME: tmp('home'),
-    TZ: 'America/Sao_Paulo',
+    TZ: 'America/Argentina/Buenos_Aires',
     NIGHT_RUN_NOW: NOW.toISOString(),
     NIGHT_QUEUE_DIR: qdir,
     NIGHT_RUN_CLAUDE: join(fake, 'claude'),
@@ -75,14 +75,14 @@ const run = (sc, args) => spawnSync('node', [SCRIPT, ...args], { cwd: main, env:
 
 test('night-run AC-11: a cancel that arrives while the launch is in flight is refused', async () => {
   const sc = scenario();
-  const root = worktree('alfa');
-  writeQ(sc, [{ slug: 'alfa', root, at: new Date(NOW.getTime() - 3600e3).toISOString(), status: 'queued', nudges: 0 }]);
+  const root = worktree('alpha');
+  writeQ(sc, [{ slug: 'alpha', root, at: new Date(NOW.getTime() - 3600e3).toISOString(), status: 'queued', nudges: 0 }]);
   const child = spawn('node', [SCRIPT, 'dispatch'], { cwd: main, env: sc.env, stdio: 'ignore' });
   const closed = new Promise((res) => child.on('close', res));
   await new Promise((r) => setTimeout(r, 1000));
-  const cancel = run(sc, ['queue', 'cancel', 'alfa']);
+  const cancel = run(sc, ['queue', 'cancel', 'alpha']);
   assert.notEqual(cancel.status, 0);
-  assert.match(cancel.stderr, /já começou/);
+  assert.match(cancel.stderr, /already started/);
   await closed;
   const [e] = readQ(sc);
   assert.equal(e.status, 'running');
@@ -98,20 +98,20 @@ test('night-run AC-5: a failed launch leaves a failed row without launch fields'
   run(sc, ['dispatch']);
   const [e] = readQ(sc);
   assert.equal(e.status, 'failed');
-  assert.equal(e.reason, 'falha ao lançar');
+  assert.equal(e.reason, 'launch failed');
   assert.equal(e.launchedAt, undefined);
   assert.equal(e.bgId, undefined);
 });
 
 const PAGE = 'https://claude.ai/artifact/abc123';
-const docText = (slug) => `# ${slug}\n\n## Resumo publicado\n\n[Resumo](${PAGE})\n`;
+const docText = (slug) => `# ${slug}\n\n## Published summary\n\n[Summary](${PAGE})\n`;
 
 test('night-run AC-12: status gives the page of a /fix item with an active state', () => {
   const sc = scenario();
-  const root = worktree('gama');
+  const root = worktree('gamma');
   mkdirSync(join(root, 'docs', 'fixes'), { recursive: true });
-  writeFileSync(join(root, 'docs', 'fixes', '2026-10-28-gama.md'), docText('gama'));
-  writeQ(sc, [{ slug: 'gama', root, at: NOW.toISOString(), status: 'running', nudges: 0 }]);
+  writeFileSync(join(root, 'docs', 'fixes', '2026-10-28-gamma.md'), docText('gamma'));
+  writeQ(sc, [{ slug: 'gamma', root, at: NOW.toISOString(), status: 'running', nudges: 0 }]);
   const out = JSON.parse(run(sc, ['status']).stdout);
   assert.equal(out.entries[0].page, PAGE);
 });
@@ -130,7 +130,7 @@ test('night-run AC-5: dispatch.lock with a live pid but another start time is re
   const sc = scenario();
   writeFileSync(join(sc.qdir, 'dispatch.lock'), `${process.pid}:1`);
   const r = run(sc, ['dispatch']);
-  assert.doesNotMatch(r.stderr, /tique em andamento/);
+  assert.doesNotMatch(r.stderr, /tick in progress/);
   assert.equal(r.status, 0);
   assert.equal(existsSync(join(sc.qdir, 'dispatch.lock')), false);
 });
@@ -139,6 +139,6 @@ test('night-run AC-5: dispatch.lock with pid and its real start time stays busy'
   const sc = scenario();
   writeFileSync(join(sc.qdir, 'dispatch.lock'), `${process.pid}:${pidStartOf(process.pid)}`);
   const r = run(sc, ['dispatch']);
-  assert.match(r.stderr, /tique em andamento/);
+  assert.match(r.stderr, /tick in progress/);
   assert.equal(existsSync(join(sc.qdir, 'dispatch.lock')), true);
 });

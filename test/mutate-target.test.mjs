@@ -31,69 +31,69 @@ const body = (n) => Array.from({ length: n }, (_, i) => `export const v${i} = ${
 const DOC = 'docs/fixes/2026-01-01-x.md';
 const ITEM_DOC = `# Fix: x
 
-## Especificações
-- [x] **AC-1** — a estimativa aparece na página · **Sem tabela:** texto de página · **Falha:** some
+## Specifications
+- [x] **AC-1** — the estimate shows on the page · **No table:** page text · **Failure:** it disappears
 
-## Validação
-- Escopo: specific · **Nível do gate: reduced** — só hook
-- Resultado: PASS
+## Validation
+- Scope: specific · **Gate tier: reduced** — hook only
+- Result: PASS
 
-### Rodadas do portão
+### Gate rounds
 
-| rodada | achado | lente | categoria | teste RED | resultado |
+| round | finding | lens | category | RED test | result |
 |---|---|---|---|---|---|
 
-## Mutantes equivalentes
-- _(nenhum)_
+## Equivalent mutants
+- _(none)_
 
-## Em resumo
-A estimativa aparece na página.
+## In short
+The estimate shows on the page.
 
-## O que mudou
-- a página mostra a estimativa da amostra
+## What changed
+- the page shows the sample estimate
 
-## Achados e próximos passos
-- nenhum achado; próximo passo: publicar
+## Findings and next steps
+- no finding; next step: publish
 
-## Pré-mortem
-- amostra pequena → estimativa larga
+## Pre-mortem
+- small sample → wide estimate
 
-## Reversão
-- **Sinal:** estimativa inflada
-- **Limiar:** uma ocorrência
+## Rollback
+- **Signal:** inflated estimate
+- **Threshold:** one occurrence
 
-## Não testado
-- _(nenhum)_
+## Not tested
+- _(none)_
 
-## Decisões
-- só a amostra entra na estimativa — nenhuma
+## Decisions
+- only the sample goes into the estimate — none
 
-## Resultado e próximos passos
-- **Cobertura e2e:** NÃO ganhou — mudança de pipeline
+## Outcome and next steps
+- **E2E coverage:** NO — pipeline change
 `;
 const SAMPLE = { tree: 't1', pkg: 'server', population: 2000, sampled: 500, lines: [], mutants: 1000, killed: 880, score: 88, margin: 2 };
-const ESTIMATE = '5 mutante(s) vivo(s) na amostra fora de caminho de risco — estimativa de ~20 no total (amostra de 500 de 2000 linhas, nota 88.0% ±2.0) em server';
+const ESTIMATE = '5 live mutant(s) in the sample outside a risk path — estimate of ~20 in total (sample of 500 of 2000 lines, score 88.0% ±2.0) in server';
 
 // An item whose sampled report holds 5 survivors (lines 1–5) of plain.ts.
 function pageItem() {
   const root = mutationRepo({ [PLAIN]: 'export {};\n' });
   temps.push(root);
   mkdirSync(join(root, 'docs', 'templates'), { recursive: true });
-  copyFileSync(join(REPO, 'docs', 'templates', 'artifact-pagina.html'), join(root, 'docs', 'templates', 'artifact-pagina.html'));
+  copyFileSync(join(REPO, 'docs', 'templates', 'artifact-page.html'), join(root, 'docs', 'templates', 'artifact-page.html'));
   write(root, PLAIN, body(80));
-  write(root, 'tools/a.test.mjs', "test('AC-1: estimativa', () => {});\n");
+  write(root, 'tools/a.test.mjs', "test('AC-1: estimate', () => {});\n");
   write(root, DOC, ITEM_DOC);
   write(root, '.claude/state/current.json', JSON.stringify({ item: 'x', slug: 'x', type: 'fix', stage: 'docs', created: '2026-01-01', artifacts: { doc: DOC } }));
   const mutants = [1, 2, 3, 4, 5].map((l, i) => mutantAt(l, 'Survived', 'ArithmeticOperator', `s${i}`));
   write(root, 'server/reports/mutation/mutation.json', JSON.stringify({ files: { 'src/plain.ts': { mutants } } }));
   write(root, `server/${SAMPLE_FILE}`, JSON.stringify(SAMPLE));
   const facts = collectFacts({ cwd: root });
-  const condition = facts.decision.conditions.find((c) => c.includes('mutante(s) vivo(s)'));
+  const condition = facts.decision.conditions.find((c) => c.includes('live mutant(s)'));
   return { condition, text: visibleText(renderPage(facts)) };
 }
 
 test('AC-1.g: with the directed hunt removed, a sampled item\'s condition is the sample estimate alone and the page carries no hunt text', () => {
   const p = pageItem();
   assert.equal(p.condition, ESTIMATE);
-  assert.ok(!p.text.includes('busca dirigida'), p.text);
+  assert.ok(!p.text.includes('directed hunt'), p.text);
 });

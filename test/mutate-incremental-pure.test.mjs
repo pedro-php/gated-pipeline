@@ -12,16 +12,16 @@ const CASES = 200;
 // ---------------------------------------------------------------------- AC-1
 
 for (const row of specRows('mutate-so-o-que-mudou', 'AC-1')) {
-  test(`AC-1.${row.ex}: fullRunReason(registro, janela) → ${row['esperado']}`, async () => {
+  test(`AC-1.${row.ex}: fullRunReason(record, window) → ${row['expected']}`, async () => {
     const fullRunReason = await fn(mutateLib, 'fullRunReason');
-    const got = call('fullRunReason', fullRunReason, json(row['registro anterior']), json(row['janela atual']));
-    assert.equal(got, json(row['esperado']));
+    const got = call('fullRunReason', fullRunReason, json(row['previous record']), json(row['current window']));
+    assert.equal(got, json(row['expected']));
   });
 }
 
 // ---------------------------------------------------------------------- AC-2
 // AC-2 states what every row shares: the base tree, the default window
-// ("padrão") and the valid mark ("marca válida") the rows override.
+// ("default") and the valid mark ("valid mark") the rows override.
 const BASE = 'a'.repeat(40);
 const WINDOW = { from: 'f'.repeat(40), mutateSample: 1000 };
 const VALID_MARK = {
@@ -36,7 +36,7 @@ const VALID_MARK = {
 
 function markText(cell) {
   const text = String(cell).trim();
-  const valid = /^marca válida(?: com `([^`]+)`)?$/.exec(text);
+  const valid = /^valid mark(?: with `([^`]+)`)?$/.exec(text);
   if (valid) return JSON.stringify(valid[1] ? { ...VALID_MARK, ...JSON.parse(`{${valid[1]}}`) } : VALID_MARK);
   const raw = code(text);
   return raw === 'null' ? null : raw;
@@ -51,58 +51,58 @@ function markText(cell) {
 const INSTALLED_STRYKER = '10.1.1';
 
 function rowMark(row) {
-  const mark = markText(row['marca (texto)']);
-  if (json(row['esperado']) !== null) return mark;
+  const mark = markText(row['mark (text)']);
+  if (json(row['expected']) !== null) return mark;
   return JSON.stringify({ ...JSON.parse(mark), strykerVersion: INSTALLED_STRYKER });
 }
 
 for (const row of specRows('mutate-so-o-que-mudou', 'AC-2')) {
-  test(`AC-2.${row.ex}: packageReset → ${row['esperado']}`, async () => {
+  test(`AC-2.${row.ex}: packageReset → ${row['expected']}`, async () => {
     const packageReset = await fn(mutateLib, 'packageReset');
-    const window = row.janela.trim() === 'padrão' ? WINDOW : json(row.janela);
+    const window = row.window.trim() === 'default' ? WINDOW : json(row.window);
     const got = call('packageReset', packageReset, {
       strykerVersion: INSTALLED_STRYKER,
       mark: rowMark(row),
-      reportHash: json(row['relatório']),
+      reportHash: json(row.report),
       baseTree: BASE,
       from: window.from,
       mutateSample: window.mutateSample,
-      changed: json(row['mudanças do pacote']),
+      changed: json(row['package changes']),
     });
-    assert.equal(got, json(row['esperado']));
+    assert.equal(got, json(row['expected']));
   });
 }
 
 // ---------------------------------------------------------------------- AC-3
 
 for (const row of specRows('mutate-so-o-que-mudou', 'AC-3')) {
-  test(`AC-3.${row.ex}: mapOldLine(${code(row['cabeçalhos'])}, ${code(row.linha)}) → ${code(row['esperado'])}`, async () => {
+  test(`AC-3.${row.ex}: mapOldLine(${code(row.headers)}, ${code(row.line)}) → ${code(row['expected'])}`, async () => {
     const mapOldLine = await fn(diffLib, 'mapOldLine');
-    assert.equal(call('mapOldLine', mapOldLine, json(row['cabeçalhos']), json(row.linha)), json(row['esperado']));
+    assert.equal(call('mapOldLine', mapOldLine, json(row.headers), json(row.line)), json(row['expected']));
   });
 }
 
 // ---------------------------------------------------------------------- AC-4
 
 for (const row of specRows('mutate-so-o-que-mudou', 'AC-4')) {
-  test(`AC-4.${row.ex}: incrementalWindow → remutate ${code(row['esperado: remutar'])}, carried ${code(row['esperado: carregadas'])}`, async () => {
+  test(`AC-4.${row.ex}: incrementalWindow → remutate ${code(row['expected: remutate'])}, carried ${code(row['expected: carried'])}`, async () => {
     const incrementalWindow = await fn(mutateLib, 'incrementalWindow');
     const got = call('incrementalWindow', incrementalWindow, {
-      window: json(row.janela),
-      history: json(row['histórico']),
-      survivors: json(row.sobreviventes),
-      killed: json(row.mortos),
-      headers: json(row['cabeçalhos']),
-      risky: json(row.risco),
+      window: json(row.window),
+      history: json(row.history),
+      survivors: json(row.survivors),
+      killed: json(row.killed),
+      headers: json(row.headers),
+      risky: json(row.risk),
     });
-    assert.deepEqual(got?.remutate, json(row['esperado: remutar']), 'remutate');
-    assert.deepEqual(got?.leftOut, json(row['esperado: leftOut']), 'leftOut');
-    assert.equal(got?.carried, json(row['esperado: carregadas']), 'carried');
+    assert.deepEqual(got?.remutate, json(row['expected: remutate']), 'remutate');
+    assert.deepEqual(got?.leftOut, json(row['expected: leftOut']), 'leftOut');
+    assert.equal(got?.carried, json(row['expected: carried']), 'carried');
   });
 }
 
 // ---------------------------------------------------------------------- AC-5
-// Notação: mutants `arquivo:início-fim:Status[:mutador]`, compared as a set.
+// Notation: mutants `file:start-end:Status[:mutator]`, compared as a set.
 
 const DEFAULT_MUTATOR = 'ConditionalExpression';
 function mutant(spec) {
@@ -137,17 +137,17 @@ function notation(rep, withMutator) {
 }
 
 for (const row of specRows('mutate-so-o-que-mudou', 'AC-5')) {
-  test(`AC-5.${row.ex}: mergeCarriedReport → ${code(row['esperado'])}`, async () => {
+  test(`AC-5.${row.ex}: mergeCarriedReport → ${code(row['expected'])}`, async () => {
     const mergeCarriedReport = await fn(mutateLib, 'mergeCarriedReport');
-    const prev = json(row['relatório anterior']);
-    const cur = json(row['relatório novo']);
-    const want = json(row['esperado']);
+    const prev = json(row['previous report']);
+    const cur = json(row['new report']);
+    const want = json(row['expected']);
     const withMutator = [...(prev ?? []), ...cur, ...want].some((s) => s.split(':').length > 3);
     const got = call('mergeCarriedReport', mergeCarriedReport, {
       previous: report(prev),
       current: report(cur),
-      headers: json(row['cabeçalhos']),
-      window: json(row.janela),
+      headers: json(row.headers),
+      window: json(row.window),
     });
     assert.deepEqual(notation(got, withMutator), [...want].sort());
   });
@@ -156,7 +156,7 @@ for (const row of specRows('mutate-so-o-que-mudou', 'AC-5')) {
 // ---------------------------------------------------------------------- AC-6
 
 for (const row of specRows('mutate-so-o-que-mudou', 'AC-6')) {
-  test(`AC-6.${row.ex}: carriedSampling(${code(row.pkg)}, population ${code(row.population)}, leftOut ${code(row.leftOut)}) → ${code(row['esperado'])}`, async () => {
+  test(`AC-6.${row.ex}: carriedSampling(${code(row.pkg)}, population ${code(row.population)}, leftOut ${code(row.leftOut)}) → ${code(row['expected'])}`, async () => {
     const carriedSampling = await fn(mutateLib, 'carriedSampling');
     const got = call('carriedSampling', carriedSampling, {
       pkg: code(row.pkg),
@@ -166,7 +166,7 @@ for (const row of specRows('mutate-so-o-que-mudou', 'AC-6')) {
       killed: json(row.killed),
       alive: json(row.alive),
     });
-    assert.deepEqual(got, json(row['esperado']));
+    assert.deepEqual(got, json(row['expected']));
   });
 }
 
@@ -406,7 +406,7 @@ test('R-10: packageReset never throws, and a malformed mark resets the package (
 test('R-10: mapOldLine never throws; malformed headers or line give null', async () => {
   const mapOldLine = await fn(diffLib, 'mapOldLine');
   const rnd = mulberry32(12);
-  const BAD_HEADERS = [null, undefined, 'x', 5, {}, ['lixo'], [null], [5], ['@@ -a +b @@'], ['@@ -1.5 +2 @@'], ['@@ -2 +2 @@', '@@ -1 +1 @@']];
+  const BAD_HEADERS = [null, undefined, 'x', 5, {}, ['junk'], [null], [5], ['@@ -a +b @@'], ['@@ -1.5 +2 @@'], ['@@ -2 +2 @@', '@@ -1 +1 @@']];
   for (let i = 0; i < CASES; i++) {
     const headers = pick(rnd, BAD_HEADERS);
     const line = pick(rnd, [null, undefined, 0, -3, 1.5, '3', Number.NaN, 5]);

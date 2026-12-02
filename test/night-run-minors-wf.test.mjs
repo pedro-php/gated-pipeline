@@ -39,21 +39,21 @@ const CHILD = `
   const local = (t) => { const [d, h] = t.split(' '); const [y, mo, da] = d.split('-').map(Number); const [hh, mm] = h.split(':').map(Number); return new Date(y, mo - 1, da, hh, mm, 0, 0); };
   const out = { offset: local(expText.match(/\\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2}/)?.[0] ?? nowText).getTimezoneOffset() };
   try { out.iso = parseAt(atText, local(nowText)).toISOString(); } catch (e) { out.err = e.message; }
-  if (!/^recusa/.test(expText)) out.want = local(expText.match(/\\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2}/)[0]).toISOString();
+  if (!/^refusal/.test(expText)) out.want = local(expText.match(/\\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2}/)[0]).toISOString();
   process.stdout.write(JSON.stringify(out));
 `;
 
 for (const row of specRows('night-run-minors-e2e-teardown', 'AC-3')) {
-  test(`${SLUG} AC-3.${row.ex}: ${clean(row['fuso (`TZ`)'])} now ${row['agora (local)']} --at ${clean(row['`--at`'])}`, () => {
-    const exp = row['esperado'];
+  test(`${SLUG} AC-3.${row.ex}: ${clean(row['time zone (`TZ`)'])} now ${row['now (local)']} --at ${clean(row['`--at`'])}`, () => {
+    const exp = row.expected;
     const r = spawnSync(
       'node',
-      ['--input-type=module', '-e', CHILD, row['agora (local)'], clean(row['`--at`']), exp],
-      { env: { PATH: process.env.PATH, TZ: clean(row['fuso (`TZ`)']) }, encoding: 'utf8' },
+      ['--input-type=module', '-e', CHILD, row['now (local)'], clean(row['`--at`']), exp],
+      { env: { PATH: process.env.PATH, TZ: clean(row['time zone (`TZ`)']) }, encoding: 'utf8' },
     );
     assert.equal(r.status, 0, r.stderr);
     const out = JSON.parse(r.stdout);
-    if (/^recusa/.test(exp)) {
+    if (/^refusal/.test(exp)) {
       assert.equal(out.err, exp.match(/`([^`]+)`/)[1], `refused, got ${JSON.stringify(out)}`);
       return;
     }
@@ -82,7 +82,7 @@ for (const nowIso of ['2026-03-08T09:00:00Z', '2026-03-08T08:00:00Z']) {
 // ---------------------------------------------------------------------- AC-4
 
 function env(extra = {}) {
-  return { TZ: 'America/Sao_Paulo', NIGHT_RUN_NOW: NOW, NIGHT_QUEUE_DIR: join(tmp('q'), 'night'), ...extra };
+  return { TZ: 'America/Argentina/Buenos_Aires', NIGHT_RUN_NOW: NOW, NIGHT_QUEUE_DIR: join(tmp('q'), 'night'), ...extra };
 }
 const qfile = (e) => join(e.NIGHT_QUEUE_DIR, 'queue.json');
 function writeQ(e, entries) {
@@ -94,13 +94,13 @@ const patchState = (root, over) => writeFileSync(join(root, STATE), JSON.stringi
 function item({ approved = true } = {}) {
   const root = makeRepo();
   temps.push(root);
-  const s = wf(root, ['start', 'alfa', 'feature']);
+  const s = wf(root, ['start', 'alpha', 'feature']);
   assert.equal(s.status, 0, `fixture: start: ${s.stderr}`);
   write(root, s.json.artifacts.doc, featureDoc());
   if (approved) assert.ok(approveSpec(root).approved, 'fixture: spec approved');
   return root;
 }
-const qentry = (root, status, at) => ({ slug: 'alfa', root: realpathSync(root), at, status, nudges: 0 });
+const qentry = (root, status, at) => ({ slug: 'alpha', root: realpathSync(root), at, status, nudges: 0 });
 const OLD = '2026-10-29T02:30:00.000Z';
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -152,19 +152,19 @@ for (const prior of [false, true]) {
     writeFileSync(qfile(e), '{not json');
     const r = deferWith(root, e);
     assert.equal(r.status, 1, said(r));
-    assert.ok(said(r).includes('fila ilegível'), said(r));
+    assert.ok(said(r).includes('unreadable queue'), said(r));
     if (prior) assert.deepEqual(state(root).deferred, { at: OLD });
     else assert.equal('deferred' in state(root), false);
   });
 
-  test(`${SLUG} AC-4: running entry refuses with 'o run noturno já começou', deferred reverted (${what})`, () => {
+  test(`${SLUG} AC-4: running entry refuses with 'the night run has already started', deferred reverted (${what})`, () => {
     const e = env();
     const root = item();
     if (prior) patchState(root, { deferred: { at: OLD } });
     writeQ(e, [qentry(root, 'running', OLD)]);
     const r = deferWith(root, e);
     assert.equal(r.status, 1, said(r));
-    assert.ok(said(r).includes('o run noturno já começou'), said(r));
+    assert.ok(said(r).includes('the night run has already started'), said(r));
     if (prior) assert.deepEqual(state(root).deferred, { at: OLD });
     else assert.equal('deferred' in state(root), false);
   });
@@ -173,22 +173,22 @@ for (const prior of [false, true]) {
 // ---------------------------------------------------------------------- AC-6
 
 for (const row of specRows('night-run-minors-e2e-teardown', 'AC-6')) {
-  test(`${SLUG} AC-6.${row.ex}: approved ${row['spec aprovada']}, deferred ${row['`deferred` no estado']}, entry ${clean(row['entrada desta árvore'])}`, () => {
+  test(`${SLUG} AC-6.${row.ex}: approved ${row['spec approved']}, deferred ${row['`deferred` in the state']}, entry ${clean(row['entry of this tree'])}`, () => {
     const e = env();
-    const root = item({ approved: row['spec aprovada'] === 'sim' });
-    const cell = row['entrada desta árvore'];
-    const entryAt = /passado/.test(cell) ? '2026-10-27T23:00:00.000Z' : '2026-10-28T23:00:00.000Z';
-    if (row['`deferred` no estado'] === 'sim') patchState(root, { deferred: { at: entryAt } });
+    const root = item({ approved: row['spec approved'] === 'yes' });
+    const cell = row['entry of this tree'];
+    const entryAt = /already past/.test(cell) ? '2026-10-27T23:00:00.000Z' : '2026-10-28T23:00:00.000Z';
+    if (row['`deferred` in the state'] === 'yes') patchState(root, { deferred: { at: entryAt } });
     const st = /`(queued|running|failed|done)`/.exec(cell)?.[1];
     if (st) writeQ(e, [qentry(root, st, entryAt)]);
-    else if (/ilegível/.test(cell)) {
+    else if (/unreadable/.test(cell)) {
       mkdirSync(e.NIGHT_QUEUE_DIR, { recursive: true });
       writeFileSync(qfile(e), '{not json');
     }
     const r = wf(root, ['resume'], e);
     assert.equal(r.status, 0, said(r));
-    assert.equal(r.json.action, clean(row[keyOf(row, 'esperado: `action`')]));
-    const atCell = row[keyOf(row, 'esperado: `at`')];
+    assert.equal(r.json.action, clean(row[keyOf(row, 'expected: `action`')]));
+    const atCell = row[keyOf(row, 'expected: `at`')];
     if (/null/.test(atCell)) assert.equal(r.json.at, null);
     else if (/^ISO/.test(atCell)) assert.equal(r.json.at, entryAt);
   });
@@ -275,7 +275,7 @@ test(`${SLUG} AC-4: a refused defer does not write its stale state over the nigh
     s.nightMark = 'written-by-night';
   });
   assert.equal(r.code, 1, r.out);
-  assert.ok(r.out.includes('o run noturno já começou'), r.out);
+  assert.ok(r.out.includes('the night run has already started'), r.out);
   const after_ = state(root);
   assert.equal(after_.stage, 'tests', 'night session stage survives');
   assert.equal(after_.nightMark, 'written-by-night', 'night session write survives');
@@ -291,7 +291,7 @@ test(`${SLUG} AC-4: a refused defer reverts only deferred on the current state (
     s.nightMark = 'written-by-night';
   }, OLD);
   assert.equal(r.code, 1, r.out);
-  assert.ok(r.out.includes('o run noturno já começou'), r.out);
+  assert.ok(r.out.includes('the night run has already started'), r.out);
   const after_ = state(root);
   assert.deepEqual(after_.deferred, { at: OLD }, 'deferred back to the value before the command');
   assert.equal(after_.nightMark, 'written-by-night', 'night session write survives');

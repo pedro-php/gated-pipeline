@@ -9,7 +9,7 @@
 //
 // Every child runs with HEAVY_SLOT_DIR pointing at a throwaway queue directory
 // (never this machine's config.json) and without GATE_MUTATE_SAMPLE, so
-// mutateSample is the default of the "Fixture de execução".
+// mutateSample is the default of the "Run fixture".
 import assert from 'node:assert/strict';
 import { spawn, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
@@ -32,7 +32,7 @@ delete process.env.GATE_MUTATE_SAMPLE;
 export const SLUG = 'mutate-so-o-que-mudou';
 export const REPO = join(HOOKS, '..', '..');
 
-// Vocabulário › Marca: `<pkg>/reports/mutation/gate-carry.json`.
+// Vocabulary › Mark: `<pkg>/reports/mutation/gate-carry.json`.
 export const CARRY = 'reports/mutation/gate-carry.json';
 export const REPORT_PATH = 'reports/mutation/mutation.json';
 export const SAMPLE_PATH = 'reports/mutation/gate-sample.json';
@@ -174,14 +174,14 @@ export const FAKE = [
   '',
 ].join('\n');
 
-// "Stryker devolve" cell → fake spec for one package. `Status` na N[, M e K]
-// sets lines; `Status` nas outras / em todas sets the default; "o fake sai com
-// N" sets the exit code; "—" is a fake that reports nothing.
+// "Stryker returns" cell → fake spec for one package. `Status` at N[, M and K]
+// sets lines; `Status` on the rest / on all sets the default; "the fake exits
+// with N" sets the exit code; "—" is a fake that reports nothing.
 export function fakeSpec(cell) {
   const text = String(cell).trim();
   const spec = { lines: {} };
   let understood = /^—$/.test(text);
-  const exit = /o fake sai com (\d+)/.exec(text);
+  const exit = /the fake exits with (\d+)/.exec(text);
   if (exit) {
     spec.exit = Number(exit[1]);
     understood = true;
@@ -190,13 +190,13 @@ export function fakeSpec(cell) {
   for (let i = 1; i < parts.length; i += 2) {
     const status = parts[i];
     const rest = parts[i + 1] ?? '';
-    if (/^\s*(nas outras|em todas)/.test(rest)) {
+    if (/^\s*(on the rest|on all)/.test(rest)) {
       spec.default = status;
       understood = true;
       continue;
     }
-    // Every number up to the next status belongs to this one: "na 40, 41 e 42".
-    if (/^\s*na \d/.test(rest)) {
+    // Every number up to the next status belongs to this one: "at 40, 41 and 42".
+    if (/^\s*at \d/.test(rest)) {
       for (const n of rest.match(/\d+/g)) spec.lines[n] = status;
       understood = true;
     }
@@ -213,7 +213,7 @@ export const cleanup = () => {
 };
 
 const GUARD = "it('guard', () => {});\n";
-// 100 lines of plain code, without a risk axis (Fixture de execução).
+// 100 lines of plain code, without a risk axis (Run fixture).
 export const body = (n, tail = '') => Array.from({ length: n }, (_, i) => `export const v${i + 1} = ${i + 1};${tail}`).join('\n') + '\n';
 const RISK_TAIL = ' // contaId';
 
@@ -286,7 +286,7 @@ export function ok(r, what) {
 export const clearCalls = (root) => rmSync(join(root, 'fake.log'), { force: true });
 export const mutateArg = (c) => c.args[c.args.indexOf('--mutate') + 1];
 
-// The item of the "Fixture de execução": `development` holds the guarding test
+// The item of the "Run fixture": `development` holds the guarding test
 // `server/src/<file>.spec.ts`; the branch adds `server/src/<file>.ts` with `n`
 // new lines (uncommitted, like a fixer's tree). `a` has no risk axis; `r` is
 // content riskAxes classifies with one. `extra` files go on `development`;
@@ -333,23 +333,23 @@ export const mutantsOf = (rep) => Object.entries(rep?.files ?? {}).flatMap(([f, 
 // ----------------------------------------------------------- AC-7 scenarios
 
 export const ac7 = (ex) => {
-  const row = specRows('mutate-so-o-que-mudou', 'AC-7').find((r) => r.ex === ex);
+  const row = specRows(SLUG, 'AC-7').find((r) => r.ex === ex);
   assert.ok(row, `AC-7 has a row ${ex}`);
   return row;
 };
-// Registro (a)/(r): what row a of AC-7 leaves — its Stryker cell is the first
-// execution of the fixture. Registro (b): row b's change and Stryker after (a).
+// Record (a)/(r): what row a of AC-7 leaves — its Stryker cell is the first
+// run of the fixture. Record (b): row b's change and Stryker after (a).
 export function recordFirst(ctx, spec, env = {}) {
   const r = record(ctx, spec, { env });
   ctx.trees.a = premutate(ctx.root).tree;
   return r;
 }
 function recordKind(ctx, kind) {
-  recordFirst(ctx, fakeSpec(ac7('a')['Stryker devolve']));
+  recordFirst(ctx, fakeSpec(ac7('a')['Stryker returns']));
   if (kind === 'b') {
     const b = ac7('b');
-    applyChange(ctx, b['mudança desde o registro']);
-    record(ctx, fakeSpec(b['Stryker devolve']));
+    applyChange(ctx, b['change since the record']);
+    record(ctx, fakeSpec(b['Stryker returns']));
     ctx.trees.b = premutate(ctx.root).tree;
   }
 }
@@ -378,109 +378,109 @@ function openRound(ctx) {
   return r;
 }
 
-// "registro anterior" cell: the record and what is done to it.
+// "previous record" cell: the record and what is done to it.
 export function applyRecord(ctx, cell) {
   const text = String(cell);
   let n = 0;
-  if (/^nenhum\b/.test(text)) n++;
-  const kind = /registro \(([abr])\)/.exec(text)?.[1];
+  if (/^none\b/.test(text)) n++;
+  const kind = /record \(([abr])\)/.exec(text)?.[1];
   if (kind) {
     recordKind(ctx, kind === 'r' ? 'a' : kind);
     n++;
   }
-  const custom = /registro de uma 1ª execução(?: com `GATE_MUTATE_SAMPLE=(\d+)` \((\d+) linhas sorteadas\),)? (?:em que o )?fake (?:devolveu )?(.+)$/.exec(text);
+  const custom = /record of a 1st run(?: with `GATE_MUTATE_SAMPLE=(\d+)` \((\d+) lines drawn\),)? (?:in which the )?fake (?:returned )?(.+)$/.exec(text);
   if (custom) {
     const env = custom[1] ? { GATE_MUTATE_SAMPLE: custom[1] } : {};
     const r = recordFirst(ctx, fakeSpec(custom[3]), env);
-    if (custom[2]) assert.equal(linesOf(r.json?.packages?.server).length, Number(custom[2]), 'fixture: lines drawn in the first execution');
+    if (custom[2]) assert.equal(linesOf(r.json?.packages?.server).length, Number(custom[2]), 'fixture: lines drawn in the first run');
     n++;
   }
-  const exit = /com `exit` trocado para (\d+)/.exec(text);
+  const exit = /with `exit` changed to (\d+)/.exec(text);
   if (exit) {
     patchState(ctx.root, (s) => (s.gate.premutate.exit = Number(exit[1])));
     n++;
   }
-  const round = /com `round` trocado para (\d+)/.exec(text);
+  const round = /with `round` changed to (\d+)/.exec(text);
   if (round) {
     patchState(ctx.root, (s) => (s.gate.premutate.round = Number(round[1])));
     n++;
   }
-  const tree = /com `tree` = `([^`]+)`/.exec(text);
+  const tree = /with `tree` = `([^`]+)`/.exec(text);
   if (tree) {
     patchState(ctx.root, (s) => (s.gate.premutate.tree = tree[1]));
     n++;
   }
-  if (/`server\/reports\/mutation\/` apagada/.test(text)) {
+  if (/`server\/reports\/mutation\/` deleted/.test(text)) {
     rmSync(join(ctx.root, 'server', 'reports', 'mutation'), { recursive: true, force: true });
     n++;
   }
-  const open = /item com a rodada (\d+) aberta sobre a árvore de \(a\)/.exec(text);
+  const open = /item with round (\d+) open on the tree of \(a\)/.exec(text);
   if (open) {
     assert.equal(Number(open[1]), 1, 'fixture opens round 1');
     openRound(ctx);
     n++;
   }
-  if (/item ainda na rodada 0/.test(text)) {
+  if (/item still in round 0/.test(text)) {
     assert.ok(!state(ctx.root)?.gate?.round, 'fixture: the item is still at round 0');
     n++;
   }
   n += applyCommon(ctx, text);
-  assert.ok(n > 0, `"registro anterior" understood: ${cell}`);
+  assert.ok(n > 0, `"previous record" understood: ${cell}`);
 }
 
 function applyCommon(ctx, text) {
   let n = 0;
-  if (/repositório sem a branch `development`/.test(text)) {
+  if (/repository without the `development` branch/.test(text)) {
     git(ctx.root, ['branch', '-m', 'development', 'old-base']);
     n++;
   }
   return n;
 }
 
-// "mudança desde o registro" cell: what changes in the tree before the run.
+// "change since the record" cell: what changes in the tree before the run.
 export function applyChange(ctx, cell) {
   const text = String(cell);
   let n = applyCommon(ctx, text);
-  if (/^nenhuma$/.test(text.trim())) n++;
-  if (/janela (com `server\/src\/\w+\.ts` linhas \d+-\d+ novas|da fixture)/.test(text)) n++;
-  for (const m of text.matchAll(/`((?:server|socket|scripts)\/[\w./-]+)` novo/g)) {
+  if (/^none$/.test(text.trim())) n++;
+  if (/window with `server\/src\/\w+\.ts` lines \d+-\d+ new|fixture window/.test(text)) n++;
+  for (const m of text.matchAll(/new `((?:server|socket|scripts)\/[\w./-]+)`/g)) {
     write(ctx.root, m[1], /\.spec\.ts$/.test(m[1]) ? "it('extra', () => {});\n" : 'export const x = 1;\n');
     n++;
   }
-  for (const m of text.matchAll(/linhas? (\d+)(?:-(\d+))? de `([\w.]+)` (reescritas?|apagadas?)/g)) {
-    rewriteLines(ctx, m[3], Number(m[1]), Number(m[2] ?? m[1]), m[4].startsWith('apagad') ? 'delete' : 'rewrite');
+  for (const m of text.matchAll(/lines? (\d+)(?:-(\d+))? of `([\w.]+)` (rewritten|deleted)/g)) {
+    rewriteLines(ctx, m[3], Number(m[1]), Number(m[2] ?? m[1]), m[4] === 'deleted' ? 'delete' : 'rewrite');
     n++;
   }
-  const doc = /só o doc do item(?:, com um bullet de `([^`]+)` em código sob `## ([^`]+)`)?/.exec(text);
+  const doc = /only the item doc(?:, with a bullet of `([^`]+)` in code under `## ([^`]+)`)?/.exec(text);
   if (doc) {
-    const add = doc[1] ? `\n## ${doc[2]}\n- \`${doc[1]}\` — equivalente: fixture de teste\n` : '\nUma linha nova de prosa.\n';
+    const add = doc[1] ? `\n## ${doc[2]}\n- \`${doc[1]}\` — equivalent: test fixture\n` : '\nA new line of prose.\n';
     write(ctx.root, ctx.doc, read(ctx.root, ctx.doc) + add);
     n++;
   }
-  if (/chamado com `--dry-run`/.test(text)) {
+  if (/called with `--dry-run`/.test(text)) {
     ctx.flags.push('--dry-run');
     n++;
   }
-  const sample = /`GATE_MUTATE_SAMPLE=(\d+)` de novo/.exec(text);
+  const sample = /`GATE_MUTATE_SAMPLE=(\d+)` again/.exec(text);
   if (sample) {
     ctx.env.GATE_MUTATE_SAMPLE = sample[1];
     n++;
   }
-  assert.ok(n > 0, `"mudança" understood: ${cell}`);
+  assert.ok(n > 0, `"change" understood: ${cell}`);
 }
 
 export const pathLines = (list) => (list ?? []).map((s) => `${s.path}:${s.line}`);
 const get = (obj, path) => path.split('.').reduce((o, k) => (o == null ? undefined : o[k]), obj);
 
-// "esperado: `--mutate`" / "esperado: Stryker" cell against the fake's calls.
+// "expected: `--mutate`" / "expected: Stryker" cell against the fake's calls.
 export function expectMutate(ctx, cell) {
   const text = String(cell).trim();
   const calls = strykerCalls(ctx.root);
-  if (/(^|Stryker )não chamado$/.test(text)) {
+  if (/(^|Stryker )not called$/.test(text)) {
     assert.deepEqual(calls.map(mutateArg), [], 'Stryker is not called');
     return;
   }
-  const some = /(\d+) linhas, todas dentro de `([^`]+)`/.exec(text);
+  const some = /(\d+) lines, all inside `([^`]+)`/.exec(text);
   if (some) {
     assert.equal(calls.length, 1, `one Stryker call: ${JSON.stringify(calls.map(mutateArg))}`);
     const got = linesOf(mutateArg(calls[0]).split(','));
@@ -493,28 +493,28 @@ export function expectMutate(ctx, cell) {
     ctx.drawn = got;
     return;
   }
-  const exact = /^(?:chamado com )?`([^`]+)`$/.exec(text);
+  const exact = /^(?:called with )?`([^`]+)`$/.exec(text);
   assert.ok(exact, `"--mutate" cell understood: ${cell}`);
   assert.deepEqual(calls.map(mutateArg), [exact[1]], 'the --mutate Stryker receives');
 }
 
-// "esperado: modo" / "esperado: resultado" cell against the output JSON.
+// "expected: mode" / "expected: result" cell against the output JSON.
 export function expectResult(ctx, cell, res) {
   const text = String(cell);
   const out = res.json;
   assert.ok(out, `the run prints JSON: ${res.stderr}${res.stdout}`);
   let n = 0;
   for (const m of text.matchAll(/`(fullRun|incremental|incremental\.reset|packages)` = `([^`]+)`/g)) {
-    const want = JSON.parse(m[2].replace('<tree de a>', ctx.trees.a ?? '<no tree a>'));
+    const want = JSON.parse(m[2].replace('<tree of a>', ctx.trees.a ?? '<no tree a>'));
     assert.deepEqual(get(out, m[1]), want, `${m[1]}: ${JSON.stringify(get(out, m[1]))}`);
     n++;
   }
-  for (const m of text.matchAll(/`incremental` com `remutated` (\d+)(?: e `carried` (\d+))?/g)) {
+  for (const m of text.matchAll(/`incremental` with `remutated` (\d+)(?: and `carried` (\d+))?/g)) {
     assert.equal(out.incremental?.remutated, Number(m[1]), `incremental.remutated: ${JSON.stringify(out.incremental)} fullRun ${JSON.stringify(out.fullRun)}`);
     if (m[2] !== undefined) assert.equal(out.incremental?.carried, Number(m[2]), `incremental.carried: ${JSON.stringify(out.incremental)}`);
     n++;
   }
-  for (const m of text.matchAll(/`(warnings|justified|unjustified)` com `([^`]+)`/g)) {
+  for (const m of text.matchAll(/`(warnings|justified|unjustified)` with `([^`]+)`/g)) {
     assert.ok(pathLines(out[m[1]]).includes(m[2]), `${m[1]} holds ${m[2]}: ${JSON.stringify(pathLines(out[m[1]]))}`);
     n++;
   }
@@ -522,19 +522,19 @@ export function expectResult(ctx, cell, res) {
     assert.deepEqual(pathLines(out[m[1]]), [], `${m[1]} is empty`);
     n++;
   }
-  for (const m of text.matchAll(/`errors` com `([^`]+)`/g)) {
+  for (const m of text.matchAll(/`errors` with `([^`]+)`/g)) {
     assert.ok(JSON.stringify(out.errors ?? []).includes(m[1]), `errors cite ${m[1]}: ${JSON.stringify(out.errors)}`);
     n++;
   }
-  if (/`note` presente/.test(text)) {
+  if (/`note` present/.test(text)) {
     assert.ok(out.note, 'the output ends in a note');
     n++;
   }
-  for (const m of text.matchAll(/sem `(fullRun|incremental)`/g)) {
+  for (const m of text.matchAll(/no `(fullRun|incremental)`/g)) {
     assert.ok(!(m[1] in out), `no ${m[1]} in the output`);
     n++;
   }
-  const left = /as (\d+) linhas reescritas não sorteadas no `leftOut` da marca/.exec(text);
+  const left = /the (\d+) rewritten lines not drawn in the mark's `leftOut`/.exec(text);
   if (left) {
     const drawn = new Set(ctx.drawn ?? []);
     const notDrawn = (ctx.rewritten ?? []).map((l) => `${ctx.rel}:${l}`).filter((l) => !drawn.has(l));
@@ -550,17 +550,17 @@ export function expectResult(ctx, cell, res) {
   }
   assert.ok(n > 0, `result cell understood: ${cell}`);
   // AC-7: an output that reaches the plan carries exactly one of the two.
-  if (/`(fullRun|incremental)(\.reset)?` (=|com)/.test(text)) {
+  if (/`(fullRun|incremental)(\.reset)?` (=|with)/.test(text)) {
     assert.ok(('fullRun' in out) !== ('incremental' in out), `exactly one of fullRun / incremental: ${Object.keys(out).join(',')}`);
   }
 }
 
 // Builds the scenario of an AC-7/AC-8 row: item, record, change.
 export function scenario(row) {
-  const prev = row['registro anterior'];
-  const ctx = newItem({ file: /registro \(r\)/.test(prev) ? 'r' : 'a' });
+  const prev = row['previous record'];
+  const ctx = newItem({ file: /record \(r\)/.test(prev) ? 'r' : 'a' });
   applyRecord(ctx, prev);
-  applyChange(ctx, row['mudança desde o registro']);
+  applyChange(ctx, row['change since the record']);
   return ctx;
 }
 

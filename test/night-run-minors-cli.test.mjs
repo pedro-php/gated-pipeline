@@ -22,7 +22,7 @@ function env() {
   return {
     PATH: process.env.PATH,
     HOME: tmp('home'),
-    TZ: 'America/Sao_Paulo',
+    TZ: 'America/Argentina/Buenos_Aires',
     NIGHT_RUN_NOW: '2026-10-28T18:00:00.000Z',
     NIGHT_QUEUE_DIR: join(tmp('q'), 'night'),
   };
@@ -38,59 +38,59 @@ function writeQ(e, entries) {
 const queueBytes = (e) => readFileSync(join(e.NIGHT_QUEUE_DIR, 'queue.json'), 'utf8');
 
 for (const row of specRows('night-run-minors-e2e-teardown', 'AC-1')) {
-  test(`AC-1.${row.ex}: status ${row['status da entrada']} root ${row['`root`']} reason ${row['`reason` gravado']}`, () => {
+  test(`AC-1.${row.ex}: status ${row['entry status']} root ${row['`root`']} reason ${row['recorded `reason`']}`, () => {
     const e = env();
     const root = join(tmp('wt'), 'wt');
-    if (clean(row['`root`']) === 'existe') mkdirSync(root);
+    if (clean(row['`root`']) === 'exists') mkdirSync(root);
     const entry = {
-      slug: 'alfa',
+      slug: 'alpha',
       root,
-      status: clean(row['status da entrada']),
+      status: clean(row['entry status']),
       nudges: 0,
       at: '2026-10-29T05:30:00.000Z',
     };
-    const stored = clean(row['`reason` gravado']);
+    const stored = clean(row['recorded `reason`']);
     if (stored !== '—') entry.reason = stored;
     writeQ(e, [entry]);
     const r = cli(['status'], e);
     assert.equal(r.code, 0, r.err);
     const line = JSON.parse(r.out).entries[0];
-    const expected = clean(row['esperado: `reason` no status']);
-    if (expected === 'ausente') assert.equal('reason' in line, false, `reason: ${line.reason}`);
+    const expected = clean(row['expected: `reason` in status']);
+    if (expected === 'absent') assert.equal('reason' in line, false, `reason: ${line.reason}`);
     else assert.equal(line.reason, expected);
   });
 }
 
-const USAGE = 'uso: queue move <slug> <n> | queue at <slug> <hora> | queue cancel <slug>';
+const USAGE = 'usage: queue move <slug> <n> | queue at <slug> <time> | queue cancel <slug>';
 for (const row of specRows('night-run-minors-e2e-teardown', 'AC-2')) {
   test(`AC-2.${row.ex}: ${row.argv}`, () => {
     const e = env();
-    writeQ(e, [{ slug: 'alfa', root: '/r/alfa', status: 'queued', nudges: 0, at: '2026-10-29T05:30:00.000Z' }]);
+    writeQ(e, [{ slug: 'alpha', root: '/r/alpha', status: 'queued', nudges: 0, at: '2026-10-29T05:30:00.000Z' }]);
     const before = queueBytes(e);
     const argv = clean(row.argv).replace(/""$/, '\u0000').split(/\s+/).map((a) => (a === '\u0000' ? '' : a));
     const r = cli(argv, e);
-    assert.equal(String(r.code), clean(row['esperado: saída']));
-    const stderrExp = clean(row['esperado: stderr']);
-    if (stderrExp === 'vazio') {
+    assert.equal(String(r.code), clean(row['expected: exit']));
+    const stderrExp = clean(row['expected: stderr']);
+    if (stderrExp === 'empty') {
       assert.equal(r.err.trim(), '');
-    } else if (/linha de uso/.test(stderrExp)) {
+    } else if (/usage line/.test(stderrExp)) {
       assert.ok(r.err.includes(USAGE), r.err);
       assert.ok(!r.err.includes('TypeError') && !/\n\s+at /.test(r.err), r.err);
     } else {
-      assert.fail(`unmapped esperado: stderr: ${stderrExp}`);
+      assert.fail(`unmapped expected: stderr: ${stderrExp}`);
     }
-    const filaExp = clean(row['esperado: fila']);
-    if (filaExp === 'igual') assert.equal(queueBytes(e), before);
-    else if (/^sem\s+alfa$/.test(filaExp)) assert.ok(!queueBytes(e).includes('alfa'), 'alfa still queued');
-    else assert.fail(`unmapped esperado: fila: ${filaExp}`);
+    const queueExp = clean(row['expected: queue']);
+    if (queueExp === 'same') assert.equal(queueBytes(e), before);
+    else if (/^without\s+alpha$/.test(queueExp)) assert.ok(!queueBytes(e).includes('alpha'), 'alpha still queued');
+    else assert.fail(`unmapped expected: queue: ${queueExp}`);
   });
 }
 
 for (const row of specRows('night-run-minors-e2e-teardown', 'AC-7')) {
-  test(`AC-7.${row.ex}: ${row['valor']} ${row['chamada']}`, () => {
-    const value = clean(row.valor);
-    const args = clean(row.chamada) === '--bg' ? ['--bg', 'x'] : [clean(row.chamada)];
+  test(`AC-7.${row.ex}: ${row.value} ${row.call}`, () => {
+    const value = clean(row.value);
+    const args = clean(row.call) === '--bg' ? ['--bg', 'x'] : [clean(row.call)];
     const ms = claudeTimeoutMs(args, { NIGHT_RUN_CLAUDE_TIMEOUT_MS: value });
-    assert.equal(ms, Number(row['esperado (ms)']));
+    assert.equal(ms, Number(row['expected (ms)']));
   });
 }
