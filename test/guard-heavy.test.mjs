@@ -110,7 +110,7 @@ test('AC-39: the same commands are allowed for a subagent (agent_id present) and
 
 test('AC-40: no deny when the pattern is not at a segment start, nor for the gate\'s own queued commands', () => {
   for (const cmd of [
-    'git commit -m "roda npm test"',
+    'git commit -m "runs npm test"',
     'grep -n "npx jest" server/package.json',
     'echo npx vitest',
     'node .claude/hooks/gate-mechanic.mjs',

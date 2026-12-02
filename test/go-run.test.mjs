@@ -26,12 +26,12 @@ const OPTS = {
 const FIXED_ENV = ['CGO_ENABLED', 'GOPROXY', 'GOFLAGS', 'GOCACHE', 'GOMODCACHE', 'GOBIN', 'HOME'];
 
 const ticks = (cell) => [...cell.matchAll(/`([^`]*)`/g)].map((m) => m[1]);
-const refusal = (cell) => (cell.startsWith('recusa:') ? ticks(cell)[0] : null);
-const dockerfileOf = (cell) => (cell === 'texto vazio' ? '' : ticks(cell).join('\n'));
+const refusal = (cell) => (cell.startsWith('refusal:') ? ticks(cell)[0] : null);
+const dockerfileOf = (cell) => (cell === 'empty text' ? '' : ticks(cell).join('\n'));
 const after = (argv, flag) => argv.flatMap((a, k) => (argv[k - 1] === flag ? [a] : []));
 const argsOf = (cell) => {
-  if (cell === 'nenhum') return [];
-  if (cell === 'texto vazio') return [''];
+  if (cell === 'none') return [];
+  if (cell === 'empty text') return [''];
   const t = ticks(cell);
   return t.length ? t[0].split(' ') : [];
 };
@@ -40,10 +40,10 @@ const argsOf = (cell) => {
 // its refusals), titled with that slug: they are not ids of this item's own AC-3.
 // GOFLAGS carries -tags=specrows since gate-go-spec-rows AC-1.
 for (const row of specRows('gate-roda-go-submodulo', 'AC-3')) {
-  const expected = row['esperado: comando Go no fim do argv'];
-  test(`gate-roda-go-submodulo AC-3.${row.ex}: ${row.subcomando} ${row.argumentos}`, () => {
-    const sub = ticks(row.subcomando)[0];
-    const args = argsOf(row.argumentos);
+  const expected = row['expected: Go command at the end of argv'];
+  test(`gate-roda-go-submodulo AC-3.${row.ex}: ${row.subcommand} ${row.arguments}`, () => {
+    const sub = ticks(row.subcommand)[0];
+    const args = argsOf(row.arguments);
     const msg = refusal(expected);
     if (msg) {
       assert.throws(
@@ -89,12 +89,12 @@ for (const row of specRows('gate-roda-go-submodulo', 'AC-3')) {
   });
 }
 
-test('gate-roda-go-submodulo AC-3: a package argument starting with `-` is refused as `argumento recusado` even when every character passes the charset (never read as a Go flag)', () => {
+test('gate-roda-go-submodulo AC-3: a package argument starting with `-` is refused as `argument refused` even when every character passes the charset (never read as a Go flag)', () => {
   for (const sub of ['vet', 'build', 'test', 'test-json']) {
     for (const args of [['-x'], ['-race'], ['-json'], ['-v'], ['--'], ['-pkg/a'], ['pkg/a', '-race']]) {
       assert.throws(
         () => goArgv(sub, args, OPTS),
-        (e) => e instanceof Error && e.message.startsWith('argumento recusado: '),
+        (e) => e instanceof Error && e.message.startsWith('argument refused: '),
         `${sub} ${args.join(' ')}`,
       );
     }
@@ -102,7 +102,7 @@ test('gate-roda-go-submodulo AC-3: a package argument starting with `-` is refus
 });
 
 for (const row of specRows('gate-roda-go-submodulo', 'AC-4')) {
-  const expected = row['esperado: imagem'];
+  const expected = row['expected: image'];
   test(`AC-4.${row.ex}: ${row.Dockerfile}`, () => {
     const text = dockerfileOf(row.Dockerfile);
     const msg = refusal(expected);

@@ -31,7 +31,7 @@ const code = (s) => {
   return m ? m[1] : String(s).trim();
 };
 const spans = (s) => [...String(s).matchAll(/`([^`]*)`/g)].map((m) => m[1]);
-const none = (s) => String(s).trim() === 'nenhum';
+const none = (s) => String(s).trim() === 'none';
 const put = (root, rel) => {
   mkdirSync(dirname(join(root, rel)), { recursive: true });
   writeFileSync(join(root, rel), 'package x\n');
@@ -40,18 +40,18 @@ const put = (root, rel) => {
 // ------------------------------------------------------------------ AC-1
 
 for (const row of specRows('gate-roda-go-submodulo', 'AC-1')) {
-  test(`AC-1.${row.ex}: ${row.caminho} is ${row['esperado: classe']} of ${row['esperado: pacote']}`, () => {
+  test(`AC-1.${row.ex}: ${row.path} is ${row['expected: class']} of ${row['expected: package']}`, () => {
     const root = tempRoot(); // static entry: no gateway-go/ on disk
-    const path = code(row.caminho);
+    const path = code(row.path);
     const registry = loadPackages(root).entries;
-    const pkg = none(row['esperado: pacote']) ? null : code(row['esperado: pacote']);
-    const axes = none(row['esperado: eixos']) ? [] : spans(row['esperado: eixos']);
+    const pkg = none(row['expected: package']) ? null : code(row['expected: package']);
+    const axes = none(row['expected: axes']) ? [] : spans(row['expected: axes']);
 
     assert.equal(packageDirOf(path), pkg, 'packageDirOf');
-    assert.equal(classifyPath(root, path), code(row['esperado: classe']), 'classifyPath');
+    assert.equal(classifyPath(root, path), code(row['expected: class']), 'classifyPath');
     const got = riskAxes([path], () => '', registry);
     assert.deepEqual(got, axes, 'riskAxes');
-    assert.equal(tierFor(got), code(row['esperado: tier']), 'tierFor');
+    assert.equal(tierFor(got), code(row['expected: tier']), 'tierFor');
   });
 }
 
@@ -60,14 +60,14 @@ for (const row of specRows('gate-roda-go-submodulo', 'AC-1')) {
 // The row's files on disk under a temp root, as its prose says.
 function fixtureFor(row) {
   const root = tempRoot();
-  const text = row['arquivos mudados'];
+  const text = row['changed files'];
   if (/51 `\.go`/.test(text)) {
     const files = Array.from({ length: 51 }, (_, i) => `gateway-go/pkg/p${i}/x.go`);
     for (const f of files) put(root, f);
     return { root, files };
   }
   const files = spans(text);
-  const gone = /apagado/.test(text);
+  const gone = /deleted/.test(text);
   for (const f of files) {
     if (gone) continue;
     if (/\.\w+$/.test(f) || f.endsWith('Dockerfile')) put(root, f);
@@ -78,16 +78,16 @@ function fixtureFor(row) {
 }
 
 for (const row of specRows('gate-roda-go-submodulo', 'AC-5')) {
-  test(`AC-5.${row.ex}: ${row.escopo} ${row['arquivos mudados']}`, () => {
+  test(`AC-5.${row.ex}: ${row.scope} ${row['changed files']}`, () => {
     const { root, files } = fixtureFor(row);
     const registry = loadPackages(root).entries;
-    const cmds = planCommands({ packages: packagesTouched(files, registry), scope: code(row.escopo), tests: [], files, registry, root });
+    const cmds = planCommands({ packages: packagesTouched(files, registry), scope: code(row.scope), tests: [], files, registry, root });
     const go = cmds.filter((c) => c.pkg === 'gateway-go');
 
-    const vb = row['esperado: `vet` e `build`'];
+    const vb = row['expected: `vet` and `build`'];
     const lint = go.filter((c) => c.kind === 'lint').map((c) => c.cmd);
     const build = go.filter((c) => c.kind === 'build').map((c) => c.cmd);
-    if (vb === 'sim') {
+    if (vb === 'yes') {
       assert.deepEqual(lint, ['node .claude/hooks/go-run.mjs vet'], 'vet');
       assert.deepEqual(build, ['node .claude/hooks/go-run.mjs build'], 'build');
     } else {
@@ -95,7 +95,7 @@ for (const row of specRows('gate-roda-go-submodulo', 'AC-5')) {
     }
 
     const tests = go.filter((c) => c.kind === 'test').map((c) => c.cmd);
-    const want = row['esperado: `test` de Go'];
+    const want = row['expected: Go `test`'];
     assert.deepEqual(tests, none(want) ? [] : [code(want)], 'go test');
   });
 }

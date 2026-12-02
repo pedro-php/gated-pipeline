@@ -39,16 +39,16 @@ function testFile(entries) {
 }
 
 function scenario(row) {
-  const prose = row['resultado no `go test -json`'];
+  const prose = row['result in `go test -json`'];
   const seg = segments(prose);
-  const pkgOnly = /compila|setup failed|saída vazia/.test(prose);
+  const pkgOnly = /does not compile|setup failed|empty output/.test(prose);
   let tests = seg.filter((s) => /^Test\w*$/.test(s));
   if (!tests.length) tests = ['TestX'];
   const sub = seg.find((s) => s.startsWith('t.Run('))?.match(/t\.Run\("([^"]*)"\)/)?.[1] ?? null;
   const comment = seg.find((s) => /^\/\/ (AC|R)-\d+$/.test(s))?.slice(3) ?? null;
-  const dist = Number(prose.match(/(\d+) linhas acima/)?.[1] ?? 2);
+  const dist = Number(prose.match(/(\d+) lines above/)?.[1] ?? 2);
   const skip = seg.includes('t.Skip');
-  const pass = /passa/.test(prose) && !/falha/.test(prose);
+  const pass = /passes/.test(prose) && !/fails/.test(prose);
   const outs = seg.filter((s) => !/^Test\w*$/.test(s) && !s.startsWith('t.') && !s.startsWith('// ') && s !== 'FailedBuild');
   const failedBuild = seg.includes('FailedBuild');
   const crash = outs.some((o) => /^fatal error:|^panic: test timed out/.test(o));
@@ -94,10 +94,10 @@ function scenario(row) {
   }
   const ndjson = nd ? `go: downloading something\n${nd}\n` : '';
 
-  const wanted = row['esperado: ids'];
+  const wanted = row['expected: ids'];
   const wseg = segments(wanted);
   let ids;
-  if (/nenhum/.test(wanted)) ids = [];
+  if (/none/.test(wanted)) ids = [];
   else if (wseg.some((s) => /^(AC|R)-\d+$/.test(s))) ids = wseg.filter((s) => /^(AC|R)-\d+$/.test(s));
   else if (/_test\.go/.test(wanted)) ids = idsIn(text);
   else ids = tests.map((t) => testIds[t]).filter(Boolean);
@@ -106,7 +106,7 @@ function scenario(row) {
 }
 
 for (const row of specRows('gate-roda-go-submodulo', 'AC-7')) {
-  test(`AC-7.${row.ex}: ${row['resultado no `go test -json`']}`, () => {
+  test(`AC-7.${row.ex}: ${row['result in `go test -json`']}`, () => {
     const { ndjson, reader, ids, rawOut } = scenario(row);
     const results = parseGoTestJson(ndjson, reader);
     assert.ok(Array.isArray(results));
@@ -114,14 +114,14 @@ for (const row of specRows('gate-roda-go-submodulo', 'AC-7')) {
     const union = [...new Set(results.flatMap((r) => r.acs ?? []))].sort();
     assert.deepEqual(union, ids);
     if (!ids.length) return;
-    const status = row['esperado: status'].replaceAll('`', '');
+    const status = row['expected: status'].replaceAll('`', '');
     const hit = results.filter((r) => r.acs.some((a) => ids.includes(a)));
     assert.ok(hit.length > 0);
     for (const r of hit) assert.equal(r.status, status);
-    const motivo = row['esperado: motivo'];
-    if (status === 'failed' && (motivo === 'certo' || motivo === 'errado')) {
+    const reason = row['expected: reason'];
+    if (status === 'failed' && (reason === 'right' || reason === 'wrong')) {
       const red = evaluateRed(ids, results);
-      if (motivo === 'certo') {
+      if (reason === 'right') {
         assert.deepEqual([...red.okAcs].sort(), ids);
         assert.deepEqual(red.wrongReason, []);
         assert.equal(classifyGoFailure(rawOut), 'right');
@@ -215,16 +215,16 @@ function seam(files) {
 }
 
 for (const row of specRows('gate-roda-go-submodulo', 'AC-8')) {
-  test(`AC-8.${row.ex}: ${row['testes do item']}`, () => {
-    const files = segments(row['testes do item']);
-    const keys = segments(row['esperado: chave do plano']);
+  test(`AC-8.${row.ex}: ${row['item tests']}`, () => {
+    const files = segments(row['item tests']);
+    const keys = segments(row['expected: plan key']);
     const plan = planRuns(files, hookRegistry());
     if (!keys.length) assert.equal(plan['gateway-go'], undefined);
     for (const k of keys) {
       assert.deepEqual(plan[k], files.filter((f) => f.startsWith(`${k}/`)));
     }
     const goFiles = files.filter((f) => f.startsWith('gateway-go/') && f.endsWith('_test.go'));
-    const cmd = segments(row['esperado: comando']).find((s) => s.startsWith('node '));
+    const cmd = segments(row['expected: command']).find((s) => s.startsWith('node '));
     const run = seam(files.filter((f) => f.startsWith('gateway-go/')));
     assert.equal(run.forbidden, false, 'Go never goes through npx or docker directly');
     if (!cmd) {
@@ -245,7 +245,7 @@ for (const row of specRows('gate-roda-go-submodulo', 'AC-8')) {
 // R-1: the command red-check plans for gateway-go passes commandArgv, program `node`.
 test('R-1: the red-check command for gateway-go is a node argv; Go and docker only through go-run.mjs', () => {
   for (const row of specRows('gate-roda-go-submodulo', 'AC-8')) {
-    const cmd = segments(row['esperado: comando']).find((s) => s.startsWith('node '));
+    const cmd = segments(row['expected: command']).find((s) => s.startsWith('node '));
     if (!cmd) continue;
     const argv = commandArgv(cmd);
     assert.equal(argv[0], 'node');
@@ -370,7 +370,7 @@ const errOf = (fn) => {
   return null;
 };
 for (const row of specRows('hooks-tests-vermelhos', 'AC-1')) {
-  test(`hooks-tests-vermelhos AC-1.${row.ex}: ${row['módulo de origem e seus imports']}`, async () => {
+  test(`hooks-tests-vermelhos AC-1.${row.ex}: ${row['source module and its imports']}`, async () => {
     if (row.ex === 'a' || row.ex === 'b') {
       const code = row.ex === 'a' ? 75 : 76;
       const root = mkdtempSync(join(tmpdir(), 'go-red-tree-'));
@@ -378,9 +378,9 @@ for (const row of specRows('hooks-tests-vermelhos', 'AC-1')) {
         const hooks = join(root, '.claude', 'hooks');
         mkdirSync(hooks, { recursive: true });
         const copied = copyModuleTree(join(HOOKS, 'go-run.mjs'), hooks, 'go-run-real.mjs');
-        const COPY_COL = 'esperado: copiados em destino';
+        const COPY_COL = 'expected: copied into destination';
         let listed = row[COPY_COL];
-        const ref = /^os mesmos de (\w+)$/.exec(listed.trim());
+        const ref = /^same as (\w+)$/.exec(listed.trim());
         if (ref) {
           const target = specRows('hooks-tests-vermelhos', 'AC-1').find((r) => r.ex === ref[1]);
           assert.ok(target, `row ${ref[1]} referenced by row ${row.ex} exists`);
@@ -390,8 +390,8 @@ for (const row of specRows('hooks-tests-vermelhos', 'AC-1')) {
           assert.ok(copied.includes(f), `${f} copied: ${copied.join(',')}`);
           assert.ok(listed.includes(f), `${f} listed by the row`);
         }
-        assert.ok(row['esperado: resultado'].includes(String(code)), 'the row names the exit code');
-        for (const f of copied) assert.ok(existsSync(join(hooks, f)), `${f} exists in destino`);
+        assert.ok(row['expected: result'].includes(String(code)), 'the row names the exit code');
+        for (const f of copied) assert.ok(existsSync(join(hooks, f)), `${f} exists in the destination`);
         assert.deepEqual(copied, [...copied].sort());
         writeFileSync(join(hooks, 'go-run.mjs'), QUEUED_GO_RUN);
         mkdirSync(join(root, 'gateway-go', 'pkg', 'a'), { recursive: true });
@@ -415,32 +415,32 @@ for (const row of specRows('hooks-tests-vermelhos', 'AC-1')) {
     const cases = {
       c: { files: { 'a.mjs': "import './b.mjs';\n", 'b.mjs': "import './sub/c.mjs';\n", 'sub/c.mjs': 'export const c = 1;\n' }, want: ['a.mjs', 'b.mjs', 'sub/c.mjs'], load: true },
       d: { files: { 'a.mjs': "import './b.mjs';\n", 'b.mjs': "import './a.mjs';\n" }, want: ['a.mjs', 'b.mjs'] },
-      e: { files: { 'a.mjs': "import fs from 'node:fs';\nimport x from 'pacote-x';\n" }, want: ['a.mjs'] },
-      f: { files: { 'a.mjs': "import './falta.mjs';\n" }, fail: ['./falta.mjs', 'a.mjs'] },
+      e: { files: { 'a.mjs': "import fs from 'node:fs';\nimport x from 'package-x';\n" }, want: ['a.mjs'] },
+      f: { files: { 'a.mjs': "import './missing.mjs';\n" }, fail: ['./missing.mjs', 'a.mjs'] },
       g: { files: { 'a.mjs': 'export const a = 1;\n' }, want: ['a.mjs'] },
       h: { files: { 'a.mjs': `await import('./${'d'}.mjs');\n`, 'd.mjs': 'export const d = 1;\n' }, want: ['a.mjs', 'd.mjs'] },
       i: { files: { 'a.mjs': "export { x } from './e.mjs';\nimport './f.mjs';\n", 'e.mjs': 'export const x = 1;\n', 'f.mjs': 'export const f = 1;\n' }, want: ['a.mjs', 'e.mjs', 'f.mjs'] },
       j: { files: { 'a.mjs': "import './b';\n", 'b.mjs': 'export const b = 1;\n' }, fail: ['./b'] },
-      k: { files: {}, origem: 'nao-existe.mjs', fail: ['nao-existe.mjs'] },
-      l: { files: { 'sub/a.mjs': "import '../fora.mjs';\n", 'fora.mjs': 'export const o = 1;\n' }, origem: 'sub/a.mjs', fail: ['../fora.mjs'], name: 'a.mjs' },
+      k: { files: {}, source: 'does-not-exist.mjs', fail: ['does-not-exist.mjs'] },
+      l: { files: { 'sub/a.mjs': "import '../outside.mjs';\n", 'outside.mjs': 'export const o = 1;\n' }, source: 'sub/a.mjs', fail: ['../outside.mjs'], name: 'a.mjs' },
     };
     const c = cases[row.ex];
     const t = treeOf(c.files);
     try {
-      const run = () => copyModuleTree(join(t.src, c.origem ?? 'a.mjs'), t.dst, c.name ?? 'a.mjs');
+      const run = () => copyModuleTree(join(t.src, c.source ?? 'a.mjs'), t.dst, c.name ?? 'a.mjs');
       if (c.fail) {
         const e = errOf(run);
         assert.ok(e, 'throws');
         for (const part of c.fail) {
           assert.ok(String(e.message).includes(part), `message "${e.message}" carries ${part}`);
-          if (row.ex !== 'k') assert.ok(row['esperado: resultado'].includes(part), `${part} named by the row`);
+          if (row.ex !== 'k') assert.ok(row['expected: result'].includes(part), `${part} named by the row`);
         }
-        if (row.ex === 'l') assert.equal(existsSync(join(t.dst, '..', 'fora.mjs')), false);
+        if (row.ex === 'l') assert.equal(existsSync(join(t.dst, '..', 'outside.mjs')), false);
         return;
       }
       const copied = run();
       assert.deepEqual(copied, c.want);
-      for (const f of c.want) assert.ok(row['esperado: copiados em destino'].includes(f), `${f} listed by the row`);
+      for (const f of c.want) assert.ok(row['expected: copied into destination'].includes(f), `${f} listed by the row`);
       for (const f of c.want) assert.ok(existsSync(join(t.dst, f)), `${f} copied`);
       if (row.ex === 'e') assert.deepEqual(readdirSync(t.dst), ['a.mjs']);
       if (c.load) for (const f of c.want) await import(pathToFileURL(join(t.dst, f)).href);
@@ -451,10 +451,10 @@ for (const row of specRows('hooks-tests-vermelhos', 'AC-1')) {
 }
 
 // hooks-tests-vermelhos AC-1: comments, strings, template and regex literals neither hide nor invent an import.
-const copiedOf = (files, nome = 'a.mjs') => {
+const copiedOf = (files, name = 'a.mjs') => {
   const t = treeOf(files);
   try {
-    return copyModuleTree(join(t.src, 'a.mjs'), t.dst, nome);
+    return copyModuleTree(join(t.src, 'a.mjs'), t.dst, name);
   } finally {
     t.done();
   }

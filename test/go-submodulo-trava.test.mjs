@@ -33,7 +33,7 @@ const git = (cwd, ...args) => {
   return r.stdout.trim();
 };
 
-const TRACKED = ['pkg/a/x_test.go', 'pkg/a/testdata/carga.json', 'gateway-lib/client_test.go', 'pkg/a/x.go'];
+const TRACKED = ['pkg/a/x_test.go', 'pkg/a/testdata/load.json', 'gateway-lib/client_test.go', 'pkg/a/x.go'];
 
 // A parent pipeline repo with an embedded `gateway-go` repo (HEAD tracks
 // TRACKED), walked to `stage`. `prep(sub)` runs before the walk.
@@ -67,9 +67,9 @@ const ask = (root, rel, content = 'package a\n') =>
 function stubContent(prose) {
   const sp = spans(prose);
   const lines = ['package a', ''];
-  // The marker is named either by the word `marcador` or by the literal span.
-  const namesMarker = /marcador/.test(prose) || sp.includes('// @pipeline-stub');
-  if (namesMarker && !/sem o marcador/.test(prose)) lines.push('// @pipeline-stub');
+  // The marker is named either by the word `marker` or by the literal span.
+  const namesMarker = /marker/.test(prose) || sp.includes('// @pipeline-stub');
+  if (namesMarker && !/without the marker/.test(prose)) lines.push('// @pipeline-stub');
   const ret = sp.find((x) => x.startsWith('return'));
   const pan = sp.find((x) => x.startsWith('panic'));
   lines.push('func F() error {', `\t${ret ?? pan}`, '}', '');
@@ -77,19 +77,19 @@ function stubContent(prose) {
 }
 
 for (const row of specRows('gate-roda-go-submodulo', 'AC-9')) {
-  test(`AC-9.${row.ex}: ${colOf(row, 'estágio')} ${colOf(row, 'caminho')} -> ${row['esperado']}`, () => {
-    const stage = spans(colOf(row, 'estágio'))[0];
-    const caminho = colOf(row, 'caminho');
-    const rel = spans(caminho)[0];
+  test(`AC-9.${row.ex}: ${colOf(row, 'stage')} ${colOf(row, 'path')} -> ${row['expected']}`, () => {
+    const stage = spans(colOf(row, 'stage'))[0];
+    const pathCell = colOf(row, 'path');
+    const rel = spans(pathCell)[0];
     const { root } = fixture(stage);
-    const isStubRow = /novo com/.test(caminho);
-    const res = ask(root, rel, isStubRow ? stubContent(caminho) : 'package a\n');
-    if (/^recusa/.test(row['esperado'])) {
+    const isStubRow = /^new `.* with /.test(pathCell);
+    const res = ask(root, rel, isStubRow ? stubContent(pathCell) : 'package a\n');
+    if (/^refusal/.test(row['expected'])) {
       assert.equal(res.decision, 'deny', `must be refused: ${res.stdout}`);
-    } else if (/^permite/.test(row['esperado'])) {
+    } else if (/^allows/.test(row['expected'])) {
       assert.equal(res.decision, 'allow', `must be allowed: ${res.stdout}`);
     } else {
-      const twin = ask(root, 'server/src/novo.spec.ts');
+      const twin = ask(root, 'server/src/new.spec.ts');
       assert.equal(res.decision, twin.decision, 'same answer as a new server spec');
     }
   });
@@ -139,11 +139,11 @@ test('gate-roda-go-submodulo AC-9 a locked Go test and testdata file changed by 
     git(top, 'commit', '-q', '-m', 'js test');
   });
   const locked = readState(root).testLock.files;
-  for (const f of ['gateway-go/pkg/a/x_test.go', 'gateway-go/pkg/a/testdata/carga.json', JS_TEST]) {
+  for (const f of ['gateway-go/pkg/a/x_test.go', 'gateway-go/pkg/a/testdata/load.json', JS_TEST]) {
     assert.ok(locked.includes(f), `fixture: ${f} is locked`);
   }
   write(sub, 'pkg/a/x_test.go', 'package a\n\n// loosened\n');
-  rmSync(join(sub, 'pkg/a/testdata/carga.json'));
+  rmSync(join(sub, 'pkg/a/testdata/load.json'));
   write(root, JS_TEST, "it('AC-1', () => { expect(a).toBeDefined(); });\n");
   const res = hook(root, 'lock-restore.mjs', {
     hook_event_name: 'PostToolUse',
@@ -156,5 +156,5 @@ test('gate-roda-go-submodulo AC-9 a locked Go test and testdata file changed by 
   const read = (abs) => (existsSync(abs) ? readFileSync(abs, 'utf8') : null);
   assert.equal(read(join(root, JS_TEST)), JS_RED, 'control: the locked JS test is put back');
   assert.equal(read(join(sub, 'pkg/a/x_test.go')), 'package a\n', 'the locked Go test is put back');
-  assert.equal(read(join(sub, 'pkg/a/testdata/carga.json')), '{}\n', 'the locked testdata file is put back');
+  assert.equal(read(join(sub, 'pkg/a/testdata/load.json')), '{}\n', 'the locked testdata file is put back');
 });

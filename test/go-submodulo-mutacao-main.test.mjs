@@ -188,7 +188,7 @@ test('gate-roda-go-submodulo AC-10: gate-mutate round 2 mutates the Go lines of 
   assert.deepEqual(await argvLog(f), [['mutate', f.item]], 'gremlins diffs from the gitlink of the window start');
 });
 
-test('gate-roda-go-submodulo AC-10 AC-11: through go-run, a gremlins run with no mutant (exit 0, no report) is no-mutants; a failed one without report stays gremlins sem relatório', async () => {
+test('gate-roda-go-submodulo AC-10 AC-11: through go-run, a gremlins run with no mutant (exit 0, no report) is no-mutants; a failed one without a report stays `gremlins wrote no report`', async () => {
   const { writeFileSync, chmodSync } = await import('node:fs');
   const goRunUrl = new URL('./go-run.mjs', import.meta.url).href;
   // The real runGo, with the fixture as its root — the CLI's own call.
@@ -215,6 +215,6 @@ test('gate-roda-go-submodulo AC-10 AC-11: through go-run, a gremlins run with no
 
   const failed = await runMutate(f, { PATH, FAKE_DOCKER_EXIT: '1' });
   assert.ok(failed.json, failed.log);
-  assert.deepEqual(failed.json.errors, [{ pkg: 'gateway-go', reason: 'gremlins sem relatório' }], failed.log);
+  assert.deepEqual(failed.json.errors, [{ pkg: 'gateway-go', reason: 'gremlins wrote no report' }], failed.log);
   assert.equal(failed.status, 2, failed.log);
 });
