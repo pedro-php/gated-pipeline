@@ -167,13 +167,13 @@ function main() {
     return exitAfterFlush(2);
   };
   const o = parseArgs(process.argv.slice(2));
-  if (!o) return fail(`token-report: argumento inválido\n${USAGE}`);
+  if (!o) return fail(`token-report: invalid argument\n${USAGE}`);
   const fromMs = dayMs(o.from, false);
   const toMs = dayMs(o.to, true);
-  if (fromMs === null || toMs === null || fromMs > toMs) return fail(`token-report: --from e --to obrigatórios, YYYY-MM-DD, --from <= --to\n${USAGE}`);
+  if (fromMs === null || toMs === null || fromMs > toMs) return fail(`token-report: --from and --to are required, YYYY-MM-DD, --from <= --to\n${USAGE}`);
   let dirs;
   if (o.root !== undefined) {
-    if (!existsSync(o.root) || !statSync(o.root).isDirectory()) return fail('token-report: --root inexistente');
+    if (!existsSync(o.root) || !statSync(o.root).isDirectory()) return fail('token-report: --root does not exist');
     dirs = subdirs(o.root);
   } else dirs = defaultDirs();
   const rows = buildReport(dirs, fromMs, toMs);
@@ -182,7 +182,7 @@ function main() {
     return;
   }
   if (!rows.length) {
-    process.stdout.write('sem dados no período\n');
+    process.stdout.write('no data in the period\n');
     return;
   }
   const keys = ['agentType', 'spawns', 'calls', ...NUM_KEYS, 'postPauseWrite', 'cost'];
