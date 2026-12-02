@@ -4,305 +4,305 @@
   "acs": {
     "AC-1": {
       "columns": [
-        "título do teste no relatório",
-        "gêmeo na prova",
-        "esperado: trecho do título na linha",
-        "esperado: title do parsePlan"
+        "test title in the report",
+        "twin in the proof",
+        "expected: title span in the line",
+        "expected: parsePlan title"
       ],
       "rows": [
         {
           "ex": "a",
-          "título do teste no relatório": "`Soma dois valores`",
-          "gêmeo na prova": "—",
-          "esperado: trecho do título na linha": "`` `Soma dois valores` ``",
-          "esperado: title do parsePlan": "`Soma dois valores`"
+          "test title in the report": "`Adds two values`",
+          "twin in the proof": "—",
+          "expected: title span in the line": "`` `Adds two values` ``",
+          "expected: parsePlan title": "`Adds two values`"
         },
         {
           "ex": "b",
-          "título do teste no relatório": "`AC-3: ** sem par` com crase em volta de `**` (`AC-3: \\`**\\` sem par`)",
-          "gêmeo na prova": "—",
-          "esperado: trecho do título na linha": "cerca de 2 crases",
-          "esperado: title do parsePlan": "o título original, crases incluídas"
+          "test title in the report": "`AC-3: ** unpaired` with a backtick around `**` (`AC-3: \\`**\\` unpaired`)",
+          "twin in the proof": "—",
+          "expected: title span in the line": "fence of 2 backticks",
+          "expected: parsePlan title": "the original title, backticks included"
         },
         {
           "ex": "c",
-          "título do teste no relatório": "título com sequência de 2 crases (`a \\`\\`b\\`\\` c`)",
-          "gêmeo na prova": "—",
-          "esperado: trecho do título na linha": "cerca de 3 crases",
-          "esperado: title do parsePlan": "o título original"
+          "test title in the report": "title with a run of 2 backticks (`a \\`\\`b\\`\\` c`)",
+          "twin in the proof": "—",
+          "expected: title span in the line": "fence of 3 backticks",
+          "expected: parsePlan title": "the original title"
         },
         {
           "ex": "d",
-          "título do teste no relatório": "título que começa com crase (`\\`x\\` no início`)",
-          "gêmeo na prova": "—",
-          "esperado: trecho do título na linha": "cerca de 2 crases e um espaço de cada lado",
-          "esperado: title do parsePlan": "o título original"
+          "test title in the report": "title that starts with a backtick (`\\`x\\` at the start`)",
+          "twin in the proof": "—",
+          "expected: title span in the line": "fence of 2 backticks and one space on each side",
+          "expected: parsePlan title": "the original title"
         },
         {
           "ex": "e",
-          "título do teste no relatório": "`linha um` LF `linha dois`",
-          "gêmeo na prova": "—",
-          "esperado: trecho do título na linha": "`` `linha um\\nlinha dois` ``, linha única",
-          "esperado: title do parsePlan": "`linha um` LF `linha dois`"
+          "test title in the report": "`line one` LF `line two`",
+          "twin in the proof": "—",
+          "expected: title span in the line": "`` `line one\\nline two` ``, single line",
+          "expected: parsePlan title": "`line one` LF `line two`"
         },
         {
           "ex": "f",
-          "título do teste no relatório": "`a\\b` (barra invertida literal)",
-          "gêmeo na prova": "—",
-          "esperado: trecho do título na linha": "`` `a\\\\b` ``",
-          "esperado: title do parsePlan": "`a\\b`"
+          "test title in the report": "`a\\b` (literal backslash)",
+          "twin in the proof": "—",
+          "expected: title span in the line": "`` `a\\\\b` ``",
+          "expected: parsePlan title": "`a\\b`"
         },
         {
           "ex": "g",
-          "título do teste no relatório": "`a\\nb` (barra e `n` literais, sem LF)",
-          "gêmeo na prova": "—",
-          "esperado: trecho do título na linha": "`` `a\\\\nb` ``",
-          "esperado: title do parsePlan": "`a\\nb`, sem LF"
+          "test title in the report": "`a\\nb` (literal backslash and `n`, no LF)",
+          "twin in the proof": "—",
+          "expected: title span in the line": "`` `a\\\\nb` ``",
+          "expected: parsePlan title": "`a\\nb`, no LF"
         },
         {
           "ex": "h",
-          "título do teste no relatório": "`x` CR LF `y`",
-          "gêmeo na prova": "—",
-          "esperado: trecho do título na linha": "`` `x\\r\\ny` ``",
-          "esperado: title do parsePlan": "`x` CR LF `y`"
+          "test title in the report": "`x` CR LF `y`",
+          "twin in the proof": "—",
+          "expected: title span in the line": "`` `x\\r\\ny` ``",
+          "expected: parsePlan title": "`x` CR LF `y`"
         },
         {
           "ex": "i",
-          "título do teste no relatório": "`Soma`",
-          "gêmeo na prova": "nome com LF (`p` LF `q`)",
-          "esperado: trecho do título na linha": "`` `Soma` ``; prova `… mortos por p q`, linha única",
-          "esperado: title do parsePlan": "`Soma`"
+          "test title in the report": "`Sum`",
+          "twin in the proof": "name with LF (`p` LF `q`)",
+          "expected: title span in the line": "`` `Sum` ``; proof `… killed by p q`, single line",
+          "expected: parsePlan title": "`Sum`"
         },
         {
           "ex": "j",
-          "título do teste no relatório": "`Soma`",
-          "gêmeo na prova": "nome com CR LF (`p` CR LF `q`)",
-          "esperado: trecho do título na linha": "prova `… mortos por p q` (um espaço)",
-          "esperado: title do parsePlan": "`Soma`"
+          "test title in the report": "`Sum`",
+          "twin in the proof": "name with CR LF (`p` CR LF `q`)",
+          "expected: title span in the line": "proof `… killed by p q` (one space)",
+          "expected: parsePlan title": "`Sum`"
         },
         {
           "ex": "k",
-          "título do teste no relatório": "`Soma`",
-          "gêmeo na prova": "nome com 2 LF (`p` LF LF `q`)",
-          "esperado: trecho do título na linha": "prova `… mortos por p q` (um espaço)",
-          "esperado: title do parsePlan": "`Soma`"
+          "test title in the report": "`Sum`",
+          "twin in the proof": "name with 2 LF (`p` LF LF `q`)",
+          "expected: title span in the line": "proof `… killed by p q` (one space)",
+          "expected: parsePlan title": "`Sum`"
         },
         {
           "ex": "l",
-          "título do teste no relatório": "`soma · com › sinal — fim`",
-          "gêmeo na prova": "—",
-          "esperado: trecho do título na linha": "`` `soma · com › sinal — fim` ``",
-          "esperado: title do parsePlan": "`soma · com › sinal — fim`"
+          "test title in the report": "`sum · with › sign — end`",
+          "twin in the proof": "—",
+          "expected: title span in the line": "`` `sum · with › sign — end` ``",
+          "expected: parsePlan title": "`sum · with › sign — end`"
         },
         {
           "ex": "m",
-          "título do teste no relatório": "uma crase só (`` ` ``)",
-          "gêmeo na prova": "—",
-          "esperado: trecho do título na linha": "cerca de 2 crases e um espaço de cada lado",
-          "esperado: title do parsePlan": "uma crase"
+          "test title in the report": "a single backtick (`` ` ``)",
+          "twin in the proof": "—",
+          "expected: title span in the line": "fence of 2 backticks and one space on each side",
+          "expected: parsePlan title": "one backtick"
         },
         {
           "ex": "n",
-          "título do teste no relatório": "` a` (um espaço no início)",
-          "gêmeo na prova": "—",
-          "esperado: trecho do título na linha": "`` ` a` ``, sem espaço extra",
-          "esperado: title do parsePlan": "` a`"
+          "test title in the report": "` a` (one leading space)",
+          "twin in the proof": "—",
+          "expected: title span in the line": "`` ` a` ``, no extra space",
+          "expected: parsePlan title": "` a`"
         },
         {
           "ex": "o",
-          "título do teste no relatório": "` a ` (espaço nas duas pontas)",
-          "gêmeo na prova": "—",
-          "esperado: trecho do título na linha": "um espaço extra de cada lado",
-          "esperado: title do parsePlan": "` a `"
+          "test title in the report": "` a ` (a space at both ends)",
+          "twin in the proof": "—",
+          "expected: title span in the line": "one extra space on each side",
+          "expected: parsePlan title": "` a `"
         },
         {
           "ex": "p",
-          "título do teste no relatório": "`termina em \\` (barra no fim)",
-          "gêmeo na prova": "—",
-          "esperado: trecho do título na linha": "`` `termina em \\\\` ``",
-          "esperado: title do parsePlan": "`termina em \\`"
+          "test title in the report": "`ends in \\` (backslash at the end)",
+          "twin in the proof": "—",
+          "expected: title span in the line": "`` `ends in \\\\` ``",
+          "expected: parsePlan title": "`ends in \\`"
         },
         {
           "ex": "q",
-          "título do teste no relatório": "`Soma`, arquivo `server/src/demo/a\\`b.spec.ts` (crase no caminho)",
-          "gêmeo na prova": "—",
-          "esperado: trecho do título na linha": "arquivo com cerca de 2 crases",
-          "esperado: title do parsePlan": "`Soma`; `file` = o caminho original"
+          "test title in the report": "`Sum`, file `server/src/demo/a\\`b.spec.ts` (backtick in the path)",
+          "twin in the proof": "—",
+          "expected: title span in the line": "file with a fence of 2 backticks",
+          "expected: parsePlan title": "`Sum`; `file` = the original path"
         }
       ]
     },
     "AC-2": {
       "columns": [
-        "linha (depois de `- **P-1** — `)",
-        "esperado: file · title",
-        "esperado: problemas"
+        "line (after `- **P-1** — `)",
+        "expected: file · title",
+        "expected: problems"
       ],
       "rows": [
         {
           "ex": "a",
-          "linha (depois de `- **P-1** — `)": "`` apagar · `F` › `DemoService soma` · indicado · risco: não — p ``",
-          "esperado: file · title": "`F` · `DemoService soma`",
-          "esperado: problemas": "nenhum"
+          "line (after `- **P-1** — `)": "`` delete · `F` › `DemoService sum` · nominated · risk: no — p ``",
+          "expected: file · title": "`F` · `DemoService sum`",
+          "expected: problems": "none"
         },
         {
           "ex": "b",
-          "linha (depois de `- **P-1** — `)": "```` apagar · `F` › `` usa `x` aqui `` · indicado · risco: não — p ````",
-          "esperado: file · title": "`F` · `usa \\`x\\` aqui`",
-          "esperado: problemas": "nenhum"
+          "line (after `- **P-1** — `)": "```` delete · `F` › `` uses `x` here `` · nominated · risk: no — p ````",
+          "expected: file · title": "`F` · `uses \\`x\\` here`",
+          "expected: problems": "none"
         },
         {
           "ex": "c",
-          "linha (depois de `- **P-1** — `)": "`` apagar · `F` › `casa \\d+` · … ``",
-          "esperado: file · title": "`F` · `casa \\d+` (escape desconhecido fica literal)",
-          "esperado: problemas": "nenhum"
+          "line (after `- **P-1** — `)": "`` delete · `F` › `matches \\d+` · … ``",
+          "expected: file · title": "`F` · `matches \\d+` (unknown escape stays literal)",
+          "expected: problems": "none"
         },
         {
           "ex": "d",
-          "linha (depois de `- **P-1** — `)": "`` apagar · `F` › `a\\\\nb` · … ``",
-          "esperado: file · title": "`F` · `a\\nb` (barra e `n`, sem LF)",
-          "esperado: problemas": "nenhum"
+          "line (after `- **P-1** — `)": "`` delete · `F` › `a\\\\nb` · … ``",
+          "expected: file · title": "`F` · `a\\nb` (backslash and `n`, no LF)",
+          "expected: problems": "none"
         },
         {
           "ex": "e",
-          "linha (depois de `- **P-1** — `)": "```` apagar · `F` › `` abre e não fecha · … ````",
-          "esperado: file · title": "—",
-          "esperado: problemas": "`P-1: linha fora do formato`"
+          "line (after `- **P-1** — `)": "```` delete · `F` › `` opens and never closes · … ````",
+          "expected: file · title": "—",
+          "expected: problems": "`P-1: line out of format`"
         },
         {
           "ex": "f",
-          "linha (depois de `- **P-1** — `)": "```` apagar · `F` › `` fecha com uma ` · … ````",
-          "esperado: file · title": "—",
-          "esperado: problemas": "`P-1: linha fora do formato`"
+          "line (after `- **P-1** — `)": "```` delete · `F` › `` closes with one ` · … ````",
+          "expected: file · title": "—",
+          "expected: problems": "`P-1: line out of format`"
         },
         {
           "ex": "g",
-          "linha (depois de `- **P-1** — `)": "```` apagar · `F` › `` a `` · … ```` (só espaço em volta)",
-          "esperado: file · title": "`F` · `a`",
-          "esperado: problemas": "nenhum"
+          "line (after `- **P-1** — `)": "```` delete · `F` › `` a `` · … ```` (only spaces around)",
+          "expected: file · title": "`F` · `a`",
+          "expected: problems": "none"
         },
         {
           "ex": "h",
-          "linha (depois de `- **P-1** — `)": "`` apagar · `F` › `a`b · … `` (texto colado depois da cerca)",
-          "esperado: file · title": "—",
-          "esperado: problemas": "`P-1: linha fora do formato`"
+          "line (after `- **P-1** — `)": "`` delete · `F` › `a`b · … `` (text glued after the fence)",
+          "expected: file · title": "—",
+          "expected: problems": "`P-1: line out of format`"
         },
         {
           "ex": "i",
-          "linha (depois de `- **P-1** — `)": "```` apagar · ``F › `T` · … ```` (cerca do arquivo não fecha)",
-          "esperado: file · title": "—",
-          "esperado: problemas": "`P-1: linha fora do formato`"
+          "line (after `- **P-1** — `)": "```` delete · ``F › `T` · … ```` (the file's fence does not close)",
+          "expected: file · title": "—",
+          "expected: problems": "`P-1: line out of format`"
         },
         {
           "ex": "j",
-          "linha (depois de `- **P-1** — `)": "```` fundir G-1 · `F` › `` usa `x` `` · indicado · risco: não — p ````",
-          "esperado: file · title": "`F` · `usa \\`x\\``",
-          "esperado: problemas": "nenhum"
+          "line (after `- **P-1** — `)": "```` combine G-1 · `F` › `` uses `x` `` · nominated · risk: no — p ````",
+          "expected: file · title": "`F` · `uses \\`x\\``",
+          "expected: problems": "none"
         },
         {
           "ex": "k",
-          "linha (depois de `- **P-1** — `)": "`` harness `server/src/demo/test-utils/demo-harness.ts` · `F` · indicado · risco: não — p ``",
-          "esperado: file · title": "`F` · harness `server/src/demo/test-utils/demo-harness.ts`",
-          "esperado: problemas": "nenhum"
+          "line (after `- **P-1** — `)": "`` harness `server/src/demo/test-utils/demo-harness.ts` · `F` · nominated · risk: no — p ``",
+          "expected: file · title": "`F` · harness `server/src/demo/test-utils/demo-harness.ts`",
+          "expected: problems": "none"
         },
         {
           "ex": "l",
-          "linha (depois de `- **P-1** — `)": "`` apagar · `F` › `soma · com › sinal` · indicado · risco: não — p ``",
-          "esperado: file · title": "`F` · `soma · com › sinal`",
-          "esperado: problemas": "nenhum"
+          "line (after `- **P-1** — `)": "`` delete · `F` › `sum · with › sign` · nominated · risk: no — p ``",
+          "expected: file · title": "`F` · `sum · with › sign`",
+          "expected: problems": "none"
         }
       ]
     },
     "AC-3": {
       "columns": [
-        "situação",
-        "esperado: linha na seção",
-        "esperado: saída"
+        "situation",
+        "expected: line in the section",
+        "expected: output"
       ],
       "rows": [
         {
           "ex": "a",
-          "situação": "portão acha redundante `server/src/demo/demo.service.spec.ts › DemoService usa \\`x\\``",
-          "esperado: linha na seção": "```` - `server/src/demo/demo.service.spec.ts` › `` DemoService usa `x` `` — redundante no portão ````",
-          "esperado: saída": "sem `não indicado`"
+          "situation": "gate finds `server/src/demo/demo.service.spec.ts › DemoService uses \\`x\\`` redundant",
+          "expected: line in the section": "```` - `server/src/demo/demo.service.spec.ts` › `` DemoService uses `x` `` — redundant in the gate ````",
+          "expected: output": "no `not nominated`"
         },
         {
           "ex": "b",
-          "situação": "portão acha redundante título com LF (`p` LF `q`)",
-          "esperado: linha na seção": "`` - `…` › `p\\nq` — redundante no portão ``",
-          "esperado: saída": "sem `não indicado`"
+          "situation": "gate finds a title with LF (`p` LF `q`) redundant",
+          "expected: line in the section": "`` - `…` › `p\\nq` — redundant in the gate ``",
+          "expected: output": "no `not nominated`"
         },
         {
           "ex": "c",
-          "situação": "doc com indicação à mão ```` - `server/src/demo/demo.service.spec.ts` › `` usa `x` `` — motivo ````",
-          "esperado: linha na seção": "`collect` devolve candidato com title `usa \\`x\\``",
-          "esperado: saída": "sem problema"
+          "situation": "doc with a hand-written nomination ```` - `server/src/demo/demo.service.spec.ts` › `` uses `x` `` — reason ````",
+          "expected: line in the section": "`collect` returns a candidate with title `uses \\`x\\``",
+          "expected: output": "no problem"
         },
         {
           "ex": "d",
-          "situação": "portão acha redundante `DemoService soma` (sem crase)",
-          "esperado: linha na seção": "`` - `…` › `DemoService soma` — redundante no portão `` (igual a hoje)",
-          "esperado: saída": "sem `não indicado`"
+          "situation": "gate finds `DemoService sum` redundant (no backtick)",
+          "expected: line in the section": "`` - `…` › `DemoService sum` — redundant in the gate `` (same as today)",
+          "expected: output": "no `not nominated`"
         },
         {
           "ex": "e",
-          "situação": "seção já tem ```` - `F` › `` usa `x` `` — escrito à mão ```` e o portão acha redundante o mesmo teste",
-          "esperado: linha na seção": "só a linha à mão, uma vez",
-          "esperado: saída": "sem linha nova"
+          "situation": "section already has ```` - `F` › `` uses `x` `` — written by hand ```` and the gate finds the same test redundant",
+          "expected: line in the section": "only the hand-written line, once",
+          "expected: output": "no new line"
         },
         {
           "ex": "f",
-          "situação": "indicação à mão `` - `F` › `Soma` — motivo com `crase` e — travessão ``",
-          "esperado: linha na seção": "`collect` devolve title `Soma`",
-          "esperado: saída": "sem problema"
+          "situation": "hand-written nomination `` - `F` › `Sum` — reason with a `backtick` and — a dash ``",
+          "expected: line in the section": "`collect` returns title `Sum`",
+          "expected: output": "no problem"
         },
         {
           "ex": "g",
-          "situação": "indicação à mão ```` - `F` › `` abre e não fecha — motivo ````",
-          "esperado: linha na seção": "—",
-          "esperado: saída": "`finish`: `linha fora do formato`"
+          "situation": "hand-written nomination ```` - `F` › `` opens and never closes — reason ````",
+          "expected: line in the section": "—",
+          "expected: output": "`finish`: `line out of format`"
         }
       ]
     },
     "AC-4": {
       "columns": [
-        "doc antes",
-        "esperado: primeira linha nova"
+        "doc before",
+        "expected: first new line"
       ],
       "rows": [
         {
           "ex": "a",
-          "doc antes": "só a linha-modelo `- **P-1** — apagar · \\`<arquivo de teste>\\` › \\`<título>\\` · …`",
-          "esperado: primeira linha nova": "`P-1`"
+          "doc before": "only the template line `- **P-1** — delete · \\`<test file>\\` › \\`<title>\\` · …`",
+          "expected: first new line": "`P-1`"
         },
         {
           "ex": "b",
-          "doc antes": "`P-1`…`P-3` reais",
-          "esperado: primeira linha nova": "`P-4`"
+          "doc before": "real `P-1`…`P-3`",
+          "expected: first new line": "`P-4`"
         },
         {
           "ex": "c",
-          "doc antes": "linha-modelo + `P-2` real",
-          "esperado: primeira linha nova": "`P-3`"
+          "doc before": "template line + a real `P-2`",
+          "expected: first new line": "`P-3`"
         },
         {
           "ex": "d",
-          "doc antes": "sem nenhum `P-n`",
-          "esperado: primeira linha nova": "`P-1`"
+          "doc before": "no `P-n` at all",
+          "expected: first new line": "`P-1`"
         },
         {
           "ex": "e",
-          "doc antes": "`P-1` e `P-5` reais (buraco)",
-          "esperado: primeira linha nova": "`P-6`"
+          "doc before": "real `P-1` and `P-5` (gap)",
+          "expected: first new line": "`P-6`"
         },
         {
           "ex": "f",
-          "doc antes": "linha-modelo numerada `P-7`, nada mais",
-          "esperado: primeira linha nova": "`P-1`"
+          "doc before": "template line numbered `P-7`, nothing else",
+          "expected: first new line": "`P-1`"
         },
         {
           "ex": "g",
-          "doc antes": "`P-2` real + `**P-9**` citado em `## Regras`",
-          "esperado: primeira linha nova": "`P-10`"
+          "doc before": "a real `P-2` + `**P-9**` cited in `## Rules`",
+          "expected: first new line": "`P-10`"
         }
       ]
     }

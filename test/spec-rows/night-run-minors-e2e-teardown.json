@@ -4,434 +4,434 @@
   "acs": {
     "AC-1": {
       "columns": [
-        "status da entrada",
-        "`reason` gravado",
+        "entry status",
+        "recorded `reason`",
         "`root`",
-        "esperado: `reason` no status"
+        "expected: `reason` in status"
       ],
       "rows": [
         {
           "ex": "a",
-          "status da entrada": "`done`",
-          "`reason` gravado": "—",
-          "`root`": "removido",
-          "esperado: `reason` no status": "ausente"
+          "entry status": "`done`",
+          "recorded `reason`": "—",
+          "`root`": "removed",
+          "expected: `reason` in status": "absent"
         },
         {
           "ex": "b",
-          "status da entrada": "`done`",
-          "`reason` gravado": "—",
-          "`root`": "existe",
-          "esperado: `reason` no status": "ausente"
+          "entry status": "`done`",
+          "recorded `reason`": "—",
+          "`root`": "exists",
+          "expected: `reason` in status": "absent"
         },
         {
           "ex": "c",
-          "status da entrada": "`queued`",
-          "`reason` gravado": "—",
-          "`root`": "removido",
-          "esperado: `reason` no status": "`worktree sumiu`"
+          "entry status": "`queued`",
+          "recorded `reason`": "—",
+          "`root`": "removed",
+          "expected: `reason` in status": "`worktree gone`"
         },
         {
           "ex": "d",
-          "status da entrada": "`running`",
-          "`reason` gravado": "—",
-          "`root`": "removido",
-          "esperado: `reason` no status": "`worktree sumiu`"
+          "entry status": "`running`",
+          "recorded `reason`": "—",
+          "`root`": "removed",
+          "expected: `reason` in status": "`worktree gone`"
         },
         {
           "ex": "e",
-          "status da entrada": "`failed`",
-          "`reason` gravado": "—",
-          "`root`": "removido",
-          "esperado: `reason` no status": "`worktree sumiu`"
+          "entry status": "`failed`",
+          "recorded `reason`": "—",
+          "`root`": "removed",
+          "expected: `reason` in status": "`worktree gone`"
         },
         {
           "ex": "f",
-          "status da entrada": "`failed`",
-          "`reason` gravado": "`falha ao lançar`",
-          "`root`": "removido",
-          "esperado: `reason` no status": "`falha ao lançar`"
+          "entry status": "`failed`",
+          "recorded `reason`": "`launch failed`",
+          "`root`": "removed",
+          "expected: `reason` in status": "`launch failed`"
         }
       ]
     },
     "AC-2": {
       "columns": [
         "argv",
-        "fila antes",
-        "esperado: saída",
-        "esperado: stderr",
-        "esperado: fila"
+        "queue before",
+        "expected: exit",
+        "expected: stderr",
+        "expected: queue"
       ],
       "rows": [
         {
           "ex": "a",
           "argv": "`queue cancel`",
-          "fila antes": "`alfa queued`",
-          "esperado: saída": "1",
-          "esperado: stderr": "linha de uso, sem `TypeError`",
-          "esperado: fila": "igual"
+          "queue before": "`alpha queued`",
+          "expected: exit": "1",
+          "expected: stderr": "usage line, no `TypeError`",
+          "expected: queue": "same"
         },
         {
           "ex": "b",
           "argv": "`queue at`",
-          "fila antes": "`alfa queued`",
-          "esperado: saída": "1",
-          "esperado: stderr": "linha de uso, sem `TypeError`",
-          "esperado: fila": "igual"
+          "queue before": "`alpha queued`",
+          "expected: exit": "1",
+          "expected: stderr": "usage line, no `TypeError`",
+          "expected: queue": "same"
         },
         {
           "ex": "c",
           "argv": "`queue move`",
-          "fila antes": "`alfa queued`",
-          "esperado: saída": "1",
-          "esperado: stderr": "linha de uso, sem `TypeError`",
-          "esperado: fila": "igual"
+          "queue before": "`alpha queued`",
+          "expected: exit": "1",
+          "expected: stderr": "usage line, no `TypeError`",
+          "expected: queue": "same"
         },
         {
           "ex": "d",
           "argv": "`queue cancel \"\"`",
-          "fila antes": "`alfa queued`",
-          "esperado: saída": "1",
-          "esperado: stderr": "linha de uso, sem `TypeError`",
-          "esperado: fila": "igual"
+          "queue before": "`alpha queued`",
+          "expected: exit": "1",
+          "expected: stderr": "usage line, no `TypeError`",
+          "expected: queue": "same"
         },
         {
           "ex": "e",
-          "argv": "`queue cancel alfa`",
-          "fila antes": "`alfa queued`",
-          "esperado: saída": "0",
-          "esperado: stderr": "vazio",
-          "esperado: fila": "sem `alfa`"
+          "argv": "`queue cancel alpha`",
+          "queue before": "`alpha queued`",
+          "expected: exit": "0",
+          "expected: stderr": "empty",
+          "expected: queue": "without `alpha`"
         }
       ]
     },
     "AC-3": {
       "columns": [
-        "fuso (`TZ`)",
-        "agora (local)",
+        "time zone (`TZ`)",
+        "now (local)",
         "`--at`",
-        "esperado"
+        "expected"
       ],
       "rows": [
         {
           "ex": "a",
-          "fuso (`TZ`)": "`America/New_York`",
-          "agora (local)": "2026-03-08 01:00",
+          "time zone (`TZ`)": "`America/New_York`",
+          "now (local)": "2026-03-08 01:00",
           "`--at`": "`02:30`",
-          "esperado": "recusa `hora inválida`"
+          "expected": "refusal `invalid time`"
         },
         {
           "ex": "b",
-          "fuso (`TZ`)": "`America/New_York`",
-          "agora (local)": "2026-03-07 23:00",
+          "time zone (`TZ`)": "`America/New_York`",
+          "now (local)": "2026-03-07 23:00",
           "`--at`": "`02:30`",
-          "esperado": "recusa `hora inválida`"
+          "expected": "refusal `invalid time`"
         },
         {
           "ex": "c",
-          "fuso (`TZ`)": "`America/New_York`",
-          "agora (local)": "2026-03-08 01:00",
+          "time zone (`TZ`)": "`America/New_York`",
+          "now (local)": "2026-03-08 01:00",
           "`--at`": "`03:30`",
-          "esperado": "2026-03-08 03:30 local"
+          "expected": "2026-03-08 03:30 local"
         },
         {
           "ex": "d",
-          "fuso (`TZ`)": "`America/Sao_Paulo`",
-          "agora (local)": "2026-10-28 17:46",
+          "time zone (`TZ`)": "`America/Argentina/Buenos_Aires`",
+          "now (local)": "2026-10-28 17:46",
           "`--at`": "`20:00`",
-          "esperado": "2026-10-28 20:00 local"
+          "expected": "2026-10-28 20:00 local"
         },
         {
           "ex": "e",
-          "fuso (`TZ`)": "`America/Sao_Paulo`",
-          "agora (local)": "2026-10-28 20:00",
+          "time zone (`TZ`)": "`America/Argentina/Buenos_Aires`",
+          "now (local)": "2026-10-28 20:00",
           "`--at`": "`20:00`",
-          "esperado": "2026-10-29 20:00 local"
+          "expected": "2026-10-29 20:00 local"
         },
         {
           "ex": "f",
-          "fuso (`TZ`)": "`America/New_York`",
-          "agora (local)": "2026-03-08 01:00",
+          "time zone (`TZ`)": "`America/New_York`",
+          "now (local)": "2026-03-08 01:00",
           "`--at`": "`2026-03-08 02:30`",
-          "esperado": "recusa `hora inválida`"
+          "expected": "refusal `invalid time`"
         },
         {
           "ex": "g",
-          "fuso (`TZ`)": "`America/New_York`",
-          "agora (local)": "2026-10-31 23:00",
+          "time zone (`TZ`)": "`America/New_York`",
+          "now (local)": "2026-10-31 23:00",
           "`--at`": "`01:30`",
-          "esperado": "2026-11-01 01:30 local, a primeira das duas (fuso -04:00)"
+          "expected": "2026-11-01 01:30 local, the first of the two (offset -04:00)"
         }
       ]
     },
     "AC-5": {
       "columns": [
-        "situação",
-        "sessões na lista",
-        "esperado"
+        "situation",
+        "sessions in the list",
+        "expected"
       ],
       "rows": [
         {
           "ex": "a",
-          "situação": "lançamento: `--bg` sai 0 sem id",
-          "sessões na lista": "`gated-alfa`, `cwd` = root de `alfa`, iniciada agora",
-          "esperado": "`alfa running`, `bgId` e `sessionId` da sessão"
+          "situation": "launch: `--bg` exits 0 without an id",
+          "sessions in the list": "`gated-alpha`, `cwd` = root of `alpha`, started now",
+          "expected": "`alpha running`, `bgId` and `sessionId` of the session"
         },
         {
           "ex": "b",
-          "situação": "lançamento: `--bg` sai 0 sem id",
-          "sessões na lista": "nenhuma",
-          "esperado": "`alfa failed`, `reason: falha ao lançar`"
+          "situation": "launch: `--bg` exits 0 without an id",
+          "sessions in the list": "none",
+          "expected": "`alpha failed`, `reason: launch failed`"
         },
         {
           "ex": "c",
-          "situação": "lançamento: `--bg` sai 0 sem id",
-          "sessões na lista": "`gated-alfa` com `cwd` de outro worktree",
-          "esperado": "`alfa failed`, `reason: falha ao lançar`"
+          "situation": "launch: `--bg` exits 0 without an id",
+          "sessions in the list": "`gated-alpha` with the `cwd` of another worktree",
+          "expected": "`alpha failed`, `reason: launch failed`"
         },
         {
           "ex": "d",
-          "situação": "lançamento: `--bg` sai 0 sem id",
-          "sessões na lista": "sessão com `cwd` = root de `alfa`, `name` diferente",
-          "esperado": "`alfa failed`, `reason: falha ao lançar`"
+          "situation": "launch: `--bg` exits 0 without an id",
+          "sessions in the list": "session with `cwd` = root of `alpha`, a different `name`",
+          "expected": "`alpha failed`, `reason: launch failed`"
         },
         {
           "ex": "e",
-          "situação": "`alfa running`, `bgId` nulo, `launchedAt` há 40 min",
-          "sessões na lista": "`gated-alfa`, `cwd` = root, `state` `working`, iniciada há 40 min",
-          "esperado": "`alfa running`, `bgId` e `sessionId` adotados, sem cutucão"
+          "situation": "`alpha running`, `bgId` null, `launchedAt` 40 min ago",
+          "sessions in the list": "`gated-alpha`, `cwd` = root, `state` `working`, started 40 min ago",
+          "expected": "`alpha running`, `bgId` and `sessionId` adopted, no nudge"
         },
         {
           "ex": "f",
-          "situação": "`alfa running`, `bgId` nulo, `launchedAt` há 40 min",
-          "sessões na lista": "`gated-alfa`, `cwd` = root, iniciada há 2 dias",
-          "esperado": "sem adoção: `alfa failed`, `reason: sessão não encontrada`"
+          "situation": "`alpha running`, `bgId` null, `launchedAt` 40 min ago",
+          "sessions in the list": "`gated-alpha`, `cwd` = root, started 2 days ago",
+          "expected": "no adoption: `alpha failed`, `reason: session not found`"
         },
         {
           "ex": "g",
-          "situação": "`alfa running`, `bgId` nulo, `launchedAt` há 40 min",
-          "sessões na lista": "duas `gated-alfa`, `cwd` = root, `state` `working`, iniciadas há 40 e há 35 min",
-          "esperado": "adota a de 35 min"
+          "situation": "`alpha running`, `bgId` null, `launchedAt` 40 min ago",
+          "sessions in the list": "two `gated-alpha`, `cwd` = root, `state` `working`, started 40 and 35 min ago",
+          "expected": "adopts the 35-min one"
         },
         {
           "ex": "h",
-          "situação": "`alfa running`, `bgId` `abcd0001`",
-          "sessões na lista": "`gated-alfa` de outro id, `cwd` = root",
-          "esperado": "`bgId` fica `abcd0001`"
+          "situation": "`alpha running`, `bgId` `abcd0001`",
+          "sessions in the list": "`gated-alpha` with another id, `cwd` = root",
+          "expected": "`bgId` stays `abcd0001`"
         },
         {
           "ex": "i",
-          "situação": "lançamento: `--bg` sai 0 sem id",
-          "sessões na lista": "lista ilegível",
-          "esperado": "`alfa failed`, `reason: falha ao lançar`"
+          "situation": "launch: `--bg` exits 0 without an id",
+          "sessions in the list": "list unreadable",
+          "expected": "`alpha failed`, `reason: launch failed`"
         },
         {
           "ex": "j",
-          "situação": "`alfa running`, `bgId` nulo, `launchedAt` há 40 min",
-          "sessões na lista": "lista ilegível",
-          "esperado": "nada muda"
+          "situation": "`alpha running`, `bgId` null, `launchedAt` 40 min ago",
+          "sessions in the list": "list unreadable",
+          "expected": "nothing changes"
         },
         {
           "ex": "k",
-          "situação": "`alfa running`, `bgId` nulo, `launchedAt` há 40 min",
-          "sessões na lista": "`gated-alfa`, `cwd` = root, sem `sessionId`",
-          "esperado": "sem adoção: `alfa failed`, `reason: sessão não encontrada`"
+          "situation": "`alpha running`, `bgId` null, `launchedAt` 40 min ago",
+          "sessions in the list": "`gated-alpha`, `cwd` = root, no `sessionId`",
+          "expected": "no adoption: `alpha failed`, `reason: session not found`"
         }
       ]
     },
     "AC-6": {
       "columns": [
-        "spec aprovada",
-        "`deferred` no estado",
-        "entrada desta árvore",
-        "esperado: `action`",
-        "esperado: `at`"
+        "spec approved",
+        "`deferred` in the state",
+        "entry of this tree",
+        "expected: `action`",
+        "expected: `at`"
       ],
       "rows": [
         {
           "ex": "a",
-          "spec aprovada": "sim",
-          "`deferred` no estado": "sim",
-          "entrada desta árvore": "`queued` 20:00",
-          "esperado: `action`": "`deferred`",
-          "esperado: `at`": "ISO de 20:00"
+          "spec approved": "yes",
+          "`deferred` in the state": "yes",
+          "entry of this tree": "`queued` 20:00",
+          "expected: `action`": "`deferred`",
+          "expected: `at`": "ISO of 20:00"
         },
         {
           "ex": "b",
-          "spec aprovada": "sim",
-          "`deferred` no estado": "sim",
-          "entrada desta árvore": "`running`",
-          "esperado: `action`": "`move-to-tests`",
-          "esperado: `at`": "—"
+          "spec approved": "yes",
+          "`deferred` in the state": "yes",
+          "entry of this tree": "`running`",
+          "expected: `action`": "`move-to-tests`",
+          "expected: `at`": "—"
         },
         {
           "ex": "c",
-          "spec aprovada": "sim",
-          "`deferred` no estado": "não",
-          "entrada desta árvore": "nenhuma",
-          "esperado: `action`": "`move-to-tests`",
-          "esperado: `at`": "—"
+          "spec approved": "yes",
+          "`deferred` in the state": "no",
+          "entry of this tree": "none",
+          "expected: `action`": "`move-to-tests`",
+          "expected: `at`": "—"
         },
         {
           "ex": "d",
-          "spec aprovada": "não",
-          "`deferred` no estado": "não",
-          "entrada desta árvore": "nenhuma",
-          "esperado: `action`": "`ask-spec-approval`",
-          "esperado: `at`": "—"
+          "spec approved": "no",
+          "`deferred` in the state": "no",
+          "entry of this tree": "none",
+          "expected: `action`": "`ask-spec-approval`",
+          "expected: `at`": "—"
         },
         {
           "ex": "e",
-          "spec aprovada": "sim",
-          "`deferred` no estado": "sim",
-          "entrada desta árvore": "fila ilegível",
-          "esperado: `action`": "`deferred`",
-          "esperado: `at`": "`null`"
+          "spec approved": "yes",
+          "`deferred` in the state": "yes",
+          "entry of this tree": "unreadable queue",
+          "expected: `action`": "`deferred`",
+          "expected: `at`": "`null`"
         },
         {
           "ex": "f",
-          "spec aprovada": "sim",
-          "`deferred` no estado": "sim",
-          "entrada desta árvore": "`failed`",
-          "esperado: `action`": "`move-to-tests`",
-          "esperado: `at`": "—"
+          "spec approved": "yes",
+          "`deferred` in the state": "yes",
+          "entry of this tree": "`failed`",
+          "expected: `action`": "`move-to-tests`",
+          "expected: `at`": "—"
         },
         {
           "ex": "g",
-          "spec aprovada": "sim",
-          "`deferred` no estado": "sim",
-          "entrada desta árvore": "`queued` com `at` já passado",
-          "esperado: `action`": "`deferred`",
-          "esperado: `at`": "ISO da entrada"
+          "spec approved": "yes",
+          "`deferred` in the state": "yes",
+          "entry of this tree": "`queued` with `at` already past",
+          "expected: `action`": "`deferred`",
+          "expected: `at`": "ISO of the entry"
         }
       ]
     },
     "AC-7": {
       "columns": [
-        "valor",
-        "chamada",
-        "esperado (ms)"
+        "value",
+        "call",
+        "expected (ms)"
       ],
       "rows": [
         {
           "ex": "a",
-          "valor": "`1500`",
-          "chamada": "`--bg`",
-          "esperado (ms)": "1500"
+          "value": "`1500`",
+          "call": "`--bg`",
+          "expected (ms)": "1500"
         },
         {
           "ex": "b",
-          "valor": "`1500.5`",
-          "chamada": "`--bg`",
-          "esperado (ms)": "120000"
+          "value": "`1500.5`",
+          "call": "`--bg`",
+          "expected (ms)": "120000"
         },
         {
           "ex": "c",
-          "valor": "`1500.5`",
-          "chamada": "`stop`",
-          "esperado (ms)": "60000"
+          "value": "`1500.5`",
+          "call": "`stop`",
+          "expected (ms)": "60000"
         },
         {
           "ex": "d",
-          "valor": "`0`",
-          "chamada": "`agents`",
-          "esperado (ms)": "60000"
+          "value": "`0`",
+          "call": "`agents`",
+          "expected (ms)": "60000"
         },
         {
           "ex": "e",
-          "valor": "`-5`",
-          "chamada": "`--bg`",
-          "esperado (ms)": "120000"
+          "value": "`-5`",
+          "call": "`--bg`",
+          "expected (ms)": "120000"
         },
         {
           "ex": "f",
-          "valor": "`abc`",
-          "chamada": "`stop`",
-          "esperado (ms)": "60000"
+          "value": "`abc`",
+          "call": "`stop`",
+          "expected (ms)": "60000"
         },
         {
           "ex": "g",
-          "valor": "`1e3`",
-          "chamada": "`stop`",
-          "esperado (ms)": "60000"
+          "value": "`1e3`",
+          "call": "`stop`",
+          "expected (ms)": "60000"
         }
       ]
     },
     "AC-8": {
       "columns": [
-        "estado do worktree",
-        "esperado: entrada",
-        "esperado: `stop`/`--resume`"
+        "worktree state",
+        "expected: entry",
+        "expected: `stop`/`--resume`"
       ],
       "rows": [
         {
           "ex": "a",
-          "estado do worktree": "item ativo `beta` em `tests` (entrada é `alfa`)",
-          "esperado: entrada": "`done`, `finishedAt` = agora",
-          "esperado: `stop`/`--resume`": "nenhum"
+          "worktree state": "active item `beta` in `tests` (the entry is `alpha`)",
+          "expected: entry": "`done`, `finishedAt` = now",
+          "expected: `stop`/`--resume`": "none"
         },
         {
           "ex": "b",
-          "estado do worktree": "item ativo `alfa` em `tests`, sessão parada há 40 min",
-          "esperado: entrada": "`running`, cutucada (regra de hoje)",
-          "esperado: `stop`/`--resume`": "`stop` + `--resume`"
+          "worktree state": "active item `alpha` in `tests`, session idle for 40 min",
+          "expected: entry": "`running`, nudged (today's rule)",
+          "expected: `stop`/`--resume`": "`stop` + `--resume`"
         },
         {
           "ex": "c",
-          "estado do worktree": "sem item ativo",
-          "esperado: entrada": "`done` (como hoje)",
-          "esperado: `stop`/`--resume`": "nenhum"
+          "worktree state": "no active item",
+          "expected: entry": "`done` (as today)",
+          "expected: `stop`/`--resume`": "none"
         }
       ]
     },
     "AC-9": {
       "columns": [
-        "comando em curso no sinal",
-        "reação ao SIGTERM",
-        "sinal",
-        "esperado: ordem no log do docker",
-        "esperado: saída"
+        "command running at the signal",
+        "reaction to SIGTERM",
+        "signal",
+        "expected: order in the docker log",
+        "expected: exit"
       ],
       "rows": [
         {
           "ex": "a",
-          "comando em curso no sinal": "`up` lento",
-          "reação ao SIGTERM": "sai em 2 s",
-          "sinal": "SIGTERM",
-          "esperado: ordem no log do docker": "`up` termina antes de `down -v` começar",
-          "esperado: saída": "143"
+          "command running at the signal": "slow `up`",
+          "reaction to SIGTERM": "exits in 2 s",
+          "signal": "SIGTERM",
+          "expected: order in the docker log": "`up` ends before `down -v` starts",
+          "expected: exit": "143"
         },
         {
           "ex": "b",
-          "comando em curso no sinal": "`up` lento",
-          "reação ao SIGTERM": "ignora SIGTERM",
-          "sinal": "SIGINT",
-          "esperado: ordem no log do docker": "SIGKILL no fim do prazo; `up` termina antes de `down -v`",
-          "esperado: saída": "130"
+          "command running at the signal": "slow `up`",
+          "reaction to SIGTERM": "ignores SIGTERM",
+          "signal": "SIGINT",
+          "expected: order in the docker log": "SIGKILL at the end of the deadline; `up` ends before `down -v`",
+          "expected: exit": "130"
         },
         {
           "ex": "c",
-          "comando em curso no sinal": "nenhum",
-          "reação ao SIGTERM": "—",
-          "sinal": "SIGTERM",
-          "esperado: ordem no log do docker": "`down -v` logo",
-          "esperado: saída": "143"
+          "command running at the signal": "none",
+          "reaction to SIGTERM": "—",
+          "signal": "SIGTERM",
+          "expected: order in the docker log": "`down -v` right away",
+          "expected: exit": "143"
         },
         {
           "ex": "d",
-          "comando em curso no sinal": "`up` lento, com `--keep`",
-          "reação ao SIGTERM": "sai em 2 s",
-          "sinal": "SIGTERM",
-          "esperado: ordem no log do docker": "`up` termina; nenhum `down -v`",
-          "esperado: saída": "143"
+          "command running at the signal": "slow `up`, with `--keep`",
+          "reaction to SIGTERM": "exits in 2 s",
+          "signal": "SIGTERM",
+          "expected: order in the docker log": "`up` ends; no `down -v`",
+          "expected: exit": "143"
         },
         {
           "ex": "e",
-          "comando em curso no sinal": "`up` lento",
-          "reação ao SIGTERM": "sai em 2 s",
-          "sinal": "SIGINT e, 1 s depois, SIGTERM",
-          "esperado: ordem no log do docker": "um único `down -v`, depois de o `up` terminar",
-          "esperado: saída": "130"
+          "command running at the signal": "slow `up`",
+          "reaction to SIGTERM": "exits in 2 s",
+          "signal": "SIGINT and, 1 s later, SIGTERM",
+          "expected: order in the docker log": "a single `down -v`, after `up` ends",
+          "expected: exit": "130"
         }
       ]
     }

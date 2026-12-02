@@ -4,270 +4,270 @@
   "acs": {
     "AC-1": {
       "columns": [
-        "caso",
-        "esperado"
+        "case",
+        "expected"
       ],
       "rows": [
         {
           "ex": "a",
-          "caso": "`kind` / `dir` / `id`",
-          "esperado": "`app` / `landing` / `landing`"
+          "case": "`kind` / `dir` / `id`",
+          "expected": "`app` / `landing` / `landing`"
         },
         {
           "ex": "b",
-          "caso": "`commands.lint`",
-          "esperado": "`npm --prefix landing run lint`"
+          "case": "`commands.lint`",
+          "expected": "`npm --prefix landing run lint`"
         },
         {
           "ex": "c",
-          "caso": "`commands.build`",
-          "esperado": "`npm --prefix landing run build`"
+          "case": "`commands.build`",
+          "expected": "`npm --prefix landing run build`"
         },
         {
           "ex": "d",
-          "caso": "`commands.typecheck`",
-          "esperado": "`null`"
+          "case": "`commands.typecheck`",
+          "expected": "`null`"
         },
         {
           "ex": "e",
-          "caso": "`commands.test`",
-          "esperado": "`npm --prefix landing test`"
+          "case": "`commands.test`",
+          "expected": "`npm --prefix landing test`"
         },
         {
           "ex": "f",
-          "caso": "`runner`",
-          "esperado": "`vitest`"
+          "case": "`runner`",
+          "expected": "`vitest`"
         },
         {
           "ex": "g",
-          "caso": "`testFile` contra `src/App.test.tsx` · `src/deploy/x.test.ts` · `src/App.tsx` · `src/x.spec.ts`",
-          "esperado": "casa · casa · não casa · não casa"
+          "case": "`testFile` against `src/App.test.tsx` · `src/deploy/x.test.ts` · `src/App.tsx` · `src/x.spec.ts`",
+          "expected": "matches · matches · does not match · does not match"
         },
         {
           "ex": "h",
-          "caso": "`riskAxes`",
-          "esperado": "lista vazia"
+          "case": "`riskAxes`",
+          "expected": "empty list"
         },
         {
           "ex": "i",
-          "caso": "`postMerge`",
-          "esperado": "`[\"npm --prefix landing run build\"]`"
+          "case": "`postMerge`",
+          "expected": "`[\"npm --prefix landing run build\"]`"
         },
         {
           "ex": "j",
-          "caso": "`visualProof` · `readsKnowledge` · `emitsEvents` · `permsByContent` · `repositoriesOnly` · `tenancySource`",
-          "esperado": "`true` · `false` · `false` · `false` · `false` · `null`"
+          "case": "`visualProof` · `readsKnowledge` · `emitsEvents` · `permsByContent` · `repositoriesOnly` · `tenancySource`",
+          "expected": "`true` · `false` · `false` · `false` · `false` · `null`"
         },
         {
           "ex": "k",
-          "caso": "`searchDirs`",
-          "esperado": "`[\"src\", \"public\"]`"
+          "case": "`searchDirs`",
+          "expected": "`[\"src\", \"public\"]`"
         },
         {
           "ex": "l",
-          "caso": "`stryker`",
-          "esperado": "`true`"
+          "case": "`stryker`",
+          "expected": "`true`"
         },
         {
           "ex": "m",
-          "caso": "ordem dos ids de app em `entries`",
-          "esperado": "`server, socket, frontend, landing`"
+          "case": "order of the app ids in `entries`",
+          "expected": "`server, socket, frontend, landing`"
         },
         {
           "ex": "n",
-          "caso": "raiz sem diretório `landing/`",
-          "esperado": "entrada declarada igual; `problems` vazio"
+          "case": "root without a `landing/` directory",
+          "expected": "declared entry the same; `problems` empty"
         },
         {
           "ex": "o",
-          "caso": "raiz com `packages/landing/package.json`",
-          "esperado": "duas entradas distintas: `packages/landing` (package) e `landing` (app)"
+          "case": "root with `packages/landing/package.json`",
+          "expected": "two distinct entries: `packages/landing` (package) and `landing` (app)"
         },
         {
           "ex": "p",
-          "caso": "raiz com `landing/package.json` ilegível",
-          "esperado": "`problems` contém `package.json ilegível: landing/package.json`"
+          "case": "root with an unreadable `landing/package.json`",
+          "expected": "`problems` contains `unreadable package.json: landing/package.json`"
         }
       ]
     },
     "AC-2": {
       "columns": [
         "path",
-        "esperado"
+        "expected"
       ],
       "rows": [
         {
           "ex": "a",
           "path": "`landing/src/App.tsx`",
-          "esperado": "`landing`"
+          "expected": "`landing`"
         },
         {
           "ex": "b",
-          "path": "`landing/public/termos.html`",
-          "esperado": "`landing`"
+          "path": "`landing/public/terms.html`",
+          "expected": "`landing`"
         },
         {
           "ex": "c",
           "path": "`landing`",
-          "esperado": "`landing`"
+          "expected": "`landing`"
         },
         {
           "ex": "d",
           "path": "`landingx/src/a.ts`",
-          "esperado": "`null`"
+          "expected": "`null`"
         },
         {
           "ex": "e",
           "path": "`docs/landing/a.md`",
-          "esperado": "`null`"
+          "expected": "`null`"
         },
         {
           "ex": "f",
           "path": "`packages/landing/src/a.ts`",
-          "esperado": "`packages/landing`"
+          "expected": "`packages/landing`"
         }
       ]
     },
     "AC-3": {
       "columns": [
         "path",
-        "esperado"
+        "expected"
       ],
       "rows": [
         {
           "ex": "a",
           "path": "`landing/src/sections/Sections.tsx`",
-          "esperado": "`src`"
+          "expected": "`src`"
         },
         {
           "ex": "b",
-          "path": "`landing/public/exclusao.html`",
-          "esperado": "`src`"
+          "path": "`landing/public/deletion.html`",
+          "expected": "`src`"
         },
         {
           "ex": "c",
-          "path": "`landing/public/sub/pagina.html`",
-          "esperado": "`src`"
+          "path": "`landing/public/sub/page.html`",
+          "expected": "`src`"
         },
         {
           "ex": "d",
           "path": "`landing/public`",
-          "esperado": "`src`"
+          "expected": "`src`"
         },
         {
           "ex": "e",
           "path": "`landing/src`",
-          "esperado": "`src`"
+          "expected": "`src`"
         },
         {
           "ex": "f",
           "path": "`landing/src/App.test.tsx`",
-          "esperado": "`test`"
+          "expected": "`test`"
         },
         {
           "ex": "g",
           "path": "`landing/src/__mocks__/x.ts`",
-          "esperado": "`test`"
+          "expected": "`test`"
         },
         {
           "ex": "h",
           "path": "`landing/public/x.test.ts`",
-          "esperado": "`test`"
+          "expected": "`test`"
         },
         {
           "ex": "i",
           "path": "`landing/public/fixtures/a.json`",
-          "esperado": "`src`"
+          "expected": "`src`"
         },
         {
           "ex": "j",
           "path": "`landing/public/../package.json`",
-          "esperado": "`other`"
+          "expected": "`other`"
         },
         {
           "ex": "k",
           "path": "`landing/nginx/default.conf.template`",
-          "esperado": "`other`"
+          "expected": "`other`"
         },
         {
           "ex": "l",
           "path": "`landing/package.json`",
-          "esperado": "`other`"
+          "expected": "`other`"
         },
         {
           "ex": "m",
           "path": "`landing/index.html`",
-          "esperado": "`other`"
+          "expected": "`other`"
         },
         {
           "ex": "n",
           "path": "`landing/vite.config.ts`",
-          "esperado": "`other`"
+          "expected": "`other`"
         },
         {
           "ex": "o",
           "path": "`landing/stryker.config.mjs`",
-          "esperado": "`other`"
+          "expected": "`other`"
         },
         {
           "ex": "p",
           "path": "`landing/Dockerfile`",
-          "esperado": "`other`"
+          "expected": "`other`"
         },
         {
           "ex": "q",
           "path": "`frontend/public/manifest.json`",
-          "esperado": "`other`"
+          "expected": "`other`"
         },
         {
           "ex": "r",
           "path": "`frontend/src/main.tsx`",
-          "esperado": "`src`"
+          "expected": "`src`"
         }
       ]
     },
     "AC-4": {
       "columns": [
-        "estágio",
-        "path escrito (Write)",
-        "esperado"
+        "stage",
+        "path written (Write)",
+        "expected"
       ],
       "rows": [
         {
           "ex": "a",
-          "estágio": "`specs`",
-          "path escrito (Write)": "`landing/public/novo.html`",
-          "esperado": "negado"
+          "stage": "`specs`",
+          "path written (Write)": "`landing/public/new.html`",
+          "expected": "denied"
         },
         {
           "ex": "b",
-          "estágio": "`tests`",
-          "path escrito (Write)": "`landing/public/novo.html`",
-          "esperado": "negado"
+          "stage": "`tests`",
+          "path written (Write)": "`landing/public/new.html`",
+          "expected": "denied"
         },
         {
           "ex": "c",
-          "estágio": "`tests`",
-          "path escrito (Write)": "`landing/src/App.tsx`",
-          "esperado": "negado"
+          "stage": "`tests`",
+          "path written (Write)": "`landing/src/App.tsx`",
+          "expected": "denied"
         },
         {
           "ex": "d",
-          "estágio": "`tests`",
-          "path escrito (Write)": "`landing/src/novo.test.tsx`",
-          "esperado": "permitido"
+          "stage": "`tests`",
+          "path written (Write)": "`landing/src/new.test.tsx`",
+          "expected": "allowed"
         },
         {
           "ex": "e",
-          "estágio": "`implementation`",
-          "path escrito (Write)": "`landing/public/novo.html`",
-          "esperado": "permitido"
+          "stage": "`implementation`",
+          "path written (Write)": "`landing/public/new.html`",
+          "expected": "allowed"
         },
         {
           "ex": "f",
-          "estágio": "`specs`",
-          "path escrito (Write)": "`landing/package.json`",
-          "esperado": "permitido"
+          "stage": "`specs`",
+          "path written (Write)": "`landing/package.json`",
+          "expected": "allowed"
         }
       ]
     },
@@ -276,8 +276,8 @@
         "packages",
         "scope",
         "tests",
-        "arquivos",
-        "esperado: comandos da landing"
+        "files",
+        "expected: landing commands"
       ],
       "rows": [
         {
@@ -285,365 +285,365 @@
           "packages": "`landing`",
           "scope": "`specific`",
           "tests": "`landing/src/App.test.tsx`",
-          "arquivos": "—",
-          "esperado: comandos da landing": "lint, build, `npm --prefix landing test -- src/App.test.tsx`"
+          "files": "—",
+          "expected: landing commands": "lint, build, `npm --prefix landing test -- src/App.test.tsx`"
         },
         {
           "ex": "b",
           "packages": "`landing`",
           "scope": "`all`",
           "tests": "—",
-          "arquivos": "—",
-          "esperado: comandos da landing": "lint, build, `npm --prefix landing test`"
+          "files": "—",
+          "expected: landing commands": "lint, build, `npm --prefix landing test`"
         },
         {
           "ex": "c",
           "packages": "`landing`",
           "scope": "`specific`",
           "tests": "—",
-          "arquivos": "`landing/public/x.html`",
-          "esperado: comandos da landing": "lint, build, sem test"
+          "files": "`landing/public/x.html`",
+          "expected: landing commands": "lint, build, no test"
         },
         {
           "ex": "d",
           "packages": "`frontend`",
           "scope": "`specific`",
           "tests": "`frontend/src/a.test.tsx`",
-          "arquivos": "—",
-          "esperado: comandos da landing": "nenhum"
+          "files": "—",
+          "expected: landing commands": "none"
         },
         {
           "ex": "e",
           "packages": "`landing`",
           "scope": "`specific`",
           "tests": "`landing/src/a.test.tsx`",
-          "arquivos": "card em `docs/knowledge/`",
-          "esperado: comandos da landing": "lint, build, `npm --prefix landing test -- src/a.test.tsx`"
+          "files": "card in `docs/knowledge/`",
+          "expected: landing commands": "lint, build, `npm --prefix landing test -- src/a.test.tsx`"
         },
         {
           "ex": "f",
           "packages": "`frontend`, `landing`",
           "scope": "`specific`",
           "tests": "`frontend/src/a.test.tsx`, `landing/src/b.test.tsx`",
-          "arquivos": "—",
-          "esperado: comandos da landing": "comandos do frontend antes dos da landing; landing testa só `src/b.test.tsx`"
+          "files": "—",
+          "expected: landing commands": "frontend commands before the landing ones; landing tests only `src/b.test.tsx`"
         },
         {
           "ex": "g",
           "packages": "`landing`",
           "scope": "`specific`",
           "tests": "`frontend/src/a.test.tsx`",
-          "arquivos": "—",
-          "esperado: comandos da landing": "lint, build, sem test"
+          "files": "—",
+          "expected: landing commands": "lint, build, no test"
         }
       ]
     },
     "AC-6": {
       "columns": [
-        "arquivos",
-        "esperado"
+        "files",
+        "expected"
       ],
       "rows": [
         {
           "ex": "a",
-          "arquivos": "`landing/src/App.test.tsx`",
-          "esperado": "`plan.landing = [landing/src/App.test.tsx]`"
+          "files": "`landing/src/App.test.tsx`",
+          "expected": "`plan.landing = [landing/src/App.test.tsx]`"
         },
         {
           "ex": "b",
-          "arquivos": "`landing/src/deploy/public-assets.test.ts`",
-          "esperado": "`plan.landing` contém o arquivo"
+          "files": "`landing/src/deploy/public-assets.test.ts`",
+          "expected": "`plan.landing` contains the file"
         },
         {
           "ex": "c",
-          "arquivos": "`landing/src/App.tsx`",
-          "esperado": "em plano nenhum"
+          "files": "`landing/src/App.tsx`",
+          "expected": "in no plan"
         },
         {
           "ex": "d",
-          "arquivos": "`frontend/src/a.test.tsx`",
-          "esperado": "em `plan.frontend`; `plan.landing` ausente"
+          "files": "`frontend/src/a.test.tsx`",
+          "expected": "in `plan.frontend`; `plan.landing` absent"
         },
         {
           "ex": "e",
-          "arquivos": "`landing/src/x.spec.ts`",
-          "esperado": "em plano nenhum"
+          "files": "`landing/src/x.spec.ts`",
+          "expected": "in no plan"
         }
       ]
     },
     "AC-7": {
       "columns": [
-        "arquivo (classe, faixas)",
-        "esperado"
+        "file (class, ranges)",
+        "expected"
       ],
       "rows": [
         {
           "ex": "a",
-          "arquivo (classe, faixas)": "`landing/src/sections/Sections.tsx` (src, 10–12)",
-          "esperado": "`packages.landing` contém `src/sections/Sections.tsx:10-12`"
+          "file (class, ranges)": "`landing/src/sections/Sections.tsx` (src, 10–12)",
+          "expected": "`packages.landing` contains `src/sections/Sections.tsx:10-12`"
         },
         {
           "ex": "b",
-          "arquivo (classe, faixas)": "`landing/public/exclusao.html` (src, 1–40)",
-          "esperado": "`notMutated` `non-code`"
+          "file (class, ranges)": "`landing/public/deletion.html` (src, 1–40)",
+          "expected": "`notMutated` `non-code`"
         },
         {
           "ex": "c",
-          "arquivo (classe, faixas)": "`landing/src/styles/landing.css` (src, 3–4)",
-          "esperado": "`notMutated` `non-code`"
+          "file (class, ranges)": "`landing/src/styles/landing.css` (src, 3–4)",
+          "expected": "`notMutated` `non-code`"
         },
         {
           "ex": "d",
-          "arquivo (classe, faixas)": "`landing/package.json` (other)",
-          "esperado": "`notMutated` `not-source`"
+          "file (class, ranges)": "`landing/package.json` (other)",
+          "expected": "`notMutated` `not-source`"
         },
         {
           "ex": "e",
-          "arquivo (classe, faixas)": "`landing/src/App.test.tsx` (test)",
-          "esperado": "ignorado",
-          "contestada": "o esperado \"ignorado\" contradiz o comportamento de todo pacote (inclusive `frontend`), fixado em `.claude/hooks/gate-mutate.test.mjs` (\"a test changed without its source is listed for the manual proof\"): teste mudado sem a fonte vai para `notMutated` `test-only`. O objetivo da AC é tratar a landing como o frontend, então a linha sai dos testes."
+          "file (class, ranges)": "`landing/src/App.test.tsx` (test)",
+          "expected": "ignored",
+          "contestada": "the expected \"ignored\" contradicts the behaviour of every package (`frontend` included), pinned in `.claude/hooks/gate-mutate.test.mjs` (\"a test changed without its source is listed for the manual proof\"): a test changed without its source goes to `notMutated` `test-only`. The AC's goal is to treat the landing like the frontend, so the row leaves the tests."
         },
         {
           "ex": "f",
-          "arquivo (classe, faixas)": "`landing/src/a.ts` (src, apagado)",
-          "esperado": "`notMutated` `deleted`"
+          "file (class, ranges)": "`landing/src/a.ts` (src, deleted)",
+          "expected": "`notMutated` `deleted`"
         },
         {
           "ex": "g",
-          "arquivo (classe, faixas)": "`landing/src/a.ts` (src, sem faixas)",
-          "esperado": "`notMutated` `deletion-only`"
+          "file (class, ranges)": "`landing/src/a.ts` (src, no ranges)",
+          "expected": "`notMutated` `deletion-only`"
         },
         {
           "ex": "h",
-          "arquivo (classe, faixas)": "`landing/public/x.html` (1–2) + `landing/src/b.ts` (5–5)",
-          "esperado": "`packages.landing = [src/b.ts:5-5]`; html em `notMutated`"
+          "file (class, ranges)": "`landing/public/x.html` (1–2) + `landing/src/b.ts` (5–5)",
+          "expected": "`packages.landing = [src/b.ts:5-5]`; html in `notMutated`"
         }
       ]
     },
     "AC-8": {
       "columns": [
-        "config / ambiente",
-        "esperado"
+        "config / environment",
+        "expected"
       ],
       "rows": [
         {
           "ex": "a",
-          "config / ambiente": "`testRunner` / `inPlace` / `coverageAnalysis`",
-          "esperado": "`vitest` / `true` / `perTest`"
+          "config / environment": "`testRunner` / `inPlace` / `coverageAnalysis`",
+          "expected": "`vitest` / `true` / `perTest`"
         },
         {
           "ex": "b",
-          "config / ambiente": "`vitest.configFile`",
-          "esperado": "`vitest.stryker.config.mjs`"
+          "config / environment": "`vitest.configFile`",
+          "expected": "`vitest.stryker.config.mjs`"
         },
         {
           "ex": "c",
-          "config / ambiente": "ambiente sem `GATE_MUTATE_*`",
-          "esperado": "`concurrency` e `maxTestRunnerReuse` iguais aos de `gateStrykerOptions(env)` com o mesmo ambiente"
+          "config / environment": "environment without `GATE_MUTATE_*`",
+          "expected": "`concurrency` and `maxTestRunnerReuse` equal to those of `gateStrykerOptions(env)` with the same environment"
         },
         {
           "ex": "d",
-          "config / ambiente": "`GATE_MUTATE_CONCURRENCY=2`",
-          "esperado": "`concurrency: 2`"
+          "config / environment": "`GATE_MUTATE_CONCURRENCY=2`",
+          "expected": "`concurrency: 2`"
         },
         {
           "ex": "e",
-          "config / ambiente": "`GATE_MUTATE_FILES=[\"src/App.tsx\"]`",
-          "esperado": "`disableTypeChecks` casa `src/App.tsx`, não casa `src/main.tsx`"
+          "config / environment": "`GATE_MUTATE_FILES=[\"src/App.tsx\"]`",
+          "expected": "`disableTypeChecks` matches `src/App.tsx`, does not match `src/main.tsx`"
         },
         {
           "ex": "f",
-          "config / ambiente": "`jsonReporter.fileName` / `tempDirName`",
-          "esperado": "`reports/mutation/mutation.json` / `.stryker-tmp`"
+          "config / environment": "`jsonReporter.fileName` / `tempDirName`",
+          "expected": "`reports/mutation/mutation.json` / `.stryker-tmp`"
         },
         {
           "ex": "g",
-          "config / ambiente": "`vitest.stryker.config.mjs` resolvido (`{mode: 'test', command: 'serve'}`) com `GATE_MUTATE_TESTS=[\"src/App.test.tsx\"]`",
-          "esperado": "`test.include = [\"src/App.test.tsx\"]`; `test.environment` = `jsdom`"
+          "config / environment": "`vitest.stryker.config.mjs` resolved (`{mode: 'test', command: 'serve'}`) with `GATE_MUTATE_TESTS=[\"src/App.test.tsx\"]`",
+          "expected": "`test.include = [\"src/App.test.tsx\"]`; `test.environment` = `jsdom`"
         },
         {
           "ex": "h",
-          "config / ambiente": "idem, sem `GATE_MUTATE_TESTS`",
-          "esperado": "`test` igual ao de `vite.config.ts` resolvido com o mesmo env"
+          "config / environment": "same, without `GATE_MUTATE_TESTS`",
+          "expected": "`test` equal to that of `vite.config.ts` resolved with the same env"
         }
       ]
     },
     "AC-9": {
       "columns": [
-        "verificação (JSON parseado)",
-        "esperado"
+        "check (parsed JSON)",
+        "expected"
       ],
       "rows": [
         {
           "ex": "a",
-          "verificação (JSON parseado)": "`landing/package.json` `devDependencies[\"@stryker-mutator/core\"]`",
-          "esperado": "igual ao do `frontend/package.json`, formato `x.y.z` exato"
+          "check (parsed JSON)": "`landing/package.json` `devDependencies[\"@stryker-mutator/core\"]`",
+          "expected": "equal to the one in `frontend/package.json`, exact `x.y.z` format"
         },
         {
           "ex": "b",
-          "verificação (JSON parseado)": "`landing/package.json` `devDependencies[\"@stryker-mutator/vitest-runner\"]`",
-          "esperado": "igual ao do `frontend/package.json`, formato `x.y.z` exato"
+          "check (parsed JSON)": "`landing/package.json` `devDependencies[\"@stryker-mutator/vitest-runner\"]`",
+          "expected": "equal to the one in `frontend/package.json`, exact `x.y.z` format"
         },
         {
           "ex": "c",
-          "verificação (JSON parseado)": "`landing/package-lock.json` `packages[\"node_modules/@stryker-mutator/core\"].version`",
-          "esperado": "igual a (a)"
+          "check (parsed JSON)": "`landing/package-lock.json` `packages[\"node_modules/@stryker-mutator/core\"].version`",
+          "expected": "equal to (a)"
         },
         {
           "ex": "d",
-          "verificação (JSON parseado)": "`landing/package-lock.json` `packages[\"node_modules/@stryker-mutator/vitest-runner\"].version`",
-          "esperado": "igual a (b)"
+          "check (parsed JSON)": "`landing/package-lock.json` `packages[\"node_modules/@stryker-mutator/vitest-runner\"].version`",
+          "expected": "equal to (b)"
         },
         {
           "ex": "e",
-          "verificação (JSON parseado)": "`landing/package-lock.json` `packages[\"\"].devDependencies`",
-          "esperado": "contém as duas chaves com as mesmas versões"
+          "check (parsed JSON)": "`landing/package-lock.json` `packages[\"\"].devDependencies`",
+          "expected": "contains both keys with the same versions"
         }
       ]
     },
     "AC-10": {
       "columns": [
-        "entrada da Interface",
-        "onde o texto existe",
-        "esperado"
+        "Interface entry",
+        "where the text exists",
+        "expected"
       ],
       "rows": [
         {
           "ex": "a",
-          "entrada da Interface": "`existente: WA_LINK`",
-          "onde o texto existe": "`landing/src/…`",
-          "esperado": "aprovado"
+          "Interface entry": "`existing: CTA_LINK`",
+          "where the text exists": "`landing/src/…`",
+          "expected": "approved"
         },
         {
           "ex": "b",
-          "entrada da Interface": "`existente: Termos de Uso — Acme`",
-          "onde o texto existe": "só dentro de `landing/public/termos.html`",
-          "esperado": "aprovado"
+          "Interface entry": "`existing: Terms of Use — Acme`",
+          "where the text exists": "only inside `landing/public/terms.html`",
+          "expected": "approved"
         },
         {
           "ex": "c",
-          "entrada da Interface": "`existente: termos.html`",
-          "onde o texto existe": "`landing/src/…` contém `/termos.html`",
-          "esperado": "aprovado"
+          "Interface entry": "`existing: terms.html`",
+          "where the text exists": "`landing/src/…` contains `/terms.html`",
+          "expected": "approved"
         },
         {
           "ex": "d",
-          "entrada da Interface": "`novo: exclusao-de-dados.html`",
-          "onde o texto existe": "em lugar nenhum",
-          "esperado": "aprovado (não existe)"
+          "Interface entry": "`new: data-deletion.html`",
+          "where the text exists": "nowhere",
+          "expected": "approved (does not exist)"
         },
         {
           "ex": "e",
-          "entrada da Interface": "`existente: nomeQueNaoExiste123`",
-          "onde o texto existe": "em lugar nenhum",
-          "esperado": "reprovado"
+          "Interface entry": "`existing: nameThatDoesNotExist123`",
+          "where the text exists": "nowhere",
+          "expected": "rejected"
         },
         {
           "ex": "f",
-          "entrada da Interface": "`existente: tokenSoNoRelatorio`",
-          "onde o texto existe": "só em `e2e/playwright-report/index.html`",
-          "esperado": "reprovado"
+          "Interface entry": "`existing: tokenOnlyInReport`",
+          "where the text exists": "only in `e2e/playwright-report/index.html`",
+          "expected": "rejected"
         },
         {
           "ex": "g",
-          "entrada da Interface": "`existente: tokenSoNoModulo`",
-          "onde o texto existe": "só em `landing/public/node_modules/x.html`",
-          "esperado": "reprovado"
+          "Interface entry": "`existing: tokenOnlyInModule`",
+          "where the text exists": "only in `landing/public/node_modules/x.html`",
+          "expected": "rejected"
         },
         {
           "ex": "h",
-          "entrada da Interface": "`existente: tokenViaLink`",
-          "onde o texto existe": "só no alvo de um symlink em `landing/public/` que aponta para fora da landing",
-          "esperado": "reprovado"
+          "Interface entry": "`existing: tokenViaLink`",
+          "where the text exists": "only in the target of a symlink in `landing/public/` that points outside the landing",
+          "expected": "rejected"
         }
       ]
     },
     "AC-11": {
       "columns": [
-        "arquivos do diff",
-        "esperado"
+        "diff files",
+        "expected"
       ],
       "rows": [
         {
           "ex": "a",
-          "arquivos do diff": "`landing/public/termos.html`",
-          "esperado": "`diff.packages` contém `landing`; `visual.frontendTouched = true`"
+          "diff files": "`landing/public/terms.html`",
+          "expected": "`diff.packages` contains `landing`; `visual.frontendTouched = true`"
         },
         {
           "ex": "b",
-          "arquivos do diff": "`landing/src/App.test.tsx` só",
-          "esperado": "`diff.packages` contém `landing`; `visual.frontendTouched = true`"
+          "diff files": "`landing/src/App.test.tsx` only",
+          "expected": "`diff.packages` contains `landing`; `visual.frontendTouched = true`"
         },
         {
           "ex": "c",
-          "arquivos do diff": "`docs/x.md` só",
-          "esperado": "`diff.packages` sem `landing`; `visual.frontendTouched = false`"
+          "diff files": "`docs/x.md` only",
+          "expected": "`diff.packages` without `landing`; `visual.frontendTouched = false`"
         }
       ]
     },
     "AC-12": {
       "columns": [
-        "arquivos",
-        "esperado"
+        "files",
+        "expected"
       ],
       "rows": [
         {
           "ex": "a",
-          "arquivos": "`landing/src/App.tsx`",
-          "esperado": "`[\"npm --prefix landing run build\"]`"
+          "files": "`landing/src/App.tsx`",
+          "expected": "`[\"npm --prefix landing run build\"]`"
         },
         {
           "ex": "b",
-          "arquivos": "`landing/public/termos.html`",
-          "esperado": "`[\"npm --prefix landing run build\"]`"
+          "files": "`landing/public/terms.html`",
+          "expected": "`[\"npm --prefix landing run build\"]`"
         },
         {
           "ex": "c",
-          "arquivos": "`landing/Dockerfile`",
-          "esperado": "`[\"npm --prefix landing run build\"]`"
+          "files": "`landing/Dockerfile`",
+          "expected": "`[\"npm --prefix landing run build\"]`"
         },
         {
           "ex": "d",
-          "arquivos": "`landing/src/App.tsx`, sem `landing/node_modules` em disco",
-          "esperado": "`[\"npm --prefix landing run build\"]` (sem `npm ci`, como os outros apps)"
+          "files": "`landing/src/App.tsx`, without `landing/node_modules` on disk",
+          "expected": "`[\"npm --prefix landing run build\"]` (no `npm ci`, like the other apps)"
         },
         {
           "ex": "e",
-          "arquivos": "`frontend/src/a.tsx`",
-          "esperado": "nenhum comando da landing"
+          "files": "`frontend/src/a.tsx`",
+          "expected": "no landing command"
         }
       ]
     },
     "AC-13": {
       "columns": [
-        "arquivos (conteúdo)",
-        "esperado"
+        "files (content)",
+        "expected"
       ],
       "rows": [
         {
           "ex": "a",
-          "arquivos (conteúdo)": "`landing/src/App.tsx` (`export const a = 1;`)",
-          "esperado": "sem eixo · tier `reduced`"
+          "files (content)": "`landing/src/App.tsx` (`export const a = 1;`)",
+          "expected": "no axis · tier `reduced`"
         },
         {
           "ex": "b",
-          "arquivos (conteúdo)": "`landing/public/termos.html` (`<p>x</p>`)",
-          "esperado": "sem eixo · tier `reduced`"
+          "files (content)": "`landing/public/terms.html` (`<p>x</p>`)",
+          "expected": "no axis · tier `reduced`"
         },
         {
           "ex": "c",
-          "arquivos (conteúdo)": "`landing/src/x.ts` (`const x = contaId;`)",
-          "esperado": "sem eixo · tier `reduced`"
+          "files (content)": "`landing/src/x.ts` (`const x = contaId;`)",
+          "expected": "no axis · tier `reduced`"
         },
         {
           "ex": "d",
-          "arquivos (conteúdo)": "`landing/src/x.ts` (`setInterval(() => {}, 1);`)",
-          "esperado": "eixo `concurrency` · tier `full` (regra global, igual a qualquer arquivo)"
+          "files (content)": "`landing/src/x.ts` (`setInterval(() => {}, 1);`)",
+          "expected": "axis `concurrency` · tier `full` (global rule, same as any file)"
         },
         {
           "ex": "e",
-          "arquivos (conteúdo)": "`landing/src/App.tsx` + `.claude/hooks/x.mjs`",
-          "esperado": "eixo `pipeline` · tier `full`"
+          "files (content)": "`landing/src/App.tsx` + `.claude/hooks/x.mjs`",
+          "expected": "axis `pipeline` · tier `full`"
         }
       ]
     }

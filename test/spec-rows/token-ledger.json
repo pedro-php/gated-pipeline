@@ -4,743 +4,743 @@
   "acs": {
     "AC-1": {
       "columns": [
-        "modelo",
-        "contadores (input/5m/1h/leitura/saída)",
+        "model",
+        "counters (input/5m/1h/read/output)",
         "speed",
-        "esperado: US$"
+        "expected: US$"
       ],
       "rows": [
         {
           "ex": "a",
-          "modelo": "claude-opus-5-5",
-          "contadores (input/5m/1h/leitura/saída)": "1000000/0/0/0/0",
+          "model": "claude-opus-5-5",
+          "counters (input/5m/1h/read/output)": "1000000/0/0/0/0",
           "speed": "—",
-          "esperado: US$": "4"
+          "expected: US$": "4"
         },
         {
           "ex": "b",
-          "modelo": "claude-sonnet-5-5",
-          "contadores (input/5m/1h/leitura/saída)": "0/0/0/1000000/0",
+          "model": "claude-sonnet-5-5",
+          "counters (input/5m/1h/read/output)": "0/0/0/1000000/0",
           "speed": "—",
-          "esperado: US$": "0,10"
+          "expected: US$": "0,10"
         },
         {
           "ex": "c",
-          "modelo": "claude-haiku-5-5",
-          "contadores (input/5m/1h/leitura/saída)": "100000/0/0/0/0",
+          "model": "claude-haiku-5-5",
+          "counters (input/5m/1h/read/output)": "100000/0/0/0/0",
           "speed": "—",
-          "esperado: US$": "0,01"
+          "expected: US$": "0,01"
         },
         {
           "ex": "d",
-          "modelo": "claude-haiku-5-5",
-          "contadores (input/5m/1h/leitura/saída)": "100001/0/0/0/0",
+          "model": "claude-haiku-5-5",
+          "counters (input/5m/1h/read/output)": "100001/0/0/0/0",
           "speed": "—",
-          "esperado: US$": "0,0500005"
+          "expected: US$": "0,0500005"
         },
         {
           "ex": "e",
-          "modelo": "claude-haiku-5-5",
-          "contadores (input/5m/1h/leitura/saída)": "1000/0/0/99001/0",
+          "model": "claude-haiku-5-5",
+          "counters (input/5m/1h/read/output)": "1000/0/0/99001/0",
           "speed": "—",
-          "esperado: US$": "0,00545005"
+          "expected: US$": "0,00545005"
         },
         {
           "ex": "f",
-          "modelo": "claude-fable-5-2",
-          "contadores (input/5m/1h/leitura/saída)": "0/0/0/0/1000000",
+          "model": "claude-fable-5-2",
+          "counters (input/5m/1h/read/output)": "0/0/0/0/1000000",
           "speed": "—",
-          "esperado: US$": "40"
+          "expected: US$": "40"
         },
         {
           "ex": "g",
-          "modelo": "claude-opus-5-5",
-          "contadores (input/5m/1h/leitura/saída)": "0/0/0/0/1000000",
+          "model": "claude-opus-5-5",
+          "counters (input/5m/1h/read/output)": "0/0/0/0/1000000",
           "speed": "fast",
-          "esperado: US$": "40"
+          "expected: US$": "40"
         },
         {
           "ex": "h",
-          "modelo": "claude-opus-5-5-20261101",
-          "contadores (input/5m/1h/leitura/saída)": "1000000/0/0/0/0",
+          "model": "claude-opus-5-5-20261101",
+          "counters (input/5m/1h/read/output)": "1000000/0/0/0/0",
           "speed": "—",
-          "esperado: US$": "4"
+          "expected: US$": "4"
         },
         {
           "ex": "i",
-          "modelo": "claude-opus-5-55",
-          "contadores (input/5m/1h/leitura/saída)": "1000000/0/0/0/0",
+          "model": "claude-opus-5-55",
+          "counters (input/5m/1h/read/output)": "1000000/0/0/0/0",
           "speed": "—",
-          "esperado: US$": "sem preço (`?`)"
+          "expected: US$": "unpriced (`?`)"
         },
         {
           "ex": "j",
-          "modelo": "modelo-x",
-          "contadores (input/5m/1h/leitura/saída)": "0/0/0/0/0",
+          "model": "model-x",
+          "counters (input/5m/1h/read/output)": "0/0/0/0/0",
           "speed": "—",
-          "esperado: US$": "não conta (zero token)"
+          "expected: US$": "not counted (zero tokens)"
         },
         {
           "ex": "k",
-          "modelo": "claude-opus-5-5",
-          "contadores (input/5m/1h/leitura/saída)": "0/0/0/0/1000000",
+          "model": "claude-opus-5-5",
+          "counters (input/5m/1h/read/output)": "0/0/0/0/1000000",
           "speed": "standard",
-          "esperado: US$": "20"
+          "expected: US$": "20"
         },
         {
           "ex": "l",
-          "modelo": "`/home/fulano/x`",
-          "contadores (input/5m/1h/leitura/saída)": "0/0/0/0/10",
+          "model": "`/home/jdoe/x`",
+          "counters (input/5m/1h/read/output)": "0/0/0/0/10",
           "speed": "—",
-          "esperado: US$": "sem preço; exibido como `modelo-inválido`"
+          "expected: US$": "unpriced; shown as `invalid-model`"
         }
       ]
     },
     "AC-2": {
       "columns": [
-        "gitBranch da chamada",
-        "sessão",
-        "instante",
-        "esperado: destino"
+        "gitBranch of the call",
+        "session",
+        "instant",
+        "expected: destination"
       ],
       "rows": [
         {
           "ex": "a",
-          "gitBranch da chamada": "worktree-alfa",
-          "sessão": "qualquer",
-          "instante": "qualquer",
-          "esperado: destino": "item alfa"
+          "gitBranch of the call": "worktree-alpha",
+          "session": "any",
+          "instant": "any",
+          "expected: destination": "item alpha"
         },
         {
           "ex": "b",
-          "gitBranch da chamada": "(subagente sem campo)",
-          "sessão": "lançada em worktree-alfa",
-          "instante": "qualquer",
-          "esperado: destino": "item alfa"
+          "gitBranch of the call": "(subagent without the field)",
+          "session": "launched in worktree-alpha",
+          "instant": "any",
+          "expected: destination": "item alpha"
         },
         {
           "ex": "c",
-          "gitBranch da chamada": "development",
-          "sessão": "sessão do item alfa",
-          "instante": "depois do `finish` de alfa, antes do corte do merge",
-          "esperado: destino": "item alfa (estágio merge)"
+          "gitBranch of the call": "development",
+          "session": "session of item alpha",
+          "instant": "after the `finish` of alpha, before the merge cut",
+          "expected: destination": "item alpha (merge stage)"
         },
         {
           "ex": "d",
-          "gitBranch da chamada": "development",
-          "sessão": "sessão do item alfa",
-          "instante": "depois do corte do merge de alfa",
-          "esperado: destino": "fora de item"
+          "gitBranch of the call": "development",
+          "session": "session of item alpha",
+          "instant": "after the merge cut of alpha",
+          "expected: destination": "outside items"
         },
         {
           "ex": "e",
-          "gitBranch da chamada": "development",
-          "sessão": "sessão do item alfa",
-          "instante": "antes do `start` de alfa",
-          "esperado: destino": "fora de item"
+          "gitBranch of the call": "development",
+          "session": "session of item alpha",
+          "instant": "before the `start` of alpha",
+          "expected: destination": "outside items"
         },
         {
           "ex": "f",
-          "gitBranch da chamada": "main",
-          "sessão": "sem item",
-          "instante": "qualquer",
-          "esperado: destino": "fora de item"
+          "gitBranch of the call": "main",
+          "session": "no item",
+          "instant": "any",
+          "expected: destination": "outside items"
         },
         {
           "ex": "g",
-          "gitBranch da chamada": "worktree-sem-doc",
-          "sessão": "qualquer",
-          "instante": "qualquer",
-          "esperado: destino": "fora de item"
+          "gitBranch of the call": "worktree-no-doc",
+          "session": "any",
+          "instant": "any",
+          "expected: destination": "outside items"
         },
         {
           "ex": "h",
-          "gitBranch da chamada": "feature/agent-split-token-cut",
-          "sessão": "sem item",
-          "instante": "qualquer",
-          "esperado: destino": "fora de item"
+          "gitBranch of the call": "feature/agent-split-token-cut",
+          "session": "no item",
+          "instant": "any",
+          "expected: destination": "outside items"
         },
         {
           "ex": "i",
-          "gitBranch da chamada": "development",
-          "sessão": "sessão dos itens alfa e beta",
-          "instante": "depois do `finish` de alfa (10:00) e do de beta (11:00), antes dos dois cortes",
-          "esperado: destino": "item beta (estágio merge)"
+          "gitBranch of the call": "development",
+          "session": "session of items alpha and beta",
+          "instant": "after the `finish` of alpha (10:00) and of beta (11:00), before both cuts",
+          "expected: destination": "item beta (merge stage)"
         },
         {
           "ex": "j",
-          "gitBranch da chamada": "worktree-alfa",
-          "sessão": "transcrito em diretório de outro projeto",
-          "instante": "qualquer",
-          "esperado: destino": "não lido"
+          "gitBranch of the call": "worktree-alpha",
+          "session": "transcript in another project's directory",
+          "instant": "any",
+          "expected: destination": "not read"
         },
         {
           "ex": "k",
-          "gitBranch da chamada": "worktree-alfa",
-          "sessão": "docs 2026-10-01-alfa e 2026-10-20-alfa",
-          "instante": "chamada em 2026-10-25",
-          "esperado: destino": "item 2026-10-20-alfa"
+          "gitBranch of the call": "worktree-alpha",
+          "session": "docs 2026-10-01-alpha and 2026-10-20-alpha",
+          "instant": "call on 2026-10-25",
+          "expected: destination": "item 2026-10-20-alpha"
         }
       ]
     },
     "AC-3": {
       "columns": [
-        "eventos do item (hora)",
-        "chamada às",
-        "esperado: estágio"
+        "item events (time)",
+        "call at",
+        "expected: stage"
       ],
       "rows": [
         {
           "ex": "a",
-          "eventos do item (hora)": "start 10:00",
-          "chamada às": "09:50",
-          "esperado: estágio": "pré-início"
+          "item events (time)": "start 10:00",
+          "call at": "09:50",
+          "expected: stage": "pre-start"
         },
         {
           "ex": "b",
-          "eventos do item (hora)": "start 10:00",
-          "chamada às": "10:05",
-          "esperado: estágio": "specs"
+          "item events (time)": "start 10:00",
+          "call at": "10:05",
+          "expected: stage": "specs"
         },
         {
           "ex": "c",
-          "eventos do item (hora)": "start 10:00 · stage tests 11:00",
-          "chamada às": "11:00",
-          "esperado: estágio": "tests"
+          "item events (time)": "start 10:00 · stage tests 11:00",
+          "call at": "11:00",
+          "expected: stage": "tests"
         },
         {
           "ex": "d",
-          "eventos do item (hora)": "stage validation 12:00 · round 1 12:10 · round 2 13:00",
-          "chamada às": "12:05",
-          "esperado: estágio": "validation r0"
+          "item events (time)": "stage validation 12:00 · round 1 12:10 · round 2 13:00",
+          "call at": "12:05",
+          "expected: stage": "validation r0"
         },
         {
           "ex": "e",
-          "eventos do item (hora)": "stage validation 12:00 · round 1 12:10 · round 2 13:00",
-          "chamada às": "13:30",
-          "esperado: estágio": "validation r2"
+          "item events (time)": "stage validation 12:00 · round 1 12:10 · round 2 13:00",
+          "call at": "13:30",
+          "expected: stage": "validation r2"
         },
         {
           "ex": "f",
-          "eventos do item (hora)": "stage docs 14:00 · finish 14:30",
-          "chamada às": "14:40",
-          "esperado: estágio": "merge"
+          "item events (time)": "stage docs 14:00 · finish 14:30",
+          "call at": "14:40",
+          "expected: stage": "merge"
         },
         {
           "ex": "g",
-          "eventos do item (hora)": "bail 15:00",
-          "chamada às": "15:10",
-          "esperado: estágio": "bail"
+          "item events (time)": "bail 15:00",
+          "call at": "15:10",
+          "expected: stage": "bail"
         },
         {
           "ex": "h",
-          "eventos do item (hora)": "(nenhum)",
-          "chamada às": "10:00",
-          "esperado: estágio": "estágio ?"
+          "item events (time)": "(none)",
+          "call at": "10:00",
+          "expected: stage": "stage ?"
         },
         {
           "ex": "i",
-          "eventos do item (hora)": "start 10:00 (hotfix, estágio inicial tests)",
-          "chamada às": "10:01",
-          "esperado: estágio": "tests"
+          "item events (time)": "start 10:00 (hotfix, initial stage tests)",
+          "call at": "10:01",
+          "expected: stage": "tests"
         },
         {
           "ex": "j",
-          "eventos do item (hora)": "stage validation 12:00 · round 1 12:00 (linha seguinte)",
-          "chamada às": "12:00",
-          "esperado: estágio": "validation r1"
+          "item events (time)": "stage validation 12:00 · round 1 12:00 (next line)",
+          "call at": "12:00",
+          "expected: stage": "validation r1"
         },
         {
           "ex": "k",
-          "eventos do item (hora)": "start 10:00 · bail 11:00 · start 12:00",
-          "chamada às": "12:30",
-          "esperado: estágio": "specs"
+          "item events (time)": "start 10:00 · bail 11:00 · start 12:00",
+          "call at": "12:30",
+          "expected: stage": "specs"
         }
       ]
     },
     "AC-4": {
       "columns": [
-        "comando",
-        "resultado do comando",
-        "esperado: linha no log"
+        "command",
+        "command result",
+        "expected: log line"
       ],
       "rows": [
         {
           "ex": "a",
-          "comando": "start alfa feature",
-          "resultado do comando": "aceito",
-          "esperado: linha no log": "`event: start, stage: specs`"
+          "command": "start alpha feature",
+          "command result": "accepted",
+          "expected: log line": "`event: start, stage: specs`"
         },
         {
           "ex": "b",
-          "comando": "start beta hotfix small",
-          "resultado do comando": "aceito",
-          "esperado: linha no log": "`event: start, stage: tests`"
+          "command": "start beta hotfix small",
+          "command result": "accepted",
+          "expected: log line": "`event: start, stage: tests`"
         },
         {
           "ex": "c",
-          "comando": "stage validation",
-          "resultado do comando": "aceito",
-          "esperado: linha no log": "`event: stage, stage: validation`"
+          "command": "stage validation",
+          "command result": "accepted",
+          "expected: log line": "`event: stage, stage: validation`"
         },
         {
           "ex": "d",
-          "comando": "stage tests",
-          "resultado do comando": "recusado (spec não aprovada)",
-          "esperado: linha no log": "nenhuma"
+          "command": "stage tests",
+          "command result": "refused (spec not approved)",
+          "expected: log line": "none"
         },
         {
           "ex": "e",
-          "comando": "round start",
-          "resultado do comando": "aceito, rodada 2",
-          "esperado: linha no log": "`event: round, stage: validation, round: 2`"
+          "command": "round start",
+          "command result": "accepted, round 2",
+          "expected: log line": "`event: round, stage: validation, round: 2`"
         },
         {
           "ex": "f",
-          "comando": "finish",
-          "resultado do comando": "aceito",
-          "esperado: linha no log": "`event: finish, stage: done`"
+          "command": "finish",
+          "command result": "accepted",
+          "expected: log line": "`event: finish, stage: done`"
         },
         {
           "ex": "g",
-          "comando": "bail \"motivo\"",
-          "resultado do comando": "aceito",
-          "esperado: linha no log": "`event: bail`"
+          "command": "bail \"reason\"",
+          "command result": "accepted",
+          "expected: log line": "`event: bail`"
         },
         {
           "ex": "h",
-          "comando": "stage docs",
-          "resultado do comando": "aceito, diretório do log sem permissão de escrita",
-          "esperado: linha no log": "comando aceito, `stage-events: não gravado (EACCES)` em stderr, nenhuma linha"
+          "command": "stage docs",
+          "command result": "accepted, log directory without write permission",
+          "expected: log line": "command accepted, `stage-events: not written (EACCES)` on stderr, no line"
         },
         {
           "ex": "i",
-          "comando": "stage docs",
-          "resultado do comando": "aceito, diretório do log inexistente",
-          "esperado: linha no log": "diretório criado 0700, uma linha"
+          "command": "stage docs",
+          "command result": "accepted, log directory missing",
+          "expected: log line": "directory created 0700, one line"
         },
         {
           "ex": "j",
-          "comando": "bail \"cliente reclamou\"",
-          "resultado do comando": "aceito",
-          "esperado: linha no log": "`event: bail`, nenhum outro texto"
+          "command": "bail \"user complained\"",
+          "command result": "accepted",
+          "expected: log line": "`event: bail`, no other text"
         }
       ]
     },
     "AC-5": {
       "columns": [
-        "comando no transcrito",
+        "command in the transcript",
         "tool_result",
-        "eventos no log",
-        "esperado"
+        "events in the log",
+        "expected"
       ],
       "rows": [
         {
           "ex": "a",
-          "comando no transcrito": "`node .claude/hooks/wf.mjs stage tests`",
-          "tool_result": "sem erro",
-          "eventos no log": "nenhum",
-          "esperado": "janela tests a partir do tool_use"
+          "command in the transcript": "`node .claude/hooks/wf.mjs stage tests`",
+          "tool_result": "no error",
+          "events in the log": "none",
+          "expected": "tests window from the tool_use on"
         },
         {
           "ex": "b",
-          "comando no transcrito": "`node .claude/hooks/wf.mjs stage tests`",
+          "command in the transcript": "`node .claude/hooks/wf.mjs stage tests`",
           "tool_result": "`is_error: true`",
-          "eventos no log": "nenhum",
-          "esperado": "nenhuma janela"
+          "events in the log": "none",
+          "expected": "no window"
         },
         {
           "ex": "c",
-          "comando no transcrito": "`node .claude/hooks/wf.mjs round start`",
-          "tool_result": "sem erro",
-          "eventos no log": "nenhum",
-          "esperado": "janela validation r<n>, n = contagem de rounds aceitos até ali"
+          "command in the transcript": "`node .claude/hooks/wf.mjs round start`",
+          "tool_result": "no error",
+          "events in the log": "none",
+          "expected": "validation window r<n>, n = count of rounds accepted up to there"
         },
         {
           "ex": "d",
-          "comando no transcrito": "`node .claude/hooks/wf.mjs stage tests`",
-          "tool_result": "sem erro",
-          "eventos no log": "`stage tests` 1 h antes",
-          "esperado": "só o log vale"
+          "command in the transcript": "`node .claude/hooks/wf.mjs stage tests`",
+          "tool_result": "no error",
+          "events in the log": "`stage tests` 1 h earlier",
+          "expected": "only the log counts"
         },
         {
           "ex": "e",
-          "comando no transcrito": "`echo wf.mjs stage tests`",
-          "tool_result": "sem erro",
-          "eventos no log": "nenhum",
-          "esperado": "nenhuma janela (não chama o script)"
+          "command in the transcript": "`echo wf.mjs stage tests`",
+          "tool_result": "no error",
+          "events in the log": "none",
+          "expected": "no window (does not call the script)"
         },
         {
           "ex": "f",
-          "comando no transcrito": "`cd /x && rtk node  .claude/hooks/wf.mjs  stage tests`",
-          "tool_result": "sem erro",
-          "eventos no log": "nenhum",
-          "esperado": "janela tests"
+          "command in the transcript": "`cd /x && rtk node  .claude/hooks/wf.mjs  stage tests`",
+          "tool_result": "no error",
+          "events in the log": "none",
+          "expected": "tests window"
         },
         {
           "ex": "g",
-          "comando no transcrito": "`node .claude/hooks/wf.mjs bail \"cliente reclamou\"`",
-          "tool_result": "sem erro",
-          "eventos no log": "nenhum",
-          "esperado": "evento bail, sem o texto"
+          "command in the transcript": "`node .claude/hooks/wf.mjs bail \"user complained\"`",
+          "tool_result": "no error",
+          "events in the log": "none",
+          "expected": "bail event, without the text"
         },
         {
           "ex": "h",
-          "comando no transcrito": "`node .claude/hooks/wf.mjs stage tests`",
-          "tool_result": "sem erro",
-          "eventos no log": "eventos só de outro slug",
-          "esperado": "janela tests a partir do tool_use"
+          "command in the transcript": "`node .claude/hooks/wf.mjs stage tests`",
+          "tool_result": "no error",
+          "events in the log": "events only of another slug",
+          "expected": "tests window from the tool_use on"
         }
       ]
     },
     "AC-6": {
       "columns": [
-        "arquivo",
+        "file",
         "agentType",
         "description",
-        "esperado: papel"
+        "expected: role"
       ],
       "rows": [
         {
           "ex": "a",
-          "arquivo": "principal",
+          "file": "main",
           "agentType": "—",
           "description": "—",
-          "esperado: papel": "principal"
+          "expected: role": "main"
         },
         {
           "ex": "b",
-          "arquivo": "subagente",
+          "file": "subagent",
           "agentType": "test-writer",
-          "description": "Tests for alfa",
-          "esperado: papel": "test-writer"
+          "description": "Tests for alpha",
+          "expected: role": "test-writer"
         },
         {
           "ex": "c",
-          "arquivo": "subagente",
+          "file": "subagent",
           "agentType": "validator-judge",
           "description": "Gate round 1 input-validation lens",
-          "esperado: papel": "validator-judge · input-validation"
+          "expected: role": "validator-judge · input-validation"
         },
         {
           "ex": "d",
-          "arquivo": "subagente",
+          "file": "subagent",
           "agentType": "validator-depth",
           "description": "Lens spec-blind round 2",
-          "esperado: papel": "validator-depth · spec-blind"
+          "expected: role": "validator-depth · spec-blind"
         },
         {
           "ex": "e",
-          "arquivo": "subagente",
+          "file": "subagent",
           "agentType": "validator-refute",
           "description": "Refute batch round 1",
-          "esperado: papel": "validator-refute · refute"
+          "expected: role": "validator-refute · refute"
         },
         {
           "ex": "f",
-          "arquivo": "subagente",
+          "file": "subagent",
           "agentType": "validator-judge",
           "description": "Gate round 1",
-          "esperado: papel": "validator-judge · ?"
+          "expected: role": "validator-judge · ?"
         },
         {
           "ex": "g",
-          "arquivo": "subagente",
-          "agentType": "(sem .meta.json)",
+          "file": "subagent",
+          "agentType": "(no .meta.json)",
           "description": "—",
-          "esperado: papel": "unknown"
+          "expected: role": "unknown"
         },
         {
           "ex": "h",
-          "arquivo": "subagente",
+          "file": "subagent",
           "agentType": "validator-refute",
           "description": "Refute of tenancy-perms finding",
-          "esperado: papel": "validator-refute · refute"
+          "expected: role": "validator-refute · refute"
         },
         {
           "ex": "i",
-          "arquivo": "subagente",
+          "file": "subagent",
           "agentType": "validator-judge",
           "description": "Contracts lens",
-          "esperado: papel": "validator-judge · ?"
+          "expected: role": "validator-judge · ?"
         }
       ]
     },
     "AC-7": {
       "columns": [
-        "chamadas do item",
-        "esperado: linha Total"
+        "item calls",
+        "expected: Total line"
       ],
       "rows": [
         {
           "ex": "a",
-          "chamadas do item": "1 chamada opus 1000000 de entrada",
-          "esperado: linha Total": "`- **Total:** 1.000.000 tokens · US$ 4,00 · corte <ISO> (página)`"
+          "item calls": "1 opus call with 1000000 input",
+          "expected: Total line": "`- **Total:** 1.000.000 tokens · US$ 4,00 · cut <ISO> (page)`"
         },
         {
           "ex": "b",
-          "chamadas do item": "opus 1000000 de entrada + modelo-x 10 de saída",
-          "esperado: linha Total": "`- **Total:** 1.000.010 tokens · ≥ US$ 4,00 (sem preço: modelo-x) · corte <ISO> (página)`"
+          "item calls": "opus 1000000 input + model-x 10 output",
+          "expected: Total line": "`- **Total:** 1.000.010 tokens · ≥ US$ 4,00 (unpriced: model-x) · cut <ISO> (page)`"
         },
         {
           "ex": "c",
-          "chamadas do item": "nenhuma chamada, transcritos presentes",
-          "esperado: linha Total": "`- **Total:** sem dados — nenhum transcrito do item`"
+          "item calls": "no call, transcripts present",
+          "expected: Total line": "`- **Total:** no data — no transcript of the item`"
         },
         {
           "ex": "d",
-          "chamadas do item": "doc do item sem a seção",
-          "esperado: linha Total": "seção criada antes de `## Spec publicada`"
+          "item calls": "item doc without the section",
+          "expected: Total line": "section created before `## Published spec`"
         },
         {
           "ex": "e",
-          "chamadas do item": "doc do item com a seção de execução anterior",
-          "esperado: linha Total": "seção substituída, resto do doc byte a byte igual"
+          "item calls": "item doc with the section from an earlier run",
+          "expected: Total line": "section replaced, rest of the doc byte-for-byte equal"
         },
         {
           "ex": "f",
-          "chamadas do item": "1 chamada opus de 1250 de entrada (US$ 0,005)",
-          "esperado: linha Total": "`US$ 0,01`"
+          "item calls": "1 opus call with 1250 input (US$ 0,005)",
+          "expected: Total line": "`US$ 0,01`"
         },
         {
           "ex": "g",
-          "chamadas do item": "doc sem `## Spec publicada`",
-          "esperado: linha Total": "seção no fim do doc"
+          "item calls": "doc without `## Published spec`",
+          "expected: Total line": "section at the end of the doc"
         }
       ]
     },
     "AC-8": {
       "columns": [
-        "estado",
-        "esperado: página",
-        "esperado: veredito"
+        "state",
+        "expected: page",
+        "expected: verdict"
       ],
       "rows": [
         {
           "ex": "a",
-          "estado": "seção com 3 estágios",
-          "esperado: página": "seção com total e 3 linhas + total",
-          "esperado: veredito": "igual ao sem a seção"
+          "state": "section with 3 stages",
+          "expected: page": "section with total and 3 rows + total",
+          "expected: verdict": "same as without the section"
         },
         {
           "ex": "b",
-          "estado": "transcritos ilegíveis (diretório inexistente)",
-          "esperado: página": "`custo em tokens indisponível — transcritos não encontrados`",
-          "esperado: veredito": "igual ao sem a seção"
+          "state": "transcripts unreadable (directory missing)",
+          "expected: page": "`token cost unavailable — transcripts not found`",
+          "expected: verdict": "same as without the section"
         },
         {
           "ex": "c",
-          "estado": "seção com 40 linhas de papel",
-          "esperado: página": "só tabela por estágio; textLength das 3 primeiras seções inalterado",
-          "esperado: veredito": "igual"
+          "state": "section with 40 role rows",
+          "expected: page": "only the per-stage table; textLength of the first 3 sections unchanged",
+          "expected: verdict": "same"
         },
         {
           "ex": "d",
-          "estado": "seção ausente e `--doc` de outro item",
-          "esperado: página": "`custo em tokens indisponível — seção ausente`",
-          "esperado: veredito": "igual"
+          "state": "section missing and `--doc` of another item",
+          "expected: page": "`token cost unavailable — section missing`",
+          "expected: verdict": "same"
         },
         {
           "ex": "e",
-          "estado": "seção com Total `sem dados — nenhum transcrito do item`",
-          "esperado: página": "`custo em tokens indisponível — sem dados — nenhum transcrito do item`",
-          "esperado: veredito": "igual"
+          "state": "section with Total `no data — no transcript of the item`",
+          "expected: page": "`token cost unavailable — no data — no transcript of the item`",
+          "expected: verdict": "same"
         }
       ]
     },
     "AC-9": {
       "columns": [
-        "situação",
-        "esperado: development",
-        "esperado: `tokens`"
+        "situation",
+        "expected: development",
+        "expected: `tokens`"
       ],
       "rows": [
         {
           "ex": "a",
-          "situação": "merge ok, transcritos legíveis",
-          "esperado: development": "merge + commit `docs(alfa): custo em tokens no merge`",
-          "esperado: `tokens`": "`{ ok: true, commit }`"
+          "situation": "merge ok, transcripts readable",
+          "expected: development": "merge + commit `docs(alpha): token cost at merge`",
+          "expected: `tokens`": "`{ ok: true, commit }`"
         },
         {
           "ex": "b",
-          "situação": "merge recusado (sem aprovação)",
-          "esperado: development": "inalterado, nenhum commit",
-          "esperado: `tokens`": "ausente"
+          "situation": "merge refused (no approval)",
+          "expected: development": "unchanged, no commit",
+          "expected: `tokens`": "absent"
         },
         {
           "ex": "c",
-          "situação": "merge ok, development andou depois do merge",
-          "esperado: development": "só o merge",
-          "esperado: `tokens`": "`{ ok: false, reason: \"development mudou…\" }`"
+          "situation": "merge ok, development moved after the merge",
+          "expected: development": "only the merge",
+          "expected: `tokens`": "`{ ok: false, reason: \"development moved…\" }`"
         },
         {
           "ex": "d",
-          "situação": "merge ok, doc do item com mudança local não commitada no checkout",
-          "esperado: development": "só o merge",
-          "esperado: `tokens`": "`{ ok: false, reason }`"
+          "situation": "merge ok, item doc with an uncommitted local change in the checkout",
+          "expected: development": "only the merge",
+          "expected: `tokens`": "`{ ok: false, reason }`"
         },
         {
           "ex": "e",
-          "situação": "merge ok, transcritos inexistentes",
-          "esperado: development": "merge + commit com Total `sem dados`",
-          "esperado: `tokens`": "`{ ok: true, commit }`"
+          "situation": "merge ok, no transcripts",
+          "expected: development": "merge + commit with Total `no data`",
+          "expected: `tokens`": "`{ ok: true, commit }`"
         },
         {
           "ex": "f",
-          "situação": "merge ok, `git commit` falha",
-          "esperado: development": "só o merge, checkout e índice limpos",
-          "esperado: `tokens`": "`{ ok: false, reason: \"falha no commit\" }`"
+          "situation": "merge ok, `git commit` fails",
+          "expected: development": "only the merge, checkout and index clean",
+          "expected: `tokens`": "`{ ok: false, reason: \"commit failed\" }`"
         }
       ]
     },
     "AC-10": {
       "columns": [
-        "entrada",
-        "esperado"
+        "input",
+        "expected"
       ],
       "rows": [
         {
           "ex": "a",
-          "entrada": "2 features com dados US$ 10 e US$ 30, 1 sem dados",
-          "esperado": "Por faixa feature: 2 itens, média 20,00, mediana 20,00"
+          "input": "2 features with data US$ 10 and US$ 30, 1 without data",
+          "expected": "By lane feature: 2 items, average 20,00, median 20,00"
         },
         {
           "ex": "b",
-          "entrada": "dia 2026-10-01 no card, transcrito mais antigo 2026-10-13",
-          "esperado": "linha de 2026-10-01 copiada sem mudança"
+          "input": "day 2026-10-01 in the card, oldest transcript 2026-10-13",
+          "expected": "row of 2026-10-01 copied unchanged"
         },
         {
           "ex": "c",
-          "entrada": "dia 2026-10-20 no card com US$ 5, transcritos dão US$ 7",
-          "esperado": "linha de 2026-10-20 com US$ 7,00"
+          "input": "day 2026-10-20 in the card with US$ 5, transcripts give US$ 7",
+          "expected": "row of 2026-10-20 with US$ 7,00"
         },
         {
           "ex": "d",
-          "entrada": "chamada às 02:00Z de 2026-10-21 fora de item",
-          "esperado": "conta no dia 2026-10-20"
+          "input": "call at 02:00Z on 2026-10-21 outside items",
+          "expected": "counts on day 2026-10-20"
         },
         {
           "ex": "e",
-          "entrada": "card inexistente",
-          "esperado": "card criado"
+          "input": "card missing",
+          "expected": "card created"
         },
         {
           "ex": "f",
-          "entrada": "nenhum doc de retire",
-          "esperado": "linha retire com 0 itens e `—` nas médias"
+          "input": "no retire doc",
+          "expected": "retire row with 0 items and `—` in the averages"
         },
         {
           "ex": "g",
-          "entrada": "card com dia 2026-10-01 e US$ `abc` em Fora de item",
-          "esperado": "exit 1, card intacto"
+          "input": "card with day 2026-10-01 and US$ `abc` in Outside items",
+          "expected": "exit 1, card intact"
         },
         {
           "ex": "h",
-          "entrada": "chamada às 03:00:00Z de 2026-10-21 fora de item",
-          "esperado": "conta no dia 2026-10-21"
+          "input": "call at 03:00:00Z on 2026-10-21 outside items",
+          "expected": "counts on day 2026-10-21"
         }
       ]
     },
     "AC-11": {
       "columns": [
         "doc",
-        "transcritos",
-        "seção atual",
-        "esperado"
+        "transcripts",
+        "current section",
+        "expected"
       ],
       "rows": [
         {
           "ex": "a",
-          "doc": "2026-10-20-alfa",
-          "transcritos": "com chamadas, merge em 2026-10-21",
-          "seção atual": "nenhuma",
-          "esperado": "números, corte = hora do merge, `(merge)`"
+          "doc": "2026-10-20-alpha",
+          "transcripts": "with calls, merge on 2026-10-21",
+          "current section": "none",
+          "expected": "numbers, cut = merge time, `(merge)`"
         },
         {
           "ex": "b",
           "doc": "2026-09-01-beta",
-          "transcritos": "nenhum",
-          "seção atual": "nenhuma",
-          "esperado": "`sem dados — transcritos anteriores a 2026-10-13`"
+          "transcripts": "none",
+          "current section": "none",
+          "expected": "`no data — transcripts before 2026-10-13`"
         },
         {
           "ex": "c",
-          "doc": "2026-10-25-gama",
-          "transcritos": "nenhum",
-          "seção atual": "nenhuma",
-          "esperado": "`sem dados — nenhum transcrito do item`"
+          "doc": "2026-10-25-gamma",
+          "transcripts": "none",
+          "current section": "none",
+          "expected": "`no data — no transcript of the item`"
         },
         {
           "ex": "d",
-          "doc": "2026-10-20-alfa",
-          "transcritos": "com chamadas",
-          "seção atual": "fechada `(merge)`",
-          "esperado": "intacta, byte a byte"
+          "doc": "2026-10-20-alpha",
+          "transcripts": "with calls",
+          "current section": "closed `(merge)`",
+          "expected": "intact, byte for byte"
         },
         {
           "ex": "e",
           "doc": "2026-11-01-delta",
-          "transcritos": "com chamadas, sem merge",
-          "seção atual": "`(página)`",
-          "esperado": "substituída, corte = agora, `(página)`"
+          "transcripts": "with calls, no merge",
+          "current section": "`(page)`",
+          "expected": "replaced, cut = now, `(page)`"
         },
         {
           "ex": "f",
           "doc": "2026-10-10-epsilon",
-          "transcritos": "com chamadas a partir de 2026-10-13, merge em 2026-10-14",
-          "seção atual": "nenhuma",
-          "esperado": "números, `(merge, parcial)`"
+          "transcripts": "with calls from 2026-10-13 on, merge on 2026-10-14",
+          "current section": "none",
+          "expected": "numbers, `(merge, partial)`"
         }
       ]
     },
     "AC-12": {
       "columns": [
-        "argumentos",
-        "esperado: exit",
-        "esperado: arquivos"
+        "arguments",
+        "expected: exit",
+        "expected: files"
       ],
       "rows": [
         {
           "ex": "a",
-          "argumentos": "`item`",
-          "esperado: exit": "0",
-          "esperado: arquivos": "nenhum alterado, seção na saída"
+          "arguments": "`item`",
+          "expected: exit": "0",
+          "expected: files": "none changed, section on stdout"
         },
         {
           "ex": "b",
-          "argumentos": "`item --write`",
-          "esperado: exit": "0",
-          "esperado: arquivos": "doc do item alterado"
+          "arguments": "`item --write`",
+          "expected: exit": "0",
+          "expected: files": "item doc changed"
         },
         {
           "ex": "c",
-          "argumentos": "`card --frobnicate`",
-          "esperado: exit": "2",
-          "esperado: arquivos": "nenhum"
+          "arguments": "`card --frobnicate`",
+          "expected: exit": "2",
+          "expected: files": "none"
         },
         {
           "ex": "d",
-          "argumentos": "(nenhum)",
-          "esperado: exit": "2",
-          "esperado: arquivos": "nenhum"
+          "arguments": "(none)",
+          "expected: exit": "2",
+          "expected: files": "none"
         },
         {
           "ex": "e",
-          "argumentos": "`item --root /nao/existe`",
-          "esperado: exit": "2",
-          "esperado: arquivos": "nenhum"
+          "arguments": "`item --root /does/not/exist`",
+          "expected: exit": "2",
+          "expected: files": "none"
         },
         {
           "ex": "f",
-          "argumentos": "`item` sem item ativo",
-          "esperado: exit": "2",
-          "esperado: arquivos": "nenhum"
+          "arguments": "`item` without an active item",
+          "expected: exit": "2",
+          "expected: files": "none"
         },
         {
           "ex": "g",
-          "argumentos": "`item --doc ../fora.md`",
-          "esperado: exit": "2",
-          "esperado: arquivos": "nenhum"
+          "arguments": "`item --doc ../outside.md`",
+          "expected: exit": "2",
+          "expected: files": "none"
         }
       ]
     }
