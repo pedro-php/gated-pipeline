@@ -4,1183 +4,1183 @@
   "acs": {
     "AC-1": {
       "columns": [
-        "árvore antes",
-        "submódulo no principal",
-        "esperado: árvore depois",
-        "esperado: retorno"
+        "tree before",
+        "submodule in the main checkout",
+        "expected: tree after",
+        "expected: return"
       ],
       "rows": [
         {
           "ex": "a",
-          "árvore antes": "`gateway-go/` vazio, gitlink `A`",
-          "submódulo no principal": "HEAD `B ≠ A`; commit `A` presente com `v.txt` = `\"versão A\"`; `B` com `v.txt` = `\"versão B\"`",
-          "esperado: árvore depois": "`gateway-go/v.txt` = `\"versão A\"`; `gateway-go/.worktree-gitlink` = `A`",
-          "esperado: retorno": "`done` contém `gateway-go`; nenhum item de `warnings` cita `B`"
+          "tree before": "`gateway-go/` empty, gitlink `A`",
+          "submodule in the main checkout": "HEAD `B ≠ A`; commit `A` present with `v.txt` = `\"café A\"`; `B` with `v.txt` = `\"café B\"`",
+          "expected: tree after": "`gateway-go/v.txt` = `\"café A\"`; `gateway-go/.worktree-gitlink` = `A`",
+          "expected: return": "`done` contains `gateway-go`; no `warnings` item cites `B`"
         },
         {
           "ex": "b",
-          "árvore antes": "`gateway-go/` vazio, gitlink = HEAD `B`",
-          "submódulo no principal": "`a.txt` commitado como `\"a\"` e editado sem commit para `\"editado\"`",
-          "esperado: árvore depois": "`gateway-go/a.txt` = `\"a\"`",
-          "esperado: retorno": "`done` contém `gateway-go`"
+          "tree before": "`gateway-go/` empty, gitlink = HEAD `B`",
+          "submodule in the main checkout": "`a.txt` committed as `\"a\"` and edited without a commit to `\"edited\"`",
+          "expected: tree after": "`gateway-go/a.txt` = `\"a\"`",
+          "expected: return": "`done` contains `gateway-go`"
         },
         {
           "ex": "c",
-          "árvore antes": "`gateway-go/` vazio, gitlink `A` cuja árvore aponta `gateway-lib` para `L1`",
-          "submódulo no principal": "`gateway-lib` com HEAD `L2 ≠ L1`; `L1` presente com `lib.txt` = `\"lib L1\"`",
-          "esperado: árvore depois": "`gateway-go/gateway-lib/lib.txt` = `\"lib L1\"`; `gateway-go/gateway-lib/.worktree-gitlink` = `L1`",
-          "esperado: retorno": "`done` contém `gateway-go` e `gateway-go/gateway-lib`"
+          "tree before": "`gateway-go/` empty, gitlink `A` whose tree points `gateway-lib` to `L1`",
+          "submodule in the main checkout": "`gateway-lib` with HEAD `L2 ≠ L1`; `L1` present with `lib.txt` = `\"lib L1\"`",
+          "expected: tree after": "`gateway-go/gateway-lib/lib.txt` = `\"lib L1\"`; `gateway-go/gateway-lib/.worktree-gitlink` = `L1`",
+          "expected: return": "`done` contains `gateway-go` and `gateway-go/gateway-lib`"
         },
         {
           "ex": "d",
-          "árvore antes": "`gateway-go/` vazio, gitlink `A`",
-          "submódulo no principal": "`A` tem `run.sh` com modo `100755`",
-          "esperado: árvore depois": "`gateway-go/run.sh` executável",
-          "esperado: retorno": "`done` contém `gateway-go`"
+          "tree before": "`gateway-go/` empty, gitlink `A`",
+          "submodule in the main checkout": "`A` has `run.sh` with mode `100755`",
+          "expected: tree after": "`gateway-go/run.sh` executable",
+          "expected: return": "`done` contains `gateway-go`"
         },
         {
           "ex": "e",
-          "árvore antes": "`gateway-go/` vazio, gitlink `A`",
-          "submódulo no principal": "`A` tem symlink `docs/l` → `../README.md`",
-          "esperado: árvore depois": "`gateway-go/docs/l` é symlink para `../README.md`",
-          "esperado: retorno": "`done` contém `gateway-go`"
+          "tree before": "`gateway-go/` empty, gitlink `A`",
+          "submodule in the main checkout": "`A` has symlink `docs/l` → `../README.md`",
+          "expected: tree after": "`gateway-go/docs/l` is a symlink to `../README.md`",
+          "expected: return": "`done` contains `gateway-go`"
         },
         {
           "ex": "f",
-          "árvore antes": "`gateway-go/` vazio, gitlink `A`",
-          "submódulo no principal": "`A` tem `.gitattributes` com `docs export-ignore`",
-          "esperado: árvore depois": "`gateway-go/docs/b.txt` presente",
-          "esperado: retorno": "`done` contém `gateway-go`"
+          "tree before": "`gateway-go/` empty, gitlink `A`",
+          "submodule in the main checkout": "`A` has `.gitattributes` with `docs export-ignore`",
+          "expected: tree after": "`gateway-go/docs/b.txt` present",
+          "expected: return": "`done` contains `gateway-go`"
         },
         {
           "ex": "g",
-          "árvore antes": "`gateway-go/` vazio, gitlink `A`",
-          "submódulo no principal": "`.env` ignorado e `build/x.bin` não rastreado na árvore de trabalho",
-          "esperado: árvore depois": "`gateway-go/.env` e `gateway-go/build` ausentes",
-          "esperado: retorno": "`done` contém `gateway-go`"
+          "tree before": "`gateway-go/` empty, gitlink `A`",
+          "submodule in the main checkout": "`.env` ignored and `build/x.bin` untracked in the working tree",
+          "expected: tree after": "`gateway-go/.env` and `gateway-go/build` absent",
+          "expected: return": "`done` contains `gateway-go`"
         },
         {
           "ex": "h",
-          "árvore antes": "`gateway-go/` cheio com `.git` ilegível (`gitdir: elsewhere`), `gateway-lib/` vazio",
-          "submódulo no principal": "índice do `gateway-go` do principal aponta `gateway-lib` para `L1`; HEAD do lib `L2`",
-          "esperado: árvore depois": "`gateway-go/gateway-lib/lib.txt` = `\"lib L1\"`; resto de `gateway-go/` intacto",
-          "esperado: retorno": "`done` = `[\"gateway-go/gateway-lib\"]` (além de módulos)"
+          "tree before": "`gateway-go/` full with an unreadable `.git` (`gitdir: elsewhere`), `gateway-lib/` empty",
+          "submodule in the main checkout": "the main checkout's `gateway-go` index points `gateway-lib` to `L1`; lib HEAD `L2`",
+          "expected: tree after": "`gateway-go/gateway-lib/lib.txt` = `\"lib L1\"`; rest of `gateway-go/` intact",
+          "expected: return": "`done` = `[\"gateway-go/gateway-lib\"]` (besides modules)"
         },
         {
           "ex": "i",
-          "árvore antes": "`gateway-go/` vazio, gitlink `A`",
-          "submódulo no principal": "pasta `gateway-go/` vazia no principal (sem repositório)",
-          "esperado: árvore depois": "`gateway-go/` continua vazio",
-          "esperado: retorno": "`missing` contém `gateway-go`; nenhum item de `warnings` começa com `gateway-go:`; nenhuma exceção"
+          "tree before": "`gateway-go/` empty, gitlink `A`",
+          "submodule in the main checkout": "empty `gateway-go/` folder in the main checkout (no repository)",
+          "expected: tree after": "`gateway-go/` stays empty",
+          "expected: return": "`missing` contains `gateway-go`; no `warnings` item starts with `gateway-go:`; no exception"
         },
         {
           "ex": "j",
-          "árvore antes": "`gateway-go/` vazio, gitlink `A`",
-          "submódulo no principal": "pasta com `junk.txt` e sem `.git` próprio",
-          "esperado: árvore depois": "`gateway-go/` continua vazio",
-          "esperado: retorno": "`missing` contém `gateway-go`; `warnings` tem item que começa com `gateway-go: sem repositório git próprio no principal`"
+          "tree before": "`gateway-go/` empty, gitlink `A`",
+          "submodule in the main checkout": "folder with `junk.txt` and no `.git` of its own",
+          "expected: tree after": "`gateway-go/` stays empty",
+          "expected: return": "`missing` contains `gateway-go`; `warnings` has an item that starts with `gateway-go: no git repository of its own in the main checkout`"
         },
         {
           "ex": "k",
-          "árvore antes": "`gateway-go/` vazio, gitlink `A`",
-          "submódulo no principal": "`A` tem `pasta com espaço/nome \"aspas\".txt` e `ação/ç.txt`",
-          "esperado: árvore depois": "os dois arquivos presentes, com o conteúdo de `A`",
-          "esperado: retorno": "`done` contém `gateway-go`"
+          "tree before": "`gateway-go/` empty, gitlink `A`",
+          "submodule in the main checkout": "`A` has `folder with space/name \"quotes\".txt` and `façade/ç.txt`",
+          "expected: tree after": "both files present, with the content of `A`",
+          "expected: return": "`done` contains `gateway-go`"
         },
         {
           "ex": "l",
-          "árvore antes": "`gateway-go/` vazio, gitlink `A`",
-          "submódulo no principal": "`A` forjado (`git hash-object -t tree --literally`) com entrada `../fora.txt`",
-          "esperado: árvore depois": "`gateway-go/` continua vazio; nenhum `fora.txt` criado ao lado",
-          "esperado: retorno": "`missing` contém `gateway-go`; `warnings` tem item que começa com `gateway-go: caminho inseguro`"
+          "tree before": "`gateway-go/` empty, gitlink `A`",
+          "submodule in the main checkout": "`A` forged (`git hash-object -t tree --literally`) with entry `../outside.txt`",
+          "expected: tree after": "`gateway-go/` stays empty; no `outside.txt` created next to it",
+          "expected: return": "`missing` contains `gateway-go`; `warnings` has an item that starts with `gateway-go: unsafe path`"
         },
         {
           "ex": "m",
-          "árvore antes": "`gateway-go/` vazio, gitlink `A`",
-          "submódulo no principal": "`A` forjado com symlink `s` → `/tmp/alvo-fora` e blob `s/f.txt`",
-          "esperado: árvore depois": "`gateway-go/` continua vazio; `/tmp/alvo-fora/f.txt` não criado",
-          "esperado: retorno": "`missing` contém `gateway-go`; `warnings` tem item que começa com `gateway-go: caminho inseguro`"
+          "tree before": "`gateway-go/` empty, gitlink `A`",
+          "submodule in the main checkout": "`A` forged with symlink `s` → `/tmp/target-outside` and blob `s/f.txt`",
+          "expected: tree after": "`gateway-go/` stays empty; `/tmp/target-outside/f.txt` not created",
+          "expected: return": "`missing` contains `gateway-go`; `warnings` has an item that starts with `gateway-go: unsafe path`"
         },
         {
           "ex": "n",
-          "árvore antes": "`gateway-go/` vazio, gitlink `A`",
-          "submódulo no principal": "`A` forjado com blob `sub/.GIT/hooks/post-checkout`",
-          "esperado: árvore depois": "`gateway-go/` continua vazio",
-          "esperado: retorno": "`missing` contém `gateway-go`; `warnings` tem item que começa com `gateway-go: caminho inseguro`"
+          "tree before": "`gateway-go/` empty, gitlink `A`",
+          "submodule in the main checkout": "`A` forged with blob `sub/.GIT/hooks/post-checkout`",
+          "expected: tree after": "`gateway-go/` stays empty",
+          "expected: return": "`missing` contains `gateway-go`; `warnings` has an item that starts with `gateway-go: unsafe path`"
         },
         {
           "ex": "o",
-          "árvore antes": "`gateway-go/` vazio, gitlink `A`",
-          "submódulo no principal": "`A` presente, blob de `v.txt` apagado do repositório de objetos; `origin` = repositório com `A` inteiro",
-          "esperado: árvore depois": "`gateway-go/` continua vazio; nenhuma pasta `.tmp-` ao lado",
-          "esperado: retorno": "`missing` contém `gateway-go`; `warnings` tem o aviso de commit indisponível de `gateway-go` com motivo `objeto incompleto`"
+          "tree before": "`gateway-go/` empty, gitlink `A`",
+          "submodule in the main checkout": "`A` present, blob of `v.txt` deleted from the object store; `origin` = repository with all of `A`",
+          "expected: tree after": "`gateway-go/` stays empty; no `.tmp-` folder next to it",
+          "expected: return": "`missing` contains `gateway-go`; `warnings` has the commit-unavailable warning of `gateway-go` with reason `incomplete object`"
         },
         {
           "ex": "p",
-          "árvore antes": "`gateway-go/` vazio; `.gitmodules` lista `gateway-go`, índice sem entrada `160000`",
-          "submódulo no principal": "HEAD `B`",
-          "esperado: árvore depois": "`gateway-go/` = conteúdo de `B`; `.worktree-gitlink` = `B`",
-          "esperado: retorno": "`done` contém `gateway-go`; `warnings` tem item que começa com `gateway-go: gitlink desconhecido`"
+          "tree before": "`gateway-go/` empty; `.gitmodules` lists `gateway-go`, index without a `160000` entry",
+          "submodule in the main checkout": "HEAD `B`",
+          "expected: tree after": "`gateway-go/` = content of `B`; `.worktree-gitlink` = `B`",
+          "expected: return": "`done` contains `gateway-go`; `warnings` has an item that starts with `gateway-go: unknown gitlink`"
         }
       ]
     },
     "AC-2": {
       "columns": [
-        "commit do gitlink no principal",
-        "remoto `origin` do submódulo do principal",
-        "esperado: árvore depois",
-        "esperado: retorno",
-        "esperado: principal"
+        "gitlink commit in the main checkout",
+        "`origin` remote of the main checkout's submodule",
+        "expected: tree after",
+        "expected: return",
+        "expected: main checkout"
       ],
       "rows": [
         {
           "ex": "a",
-          "commit do gitlink no principal": "`A` ausente",
-          "remoto `origin` do submódulo do principal": "repositório local com `A`",
-          "esperado: árvore depois": "`gateway-go/` = conteúdo de `A`; `.worktree-gitlink` = `A`",
-          "esperado: retorno": "`done` contém `gateway-go`",
-          "esperado: principal": "HEAD, índice, refs, config e árvore de trabalho do submódulo iguais; `A` passa a existir"
+          "gitlink commit in the main checkout": "`A` absent",
+          "`origin` remote of the main checkout's submodule": "local repository with `A`",
+          "expected: tree after": "`gateway-go/` = content of `A`; `.worktree-gitlink` = `A`",
+          "expected: return": "`done` contains `gateway-go`",
+          "expected: main checkout": "submodule HEAD, index, refs, config and working tree unchanged; `A` now exists"
         },
         {
           "ex": "b",
-          "commit do gitlink no principal": "`A` ausente",
-          "remoto `origin` do submódulo do principal": "repositório local sem `A`",
-          "esperado: árvore depois": "`gateway-go/` continua vazio",
-          "esperado: retorno": "`missing` contém `gateway-go`; aviso de commit indisponível de `gateway-go` com o sha curto de `A` e motivo `fetch falhou`",
-          "esperado: principal": "HEAD, índice, refs, config e árvore de trabalho iguais"
+          "gitlink commit in the main checkout": "`A` absent",
+          "`origin` remote of the main checkout's submodule": "local repository without `A`",
+          "expected: tree after": "`gateway-go/` stays empty",
+          "expected: return": "`missing` contains `gateway-go`; commit-unavailable warning of `gateway-go` with the short sha of `A` and reason `fetch failed`",
+          "expected: main checkout": "HEAD, index, refs, config and working tree unchanged"
         },
         {
           "ex": "c",
-          "commit do gitlink no principal": "`A` ausente",
-          "remoto `origin` do submódulo do principal": "nenhum remoto `origin`",
-          "esperado: árvore depois": "`gateway-go/` continua vazio",
-          "esperado: retorno": "`missing` contém `gateway-go`; aviso de commit indisponível com motivo `sem remoto origin`",
-          "esperado: principal": "HEAD, índice, refs, config e árvore de trabalho iguais"
+          "gitlink commit in the main checkout": "`A` absent",
+          "`origin` remote of the main checkout's submodule": "no `origin` remote",
+          "expected: tree after": "`gateway-go/` stays empty",
+          "expected: return": "`missing` contains `gateway-go`; commit-unavailable warning with reason `no origin remote`",
+          "expected: main checkout": "HEAD, index, refs, config and working tree unchanged"
         },
         {
           "ex": "d",
-          "commit do gitlink no principal": "`A` ausente",
-          "remoto `origin` do submódulo do principal": "`file:///caminho-inexistente`",
-          "esperado: árvore depois": "`gateway-go/` continua vazio",
-          "esperado: retorno": "`missing` contém `gateway-go`; aviso com motivo `fetch falhou`; nenhuma exceção",
-          "esperado: principal": "HEAD, índice, refs, config e árvore de trabalho iguais"
+          "gitlink commit in the main checkout": "`A` absent",
+          "`origin` remote of the main checkout's submodule": "`file:///missing-path`",
+          "expected: tree after": "`gateway-go/` stays empty",
+          "expected: return": "`missing` contains `gateway-go`; warning with reason `fetch failed`; no exception",
+          "expected: main checkout": "HEAD, index, refs, config and working tree unchanged"
         },
         {
           "ex": "e",
-          "commit do gitlink no principal": "`A` presente",
-          "remoto `origin` do submódulo do principal": "repositório local com `A`",
-          "esperado: árvore depois": "`gateway-go/` = conteúdo de `A`",
-          "esperado: retorno": "`done` contém `gateway-go`",
-          "esperado: principal": "`FETCH_HEAD` não criado"
+          "gitlink commit in the main checkout": "`A` present",
+          "`origin` remote of the main checkout's submodule": "local repository with `A`",
+          "expected: tree after": "`gateway-go/` = content of `A`",
+          "expected: return": "`done` contains `gateway-go`",
+          "expected: main checkout": "`FETCH_HEAD` not created"
         },
         {
           "ex": "f",
-          "commit do gitlink no principal": "`A` presente; `L1` do `gateway-lib` ausente",
-          "remoto `origin` do submódulo do principal": "remoto do lib com `L1`",
-          "esperado: árvore depois": "`gateway-go/gateway-lib/` = conteúdo de `L1`",
-          "esperado: retorno": "`done` contém `gateway-go` e `gateway-go/gateway-lib`",
-          "esperado: principal": "HEAD, índice, refs, config e árvore de trabalho do lib iguais"
+          "gitlink commit in the main checkout": "`A` present; `L1` of `gateway-lib` absent",
+          "`origin` remote of the main checkout's submodule": "lib remote with `L1`",
+          "expected: tree after": "`gateway-go/gateway-lib/` = content of `L1`",
+          "expected: return": "`done` contains `gateway-go` and `gateway-go/gateway-lib`",
+          "expected: main checkout": "lib HEAD, index, refs, config and working tree unchanged"
         },
         {
           "ex": "g",
-          "commit do gitlink no principal": "`A` ausente",
-          "remoto `origin` do submódulo do principal": "repositório local sem `A`",
-          "esperado: árvore depois": "nenhuma pasta `.tmp-` ao lado de `gateway-go`",
-          "esperado: retorno": "nenhum item de `warnings` nem de `missing` contém caminho absoluto",
-          "esperado: principal": "HEAD, índice, refs, config e árvore de trabalho iguais"
+          "gitlink commit in the main checkout": "`A` absent",
+          "`origin` remote of the main checkout's submodule": "local repository without `A`",
+          "expected: tree after": "no `.tmp-` folder next to `gateway-go`",
+          "expected: return": "no item of `warnings` or `missing` contains an absolute path",
+          "expected: main checkout": "HEAD, index, refs, config and working tree unchanged"
         },
         {
           "ex": "h",
-          "commit do gitlink no principal": "`A` ausente; chamada com `fetchTimeoutMs: 200`",
-          "remoto `origin` do submódulo do principal": "`https://127.0.0.1:<porta>/x.git`, servidor TCP local que aceita e nunca responde",
-          "esperado: árvore depois": "`gateway-go/` continua vazio",
-          "esperado: retorno": "`missing` contém `gateway-go`; aviso com motivo `fetch excedeu o tempo`; a chamada termina em menos de 5 s",
-          "esperado: principal": "HEAD, índice, refs, config e árvore de trabalho iguais"
+          "gitlink commit in the main checkout": "`A` absent; call with `fetchTimeoutMs: 200`",
+          "`origin` remote of the main checkout's submodule": "`https://127.0.0.1:<port>/x.git`, local TCP server that accepts and never answers",
+          "expected: tree after": "`gateway-go/` stays empty",
+          "expected: return": "`missing` contains `gateway-go`; warning with reason `fetch timed out`; the call ends in under 5 s",
+          "expected: main checkout": "HEAD, index, refs, config and working tree unchanged"
         },
         {
           "ex": "i",
-          "commit do gitlink no principal": "`A` ausente",
-          "remoto `origin` do submódulo do principal": "`ext::sh -c touch% <tmp>/marcador`",
-          "esperado: árvore depois": "`gateway-go/` continua vazio; `<tmp>/marcador` não existe",
-          "esperado: retorno": "`missing` contém `gateway-go`; aviso com motivo `fetch falhou`",
-          "esperado: principal": "HEAD, índice, refs, config e árvore de trabalho iguais"
+          "gitlink commit in the main checkout": "`A` absent",
+          "`origin` remote of the main checkout's submodule": "`ext::sh -c touch% <tmp>/marker`",
+          "expected: tree after": "`gateway-go/` stays empty; `<tmp>/marker` does not exist",
+          "expected: return": "`missing` contains `gateway-go`; warning with reason `fetch failed`",
+          "expected: main checkout": "HEAD, index, refs, config and working tree unchanged"
         },
         {
           "ex": "j",
-          "commit do gitlink no principal": "`A` ausente",
-          "remoto `origin` do submódulo do principal": "`https://usuario:token-falso@127.0.0.1:<porta fechada>/x.git`",
-          "esperado: árvore depois": "`gateway-go/` continua vazio",
-          "esperado: retorno": "nenhum item de `warnings` nem de `missing` contém `token-falso`, `usuario:` ou `127.0.0.1`",
-          "esperado: principal": "HEAD, índice, refs, config e árvore de trabalho iguais"
+          "gitlink commit in the main checkout": "`A` absent",
+          "`origin` remote of the main checkout's submodule": "`https://username:fake-token@127.0.0.1:<closed port>/x.git`",
+          "expected: tree after": "`gateway-go/` stays empty",
+          "expected: return": "no item of `warnings` or `missing` contains `fake-token`, `username:` or `127.0.0.1`",
+          "expected: main checkout": "HEAD, index, refs, config and working tree unchanged"
         },
         {
           "ex": "k",
-          "commit do gitlink no principal": "`A` ausente",
-          "remoto `origin` do submódulo do principal": "`ssh://exemplo.invalid/x.git` com `core.sshCommand` = script que anota cada chamada num log e sai com 1",
-          "esperado: árvore depois": "`gateway-go/` continua vazio",
-          "esperado: retorno": "aviso com motivo `fetch falhou`; o log tem 1 linha",
-          "esperado: principal": "HEAD, índice, refs e árvore de trabalho iguais"
+          "gitlink commit in the main checkout": "`A` absent",
+          "`origin` remote of the main checkout's submodule": "`ssh://example.invalid/x.git` with `core.sshCommand` = a script that logs each call and exits with 1",
+          "expected: tree after": "`gateway-go/` stays empty",
+          "expected: return": "warning with reason `fetch failed`; the log has 1 line",
+          "expected: main checkout": "HEAD, index, refs and working tree unchanged"
         },
         {
           "ex": "l",
-          "commit do gitlink no principal": "`A` ausente em `gateway-go` e `C` ausente em `outro-sub` (2 submódulos)",
-          "remoto `origin` do submódulo do principal": "os dois com o `core.sshCommand` de log da linha anterior",
-          "esperado: árvore depois": "as duas pastas continuam vazias",
-          "esperado: retorno": "`missing` contém `gateway-go` e `outro-sub`; um aviso de commit indisponível para cada; o log de cada um tem 1 linha",
-          "esperado: principal": "HEAD, índice, refs e árvore de trabalho iguais"
+          "gitlink commit in the main checkout": "`A` absent in `gateway-go` and `C` absent in `other-sub` (2 submodules)",
+          "`origin` remote of the main checkout's submodule": "both with the logging `core.sshCommand` of the row above",
+          "expected: tree after": "both folders stay empty",
+          "expected: return": "`missing` contains `gateway-go` and `other-sub`; one commit-unavailable warning for each; the log of each has 1 line",
+          "expected: main checkout": "HEAD, index, refs and working tree unchanged"
         }
       ]
     },
     "AC-3": {
       "columns": [
-        "`gateway-go/` na árvore",
-        "gitlink esperado",
-        "escopo",
-        "esperado: `missing`",
-        "esperado: `ok`"
+        "`gateway-go/` in the tree",
+        "recorded gitlink",
+        "scope",
+        "expected: `missing`",
+        "expected: `ok`"
       ],
       "rows": [
         {
           "ex": "a",
-          "`gateway-go/` na árvore": "cheio, sem `.git`, `.worktree-gitlink` = `A`",
-          "gitlink esperado": "`A`",
-          "escopo": "—",
-          "esperado: `missing`": "sem item com `gateway-go`",
-          "esperado: `ok`": "true"
+          "`gateway-go/` in the tree": "full, no `.git`, `.worktree-gitlink` = `A`",
+          "recorded gitlink": "`A`",
+          "scope": "—",
+          "expected: `missing`": "no item with `gateway-go`",
+          "expected: `ok`": "true"
         },
         {
           "ex": "b",
-          "`gateway-go/` na árvore": "cheio, sem `.git`, sem `.worktree-gitlink`",
-          "gitlink esperado": "`A`",
-          "escopo": "—",
-          "esperado: `missing`": "contém `gateway-go (desatualizado)`",
-          "esperado: `ok`": "false"
+          "`gateway-go/` in the tree": "full, no `.git`, no `.worktree-gitlink`",
+          "recorded gitlink": "`A`",
+          "scope": "—",
+          "expected: `missing`": "contains `gateway-go (outdated)`",
+          "expected: `ok`": "false"
         },
         {
           "ex": "c",
-          "`gateway-go/` na árvore": "cheio, sem `.git`, `.worktree-gitlink` = `B`",
-          "gitlink esperado": "`A`",
-          "escopo": "—",
-          "esperado: `missing`": "contém `gateway-go (desatualizado)`",
-          "esperado: `ok`": "false"
+          "`gateway-go/` in the tree": "full, no `.git`, `.worktree-gitlink` = `B`",
+          "recorded gitlink": "`A`",
+          "scope": "—",
+          "expected: `missing`": "contains `gateway-go (outdated)`",
+          "expected: `ok`": "false"
         },
         {
           "ex": "d",
-          "`gateway-go/` na árvore": "cheio, sem `.git`, `.worktree-gitlink` vazio",
-          "gitlink esperado": "`A`",
-          "escopo": "—",
-          "esperado: `missing`": "contém `gateway-go (desatualizado)`",
-          "esperado: `ok`": "false"
+          "`gateway-go/` in the tree": "full, no `.git`, `.worktree-gitlink` empty",
+          "recorded gitlink": "`A`",
+          "scope": "—",
+          "expected: `missing`": "contains `gateway-go (outdated)`",
+          "expected: `ok`": "false"
         },
         {
           "ex": "e",
-          "`gateway-go/` na árvore": "cheio, sem `.git`, `.worktree-gitlink` = `\"xyz\"`",
-          "gitlink esperado": "`A`",
-          "escopo": "—",
-          "esperado: `missing`": "contém `gateway-go (desatualizado)`",
-          "esperado: `ok`": "false"
+          "`gateway-go/` in the tree": "full, no `.git`, `.worktree-gitlink` = `\"xyz\"`",
+          "recorded gitlink": "`A`",
+          "scope": "—",
+          "expected: `missing`": "contains `gateway-go (outdated)`",
+          "expected: `ok`": "false"
         },
         {
           "ex": "f",
-          "`gateway-go/` na árvore": "cheio, com `.git` (checkout real) em HEAD `B`",
-          "gitlink esperado": "`A`",
-          "escopo": "—",
-          "esperado: `missing`": "sem item com `gateway-go`",
-          "esperado: `ok`": "true"
+          "`gateway-go/` in the tree": "full, with `.git` (real checkout) at HEAD `B`",
+          "recorded gitlink": "`A`",
+          "scope": "—",
+          "expected: `missing`": "no item with `gateway-go`",
+          "expected: `ok`": "true"
         },
         {
           "ex": "g",
-          "`gateway-go/` na árvore": "cheio, sem `.git`, sem `.worktree-gitlink`",
-          "gitlink esperado": "nenhum (sem entrada `160000` no índice)",
-          "escopo": "—",
-          "esperado: `missing`": "sem item com `gateway-go`",
-          "esperado: `ok`": "true"
+          "`gateway-go/` in the tree": "full, no `.git`, no `.worktree-gitlink`",
+          "recorded gitlink": "none (no `160000` entry in the index)",
+          "scope": "—",
+          "expected: `missing`": "no item with `gateway-go`",
+          "expected: `ok`": "true"
         },
         {
           "ex": "h",
-          "`gateway-go/` na árvore": "`.worktree-gitlink` = `A`; `gateway-lib/` cheio, sem `.git`, `.worktree-gitlink` = `L2`, e `A` aponta o lib para `L1`",
-          "gitlink esperado": "`A`",
-          "escopo": "—",
-          "esperado: `missing`": "contém `gateway-go/gateway-lib (desatualizado)` e não contém `gateway-go (desatualizado)`",
-          "esperado: `ok`": "false"
+          "`gateway-go/` in the tree": "`.worktree-gitlink` = `A`; `gateway-lib/` full, no `.git`, `.worktree-gitlink` = `L2`, and `A` points the lib to `L1`",
+          "recorded gitlink": "`A`",
+          "scope": "—",
+          "expected: `missing`": "contains `gateway-go/gateway-lib (outdated)` and does not contain `gateway-go (outdated)`",
+          "expected: `ok`": "false"
         },
         {
           "ex": "i",
-          "`gateway-go/` na árvore": "árvore = principal; `gateway-go/` com HEAD `B`",
-          "gitlink esperado": "`A`",
-          "escopo": "—",
-          "esperado: `missing`": "nenhum item termina em `(desatualizado)`",
-          "esperado: `ok`": "true"
+          "`gateway-go/` in the tree": "tree = main checkout; `gateway-go/` with HEAD `B`",
+          "recorded gitlink": "`A`",
+          "scope": "—",
+          "expected: `missing`": "no item ends in `(outdated)`",
+          "expected: `ok`": "true"
         },
         {
           "ex": "j",
-          "`gateway-go/` na árvore": "vazio",
-          "gitlink esperado": "`A`",
-          "escopo": "—",
-          "esperado: `missing`": "contém `gateway-go` (sem sufixo)",
-          "esperado: `ok`": "false"
+          "`gateway-go/` in the tree": "empty",
+          "recorded gitlink": "`A`",
+          "scope": "—",
+          "expected: `missing`": "contains `gateway-go` (no suffix)",
+          "expected: `ok`": "false"
         },
         {
           "ex": "k",
-          "`gateway-go/` na árvore": "cheio, sem `.git`, `.worktree-gitlink` = `B`",
-          "gitlink esperado": "`A`",
-          "escopo": "`e2e`",
-          "esperado: `missing`": "contém `gateway-go (desatualizado)`",
-          "esperado: `ok`": "false"
+          "`gateway-go/` in the tree": "full, no `.git`, `.worktree-gitlink` = `B`",
+          "recorded gitlink": "`A`",
+          "scope": "`e2e`",
+          "expected: `missing`": "contains `gateway-go (outdated)`",
+          "expected: `ok`": "false"
         },
         {
           "ex": "l",
-          "`gateway-go/` na árvore": "cheio, sem `.git`, `.worktree-gitlink` = `A` em maiúsculas",
-          "gitlink esperado": "`A`",
-          "escopo": "—",
-          "esperado: `missing`": "contém `gateway-go (desatualizado)`",
-          "esperado: `ok`": "false"
+          "`gateway-go/` in the tree": "full, no `.git`, `.worktree-gitlink` = `A` in upper case",
+          "recorded gitlink": "`A`",
+          "scope": "—",
+          "expected: `missing`": "contains `gateway-go (outdated)`",
+          "expected: `ok`": "false"
         },
         {
           "ex": "m",
-          "`gateway-go/` na árvore": "cheio, sem `.git`, `.worktree-gitlink` = 7 primeiros hex de `A`",
-          "gitlink esperado": "`A`",
-          "escopo": "—",
-          "esperado: `missing`": "contém `gateway-go (desatualizado)`",
-          "esperado: `ok`": "false"
+          "`gateway-go/` in the tree": "full, no `.git`, `.worktree-gitlink` = first 7 hex of `A`",
+          "recorded gitlink": "`A`",
+          "scope": "—",
+          "expected: `missing`": "contains `gateway-go (outdated)`",
+          "expected: `ok`": "false"
         },
         {
           "ex": "n",
-          "`gateway-go/` na árvore": "cheio, sem `.git`, `.worktree-gitlink` = `A` + `\\r\\n`",
-          "gitlink esperado": "`A`",
-          "escopo": "—",
-          "esperado: `missing`": "contém `gateway-go (desatualizado)`",
-          "esperado: `ok`": "false"
+          "`gateway-go/` in the tree": "full, no `.git`, `.worktree-gitlink` = `A` + `\\r\\n`",
+          "recorded gitlink": "`A`",
+          "scope": "—",
+          "expected: `missing`": "contains `gateway-go (outdated)`",
+          "expected: `ok`": "false"
         },
         {
           "ex": "o",
-          "`gateway-go/` na árvore": "cheio, sem `.git`, `.worktree-gitlink` = `A` sem `\\n` final",
-          "gitlink esperado": "`A`",
-          "escopo": "—",
-          "esperado: `missing`": "sem item com `gateway-go`",
-          "esperado: `ok`": "true"
+          "`gateway-go/` in the tree": "full, no `.git`, `.worktree-gitlink` = `A` without a final `\\n`",
+          "recorded gitlink": "`A`",
+          "scope": "—",
+          "expected: `missing`": "no item with `gateway-go`",
+          "expected: `ok`": "true"
         },
         {
           "ex": "p",
-          "`gateway-go/` na árvore": "cheio, arquivo `.git` com `gitdir: elsewhere` (ilegível), sem `.worktree-gitlink`",
-          "gitlink esperado": "`A`",
-          "escopo": "—",
-          "esperado: `missing`": "sem item com `gateway-go`",
-          "esperado: `ok`": "true"
+          "`gateway-go/` in the tree": "full, `.git` file with `gitdir: elsewhere` (unreadable), no `.worktree-gitlink`",
+          "recorded gitlink": "`A`",
+          "scope": "—",
+          "expected: `missing`": "no item with `gateway-go`",
+          "expected: `ok`": "true"
         },
         {
           "ex": "q",
-          "`gateway-go/` na árvore": "cheio, sem `.git`, `.worktree-gitlink` = `B`; pasta `gateway-go/` do principal sem repositório",
-          "gitlink esperado": "`A`",
-          "escopo": "—",
-          "esperado: `missing`": "contém `gateway-go (desatualizado)`",
-          "esperado: `ok`": "false"
+          "`gateway-go/` in the tree": "full, no `.git`, `.worktree-gitlink` = `B`; the main checkout's `gateway-go/` folder without a repository",
+          "recorded gitlink": "`A`",
+          "scope": "—",
+          "expected: `missing`": "contains `gateway-go (outdated)`",
+          "expected: `ok`": "false"
         }
       ]
     },
     "AC-4": {
       "columns": [
-        "árvore antes",
-        "opção",
-        "esperado: árvore depois",
-        "esperado: retorno"
+        "tree before",
+        "option",
+        "expected: tree after",
+        "expected: return"
       ],
       "rows": [
         {
           "ex": "a",
-          "árvore antes": "cópia com `.worktree-gitlink` = `B`, gitlink `A`, arquivo local `x.txt`",
-          "opção": "`replaceStale: true`",
-          "esperado: árvore depois": "`gateway-go/` = conteúdo de `A`; `.worktree-gitlink` = `A`; `x.txt` ausente",
-          "esperado: retorno": "`done` contém `gateway-go`; `missing` sem item com `gateway-go`"
+          "tree before": "copy with `.worktree-gitlink` = `B`, gitlink `A`, local file `x.txt`",
+          "option": "`replaceStale: true`",
+          "expected: tree after": "`gateway-go/` = content of `A`; `.worktree-gitlink` = `A`; `x.txt` absent",
+          "expected: return": "`done` contains `gateway-go`; `missing` without an item with `gateway-go`"
         },
         {
           "ex": "b",
-          "árvore antes": "cópia sem `.worktree-gitlink`, gitlink `A`",
-          "opção": "`replaceStale: true`",
-          "esperado: árvore depois": "`gateway-go/` = conteúdo de `A`",
-          "esperado: retorno": "`done` contém `gateway-go`"
+          "tree before": "copy without `.worktree-gitlink`, gitlink `A`",
+          "option": "`replaceStale: true`",
+          "expected: tree after": "`gateway-go/` = content of `A`",
+          "expected: return": "`done` contains `gateway-go`"
         },
         {
           "ex": "c",
-          "árvore antes": "cópia com `.worktree-gitlink` = `B`, gitlink `A`, arquivo local `x.txt`",
-          "opção": "nenhuma",
-          "esperado: árvore depois": "intacta, `x.txt` presente",
-          "esperado: retorno": "`done` sem `gateway-go`; `missing` contém `gateway-go (desatualizado)`"
+          "tree before": "copy with `.worktree-gitlink` = `B`, gitlink `A`, local file `x.txt`",
+          "option": "none",
+          "expected: tree after": "intact, `x.txt` present",
+          "expected: return": "`done` without `gateway-go`; `missing` contains `gateway-go (outdated)`"
         },
         {
           "ex": "d",
-          "árvore antes": "cópia com `.worktree-gitlink` = `B`, gitlink `A`; `A` ausente no principal e no remoto",
-          "opção": "`replaceStale: true`",
-          "esperado: árvore depois": "cópia antiga intacta; nenhuma pasta `.tmp-`",
-          "esperado: retorno": "`missing` contém `gateway-go (desatualizado)`; aviso de commit indisponível de `gateway-go`"
+          "tree before": "copy with `.worktree-gitlink` = `B`, gitlink `A`; `A` absent in the main checkout and on the remote",
+          "option": "`replaceStale: true`",
+          "expected: tree after": "old copy intact; no `.tmp-` folder",
+          "expected: return": "`missing` contains `gateway-go (outdated)`; commit-unavailable warning of `gateway-go`"
         },
         {
           "ex": "e",
-          "árvore antes": "checkout real com `.git`, HEAD `B`, gitlink `A`",
-          "opção": "`replaceStale: true`",
-          "esperado: árvore depois": "intacto",
-          "esperado: retorno": "`done` sem `gateway-go`"
+          "tree before": "real checkout with `.git`, HEAD `B`, gitlink `A`",
+          "option": "`replaceStale: true`",
+          "expected: tree after": "intact",
+          "expected: return": "`done` without `gateway-go`"
         },
         {
           "ex": "f",
-          "árvore antes": "cópia com `.worktree-gitlink` = `A`, gitlink `A`",
-          "opção": "`replaceStale: true`",
-          "esperado: árvore depois": "intacta",
-          "esperado: retorno": "`done` sem `gateway-go`"
+          "tree before": "copy with `.worktree-gitlink` = `A`, gitlink `A`",
+          "option": "`replaceStale: true`",
+          "expected: tree after": "intact",
+          "expected: return": "`done` without `gateway-go`"
         },
         {
           "ex": "g",
-          "árvore antes": "`gateway-go` em dia; `gateway-lib` com `.worktree-gitlink` = `L2` e esperado `L1`",
-          "opção": "`replaceStale: true`",
-          "esperado: árvore depois": "só `gateway-go/gateway-lib/` trocado, = conteúdo de `L1`",
-          "esperado: retorno": "`done` = `[\"gateway-go/gateway-lib\"]` (além de módulos)"
+          "tree before": "`gateway-go` up to date; `gateway-lib` with `.worktree-gitlink` = `L2` and `L1` wanted",
+          "option": "`replaceStale: true`",
+          "expected: tree after": "only `gateway-go/gateway-lib/` swapped, = content of `L1`",
+          "expected: return": "`done` = `[\"gateway-go/gateway-lib\"]` (besides modules)"
         },
         {
           "ex": "h",
-          "árvore antes": "cópia desatualizada e pasta `.gateway-go.tmp-1-aa0000` largada por outra chamada",
-          "opção": "`replaceStale: true`",
-          "esperado: árvore depois": "`gateway-go/` = conteúdo de `A`; `.gateway-go.tmp-1-aa0000` intacta; nenhuma outra pasta `.tmp-`",
-          "esperado: retorno": "`done` contém `gateway-go`"
+          "tree before": "outdated copy and folder `.gateway-go.tmp-1-aa0000` left behind by another call",
+          "option": "`replaceStale: true`",
+          "expected: tree after": "`gateway-go/` = content of `A`; `.gateway-go.tmp-1-aa0000` intact; no other `.tmp-` folder",
+          "expected: return": "`done` contains `gateway-go`"
         },
         {
           "ex": "i",
-          "árvore antes": "cópia com `.worktree-gitlink` = `B`, gitlink `A`; arquivos locais `x.txt` e `.env` que `A` não tem",
-          "opção": "`replaceStale: true`",
-          "esperado: árvore depois": "`gateway-go/` = conteúdo de `A`",
-          "esperado: retorno": "`warnings` contém `gateway-go: descartados na troca: .env, x.txt`"
+          "tree before": "copy with `.worktree-gitlink` = `B`, gitlink `A`; local files `x.txt` and `.env` that `A` does not have",
+          "option": "`replaceStale: true`",
+          "expected: tree after": "`gateway-go/` = content of `A`",
+          "expected: return": "`warnings` contains `gateway-go: discarded in the swap: .env, x.txt`"
         },
         {
           "ex": "j",
-          "árvore antes": "cópia com `.worktree-gitlink` = `B`, gitlink `A`; 25 arquivos locais `f01.txt` a `f25.txt` que `A` não tem",
-          "opção": "`replaceStale: true`",
-          "esperado: árvore depois": "`gateway-go/` = conteúdo de `A`",
-          "esperado: retorno": "item de `warnings` com `f01.txt` a `f20.txt`, sem `f21.txt`, terminado em `(+5)`"
+          "tree before": "copy with `.worktree-gitlink` = `B`, gitlink `A`; 25 local files `f01.txt` to `f25.txt` that `A` does not have",
+          "option": "`replaceStale: true`",
+          "expected: tree after": "`gateway-go/` = content of `A`",
+          "expected: return": "a `warnings` item with `f01.txt` to `f20.txt`, without `f21.txt`, ending in `(+5)`"
         },
         {
           "ex": "k",
-          "árvore antes": "cópia com `.worktree-gitlink` = `B`, gitlink `A`",
-          "opção": "`replaceStale: true`, `renameFn` que falha na renomeação de `gateway-go` para `.tmp-old-`",
-          "esperado: árvore depois": "cópia antiga intacta em `gateway-go/`; nenhuma pasta `.tmp-`",
-          "esperado: retorno": "`missing` contém `gateway-go (desatualizado)`; `warnings` contém `gateway-go: troca falhou — cópia antiga mantida`"
+          "tree before": "copy with `.worktree-gitlink` = `B`, gitlink `A`",
+          "option": "`replaceStale: true`, `renameFn` that fails renaming `gateway-go` to `.tmp-old-`",
+          "expected: tree after": "old copy intact in `gateway-go/`; no `.tmp-` folder",
+          "expected: return": "`missing` contains `gateway-go (outdated)`; `warnings` contains `gateway-go: swap failed — old copy kept`"
         },
         {
           "ex": "l",
-          "árvore antes": "cópia com `.worktree-gitlink` = `B`, gitlink `A`",
-          "opção": "`replaceStale: true`, `renameFn` que falha na renomeação da temporária para `gateway-go`",
-          "esperado: árvore depois": "cópia antiga intacta em `gateway-go/`; nenhuma pasta `.tmp-`",
-          "esperado: retorno": "`missing` contém `gateway-go (desatualizado)`; `warnings` contém `gateway-go: troca falhou — cópia antiga mantida`"
+          "tree before": "copy with `.worktree-gitlink` = `B`, gitlink `A`",
+          "option": "`replaceStale: true`, `renameFn` that fails renaming the temporary folder to `gateway-go`",
+          "expected: tree after": "old copy intact in `gateway-go/`; no `.tmp-` folder",
+          "expected: return": "`missing` contains `gateway-go (outdated)`; `warnings` contains `gateway-go: swap failed — old copy kept`"
         },
         {
           "ex": "m",
-          "árvore antes": "`gateway-go/` ausente; irmã `.gateway-go.tmp-old-999-ab12cd` com cópia de `.worktree-gitlink` = `B`",
-          "opção": "`replaceStale: true`",
-          "esperado: árvore depois": "`gateway-go/` = conteúdo de `A`; nenhuma pasta `.tmp-`",
-          "esperado: retorno": "`done` contém `gateway-go`"
+          "tree before": "`gateway-go/` absent; sibling `.gateway-go.tmp-old-999-ab12cd` with a copy of `.worktree-gitlink` = `B`",
+          "option": "`replaceStale: true`",
+          "expected: tree after": "`gateway-go/` = content of `A`; no `.tmp-` folder",
+          "expected: return": "`done` contains `gateway-go`"
         },
         {
           "ex": "n",
-          "árvore antes": "`gateway-go/` ausente; irmã `.gateway-go.tmp-old-999-ab12cd` com cópia de `.worktree-gitlink` = `B`",
-          "opção": "nenhuma",
-          "esperado: árvore depois": "`gateway-go/` = a cópia de `B`; nenhuma pasta `.tmp-`",
-          "esperado: retorno": "`missing` contém `gateway-go (desatualizado)`"
+          "tree before": "`gateway-go/` absent; sibling `.gateway-go.tmp-old-999-ab12cd` with a copy of `.worktree-gitlink` = `B`",
+          "option": "none",
+          "expected: tree after": "`gateway-go/` = the copy of `B`; no `.tmp-` folder",
+          "expected: return": "`missing` contains `gateway-go (outdated)`"
         },
         {
           "ex": "o",
-          "árvore antes": "cheio, arquivo `.git` com `gitdir: elsewhere`, gitlink `A`",
-          "opção": "`replaceStale: true`",
-          "esperado: árvore depois": "intacto",
-          "esperado: retorno": "`done` sem `gateway-go`"
+          "tree before": "full, `.git` file with `gitdir: elsewhere`, gitlink `A`",
+          "option": "`replaceStale: true`",
+          "expected: tree after": "intact",
+          "expected: return": "`done` without `gateway-go`"
         }
       ]
     },
     "AC-5": {
       "columns": [
-        "comando",
-        "ambiente",
-        "esperado"
+        "command",
+        "environment",
+        "expected"
       ],
       "rows": [
         {
           "ex": "a",
-          "comando": "`wf.mjs round start`",
-          "ambiente": "`gateway-go (desatualizado)`",
-          "esperado": "exit 1; stderr cita `gateway-go (desatualizado)` e `worktree-env.mjs --prepare --replace-stale`; `gate.round` inalterado"
+          "command": "`wf.mjs round start`",
+          "environment": "`gateway-go (outdated)`",
+          "expected": "exit 1; stderr cites `gateway-go (outdated)` and `worktree-env.mjs --prepare --replace-stale`; `gate.round` unchanged"
         },
         {
           "ex": "b",
-          "comando": "`wf.mjs round start`",
-          "ambiente": "`gateway-go/` vazio",
-          "esperado": "exit 1; stderr cita `worktree-env.mjs --prepare` e não cita `--replace-stale`"
+          "command": "`wf.mjs round start`",
+          "environment": "`gateway-go/` empty",
+          "expected": "exit 1; stderr cites `worktree-env.mjs --prepare` and does not cite `--replace-stale`"
         },
         {
           "ex": "c",
-          "comando": "`wf.mjs stage validation`",
-          "ambiente": "`gateway-go/gateway-lib (desatualizado)`",
-          "esperado": "recusa; estágio continua `implementation`"
+          "command": "`wf.mjs stage validation`",
+          "environment": "`gateway-go/gateway-lib (outdated)`",
+          "expected": "refusal; stage stays `implementation`"
         },
         {
           "ex": "d",
-          "comando": "`node scripts/e2e/run.mjs` com `docker` falso no `PATH` que anota cada chamada",
-          "ambiente": "`gateway-go (desatualizado)`",
-          "esperado": "exit 2; stderr cita `gateway-go (desatualizado)` e `--prepare --replace-stale`; o log do `docker` falso vazio"
+          "command": "`node scripts/e2e/run.mjs` with a fake `docker` on the `PATH` that logs each call",
+          "environment": "`gateway-go (outdated)`",
+          "expected": "exit 2; stderr cites `gateway-go (outdated)` and `--prepare --replace-stale`; the fake `docker` log empty"
         },
         {
           "ex": "e",
-          "comando": "`node .claude/hooks/worktree-env.mjs --prepare --replace-stale`",
-          "ambiente": "`gateway-go (desatualizado)`",
-          "esperado": "exit 0; JSON com `done` contendo `gateway-go` e `missing` = `[]`"
+          "command": "`node .claude/hooks/worktree-env.mjs --prepare --replace-stale`",
+          "environment": "`gateway-go (outdated)`",
+          "expected": "exit 0; JSON with `done` containing `gateway-go` and `missing` = `[]`"
         },
         {
           "ex": "f",
-          "comando": "`node .claude/hooks/worktree-env.mjs --prepare`",
-          "ambiente": "`gateway-go (desatualizado)`",
-          "esperado": "exit 1; JSON com `missing` contendo `gateway-go (desatualizado)`; cópia intacta"
+          "command": "`node .claude/hooks/worktree-env.mjs --prepare`",
+          "environment": "`gateway-go (outdated)`",
+          "expected": "exit 1; JSON with `missing` containing `gateway-go (outdated)`; copy intact"
         },
         {
           "ex": "g",
-          "comando": "`node .claude/hooks/worktree-env.mjs --replace-stale`",
-          "ambiente": "`gateway-go (desatualizado)`",
-          "esperado": "exit 1; só confere; cópia intacta"
+          "command": "`node .claude/hooks/worktree-env.mjs --replace-stale`",
+          "environment": "`gateway-go (outdated)`",
+          "expected": "exit 1; only checks; copy intact"
         },
         {
           "ex": "h",
-          "comando": "`wf.mjs start`",
-          "ambiente": "worktree com `gateway-go (desatualizado)`",
-          "esperado": "`env.missing` sem item com `gateway-go`; `gateway-go/.worktree-gitlink` = gitlink"
+          "command": "`wf.mjs start`",
+          "environment": "worktree with `gateway-go (outdated)`",
+          "expected": "`env.missing` without an item with `gateway-go`; `gateway-go/.worktree-gitlink` = gitlink"
         },
         {
           "ex": "i",
-          "comando": "`wf.mjs round start`",
-          "ambiente": "`gateway-go (desatualizado)` e `frontend/node_modules` ausente",
-          "esperado": "exit 1; stderr cita `gateway-go (desatualizado)`, `frontend/node_modules` e `--prepare --replace-stale`"
+          "command": "`wf.mjs round start`",
+          "environment": "`gateway-go (outdated)` and `frontend/node_modules` absent",
+          "expected": "exit 1; stderr cites `gateway-go (outdated)`, `frontend/node_modules` and `--prepare --replace-stale`"
         },
         {
           "ex": "j",
-          "comando": "`node .claude/hooks/worktree-env.mjs --prepare --replace-stale`",
-          "ambiente": "`gateway-go (desatualizado)`; gitlink ausente no principal e no remoto",
-          "esperado": "exit 1; JSON com `missing` contendo `gateway-go (desatualizado)`; cópia intacta"
+          "command": "`node .claude/hooks/worktree-env.mjs --prepare --replace-stale`",
+          "environment": "`gateway-go (outdated)`; gitlink absent in the main checkout and on the remote",
+          "expected": "exit 1; JSON with `missing` containing `gateway-go (outdated)`; copy intact"
         }
       ]
     },
     "AC-6": {
       "columns": [
-        "diálogo",
-        "aberto por",
-        "foco antes",
-        "tecla",
-        "esperado: diálogo",
-        "esperado: chamada à API"
+        "dialog",
+        "opened by",
+        "focus before",
+        "key",
+        "expected: dialog",
+        "expected: API call"
       ],
       "rows": [
         {
           "ex": "a",
-          "diálogo": "Transferir conversa",
-          "aberto por": "⋮ \"Opções da conversa\" em `/home`",
-          "foco antes": "botão \"Fechar\" do diálogo",
-          "tecla": "Escape",
-          "esperado: diálogo": "fechado",
-          "esperado: chamada à API": "nenhuma transferência"
+          "dialog": "Reassign task",
+          "opened by": "⋮ \"Task options\" on `/home`",
+          "focus before": "the dialog's \"Close\" button",
+          "key": "Escape",
+          "expected: dialog": "closed",
+          "expected: API call": "no reassignment"
         },
         {
           "ex": "b",
-          "diálogo": "Finalizar conversa",
-          "aberto por": "⋮ \"Opções da conversa\" em `/home`",
-          "foco antes": "campo \"Observação\"",
-          "tecla": "Escape",
-          "esperado: diálogo": "fechado",
-          "esperado: chamada à API": "nenhuma finalização"
+          "dialog": "Complete task",
+          "opened by": "⋮ \"Task options\" on `/home`",
+          "focus before": "\"Note\" field",
+          "key": "Escape",
+          "expected: dialog": "closed",
+          "expected: API call": "no completion"
         },
         {
           "ex": "c",
-          "diálogo": "Rodar automação",
-          "aberto por": "⋮ \"Opções da conversa\" no modal do funil",
-          "foco antes": "`body`",
-          "tecla": "Escape",
-          "esperado: diálogo": "fechado",
-          "esperado: chamada à API": "nenhuma automação disparada"
+          "dialog": "Run automation",
+          "opened by": "⋮ \"Task options\" in the board modal",
+          "focus before": "`body`",
+          "key": "Escape",
+          "expected: dialog": "closed",
+          "expected: API call": "no automation triggered"
         },
         {
           "ex": "d",
-          "diálogo": "Editar desfecho",
-          "aberto por": "⋮ \"Opções da conversa\" de conversa finalizada",
-          "foco antes": "campo \"Observação\"",
-          "tecla": "Escape",
-          "esperado: diálogo": "fechado",
-          "esperado: chamada à API": "nenhum desfecho salvo"
+          "dialog": "Edit outcome",
+          "opened by": "⋮ \"Task options\" of a completed task",
+          "focus before": "\"Note\" field",
+          "key": "Escape",
+          "expected: dialog": "closed",
+          "expected: API call": "no outcome saved"
         },
         {
           "ex": "e",
-          "diálogo": "Finalizar grupo",
-          "aberto por": "⋮ \"Opções do grupo\"",
-          "foco antes": "primeiro controle do diálogo",
-          "tecla": "Escape",
-          "esperado: diálogo": "fechado",
-          "esperado: chamada à API": "nenhuma finalização"
+          "dialog": "Complete project",
+          "opened by": "⋮ \"Project options\"",
+          "focus before": "first control of the dialog",
+          "key": "Escape",
+          "expected: dialog": "closed",
+          "expected: API call": "no completion"
         },
         {
           "ex": "f",
-          "diálogo": "Enviar mídia",
-          "aberto por": "\"Anexar mídia\" › \"Fotos e vídeos\", 1 imagem",
-          "foco antes": "campo \"Legenda (opcional)\"",
-          "tecla": "Escape",
-          "esperado: diálogo": "fechado",
-          "esperado: chamada à API": "nenhum envio"
+          "dialog": "Upload media",
+          "opened by": "\"Attach media\" › \"Photos and videos\", 1 image",
+          "focus before": "\"Caption (optional)\" field",
+          "key": "Escape",
+          "expected: dialog": "closed",
+          "expected: API call": "nothing sent"
         },
         {
           "ex": "g",
-          "diálogo": "Enviar template (mídia)",
-          "aberto por": "`/t` no campo \"Digite uma mensagem\"",
-          "foco antes": "campo \"Legenda\"",
-          "tecla": "Escape",
-          "esperado: diálogo": "fechado",
-          "esperado: chamada à API": "nenhum envio"
+          "dialog": "Insert template (media)",
+          "opened by": "`/t` in the \"Write a comment\" field",
+          "focus before": "\"Caption\" field",
+          "key": "Escape",
+          "expected: dialog": "closed",
+          "expected: API call": "nothing sent"
         },
         {
           "ex": "h",
-          "diálogo": "Enviar enquete",
-          "aberto por": "`/t` no campo \"Digite uma mensagem\"",
-          "foco antes": "`body`",
-          "tecla": "Escape",
-          "esperado: diálogo": "fechado",
-          "esperado: chamada à API": "nenhum envio"
+          "dialog": "Create poll",
+          "opened by": "`/t` in the \"Write a comment\" field",
+          "focus before": "`body`",
+          "key": "Escape",
+          "expected: dialog": "closed",
+          "expected: API call": "nothing sent"
         },
         {
           "ex": "i",
-          "diálogo": "Enviar cobrança Pix",
-          "aberto por": "`/t` no campo \"Digite uma mensagem\"",
-          "foco antes": "`body`",
-          "tecla": "Escape",
-          "esperado: diálogo": "fechado",
-          "esperado: chamada à API": "nenhum envio"
+          "dialog": "Insert checklist",
+          "opened by": "`/t` in the \"Write a comment\" field",
+          "focus before": "`body`",
+          "key": "Escape",
+          "expected: dialog": "closed",
+          "expected: API call": "nothing sent"
         },
         {
           "ex": "j",
-          "diálogo": "Enviar template (botões)",
-          "aberto por": "`/t` no campo \"Digite uma mensagem\"",
-          "foco antes": "`body`",
-          "tecla": "Escape",
-          "esperado: diálogo": "fechado",
-          "esperado: chamada à API": "nenhum envio"
+          "dialog": "Insert template (form)",
+          "opened by": "`/t` in the \"Write a comment\" field",
+          "focus before": "`body`",
+          "key": "Escape",
+          "expected: dialog": "closed",
+          "expected: API call": "nothing sent"
         },
         {
           "ex": "k",
-          "diálogo": "Enviar figurinha",
-          "aberto por": "\"Figurinhas\" › arquivo escolhido",
-          "foco antes": "`body`",
-          "tecla": "Escape",
-          "esperado: diálogo": "fechado",
-          "esperado: chamada à API": "nenhum envio nem upload"
+          "dialog": "Add emoji",
+          "opened by": "\"Emoji\" › file chosen",
+          "focus before": "`body`",
+          "key": "Escape",
+          "expected: dialog": "closed",
+          "expected: API call": "nothing sent and no upload"
         },
         {
           "ex": "l",
-          "diálogo": "Convidados de `Evento de teste`",
-          "aberto por": "\"Ver convidados (2)\"",
-          "foco antes": "`body`",
-          "tecla": "Escape",
-          "esperado: diálogo": "fechado",
-          "esperado: chamada à API": "nenhuma"
+          "dialog": "Attendees of `Test event`",
+          "opened by": "\"View attendees (2)\"",
+          "focus before": "`body`",
+          "key": "Escape",
+          "expected: dialog": "closed",
+          "expected: API call": "none"
         },
         {
           "ex": "m",
-          "diálogo": "Transferir conversa",
-          "aberto por": "⋮ \"Opções da conversa\" em `/home`",
-          "foco antes": "campo \"Buscar atendente\"",
-          "tecla": "`a`",
-          "esperado: diálogo": "aberto",
-          "esperado: chamada à API": "nenhuma transferência"
+          "dialog": "Reassign task",
+          "opened by": "⋮ \"Task options\" on `/home`",
+          "focus before": "\"Search assignee\" field",
+          "key": "`a`",
+          "expected: dialog": "open",
+          "expected: API call": "no reassignment"
         },
         {
           "ex": "n",
-          "diálogo": "Enviar mídia",
-          "aberto por": "\"Anexar mídia\" › \"Fotos e vídeos\", 1 imagem",
-          "foco antes": "`body`",
-          "tecla": "`Enter`",
-          "esperado: diálogo": "aberto",
-          "esperado: chamada à API": "nenhum envio",
-          "contestada": "declarada guarda, mas falha hoje: `Enter` com o foco no `body` e \"Enviar mídia\" aberto envia a prévia, comportamento fixado por `frontend/src/usuario/HomePage.preview-enter.test.tsx`, que não está em `## Substitui`; cumprir a linha quebraria esse teste"
+          "dialog": "Upload media",
+          "opened by": "\"Attach media\" › \"Photos and videos\", 1 image",
+          "focus before": "`body`",
+          "key": "`Enter`",
+          "expected: dialog": "open",
+          "expected: API call": "nothing sent",
+          "contestada": "declared a guard, but fails today: `Enter` with the focus on `body` and \"Upload media\" open sends the preview, a behaviour pinned by `frontend/src/user/HomePage.preview-enter.test.tsx`, which is not in `## Replaces`; meeting the row would break that test"
         }
       ]
     },
     "AC-7": {
       "columns": [
-        "superfície",
-        "diálogo",
-        "sequência",
-        "esperado: diálogo",
-        "esperado: modal do funil",
-        "esperado: ouvinte de `keydown` na bolha do `window`"
+        "surface",
+        "dialog",
+        "sequence",
+        "expected: dialog",
+        "expected: board modal",
+        "expected: `keydown` listener in the `window` bubble phase"
       ],
       "rows": [
         {
           "ex": "a",
-          "superfície": "modal do funil",
-          "diálogo": "Transferir conversa",
-          "sequência": "Escape com transferência pendente",
-          "esperado: diálogo": "aberto",
-          "esperado: modal do funil": "aberto",
-          "esperado: ouvinte de `keydown` na bolha do `window`": "não chamado"
+          "surface": "board modal",
+          "dialog": "Reassign task",
+          "sequence": "Escape with the reassignment pending",
+          "expected: dialog": "open",
+          "expected: board modal": "open",
+          "expected: `keydown` listener in the `window` bubble phase": "not called"
         },
         {
           "ex": "b",
-          "superfície": "modal do funil",
-          "diálogo": "Finalizar conversa",
-          "sequência": "Escape com finalização pendente",
-          "esperado: diálogo": "aberto",
-          "esperado: modal do funil": "aberto",
-          "esperado: ouvinte de `keydown` na bolha do `window`": "não chamado"
+          "surface": "board modal",
+          "dialog": "Complete task",
+          "sequence": "Escape with the completion pending",
+          "expected: dialog": "open",
+          "expected: board modal": "open",
+          "expected: `keydown` listener in the `window` bubble phase": "not called"
         },
         {
           "ex": "c",
-          "superfície": "modal do funil",
-          "diálogo": "Rodar automação",
-          "sequência": "Escape com disparo pendente",
-          "esperado: diálogo": "aberto",
-          "esperado: modal do funil": "aberto",
-          "esperado: ouvinte de `keydown` na bolha do `window`": "não chamado"
+          "surface": "board modal",
+          "dialog": "Run automation",
+          "sequence": "Escape with the trigger pending",
+          "expected: dialog": "open",
+          "expected: board modal": "open",
+          "expected: `keydown` listener in the `window` bubble phase": "not called"
         },
         {
           "ex": "d",
-          "superfície": "modal do funil",
-          "diálogo": "Editar desfecho",
-          "sequência": "Escape com gravação pendente",
-          "esperado: diálogo": "aberto",
-          "esperado: modal do funil": "aberto",
-          "esperado: ouvinte de `keydown` na bolha do `window`": "não chamado"
+          "surface": "board modal",
+          "dialog": "Edit outcome",
+          "sequence": "Escape with the save pending",
+          "expected: dialog": "open",
+          "expected: board modal": "open",
+          "expected: `keydown` listener in the `window` bubble phase": "not called"
         },
         {
           "ex": "e",
-          "superfície": "`/home`",
-          "diálogo": "Finalizar grupo",
-          "sequência": "Escape com finalização pendente",
-          "esperado: diálogo": "aberto",
-          "esperado: modal do funil": "—",
-          "esperado: ouvinte de `keydown` na bolha do `window`": "não chamado"
+          "surface": "`/home`",
+          "dialog": "Complete project",
+          "sequence": "Escape with the completion pending",
+          "expected: dialog": "open",
+          "expected: board modal": "—",
+          "expected: `keydown` listener in the `window` bubble phase": "not called"
         },
         {
           "ex": "f",
-          "superfície": "modal do funil",
-          "diálogo": "Enviar mídia",
-          "sequência": "Escape com envio pendente",
-          "esperado: diálogo": "aberto",
-          "esperado: modal do funil": "aberto",
-          "esperado: ouvinte de `keydown` na bolha do `window`": "não chamado"
+          "surface": "board modal",
+          "dialog": "Upload media",
+          "sequence": "Escape with the send pending",
+          "expected: dialog": "open",
+          "expected: board modal": "open",
+          "expected: `keydown` listener in the `window` bubble phase": "not called"
         },
         {
           "ex": "g",
-          "superfície": "`/home`",
-          "diálogo": "Enviar template (mídia)",
-          "sequência": "Escape com envio pendente",
-          "esperado: diálogo": "aberto",
-          "esperado: modal do funil": "—",
-          "esperado: ouvinte de `keydown` na bolha do `window`": "não chamado"
+          "surface": "`/home`",
+          "dialog": "Insert template (media)",
+          "sequence": "Escape with the send pending",
+          "expected: dialog": "open",
+          "expected: board modal": "—",
+          "expected: `keydown` listener in the `window` bubble phase": "not called"
         },
         {
           "ex": "h",
-          "superfície": "`/home`",
-          "diálogo": "Enviar enquete",
-          "sequência": "Escape com envio pendente",
-          "esperado: diálogo": "aberto",
-          "esperado: modal do funil": "—",
-          "esperado: ouvinte de `keydown` na bolha do `window`": "não chamado"
+          "surface": "`/home`",
+          "dialog": "Create poll",
+          "sequence": "Escape with the send pending",
+          "expected: dialog": "open",
+          "expected: board modal": "—",
+          "expected: `keydown` listener in the `window` bubble phase": "not called"
         },
         {
           "ex": "i",
-          "superfície": "`/home`",
-          "diálogo": "Enviar cobrança Pix",
-          "sequência": "Escape com envio pendente",
-          "esperado: diálogo": "aberto",
-          "esperado: modal do funil": "—",
-          "esperado: ouvinte de `keydown` na bolha do `window`": "não chamado"
+          "surface": "`/home`",
+          "dialog": "Insert checklist",
+          "sequence": "Escape with the send pending",
+          "expected: dialog": "open",
+          "expected: board modal": "—",
+          "expected: `keydown` listener in the `window` bubble phase": "not called"
         },
         {
           "ex": "j",
-          "superfície": "`/home`",
-          "diálogo": "Enviar template (botões)",
-          "sequência": "Escape com envio pendente",
-          "esperado: diálogo": "aberto",
-          "esperado: modal do funil": "—",
-          "esperado: ouvinte de `keydown` na bolha do `window`": "não chamado"
+          "surface": "`/home`",
+          "dialog": "Insert template (form)",
+          "sequence": "Escape with the send pending",
+          "expected: dialog": "open",
+          "expected: board modal": "—",
+          "expected: `keydown` listener in the `window` bubble phase": "not called"
         },
         {
           "ex": "k",
-          "superfície": "modal do funil",
-          "diálogo": "Enviar figurinha",
-          "sequência": "Escape com envio pendente",
-          "esperado: diálogo": "aberto",
-          "esperado: modal do funil": "aberto",
-          "esperado: ouvinte de `keydown` na bolha do `window`": "não chamado"
+          "surface": "board modal",
+          "dialog": "Add emoji",
+          "sequence": "Escape with the send pending",
+          "expected: dialog": "open",
+          "expected: board modal": "open",
+          "expected: `keydown` listener in the `window` bubble phase": "not called"
         },
         {
           "ex": "l",
-          "superfície": "`/home`",
-          "diálogo": "Enviar figurinha",
-          "sequência": "Escape com \"Salvar na galeria\" pendente",
-          "esperado: diálogo": "aberto",
-          "esperado: modal do funil": "—",
-          "esperado: ouvinte de `keydown` na bolha do `window`": "não chamado"
+          "surface": "`/home`",
+          "dialog": "Add emoji",
+          "sequence": "Escape with \"Save to library\" pending",
+          "expected: dialog": "open",
+          "expected: board modal": "—",
+          "expected: `keydown` listener in the `window` bubble phase": "not called"
         },
         {
           "ex": "m",
-          "superfície": "modal do funil",
-          "diálogo": "Transferir conversa",
-          "sequência": "Escape com transferência pendente; resposta `500`; Escape",
-          "esperado: diálogo": "fechado",
-          "esperado: modal do funil": "aberto",
-          "esperado: ouvinte de `keydown` na bolha do `window`": "não chamado"
+          "surface": "board modal",
+          "dialog": "Reassign task",
+          "sequence": "Escape with the reassignment pending; response `500`; Escape",
+          "expected: dialog": "closed",
+          "expected: board modal": "open",
+          "expected: `keydown` listener in the `window` bubble phase": "not called"
         },
         {
           "ex": "n",
-          "superfície": "modal do funil",
-          "diálogo": "Transferir conversa",
-          "sequência": "Escape com transferência pendente; resposta `403`; Escape",
-          "esperado: diálogo": "fechado",
-          "esperado: modal do funil": "aberto",
-          "esperado: ouvinte de `keydown` na bolha do `window`": "não chamado"
+          "surface": "board modal",
+          "dialog": "Reassign task",
+          "sequence": "Escape with the reassignment pending; response `403`; Escape",
+          "expected: dialog": "closed",
+          "expected: board modal": "open",
+          "expected: `keydown` listener in the `window` bubble phase": "not called"
         },
         {
           "ex": "o",
-          "superfície": "modal do funil",
-          "diálogo": "Transferir conversa",
-          "sequência": "Escape com transferência pendente; resposta `404`; Escape",
-          "esperado: diálogo": "fechado",
-          "esperado: modal do funil": "aberto",
-          "esperado: ouvinte de `keydown` na bolha do `window`": "não chamado"
+          "surface": "board modal",
+          "dialog": "Reassign task",
+          "sequence": "Escape with the reassignment pending; response `404`; Escape",
+          "expected: dialog": "closed",
+          "expected: board modal": "open",
+          "expected: `keydown` listener in the `window` bubble phase": "not called"
         },
         {
           "ex": "p",
-          "superfície": "modal do funil",
-          "diálogo": "Transferir conversa",
-          "sequência": "Escape com transferência pendente; resposta `200`",
-          "esperado: diálogo": "fechado",
-          "esperado: modal do funil": "aberto",
-          "esperado: ouvinte de `keydown` na bolha do `window`": "não chamado"
+          "surface": "board modal",
+          "dialog": "Reassign task",
+          "sequence": "Escape with the reassignment pending; response `200`",
+          "expected: dialog": "closed",
+          "expected: board modal": "open",
+          "expected: `keydown` listener in the `window` bubble phase": "not called"
         }
       ]
     },
     "AC-8": {
       "columns": [
-        "diálogo",
-        "digitado antes do Escape",
-        "esperado: confirmação",
-        "esperado: `URL.revokeObjectURL`",
-        "esperado: ao reabrir"
+        "dialog",
+        "typed before Escape",
+        "expected: confirmation",
+        "expected: `URL.revokeObjectURL`",
+        "expected: on reopening"
       ],
       "rows": [
         {
           "ex": "a",
-          "diálogo": "Transferir conversa",
-          "digitado antes do Escape": "\"Buscar atendente\" = `\"Atendente B\"`",
-          "esperado: confirmação": "nenhuma",
-          "esperado: `URL.revokeObjectURL`": "—",
-          "esperado: ao reabrir": "campo \"Buscar atendente\" vazio"
+          "dialog": "Reassign task",
+          "typed before Escape": "\"Search assignee\" = `\"Assignee B\"`",
+          "expected: confirmation": "none",
+          "expected: `URL.revokeObjectURL`": "—",
+          "expected: on reopening": "\"Search assignee\" field empty"
         },
         {
           "ex": "b",
-          "diálogo": "Finalizar conversa",
-          "digitado antes do Escape": "\"Observação\" = `\"cliente desistiu\"`",
-          "esperado: confirmação": "nenhuma",
-          "esperado: `URL.revokeObjectURL`": "—",
-          "esperado: ao reabrir": "campo \"Observação\" vazio"
+          "dialog": "Complete task",
+          "typed before Escape": "\"Note\" = `\"no longer needed\"`",
+          "expected: confirmation": "none",
+          "expected: `URL.revokeObjectURL`": "—",
+          "expected: on reopening": "\"Note\" field empty"
         },
         {
           "ex": "c",
-          "diálogo": "Editar desfecho",
-          "digitado antes do Escape": "\"Observação\" trocada de `\"obs salva\"` para `\"obs nova\"`",
-          "esperado: confirmação": "nenhuma",
-          "esperado: `URL.revokeObjectURL`": "—",
-          "esperado: ao reabrir": "campo \"Observação\" = `\"obs salva\"`"
+          "dialog": "Edit outcome",
+          "typed before Escape": "\"Note\" changed from `\"saved note\"` to `\"new note\"`",
+          "expected: confirmation": "none",
+          "expected: `URL.revokeObjectURL`": "—",
+          "expected: on reopening": "\"Note\" field = `\"saved note\"`"
         },
         {
           "ex": "d",
-          "diálogo": "Enviar mídia",
-          "digitado antes do Escape": "2 imagens e \"Legenda (opcional)\" = `\"foto da peça\"`",
-          "esperado: confirmação": "nenhuma",
-          "esperado: `URL.revokeObjectURL`": "chamado com as 2 URLs de prévia",
-          "esperado: ao reabrir": "nenhuma mídia pendente; diálogo fechado até nova escolha"
+          "dialog": "Upload media",
+          "typed before Escape": "2 images and \"Caption (optional)\" = `\"photo of the café\"`",
+          "expected: confirmation": "none",
+          "expected: `URL.revokeObjectURL`": "called with the 2 preview URLs",
+          "expected: on reopening": "no pending media; dialog closed until a new choice"
         },
         {
           "ex": "e",
-          "diálogo": "Enviar enquete",
-          "digitado antes do Escape": "\"Pergunta\" trocada para `\"pergunta editada\"`",
-          "esperado: confirmação": "nenhuma",
-          "esperado: `URL.revokeObjectURL`": "—",
-          "esperado: ao reabrir": "\"Pergunta\" = corpo do template"
+          "dialog": "Create poll",
+          "typed before Escape": "\"Question\" changed to `\"edited question\"`",
+          "expected: confirmation": "none",
+          "expected: `URL.revokeObjectURL`": "—",
+          "expected: on reopening": "\"Question\" = template body"
         },
         {
           "ex": "f",
-          "diálogo": "Enviar template (botões)",
-          "digitado antes do Escape": "\"Descrição\" = `\"texto novo\"`",
-          "esperado: confirmação": "nenhuma",
-          "esperado: `URL.revokeObjectURL`": "—",
-          "esperado: ao reabrir": "\"Descrição\" = corpo do template"
+          "dialog": "Insert template (form)",
+          "typed before Escape": "\"Description\" = `\"new text\"`",
+          "expected: confirmation": "none",
+          "expected: `URL.revokeObjectURL`": "—",
+          "expected: on reopening": "\"Description\" = template body"
         },
         {
           "ex": "g",
-          "diálogo": "Enviar figurinha",
-          "digitado antes do Escape": "nome da figurinha = `\"minha figurinha\"`",
-          "esperado: confirmação": "nenhuma",
-          "esperado: `URL.revokeObjectURL`": "chamado com a URL da prévia",
-          "esperado: ao reabrir": "sem prévia de figurinha"
+          "dialog": "Add emoji",
+          "typed before Escape": "emoji name = `\"my emoji\"`",
+          "expected: confirmation": "none",
+          "expected: `URL.revokeObjectURL`": "called with the preview URL",
+          "expected: on reopening": "no emoji preview"
         },
         {
           "ex": "h",
-          "diálogo": "Enviar mídia",
-          "digitado antes do Escape": "1 imagem `a.png`; depois do Escape, `a.png` escolhida de novo em \"Fotos e vídeos\"",
-          "esperado: confirmação": "nenhuma",
-          "esperado: `URL.revokeObjectURL`": "chamado com a URL da prévia",
-          "esperado: ao reabrir": "diálogo com 1 mídia, `a.png`"
+          "dialog": "Upload media",
+          "typed before Escape": "1 image `a.png`; after Escape, `a.png` chosen again in \"Photos and videos\"",
+          "expected: confirmation": "none",
+          "expected: `URL.revokeObjectURL`": "called with the preview URL",
+          "expected: on reopening": "dialog with 1 media item, `a.png`"
         }
       ]
     },
     "AC-9": {
       "columns": [
-        "superfície",
-        "diálogo",
-        "aberto por",
-        "esperado: foco"
+        "surface",
+        "dialog",
+        "opened by",
+        "expected: focus"
       ],
       "rows": [
         {
           "ex": "a",
-          "superfície": "`/home`",
-          "diálogo": "Transferir conversa",
-          "aberto por": "⋮",
-          "esperado: foco": "botão \"Opções da conversa\""
+          "surface": "`/home`",
+          "dialog": "Reassign task",
+          "opened by": "⋮",
+          "expected: focus": "\"Task options\" button"
         },
         {
           "ex": "b",
-          "superfície": "modal do funil",
-          "diálogo": "Transferir conversa",
-          "aberto por": "⋮",
-          "esperado: foco": "botão \"Opções da conversa\""
+          "surface": "board modal",
+          "dialog": "Reassign task",
+          "opened by": "⋮",
+          "expected: focus": "\"Task options\" button"
         },
         {
           "ex": "c",
-          "superfície": "`/home`",
-          "diálogo": "Finalizar conversa",
-          "aberto por": "⋮",
-          "esperado: foco": "botão \"Opções da conversa\""
+          "surface": "`/home`",
+          "dialog": "Complete task",
+          "opened by": "⋮",
+          "expected: focus": "\"Task options\" button"
         },
         {
           "ex": "d",
-          "superfície": "modal do funil",
-          "diálogo": "Rodar automação",
-          "aberto por": "⋮",
-          "esperado: foco": "botão \"Opções da conversa\""
+          "surface": "board modal",
+          "dialog": "Run automation",
+          "opened by": "⋮",
+          "expected: focus": "\"Task options\" button"
         },
         {
           "ex": "e",
-          "superfície": "modal do funil",
-          "diálogo": "Editar desfecho",
-          "aberto por": "⋮ de conversa finalizada",
-          "esperado: foco": "botão \"Opções da conversa\""
+          "surface": "board modal",
+          "dialog": "Edit outcome",
+          "opened by": "⋮ of a completed task",
+          "expected: focus": "\"Task options\" button"
         },
         {
           "ex": "f",
-          "superfície": "`/home`",
-          "diálogo": "Finalizar grupo",
-          "aberto por": "⋮ \"Opções do grupo\"",
-          "esperado: foco": "botão \"Opções do grupo\""
+          "surface": "`/home`",
+          "dialog": "Complete project",
+          "opened by": "⋮ \"Project options\"",
+          "expected: focus": "\"Project options\" button"
         },
         {
           "ex": "g",
-          "superfície": "`/home`",
-          "diálogo": "Enviar mídia",
-          "aberto por": "\"Anexar mídia\" › \"Fotos e vídeos\"",
-          "esperado: foco": "botão \"Anexar mídia\""
+          "surface": "`/home`",
+          "dialog": "Upload media",
+          "opened by": "\"Attach media\" › \"Photos and videos\"",
+          "expected: focus": "\"Attach media\" button"
         },
         {
           "ex": "h",
-          "superfície": "`/home`",
-          "diálogo": "Enviar template (mídia)",
-          "aberto por": "`/t` no campo \"Digite uma mensagem\"",
-          "esperado: foco": "campo \"Digite uma mensagem\""
+          "surface": "`/home`",
+          "dialog": "Insert template (media)",
+          "opened by": "`/t` in the \"Write a comment\" field",
+          "expected: focus": "\"Write a comment\" field"
         },
         {
           "ex": "i",
-          "superfície": "`/home`",
-          "diálogo": "Enviar enquete",
-          "aberto por": "`/t` no campo \"Digite uma mensagem\"",
-          "esperado: foco": "campo \"Digite uma mensagem\""
+          "surface": "`/home`",
+          "dialog": "Create poll",
+          "opened by": "`/t` in the \"Write a comment\" field",
+          "expected: focus": "\"Write a comment\" field"
         },
         {
           "ex": "j",
-          "superfície": "`/home`",
-          "diálogo": "Enviar cobrança Pix",
-          "aberto por": "`/t` no campo \"Digite uma mensagem\"",
-          "esperado: foco": "campo \"Digite uma mensagem\""
+          "surface": "`/home`",
+          "dialog": "Insert checklist",
+          "opened by": "`/t` in the \"Write a comment\" field",
+          "expected: focus": "\"Write a comment\" field"
         },
         {
           "ex": "k",
-          "superfície": "`/home`",
-          "diálogo": "Enviar template (botões)",
-          "aberto por": "`/t` no campo \"Digite uma mensagem\"",
-          "esperado: foco": "campo \"Digite uma mensagem\""
+          "surface": "`/home`",
+          "dialog": "Insert template (form)",
+          "opened by": "`/t` in the \"Write a comment\" field",
+          "expected: focus": "\"Write a comment\" field"
         },
         {
           "ex": "l",
-          "superfície": "`/home`",
-          "diálogo": "Enviar figurinha",
-          "aberto por": "\"Figurinhas\" › arquivo escolhido",
-          "esperado: foco": "botão \"Figurinhas\""
+          "surface": "`/home`",
+          "dialog": "Add emoji",
+          "opened by": "\"Emoji\" › file chosen",
+          "expected: focus": "\"Emoji\" button"
         },
         {
           "ex": "m",
-          "superfície": "`/home`",
-          "diálogo": "Convidados de `Evento de teste`",
-          "aberto por": "\"Ver convidados (2)\"",
-          "esperado: foco": "botão \"Ver convidados (2)\""
+          "surface": "`/home`",
+          "dialog": "Attendees of `Test event`",
+          "opened by": "\"View attendees (2)\"",
+          "expected: focus": "\"View attendees (2)\" button"
         },
         {
           "ex": "n",
-          "superfície": "modal do funil",
-          "diálogo": "Finalizar conversa",
-          "aberto por": "card solto na coluna de finalização (`pendingFinalize`)",
-          "esperado: foco": "botão \"Opções da conversa\""
+          "surface": "board modal",
+          "dialog": "Complete task",
+          "opened by": "card dropped on the completion column (`pendingFinalize`)",
+          "expected: focus": "\"Task options\" button"
         },
         {
           "ex": "o",
-          "superfície": "`/home`",
-          "diálogo": "Enviar mídia",
-          "aberto por": "imagem colada (evento `paste`) com o foco no campo \"Digite uma mensagem\"",
-          "esperado: foco": "campo \"Digite uma mensagem\""
+          "surface": "`/home`",
+          "dialog": "Upload media",
+          "opened by": "image pasted (`paste` event) with the focus in the \"Write a comment\" field",
+          "expected: focus": "\"Write a comment\" field"
         },
         {
           "ex": "p",
-          "superfície": "`/home`",
-          "diálogo": "Enviar figurinha",
-          "aberto por": "\"Salvar figurinha\" no menu \"Ações da mensagem\"",
-          "esperado: foco": "campo \"Digite uma mensagem\""
+          "surface": "`/home`",
+          "dialog": "Add emoji",
+          "opened by": "\"Save emoji\" in the \"Comment actions\" menu",
+          "expected: focus": "\"Write a comment\" field"
         }
       ]
     },
     "AC-10": {
       "columns": [
-        "superfície",
-        "camadas abertas, de baixo para cima",
-        "esperado: fecha",
-        "esperado: continua aberto"
+        "surface",
+        "open layers, bottom to top",
+        "expected: closes",
+        "expected: stays open"
       ],
       "rows": [
         {
           "ex": "a",
-          "superfície": "modal do funil",
-          "camadas abertas, de baixo para cima": "Transferir conversa",
-          "esperado: fecha": "Transferir conversa",
-          "esperado: continua aberto": "modal do funil"
+          "surface": "board modal",
+          "open layers, bottom to top": "Reassign task",
+          "expected: closes": "Reassign task",
+          "expected: stays open": "board modal"
         },
         {
           "ex": "b",
-          "superfície": "modal do funil",
-          "camadas abertas, de baixo para cima": "Finalizar conversa aberto por card solto",
-          "esperado: fecha": "Finalizar conversa",
-          "esperado: continua aberto": "modal do funil"
+          "surface": "board modal",
+          "open layers, bottom to top": "Complete task opened by a dropped card",
+          "expected: closes": "Complete task",
+          "expected: stays open": "board modal"
         },
         {
           "ex": "c",
-          "superfície": "`/home`",
-          "camadas abertas, de baixo para cima": "dropdown \"Definir setor\", Transferir conversa",
-          "esperado: fecha": "Transferir conversa",
-          "esperado: continua aberto": "dropdown \"Definir setor\""
+          "surface": "`/home`",
+          "open layers, bottom to top": "dropdown \"Set team\", Reassign task",
+          "expected: closes": "Reassign task",
+          "expected: stays open": "dropdown \"Set team\""
         },
         {
           "ex": "d",
-          "superfície": "modal do funil",
-          "camadas abertas, de baixo para cima": "dropdown \"Definir setor\", Transferir conversa",
-          "esperado: fecha": "Transferir conversa",
-          "esperado: continua aberto": "dropdown \"Definir setor\" e modal do funil"
+          "surface": "board modal",
+          "open layers, bottom to top": "dropdown \"Set team\", Reassign task",
+          "expected: closes": "Reassign task",
+          "expected: stays open": "dropdown \"Set team\" and board modal"
         },
         {
           "ex": "e",
-          "superfície": "`/home`",
-          "camadas abertas, de baixo para cima": "popover \"Figurinhas\", Transferir conversa",
-          "esperado: fecha": "Transferir conversa",
-          "esperado: continua aberto": "popover \"Figurinhas\""
+          "surface": "`/home`",
+          "open layers, bottom to top": "popover \"Emoji\", Reassign task",
+          "expected: closes": "Reassign task",
+          "expected: stays open": "popover \"Emoji\""
         },
         {
           "ex": "f",
-          "superfície": "modal do funil",
-          "camadas abertas, de baixo para cima": "popover \"Assinatura\", Transferir conversa",
-          "esperado: fecha": "Transferir conversa",
-          "esperado: continua aberto": "popover \"Assinatura\" e modal do funil"
+          "surface": "board modal",
+          "open layers, bottom to top": "popover \"Signature\", Reassign task",
+          "expected: closes": "Reassign task",
+          "expected: stays open": "popover \"Signature\" and board modal"
         },
         {
           "ex": "g",
-          "superfície": "`/home`",
-          "camadas abertas, de baixo para cima": "busca \"Buscar mensagens\", Enviar mídia",
-          "esperado: fecha": "Enviar mídia",
-          "esperado: continua aberto": "busca \"Buscar mensagens\""
+          "surface": "`/home`",
+          "open layers, bottom to top": "search \"Search comments\", Upload media",
+          "expected: closes": "Upload media",
+          "expected: stays open": "search \"Search comments\""
         },
         {
           "ex": "h",
-          "superfície": "modal do funil",
-          "camadas abertas, de baixo para cima": "Enviar enquete",
-          "esperado: fecha": "Enviar enquete",
-          "esperado: continua aberto": "modal do funil"
+          "surface": "board modal",
+          "open layers, bottom to top": "Create poll",
+          "expected: closes": "Create poll",
+          "expected: stays open": "board modal"
         },
         {
           "ex": "i",
-          "superfície": "modal do funil",
-          "camadas abertas, de baixo para cima": "Convidados de `Evento de teste`",
-          "esperado: fecha": "Convidados de `Evento de teste`",
-          "esperado: continua aberto": "modal do funil"
+          "surface": "board modal",
+          "open layers, bottom to top": "Attendees of `Test event`",
+          "expected: closes": "Attendees of `Test event`",
+          "expected: stays open": "board modal"
         },
         {
           "ex": "j",
-          "superfície": "`/home`",
-          "camadas abertas, de baixo para cima": "popover \"Figurinhas\", confirmação \"Remover figurinha?\"",
-          "esperado: fecha": "confirmação \"Remover figurinha?\"",
-          "esperado: continua aberto": "popover \"Figurinhas\""
+          "surface": "`/home`",
+          "open layers, bottom to top": "popover \"Emoji\", confirmation \"Remove emoji?\"",
+          "expected: closes": "confirmation \"Remove emoji?\"",
+          "expected: stays open": "popover \"Emoji\""
         },
         {
           "ex": "k",
-          "superfície": "`/home`",
-          "camadas abertas, de baixo para cima": "popover \"Figurinhas\" sozinho",
-          "esperado: fecha": "popover \"Figurinhas\"",
-          "esperado: continua aberto": "—"
+          "surface": "`/home`",
+          "open layers, bottom to top": "popover \"Emoji\" alone",
+          "expected: closes": "popover \"Emoji\"",
+          "expected: stays open": "—"
         }
       ]
     },
     "AC-11": {
       "columns": [
-        "superfície",
-        "diálogo",
-        "foco antes",
-        "esperado: depois do 1º Escape",
-        "esperado: depois do 2º Escape"
+        "surface",
+        "dialog",
+        "focus before",
+        "expected: after the 1st Escape",
+        "expected: after the 2nd Escape"
       ],
       "rows": [
         {
           "ex": "a",
-          "superfície": "`/home`",
-          "diálogo": "Transferir conversa",
-          "foco antes": "dentro do diálogo",
-          "esperado: depois do 1º Escape": "diálogo fechado; foco em \"Opções da conversa\"",
-          "esperado: depois do 2º Escape": "conversa continua aberta"
+          "surface": "`/home`",
+          "dialog": "Reassign task",
+          "focus before": "inside the dialog",
+          "expected: after the 1st Escape": "dialog closed; focus on \"Task options\"",
+          "expected: after the 2nd Escape": "task stays open"
         },
         {
           "ex": "b",
-          "superfície": "modal do funil",
-          "diálogo": "Transferir conversa",
-          "foco antes": "dentro do diálogo",
-          "esperado: depois do 1º Escape": "diálogo fechado; modal do funil aberto; foco em \"Opções da conversa\"",
-          "esperado: depois do 2º Escape": "modal do funil fechado"
+          "surface": "board modal",
+          "dialog": "Reassign task",
+          "focus before": "inside the dialog",
+          "expected: after the 1st Escape": "dialog closed; board modal open; focus on \"Task options\"",
+          "expected: after the 2nd Escape": "board modal closed"
         },
         {
           "ex": "c",
-          "superfície": "`/home`",
-          "diálogo": "Finalizar conversa com \"Observação\" = `\"teste e2e\"`",
-          "foco antes": "campo \"Observação\"",
-          "esperado: depois do 1º Escape": "diálogo fechado; conversa não finalizada",
-          "esperado: depois do 2º Escape": "conversa continua aberta"
+          "surface": "`/home`",
+          "dialog": "Complete task with \"Note\" = `\"e2e test\"`",
+          "focus before": "\"Note\" field",
+          "expected: after the 1st Escape": "dialog closed; task not completed",
+          "expected: after the 2nd Escape": "task stays open"
         },
         {
           "ex": "d",
-          "superfície": "modal do funil",
-          "diálogo": "Finalizar conversa",
-          "foco antes": "`body`",
-          "esperado: depois do 1º Escape": "diálogo fechado; modal do funil aberto",
-          "esperado: depois do 2º Escape": "modal do funil fechado"
+          "surface": "board modal",
+          "dialog": "Complete task",
+          "focus before": "`body`",
+          "expected: after the 1st Escape": "dialog closed; board modal open",
+          "expected: after the 2nd Escape": "board modal closed"
         }
       ]
     },
@@ -1188,418 +1188,418 @@
       "columns": [
         "`opener`",
         "`fallback`",
-        "esperado: foco",
-        "esperado: exceção"
+        "expected: focus",
+        "expected: exception"
       ],
       "rows": [
         {
           "ex": "a",
-          "`opener`": "botão no documento, habilitado",
-          "`fallback`": "outro botão no documento",
-          "esperado: foco": "`opener`",
-          "esperado: exceção": "nenhuma"
+          "`opener`": "button in the document, enabled",
+          "`fallback`": "another button in the document",
+          "expected: focus": "`opener`",
+          "expected: exception": "none"
         },
         {
           "ex": "b",
           "`opener`": "`null`",
-          "`fallback`": "botão no documento",
-          "esperado: foco": "`fallback`",
-          "esperado: exceção": "nenhuma"
+          "`fallback`": "button in the document",
+          "expected: focus": "`fallback`",
+          "expected: exception": "none"
         },
         {
           "ex": "c",
-          "`opener`": "botão removido do documento",
-          "`fallback`": "botão no documento",
-          "esperado: foco": "`fallback`",
-          "esperado: exceção": "nenhuma"
+          "`opener`": "button removed from the document",
+          "`fallback`": "button in the document",
+          "expected: focus": "`fallback`",
+          "expected: exception": "none"
         },
         {
           "ex": "d",
-          "`opener`": "botão `disabled` no documento",
-          "`fallback`": "botão no documento",
-          "esperado: foco": "`fallback`",
-          "esperado: exceção": "nenhuma"
+          "`opener`": "`disabled` button in the document",
+          "`fallback`": "button in the document",
+          "expected: focus": "`fallback`",
+          "expected: exception": "none"
         },
         {
           "ex": "e",
           "`opener`": "`null`",
           "`fallback`": "`null`",
-          "esperado: foco": "inalterado",
-          "esperado: exceção": "nenhuma"
+          "expected: focus": "unchanged",
+          "expected: exception": "none"
         },
         {
           "ex": "f",
-          "`opener`": "botão no documento, habilitado",
+          "`opener`": "button in the document, enabled",
           "`fallback`": "`null`",
-          "esperado: foco": "`opener`",
-          "esperado: exceção": "nenhuma"
+          "expected: focus": "`opener`",
+          "expected: exception": "none"
         },
         {
           "ex": "g",
-          "`opener`": "botão removido do documento",
-          "`fallback`": "botão removido do documento",
-          "esperado: foco": "inalterado",
-          "esperado: exceção": "nenhuma"
+          "`opener`": "button removed from the document",
+          "`fallback`": "button removed from the document",
+          "expected: focus": "unchanged",
+          "expected: exception": "none"
         },
         {
           "ex": "h",
-          "`opener`": "`div` sem `tabindex` no documento",
-          "`fallback`": "botão no documento",
-          "esperado: foco": "`fallback`",
-          "esperado: exceção": "nenhuma"
+          "`opener`": "`div` without `tabindex` in the document",
+          "`fallback`": "button in the document",
+          "expected: focus": "`fallback`",
+          "expected: exception": "none"
         },
         {
           "ex": "i",
-          "`opener`": "`div` sem `tabindex` no documento",
-          "`fallback`": "`div` sem `tabindex` no documento",
-          "esperado: foco": "inalterado",
-          "esperado: exceção": "nenhuma"
+          "`opener`": "`div` without `tabindex` in the document",
+          "`fallback`": "`div` without `tabindex` in the document",
+          "expected: focus": "unchanged",
+          "expected: exception": "none"
         }
       ]
     },
     "AC-13": {
       "columns": [
-        "superfície",
-        "menu aberto",
-        "situação",
-        "esperado: menus",
-        "esperado: foco",
-        "esperado: tecla chega ao `window`",
-        "esperado: `focusOpener` chamado"
+        "surface",
+        "open menu",
+        "situation",
+        "expected: menus",
+        "expected: focus",
+        "expected: key reaches `window`",
+        "expected: `focusOpener` called"
       ],
       "rows": [
         {
           "ex": "a",
-          "superfície": "`/home`",
-          "menu aberto": "⋮",
-          "situação": "—",
-          "esperado: menus": "fechados",
-          "esperado: foco": "\"Opções da conversa\"",
-          "esperado: tecla chega ao `window`": "não",
-          "esperado: `focusOpener` chamado": "sim"
+          "surface": "`/home`",
+          "open menu": "⋮",
+          "situation": "—",
+          "expected: menus": "closed",
+          "expected: focus": "\"Task options\"",
+          "expected: key reaches `window`": "no",
+          "expected: `focusOpener` called": "yes"
         },
         {
           "ex": "b",
-          "superfície": "`/home`",
-          "menu aberto": "dropdown \"Definir setor\"",
-          "situação": "—",
-          "esperado: menus": "fechados",
-          "esperado: foco": "\"Definir setor\"",
-          "esperado: tecla chega ao `window`": "não",
-          "esperado: `focusOpener` chamado": "sim"
+          "surface": "`/home`",
+          "open menu": "dropdown \"Set team\"",
+          "situation": "—",
+          "expected: menus": "closed",
+          "expected: focus": "\"Set team\"",
+          "expected: key reaches `window`": "no",
+          "expected: `focusOpener` called": "yes"
         },
         {
           "ex": "c",
-          "superfície": "`/home`",
-          "menu aberto": "dropdown \"Definir setor\"",
-          "situação": "escolha de setor pendente (\"Definir setor\" desabilitado)",
-          "esperado: menus": "fechados",
-          "esperado: foco": "\"Opções da conversa\"",
-          "esperado: tecla chega ao `window`": "não",
-          "esperado: `focusOpener` chamado": "sim"
+          "surface": "`/home`",
+          "open menu": "dropdown \"Set team\"",
+          "situation": "team choice pending (\"Set team\" disabled)",
+          "expected: menus": "closed",
+          "expected: focus": "\"Task options\"",
+          "expected: key reaches `window`": "no",
+          "expected: `focusOpener` called": "yes"
         },
         {
           "ex": "d",
-          "superfície": "modal do funil",
-          "menu aberto": "⋮",
-          "situação": "foco dentro do modal do funil",
-          "esperado: menus": "fechados; modal do funil aberto",
-          "esperado: foco": "\"Opções da conversa\"",
-          "esperado: tecla chega ao `window`": "não",
-          "esperado: `focusOpener` chamado": "sim"
+          "surface": "board modal",
+          "open menu": "⋮",
+          "situation": "focus inside the board modal",
+          "expected: menus": "closed; board modal open",
+          "expected: focus": "\"Task options\"",
+          "expected: key reaches `window`": "no",
+          "expected: `focusOpener` called": "yes"
         },
         {
           "ex": "e",
-          "superfície": "`/home`",
-          "menu aberto": "nenhum",
-          "situação": "foco no campo \"Digite uma mensagem\"",
-          "esperado: menus": "fechados",
-          "esperado: foco": "campo \"Digite uma mensagem\"",
-          "esperado: tecla chega ao `window`": "sim",
-          "esperado: `focusOpener` chamado": "não"
+          "surface": "`/home`",
+          "open menu": "none",
+          "situation": "focus in the \"Write a comment\" field",
+          "expected: menus": "closed",
+          "expected: focus": "\"Write a comment\" field",
+          "expected: key reaches `window`": "yes",
+          "expected: `focusOpener` called": "no"
         },
         {
           "ex": "g",
-          "superfície": "`/home`",
-          "menu aberto": "⋮",
-          "situação": "foco no ⋮; conversa saiu da lista (cabeçalho desmontado)",
-          "esperado: menus": "fechados",
-          "esperado: foco": "`body`, nenhuma exceção",
-          "esperado: tecla chega ao `window`": "sim",
-          "esperado: `focusOpener` chamado": "não"
+          "surface": "`/home`",
+          "open menu": "⋮",
+          "situation": "focus on the ⋮; task left the list (header unmounted)",
+          "expected: menus": "closed",
+          "expected: focus": "`body`, no exception",
+          "expected: key reaches `window`": "yes",
+          "expected: `focusOpener` called": "no"
         },
         {
           "ex": "h",
-          "superfície": "`/home`",
-          "menu aberto": "⋮",
-          "situação": "Escape logo depois do clique que abriu o ⋮, no mesmo `act`",
-          "esperado: menus": "fechados",
-          "esperado: foco": "\"Opções da conversa\"",
-          "esperado: tecla chega ao `window`": "não",
-          "esperado: `focusOpener` chamado": "sim"
+          "surface": "`/home`",
+          "open menu": "⋮",
+          "situation": "Escape right after the click that opened the ⋮, in the same `act`",
+          "expected: menus": "closed",
+          "expected: focus": "\"Task options\"",
+          "expected: key reaches `window`": "no",
+          "expected: `focusOpener` called": "yes"
         },
         {
           "ex": "i",
-          "superfície": "`/home`",
-          "menu aberto": "⋮",
-          "situação": "tecla `a` em vez de Escape",
-          "esperado: menus": "⋮ aberto",
-          "esperado: foco": "inalterado",
-          "esperado: tecla chega ao `window`": "sim",
-          "esperado: `focusOpener` chamado": "não"
+          "surface": "`/home`",
+          "open menu": "⋮",
+          "situation": "key `a` instead of Escape",
+          "expected: menus": "⋮ open",
+          "expected: focus": "unchanged",
+          "expected: key reaches `window`": "yes",
+          "expected: `focusOpener` called": "no"
         }
       ]
     },
     "AC-14": {
       "columns": [
-        "superfície",
-        "camadas abertas, de baixo para cima",
-        "teclas",
-        "esperado: diálogo ou popover",
-        "esperado: modal do funil",
-        "esperado: ouvinte de `keydown` na bolha do `window`"
+        "surface",
+        "open layers, bottom to top",
+        "keys",
+        "expected: dialog or popover",
+        "expected: board modal",
+        "expected: `keydown` listener in the `window` bubble phase"
       ],
       "rows": [
         {
           "ex": "a",
-          "superfície": "modal do funil",
-          "camadas abertas, de baixo para cima": "Transferir conversa",
-          "teclas": "Escape com `repeat: true`",
-          "esperado: diálogo ou popover": "aberto",
-          "esperado: modal do funil": "aberto",
-          "esperado: ouvinte de `keydown` na bolha do `window`": "não chamado"
+          "surface": "board modal",
+          "open layers, bottom to top": "Reassign task",
+          "keys": "Escape with `repeat: true`",
+          "expected: dialog or popover": "open",
+          "expected: board modal": "open",
+          "expected: `keydown` listener in the `window` bubble phase": "not called"
         },
         {
           "ex": "b",
-          "superfície": "modal do funil",
-          "camadas abertas, de baixo para cima": "Transferir conversa",
-          "teclas": "Escape com `isComposing: true`",
-          "esperado: diálogo ou popover": "aberto",
-          "esperado: modal do funil": "aberto",
-          "esperado: ouvinte de `keydown` na bolha do `window`": "não chamado"
+          "surface": "board modal",
+          "open layers, bottom to top": "Reassign task",
+          "keys": "Escape with `isComposing: true`",
+          "expected: dialog or popover": "open",
+          "expected: board modal": "open",
+          "expected: `keydown` listener in the `window` bubble phase": "not called"
         },
         {
           "ex": "c",
-          "superfície": "modal do funil",
-          "camadas abertas, de baixo para cima": "nenhuma",
-          "teclas": "Escape com `repeat: true`",
-          "esperado: diálogo ou popover": "—",
-          "esperado: modal do funil": "aberto",
-          "esperado: ouvinte de `keydown` na bolha do `window`": "não chamado"
+          "surface": "board modal",
+          "open layers, bottom to top": "none",
+          "keys": "Escape with `repeat: true`",
+          "expected: dialog or popover": "—",
+          "expected: board modal": "open",
+          "expected: `keydown` listener in the `window` bubble phase": "not called"
         },
         {
           "ex": "d",
-          "superfície": "modal do funil",
-          "camadas abertas, de baixo para cima": "nenhuma",
-          "teclas": "Escape com `isComposing: true`",
-          "esperado: diálogo ou popover": "—",
-          "esperado: modal do funil": "aberto",
-          "esperado: ouvinte de `keydown` na bolha do `window`": "não chamado"
+          "surface": "board modal",
+          "open layers, bottom to top": "none",
+          "keys": "Escape with `isComposing: true`",
+          "expected: dialog or popover": "—",
+          "expected: board modal": "open",
+          "expected: `keydown` listener in the `window` bubble phase": "not called"
         },
         {
           "ex": "e",
-          "superfície": "`/home`",
-          "camadas abertas, de baixo para cima": "Enviar mídia",
-          "teclas": "Escape com `repeat: true`",
-          "esperado: diálogo ou popover": "aberto",
-          "esperado: modal do funil": "—",
-          "esperado: ouvinte de `keydown` na bolha do `window`": "não chamado"
+          "surface": "`/home`",
+          "open layers, bottom to top": "Upload media",
+          "keys": "Escape with `repeat: true`",
+          "expected: dialog or popover": "open",
+          "expected: board modal": "—",
+          "expected: `keydown` listener in the `window` bubble phase": "not called"
         },
         {
           "ex": "f",
-          "superfície": "`/home`",
-          "camadas abertas, de baixo para cima": "popover \"Figurinhas\"",
-          "teclas": "Escape com `repeat: true`",
-          "esperado: diálogo ou popover": "aberto",
-          "esperado: modal do funil": "—",
-          "esperado: ouvinte de `keydown` na bolha do `window`": "não chamado"
+          "surface": "`/home`",
+          "open layers, bottom to top": "popover \"Emoji\"",
+          "keys": "Escape with `repeat: true`",
+          "expected: dialog or popover": "open",
+          "expected: board modal": "—",
+          "expected: `keydown` listener in the `window` bubble phase": "not called"
         },
         {
           "ex": "g",
-          "superfície": "modal do funil",
-          "camadas abertas, de baixo para cima": "Transferir conversa",
-          "teclas": "Escape com `repeat: true`, depois Escape sem `repeat`",
-          "esperado: diálogo ou popover": "fechado",
-          "esperado: modal do funil": "aberto",
-          "esperado: ouvinte de `keydown` na bolha do `window`": "não chamado"
+          "surface": "board modal",
+          "open layers, bottom to top": "Reassign task",
+          "keys": "Escape with `repeat: true`, then Escape without `repeat`",
+          "expected: dialog or popover": "closed",
+          "expected: board modal": "open",
+          "expected: `keydown` listener in the `window` bubble phase": "not called"
         },
         {
           "ex": "h",
-          "superfície": "modal do funil",
-          "camadas abertas, de baixo para cima": "⋮ \"Opções da conversa\"",
-          "teclas": "Escape, depois 3 Escape com `repeat: true`",
-          "esperado: diálogo ou popover": "⋮ fechado",
-          "esperado: modal do funil": "aberto",
-          "esperado: ouvinte de `keydown` na bolha do `window`": "não chamado"
+          "surface": "board modal",
+          "open layers, bottom to top": "⋮ \"Task options\"",
+          "keys": "Escape, then 3 Escape with `repeat: true`",
+          "expected: dialog or popover": "⋮ closed",
+          "expected: board modal": "open",
+          "expected: `keydown` listener in the `window` bubble phase": "not called"
         }
       ]
     },
     "AC-15": {
       "columns": [
-        "superfície",
-        "diálogo",
-        "aberto por",
-        "botão clicado",
-        "esperado: foco"
+        "surface",
+        "dialog",
+        "opened by",
+        "button clicked",
+        "expected: focus"
       ],
       "rows": [
         {
           "ex": "a",
-          "superfície": "`/home`",
-          "diálogo": "Transferir conversa",
-          "aberto por": "⋮",
-          "botão clicado": "\"Fechar\"",
-          "esperado: foco": "botão \"Opções da conversa\""
+          "surface": "`/home`",
+          "dialog": "Reassign task",
+          "opened by": "⋮",
+          "button clicked": "\"Close\"",
+          "expected: focus": "\"Task options\" button"
         },
         {
           "ex": "b",
-          "superfície": "modal do funil",
-          "diálogo": "Finalizar conversa",
-          "aberto por": "⋮",
-          "botão clicado": "\"Cancelar\"",
-          "esperado: foco": "botão \"Opções da conversa\""
+          "surface": "board modal",
+          "dialog": "Complete task",
+          "opened by": "⋮",
+          "button clicked": "\"Cancel\"",
+          "expected: focus": "\"Task options\" button"
         },
         {
           "ex": "c",
-          "superfície": "modal do funil",
-          "diálogo": "Rodar automação",
-          "aberto por": "⋮",
-          "botão clicado": "\"Fechar\"",
-          "esperado: foco": "botão \"Opções da conversa\""
+          "surface": "board modal",
+          "dialog": "Run automation",
+          "opened by": "⋮",
+          "button clicked": "\"Close\"",
+          "expected: focus": "\"Task options\" button"
         },
         {
           "ex": "d",
-          "superfície": "modal do funil",
-          "diálogo": "Editar desfecho",
-          "aberto por": "⋮ de conversa finalizada",
-          "botão clicado": "\"Cancelar\"",
-          "esperado: foco": "botão \"Opções da conversa\""
+          "surface": "board modal",
+          "dialog": "Edit outcome",
+          "opened by": "⋮ of a completed task",
+          "button clicked": "\"Cancel\"",
+          "expected: focus": "\"Task options\" button"
         },
         {
           "ex": "e",
-          "superfície": "`/home`",
-          "diálogo": "Finalizar grupo",
-          "aberto por": "⋮ \"Opções do grupo\"",
-          "botão clicado": "\"Cancelar\"",
-          "esperado: foco": "botão \"Opções do grupo\""
+          "surface": "`/home`",
+          "dialog": "Complete project",
+          "opened by": "⋮ \"Project options\"",
+          "button clicked": "\"Cancel\"",
+          "expected: focus": "\"Project options\" button"
         },
         {
           "ex": "f",
-          "superfície": "modal do funil",
-          "diálogo": "Finalizar conversa",
-          "aberto por": "card solto na coluna de finalização (`pendingFinalize`)",
-          "botão clicado": "\"Fechar\"",
-          "esperado: foco": "botão \"Opções da conversa\""
+          "surface": "board modal",
+          "dialog": "Complete task",
+          "opened by": "card dropped on the completion column (`pendingFinalize`)",
+          "button clicked": "\"Close\"",
+          "expected: focus": "\"Task options\" button"
         },
         {
           "ex": "g",
-          "superfície": "`/home`",
-          "diálogo": "Enviar mídia",
-          "aberto por": "\"Anexar mídia\" › \"Fotos e vídeos\"",
-          "botão clicado": "\"Cancelar envio de mídia\"",
-          "esperado: foco": "botão \"Anexar mídia\""
+          "surface": "`/home`",
+          "dialog": "Upload media",
+          "opened by": "\"Attach media\" › \"Photos and videos\"",
+          "button clicked": "\"Cancel media upload\"",
+          "expected: focus": "\"Attach media\" button"
         },
         {
           "ex": "h",
-          "superfície": "`/home`",
-          "diálogo": "Enviar template (mídia)",
-          "aberto por": "`/t` no campo \"Digite uma mensagem\"",
-          "botão clicado": "\"Cancelar envio de template\"",
-          "esperado: foco": "campo \"Digite uma mensagem\""
+          "surface": "`/home`",
+          "dialog": "Insert template (media)",
+          "opened by": "`/t` in the \"Write a comment\" field",
+          "button clicked": "\"Cancel template insert\"",
+          "expected: focus": "\"Write a comment\" field"
         },
         {
           "ex": "i",
-          "superfície": "`/home`",
-          "diálogo": "Enviar enquete",
-          "aberto por": "`/t` no campo \"Digite uma mensagem\"",
-          "botão clicado": "\"Cancelar envio de enquete\"",
-          "esperado: foco": "campo \"Digite uma mensagem\""
+          "surface": "`/home`",
+          "dialog": "Create poll",
+          "opened by": "`/t` in the \"Write a comment\" field",
+          "button clicked": "\"Cancel poll\"",
+          "expected: focus": "\"Write a comment\" field"
         },
         {
           "ex": "j",
-          "superfície": "`/home`",
-          "diálogo": "Enviar cobrança Pix",
-          "aberto por": "`/t` no campo \"Digite uma mensagem\"",
-          "botão clicado": "\"Fechar\"",
-          "esperado: foco": "campo \"Digite uma mensagem\""
+          "surface": "`/home`",
+          "dialog": "Insert checklist",
+          "opened by": "`/t` in the \"Write a comment\" field",
+          "button clicked": "\"Close\"",
+          "expected: focus": "\"Write a comment\" field"
         },
         {
           "ex": "k",
-          "superfície": "`/home`",
-          "diálogo": "Enviar template (botões)",
-          "aberto por": "`/t` no campo \"Digite uma mensagem\"",
-          "botão clicado": "\"Cancelar envio de template\"",
-          "esperado: foco": "campo \"Digite uma mensagem\""
+          "surface": "`/home`",
+          "dialog": "Insert template (form)",
+          "opened by": "`/t` in the \"Write a comment\" field",
+          "button clicked": "\"Cancel template insert\"",
+          "expected: focus": "\"Write a comment\" field"
         },
         {
           "ex": "l",
-          "superfície": "`/home`",
-          "diálogo": "Enviar figurinha",
-          "aberto por": "\"Figurinhas\" › arquivo escolhido",
-          "botão clicado": "\"Cancelar figurinha\"",
-          "esperado: foco": "botão \"Figurinhas\""
+          "surface": "`/home`",
+          "dialog": "Add emoji",
+          "opened by": "\"Emoji\" › file chosen",
+          "button clicked": "\"Cancel emoji\"",
+          "expected: focus": "\"Emoji\" button"
         },
         {
           "ex": "m",
-          "superfície": "`/home`",
-          "diálogo": "Convidados de `Evento de teste`",
-          "aberto por": "\"Ver convidados (2)\"",
-          "botão clicado": "\"Fechar\"",
-          "esperado: foco": "botão \"Ver convidados (2)\""
+          "surface": "`/home`",
+          "dialog": "Attendees of `Test event`",
+          "opened by": "\"View attendees (2)\"",
+          "button clicked": "\"Close\"",
+          "expected: focus": "\"View attendees (2)\" button"
         },
         {
           "ex": "n",
-          "superfície": "`/home`",
-          "diálogo": "Enviar mídia",
-          "aberto por": "imagem colada (evento `paste`) com o foco no campo \"Digite uma mensagem\"",
-          "botão clicado": "\"Cancelar envio de mídia\"",
-          "esperado: foco": "campo \"Digite uma mensagem\""
+          "surface": "`/home`",
+          "dialog": "Upload media",
+          "opened by": "image pasted (`paste` event) with the focus in the \"Write a comment\" field",
+          "button clicked": "\"Cancel media upload\"",
+          "expected: focus": "\"Write a comment\" field"
         },
         {
           "ex": "o",
-          "superfície": "`/home`",
-          "diálogo": "Enviar figurinha",
-          "aberto por": "\"Salvar figurinha\" no menu \"Ações da mensagem\"",
-          "botão clicado": "\"Cancelar figurinha\"",
-          "esperado: foco": "campo \"Digite uma mensagem\""
+          "surface": "`/home`",
+          "dialog": "Add emoji",
+          "opened by": "\"Save emoji\" in the \"Comment actions\" menu",
+          "button clicked": "\"Cancel emoji\"",
+          "expected: focus": "\"Write a comment\" field"
         }
       ]
     },
     "AC-16": {
       "columns": [
-        "chamada",
-        "esperado"
+        "call",
+        "expected"
       ],
       "rows": [
         {
           "ex": "a",
-          "chamada": "`fetchEnv({ PATH: \"/usr/bin\", SSH_AUTH_SOCK: \"/tmp/agente.sock\" })`",
-          "esperado": "`{ PATH: \"/usr/bin\", SSH_AUTH_SOCK: \"/tmp/agente.sock\", GIT_TERMINAL_PROMPT: \"0\", GIT_ALLOW_PROTOCOL: \"https:ssh:file\" }`"
+          "call": "`fetchEnv({ PATH: \"/usr/bin\", SSH_AUTH_SOCK: \"/tmp/agent.sock\" })`",
+          "expected": "`{ PATH: \"/usr/bin\", SSH_AUTH_SOCK: \"/tmp/agent.sock\", GIT_TERMINAL_PROMPT: \"0\", GIT_ALLOW_PROTOCOL: \"https:ssh:file\" }`"
         },
         {
           "ex": "b",
-          "chamada": "`fetchEnv({ PATH: \"/usr/bin\", GIT_DIR: \"/x\", GIT_INDEX_FILE: \"/y\" })`",
-          "esperado": "`{ PATH: \"/usr/bin\", GIT_TERMINAL_PROMPT: \"0\", GIT_ALLOW_PROTOCOL: \"https:ssh:file\" }`"
+          "call": "`fetchEnv({ PATH: \"/usr/bin\", GIT_DIR: \"/x\", GIT_INDEX_FILE: \"/y\" })`",
+          "expected": "`{ PATH: \"/usr/bin\", GIT_TERMINAL_PROMPT: \"0\", GIT_ALLOW_PROTOCOL: \"https:ssh:file\" }`"
         },
         {
           "ex": "c",
-          "chamada": "`fetchEnv({ GIT_TERMINAL_PROMPT: \"1\", GIT_ALLOW_PROTOCOL: \"ext\" })`",
-          "esperado": "`{ GIT_TERMINAL_PROMPT: \"0\", GIT_ALLOW_PROTOCOL: \"https:ssh:file\" }`"
+          "call": "`fetchEnv({ GIT_TERMINAL_PROMPT: \"1\", GIT_ALLOW_PROTOCOL: \"ext\" })`",
+          "expected": "`{ GIT_TERMINAL_PROMPT: \"0\", GIT_ALLOW_PROTOCOL: \"https:ssh:file\" }`"
         },
         {
           "ex": "d",
-          "chamada": "`fetchEnv({})`",
-          "esperado": "`{ GIT_TERMINAL_PROMPT: \"0\", GIT_ALLOW_PROTOCOL: \"https:ssh:file\" }`"
+          "call": "`fetchEnv({})`",
+          "expected": "`{ GIT_TERMINAL_PROMPT: \"0\", GIT_ALLOW_PROTOCOL: \"https:ssh:file\" }`"
         },
         {
           "ex": "e",
-          "chamada": "objeto de entrada `{ GIT_DIR: \"/x\" }` depois de `fetchEnv`",
-          "esperado": "`{ GIT_DIR: \"/x\" }`"
+          "call": "input object `{ GIT_DIR: \"/x\" }` after `fetchEnv`",
+          "expected": "`{ GIT_DIR: \"/x\" }`"
         },
         {
           "ex": "f",
-          "chamada": "`FETCH_TIMEOUT_MS`",
-          "esperado": "`120000`"
+          "call": "`FETCH_TIMEOUT_MS`",
+          "expected": "`120000`"
         }
       ]
     }

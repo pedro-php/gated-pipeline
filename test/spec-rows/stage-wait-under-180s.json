@@ -4,512 +4,512 @@
   "acs": {
     "AC-1": {
       "columns": [
-        "comando",
-        "argumentos",
-        "a execução ou o worker",
-        "esperado: exit",
-        "esperado: volta em"
+        "command",
+        "arguments",
+        "the run or the worker",
+        "expected: exit",
+        "expected: returns after"
       ],
       "rows": [
         {
           "ex": "a",
-          "comando": "`wait --tag t`",
-          "argumentos": "nenhum",
-          "a execução ou o worker": "nunca termina",
-          "esperado: exit": "124",
-          "esperado: volta em": "170 s"
+          "command": "`wait --tag t`",
+          "arguments": "none",
+          "the run or the worker": "never ends",
+          "expected: exit": "124",
+          "expected: returns after": "170 s"
         },
         {
           "ex": "b",
-          "comando": "`wait --tag t`",
-          "argumentos": "`--max 900`",
-          "a execução ou o worker": "nunca termina",
-          "esperado: exit": "124",
-          "esperado: volta em": "175 s"
+          "command": "`wait --tag t`",
+          "arguments": "`--max 900`",
+          "the run or the worker": "never ends",
+          "expected: exit": "124",
+          "expected: returns after": "175 s"
         },
         {
           "ex": "c",
-          "comando": "`wait --tag t`",
-          "argumentos": "`--max 30`",
-          "a execução ou o worker": "nunca termina",
-          "esperado: exit": "124",
-          "esperado: volta em": "30 s"
+          "command": "`wait --tag t`",
+          "arguments": "`--max 30`",
+          "the run or the worker": "never ends",
+          "expected: exit": "124",
+          "expected: returns after": "30 s"
         },
         {
           "ex": "d",
-          "comando": "`wait-agent f`",
-          "argumentos": "nenhum",
-          "a execução ou o worker": "nunca termina",
-          "esperado: exit": "124",
-          "esperado: volta em": "170 s"
+          "command": "`wait-agent f`",
+          "arguments": "none",
+          "the run or the worker": "never ends",
+          "expected: exit": "124",
+          "expected: returns after": "170 s"
         },
         {
           "ex": "e",
-          "comando": "`wait-agent f`",
-          "argumentos": "`--max 900`",
-          "a execução ou o worker": "nunca termina",
-          "esperado: exit": "124",
-          "esperado: volta em": "175 s"
+          "command": "`wait-agent f`",
+          "arguments": "`--max 900`",
+          "the run or the worker": "never ends",
+          "expected: exit": "124",
+          "expected: returns after": "175 s"
         },
         {
           "ex": "f",
-          "comando": "`wait-agent f`",
-          "argumentos": "`--max 0`",
-          "a execução ou o worker": "não importa",
-          "esperado: exit": "2",
-          "esperado: volta em": "na hora"
+          "command": "`wait-agent f`",
+          "arguments": "`--max 0`",
+          "the run or the worker": "does not matter",
+          "expected: exit": "2",
+          "expected: returns after": "immediately"
         },
         {
           "ex": "g",
-          "comando": "`wait --tag t`",
-          "argumentos": "`--max 0`",
-          "a execução ou o worker": "não importa",
-          "esperado: exit": "2",
-          "esperado: volta em": "na hora"
+          "command": "`wait --tag t`",
+          "arguments": "`--max 0`",
+          "the run or the worker": "does not matter",
+          "expected: exit": "2",
+          "expected: returns after": "immediately"
         },
         {
           "ex": "h",
-          "comando": "`wait-agent f`",
-          "argumentos": "`--max 176`",
-          "a execução ou o worker": "nunca termina",
-          "esperado: exit": "124",
-          "esperado: volta em": "175 s"
+          "command": "`wait-agent f`",
+          "arguments": "`--max 176`",
+          "the run or the worker": "never ends",
+          "expected: exit": "124",
+          "expected: returns after": "175 s"
         }
       ]
     },
     "AC-2": {
       "columns": [
-        "quem",
+        "who",
         "timeout",
         "run_in_background",
-        "esperado"
+        "expected"
       ],
       "rows": [
         {
           "ex": "a",
-          "quem": "subagente",
+          "who": "subagent",
           "timeout": "178001",
-          "run_in_background": "ausente",
-          "esperado": "nega; a mensagem cita `178000`, `wait-agent` e `run_in_background`"
+          "run_in_background": "absent",
+          "expected": "deny; the message cites `178000`, `wait-agent` and `run_in_background`"
         },
         {
           "ex": "b",
-          "quem": "subagente",
+          "who": "subagent",
           "timeout": "178000",
-          "run_in_background": "ausente",
-          "esperado": "permite"
+          "run_in_background": "absent",
+          "expected": "allow"
         },
         {
           "ex": "c",
-          "quem": "subagente",
+          "who": "subagent",
           "timeout": "290000",
-          "run_in_background": "ausente",
-          "esperado": "nega"
+          "run_in_background": "absent",
+          "expected": "deny"
         },
         {
           "ex": "d",
-          "quem": "subagente",
-          "timeout": "ausente",
-          "run_in_background": "ausente",
-          "esperado": "permite"
+          "who": "subagent",
+          "timeout": "absent",
+          "run_in_background": "absent",
+          "expected": "allow"
         },
         {
           "ex": "e",
-          "quem": "subagente",
+          "who": "subagent",
           "timeout": "600000",
           "run_in_background": "`true`",
-          "esperado": "permite"
+          "expected": "allow"
         },
         {
           "ex": "f",
-          "quem": "principal, sem `agent_id`",
+          "who": "main, without `agent_id`",
           "timeout": "600000",
-          "run_in_background": "ausente",
-          "esperado": "permite"
+          "run_in_background": "absent",
+          "expected": "allow"
         },
         {
           "ex": "g",
-          "quem": "subagente",
-          "timeout": "`\"600000\"` em texto",
-          "run_in_background": "ausente",
-          "esperado": "permite"
+          "who": "subagent",
+          "timeout": "`\"600000\"` as text",
+          "run_in_background": "absent",
+          "expected": "allow"
         },
         {
           "ex": "h",
-          "quem": "subagente",
+          "who": "subagent",
           "timeout": "178000.5",
-          "run_in_background": "ausente",
-          "esperado": "nega"
+          "run_in_background": "absent",
+          "expected": "deny"
         },
         {
           "ex": "i",
-          "quem": "subagente",
+          "who": "subagent",
           "timeout": "0",
-          "run_in_background": "ausente",
-          "esperado": "permite"
+          "run_in_background": "absent",
+          "expected": "allow"
         }
       ]
     },
     "AC-3": {
       "columns": [
-        "arquivo",
-        "esperado"
+        "file",
+        "expected"
       ],
       "rows": [
         {
           "ex": "a",
-          "arquivo": "todo `.claude/agents/*.md` que cita `test-output.mjs wait`",
-          "esperado": "contém `timeout: 178000`"
+          "file": "every `.claude/agents/*.md` that cites `test-output.mjs wait`",
+          "expected": "contains `timeout: 178000`"
         },
         {
           "ex": "b",
-          "arquivo": "todo `.claude/agents/*.md`",
-          "esperado": "sem `290000`, sem `270 s`, sem `280 s`"
+          "file": "every `.claude/agents/*.md`",
+          "expected": "without `290000`, without `270 s`, without `280 s`"
         },
         {
           "ex": "c",
-          "arquivo": "`.claude/agents/e2e-lane.md`",
-          "esperado": "contém `timeout: 178000`"
+          "file": "`.claude/agents/e2e-lane.md`",
+          "expected": "contains `timeout: 178000`"
         },
         {
           "ex": "d",
-          "arquivo": "`.claude/agents/pipeline-stage.md`",
-          "esperado": "sem `not woken`"
+          "file": "`.claude/agents/pipeline-stage.md`",
+          "expected": "without `not woken`"
         },
         {
           "ex": "e",
-          "arquivo": "`docs/knowledge/pipeline.md`",
-          "esperado": "contém `178000`; sem `290000`; sem `dá 124 para sempre`"
+          "file": "`docs/knowledge/pipeline.md`",
+          "expected": "contains `178000`; without `290000`; without `gives 124 forever`"
         }
       ]
     },
     "AC-4": {
       "columns": [
-        "chamadas do tipo `main` no período",
-        "esperado: custo",
-        "esperado: calls"
+        "`main` calls in the period",
+        "expected: cost",
+        "expected: calls"
       ],
       "rows": [
         {
           "ex": "a",
-          "chamadas do tipo `main` no período": "1 Opus 5.5 com 1000000 de saída + 1 `<synthetic>` com tudo zero",
-          "esperado: custo": "`20,00`",
-          "esperado: calls": "1"
+          "`main` calls in the period": "1 Opus 5.5 with 1000000 of output + 1 `<synthetic>` with all zero",
+          "expected: cost": "`20,00`",
+          "expected: calls": "1"
         },
         {
           "ex": "b",
-          "chamadas do tipo `main` no período": "1 `<synthetic>` com tudo zero, só",
-          "esperado: custo": "sem linha `main`",
-          "esperado: calls": "sem linha `main`"
+          "`main` calls in the period": "1 `<synthetic>` with all zero, alone",
+          "expected: cost": "no `main` row",
+          "expected: calls": "no `main` row"
         },
         {
           "ex": "c",
-          "chamadas do tipo `main` no período": "1 Opus 5.5 com 1000000 de saída + 1 modelo sem preço com 1 de saída",
-          "esperado: custo": "`?`",
-          "esperado: calls": "2"
+          "`main` calls in the period": "1 Opus 5.5 with 1000000 of output + 1 unpriced model with 1 of output",
+          "expected: cost": "`?`",
+          "expected: calls": "2"
         },
         {
           "ex": "d",
-          "chamadas do tipo `main` no período": "1 modelo sem preço com tudo zero + 1 Opus 5.5 com 1000000 de saída",
-          "esperado: custo": "`20,00`",
-          "esperado: calls": "1"
+          "`main` calls in the period": "1 unpriced model with all zero + 1 Opus 5.5 with 1000000 of output",
+          "expected: cost": "`20,00`",
+          "expected: calls": "1"
         },
         {
           "ex": "e",
-          "chamadas do tipo `main` no período": "1 `<synthetic>` com 1 de saída",
-          "esperado: custo": "`?`",
-          "esperado: calls": "1"
+          "`main` calls in the period": "1 `<synthetic>` with 1 of output",
+          "expected: cost": "`?`",
+          "expected: calls": "1"
         },
         {
           "ex": "f",
-          "chamadas do tipo `main` no período": "1 modelo sem preço só com leitura de cache",
-          "esperado: custo": "`?`",
-          "esperado: calls": "1"
+          "`main` calls in the period": "1 unpriced model with cache read only",
+          "expected: cost": "`?`",
+          "expected: calls": "1"
         },
         {
           "ex": "g",
-          "chamadas do tipo `main` no período": "1 Opus 5.5 com tudo zero + 1 Opus 5.5 com 1000000 de saída",
-          "esperado: custo": "`20,00`",
-          "esperado: calls": "1"
+          "`main` calls in the period": "1 Opus 5.5 with all zero + 1 Opus 5.5 with 1000000 of output",
+          "expected: cost": "`20,00`",
+          "expected: calls": "1"
         }
       ]
     },
     "AC-5": {
       "columns": [
-        "fim do transcript",
-        "`finished` no `.meta.json`",
-        "arquivo sem mudar há",
-        "esperado: exit",
-        "esperado: saída"
+        "transcript end",
+        "`finished` in `.meta.json`",
+        "file unchanged for",
+        "expected: exit",
+        "expected: output"
       ],
       "rows": [
         {
           "ex": "a",
-          "fim do transcript": "`user` com bloco de texto `[Request interrupted by user]`",
-          "`finished` no `.meta.json`": "ausente",
-          "arquivo sem mudar há": "0 s",
-          "esperado: exit": "3",
-          "esperado: saída": "motivo `interrompido`"
+          "transcript end": "`user` with a text block `[Request interrupted by user]`",
+          "`finished` in `.meta.json`": "absent",
+          "file unchanged for": "0 s",
+          "expected: exit": "3",
+          "expected: output": "reason `interrupted`"
         },
         {
           "ex": "b",
-          "fim do transcript": "`user` com bloco de texto `[Request interrupted by user for tool use]`",
-          "`finished` no `.meta.json`": "`true`",
-          "arquivo sem mudar há": "0 s",
-          "esperado: exit": "3",
-          "esperado: saída": "motivo `interrompido`"
+          "transcript end": "`user` with a text block `[Request interrupted by user for tool use]`",
+          "`finished` in `.meta.json`": "`true`",
+          "file unchanged for": "0 s",
+          "expected: exit": "3",
+          "expected: output": "reason `interrupted`"
         },
         {
           "ex": "c",
-          "fim do transcript": "`assistant` de modelo `<synthetic>`, `stop_sequence`, texto `E`",
-          "`finished` no `.meta.json`": "ausente",
-          "arquivo sem mudar há": "0 s",
-          "esperado: exit": "3",
-          "esperado: saída": "motivo `erro da API`, sem `E`"
+          "transcript end": "`assistant` of model `<synthetic>`, `stop_sequence`, text `E`",
+          "`finished` in `.meta.json`": "absent",
+          "file unchanged for": "0 s",
+          "expected: exit": "3",
+          "expected: output": "reason `API error`, without `E`"
         },
         {
           "ex": "d",
-          "fim do transcript": "`SubagentHandback` `R`, depois `assistant` `<synthetic>`",
-          "`finished` no `.meta.json`": "`true`",
-          "arquivo sem mudar há": "0 s",
-          "esperado: exit": "0",
-          "esperado: saída": "`R`"
+          "transcript end": "`SubagentHandback` `R`, then `assistant` `<synthetic>`",
+          "`finished` in `.meta.json`": "`true`",
+          "file unchanged for": "0 s",
+          "expected: exit": "0",
+          "expected: output": "`R`"
         },
         {
           "ex": "e",
-          "fim do transcript": "`SubagentHandback` `R`, depois `[Request interrupted by user]`",
-          "`finished` no `.meta.json`": "`true`",
-          "arquivo sem mudar há": "0 s",
-          "esperado: exit": "0",
-          "esperado: saída": "`R`"
+          "transcript end": "`SubagentHandback` `R`, then `[Request interrupted by user]`",
+          "`finished` in `.meta.json`": "`true`",
+          "file unchanged for": "0 s",
+          "expected: exit": "0",
+          "expected: output": "`R`"
         },
         {
           "ex": "f",
-          "fim do transcript": "`user` com `tool_result`, sem `toolEndsTurn`",
-          "`finished` no `.meta.json`": "`true`",
-          "arquivo sem mudar há": "601 s",
-          "esperado: exit": "3",
-          "esperado: saída": "motivo `sem fim no transcript`"
+          "transcript end": "`user` with `tool_result`, without `toolEndsTurn`",
+          "`finished` in `.meta.json`": "`true`",
+          "file unchanged for": "601 s",
+          "expected: exit": "3",
+          "expected: output": "reason `no end in the transcript`"
         },
         {
           "ex": "g",
-          "fim do transcript": "`assistant` com `stop_reason` `tool_use`",
-          "`finished` no `.meta.json`": "`true`",
-          "arquivo sem mudar há": "601 s",
-          "esperado: exit": "3",
-          "esperado: saída": "motivo `sem fim no transcript`"
+          "transcript end": "`assistant` with `stop_reason` `tool_use`",
+          "`finished` in `.meta.json`": "`true`",
+          "file unchanged for": "601 s",
+          "expected: exit": "3",
+          "expected: output": "reason `no end in the transcript`"
         },
         {
           "ex": "h",
-          "fim do transcript": "`user` com `tool_result`, sem `toolEndsTurn`",
-          "`finished` no `.meta.json`": "`true`",
-          "arquivo sem mudar há": "590 s",
-          "esperado: exit": "124",
-          "esperado: saída": "`worker ainda rodando`"
+          "transcript end": "`user` with `tool_result`, without `toolEndsTurn`",
+          "`finished` in `.meta.json`": "`true`",
+          "file unchanged for": "590 s",
+          "expected: exit": "124",
+          "expected: output": "`worker still running`"
         },
         {
           "ex": "i",
-          "fim do transcript": "`user` com `tool_result`, sem `toolEndsTurn`",
-          "`finished` no `.meta.json`": "ausente",
-          "arquivo sem mudar há": "7200 s",
-          "esperado: exit": "124",
-          "esperado: saída": "`worker ainda rodando`"
+          "transcript end": "`user` with `tool_result`, without `toolEndsTurn`",
+          "`finished` in `.meta.json`": "absent",
+          "file unchanged for": "7200 s",
+          "expected: exit": "124",
+          "expected: output": "`worker still running`"
         },
         {
           "ex": "j",
-          "fim do transcript": "`user` com `tool_result`, sem `toolEndsTurn`",
-          "`finished` no `.meta.json`": "arquivo `.meta.json` não existe",
-          "arquivo sem mudar há": "7200 s",
-          "esperado: exit": "124",
-          "esperado: saída": "`worker ainda rodando`"
+          "transcript end": "`user` with `tool_result`, without `toolEndsTurn`",
+          "`finished` in `.meta.json`": "`.meta.json` file does not exist",
+          "file unchanged for": "7200 s",
+          "expected: exit": "124",
+          "expected: output": "`worker still running`"
         },
         {
           "ex": "k",
-          "fim do transcript": "`user` com `tool_result`, sem `toolEndsTurn`",
-          "`finished` no `.meta.json`": "`.meta.json` com JSON inválido",
-          "arquivo sem mudar há": "7200 s",
-          "esperado: exit": "124",
-          "esperado: saída": "`worker ainda rodando`"
+          "transcript end": "`user` with `tool_result`, without `toolEndsTurn`",
+          "`finished` in `.meta.json`": "`.meta.json` with invalid JSON",
+          "file unchanged for": "7200 s",
+          "expected: exit": "124",
+          "expected: output": "`worker still running`"
         },
         {
           "ex": "l",
-          "fim do transcript": "`user` com `tool_result`, sem `toolEndsTurn`",
-          "`finished` no `.meta.json`": "texto `\"true\"`",
-          "arquivo sem mudar há": "7200 s",
-          "esperado: exit": "124",
-          "esperado: saída": "`worker ainda rodando`"
+          "transcript end": "`user` with `tool_result`, without `toolEndsTurn`",
+          "`finished` in `.meta.json`": "text `\"true\"`",
+          "file unchanged for": "7200 s",
+          "expected: exit": "124",
+          "expected: output": "`worker still running`"
         },
         {
           "ex": "m",
-          "fim do transcript": "`user` com `tool_result` cujo conteúdo cita `[Request interrupted by user]`",
-          "`finished` no `.meta.json`": "ausente",
-          "arquivo sem mudar há": "0 s",
-          "esperado: exit": "124",
-          "esperado: saída": "`worker ainda rodando`"
+          "transcript end": "`user` with a `tool_result` whose content cites `[Request interrupted by user]`",
+          "`finished` in `.meta.json`": "absent",
+          "file unchanged for": "0 s",
+          "expected: exit": "124",
+          "expected: output": "`worker still running`"
         },
         {
           "ex": "n",
-          "fim do transcript": "`assistant` de modelo real, `stop_sequence`, texto `R`",
-          "`finished` no `.meta.json`": "`true`",
-          "arquivo sem mudar há": "3 s",
-          "esperado: exit": "0",
-          "esperado: saída": "`R`"
+          "transcript end": "`assistant` of a real model, `stop_sequence`, text `R`",
+          "`finished` in `.meta.json`": "`true`",
+          "file unchanged for": "3 s",
+          "expected: exit": "0",
+          "expected: output": "`R`"
         },
         {
           "ex": "o",
-          "fim do transcript": "`user` com `tool_result`, sem `toolEndsTurn`",
-          "`finished` no `.meta.json`": "`true`",
-          "arquivo sem mudar há": "600 s",
-          "esperado: exit": "3",
-          "esperado: saída": "motivo `sem fim no transcript`"
+          "transcript end": "`user` with `tool_result`, without `toolEndsTurn`",
+          "`finished` in `.meta.json`": "`true`",
+          "file unchanged for": "600 s",
+          "expected: exit": "3",
+          "expected: output": "reason `no end in the transcript`"
         },
         {
           "ex": "p",
-          "fim do transcript": "`[Request interrupted by user]`, depois `assistant` com `stop_reason` `tool_use`",
-          "`finished` no `.meta.json`": "`true`",
-          "arquivo sem mudar há": "0 s",
-          "esperado: exit": "124",
-          "esperado: saída": "`worker ainda rodando`"
+          "transcript end": "`[Request interrupted by user]`, then `assistant` with `stop_reason` `tool_use`",
+          "`finished` in `.meta.json`": "`true`",
+          "file unchanged for": "0 s",
+          "expected: exit": "124",
+          "expected: output": "`worker still running`"
         },
         {
           "ex": "q",
-          "fim do transcript": "`user` com bloco de texto que cita `[Request interrupted by user]` no meio de outra frase",
-          "`finished` no `.meta.json`": "ausente",
-          "arquivo sem mudar há": "0 s",
-          "esperado: exit": "124",
-          "esperado: saída": "`worker ainda rodando`"
+          "transcript end": "`user` with a text block that cites `[Request interrupted by user]` in the middle of another sentence",
+          "`finished` in `.meta.json`": "absent",
+          "file unchanged for": "0 s",
+          "expected: exit": "124",
+          "expected: output": "`worker still running`"
         },
         {
           "ex": "r",
-          "fim do transcript": "`assistant` de modelo `<synthetic>`, `end_turn`, texto `E`",
-          "`finished` no `.meta.json`": "ausente",
-          "arquivo sem mudar há": "3 s",
-          "esperado: exit": "3",
-          "esperado: saída": "motivo `erro da API`, sem `E`"
+          "transcript end": "`assistant` of model `<synthetic>`, `end_turn`, text `E`",
+          "`finished` in `.meta.json`": "absent",
+          "file unchanged for": "3 s",
+          "expected: exit": "3",
+          "expected: output": "reason `API error`, without `E`"
         },
         {
           "ex": "s",
-          "fim do transcript": "arquivo vazio",
-          "`finished` no `.meta.json`": "`true`",
-          "arquivo sem mudar há": "601 s",
-          "esperado: exit": "3",
-          "esperado: saída": "motivo `sem fim no transcript`"
+          "transcript end": "empty file",
+          "`finished` in `.meta.json`": "`true`",
+          "file unchanged for": "601 s",
+          "expected: exit": "3",
+          "expected: output": "reason `no end in the transcript`"
         }
       ]
     },
     "AC-6": {
       "columns": [
-        "antes do `end_turn` com texto `D`",
-        "esperado: exit",
-        "esperado: saída"
+        "before the `end_turn` with text `D`",
+        "expected: exit",
+        "expected: output"
       ],
       "rows": [
         {
           "ex": "a",
-          "antes do `end_turn` com texto `D`": "Bash com `run_in_background: true`, resultado `Command running in background with ID: X`, sem aviso",
-          "esperado: exit": "124",
-          "esperado: saída": "`worker ainda rodando`"
+          "before the `end_turn` with text `D`": "Bash with `run_in_background: true`, result `Command running in background with ID: X`, no notification",
+          "expected: exit": "124",
+          "expected: output": "`worker still running`"
         },
         {
           "ex": "b",
-          "antes do `end_turn` com texto `D`": "Bash, resultado `Command was moved to the background (ID: X) after running for 180s`, sem aviso",
-          "esperado: exit": "124",
-          "esperado: saída": "`worker ainda rodando`"
+          "before the `end_turn` with text `D`": "Bash, result `Command was moved to the background (ID: X) after running for 180s`, no notification",
+          "expected: exit": "124",
+          "expected: output": "`worker still running`"
         },
         {
           "ex": "c",
-          "antes do `end_turn` com texto `D`": "`Agent`, resultado `Async agent launched successfully` com `agentId: X`, sem aviso",
-          "esperado: exit": "124",
-          "esperado: saída": "`worker ainda rodando`"
+          "before the `end_turn` with text `D`": "`Agent`, result `Async agent launched successfully` with `agentId: X`, no notification",
+          "expected: exit": "124",
+          "expected: output": "`worker still running`"
         },
         {
           "ex": "d",
-          "antes do `end_turn` com texto `D`": "a tarefa `X` e depois `origin.kind: task-notification` com `<task-id>X</task-id>`",
-          "esperado: exit": "0",
-          "esperado: saída": "`D`"
+          "before the `end_turn` with text `D`": "task `X` and then `origin.kind: task-notification` with `<task-id>X</task-id>`",
+          "expected: exit": "0",
+          "expected: output": "`D`"
         },
         {
           "ex": "e",
-          "antes do `end_turn` com texto `D`": "tarefas `X` e `Y`, aviso só de `X`",
-          "esperado: exit": "124",
-          "esperado: saída": "`worker ainda rodando`"
+          "before the `end_turn` with text `D`": "tasks `X` and `Y`, notification of `X` only",
+          "expected: exit": "124",
+          "expected: output": "`worker still running`"
         },
         {
           "ex": "f",
-          "antes do `end_turn` com texto `D`": "tarefa `X`, aviso só de `Z`",
-          "esperado: exit": "124",
-          "esperado: saída": "`worker ainda rodando`"
+          "before the `end_turn` with text `D`": "task `X`, notification of `Z` only",
+          "expected: exit": "124",
+          "expected: output": "`worker still running`"
         },
         {
           "ex": "g",
-          "antes do `end_turn` com texto `D`": "nenhuma tarefa",
-          "esperado: exit": "0",
-          "esperado: saída": "`D`"
+          "before the `end_turn` with text `D`": "no task",
+          "expected: exit": "0",
+          "expected: output": "`D`"
         },
         {
           "ex": "h",
-          "antes do `end_turn` com texto `D`": "tarefa `X` sem aviso, com `SubagentHandback` `R` antes",
-          "esperado: exit": "0",
-          "esperado: saída": "`R`"
+          "before the `end_turn` with text `D`": "task `X` without a notification, with `SubagentHandback` `R` before",
+          "expected: exit": "0",
+          "expected: output": "`R`"
         },
         {
           "ex": "i",
-          "antes do `end_turn` com texto `D`": "`Read` cujo resultado cita `Command running in background with ID: X`",
-          "esperado: exit": "0",
-          "esperado: saída": "`D`"
+          "before the `end_turn` with text `D`": "`Read` whose result cites `Command running in background with ID: X`",
+          "expected: exit": "0",
+          "expected: output": "`D`"
         },
         {
           "ex": "j",
-          "antes do `end_turn` com texto `D`": "Bash em primeiro plano cuja saída cita no meio `Command was moved to the background (ID: X)`",
-          "esperado: exit": "0",
-          "esperado: saída": "`D`"
+          "before the `end_turn` with text `D`": "foreground Bash whose output cites `Command was moved to the background (ID: X)` in the middle",
+          "expected: exit": "0",
+          "expected: output": "`D`"
         },
         {
           "ex": "k",
-          "antes do `end_turn` com texto `D`": "tarefa `X1`, aviso só de `X`",
-          "esperado: exit": "124",
-          "esperado: saída": "`worker ainda rodando`"
+          "before the `end_turn` with text `D`": "task `X1`, notification of `X` only",
+          "expected: exit": "124",
+          "expected: output": "`worker still running`"
         },
         {
           "ex": "l",
-          "antes do `end_turn` com texto `D`": "nenhuma tarefa, `SubagentHandback` com mensagem vazia antes",
-          "esperado: exit": "0",
-          "esperado: saída": "`D`"
+          "before the `end_turn` with text `D`": "no task, `SubagentHandback` with an empty message before",
+          "expected: exit": "0",
+          "expected: output": "`D`"
         },
         {
           "ex": "m",
-          "antes do `end_turn` com texto `D`": "`Agent`, resultado `Async agent launched successfully` sem `agentId:`",
-          "esperado: exit": "0",
-          "esperado: saída": "`D`"
+          "before the `end_turn` with text `D`": "`Agent`, result `Async agent launched successfully` without `agentId:`",
+          "expected: exit": "0",
+          "expected: output": "`D`"
         },
         {
           "ex": "n",
-          "antes do `end_turn` com texto `D`": "Bash com `run_in_background: true` que falhou, resultado sem o texto de lançamento",
-          "esperado: exit": "0",
-          "esperado: saída": "`D`"
+          "before the `end_turn` with text `D`": "Bash with `run_in_background: true` that failed, result without the launch text",
+          "expected: exit": "0",
+          "expected: output": "`D`"
         }
       ]
     },
     "AC-7": {
       "columns": [
-        "arquivo",
-        "esperado"
+        "file",
+        "expected"
       ],
       "rows": [
         {
           "ex": "a",
-          "arquivo": "`.claude/agents/pipeline-stage.md`",
-          "esperado": "cita `exit 3`, `wf.mjs bail` e relançar uma vez"
+          "file": "`.claude/agents/pipeline-stage.md`",
+          "expected": "cites `exit 3`, `wf.mjs bail` and relaunching once"
         },
         {
           "ex": "b",
-          "arquivo": "`.claude/agents/pipeline-stage.md`",
-          "esperado": "mantém que ociosidade sozinha nunca justifica bail (`idle alone`)"
+          "file": "`.claude/agents/pipeline-stage.md`",
+          "expected": "keeps that idleness alone never justifies a bail (`idle alone`)"
         },
         {
           "ex": "c",
-          "arquivo": "`docs/knowledge/pipeline.md`",
-          "esperado": "cita o exit 3 de `wait-agent`"
+          "file": "`docs/knowledge/pipeline.md`",
+          "expected": "cites the exit 3 of `wait-agent`"
         }
       ]
     }
