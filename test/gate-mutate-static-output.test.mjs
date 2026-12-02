@@ -36,12 +36,12 @@ function staticUniverse(restricted, full, killed) {
 const files6 = (n) => [{ rel: 'src/a.ts', lines: n + 2 }, { rel: 'src/b.ts' }];
 
 for (const row of specRows('premutate-server-rapido', 'AC-6')) {
-  const cell = row['estáticos por pacote'];
+  const cell = row['statics per package'];
   const wantExit = Number(row.exit);
-  const wantCell = row['esperado: `static`'];
-  const restricted = num(/(\d+) restritos/, cell);
-  const full = num(/(\d+) na passada 3/, cell);
-  const killed = num(/(\d+) mortos/, cell);
+  const wantCell = row['expected: `static`'];
+  const restricted = num(/(\d+) restricted/, cell);
+  const full = num(/(\d+) in pass 3/, cell);
+  const killed = num(/(\d+) killed/, cell);
 
   test(`${SLUG} AC-6.${row.ex}: ${cell} → static ${wantCell}`, () => {
     const { root } = outRepo(files6(Math.max(restricted, 3)));
@@ -65,7 +65,7 @@ for (const row of specRows('premutate-server-rapido', 'AC-6')) {
     }
     assert.ok(res.json, `the run prints JSON: ${show(res)}`);
     assert.equal(res.status, wantExit, show(res));
-    if (/campo ausente/.test(wantCell)) {
+    if (/field absent/.test(wantCell)) {
       assert.equal('static' in res.json, false, `static absent: ${JSON.stringify(res.json.static)}`);
       return;
     }
@@ -82,9 +82,9 @@ const jsonCell = (cell, key) => {
 };
 
 for (const row of specRows('premutate-server-rapido', 'AC-7')) {
-  const cell = row['saída do `gate-mutate`'];
+  const cell = row['`gate-mutate` output'];
   const exit = Number(row.exit);
-  const want = row['esperado: fim da linha `Mutants:`'];
+  const want = row['expected: end of the `Mutants:` line'];
 
   test(`${SLUG} AC-7.${row.ex}: ${cell} → ${want}`, () => {
     assert.equal(typeof mech.summarizeMutants, 'function', 'gate-mechanic exports summarizeMutants');
@@ -93,18 +93,18 @@ for (const row of specRows('premutate-server-rapido', 'AC-7')) {
     if (s) json.static = { [s[1]]: { restricted: Number(s[2]), fullGuard: Number(s[3]), killedInFullGuard: Number(s[4]) } };
     const progress = jsonCell(cell, 'progress');
     if (progress) json.progress = progress;
-    const inc = /carry incremental \((\d+) remutados, (\d+) levados, base `?(\w+)`?\)/.exec(cell);
+    const inc = /incremental carry \((\d+) remutated, (\d+) carried, base `?(\w+)`?\)/.exec(cell);
     if (inc) json.incremental = { remutated: Number(inc[1]), carried: Number(inc[2]), baseTree: inc[3] };
     if (exit === 1) json.unjustified = [{ path: 'server/src/a.ts', line: 3, status: 'Survived', mutator: 'ConditionalExpression', replacement: 'true' }];
     if (exit === 2) json.errors = [{ pkg: 'server', reason: 'stryker exited 1' }];
 
     const line = mech.summarizeMutants({ exit, json, stderr: '' });
     const spans = ticks(want);
-    if (/^começa com/.test(want)) {
+    if (/^starts with/.test(want)) {
       assert.ok(line.startsWith(spans[0]), line);
       assert.ok(line.includes(spans[1]), line);
       assert.ok(!line.includes(spans[2]), line);
-    } else if (/^termina em/.test(want)) {
+    } else if (/^ends in/.test(want)) {
       assert.ok(line.endsWith(spans[0]), line);
     } else if (spans[0] === 'clean') {
       assert.equal(line, 'clean');
@@ -140,31 +140,31 @@ const reportOf = (count, from, ignored = 0) => {
 const timingRows = specRows('premutate-server-rapido', 'AC-10');
 const LOG_RE = /net (\d+) ms, overhead (\d+) ms/;
 // A pass segment with no log text (row b) runs on the pass-1 log of row a, taken from the table.
-const defaultPass1Log = LOG_RE.exec(timingRows.find((r) => r.ex === 'a')['relatórios e logs do pacote']);
+const defaultPass1Log = LOG_RE.exec(timingRows.find((r) => r.ex === 'a')['package reports and logs']);
 
 for (const row of timingRows) {
-  const cell = row['relatórios e logs do pacote'];
-  const wantMutants = Number(clean(row['esperado: `mutants`']));
-  const wantDry = Number(clean(row['esperado: `dryRunMs`']));
+  const cell = row['package reports and logs'];
+  const wantMutants = Number(clean(row['expected: `mutants`']));
+  const wantDry = Number(clean(row['expected: `dryRunMs`']));
 
   test(`${SLUG} AC-10.${row.ex}: mutationTiming — ${cell.slice(0, 70)}`, () => {
     assert.equal(typeof gm.mutationTiming, 'function', 'gate-mutate exports mutationTiming');
     const reports = [];
     const logs = [];
-    // a run of this process = a segment naming a pass (`passada N: …`) or timed mutants; the
-    // `sem passada 2` and `retomada: … vereditos do progresso` segments are not runs of this process
-    const runs = cell.split(';').filter((s) => /passada \d+:|cronometrado/.test(s));
+    // a run of this process = a segment naming a pass (`pass N: …`) or timed mutants; the
+    // `no pass 2` and `resume: … verdicts from the progress` segments are not runs of this process
+    const runs = cell.split(';').filter((s) => /pass \d+:|timed/.test(s));
     for (const seg of runs) {
       const log = LOG_RE.exec(seg) ?? defaultPass1Log;
-      const timed = /sem nenhum mutante cronometrado/.test(seg)
+      const timed = /without any timed mutant/.test(seg)
         ? 0
-        : num(/(\d+) cronometrados/, seg, num(/passada \d+: (\d+)/, seg));
+        : num(/(\d+) timed/, seg, num(/pass \d+: (\d+)/, seg));
       const ignored = num(/\+ (\d+) `Ignored`/, seg);
       reports.push(reportOf(timed, reports.length * 1000 + 1, ignored));
       logs.push(dryLog(log[1], log[2]));
     }
     if (row.ex === 'b') {
-      // pass 1 carries the 37 Ignored; the row has no pass 2 (its 'sem passada 2' segment has no log)
+      // pass 1 carries the 37 Ignored; the row has no pass 2 (its 'no pass 2' segment has no log)
       assert.equal(reports.length, 1);
     }
     const out = gm.mutationTiming({ reports, logs });
