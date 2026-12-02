@@ -23,8 +23,8 @@ after(() => {
 });
 
 const spans = (s) => [...String(s).matchAll(/`([^`]*)`/g)].map((m) => m[1]);
-const LINE_COL = 'linha adicionada';
-const WANT_COL = 'esperado: `webApis`';
+const LINE_COL = 'added line';
+const WANT_COL = 'expected: `webApis`';
 
 const registry = () => {
   const reg = loadPackages(REPO).entries;
@@ -40,10 +40,10 @@ function hits(files, added) {
 }
 
 for (const row of specRows('mobile-expo-fundacao', 'AC-13')) {
-  test(`AC-13.${row.ex}: webApis ${row.arquivo} ${row[LINE_COL]} → ${row[WANT_COL]}`, () => {
+  test(`AC-13.${row.ex}: webApis ${row.file} ${row[LINE_COL]} → ${row[WANT_COL]}`, () => {
     const want = row[WANT_COL];
     if (row.ex === 'x') {
-      const verdicts = want.split(/\s*·\s*/).map((p) => /verdadeiro/.test(p));
+      const verdicts = want.split(/\s*·\s*/).map((p) => /true/.test(p));
       const base = { commands: [] };
       const facts = [
         { ...base, greps: { webApis: ['mobile/src/a.ts:1'] } },
@@ -53,14 +53,14 @@ for (const row of specRows('mobile-expo-fundacao', 'AC-13')) {
       assert.deepEqual(facts.map((f) => mechanicFailed(f)), verdicts);
       return;
     }
-    const files = spans(row.arquivo);
+    const files = spans(row.file);
     let lines;
     if (row.ex === 'w') lines = []; // a removed line is no added line
     else if (row.ex === 'r') lines = spans(row[LINE_COL]); // [`// web-ok`, `window.x`]
     else lines = spans(row[LINE_COL]);
     const added = files.flatMap((file) => lines.map((text, i) => ({ file, line: i + 1, text })));
     const got = hits(files, added);
-    if (/^vazio/.test(want.trim())) assert.deepEqual(got, []);
+    if (/^empty/.test(want.trim())) assert.deepEqual(got, []);
     else if (row.ex === 'r') assert.deepEqual(got, [`${files[0]}:${lines.indexOf('window.x') + 1}`]);
     else assert.deepEqual(got, files.map((f) => `${f}:1`));
   });
@@ -98,35 +98,35 @@ test('mobile-expo-fundacao AC-13: FACTS print a clean Web APIs line for an empty
   assert.doesNotMatch(renderFacts(old), /Web APIs/);
 });
 
-// mobile-api-client-sessao AC-19 — `sessaoMobile` session grep on added mobile src lines.
-function sessaoHits(files, added) {
-  const root = mkdtempSync(join(tmpdir(), 'mobile-sessao-'));
+// mobile-api-client-sessao AC-19 — `mobileSession` session grep on added mobile src lines.
+function sessionHits(files, added) {
+  const root = mkdtempSync(join(tmpdir(), 'mobile-session-'));
   temps.push(root);
   const out = conventionGreps({ root, files, doc: '', tests: [], added, registry: registry() });
-  assert.ok(Array.isArray(out.sessaoMobile), `conventionGreps reports sessaoMobile: ${JSON.stringify(Object.keys(out))}`);
-  return out.sessaoMobile;
+  assert.ok(Array.isArray(out.mobileSession), `conventionGreps reports mobileSession: ${JSON.stringify(Object.keys(out))}`);
+  return out.mobileSession;
 }
-const SESSAO_WANT = 'esperado: `sessaoMobile`';
+const SESSION_WANT = 'expected: `mobileSession`';
 
 for (const row of specRows('mobile-api-client-sessao', 'AC-19')) {
-  test(`mobile-api-client-sessao AC-19.${row.ex}: sessaoMobile ${row.arquivo} ${row[LINE_COL]} → ${row[SESSAO_WANT]}`, async () => {
-    const want = row[SESSAO_WANT];
+  test(`mobile-api-client-sessao AC-19.${row.ex}: mobileSession ${row.file} ${row[LINE_COL]} → ${row[SESSION_WANT]}`, async () => {
+    const want = row[SESSION_WANT];
     if (row.ex === 'x') {
       const { renderFacts } = await import('./gate-mechanic.mjs');
-      const verdicts = want.split(';')[0].split(/\s*·\s*/).map((p) => /verdadeiro/.test(p));
+      const verdicts = want.split(';')[0].split(/\s*·\s*/).map((p) => /true/.test(p));
       const mk = (greps) => ({ ...webFacts([]), greps: { ...webFacts([]).greps, ...greps } });
-      const facts = [mk({ sessaoMobile: ['mobile/src/x.ts:1'] }), mk({ sessaoMobile: [] }), mk({})];
+      const facts = [mk({ mobileSession: ['mobile/src/x.ts:1'] }), mk({ mobileSession: [] }), mk({})];
       assert.deepEqual(facts.map((f) => mechanicFailed(f)), verdicts);
-      const shown = facts.map((f) => /^- Sessão mobile:/m.test(renderFacts(f)));
+      const shown = facts.map((f) => /^- Mobile session:/m.test(renderFacts(f)));
       assert.deepEqual(shown, [true, true, false]);
-      assert.match(renderFacts(facts[0]), /^- Sessão mobile: .*mobile\/src\/x\.ts:1/m);
+      assert.match(renderFacts(facts[0]), /^- Mobile session: .*mobile\/src\/x\.ts:1/m);
       return;
     }
-    const files = spans(row.arquivo);
+    const files = spans(row.file);
     const lines = row.ex === 'v' ? [] : spans(row[LINE_COL]);
     const added = files.flatMap((file) => lines.map((text, i) => ({ file, line: i + 1, text })));
-    const got = sessaoHits(files, added);
-    if (/^vazio/.test(want.trim())) assert.deepEqual(got, []);
+    const got = sessionHits(files, added);
+    if (/^empty/.test(want.trim())) assert.deepEqual(got, []);
     else assert.deepEqual(got, files.map((f) => `${f}:1`));
   });
 }

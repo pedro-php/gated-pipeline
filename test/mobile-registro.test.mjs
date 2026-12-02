@@ -62,16 +62,16 @@ const PKG = (name) => JSON.stringify({ name, version: '0.0.1', private: true, sc
 // ------------------------------------------------------------------- AC-1
 
 for (const row of specRows('mobile-expo-fundacao', 'AC-1')) {
-  test(`AC-1.${row.ex}: loadPackages mobile entry — ${row.caso} → ${row['esperado']}`, () => {
-    const caso = row.caso;
-    const want = row['esperado'];
-    if (/raiz sem diretório `mobile\/`/.test(caso)) {
+  test(`AC-1.${row.ex}: loadPackages mobile entry — ${row.case} → ${row['expected']}`, () => {
+    const caseCell = row.case;
+    const want = row['expected'];
+    if (/root without a `mobile\/` directory/.test(caseCell)) {
       const reg = loadPackages(appsRoot('mobile-ac1q-'));
       assert.deepEqual(mobileEntry(reg.entries), mobileEntry(), 'the declared entry is the same with or without mobile/ on disk');
       assert.deepEqual(reg.problems, []);
       return;
     }
-    if (/`packages\/mobile\/package\.json`/.test(caso)) {
+    if (/`packages\/mobile\/package\.json`/.test(caseCell)) {
       const root = appsRoot('mobile-ac1r-');
       put(root, 'packages/mobile/package.json', PKG('@acme/mobile'));
       const entries = loadPackages(root).entries;
@@ -86,14 +86,14 @@ for (const row of specRows('mobile-expo-fundacao', 'AC-1')) {
       assert.equal(new Set(ids).size, ids.length, `distinct ids: ${JSON.stringify(ids)}`);
       return;
     }
-    if (/ilegível/.test(caso)) {
+    if (/unreadable/.test(caseCell)) {
       const root = appsRoot('mobile-ac1s-');
       put(root, 'mobile/package.json', '{');
       const reg = loadPackages(root);
       assert.ok(reg.problems.includes(spans(want)[1]), `problems: ${JSON.stringify(reg.problems)}`);
       return;
     }
-    if (/ordem dos ids de app/.test(caso)) {
+    if (/order of the app ids/.test(caseCell)) {
       const apps = repoRegistry()
         .filter((e) => e.kind !== 'package')
         .map((e) => e.id);
@@ -101,23 +101,23 @@ for (const row of specRows('mobile-expo-fundacao', 'AC-1')) {
       return;
     }
     const entry = mobileEntry();
-    if (/ contra /.test(caso)) {
-      const [fieldName, ...paths] = spans(caso);
-      const verdicts = want.split(/\s*·\s*/).map((v) => v.trim() === 'casa');
+    if (/ against /.test(caseCell)) {
+      const [fieldName, ...paths] = spans(caseCell);
+      const verdicts = want.split(/\s*·\s*/).map((v) => v.trim() === 'match');
       assert.equal(paths.length, verdicts.length, 'one verdict per path');
       paths.forEach((p, i) => assert.equal(matches(entry[fieldName], p), verdicts[i], `${fieldName} vs ${p}`));
       return;
     }
-    if (/^`riskAxes`/.test(caso)) {
-      const [, ...paths] = spans(caso);
+    if (/^`riskAxes`/.test(caseCell)) {
+      const [, ...paths] = spans(caseCell);
       assert.ok(paths.length > 0, 'the row lists paths');
-      const wantAxes = /^todos/.test(want.trim()) ? spans(want) : [];
+      const wantAxes = /^all/.test(want.trim()) ? spans(want) : [];
       for (const p of paths) {
         assert.deepEqual(riskAxes([`mobile/${p}`], () => '', repoRegistry()), wantAxes, `riskAxes(mobile/${p})`);
       }
       return;
     }
-    if (/^`contentAxes`$/.test(caso.trim())) {
+    if (/^`contentAxes`$/.test(caseCell.trim())) {
       const pairs = entry.contentAxes;
       assert.ok(Array.isArray(pairs), 'contentAxes is a list');
       const axis = spans(want.split(';')[1] ?? '')[0];
@@ -125,8 +125,8 @@ for (const row of specRows('mobile-expo-fundacao', 'AC-1')) {
         assert.equal(ax, axis, 'every axis is native');
         assert.ok(re instanceof RegExp, 'pair regex');
       }
-      const tail = want.slice(want.indexOf('módulos'));
-      const [modsPart, callsPart] = tail.split(/ e chamadas /);
+      const tail = want.slice(want.indexOf('modules'));
+      const [modsPart, callsPart] = tail.split(/ and calls /);
       const mods = spans(modsPart);
       const calls = spans(callsPart);
       assert.equal(pairs.length, mods.length + calls.length, 'one pair per trigger');
@@ -139,7 +139,7 @@ for (const row of specRows('mobile-expo-fundacao', 'AC-1')) {
       for (const c of calls) assert.ok(hits(`await ${c}x);`).length >= 1, `${c} matched`);
       return;
     }
-    const fields = spans(caso);
+    const fields = spans(caseCell);
     const values = spans(want).map(parse);
     assert.equal(fields.length, values.length, 'one expected value per field');
     fields.forEach((f, i) => assert.deepEqual(field(entry, f), values[i], `mobile.${f}`));
@@ -149,17 +149,17 @@ for (const row of specRows('mobile-expo-fundacao', 'AC-1')) {
 // ------------------------------------------------------------------- AC-2
 
 for (const row of specRows('mobile-expo-fundacao', 'AC-2')) {
-  test(`AC-2.${row.ex}: packageDirOf(${row.path}) is ${row['esperado']}`, () => {
-    assert.deepEqual(packageDirOf(code(row.path)), value(row['esperado']));
+  test(`AC-2.${row.ex}: packageDirOf(${row.path}) is ${row['expected']}`, () => {
+    assert.deepEqual(packageDirOf(code(row.path)), value(row['expected']));
   });
 }
 
 // ------------------------------------------------------------------- AC-3
 
 for (const row of specRows('mobile-expo-fundacao', 'AC-3')) {
-  test(`AC-3.${row.ex}: classifyPath(${row.path}) is ${row['esperado']}`, () => {
+  test(`AC-3.${row.ex}: classifyPath(${row.path}) is ${row['expected']}`, () => {
     const root = tempRoot('mobile-ac3-');
-    assert.equal(classifyPath(root, code(row.path)), value(row['esperado']));
+    assert.equal(classifyPath(root, code(row.path)), value(row['expected']));
   });
 }
 

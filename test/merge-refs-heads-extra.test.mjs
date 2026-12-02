@@ -13,7 +13,7 @@ after(() => {
   for (const d of temps) rmSync(d, { recursive: true, force: true });
 });
 
-function approve(root, sha, decision = 'MERGE COM CONDIÇÕES') {
+function approve(root, sha, decision = 'MERGE WITH CONDITIONS') {
   write(
     root,
     '.claude/state/approvals/fix__b.json',
@@ -34,7 +34,7 @@ test('AC-4: a top-level refs/fix/b shadowing the approved branch makes the guard
   const g = hook(root, 'guard-stage.mjs', { tool_name: 'Bash', tool_input: { command: 'git merge --no-ff fix/b' } });
   assert.equal(g.decision, 'deny');
   assert.match(g.reason, /merge-approved\.mjs fix\/b/);
-  assert.doesNotMatch(g.reason, /moved|mudou/i);
+  assert.doesNotMatch(g.reason, /moved/i);
 });
 
 test('AC-1: a tag fix/b on a development-side commit does not change the files the checks are planned from', async () => {
