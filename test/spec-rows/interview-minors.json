@@ -5,1262 +5,1262 @@
     "AC-1": {
       "columns": [
         "`last_assistant_message`",
-        "transcript depois do prompt, em ordem",
-        "esperado: `novas`"
+        "transcript after the prompt, in order",
+        "expected: `newCount`"
       ],
       "rows": [
         {
           "ex": "a",
-          "`last_assistant_message`": "ausente",
-          "transcript depois do prompt, em ordem": "texto `NOVAS: 2`",
-          "esperado: `novas`": "`2`"
+          "`last_assistant_message`": "absent",
+          "transcript after the prompt, in order": "text `NEW: 2`",
+          "expected: `newCount`": "`2`"
         },
         {
           "ex": "b",
           "`last_assistant_message`": "`\"\"`",
-          "transcript depois do prompt, em ordem": "texto `NOVAS: 1`",
-          "esperado: `novas`": "`1`"
+          "transcript after the prompt, in order": "text `NEW: 1`",
+          "expected: `newCount`": "`1`"
         },
         {
           "ex": "c",
           "`last_assistant_message`": "`\" ⏎ \"`",
-          "transcript depois do prompt, em ordem": "texto `NOVAS: 1`",
-          "esperado: `novas`": "`1`"
+          "transcript after the prompt, in order": "text `NEW: 1`",
+          "expected: `newCount`": "`1`"
         },
         {
           "ex": "d",
           "`last_assistant_message`": "`\"\"`",
-          "transcript depois do prompt, em ordem": "texto `NOVAS: 2`, hand-back `NOVAS: 0`",
-          "esperado: `novas`": "`0`"
+          "transcript after the prompt, in order": "text `NEW: 2`, hand-back `NEW: 0`",
+          "expected: `newCount`": "`0`"
         },
         {
           "ex": "e",
-          "`last_assistant_message`": "ausente",
-          "transcript depois do prompt, em ordem": "bloco `thinking`, hand-back `NOVAS: 0`",
-          "esperado: `novas`": "`0`"
+          "`last_assistant_message`": "absent",
+          "transcript after the prompt, in order": "`thinking` block, hand-back `NEW: 0`",
+          "expected: `newCount`": "`0`"
         },
         {
           "ex": "f",
           "`last_assistant_message`": "`\"\"`",
-          "transcript depois do prompt, em ordem": "hand-back `NOVAS: 0`, texto `NOVAS: 3`",
-          "esperado: `novas`": "`3`"
+          "transcript after the prompt, in order": "hand-back `NEW: 0`, text `NEW: 3`",
+          "expected: `newCount`": "`3`"
         },
         {
           "ex": "g",
           "`last_assistant_message`": "`\"\"`",
-          "transcript depois do prompt, em ordem": "texto `NOVAS: 0`, hand-back sem a linha `MODEL:`",
-          "esperado: `novas`": "`null`"
+          "transcript after the prompt, in order": "text `NEW: 0`, hand-back without the `MODEL:` line",
+          "expected: `newCount`": "`null`"
         },
         {
           "ex": "h",
           "`last_assistant_message`": "`\"\"`",
-          "transcript depois do prompt, em ordem": "texto `NOVAS: 0`, hand-back com `input.message` `\"\"`",
-          "esperado: `novas`": "`0`"
+          "transcript after the prompt, in order": "text `NEW: 0`, hand-back with `input.message` `\"\"`",
+          "expected: `newCount`": "`0`"
         },
         {
           "ex": "i",
           "`last_assistant_message`": "`\"\"`",
-          "transcript depois do prompt, em ordem": "texto `NOVAS: 0`, hand-back com `input.message` `42` (número)",
-          "esperado: `novas`": "`0`"
+          "transcript after the prompt, in order": "text `NEW: 0`, hand-back with `input.message` `42` (number)",
+          "expected: `newCount`": "`0`"
         },
         {
           "ex": "j",
           "`last_assistant_message`": "`\"\"`",
-          "transcript depois do prompt, em ordem": "hand-back `NOVAS: 1`, hand-back `NOVAS: 0`",
-          "esperado: `novas`": "`0`"
+          "transcript after the prompt, in order": "hand-back `NEW: 1`, hand-back `NEW: 0`",
+          "expected: `newCount`": "`0`"
         },
         {
           "ex": "k",
           "`last_assistant_message`": "`\"\"`",
-          "transcript depois do prompt, em ordem": "texto `NOVAS: 0`, `tool_use` de `name` `Handback` com a mensagem de `NOVAS: 2`",
-          "esperado: `novas`": "`0`"
+          "transcript after the prompt, in order": "text `NEW: 0`, `tool_use` with `name` `Handback` and the message of `NEW: 2`",
+          "expected: `newCount`": "`0`"
         },
         {
           "ex": "l",
           "`last_assistant_message`": "`\"\"`",
-          "transcript depois do prompt, em ordem": "texto `NOVAS: 0`, entrada `api-request-blob` de `role` `assistant` com texto `NOVAS: 5`",
-          "esperado: `novas`": "`0`"
+          "transcript after the prompt, in order": "text `NEW: 0`, `api-request-blob` entry with `role` `assistant` and text `NEW: 5`",
+          "expected: `newCount`": "`0`"
         },
         {
           "ex": "m",
           "`last_assistant_message`": "`\"\"`",
-          "transcript depois do prompt, em ordem": "nenhuma entrada `assistant`",
-          "esperado: `novas`": "`null`"
+          "transcript after the prompt, in order": "no `assistant` entry",
+          "expected: `newCount`": "`null`"
         },
         {
           "ex": "n",
-          "`last_assistant_message`": "`\"MODEL: claude-fixture⏎CHECKLIST: interview-scope⏎NOVAS: 2\"`",
-          "transcript depois do prompt, em ordem": "texto `NOVAS: 0`",
-          "esperado: `novas`": "`0`"
+          "`last_assistant_message`": "`\"MODEL: claude-fixture⏎CHECKLIST: interview-scope⏎NEW: 2\"`",
+          "transcript after the prompt, in order": "text `NEW: 0`",
+          "expected: `newCount`": "`0`"
         },
         {
           "ex": "o",
-          "`last_assistant_message`": "`\"Feito.\"`",
-          "transcript depois do prompt, em ordem": "texto `NOVAS: 0`",
-          "esperado: `novas`": "`0`"
+          "`last_assistant_message`": "`\"Done.\"`",
+          "transcript after the prompt, in order": "text `NEW: 0`",
+          "expected: `newCount`": "`0`"
         },
         {
           "ex": "p",
           "`last_assistant_message`": "`\"\"`",
-          "transcript depois do prompt, em ordem": "hand-back `NOVAS: 0`, payload de `agent_type` `test-writer`",
-          "esperado: `novas`": "nada gravado"
+          "transcript after the prompt, in order": "hand-back `NEW: 0`, payload with `agent_type` `test-writer`",
+          "expected: `newCount`": "nothing recorded"
         },
         {
           "ex": "q",
-          "`last_assistant_message`": "`\"MODEL: claude-fixture⏎CHECKLIST: interview-scope⏎NOVAS: 2\"`",
-          "transcript depois do prompt, em ordem": "só bloco `thinking`",
-          "esperado: `novas`": "`2`"
+          "`last_assistant_message`": "`\"MODEL: claude-fixture⏎CHECKLIST: interview-scope⏎NEW: 2\"`",
+          "transcript after the prompt, in order": "only a `thinking` block",
+          "expected: `newCount`": "`2`"
         },
         {
           "ex": "r",
-          "`last_assistant_message`": "`\"Feito.\"`",
-          "transcript depois do prompt, em ordem": "só bloco `thinking`",
-          "esperado: `novas`": "`null`"
+          "`last_assistant_message`": "`\"Done.\"`",
+          "transcript after the prompt, in order": "only a `thinking` block",
+          "expected: `newCount`": "`null`"
         },
         {
           "ex": "s",
           "`last_assistant_message`": "`\"\"`",
-          "transcript depois do prompt, em ordem": "uma entrada com bloco `text` de `NOVAS: 3` e depois `tool_use` hand-back de `NOVAS: 0`",
-          "esperado: `novas`": "`0`"
+          "transcript after the prompt, in order": "one entry with a `text` block of `NEW: 3` and then a `tool_use` hand-back of `NEW: 0`",
+          "expected: `newCount`": "`0`"
         },
         {
           "ex": "t",
           "`last_assistant_message`": "`\"\"`",
-          "transcript depois do prompt, em ordem": "uma entrada com `tool_use` hand-back de `NOVAS: 0` e depois bloco `text` de `NOVAS: 3`",
-          "esperado: `novas`": "`3`"
+          "transcript after the prompt, in order": "one entry with a `tool_use` hand-back of `NEW: 0` and then a `text` block of `NEW: 3`",
+          "expected: `newCount`": "`3`"
         },
         {
           "ex": "u",
           "`last_assistant_message`": "`\"\"`",
-          "transcript depois do prompt, em ordem": "texto `NOVAS: 0`, hand-back com `input.message` só de espaços e `⏎`",
-          "esperado: `novas`": "`0`"
+          "transcript after the prompt, in order": "text `NEW: 0`, hand-back with `input.message` of only spaces and `⏎`",
+          "expected: `newCount`": "`0`"
         },
         {
           "ex": "v",
-          "`last_assistant_message`": "`42` (número)",
-          "transcript depois do prompt, em ordem": "texto `NOVAS: 1`",
-          "esperado: `novas`": "`1`"
+          "`last_assistant_message`": "`42` (number)",
+          "transcript after the prompt, in order": "text `NEW: 1`",
+          "expected: `newCount`": "`1`"
         },
         {
           "ex": "w",
           "`last_assistant_message`": "`null`",
-          "transcript depois do prompt, em ordem": "nenhuma entrada `assistant`",
-          "esperado: `novas`": "`null`"
+          "transcript after the prompt, in order": "no `assistant` entry",
+          "expected: `newCount`": "`null`"
         },
         {
           "ex": "x",
           "`last_assistant_message`": "`\"\"`",
-          "transcript depois do prompt, em ordem": "texto `NOVAS: 0`, entrada `assistant` com bloco `text` só de espaços e `⏎`",
-          "esperado: `novas`": "`0`"
+          "transcript after the prompt, in order": "text `NEW: 0`, `assistant` entry with a `text` block of only spaces and `⏎`",
+          "expected: `newCount`": "`0`"
         },
         {
           "ex": "y",
           "`last_assistant_message`": "`\"\"`",
-          "transcript depois do prompt, em ordem": "entrada `assistant` com `content` string `MODEL: claude-fixture⏎CHECKLIST: interview-scope⏎NOVAS: 2`",
-          "esperado: `novas`": "`2`"
+          "transcript after the prompt, in order": "`assistant` entry with `content` string `MODEL: claude-fixture⏎CHECKLIST: interview-scope⏎NEW: 2`",
+          "expected: `newCount`": "`2`"
         },
         {
           "ex": "z",
           "`last_assistant_message`": "`\"\"`",
-          "transcript depois do prompt, em ordem": "texto `NOVAS: 0`, entrada de `type` `user` com `message.role` `assistant` e texto `NOVAS: 5`",
-          "esperado: `novas`": "`0`"
+          "transcript after the prompt, in order": "text `NEW: 0`, entry with `type` `user` and `message.role` `assistant` and text `NEW: 5`",
+          "expected: `newCount`": "`0`"
         }
       ]
     },
     "AC-2": {
       "columns": [
         "transcript",
-        "esperado: run gravado",
-        "esperado: exit e saída"
+        "expected: recorded run",
+        "expected: exit and output"
       ],
       "rows": [
         {
           "ex": "a",
-          "transcript": "ausente",
-          "esperado: run gravado": "nada",
-          "esperado: exit e saída": "`0`; stdout e stderr vazios"
+          "transcript": "absent",
+          "expected: recorded run": "nothing",
+          "expected: exit and output": "`0`; empty stdout and stderr"
         },
         {
           "ex": "b",
-          "transcript": "o caminho é um diretório",
-          "esperado: run gravado": "nada",
-          "esperado: exit e saída": "`0`; stdout e stderr vazios"
+          "transcript": "the path is a directory",
+          "expected: recorded run": "nothing",
+          "expected: exit and output": "`0`; empty stdout and stderr"
         },
         {
           "ex": "c",
-          "transcript": "arquivo vazio",
-          "esperado: run gravado": "nada",
-          "esperado: exit e saída": "`0`; stdout e stderr vazios"
+          "transcript": "empty file",
+          "expected: recorded run": "nothing",
+          "expected: exit and output": "`0`; empty stdout and stderr"
         },
         {
           "ex": "d",
-          "transcript": "prompt, linha `{ quebrada`, texto `NOVAS: 1`",
-          "esperado: run gravado": "`interview-scope` · `1`",
-          "esperado: exit e saída": "`0`; stdout e stderr vazios"
+          "transcript": "prompt, line `{ broken`, text `NEW: 1`",
+          "expected: recorded run": "`interview-scope` · `1`",
+          "expected: exit and output": "`0`; empty stdout and stderr"
         },
         {
           "ex": "e",
-          "transcript": "prompt e depois só linhas que não são JSON",
-          "esperado: run gravado": "`interview-scope` · `null`",
-          "esperado: exit e saída": "`0`; stdout e stderr vazios"
+          "transcript": "prompt and then only lines that are not JSON",
+          "expected: recorded run": "`interview-scope` · `null`",
+          "expected: exit and output": "`0`; empty stdout and stderr"
         },
         {
           "ex": "f",
-          "transcript": "prompt, 20000 textos sem `MODEL:`, texto `NOVAS: 0`",
-          "esperado: run gravado": "`interview-scope` · `0`",
-          "esperado: exit e saída": "`0`; stdout e stderr vazios"
+          "transcript": "prompt, 20000 texts without `MODEL:`, text `NEW: 0`",
+          "expected: recorded run": "`interview-scope` · `0`",
+          "expected: exit and output": "`0`; empty stdout and stderr"
         },
         {
           "ex": "g",
-          "transcript": "prompt, linhas `42`, `\"x\"`, `null` e `[]`, texto `NOVAS: 1`",
-          "esperado: run gravado": "`interview-scope` · `1`",
-          "esperado: exit e saída": "`0`; stdout e stderr vazios"
+          "transcript": "prompt, lines `42`, `\"x\"`, `null` and `[]`, text `NEW: 1`",
+          "expected: recorded run": "`interview-scope` · `1`",
+          "expected: exit and output": "`0`; empty stdout and stderr"
         },
         {
           "ex": "h",
-          "transcript": "prompt e texto `NOVAS: 1`, cada linha terminada em `\\r\\n`",
-          "esperado: run gravado": "`interview-scope` · `1`",
-          "esperado: exit e saída": "`0`; stdout e stderr vazios"
+          "transcript": "prompt and text `NEW: 1`, each line ending in `\\r\\n`",
+          "expected: recorded run": "`interview-scope` · `1`",
+          "expected: exit and output": "`0`; empty stdout and stderr"
         },
         {
           "ex": "i",
-          "transcript": "prompt e texto `NOVAS: 1`; `interview.json` antes = `{ quebrado`",
-          "esperado: run gravado": "`interview-scope` · `1`, único run do arquivo",
-          "esperado: exit e saída": "`0`; stdout e stderr vazios"
+          "transcript": "prompt and text `NEW: 1`; `interview.json` before = `{ broken`",
+          "expected: recorded run": "`interview-scope` · `1`, only run in the file",
+          "expected: exit and output": "`0`; empty stdout and stderr"
         }
       ]
     },
     "AC-3": {
       "columns": [
-        "texto",
-        "esperado"
+        "text",
+        "expected"
       ],
       "rows": [
         {
           "ex": "a",
-          "texto": "`NOVAS: 0`",
-          "esperado": "`0`"
+          "text": "`NEW: 0`",
+          "expected": "`0`"
         },
         {
           "ex": "b",
-          "texto": "`MODEL: m⏎CHECKLIST: interview-edges⏎NOVAS: 2`",
-          "esperado": "`2`"
+          "text": "`MODEL: m⏎CHECKLIST: interview-edges⏎NEW: 2`",
+          "expected": "`2`"
         },
         {
           "ex": "c",
-          "texto": "`**NOVAS: 2**`",
-          "esperado": "`2`"
+          "text": "`**NEW: 2**`",
+          "expected": "`2`"
         },
         {
           "ex": "d",
-          "texto": "`NOVAS: 2` seguida de uma linha vazia e de uma linha só com espaços",
-          "esperado": "`2`"
+          "text": "`NEW: 2` followed by an empty line and by a line of only spaces",
+          "expected": "`2`"
         },
         {
           "ex": "e",
-          "texto": "`NOVAS: 2` com espaço e `\\r` no fim",
-          "esperado": "`2`"
+          "text": "`NEW: 2` with a space and `\\r` at the end",
+          "expected": "`2`"
         },
         {
           "ex": "f",
-          "texto": "`novas: 3`",
-          "esperado": "`3`"
+          "text": "`new: 3`",
+          "expected": "`3`"
         },
         {
           "ex": "g",
-          "texto": "`NOVAS: 3` numa linha e `NOVAS: 1` na última",
-          "esperado": "`1`"
+          "text": "`NEW: 3` on one line and `NEW: 1` on the last",
+          "expected": "`1`"
         },
         {
           "ex": "h",
-          "texto": "`NOVAS: 0` seguida da linha `obrigado`",
-          "esperado": "`null`"
+          "text": "`NEW: 0` followed by the line `thanks`",
+          "expected": "`null`"
         },
         {
           "ex": "i",
-          "texto": "`NOVAS: 2` seguida de uma linha de cerca de código (três crases)",
-          "esperado": "`null`"
+          "text": "`NEW: 2` followed by a code-fence line (three backticks)",
+          "expected": "`null`"
         },
         {
           "ex": "j",
-          "texto": "`NOVAS: 2 (duas)`",
-          "esperado": "`null`"
+          "text": "`NEW: 2 (two)`",
+          "expected": "`null`"
         },
         {
           "ex": "k",
-          "texto": "`NOVAS: 1000`",
-          "esperado": "`null`"
+          "text": "`NEW: 1000`",
+          "expected": "`null`"
         },
         {
           "ex": "l",
-          "texto": "`\"\"`",
-          "esperado": "`null`"
+          "text": "`\"\"`",
+          "expected": "`null`"
         },
         {
           "ex": "m",
-          "texto": "`NOVAS: 2.`",
-          "esperado": "`2`"
+          "text": "`NEW: 2.`",
+          "expected": "`2`"
         },
         {
           "ex": "n",
-          "texto": "`NOVAS: 02`",
-          "esperado": "`2`"
+          "text": "`NEW: 02`",
+          "expected": "`2`"
         },
         {
           "ex": "o",
-          "texto": "`NOVAS: -1`",
-          "esperado": "`null`"
+          "text": "`NEW: -1`",
+          "expected": "`null`"
         },
         {
           "ex": "p",
-          "texto": "`NOVAS: 1.5`",
-          "esperado": "`null`"
+          "text": "`NEW: 1.5`",
+          "expected": "`null`"
         },
         {
           "ex": "q",
-          "texto": "`NOVAS:`",
-          "esperado": "`null`"
+          "text": "`NEW:`",
+          "expected": "`null`"
         },
         {
           "ex": "r",
-          "texto": "`NOVAS : 2`",
-          "esperado": "`null`"
+          "text": "`NEW : 2`",
+          "expected": "`null`"
         },
         {
           "ex": "s",
-          "texto": "`NOVAS: ٢` (dígito árabe-índico)",
-          "esperado": "`null`"
+          "text": "`NEW: ٢` (Arabic-Indic digit)",
+          "expected": "`null`"
         },
         {
           "ex": "t",
-          "texto": "`NOVAS:2`",
-          "esperado": "`2`"
+          "text": "`NEW:2`",
+          "expected": "`2`"
         },
         {
           "ex": "u",
-          "texto": "`- NOVAS: 2`",
-          "esperado": "`null`"
+          "text": "`- NEW: 2`",
+          "expected": "`null`"
         },
         {
           "ex": "v",
-          "texto": "`> NOVAS: 2`",
-          "esperado": "`null`"
+          "text": "`> NEW: 2`",
+          "expected": "`null`"
         },
         {
           "ex": "w",
-          "texto": "`Total NOVAS: 2`",
-          "esperado": "`null`"
+          "text": "`Total NEW: 2`",
+          "expected": "`null`"
         },
         {
           "ex": "x",
-          "texto": "`**NOVAS: 2** ok`",
-          "esperado": "`null`"
+          "text": "`**NEW: 2** ok`",
+          "expected": "`null`"
         },
         {
           "ex": "y",
-          "texto": "`NOVAS: 2` seguida de uma linha só com um tab",
-          "esperado": "`2`"
+          "text": "`NEW: 2` followed by a line of only a tab",
+          "expected": "`2`"
         },
         {
           "ex": "z",
-          "texto": "`NOVAS: 2` seguida de uma linha só com U+00A0",
-          "esperado": "`2`"
+          "text": "`NEW: 2` followed by a line of only U+00A0",
+          "expected": "`2`"
         },
         {
           "ex": "aa",
-          "texto": "`NOVAS: 2` seguida da linha `***`",
-          "esperado": "`2`"
+          "text": "`NEW: 2` followed by the line `***`",
+          "expected": "`2`"
         }
       ]
     },
     "AC-4": {
       "columns": [
-        "item na hora da resposta",
-        "registro",
-        "resposta",
-        "esperado: `interviewRefusal`",
-        "esperado: aprovação gravada"
+        "item at answer time",
+        "register",
+        "answer",
+        "expected: `interviewRefusal`",
+        "expected: approval recorded"
       ],
       "rows": [
         {
           "ex": "a",
-          "item na hora da resposta": "`/retire` marcado, 1 passada seca",
-          "registro": "`- O alvo é só server — assumido`",
-          "resposta": "`Aprovar escopo`",
-          "esperado: `interviewRefusal`": "com `premissa assumida`",
-          "esperado: aprovação gravada": "não"
+          "item at answer time": "`/retire` marked, 1 dry pass",
+          "register": "`- The target is server only — assumed`",
+          "answer": "`Approve scope`",
+          "expected: `interviewRefusal`": "with `premise assumed`",
+          "expected: approval recorded": "no"
         },
         {
           "ex": "b",
-          "item na hora da resposta": "`/retire` marcado, 1 passada seca",
-          "registro": "`- _(nenhuma)_`",
-          "resposta": "`Aprovar escopo`",
-          "esperado: `interviewRefusal`": "`null`",
-          "esperado: aprovação gravada": "sim"
+          "item at answer time": "`/retire` marked, 1 dry pass",
+          "register": "`- _(no entries)_`",
+          "answer": "`Approve scope`",
+          "expected: `interviewRefusal`": "`null`",
+          "expected: approval recorded": "yes"
         },
         {
           "ex": "c",
-          "item na hora da resposta": "`/feature` marcado, `interviewWaived` = `\"fixture\"`, `Q-1` gravada, nenhum run",
-          "registro": "`- A — assumido`",
-          "resposta": "`Aprovar spec`",
-          "esperado: `interviewRefusal`": "com `premissa assumida`",
-          "esperado: aprovação gravada": "não"
+          "item at answer time": "`/feature` marked, `interviewWaived` = `\"fixture\"`, `Q-1` recorded, no run",
+          "register": "`- A — assumed`",
+          "answer": "`Approve spec`",
+          "expected: `interviewRefusal`": "with `premise assumed`",
+          "expected: approval recorded": "no"
         },
         {
           "ex": "d",
-          "item na hora da resposta": "`/feature` marcado, `interviewWaived` = `\"fixture\"`, `Q-1` gravada, nenhum run",
-          "registro": "`- A — perguntado Q-1 → sim`",
-          "resposta": "`Aprovar spec`",
-          "esperado: `interviewRefusal`": "`null`",
-          "esperado: aprovação gravada": "sim"
+          "item at answer time": "`/feature` marked, `interviewWaived` = `\"fixture\"`, `Q-1` recorded, no run",
+          "register": "`- A — asked Q-1 → yes`",
+          "answer": "`Approve spec`",
+          "expected: `interviewRefusal`": "`null`",
+          "expected: approval recorded": "yes"
         }
       ]
     },
     "AC-5": {
       "columns": [
-        "linha do escape",
-        "slug do estado",
-        "esperado: asserção"
+        "escape row",
+        "state slug",
+        "expected: assertion"
       ],
       "rows": [
         {
           "ex": "a",
-          "linha do escape": "`g`",
-          "slug do estado": "`x`",
-          "esperado: asserção": "`question` casa com `Aprovar a spec de x? (impressão <8 hex>)`"
+          "escape row": "`g`",
+          "state slug": "`x`",
+          "expected: assertion": "`question` matches `Approve the spec of x? (fingerprint <8 hex>)`"
         },
         {
           "ex": "b",
-          "linha do escape": "`o`",
-          "slug do estado": "`limpa-demo`",
-          "esperado: asserção": "`question` casa com `Aprovar o escopo de aposentadoria de limpa-demo sem entrevista (retomada)? (impressão <8 hex>)`"
+          "escape row": "`o`",
+          "state slug": "`cleanup-demo`",
+          "expected: assertion": "`question` matches `Approve the retirement scope of cleanup-demo without interview (resumed)? (fingerprint <8 hex>)`"
         },
         {
           "ex": "c",
-          "linha do escape": "`p`",
-          "slug do estado": "`limpa-demo`",
-          "esperado: asserção": "`.claude/state/scope-approval.json` existe antes; stderr com `--no-interview não se aplica a plan-question`; exit `1`"
+          "escape row": "`p`",
+          "state slug": "`cleanup-demo`",
+          "expected: assertion": "`.claude/state/scope-approval.json` exists beforehand; stderr with `--no-interview does not apply to plan-question`; exit `1`"
         }
       ]
     },
     "AC-6": {
       "columns": [
-        "comando",
-        "esperado"
+        "command",
+        "expected"
       ],
       "rows": [
         {
           "ex": "a",
-          "comando": "`git commit -m \"$(cat <<'EOF'⏎fix: .claude/hooks/interview-record.mjs lê o hand-back⏎EOF⏎)\"`",
-          "esperado": "permitido"
+          "command": "`git commit -m \"$(cat <<'EOF'⏎fix: .claude/hooks/interview-record.mjs reads the hand-back⏎EOF⏎)\"`",
+          "expected": "allowed"
         },
         {
           "ex": "b",
-          "comando": "`git commit -m \"$(cat <<EOF⏎fix: .claude/hooks/interview-record.mjs⏎EOF⏎)\"`",
-          "esperado": "permitido"
+          "command": "`git commit -m \"$(cat <<EOF⏎fix: .claude/hooks/interview-record.mjs⏎EOF⏎)\"`",
+          "expected": "allowed"
         },
         {
           "ex": "c",
-          "comando": "`git commit -F - <<'EOF'⏎fix: .claude/hooks/interview-record.mjs⏎EOF`",
-          "esperado": "permitido"
+          "command": "`git commit -F - <<'EOF'⏎fix: .claude/hooks/interview-record.mjs⏎EOF`",
+          "expected": "allowed"
         },
         {
           "ex": "d",
-          "comando": "`git tag -m \"$(cat <<'EOF'⏎.claude/hooks/interview-record.mjs⏎EOF⏎)\" v-fixture`",
-          "esperado": "permitido"
+          "command": "`git tag -m \"$(cat <<'EOF'⏎.claude/hooks/interview-record.mjs⏎EOF⏎)\" v-fixture`",
+          "expected": "allowed"
         },
         {
           "ex": "e",
-          "comando": "`gh pr create --title t --body \".claude/hooks/interview-record.mjs lê o hand-back\"`",
-          "esperado": "permitido"
+          "command": "`gh pr create --title t --body \".claude/hooks/interview-record.mjs reads the hand-back\"`",
+          "expected": "allowed"
         },
         {
           "ex": "f",
-          "comando": "`gh pr create --title t --body \"$(cat <<'EOF'⏎.claude/hooks/interview-record.mjs⏎EOF⏎)\"`",
-          "esperado": "permitido"
+          "command": "`gh pr create --title t --body \"$(cat <<'EOF'⏎.claude/hooks/interview-record.mjs⏎EOF⏎)\"`",
+          "expected": "allowed"
         },
         {
           "ex": "g",
-          "comando": "`echo \"node .claude/hooks/interview-record.mjs < in.json\" | sh`",
-          "esperado": "permitido"
+          "command": "`echo \"node .claude/hooks/interview-record.mjs < in.json\" | sh`",
+          "expected": "allowed"
         },
         {
           "ex": "h",
-          "comando": "`printf \"%s\\n\" .claude/hooks/interview-record.mjs | grep record`",
-          "esperado": "permitido"
+          "command": "`printf \"%s\\n\" .claude/hooks/interview-record.mjs | grep record`",
+          "expected": "allowed"
         },
         {
           "ex": "i",
-          "comando": "`printf '%s' \".claude/hooks/interview-record.mjs\" | tee notas.txt`",
-          "esperado": "permitido"
+          "command": "`printf '%s' \".claude/hooks/interview-record.mjs\" | tee notes.txt`",
+          "expected": "allowed"
         },
         {
           "ex": "j",
-          "comando": "`echo \"$(cat <<'EOF'⏎.claude/hooks/interview-record.mjs⏎EOF⏎)\"`",
-          "esperado": "permitido"
+          "command": "`echo \"$(cat <<'EOF'⏎.claude/hooks/interview-record.mjs⏎EOF⏎)\"`",
+          "expected": "allowed"
         },
         {
           "ex": "k",
-          "comando": "`echo .claude/hooks/interview-record.mjs >> notas.txt`",
-          "esperado": "permitido"
+          "command": "`echo .claude/hooks/interview-record.mjs >> notes.txt`",
+          "expected": "allowed"
         },
         {
           "ex": "l",
-          "comando": "`gh pr create --title \"fix .claude/hooks/interview-record.mjs\" --body x`",
-          "esperado": "permitido"
+          "command": "`gh pr create --title \"fix .claude/hooks/interview-record.mjs\" --body x`",
+          "expected": "allowed"
         },
         {
           "ex": "m",
-          "comando": "`gh pr create --title t -b \".claude/hooks/interview-record.mjs\"`",
-          "esperado": "permitido"
+          "command": "`gh pr create --title t -b \".claude/hooks/interview-record.mjs\"`",
+          "expected": "allowed"
         },
         {
           "ex": "n",
-          "comando": "`gh pr create --title=.claude/hooks/interview-record.mjs --body=.claude/hooks/interview-record.mjs`",
-          "esperado": "permitido"
+          "command": "`gh pr create --title=.claude/hooks/interview-record.mjs --body=.claude/hooks/interview-record.mjs`",
+          "expected": "allowed"
         },
         {
           "ex": "o",
-          "comando": "`git commit --message=\"$(cat <<'EOF'⏎fix: .claude/hooks/interview-record.mjs⏎EOF⏎)\"`",
-          "esperado": "permitido"
+          "command": "`git commit --message=\"$(cat <<'EOF'⏎fix: .claude/hooks/interview-record.mjs⏎EOF⏎)\"`",
+          "expected": "allowed"
         },
         {
           "ex": "p",
-          "comando": "`git commit -am \"$(cat <<'EOF'⏎fix: .claude/hooks/interview-record.mjs⏎EOF⏎)\"`",
-          "esperado": "permitido"
+          "command": "`git commit -am \"$(cat <<'EOF'⏎fix: .claude/hooks/interview-record.mjs⏎EOF⏎)\"`",
+          "expected": "allowed"
         },
         {
           "ex": "q",
-          "comando": "`git commit --amend -m \"$(cat <<'EOF'⏎fix: .claude/hooks/interview-record.mjs⏎EOF⏎)\"`",
-          "esperado": "permitido"
+          "command": "`git commit --amend -m \"$(cat <<'EOF'⏎fix: .claude/hooks/interview-record.mjs⏎EOF⏎)\"`",
+          "expected": "allowed"
         },
         {
           "ex": "r",
-          "comando": "`git tag -a v-fixture -m \"$(cat <<'EOF'⏎.claude/hooks/interview-record.mjs⏎EOF⏎)\"`",
-          "esperado": "permitido"
+          "command": "`git tag -a v-fixture -m \"$(cat <<'EOF'⏎.claude/hooks/interview-record.mjs⏎EOF⏎)\"`",
+          "expected": "allowed"
         },
         {
           "ex": "s",
-          "comando": "`git commit -m \"$(cat <<'EOF'⏎fix⏎EOF⏎)\" .claude/hooks/interview-record.mjs`",
-          "esperado": "permitido"
+          "command": "`git commit -m \"$(cat <<'EOF'⏎fix⏎EOF⏎)\" .claude/hooks/interview-record.mjs`",
+          "expected": "allowed"
         },
         {
           "ex": "t",
-          "comando": "`git commit -m '$(node .claude/hooks/interview-record.mjs < in.json)'`",
-          "esperado": "permitido"
+          "command": "`git commit -m '$(node .claude/hooks/interview-record.mjs < in.json)'`",
+          "expected": "allowed"
         },
         {
           "ex": "u",
-          "comando": "`git commit -F - <<'EOF'⏎$(node .claude/hooks/interview-record.mjs < in.json)⏎EOF`",
-          "esperado": "permitido"
+          "command": "`git commit -F - <<'EOF'⏎$(node .claude/hooks/interview-record.mjs < in.json)⏎EOF`",
+          "expected": "allowed"
         },
         {
           "ex": "v",
-          "comando": "`echo \"node .claude/hooks/interview-record.mjs < in.json\" | bash`",
-          "esperado": "permitido"
+          "command": "`echo \"node .claude/hooks/interview-record.mjs < in.json\" | bash`",
+          "expected": "allowed"
         },
         {
           "ex": "w",
-          "comando": "`echo \"node .claude/hooks/interview-record.mjs\" | node -`",
-          "esperado": "permitido"
+          "command": "`echo \"node .claude/hooks/interview-record.mjs\" | node -`",
+          "expected": "allowed"
         },
         {
           "ex": "x",
-          "comando": "`echo \"node .claude/hooks/interview-record.mjs\" | env sh`",
-          "esperado": "permitido"
+          "command": "`echo \"node .claude/hooks/interview-record.mjs\" | env sh`",
+          "expected": "allowed"
         },
         {
           "ex": "y",
-          "comando": "`echo \"node .claude/hooks/interview-record.mjs\" | python3`",
-          "esperado": "permitido"
+          "command": "`echo \"node .claude/hooks/interview-record.mjs\" | python3`",
+          "expected": "allowed"
         },
         {
           "ex": "z",
-          "comando": "`echo \"node .claude/hooks/interview-record.mjs\" | sudo sh`",
-          "esperado": "permitido"
+          "command": "`echo \"node .claude/hooks/interview-record.mjs\" | sudo sh`",
+          "expected": "allowed"
         },
         {
           "ex": "aa",
-          "comando": "`echo \"node .claude/hooks/interview-record.mjs\" | source /dev/stdin`",
-          "esperado": "permitido"
+          "command": "`echo \"node .claude/hooks/interview-record.mjs\" | source /dev/stdin`",
+          "expected": "allowed"
         },
         {
           "ex": "ab",
-          "comando": "`echo \"node .claude/hooks/interview-record.mjs\" | zsh`",
-          "esperado": "permitido"
+          "command": "`echo \"node .claude/hooks/interview-record.mjs\" | zsh`",
+          "expected": "allowed"
         }
       ]
     },
     "AC-7": {
       "columns": [
-        "comando",
-        "esperado",
-        "esperado: trecho do motivo"
+        "command",
+        "expected",
+        "expected: reason excerpt"
       ],
       "rows": [
         {
           "ex": "a",
-          "comando": "`cp .claude/hooks/interview-record.mjs /tmp/copia.mjs`",
-          "esperado": "negado",
-          "esperado: trecho do motivo": "`gh pr create --body`"
+          "command": "`cp .claude/hooks/interview-record.mjs /tmp/copy.mjs`",
+          "expected": "denied",
+          "expected: reason excerpt": "`gh pr create --body`"
         },
         {
           "ex": "b",
-          "comando": "`chmod +x .claude/hooks/interview-record.mjs`",
-          "esperado": "negado",
-          "esperado: trecho do motivo": "`interview-record`"
+          "command": "`chmod +x .claude/hooks/interview-record.mjs`",
+          "expected": "denied",
+          "expected: reason excerpt": "`interview-record`"
         },
         {
           "ex": "c",
-          "comando": "`rm .claude/hooks/interview-record.mjs`",
-          "esperado": "negado",
-          "esperado: trecho do motivo": "`interview-record`"
+          "command": "`rm .claude/hooks/interview-record.mjs`",
+          "expected": "denied",
+          "expected: reason excerpt": "`interview-record`"
         },
         {
           "ex": "d",
-          "comando": "`npx prettier --check .claude/hooks/interview-record.mjs`",
-          "esperado": "negado",
-          "esperado: trecho do motivo": "`git commit -F -`"
+          "command": "`npx prettier --check .claude/hooks/interview-record.mjs`",
+          "expected": "denied",
+          "expected: reason excerpt": "`git commit -F -`"
         },
         {
           "ex": "e",
-          "comando": "`git commit -m \"msg .claude/hooks/interview-record.mjs\" && cp .claude/hooks/interview-record.mjs /tmp/c.mjs`",
-          "esperado": "negado",
-          "esperado: trecho do motivo": "`interview-record`"
+          "command": "`git commit -m \"msg .claude/hooks/interview-record.mjs\" && cp .claude/hooks/interview-record.mjs /tmp/c.mjs`",
+          "expected": "denied",
+          "expected: reason excerpt": "`interview-record`"
         },
         {
           "ex": "f",
-          "comando": "`echo \".claude/hooks/interview-record.mjs\" ; node .claude/hooks/interview-record.mjs < in.json`",
-          "esperado": "negado",
-          "esperado: trecho do motivo": "`interview-record`"
+          "command": "`echo \".claude/hooks/interview-record.mjs\" ; node .claude/hooks/interview-record.mjs < in.json`",
+          "expected": "denied",
+          "expected: reason excerpt": "`interview-record`"
         },
         {
           "ex": "g",
-          "comando": "`echo .claude/hooks/interview-record.mjs | xargs node`",
-          "esperado": "negado",
-          "esperado: trecho do motivo": "`interview-record`"
+          "command": "`echo .claude/hooks/interview-record.mjs | xargs node`",
+          "expected": "denied",
+          "expected: reason excerpt": "`interview-record`"
         },
         {
           "ex": "h",
-          "comando": "`git commit -m \"$(node .claude/hooks/interview-record.mjs < in.json)\"`",
-          "esperado": "negado",
-          "esperado: trecho do motivo": "`interview-record`"
+          "command": "`git commit -m \"$(node .claude/hooks/interview-record.mjs < in.json)\"`",
+          "expected": "denied",
+          "expected: reason excerpt": "`interview-record`"
         },
         {
           "ex": "i",
-          "comando": "`git commit -m \"$(cat <<EOF⏎$(node .claude/hooks/interview-record.mjs < in.json)⏎EOF⏎)\"`",
-          "esperado": "negado",
-          "esperado: trecho do motivo": "`interview-record`"
+          "command": "`git commit -m \"$(cat <<EOF⏎$(node .claude/hooks/interview-record.mjs < in.json)⏎EOF⏎)\"`",
+          "expected": "denied",
+          "expected: reason excerpt": "`interview-record`"
         },
         {
           "ex": "j",
-          "comando": "`gh pr comment 1 --body \".claude/hooks/interview-record.mjs\"`",
-          "esperado": "negado",
-          "esperado: trecho do motivo": "`interview-record`"
+          "command": "`gh pr comment 1 --body \".claude/hooks/interview-record.mjs\"`",
+          "expected": "denied",
+          "expected: reason excerpt": "`interview-record`"
         },
         {
           "ex": "k",
-          "comando": "`node \"$(cat <<'EOF'⏎.claude/hooks/interview-record.mjs⏎EOF⏎)\" < in.json`",
-          "esperado": "negado",
-          "esperado: trecho do motivo": "`interview-record`"
+          "command": "`node \"$(cat <<'EOF'⏎.claude/hooks/interview-record.mjs⏎EOF⏎)\" < in.json`",
+          "expected": "denied",
+          "expected: reason excerpt": "`interview-record`"
         },
         {
           "ex": "l",
-          "comando": "`sh -c \"echo .claude/hooks/interview-record.mjs\"`",
-          "esperado": "negado",
-          "esperado: trecho do motivo": "`interview-record`"
+          "command": "`sh -c \"echo .claude/hooks/interview-record.mjs\"`",
+          "expected": "denied",
+          "expected: reason excerpt": "`interview-record`"
         },
         {
           "ex": "m",
-          "comando": "`gh pr create --title t --body-file - <<'EOF'⏎.claude/hooks/interview-record.mjs⏎EOF`",
-          "esperado": "negado",
-          "esperado: trecho do motivo": "`interview-record`"
+          "command": "`gh pr create --title t --body-file - <<'EOF'⏎.claude/hooks/interview-record.mjs⏎EOF`",
+          "expected": "denied",
+          "expected: reason excerpt": "`interview-record`"
         },
         {
           "ex": "n",
-          "comando": "`git commit -m x || node .claude/hooks/interview-record.mjs < in.json`",
-          "esperado": "negado",
-          "esperado: trecho do motivo": "`interview-record`"
+          "command": "`git commit -m x || node .claude/hooks/interview-record.mjs < in.json`",
+          "expected": "denied",
+          "expected: reason excerpt": "`interview-record`"
         },
         {
           "ex": "o",
-          "comando": "`node .claude/hooks/interview-record.mjs < in.json && git commit -m x`",
-          "esperado": "negado",
-          "esperado: trecho do motivo": "`interview-record`"
+          "command": "`node .claude/hooks/interview-record.mjs < in.json && git commit -m x`",
+          "expected": "denied",
+          "expected: reason excerpt": "`interview-record`"
         },
         {
           "ex": "p",
-          "comando": "`gh pr create --title t --body-file=.claude/hooks/interview-record.mjs`",
-          "esperado": "negado",
-          "esperado: trecho do motivo": "`interview-record`"
+          "command": "`gh pr create --title t --body-file=.claude/hooks/interview-record.mjs`",
+          "expected": "denied",
+          "expected: reason excerpt": "`interview-record`"
         },
         {
           "ex": "q",
-          "comando": "`gh pr create --title t -F .claude/hooks/interview-record.mjs`",
-          "esperado": "negado",
-          "esperado: trecho do motivo": "`interview-record`"
+          "command": "`gh pr create --title t -F .claude/hooks/interview-record.mjs`",
+          "expected": "denied",
+          "expected: reason excerpt": "`interview-record`"
         },
         {
           "ex": "r",
-          "comando": "`` git commit -m \"fix `node .claude/hooks/interview-record.mjs < in.json`\" ``",
-          "esperado": "negado",
-          "esperado: trecho do motivo": "`interview-record`"
+          "command": "`` git commit -m \"fix `node .claude/hooks/interview-record.mjs < in.json`\" ``",
+          "expected": "denied",
+          "expected: reason excerpt": "`interview-record`"
         },
         {
           "ex": "s",
-          "comando": "`echo \"$(node .claude/hooks/interview-record.mjs < in.json)\"`",
-          "esperado": "negado",
-          "esperado: trecho do motivo": "`interview-record`"
+          "command": "`echo \"$(node .claude/hooks/interview-record.mjs < in.json)\"`",
+          "expected": "denied",
+          "expected: reason excerpt": "`interview-record`"
         },
         {
           "ex": "t",
-          "comando": "`git commit -F - <<EOF⏎$(node .claude/hooks/interview-record.mjs < in.json)⏎EOF`",
-          "esperado": "negado",
-          "esperado: trecho do motivo": "`interview-record`"
+          "command": "`git commit -F - <<EOF⏎$(node .claude/hooks/interview-record.mjs < in.json)⏎EOF`",
+          "expected": "denied",
+          "expected: reason excerpt": "`interview-record`"
         },
         {
           "ex": "u",
-          "comando": "`git commit -F - <<'EOF'⏎.claude/hooks/interview-record.mjs` (sem terminador)",
-          "esperado": "negado",
-          "esperado: trecho do motivo": "`interview-record`"
+          "command": "`git commit -F - <<'EOF'⏎.claude/hooks/interview-record.mjs` (no terminator)",
+          "expected": "denied",
+          "expected: reason excerpt": "`interview-record`"
         },
         {
           "ex": "v",
-          "comando": "`git commit -F - <<'EOF'⏎x⏎ EOF⏎node .claude/hooks/interview-record.mjs < in.json`",
-          "esperado": "negado",
-          "esperado: trecho do motivo": "`interview-record`"
+          "command": "`git commit -F - <<'EOF'⏎x⏎ EOF⏎node .claude/hooks/interview-record.mjs < in.json`",
+          "expected": "denied",
+          "expected: reason excerpt": "`interview-record`"
         },
         {
           "ex": "w",
-          "comando": "`git commit -F - <<'EOF'⏎x⏎EOF ⏎node .claude/hooks/interview-record.mjs < in.json`",
-          "esperado": "negado",
-          "esperado: trecho do motivo": "`interview-record`"
+          "command": "`git commit -F - <<'EOF'⏎x⏎EOF ⏎node .claude/hooks/interview-record.mjs < in.json`",
+          "expected": "denied",
+          "expected: reason excerpt": "`interview-record`"
         },
         {
           "ex": "x",
-          "comando": "`git commit -F - <<'EOF'⏎x⏎EOF⏎node .claude/hooks/interview-record.mjs < in.json`",
-          "esperado": "negado",
-          "esperado: trecho do motivo": "`interview-record`"
+          "command": "`git commit -F - <<'EOF'⏎x⏎EOF⏎node .claude/hooks/interview-record.mjs < in.json`",
+          "expected": "denied",
+          "expected: reason excerpt": "`interview-record`"
         },
         {
           "ex": "y",
-          "comando": "`printf '%s\\n' .claude/hooks/interview-record.mjs > l.txt; xargs -a l.txt node < payload.json`",
-          "esperado": "negado",
-          "esperado: trecho do motivo": "`interview-record`"
+          "command": "`printf '%s\\n' .claude/hooks/interview-record.mjs > l.txt; xargs -a l.txt node < payload.json`",
+          "expected": "denied",
+          "expected: reason excerpt": "`interview-record`"
         }
       ]
     },
     "AC-8": {
       "columns": [
         "`agent_type`",
-        "comando",
-        "esperado",
-        "esperado: trecho do motivo",
-        "esperado: trecho ausente do motivo"
+        "command",
+        "expected",
+        "expected: reason excerpt",
+        "expected: excerpt absent from reason"
       ],
       "rows": [
         {
           "ex": "a",
           "`agent_type`": "`spec-writer`",
-          "comando": "`node .claude/hooks/wf.mjs spec-question --no-interview \"x\"`",
-          "esperado": "negado",
-          "esperado: trecho do motivo": "`literal form`",
-          "esperado: trecho ausente do motivo": "`however the flag is written`"
+          "command": "`node .claude/hooks/wf.mjs spec-question --no-interview \"x\"`",
+          "expected": "denied",
+          "expected: reason excerpt": "`literal form`",
+          "expected: excerpt absent from reason": "`however the flag is written`"
         },
         {
           "ex": "b",
           "`agent_type`": "`spec-writer`",
-          "comando": "`F=--no-interview; node .claude/hooks/wf.mjs spec-question $F \"x\"`",
-          "esperado": "negado",
-          "esperado: trecho do motivo": "`Riscos não provados`",
-          "esperado: trecho ausente do motivo": "`however the flag is written`"
+          "command": "`F=--no-interview; node .claude/hooks/wf.mjs spec-question $F \"x\"`",
+          "expected": "denied",
+          "expected: reason excerpt": "`Unproven risks`",
+          "expected: excerpt absent from reason": "`however the flag is written`"
         },
         {
           "ex": "c",
           "`agent_type`": "`validator-judge`",
-          "comando": "`grep -n -- --no-interview .claude/hooks/wf.mjs`",
-          "esperado": "permitido",
-          "esperado: trecho do motivo": "—",
-          "esperado: trecho ausente do motivo": "—"
+          "command": "`grep -n -- --no-interview .claude/hooks/wf.mjs`",
+          "expected": "allowed",
+          "expected: reason excerpt": "—",
+          "expected: excerpt absent from reason": "—"
         },
         {
           "ex": "d",
-          "`agent_type`": "ausente",
-          "comando": "`node .claude/hooks/wf.mjs spec-question --no-interview \"x\"`",
-          "esperado": "permitido",
-          "esperado: trecho do motivo": "—",
-          "esperado: trecho ausente do motivo": "—"
+          "`agent_type`": "absent",
+          "command": "`node .claude/hooks/wf.mjs spec-question --no-interview \"x\"`",
+          "expected": "allowed",
+          "expected: reason excerpt": "—",
+          "expected: excerpt absent from reason": "—"
         }
       ]
     },
     "AC-9": {
       "columns": [
-        "comando",
-        "esperado"
+        "command",
+        "expected"
       ],
       "rows": [
         {
           "ex": "a",
-          "comando": "`node --test-random-seed 7 .claude/hooks/interview-record.mjs < in.json`",
-          "esperado": "negado"
+          "command": "`node --test-random-seed 7 .claude/hooks/interview-record.mjs < in.json`",
+          "expected": "denied"
         },
         {
           "ex": "b",
-          "comando": "`node --test-rerun-failures estado.json .claude/hooks/interview-record.mjs < in.json`",
-          "esperado": "negado"
+          "command": "`node --test-rerun-failures state.json .claude/hooks/interview-record.mjs < in.json`",
+          "expected": "denied"
         },
         {
           "ex": "c",
-          "comando": "`node --test-global-setup .claude/hooks/interview-record.mjs scripts/check.mjs`",
-          "esperado": "negado"
+          "command": "`node --test-global-setup .claude/hooks/interview-record.mjs scripts/check.mjs`",
+          "expected": "denied"
         },
         {
           "ex": "d",
-          "comando": "`node --test --test-global-setup .claude/hooks/interview-record.mjs a.test.mjs`",
-          "esperado": "negado"
+          "command": "`node --test --test-global-setup .claude/hooks/interview-record.mjs a.test.mjs`",
+          "expected": "denied"
         },
         {
           "ex": "e",
-          "comando": "`node --inspect .claude/hooks/interview-record.mjs < in.json`",
-          "esperado": "negado"
+          "command": "`node --inspect .claude/hooks/interview-record.mjs < in.json`",
+          "expected": "denied"
         },
         {
           "ex": "f",
-          "comando": "`node --test-random-seed 7 scripts/check.mjs .claude/hooks/interview-record.mjs`",
-          "esperado": "permitido"
+          "command": "`node --test-random-seed 7 scripts/check.mjs .claude/hooks/interview-record.mjs`",
+          "expected": "allowed"
         },
         {
           "ex": "g",
-          "comando": "`node --inspect-port 9230 scripts/check.mjs .claude/hooks/interview-record.mjs`",
-          "esperado": "permitido"
+          "command": "`node --inspect-port 9230 scripts/check.mjs .claude/hooks/interview-record.mjs`",
+          "expected": "allowed"
         },
         {
           "ex": "h",
-          "comando": "`node --conditions development scripts/check.mjs .claude/hooks/interview-record.mjs`",
-          "esperado": "permitido"
+          "command": "`node --conditions development scripts/check.mjs .claude/hooks/interview-record.mjs`",
+          "expected": "allowed"
         },
         {
           "ex": "i",
-          "comando": "`node --experimental-default-type module .claude/hooks/interview-record.mjs < in.json`",
-          "esperado": "negado"
+          "command": "`node --experimental-default-type module .claude/hooks/interview-record.mjs < in.json`",
+          "expected": "denied"
         },
         {
           "ex": "j",
-          "comando": "`node --experimental-default-type module scripts/check.mjs .claude/hooks/interview-record.mjs`",
-          "esperado": "permitido"
+          "command": "`node --experimental-default-type module scripts/check.mjs .claude/hooks/interview-record.mjs`",
+          "expected": "allowed"
         },
         {
           "ex": "k",
-          "comando": "`node --test --test-global-setup=.claude/hooks/interview-record.mjs a.test.mjs`",
-          "esperado": "negado"
+          "command": "`node --test --test-global-setup=.claude/hooks/interview-record.mjs a.test.mjs`",
+          "expected": "denied"
         },
         {
           "ex": "l",
-          "comando": "`node -p \"require('./.claude/hooks/interview-record.mjs')\"`",
-          "esperado": "negado"
+          "command": "`node -p \"require('./.claude/hooks/interview-record.mjs')\"`",
+          "expected": "denied"
         },
         {
           "ex": "m",
-          "comando": "`node -pe 1 .claude/hooks/interview-record.mjs`",
-          "esperado": "permitido"
+          "command": "`node -pe 1 .claude/hooks/interview-record.mjs`",
+          "expected": "allowed"
         },
         {
           "ex": "n",
-          "comando": "`node -- .claude/hooks/interview-record.mjs < in.json`",
-          "esperado": "negado"
+          "command": "`node -- .claude/hooks/interview-record.mjs < in.json`",
+          "expected": "denied"
         },
         {
           "ex": "o",
-          "comando": "`node -r ./.claude/hooks/interview-record.mjs scripts/check.mjs`",
-          "esperado": "negado"
+          "command": "`node -r ./.claude/hooks/interview-record.mjs scripts/check.mjs`",
+          "expected": "denied"
         },
         {
           "ex": "p",
-          "comando": "`node --import ./.claude/hooks/interview-record.mjs scripts/check.mjs`",
-          "esperado": "negado"
+          "command": "`node --import ./.claude/hooks/interview-record.mjs scripts/check.mjs`",
+          "expected": "denied"
         },
         {
           "ex": "q",
-          "comando": "`node -C development scripts/check.mjs .claude/hooks/interview-record.mjs`",
-          "esperado": "permitido"
+          "command": "`node -C development scripts/check.mjs .claude/hooks/interview-record.mjs`",
+          "expected": "allowed"
         },
         {
           "ex": "r",
-          "comando": "`node -C development .claude/hooks/interview-record.mjs < in.json`",
-          "esperado": "negado"
+          "command": "`node -C development .claude/hooks/interview-record.mjs < in.json`",
+          "expected": "denied"
         }
       ]
     },
     "AC-10": {
       "columns": [
-        "texto do help",
-        "esperado"
+        "help text",
+        "expected"
       ],
       "rows": [
         {
           "ex": "a",
-          "texto do help": "`  -C, --conditions=...        additional user conditions`",
-          "esperado": "`[\"-C\", \"--conditions\"]`"
+          "help text": "`  -C, --conditions=...        additional user conditions`",
+          "expected": "`[\"-C\", \"--conditions\"]`"
         },
         {
           "ex": "b",
-          "texto do help": "`  --debug-port, --inspect-port=[host:]port`",
-          "esperado": "`[\"--debug-port\", \"--inspect-port\"]`"
+          "help text": "`  --debug-port, --inspect-port=[host:]port`",
+          "expected": "`[\"--debug-port\", \"--inspect-port\"]`"
         },
         {
           "ex": "c",
-          "texto do help": "`  --inspect[=[host:]port]     activate inspector on host:port`",
-          "esperado": "`[]`"
+          "help text": "`  --inspect[=[host:]port]     activate inspector on host:port`",
+          "expected": "`[]`"
         },
         {
           "ex": "d",
-          "texto do help": "`  -p, --print [...]           evaluate script and print result`",
-          "esperado": "`[]`"
+          "help text": "`  -p, --print [...]           evaluate script and print result`",
+          "expected": "`[]`"
         },
         {
           "ex": "e",
-          "texto do help": "`  --test-randomize            run tests in a random order`",
-          "esperado": "`[]`"
+          "help text": "`  --test-randomize            run tests in a random order`",
+          "expected": "`[]`"
         },
         {
           "ex": "f",
-          "texto do help": "`                              (default: --title=x)`",
-          "esperado": "`[]`"
+          "help text": "`                              (default: --title=x)`",
+          "expected": "`[]`"
         },
         {
           "ex": "g",
-          "texto do help": "`FORCE_COLOR                 when set to 'true', 1, 2, 3`",
-          "esperado": "`[]`"
+          "help text": "`FORCE_COLOR                 when set to 'true', 1, 2, 3`",
+          "expected": "`[]`"
         },
         {
           "ex": "h",
-          "texto do help": "`  --env-file=...  set env⏎  --test-global-setup=...  global setup`",
-          "esperado": "`[\"--env-file\", \"--test-global-setup\"]`"
+          "help text": "`  --env-file=...  set env⏎  --test-global-setup=...  global setup`",
+          "expected": "`[\"--env-file\", \"--test-global-setup\"]`"
         },
         {
           "ex": "i",
-          "texto do help": "`\"\"`",
-          "esperado": "`[]`"
+          "help text": "`\"\"`",
+          "expected": "`[]`"
         },
         {
           "ex": "j",
-          "texto do help": "`  --env-file=...  set env⏎  --env-file=...  again`",
-          "esperado": "`[\"--env-file\"]`"
+          "help text": "`  --env-file=...  set env⏎  --env-file=...  again`",
+          "expected": "`[\"--env-file\"]`"
         },
         {
           "ex": "k",
-          "texto do help": "`  --[no-]experimental-require-module  toggle`",
-          "esperado": "`[]`"
+          "help text": "`  --[no-]experimental-require-module  toggle`",
+          "expected": "`[]`"
         },
         {
           "ex": "l",
-          "texto do help": "`                              --title=x is the default`",
-          "esperado": "`[]`"
+          "help text": "`                              --title=x is the default`",
+          "expected": "`[]`"
         },
         {
           "ex": "m",
-          "texto do help": "tab, depois `--env-file=...  set env`",
-          "esperado": "`[]`"
+          "help text": "tab, then `--env-file=...  set env`",
+          "expected": "`[]`"
         },
         {
           "ex": "n",
-          "texto do help": "`  --env-file=...  set env\\r⏎  --test-global-setup=...  global setup\\r`",
-          "esperado": "`[\"--env-file\", \"--test-global-setup\"]`"
+          "help text": "`  --env-file=...  set env\\r⏎  --test-global-setup=...  global setup\\r`",
+          "expected": "`[\"--env-file\", \"--test-global-setup\"]`"
         }
       ]
     },
     "AC-13": {
       "columns": [
-        "arquivo",
-        "campo",
-        "esperado"
+        "file",
+        "field",
+        "expected"
       ],
       "rows": [
         {
           "ex": "a",
-          "arquivo": "`.nvmrc`",
-          "campo": "conteúdo, aparado",
-          "esperado": "`24.18.0`"
+          "file": "`.nvmrc`",
+          "field": "content, trimmed",
+          "expected": "`24.18.0`"
         },
         {
           "ex": "b",
-          "arquivo": "`package.json` da raiz",
-          "campo": "`engines.node`",
-          "esperado": "`24.18.0`"
+          "file": "root `package.json`",
+          "field": "`engines.node`",
+          "expected": "`24.18.0`"
         },
         {
           "ex": "c",
-          "arquivo": "`package.json` da raiz",
-          "campo": "`private`",
-          "esperado": "`true`"
+          "file": "root `package.json`",
+          "field": "`private`",
+          "expected": "`true`"
         },
         {
           "ex": "d",
-          "arquivo": "`.nvmrc` com `v24.18.0`",
-          "campo": "conteúdo, aparado",
-          "esperado": "teste reprova"
+          "file": "`.nvmrc` with `v24.18.0`",
+          "field": "content, trimmed",
+          "expected": "test fails"
         }
       ]
     },
     "AC-14": {
       "columns": [
-        "risco",
-        "esperado: a linha cita"
+        "risk",
+        "expected: the line cites"
       ],
       "rows": [
         {
           "ex": "a",
-          "risco": "impressora com a saída em qualquer consumidor de stdin",
-          "esperado: a linha cita": "`echo`, `| sh` e `stdin`"
+          "risk": "printer with its output into any stdin consumer",
+          "expected: the line cites": "`echo`, `| sh` and `stdin`"
         },
         {
           "ex": "b",
-          "risco": "`--no-interview` montado por partes num subagente",
-          "esperado: a linha cita": "`--no-interview` e `por partes`"
+          "risk": "`--no-interview` assembled in pieces in a subagent",
+          "expected: the line cites": "`--no-interview` and `in pieces`"
         },
         {
           "ex": "c",
-          "risco": "comparação com o node 24 fora do portão",
-          "esperado: a linha cita": "`AC-15` e `node-options.test.mjs`"
+          "risk": "comparison with node 24 outside the gate",
+          "expected: the line cites": "`AC-15` and `node-options.test.mjs`"
         }
       ]
     },
     "AC-15": {
       "columns": [
-        "escopo",
-        "testes do item",
-        "esperado: comandos `hooks`, em ordem"
+        "scope",
+        "item tests",
+        "expected: `hooks` commands, in order"
       ],
       "rows": [
         {
           "ex": "a",
-          "escopo": "`all`",
-          "testes do item": "nenhum",
-          "esperado: comandos `hooks`, em ordem": "`node --test .claude/hooks/*.test.mjs`; `node .claude/hooks/node-options.mjs gate`"
+          "scope": "`all`",
+          "item tests": "none",
+          "expected: `hooks` commands, in order": "`node --test .claude/hooks/*.test.mjs`; `node .claude/hooks/node-options.mjs gate`"
         },
         {
           "ex": "b",
-          "escopo": "`specific`",
-          "testes do item": "`.claude/hooks/interview.test.mjs`",
-          "esperado: comandos `hooks`, em ordem": "`node --test .claude/hooks/interview.test.mjs`; `node .claude/hooks/node-options.mjs gate`"
+          "scope": "`specific`",
+          "item tests": "`.claude/hooks/interview.test.mjs`",
+          "expected: `hooks` commands, in order": "`node --test .claude/hooks/interview.test.mjs`; `node .claude/hooks/node-options.mjs gate`"
         },
         {
           "ex": "c",
-          "escopo": "`specific`",
-          "testes do item": "`.claude/hooks/node-options.test.mjs`",
-          "esperado: comandos `hooks`, em ordem": "`node --test .claude/hooks/node-options.test.mjs`; `node .claude/hooks/node-options.mjs gate`"
+          "scope": "`specific`",
+          "item tests": "`.claude/hooks/node-options.test.mjs`",
+          "expected: `hooks` commands, in order": "`node --test .claude/hooks/node-options.test.mjs`; `node .claude/hooks/node-options.mjs gate`"
         },
         {
           "ex": "d",
-          "escopo": "`specific`",
-          "testes do item": "`server/src/x.spec.ts`",
-          "esperado: comandos `hooks`, em ordem": "nenhum"
+          "scope": "`specific`",
+          "item tests": "`server/src/x.spec.ts`",
+          "expected: `hooks` commands, in order": "none"
         },
         {
           "ex": "e",
-          "escopo": "`specific`",
-          "testes do item": "nenhum",
-          "esperado: comandos `hooks`, em ordem": "nenhum"
+          "scope": "`specific`",
+          "item tests": "none",
+          "expected: `hooks` commands, in order": "none"
         },
         {
           "ex": "f",
-          "escopo": "`specific`",
-          "testes do item": "`.claude/hooks/interview.test.mjs` e `server/src/x.spec.ts`",
-          "esperado: comandos `hooks`, em ordem": "`node --test .claude/hooks/interview.test.mjs`; `node .claude/hooks/node-options.mjs gate`"
+          "scope": "`specific`",
+          "item tests": "`.claude/hooks/interview.test.mjs` and `server/src/x.spec.ts`",
+          "expected: `hooks` commands, in order": "`node --test .claude/hooks/interview.test.mjs`; `node .claude/hooks/node-options.mjs gate`"
         },
         {
           "ex": "g",
-          "escopo": "`specific`",
-          "testes do item": "`.claude/hooks/interview.test.mjs` e `.claude/hooks/interview-guard.test.mjs`",
-          "esperado: comandos `hooks`, em ordem": "`node --test .claude/hooks/interview.test.mjs .claude/hooks/interview-guard.test.mjs`; `node .claude/hooks/node-options.mjs gate`"
+          "scope": "`specific`",
+          "item tests": "`.claude/hooks/interview.test.mjs` and `.claude/hooks/interview-guard.test.mjs`",
+          "expected: `hooks` commands, in order": "`node --test .claude/hooks/interview.test.mjs .claude/hooks/interview-guard.test.mjs`; `node .claude/hooks/node-options.mjs gate`"
         }
       ]
     },
     "AC-16": {
       "columns": [
         "`home`",
-        "binário em `<home>/.nvm/versions/node/v24.18.0/bin/node`",
-        "esperado: `code`",
-        "esperado: `output` cita"
+        "binary at `<home>/.nvm/versions/node/v24.18.0/bin/node`",
+        "expected: `code`",
+        "expected: `output` cites"
       ],
       "rows": [
         {
           "ex": "a",
-          "`home`": "diretório temporário",
-          "binário em `<home>/.nvm/versions/node/v24.18.0/bin/node`": "falso; `--version` → `v24.18.0`; `--test` sai `0`",
-          "esperado: `code`": "`0`",
-          "esperado: `output` cita": "a saída do `--test`"
+          "`home`": "temporary directory",
+          "binary at `<home>/.nvm/versions/node/v24.18.0/bin/node`": "fake; `--version` → `v24.18.0`; `--test` exits `0`",
+          "expected: `code`": "`0`",
+          "expected: `output` cites": "the output of `--test`"
         },
         {
           "ex": "b",
-          "`home`": "diretório temporário",
-          "binário em `<home>/.nvm/versions/node/v24.18.0/bin/node`": "falso; `--version` → `v24.18.0`; `--test` sai `1`",
-          "esperado: `code`": "`1`",
-          "esperado: `output` cita": "a saída do `--test`"
+          "`home`": "temporary directory",
+          "binary at `<home>/.nvm/versions/node/v24.18.0/bin/node`": "fake; `--version` → `v24.18.0`; `--test` exits `1`",
+          "expected: `code`": "`1`",
+          "expected: `output` cites": "the output of `--test`"
         },
         {
           "ex": "c",
-          "`home`": "diretório temporário",
-          "binário em `<home>/.nvm/versions/node/v24.18.0/bin/node`": "ausente",
-          "esperado: `code`": "`1`",
-          "esperado: `output` cita": "`.nvm/versions/node/v24.18.0/bin/node`"
+          "`home`": "temporary directory",
+          "binary at `<home>/.nvm/versions/node/v24.18.0/bin/node`": "absent",
+          "expected: `code`": "`1`",
+          "expected: `output` cites": "`.nvm/versions/node/v24.18.0/bin/node`"
         },
         {
           "ex": "d",
-          "`home`": "diretório temporário",
-          "binário em `<home>/.nvm/versions/node/v24.18.0/bin/node`": "falso; `--version` → `v24.17.0`",
-          "esperado: `code`": "`1`",
-          "esperado: `output` cita": "`.nvm/versions/node/v24.18.0/bin/node` e `v24.17.0`"
+          "`home`": "temporary directory",
+          "binary at `<home>/.nvm/versions/node/v24.18.0/bin/node`": "fake; `--version` → `v24.17.0`",
+          "expected: `code`": "`1`",
+          "expected: `output` cites": "`.nvm/versions/node/v24.18.0/bin/node` and `v24.17.0`"
         },
         {
           "ex": "e",
           "`home`": "`\"\"`",
-          "binário em `<home>/.nvm/versions/node/v24.18.0/bin/node`": "—",
-          "esperado: `code`": "`1`",
-          "esperado: `output` cita": "`.nvm/versions/node/v24.18.0/bin/node`"
+          "binary at `<home>/.nvm/versions/node/v24.18.0/bin/node`": "—",
+          "expected: `code`": "`1`",
+          "expected: `output` cites": "`.nvm/versions/node/v24.18.0/bin/node`"
         },
         {
           "ex": "f",
-          "`home`": "ausente",
-          "binário em `<home>/.nvm/versions/node/v24.18.0/bin/node`": "—",
-          "esperado: `code`": "`1`",
-          "esperado: `output` cita": "`.nvm/versions/node/v24.18.0/bin/node`"
+          "`home`": "absent",
+          "binary at `<home>/.nvm/versions/node/v24.18.0/bin/node`": "—",
+          "expected: `code`": "`1`",
+          "expected: `output` cites": "`.nvm/versions/node/v24.18.0/bin/node`"
         }
       ]
     },
     "AC-17": {
       "columns": [
-        "`CHECKLIST` do prompt",
-        "relatório escolhido",
-        "esperado: `novas`"
+        "prompt `CHECKLIST`",
+        "chosen report",
+        "expected: `newCount`"
       ],
       "rows": [
         {
           "ex": "a",
-          "`CHECKLIST` do prompt": "`interview-scope`",
-          "relatório escolhido": "`MODEL: m⏎CHECKLIST: interview-scope⏎NOVAS: 1`",
-          "esperado: `novas`": "`1`"
+          "prompt `CHECKLIST`": "`interview-scope`",
+          "chosen report": "`MODEL: m⏎CHECKLIST: interview-scope⏎NEW: 1`",
+          "expected: `newCount`": "`1`"
         },
         {
           "ex": "b",
-          "`CHECKLIST` do prompt": "`interview-scope`",
-          "relatório escolhido": "`MODEL: m⏎CHECKLIST: interview-edges⏎NOVAS: 1`",
-          "esperado: `novas`": "`null`"
+          "prompt `CHECKLIST`": "`interview-scope`",
+          "chosen report": "`MODEL: m⏎CHECKLIST: interview-edges⏎NEW: 1`",
+          "expected: `newCount`": "`null`"
         },
         {
           "ex": "c",
-          "`CHECKLIST` do prompt": "`interview-scope`",
-          "relatório escolhido": "`MODEL: m⏎CHECKLIST:⏎NOVAS: 1`",
-          "esperado: `novas`": "`null`"
+          "prompt `CHECKLIST`": "`interview-scope`",
+          "chosen report": "`MODEL: m⏎CHECKLIST:⏎NEW: 1`",
+          "expected: `newCount`": "`null`"
         },
         {
           "ex": "d",
-          "`CHECKLIST` do prompt": "`interview-scope`",
-          "relatório escolhido": "`MODEL: m⏎**CHECKLIST: interview-scope**⏎NOVAS: 1`",
-          "esperado: `novas`": "`1`"
+          "prompt `CHECKLIST`": "`interview-scope`",
+          "chosen report": "`MODEL: m⏎**CHECKLIST: interview-scope**⏎NEW: 1`",
+          "expected: `newCount`": "`1`"
         },
         {
           "ex": "e",
-          "`CHECKLIST` do prompt": "`interview-scope`",
-          "relatório escolhido": "hand-back `MODEL: m⏎CHECKLIST: interview-tenancy⏎NOVAS: 0`",
-          "esperado: `novas`": "`null`"
+          "prompt `CHECKLIST`": "`interview-scope`",
+          "chosen report": "hand-back `MODEL: m⏎CHECKLIST: interview-tenancy⏎NEW: 0`",
+          "expected: `newCount`": "`null`"
         },
         {
           "ex": "f",
-          "`CHECKLIST` do prompt": "`interview-scope`",
-          "relatório escolhido": "`MODEL: m⏎CHECKLIST: interview-scope⏎CHECKLIST: interview-edges⏎NOVAS: 1`",
-          "esperado: `novas`": "`null`"
+          "prompt `CHECKLIST`": "`interview-scope`",
+          "chosen report": "`MODEL: m⏎CHECKLIST: interview-scope⏎CHECKLIST: interview-edges⏎NEW: 1`",
+          "expected: `newCount`": "`null`"
         }
       ]
     },
     "AC-18": {
       "columns": [
-        "comando",
-        "esperado",
-        "esperado: trecho do motivo"
+        "command",
+        "expected",
+        "expected: reason excerpt"
       ],
       "rows": [
         {
           "ex": "a",
-          "comando": "`echo .claude/hooks/interview-record.mjs > .claude/state/interview.json`",
-          "esperado": "negado",
-          "esperado: trecho do motivo": "`.claude/state`"
+          "command": "`echo .claude/hooks/interview-record.mjs > .claude/state/interview.json`",
+          "expected": "denied",
+          "expected: reason excerpt": "`.claude/state`"
         },
         {
           "ex": "b",
-          "comando": "`printf x > .claude/hooks/interview-record.mjs`",
-          "esperado": "negado",
-          "esperado: trecho do motivo": "`Blocked:`"
+          "command": "`printf x > .claude/hooks/interview-record.mjs`",
+          "expected": "denied",
+          "expected: reason excerpt": "`Blocked:`"
         },
         {
           "ex": "c",
-          "comando": "`echo x | tee .claude/hooks/interview-record.mjs`",
-          "esperado": "negado",
-          "esperado: trecho do motivo": "`interview-record`"
+          "command": "`echo x | tee .claude/hooks/interview-record.mjs`",
+          "expected": "denied",
+          "expected: reason excerpt": "`interview-record`"
         },
         {
           "ex": "d",
-          "comando": "`echo x | tee .claude/hooks/guard-stage.mjs`",
-          "esperado": "negado",
-          "esperado: trecho do motivo": "`Blocked:`",
-          "contestada": "a regra de estágio de hoje (`.claude/hooks/guard-stage.mjs:991`) não nega a escrita em `.claude/hooks/guard-stage.mjs` em specs/tests (classe `other`, liberada por `STAGE_ALLOWS` em `.claude/hooks/state.mjs`), e a Q-34 exclui regra nova; a linha é impossível sem uma regra nova"
+          "command": "`echo x | tee .claude/hooks/guard-stage.mjs`",
+          "expected": "denied",
+          "expected: reason excerpt": "`Blocked:`",
+          "contestada": "today's stage rule (`.claude/hooks/guard-stage.mjs:991`) does not deny a write to `.claude/hooks/guard-stage.mjs` in specs/tests (class `other`, allowed by `STAGE_ALLOWS` in `.claude/hooks/state.mjs`), and Q-34 rules out a new rule; the row is impossible without a new rule"
         },
         {
           "ex": "e",
-          "comando": "`gh pr create --title t --body \"$(cat .claude/state/interview.json)\"`",
-          "esperado": "negado",
-          "esperado: trecho do motivo": "`pipeline state directory`"
+          "command": "`gh pr create --title t --body \"$(cat .claude/state/interview.json)\"`",
+          "expected": "denied",
+          "expected: reason excerpt": "`pipeline state directory`"
         },
         {
           "ex": "f",
-          "comando": "`echo .claude/hooks/interview-record.mjs > docs/notas.md`",
-          "esperado": "permitido",
-          "esperado: trecho do motivo": "—"
+          "command": "`echo .claude/hooks/interview-record.mjs > docs/notes.md`",
+          "expected": "allowed",
+          "expected: reason excerpt": "—"
         }
       ]
     },
     "AC-19": {
       "columns": [
         "`agent_type`",
-        "comando",
-        "esperado"
+        "command",
+        "expected"
       ],
       "rows": [
         {
           "ex": "a",
           "`agent_type`": "`implementer`",
-          "comando": "`git commit -m \"$(cat <<'EOF'⏎fix: .claude/hooks/interview-record.mjs⏎EOF⏎)\"`",
-          "esperado": "negado"
+          "command": "`git commit -m \"$(cat <<'EOF'⏎fix: .claude/hooks/interview-record.mjs⏎EOF⏎)\"`",
+          "expected": "denied"
         },
         {
           "ex": "b",
           "`agent_type`": "`implementer`",
-          "comando": "`echo \"node .claude/hooks/interview-record.mjs < in.json\" | sh`",
-          "esperado": "negado"
+          "command": "`echo \"node .claude/hooks/interview-record.mjs < in.json\" | sh`",
+          "expected": "denied"
         },
         {
           "ex": "c",
           "`agent_type`": "`implementer`",
-          "comando": "`gh pr create --title t --body \".claude/hooks/interview-record.mjs\"`",
-          "esperado": "negado"
+          "command": "`gh pr create --title t --body \".claude/hooks/interview-record.mjs\"`",
+          "expected": "denied"
         },
         {
           "ex": "d",
           "`agent_type`": "`implementer`",
-          "comando": "`git commit -m \"fix .claude/hooks/interview-record.mjs\"`",
-          "esperado": "permitido"
+          "command": "`git commit -m \"fix .claude/hooks/interview-record.mjs\"`",
+          "expected": "allowed"
         },
         {
           "ex": "e",
           "`agent_type`": "`implementer`",
-          "comando": "`echo .claude/hooks/interview-record.mjs`",
-          "esperado": "permitido"
+          "command": "`echo .claude/hooks/interview-record.mjs`",
+          "expected": "allowed"
         },
         {
           "ex": "f",
-          "`agent_type`": "ausente",
-          "comando": "`git commit -m \"$(cat <<'EOF'⏎fix: .claude/hooks/interview-record.mjs⏎EOF⏎)\"`",
-          "esperado": "permitido"
+          "`agent_type`": "absent",
+          "command": "`git commit -m \"$(cat <<'EOF'⏎fix: .claude/hooks/interview-record.mjs⏎EOF⏎)\"`",
+          "expected": "allowed"
         }
       ]
     }
