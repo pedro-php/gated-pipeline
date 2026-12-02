@@ -2150,7 +2150,7 @@ const MUTATIONS = [
     file: 'gate-diff.mjs',
     test: 'gate-diff-remove.test.mjs',
     pattern: 'removido pela spec',
-    from: 'justification: `removido pela spec: ${retired.get(h.path)}`',
+    from: 'justification: `removed by the spec: ${retired.get(h.path)}`',
     to: 'justification: `removido pela spec`',
   },
   {
@@ -2158,8 +2158,8 @@ const MUTATIONS = [
     file: 'gate-diff.mjs',
     test: 'gate-diff-remove.test.mjs',
     pattern: 'lock-restore leaves in place',
-    from: '`removido pela spec: ${retired.get(h.path)}`, newThisRound: false }',
-    to: '`removido pela spec: ${retired.get(h.path)}`, newThisRound: true }',
+    from: '`removed by the spec: ${retired.get(h.path)}`, newThisRound: false }',
+    to: '`removed by the spec: ${retired.get(h.path)}`, newThisRound: true }',
   },
   {
     name: 'a removal the spec changed since the approval justifies the deletion (a1-a2-follow-ups r1, AC-3)',
@@ -2222,7 +2222,7 @@ const MUTATIONS = [
     file: 'spec-rows.mjs',
     test: 'lock-restore-remove-r1.test.mjs',
     pattern: 'not right after',
-    from: '  if (lines.indexOf("## Especificações") + 1 + spec.length !== lines.indexOf("## Regras")) return null;\n',
+    from: '  if (lines.indexOf("## Specifications") + 1 + spec.length !== lines.indexOf("## Rules")) return null;\n',
     to: '',
   },
   {
@@ -3465,7 +3465,7 @@ const MUTATIONS = [
     name: 'a method of a fresh value reads as a method of its root (test-redundancy-reduce round 2, A)',
     file: 'test-fold.mjs',
     test: 'test-fold-load-time.test.mjs',
-    from: "        else if (called) call(args, s, seg.tok, path.at(-1) ?? 'função', true);",
+    from: "        else if (called) call(args, s, seg.tok, path.at(-1) ?? 'function', true);",
     to: '        else if (called) mock = firstCall(recv, path, args, s, seg.tok, ctor);',
   },
   {
@@ -3882,7 +3882,7 @@ const MUTATIONS = [
     file: 'test-output.mjs',
     test: 'test-output.test.mjs',
     pattern: 'stage-wait-under-180s AC-5',
-    from: ' stopped = "interrompido";',
+    from: ' stopped = "interrupted";',
     to: ' stopped = null;',
   },
   {
@@ -3914,7 +3914,7 @@ const MUTATIONS = [
     file: 'test-output.mjs',
     test: 'test-output.test.mjs',
     pattern: 'stage-wait-under-180s AC-5',
-    from: 'if (!done && !stopped && lapsed) stopped = "sem fim no transcript";',
+    from: 'if (!done && !stopped && lapsed) stopped = "no end in the transcript";',
     to: '',
   },
   {
@@ -4282,7 +4282,7 @@ const MUTATIONS = [
     file: 'merge-approved.mjs',
     test: 'merge-tokens-topup.test.mjs',
     pattern: 'foreign commit on top of the merge',
-    from: 'git(root, ["log", "-1", "--format=%s", top]).out === `docs(${slug}): custo em tokens no merge`',
+    from: 'git(root, ["log", "-1", "--format=%s", top]).out === `docs(${slug}): token cost at merge`',
     to: 'true',
   },
   {
@@ -4460,7 +4460,7 @@ const MUTATIONS = [
     name: 'a check past its time gives no reason (merge-approved-checa-antes AC-3)',
     file: 'merge-approved.mjs',
     test: 'merge-approved-report.test.mjs',
-    from: '    return r.error?.code === "ETIMEDOUT" ? { ...res, reason: "passou do tempo" } : res;',
+    from: '    return r.error?.code === "ETIMEDOUT" ? { ...res, reason: "timed out" } : res;',
     to: '    return res;',
   },
   {
@@ -4540,8 +4540,8 @@ const MUTATIONS = [
     name: 'merge-question does not read the refusal record (merge-approved-checa-antes AC-4)',
     file: 'wf.mjs',
     test: 'merge-approved-override.test.mjs',
-    from: '"indisponível", readChecksRefusal(root, branch, sha)));',
-    to: '"indisponível", null));',
+    from: '"unavailable", readChecksRefusal(root, branch, sha)));',
+    to: '"unavailable", null));',
   },
   {
     name: 'the server prepareMerge is dropped from the registry (merge-approved-checa-antes AC-2)',
@@ -4664,16 +4664,16 @@ const MUTATIONS = [
     file: 'merge-approved.mjs',
     test: 'merge-approved-pre.test.mjs',
     pattern: 'failed git merge-base or git diff',
-    from: '  if (r.status !== 0) return { error: `git diff falhou',
-    to: '  if (false) return { error: `git diff falhou',
+    from: '  if (r.status !== 0) return { error: `git diff failed',
+    to: '  if (false) return { error: `git diff failed',
   },
   {
     name: 'a failed git merge-base is read as an empty base (merge-approved-checa-antes AC-2)',
     file: 'merge-approved.mjs',
     test: 'merge-approved-pre.test.mjs',
     pattern: 'failed git merge-base or git diff',
-    from: '  if (!base.ok || !base.out) return { error: `git merge-base falhou',
-    to: '  if (false) return { error: `git merge-base falhou',
+    from: '  if (!base.ok || !base.out) return { error: `git merge-base failed',
+    to: '  if (false) return { error: `git merge-base failed',
   },
   {
     name: 'the post-merge e2e reads the deleted side of a move too (merge-approved-checa-antes AC-7)',

@@ -150,7 +150,7 @@ export function cliShort(name) {
   return VENDORED ? `${name}.mjs` : `gated ${name}`;
 }
 
-// The template `name` (`feature.md`, `artifact-pagina.html`…) for project
+// The template `name` (`feature.md`, `artifact-page.html`…) for project
 // `root`: the project's own docs/templates/<name> wins; the plugin's default
 // fills in when the project has none. A vendored copy has no defaults.
 export function templatePath(root, name) {
