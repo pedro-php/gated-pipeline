@@ -4,2020 +4,2020 @@
   "acs": {
     "AC-1": {
       "columns": [
-        "árvore",
-        "comando",
-        "esperado: saída",
-        "esperado: chamadas de `retireDeps`"
+        "tree",
+        "command",
+        "expected: output",
+        "expected: `retireDeps` calls"
       ],
       "rows": [
         {
           "ex": "a",
-          "árvore": "`server/src/demo/demo.service.spec.ts` importa `./demo.service`",
-          "comando": "`subjects`",
-          "esperado: saída": "exit 0 · um assunto `server/src/demo/demo` · `tests` = [`server/src/demo/demo.service.spec.ts`] · `source` = [`server/src/demo/demo.service.ts`] · `fingerprint` com 64 hex",
-          "esperado: chamadas de `retireDeps`": "0"
+          "tree": "`server/src/demo/demo.service.spec.ts` imports `./demo.service`",
+          "command": "`subjects`",
+          "expected: output": "exit 0 · one subject `server/src/demo/demo` · `tests` = [`server/src/demo/demo.service.spec.ts`] · `source` = [`server/src/demo/demo.service.ts`] · `fingerprint` with 64 hex",
+          "expected: `retireDeps` calls": "0"
         },
         {
           "ex": "b",
-          "árvore": "igual a a, mais `demo.extra.spec.ts` que importa `../util/formata` (existe `server/src/util/formata.ts`, não existe `demo.extra.ts`)",
-          "comando": "`subjects`",
-          "esperado: saída": "um assunto · `tests` com os 2 arquivos · `source` = [`server/src/demo/demo.service.ts`, `server/src/util/formata.ts`]",
-          "esperado: chamadas de `retireDeps`": "0"
+          "tree": "same as a, plus `demo.extra.spec.ts` that imports `../util/format` (`server/src/util/format.ts` exists, `demo.extra.ts` does not)",
+          "command": "`subjects`",
+          "expected: output": "one subject · `tests` with the 2 files · `source` = [`server/src/demo/demo.service.ts`, `server/src/util/format.ts`]",
+          "expected: `retireDeps` calls": "0"
         },
         {
           "ex": "c",
-          "árvore": "igual a a, mais `server/src/demo/demo.db-spec.ts`",
-          "comando": "`subjects`",
-          "esperado: saída": "`tests` = [`server/src/demo/demo.service.spec.ts`]",
-          "esperado: chamadas de `retireDeps`": "0"
+          "tree": "same as a, plus `server/src/demo/demo.db-spec.ts`",
+          "command": "`subjects`",
+          "expected: output": "`tests` = [`server/src/demo/demo.service.spec.ts`]",
+          "expected: `retireDeps` calls": "0"
         },
         {
           "ex": "d",
-          "árvore": "igual a a; entre duas chamadas, um byte de `demo.service.ts` muda",
-          "comando": "`subjects` duas vezes",
-          "esperado: saída": "`fingerprint` diferente",
-          "esperado: chamadas de `retireDeps`": "0"
+          "tree": "same as a; between two calls, one byte of `demo.service.ts` changes",
+          "command": "`subjects` twice",
+          "expected: output": "different `fingerprint`",
+          "expected: `retireDeps` calls": "0"
         },
         {
           "ex": "e",
-          "árvore": "igual a a; entre duas chamadas, `server/src/outro/outro.ts` muda",
-          "comando": "`subjects` duas vezes",
-          "esperado: saída": "`fingerprint` igual",
-          "esperado: chamadas de `retireDeps`": "0"
+          "tree": "same as a; between two calls, `server/src/other/other.ts` changes",
+          "command": "`subjects` twice",
+          "expected: output": "same `fingerprint`",
+          "expected: `retireDeps` calls": "0"
         },
         {
           "ex": "f",
-          "árvore": "doc com `- **L-1** — server · 5 min · \\`server/src/demo/demo\\`` em `## Escopo da aposentadoria`",
-          "comando": "`subjects`",
-          "esperado: saída": "exit 1 · `item do fluxo antigo (lotes L-n): recomece o item`",
-          "esperado: chamadas de `retireDeps`": "0"
+          "tree": "doc with `- **L-1** — server · 5 min · \\`server/src/demo/demo\\`` in `## Retirement scope`",
+          "command": "`subjects`",
+          "expected: output": "exit 1 · `item of the old flow (L-n batches): restart the item`",
+          "expected: `retireDeps` calls": "0"
         },
         {
           "ex": "g",
-          "árvore": "item ativo é um fix",
-          "comando": "`subjects`",
-          "esperado: saída": "exit 1 · `sem item retire ativo`",
-          "esperado: chamadas de `retireDeps`": "0"
+          "tree": "the active item is a fix",
+          "command": "`subjects`",
+          "expected: output": "exit 1 · `no active retire item`",
+          "expected: `retireDeps` calls": "0"
         },
         {
           "ex": "h",
-          "árvore": "igual a a, mais `server/src/demo/extra.db-spec.ts` sem nenhum `extra.*.spec.ts`",
-          "comando": "`subjects`",
-          "esperado: saída": "um assunto só, `server/src/demo/demo` · nenhum `server/src/demo/extra`",
-          "esperado: chamadas de `retireDeps`": "0"
+          "tree": "same as a, plus `server/src/demo/extra.db-spec.ts` with no `extra.*.spec.ts` at all",
+          "command": "`subjects`",
+          "expected: output": "a single subject, `server/src/demo/demo` · no `server/src/demo/extra`",
+          "expected: `retireDeps` calls": "0"
         },
         {
           "ex": "i",
-          "árvore": "igual a a, item em `tests`",
-          "comando": "`subjects`",
-          "esperado: saída": "exit 0 · a mesma saída de a",
-          "esperado: chamadas de `retireDeps`": "0"
+          "tree": "same as a, item in `tests`",
+          "command": "`subjects`",
+          "expected: output": "exit 0 · the same output as a",
+          "expected: `retireDeps` calls": "0"
         },
         {
           "ex": "j",
-          "árvore": "`demo.service.spec.ts` apagado depois do `start`, nenhum outro teste no alvo",
-          "comando": "`subjects`",
-          "esperado: saída": "exit 0 · `{ subjects: [] }`",
-          "esperado: chamadas de `retireDeps`": "0"
+          "tree": "`demo.service.spec.ts` deleted after `start`, no other test in the target",
+          "command": "`subjects`",
+          "expected: output": "exit 0 · `{ subjects: [] }`",
+          "expected: `retireDeps` calls": "0"
         }
       ]
     },
     "AC-2": {
       "columns": [
-        "arquivo do candidato",
-        "imports e título",
-        "esperado: `risk`",
-        "esperado: `why`"
+        "candidate file",
+        "imports and title",
+        "expected: `risk`",
+        "expected: `why`"
       ],
       "rows": [
         {
           "ex": "a",
-          "arquivo do candidato": "`server/src/demo/demo.service.spec.ts`",
-          "imports e título": "importa `./demo.service` · `DemoService soma dois valores`",
-          "esperado: `risk`": "`false`",
-          "esperado: `why`": "`null`"
+          "candidate file": "`server/src/demo/demo.service.spec.ts`",
+          "imports and title": "imports `./demo.service` · `DemoService adds two values`",
+          "expected: `risk`": "`false`",
+          "expected: `why`": "`null`"
         },
         {
           "ex": "b",
-          "arquivo do candidato": "`server/src/pix/pix.service.spec.ts`",
-          "imports e título": "importa `./pix.service` · `PixService soma`",
-          "esperado: `risk`": "`true`",
-          "esperado: `why`": "`fonte nomeada`"
+          "candidate file": "`server/src/billing/billing.service.spec.ts`",
+          "imports and title": "imports `./billing.service` · `BillingService adds`",
+          "expected: `risk`": "`true`",
+          "expected: `why`": "`named source`"
         },
         {
           "ex": "c",
-          "arquivo do candidato": "`server/src/demo/demo.service.spec.ts`",
-          "imports e título": "importa `../pix/pix.service` · `DemoService soma dois valores`",
-          "esperado: `risk`": "`true`",
-          "esperado: `why`": "`import direto`"
+          "candidate file": "`server/src/demo/demo.service.spec.ts`",
+          "imports and title": "imports `../billing/billing.service` · `DemoService adds two values`",
+          "expected: `risk`": "`true`",
+          "expected: `why`": "`direct import`"
         },
         {
           "ex": "d",
-          "arquivo do candidato": "`server/src/demo/demo.service.spec.ts`",
-          "imports e título": "importa `./ponte`, e `ponte.ts` importa `../pix/pix.service`",
-          "esperado: `risk`": "`false`",
-          "esperado: `why`": "`null`"
+          "candidate file": "`server/src/demo/demo.service.spec.ts`",
+          "imports and title": "imports `./bridge`, and `bridge.ts` imports `../billing/billing.service`",
+          "expected: `risk`": "`false`",
+          "expected: `why`": "`null`"
         },
         {
           "ex": "e",
-          "arquivo do candidato": "`server/src/demo/demo.service.spec.ts`",
-          "imports e título": "importa `./nao-existe`",
-          "esperado: `risk`": "`true`",
-          "esperado: `why`": "`import não resolvido`"
+          "candidate file": "`server/src/demo/demo.service.spec.ts`",
+          "imports and title": "imports `./does-not-exist`",
+          "expected: `risk`": "`true`",
+          "expected: `why`": "`unresolved import`"
         },
         {
           "ex": "f",
-          "arquivo do candidato": "`server/src/demo/demo.service.spec.ts`",
-          "imports e título": "`await import(nome)` com `nome` variável",
-          "esperado: `risk`": "`true`",
-          "esperado: `why`": "`import não resolvido`"
+          "candidate file": "`server/src/demo/demo.service.spec.ts`",
+          "imports and title": "`await import(name)` with `name` a variable",
+          "expected: `risk`": "`true`",
+          "expected: `why`": "`unresolved import`"
         },
         {
           "ex": "g",
-          "arquivo do candidato": "`server/src/demo/demo.service.spec.ts`",
-          "imports e título": "importa só `@nestjs/common` e `./demo.service`",
-          "esperado: `risk`": "`false`",
-          "esperado: `why`": "`null`"
+          "candidate file": "`server/src/demo/demo.service.spec.ts`",
+          "imports and title": "imports only `@nestjs/common` and `./demo.service`",
+          "expected: `risk`": "`false`",
+          "expected: `why`": "`null`"
         },
         {
           "ex": "h",
-          "arquivo do candidato": "`server/src/demo/demo.service.spec.ts`",
-          "imports e título": "importa `./demo.service` · `DemoService recusa outra conta`",
-          "esperado: `risk`": "`true`",
-          "esperado: `why`": "`padrão de tenancy`"
+          "candidate file": "`server/src/demo/demo.service.spec.ts`",
+          "imports and title": "imports `./demo.service` · `DemoService refuses another tenant`",
+          "expected: `risk`": "`true`",
+          "expected: `why`": "`tenancy pattern`"
         },
         {
           "ex": "i",
-          "arquivo do candidato": "`server/src/demo/demo.service.spec.ts`",
-          "imports e título": "`describe('permissões')` › `soma dois valores`",
-          "esperado: `risk`": "`true`",
-          "esperado: `why`": "`padrão de tenancy`"
+          "candidate file": "`server/src/demo/demo.service.spec.ts`",
+          "imports and title": "`describe('permissions')` › `adds two values`",
+          "expected: `risk`": "`true`",
+          "expected: `why`": "`tenancy pattern`"
         },
         {
           "ex": "j",
-          "arquivo do candidato": "`server/src/demo/demo.service.spec.ts`",
-          "imports e título": "importa `src/pix/pix.service` (resolvido a partir de `server/`)",
-          "esperado: `risk`": "`true`",
-          "esperado: `why`": "`import direto`"
+          "candidate file": "`server/src/demo/demo.service.spec.ts`",
+          "imports and title": "imports `src/billing/billing.service` (resolved from `server/`)",
+          "expected: `risk`": "`true`",
+          "expected: `why`": "`direct import`"
         },
         {
           "ex": "k",
-          "arquivo do candidato": "`server/src/demo/demo.service.spec.ts`",
-          "imports e título": "`jest.mock('../pix/pix.service')`, sem `import` dele · `DemoService soma dois valores`",
-          "esperado: `risk`": "`true`",
-          "esperado: `why`": "`import direto`"
+          "candidate file": "`server/src/demo/demo.service.spec.ts`",
+          "imports and title": "`jest.mock('../billing/billing.service')`, with no `import` of it · `DemoService adds two values`",
+          "expected: `risk`": "`true`",
+          "expected: `why`": "`direct import`"
         },
         {
           "ex": "l",
-          "arquivo do candidato": "`server/src/demo/demo.service.spec.ts`",
-          "imports e título": "`require('../pix/pix.service')` · `DemoService soma dois valores`",
-          "esperado: `risk`": "`true`",
-          "esperado: `why`": "`import direto`"
+          "candidate file": "`server/src/demo/demo.service.spec.ts`",
+          "imports and title": "`require('../billing/billing.service')` · `DemoService adds two values`",
+          "expected: `risk`": "`true`",
+          "expected: `why`": "`direct import`"
         },
         {
           "ex": "m",
-          "arquivo do candidato": "`server/src/demo/demo.service.spec.ts`",
-          "imports e título": "`import type { Pix } from '../pix/pix.service'` · `DemoService soma dois valores`",
-          "esperado: `risk`": "`true`",
-          "esperado: `why`": "`import direto`"
+          "candidate file": "`server/src/demo/demo.service.spec.ts`",
+          "imports and title": "`import type { Billing } from '../billing/billing.service'` · `DemoService adds two values`",
+          "expected: `risk`": "`true`",
+          "expected: `why`": "`direct import`"
         },
         {
           "ex": "n",
-          "arquivo do candidato": "`server/src/demo/demo.service.spec.ts`",
-          "imports e título": "importa `../pix`, que resolve para `server/src/pix/index.ts` · `DemoService soma dois valores`",
-          "esperado: `risk`": "`true`",
-          "esperado: `why`": "`import direto`"
+          "candidate file": "`server/src/demo/demo.service.spec.ts`",
+          "imports and title": "imports `../billing`, which resolves to `server/src/billing/index.ts` · `DemoService adds two values`",
+          "expected: `risk`": "`true`",
+          "expected: `why`": "`direct import`"
         },
         {
           "ex": "o",
-          "arquivo do candidato": "`server/src/pix/pix.service.spec.ts`",
-          "imports e título": "`harness` `server/src/pix/pix.harness.ts`, sem título",
-          "esperado: `risk`": "`true`",
-          "esperado: `why`": "`fonte nomeada`"
+          "candidate file": "`server/src/billing/billing.service.spec.ts`",
+          "imports and title": "`harness` `server/src/billing/billing.harness.ts`, no title",
+          "expected: `risk`": "`true`",
+          "expected: `why`": "`named source`"
         },
         {
           "ex": "p",
-          "arquivo do candidato": "`server/src/demo/demo.service.spec.ts`",
-          "imports e título": "`harness` `server/src/pix/pix.harness.ts`; os testes do arquivo importam só `./demo.service`",
-          "esperado: `risk`": "`true`",
-          "esperado: `why`": "`apoio de risco`"
+          "candidate file": "`server/src/demo/demo.service.spec.ts`",
+          "imports and title": "`harness` `server/src/billing/billing.harness.ts`; the file's tests import only `./demo.service`",
+          "expected: `risk`": "`true`",
+          "expected: `why`": "`risk support`"
         },
         {
           "ex": "q",
-          "arquivo do candidato": "`server/src/demo/demo.service.spec.ts`",
-          "imports e título": "`harness` `server/src/demo/demo.harness.ts`; um dos testes do arquivo é `DemoService recusa outra conta`",
-          "esperado: `risk`": "`true`",
-          "esperado: `why`": "`padrão de tenancy`"
+          "candidate file": "`server/src/demo/demo.service.spec.ts`",
+          "imports and title": "`harness` `server/src/demo/demo.harness.ts`; one of the file's tests is `DemoService refuses another tenant`",
+          "expected: `risk`": "`true`",
+          "expected: `why`": "`tenancy pattern`"
         },
         {
           "ex": "r",
-          "arquivo do candidato": "`server/src/demo/demo.service.spec.ts`",
-          "imports e título": "`harness` `server/src/demo/demo.harness.ts`; os testes são os três `DemoService soma …` e importam só `./demo.service`",
-          "esperado: `risk`": "`false`",
-          "esperado: `why`": "`null`"
+          "candidate file": "`server/src/demo/demo.service.spec.ts`",
+          "imports and title": "`harness` `server/src/demo/demo.harness.ts`; the tests are the three `DemoService adds …` and import only `./demo.service`",
+          "expected: `risk`": "`false`",
+          "expected: `why`": "`null`"
         },
         {
           "ex": "s",
-          "arquivo do candidato": "`server/src/demo/demo.service.spec.ts`",
-          "imports e título": "importa `./demo.service` · `DemoService soma dois valores`; o corpo monta uma segunda `contaId`",
-          "esperado: `risk`": "`false`",
-          "esperado: `why`": "`null`"
+          "candidate file": "`server/src/demo/demo.service.spec.ts`",
+          "imports and title": "imports `./demo.service` · `DemoService adds two values`; the body builds a second `contaId`",
+          "expected: `risk`": "`false`",
+          "expected: `why`": "`null`"
         }
       ]
     },
     "AC-3": {
       "columns": [
-        "texto (caminho e título)",
-        "esperado"
+        "text (path and title)",
+        "expected"
       ],
       "rows": [
         {
           "ex": "a",
-          "texto (caminho e título)": "`server/src/demo/demo.service.spec.ts DemoService rejeita contaId alheio`",
-          "esperado": "`true`"
+          "text (path and title)": "`server/src/demo/demo.service.spec.ts DemoService rejects a foreign contaId`",
+          "expected": "`true`"
         },
         {
           "ex": "b",
-          "texto (caminho e título)": "`server/src/demo/demo.service.spec.ts DemoService ignora outra conta`",
-          "esperado": "`true`"
+          "text (path and title)": "`server/src/demo/demo.service.spec.ts DemoService ignores outra conta`",
+          "expected": "`true`"
         },
         {
           "ex": "c",
-          "texto (caminho e título)": "`server/src/demo/demo.service.spec.ts Permissões negadas`",
-          "esperado": "`true`"
+          "text (path and title)": "`server/src/demo/demo.service.spec.ts Permissions denied`",
+          "expected": "`true`"
         },
         {
           "ex": "d",
-          "texto (caminho e título)": "`server/src/demo/demo.service.spec.ts checa perm do usuário`",
-          "esperado": "`true`"
+          "text (path and title)": "`server/src/demo/demo.service.spec.ts checks the user's perm`",
+          "expected": "`true`"
         },
         {
           "ex": "e",
-          "texto (caminho e título)": "`server/src/perms/x.spec.ts soma dois valores`",
-          "esperado": "`true`"
+          "text (path and title)": "`server/src/perms/x.spec.ts adds two values`",
+          "expected": "`true`"
         },
         {
           "ex": "f",
-          "texto (caminho e título)": "`server/src/demo/demo.service.spec.ts mede performance`",
-          "esperado": "`false`"
+          "text (path and title)": "`server/src/demo/demo.service.spec.ts measures performance`",
+          "expected": "`false`"
         },
         {
           "ex": "g",
-          "texto (caminho e título)": "`server/src/demo/demo.service.spec.ts gera permutation`",
-          "esperado": "`false`"
+          "text (path and title)": "`server/src/demo/demo.service.spec.ts generates permutation`",
+          "expected": "`false`"
         },
         {
           "ex": "h",
-          "texto (caminho e título)": "`server/src/demo/demo.service.spec.ts devolve 403`",
-          "esperado": "`true`"
+          "text (path and title)": "`server/src/demo/demo.service.spec.ts returns 403`",
+          "expected": "`true`"
         },
         {
           "ex": "i",
-          "texto (caminho e título)": "`server/src/demo/demo.service.spec.ts lança ForbiddenException`",
-          "esperado": "`true`"
+          "text (path and title)": "`server/src/demo/demo.service.spec.ts throws ForbiddenException`",
+          "expected": "`true`"
         },
         {
           "ex": "j",
-          "texto (caminho e título)": "`server/src/tenants/x.spec.ts soma dois valores`",
-          "esperado": "`true`"
+          "text (path and title)": "`server/src/tenants/x.spec.ts adds two values`",
+          "expected": "`true`"
         },
         {
           "ex": "k",
-          "texto (caminho e título)": "`server/src/demo/demo.service.spec.ts usa minhaContaId`",
-          "esperado": "`true`"
+          "text (path and title)": "`server/src/demo/demo.service.spec.ts uses myContaId`",
+          "expected": "`true`"
         },
         {
           "ex": "l",
-          "texto (caminho e título)": "`server/src/demo/demo.service.spec.ts soma dois valores`",
-          "esperado": "`false`"
+          "text (path and title)": "`server/src/demo/demo.service.spec.ts adds two values`",
+          "expected": "`false`"
         },
         {
           "ex": "m",
-          "texto (caminho e título)": "`` (vazio)",
-          "esperado": "`false`"
+          "text (path and title)": "`` (empty)",
+          "expected": "`false`"
         },
         {
           "ex": "n",
-          "texto (caminho e título)": "`server/src/demo/demo.service.spec.ts acesso permitido`",
-          "esperado": "`false`"
+          "text (path and title)": "`server/src/demo/demo.service.spec.ts access permitted`",
+          "expected": "`false`"
         },
         {
           "ex": "o",
-          "texto (caminho e título)": "`server/src/demo/demo.service.spec.ts filtra outraContaId`",
-          "esperado": "`true`"
+          "text (path and title)": "`server/src/demo/demo.service.spec.ts filters otherContaId`",
+          "expected": "`true`"
         },
         {
           "ex": "p",
-          "texto (caminho e título)": "`server/src/demo/demo.service.spec.ts calcula descontaid`",
-          "esperado": "`false`"
+          "text (path and title)": "`server/src/demo/demo.service.spec.ts computes descontaid`",
+          "expected": "`false`"
         },
         {
           "ex": "q",
-          "texto (caminho e título)": "`server/src/demo/demo.service.spec.ts usa minhacontaid`",
-          "esperado": "`false`"
+          "text (path and title)": "`server/src/demo/demo.service.spec.ts uses mycontaid`",
+          "expected": "`false`"
         },
         {
           "ex": "r",
-          "texto (caminho e título)": "`server/src/demo/demo.service.spec.ts usa MINHACONTAID`",
-          "esperado": "`false`"
+          "text (path and title)": "`server/src/demo/demo.service.spec.ts uses MYCONTAID`",
+          "expected": "`false`"
         },
         {
           "ex": "s",
-          "texto (caminho e título)": "`server/src/demo/demo.service.spec.ts usa minhaContaID`",
-          "esperado": "`true`"
+          "text (path and title)": "`server/src/demo/demo.service.spec.ts uses myContaID`",
+          "expected": "`true`"
         },
         {
           "ex": "t",
-          "texto (caminho e título)": "`server/src/demo/demo.service.spec.ts calcula minhaConta`",
-          "esperado": "`false`"
+          "text (path and title)": "`server/src/demo/demo.service.spec.ts computes myConta`",
+          "expected": "`false`"
         },
         {
           "ex": "u",
-          "texto (caminho e título)": "`server/src/demo/demo.service.spec.ts lê o código 4031`",
-          "esperado": "`false`"
+          "text (path and title)": "`server/src/demo/demo.service.spec.ts reads code 4031`",
+          "expected": "`false`"
         },
         {
           "ex": "v",
-          "texto (caminho e título)": "`server/src/demo/demo.service.spec.ts espera ms403`",
-          "esperado": "`false`"
+          "text (path and title)": "`server/src/demo/demo.service.spec.ts expects ms403`",
+          "expected": "`false`"
         },
         {
           "ex": "w",
-          "texto (caminho e título)": "`server/src/demo/demo.service.spec.ts checa isForbidden`",
-          "esperado": "`true`"
+          "text (path and title)": "`server/src/demo/demo.service.spec.ts checks isForbidden`",
+          "expected": "`true`"
         },
         {
           "ex": "x",
-          "texto (caminho e título)": "`server/src/demo/demo.service.spec.ts usa multiTenant`",
-          "esperado": "`true`"
+          "text (path and title)": "`server/src/demo/demo.service.spec.ts uses multiTenant`",
+          "expected": "`true`"
         },
         {
           "ex": "y",
-          "texto (caminho e título)": "`server/src/demo/demo.service.spec.ts grava minhaPermissao`",
-          "esperado": "`true`"
+          "text (path and title)": "`server/src/demo/demo.service.spec.ts stores myPermission`",
+          "expected": "`true`"
         },
         {
           "ex": "z",
-          "texto (caminho e título)": "`server/src/demo/demo.service.spec.ts lê userPerms`",
-          "esperado": "`true`"
+          "text (path and title)": "`server/src/demo/demo.service.spec.ts reads userPerms`",
+          "expected": "`true`"
         },
         {
           "ex": "aa",
-          "texto (caminho e título)": "`server/src/demo/demo.service.spec.ts gera minhaPermutation`",
-          "esperado": "`false`"
+          "text (path and title)": "`server/src/demo/demo.service.spec.ts generates myPermutation`",
+          "expected": "`false`"
         },
         {
           "ex": "ab",
-          "texto (caminho e título)": "`server/src/demo/demo.service.spec.ts devolve 403abc`",
-          "esperado": "`true`"
+          "text (path and title)": "`server/src/demo/demo.service.spec.ts returns 403abc`",
+          "expected": "`true`"
         },
         {
           "ex": "ac",
-          "texto (caminho e título)": "`server/src/demo/demo.service.spec.ts filtraOutraConta`",
-          "esperado": "`true`"
+          "text (path and title)": "`server/src/demo/demo.service.spec.ts filterOutraConta`",
+          "expected": "`true`"
         },
         {
           "ex": "ad",
-          "texto (caminho e título)": "`server/src/demo/demo.service.spec.ts usa acessoPermitido`",
-          "esperado": "`false`"
+          "text (path and title)": "`server/src/demo/demo.service.spec.ts uses accessPermitted`",
+          "expected": "`false`"
         }
       ]
     },
     "AC-4": {
       "columns": [
-        "o que se lê",
-        "esperado"
+        "what is read",
+        "expected"
       ],
       "rows": [
         {
           "ex": "a",
-          "o que se lê": "`name` do frontmatter",
-          "esperado": "`retire-picker`"
+          "what is read": "frontmatter `name`",
+          "expected": "`retire-picker`"
         },
         {
           "ex": "b",
-          "o que se lê": "`model` do frontmatter",
-          "esperado": "`opus`"
+          "what is read": "frontmatter `model`",
+          "expected": "`opus`"
         },
         {
           "ex": "c",
-          "o que se lê": "`tools` do frontmatter",
-          "esperado": "`Read, Grep, Glob` (sem `Edit`, `Write` nem `Bash`)"
+          "what is read": "frontmatter `tools`",
+          "expected": "`Read, Grep, Glob` (no `Edit`, `Write` or `Bash`)"
         },
         {
           "ex": "d",
-          "o que se lê": "corpo",
-          "esperado": "contém `duplicado`, `subsumido`, `mesmo ramo, outro dado` e `preparo repetido`"
+          "what is read": "body",
+          "expected": "contains `duplicate`, `subsumed`, `same branch, other data` and `repeated setup`"
         },
         {
           "ex": "e",
-          "o que se lê": "corpo",
-          "esperado": "contém `impressão:` e `coberto por`"
+          "what is read": "body",
+          "expected": "contains `fingerprint:` and `covered by`"
         },
         {
           "ex": "f",
-          "o que se lê": "`effort` do frontmatter",
-          "esperado": "`high`"
+          "what is read": "frontmatter `effort`",
+          "expected": "`high`"
         },
         {
           "ex": "g",
-          "o que se lê": "corpo",
-          "esperado": "contém `sem texto antes nem depois`"
+          "what is read": "body",
+          "expected": "contains `no text before or after`"
         }
       ]
     },
     "AC-5": {
       "columns": [
-        "doc antes",
-        "arquivo do escolhedor",
-        "esperado: doc",
-        "esperado: saída"
+        "doc before",
+        "picker file",
+        "expected: doc",
+        "expected: output"
       ],
       "rows": [
         {
           "ex": "a",
-          "doc antes": "sem `P-n`",
-          "arquivo do escolhedor": "`impressão: <atual>` + `- apagar · \\`server/src/demo/demo.service.spec.ts\\` › \\`DemoService soma dois valores\\` · duplicado · coberto por \\`server/src/demo/demo.service.spec.ts\\` › \\`DemoService soma três valores\\``",
-          "esperado: doc": "`- **P-1** — apagar · \\`server/src/demo/demo.service.spec.ts\\` › \\`DemoService soma dois valores\\` · duplicado · coberto por \\`server/src/demo/demo.service.spec.ts\\` › \\`DemoService soma três valores\\` · achado · risco: não`",
-          "esperado: saída": "`added` = [`P-1`] · `refused` = []"
+          "doc before": "no `P-n`",
+          "picker file": "`fingerprint: <current>` + `- delete · \\`server/src/demo/demo.service.spec.ts\\` › \\`DemoService adds two values\\` · duplicate · covered by \\`server/src/demo/demo.service.spec.ts\\` › \\`DemoService adds three values\\``",
+          "expected: doc": "`- **P-1** — delete · \\`server/src/demo/demo.service.spec.ts\\` › \\`DemoService adds two values\\` · duplicate · covered by \\`server/src/demo/demo.service.spec.ts\\` › \\`DemoService adds three values\\` · found · risk: no`",
+          "expected: output": "`added` = [`P-1`] · `refused` = []"
         },
         {
           "ex": "b",
-          "doc antes": "`P-1` e `P-2` de outro assunto",
-          "arquivo do escolhedor": "a mesma linha de a",
-          "esperado: doc": "linha nova numerada `P-3`",
-          "esperado: saída": "`added` = [`P-3`]"
+          "doc before": "`P-1` and `P-2` of another subject",
+          "picker file": "the same line as a",
+          "expected: doc": "new line numbered `P-3`",
+          "expected: output": "`added` = [`P-3`]"
         },
         {
           "ex": "c",
-          "doc antes": "sem `P-n`; a chave está em `## Candidatos a aposentar` de um doc de feature",
-          "arquivo do escolhedor": "a mesma linha de a",
-          "esperado: doc": "a linha leva `· indicado ·`",
-          "esperado: saída": "`added` = [`P-1`]"
+          "doc before": "no `P-n`; the key is in `## Retirement candidates` of a feature doc",
+          "picker file": "the same line as a",
+          "expected: doc": "the line carries `· nominated ·`",
+          "expected: output": "`added` = [`P-1`]"
         },
         {
           "ex": "d",
-          "doc antes": "já tem `fundir G-1` de outro assunto",
-          "arquivo do escolhedor": "duas linhas `fundir G-1` no mesmo arquivo, `mesmo ramo, outro dado`, `coberto por G-1`",
-          "esperado: doc": "as duas linhas novas levam `fundir G-2` e `coberto por G-2`",
-          "esperado: saída": "`added` com 2 ids"
+          "doc before": "already has `combine G-1` of another subject",
+          "picker file": "two `combine G-1` lines in the same file, `same branch, other data`, `covered by G-1`",
+          "expected: doc": "the two new lines carry `combine G-2` and `covered by G-2`",
+          "expected: output": "`added` with 2 ids"
         },
         {
           "ex": "e",
-          "doc antes": "sem `P-n`",
-          "arquivo do escolhedor": "`- harness \\`server/src/demo/demo.harness.ts\\` · \\`server/src/demo/demo.service.spec.ts\\` · preparo repetido`",
-          "esperado: doc": "`- **P-1** — harness \\`server/src/demo/demo.harness.ts\\` · \\`server/src/demo/demo.service.spec.ts\\` · preparo repetido · achado · risco: não`",
-          "esperado: saída": "`added` = [`P-1`]",
-          "contestada": "contradiz AC-2.q e AC-5.m: o arquivo `server/src/demo/demo.service.spec.ts` da linha tem o teste `DemoService recusa outra conta`, então o `harness` dele é de risco (`padrão de tenancy`) e a linha sai com `risco: sim`, não `risco: não`."
+          "doc before": "no `P-n`",
+          "picker file": "`- harness \\`server/src/demo/demo.harness.ts\\` · \\`server/src/demo/demo.service.spec.ts\\` · repeated setup`",
+          "expected: doc": "`- **P-1** — harness \\`server/src/demo/demo.harness.ts\\` · \\`server/src/demo/demo.service.spec.ts\\` · repeated setup · found · risk: no`",
+          "expected: output": "`added` = [`P-1`]",
+          "contestada": "contradicts AC-2.q and AC-5.m: the line's file `server/src/demo/demo.service.spec.ts` has the test `DemoService refuses another tenant`, so its `harness` is a risk one (`tenancy pattern`) and the line comes out with `risk: yes`, not `risk: no`."
         },
         {
           "ex": "f",
-          "doc antes": "sem `P-n`",
-          "arquivo do escolhedor": "uma linha `apagar` em `server/src/pix/pix.service.spec.ts`",
-          "esperado: doc": "a linha leva `risco: sim`",
-          "esperado: saída": "`added` = [`P-1`]"
+          "doc before": "no `P-n`",
+          "picker file": "one `delete` line in `server/src/billing/billing.service.spec.ts`",
+          "expected: doc": "the line carries `risk: yes`",
+          "expected: output": "`added` = [`P-1`]"
         },
         {
           "ex": "g",
-          "doc antes": "sem `P-n`",
-          "arquivo do escolhedor": "só `impressão: <atual>`",
-          "esperado: doc": "doc sem `P-n` · `subjects[server/src/demo/demo].accepted` = 0",
-          "esperado: saída": "`added` = [] · `refused` = []"
+          "doc before": "no `P-n`",
+          "picker file": "only `fingerprint: <current>`",
+          "expected: doc": "doc without `P-n` · `subjects[server/src/demo/demo].accepted` = 0",
+          "expected: output": "`added` = [] · `refused` = []"
         },
         {
           "ex": "h",
-          "doc antes": "sem `P-n`; dois assuntos",
-          "arquivo do escolhedor": "duas chamadas em paralelo, 2 linhas válidas cada",
-          "esperado: doc": "`P-1` a `P-4`, cada id uma vez",
-          "esperado: saída": "cada saída com 2 ids"
+          "doc before": "no `P-n`; two subjects",
+          "picker file": "two calls in parallel, 2 valid lines each",
+          "expected: doc": "`P-1` to `P-4`, each id once",
+          "expected: output": "each output with 2 ids"
         },
         {
           "ex": "i",
-          "doc antes": "sem `P-n`",
-          "arquivo do escolhedor": "título com crase: `` DemoService lê `x` ``",
-          "esperado: doc": "o título volta igual por `decodeCodeSpan`",
-          "esperado: saída": "`added` = [`P-1`]"
+          "doc before": "no `P-n`",
+          "picker file": "title with a backtick: `` DemoService reads `x` ``",
+          "expected: doc": "the title comes back unchanged through `decodeCodeSpan`",
+          "expected: output": "`added` = [`P-1`]"
         },
         {
           "ex": "j",
-          "doc antes": "sem `P-n`",
-          "arquivo do escolhedor": "o arquivo de a com BOM e fim de linha CRLF",
-          "esperado: doc": "a mesma linha `P-1` de a",
-          "esperado: saída": "`added` = [`P-1`]"
+          "doc before": "no `P-n`",
+          "picker file": "the file of a with a BOM and CRLF line endings",
+          "expected: doc": "the same `P-1` line as a",
+          "expected: output": "`added` = [`P-1`]"
         },
         {
           "ex": "k",
-          "doc antes": "sem `P-n`",
-          "arquivo do escolhedor": "linha 1 `impressão: <atual>`, linha 2 em branco, linha 3 = a linha de a com o motivo `parecido`",
-          "esperado: doc": "doc sem `P-n`",
-          "esperado: saída": "`added` = [] · `refused` = [{ `line`: 3, `reason`: `motivo fora da lista` }]"
+          "doc before": "no `P-n`",
+          "picker file": "line 1 `fingerprint: <current>`, line 2 blank, line 3 = the line of a with the reason `similar`",
+          "expected: doc": "doc without `P-n`",
+          "expected: output": "`added` = [] · `refused` = [{ `line`: 3, `reason`: `reason not in the list` }]"
         },
         {
           "ex": "l",
-          "doc antes": "sem `P-n`",
-          "arquivo do escolhedor": "título com ` › ` e ` · ` dentro do span: `DemoService soma › caso · zero`, que existe no arquivo",
-          "esperado: doc": "a linha `P-1` com o título inteiro",
-          "esperado: saída": "`added` = [`P-1`]"
+          "doc before": "no `P-n`",
+          "picker file": "title with ` › ` and ` · ` inside the span: `DemoService adds › case · zero`, which exists in the file",
+          "expected: doc": "the `P-1` line with the whole title",
+          "expected: output": "`added` = [`P-1`]"
         },
         {
           "ex": "m",
-          "doc antes": "sem `P-n`",
-          "arquivo do escolhedor": "duas linhas `fundir G-1` em `demo.service.spec.ts`: `DemoService recusa outra conta` e `DemoService soma dois valores`",
-          "esperado: doc": "as duas linhas levam `risco: sim`",
-          "esperado: saída": "`added` com 2 ids"
+          "doc before": "no `P-n`",
+          "picker file": "two `combine G-1` lines in `demo.service.spec.ts`: `DemoService refuses another tenant` and `DemoService adds two values`",
+          "expected: doc": "both lines carry `risk: yes`",
+          "expected: output": "`added` with 2 ids"
         },
         {
           "ex": "n",
-          "doc antes": "sem `P-n`",
-          "arquivo do escolhedor": "`- harness \\`server/src/pix/pix.harness.ts\\` · \\`server/src/demo/demo.service.spec.ts\\` · preparo repetido`",
-          "esperado: doc": "a linha `P-1` leva `risco: sim`",
-          "esperado: saída": "`added` = [`P-1`]"
+          "doc before": "no `P-n`",
+          "picker file": "`- harness \\`server/src/billing/billing.harness.ts\\` · \\`server/src/demo/demo.service.spec.ts\\` · repeated setup`",
+          "expected: doc": "the `P-1` line carries `risk: yes`",
+          "expected: output": "`added` = [`P-1`]"
         }
       ]
     },
     "AC-6": {
       "columns": [
-        "linha 3 de um arquivo de quatro linhas (a 1 é `impressão: <atual>`; a 2 e a 4 são válidas)",
-        "esperado: `refused`",
-        "esperado: `added`"
+        "line 3 of a four-line file (line 1 is `fingerprint: <current>`; lines 2 and 4 are valid)",
+        "expected: `refused`",
+        "expected: `added`"
       ],
       "rows": [
         {
           "ex": "a",
-          "linha 3 de um arquivo de quatro linhas (a 1 é `impressão: <atual>`; a 2 e a 4 são válidas)": "candidato `DemoService não existe`",
-          "esperado: `refused`": "[{ `line`: 3, `reason`: `teste não existe` }]",
-          "esperado: `added`": "2 ids"
+          "line 3 of a four-line file (line 1 is `fingerprint: <current>`; lines 2 and 4 are valid)": "candidate `DemoService does not exist`",
+          "expected: `refused`": "[{ `line`: 3, `reason`: `test does not exist` }]",
+          "expected: `added`": "2 ids"
         },
         {
           "ex": "b",
-          "linha 3 de um arquivo de quatro linhas (a 1 é `impressão: <atual>`; a 2 e a 4 são válidas)": "`coberto por` aponta `DemoService soma quatro valores`, que não existe",
-          "esperado: `refused`": "[{ 3, `cobertura não existe` }]",
-          "esperado: `added`": "2 ids"
+          "line 3 of a four-line file (line 1 is `fingerprint: <current>`; lines 2 and 4 are valid)": "`covered by` points at `DemoService adds four values`, which does not exist",
+          "expected: `refused`": "[{ 3, `cover does not exist` }]",
+          "expected: `added`": "2 ids"
         },
         {
           "ex": "c",
-          "linha 3 de um arquivo de quatro linhas (a 1 é `impressão: <atual>`; a 2 e a 4 são válidas)": "`coberto por` aponta um teste de `server/src/outro/outro.spec.ts`",
-          "esperado: `refused`": "[{ 3, `cobertura em outro assunto` }]",
-          "esperado: `added`": "2 ids"
+          "line 3 of a four-line file (line 1 is `fingerprint: <current>`; lines 2 and 4 are valid)": "`covered by` points at a test of `server/src/other/other.spec.ts`",
+          "expected: `refused`": "[{ 3, `cover in another subject` }]",
+          "expected: `added`": "2 ids"
         },
         {
           "ex": "d",
-          "linha 3 de um arquivo de quatro linhas (a 1 é `impressão: <atual>`; a 2 e a 4 são válidas)": "candidato em `server/src/outro/outro.spec.ts`",
-          "esperado: `refused`": "[{ 3, `fora do assunto` }]",
-          "esperado: `added`": "2 ids"
+          "line 3 of a four-line file (line 1 is `fingerprint: <current>`; lines 2 and 4 are valid)": "candidate in `server/src/other/other.spec.ts`",
+          "expected: `refused`": "[{ 3, `outside the subject` }]",
+          "expected: `added`": "2 ids"
         },
         {
           "ex": "e",
-          "linha 3 de um arquivo de quatro linhas (a 1 é `impressão: <atual>`; a 2 e a 4 são válidas)": "motivo `parecido`",
-          "esperado: `refused`": "[{ 3, `motivo fora da lista` }]",
-          "esperado: `added`": "2 ids"
+          "line 3 of a four-line file (line 1 is `fingerprint: <current>`; lines 2 and 4 are valid)": "reason `similar`",
+          "expected: `refused`": "[{ 3, `reason not in the list` }]",
+          "expected: `added`": "2 ids"
         },
         {
           "ex": "f",
-          "linha 3 de um arquivo de quatro linhas (a 1 é `impressão: <atual>`; a 2 e a 4 são válidas)": "`apagar` com `mesmo ramo, outro dado`",
-          "esperado: `refused`": "[{ 3, `ação não casa com o motivo` }]",
-          "esperado: `added`": "2 ids"
+          "line 3 of a four-line file (line 1 is `fingerprint: <current>`; lines 2 and 4 are valid)": "`delete` with `same branch, other data`",
+          "expected: `refused`": "[{ 3, `action does not match the reason` }]",
+          "expected: `added`": "2 ids"
         },
         {
           "ex": "g",
-          "linha 3 de um arquivo de quatro linhas (a 1 é `impressão: <atual>`; a 2 e a 4 são válidas)": "`fundir G-1` com `duplicado`",
-          "esperado: `refused`": "[{ 3, `ação não casa com o motivo` }]",
-          "esperado: `added`": "2 ids"
+          "line 3 of a four-line file (line 1 is `fingerprint: <current>`; lines 2 and 4 are valid)": "`combine G-1` with `duplicate`",
+          "expected: `refused`": "[{ 3, `action does not match the reason` }]",
+          "expected: `added`": "2 ids"
         },
         {
           "ex": "h",
-          "linha 3 de um arquivo de quatro linhas (a 1 é `impressão: <atual>`; a 2 e a 4 são válidas)": "candidato num arquivo que lê fonte como texto",
-          "esperado: `refused`": "[{ 3, `protegido: lê fonte como texto` }]",
-          "esperado: `added`": "2 ids"
+          "line 3 of a four-line file (line 1 is `fingerprint: <current>`; lines 2 and 4 are valid)": "candidate in a file that reads source as text",
+          "expected: `refused`": "[{ 3, `protected: reads source as text` }]",
+          "expected: `added`": "2 ids"
         },
         {
           "ex": "i",
-          "linha 3 de um arquivo de quatro linhas (a 1 é `impressão: <atual>`; a 2 e a 4 são válidas)": "candidato em `server/src/demo/demo.db-spec.ts`",
-          "esperado: `refused`": "[{ 3, `protegido: db-spec fora do Stryker` }]",
-          "esperado: `added`": "2 ids"
+          "line 3 of a four-line file (line 1 is `fingerprint: <current>`; lines 2 and 4 are valid)": "candidate in `server/src/demo/demo.db-spec.ts`",
+          "expected: `refused`": "[{ 3, `protected: db-spec outside Stryker` }]",
+          "expected: `added`": "2 ids"
         },
         {
           "ex": "j",
-          "linha 3 de um arquivo de quatro linhas (a 1 é `impressão: <atual>`; a 2 e a 4 são válidas)": "linha sem ` · coberto por `",
-          "esperado: `refused`": "[{ 3, `linha fora do formato` }]",
-          "esperado: `added`": "2 ids"
+          "line 3 of a four-line file (line 1 is `fingerprint: <current>`; lines 2 and 4 are valid)": "line without ` · covered by `",
+          "expected: `refused`": "[{ 3, `line out of format` }]",
+          "expected: `added`": "2 ids"
         },
         {
           "ex": "k",
-          "linha 3 de um arquivo de quatro linhas (a 1 é `impressão: <atual>`; a 2 e a 4 são válidas)": "a mesma chave da linha 2",
-          "esperado: `refused`": "[{ 3, `mesmo teste da linha 2` }]",
-          "esperado: `added`": "2 ids"
+          "line 3 of a four-line file (line 1 is `fingerprint: <current>`; lines 2 and 4 are valid)": "the same key as line 2",
+          "expected: `refused`": "[{ 3, `same test as line 2` }]",
+          "expected: `added`": "2 ids"
         },
         {
           "ex": "l",
-          "linha 3 de um arquivo de quatro linhas (a 1 é `impressão: <atual>`; a 2 e a 4 são válidas)": "`fundir G-1` com um membro só",
-          "esperado: `refused`": "[{ 3, `G-1: fundir pede ao menos dois testes` }]",
-          "esperado: `added`": "2 ids"
+          "line 3 of a four-line file (line 1 is `fingerprint: <current>`; lines 2 and 4 are valid)": "`combine G-1` with a single member",
+          "expected: `refused`": "[{ 3, `G-1: combine needs at least two tests` }]",
+          "expected: `added`": "2 ids"
         },
         {
           "ex": "m",
-          "linha 3 de um arquivo de quatro linhas (a 1 é `impressão: <atual>`; a 2 e a 4 são válidas)": "`coberto por` = o próprio candidato",
-          "esperado: `refused`": "[{ 3, `cobertura é candidata` }]",
-          "esperado: `added`": "2 ids"
+          "line 3 of a four-line file (line 1 is `fingerprint: <current>`; lines 2 and 4 are valid)": "`covered by` = the candidate itself",
+          "expected: `refused`": "[{ 3, `cover is a candidate` }]",
+          "expected: `added`": "2 ids"
         },
         {
           "ex": "n",
-          "linha 3 de um arquivo de quatro linhas (a 1 é `impressão: <atual>`; a 2 e a 4 são válidas)": "harness `server/src/demo/demo.extra.spec.ts`",
-          "esperado: `refused`": "[{ 3, `harness não é arquivo de apoio` }]",
-          "esperado: `added`": "2 ids"
+          "line 3 of a four-line file (line 1 is `fingerprint: <current>`; lines 2 and 4 are valid)": "harness `server/src/demo/demo.extra.spec.ts`",
+          "expected: `refused`": "[{ 3, `harness is not a support file` }]",
+          "expected: `added`": "2 ids"
         },
         {
           "ex": "o",
-          "linha 3 de um arquivo de quatro linhas (a 1 é `impressão: <atual>`; a 2 e a 4 são válidas)": "motivo `duplicado` seguido de texto livre `porque sim`",
-          "esperado: `refused`": "[{ 3, `linha fora do formato` }]",
-          "esperado: `added`": "2 ids"
+          "line 3 of a four-line file (line 1 is `fingerprint: <current>`; lines 2 and 4 are valid)": "reason `duplicate` followed by the free text `just because`",
+          "expected: `refused`": "[{ 3, `line out of format` }]",
+          "expected: `added`": "2 ids"
         },
         {
           "ex": "p",
-          "linha 3 de um arquivo de quatro linhas (a 1 é `impressão: <atual>`; a 2 e a 4 são válidas)": "`fundir G-1` com `coberto por` = uma chave de teste",
-          "esperado: `refused`": "[{ 3, `cobertura não casa com a ação` }]",
-          "esperado: `added`": "2 ids"
+          "line 3 of a four-line file (line 1 is `fingerprint: <current>`; lines 2 and 4 are valid)": "`combine G-1` with `covered by` = a test key",
+          "expected: `refused`": "[{ 3, `cover does not match the action` }]",
+          "expected: `added`": "2 ids"
         },
         {
           "ex": "q",
-          "linha 3 de um arquivo de quatro linhas (a 1 é `impressão: <atual>`; a 2 e a 4 são válidas)": "`fundir G-1` com `coberto por G-2`",
-          "esperado: `refused`": "[{ 3, `cobertura não casa com a ação` }]",
-          "esperado: `added`": "2 ids"
+          "line 3 of a four-line file (line 1 is `fingerprint: <current>`; lines 2 and 4 are valid)": "`combine G-1` with `covered by G-2`",
+          "expected: `refused`": "[{ 3, `cover does not match the action` }]",
+          "expected: `added`": "2 ids"
         },
         {
           "ex": "r",
-          "linha 3 de um arquivo de quatro linhas (a 1 é `impressão: <atual>`; a 2 e a 4 são válidas)": "`harness` com ` · coberto por ` e uma chave",
-          "esperado: `refused`": "[{ 3, `cobertura não casa com a ação` }]",
-          "esperado: `added`": "2 ids"
+          "line 3 of a four-line file (line 1 is `fingerprint: <current>`; lines 2 and 4 are valid)": "`harness` with ` · covered by ` and a key",
+          "expected: `refused`": "[{ 3, `cover does not match the action` }]",
+          "expected: `added`": "2 ids"
         },
         {
           "ex": "s",
-          "linha 3 de um arquivo de quatro linhas (a 1 é `impressão: <atual>`; a 2 e a 4 são válidas)": "`apagar` com `coberto por G-1`",
-          "esperado: `refused`": "[{ 3, `cobertura não casa com a ação` }]",
-          "esperado: `added`": "2 ids"
+          "line 3 of a four-line file (line 1 is `fingerprint: <current>`; lines 2 and 4 are valid)": "`delete` with `covered by G-1`",
+          "expected: `refused`": "[{ 3, `cover does not match the action` }]",
+          "expected: `added`": "2 ids"
         },
         {
           "ex": "t",
-          "linha 3 de um arquivo de quatro linhas (a 1 é `impressão: <atual>`; a 2 e a 4 são válidas)": "candidato `DemoService soma zero`, que aparece em dois `it` de `demo.service.spec.ts`",
-          "esperado: `refused`": "[{ 3, `título repetido no arquivo` }]",
-          "esperado: `added`": "2 ids"
+          "line 3 of a four-line file (line 1 is `fingerprint: <current>`; lines 2 and 4 are valid)": "candidate `DemoService adds zero`, which appears in two `it` of `demo.service.spec.ts`",
+          "expected: `refused`": "[{ 3, `title repeated in the file` }]",
+          "expected: `added`": "2 ids"
         },
         {
           "ex": "u",
-          "linha 3 de um arquivo de quatro linhas (a 1 é `impressão: <atual>`; a 2 e a 4 são válidas)": "`coberto por` aponta `DemoService soma zero`, que aparece em dois `it`",
-          "esperado: `refused`": "[{ 3, `título repetido no arquivo` }]",
-          "esperado: `added`": "2 ids"
+          "line 3 of a four-line file (line 1 is `fingerprint: <current>`; lines 2 and 4 are valid)": "`covered by` points at `DemoService adds zero`, which appears in two `it`",
+          "expected: `refused`": "[{ 3, `title repeated in the file` }]",
+          "expected: `added`": "2 ids"
         },
         {
           "ex": "v",
-          "linha 3 de um arquivo de quatro linhas (a 1 é `impressão: <atual>`; a 2 e a 4 são válidas)": "candidato com o span do título vazio, depois de `server/src/demo/demo.service.spec.ts` ›",
-          "esperado: `refused`": "[{ 3, `linha fora do formato` }]",
-          "esperado: `added`": "2 ids"
+          "line 3 of a four-line file (line 1 is `fingerprint: <current>`; lines 2 and 4 are valid)": "candidate with an empty title span, after `server/src/demo/demo.service.spec.ts` ›",
+          "expected: `refused`": "[{ 3, `line out of format` }]",
+          "expected: `added`": "2 ids"
         },
         {
           "ex": "w",
-          "linha 3 de um arquivo de quatro linhas (a 1 é `impressão: <atual>`; a 2 e a 4 são válidas)": "`fundir G-1` em `demo.extra.spec.ts`, e a linha 4 é o outro membro de `G-1`, em `demo.service.spec.ts`",
-          "esperado: `refused`": "[{ 3, `G-1: fusão em arquivos diferentes` }, { 4, `G-1: fusão em arquivos diferentes` }]",
-          "esperado: `added`": "1 id"
+          "line 3 of a four-line file (line 1 is `fingerprint: <current>`; lines 2 and 4 are valid)": "`combine G-1` in `demo.extra.spec.ts`, and line 4 is the other member of `G-1`, in `demo.service.spec.ts`",
+          "expected: `refused`": "[{ 3, `G-1: combine across different files` }, { 4, `G-1: combine across different files` }]",
+          "expected: `added`": "1 id"
         },
         {
           "ex": "x",
-          "linha 3 de um arquivo de quatro linhas (a 1 é `impressão: <atual>`; a 2 e a 4 são válidas)": "motivo `parecido` e candidato `DemoService não existe`",
-          "esperado: `refused`": "[{ 3, `motivo fora da lista` }]",
-          "esperado: `added`": "2 ids"
+          "line 3 of a four-line file (line 1 is `fingerprint: <current>`; lines 2 and 4 are valid)": "reason `similar` and candidate `DemoService does not exist`",
+          "expected: `refused`": "[{ 3, `reason not in the list` }]",
+          "expected: `added`": "2 ids"
         },
         {
           "ex": "y",
-          "linha 3 de um arquivo de quatro linhas (a 1 é `impressão: <atual>`; a 2 e a 4 são válidas)": "uma segunda linha `impressão: <atual>`",
-          "esperado: `refused`": "[{ 3, `linha fora do formato` }]",
-          "esperado: `added`": "2 ids"
+          "line 3 of a four-line file (line 1 is `fingerprint: <current>`; lines 2 and 4 are valid)": "a second `fingerprint: <current>` line",
+          "expected: `refused`": "[{ 3, `line out of format` }]",
+          "expected: `added`": "2 ids"
         }
       ]
     },
     "AC-7": {
       "columns": [
-        "linhas do arquivo (a 1 é `impressão: <atual>`; o número é a linha física)",
-        "esperado: aceitas",
-        "esperado: recusadas"
+        "file lines (line 1 is `fingerprint: <current>`; the number is the physical line)",
+        "expected: accepted",
+        "expected: refused"
       ],
       "rows": [
         {
           "ex": "a",
-          "linhas do arquivo (a 1 é `impressão: <atual>`; o número é a linha física)": "2: apagar `soma dois` coberto por `soma três` · 3: apagar `soma três` coberto por `soma zero`",
-          "esperado: aceitas": "nenhuma",
-          "esperado: recusadas": "2 e 3 `cobertura é candidata`"
+          "file lines (line 1 is `fingerprint: <current>`; the number is the physical line)": "2: delete `adds two` covered by `adds three` · 3: delete `adds three` covered by `adds zero`",
+          "expected: accepted": "none",
+          "expected: refused": "2 and 3 `cover is a candidate`"
         },
         {
           "ex": "b",
-          "linhas do arquivo (a 1 é `impressão: <atual>`; o número é a linha física)": "as linhas de a em ordem inversa",
-          "esperado: aceitas": "nenhuma",
-          "esperado: recusadas": "as duas, `cobertura é candidata`"
+          "file lines (line 1 is `fingerprint: <current>`; the number is the physical line)": "the lines of a in reverse order",
+          "expected: accepted": "none",
+          "expected: refused": "both, `cover is a candidate`"
         },
         {
           "ex": "c",
-          "linhas do arquivo (a 1 é `impressão: <atual>`; o número é a linha física)": "2: apagar `soma dois` coberto por `soma três` · 3 e 4: `fundir G-1` com `soma três` e `soma zero`",
-          "esperado: aceitas": "nenhuma",
-          "esperado: recusadas": "2 e 3 `cobertura é candidata` · 4 `G-1: fundir pede ao menos dois testes`"
+          "file lines (line 1 is `fingerprint: <current>`; the number is the physical line)": "2: delete `adds two` covered by `adds three` · 3 and 4: `combine G-1` with `adds three` and `adds zero`",
+          "expected: accepted": "none",
+          "expected: refused": "2 and 3 `cover is a candidate` · 4 `G-1: combine needs at least two tests`"
         },
         {
           "ex": "d",
-          "linhas do arquivo (a 1 é `impressão: <atual>`; o número é a linha física)": "2: apagar `soma dois` coberto por `soma três` · 3: apagar `soma zero` coberto por `soma três`",
-          "esperado: aceitas": "2 e 3",
-          "esperado: recusadas": "nenhuma"
+          "file lines (line 1 is `fingerprint: <current>`; the number is the physical line)": "2: delete `adds two` covered by `adds three` · 3: delete `adds zero` covered by `adds three`",
+          "expected: accepted": "2 and 3",
+          "expected: refused": "none"
         }
       ]
     },
     "AC-8": {
       "columns": [
-        "situação",
-        "esperado: saída",
-        "esperado: doc e evidência"
+        "situation",
+        "expected: output",
+        "expected: doc and evidence"
       ],
       "rows": [
         {
           "ex": "a",
-          "situação": "`impressão:` diferente da `fingerprint` atual do assunto",
-          "esperado: saída": "exit 1 · `plano velho: server/src/demo/demo`",
-          "esperado: doc e evidência": "iguais"
+          "situation": "`fingerprint:` different from the subject's current `fingerprint`",
+          "expected: output": "exit 1 · `stale plan: server/src/demo/demo`",
+          "expected: doc and evidence": "unchanged"
         },
         {
           "ex": "b",
-          "situação": "arquivo sem a linha `impressão:`",
-          "esperado: saída": "exit 1 · `arquivo do escolhedor sem impressão`",
-          "esperado: doc e evidência": "iguais"
+          "situation": "file without the `fingerprint:` line",
+          "expected: output": "exit 1 · `picker file without fingerprint`",
+          "expected: doc and evidence": "unchanged"
         },
         {
           "ex": "c",
-          "situação": "assunto `server/src/outro/outro`, com alvo `server/src/demo/**`",
-          "esperado: saída": "exit 1 · `assunto fora do alvo: server/src/outro/outro`",
-          "esperado: doc e evidência": "iguais"
+          "situation": "subject `server/src/other/other`, with target `server/src/demo/**`",
+          "expected: output": "exit 1 · `subject outside the target: server/src/other/other`",
+          "expected: doc and evidence": "unchanged"
         },
         {
           "ex": "d",
-          "situação": "o assunto já foi lido por um `plan` anterior",
-          "esperado: saída": "exit 1 · `assunto já no plano: server/src/demo/demo`",
-          "esperado: doc e evidência": "iguais"
+          "situation": "the subject was already read by an earlier `plan`",
+          "expected: output": "exit 1 · `subject already in the plan: server/src/demo/demo`",
+          "expected: doc and evidence": "unchanged"
         },
         {
           "ex": "e",
-          "situação": "item em `tests`",
-          "esperado: saída": "exit 1 · `o plano só muda em specs`",
-          "esperado: doc e evidência": "iguais"
+          "situation": "item in `tests`",
+          "expected: output": "exit 1 · `the plan only changes in specs`",
+          "expected: doc and evidence": "unchanged"
         },
         {
           "ex": "f",
-          "situação": "caminho do arquivo não existe",
-          "esperado: saída": "exit 1 · `arquivo do escolhedor ilegível`",
-          "esperado: doc e evidência": "iguais"
+          "situation": "the file path does not exist",
+          "expected: output": "exit 1 · `picker file unreadable`",
+          "expected: doc and evidence": "unchanged"
         },
         {
           "ex": "g",
-          "situação": "doc com linha `L-1` em `## Escopo da aposentadoria`",
-          "esperado: saída": "exit 1 · `item do fluxo antigo (lotes L-n): recomece o item`",
-          "esperado: doc e evidência": "iguais"
+          "situation": "doc with an `L-1` line in `## Retirement scope`",
+          "expected: output": "exit 1 · `item of the old flow (L-n batches): restart the item`",
+          "expected: doc and evidence": "unchanged"
         },
         {
           "ex": "h",
-          "situação": "`plan` sem argumentos",
-          "esperado: saída": "exit 2 · a linha de uso de `retire.mjs`",
-          "esperado: doc e evidência": "iguais"
+          "situation": "`plan` with no arguments",
+          "expected: output": "exit 2 · the usage line of `retire.mjs`",
+          "expected: doc and evidence": "unchanged"
         },
         {
           "ex": "i",
-          "situação": "dois `plan` do mesmo assunto em paralelo, cada um com a mesma linha `apagar` de `DemoService soma dois valores`",
-          "esperado: saída": "um exit 0 · o outro exit 1 · `assunto já no plano: server/src/demo/demo`",
-          "esperado: doc e evidência": "uma linha `P-1` só · `subjects[server/src/demo/demo]` gravado uma vez"
+          "situation": "two `plan` of the same subject in parallel, each with the same `delete` line of `DemoService adds two values`",
+          "expected: output": "one exit 0 · the other exit 1 · `subject already in the plan: server/src/demo/demo`",
+          "expected: doc and evidence": "a single `P-1` line · `subjects[server/src/demo/demo]` recorded once"
         },
         {
           "ex": "j",
-          "situação": "trava da evidência deixada por um pid que já morreu",
-          "esperado: saída": "exit 0 · `added` = [`P-1`]",
-          "esperado: doc e evidência": "`P-1` gravado"
+          "situation": "evidence lock left by a pid that has already died",
+          "expected: output": "exit 0 · `added` = [`P-1`]",
+          "expected: doc and evidence": "`P-1` recorded"
         },
         {
           "ex": "k",
-          "situação": "depois de a, um arquivo novo com a `impressão:` atual",
-          "esperado: saída": "exit 0 · `added` = [`P-1`]",
-          "esperado: doc e evidência": "`P-1` gravado"
+          "situation": "after a, a new file with the current `fingerprint:`",
+          "expected: output": "exit 0 · `added` = [`P-1`]",
+          "expected: doc and evidence": "`P-1` recorded"
         },
         {
           "ex": "l",
-          "situação": "um `plan` anterior do assunto recusou todas as linhas (`accepted` 0, `refused` 2)",
-          "esperado: saída": "exit 1 · `assunto já no plano: server/src/demo/demo`",
-          "esperado: doc e evidência": "iguais"
+          "situation": "an earlier `plan` of the subject refused every line (`accepted` 0, `refused` 2)",
+          "expected: output": "exit 1 · `subject already in the plan: server/src/demo/demo`",
+          "expected: doc and evidence": "unchanged"
         },
         {
           "ex": "m",
-          "situação": "`impressão:` na linha 2, depois de uma linha de candidato",
-          "esperado: saída": "exit 1 · `arquivo do escolhedor sem impressão`",
-          "esperado: doc e evidência": "iguais"
+          "situation": "`fingerprint:` on line 2, after a candidate line",
+          "expected: output": "exit 1 · `picker file without fingerprint`",
+          "expected: doc and evidence": "unchanged"
         },
         {
           "ex": "n",
-          "situação": "item em `tests` e `impressão:` diferente da atual",
-          "esperado: saída": "exit 1 · `o plano só muda em specs`",
-          "esperado: doc e evidência": "iguais"
+          "situation": "item in `tests` and `fingerprint:` different from the current one",
+          "expected: output": "exit 1 · `the plan only changes in specs`",
+          "expected: doc and evidence": "unchanged"
         }
       ]
     },
     "AC-9": {
       "columns": [
-        "linha(s) em `## Especificações`",
-        "esperado: entrada",
-        "esperado: problemas"
+        "line(s) in `## Specifications`",
+        "expected: entry",
+        "expected: problems"
       ],
       "rows": [
         {
           "ex": "a",
-          "linha(s) em `## Especificações`": "`P-1` `apagar` de `DemoService soma dois valores`, `duplicado`, coberto por `DemoService soma três valores`, `achado`, `risco: não`",
-          "esperado: entrada": "`action` = `apagar` · `reason` = `duplicado` · `covers` = [`server/src/demo/demo.service.spec.ts › DemoService soma três valores`] · `origin` = `achado` · `risk` = `não`",
-          "esperado: problemas": "[]"
+          "line(s) in `## Specifications`": "`P-1` `delete` of `DemoService adds two values`, `duplicate`, covered by `DemoService adds three values`, `found`, `risk: no`",
+          "expected: entry": "`action` = `delete` · `reason` = `duplicate` · `covers` = [`server/src/demo/demo.service.spec.ts › DemoService adds three values`] · `origin` = `found` · `risk` = `no`",
+          "expected: problems": "[]"
         },
         {
           "ex": "b",
-          "linha(s) em `## Especificações`": "`P-1` e `P-2` `fundir G-1` no mesmo arquivo, `mesmo ramo, outro dado`, `coberto por G-1`",
-          "esperado: entrada": "duas entradas com `group` = `G-1` e `covers` = [`G-1`]",
-          "esperado: problemas": "[]"
+          "line(s) in `## Specifications`": "`P-1` and `P-2` `combine G-1` in the same file, `same branch, other data`, `covered by G-1`",
+          "expected: entry": "two entries with `group` = `G-1` and `covers` = [`G-1`]",
+          "expected: problems": "[]"
         },
         {
           "ex": "c",
-          "linha(s) em `## Especificações`": "`P-1` `harness` `server/src/demo/demo.harness.ts` de `demo.service.spec.ts`, `preparo repetido`, `achado`, `risco: não`",
-          "esperado: entrada": "`action` = `harness` · `harness` = `server/src/demo/demo.harness.ts` · `covers` = []",
-          "esperado: problemas": "[]"
+          "line(s) in `## Specifications`": "`P-1` `harness` `server/src/demo/demo.harness.ts` of `demo.service.spec.ts`, `repeated setup`, `found`, `risk: no`",
+          "expected: entry": "`action` = `harness` · `harness` = `server/src/demo/demo.harness.ts` · `covers` = []",
+          "expected: problems": "[]"
         },
         {
           "ex": "d",
-          "linha(s) em `## Especificações`": "`- **P-1** — apagar · \\`server/src/demo/demo.service.spec.ts\\` › \\`DemoService soma dois valores\\` · indicado · risco: não — m1 também morto`",
-          "esperado: entrada": "nenhuma",
-          "esperado: problemas": "[`P-1: linha fora do formato`]"
+          "line(s) in `## Specifications`": "`- **P-1** — delete · \\`server/src/demo/demo.service.spec.ts\\` › \\`DemoService adds two values\\` · nominated · risk: no — m1 also killed`",
+          "expected: entry": "none",
+          "expected: problems": "[`P-1: line out of format`]"
         },
         {
           "ex": "e",
-          "linha(s) em `## Especificações`": "`subsumido` com duas chaves em `coberto por`",
-          "esperado: entrada": "`covers` com 2 chaves",
-          "esperado: problemas": "[]"
+          "line(s) in `## Specifications`": "`subsumed` with two keys in `covered by`",
+          "expected: entry": "`covers` with 2 keys",
+          "expected: problems": "[]"
         },
         {
           "ex": "f",
-          "linha(s) em `## Especificações`": "motivo `parecido`",
-          "esperado: entrada": "nenhuma",
-          "esperado: problemas": "[`P-1: motivo fora da lista`]"
+          "line(s) in `## Specifications`": "reason `similar`",
+          "expected: entry": "none",
+          "expected: problems": "[`P-1: reason not in the list`]"
         },
         {
           "ex": "g",
-          "linha(s) em `## Especificações`": "`apagar` com `preparo repetido`",
-          "esperado: entrada": "nenhuma",
-          "esperado: problemas": "[`P-1: ação não casa com o motivo`]"
+          "line(s) in `## Specifications`": "`delete` with `repeated setup`",
+          "expected: entry": "none",
+          "expected: problems": "[`P-1: action does not match the reason`]"
         },
         {
           "ex": "h",
-          "linha(s) em `## Especificações`": "candidato em `server/src/demo/demo.db-spec.ts`",
-          "esperado: entrada": "nenhuma",
-          "esperado: problemas": "[`P-1: protegido: db-spec fora do Stryker`]"
+          "line(s) in `## Specifications`": "candidate in `server/src/demo/demo.db-spec.ts`",
+          "expected: entry": "none",
+          "expected: problems": "[`P-1: protected: db-spec outside Stryker`]"
         },
         {
           "ex": "i",
-          "linha(s) em `## Especificações`": "nenhuma linha `P-n`",
-          "esperado: entrada": "nenhuma",
-          "esperado: problemas": "[`plano vazio`]"
+          "line(s) in `## Specifications`": "no `P-n` line",
+          "expected: entry": "none",
+          "expected: problems": "[`empty plan`]"
         },
         {
           "ex": "j",
-          "linha(s) em `## Especificações`": "título com U+2028 no span de código",
-          "esperado: entrada": "o título lido com U+2028",
-          "esperado: problemas": "[]"
+          "line(s) in `## Specifications`": "title with U+2028 in the code span",
+          "expected: entry": "the title read with U+2028",
+          "expected: problems": "[]"
         },
         {
           "ex": "k",
-          "linha(s) em `## Especificações`": "`harness` escrito à mão com ` · coberto por ` e uma chave antes da origem",
-          "esperado: entrada": "nenhuma",
-          "esperado: problemas": "[`P-1: cobertura não casa com a ação`]"
+          "line(s) in `## Specifications`": "hand-written `harness` with ` · covered by ` and a key before the origin",
+          "expected: entry": "none",
+          "expected: problems": "[`P-1: cover does not match the action`]"
         },
         {
           "ex": "l",
-          "linha(s) em `## Especificações`": "`P-1` e `P-2` `fundir G-1` com `coberto por` = uma chave de teste",
-          "esperado: entrada": "nenhuma",
-          "esperado: problemas": "[`P-1: cobertura não casa com a ação`, `P-2: cobertura não casa com a ação`]"
+          "line(s) in `## Specifications`": "`P-1` and `P-2` `combine G-1` with `covered by` = a test key",
+          "expected: entry": "none",
+          "expected: problems": "[`P-1: cover does not match the action`, `P-2: cover does not match the action`]"
         },
         {
           "ex": "m",
-          "linha(s) em `## Especificações`": "`P-1` com o título `DemoService soma › caso · zero` no span",
-          "esperado: entrada": "`title` = `DemoService soma › caso · zero`",
-          "esperado: problemas": "[]"
+          "line(s) in `## Specifications`": "`P-1` with the title `DemoService adds › case · zero` in the span",
+          "expected: entry": "`title` = `DemoService adds › case · zero`",
+          "expected: problems": "[]"
         },
         {
           "ex": "n",
-          "linha(s) em `## Especificações`": "`P-1` e `P-2` `fundir G-1`, um em `demo.service.spec.ts` e outro em `demo.extra.spec.ts`",
-          "esperado: entrada": "nenhuma",
-          "esperado: problemas": "[`G-1: fusão em arquivos diferentes`]"
+          "line(s) in `## Specifications`": "`P-1` and `P-2` `combine G-1`, one in `demo.service.spec.ts` and the other in `demo.extra.spec.ts`",
+          "expected: entry": "none",
+          "expected: problems": "[`G-1: combine across different files`]"
         }
       ]
     },
     "AC-10": {
       "columns": [
-        "estado e doc",
-        "comando",
-        "esperado"
+        "state and doc",
+        "command",
+        "expected"
       ],
       "rows": [
         {
           "ex": "a",
-          "estado e doc": "retire em `specs`; todos os assuntos lidos; `P-1` válido; link em `## Plano publicado`; entrevista gravada; sem `scope-approval.json`",
-          "comando": "`plan-question`",
-          "esperado": "exit 0 · `question` = `Aprovar o plano de aposentadoria de limpa-demo? (impressão <8 hex>)` · `approve` = `Aprovar plano` · `reject` = `Revisar plano`"
+          "state and doc": "retire in `specs`; every subject read; valid `P-1`; link in `## Published plan`; interview recorded; no `scope-approval.json`",
+          "command": "`plan-question`",
+          "expected": "exit 0 · `question` = `Approve the retirement plan of demo-cleanup? (fingerprint <8 hex>)` · `approve` = `Approve plan` · `reject` = `Revise plan`"
         },
         {
           "ex": "b",
-          "estado e doc": "igual a a, sem o link",
-          "comando": "`plan-question`",
-          "esperado": "exit 1 · `publique a página do plano`"
+          "state and doc": "same as a, without the link",
+          "command": "`plan-question`",
+          "expected": "exit 1 · `publish the plan page`"
         },
         {
           "ex": "c",
-          "estado e doc": "igual a a, com `server/src/demo/demo` lido e `server/src/demo/extra` não lido",
-          "comando": "`plan-question`",
-          "esperado": "exit 1 · `assunto sem escolha: server/src/demo/extra`"
+          "state and doc": "same as a, with `server/src/demo/demo` read and `server/src/demo/extra` not read",
+          "command": "`plan-question`",
+          "expected": "exit 1 · `subject not picked: server/src/demo/extra`"
         },
         {
           "ex": "d",
-          "estado e doc": "todos os assuntos lidos, nenhum `P-n`",
-          "comando": "`plan-question`",
-          "esperado": "exit 1 · `plano vazio: nada a aprovar`"
+          "state and doc": "every subject read, no `P-n`",
+          "command": "`plan-question`",
+          "expected": "exit 1 · `empty plan: nothing to approve`"
         },
         {
           "ex": "e",
-          "estado e doc": "`P-1` com a ação `sumir`",
-          "comando": "`plan-question`",
-          "esperado": "exit 1 · `plano com problema: P-1: ação desconhecida: sumir`"
+          "state and doc": "`P-1` with the action `vanish`",
+          "command": "`plan-question`",
+          "expected": "exit 1 · `plan has a problem: P-1: unknown action: vanish`"
         },
         {
           "ex": "f",
-          "estado e doc": "igual a a, item com `interview: 1` e entrevista não gravada",
-          "comando": "`plan-question`",
-          "esperado": "exit 1 · `entrevista não registrada`"
+          "state and doc": "same as a, item with `interview: 1` and the interview not recorded",
+          "command": "`plan-question`",
+          "expected": "exit 1 · `interview not recorded`"
         },
         {
           "ex": "g",
-          "estado e doc": "igual a f",
-          "comando": "`plan-question --no-interview \"retomada\"`",
-          "esperado": "exit 0 · `question` contém ` sem entrevista (retomada)`"
+          "state and doc": "same as f",
+          "command": "`plan-question --no-interview \"resumed\"`",
+          "expected": "exit 0 · `question` contains ` without interview (resumed)`"
         },
         {
           "ex": "h",
-          "estado e doc": "igual a a, item sem `interview`",
-          "comando": "`plan-question --no-interview \"retomada\"`",
-          "esperado": "exit 1 · `plan-question: --no-interview não se aplica a este item`"
+          "state and doc": "same as a, item without `interview`",
+          "command": "`plan-question --no-interview \"resumed\"`",
+          "expected": "exit 1 · `plan-question: --no-interview does not apply to this item`"
         },
         {
           "ex": "i",
-          "estado e doc": "feature em `specs`",
-          "comando": "`plan-question`",
-          "esperado": "exit 1 · `o plano só é aprovado em specs de um /retire`"
+          "state and doc": "feature in `specs`",
+          "command": "`plan-question`",
+          "expected": "exit 1 · `the plan is only approved in specs of a /retire`"
         },
         {
           "ex": "j",
-          "estado e doc": "igual a a",
-          "comando": "`scope-question`",
-          "esperado": "exit 1 · saída começa com `commands:` e não contém `scope-question`"
+          "state and doc": "same as a",
+          "command": "`scope-question`",
+          "expected": "exit 1 · output starts with `commands:` and does not contain `scope-question`"
         },
         {
           "ex": "k",
-          "estado e doc": "igual a a, com `P-1` de `server/src/outro/outro.spec.ts` escrito à mão",
-          "comando": "`plan-question`",
-          "esperado": "exit 1 · `P-1: fora do alvo`"
+          "state and doc": "same as a, with a hand-written `P-1` of `server/src/other/other.spec.ts`",
+          "command": "`plan-question`",
+          "expected": "exit 1 · `P-1: outside the target`"
         }
       ]
     },
     "AC-11": {
       "columns": [
-        "pergunta",
-        "resposta",
-        "quem pergunta",
+        "question",
+        "answer",
+        "who asks",
         "item",
-        "esperado"
+        "expected"
       ],
       "rows": [
         {
           "ex": "a",
-          "pergunta": "a exata de `plan-question`",
-          "resposta": "`Aprovar plano`",
-          "quem pergunta": "sessão principal",
-          "item": "retire em `specs`, com tudo o que `plan-question` pede",
-          "esperado": "`spec-approval.json` com `slug` = `limpa-demo` e sem `scope`"
+          "question": "the exact one from `plan-question`",
+          "answer": "`Approve plan`",
+          "who asks": "main session",
+          "item": "retire in `specs`, with everything `plan-question` asks for",
+          "expected": "`spec-approval.json` with `slug` = `demo-cleanup` and no `scope`"
         },
         {
           "ex": "b",
-          "pergunta": "`Aprovar o escopo de aposentadoria de limpa-demo? (impressão 1a2b3c4d)`",
-          "resposta": "`Aprovar escopo`",
-          "quem pergunta": "sessão principal",
-          "item": "igual a a",
-          "esperado": "nenhum arquivo escrito"
+          "question": "`Approve the retirement scope of demo-cleanup? (fingerprint 1a2b3c4d)`",
+          "answer": "`Approve scope`",
+          "who asks": "main session",
+          "item": "same as a",
+          "expected": "no file written"
         },
         {
           "ex": "c",
-          "pergunta": "a exata de `plan-question`",
-          "resposta": "`Revisar plano`",
-          "quem pergunta": "sessão principal",
-          "item": "igual a a",
-          "esperado": "nenhum arquivo escrito"
+          "question": "the exact one from `plan-question`",
+          "answer": "`Revise plan`",
+          "who asks": "main session",
+          "item": "same as a",
+          "expected": "no file written"
         },
         {
           "ex": "d",
-          "pergunta": "a exata de `plan-question`",
-          "resposta": "`Aprovar plano`",
-          "quem pergunta": "subagente",
-          "item": "igual a a",
-          "esperado": "nenhum arquivo escrito"
+          "question": "the exact one from `plan-question`",
+          "answer": "`Approve plan`",
+          "who asks": "subagent",
+          "item": "same as a",
+          "expected": "no file written"
         },
         {
           "ex": "e",
-          "pergunta": "a de `plan-question` sem a cláusula de entrevista",
-          "resposta": "`Aprovar plano`",
-          "quem pergunta": "sessão principal",
-          "item": "item com `interview: 1`, entrevista não gravada",
-          "esperado": "nenhum arquivo escrito"
+          "question": "the one from `plan-question` without the interview clause",
+          "answer": "`Approve plan`",
+          "who asks": "main session",
+          "item": "item with `interview: 1`, interview not recorded",
+          "expected": "no file written"
         },
         {
           "ex": "f",
-          "pergunta": "a exata de `plan-question --no-interview \"retomada\"`",
-          "resposta": "`Aprovar plano`",
-          "quem pergunta": "sessão principal",
-          "item": "igual a e, com o escape gravado",
-          "esperado": "`spec-approval.json` gravado"
+          "question": "the exact one from `plan-question --no-interview \"resumed\"`",
+          "answer": "`Approve plan`",
+          "who asks": "main session",
+          "item": "same as e, with the escape recorded",
+          "expected": "`spec-approval.json` recorded"
         }
       ]
     },
     "AC-12": {
       "columns": [
-        "situação",
-        "comando",
-        "esperado"
+        "situation",
+        "command",
+        "expected"
       ],
       "rows": [
         {
           "ex": "a",
-          "situação": "plano aprovado, link do plano, todos os assuntos lidos, sem `scope-approval.json`",
-          "comando": "`stage tests`",
-          "esperado": "exit 0 · `specApproved.fingerprint` gravado · estado sem `scopeApproved`"
+          "situation": "plan approved, plan link, every subject read, no `scope-approval.json`",
+          "command": "`stage tests`",
+          "expected": "exit 0 · `specApproved.fingerprint` recorded · state without `scopeApproved`"
         },
         {
           "ex": "b",
-          "situação": "plano aprovado e uma linha `P-n` editada depois",
-          "comando": "`stage tests`",
-          "esperado": "exit 1 · `a aprovação é de outra versão do plano`"
+          "situation": "plan approved and a `P-n` line edited afterwards",
+          "command": "`stage tests`",
+          "expected": "exit 1 · `the approval is of another version of the plan`"
         },
         {
           "ex": "c",
-          "situação": "plano sem aprovação",
-          "comando": "`stage tests`",
-          "esperado": "exit 1 · `sem aprovação da spec de limpa-demo`"
+          "situation": "plan without approval",
+          "command": "`stage tests`",
+          "expected": "exit 1 · `no spec approval of demo-cleanup`"
         },
         {
           "ex": "d",
-          "situação": "em `tests`; `**Premissas**` de `## Escopo da aposentadoria` editado",
-          "comando": "`stage validation`",
-          "esperado": "a saída não contém `o escopo mudou depois da aprovação`"
+          "situation": "in `tests`; `**Premises**` of `## Retirement scope` edited",
+          "command": "`stage validation`",
+          "expected": "the output does not contain `the scope changed after approval`"
         },
         {
           "ex": "e",
-          "situação": "retire em `specs`, plano aprovado",
-          "comando": "`defer --at 23:00`",
-          "esperado": "exit 0 · entrada `queued` com o slug"
+          "situation": "retire in `specs`, plan approved",
+          "command": "`defer --at 23:00`",
+          "expected": "exit 0 · `queued` entry with the slug"
         },
         {
           "ex": "f",
-          "situação": "retire em `specs`, plano sem aprovação",
-          "comando": "`defer --at 23:00`",
-          "esperado": "exit 1 · `aprove o plano antes de adiar`"
+          "situation": "retire in `specs`, plan without approval",
+          "command": "`defer --at 23:00`",
+          "expected": "exit 1 · `approve the plan before deferring`"
         },
         {
           "ex": "g",
-          "situação": "retire em `specs`, plano sem aprovação",
-          "comando": "`resume`",
-          "esperado": "`action` = `ask-plan-approval`"
+          "situation": "retire in `specs`, plan without approval",
+          "command": "`resume`",
+          "expected": "`action` = `ask-plan-approval`"
         },
         {
           "ex": "h",
-          "situação": "retire em `specs`, plano aprovado",
-          "comando": "`resume`",
-          "esperado": "`action` = `move-to-tests`"
+          "situation": "retire in `specs`, plan approved",
+          "command": "`resume`",
+          "expected": "`action` = `move-to-tests`"
         }
       ]
     },
     "AC-13": {
       "columns": [
-        "situação",
-        "comando",
-        "esperado"
+        "situation",
+        "command",
+        "expected"
       ],
       "rows": [
         {
           "ex": "a",
-          "situação": "3 assuntos lidos, nenhum `P-n`, sem aprovação, só `docs/` mudou",
-          "comando": "`stage docs`",
-          "esperado": "exit 0 · saída contém `plano vazio: nada a aposentar` · estágio `docs`"
+          "situation": "3 subjects read, no `P-n`, no approval, only `docs/` changed",
+          "command": "`stage docs`",
+          "expected": "exit 0 · output contains `empty plan: nothing to retire` · stage `docs`"
         },
         {
           "ex": "b",
-          "situação": "2 de 3 assuntos lidos, nenhum `P-n`",
-          "comando": "`stage docs`",
-          "esperado": "exit 1 · `assunto sem escolha: server/src/demo/extra`"
+          "situation": "2 of 3 subjects read, no `P-n`",
+          "command": "`stage docs`",
+          "expected": "exit 1 · `subject without a choice: server/src/demo/extra`"
         },
         {
           "ex": "c",
-          "situação": "3 assuntos lidos, nenhum `P-n`",
-          "comando": "`stage tests`",
-          "esperado": "exit 1 · `plano vazio: nada a aposentar — siga com stage docs`"
+          "situation": "3 subjects read, no `P-n`",
+          "command": "`stage tests`",
+          "expected": "exit 1 · `empty plan: nothing to retire — go on with stage docs`"
         },
         {
           "ex": "d",
-          "situação": "3 assuntos lidos, `P-1` válido e aprovado",
-          "comando": "`stage docs`",
-          "esperado": "exit 1 · `stages move one step at a time`"
+          "situation": "3 subjects read, `P-1` valid and approved",
+          "command": "`stage docs`",
+          "expected": "exit 1 · `stages move one step at a time`"
         },
         {
           "ex": "e",
-          "situação": "depois de a, doc sem `Resultado:`",
-          "comando": "`summary-facts.mjs`",
-          "esperado": "`retire.approved` = 0 · `retire.subjects` = 3 · `reasons` sem `veredito do gate ausente no doc`"
+          "situation": "after a, doc without `Result:`",
+          "command": "`summary-facts.mjs`",
+          "expected": "`retire.approved` = 0 · `retire.subjects` = 3 · `reasons` without `gate verdict missing from the doc`"
         },
         {
           "ex": "f",
-          "situação": "igual a a, ainda em `specs`",
-          "comando": "`resume`",
-          "esperado": "`action` = `move-to-docs`"
+          "situation": "same as a, still in `specs`",
+          "command": "`resume`",
+          "expected": "`action` = `move-to-docs`"
         },
         {
           "ex": "g",
-          "situação": "igual a a, mas um teste de `demo.service.spec.ts` foi apagado",
-          "comando": "`stage docs`",
-          "esperado": "exit 1 · `fora do plano: server/src/demo/demo.service.spec.ts › DemoService soma dois valores`"
+          "situation": "same as a, but a test of `demo.service.spec.ts` was deleted",
+          "command": "`stage docs`",
+          "expected": "exit 1 · `outside the plan: server/src/demo/demo.service.spec.ts › DemoService adds two values`"
         },
         {
           "ex": "h",
-          "situação": "feature em `specs`",
-          "comando": "`stage docs`",
-          "esperado": "exit 1 · `stages move one step at a time`"
+          "situation": "feature in `specs`",
+          "command": "`stage docs`",
+          "expected": "exit 1 · `stages move one step at a time`"
         },
         {
           "ex": "i",
-          "situação": "o alvo ficou sem arquivo de teste depois do `start` (`subjects` vazio), nenhum `P-n`",
-          "comando": "`stage docs`",
-          "esperado": "exit 0 · `plano vazio: nada a aposentar` · estágio `docs`"
+          "situation": "the target was left with no test file after `start` (empty `subjects`), no `P-n`",
+          "command": "`stage docs`",
+          "expected": "exit 0 · `empty plan: nothing to retire` · stage `docs`"
         }
       ]
     },
     "AC-14": {
       "columns": [
-        "situação ao sair de `specs`",
-        "esperado: `kept`",
-        "esperado: saída de `stage tests`"
+        "situation on leaving `specs`",
+        "expected: `kept`",
+        "expected: `stage tests` output"
       ],
       "rows": [
         {
           "ex": "a",
-          "situação ao sair de `specs`": "assunto `server/src/demo/demo` com `P-1` e `P-2`; `demo.service.ts` mudou depois do `plan`",
-          "esperado: `kept`": "[{ `P-1`, `plano velho` }, { `P-2`, `plano velho` }]",
-          "esperado: saída de `stage tests`": "exit 0 · `plano velho: server/src/demo/demo (P-1, P-2)`"
+          "situation on leaving `specs`": "subject `server/src/demo/demo` with `P-1` and `P-2`; `demo.service.ts` changed after `plan`",
+          "expected: `kept`": "[{ `P-1`, `stale plan` }, { `P-2`, `stale plan` }]",
+          "expected: `stage tests` output": "exit 0 · `stale plan: server/src/demo/demo (P-1, P-2)`"
         },
         {
           "ex": "b",
-          "situação ao sair de `specs`": "nada mudou",
-          "esperado: `kept`": "[]",
-          "esperado: saída de `stage tests`": "exit 0 · sem `plano velho`"
+          "situation on leaving `specs`": "nothing changed",
+          "expected: `kept`": "[]",
+          "expected: `stage tests` output": "exit 0 · no `stale plan`"
         },
         {
           "ex": "c",
-          "situação ao sair de `specs`": "dois assuntos, só `server/src/demo/demo` mudou",
-          "esperado: `kept`": "só as linhas de `server/src/demo/demo`",
-          "esperado: saída de `stage tests`": "exit 0 · uma linha `plano velho`"
+          "situation on leaving `specs`": "two subjects, only `server/src/demo/demo` changed",
+          "expected: `kept`": "only the lines of `server/src/demo/demo`",
+          "expected: `stage tests` output": "exit 0 · one `stale plan` line"
         },
         {
           "ex": "d",
-          "situação ao sair de `specs`": "linha `P-1` escrita à mão, sem `subjects[server/src/demo/demo]` na evidência",
-          "esperado: `kept`": "[{ `P-1`, `plano velho` }]",
-          "esperado: saída de `stage tests`": "exit 0 · `plano velho: server/src/demo/demo (P-1)`"
+          "situation on leaving `specs`": "hand-written `P-1` line, with no `subjects[server/src/demo/demo]` in the evidence",
+          "expected: `kept`": "[{ `P-1`, `stale plan` }]",
+          "expected: `stage tests` output": "exit 0 · `stale plan: server/src/demo/demo (P-1)`"
         },
         {
           "ex": "e",
-          "situação ao sair de `specs`": "depois de a",
-          "esperado: `kept`": "`retire.mjs prove server/src/demo/demo`",
-          "esperado: saída de `stage tests`": "exit 0 · `{ subject, skipped: \"nada a provar\" }` · 0 chamadas de `runMutation` e `runCoverage`"
+          "situation on leaving `specs`": "after a",
+          "expected: `kept`": "`retire.mjs prove server/src/demo/demo`",
+          "expected: `stage tests` output": "exit 0 · `{ subject, skipped: \"nothing to prove\" }` · 0 calls of `runMutation` and `runCoverage`"
         }
       ]
     },
     "AC-15": {
       "columns": [
-        "situação",
-        "esperado: chamadas de `runMutation`",
-        "esperado: restaurados",
-        "esperado: saída"
+        "situation",
+        "expected: `runMutation` calls",
+        "expected: restored",
+        "expected: output"
       ],
       "rows": [
         {
           "ex": "a",
-          "situação": "`P-1` apagado; a cobertura de depois é igual à de antes",
-          "esperado: chamadas de `runMutation`": "0",
-          "esperado: restaurados": "nenhum",
-          "esperado: saída": "exit 0 · `route` = `cobertura` · `strykerRuns` = 0"
+          "situation": "`P-1` deleted; the coverage after equals the coverage before",
+          "expected: `runMutation` calls": "0",
+          "expected: restored": "none",
+          "expected: output": "exit 0 · `route` = `coverage` · `strykerRuns` = 0"
         },
         {
           "ex": "b",
-          "situação": "`P-1` apagado; a linha `server/src/demo/demo.service.ts:3` era coberta só por `P-1`",
-          "esperado: chamadas de `runMutation`": "0",
-          "esperado: restaurados": "`P-1` `perdeu cobertura: server/src/demo/demo.service.ts:3`",
-          "esperado: saída": "exit 0"
+          "situation": "`P-1` deleted; the line `server/src/demo/demo.service.ts:3` was covered only by `P-1`",
+          "expected: `runMutation` calls": "0",
+          "expected: restored": "`P-1` `lost coverage: server/src/demo/demo.service.ts:3`",
+          "expected: output": "exit 0"
         },
         {
           "ex": "c",
-          "situação": "`P-1` e `P-2` apagados; a cobertura da base falha",
-          "esperado: chamadas de `runMutation`": "0",
-          "esperado: restaurados": "`P-1` e `P-2` `medição falhou`",
-          "esperado: saída": "exit 0"
+          "situation": "`P-1` and `P-2` deleted; the base coverage fails",
+          "expected: `runMutation` calls": "0",
+          "expected: restored": "`P-1` and `P-2` `measurement failed`",
+          "expected: output": "exit 0"
         },
         {
           "ex": "d",
-          "situação": "`P-1` e `P-2` apagados; a cobertura da árvore falha",
-          "esperado: chamadas de `runMutation`": "0",
-          "esperado: restaurados": "`P-1` e `P-2` `verificação falhou`",
-          "esperado: saída": "exit 0"
+          "situation": "`P-1` and `P-2` deleted; the tree coverage fails",
+          "expected: `runMutation` calls": "0",
+          "expected: restored": "`P-1` and `P-2` `verification failed`",
+          "expected: output": "exit 0"
         },
         {
           "ex": "e",
-          "situação": "o pretest do pacote sai com 1",
-          "esperado: chamadas de `runMutation`": "0",
-          "esperado: restaurados": "nenhum",
-          "esperado: saída": "exit 2 · sem `proof` na evidência"
+          "situation": "the package pretest exits with 1",
+          "expected: `runMutation` calls": "0",
+          "expected: restored": "none",
+          "expected: output": "exit 2 · no `proof` in the evidence"
         },
         {
           "ex": "f",
-          "situação": "linha perdida que nenhum candidato cobria sozinho",
-          "esperado: chamadas de `runMutation`": "0",
-          "esperado: restaurados": "todos os candidatos do assunto, `perda sem dono: server/src/demo/demo.service.ts:3`",
-          "esperado: saída": "exit 0"
+          "situation": "a lost line that no candidate covered alone",
+          "expected: `runMutation` calls": "0",
+          "expected: restored": "every candidate of the subject, `unowned loss: server/src/demo/demo.service.ts:3`",
+          "expected: output": "exit 0"
         },
         {
           "ex": "g",
-          "situação": "`P-1` apagado e `P-2` `fundir G-1` com a fusão que cobre ⊇",
-          "esperado: chamadas de `runMutation`": "0",
-          "esperado: restaurados": "nenhum",
-          "esperado: saída": "exit 0"
+          "situation": "`P-1` deleted and `P-2` `combine G-1` with a combined test that covers ⊇",
+          "expected: `runMutation` calls": "0",
+          "expected: restored": "none",
+          "expected: output": "exit 0"
         },
         {
           "ex": "h",
-          "situação": "o slot encerra a cobertura por memória (exit 76)",
-          "esperado: chamadas de `runMutation`": "0",
-          "esperado: restaurados": "nenhum",
-          "esperado: saída": "nenhuma cópia `.retire-base.` sobra"
+          "situation": "the slot ends the coverage for memory (exit 76)",
+          "expected: `runMutation` calls": "0",
+          "expected: restored": "none",
+          "expected: output": "no `.retire-base.` copy is left"
         },
         {
           "ex": "i",
-          "situação": "outra corrida viva no pacote",
-          "esperado: chamadas de `runMutation`": "0",
-          "esperado: restaurados": "nenhum",
-          "esperado: saída": "exit 2 · `outra execução no pacote server`"
+          "situation": "another live run in the package",
+          "expected: `runMutation` calls": "0",
+          "expected: restored": "none",
+          "expected: output": "exit 2 · `another run in package server`"
         },
         {
           "ex": "j",
-          "situação": "`P-1` apagado; o teste que fica `DemoService soma três valores` cobre `server/src/demo/demo.service.ts:5` na base e, por não determinismo, não cobre na árvore",
-          "esperado: chamadas de `runMutation`": "0",
-          "esperado: restaurados": "`P-1` `perda sem dono: server/src/demo/demo.service.ts:5`",
-          "esperado: saída": "exit 0 · `runCoverage` chamado 3 vezes (base, árvore, dono de `P-1`) e nenhuma repetição"
+          "situation": "`P-1` deleted; the remaining test `DemoService adds three values` covers `server/src/demo/demo.service.ts:5` in the base and, by non-determinism, does not cover it in the tree",
+          "expected: `runMutation` calls": "0",
+          "expected: restored": "`P-1` `unowned loss: server/src/demo/demo.service.ts:5`",
+          "expected: output": "exit 0 · `runCoverage` called 3 times (base, tree, owner of `P-1`) and no repetition"
         },
         {
           "ex": "k",
-          "situação": "`P-1` apagado; nada se perde",
-          "esperado: chamadas de `runMutation`": "0",
-          "esperado: restaurados": "nenhum",
-          "esperado: saída": "`runCoverage` chamado exatamente 2 vezes"
+          "situation": "`P-1` deleted; nothing is lost",
+          "expected: `runMutation` calls": "0",
+          "expected: restored": "none",
+          "expected: output": "`runCoverage` called exactly 2 times"
         },
         {
           "ex": "l",
-          "situação": "`P-1` e `P-2` apagados; a cobertura da base sai com 1 por acaso",
-          "esperado: chamadas de `runMutation`": "0",
-          "esperado: restaurados": "`P-1` e `P-2` `medição falhou`",
-          "esperado: saída": "`runCoverage` chamado 1 vez · sem repetição"
+          "situation": "`P-1` and `P-2` deleted; the base coverage exits with 1 by chance",
+          "expected: `runMutation` calls": "0",
+          "expected: restored": "`P-1` and `P-2` `measurement failed`",
+          "expected: output": "`runCoverage` called 1 time · no repetition"
         },
         {
           "ex": "m",
-          "situação": "qualquer prova de a",
-          "esperado: chamadas de `runMutation`": "0",
-          "esperado: restaurados": "nenhum",
-          "esperado: saída": "toda chamada de `runCoverage` recebe `timeoutMs` = 1200000"
+          "situation": "any proof of a",
+          "expected: `runMutation` calls": "0",
+          "expected: restored": "none",
+          "expected: output": "every `runCoverage` call gets `timeoutMs` = 1200000"
         },
         {
           "ex": "n",
-          "situação": "a cobertura da base passa de 20 min",
-          "esperado: chamadas de `runMutation`": "0",
-          "esperado: restaurados": "`P-1` `medição falhou`",
-          "esperado: saída": "exit 0"
+          "situation": "the base coverage goes past 20 min",
+          "expected: `runMutation` calls": "0",
+          "expected: restored": "`P-1` `measurement failed`",
+          "expected: output": "exit 0"
         },
         {
           "ex": "o",
-          "situação": "a cobertura da árvore passa de 20 min",
-          "esperado: chamadas de `runMutation`": "0",
-          "esperado: restaurados": "`P-1` `verificação falhou`",
-          "esperado: saída": "exit 0"
+          "situation": "the tree coverage goes past 20 min",
+          "expected: `runMutation` calls": "0",
+          "expected: restored": "`P-1` `verification failed`",
+          "expected: output": "exit 0"
         }
       ]
     },
     "AC-16": {
       "columns": [
-        "situação",
-        "esperado: chamadas de `runMutation`",
-        "esperado: `mutate`",
-        "esperado: restaurados"
+        "situation",
+        "expected: `runMutation` calls",
+        "expected: `mutate`",
+        "expected: restored"
       ],
       "rows": [
         {
           "ex": "a",
-          "situação": "só `apagar`: `P-1` de risco em `pix.service.spec.ts` cobre as linhas 3 a 5 e 9 de `pix.service.ts`; `m1` morto na base por `P-1`, `T2` e `T3`",
-          "esperado: chamadas de `runMutation`": "1",
-          "esperado: `mutate`": "[`src/pix/pix.service.ts:3-5`, `src/pix/pix.service.ts:9-9`]",
-          "esperado: restaurados": "nenhum"
+          "situation": "only `delete`: a risk `P-1` in `billing.service.spec.ts` covers lines 3 to 5 and 9 of `billing.service.ts`; `m1` killed in the base by `P-1`, `T2` and `T3`",
+          "expected: `runMutation` calls": "1",
+          "expected: `mutate`": "[`src/billing/billing.service.ts:3-5`, `src/billing/billing.service.ts:9-9`]",
+          "expected: restored": "none"
         },
         {
           "ex": "b",
-          "situação": "só `apagar`: `m1` morto na base só por `P-1`; `P-1` apagado",
-          "esperado: chamadas de `runMutation`": "1",
-          "esperado: `mutate`": "igual a a",
-          "esperado: restaurados": "`P-1` `mutante deixou de morrer: m1`"
+          "situation": "only `delete`: `m1` killed in the base only by `P-1`; `P-1` deleted",
+          "expected: `runMutation` calls": "1",
+          "expected: `mutate`": "same as a",
+          "expected: restored": "`P-1` `mutant no longer killed: m1`"
         },
         {
           "ex": "c",
-          "situação": "só `apagar`: `m1` morto na base por `P-1` e `T2`",
-          "esperado: chamadas de `runMutation`": "1",
-          "esperado: `mutate`": "igual a a",
-          "esperado: restaurados": "`P-1` `piso de risco: m1 (1 de 2)`"
+          "situation": "only `delete`: `m1` killed in the base by `P-1` and `T2`",
+          "expected: `runMutation` calls": "1",
+          "expected: `mutate`": "same as a",
+          "expected: restored": "`P-1` `risk floor: m1 (1 of 2)`"
         },
         {
           "ex": "d",
-          "situação": "só `apagar`: `P-1` e `P-2` de risco apagados; `m1` morto na base por `P-1`, `P-2` e `T3`",
-          "esperado: chamadas de `runMutation`": "1",
-          "esperado: `mutate`": "faixas de `P-1` e `P-2`",
-          "esperado: restaurados": "`P-1` e `P-2` `piso de risco: m1 (1 de 2)`"
+          "situation": "only `delete`: risk `P-1` and `P-2` deleted; `m1` killed in the base by `P-1`, `P-2` and `T3`",
+          "expected: `runMutation` calls": "1",
+          "expected: `mutate`": "ranges of `P-1` and `P-2`",
+          "expected: restored": "`P-1` and `P-2` `risk floor: m1 (1 of 2)`"
         },
         {
           "ex": "e",
-          "situação": "gasto de `limpa-demo` = 1800",
-          "esperado: chamadas de `runMutation`": "0",
-          "esperado: `mutate`": "—",
-          "esperado: restaurados": "`P-1` `orçamento esgotado`"
+          "situation": "spend of `demo-cleanup` = 1800",
+          "expected: `runMutation` calls": "0",
+          "expected: `mutate`": "—",
+          "expected: restored": "`P-1` `budget exhausted`"
         },
         {
           "ex": "f",
-          "situação": "gasto de `outro-retire` = 1800 e de `limpa-demo` = 0; só `apagar`",
-          "esperado: chamadas de `runMutation`": "1",
-          "esperado: `mutate`": "igual a a",
-          "esperado: restaurados": "nenhum"
+          "situation": "spend of `other-retire` = 1800 and of `demo-cleanup` = 0; only `delete`",
+          "expected: `runMutation` calls": "1",
+          "expected: `mutate`": "same as a",
+          "expected: restored": "none"
         },
         {
           "ex": "g",
-          "situação": "`P-1` de risco e `P-2` sem risco, os dois `apagar`; `P-2` não perde cobertura",
-          "esperado: chamadas de `runMutation`": "1",
-          "esperado: `mutate`": "só as faixas de `P-1`",
-          "esperado: restaurados": "nenhum"
+          "situation": "a risk `P-1` and a no-risk `P-2`, both `delete`; `P-2` loses no coverage",
+          "expected: `runMutation` calls": "1",
+          "expected: `mutate`": "only the ranges of `P-1`",
+          "expected: restored": "none"
         },
         {
           "ex": "h",
-          "situação": "todo arquivo de teste do assunto lê fonte como texto",
-          "esperado: chamadas de `runMutation`": "0",
-          "esperado: `mutate`": "—",
-          "esperado: restaurados": "`P-1` `verificação falhou`"
+          "situation": "every test file of the subject reads source as text",
+          "expected: `runMutation` calls": "0",
+          "expected: `mutate`": "—",
+          "expected: restored": "`P-1` `verification failed`"
         },
         {
           "ex": "i",
-          "situação": "só `apagar`: candidato `DemoService recusa outra conta` em `demo.service.spec.ts` (sem eixo), `m1` morto na base por ele, `T2` e `T3`",
-          "esperado: chamadas de `runMutation`": "1",
-          "esperado: `mutate`": "faixas de `demo.service.ts`",
-          "esperado: restaurados": "nenhum"
+          "situation": "only `delete`: candidate `DemoService refuses another tenant` in `demo.service.spec.ts` (no axis), `m1` killed in the base by it, `T2` and `T3`",
+          "expected: `runMutation` calls": "1",
+          "expected: `mutate`": "ranges of `demo.service.ts`",
+          "expected: restored": "none"
         },
         {
           "ex": "j",
-          "situação": "a corrida da base falha",
-          "esperado: chamadas de `runMutation`": "1",
-          "esperado: `mutate`": "igual a a",
-          "esperado: restaurados": "`P-1` `medição falhou`"
+          "situation": "the base run fails",
+          "expected: `runMutation` calls": "1",
+          "expected: `mutate`": "same as a",
+          "expected: restored": "`P-1` `measurement failed`"
         },
         {
           "ex": "k",
-          "situação": "qualquer corrida de a",
-          "esperado: chamadas de `runMutation`": "1",
-          "esperado: `mutate`": "igual a a",
-          "esperado: restaurados": "`pix.service.ts` byte a byte igual depois, com a cópia de segurança feita pelo arquivo da faixa"
+          "situation": "any run of a",
+          "expected: `runMutation` calls": "1",
+          "expected: `mutate`": "same as a",
+          "expected: restored": "`billing.service.ts` byte for byte the same afterwards, with the backup copy made by the range's file"
         },
         {
           "ex": "l",
-          "situação": "só `apagar`; gasto 1790; a corrida leva 40 min",
-          "esperado: chamadas de `runMutation`": "1",
-          "esperado: `mutate`": "igual a a",
-          "esperado: restaurados": "nenhum · gasto = 1830"
+          "situation": "only `delete`; spend 1790; the run takes 40 min",
+          "expected: `runMutation` calls": "1",
+          "expected: `mutate`": "same as a",
+          "expected: restored": "none · spend = 1830"
         },
         {
           "ex": "m",
-          "situação": "qualquer corrida de a",
-          "esperado: chamadas de `runMutation`": "1",
-          "esperado: `mutate`": "igual a a",
-          "esperado: restaurados": "o processo filho do Stryker não recebe `GATE_MUTATE_STATIC` nem `GATE_MUTATE_PROGRESS`"
+          "situation": "any run of a",
+          "expected: `runMutation` calls": "1",
+          "expected: `mutate`": "same as a",
+          "expected: restored": "the Stryker child process gets neither `GATE_MUTATE_STATIC` nor `GATE_MUTATE_PROGRESS`"
         },
         {
           "ex": "n",
-          "situação": "`P-1` e `P-2` `fundir G-1` de risco; a fusão não mata `m1`, que os membros matavam",
-          "esperado: chamadas de `runMutation`": "2",
-          "esperado: `mutate`": "faixas dos membros, iguais nas duas",
-          "esperado: restaurados": "`G-1` `mutante deixou de morrer: m1`"
+          "situation": "risk `P-1` and `P-2` `combine G-1`; the combined test does not kill `m1`, which the members killed",
+          "expected: `runMutation` calls": "2",
+          "expected: `mutate`": "ranges of the members, the same in both",
+          "expected: restored": "`G-1` `mutant no longer killed: m1`"
         },
         {
           "ex": "o",
-          "situação": "`fundir G-1` de risco; a fusão mata na árvore tudo o que os membros matavam, com ao menos 2 matadores por mutante",
-          "esperado: chamadas de `runMutation`": "2",
-          "esperado: `mutate`": "faixas dos membros, iguais nas duas",
-          "esperado: restaurados": "nenhum"
+          "situation": "risk `combine G-1`; in the tree the combined test kills everything the members killed, with at least 2 killers per mutant",
+          "expected: `runMutation` calls": "2",
+          "expected: `mutate`": "ranges of the members, the same in both",
+          "expected: restored": "none"
         },
         {
           "ex": "p",
-          "situação": "`P-1` `apagar` de risco (`DemoService recusa outra conta`, em `demo.service.spec.ts`) e uma linha `harness` sem risco para `demo.extra.spec.ts`, cujos testes não são de risco",
-          "esperado: chamadas de `runMutation`": "2",
-          "esperado: `mutate`": "só as faixas de `P-1`, iguais nas duas",
-          "esperado: restaurados": "nenhum"
+          "situation": "a risk `P-1` `delete` (`DemoService refuses another tenant`, in `demo.service.spec.ts`) and a no-risk `harness` line for `demo.extra.spec.ts`, whose tests are not risk ones",
+          "expected: `runMutation` calls": "2",
+          "expected: `mutate`": "only the ranges of `P-1`, the same in both",
+          "expected: restored": "none"
         },
         {
           "ex": "q",
-          "situação": "`P-1` `apagar` de risco e `P-2`, `P-3` `fundir G-1` sem risco; `m1` morto na base por `P-1`, `T2` e `T3` e na árvore por `T2` e `T3`",
-          "esperado: chamadas de `runMutation`": "2",
-          "esperado: `mutate`": "só as faixas de `P-1`, iguais nas duas",
-          "esperado: restaurados": "nenhum"
+          "situation": "a risk `P-1` `delete` and no-risk `P-2`, `P-3` `combine G-1`; `m1` killed in the base by `P-1`, `T2` and `T3` and in the tree by `T2` and `T3`",
+          "expected: `runMutation` calls": "2",
+          "expected: `mutate`": "only the ranges of `P-1`, the same in both",
+          "expected: restored": "none"
         },
         {
           "ex": "r",
-          "situação": "assunto com `fundir`; gasto 1790; a corrida da base leva 40 min",
-          "esperado: chamadas de `runMutation`": "1",
-          "esperado: `mutate`": "igual a n",
-          "esperado: restaurados": "`G-1` `orçamento esgotado` · gasto = 1830"
+          "situation": "subject with `combine`; spend 1790; the base run takes 40 min",
+          "expected: `runMutation` calls": "1",
+          "expected: `mutate`": "same as n",
+          "expected: restored": "`G-1` `budget exhausted` · spend = 1830"
         },
         {
           "ex": "s",
-          "situação": "assunto com `fundir`; a corrida da árvore falha",
-          "esperado: chamadas de `runMutation`": "2",
-          "esperado: `mutate`": "igual a n",
-          "esperado: restaurados": "`G-1` `verificação falhou`"
+          "situation": "subject with `combine`; the tree run fails",
+          "expected: `runMutation` calls": "2",
+          "expected: `mutate`": "same as n",
+          "expected: restored": "`G-1` `verification failed`"
         },
         {
           "ex": "t",
-          "situação": "só `apagar`, depois da prova de a",
-          "esperado: chamadas de `runMutation`": "1",
-          "esperado: `mutate`": "igual a a",
-          "esperado: restaurados": "`proof.strykerRuns` = 1"
+          "situation": "only `delete`, after the proof of a",
+          "expected: `runMutation` calls": "1",
+          "expected: `mutate`": "same as a",
+          "expected: restored": "`proof.strykerRuns` = 1"
         },
         {
           "ex": "u",
-          "situação": "assunto com `fundir`, depois da prova de o",
-          "esperado: chamadas de `runMutation`": "2",
-          "esperado: `mutate`": "igual a n",
-          "esperado: restaurados": "`proof.strykerRuns` = 2"
+          "situation": "subject with `combine`, after the proof of o",
+          "expected: `runMutation` calls": "2",
+          "expected: `mutate`": "same as n",
+          "expected: restored": "`proof.strykerRuns` = 2"
         },
         {
           "ex": "v",
-          "situação": "só `apagar`: `P-1` de risco, o único, não cobre nenhuma linha de `src/`",
-          "esperado: chamadas de `runMutation`": "0",
-          "esperado: `mutate`": "—",
-          "esperado: restaurados": "`P-1` `medição falhou` · `proof.strykerRuns` = 0"
+          "situation": "only `delete`: a risk `P-1`, the only one, covers no line of `src/`",
+          "expected: `runMutation` calls": "0",
+          "expected: `mutate`": "—",
+          "expected: restored": "`P-1` `measurement failed` · `proof.strykerRuns` = 0"
         },
         {
           "ex": "w",
-          "situação": "só `apagar`: `P-1` de risco sem linha coberta e `P-2` de risco que cobre `src/pix/pix.service.ts:3-5`",
-          "esperado: chamadas de `runMutation`": "1",
-          "esperado: `mutate`": "[`src/pix/pix.service.ts:3-5`]",
-          "esperado: restaurados": "`P-1` `medição falhou`"
+          "situation": "only `delete`: a risk `P-1` with no covered line and a risk `P-2` that covers `src/billing/billing.service.ts:3-5`",
+          "expected: `runMutation` calls": "1",
+          "expected: `mutate`": "[`src/billing/billing.service.ts:3-5`]",
+          "expected: restored": "`P-1` `measurement failed`"
         },
         {
           "ex": "x",
-          "situação": "`P-1` e `P-2` `fundir G-1` em `demo.service.spec.ts`: `P-1` de risco por tenancy cobre `demo.service.ts:3`, `P-2` sem risco cobre `demo.service.ts:7`",
-          "esperado: chamadas de `runMutation`": "2",
-          "esperado: `mutate`": "[`src/demo/demo.service.ts:3-3`, `src/demo/demo.service.ts:7-7`] nas duas",
-          "esperado: restaurados": "nenhum"
+          "situation": "`P-1` and `P-2` `combine G-1` in `demo.service.spec.ts`: `P-1`, a tenancy risk, covers `demo.service.ts:3`, `P-2`, no risk, covers `demo.service.ts:7`",
+          "expected: `runMutation` calls": "2",
+          "expected: `mutate`": "[`src/demo/demo.service.ts:3-3`, `src/demo/demo.service.ts:7-7`] in both",
+          "expected: restored": "none"
         },
         {
           "ex": "y",
-          "situação": "`harness` `server/src/pix/pix.harness.ts` para `demo.service.spec.ts`, cujos três testes cobrem `demo.service.ts:1-9`",
-          "esperado: chamadas de `runMutation`": "2",
-          "esperado: `mutate`": "[`src/demo/demo.service.ts:1-9`] nas duas",
-          "esperado: restaurados": "nenhum"
+          "situation": "`harness` `server/src/billing/billing.harness.ts` for `demo.service.spec.ts`, whose three tests cover `demo.service.ts:1-9`",
+          "expected: `runMutation` calls": "2",
+          "expected: `mutate`": "[`src/demo/demo.service.ts:1-9`] in both",
+          "expected: restored": "none"
         },
         {
           "ex": "z",
-          "situação": "assunto com `fundir`; a corrida da base leva 3 min",
-          "esperado: chamadas de `runMutation`": "2",
-          "esperado: `mutate`": "igual a n",
-          "esperado: restaurados": "a corrida da base sem `timeoutMs` · a da árvore com `timeoutMs` = 600000"
+          "situation": "subject with `combine`; the base run takes 3 min",
+          "expected: `runMutation` calls": "2",
+          "expected: `mutate`": "same as n",
+          "expected: restored": "the base run without `timeoutMs` · the tree run with `timeoutMs` = 600000"
         },
         {
           "ex": "aa",
-          "situação": "assunto com `fundir`; a corrida da base leva 8 min",
-          "esperado: chamadas de `runMutation`": "2",
-          "esperado: `mutate`": "igual a n",
-          "esperado: restaurados": "a da árvore com `timeoutMs` = 960000"
+          "situation": "subject with `combine`; the base run takes 8 min",
+          "expected: `runMutation` calls": "2",
+          "expected: `mutate`": "same as n",
+          "expected: restored": "the tree run with `timeoutMs` = 960000"
         },
         {
           "ex": "ab",
-          "situação": "assunto com `fundir`; a corrida da árvore passa do limite",
-          "esperado: chamadas de `runMutation`": "2",
-          "esperado: `mutate`": "igual a n",
-          "esperado: restaurados": "`G-1` `verificação falhou`"
+          "situation": "subject with `combine`; the tree run goes past the limit",
+          "expected: `runMutation` calls": "2",
+          "expected: `mutate`": "same as n",
+          "expected: restored": "`G-1` `verification failed`"
         },
         {
           "ex": "ac",
-          "situação": "só `apagar`; a cobertura por candidato, na base, passa de 20 min",
-          "esperado: chamadas de `runMutation`": "0",
-          "esperado: `mutate`": "—",
-          "esperado: restaurados": "`P-1` `medição falhou`"
+          "situation": "only `delete`; the per-candidate coverage, in the base, goes past 20 min",
+          "expected: `runMutation` calls": "0",
+          "expected: `mutate`": "—",
+          "expected: restored": "`P-1` `measurement failed`"
         }
       ]
     },
     "AC-17": {
       "columns": [
-        "situação",
-        "comando",
-        "esperado: chamadas",
-        "esperado: saída"
+        "situation",
+        "command",
+        "expected: calls",
+        "expected: output"
       ],
       "rows": [
         {
           "ex": "a",
-          "situação": "assunto provado, árvore sem mudança",
-          "comando": "`prove server/src/demo/demo`",
-          "esperado: chamadas": "0",
-          "esperado: saída": "`skipped` = `já provado`"
+          "situation": "subject proved, tree unchanged",
+          "command": "`prove server/src/demo/demo`",
+          "expected: calls": "0",
+          "expected: output": "`skipped` = `already proved`"
         },
         {
           "ex": "b",
-          "situação": "assunto provado; depois um arquivo de teste dele mudou",
-          "comando": "`prove server/src/demo/demo`",
-          "esperado: chamadas": "as da rota do assunto",
-          "esperado: saída": "`route` gravada de novo"
+          "situation": "subject proved; afterwards one of its test files changed",
+          "command": "`prove server/src/demo/demo`",
+          "expected: calls": "those of the subject's route",
+          "expected: output": "`route` recorded again"
         },
         {
           "ex": "c",
-          "situação": "dois assuntos, só o primeiro provado",
-          "comando": "`prove` do segundo",
-          "esperado: chamadas": "as da rota do segundo",
-          "esperado: saída": "`subjects` do primeiro igual"
+          "situation": "two subjects, only the first proved",
+          "command": "`prove` of the second",
+          "expected: calls": "those of the second's route",
+          "expected: output": "`subjects` of the first unchanged"
         },
         {
           "ex": "d",
-          "situação": "`P-1` devolvido por `restore`, `P-2` fora",
-          "comando": "`prove server/src/demo/demo`",
-          "esperado: chamadas": "as da rota",
-          "esperado: saída": "`P-1` continua na árvore · só `P-2` é julgado"
+          "situation": "`P-1` given back by `restore`, `P-2` out",
+          "command": "`prove server/src/demo/demo`",
+          "expected: calls": "those of the route",
+          "expected: output": "`P-1` stays in the tree · only `P-2` is judged"
         },
         {
           "ex": "e",
-          "situação": "assunto sem linha no plano",
-          "comando": "`prove server/src/outro/outro`",
-          "esperado: chamadas": "0",
-          "esperado: saída": "exit 1 · `assunto sem linha no plano: server/src/outro/outro`"
+          "situation": "subject with no line in the plan",
+          "command": "`prove server/src/other/other`",
+          "expected: calls": "0",
+          "expected: output": "exit 1 · `subject without a line in the plan: server/src/other/other`"
         },
         {
           "ex": "f",
-          "situação": "todas as linhas do assunto em `kept`",
-          "comando": "`prove server/src/demo/demo`",
-          "esperado: chamadas": "0",
-          "esperado: saída": "`skipped` = `nada a provar`"
+          "situation": "every line of the subject in `kept`",
+          "command": "`prove server/src/demo/demo`",
+          "expected: calls": "0",
+          "expected: output": "`skipped` = `nothing to prove`"
         },
         {
           "ex": "g",
-          "situação": "item em `specs`",
-          "comando": "`prove server/src/demo/demo`",
-          "esperado: chamadas": "0",
-          "esperado: saída": "exit 1 · `prove só roda em tests`"
+          "situation": "item in `specs`",
+          "command": "`prove server/src/demo/demo`",
+          "expected: calls": "0",
+          "expected: output": "exit 1 · `prove only runs in tests`"
         }
       ]
     },
     "AC-18": {
       "columns": [
-        "patch e situação",
-        "esperado: saída",
-        "esperado: evidência"
+        "patch and situation",
+        "expected: output",
+        "expected: evidence"
       ],
       "rows": [
         {
           "ex": "a",
-          "patch e situação": "patch em `server/src/demo/demo.service.ts` para `P-1`; o teste apagado falha e o resto passa",
-          "esperado: saída": "exit 0 · `{ \"verdict\": \"testemunha\" }`",
-          "esperado: evidência": "`verdicts.P-1` = { `testemunha`, `subject`: `server/src/demo/demo` }"
+          "patch and situation": "patch in `server/src/demo/demo.service.ts` for `P-1`; the deleted test fails and the rest passes",
+          "expected: output": "exit 0 · `{ \"verdict\": \"witness\" }`",
+          "expected: evidence": "`verdicts.P-1` = { `witness`, `subject`: `server/src/demo/demo` }"
         },
         {
           "ex": "b",
-          "patch e situação": "patch em `server/src/outro/outro.ts`",
-          "esperado: saída": "exit 1 · `recusado: fora do lote`",
-          "esperado: evidência": "igual"
+          "patch and situation": "patch in `server/src/other/other.ts`",
+          "expected: output": "exit 1 · `refused: outside the batch`",
+          "expected: evidence": "unchanged"
         },
         {
           "ex": "c",
-          "patch e situação": "patch em `server/src/util/formata.ts`, importado direto pelo teste",
-          "esperado: saída": "aplicado · exit 0",
-          "esperado: evidência": "veredito gravado"
+          "patch and situation": "patch in `server/src/util/format.ts`, imported directly by the test",
+          "expected: output": "applied · exit 0",
+          "expected: evidence": "verdict recorded"
         },
         {
           "ex": "d",
-          "patch e situação": "o runner passa de 20 min",
-          "esperado: saída": "exit 0 · `{ \"verdict\": null, \"restored\": \"testemunha falhou\" }`",
-          "esperado: evidência": "`kept` com { `P-1`, `testemunha falhou` } · sem veredito"
+          "patch and situation": "the runner goes past 20 min",
+          "expected: output": "exit 0 · `{ \"verdict\": null, \"restored\": \"witness failed\" }`",
+          "expected: evidence": "`kept` with { `P-1`, `witness failed` } · no verdict"
         },
         {
           "ex": "h",
-          "patch e situação": "o runner leva 15 min e o teste apagado falha",
-          "esperado: saída": "exit 0 · `{ \"verdict\": \"testemunha\" }`",
-          "esperado: evidência": "veredito gravado"
+          "patch and situation": "the runner takes 15 min and the deleted test fails",
+          "expected: output": "exit 0 · `{ \"verdict\": \"witness\" }`",
+          "expected: evidence": "verdict recorded"
         },
         {
           "ex": "i",
-          "patch e situação": "qualquer patch de a",
-          "esperado: saída": "o runner recebe tempo limite de 20 min",
-          "esperado: evidência": "—"
+          "patch and situation": "any patch of a",
+          "expected: output": "the runner gets a 20 min time limit",
+          "expected: evidence": "—"
         },
         {
           "ex": "e",
-          "patch e situação": "`P-9` não está no plano",
-          "esperado: saída": "exit 1 · `P-9 não está no plano`",
-          "esperado: evidência": "igual"
+          "patch and situation": "`P-9` is not in the plan",
+          "expected: output": "exit 1 · `P-9 is not in the plan`",
+          "expected: evidence": "unchanged"
         },
         {
           "ex": "f",
-          "patch e situação": "patch vazio",
-          "esperado: saída": "exit 0 · `{ \"verdict\": \"sem testemunha\" }`",
-          "esperado: evidência": "veredito gravado"
+          "patch and situation": "empty patch",
+          "expected: output": "exit 0 · `{ \"verdict\": \"no witness\" }`",
+          "expected: evidence": "verdict recorded"
         },
         {
           "ex": "g",
-          "patch e situação": "patch que troca `demo.service.ts` por link simbólico",
-          "esperado: saída": "exit 1 · `recusado: link simbólico`",
-          "esperado: evidência": "igual · fonte igual"
+          "patch and situation": "patch that replaces `demo.service.ts` with a symbolic link",
+          "expected: output": "exit 1 · `refused: symbolic link`",
+          "expected: evidence": "unchanged · source unchanged"
         },
         {
           "ex": "j",
-          "patch e situação": "`P-1` e `P-2` em `fundir G-1`; `witness P-2`, e a cópia de base de `P-2` falha com o patch",
-          "esperado: saída": "exit 0 · `{ \"verdict\": \"testemunha\" }`",
-          "esperado: evidência": "`P-1` e `P-2` de volta na árvore · `verdicts.P-2` gravado"
+          "patch and situation": "`P-1` and `P-2` in `combine G-1`; `witness P-2`, and the base copy of `P-2` fails with the patch",
+          "expected: output": "exit 0 · `{ \"verdict\": \"witness\" }`",
+          "expected: evidence": "`P-1` and `P-2` back in the tree · `verdicts.P-2` recorded"
         },
         {
           "ex": "k",
-          "patch e situação": "`P-1` é `harness`; `witness P-1` com patch em `demo.service.ts`",
-          "esperado: saída": "o runner recebe os testes do arquivo sem `pattern`",
-          "esperado: evidência": "veredito gravado"
+          "patch and situation": "`P-1` is a `harness`; `witness P-1` with a patch in `demo.service.ts`",
+          "expected: output": "the runner gets the file's tests without `pattern`",
+          "expected: evidence": "verdict recorded"
         }
       ]
     },
     "AC-19": {
       "columns": [
         "`--reason`",
-        "esperado"
+        "expected"
       ],
       "rows": [
         {
           "ex": "a",
-          "`--reason`": "`plano velho`",
-          "esperado": "exit 0"
+          "`--reason`": "`stale plan`",
+          "expected": "exit 0"
         },
         {
           "ex": "b",
-          "`--reason`": "`medição falhou`",
-          "esperado": "exit 0"
+          "`--reason`": "`measurement failed`",
+          "expected": "exit 0"
         },
         {
           "ex": "c",
-          "`--reason`": "`testemunha falhou`",
-          "esperado": "exit 0"
+          "`--reason`": "`witness failed`",
+          "expected": "exit 0"
         },
         {
           "ex": "d",
-          "`--reason`": "`orçamento esgotado`",
-          "esperado": "exit 0"
+          "`--reason`": "`budget exhausted`",
+          "expected": "exit 0"
         },
         {
           "ex": "e",
-          "`--reason`": "`perdeu cobertura: server/src/demo/demo.service.ts:3`",
-          "esperado": "exit 0"
+          "`--reason`": "`lost coverage: server/src/demo/demo.service.ts:3`",
+          "expected": "exit 0"
         },
         {
           "ex": "f",
-          "`--reason`": "`piso de risco: m1 (1 de 2)`",
-          "esperado": "exit 0"
+          "`--reason`": "`risk floor: m1 (1 of 2)`",
+          "expected": "exit 0"
         },
         {
           "ex": "g",
-          "`--reason`": "`lote velho`",
-          "esperado": "exit 1 · `motivo fora da lista`"
+          "`--reason`": "`stale batch`",
+          "expected": "exit 1 · `reason not in the list`"
         },
         {
           "ex": "h",
-          "`--reason`": "`plano velho: porque mudou`",
-          "esperado": "exit 1 · `motivo fora da lista`"
+          "`--reason`": "`stale plan: because it changed`",
+          "expected": "exit 1 · `reason not in the list`"
         },
         {
           "ex": "i",
-          "`--reason`": "`` (vazio)",
-          "esperado": "exit 1 · `falta --reason <motivo>`"
+          "`--reason`": "`` (empty)",
+          "expected": "exit 1 · `missing --reason <reason>`"
         }
       ]
     },
     "AC-20": {
       "columns": [
-        "situação",
-        "esperado: `retireProblems`"
+        "situation",
+        "expected: `retireProblems`"
       ],
       "rows": [
         {
           "ex": "a",
-          "situação": "`P-1` apagado, assunto provado na árvore atual, veredito `sem testemunha`",
-          "esperado: `retireProblems`": "[]"
+          "situation": "`P-1` deleted, subject proved on the current tree, verdict `no witness`",
+          "expected: `retireProblems`": "[]"
         },
         {
           "ex": "b",
-          "situação": "`P-1` apagado e provado; depois `demo.service.spec.ts` editado",
-          "esperado: `retireProblems`": "[`assunto server/src/demo/demo sem prova da árvore atual`]"
+          "situation": "`P-1` deleted and proved; afterwards `demo.service.spec.ts` edited",
+          "expected: `retireProblems`": "[`subject server/src/demo/demo has no proof of the current tree`]"
         },
         {
           "ex": "c",
-          "situação": "`P-1` em `kept` com `plano velho`, mas apagado da árvore",
-          "esperado: `retireProblems`": "[`P-1: mantido mas fora da árvore`]"
+          "situation": "`P-1` in `kept` with `stale plan`, but deleted from the tree",
+          "expected: `retireProblems`": "[`P-1: kept but not in the tree`]"
         },
         {
           "ex": "d",
-          "situação": "evidência com `batches` = { `L-1`: … }",
-          "esperado: `retireProblems`": "[`item do fluxo antigo (lotes L-n): recomece o item`]"
+          "situation": "evidence with `batches` = { `L-1`: … }",
+          "expected: `retireProblems`": "[`item of the old flow (L-n batches): restart the item`]"
         },
         {
           "ex": "e",
-          "situação": "`P-1` apagado e provado, sem veredito",
-          "esperado: `retireProblems`": "[`sem refutação: P-1`]"
+          "situation": "`P-1` deleted and proved, no verdict",
+          "expected: `retireProblems`": "[`no refutation: P-1`]"
         },
         {
           "ex": "f",
-          "situação": "só `docs/` mudou",
-          "esperado: `retireProblems`": "[]"
+          "situation": "only `docs/` changed",
+          "expected: `retireProblems`": "[]"
         },
         {
           "ex": "g",
-          "situação": "`P-1` provado, veredito `sem testemunha` e depois escalado pela cascata ao Opus",
-          "esperado: `retireProblems`": "[`sem refutação: P-1`]"
+          "situation": "`P-1` proved, verdict `no witness` and then escalated by the cascade to Opus",
+          "expected: `retireProblems`": "[`no refutation: P-1`]"
         },
         {
           "ex": "h",
-          "situação": "linha `harness` aplicada e provada, sem veredito",
-          "esperado: `retireProblems`": "[`sem refutação: P-1`]"
+          "situation": "`harness` line applied and proved, no verdict",
+          "expected: `retireProblems`": "[`no refutation: P-1`]"
         },
         {
           "ex": "i",
-          "situação": "`P-1` esvaziado (título mantido, corpo vazio), provado, sem veredito",
-          "esperado: `retireProblems`": "[`sem refutação: P-1`]"
+          "situation": "`P-1` emptied (title kept, empty body), proved, no verdict",
+          "expected: `retireProblems`": "[`no refutation: P-1`]"
         },
         {
           "ex": "j",
-          "situação": "`server/src/demo/apoio.ts` importado pelos testes de `server/src/demo/demo` e de `server/src/demo/extra`; `demo` provado; depois uma linha `harness` de `extra` muda `apoio.ts` e `extra` é provado",
-          "esperado: `retireProblems`": "[`assunto server/src/demo/demo sem prova da árvore atual`]"
+          "situation": "`server/src/demo/support.ts` imported by the tests of `server/src/demo/demo` and of `server/src/demo/extra`; `demo` proved; afterwards a `harness` line of `extra` changes `support.ts` and `extra` is proved",
+          "expected: `retireProblems`": "[`subject server/src/demo/demo has no proof of the current tree`]"
         }
       ]
     },
     "AC-21": {
       "columns": [
-        "comando",
-        "esperado"
+        "command",
+        "expected"
       ],
       "rows": [
         {
           "ex": "a",
-          "comando": "`retire.mjs batches`",
-          "esperado": "exit 2 · a linha de uso nova"
+          "command": "`retire.mjs batches`",
+          "expected": "exit 2 · the new usage line"
         },
         {
           "ex": "b",
-          "comando": "`retire.mjs measure L-1`",
-          "esperado": "exit 2 · a linha de uso nova"
+          "command": "`retire.mjs measure L-1`",
+          "expected": "exit 2 · the new usage line"
         },
         {
           "ex": "c",
-          "comando": "`retire.mjs pick L-1`",
-          "esperado": "exit 2 · a linha de uso nova"
+          "command": "`retire.mjs pick L-1`",
+          "expected": "exit 2 · the new usage line"
         },
         {
           "ex": "d",
-          "comando": "`retire.mjs verify L-1`",
-          "esperado": "exit 2 · a linha de uso nova"
+          "command": "`retire.mjs verify L-1`",
+          "expected": "exit 2 · the new usage line"
         },
         {
           "ex": "e",
-          "comando": "`import` de `planBatches`, `planCandidates` e `scopeQuestionFor` de `retire.mjs`",
-          "esperado": "os três `undefined`"
+          "command": "`import` of `planBatches`, `planCandidates` and `scopeQuestionFor` from `retire.mjs`",
+          "expected": "all three `undefined`"
         },
         {
           "ex": "f",
-          "comando": "doc com `L-1`; `retire.mjs prove server/src/demo/demo`",
-          "esperado": "exit 1 · `item do fluxo antigo (lotes L-n): recomece o item`"
+          "command": "doc with `L-1`; `retire.mjs prove server/src/demo/demo`",
+          "expected": "exit 1 · `item of the old flow (L-n batches): restart the item`"
         },
         {
           "ex": "g",
-          "comando": "doc com `L-1`; `wf.mjs plan-question`",
-          "esperado": "exit 1 · `plan-question: item do fluxo antigo (lotes L-n): recomece o item`"
+          "command": "doc with `L-1`; `wf.mjs plan-question`",
+          "expected": "exit 1 · `plan-question: item of the old flow (L-n batches): restart the item`"
         },
         {
           "ex": "h",
-          "comando": "`L-1` dentro de um comentário HTML em `## Escopo da aposentadoria`",
-          "esperado": "`parseScope` sem problema · alvo lido"
+          "command": "`L-1` inside an HTML comment in `## Retirement scope`",
+          "expected": "`parseScope` with no problem · target read"
         },
         {
           "ex": "i",
-          "comando": "`import` de `scopeApprovalPath` de `state.mjs`",
-          "esperado": "`undefined`"
+          "command": "`import` of `scopeApprovalPath` from `state.mjs`",
+          "expected": "`undefined`"
         }
       ]
     },
     "AC-22": {
       "columns": [
-        "evidência e gasto",
-        "esperado: `retire`",
-        "esperado: linha da página"
+        "evidence and spend",
+        "expected: `retire`",
+        "expected: page line"
       ],
       "rows": [
         {
           "ex": "a",
-          "evidência e gasto": "1 assunto sem risco, `P-1` apagado, nada em `@spent.json`",
-          "esperado: `retire`": "`approved` 1 · `retired` 1 · `subjects` 1 · `strykerRuns` 0 · `strykerMinutes` 0",
-          "esperado: linha da página": "`Assuntos lidos: 1 · candidatos: 1 · Stryker: 0 corridas, 0 min`"
+          "evidence and spend": "1 no-risk subject, `P-1` deleted, nothing in `@spent.json`",
+          "expected: `retire`": "`approved` 1 · `retired` 1 · `subjects` 1 · `strykerRuns` 0 · `strykerMinutes` 0",
+          "expected: page line": "`Subjects read: 1 · candidates: 1 · Stryker: 0 runs, 0 min`"
         },
         {
           "ex": "b",
-          "evidência e gasto": "1 assunto de risco com `fundir`, 2 linhas em `@spent.json` de 3.5 e 4 min",
-          "esperado: `retire`": "`strykerRuns` 2 · `strykerMinutes` 7.5",
-          "esperado: linha da página": "`… Stryker: 2 corridas, 7.5 min`"
+          "evidence and spend": "1 risk subject with `combine`, 2 lines in `@spent.json` of 3.5 and 4 min",
+          "expected: `retire`": "`strykerRuns` 2 · `strykerMinutes` 7.5",
+          "expected: page line": "`… Stryker: 2 runs, 7.5 min`"
         },
         {
           "ex": "h",
-          "evidência e gasto": "1 assunto de risco só com `apagar`, 1 linha em `@spent.json` de 3.5 min",
-          "esperado: `retire`": "`strykerRuns` 1 · `strykerMinutes` 3.5",
-          "esperado: linha da página": "`… Stryker: 1 corridas, 3.5 min`"
+          "evidence and spend": "1 risk subject with only `delete`, 1 line in `@spent.json` of 3.5 min",
+          "expected: `retire`": "`strykerRuns` 1 · `strykerMinutes` 3.5",
+          "expected: page line": "`… Stryker: 1 runs, 3.5 min`"
         },
         {
           "ex": "i",
-          "evidência e gasto": "2 assuntos de risco, um só com `apagar` (1 linha de 2 min) e outro com `harness` (2 linhas de 3 min)",
-          "esperado: `retire`": "`strykerRuns` 3 · `strykerMinutes` 8",
-          "esperado: linha da página": "`… Stryker: 3 corridas, 8 min`"
+          "evidence and spend": "2 risk subjects, one with only `delete` (1 line of 2 min) and the other with `harness` (2 lines of 3 min)",
+          "expected: `retire`": "`strykerRuns` 3 · `strykerMinutes` 8",
+          "expected: page line": "`… Stryker: 3 runs, 8 min`"
         },
         {
           "ex": "c",
-          "evidência e gasto": "plano vazio, 3 assuntos lidos",
-          "esperado: `retire`": "`approved` 0 · `subjects` 3 · `strykerRuns` 0",
-          "esperado: linha da página": "`Assuntos lidos: 3 · candidatos: 0 · Stryker: 0 corridas, 0 min`"
+          "evidence and spend": "empty plan, 3 subjects read",
+          "expected: `retire`": "`approved` 0 · `subjects` 3 · `strykerRuns` 0",
+          "expected: page line": "`Subjects read: 3 · candidates: 0 · Stryker: 0 runs, 0 min`"
         },
         {
           "ex": "d",
-          "evidência e gasto": "1 linha de 10 min em `@spent.json` de `outro-retire`",
-          "esperado: `retire`": "`strykerRuns` 0 · `strykerMinutes` 0",
-          "esperado: linha da página": "`… Stryker: 0 corridas, 0 min`"
+          "evidence and spend": "1 line of 10 min in `@spent.json` of `other-retire`",
+          "expected: `retire`": "`strykerRuns` 0 · `strykerMinutes` 0",
+          "expected: page line": "`… Stryker: 0 runs, 0 min`"
         },
         {
           "ex": "e",
-          "evidência e gasto": "`P-1` em `kept` com `plano velho`",
-          "esperado: `retire`": "`kept` = [{ `P-1`, `plano velho` }] · `retired` 0",
-          "esperado: linha da página": "`… candidatos: 1 …`"
+          "evidence and spend": "`P-1` in `kept` with `stale plan`",
+          "expected: `retire`": "`kept` = [{ `P-1`, `stale plan` }] · `retired` 0",
+          "expected: page line": "`… candidates: 1 …`"
         },
         {
           "ex": "f",
-          "evidência e gasto": "feature",
-          "esperado: `retire`": "sem chave `retire`",
-          "esperado: linha da página": "sem a linha"
+          "evidence and spend": "feature",
+          "expected: `retire`": "no `retire` key",
+          "expected: page line": "no such line"
         },
         {
           "ex": "g",
-          "evidência e gasto": "dois assuntos provados, cada um com `testLines`",
-          "esperado: `retire`": "`testLines` soma os dois",
-          "esperado: linha da página": "—"
+          "evidence and spend": "two subjects proved, each with `testLines`",
+          "expected: `retire`": "`testLines` adds up both",
+          "expected: page line": "—"
         },
         {
           "ex": "j",
-          "evidência e gasto": "2 assuntos de risco, um com `fundir` (2 linhas em `@spent.json`) e outro só com `apagar` (1 linha), cada linha de 1.111 min",
-          "esperado: `retire`": "`strykerRuns` 3 · `strykerMinutes` 3.33",
-          "esperado: linha da página": "`… Stryker: 3 corridas, 3.33 min`"
+          "evidence and spend": "2 risk subjects, one with `combine` (2 lines in `@spent.json`) and the other with only `delete` (1 line), each line of 1.111 min",
+          "expected: `retire`": "`strykerRuns` 3 · `strykerMinutes` 3.33",
+          "expected: page line": "`… Stryker: 3 runs, 3.33 min`"
         }
       ]
     },
     "AC-23": {
       "columns": [
-        "regra",
-        "situação no fluxo novo",
-        "esperado"
+        "rule",
+        "situation in the new flow",
+        "expected"
       ],
       "rows": [
         {
           "ex": "a",
-          "regra": "escopo do diff",
-          "situação no fluxo novo": "o diff toca `server/src/demo/demo.service.ts`",
-          "esperado": "`retireProblems` contém `fora da faixa: server/src/demo/demo.service.ts`"
+          "rule": "diff scope",
+          "situation in the new flow": "the diff touches `server/src/demo/demo.service.ts`",
+          "expected": "`retireProblems` contains `outside the lane: server/src/demo/demo.service.ts`"
         },
         {
           "ex": "b",
-          "regra": "só o plano",
-          "situação no fluxo novo": "um teste fora do plano é apagado",
-          "esperado": "`retireProblems` contém `fora do plano: server/src/demo/demo.service.spec.ts › DemoService soma zero`"
+          "rule": "only the plan",
+          "situation in the new flow": "a test outside the plan is deleted",
+          "expected": "`retireProblems` contains `outside the plan: server/src/demo/demo.service.spec.ts › DemoService adds zero`"
         },
         {
           "ex": "c",
-          "regra": "cobertura",
-          "situação no fluxo novo": "assunto de risco; `P-1` era o único a cobrir `pix.service.ts:9`",
-          "esperado": "`P-1` volta com `perdeu cobertura: server/src/pix/pix.service.ts:9`"
+          "rule": "coverage",
+          "situation in the new flow": "risk subject; `P-1` was the only one covering `billing.service.ts:9`",
+          "expected": "`P-1` comes back with `lost coverage: server/src/billing/billing.service.ts:9`"
         },
         {
           "ex": "d",
-          "regra": "arquivo com teste",
-          "situação no fluxo novo": "`P-1` e `P-2` são todos os testes do arquivo",
-          "esperado": "depois de `prove`, um volta e o arquivo fica com 1 teste"
+          "rule": "file with a test",
+          "situation in the new flow": "`P-1` and `P-2` are all the tests of the file",
+          "expected": "after `prove`, one comes back and the file keeps 1 test"
         },
         {
           "ex": "e",
-          "regra": "arquivo com teste",
-          "situação no fluxo novo": "só `P-1` nomeia `R-99`",
-          "esperado": "`P-1` volta com `id de critério deixaria de ser nomeado: R-99`"
+          "rule": "file with a test",
+          "situation in the new flow": "only `P-1` names `R-99`",
+          "expected": "`P-1` comes back with `criterion id would no longer be named: R-99`"
         },
         {
           "ex": "f",
-          "regra": "testemunha limpa",
-          "situação no fluxo novo": "testemunha recusada, falha ou morta por SIGTERM",
-          "esperado": "`src/` byte a byte igual · nenhuma cópia de base sobra"
+          "rule": "clean witness",
+          "situation in the new flow": "witness refused, failed or killed by SIGTERM",
+          "expected": "`src/` byte for byte the same · no base copy is left"
         },
         {
           "ex": "g",
-          "regra": "só chaves",
-          "situação no fluxo novo": "o corpo de um teste contém `segredo-sintetico-123`",
-          "esperado": "nem o doc, nem a evidência, nem a saída de `plan`, `prove` e `witness` contém `segredo-sintetico-123`"
+          "rule": "keys only",
+          "situation in the new flow": "the body of a test contains `synthetic-secret-123`",
+          "expected": "neither the doc, nor the evidence, nor the output of `plan`, `prove` and `witness` contains `synthetic-secret-123`"
         },
         {
           "ex": "h",
-          "regra": "justificativa do portão",
-          "situação no fluxo novo": "`gate-diff.mjs weakened` sobre `P-1` apagado e provado",
-          "esperado": "`aposentado pelo plano: P-1`"
+          "rule": "gate justification",
+          "situation in the new flow": "`gate-diff.mjs weakened` over a deleted and proved `P-1`",
+          "expected": "`retired by the plan: P-1`"
         },
         {
           "ex": "i",
-          "regra": "justificativa do portão",
-          "situação no fluxo novo": "`fundir G-1` provado",
-          "esperado": "`aposentado pelo plano: G-1`"
+          "rule": "gate justification",
+          "situation in the new flow": "`combine G-1` proved",
+          "expected": "`retired by the plan: G-1`"
         },
         {
           "ex": "j",
-          "regra": "só chaves",
-          "situação no fluxo novo": "um teste que fica falha na árvore e imprime `segredo-sintetico-123` no diff da asserção, nas rotas de cobertura e de Stryker e na testemunha",
-          "esperado": "`P-1` volta com `verificação falhou` ou `testemunha falhou` · nem a evidência, nem o doc, nem a saída de `prove` e `witness` contém `segredo-sintetico-123`"
+          "rule": "keys only",
+          "situation in the new flow": "a remaining test fails in the tree and prints `synthetic-secret-123` in the assertion diff, in the coverage and Stryker routes and in the witness",
+          "expected": "`P-1` comes back with `verification failed` or `witness failed` · neither the evidence, nor the doc, nor the output of `prove` and `witness` contains `synthetic-secret-123`"
         },
         {
           "ex": "k",
-          "regra": "só chaves",
-          "situação no fluxo novo": "`git check-ignore server/reports/mutation/dedupe/limpa-demo/mutation.json`",
-          "esperado": "exit 0 (ignorado)"
+          "rule": "keys only",
+          "situation in the new flow": "`git check-ignore server/reports/mutation/dedupe/demo-cleanup/mutation.json`",
+          "expected": "exit 0 (ignored)"
         }
       ]
     },
     "AC-24": {
       "columns": [
-        "arquivo",
-        "esperado: contém",
-        "esperado: não contém"
+        "file",
+        "expected: contains",
+        "expected: does not contain"
       ],
       "rows": [
         {
           "ex": "a",
-          "arquivo": "`.claude/skills/retire/SKILL.md`",
-          "esperado: contém": "`retire.mjs subjects`, `retire-picker`, `retire.mjs plan`, `retire.mjs prove`, `plan-question`, `sem editar`",
-          "esperado: não contém": "`scope-question`, `retire.mjs batches`, `measure <L-n>`, `verify <L-n>`"
+          "file": "`.claude/skills/retire/SKILL.md`",
+          "expected: contains": "`retire.mjs subjects`, `retire-picker`, `retire.mjs plan`, `retire.mjs prove`, `plan-question`, `unedited`",
+          "expected: does not contain": "`scope-question`, `retire.mjs batches`, `measure <L-n>`, `verify <L-n>`"
         },
         {
           "ex": "b",
-          "arquivo": "`docs/knowledge/pipeline.md`, seção `Aposentar testes`",
-          "esperado: contém": "`retire-picker`, `aprova o plano`",
-          "esperado: não contém": "`aprova escopo`, `cada lote`"
+          "file": "`docs/knowledge/pipeline.md`, section `Retiring tests`",
+          "expected: contains": "`retire-picker`, `approves the plan`",
+          "expected: does not contain": "`approves scope`, `each batch`"
         },
         {
           "ex": "c",
-          "arquivo": "`docs/templates/retire.md`",
-          "esperado: contém": "`## Escopo da aposentadoria`, `Alvo:`, `**Premissas**`, `## Plano publicado`",
-          "esperado: não contém": "`## Escopo publicado`, `**L-1**`"
+          "file": "`docs/templates/retire.md`",
+          "expected: contains": "`## Retirement scope`, `Target:`, `**Premises**`, `## Published plan`",
+          "expected: does not contain": "`## Published scope`, `**L-1**`"
         },
         {
           "ex": "d",
-          "arquivo": "`.claude/skills/_pipeline/stages/specs.md`",
-          "esperado: contém": "`plan-question`",
-          "esperado: não contém": "`scope-question`"
+          "file": "`.claude/skills/_pipeline/stages/specs.md`",
+          "expected: contains": "`plan-question`",
+          "expected: does not contain": "`scope-question`"
         },
         {
           "ex": "e",
-          "arquivo": "`docs/features/2026-11-03-retire-lane.md`",
-          "esperado: contém": "`/fixes/2026-11-23-retire-lane-llm-speedup.md`",
-          "esperado: não contém": "—"
+          "file": "`docs/features/2026-11-03-retire-lane.md`",
+          "expected: contains": "`/fixes/2026-11-23-retire-lane-llm-speedup.md`",
+          "expected: does not contain": "—"
         },
         {
           "ex": "f",
-          "arquivo": "doc semeado por `wf.mjs start limpa-demo retire server/src/demo/**`",
-          "esperado: contém": "`## Escopo da aposentadoria` · `## Plano publicado`",
-          "esperado: não contém": "`## Escopo publicado`"
+          "file": "doc seeded by `wf.mjs start demo-cleanup retire server/src/demo/**`",
+          "expected: contains": "`## Retirement scope` · `## Published plan`",
+          "expected: does not contain": "`## Published scope`"
         }
       ]
     }

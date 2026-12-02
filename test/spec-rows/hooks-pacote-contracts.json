@@ -4,2258 +4,2258 @@
   "acs": {
     "AC-1": {
       "columns": [
-        "fixture: o que existe no disco",
-        "esperado: ids",
-        "esperado: problemas"
+        "fixture: what exists on disk",
+        "expected: ids",
+        "expected: problems"
       ],
       "rows": [
         {
           "ex": "a",
-          "fixture: o que existe no disco": "`server/`, `socket/`, `frontend/`, `packages/contracts/package.json`",
-          "esperado: ids": "`[\"packages/contracts\",\"server\",\"socket\",\"frontend\"]`",
-          "esperado: problemas": "`[]`"
+          "fixture: what exists on disk": "`server/`, `socket/`, `frontend/`, `packages/contracts/package.json`",
+          "expected: ids": "`[\"packages/contracts\",\"server\",\"socket\",\"frontend\"]`",
+          "expected: problems": "`[]`"
         },
         {
           "ex": "b",
-          "fixture: o que existe no disco": "os três apps, `packages/zeta/package.json`, `packages/alfa/package.json`",
-          "esperado: ids": "`[\"packages/alfa\",\"packages/zeta\",\"server\",\"socket\",\"frontend\"]`",
-          "esperado: problemas": "`[]`"
+          "fixture: what exists on disk": "the three apps, `packages/zeta/package.json`, `packages/alpha/package.json`",
+          "expected: ids": "`[\"packages/alpha\",\"packages/zeta\",\"server\",\"socket\",\"frontend\"]`",
+          "expected: problems": "`[]`"
         },
         {
           "ex": "c",
-          "fixture: o que existe no disco": "os três apps, `packages/rascunho/src/a.ts` sem `package.json`",
-          "esperado: ids": "`[\"server\",\"socket\",\"frontend\"]`",
-          "esperado: problemas": "`[]`"
+          "fixture: what exists on disk": "the three apps, `packages/scratch/src/a.ts` without `package.json`",
+          "expected: ids": "`[\"server\",\"socket\",\"frontend\"]`",
+          "expected: problems": "`[]`"
         },
         {
           "ex": "d",
-          "fixture: o que existe no disco": "os três apps, sem diretório `packages/`",
-          "esperado: ids": "`[\"server\",\"socket\",\"frontend\"]`",
-          "esperado: problemas": "`[]`"
+          "fixture: what exists on disk": "the three apps, no `packages/` directory",
+          "expected: ids": "`[\"server\",\"socket\",\"frontend\"]`",
+          "expected: problems": "`[]`"
         },
         {
           "ex": "e",
-          "fixture: o que existe no disco": "os três apps, só `packages/a/b/package.json`",
-          "esperado: ids": "`[\"server\",\"socket\",\"frontend\"]`",
-          "esperado: problemas": "`[]`"
+          "fixture: what exists on disk": "the three apps, only `packages/a/b/package.json`",
+          "expected: ids": "`[\"server\",\"socket\",\"frontend\"]`",
+          "expected: problems": "`[]`"
         },
         {
           "ex": "f",
-          "fixture: o que existe no disco": "os três apps, `packages/quebrado/package.json` com conteúdo `{`",
-          "esperado: ids": "`[\"server\",\"socket\",\"frontend\"]`",
-          "esperado: problemas": "`[\"package.json ilegível: packages/quebrado/package.json\"]`"
+          "fixture: what exists on disk": "the three apps, `packages/broken/package.json` with content `{`",
+          "expected: ids": "`[\"server\",\"socket\",\"frontend\"]`",
+          "expected: problems": "`[\"unreadable package.json: packages/broken/package.json\"]`"
         },
         {
           "ex": "g",
-          "fixture: o que existe no disco": "só `packages/contracts/package.json` (nenhum app no disco)",
-          "esperado: ids": "`[\"packages/contracts\",\"server\",\"socket\",\"frontend\"]`",
-          "esperado: problemas": "`[]`"
+          "fixture: what exists on disk": "only `packages/contracts/package.json` (no app on disk)",
+          "expected: ids": "`[\"packages/contracts\",\"server\",\"socket\",\"frontend\"]`",
+          "expected: problems": "`[]`"
         },
         {
           "ex": "h",
-          "fixture: o que existe no disco": "os três apps, `packages/Foo/package.json`",
-          "esperado: ids": "`[\"server\",\"socket\",\"frontend\"]`",
-          "esperado: problemas": "`[\"nome de pacote inválido: packages/Foo\"]`"
+          "fixture: what exists on disk": "the three apps, `packages/Foo/package.json`",
+          "expected: ids": "`[\"server\",\"socket\",\"frontend\"]`",
+          "expected: problems": "`[\"invalid package name: packages/Foo\"]`"
         },
         {
           "ex": "i",
-          "fixture: o que existe no disco": "os três apps, `packages/ção/package.json`",
-          "esperado: ids": "`[\"server\",\"socket\",\"frontend\"]`",
-          "esperado: problemas": "`[\"nome de pacote inválido: packages/ção\"]`"
+          "fixture: what exists on disk": "the three apps, `packages/café/package.json`",
+          "expected: ids": "`[\"server\",\"socket\",\"frontend\"]`",
+          "expected: problems": "`[\"invalid package name: packages/café\"]`"
         },
         {
           "ex": "j",
-          "fixture: o que existe no disco": "os três apps, `packages/.cache/package.json`",
-          "esperado: ids": "`[\"server\",\"socket\",\"frontend\"]`",
-          "esperado: problemas": "`[\"nome de pacote inválido: packages/.cache\"]`"
+          "fixture: what exists on disk": "the three apps, `packages/.cache/package.json`",
+          "expected: ids": "`[\"server\",\"socket\",\"frontend\"]`",
+          "expected: problems": "`[\"invalid package name: packages/.cache\"]`"
         },
         {
           "ex": "k",
-          "fixture: o que existe no disco": "os três apps, `packages/b10/package.json`, `packages/b-2/package.json`, `packages/a/package.json`",
-          "esperado: ids": "`[\"packages/a\",\"packages/b-2\",\"packages/b10\",\"server\",\"socket\",\"frontend\"]`",
-          "esperado: problemas": "`[]`"
+          "fixture: what exists on disk": "the three apps, `packages/b10/package.json`, `packages/b-2/package.json`, `packages/a/package.json`",
+          "expected: ids": "`[\"packages/a\",\"packages/b-2\",\"packages/b10\",\"server\",\"socket\",\"frontend\"]`",
+          "expected: problems": "`[]`"
         },
         {
           "ex": "l",
-          "fixture: o que existe no disco": "os três apps, `packages/contracts/package.json`, symlink `packages/link` → `packages/contracts`",
-          "esperado: ids": "`[\"packages/contracts\",\"server\",\"socket\",\"frontend\"]`",
-          "esperado: problemas": "`[\"não é diretório real: packages/link\"]`"
+          "fixture: what exists on disk": "the three apps, `packages/contracts/package.json`, symlink `packages/link` → `packages/contracts`",
+          "expected: ids": "`[\"packages/contracts\",\"server\",\"socket\",\"frontend\"]`",
+          "expected: problems": "`[\"not a real directory: packages/link\"]`"
         },
         {
           "ex": "m",
-          "fixture: o que existe no disco": "os três apps, arquivo comum `packages/LEIAME`",
-          "esperado: ids": "`[\"server\",\"socket\",\"frontend\"]`",
-          "esperado: problemas": "`[]`"
+          "fixture: what exists on disk": "the three apps, regular file `packages/NOTES`",
+          "expected: ids": "`[\"server\",\"socket\",\"frontend\"]`",
+          "expected: problems": "`[]`"
         },
         {
           "ex": "n",
-          "fixture: o que existe no disco": "`server/package.json` com conteúdo `{`, `socket/`, `frontend/`",
-          "esperado: ids": "`[\"server\",\"socket\",\"frontend\"]`",
-          "esperado: problemas": "`[\"package.json ilegível: server/package.json\"]`"
+          "fixture: what exists on disk": "`server/package.json` with content `{`, `socket/`, `frontend/`",
+          "expected: ids": "`[\"server\",\"socket\",\"frontend\"]`",
+          "expected: problems": "`[\"unreadable package.json: server/package.json\"]`"
         },
         {
           "ex": "o",
-          "fixture: o que existe no disco": "os três apps, `packages/contracts/package.json`, `packages/alfa/package.json` com `dependencies` `\"@acme/contracts\": \"file:../contracts\"`",
-          "esperado: ids": "`[\"packages/contracts\",\"packages/alfa\",\"server\",\"socket\",\"frontend\"]`",
-          "esperado: problemas": "`[]`"
+          "fixture: what exists on disk": "the three apps, `packages/contracts/package.json`, `packages/alpha/package.json` with `dependencies` `\"@acme/contracts\": \"file:../contracts\"`",
+          "expected: ids": "`[\"packages/contracts\",\"packages/alpha\",\"server\",\"socket\",\"frontend\"]`",
+          "expected: problems": "`[]`"
         },
         {
           "ex": "p",
-          "fixture: o que existe no disco": "os três apps, `packages/alfa` com `file:../contracts` e `packages/contracts` com `file:../alfa`",
-          "esperado: ids": "`[\"packages/alfa\",\"packages/contracts\",\"server\",\"socket\",\"frontend\"]`",
-          "esperado: problemas": "`[\"ciclo de dependência file: packages/alfa, packages/contracts\"]`"
+          "fixture: what exists on disk": "the three apps, `packages/alpha` with `file:../contracts` and `packages/contracts` with `file:../alpha`",
+          "expected: ids": "`[\"packages/alpha\",\"packages/contracts\",\"server\",\"socket\",\"frontend\"]`",
+          "expected: problems": "`[\"file-dependency cycle: packages/alpha, packages/contracts\"]`"
         },
         {
           "ex": "q",
-          "fixture: o que existe no disco": "os três apps, `packages/b_2/package.json`",
-          "esperado: ids": "`[\"server\",\"socket\",\"frontend\"]`",
-          "esperado: problemas": "`[\"nome de pacote inválido: packages/b_2\"]`"
+          "fixture: what exists on disk": "the three apps, `packages/b_2/package.json`",
+          "expected: ids": "`[\"server\",\"socket\",\"frontend\"]`",
+          "expected: problems": "`[\"invalid package name: packages/b_2\"]`"
         }
       ]
     },
     "AC-2": {
       "columns": [
-        "entrada",
-        "campo",
-        "esperado"
+        "input",
+        "field",
+        "expected"
       ],
       "rows": [
         {
           "ex": "a",
-          "entrada": "`server`",
-          "campo": "`commands.lint`",
-          "esperado": "`npm --prefix server run lint:ci`"
+          "input": "`server`",
+          "field": "`commands.lint`",
+          "expected": "`npm --prefix server run lint:ci`"
         },
         {
           "ex": "b",
-          "entrada": "`server`",
-          "campo": "`commands.typecheck`",
-          "esperado": "`npm --prefix server run typecheck`"
+          "input": "`server`",
+          "field": "`commands.typecheck`",
+          "expected": "`npm --prefix server run typecheck`"
         },
         {
           "ex": "c",
-          "entrada": "`server`",
-          "campo": "`commands.test`",
-          "esperado": "`npm --prefix server test`"
+          "input": "`server`",
+          "field": "`commands.test`",
+          "expected": "`npm --prefix server test`"
         },
         {
           "ex": "d",
-          "entrada": "`socket`",
-          "campo": "`commands.lint`",
-          "esperado": "`npm --prefix socket run lint`"
+          "input": "`socket`",
+          "field": "`commands.lint`",
+          "expected": "`npm --prefix socket run lint`"
         },
         {
           "ex": "e",
-          "entrada": "`socket`",
-          "campo": "`runner`",
-          "esperado": "`jest-esm`"
+          "input": "`socket`",
+          "field": "`runner`",
+          "expected": "`jest-esm`"
         },
         {
           "ex": "f",
-          "entrada": "`frontend`",
-          "campo": "`commands.typecheck`",
-          "esperado": "`null`"
+          "input": "`frontend`",
+          "field": "`commands.typecheck`",
+          "expected": "`null`"
         },
         {
           "ex": "g",
-          "entrada": "`frontend`",
-          "campo": "`runner`",
-          "esperado": "`vitest`"
+          "input": "`frontend`",
+          "field": "`runner`",
+          "expected": "`vitest`"
         },
         {
           "ex": "h",
-          "entrada": "`packages/contracts`",
-          "campo": "`commands.lint`",
-          "esperado": "`npm --prefix packages/contracts run lint`"
+          "input": "`packages/contracts`",
+          "field": "`commands.lint`",
+          "expected": "`npm --prefix packages/contracts run lint`"
         },
         {
           "ex": "i",
-          "entrada": "`packages/contracts`",
-          "campo": "`commands.build`",
-          "esperado": "`npm --prefix packages/contracts run build`"
+          "input": "`packages/contracts`",
+          "field": "`commands.build`",
+          "expected": "`npm --prefix packages/contracts run build`"
         },
         {
           "ex": "j",
-          "entrada": "`packages/contracts`",
-          "campo": "`commands.typecheck`",
-          "esperado": "`npm --prefix packages/contracts run typecheck`"
+          "input": "`packages/contracts`",
+          "field": "`commands.typecheck`",
+          "expected": "`npm --prefix packages/contracts run typecheck`"
         },
         {
           "ex": "k",
-          "entrada": "`packages/contracts`",
-          "campo": "`commands.test`",
-          "esperado": "`npm --prefix packages/contracts test`"
+          "input": "`packages/contracts`",
+          "field": "`commands.test`",
+          "expected": "`npm --prefix packages/contracts test`"
         },
         {
           "ex": "l",
-          "entrada": "`packages/contracts`",
-          "campo": "`runner`",
-          "esperado": "`jest`"
+          "input": "`packages/contracts`",
+          "field": "`runner`",
+          "expected": "`jest`"
         },
         {
           "ex": "m",
-          "entrada": "`packages/contracts`",
-          "campo": "`stryker`",
-          "esperado": "`true`"
+          "input": "`packages/contracts`",
+          "field": "`stryker`",
+          "expected": "`true`"
         },
         {
           "ex": "n",
-          "entrada": "`packages/semtipo` (sem script `typecheck`)",
-          "campo": "`commands.typecheck`",
-          "esperado": "`null`"
+          "input": "`packages/notypes` (no `typecheck` script)",
+          "field": "`commands.typecheck`",
+          "expected": "`null`"
         },
         {
           "ex": "o",
-          "entrada": "`packages/semstryker` (sem `stryker.config.mjs`)",
-          "campo": "`stryker`",
-          "esperado": "`false`"
+          "input": "`packages/nostryker` (no `stryker.config.mjs`)",
+          "field": "`stryker`",
+          "expected": "`false`"
         },
         {
           "ex": "p",
-          "entrada": "`packages/cicomlint` (scripts `lint` e `lint:ci`)",
-          "campo": "`commands.lint`",
-          "esperado": "`npm --prefix packages/cicomlint run lint:ci`"
+          "input": "`packages/cilint` (scripts `lint` and `lint:ci`)",
+          "field": "`commands.lint`",
+          "expected": "`npm --prefix packages/cilint run lint:ci`"
         },
         {
           "ex": "q",
-          "entrada": "`server`",
-          "campo": "`stryker`",
-          "esperado": "`true`"
+          "input": "`server`",
+          "field": "`stryker`",
+          "expected": "`true`"
         },
         {
           "ex": "r",
-          "entrada": "`packages/contracts`",
-          "campo": "`postMerge`",
-          "esperado": "`[\"npm --prefix packages/contracts run build\"]`"
+          "input": "`packages/contracts`",
+          "field": "`postMerge`",
+          "expected": "`[\"npm --prefix packages/contracts run build\"]`"
         },
         {
           "ex": "s",
-          "entrada": "`socket`",
-          "campo": "`postMerge`",
-          "esperado": "`[\"npm --prefix socket run build\"]`"
+          "input": "`socket`",
+          "field": "`postMerge`",
+          "expected": "`[\"npm --prefix socket run build\"]`"
         },
         {
           "ex": "t",
-          "entrada": "`server`",
-          "campo": "`postMerge`",
-          "esperado": "`[\"npm --prefix server run typecheck\"]`"
+          "input": "`server`",
+          "field": "`postMerge`",
+          "expected": "`[\"npm --prefix server run typecheck\"]`"
         }
       ]
     },
     "AC-3": {
       "columns": [
-        "fixture: dependências declaradas",
-        "pacote consultado",
-        "esperado"
+        "fixture: declared dependencies",
+        "package queried",
+        "expected"
       ],
       "rows": [
         {
           "ex": "a",
-          "fixture: dependências declaradas": "`server` `dependencies`: `\"@acme/contracts\": \"file:../packages/contracts\"`",
-          "pacote consultado": "`packages/contracts`",
-          "esperado": "`[\"server\"]`"
+          "fixture: declared dependencies": "`server` `dependencies`: `\"@acme/contracts\": \"file:../packages/contracts\"`",
+          "package queried": "`packages/contracts`",
+          "expected": "`[\"server\"]`"
         },
         {
           "ex": "b",
-          "fixture: dependências declaradas": "a + `frontend` `devDependencies`: `\"@acme/contracts\": \"file:../packages/contracts\"`",
-          "pacote consultado": "`packages/contracts`",
-          "esperado": "`[\"server\",\"frontend\"]`"
+          "fixture: declared dependencies": "a + `frontend` `devDependencies`: `\"@acme/contracts\": \"file:../packages/contracts\"`",
+          "package queried": "`packages/contracts`",
+          "expected": "`[\"server\",\"frontend\"]`"
         },
         {
           "ex": "c",
-          "fixture: dependências declaradas": "nenhuma dependência `file:`",
-          "pacote consultado": "`packages/contracts`",
-          "esperado": "`[]`"
+          "fixture: declared dependencies": "no `file:` dependency",
+          "package queried": "`packages/contracts`",
+          "expected": "`[]`"
         },
         {
           "ex": "d",
-          "fixture: dependências declaradas": "`socket` `dependencies`: `\"@acme/contracts\": \"file:../packages/contracts/\"`",
-          "pacote consultado": "`packages/contracts`",
-          "esperado": "`[\"socket\"]`"
+          "fixture: declared dependencies": "`socket` `dependencies`: `\"@acme/contracts\": \"file:../packages/contracts/\"`",
+          "package queried": "`packages/contracts`",
+          "expected": "`[\"socket\"]`"
         },
         {
           "ex": "e",
-          "fixture: dependências declaradas": "`server` `dependencies`: `\"@acme/contracts\": \"0.0.1\"`",
-          "pacote consultado": "`packages/contracts`",
-          "esperado": "`[]`"
+          "fixture: declared dependencies": "`server` `dependencies`: `\"@acme/contracts\": \"0.0.1\"`",
+          "package queried": "`packages/contracts`",
+          "expected": "`[]`"
         },
         {
           "ex": "f",
-          "fixture: dependências declaradas": "`server` `dependencies`: `\"@acme/outro\": \"file:../packages/outro\"`",
-          "pacote consultado": "`packages/contracts`",
-          "esperado": "`[]`"
+          "fixture: declared dependencies": "`server` `dependencies`: `\"@acme/other\": \"file:../packages/other\"`",
+          "package queried": "`packages/contracts`",
+          "expected": "`[]`"
         },
         {
           "ex": "g",
-          "fixture: dependências declaradas": "`packages/alfa` `dependencies`: `\"@acme/contracts\": \"file:../contracts\"`; `server` `dependencies`: `\"@acme/alfa\": \"file:../packages/alfa\"`",
-          "pacote consultado": "`packages/contracts`",
-          "esperado": "`[\"packages/alfa\",\"server\"]`"
+          "fixture: declared dependencies": "`packages/alpha` `dependencies`: `\"@acme/contracts\": \"file:../contracts\"`; `server` `dependencies`: `\"@acme/alpha\": \"file:../packages/alpha\"`",
+          "package queried": "`packages/contracts`",
+          "expected": "`[\"packages/alpha\",\"server\"]`"
         },
         {
           "ex": "h",
-          "fixture: dependências declaradas": "`server/package.json` com conteúdo `{`; `socket` `dependencies`: `\"@acme/contracts\": \"file:../packages/contracts\"`",
-          "pacote consultado": "`packages/contracts`",
-          "esperado": "`[\"socket\"]`"
+          "fixture: declared dependencies": "`server/package.json` with content `{`; `socket` `dependencies`: `\"@acme/contracts\": \"file:../packages/contracts\"`",
+          "package queried": "`packages/contracts`",
+          "expected": "`[\"socket\"]`"
         },
         {
           "ex": "i",
-          "fixture: dependências declaradas": "`server` `peerDependencies`: `\"@acme/contracts\": \"file:../packages/contracts\"`",
-          "pacote consultado": "`packages/contracts`",
-          "esperado": "`[]`"
+          "fixture: declared dependencies": "`server` `peerDependencies`: `\"@acme/contracts\": \"file:../packages/contracts\"`",
+          "package queried": "`packages/contracts`",
+          "expected": "`[]`"
         },
         {
           "ex": "j",
-          "fixture: dependências declaradas": "`server` `dependencies`: `\"@acme/contracts\": \"file:../packages/contracts\"`",
-          "pacote consultado": "`server`",
-          "esperado": "`[]`"
+          "fixture: declared dependencies": "`server` `dependencies`: `\"@acme/contracts\": \"file:../packages/contracts\"`",
+          "package queried": "`server`",
+          "expected": "`[]`"
         },
         {
           "ex": "k",
-          "fixture: dependências declaradas": "`packages/alfa` com `file:../contracts` e `packages/contracts` com `file:../alfa`",
-          "pacote consultado": "`packages/contracts`",
-          "esperado": "`[\"packages/alfa\"]`"
+          "fixture: declared dependencies": "`packages/alpha` with `file:../contracts` and `packages/contracts` with `file:../alpha`",
+          "package queried": "`packages/contracts`",
+          "expected": "`[\"packages/alpha\"]`"
         },
         {
           "ex": "l",
-          "fixture: dependências declaradas": "`server` `dependencies`: `\"@acme/contracts\": \"file:./../packages/contracts\"`",
-          "pacote consultado": "`packages/contracts`",
-          "esperado": "`[\"server\"]`"
+          "fixture: declared dependencies": "`server` `dependencies`: `\"@acme/contracts\": \"file:./../packages/contracts\"`",
+          "package queried": "`packages/contracts`",
+          "expected": "`[\"server\"]`"
         },
         {
           "ex": "m",
-          "fixture: dependências declaradas": "`server` `dependencies`: `\"@acme/contracts\": \"file:<raiz do repo>/packages/contracts\"`",
-          "pacote consultado": "`packages/contracts`",
-          "esperado": "`[\"server\"]`"
+          "fixture: declared dependencies": "`server` `dependencies`: `\"@acme/contracts\": \"file:<repo root>/packages/contracts\"`",
+          "package queried": "`packages/contracts`",
+          "expected": "`[\"server\"]`"
         },
         {
           "ex": "n",
-          "fixture: dependências declaradas": "`server` `dependencies`: `\"@acme/contracts\": \"file:../../fora/packages/contracts\"`",
-          "pacote consultado": "`packages/contracts`",
-          "esperado": "`[]`"
+          "fixture: declared dependencies": "`server` `dependencies`: `\"@acme/contracts\": \"file:../../outside/packages/contracts\"`",
+          "package queried": "`packages/contracts`",
+          "expected": "`[]`"
         },
         {
           "ex": "o",
-          "fixture: dependências declaradas": "`server` `dependencies`: `\"@acme/contracts\": \"link:../packages/contracts\"`",
-          "pacote consultado": "`packages/contracts`",
-          "esperado": "`[]`"
+          "fixture: declared dependencies": "`server` `dependencies`: `\"@acme/contracts\": \"link:../packages/contracts\"`",
+          "package queried": "`packages/contracts`",
+          "expected": "`[]`"
         },
         {
           "ex": "p",
-          "fixture: dependências declaradas": "`server` `dependencies`: `\"@acme/contracts\": \"workspace:*\"`",
-          "pacote consultado": "`packages/contracts`",
-          "esperado": "`[]`"
+          "fixture: declared dependencies": "`server` `dependencies`: `\"@acme/contracts\": \"workspace:*\"`",
+          "package queried": "`packages/contracts`",
+          "expected": "`[]`"
         },
         {
           "ex": "q",
-          "fixture: dependências declaradas": "`server` `dependencies`: `\"@acme/contracts\": \"file:../packages/contracts/contracts-0.0.1.tgz\"`",
-          "pacote consultado": "`packages/contracts`",
-          "esperado": "`[]`"
+          "fixture: declared dependencies": "`server` `dependencies`: `\"@acme/contracts\": \"file:../packages/contracts/contracts-0.0.1.tgz\"`",
+          "package queried": "`packages/contracts`",
+          "expected": "`[]`"
         }
       ]
     },
     "AC-4": {
       "columns": [
-        "caminho",
-        "esperado"
+        "path",
+        "expected"
       ],
       "rows": [
         {
           "ex": "a",
-          "caminho": "`packages/contracts/src/perms/codec.ts`",
-          "esperado": "`src`"
+          "path": "`packages/contracts/src/perms/codec.ts`",
+          "expected": "`src`"
         },
         {
           "ex": "b",
-          "caminho": "`packages/contracts/src`",
-          "esperado": "`src`"
+          "path": "`packages/contracts/src`",
+          "expected": "`src`"
         },
         {
           "ex": "c",
-          "caminho": "`packages/novo/src/a.ts` (sem `packages/novo/package.json`)",
-          "esperado": "`src`"
+          "path": "`packages/fresh/src/a.ts` (no `packages/fresh/package.json`)",
+          "expected": "`src`"
         },
         {
           "ex": "d",
-          "caminho": "`packages/contracts/src/perms/codec.spec.ts`",
-          "esperado": "`test`"
+          "path": "`packages/contracts/src/perms/codec.spec.ts`",
+          "expected": "`test`"
         },
         {
           "ex": "e",
-          "caminho": "`packages/contracts/src/__mocks__/a.ts`",
-          "esperado": "`test`"
+          "path": "`packages/contracts/src/__mocks__/a.ts`",
+          "expected": "`test`"
         },
         {
           "ex": "f",
-          "caminho": "`packages/contracts/src/jest.setup.ts`",
-          "esperado": "`test`"
+          "path": "`packages/contracts/src/jest.setup.ts`",
+          "expected": "`test`"
         },
         {
           "ex": "g",
-          "caminho": "`packages/contracts/src/fixtures/a.json`",
-          "esperado": "`test`"
+          "path": "`packages/contracts/src/fixtures/a.json`",
+          "expected": "`test`"
         },
         {
           "ex": "h",
-          "caminho": "`packages/contracts/package.json`",
-          "esperado": "`other`"
+          "path": "`packages/contracts/package.json`",
+          "expected": "`other`"
         },
         {
           "ex": "i",
-          "caminho": "`packages/contracts/scripts/ensure-built.mjs`",
-          "esperado": "`other`"
+          "path": "`packages/contracts/scripts/ensure-built.mjs`",
+          "expected": "`other`"
         },
         {
           "ex": "j",
-          "caminho": "`packages/contracts/fixtures/a.json`",
-          "esperado": "`other`"
+          "path": "`packages/contracts/fixtures/a.json`",
+          "expected": "`other`"
         },
         {
           "ex": "k",
-          "caminho": "`packages/contracts/node_modules/x/src/y.ts`",
-          "esperado": "`other`"
+          "path": "`packages/contracts/node_modules/x/src/y.ts`",
+          "expected": "`other`"
         },
         {
           "ex": "l",
-          "caminho": "`packages/a/b/src/x.ts`",
-          "esperado": "`other`"
+          "path": "`packages/a/b/src/x.ts`",
+          "expected": "`other`"
         },
         {
           "ex": "m",
-          "caminho": "`packages/README.md`",
-          "esperado": "`other`"
+          "path": "`packages/README.md`",
+          "expected": "`other`"
         },
         {
           "ex": "n",
-          "caminho": "`server/src/chat/a.ts`",
-          "esperado": "`src`"
+          "path": "`server/src/events/a.ts`",
+          "expected": "`src`"
         },
         {
           "ex": "o",
-          "caminho": "`frontend/src/test-utils/render.tsx`",
-          "esperado": "`test`"
+          "path": "`frontend/src/test-utils/render.tsx`",
+          "expected": "`test`"
         },
         {
           "ex": "p",
-          "caminho": "`scripts/fixtures/seed.json`",
-          "esperado": "`other`"
+          "path": "`scripts/fixtures/seed.json`",
+          "expected": "`other`"
         },
         {
           "ex": "q",
-          "caminho": "`shared/perms.json`",
-          "esperado": "`other`"
+          "path": "`shared/perms.json`",
+          "expected": "`other`"
         },
         {
           "ex": "r",
-          "caminho": "`packages/contracts/src/perms/codec.test.ts`",
-          "esperado": "`test`"
+          "path": "`packages/contracts/src/perms/codec.test.ts`",
+          "expected": "`test`"
         },
         {
           "ex": "s",
-          "caminho": "`packages/contracts/src/__tests__/a.ts`",
-          "esperado": "`test`"
+          "path": "`packages/contracts/src/__tests__/a.ts`",
+          "expected": "`test`"
         },
         {
           "ex": "t",
-          "caminho": "`packages/contracts/src/test-utils/a.ts`",
-          "esperado": "`test`"
+          "path": "`packages/contracts/src/test-utils/a.ts`",
+          "expected": "`test`"
         },
         {
           "ex": "u",
-          "caminho": "`packages/contracts/src/perms/codec.e2e-spec.ts`",
-          "esperado": "`test`"
+          "path": "`packages/contracts/src/perms/codec.e2e-spec.ts`",
+          "expected": "`test`"
         },
         {
           "ex": "v",
-          "caminho": "`packages/contracts/src/perms/codec.db-spec.ts`",
-          "esperado": "`test`"
+          "path": "`packages/contracts/src/perms/codec.db-spec.ts`",
+          "expected": "`test`"
         },
         {
           "ex": "w",
-          "caminho": "`packages/contracts/src/tipos.d.ts`",
-          "esperado": "`src`"
+          "path": "`packages/contracts/src/types.d.ts`",
+          "expected": "`src`"
         },
         {
           "ex": "x",
-          "caminho": "`./packages/contracts/src/a.ts`",
-          "esperado": "`src`"
+          "path": "`./packages/contracts/src/a.ts`",
+          "expected": "`src`"
         },
         {
           "ex": "y",
-          "caminho": "`<raiz do repo>/packages/contracts/src/a.ts` (absoluto)",
-          "esperado": "`src`"
+          "path": "`<repo root>/packages/contracts/src/a.ts` (absolute)",
+          "expected": "`src`"
         },
         {
           "ex": "z",
-          "caminho": "`packages/Foo/src/a.ts`",
-          "esperado": "`src`"
+          "path": "`packages/Foo/src/a.ts`",
+          "expected": "`src`"
         }
       ]
     },
     "AC-5": {
       "columns": [
-        "estágio",
-        "ferramenta",
-        "alvo",
-        "conteúdo",
-        "esperado"
+        "stage",
+        "tool",
+        "target",
+        "content",
+        "expected"
       ],
       "rows": [
         {
           "ex": "a",
-          "estágio": "`specs`",
-          "ferramenta": "`Write`",
-          "alvo": "`packages/contracts/src/perms/codec.ts`",
-          "conteúdo": "`export const a = 1;`",
-          "esperado": "negado"
+          "stage": "`specs`",
+          "tool": "`Write`",
+          "target": "`packages/contracts/src/perms/codec.ts`",
+          "content": "`export const a = 1;`",
+          "expected": "denied"
         },
         {
           "ex": "b",
-          "estágio": "`tests`",
-          "ferramenta": "`Write` (arquivo novo)",
-          "alvo": "`packages/contracts/src/perms/codec.ts`",
-          "conteúdo": "`export const a = 1;`",
-          "esperado": "negado"
+          "stage": "`tests`",
+          "tool": "`Write` (new file)",
+          "target": "`packages/contracts/src/perms/codec.ts`",
+          "content": "`export const a = 1;`",
+          "expected": "denied"
         },
         {
           "ex": "c",
-          "estágio": "`tests`",
-          "ferramenta": "`Write` (arquivo novo)",
-          "alvo": "`packages/contracts/src/perms/codec.ts`",
-          "conteúdo": "`// @pipeline-stub` + `throw new Error('NotImplemented');`",
-          "esperado": "permitido"
+          "stage": "`tests`",
+          "tool": "`Write` (new file)",
+          "target": "`packages/contracts/src/perms/codec.ts`",
+          "content": "`// @pipeline-stub` + `throw new Error('NotImplemented');`",
+          "expected": "allowed"
         },
         {
           "ex": "d",
-          "estágio": "`tests`",
-          "ferramenta": "`Edit` (arquivo existente)",
-          "alvo": "`packages/contracts/src/index.ts`",
-          "conteúdo": "`export const a = 1;`",
-          "esperado": "negado"
+          "stage": "`tests`",
+          "tool": "`Edit` (existing file)",
+          "target": "`packages/contracts/src/index.ts`",
+          "content": "`export const a = 1;`",
+          "expected": "denied"
         },
         {
           "ex": "e",
-          "estágio": "`tests`",
-          "ferramenta": "`Bash`",
-          "alvo": "`echo x > packages/contracts/src/a.ts`",
-          "conteúdo": "`x`",
-          "esperado": "negado"
+          "stage": "`tests`",
+          "tool": "`Bash`",
+          "target": "`echo x > packages/contracts/src/a.ts`",
+          "content": "`x`",
+          "expected": "denied"
         },
         {
           "ex": "f",
-          "estágio": "`implementation`",
-          "ferramenta": "`Write`",
-          "alvo": "`packages/contracts/src/perms/codec.ts`",
-          "conteúdo": "`export const a = 1;`",
-          "esperado": "permitido"
+          "stage": "`implementation`",
+          "tool": "`Write`",
+          "target": "`packages/contracts/src/perms/codec.ts`",
+          "content": "`export const a = 1;`",
+          "expected": "allowed"
         },
         {
           "ex": "g",
-          "estágio": "`specs`",
-          "ferramenta": "`Write`",
-          "alvo": "`packages/contracts/src/perms/codec.spec.ts`",
-          "conteúdo": "`it('a', () => {});`",
-          "esperado": "negado"
+          "stage": "`specs`",
+          "tool": "`Write`",
+          "target": "`packages/contracts/src/perms/codec.spec.ts`",
+          "content": "`it('a', () => {});`",
+          "expected": "denied"
         },
         {
           "ex": "h",
-          "estágio": "`tests`",
-          "ferramenta": "`Write`",
-          "alvo": "`packages/contracts/src/perms/codec.spec.ts`",
-          "conteúdo": "`it('a', () => {});`",
-          "esperado": "permitido"
+          "stage": "`tests`",
+          "tool": "`Write`",
+          "target": "`packages/contracts/src/perms/codec.spec.ts`",
+          "content": "`it('a', () => {});`",
+          "expected": "allowed"
         },
         {
           "ex": "i",
-          "estágio": "`specs`",
-          "ferramenta": "`Write`",
-          "alvo": "`packages/contracts/package.json`",
-          "conteúdo": "`{}`",
-          "esperado": "permitido"
+          "stage": "`specs`",
+          "tool": "`Write`",
+          "target": "`packages/contracts/package.json`",
+          "content": "`{}`",
+          "expected": "allowed"
         },
         {
           "ex": "j",
-          "estágio": "`tests`",
-          "ferramenta": "`Write` (arquivo novo)",
-          "alvo": "`server/src/a.ts`",
-          "conteúdo": "`export const a = 1;`",
-          "esperado": "negado"
+          "stage": "`tests`",
+          "tool": "`Write` (new file)",
+          "target": "`server/src/a.ts`",
+          "content": "`export const a = 1;`",
+          "expected": "denied"
         },
         {
           "ex": "k",
-          "estágio": "`tests`",
-          "ferramenta": "`Bash`",
-          "alvo": "`echo x | tee packages/contracts/src/a.ts`",
-          "conteúdo": "`x`",
-          "esperado": "negado"
+          "stage": "`tests`",
+          "tool": "`Bash`",
+          "target": "`echo x | tee packages/contracts/src/a.ts`",
+          "content": "`x`",
+          "expected": "denied"
         },
         {
           "ex": "l",
-          "estágio": "`tests`",
-          "ferramenta": "`Bash`",
-          "alvo": "`sed -i s/a/b/ packages/contracts/src/index.ts`",
-          "conteúdo": "`x`",
-          "esperado": "negado"
+          "stage": "`tests`",
+          "tool": "`Bash`",
+          "target": "`sed -i s/a/b/ packages/contracts/src/index.ts`",
+          "content": "`x`",
+          "expected": "denied"
         },
         {
           "ex": "m",
-          "estágio": "`tests`",
-          "ferramenta": "`Bash`",
-          "alvo": "`cp /tmp/x.ts ./packages/contracts/src/a.ts`",
-          "conteúdo": "`x`",
-          "esperado": "negado"
+          "stage": "`tests`",
+          "tool": "`Bash`",
+          "target": "`cp /tmp/x.ts ./packages/contracts/src/a.ts`",
+          "content": "`x`",
+          "expected": "denied"
         },
         {
           "ex": "n",
-          "estágio": "`tests`",
-          "ferramenta": "`Bash`",
-          "alvo": "`mv a.ts packages/contracts/src/a.ts`",
-          "conteúdo": "`x`",
-          "esperado": "negado"
+          "stage": "`tests`",
+          "tool": "`Bash`",
+          "target": "`mv a.ts packages/contracts/src/a.ts`",
+          "content": "`x`",
+          "expected": "denied"
         },
         {
           "ex": "o",
-          "estágio": "`tests`",
-          "ferramenta": "`Bash`",
-          "alvo": "`cd packages/contracts && echo x > src/a.ts`",
-          "conteúdo": "`x`",
-          "esperado": "negado"
+          "stage": "`tests`",
+          "tool": "`Bash`",
+          "target": "`cd packages/contracts && echo x > src/a.ts`",
+          "content": "`x`",
+          "expected": "denied"
         },
         {
           "ex": "p",
-          "estágio": "`tests`",
-          "ferramenta": "`Bash`",
-          "alvo": "`echo x > <raiz do repo>/packages/contracts/src/a.ts`",
-          "conteúdo": "`x`",
-          "esperado": "negado"
+          "stage": "`tests`",
+          "tool": "`Bash`",
+          "target": "`echo x > <repo root>/packages/contracts/src/a.ts`",
+          "content": "`x`",
+          "expected": "denied"
         },
         {
           "ex": "q",
-          "estágio": "`implementation`",
-          "ferramenta": "`Bash`",
-          "alvo": "`echo x | tee packages/contracts/src/a.ts`",
-          "conteúdo": "`x`",
-          "esperado": "permitido"
+          "stage": "`implementation`",
+          "tool": "`Bash`",
+          "target": "`echo x | tee packages/contracts/src/a.ts`",
+          "content": "`x`",
+          "expected": "allowed"
         },
         {
           "ex": "r",
-          "estágio": "`specs`",
-          "ferramenta": "`Write`",
-          "alvo": "`packages/contracts/stryker.config.mjs`",
-          "conteúdo": "`export default {};`",
-          "esperado": "permitido"
+          "stage": "`specs`",
+          "tool": "`Write`",
+          "target": "`packages/contracts/stryker.config.mjs`",
+          "content": "`export default {};`",
+          "expected": "allowed"
         }
       ]
     },
     "AC-6": {
       "columns": [
-        "arquivo",
-        "quando existe",
-        "ação em `implementation`",
-        "esperado"
+        "file",
+        "when it exists",
+        "action in `implementation`",
+        "expected"
       ],
       "rows": [
         {
           "ex": "a",
-          "arquivo": "`packages/contracts/src/__mocks__/a.ts`",
-          "quando existe": "antes de entrar em `implementation`",
-          "ação em `implementation`": "aparece em `testLock.files`",
-          "esperado": "sim"
+          "file": "`packages/contracts/src/__mocks__/a.ts`",
+          "when it exists": "before entering `implementation`",
+          "action in `implementation`": "appears in `testLock.files`",
+          "expected": "yes"
         },
         {
           "ex": "b",
-          "arquivo": "`packages/contracts/src/__mocks__/a.ts`",
-          "quando existe": "antes de entrar em `implementation`",
-          "ação em `implementation`": "`Edit` pelo agente principal",
-          "esperado": "negado"
+          "file": "`packages/contracts/src/__mocks__/a.ts`",
+          "when it exists": "before entering `implementation`",
+          "action in `implementation`": "`Edit` by the main agent",
+          "expected": "denied"
         },
         {
           "ex": "c",
-          "arquivo": "`packages/contracts/src/index.spec.ts`",
-          "quando existe": "antes de entrar em `implementation`",
-          "ação em `implementation`": "aparece em `testLock.files`",
-          "esperado": "sim"
+          "file": "`packages/contracts/src/index.spec.ts`",
+          "when it exists": "before entering `implementation`",
+          "action in `implementation`": "appears in `testLock.files`",
+          "expected": "yes"
         },
         {
           "ex": "d",
-          "arquivo": "`packages/contracts/src/novo.spec.ts`",
-          "quando existe": "criado em `implementation`",
-          "ação em `implementation`": "`Write` pelo agente principal",
-          "esperado": "permitido"
+          "file": "`packages/contracts/src/fresh.spec.ts`",
+          "when it exists": "created in `implementation`",
+          "action in `implementation`": "`Write` by the main agent",
+          "expected": "allowed"
         },
         {
           "ex": "e",
-          "arquivo": "`packages/contracts/package.json`",
-          "quando existe": "antes de entrar em `implementation`",
-          "ação em `implementation`": "aparece em `testLock.files`",
-          "esperado": "não"
+          "file": "`packages/contracts/package.json`",
+          "when it exists": "before entering `implementation`",
+          "action in `implementation`": "appears in `testLock.files`",
+          "expected": "no"
         },
         {
           "ex": "f",
-          "arquivo": "`packages/contracts/jest.config.js`",
-          "quando existe": "antes de entrar em `implementation`",
-          "ação em `implementation`": "aparece em `testLock.files`",
-          "esperado": "não"
+          "file": "`packages/contracts/jest.config.js`",
+          "when it exists": "before entering `implementation`",
+          "action in `implementation`": "appears in `testLock.files`",
+          "expected": "no"
         }
       ]
     },
     "AC-7": {
       "columns": [
-        "arquivos",
-        "registro",
-        "esperado"
+        "files",
+        "registry",
+        "expected"
       ],
       "rows": [
         {
           "ex": "a",
-          "arquivos": "`[\"packages/contracts/src/a.ts\"]`",
-          "registro": "com `packages/contracts`",
-          "esperado": "`[\"packages/contracts\"]`"
+          "files": "`[\"packages/contracts/src/a.ts\"]`",
+          "registry": "with `packages/contracts`",
+          "expected": "`[\"packages/contracts\"]`"
         },
         {
           "ex": "b",
-          "arquivos": "`[\"packages/contracts/package.json\"]`",
-          "registro": "com `packages/contracts`",
-          "esperado": "`[\"packages/contracts\"]`"
+          "files": "`[\"packages/contracts/package.json\"]`",
+          "registry": "with `packages/contracts`",
+          "expected": "`[\"packages/contracts\"]`"
         },
         {
           "ex": "c",
-          "arquivos": "`[\"server/src/a.ts\",\"frontend/src/b.tsx\"]`",
-          "registro": "com `packages/contracts`",
-          "esperado": "`[\"server\",\"frontend\"]`"
+          "files": "`[\"server/src/a.ts\",\"frontend/src/b.tsx\"]`",
+          "registry": "with `packages/contracts`",
+          "expected": "`[\"server\",\"frontend\"]`"
         },
         {
           "ex": "d",
-          "arquivos": "`[\"docs/knowledge/x.md\"]`",
-          "registro": "com `packages/contracts`",
-          "esperado": "`[]`"
+          "files": "`[\"docs/knowledge/x.md\"]`",
+          "registry": "with `packages/contracts`",
+          "expected": "`[]`"
         },
         {
           "ex": "e",
-          "arquivos": "`[\"packages/rascunho/src/a.ts\"]`",
-          "registro": "sem `packages/rascunho`",
-          "esperado": "`[]`"
+          "files": "`[\"packages/scratch/src/a.ts\"]`",
+          "registry": "without `packages/scratch`",
+          "expected": "`[]`"
         },
         {
           "ex": "f",
-          "arquivos": "`[\"socket/src/b.ts\",\"packages/contracts/src/a.ts\"]`",
-          "registro": "com `packages/contracts`",
-          "esperado": "`[\"packages/contracts\",\"socket\"]`"
+          "files": "`[\"socket/src/b.ts\",\"packages/contracts/src/a.ts\"]`",
+          "registry": "with `packages/contracts`",
+          "expected": "`[\"packages/contracts\",\"socket\"]`"
         },
         {
           "ex": "g",
-          "arquivos": "`[\"serverless/x.ts\"]`",
-          "registro": "com `packages/contracts`",
-          "esperado": "`[]`"
+          "files": "`[\"serverless/x.ts\"]`",
+          "registry": "with `packages/contracts`",
+          "expected": "`[]`"
         },
         {
           "ex": "h",
-          "arquivos": "`[\"packages/contracts-extra/src/a.ts\"]`",
-          "registro": "só `packages/contracts`",
-          "esperado": "`[]`"
+          "files": "`[\"packages/contracts-extra/src/a.ts\"]`",
+          "registry": "only `packages/contracts`",
+          "expected": "`[]`"
         },
         {
           "ex": "i",
-          "arquivos": "`[]`",
-          "registro": "com `packages/contracts`",
-          "esperado": "`[]`"
+          "files": "`[]`",
+          "registry": "with `packages/contracts`",
+          "expected": "`[]`"
         }
       ]
     },
     "AC-8": {
       "columns": [
-        "escopo",
-        "arquivos alterados",
-        "testes do item",
-        "consumo (fixture)",
-        "esperado: comandos"
+        "scope",
+        "changed files",
+        "item tests",
+        "consumption (fixture)",
+        "expected: commands"
       ],
       "rows": [
         {
           "ex": "a",
-          "escopo": "`specific`",
-          "arquivos alterados": "`[\"packages/contracts/src/perms/index.ts\"]`",
-          "testes do item": "`[\"packages/contracts/src/index.spec.ts\"]`",
-          "consumo (fixture)": "nenhum",
-          "esperado: comandos": "`[\"npm --prefix packages/contracts run lint\",\"npm --prefix packages/contracts run build\",\"npm --prefix packages/contracts run typecheck\",\"npm --prefix packages/contracts test\"]`"
+          "scope": "`specific`",
+          "changed files": "`[\"packages/contracts/src/perms/index.ts\"]`",
+          "item tests": "`[\"packages/contracts/src/index.spec.ts\"]`",
+          "consumption (fixture)": "none",
+          "expected: commands": "`[\"npm --prefix packages/contracts run lint\",\"npm --prefix packages/contracts run build\",\"npm --prefix packages/contracts run typecheck\",\"npm --prefix packages/contracts test\"]`"
         },
         {
           "ex": "b",
-          "escopo": "`specific`",
-          "arquivos alterados": "`[\"packages/contracts/src/perms/index.ts\"]`",
-          "testes do item": "`[\"packages/contracts/src/index.spec.ts\"]`",
-          "consumo (fixture)": "`server` e `frontend` consomem `packages/contracts`",
-          "esperado: comandos": "`[\"npm --prefix packages/contracts run lint\",\"npm --prefix packages/contracts run build\",\"npm --prefix packages/contracts run typecheck\",\"npm --prefix packages/contracts test\",\"npm --prefix server run lint:ci\",\"npm --prefix server run build\",\"npm --prefix server run typecheck\",\"npm --prefix server test\",\"npm --prefix frontend run lint\",\"npm --prefix frontend run build\",\"npm --prefix frontend test\"]`"
+          "scope": "`specific`",
+          "changed files": "`[\"packages/contracts/src/perms/index.ts\"]`",
+          "item tests": "`[\"packages/contracts/src/index.spec.ts\"]`",
+          "consumption (fixture)": "`server` and `frontend` consume `packages/contracts`",
+          "expected: commands": "`[\"npm --prefix packages/contracts run lint\",\"npm --prefix packages/contracts run build\",\"npm --prefix packages/contracts run typecheck\",\"npm --prefix packages/contracts test\",\"npm --prefix server run lint:ci\",\"npm --prefix server run build\",\"npm --prefix server run typecheck\",\"npm --prefix server test\",\"npm --prefix frontend run lint\",\"npm --prefix frontend run build\",\"npm --prefix frontend test\"]`"
         },
         {
           "ex": "c",
-          "escopo": "`all`",
-          "arquivos alterados": "`[\"packages/contracts/src/perms/index.ts\"]`",
-          "testes do item": "`[]`",
-          "consumo (fixture)": "`server` consome `packages/contracts`",
-          "esperado: comandos": "`[\"npm --prefix packages/contracts run lint\",\"npm --prefix packages/contracts run build\",\"npm --prefix packages/contracts run typecheck\",\"npm --prefix packages/contracts test\",\"npm --prefix server run lint:ci\",\"npm --prefix server run build\",\"npm --prefix server run typecheck\",\"npm --prefix server test\",\"node --test .claude/hooks/*.test.mjs\",\"node scripts/e2e/run.mjs\"]`"
+          "scope": "`all`",
+          "changed files": "`[\"packages/contracts/src/perms/index.ts\"]`",
+          "item tests": "`[]`",
+          "consumption (fixture)": "`server` consumes `packages/contracts`",
+          "expected: commands": "`[\"npm --prefix packages/contracts run lint\",\"npm --prefix packages/contracts run build\",\"npm --prefix packages/contracts run typecheck\",\"npm --prefix packages/contracts test\",\"npm --prefix server run lint:ci\",\"npm --prefix server run build\",\"npm --prefix server run typecheck\",\"npm --prefix server test\",\"node --test .claude/hooks/*.test.mjs\",\"node scripts/e2e/run.mjs\"]`"
         },
         {
           "ex": "d",
-          "escopo": "`specific`",
-          "arquivos alterados": "`[\"server/src/a.ts\"]`",
-          "testes do item": "`[\"server/src/a.spec.ts\"]`",
-          "consumo (fixture)": "`server` consome `packages/contracts`",
-          "esperado: comandos": "`[\"npm --prefix server run lint:ci\",\"npm --prefix server run build\",\"npm --prefix server run typecheck\",\"npm --prefix server test -- src/a.spec.ts\"]`"
+          "scope": "`specific`",
+          "changed files": "`[\"server/src/a.ts\"]`",
+          "item tests": "`[\"server/src/a.spec.ts\"]`",
+          "consumption (fixture)": "`server` consumes `packages/contracts`",
+          "expected: commands": "`[\"npm --prefix server run lint:ci\",\"npm --prefix server run build\",\"npm --prefix server run typecheck\",\"npm --prefix server test -- src/a.spec.ts\"]`"
         },
         {
           "ex": "e",
-          "escopo": "`specific`",
-          "arquivos alterados": "`[\"docs/knowledge/x.md\"]`",
-          "testes do item": "`[]`",
-          "consumo (fixture)": "nenhum",
-          "esperado: comandos": "`[\"npm --prefix server test\",\"npm --prefix socket test\"]`"
+          "scope": "`specific`",
+          "changed files": "`[\"docs/knowledge/x.md\"]`",
+          "item tests": "`[]`",
+          "consumption (fixture)": "none",
+          "expected: commands": "`[\"npm --prefix server test\",\"npm --prefix socket test\"]`"
         },
         {
           "ex": "f",
-          "escopo": "`specific`",
-          "arquivos alterados": "`[\"packages/contracts/src/a.ts\",\"server/src/b.ts\"]`",
-          "testes do item": "`[\"server/src/b.spec.ts\"]`",
-          "consumo (fixture)": "`server` consome `packages/contracts`",
-          "esperado: comandos": "`[\"npm --prefix packages/contracts run lint\",\"npm --prefix packages/contracts run build\",\"npm --prefix packages/contracts run typecheck\",\"npm --prefix packages/contracts test\",\"npm --prefix server run lint:ci\",\"npm --prefix server run build\",\"npm --prefix server run typecheck\",\"npm --prefix server test\"]`"
+          "scope": "`specific`",
+          "changed files": "`[\"packages/contracts/src/a.ts\",\"server/src/b.ts\"]`",
+          "item tests": "`[\"server/src/b.spec.ts\"]`",
+          "consumption (fixture)": "`server` consumes `packages/contracts`",
+          "expected: commands": "`[\"npm --prefix packages/contracts run lint\",\"npm --prefix packages/contracts run build\",\"npm --prefix packages/contracts run typecheck\",\"npm --prefix packages/contracts test\",\"npm --prefix server run lint:ci\",\"npm --prefix server run build\",\"npm --prefix server run typecheck\",\"npm --prefix server test\"]`"
         },
         {
           "ex": "g",
-          "escopo": "`specific`",
-          "arquivos alterados": "`[\"packages/semtipo/src/a.ts\"]` (sem script `typecheck`)",
-          "testes do item": "`[]`",
-          "consumo (fixture)": "nenhum",
-          "esperado: comandos": "`[\"npm --prefix packages/semtipo run lint\",\"npm --prefix packages/semtipo run build\",\"npm --prefix packages/semtipo test\"]`"
+          "scope": "`specific`",
+          "changed files": "`[\"packages/notypes/src/a.ts\"]` (no `typecheck` script)",
+          "item tests": "`[]`",
+          "consumption (fixture)": "none",
+          "expected: commands": "`[\"npm --prefix packages/notypes run lint\",\"npm --prefix packages/notypes run build\",\"npm --prefix packages/notypes test\"]`"
         },
         {
           "ex": "h",
-          "escopo": "`specific`",
-          "arquivos alterados": "`[\"socket/src/a.ts\"]`",
-          "testes do item": "`[\"socket/src/a.spec.ts\"]`",
-          "consumo (fixture)": "nenhum",
-          "esperado: comandos": "`[\"npm --prefix socket run lint\",\"npm --prefix socket run build\",\"npm --prefix socket run typecheck\",\"npm --prefix socket test -- src/a.spec.ts\"]`"
+          "scope": "`specific`",
+          "changed files": "`[\"socket/src/a.ts\"]`",
+          "item tests": "`[\"socket/src/a.spec.ts\"]`",
+          "consumption (fixture)": "none",
+          "expected: commands": "`[\"npm --prefix socket run lint\",\"npm --prefix socket run build\",\"npm --prefix socket run typecheck\",\"npm --prefix socket test -- src/a.spec.ts\"]`"
         },
         {
           "ex": "i",
-          "escopo": "`specific`",
-          "arquivos alterados": "`[\"packages/contracts/src/a.ts\",\"docs/knowledge/x.md\"]`",
-          "testes do item": "`[]`",
-          "consumo (fixture)": "nenhum",
-          "esperado: comandos": "`[\"npm --prefix packages/contracts run lint\",\"npm --prefix packages/contracts run build\",\"npm --prefix packages/contracts run typecheck\",\"npm --prefix packages/contracts test\",\"npm --prefix server test\",\"npm --prefix socket test\"]`"
+          "scope": "`specific`",
+          "changed files": "`[\"packages/contracts/src/a.ts\",\"docs/knowledge/x.md\"]`",
+          "item tests": "`[]`",
+          "consumption (fixture)": "none",
+          "expected: commands": "`[\"npm --prefix packages/contracts run lint\",\"npm --prefix packages/contracts run build\",\"npm --prefix packages/contracts run typecheck\",\"npm --prefix packages/contracts test\",\"npm --prefix server test\",\"npm --prefix socket test\"]`"
         },
         {
           "ex": "j",
-          "escopo": "`specific`",
-          "arquivos alterados": "`[\"frontend/src/a.tsx\"]`",
-          "testes do item": "`[\"frontend/src/a.test.tsx\"]`",
-          "consumo (fixture)": "`frontend` consome `packages/contracts`",
-          "esperado: comandos": "`[\"npm --prefix frontend run lint\",\"npm --prefix frontend run build\",\"npm --prefix frontend test -- src/a.test.tsx\"]`"
+          "scope": "`specific`",
+          "changed files": "`[\"frontend/src/a.tsx\"]`",
+          "item tests": "`[\"frontend/src/a.test.tsx\"]`",
+          "consumption (fixture)": "`frontend` consumes `packages/contracts`",
+          "expected: commands": "`[\"npm --prefix frontend run lint\",\"npm --prefix frontend run build\",\"npm --prefix frontend test -- src/a.test.tsx\"]`"
         },
         {
           "ex": "k",
-          "escopo": "`all`",
-          "arquivos alterados": "`[\"server/src/a.ts\"]`",
-          "testes do item": "`[]`",
-          "consumo (fixture)": "nenhum",
-          "esperado: comandos": "`[\"npm --prefix server run lint:ci\",\"npm --prefix server run build\",\"npm --prefix server run typecheck\",\"npm --prefix server test\",\"node --test .claude/hooks/*.test.mjs\",\"node scripts/e2e/run.mjs\"]`"
+          "scope": "`all`",
+          "changed files": "`[\"server/src/a.ts\"]`",
+          "item tests": "`[]`",
+          "consumption (fixture)": "none",
+          "expected: commands": "`[\"npm --prefix server run lint:ci\",\"npm --prefix server run build\",\"npm --prefix server run typecheck\",\"npm --prefix server test\",\"node --test .claude/hooks/*.test.mjs\",\"node scripts/e2e/run.mjs\"]`"
         },
         {
           "ex": "l",
-          "escopo": "`specific`",
-          "arquivos alterados": "`[\"packages/alfa/src/a.ts\",\"packages/contracts/src/b.ts\"]`",
-          "testes do item": "`[]`",
-          "consumo (fixture)": "`server` consome `packages/alfa` e `packages/contracts`; `packages/alfa` não depende de `packages/contracts`",
-          "esperado: comandos": "`[\"npm --prefix packages/alfa run lint\",\"npm --prefix packages/alfa run build\",\"npm --prefix packages/alfa run typecheck\",\"npm --prefix packages/alfa test\",\"npm --prefix packages/contracts run lint\",\"npm --prefix packages/contracts run build\",\"npm --prefix packages/contracts run typecheck\",\"npm --prefix packages/contracts test\",\"npm --prefix server run lint:ci\",\"npm --prefix server run build\",\"npm --prefix server run typecheck\",\"npm --prefix server test\"]`"
+          "scope": "`specific`",
+          "changed files": "`[\"packages/alpha/src/a.ts\",\"packages/contracts/src/b.ts\"]`",
+          "item tests": "`[]`",
+          "consumption (fixture)": "`server` consumes `packages/alpha` and `packages/contracts`; `packages/alpha` does not depend on `packages/contracts`",
+          "expected: commands": "`[\"npm --prefix packages/alpha run lint\",\"npm --prefix packages/alpha run build\",\"npm --prefix packages/alpha run typecheck\",\"npm --prefix packages/alpha test\",\"npm --prefix packages/contracts run lint\",\"npm --prefix packages/contracts run build\",\"npm --prefix packages/contracts run typecheck\",\"npm --prefix packages/contracts test\",\"npm --prefix server run lint:ci\",\"npm --prefix server run build\",\"npm --prefix server run typecheck\",\"npm --prefix server test\"]`"
         },
         {
           "ex": "m",
-          "escopo": "`specific`",
-          "arquivos alterados": "`[\"packages/contracts/src/a.ts\",\"docs/knowledge/x.md\"]`",
-          "testes do item": "`[]`",
-          "consumo (fixture)": "`server` consome `packages/contracts`",
-          "esperado: comandos": "`[\"npm --prefix packages/contracts run lint\",\"npm --prefix packages/contracts run build\",\"npm --prefix packages/contracts run typecheck\",\"npm --prefix packages/contracts test\",\"npm --prefix server run lint:ci\",\"npm --prefix server run build\",\"npm --prefix server run typecheck\",\"npm --prefix server test\",\"npm --prefix socket test\"]`"
+          "scope": "`specific`",
+          "changed files": "`[\"packages/contracts/src/a.ts\",\"docs/knowledge/x.md\"]`",
+          "item tests": "`[]`",
+          "consumption (fixture)": "`server` consumes `packages/contracts`",
+          "expected: commands": "`[\"npm --prefix packages/contracts run lint\",\"npm --prefix packages/contracts run build\",\"npm --prefix packages/contracts run typecheck\",\"npm --prefix packages/contracts test\",\"npm --prefix server run lint:ci\",\"npm --prefix server run build\",\"npm --prefix server run typecheck\",\"npm --prefix server test\",\"npm --prefix socket test\"]`"
         },
         {
           "ex": "n",
-          "escopo": "`specific`",
-          "arquivos alterados": "`[\"packages/contracts/src/a.ts\"]`",
-          "testes do item": "`[]`",
-          "consumo (fixture)": "`packages/alfa` consome `packages/contracts`; `server` consome `packages/alfa`",
-          "esperado: comandos": "`[\"npm --prefix packages/contracts run lint\",\"npm --prefix packages/contracts run build\",\"npm --prefix packages/contracts run typecheck\",\"npm --prefix packages/contracts test\",\"npm --prefix packages/alfa run lint\",\"npm --prefix packages/alfa run build\",\"npm --prefix packages/alfa run typecheck\",\"npm --prefix packages/alfa test\",\"npm --prefix server run lint:ci\",\"npm --prefix server run build\",\"npm --prefix server run typecheck\",\"npm --prefix server test\"]`"
+          "scope": "`specific`",
+          "changed files": "`[\"packages/contracts/src/a.ts\"]`",
+          "item tests": "`[]`",
+          "consumption (fixture)": "`packages/alpha` consumes `packages/contracts`; `server` consumes `packages/alpha`",
+          "expected: commands": "`[\"npm --prefix packages/contracts run lint\",\"npm --prefix packages/contracts run build\",\"npm --prefix packages/contracts run typecheck\",\"npm --prefix packages/contracts test\",\"npm --prefix packages/alpha run lint\",\"npm --prefix packages/alpha run build\",\"npm --prefix packages/alpha run typecheck\",\"npm --prefix packages/alpha test\",\"npm --prefix server run lint:ci\",\"npm --prefix server run build\",\"npm --prefix server run typecheck\",\"npm --prefix server test\"]`"
         }
       ]
     },
     "AC-9": {
       "columns": [
-        "arquivos",
-        "eixos",
+        "files",
+        "axes",
         "tier",
-        "esperado"
+        "expected"
       ],
       "rows": [
         {
           "ex": "a",
-          "arquivos": "`[\"packages/contracts/src/live-events/frames.ts\"]`",
-          "eixos": "`[\"socket\"]`",
+          "files": "`[\"packages/contracts/src/live-events/frames.ts\"]`",
+          "axes": "`[\"socket\"]`",
           "tier": "`full`",
-          "esperado": "`[\"concurrency\",\"input-validation\",\"contract\",\"depth\",\"spec-blind\"]`"
+          "expected": "`[\"concurrency\",\"input-validation\",\"contract\",\"depth\",\"spec-blind\"]`"
         },
         {
           "ex": "b",
-          "arquivos": "`[\"packages/contracts/src/relatorios/colunas.ts\"]`",
-          "eixos": "`[]`",
+          "files": "`[\"packages/contracts/src/reports/columns.ts\"]`",
+          "axes": "`[]`",
           "tier": "`reduced`",
-          "esperado": "`[\"input-validation\",\"contract\"]`"
+          "expected": "`[\"input-validation\",\"contract\"]`"
         },
         {
           "ex": "c",
-          "arquivos": "`[\"packages/contracts/src/perms/codec.ts\"]`",
-          "eixos": "`[\"perms\"]`",
+          "files": "`[\"packages/contracts/src/perms/codec.ts\"]`",
+          "axes": "`[\"perms\"]`",
           "tier": "`full`",
-          "esperado": "`[\"tenancy-perms\",\"input-validation\",\"contract\",\"depth\",\"spec-blind\"]`"
+          "expected": "`[\"tenancy-perms\",\"input-validation\",\"contract\",\"depth\",\"spec-blind\"]`"
         },
         {
           "ex": "d",
-          "arquivos": "`[\"packages/contracts/package.json\"]`",
-          "eixos": "`[]`",
+          "files": "`[\"packages/contracts/package.json\"]`",
+          "axes": "`[]`",
           "tier": "`reduced`",
-          "esperado": "`[\"input-validation\"]`"
+          "expected": "`[\"input-validation\"]`"
         },
         {
           "ex": "e",
-          "arquivos": "`[\"server/src/realtime/gateway.ts\"]`",
-          "eixos": "`[\"socket\"]`",
+          "files": "`[\"server/src/realtime/gateway.ts\"]`",
+          "axes": "`[\"socket\"]`",
           "tier": "`full`",
-          "esperado": "`[\"concurrency\",\"input-validation\",\"contract\",\"depth\",\"spec-blind\"]`"
+          "expected": "`[\"concurrency\",\"input-validation\",\"contract\",\"depth\",\"spec-blind\"]`"
         },
         {
           "ex": "f",
-          "arquivos": "`[\"server/src/chat/chat.service.ts\"]`",
-          "eixos": "`[]`",
+          "files": "`[\"server/src/events/events.service.ts\"]`",
+          "axes": "`[]`",
           "tier": "`reduced`",
-          "esperado": "`[\"tenancy-perms\",\"input-validation\"]`"
+          "expected": "`[\"tenancy-perms\",\"input-validation\"]`"
         },
         {
           "ex": "g",
-          "arquivos": "`[\"frontend/src/a.tsx\"]`",
-          "eixos": "`[]`",
+          "files": "`[\"frontend/src/a.tsx\"]`",
+          "axes": "`[]`",
           "tier": "`reduced`",
-          "esperado": "`[\"input-validation\"]`"
+          "expected": "`[\"input-validation\"]`"
         },
         {
           "ex": "h",
-          "arquivos": "`[\"socket/src/a.ts\"]`",
-          "eixos": "`[\"socket\"]`",
+          "files": "`[\"socket/src/a.ts\"]`",
+          "axes": "`[\"socket\"]`",
           "tier": "`full`",
-          "esperado": "`[\"concurrency\",\"input-validation\",\"contract\",\"depth\",\"spec-blind\"]`"
+          "expected": "`[\"concurrency\",\"input-validation\",\"contract\",\"depth\",\"spec-blind\"]`"
         },
         {
           "ex": "i",
-          "arquivos": "`[\"packages/contracts/src/relatorios/colunas.spec.ts\"]`",
-          "eixos": "`[]`",
+          "files": "`[\"packages/contracts/src/reports/columns.spec.ts\"]`",
+          "axes": "`[]`",
           "tier": "`reduced`",
-          "esperado": "`[\"input-validation\",\"contract\"]`"
+          "expected": "`[\"input-validation\",\"contract\"]`"
         }
       ]
     },
     "AC-10": {
       "columns": [
-        "arquivo",
-        "conteúdo",
-        "esperado"
+        "file",
+        "content",
+        "expected"
       ],
       "rows": [
         {
           "ex": "a",
-          "arquivo": "`packages/contracts/src/perms/codec.ts`",
-          "conteúdo": "`export const a = 1;`",
-          "esperado": "`[\"perms\"]`"
+          "file": "`packages/contracts/src/perms/codec.ts`",
+          "content": "`export const a = 1;`",
+          "expected": "`[\"perms\"]`"
         },
         {
           "ex": "b",
-          "arquivo": "`packages/contracts/src/live-events/frames.ts`",
-          "conteúdo": "`export const a = 1;`",
-          "esperado": "`[\"socket\"]`"
+          "file": "`packages/contracts/src/live-events/frames.ts`",
+          "content": "`export const a = 1;`",
+          "expected": "`[\"socket\"]`"
         },
         {
           "ex": "c",
-          "arquivo": "`packages/contracts/src/relatorios/colunas.ts`",
-          "conteúdo": "`export const a = 1;`",
-          "esperado": "`[]`"
+          "file": "`packages/contracts/src/reports/columns.ts`",
+          "content": "`export const a = 1;`",
+          "expected": "`[]`"
         },
         {
           "ex": "d",
-          "arquivo": "`packages/contracts/src/live-events/frames.spec.ts`",
-          "conteúdo": "`it('a', () => {});`",
-          "esperado": "`[\"socket\"]`"
+          "file": "`packages/contracts/src/live-events/frames.spec.ts`",
+          "content": "`it('a', () => {});`",
+          "expected": "`[\"socket\"]`"
         },
         {
           "ex": "e",
-          "arquivo": "`packages/outro/src/live-events/x.ts`",
-          "conteúdo": "`export const a = 1;`",
-          "esperado": "`[\"socket\"]`"
+          "file": "`packages/other/src/live-events/x.ts`",
+          "content": "`export const a = 1;`",
+          "expected": "`[\"socket\"]`"
         },
         {
           "ex": "f",
-          "arquivo": "`packages/contracts/src/relatorios/colunas.ts`",
-          "conteúdo": "`const x = contaId;`",
-          "esperado": "`[\"perms\"]`"
+          "file": "`packages/contracts/src/reports/columns.ts`",
+          "content": "`const x = contaId;`",
+          "expected": "`[\"perms\"]`"
         },
         {
           "ex": "g",
-          "arquivo": "`packages/contracts/src/relatorios/fila.ts`",
-          "conteúdo": "`setInterval(() => {}, 1);`",
-          "esperado": "`[\"concurrency\"]`"
+          "file": "`packages/contracts/src/reports/queue.ts`",
+          "content": "`setInterval(() => {}, 1);`",
+          "expected": "`[\"concurrency\"]`"
         },
         {
           "ex": "h",
-          "arquivo": "`packages/contracts/live-events/x.ts`",
-          "conteúdo": "`export const a = 1;`",
-          "esperado": "`[]`"
+          "file": "`packages/contracts/live-events/x.ts`",
+          "content": "`export const a = 1;`",
+          "expected": "`[]`"
         },
         {
           "ex": "i",
-          "arquivo": "`server/src/realtime/a.ts`",
-          "conteúdo": "`export const a = 1;`",
-          "esperado": "`[\"socket\"]`"
+          "file": "`server/src/realtime/a.ts`",
+          "content": "`export const a = 1;`",
+          "expected": "`[\"socket\"]`"
         },
         {
           "ex": "j",
-          "arquivo": "`socket/src/a.ts`",
-          "conteúdo": "`export const a = 1;`",
-          "esperado": "`[\"socket\"]`"
+          "file": "`socket/src/a.ts`",
+          "content": "`export const a = 1;`",
+          "expected": "`[\"socket\"]`"
         },
         {
           "ex": "k",
-          "arquivo": "`server/prisma/schema.prisma`",
-          "conteúdo": "`model A {}`",
-          "esperado": "`[\"schema\"]`"
+          "file": "`server/prisma/schema.prisma`",
+          "content": "`model A {}`",
+          "expected": "`[\"schema\"]`"
         },
         {
           "ex": "l",
-          "arquivo": "`server/src/chat/ingestion.service.ts`",
-          "conteúdo": "`export const a = 1;`",
-          "esperado": "`[\"ingestion\"]`"
+          "file": "`server/src/events/ingestion.service.ts`",
+          "content": "`export const a = 1;`",
+          "expected": "`[\"ingestion\"]`"
         },
         {
           "ex": "m",
-          "arquivo": "`server/src/a.controller.ts`",
-          "conteúdo": "`@RequirePerm('x')`",
-          "esperado": "`[\"perms\"]`"
+          "file": "`server/src/a.controller.ts`",
+          "content": "`@RequirePerm('x')`",
+          "expected": "`[\"perms\"]`"
         },
         {
           "ex": "n",
-          "arquivo": "`packages/contracts/src/custos/x.ts`",
-          "conteúdo": "`export const a = 1;`",
-          "esperado": "`[\"money\"]`"
+          "file": "`packages/contracts/src/costs/x.ts`",
+          "content": "`export const a = 1;`",
+          "expected": "`[\"money\"]`"
         },
         {
           "ex": "o",
-          "arquivo": "`packages/contracts/src/relatorios/a.ts`",
-          "conteúdo": "`@RequirePerm('x')`",
-          "esperado": "`[\"perms\"]`"
+          "file": "`packages/contracts/src/reports/a.ts`",
+          "content": "`@RequirePerm('x')`",
+          "expected": "`[\"perms\"]`"
         },
         {
           "ex": "p",
-          "arquivo": "`packages/contracts/src/x/live-events/a.ts`",
-          "conteúdo": "`export const a = 1;`",
-          "esperado": "`[]`"
+          "file": "`packages/contracts/src/x/live-events/a.ts`",
+          "content": "`export const a = 1;`",
+          "expected": "`[]`"
         },
         {
           "ex": "q",
-          "arquivo": "`packages/contracts/src/live-events.ts`",
-          "conteúdo": "`export const a = 1;`",
-          "esperado": "`[]`"
+          "file": "`packages/contracts/src/live-events.ts`",
+          "content": "`export const a = 1;`",
+          "expected": "`[]`"
         },
         {
           "ex": "r",
-          "arquivo": "`packages/contracts/src/relatorios/a.spec.ts`",
-          "conteúdo": "`const x = contaId;`",
-          "esperado": "`[\"perms\"]`"
+          "file": "`packages/contracts/src/reports/a.spec.ts`",
+          "content": "`const x = contaId;`",
+          "expected": "`[\"perms\"]`"
         },
         {
           "ex": "s",
-          "arquivo": "`packages/contracts/scripts/a.mjs`",
-          "conteúdo": "`const x = contaId;`",
-          "esperado": "`[]`"
+          "file": "`packages/contracts/scripts/a.mjs`",
+          "content": "`const x = contaId;`",
+          "expected": "`[]`"
         },
         {
           "ex": "t",
-          "arquivo": "`socket/src/a.ts`",
-          "conteúdo": "`const x = contaId;`",
-          "esperado": "`[\"socket\"]`"
+          "file": "`socket/src/a.ts`",
+          "content": "`const x = contaId;`",
+          "expected": "`[\"socket\"]`"
         }
       ]
     },
     "AC-11": {
       "columns": [
-        "arquivo de teste",
-        "esperado: grupo",
-        "esperado: comando no diretório do grupo",
-        "esperado: `--experimental-vm-modules`"
+        "test file",
+        "expected: group",
+        "expected: command in the group directory",
+        "expected: `--experimental-vm-modules`"
       ],
       "rows": [
         {
           "ex": "a",
-          "arquivo de teste": "`packages/contracts/src/index.spec.ts`",
-          "esperado: grupo": "`packages/contracts`",
-          "esperado: comando no diretório do grupo": "`npx jest --json --outputFile=<saída> src/index.spec.ts`",
-          "esperado: `--experimental-vm-modules`": "não"
+          "test file": "`packages/contracts/src/index.spec.ts`",
+          "expected: group": "`packages/contracts`",
+          "expected: command in the group directory": "`npx jest --json --outputFile=<output> src/index.spec.ts`",
+          "expected: `--experimental-vm-modules`": "no"
         },
         {
           "ex": "b",
-          "arquivo de teste": "`packages/contracts/src/index.test.ts`",
-          "esperado: grupo": "nenhum",
-          "esperado: comando no diretório do grupo": "nenhum",
-          "esperado: `--experimental-vm-modules`": "não"
+          "test file": "`packages/contracts/src/index.test.ts`",
+          "expected: group": "none",
+          "expected: command in the group directory": "none",
+          "expected: `--experimental-vm-modules`": "no"
         },
         {
           "ex": "c",
-          "arquivo de teste": "`packages/contracts/src/perms/codec.e2e-spec.ts`",
-          "esperado: grupo": "nenhum",
-          "esperado: comando no diretório do grupo": "nenhum",
-          "esperado: `--experimental-vm-modules`": "não"
+          "test file": "`packages/contracts/src/perms/codec.e2e-spec.ts`",
+          "expected: group": "none",
+          "expected: command in the group directory": "none",
+          "expected: `--experimental-vm-modules`": "no"
         },
         {
           "ex": "d",
-          "arquivo de teste": "`server/src/a.spec.ts`",
-          "esperado: grupo": "`server`",
-          "esperado: comando no diretório do grupo": "`npx jest --json --outputFile=<saída> src/a.spec.ts`",
-          "esperado: `--experimental-vm-modules`": "não"
+          "test file": "`server/src/a.spec.ts`",
+          "expected: group": "`server`",
+          "expected: command in the group directory": "`npx jest --json --outputFile=<output> src/a.spec.ts`",
+          "expected: `--experimental-vm-modules`": "no"
         },
         {
           "ex": "e",
-          "arquivo de teste": "`socket/src/a.spec.ts`",
-          "esperado: grupo": "`socket`",
-          "esperado: comando no diretório do grupo": "`npx jest --json --outputFile=<saída> src/a.spec.ts`",
-          "esperado: `--experimental-vm-modules`": "sim"
+          "test file": "`socket/src/a.spec.ts`",
+          "expected: group": "`socket`",
+          "expected: command in the group directory": "`npx jest --json --outputFile=<output> src/a.spec.ts`",
+          "expected: `--experimental-vm-modules`": "yes"
         },
         {
           "ex": "f",
-          "arquivo de teste": "`frontend/src/a.test.tsx`",
-          "esperado: grupo": "`frontend`",
-          "esperado: comando no diretório do grupo": "`npx vitest run --reporter=json --outputFile=<saída> src/a.test.tsx`",
-          "esperado: `--experimental-vm-modules`": "não"
+          "test file": "`frontend/src/a.test.tsx`",
+          "expected: group": "`frontend`",
+          "expected: command in the group directory": "`npx vitest run --reporter=json --outputFile=<output> src/a.test.tsx`",
+          "expected: `--experimental-vm-modules`": "no"
         },
         {
           "ex": "g",
-          "arquivo de teste": "`server/src/a.repository.db-spec.ts`",
-          "esperado: grupo": "`db`",
-          "esperado: comando no diretório do grupo": "nenhum",
-          "esperado: `--experimental-vm-modules`": "não"
+          "test file": "`server/src/a.repository.db-spec.ts`",
+          "expected: group": "`db`",
+          "expected: command in the group directory": "none",
+          "expected: `--experimental-vm-modules`": "no"
         },
         {
           "ex": "h",
-          "arquivo de teste": "`e2e/tests/a.spec.ts`",
-          "esperado: grupo": "`e2e`",
-          "esperado: comando no diretório do grupo": "nenhum",
-          "esperado: `--experimental-vm-modules`": "não"
+          "test file": "`e2e/tests/a.spec.ts`",
+          "expected: group": "`e2e`",
+          "expected: command in the group directory": "none",
+          "expected: `--experimental-vm-modules`": "no"
         },
         {
           "ex": "i",
-          "arquivo de teste": "`packages/rascunho/src/a.spec.ts` (sem `package.json`)",
-          "esperado: grupo": "nenhum",
-          "esperado: comando no diretório do grupo": "nenhum",
-          "esperado: `--experimental-vm-modules`": "não"
+          "test file": "`packages/scratch/src/a.spec.ts` (no `package.json`)",
+          "expected: group": "none",
+          "expected: command in the group directory": "none",
+          "expected: `--experimental-vm-modules`": "no"
         }
       ]
     },
     "AC-12": {
       "columns": [
-        "arquivo",
-        "classe",
-        "faixas",
-        "esperado: plano",
-        "esperado: `notMutated`"
+        "file",
+        "class",
+        "ranges",
+        "expected: plan",
+        "expected: `notMutated`"
       ],
       "rows": [
         {
           "ex": "a",
-          "arquivo": "`packages/contracts/src/perms/codec.ts`",
-          "classe": "`src`",
-          "faixas": "`[[1,3]]`",
-          "esperado: plano": "`{\"packages/contracts\":[\"src/perms/codec.ts:1-3\"]}`",
-          "esperado: `notMutated`": "`[]`"
+          "file": "`packages/contracts/src/perms/codec.ts`",
+          "class": "`src`",
+          "ranges": "`[[1,3]]`",
+          "expected: plan": "`{\"packages/contracts\":[\"src/perms/codec.ts:1-3\"]}`",
+          "expected: `notMutated`": "`[]`"
         },
         {
           "ex": "b",
-          "arquivo": "`packages/contracts/package.json`",
-          "classe": "`other`",
-          "faixas": "`[[2,2]]`",
-          "esperado: plano": "`{}`",
-          "esperado: `notMutated`": "`[{\"path\":\"packages/contracts/package.json\",\"reason\":\"not-source\"}]`"
+          "file": "`packages/contracts/package.json`",
+          "class": "`other`",
+          "ranges": "`[[2,2]]`",
+          "expected: plan": "`{}`",
+          "expected: `notMutated`": "`[{\"path\":\"packages/contracts/package.json\",\"reason\":\"not-source\"}]`"
         },
         {
           "ex": "c",
-          "arquivo": "`packages/semstryker/src/a.ts`",
-          "classe": "`src`",
-          "faixas": "`[[1,1]]`",
-          "esperado: plano": "`{}`",
-          "esperado: `notMutated`": "`[{\"path\":\"packages/semstryker/src/a.ts\",\"reason\":\"no-stryker\"}]`"
+          "file": "`packages/nostryker/src/a.ts`",
+          "class": "`src`",
+          "ranges": "`[[1,1]]`",
+          "expected: plan": "`{}`",
+          "expected: `notMutated`": "`[{\"path\":\"packages/nostryker/src/a.ts\",\"reason\":\"no-stryker\"}]`"
         },
         {
           "ex": "d",
-          "arquivo": "`packages/rascunho/src/a.ts` (sem `package.json`)",
-          "classe": "`src`",
-          "faixas": "`[[1,1]]`",
-          "esperado: plano": "`{}`",
-          "esperado: `notMutated`": "`[{\"path\":\"packages/rascunho/src/a.ts\",\"reason\":\"outside-packages\"}]`"
+          "file": "`packages/scratch/src/a.ts` (no `package.json`)",
+          "class": "`src`",
+          "ranges": "`[[1,1]]`",
+          "expected: plan": "`{}`",
+          "expected: `notMutated`": "`[{\"path\":\"packages/scratch/src/a.ts\",\"reason\":\"outside-packages\"}]`"
         },
         {
           "ex": "e",
-          "arquivo": "`packages/contracts/src/tipos.d.ts`",
-          "classe": "`src`",
-          "faixas": "`[[1,2]]`",
-          "esperado: plano": "`{}`",
-          "esperado: `notMutated`": "`[{\"path\":\"packages/contracts/src/tipos.d.ts\",\"reason\":\"non-code\"}]`"
+          "file": "`packages/contracts/src/types.d.ts`",
+          "class": "`src`",
+          "ranges": "`[[1,2]]`",
+          "expected: plan": "`{}`",
+          "expected: `notMutated`": "`[{\"path\":\"packages/contracts/src/types.d.ts\",\"reason\":\"non-code\"}]`"
         },
         {
           "ex": "f",
-          "arquivo": "`tools/x.ts`",
-          "classe": "`other`",
-          "faixas": "`[[1,1]]`",
-          "esperado: plano": "`{}`",
-          "esperado: `notMutated`": "`[{\"path\":\"tools/x.ts\",\"reason\":\"outside-packages\"}]`"
+          "file": "`tools/x.ts`",
+          "class": "`other`",
+          "ranges": "`[[1,1]]`",
+          "expected: plan": "`{}`",
+          "expected: `notMutated`": "`[{\"path\":\"tools/x.ts\",\"reason\":\"outside-packages\"}]`"
         },
         {
           "ex": "g",
-          "arquivo": "`server/src/a.ts`",
-          "classe": "`src`",
-          "faixas": "`[[4,6]]`",
-          "esperado: plano": "`{\"server\":[\"src/a.ts:4-6\"]}`",
-          "esperado: `notMutated`": "`[]`"
+          "file": "`server/src/a.ts`",
+          "class": "`src`",
+          "ranges": "`[[4,6]]`",
+          "expected: plan": "`{\"server\":[\"src/a.ts:4-6\"]}`",
+          "expected: `notMutated`": "`[]`"
         },
         {
           "ex": "h",
-          "arquivo": "`server/package.json`",
-          "classe": "`other`",
-          "faixas": "`[[3,3]]`",
-          "esperado: plano": "`{}`",
-          "esperado: `notMutated`": "`[{\"path\":\"server/package.json\",\"reason\":\"not-source\"}]`"
+          "file": "`server/package.json`",
+          "class": "`other`",
+          "ranges": "`[[3,3]]`",
+          "expected: plan": "`{}`",
+          "expected: `notMutated`": "`[{\"path\":\"server/package.json\",\"reason\":\"not-source\"}]`"
         }
       ]
     },
     "AC-13": {
       "columns": [
-        "situação em `packages/contracts` (Stryker falso)",
-        "esperado: código de saída",
-        "esperado: saída JSON"
+        "situation in `packages/contracts` (fake Stryker)",
+        "expected: exit code",
+        "expected: JSON output"
       ],
       "rows": [
         {
           "ex": "a",
-          "situação em `packages/contracts` (Stryker falso)": "`Killed` em `src/relatorios/colunas.ts` linha 1",
-          "esperado: código de saída": "`0`",
-          "esperado: saída JSON": "`unjustified` e `warnings` vazios"
+          "situation in `packages/contracts` (fake Stryker)": "`Killed` in `src/reports/columns.ts` line 1",
+          "expected: exit code": "`0`",
+          "expected: JSON output": "`unjustified` and `warnings` empty"
         },
         {
           "ex": "b",
-          "situação em `packages/contracts` (Stryker falso)": "`Survived` (`testsCompleted` 1) em `src/perms/codec.ts` linha 1",
-          "esperado: código de saída": "`1`",
-          "esperado: saída JSON": "`unjustified` com `packages/contracts/src/perms/codec.ts:1`"
+          "situation in `packages/contracts` (fake Stryker)": "`Survived` (`testsCompleted` 1) in `src/perms/codec.ts` line 1",
+          "expected: exit code": "`1`",
+          "expected: JSON output": "`unjustified` with `packages/contracts/src/perms/codec.ts:1`"
         },
         {
           "ex": "c",
-          "situação em `packages/contracts` (Stryker falso)": "`Survived` (`testsCompleted` 1) em `src/relatorios/colunas.ts` linha 1",
-          "esperado: código de saída": "`0`",
-          "esperado: saída JSON": "`warnings` com `packages/contracts/src/relatorios/colunas.ts:1`"
+          "situation in `packages/contracts` (fake Stryker)": "`Survived` (`testsCompleted` 1) in `src/reports/columns.ts` line 1",
+          "expected: exit code": "`0`",
+          "expected: JSON output": "`warnings` with `packages/contracts/src/reports/columns.ts:1`"
         },
         {
           "ex": "d",
-          "situação em `packages/contracts` (Stryker falso)": "Stryker sai `0` sem escrever relatório",
-          "esperado: código de saída": "`2`",
-          "esperado: saída JSON": "`errors` com `no report at packages/contracts/reports/mutation/mutation.json`"
+          "situation in `packages/contracts` (fake Stryker)": "Stryker exits `0` without writing a report",
+          "expected: exit code": "`2`",
+          "expected: JSON output": "`errors` with `no report at packages/contracts/reports/mutation/mutation.json`"
         },
         {
           "ex": "e",
-          "situação em `packages/contracts` (Stryker falso)": "`.stryker-tmp/gate-backup.json` de execução morta; `src/perms/codec.ts` contém `stryMutAct_`",
-          "esperado: código de saída": "`2`",
-          "esperado: saída JSON": "`errors` com `restored packages/contracts/src/perms/codec.ts`"
+          "situation in `packages/contracts` (fake Stryker)": "`.stryker-tmp/gate-backup.json` of a dead run; `src/perms/codec.ts` contains `stryMutAct_`",
+          "expected: exit code": "`2`",
+          "expected: JSON output": "`errors` with `restored packages/contracts/src/perms/codec.ts`"
         },
         {
           "ex": "f",
-          "situação em `packages/contracts` (Stryker falso)": "`.stryker-tmp/gate-backup.json` com a chave `../../server/src/a.ts`; `server/src/a.ts` contém `stryMutAct_`",
-          "esperado: código de saída": "`2`",
-          "esperado: saída JSON": "`errors` com `backup path outside package: ../../server/src/a.ts`; `server/src/a.ts` inalterado"
+          "situation in `packages/contracts` (fake Stryker)": "`.stryker-tmp/gate-backup.json` with the key `../../server/src/a.ts`; `server/src/a.ts` contains `stryMutAct_`",
+          "expected: exit code": "`2`",
+          "expected: JSON output": "`errors` with `backup path outside package: ../../server/src/a.ts`; `server/src/a.ts` unchanged"
         },
         {
           "ex": "g",
-          "situação em `packages/contracts` (Stryker falso)": "relatório de execução anterior presente; Stryker sai `0` sem escrever relatório novo",
-          "esperado: código de saída": "`2`",
-          "esperado: saída JSON": "`errors` com `no report at packages/contracts/reports/mutation/mutation.json`"
+          "situation in `packages/contracts` (fake Stryker)": "report of an earlier run present; Stryker exits `0` without writing a new report",
+          "expected: exit code": "`2`",
+          "expected: JSON output": "`errors` with `no report at packages/contracts/reports/mutation/mutation.json`"
         }
       ]
     },
     "AC-14": {
       "columns": [
-        "arquivos do diff",
-        "esperado: `diff.packages`"
+        "diff files",
+        "expected: `diff.packages`"
       ],
       "rows": [
         {
           "ex": "a",
-          "arquivos do diff": "`packages/contracts/src/a.ts`",
-          "esperado: `diff.packages`": "`[\"packages/contracts\"]`"
+          "diff files": "`packages/contracts/src/a.ts`",
+          "expected: `diff.packages`": "`[\"packages/contracts\"]`"
         },
         {
           "ex": "b",
-          "arquivos do diff": "`server/src/a.ts`, `docs/x.md`",
-          "esperado: `diff.packages`": "`[\"server\",\"docs\"]`"
+          "diff files": "`server/src/a.ts`, `docs/x.md`",
+          "expected: `diff.packages`": "`[\"server\",\"docs\"]`"
         },
         {
           "ex": "c",
-          "arquivos do diff": "`packages/contracts/src/a.ts`, `socket/src/b.ts`, `e2e/tests/x.spec.ts`, `.claude/hooks/a.mjs`",
-          "esperado: `diff.packages`": "`[\"packages/contracts\",\"socket\",\"e2e\",\"pipeline\"]`"
+          "diff files": "`packages/contracts/src/a.ts`, `socket/src/b.ts`, `e2e/tests/x.spec.ts`, `.claude/hooks/a.mjs`",
+          "expected: `diff.packages`": "`[\"packages/contracts\",\"socket\",\"e2e\",\"pipeline\"]`"
         },
         {
           "ex": "d",
-          "arquivos do diff": "`packages/rascunho/a.md` (sem `package.json`)",
-          "esperado: `diff.packages`": "`[]`"
+          "diff files": "`packages/scratch/a.md` (no `package.json`)",
+          "expected: `diff.packages`": "`[]`"
         },
         {
           "ex": "e",
-          "arquivos do diff": "`frontend/src/a.tsx`, `server/src/b.ts`",
-          "esperado: `diff.packages`": "`[\"server\",\"frontend\"]`"
+          "diff files": "`frontend/src/a.tsx`, `server/src/b.ts`",
+          "expected: `diff.packages`": "`[\"server\",\"frontend\"]`"
         }
       ]
     },
     "AC-15": {
       "columns": [
-        "entrada",
-        "esperado"
+        "input",
+        "expected"
       ],
       "rows": [
         {
           "ex": "a",
-          "entrada": "relatório em `packages/contracts` com 1 `Killed` e 1 `Survived` (`testsCompleted` 1) em `src/relatorios/colunas.ts` linha 2",
-          "esperado": "`integrity.mutation[\"packages/contracts\"]` com `killed` `1`, `survived` `1` e sobrevivente `packages/contracts/src/relatorios/colunas.ts` linha `2`"
+          "input": "report in `packages/contracts` with 1 `Killed` and 1 `Survived` (`testsCompleted` 1) in `src/reports/columns.ts` line 2",
+          "expected": "`integrity.mutation[\"packages/contracts\"]` with `killed` `1`, `survived` `1` and survivor `packages/contracts/src/reports/columns.ts` line `2`"
         },
         {
           "ex": "b",
-          "entrada": "relatório em `packages/contracts` com conteúdo `{`",
-          "esperado": "`missing` contém `unreadable mutation report: packages/contracts/reports/mutation/mutation.json`"
+          "input": "report in `packages/contracts` with content `{`",
+          "expected": "`missing` contains `unreadable mutation report: packages/contracts/reports/mutation/mutation.json`"
         },
         {
           "ex": "c",
-          "entrada": "linha adicionada `const perms = 1;` em `packages/contracts/src/relatorios/a.ts`",
-          "esperado": "tag `perms` com o arquivo `packages/contracts/src/relatorios/a.ts`"
+          "input": "added line `const perms = 1;` in `packages/contracts/src/reports/a.ts`",
+          "expected": "tag `perms` with the file `packages/contracts/src/reports/a.ts`"
         },
         {
           "ex": "d",
-          "entrada": "linha adicionada `const perms = 1;` em `.claude/hooks/a.mjs`",
-          "esperado": "sem tag `perms`"
+          "input": "added line `const perms = 1;` in `.claude/hooks/a.mjs`",
+          "expected": "no `perms` tag"
         },
         {
           "ex": "e",
-          "entrada": "relatório em `server` com 1 `Killed`",
-          "esperado": "`integrity.mutation[\"server\"]` com `killed` `1`"
+          "input": "report in `server` with 1 `Killed`",
+          "expected": "`integrity.mutation[\"server\"]` with `killed` `1`"
         },
         {
           "ex": "f",
-          "entrada": "relatório em `packages/contracts` com `{\"files\":{}}`",
-          "esperado": "`integrity.mutation[\"packages/contracts\"]` com `killed` `0` e `survived` `0`"
+          "input": "report in `packages/contracts` with `{\"files\":{}}`",
+          "expected": "`integrity.mutation[\"packages/contracts\"]` with `killed` `0` and `survived` `0`"
         },
         {
           "ex": "g",
-          "entrada": "nenhum relatório em `packages/contracts`",
-          "esperado": "`integrity.mutation` sem a chave `packages/contracts`"
+          "input": "no report in `packages/contracts`",
+          "expected": "`integrity.mutation` without the key `packages/contracts`"
         },
         {
           "ex": "h",
-          "entrada": "diff com `packages/rascunho/src/a.ts` presente e sem `packages/rascunho/package.json`",
-          "esperado": "`missing` contém `pacote não registrado: packages/rascunho`"
+          "input": "diff with `packages/scratch/src/a.ts` present and no `packages/scratch/package.json`",
+          "expected": "`missing` contains `unregistered package: packages/scratch`"
         },
         {
           "ex": "i",
-          "entrada": "sobrevivente de `packages/contracts`",
-          "esperado": "chaves `[\"arid\",\"file\",\"justified\",\"line\",\"mutator\",\"replacement\",\"risk\",\"status\"]`"
+          "input": "survivor of `packages/contracts`",
+          "expected": "keys `[\"arid\",\"file\",\"justified\",\"line\",\"mutator\",\"replacement\",\"risk\",\"status\"]`"
         }
       ]
     },
     "AC-16": {
       "columns": [
-        "nome procurado",
-        "onde a fixture o define",
-        "esperado"
+        "name searched",
+        "where the fixture defines it",
+        "expected"
       ],
       "rows": [
         {
           "ex": "a",
-          "nome procurado": "`ZetaCodec`",
-          "onde a fixture o define": "`packages/contracts/src/perms/codec.ts`",
-          "esperado": "encontrado"
+          "name searched": "`ZetaCodec`",
+          "where the fixture defines it": "`packages/contracts/src/perms/codec.ts`",
+          "expected": "found"
         },
         {
           "ex": "b",
-          "nome procurado": "`ZetaCodec`",
-          "onde a fixture o define": "`packages/contracts/scripts/ensure-built.mjs`",
-          "esperado": "encontrado"
+          "name searched": "`ZetaCodec`",
+          "where the fixture defines it": "`packages/contracts/scripts/ensure-built.mjs`",
+          "expected": "found"
         },
         {
           "ex": "c",
-          "nome procurado": "`ZetaCodec`",
-          "onde a fixture o define": "`packages/contracts/node_modules/x/index.js`",
-          "esperado": "não encontrado"
+          "name searched": "`ZetaCodec`",
+          "where the fixture defines it": "`packages/contracts/node_modules/x/index.js`",
+          "expected": "not found"
         },
         {
           "ex": "d",
-          "nome procurado": "`ZetaCodec`",
-          "onde a fixture o define": "`packages/contracts/dist/cjs/index.js`",
-          "esperado": "não encontrado"
+          "name searched": "`ZetaCodec`",
+          "where the fixture defines it": "`packages/contracts/dist/cjs/index.js`",
+          "expected": "not found"
         },
         {
           "ex": "e",
-          "nome procurado": "`ZetaCodec`",
-          "onde a fixture o define": "`packages/contracts/.stryker-tmp/sandbox-1/a.ts`",
-          "esperado": "não encontrado"
+          "name searched": "`ZetaCodec`",
+          "where the fixture defines it": "`packages/contracts/.stryker-tmp/sandbox-1/a.ts`",
+          "expected": "not found"
         },
         {
           "ex": "f",
-          "nome procurado": "`ZetaCodec`",
-          "onde a fixture o define": "`packages/rascunho/src/a.ts` (sem `package.json`)",
-          "esperado": "não encontrado"
+          "name searched": "`ZetaCodec`",
+          "where the fixture defines it": "`packages/scratch/src/a.ts` (no `package.json`)",
+          "expected": "not found"
         },
         {
           "ex": "g",
-          "nome procurado": "`ZetaCodec`",
-          "onde a fixture o define": "`server/src/a.ts`",
-          "esperado": "encontrado"
+          "name searched": "`ZetaCodec`",
+          "where the fixture defines it": "`server/src/a.ts`",
+          "expected": "found"
         },
         {
           "ex": "h",
-          "nome procurado": "`ZetaCodec`",
-          "onde a fixture o define": "`landing/src/a.ts`",
-          "esperado": "não encontrado"
+          "name searched": "`ZetaCodec`",
+          "where the fixture defines it": "`landing/src/a.ts`",
+          "expected": "not found"
         },
         {
           "ex": "i",
-          "nome procurado": "`ZetaCodec`",
-          "onde a fixture o define": "diretório fora do repo, alcançado pelo symlink `packages/contracts/src/fora`",
-          "esperado": "não encontrado"
+          "name searched": "`ZetaCodec`",
+          "where the fixture defines it": "directory outside the repo, reached through the symlink `packages/contracts/src/outside`",
+          "expected": "not found"
         },
         {
           "ex": "j",
-          "nome procurado": "`ZetaCodec`",
-          "onde a fixture o define": "`packages/contracts/src/x/node_modules/y.ts`",
-          "esperado": "não encontrado"
+          "name searched": "`ZetaCodec`",
+          "where the fixture defines it": "`packages/contracts/src/x/node_modules/y.ts`",
+          "expected": "not found"
         }
       ]
     },
     "AC-17": {
       "columns": [
-        "arquivos mergeados",
+        "merged files",
         "fixture",
-        "esperado"
+        "expected"
       ],
       "rows": [
         {
           "ex": "a",
-          "arquivos mergeados": "`[\"packages/contracts/src/a.ts\"]`",
-          "fixture": "sem consumidor; `packages/contracts/node_modules` existe",
-          "esperado": "`[\"npm --prefix packages/contracts run build\"]`"
+          "merged files": "`[\"packages/contracts/src/a.ts\"]`",
+          "fixture": "no consumer; `packages/contracts/node_modules` exists",
+          "expected": "`[\"npm --prefix packages/contracts run build\"]`"
         },
         {
           "ex": "b",
-          "arquivos mergeados": "`[\"packages/contracts/src/a.ts\"]`",
-          "fixture": "`server` consome; `node_modules` existe",
-          "esperado": "`[\"npm --prefix packages/contracts run build\",\"npm --prefix server run typecheck\"]`"
+          "merged files": "`[\"packages/contracts/src/a.ts\"]`",
+          "fixture": "`server` consumes; `node_modules` exists",
+          "expected": "`[\"npm --prefix packages/contracts run build\",\"npm --prefix server run typecheck\"]`"
         },
         {
           "ex": "c",
-          "arquivos mergeados": "`[\"packages/contracts/src/a.ts\"]`",
-          "fixture": "sem consumidor; sem `packages/contracts/node_modules`",
-          "esperado": "`[\"npm --prefix packages/contracts ci --ignore-scripts\",\"npm --prefix packages/contracts run build\"]`"
+          "merged files": "`[\"packages/contracts/src/a.ts\"]`",
+          "fixture": "no consumer; no `packages/contracts/node_modules`",
+          "expected": "`[\"npm --prefix packages/contracts ci --ignore-scripts\",\"npm --prefix packages/contracts run build\"]`"
         },
         {
           "ex": "d",
-          "arquivos mergeados": "`[\"frontend/src/a.tsx\",\"socket/src/b.ts\",\"docs/x.md\"]`",
-          "fixture": "sem pacote",
-          "esperado": "`[\"npm --prefix socket run build\",\"npm --prefix frontend run build\"]`"
+          "merged files": "`[\"frontend/src/a.tsx\",\"socket/src/b.ts\",\"docs/x.md\"]`",
+          "fixture": "no package",
+          "expected": "`[\"npm --prefix socket run build\",\"npm --prefix frontend run build\"]`"
         },
         {
           "ex": "e",
-          "arquivos mergeados": "`[\"docs/x.md\"]`",
-          "fixture": "sem pacote",
-          "esperado": "`[]`"
+          "merged files": "`[\"docs/x.md\"]`",
+          "fixture": "no package",
+          "expected": "`[]`"
         },
         {
           "ex": "f",
-          "arquivos mergeados": "`[\"packages/contracts/src/a.ts\",\"server/src/b.ts\"]`",
-          "fixture": "`server` consome; `node_modules` existe",
-          "esperado": "`[\"npm --prefix packages/contracts run build\",\"npm --prefix server run typecheck\"]`"
+          "merged files": "`[\"packages/contracts/src/a.ts\",\"server/src/b.ts\"]`",
+          "fixture": "`server` consumes; `node_modules` exists",
+          "expected": "`[\"npm --prefix packages/contracts run build\",\"npm --prefix server run typecheck\"]`"
         },
         {
           "ex": "g",
-          "arquivos mergeados": "`[\"e2e/tests/a.spec.ts\",\"packages/contracts/src/a.ts\"]`",
-          "fixture": "sem consumidor; `node_modules` existe",
-          "esperado": "`[\"npm --prefix packages/contracts run build\",\"node scripts/e2e/run.mjs -- tests/a.spec.ts\"]`"
+          "merged files": "`[\"e2e/tests/a.spec.ts\",\"packages/contracts/src/a.ts\"]`",
+          "fixture": "no consumer; `node_modules` exists",
+          "expected": "`[\"npm --prefix packages/contracts run build\",\"node scripts/e2e/run.mjs -- tests/a.spec.ts\"]`"
         },
         {
           "ex": "h",
-          "arquivos mergeados": "`[\"server/src/a.ts\"]`",
-          "fixture": "sem pacote",
-          "esperado": "`[\"npm --prefix server run typecheck\"]`"
+          "merged files": "`[\"server/src/a.ts\"]`",
+          "fixture": "no package",
+          "expected": "`[\"npm --prefix server run typecheck\"]`"
         },
         {
           "ex": "i",
-          "arquivos mergeados": "`[\"packages/contracts/src/a.ts\"]`",
-          "fixture": "`packages/alfa` consome; `node_modules` dos dois existem",
-          "esperado": "`[\"npm --prefix packages/contracts run build\",\"npm --prefix packages/alfa run build\"]`"
+          "merged files": "`[\"packages/contracts/src/a.ts\"]`",
+          "fixture": "`packages/alpha` consumes; the `node_modules` of both exist",
+          "expected": "`[\"npm --prefix packages/contracts run build\",\"npm --prefix packages/alpha run build\"]`"
         }
       ]
     },
     "AC-18": {
       "columns": [
-        "campo",
-        "esperado"
+        "field",
+        "expected"
       ],
       "rows": [
         {
           "ex": "a",
-          "campo": "`name`",
-          "esperado": "`@acme/contracts`"
+          "field": "`name`",
+          "expected": "`@acme/contracts`"
         },
         {
           "ex": "b",
-          "campo": "`private`",
-          "esperado": "`true`"
+          "field": "`private`",
+          "expected": "`true`"
         },
         {
           "ex": "c",
-          "campo": "`dependencies`",
-          "esperado": "ausente"
+          "field": "`dependencies`",
+          "expected": "absent"
         },
         {
           "ex": "d",
-          "campo": "`devDependencies.typescript`",
-          "esperado": "`5.9.3`"
+          "field": "`devDependencies.typescript`",
+          "expected": "`5.9.3`"
         },
         {
           "ex": "e",
-          "campo": "`devDependencies.jest`",
-          "esperado": "`30.4.2`"
+          "field": "`devDependencies.jest`",
+          "expected": "`30.4.2`"
         },
         {
           "ex": "f",
-          "campo": "`devDependencies.@swc/jest`",
-          "esperado": "`0.2.39`"
+          "field": "`devDependencies.@swc/jest`",
+          "expected": "`0.2.39`"
         },
         {
           "ex": "g",
-          "campo": "`devDependencies.@swc/core`",
-          "esperado": "`1.16.2`"
+          "field": "`devDependencies.@swc/core`",
+          "expected": "`1.16.2`"
         },
         {
           "ex": "h",
-          "campo": "`devDependencies.@types/jest`",
-          "esperado": "`30.0.0`"
+          "field": "`devDependencies.@types/jest`",
+          "expected": "`30.0.0`"
         },
         {
           "ex": "i",
-          "campo": "`devDependencies.@types/node`",
-          "esperado": "`24.13.2`"
+          "field": "`devDependencies.@types/node`",
+          "expected": "`24.13.2`"
         },
         {
           "ex": "j",
-          "campo": "`devDependencies.eslint`",
-          "esperado": "`9.39.4`"
+          "field": "`devDependencies.eslint`",
+          "expected": "`9.39.4`"
         },
         {
           "ex": "k",
-          "campo": "`devDependencies.@eslint/js`",
-          "esperado": "`9.39.4`"
+          "field": "`devDependencies.@eslint/js`",
+          "expected": "`9.39.4`"
         },
         {
           "ex": "l",
-          "campo": "`devDependencies.typescript-eslint`",
-          "esperado": "`8.62.1`"
+          "field": "`devDependencies.typescript-eslint`",
+          "expected": "`8.62.1`"
         },
         {
           "ex": "m",
-          "campo": "`devDependencies.globals`",
-          "esperado": "`16.5.0`"
+          "field": "`devDependencies.globals`",
+          "expected": "`16.5.0`"
         },
         {
           "ex": "n",
-          "campo": "`devDependencies.@stryker-mutator/core`",
-          "esperado": "`10.0.0`"
+          "field": "`devDependencies.@stryker-mutator/core`",
+          "expected": "`10.0.0`"
         },
         {
           "ex": "o",
-          "campo": "`devDependencies.@stryker-mutator/jest-runner`",
-          "esperado": "`10.0.0`"
+          "field": "`devDependencies.@stryker-mutator/jest-runner`",
+          "expected": "`10.0.0`"
         },
         {
           "ex": "p",
-          "campo": "versões de `devDependencies`",
-          "esperado": "todas exatas (sem `^` nem `~`)"
+          "field": "`devDependencies` versions",
+          "expected": "all exact (no `^` or `~`)"
         },
         {
           "ex": "q",
-          "campo": "`scripts.lint`",
-          "esperado": "não contém `--fix`"
+          "field": "`scripts.lint`",
+          "expected": "does not contain `--fix`"
         },
         {
           "ex": "r",
-          "campo": "`scripts.test`",
-          "esperado": "`jest`"
+          "field": "`scripts.test`",
+          "expected": "`jest`"
         },
         {
           "ex": "s",
-          "campo": "`exports[\".\"].require.default`",
-          "esperado": "`./dist/cjs/index.js`"
+          "field": "`exports[\".\"].require.default`",
+          "expected": "`./dist/cjs/index.js`"
         },
         {
           "ex": "t",
-          "campo": "`exports[\".\"].require.types`",
-          "esperado": "`./dist/cjs/index.d.ts`"
+          "field": "`exports[\".\"].require.types`",
+          "expected": "`./dist/cjs/index.d.ts`"
         },
         {
           "ex": "u",
-          "campo": "`exports[\".\"].import.default`",
-          "esperado": "`./dist/esm/index.js`"
+          "field": "`exports[\".\"].import.default`",
+          "expected": "`./dist/esm/index.js`"
         },
         {
           "ex": "v",
-          "campo": "`exports[\".\"].import.types`",
-          "esperado": "`./dist/esm/index.d.ts`"
+          "field": "`exports[\".\"].import.types`",
+          "expected": "`./dist/esm/index.d.ts`"
         },
         {
           "ex": "w",
-          "campo": "`packages/contracts/package-lock.json` `lockfileVersion`",
-          "esperado": "`3`"
+          "field": "`packages/contracts/package-lock.json` `lockfileVersion`",
+          "expected": "`3`"
         },
         {
           "ex": "x",
-          "campo": "`packages/contracts/package-lock.json` `packages[\"\"].name`",
-          "esperado": "`@acme/contracts`"
+          "field": "`packages/contracts/package-lock.json` `packages[\"\"].name`",
+          "expected": "`@acme/contracts`"
         },
         {
           "ex": "y",
-          "campo": "`devDependencies.prettier`",
-          "esperado": "`3.9.4`"
+          "field": "`devDependencies.prettier`",
+          "expected": "`3.9.4`"
         },
         {
           "ex": "z",
-          "campo": "`devDependencies.eslint-plugin-prettier`",
-          "esperado": "`5.5.6`"
+          "field": "`devDependencies.eslint-plugin-prettier`",
+          "expected": "`5.5.6`"
         },
         {
           "ex": "aa",
-          "campo": "`devDependencies.eslint-config-prettier`",
-          "esperado": "`10.1.8`"
+          "field": "`devDependencies.eslint-config-prettier`",
+          "expected": "`10.1.8`"
         },
         {
           "ex": "ab",
-          "campo": "`packages/contracts/.prettierrc`",
-          "esperado": "`{\"singleQuote\":true,\"trailingComma\":\"all\"}`"
+          "field": "`packages/contracts/.prettierrc`",
+          "expected": "`{\"singleQuote\":true,\"trailingComma\":\"all\"}`"
         }
       ]
     },
     "AC-19": {
       "columns": [
-        "comando",
-        "esperado"
+        "command",
+        "expected"
       ],
       "rows": [
         {
           "ex": "a",
-          "comando": "`npm --prefix packages/contracts run lint`",
-          "esperado": "sai `0`"
+          "command": "`npm --prefix packages/contracts run lint`",
+          "expected": "exits `0`"
         },
         {
           "ex": "b",
-          "comando": "`npm --prefix packages/contracts run typecheck`",
-          "esperado": "sai `0`"
+          "command": "`npm --prefix packages/contracts run typecheck`",
+          "expected": "exits `0`"
         },
         {
           "ex": "c",
-          "comando": "`npm --prefix packages/contracts run build`",
-          "esperado": "sai `0`"
+          "command": "`npm --prefix packages/contracts run build`",
+          "expected": "exits `0`"
         },
         {
           "ex": "d",
-          "comando": "`npm --prefix packages/contracts test`",
-          "esperado": "sai `0`"
+          "command": "`npm --prefix packages/contracts test`",
+          "expected": "exits `0`"
         },
         {
           "ex": "e",
-          "comando": "`npx jest --listTests` em `packages/contracts`",
-          "esperado": "lista `src/index.spec.ts`"
+          "command": "`npx jest --listTests` in `packages/contracts`",
+          "expected": "lists `src/index.spec.ts`"
         },
         {
           "ex": "f",
-          "comando": "`npx jest --listTests` em `packages/contracts`",
-          "esperado": "não lista nada sob `dist/` nem `node_modules/`"
+          "command": "`npx jest --listTests` in `packages/contracts`",
+          "expected": "lists nothing under `dist/` or `node_modules/`"
         }
       ]
     },
     "AC-20": {
       "columns": [
-        "artefato depois de `npm --prefix packages/contracts run build`",
-        "esperado"
+        "artifact after `npm --prefix packages/contracts run build`",
+        "expected"
       ],
       "rows": [
         {
           "ex": "a",
-          "artefato depois de `npm --prefix packages/contracts run build`": "`packages/contracts/dist/cjs/package.json`",
-          "esperado": "`{\"type\":\"commonjs\"}`"
+          "artifact after `npm --prefix packages/contracts run build`": "`packages/contracts/dist/cjs/package.json`",
+          "expected": "`{\"type\":\"commonjs\"}`"
         },
         {
           "ex": "b",
-          "artefato depois de `npm --prefix packages/contracts run build`": "`packages/contracts/dist/esm/package.json`",
-          "esperado": "`{\"type\":\"module\"}`"
+          "artifact after `npm --prefix packages/contracts run build`": "`packages/contracts/dist/esm/package.json`",
+          "expected": "`{\"type\":\"module\"}`"
         },
         {
           "ex": "c",
-          "artefato depois de `npm --prefix packages/contracts run build`": "`packages/contracts/dist/cjs/index.d.ts`",
-          "esperado": "existe"
+          "artifact after `npm --prefix packages/contracts run build`": "`packages/contracts/dist/cjs/index.d.ts`",
+          "expected": "exists"
         },
         {
           "ex": "d",
-          "artefato depois de `npm --prefix packages/contracts run build`": "`packages/contracts/dist/esm/index.d.ts`",
-          "esperado": "existe"
+          "artifact after `npm --prefix packages/contracts run build`": "`packages/contracts/dist/esm/index.d.ts`",
+          "expected": "exists"
         },
         {
           "ex": "e",
-          "artefato depois de `npm --prefix packages/contracts run build`": "`packages/contracts/dist/esm/perms/index.js`",
-          "esperado": "existe"
+          "artifact after `npm --prefix packages/contracts run build`": "`packages/contracts/dist/esm/perms/index.js`",
+          "expected": "exists"
         },
         {
           "ex": "f",
-          "artefato depois de `npm --prefix packages/contracts run build`": "`packages/contracts/dist/cjs/index.spec.js`",
-          "esperado": "ausente"
+          "artifact after `npm --prefix packages/contracts run build`": "`packages/contracts/dist/cjs/index.spec.js`",
+          "expected": "absent"
         },
         {
           "ex": "g",
-          "artefato depois de `npm --prefix packages/contracts run build`": "`packages/contracts/dist/esm/index.spec.js`",
-          "esperado": "ausente"
+          "artifact after `npm --prefix packages/contracts run build`": "`packages/contracts/dist/esm/index.spec.js`",
+          "expected": "absent"
         }
       ]
     },
     "AC-21": {
       "columns": [
-        "carga",
-        "exportação",
-        "esperado"
+        "load",
+        "export",
+        "expected"
       ],
       "rows": [
         {
           "ex": "a",
-          "carga": "`require` (via `exports`)",
-          "exportação": "`PERMS_PLACEHOLDER`",
-          "esperado": "`\"perms\"`"
+          "load": "`require` (via `exports`)",
+          "export": "`PERMS_PLACEHOLDER`",
+          "expected": "`\"perms\"`"
         },
         {
           "ex": "b",
-          "carga": "`require` (via `exports`)",
-          "exportação": "`LIVE_EVENTS_PLACEHOLDER`",
-          "esperado": "`\"live-events\"`"
+          "load": "`require` (via `exports`)",
+          "export": "`LIVE_EVENTS_PLACEHOLDER`",
+          "expected": "`\"live-events\"`"
         },
         {
           "ex": "c",
-          "carga": "`require` (via `exports`)",
-          "exportação": "`RELATORIOS_PLACEHOLDER`",
-          "esperado": "`\"relatorios\"`"
+          "load": "`require` (via `exports`)",
+          "export": "`REPORTS_PLACEHOLDER`",
+          "expected": "`\"reports\"`"
         },
         {
           "ex": "d",
-          "carga": "`import` (via `exports`)",
-          "exportação": "`PERMS_PLACEHOLDER`",
-          "esperado": "`\"perms\"`"
+          "load": "`import` (via `exports`)",
+          "export": "`PERMS_PLACEHOLDER`",
+          "expected": "`\"perms\"`"
         },
         {
           "ex": "e",
-          "carga": "`import` (via `exports`)",
-          "exportação": "nomes exportados, em ordem alfabética",
-          "esperado": "`[\"LIVE_EVENTS_PLACEHOLDER\",\"PERMS_PLACEHOLDER\",\"RELATORIOS_PLACEHOLDER\"]`"
+          "load": "`import` (via `exports`)",
+          "export": "exported names, in alphabetical order",
+          "expected": "`[\"LIVE_EVENTS_PLACEHOLDER\",\"PERMS_PLACEHOLDER\",\"REPORTS_PLACEHOLDER\"]`"
         },
         {
           "ex": "f",
-          "carga": "`require` (via `exports`)",
-          "exportação": "nomes exportados, em ordem alfabética",
-          "esperado": "`[\"LIVE_EVENTS_PLACEHOLDER\",\"PERMS_PLACEHOLDER\",\"RELATORIOS_PLACEHOLDER\"]`"
+          "load": "`require` (via `exports`)",
+          "export": "exported names, in alphabetical order",
+          "expected": "`[\"LIVE_EVENTS_PLACEHOLDER\",\"PERMS_PLACEHOLDER\",\"REPORTS_PLACEHOLDER\"]`"
         }
       ]
     },
     "AC-22": {
       "columns": [
-        "propriedade",
-        "esperado"
+        "property",
+        "expected"
       ],
       "rows": [
         {
           "ex": "a",
-          "propriedade": "`stryker.config.mjs` `testRunner`",
-          "esperado": "`jest`"
+          "property": "`stryker.config.mjs` `testRunner`",
+          "expected": "`jest`"
         },
         {
           "ex": "b",
-          "propriedade": "`stryker.config.mjs` `inPlace`",
-          "esperado": "`true`"
+          "property": "`stryker.config.mjs` `inPlace`",
+          "expected": "`true`"
         },
         {
           "ex": "c",
-          "propriedade": "`stryker.config.mjs` `jsonReporter.fileName`",
-          "esperado": "`reports/mutation/mutation.json`"
+          "property": "`stryker.config.mjs` `jsonReporter.fileName`",
+          "expected": "`reports/mutation/mutation.json`"
         },
         {
           "ex": "d",
-          "propriedade": "`stryker.config.mjs` `maxTestRunnerReuse`",
-          "esperado": "`25`"
+          "property": "`stryker.config.mjs` `maxTestRunnerReuse`",
+          "expected": "`25`"
         },
         {
           "ex": "e",
-          "propriedade": "`stryker.config.mjs` `testRunnerNodeArgs`",
-          "esperado": "`[\"--max-old-space-size=1536\"]`"
+          "property": "`stryker.config.mjs` `testRunnerNodeArgs`",
+          "expected": "`[\"--max-old-space-size=1536\"]`"
         },
         {
           "ex": "f",
-          "propriedade": "`stryker.config.mjs` `jest.configFile`",
-          "esperado": "`jest.config.js`"
+          "property": "`stryker.config.mjs` `jest.configFile`",
+          "expected": "`jest.config.js`"
         },
         {
           "ex": "g",
-          "propriedade": "`stryker.config.mjs` `disableTypeChecks` sem `GATE_MUTATE_FILES`",
-          "esperado": "`false`"
+          "property": "`stryker.config.mjs` `disableTypeChecks` without `GATE_MUTATE_FILES`",
+          "expected": "`false`"
         },
         {
           "ex": "h",
-          "propriedade": "`stryker.config.mjs` `concurrency` com `GATE_MUTATE_CONCURRENCY=2`",
-          "esperado": "`2`"
+          "property": "`stryker.config.mjs` `concurrency` with `GATE_MUTATE_CONCURRENCY=2`",
+          "expected": "`2`"
         },
         {
           "ex": "i",
-          "propriedade": "Jest `testRegex` sobre `src/perms/codec.spec.ts`",
-          "esperado": "casa"
+          "property": "Jest `testRegex` over `src/perms/codec.spec.ts`",
+          "expected": "matches"
         },
         {
           "ex": "j",
-          "propriedade": "Jest `testRegex` sobre `src/perms/codec.test.ts`",
-          "esperado": "não casa"
+          "property": "Jest `testRegex` over `src/perms/codec.test.ts`",
+          "expected": "does not match"
         },
         {
           "ex": "k",
-          "propriedade": "Jest transform `@swc/jest` `module.type`",
-          "esperado": "`commonjs`"
+          "property": "Jest transform `@swc/jest` `module.type`",
+          "expected": "`commonjs`"
         },
         {
           "ex": "l",
-          "propriedade": "Jest `maxWorkers`",
-          "esperado": "`4`"
+          "property": "Jest `maxWorkers`",
+          "expected": "`4`"
         },
         {
           "ex": "m",
-          "propriedade": "`git check-ignore packages/contracts/reports/mutation/mutation.json`",
-          "esperado": "ignorado"
+          "property": "`git check-ignore packages/contracts/reports/mutation/mutation.json`",
+          "expected": "ignored"
         },
         {
           "ex": "n",
-          "propriedade": "`git check-ignore packages/contracts/.stryker-tmp/sandbox-1/a.ts`",
-          "esperado": "ignorado"
+          "property": "`git check-ignore packages/contracts/.stryker-tmp/sandbox-1/a.ts`",
+          "expected": "ignored"
         },
         {
           "ex": "o",
-          "propriedade": "`git check-ignore packages/contracts/dist/cjs/index.js`",
-          "esperado": "ignorado"
+          "property": "`git check-ignore packages/contracts/dist/cjs/index.js`",
+          "expected": "ignored"
         },
         {
           "ex": "p",
-          "propriedade": "`git check-ignore packages/contracts/node_modules`",
-          "esperado": "ignorado"
+          "property": "`git check-ignore packages/contracts/node_modules`",
+          "expected": "ignored"
         },
         {
           "ex": "q",
-          "propriedade": "`git check-ignore packages/contracts/src/index.ts`",
-          "esperado": "não ignorado"
+          "property": "`git check-ignore packages/contracts/src/index.ts`",
+          "expected": "not ignored"
         },
         {
           "ex": "r",
-          "propriedade": "`git check-ignore packages/contracts/.env`",
-          "esperado": "ignorado"
+          "property": "`git check-ignore packages/contracts/.env`",
+          "expected": "ignored"
         }
       ]
     },
     "AC-23": {
       "columns": [
-        "arquivo",
-        "trecho",
-        "esperado: contém"
+        "file",
+        "excerpt",
+        "expected: contains"
       ],
       "rows": [
         {
           "ex": "a",
-          "arquivo": "`CLAUDE.md`",
-          "trecho": "lista de pacotes do topo",
-          "esperado: contém": "`packages/`"
+          "file": "`CLAUDE.md`",
+          "excerpt": "package list at the top",
+          "expected: contains": "`packages/`"
         },
         {
           "ex": "b",
-          "arquivo": "`.claude/skills/_pipeline/pipeline.md`",
-          "trecho": "\"Path rules\" › impl source",
-          "esperado: contém": "`packages/<nome>/src/**`"
+          "file": "`.claude/skills/_pipeline/pipeline.md`",
+          "excerpt": "\"Path rules\" › impl source",
+          "expected: contains": "`packages/<name>/src/**`"
         },
         {
           "ex": "c",
-          "arquivo": "`.claude/skills/_pipeline/pipeline.md`",
-          "trecho": "\"`## Interface`\" › onde o nome existente deve existir",
-          "esperado: contém": "`packages/<nome>/`"
+          "file": "`.claude/skills/_pipeline/pipeline.md`",
+          "excerpt": "\"`## Interface`\" › where the existing name must exist",
+          "expected: contains": "`packages/<name>/`"
         },
         {
           "ex": "d",
-          "arquivo": "`.claude/skills/_pipeline/gate.md`",
-          "trecho": "\"Commands, by scope\"",
-          "esperado: contém": "`npm --prefix packages/<nome>`"
+          "file": "`.claude/skills/_pipeline/gate.md`",
+          "excerpt": "\"Commands, by scope\"",
+          "expected: contains": "`npm --prefix packages/<name>`"
         },
         {
           "ex": "e",
-          "arquivo": "`.claude/skills/_pipeline/gate.md`",
-          "trecho": "\"Commands, by scope\"",
-          "esperado: contém": "`npm --prefix socket run typecheck`"
+          "file": "`.claude/skills/_pipeline/gate.md`",
+          "excerpt": "\"Commands, by scope\"",
+          "expected: contains": "`npm --prefix socket run typecheck`"
         },
         {
           "ex": "f",
-          "arquivo": "`.claude/agents/test-writer.md`",
-          "trecho": "\"Where and how\"",
-          "esperado: contém": "`packages/<nome>/`"
+          "file": "`.claude/agents/test-writer.md`",
+          "excerpt": "\"Where and how\"",
+          "expected: contains": "`packages/<name>/`"
         },
         {
           "ex": "g",
-          "arquivo": "`.claude/agents/implementer.md`",
-          "trecho": "passo 4",
-          "esperado: contém": "`npm --prefix packages/<nome> run lint`"
+          "file": "`.claude/agents/implementer.md`",
+          "excerpt": "step 4",
+          "expected: contains": "`npm --prefix packages/<name> run lint`"
         },
         {
           "ex": "h",
-          "arquivo": "`.claude/skills/hotfix/SKILL.md`",
-          "trecho": "checagens de lint/build",
-          "esperado: contém": "`npm --prefix packages/<nome>`"
+          "file": "`.claude/skills/hotfix/SKILL.md`",
+          "excerpt": "lint/build checks",
+          "expected: contains": "`npm --prefix packages/<name>`"
         },
         {
           "ex": "i",
-          "arquivo": "`docs/knowledge/pipeline.md`",
-          "trecho": "tabela de eixos, linha `socket`",
-          "esperado: contém": "`packages/*/src/live-events/**`"
+          "file": "`docs/knowledge/pipeline.md`",
+          "excerpt": "axes table, `socket` row",
+          "expected: contains": "`packages/*/src/live-events/**`"
         },
         {
           "ex": "j",
-          "arquivo": "`docs/knowledge/conventions-packages.md`",
-          "trecho": "arquivo",
-          "esperado: contém": "`*.spec.ts`"
+          "file": "`docs/knowledge/conventions-packages.md`",
+          "excerpt": "file",
+          "expected: contains": "`*.spec.ts`"
         },
         {
           "ex": "k",
-          "arquivo": "`docs/knowledge/INDEX.md`",
-          "trecho": "tabela",
-          "esperado: contém": "`conventions-packages.md`"
+          "file": "`docs/knowledge/INDEX.md`",
+          "excerpt": "table",
+          "expected: contains": "`conventions-packages.md`"
         },
         {
           "ex": "l",
-          "arquivo": "`docs/knowledge/pipeline.md`",
-          "trecho": "regra de nome do pacote",
-          "esperado: contém": "`^[a-z0-9-]+$`"
+          "file": "`docs/knowledge/pipeline.md`",
+          "excerpt": "package name rule",
+          "expected: contains": "`^[a-z0-9-]+$`"
         }
       ]
     },
     "AC-24": {
       "columns": [
-        "entrada",
-        "esperado: ocorrências em `permissions.allow`"
+        "input",
+        "expected: occurrences in `permissions.allow`"
       ],
       "rows": [
         {
           "ex": "a",
-          "entrada": "`Bash(npm --prefix packages/contracts run lint *)`",
-          "esperado: ocorrências em `permissions.allow`": "`1`"
+          "input": "`Bash(npm --prefix packages/contracts run lint *)`",
+          "expected: occurrences in `permissions.allow`": "`1`"
         },
         {
           "ex": "b",
-          "entrada": "`Bash(npm --prefix packages/contracts run typecheck *)`",
-          "esperado: ocorrências em `permissions.allow`": "`1`"
+          "input": "`Bash(npm --prefix packages/contracts run typecheck *)`",
+          "expected: occurrences in `permissions.allow`": "`1`"
         },
         {
           "ex": "c",
-          "entrada": "`Bash(npm --prefix packages/contracts run build *)`",
-          "esperado: ocorrências em `permissions.allow`": "`1`"
+          "input": "`Bash(npm --prefix packages/contracts run build *)`",
+          "expected: occurrences in `permissions.allow`": "`1`"
         },
         {
           "ex": "d",
-          "entrada": "`Bash(npm --prefix packages/contracts test *)`",
-          "esperado: ocorrências em `permissions.allow`": "`0`"
+          "input": "`Bash(npm --prefix packages/contracts test *)`",
+          "expected: occurrences in `permissions.allow`": "`0`"
         },
         {
           "ex": "e",
-          "entrada": "`Bash(npm --prefix server run lint:ci *)`",
-          "esperado: ocorrências em `permissions.allow`": "`1`"
+          "input": "`Bash(npm --prefix server run lint:ci *)`",
+          "expected: occurrences in `permissions.allow`": "`1`"
         },
         {
           "ex": "f",
-          "entrada": "`Bash(npm --prefix packages/contracts run lint:ci *)`",
-          "esperado: ocorrências em `permissions.allow`": "`0`"
+          "input": "`Bash(npm --prefix packages/contracts run lint:ci *)`",
+          "expected: occurrences in `permissions.allow`": "`0`"
         }
       ]
     },
     "AC-25": {
       "columns": [
-        "arquivos do diff",
+        "diff files",
         "fixture",
-        "esperado"
+        "expected"
       ],
       "rows": [
         {
           "ex": "a",
-          "arquivos do diff": "`[\"packages/rascunho/src/a.ts\"]`",
-          "fixture": "`packages/rascunho/src/a.ts` no disco, sem `package.json`",
-          "esperado": "`pacote não registrado: packages/rascunho`"
+          "diff files": "`[\"packages/scratch/src/a.ts\"]`",
+          "fixture": "`packages/scratch/src/a.ts` on disk, no `package.json`",
+          "expected": "`unregistered package: packages/scratch`"
         },
         {
           "ex": "b",
-          "arquivos do diff": "`[\"packages/contracts/src/a.ts\"]`",
-          "fixture": "`packages/contracts/package.json` válido",
-          "esperado": "`clean`"
+          "diff files": "`[\"packages/contracts/src/a.ts\"]`",
+          "fixture": "valid `packages/contracts/package.json`",
+          "expected": "`clean`"
         },
         {
           "ex": "c",
-          "arquivos do diff": "`[\"packages/velho/src/a.ts\"]`",
-          "fixture": "arquivo apagado no diff; `packages/velho/` não existe",
-          "esperado": "`clean`"
+          "diff files": "`[\"packages/stale/src/a.ts\"]`",
+          "fixture": "file deleted in the diff; `packages/stale/` does not exist",
+          "expected": "`clean`"
         },
         {
           "ex": "d",
-          "arquivos do diff": "`[\"packages/rascunho/README.md\"]`",
-          "fixture": "sem `packages/rascunho/package.json`",
-          "esperado": "`clean`"
+          "diff files": "`[\"packages/scratch/README.md\"]`",
+          "fixture": "no `packages/scratch/package.json`",
+          "expected": "`clean`"
         },
         {
           "ex": "e",
-          "arquivos do diff": "`[\"server/src/a.ts\"]`",
-          "fixture": "`packages/quebrado/package.json` com conteúdo `{`",
-          "esperado": "`package.json ilegível: packages/quebrado/package.json`"
+          "diff files": "`[\"server/src/a.ts\"]`",
+          "fixture": "`packages/broken/package.json` with content `{`",
+          "expected": "`unreadable package.json: packages/broken/package.json`"
         },
         {
           "ex": "f",
-          "arquivos do diff": "`[\"packages/Foo/src/a.ts\"]`",
-          "fixture": "`packages/Foo/package.json` válido",
-          "esperado": "`nome de pacote inválido: packages/Foo`"
+          "diff files": "`[\"packages/Foo/src/a.ts\"]`",
+          "fixture": "valid `packages/Foo/package.json`",
+          "expected": "`invalid package name: packages/Foo`"
         },
         {
           "ex": "g",
-          "arquivos do diff": "`[\"server/src/a.ts\"]`",
-          "fixture": "registro sem problema",
-          "esperado": "`clean`"
+          "diff files": "`[\"server/src/a.ts\"]`",
+          "fixture": "registry with no problem",
+          "expected": "`clean`"
         },
         {
           "ex": "h",
-          "arquivos do diff": "`[\"packages/rascunho/src/a.ts\",\"packages/outro/src/b.ts\"]`",
-          "fixture": "os dois no disco, nenhum com `package.json`",
-          "esperado": "`pacote não registrado: packages/outro · pacote não registrado: packages/rascunho`"
+          "diff files": "`[\"packages/scratch/src/a.ts\",\"packages/other/src/b.ts\"]`",
+          "fixture": "both on disk, neither with `package.json`",
+          "expected": "`unregistered package: packages/other · unregistered package: packages/scratch`"
         }
       ]
     },
     "AC-26": {
       "columns": [
-        "fatos",
-        "esperado: linha `Registry` no FACTS",
-        "esperado: `mechanicFailed`"
+        "facts",
+        "expected: `Registry` line in the FACTS",
+        "expected: `mechanicFailed`"
       ],
       "rows": [
         {
           "ex": "a",
-          "fatos": "comandos todos `0`, `registry` `clean`, `specRows` `clean`, sem `test:db`",
-          "esperado: linha `Registry` no FACTS": "ausente",
-          "esperado: `mechanicFailed`": "`false`"
+          "facts": "every command `0`, `registry` `clean`, `specRows` `clean`, no `test:db`",
+          "expected: `Registry` line in the FACTS": "absent",
+          "expected: `mechanicFailed`": "`false`"
         },
         {
           "ex": "b",
-          "fatos": "comandos todos `0`, `registry` `pacote não registrado: packages/rascunho`",
-          "esperado: linha `Registry` no FACTS": "`- Registry: pacote não registrado: packages/rascunho`",
-          "esperado: `mechanicFailed`": "`true`"
+          "facts": "every command `0`, `registry` `unregistered package: packages/scratch`",
+          "expected: `Registry` line in the FACTS": "`- Registry: unregistered package: packages/scratch`",
+          "expected: `mechanicFailed`": "`true`"
         },
         {
           "ex": "c",
-          "fatos": "um comando com saída `1`, `registry` `clean`",
-          "esperado: linha `Registry` no FACTS": "ausente",
-          "esperado: `mechanicFailed`": "`true`"
+          "facts": "one command with exit `1`, `registry` `clean`",
+          "expected: `Registry` line in the FACTS": "absent",
+          "expected: `mechanicFailed`": "`true`"
         },
         {
           "ex": "d",
-          "fatos": "comandos todos `0`, `registry` `clean`, `specRows` `drift — x`",
-          "esperado: linha `Registry` no FACTS": "ausente",
-          "esperado: `mechanicFailed`": "`true`"
+          "facts": "every command `0`, `registry` `clean`, `specRows` `drift — x`",
+          "expected: `Registry` line in the FACTS": "absent",
+          "expected: `mechanicFailed`": "`true`"
         }
       ]
     },
     "AC-27": {
       "columns": [
-        "comando",
-        "esperado"
+        "command",
+        "expected"
       ],
       "rows": [
         {
           "ex": "a",
-          "comando": "`npm --prefix packages/contracts run lint`",
-          "esperado": "`[\"npm\",\"--prefix\",\"packages/contracts\",\"run\",\"lint\"]`"
+          "command": "`npm --prefix packages/contracts run lint`",
+          "expected": "`[\"npm\",\"--prefix\",\"packages/contracts\",\"run\",\"lint\"]`"
         },
         {
           "ex": "b",
-          "comando": "`node --test .claude/hooks/*.test.mjs`",
-          "esperado": "`[\"node\",\"--test\",\".claude/hooks/*.test.mjs\"]`"
+          "command": "`node --test .claude/hooks/*.test.mjs`",
+          "expected": "`[\"node\",\"--test\",\".claude/hooks/*.test.mjs\"]`"
         },
         {
           "ex": "c",
-          "comando": "`npm --prefix server test -- src/a.spec.ts src/b.spec.ts`",
-          "esperado": "`[\"npm\",\"--prefix\",\"server\",\"test\",\"--\",\"src/a.spec.ts\",\"src/b.spec.ts\"]`"
+          "command": "`npm --prefix server test -- src/a.spec.ts src/b.spec.ts`",
+          "expected": "`[\"npm\",\"--prefix\",\"server\",\"test\",\"--\",\"src/a.spec.ts\",\"src/b.spec.ts\"]`"
         },
         {
           "ex": "d",
-          "comando": "`node scripts/e2e/run.mjs -- tests/a.spec.ts`",
-          "esperado": "`[\"node\",\"scripts/e2e/run.mjs\",\"--\",\"tests/a.spec.ts\"]`"
+          "command": "`node scripts/e2e/run.mjs -- tests/a.spec.ts`",
+          "expected": "`[\"node\",\"scripts/e2e/run.mjs\",\"--\",\"tests/a.spec.ts\"]`"
         },
         {
           "ex": "e",
-          "comando": "`npm --prefix packages/contracts ci --ignore-scripts`",
-          "esperado": "`[\"npm\",\"--prefix\",\"packages/contracts\",\"ci\",\"--ignore-scripts\"]`"
+          "command": "`npm --prefix packages/contracts ci --ignore-scripts`",
+          "expected": "`[\"npm\",\"--prefix\",\"packages/contracts\",\"ci\",\"--ignore-scripts\"]`"
         },
         {
           "ex": "f",
-          "comando": "`npm --prefix x test; rm -rf /`",
-          "esperado": "erro `comando recusado`"
+          "command": "`npm --prefix x test; rm -rf /`",
+          "expected": "error `command refused`"
         },
         {
           "ex": "g",
-          "comando": "`npm --prefix $(id) test`",
-          "esperado": "erro `comando recusado`"
+          "command": "`npm --prefix $(id) test`",
+          "expected": "error `command refused`"
         },
         {
           "ex": "h",
-          "comando": "`npm --prefix a  test` (dois espaços)",
-          "esperado": "erro `comando recusado`"
+          "command": "`npm --prefix a  test` (two spaces)",
+          "expected": "error `command refused`"
         },
         {
           "ex": "i",
-          "comando": "`\"\"` (texto vazio)",
-          "esperado": "erro `comando recusado`"
+          "command": "`\"\"` (empty text)",
+          "expected": "error `command refused`"
         },
         {
           "ex": "j",
-          "comando": "`npm --prefix a test | cat`",
-          "esperado": "erro `comando recusado`"
+          "command": "`npm --prefix a test | cat`",
+          "expected": "error `command refused`"
         },
         {
           "ex": "k",
-          "comando": "`npm --prefix server run lint:ci`",
-          "esperado": "`[\"npm\",\"--prefix\",\"server\",\"run\",\"lint:ci\"]`"
+          "command": "`npm --prefix server run lint:ci`",
+          "expected": "`[\"npm\",\"--prefix\",\"server\",\"run\",\"lint:ci\"]`"
         },
         {
           "ex": "l",
-          "comando": "`npx jest`",
-          "esperado": "erro `comando recusado`"
+          "command": "`npx jest`",
+          "expected": "error `command refused`"
         },
         {
           "ex": "m",
-          "comando": "`/usr/bin/npm test`",
-          "esperado": "erro `comando recusado`"
+          "command": "`/usr/bin/npm test`",
+          "expected": "error `command refused`"
         }
       ]
     },
     "AC-28": {
       "columns": [
-        "executor",
-        "sonda (`bash` falso no `PATH`)",
-        "comando",
-        "esperado: programa executado",
-        "esperado: argv",
-        "esperado: resultado"
+        "runner",
+        "probe (fake `bash` on the `PATH`)",
+        "command",
+        "expected: program run",
+        "expected: argv",
+        "expected: result"
       ],
       "rows": [
         {
           "ex": "a",
-          "executor": "`gate-mechanic`, fora da fila",
-          "sonda (`bash` falso no `PATH`)": "imprime `<dir-falso>/npm`, sai `0`",
-          "comando": "`npm --prefix packages/contracts run lint`",
-          "esperado: programa executado": "`<dir-falso>/npm`",
-          "esperado: argv": "`[\"--prefix\",\"packages/contracts\",\"run\",\"lint\"]`",
-          "esperado: resultado": "roda"
+          "runner": "`gate-mechanic`, outside the queue",
+          "probe (fake `bash` on the `PATH`)": "prints `<fake-dir>/npm`, exits `0`",
+          "command": "`npm --prefix packages/contracts run lint`",
+          "expected: program run": "`<fake-dir>/npm`",
+          "expected: argv": "`[\"--prefix\",\"packages/contracts\",\"run\",\"lint\"]`",
+          "expected: result": "runs"
         },
         {
           "ex": "b",
-          "executor": "`gate-mechanic`, na fila pesada",
-          "sonda (`bash` falso no `PATH`)": "imprime `<dir-falso>/npm`, sai `0`",
-          "comando": "`npm --prefix packages/contracts test`",
-          "esperado: programa executado": "`<dir-falso>/npm`",
-          "esperado: argv": "`[\"--prefix\",\"packages/contracts\",\"test\"]`",
-          "esperado: resultado": "roda"
+          "runner": "`gate-mechanic`, in the heavy queue",
+          "probe (fake `bash` on the `PATH`)": "prints `<fake-dir>/npm`, exits `0`",
+          "command": "`npm --prefix packages/contracts test`",
+          "expected: program run": "`<fake-dir>/npm`",
+          "expected: argv": "`[\"--prefix\",\"packages/contracts\",\"test\"]`",
+          "expected: result": "runs"
         },
         {
           "ex": "c",
-          "executor": "`gate-mechanic`, `test:db`",
-          "sonda (`bash` falso no `PATH`)": "imprime `<dir-falso>/npm`, sai `0`",
-          "comando": "`npm --prefix server run test:db`",
-          "esperado: programa executado": "`<dir-falso>/npm`",
-          "esperado: argv": "`[\"--prefix\",\"server\",\"run\",\"test:db\"]`",
-          "esperado: resultado": "roda"
+          "runner": "`gate-mechanic`, `test:db`",
+          "probe (fake `bash` on the `PATH`)": "prints `<fake-dir>/npm`, exits `0`",
+          "command": "`npm --prefix server run test:db`",
+          "expected: program run": "`<fake-dir>/npm`",
+          "expected: argv": "`[\"--prefix\",\"server\",\"run\",\"test:db\"]`",
+          "expected: result": "runs"
         },
         {
           "ex": "d",
-          "executor": "`merge-approved`, checagem padrão",
-          "sonda (`bash` falso no `PATH`)": "imprime `<dir-falso>/npm`, sai `0`",
-          "comando": "`npm --prefix packages/contracts run build`",
-          "esperado: programa executado": "`<dir-falso>/npm`",
-          "esperado: argv": "`[\"--prefix\",\"packages/contracts\",\"run\",\"build\"]`",
-          "esperado: resultado": "roda"
+          "runner": "`merge-approved`, default check",
+          "probe (fake `bash` on the `PATH`)": "prints `<fake-dir>/npm`, exits `0`",
+          "command": "`npm --prefix packages/contracts run build`",
+          "expected: program run": "`<fake-dir>/npm`",
+          "expected: argv": "`[\"--prefix\",\"packages/contracts\",\"run\",\"build\"]`",
+          "expected: result": "runs"
         },
         {
           "ex": "e",
-          "executor": "`gate-mechanic`, na fila pesada",
-          "sonda (`bash` falso no `PATH`)": "imprime `<dir-falso>/npm`, sai `0`",
-          "comando": "`node --test .claude/hooks/*.test.mjs`",
-          "esperado: programa executado": "`process.execPath`",
-          "esperado: argv": "`[\"--test\",\".claude/hooks/*.test.mjs\"]`",
-          "esperado: resultado": "roda"
+          "runner": "`gate-mechanic`, in the heavy queue",
+          "probe (fake `bash` on the `PATH`)": "prints `<fake-dir>/npm`, exits `0`",
+          "command": "`node --test .claude/hooks/*.test.mjs`",
+          "expected: program run": "`process.execPath`",
+          "expected: argv": "`[\"--test\",\".claude/hooks/*.test.mjs\"]`",
+          "expected: result": "runs"
         },
         {
           "ex": "f",
-          "executor": "`gate-mechanic`, três comandos `npm` no mesmo processo",
-          "sonda (`bash` falso no `PATH`)": "imprime `<dir-falso>/npm`, sai `0`",
-          "comando": "`npm --prefix packages/contracts run lint`",
-          "esperado: programa executado": "`<dir-falso>/npm`",
-          "esperado: argv": "`[\"--prefix\",\"packages/contracts\",\"run\",\"lint\"]`",
-          "esperado: resultado": "sonda chamada `1` vez, com argv `[\"-lc\",\"command -v npm\"]`"
+          "runner": "`gate-mechanic`, three `npm` commands in the same process",
+          "probe (fake `bash` on the `PATH`)": "prints `<fake-dir>/npm`, exits `0`",
+          "command": "`npm --prefix packages/contracts run lint`",
+          "expected: program run": "`<fake-dir>/npm`",
+          "expected: argv": "`[\"--prefix\",\"packages/contracts\",\"run\",\"lint\"]`",
+          "expected: result": "probe called `1` time, with argv `[\"-lc\",\"command -v npm\"]`"
         },
         {
           "ex": "g",
-          "executor": "`gate-mechanic`, fora da fila",
-          "sonda (`bash` falso no `PATH`)": "sai `1`",
-          "comando": "`npm --prefix packages/contracts run lint`",
-          "esperado: programa executado": "nenhum",
-          "esperado: argv": "nenhum",
-          "esperado: resultado": "falha com `npm não encontrado pelo shell de login`; `mechanicFailed` `true`"
+          "runner": "`gate-mechanic`, outside the queue",
+          "probe (fake `bash` on the `PATH`)": "exits `1`",
+          "command": "`npm --prefix packages/contracts run lint`",
+          "expected: program run": "none",
+          "expected: argv": "none",
+          "expected: result": "fails with `npm not found by the login shell`; `mechanicFailed` `true`"
         },
         {
           "ex": "h",
-          "executor": "`gate-mechanic`, fora da fila",
-          "sonda (`bash` falso no `PATH`)": "imprime nada, sai `0`",
-          "comando": "`npm --prefix packages/contracts run lint`",
-          "esperado: programa executado": "nenhum",
-          "esperado: argv": "nenhum",
-          "esperado: resultado": "falha com `npm não encontrado pelo shell de login`; `mechanicFailed` `true`"
+          "runner": "`gate-mechanic`, outside the queue",
+          "probe (fake `bash` on the `PATH`)": "prints nothing, exits `0`",
+          "command": "`npm --prefix packages/contracts run lint`",
+          "expected: program run": "none",
+          "expected: argv": "none",
+          "expected: result": "fails with `npm not found by the login shell`; `mechanicFailed` `true`"
         },
         {
           "ex": "i",
-          "executor": "`gate-mechanic`, fora da fila",
-          "sonda (`bash` falso no `PATH`)": "imprime `npm`, sai `0`",
-          "comando": "`npm --prefix packages/contracts run lint`",
-          "esperado: programa executado": "nenhum",
-          "esperado: argv": "nenhum",
-          "esperado: resultado": "falha com `npm não encontrado pelo shell de login`; `mechanicFailed` `true`"
+          "runner": "`gate-mechanic`, outside the queue",
+          "probe (fake `bash` on the `PATH`)": "prints `npm`, exits `0`",
+          "command": "`npm --prefix packages/contracts run lint`",
+          "expected: program run": "none",
+          "expected: argv": "none",
+          "expected: result": "fails with `npm not found by the login shell`; `mechanicFailed` `true`"
         },
         {
           "ex": "j",
-          "executor": "`merge-approved`, checagem padrão",
-          "sonda (`bash` falso no `PATH`)": "sai `1`",
-          "comando": "`npm --prefix packages/contracts run build`",
-          "esperado: programa executado": "nenhum",
-          "esperado: argv": "nenhum",
-          "esperado: resultado": "checagem com status ≠ `0` e `npm não encontrado pelo shell de login`; `checksOk` `false`"
+          "runner": "`merge-approved`, default check",
+          "probe (fake `bash` on the `PATH`)": "exits `1`",
+          "command": "`npm --prefix packages/contracts run build`",
+          "expected: program run": "none",
+          "expected: argv": "none",
+          "expected: result": "check with status ≠ `0` and `npm not found by the login shell`; `checksOk` `false`"
         }
       ]
     }

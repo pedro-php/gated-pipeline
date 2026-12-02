@@ -5,94 +5,94 @@
     "AC-1": {
       "columns": [
         "`#app-splash`",
-        "esperado"
+        "expected"
       ],
       "rows": [
         {
           "ex": "a",
-          "`#app-splash`": "ausente desde o início",
-          "esperado": "retorna"
+          "`#app-splash`": "absent from the start",
+          "expected": "returns"
         },
         {
           "ex": "b",
-          "`#app-splash`": "presente, sai do DOM antes do prazo",
-          "esperado": "retorna só depois que saiu"
+          "`#app-splash`": "present, leaves the DOM before the deadline",
+          "expected": "returns only after it left"
         },
         {
           "ex": "c",
-          "`#app-splash`": "presente e não sai no prazo (espera rejeita com `TimeoutError`)",
-          "esperado": "`FalhaDeCaptura` `splash_presa`"
+          "`#app-splash`": "present and does not leave in time (the wait rejects with `TimeoutError`)",
+          "expected": "`CaptureFailure` `splash_stuck`"
         },
         {
           "ex": "d",
-          "`#app-splash`": "espera rejeita com erro de `name` `TargetClosedError`",
-          "esperado": "o mesmo erro sobe, sem `splash_presa`"
+          "`#app-splash`": "the wait rejects with an error whose `name` is `TargetClosedError`",
+          "expected": "the same error propagates, without `splash_stuck`"
         }
       ]
     },
     "AC-2": {
       "columns": [
-        "entradas",
-        "esperado"
+        "inputs",
+        "expected"
       ],
       "rows": [
         {
           "ex": "a",
-          "entradas": "3 `onde` com `hash` e `hashMobile` todos distintos",
-          "esperado": "`[]`"
+          "inputs": "3 `where` with `hash` and `hashMobile` all distinct",
+          "expected": "`[]`"
         },
         {
           "ex": "b",
-          "entradas": "`onde` A e C com o mesmo `hash`, B distinta",
-          "esperado": "`[\"A\", \"C\"]`"
+          "inputs": "`where` A and C with the same `hash`, B distinct",
+          "expected": "`[\"A\", \"C\"]`"
         },
         {
           "ex": "c",
-          "entradas": "`onde` A e B com o mesmo `hashMobile`, `hash` distintos",
-          "esperado": "`[\"A\", \"B\"]`"
+          "inputs": "`where` A and B with the same `hashMobile`, distinct `hash`",
+          "expected": "`[\"A\", \"B\"]`"
         },
         {
           "ex": "d",
-          "entradas": "`onde` A com `hash` igual ao `hashMobile` de `onde` B",
-          "esperado": "`[]`"
+          "inputs": "`where` A with `hash` equal to the `hashMobile` of `where` B",
+          "expected": "`[]`"
         },
         {
           "ex": "e",
-          "entradas": "`onde` A e `tela` T com o mesmo `hash`",
-          "esperado": "`[]`"
+          "inputs": "`where` A and `screen` T with the same `hash`",
+          "expected": "`[]`"
         },
         {
           "ex": "f",
-          "entradas": "`onde` A, B e C com o mesmo `hash`",
-          "esperado": "`[\"A\", \"B\", \"C\"]`"
+          "inputs": "`where` A, B and C with the same `hash`",
+          "expected": "`[\"A\", \"B\", \"C\"]`"
         },
         {
           "ex": "g",
-          "entradas": "`[]`",
-          "esperado": "`[]`"
+          "inputs": "`[]`",
+          "expected": "`[]`"
         },
         {
           "ex": "h",
-          "entradas": "`onde` A e B sem `hashMobile` (ausente), `hash` distintos",
-          "esperado": "`[]`"
+          "inputs": "`where` A and B without `hashMobile` (absent), distinct `hash`",
+          "expected": "`[]`"
         },
         {
           "ex": "i",
-          "entradas": "`onde` A com `hash` igual ao de B e `hashMobile` igual ao de C",
-          "esperado": "`[\"A\", \"B\", \"C\"]`"
+          "inputs": "`where` A with `hash` equal to B's and `hashMobile` equal to C's",
+          "expected": "`[\"A\", \"B\", \"C\"]`"
         }
       ]
     },
     "AC-3": {
       "columns": [
-        "registro",
-        "esperado"
+        "registry",
+        "expected"
       ],
       "rows": [
         {
           "ex": "a",
-          "registro": "`shared/capturas.json` atual",
-          "esperado": "uma `onde` por tela, `[]`"
+          "registry": "current `shared/captures.json`",
+          "expected": "one `where` per screen, `[]`"
         }
       ]
     }
