@@ -4,283 +4,283 @@
   "acs": {
     "AC-1": {
       "columns": [
-        "ambiente",
-        "cabeçalho",
-        "access token (transporte)",
-        "`contaId`",
-        "esperado: status",
-        "esperado: corpo",
-        "esperado: efeitos"
+        "environment",
+        "header",
+        "access token (transport)",
+        "`accountId`",
+        "expected: status",
+        "expected: body",
+        "expected: effects"
       ],
       "rows": [
         {
           "ex": "a",
-          "ambiente": "prod",
-          "cabeçalho": "`app`",
-          "access token (transporte)": "personificação de U1 (Bearer)",
-          "`contaId`": "conta B de U1",
-          "esperado: status": "`401`",
-          "esperado: corpo": "`code` = `PERSONIFICACAO_NO_APP`; sem `accessToken`, `refreshToken`, `impersonatedBy`",
-          "esperado: efeitos": "0 linhas de auditoria; nenhum `Set-Cookie`"
+          "environment": "prod",
+          "header": "`app`",
+          "access token (transport)": "impersonation of U1 (Bearer)",
+          "`accountId`": "account B of U1",
+          "expected: status": "`401`",
+          "expected: body": "`code` = `IMPERSONATION_IN_APP`; no `accessToken`, `refreshToken`, `impersonatedBy`",
+          "expected: effects": "0 audit rows; no `Set-Cookie`"
         },
         {
           "ex": "b",
-          "ambiente": "prod",
-          "cabeçalho": "`app`",
-          "access token (transporte)": "personificação de U1 (cookie `usuario_access_token`)",
-          "`contaId`": "conta B de U1",
-          "esperado: status": "`401`",
-          "esperado: corpo": "`code` = `PERSONIFICACAO_NO_APP`; sem token",
-          "esperado: efeitos": "0 linhas de auditoria; nenhum `Set-Cookie`"
+          "environment": "prod",
+          "header": "`app`",
+          "access token (transport)": "impersonation of U1 (cookie `user_access_token`)",
+          "`accountId`": "account B of U1",
+          "expected: status": "`401`",
+          "expected: body": "`code` = `IMPERSONATION_IN_APP`; no token",
+          "expected: effects": "0 audit rows; no `Set-Cookie`"
         },
         {
           "ex": "c",
-          "ambiente": "dev",
-          "cabeçalho": "`app`",
-          "access token (transporte)": "personificação de U1 (Bearer)",
-          "`contaId`": "conta B de U1",
-          "esperado: status": "`401`",
-          "esperado: corpo": "`code` = `PERSONIFICACAO_NO_APP`; sem token",
-          "esperado: efeitos": "0 linhas de auditoria"
+          "environment": "dev",
+          "header": "`app`",
+          "access token (transport)": "impersonation of U1 (Bearer)",
+          "`accountId`": "account B of U1",
+          "expected: status": "`401`",
+          "expected: body": "`code` = `IMPERSONATION_IN_APP`; no token",
+          "expected: effects": "0 audit rows"
         },
         {
           "ex": "d",
-          "ambiente": "prod",
-          "cabeçalho": "`APP`",
-          "access token (transporte)": "personificação de U1 (Bearer)",
-          "`contaId`": "conta B de U1",
-          "esperado: status": "`401`",
-          "esperado: corpo": "`code` = `PERSONIFICACAO_NO_APP`",
-          "esperado: efeitos": "0 linhas de auditoria"
+          "environment": "prod",
+          "header": "`APP`",
+          "access token (transport)": "impersonation of U1 (Bearer)",
+          "`accountId`": "account B of U1",
+          "expected: status": "`401`",
+          "expected: body": "`code` = `IMPERSONATION_IN_APP`",
+          "expected: effects": "0 audit rows"
         },
         {
           "ex": "e",
-          "ambiente": "prod",
-          "cabeçalho": "`app`",
-          "access token (transporte)": "personificação de U1 (Bearer)",
-          "`contaId`": "conta de U2 (não vinculada a U1)",
-          "esperado: status": "`401` (não `403`)",
-          "esperado: corpo": "`code` = `PERSONIFICACAO_NO_APP`",
-          "esperado: efeitos": "0 linhas de auditoria"
+          "environment": "prod",
+          "header": "`app`",
+          "access token (transport)": "impersonation of U1 (Bearer)",
+          "`accountId`": "account of U2 (not linked to U1)",
+          "expected: status": "`401` (not `403`)",
+          "expected: body": "`code` = `IMPERSONATION_IN_APP`",
+          "expected: effects": "0 audit rows"
         },
         {
           "ex": "f",
-          "ambiente": "prod",
-          "cabeçalho": "`app`",
-          "access token (transporte)": "personificação de U1 (cookie, com `Authorization: Basic dXNlcjpwYXNz`)",
-          "`contaId`": "conta B de U1",
-          "esperado: status": "`401`",
-          "esperado: corpo": "`code` = `PERSONIFICACAO_NO_APP`; sem token",
-          "esperado: efeitos": "0 linhas de auditoria; nenhum `Set-Cookie`"
+          "environment": "prod",
+          "header": "`app`",
+          "access token (transport)": "impersonation of U1 (cookie, with `Authorization: Basic dXNlcjpwYXNz`)",
+          "`accountId`": "account B of U1",
+          "expected: status": "`401`",
+          "expected: body": "`code` = `IMPERSONATION_IN_APP`; no token",
+          "expected: effects": "0 audit rows; no `Set-Cookie`"
         },
         {
           "ex": "g",
-          "ambiente": "prod",
-          "cabeçalho": "`app`",
-          "access token (transporte)": "personificação de U1 (Bearer)",
-          "`contaId`": "`abc`",
-          "esperado: status": "`400`",
-          "esperado: corpo": "sem `code` `PERSONIFICACAO_NO_APP`",
-          "esperado: efeitos": "0 linhas de auditoria"
+          "environment": "prod",
+          "header": "`app`",
+          "access token (transport)": "impersonation of U1 (Bearer)",
+          "`accountId`": "`abc`",
+          "expected: status": "`400`",
+          "expected: body": "no `code` `IMPERSONATION_IN_APP`",
+          "expected: effects": "0 audit rows"
         },
         {
           "ex": "h",
-          "ambiente": "prod",
-          "cabeçalho": "`app`",
-          "access token (transporte)": "— (sem token)",
-          "`contaId`": "conta B de U1",
-          "esperado: status": "`401`",
-          "esperado: corpo": "sem `code` `PERSONIFICACAO_NO_APP`",
-          "esperado: efeitos": "0 linhas de auditoria"
+          "environment": "prod",
+          "header": "`app`",
+          "access token (transport)": "— (no token)",
+          "`accountId`": "account B of U1",
+          "expected: status": "`401`",
+          "expected: body": "no `code` `IMPERSONATION_IN_APP`",
+          "expected: effects": "0 audit rows"
         },
         {
           "ex": "i",
-          "ambiente": "prod",
-          "cabeçalho": "—",
-          "access token (transporte)": "personificação de U1 (Bearer)",
-          "`contaId`": "conta B de U1",
-          "esperado: status": "`200`",
-          "esperado: corpo": "`impersonatedBy`; sem `accessToken`",
-          "esperado: efeitos": "1 linha de auditoria; cookie `usuario_access_token` (como hoje)"
+          "environment": "prod",
+          "header": "—",
+          "access token (transport)": "impersonation of U1 (Bearer)",
+          "`accountId`": "account B of U1",
+          "expected: status": "`200`",
+          "expected: body": "`impersonatedBy`; no `accessToken`",
+          "expected: effects": "1 audit row; cookie `user_access_token` (as today)"
         },
         {
           "ex": "j",
-          "ambiente": "dev",
-          "cabeçalho": "—",
-          "access token (transporte)": "personificação de U1 (Bearer)",
-          "`contaId`": "conta B de U1",
-          "esperado: status": "`200`",
-          "esperado: corpo": "`accessToken` e `impersonatedBy`; sem `refreshToken`",
-          "esperado: efeitos": "1 linha de auditoria (como hoje)"
+          "environment": "dev",
+          "header": "—",
+          "access token (transport)": "impersonation of U1 (Bearer)",
+          "`accountId`": "account B of U1",
+          "expected: status": "`200`",
+          "expected: body": "`accessToken` and `impersonatedBy`; no `refreshToken`",
+          "expected: effects": "1 audit row (as today)"
         },
         {
           "ex": "k",
-          "ambiente": "prod",
-          "cabeçalho": "`app, app` (repetido)",
-          "access token (transporte)": "personificação de U1 (Bearer)",
-          "`contaId`": "conta B de U1",
-          "esperado: status": "`200`",
-          "esperado: corpo": "`impersonatedBy`; sem token",
-          "esperado: efeitos": "1 linha de auditoria; cookie `usuario_access_token` (modo web, como hoje)"
+          "environment": "prod",
+          "header": "`app, app` (repeated)",
+          "access token (transport)": "impersonation of U1 (Bearer)",
+          "`accountId`": "account B of U1",
+          "expected: status": "`200`",
+          "expected: body": "`impersonatedBy`; no token",
+          "expected: effects": "1 audit row; cookie `user_access_token` (web mode, as today)"
         },
         {
           "ex": "l",
-          "ambiente": "prod",
-          "cabeçalho": "`app`",
-          "access token (transporte)": "sessão comum S1 de U1 (Bearer) + refresh de S1 no corpo",
-          "`contaId`": "conta B de U1",
-          "esperado: status": "`200`",
-          "esperado: corpo": "par no corpo, `activeContaId` = conta B",
-          "esperado: efeitos": "nenhum `Set-Cookie` (como hoje)"
+          "environment": "prod",
+          "header": "`app`",
+          "access token (transport)": "plain session S1 of U1 (Bearer) + refresh of S1 in the body",
+          "`accountId`": "account B of U1",
+          "expected: status": "`200`",
+          "expected: body": "pair in the body, `activeAccountId` = account B",
+          "expected: effects": "no `Set-Cookie` (as today)"
         },
         {
           "ex": "m",
-          "ambiente": "prod",
-          "cabeçalho": "`app`",
-          "access token (transporte)": "personificação de U1 (Bearer) + refresh de uma sessão S1 de U1 no corpo",
-          "`contaId`": "conta B de U1",
-          "esperado: status": "`401`",
-          "esperado: corpo": "`code` = `PERSONIFICACAO_NO_APP`; sem token",
-          "esperado: efeitos": "0 linhas de auditoria; o refresh de S1 não é consumido (um `POST /usuario/auth/refresh` com ele depois dá `200`)"
+          "environment": "prod",
+          "header": "`app`",
+          "access token (transport)": "impersonation of U1 (Bearer) + refresh of a session S1 of U1 in the body",
+          "`accountId`": "account B of U1",
+          "expected: status": "`401`",
+          "expected: body": "`code` = `IMPERSONATION_IN_APP`; no token",
+          "expected: effects": "0 audit rows; the refresh of S1 is not consumed (a `POST /user/auth/refresh` with it afterwards gives `200`)"
         },
         {
           "ex": "n",
-          "ambiente": "prod",
-          "cabeçalho": "`app`",
-          "access token (transporte)": "personificação de U1 (Bearer)",
-          "`contaId`": "(ausente)",
-          "esperado: status": "`400`",
-          "esperado: corpo": "sem `code` `PERSONIFICACAO_NO_APP`",
-          "esperado: efeitos": "0 linhas de auditoria"
+          "environment": "prod",
+          "header": "`app`",
+          "access token (transport)": "impersonation of U1 (Bearer)",
+          "`accountId`": "(absent)",
+          "expected: status": "`400`",
+          "expected: body": "no `code` `IMPERSONATION_IN_APP`",
+          "expected: effects": "0 audit rows"
         },
         {
           "ex": "o",
-          "ambiente": "prod",
-          "cabeçalho": "`app`",
-          "access token (transporte)": "personificação de U1 (Bearer)",
-          "`contaId`": "`\"\"`",
-          "esperado: status": "`400`",
-          "esperado: corpo": "sem `code` `PERSONIFICACAO_NO_APP`",
-          "esperado: efeitos": "0 linhas de auditoria"
+          "environment": "prod",
+          "header": "`app`",
+          "access token (transport)": "impersonation of U1 (Bearer)",
+          "`accountId`": "`\"\"`",
+          "expected: status": "`400`",
+          "expected: body": "no `code` `IMPERSONATION_IN_APP`",
+          "expected: effects": "0 audit rows"
         },
         {
           "ex": "p",
-          "ambiente": "prod",
-          "cabeçalho": "`app`",
-          "access token (transporte)": "sessão comum S1 de U1 (Bearer) + cookie de personificação de U1 + refresh de S1 no corpo",
-          "`contaId`": "conta B de U1",
-          "esperado: status": "`200`",
-          "esperado: corpo": "par no corpo; sem `impersonatedBy`",
-          "esperado: efeitos": "0 linhas de auditoria (vale o Bearer; o cookie é ignorado)"
+          "environment": "prod",
+          "header": "`app`",
+          "access token (transport)": "plain session S1 of U1 (Bearer) + impersonation cookie of U1 + refresh of S1 in the body",
+          "`accountId`": "account B of U1",
+          "expected: status": "`200`",
+          "expected: body": "pair in the body; no `impersonatedBy`",
+          "expected: effects": "0 audit rows (the Bearer wins; the cookie is ignored)"
         },
         {
           "ex": "q",
-          "ambiente": "prod",
-          "cabeçalho": "`app`",
-          "access token (transporte)": "personificação de U1 por AD (Bearer)",
-          "`contaId`": "conta B de U1",
-          "esperado: status": "`401`",
-          "esperado: corpo": "`code` = `PERSONIFICACAO_NO_APP`",
-          "esperado: efeitos": "1 log debug `usuario.auth.conta-ativa` com `usuarioId` = U1, `impersonatedBy` = AD, `contaId` = conta B, `decision` = `refused`, `reason` = `impersonation-app-mode`; nenhum token, `login` ou nome no log"
+          "environment": "prod",
+          "header": "`app`",
+          "access token (transport)": "impersonation of U1 by AD (Bearer)",
+          "`accountId`": "account B of U1",
+          "expected: status": "`401`",
+          "expected: body": "`code` = `IMPERSONATION_IN_APP`",
+          "expected: effects": "1 debug log `user.auth.active-account` with `userId` = U1, `impersonatedBy` = AD, `accountId` = account B, `decision` = `refused`, `reason` = `impersonation-app-mode`; no token, `login` or name in the log"
         }
       ]
     },
     "AC-2": {
       "columns": [
-        "onde, no documento OpenAPI",
-        "esperado"
+        "where, in the OpenAPI document",
+        "expected"
       ],
       "rows": [
         {
           "ex": "a",
-          "onde, no documento OpenAPI": "`POST /usuario/auth/conta-ativa` › `responses.401.description`",
-          "esperado": "contém `PERSONIFICACAO_NO_APP` e `modo app`"
+          "where, in the OpenAPI document": "`POST /user/auth/active-account` › `responses.401.description`",
+          "expected": "contains `IMPERSONATION_IN_APP` and `app mode`"
         },
         {
           "ex": "b",
-          "onde, no documento OpenAPI": "`POST /usuario/auth/conta-ativa` › `description`",
-          "esperado": "contém `PERSONIFICACAO_NO_APP`; não contém `só quando o token de acesso veio em`"
+          "where, in the OpenAPI document": "`POST /user/auth/active-account` › `description`",
+          "expected": "contains `IMPERSONATION_IN_APP`; does not contain `only when the access token came in`"
         },
         {
           "ex": "c",
-          "onde, no documento OpenAPI": "`POST /usuario/auth/conta-ativa` › `responses.200.description`",
-          "esperado": "não contém `modo app autenticado por Bearer`"
+          "where, in the OpenAPI document": "`POST /user/auth/active-account` › `responses.200.description`",
+          "expected": "does not contain `app mode authenticated by Bearer`"
         },
         {
           "ex": "d",
-          "onde, no documento OpenAPI": "`POST /usuario/auth/refresh` › `responses.401.description`",
-          "esperado": "não contém `PERSONIFICACAO_NO_APP`"
+          "where, in the OpenAPI document": "`POST /user/auth/refresh` › `responses.401.description`",
+          "expected": "does not contain `IMPERSONATION_IN_APP`"
         }
       ]
     },
     "AC-3": {
       "columns": [
-        "onde",
-        "esperado"
+        "where",
+        "expected"
       ],
       "rows": [
         {
           "ex": "a",
-          "onde": "`CODIGO_PERSONIFICACAO_NO_APP` de `@acme/contracts`",
-          "esperado": "`\"PERSONIFICACAO_NO_APP\"`"
+          "where": "`IMPERSONATION_IN_APP_CODE` of `@acme/contracts`",
+          "expected": "`\"IMPERSONATION_IN_APP\"`"
         },
         {
           "ex": "b",
-          "onde": "`server/src/**/*.ts` fora de `*.spec.ts`/`*.db-spec.ts`",
-          "esperado": "nenhum literal `PERSONIFICACAO_NO_APP`; o código do `401` vem do import"
+          "where": "`server/src/**/*.ts` outside `*.spec.ts`/`*.db-spec.ts`",
+          "expected": "no `IMPERSONATION_IN_APP` literal; the code of the `401` comes from the import"
         },
         {
           "ex": "c",
-          "onde": "`mobile/src/**` fora de `*.test.ts(x)`",
-          "esperado": "nenhum literal `PERSONIFICACAO_NO_APP`; o reconhecimento vem do import"
+          "where": "`mobile/src/**` outside `*.test.ts(x)`",
+          "expected": "no `IMPERSONATION_IN_APP` literal; the recognition comes from the import"
         }
       ]
     },
     "AC-4": {
       "columns": [
-        "verificação (JSON parseado)",
-        "esperado"
+        "check (parsed JSON)",
+        "expected"
       ],
       "rows": [
         {
           "ex": "a",
-          "verificação (JSON parseado)": "`mobile/package.json` › `dependencies[\"expo-secure-store\"]`",
-          "esperado": "versão exata `58.0.x` (formato `x.y.z`, sem `^`/`~`)"
+          "check (parsed JSON)": "`mobile/package.json` › `dependencies[\"expo-secure-store\"]`",
+          "expected": "exact version `58.0.x` (format `x.y.z`, no `^`/`~`)"
         },
         {
           "ex": "b",
-          "verificação (JSON parseado)": "`mobile/package.json` › `dependencies[\"expo-device\"]`",
-          "esperado": "versão exata `58.0.x`"
+          "check (parsed JSON)": "`mobile/package.json` › `dependencies[\"expo-device\"]`",
+          "expected": "exact version `58.0.x`"
         },
         {
           "ex": "c",
-          "verificação (JSON parseado)": "`mobile/package.json` › `dependencies[\"@acme/contracts\"]`",
-          "esperado": "`file:../packages/contracts` — a única versão fora do formato `x.y.z` em `dependencies` e `devDependencies`"
+          "check (parsed JSON)": "`mobile/package.json` › `dependencies[\"@acme/contracts\"]`",
+          "expected": "`file:../packages/contracts` — the only version outside the `x.y.z` format in `dependencies` and `devDependencies`"
         },
         {
           "ex": "d",
-          "verificação (JSON parseado)": "`mobile/package-lock.json` › `packages[\"\"]`",
-          "esperado": "mesmas `dependencies` e `devDependencies` do `package.json`"
+          "check (parsed JSON)": "`mobile/package-lock.json` › `packages[\"\"]`",
+          "expected": "same `dependencies` and `devDependencies` as `package.json`"
         },
         {
           "ex": "e",
-          "verificação (JSON parseado)": "cada script de `mobile/package.json` › `scripts` que não começa com `pre`/`post`",
-          "esperado": "tem `pre<nome>` contendo `node ../packages/contracts/scripts/ensure-built.cjs`"
+          "check (parsed JSON)": "each script of `mobile/package.json` › `scripts` that does not start with `pre`/`post`",
+          "expected": "has `pre<name>` containing `node ../packages/contracts/scripts/ensure-built.cjs`"
         },
         {
           "ex": "f",
-          "verificação (JSON parseado)": "`mobile/app.json` › `expo.plugins`",
-          "esperado": "contém `[\"expo-secure-store\", { \"configureAndroidBackup\": true }]`"
+          "check (parsed JSON)": "`mobile/app.json` › `expo.plugins`",
+          "expected": "contains `[\"expo-secure-store\", { \"configureAndroidBackup\": true }]`"
         },
         {
           "ex": "g",
-          "verificação (JSON parseado)": "`mobile/app.json` › `expo.android.permissions`",
-          "esperado": "`[]`"
+          "check (parsed JSON)": "`mobile/app.json` › `expo.android.permissions`",
+          "expected": "`[]`"
         },
         {
           "ex": "h",
-          "verificação (JSON parseado)": "`mobile/package.json` › `dependencies` e `devDependencies`",
-          "esperado": "sem `@react-native-async-storage/async-storage`"
+          "check (parsed JSON)": "`mobile/package.json` › `dependencies` and `devDependencies`",
+          "expected": "no `@react-native-async-storage/async-storage`"
         }
       ]
     },
@@ -288,408 +288,408 @@
       "columns": [
         "`EXPO_PUBLIC_API_URL`",
         "`__DEV__`",
-        "esperado"
+        "expected"
       ],
       "rows": [
         {
           "ex": "a",
-          "`EXPO_PUBLIC_API_URL`": "`https://api.exemplo.test/api`",
+          "`EXPO_PUBLIC_API_URL`": "`https://api.example.test/api`",
           "`__DEV__`": "`false`",
-          "esperado": "`https://api.exemplo.test/api`"
+          "expected": "`https://api.example.test/api`"
         },
         {
           "ex": "b",
-          "`EXPO_PUBLIC_API_URL`": "`https://api.exemplo.test/api/`",
+          "`EXPO_PUBLIC_API_URL`": "`https://api.example.test/api/`",
           "`__DEV__`": "`false`",
-          "esperado": "`https://api.exemplo.test/api`"
+          "expected": "`https://api.example.test/api`"
         },
         {
           "ex": "c",
-          "`EXPO_PUBLIC_API_URL`": "`https://api.exemplo.test`",
+          "`EXPO_PUBLIC_API_URL`": "`https://api.example.test`",
           "`__DEV__`": "`false`",
-          "esperado": "`https://api.exemplo.test`"
+          "expected": "`https://api.example.test`"
         },
         {
           "ex": "d",
           "`EXPO_PUBLIC_API_URL`": "`http://10.0.2.2:3000`",
           "`__DEV__`": "`true`",
-          "esperado": "`http://10.0.2.2:3000`"
+          "expected": "`http://10.0.2.2:3000`"
         },
         {
           "ex": "e",
-          "`EXPO_PUBLIC_API_URL`": "`http://api.exemplo.test`",
+          "`EXPO_PUBLIC_API_URL`": "`http://api.example.test`",
           "`__DEV__`": "`false`",
-          "esperado": "`config`"
+          "expected": "`config`"
         },
         {
           "ex": "f",
-          "`EXPO_PUBLIC_API_URL`": "(ausente)",
+          "`EXPO_PUBLIC_API_URL`": "(absent)",
           "`__DEV__`": "`true`",
-          "esperado": "`config`"
+          "expected": "`config`"
         },
         {
           "ex": "g",
           "`EXPO_PUBLIC_API_URL`": "`\"\"`",
           "`__DEV__`": "`true`",
-          "esperado": "`config`"
+          "expected": "`config`"
         },
         {
           "ex": "h",
-          "`EXPO_PUBLIC_API_URL`": "`api.exemplo.test`",
+          "`EXPO_PUBLIC_API_URL`": "`api.example.test`",
           "`__DEV__`": "`true`",
-          "esperado": "`config`"
+          "expected": "`config`"
         },
         {
           "ex": "i",
-          "`EXPO_PUBLIC_API_URL`": "`ftp://api.exemplo.test`",
+          "`EXPO_PUBLIC_API_URL`": "`ftp://api.example.test`",
           "`__DEV__`": "`true`",
-          "esperado": "`config`"
+          "expected": "`config`"
         },
         {
           "ex": "j",
-          "`EXPO_PUBLIC_API_URL`": "`https://api.exemplo.test/api?x=1`",
+          "`EXPO_PUBLIC_API_URL`": "`https://api.example.test/api?x=1`",
           "`__DEV__`": "`false`",
-          "esperado": "`config`"
+          "expected": "`config`"
         },
         {
           "ex": "k",
-          "`EXPO_PUBLIC_API_URL`": "`https://api.exemplo.test/api#x`",
+          "`EXPO_PUBLIC_API_URL`": "`https://api.example.test/api#x`",
           "`__DEV__`": "`false`",
-          "esperado": "`config`"
+          "expected": "`config`"
         },
         {
           "ex": "l",
-          "`EXPO_PUBLIC_API_URL`": "`https://u:p@api.exemplo.test`",
+          "`EXPO_PUBLIC_API_URL`": "`https://u:p@api.example.test`",
           "`__DEV__`": "`false`",
-          "esperado": "`config`"
+          "expected": "`config`"
         },
         {
           "ex": "m",
-          "`EXPO_PUBLIC_API_URL`": "`HTTPS://API.EXEMPLO.TEST/api`",
+          "`EXPO_PUBLIC_API_URL`": "`HTTPS://API.EXAMPLE.TEST/api`",
           "`__DEV__`": "`false`",
-          "esperado": "`https://api.exemplo.test/api`"
+          "expected": "`https://api.example.test/api`"
         },
         {
           "ex": "n",
-          "`EXPO_PUBLIC_API_URL`": "`https://api.exemplo.test/api//`",
+          "`EXPO_PUBLIC_API_URL`": "`https://api.example.test/api//`",
           "`__DEV__`": "`false`",
-          "esperado": "`https://api.exemplo.test/api`"
+          "expected": "`https://api.example.test/api`"
         },
         {
           "ex": "o",
-          "`EXPO_PUBLIC_API_URL`": "`https://api.exemplo.test:8443/api`",
+          "`EXPO_PUBLIC_API_URL`": "`https://api.example.test:8443/api`",
           "`__DEV__`": "`false`",
-          "esperado": "`https://api.exemplo.test:8443/api`"
+          "expected": "`https://api.example.test:8443/api`"
         },
         {
           "ex": "p",
           "`EXPO_PUBLIC_API_URL`": "`https://`",
           "`__DEV__`": "`false`",
-          "esperado": "`config`"
+          "expected": "`config`"
         }
       ]
     },
     "AC-6": {
       "columns": [
-        "chamada",
-        "sessão",
-        "esperado: pedido",
-        "esperado: resultado"
+        "call",
+        "session",
+        "expected: request",
+        "expected: result"
       ],
       "rows": [
         {
           "ex": "a",
-          "chamada": "`listarSessoes()`",
-          "sessão": "authenticated (A1)",
-          "esperado: pedido": "`GET https://api.exemplo.test/api/usuario/auth/sessoes`; `x-acme-cliente: app`; `Authorization: Bearer A1`; sem corpo",
-          "esperado: resultado": "resolve com o JSON da resposta"
+          "call": "`listSessions()`",
+          "session": "authenticated (A1)",
+          "expected: request": "`GET https://api.example.test/api/user/auth/sessions`; `x-acme-cliente: app`; `Authorization: Bearer A1`; no body",
+          "expected: result": "resolves with the response JSON"
         },
         {
           "ex": "b",
-          "chamada": "`login({ login: \"u1\", password: \"senha-1\" })`, aparelho `Android 15 · Moto G`",
-          "sessão": "anonymous",
-          "esperado: pedido": "`POST https://api.exemplo.test/api/usuario/auth/login`; `x-acme-cliente: app`; `Content-Type: application/json`; sem `Authorization`; corpo `{\"login\":\"u1\",\"password\":\"senha-1\",\"aparelho\":\"Android 15 · Moto G\"}`",
-          "esperado: resultado": "—"
+          "call": "`login({ login: \"u1\", password: \"password-1\" })`, device `Android 15 · Moto G`",
+          "session": "anonymous",
+          "expected: request": "`POST https://api.example.test/api/user/auth/login`; `x-acme-cliente: app`; `Content-Type: application/json`; no `Authorization`; body `{\"login\":\"u1\",\"password\":\"password-1\",\"device\":\"Android 15 · Moto G\"}`",
+          "expected: result": "—"
         },
         {
           "ex": "c",
-          "chamada": "renovação",
-          "sessão": "authenticated (R1)",
-          "esperado: pedido": "`POST https://api.exemplo.test/api/usuario/auth/refresh`; `x-acme-cliente: app`; sem `Authorization`; corpo exatamente `{\"refreshToken\":\"R1\"}`",
-          "esperado: resultado": "—"
+          "call": "refresh",
+          "session": "authenticated (R1)",
+          "expected: request": "`POST https://api.example.test/api/user/auth/refresh`; `x-acme-cliente: app`; no `Authorization`; body exactly `{\"refreshToken\":\"R1\"}`",
+          "expected: result": "—"
         },
         {
           "ex": "d",
-          "chamada": "`logout()`",
-          "sessão": "authenticated (R1)",
-          "esperado: pedido": "`POST https://api.exemplo.test/api/usuario/auth/logout`; `x-acme-cliente: app`; sem `Authorization`; corpo exatamente `{\"refreshToken\":\"R1\"}`",
-          "esperado: resultado": "—"
+          "call": "`logout()`",
+          "session": "authenticated (R1)",
+          "expected: request": "`POST https://api.example.test/api/user/auth/logout`; `x-acme-cliente: app`; no `Authorization`; body exactly `{\"refreshToken\":\"R1\"}`",
+          "expected: result": "—"
         },
         {
           "ex": "e",
-          "chamada": "`trocarConta(B)`",
-          "sessão": "authenticated (A1, R1) na conta A",
-          "esperado: pedido": "`POST https://api.exemplo.test/api/usuario/auth/conta-ativa`; `x-acme-cliente: app`; `Authorization: Bearer A1`; corpo exatamente `{\"contaId\":\"B\",\"refreshToken\":\"R1\"}`",
-          "esperado: resultado": "—"
+          "call": "`switchAccount(B)`",
+          "session": "authenticated (A1, R1) in account A",
+          "expected: request": "`POST https://api.example.test/api/user/auth/active-account`; `x-acme-cliente: app`; `Authorization: Bearer A1`; body exactly `{\"accountId\":\"B\",\"refreshToken\":\"R1\"}`",
+          "expected: result": "—"
         },
         {
           "ex": "f",
-          "chamada": "`encerrarSessao(\"s 1/../x\")`",
-          "sessão": "authenticated",
-          "esperado: pedido": "`DELETE https://api.exemplo.test/api/usuario/auth/sessoes/s%201%2F..%2Fx`",
-          "esperado: resultado": "—"
+          "call": "`endSession(\"s 1/../x\")`",
+          "session": "authenticated",
+          "expected: request": "`DELETE https://api.example.test/api/user/auth/sessions/s%201%2F..%2Fx`",
+          "expected: result": "—"
         },
         {
           "ex": "g",
-          "chamada": "`encerrarSessao(\"s2\")`, resposta `204` sem corpo",
-          "sessão": "authenticated",
-          "esperado: pedido": "—",
-          "esperado: resultado": "resolve `undefined`"
+          "call": "`endSession(\"s2\")`, response `204` with no body",
+          "session": "authenticated",
+          "expected: request": "—",
+          "expected: result": "resolves `undefined`"
         },
         {
           "ex": "h",
-          "chamada": "`requisitar(\"GET\", \"/teste\")`, resposta `200` `{\"ok\":true}`",
-          "sessão": "authenticated",
-          "esperado: pedido": "`GET https://api.exemplo.test/api/teste`; `Authorization: Bearer A1`",
-          "esperado: resultado": "resolve `{ ok: true }`"
+          "call": "`request(\"GET\", \"/test\")`, response `200` `{\"ok\":true}`",
+          "session": "authenticated",
+          "expected: request": "`GET https://api.example.test/api/test`; `Authorization: Bearer A1`",
+          "expected: result": "resolves `{ ok: true }`"
         },
         {
           "ex": "i",
-          "chamada": "`requisitar(\"POST\", \"/teste\", { corpo: { x: 1 } })`",
-          "sessão": "authenticated (A1)",
-          "esperado: pedido": "`POST https://api.exemplo.test/api/teste`; `Content-Type: application/json`; corpo `{\"x\":1}`; `Authorization: Bearer A1`",
-          "esperado: resultado": "—"
+          "call": "`request(\"POST\", \"/test\", { body: { x: 1 } })`",
+          "session": "authenticated (A1)",
+          "expected: request": "`POST https://api.example.test/api/test`; `Content-Type: application/json`; body `{\"x\":1}`; `Authorization: Bearer A1`",
+          "expected: result": "—"
         },
         {
           "ex": "j",
-          "chamada": "`requisitar(\"GET\", \"/teste?pagina=2\")`",
-          "sessão": "authenticated",
-          "esperado: pedido": "`GET https://api.exemplo.test/api/teste?pagina=2`",
-          "esperado: resultado": "—"
+          "call": "`request(\"GET\", \"/test?page=2\")`",
+          "session": "authenticated",
+          "expected: request": "`GET https://api.example.test/api/test?page=2`",
+          "expected: result": "—"
         },
         {
           "ex": "k",
-          "chamada": "`requisitar(\"GET\", \"https://outro.test/x\")`",
-          "sessão": "authenticated",
-          "esperado: pedido": "nenhum pedido",
-          "esperado: resultado": "rejeita `config`"
+          "call": "`request(\"GET\", \"https://other.test/x\")`",
+          "session": "authenticated",
+          "expected: request": "no request",
+          "expected: result": "rejects `config`"
         },
         {
           "ex": "l",
-          "chamada": "`requisitar(\"GET\", \"//outro.test/x\")`",
-          "sessão": "authenticated",
-          "esperado: pedido": "nenhum pedido",
-          "esperado: resultado": "rejeita `config`"
+          "call": "`request(\"GET\", \"//other.test/x\")`",
+          "session": "authenticated",
+          "expected: request": "no request",
+          "expected: result": "rejects `config`"
         },
         {
           "ex": "m",
-          "chamada": "`requisitar(\"GET\", \"teste\")`",
-          "sessão": "authenticated",
-          "esperado: pedido": "nenhum pedido",
-          "esperado: resultado": "rejeita `config`"
+          "call": "`request(\"GET\", \"test\")`",
+          "session": "authenticated",
+          "expected: request": "no request",
+          "expected: result": "rejects `config`"
         },
         {
           "ex": "n",
-          "chamada": "`requisitar(\"GET\", \"/a/../b\")`",
-          "sessão": "authenticated",
-          "esperado: pedido": "nenhum pedido",
-          "esperado: resultado": "rejeita `config`"
+          "call": "`request(\"GET\", \"/a/../b\")`",
+          "session": "authenticated",
+          "expected: request": "no request",
+          "expected: result": "rejects `config`"
         },
         {
           "ex": "o",
-          "chamada": "`requisitar(\"POST\", \"/teste\")`, resposta `201` sem corpo",
-          "sessão": "authenticated",
-          "esperado: pedido": "—",
-          "esperado: resultado": "resolve `undefined`"
+          "call": "`request(\"POST\", \"/test\")`, response `201` with no body",
+          "session": "authenticated",
+          "expected: request": "—",
+          "expected: result": "resolves `undefined`"
         },
         {
           "ex": "p",
-          "chamada": "`requisitar(\"GET\", \"/teste\")`, resposta `200` sem corpo",
-          "sessão": "authenticated",
-          "esperado: pedido": "—",
-          "esperado: resultado": "resolve `undefined`"
+          "call": "`request(\"GET\", \"/test\")`, response `200` with no body",
+          "session": "authenticated",
+          "expected: request": "—",
+          "expected: result": "resolves `undefined`"
         }
       ]
     },
     "AC-7": {
       "columns": [
-        "o que acontece",
-        "esperado: tipo",
-        "esperado: campos"
+        "what happens",
+        "expected: kind",
+        "expected: fields"
       ],
       "rows": [
         {
           "ex": "a",
-          "o que acontece": "o `fetch` rejeita (sem rede)",
-          "esperado: tipo": "`rede`",
-          "esperado: campos": "`metodo` = `GET`; sem `status`"
+          "what happens": "the `fetch` rejects (no network)",
+          "expected: kind": "`network`",
+          "expected: fields": "`method` = `GET`; no `status`"
         },
         {
           "ex": "b",
-          "o que acontece": "nenhuma resposta em 15 s",
-          "esperado: tipo": "`rede`",
-          "esperado: campos": "o pedido é abortado aos 15 s"
+          "what happens": "no response within 15 s",
+          "expected: kind": "`network`",
+          "expected: fields": "the request is aborted at 15 s"
         },
         {
           "ex": "c",
-          "o que acontece": "resposta `200` JSON aos 14,9 s",
-          "esperado: tipo": "resolve",
-          "esperado: campos": "—"
+          "what happens": "response `200` JSON at 14.9 s",
+          "expected: kind": "resolves",
+          "expected: fields": "—"
         },
         {
           "ex": "d",
-          "o que acontece": "o `AbortSignal` do chamador aborta antes da resposta",
-          "esperado: tipo": "`abortada`",
-          "esperado: campos": "—"
+          "what happens": "the caller's `AbortSignal` aborts before the response",
+          "expected: kind": "`aborted`",
+          "expected: fields": "—"
         },
         {
           "ex": "e",
-          "o que acontece": "`403` `{\"statusCode\":403,\"code\":\"EMAIL_NAO_CONFIRMADO\",\"message\":\"Confirme seu e-mail para entrar.\"}`",
-          "esperado: tipo": "`http`",
-          "esperado: campos": "`status` = `403`; `codigo` = `EMAIL_NAO_CONFIRMADO`; a `message` do servidor não aparece"
+          "what happens": "`403` `{\"statusCode\":403,\"code\":\"EMAIL_NOT_CONFIRMED\",\"message\":\"Confirm your e-mail to sign in.\"}`",
+          "expected: kind": "`http`",
+          "expected: fields": "`status` = `403`; `errorCode` = `EMAIL_NOT_CONFIRMED`; the server `message` does not appear"
         },
         {
           "ex": "f",
-          "o que acontece": "`500` JSON sem `code`",
-          "esperado: tipo": "`http`",
-          "esperado: campos": "`status` = `500`; sem `codigo`"
+          "what happens": "`500` JSON with no `code`",
+          "expected: kind": "`http`",
+          "expected: fields": "`status` = `500`; no `errorCode`"
         },
         {
           "ex": "g",
-          "o que acontece": "`400` JSON com `code` = número `5`",
-          "esperado: tipo": "`http`",
-          "esperado: campos": "`status` = `400`; sem `codigo`"
+          "what happens": "`400` JSON with `code` = number `5`",
+          "expected: kind": "`http`",
+          "expected: fields": "`status` = `400`; no `errorCode`"
         },
         {
           "ex": "h",
-          "o que acontece": "`200` com corpo `<html>portal</html>`",
-          "esperado: tipo": "`http`",
-          "esperado: campos": "`status` = `200`"
+          "what happens": "`200` with body `<html>portal</html>`",
+          "expected: kind": "`http`",
+          "expected: fields": "`status` = `200`"
         },
         {
           "ex": "i",
-          "o que acontece": "`502` com corpo HTML",
-          "esperado: tipo": "`http`",
-          "esperado: campos": "`status` = `502`"
+          "what happens": "`502` with an HTML body",
+          "expected: kind": "`http`",
+          "expected: fields": "`status` = `502`"
         },
         {
           "ex": "j",
-          "o que acontece": "`302`",
-          "esperado: tipo": "`http`",
-          "esperado: campos": "`status` = `302`"
+          "what happens": "`302`",
+          "expected: kind": "`http`",
+          "expected: fields": "`status` = `302`"
         },
         {
           "ex": "k",
-          "o que acontece": "`200` JSON com `redirected: true`",
-          "esperado: tipo": "`http`",
-          "esperado: campos": "`status` = `200`"
+          "what happens": "`200` JSON with `redirected: true`",
+          "expected: kind": "`http`",
+          "expected: fields": "`status` = `200`"
         },
         {
           "ex": "l",
-          "o que acontece": "`429` com `Retry-After: 60`",
-          "esperado: tipo": "`http`",
-          "esperado: campos": "`status` = `429`; 1 pedido só"
+          "what happens": "`429` with `Retry-After: 60`",
+          "expected: kind": "`http`",
+          "expected: fields": "`status` = `429`; only 1 request"
         },
         {
           "ex": "m",
-          "o que acontece": "o `AbortSignal` do chamador já estava abortado",
-          "esperado: tipo": "`abortada`",
-          "esperado: campos": "nenhum `fetch`"
+          "what happens": "the caller's `AbortSignal` was already aborted",
+          "expected: kind": "`aborted`",
+          "expected: fields": "no `fetch`"
         },
         {
           "ex": "n",
-          "o que acontece": "cabeçalhos `200` aos 1 s; o corpo nunca termina",
-          "esperado: tipo": "`rede`",
-          "esperado: campos": "o pedido é abortado aos 15 s"
+          "what happens": "headers `200` at 1 s; the body never ends",
+          "expected: kind": "`network`",
+          "expected: fields": "the request is aborted at 15 s"
         },
         {
           "ex": "o",
-          "o que acontece": "o `AbortSignal` do chamador aborta aos 15 s, no mesmo instante em que o teto vence",
-          "esperado: tipo": "`abortada`",
-          "esperado: campos": "—"
+          "what happens": "the caller's `AbortSignal` aborts at 15 s, at the same instant the cap expires",
+          "expected: kind": "`aborted`",
+          "expected: fields": "—"
         }
       ]
     },
     "AC-8": {
       "columns": [
-        "situação",
-        "esperado"
+        "situation",
+        "expected"
       ],
       "rows": [
         {
           "ex": "a",
-          "situação": "gravar R1",
-          "esperado": "`setItemAsync(CHAVE_REFRESH_TOKEN, \"R1\", { keychainAccessible: WHEN_UNLOCKED_THIS_DEVICE_ONLY })`; sem `requireAuthentication`"
+          "situation": "save R1",
+          "expected": "`setItemAsync(REFRESH_TOKEN_KEY, \"R1\", { keychainAccessible: WHEN_UNLOCKED_THIS_DEVICE_ONLY })`; no `requireAuthentication`"
         },
         {
           "ex": "b",
-          "situação": "ler, com R1 gravado",
-          "esperado": "`\"R1\"`"
+          "situation": "read, with R1 saved",
+          "expected": "`\"R1\"`"
         },
         {
           "ex": "c",
-          "situação": "ler, chave vazia",
-          "esperado": "`null`"
+          "situation": "read, empty key",
+          "expected": "`null`"
         },
         {
           "ex": "d",
-          "situação": "ler, `getItemAsync` rejeita",
-          "esperado": "`null`; `deleteItemAsync(CHAVE_REFRESH_TOKEN)` chamado"
+          "situation": "read, `getItemAsync` rejects",
+          "expected": "`null`; `deleteItemAsync(REFRESH_TOKEN_KEY)` called"
         },
         {
           "ex": "e",
-          "situação": "ler, valor `lixo-sem-pontos`",
-          "esperado": "`null`; chave apagada"
+          "situation": "read, value `junk-without-dots`",
+          "expected": "`null`; key deleted"
         },
         {
           "ex": "f",
-          "situação": "ler, valor `\"\"`",
-          "esperado": "`null`; chave apagada"
+          "situation": "read, value `\"\"`",
+          "expected": "`null`; key deleted"
         },
         {
           "ex": "g",
-          "situação": "apagar",
-          "esperado": "`deleteItemAsync(CHAVE_REFRESH_TOKEN)`"
+          "situation": "clear",
+          "expected": "`deleteItemAsync(REFRESH_TOKEN_KEY)`"
         },
         {
           "ex": "h",
-          "situação": "gravar R1, `setItemAsync` rejeita",
-          "esperado": "rejeita `armazenamento`"
+          "situation": "save R1, `setItemAsync` rejects",
+          "expected": "rejects `storage`"
         },
         {
           "ex": "i",
-          "situação": "gravar `lixo-sem-pontos`",
-          "esperado": "rejeita `armazenamento`; `setItemAsync` não chamado"
+          "situation": "save `junk-without-dots`",
+          "expected": "rejects `storage`; `setItemAsync` not called"
         },
         {
           "ex": "j",
-          "situação": "apagar, `deleteItemAsync` rejeita",
-          "esperado": "resolve; `setItemAsync(CHAVE_REFRESH_TOKEN, MARCA_SEM_SESSAO, { keychainAccessible: WHEN_UNLOCKED_THIS_DEVICE_ONLY })`; o `ler()` seguinte devolve `null`"
+          "situation": "clear, `deleteItemAsync` rejects",
+          "expected": "resolves; `setItemAsync(REFRESH_TOKEN_KEY, NO_SESSION_MARK, { keychainAccessible: WHEN_UNLOCKED_THIS_DEVICE_ONLY })`; the next `read()` returns `null`"
         },
         {
           "ex": "k",
-          "situação": "apagar com R1 na loja, `deleteItemAsync` e `setItemAsync` rejeitam (e seguem rejeitando)",
-          "esperado": "resolve; o `ler()` seguinte chama `deleteItemAsync` antes de `getItemAsync` e devolve `null`, com R1 ainda na loja"
+          "situation": "clear with R1 in the store, `deleteItemAsync` and `setItemAsync` reject (and keep rejecting)",
+          "expected": "resolves; the next `read()` calls `deleteItemAsync` before `getItemAsync` and returns `null`, with R1 still in the store"
         },
         {
           "ex": "l",
-          "situação": "como em k; depois `deleteItemAsync` volta a funcionar; `ler()`",
-          "esperado": "`deleteItemAsync` chamado antes de `getItemAsync`; `null`; loja vazia; o `ler()` seguinte não chama `deleteItemAsync`"
+          "situation": "as in k; then `deleteItemAsync` works again; `read()`",
+          "expected": "`deleteItemAsync` called before `getItemAsync`; `null`; empty store; the next `read()` does not call `deleteItemAsync`"
         },
         {
           "ex": "m",
-          "situação": "como em k; depois `deleteItemAsync` segue rejeitando e `setItemAsync` volta a funcionar; `ler()`",
-          "esperado": "`setItemAsync(CHAVE_REFRESH_TOKEN, MARCA_SEM_SESSAO, …)` antes de `getItemAsync`; `null`"
+          "situation": "as in k; then `deleteItemAsync` keeps rejecting and `setItemAsync` works again; `read()`",
+          "expected": "`setItemAsync(REFRESH_TOKEN_KEY, NO_SESSION_MARK, …)` before `getItemAsync`; `null`"
         },
         {
           "ex": "n",
-          "situação": "como em k; depois `setItemAsync` volta a funcionar; `gravar(\"R2\")`, depois `ler()`",
-          "esperado": "`gravar` resolve; `ler()` devolve `\"R2\"`"
+          "situation": "as in k; then `setItemAsync` works again; `save(\"R2\")`, then `read()`",
+          "expected": "`save` resolves; `read()` returns `\"R2\"`"
         },
         {
           "ex": "o",
-          "situação": "ler, valor `MARCA_SEM_SESSAO`",
-          "esperado": "`null`; `deleteItemAsync` não chamado"
+          "situation": "read, value `NO_SESSION_MARK`",
+          "expected": "`null`; `deleteItemAsync` not called"
         }
       ]
     },
@@ -698,7 +698,7 @@
         "`osName`",
         "`osVersion`",
         "`modelName`",
-        "esperado"
+        "expected"
       ],
       "rows": [
         {
@@ -706,1396 +706,1396 @@
           "`osName`": "`Android`",
           "`osVersion`": "`15`",
           "`modelName`": "`Moto G`",
-          "esperado": "`Android 15 · Moto G`"
+          "expected": "`Android 15 · Moto G`"
         },
         {
           "ex": "b",
           "`osName`": "`Android`",
           "`osVersion`": "`15`",
           "`modelName`": "`null`",
-          "esperado": "`Android 15`"
+          "expected": "`Android 15`"
         },
         {
           "ex": "c",
           "`osName`": "`null`",
           "`osVersion`": "`null`",
           "`modelName`": "`Pixel 8`",
-          "esperado": "`Pixel 8`"
+          "expected": "`Pixel 8`"
         },
         {
           "ex": "d",
           "`osName`": "`null`",
           "`osVersion`": "`null`",
           "`modelName`": "`null`",
-          "esperado": "`undefined`"
+          "expected": "`undefined`"
         },
         {
           "ex": "e",
           "`osName`": "`\"  \"`",
           "`osVersion`": "`\"  \"`",
           "`modelName`": "`\"   \"`",
-          "esperado": "`undefined`"
+          "expected": "`undefined`"
         },
         {
           "ex": "f",
           "`osName`": "`Android`",
           "`osVersion`": "`15`",
-          "`modelName`": "`Moto` + quebra de linha + `G`",
-          "esperado": "`Android 15 · MotoG`"
+          "`modelName`": "`Moto` + line break + `G`",
+          "expected": "`Android 15 · MotoG`"
         },
         {
           "ex": "g",
           "`osName`": "`Android`",
           "`osVersion`": "`15`",
           "`modelName`": "`Pixel` + U+202E + `8`",
-          "esperado": "`Android 15 · Pixel8`"
+          "expected": "`Android 15 · Pixel8`"
         },
         {
           "ex": "h",
           "`osName`": "`Android`",
           "`osVersion`": "`15`",
           "`modelName`": "70 × `a`",
-          "esperado": "`Android 15 · ` + 47 × `a` (60 pontos de código)"
+          "expected": "`Android 15 · ` + 47 × `a` (60 code points)"
         },
         {
           "ex": "i",
           "`osName`": "`Android`",
           "`osVersion`": "`15`",
           "`modelName`": "60 × `📱`",
-          "esperado": "`Android 15 · ` + 47 × `📱` (60 pontos de código, nenhum emoji partido)"
+          "expected": "`Android 15 · ` + 47 × `📱` (60 code points, no emoji split)"
         },
         {
           "ex": "j",
           "`osName`": "`Android`",
           "`osVersion`": "`15`",
           "`modelName`": "U+0000",
-          "esperado": "`Android 15`"
+          "expected": "`Android 15`"
         },
         {
           "ex": "k",
           "`osName`": "`Android`",
           "`osVersion`": "`null`",
           "`modelName`": "`Moto G`",
-          "esperado": "`Android · Moto G`"
+          "expected": "`Android · Moto G`"
         },
         {
           "ex": "l",
           "`osName`": "`null`",
           "`osVersion`": "`15`",
           "`modelName`": "`null`",
-          "esperado": "`15`"
+          "expected": "`15`"
         },
         {
           "ex": "m",
           "`osName`": "`Android`",
           "`osVersion`": "`15`",
-          "`modelName`": "46 × `a` + espaço + `bbb`",
-          "esperado": "`Android 15 · ` + 46 × `a` (59 pontos de código; o espaço do corte sai)"
+          "`modelName`": "46 × `a` + space + `bbb`",
+          "expected": "`Android 15 · ` + 46 × `a` (59 code points; the space at the cut goes)"
         }
       ]
     },
     "AC-10": {
       "columns": [
-        "loja",
-        "resposta do `POST /usuario/auth/refresh`",
-        "esperado: estado e eventos",
-        "esperado: loja",
-        "esperado: rede"
+        "store",
+        "response of `POST /user/auth/refresh`",
+        "expected: state and events",
+        "expected: store",
+        "expected: network"
       ],
       "rows": [
         {
           "ex": "a",
-          "loja": "vazia",
-          "resposta do `POST /usuario/auth/refresh`": "—",
-          "esperado: estado e eventos": "`loading` → `anonymous`; limpezas 0×; nenhum evento",
-          "esperado: loja": "vazia",
-          "esperado: rede": "nenhum pedido"
+          "store": "empty",
+          "response of `POST /user/auth/refresh`": "—",
+          "expected: state and events": "`loading` → `anonymous`; cleanups 0×; no event",
+          "expected: store": "empty",
+          "expected: network": "no request"
         },
         {
           "ex": "b",
-          "loja": "R1",
-          "resposta do `POST /usuario/auth/refresh`": "`200`, corpo de sessão da conta A com R2/A2",
-          "esperado: estado e eventos": "`loading` → `authenticated`; `dados.activeContaId` = A",
-          "esperado: loja": "R2",
-          "esperado: rede": "1 pedido, corpo `{\"refreshToken\":\"R1\"}`"
+          "store": "R1",
+          "response of `POST /user/auth/refresh`": "`200`, session body of account A with R2/A2",
+          "expected: state and events": "`loading` → `authenticated`; `data.activeAccountId` = A",
+          "expected: store": "R2",
+          "expected: network": "1 request, body `{\"refreshToken\":\"R1\"}`"
         },
         {
           "ex": "c",
-          "loja": "R1",
-          "resposta do `POST /usuario/auth/refresh`": "`401`",
-          "esperado: estado e eventos": "`anonymous`; limpezas 1×; `sessaoExpirou` 1×; `sessaoEncerrada` 1×",
-          "esperado: loja": "vazia",
-          "esperado: rede": "1 pedido"
+          "store": "R1",
+          "response of `POST /user/auth/refresh`": "`401`",
+          "expected: state and events": "`anonymous`; cleanups 1×; `sessionExpired` 1×; `sessionEnded` 1×",
+          "expected: store": "empty",
+          "expected: network": "1 request"
         },
         {
           "ex": "d",
-          "loja": "R1",
-          "resposta do `POST /usuario/auth/refresh`": "`403`",
-          "esperado: estado e eventos": "`anonymous`; limpezas 1×; `sessaoExpirou` 1×; `sessaoEncerrada` 1×",
-          "esperado: loja": "vazia",
-          "esperado: rede": "1 pedido"
+          "store": "R1",
+          "response of `POST /user/auth/refresh`": "`403`",
+          "expected: state and events": "`anonymous`; cleanups 1×; `sessionExpired` 1×; `sessionEnded` 1×",
+          "expected: store": "empty",
+          "expected: network": "1 request"
         },
         {
           "ex": "e",
-          "loja": "R1",
-          "resposta do `POST /usuario/auth/refresh`": "`400`",
-          "esperado: estado e eventos": "`anonymous`; `sessaoExpirou` 1×; `sessaoEncerrada` 1×",
-          "esperado: loja": "vazia",
-          "esperado: rede": "1 pedido"
+          "store": "R1",
+          "response of `POST /user/auth/refresh`": "`400`",
+          "expected: state and events": "`anonymous`; `sessionExpired` 1×; `sessionEnded` 1×",
+          "expected: store": "empty",
+          "expected: network": "1 request"
         },
         {
           "ex": "f",
-          "loja": "R1",
-          "resposta do `POST /usuario/auth/refresh`": "`404`",
-          "esperado: estado e eventos": "`anonymous`; `sessaoExpirou` 1×; `sessaoEncerrada` 1×",
-          "esperado: loja": "vazia",
-          "esperado: rede": "1 pedido"
+          "store": "R1",
+          "response of `POST /user/auth/refresh`": "`404`",
+          "expected: state and events": "`anonymous`; `sessionExpired` 1×; `sessionEnded` 1×",
+          "expected: store": "empty",
+          "expected: network": "1 request"
         },
         {
           "ex": "g",
-          "loja": "R1",
-          "resposta do `POST /usuario/auth/refresh`": "sem rede",
-          "esperado: estado e eventos": "`offline`; `dados` = `null`; nenhum evento",
-          "esperado: loja": "R1",
-          "esperado: rede": "1 pedido"
+          "store": "R1",
+          "response of `POST /user/auth/refresh`": "no network",
+          "expected: state and events": "`offline`; `data` = `null`; no event",
+          "expected: store": "R1",
+          "expected: network": "1 request"
         },
         {
           "ex": "h",
-          "loja": "R1",
-          "resposta do `POST /usuario/auth/refresh`": "nenhuma em 15 s",
-          "esperado: estado e eventos": "`offline`",
-          "esperado: loja": "R1",
-          "esperado: rede": "1 pedido, abortado aos 15 s"
+          "store": "R1",
+          "response of `POST /user/auth/refresh`": "none within 15 s",
+          "expected: state and events": "`offline`",
+          "expected: store": "R1",
+          "expected: network": "1 request, aborted at 15 s"
         },
         {
           "ex": "i",
-          "loja": "R1",
-          "resposta do `POST /usuario/auth/refresh`": "`503`",
-          "esperado: estado e eventos": "`offline`",
-          "esperado: loja": "R1",
-          "esperado: rede": "1 pedido"
+          "store": "R1",
+          "response of `POST /user/auth/refresh`": "`503`",
+          "expected: state and events": "`offline`",
+          "expected: store": "R1",
+          "expected: network": "1 request"
         },
         {
           "ex": "j",
-          "loja": "R1",
-          "resposta do `POST /usuario/auth/refresh`": "`429`",
-          "esperado: estado e eventos": "`offline`",
-          "esperado: loja": "R1",
-          "esperado: rede": "1 pedido só"
+          "store": "R1",
+          "response of `POST /user/auth/refresh`": "`429`",
+          "expected: state and events": "`offline`",
+          "expected: store": "R1",
+          "expected: network": "only 1 request"
         },
         {
           "ex": "k",
-          "loja": "R1",
-          "resposta do `POST /usuario/auth/refresh`": "`302`",
-          "esperado: estado e eventos": "`offline`",
-          "esperado: loja": "R1",
-          "esperado: rede": "1 pedido"
+          "store": "R1",
+          "response of `POST /user/auth/refresh`": "`302`",
+          "expected: state and events": "`offline`",
+          "expected: store": "R1",
+          "expected: network": "1 request"
         },
         {
           "ex": "l",
-          "loja": "R1",
-          "resposta do `POST /usuario/auth/refresh`": "`200` sem `refreshToken`",
-          "esperado: estado e eventos": "`offline`",
-          "esperado: loja": "R1",
-          "esperado: rede": "1 pedido"
+          "store": "R1",
+          "response of `POST /user/auth/refresh`": "`200` with no `refreshToken`",
+          "expected: state and events": "`offline`",
+          "expected: store": "R1",
+          "expected: network": "1 request"
         },
         {
           "ex": "m",
-          "loja": "R1",
-          "resposta do `POST /usuario/auth/refresh`": "`200` com corpo `<html>portal</html>`",
-          "esperado: estado e eventos": "`offline`",
-          "esperado: loja": "R1",
-          "esperado: rede": "1 pedido"
+          "store": "R1",
+          "response of `POST /user/auth/refresh`": "`200` with body `<html>portal</html>`",
+          "expected: state and events": "`offline`",
+          "expected: store": "R1",
+          "expected: network": "1 request"
         },
         {
           "ex": "n",
-          "loja": "`getItemAsync` rejeita",
-          "resposta do `POST /usuario/auth/refresh`": "—",
-          "esperado: estado e eventos": "`anonymous`; limpezas 1×; `sessaoEncerrada` 1×; sem `sessaoExpirou`",
-          "esperado: loja": "apagada",
-          "esperado: rede": "nenhum pedido"
+          "store": "`getItemAsync` rejects",
+          "response of `POST /user/auth/refresh`": "—",
+          "expected: state and events": "`anonymous`; cleanups 1×; `sessionEnded` 1×; no `sessionExpired`",
+          "expected: store": "deleted",
+          "expected: network": "no request"
         },
         {
           "ex": "o",
-          "loja": "`lixo-sem-pontos`",
-          "resposta do `POST /usuario/auth/refresh`": "—",
-          "esperado: estado e eventos": "`anonymous`; limpezas 1×; `sessaoEncerrada` 1×; sem `sessaoExpirou`",
-          "esperado: loja": "apagada",
-          "esperado: rede": "nenhum pedido"
+          "store": "`junk-without-dots`",
+          "response of `POST /user/auth/refresh`": "—",
+          "expected: state and events": "`anonymous`; cleanups 1×; `sessionEnded` 1×; no `sessionExpired`",
+          "expected: store": "deleted",
+          "expected: network": "no request"
         },
         {
           "ex": "p",
-          "loja": "R1",
-          "resposta do `POST /usuario/auth/refresh`": "`200` com R2/A2; `setItemAsync(R2)` rejeita",
-          "esperado: estado e eventos": "`anonymous`; limpezas 1×; `sessaoEncerrada` 1×",
-          "esperado: loja": "vazia",
-          "esperado: rede": "o refresh e 1 `POST /usuario/auth/logout` com `{\"refreshToken\":\"R2\"}`"
+          "store": "R1",
+          "response of `POST /user/auth/refresh`": "`200` with R2/A2; `setItemAsync(R2)` rejects",
+          "expected: state and events": "`anonymous`; cleanups 1×; `sessionEnded` 1×",
+          "expected: store": "empty",
+          "expected: network": "the refresh and 1 `POST /user/auth/logout` with `{\"refreshToken\":\"R2\"}`"
         },
         {
           "ex": "q",
-          "loja": "R1; `requisitar(\"GET\", \"/teste\")` chamado durante `loading`",
-          "resposta do `POST /usuario/auth/refresh`": "`200` com R2/A2",
-          "esperado: estado e eventos": "`authenticated`",
-          "esperado: loja": "R2",
-          "esperado: rede": "o refresh primeiro; depois `GET /teste` com `Authorization: Bearer A2`"
+          "store": "R1; `request(\"GET\", \"/test\")` called during `loading`",
+          "response of `POST /user/auth/refresh`": "`200` with R2/A2",
+          "expected: state and events": "`authenticated`",
+          "expected: store": "R2",
+          "expected: network": "the refresh first; then `GET /test` with `Authorization: Bearer A2`"
         },
         {
           "ex": "r",
-          "loja": "vazia; `requisitar(\"GET\", \"/teste\")` chamado durante `loading`",
-          "resposta do `POST /usuario/auth/refresh`": "—",
-          "esperado: estado e eventos": "`anonymous`; a chamada rejeita `sem-sessao`",
-          "esperado: loja": "vazia",
-          "esperado: rede": "nenhum pedido"
+          "store": "empty; `request(\"GET\", \"/test\")` called during `loading`",
+          "response of `POST /user/auth/refresh`": "—",
+          "expected: state and events": "`anonymous`; the call rejects `no-session`",
+          "expected: store": "empty",
+          "expected: network": "no request"
         },
         {
           "ex": "s",
-          "loja": "R1; `trocarConta(B)` chamado durante `loading`",
-          "resposta do `POST /usuario/auth/refresh`": "`200` com R2/A2 na conta A; depois o `conta-ativa` responde `200` com R3/A3 na conta B",
-          "esperado: estado e eventos": "`authenticated` na conta B",
-          "esperado: loja": "R3",
-          "esperado: rede": "o refresh; depois `conta-ativa` com `Bearer A2` e `{\"contaId\":\"B\",\"refreshToken\":\"R2\"}`"
+          "store": "R1; `switchAccount(B)` called during `loading`",
+          "response of `POST /user/auth/refresh`": "`200` with R2/A2 in account A; then `active-account` answers `200` with R3/A3 in account B",
+          "expected: state and events": "`authenticated` in account B",
+          "expected: store": "R3",
+          "expected: network": "the refresh; then `active-account` with `Bearer A2` and `{\"accountId\":\"B\",\"refreshToken\":\"R2\"}`"
         },
         {
           "ex": "t",
-          "loja": "R1; `tentarDeNovo()` chamado durante `loading`",
-          "resposta do `POST /usuario/auth/refresh`": "sem rede",
-          "esperado: estado e eventos": "`offline`; `tentarDeNovo()` resolve depois do boot",
-          "esperado: loja": "R1",
-          "esperado: rede": "1 pedido só"
+          "store": "R1; `retry()` called during `loading`",
+          "response of `POST /user/auth/refresh`": "no network",
+          "expected: state and events": "`offline`; `retry()` resolves after the boot",
+          "expected: store": "R1",
+          "expected: network": "only 1 request"
         },
         {
           "ex": "u",
-          "loja": "R1; `listarSessoes()` chamado durante `loading`",
-          "resposta do `POST /usuario/auth/refresh`": "`401`",
-          "esperado: estado e eventos": "`anonymous`; a chamada rejeita `sem-sessao`",
-          "esperado: loja": "vazia",
-          "esperado: rede": "só o refresh"
+          "store": "R1; `listSessions()` called during `loading`",
+          "response of `POST /user/auth/refresh`": "`401`",
+          "expected: state and events": "`anonymous`; the call rejects `no-session`",
+          "expected: store": "empty",
+          "expected: network": "only the refresh"
         },
         {
           "ex": "v",
-          "loja": "`MARCA_SEM_SESSAO`",
-          "resposta do `POST /usuario/auth/refresh`": "—",
-          "esperado: estado e eventos": "`anonymous`; limpezas 0×; nenhum evento",
-          "esperado: loja": "`MARCA_SEM_SESSAO`",
-          "esperado: rede": "nenhum pedido"
+          "store": "`NO_SESSION_MARK`",
+          "response of `POST /user/auth/refresh`": "—",
+          "expected: state and events": "`anonymous`; cleanups 0×; no event",
+          "expected: store": "`NO_SESSION_MARK`",
+          "expected: network": "no request"
         }
       ]
     },
     "AC-11": {
       "columns": [
-        "estado antes",
-        "chamada",
-        "resposta do refresh",
-        "esperado"
+        "state before",
+        "call",
+        "refresh response",
+        "expected"
       ],
       "rows": [
         {
           "ex": "a",
-          "estado antes": "`offline` (R1)",
-          "chamada": "`tentarDeNovo()`",
-          "resposta do refresh": "`200` com R2/A2",
-          "esperado": "resolve; `authenticated`; loja R2"
+          "state before": "`offline` (R1)",
+          "call": "`retry()`",
+          "refresh response": "`200` with R2/A2",
+          "expected": "resolves; `authenticated`; store R2"
         },
         {
           "ex": "b",
-          "estado antes": "`offline` (R1)",
-          "chamada": "`tentarDeNovo()`",
-          "resposta do refresh": "sem rede",
-          "esperado": "resolve; `offline`; loja R1"
+          "state before": "`offline` (R1)",
+          "call": "`retry()`",
+          "refresh response": "no network",
+          "expected": "resolves; `offline`; store R1"
         },
         {
           "ex": "c",
-          "estado antes": "`offline` (R1)",
-          "chamada": "`tentarDeNovo()`",
-          "resposta do refresh": "`401`",
-          "esperado": "resolve; `anonymous`; loja vazia; limpezas 1×; `sessaoExpirou` 1×; `sessaoEncerrada` 1×"
+          "state before": "`offline` (R1)",
+          "call": "`retry()`",
+          "refresh response": "`401`",
+          "expected": "resolves; `anonymous`; empty store; cleanups 1×; `sessionExpired` 1×; `sessionEnded` 1×"
         },
         {
           "ex": "d",
-          "estado antes": "`offline` (R1)",
-          "chamada": "`tentarDeNovo()` 2× ao mesmo tempo",
-          "resposta do refresh": "`200` com R2/A2",
-          "esperado": "1 refresh só; as duas resolvem"
+          "state before": "`offline` (R1)",
+          "call": "`retry()` 2× at the same time",
+          "refresh response": "`200` with R2/A2",
+          "expected": "only 1 refresh; both resolve"
         },
         {
           "ex": "e",
-          "estado antes": "`authenticated`",
-          "chamada": "`tentarDeNovo()`",
-          "resposta do refresh": "—",
-          "esperado": "resolve; nenhum pedido"
+          "state before": "`authenticated`",
+          "call": "`retry()`",
+          "refresh response": "—",
+          "expected": "resolves; no request"
         },
         {
           "ex": "f",
-          "estado antes": "`anonymous`",
-          "chamada": "`tentarDeNovo()`",
-          "resposta do refresh": "—",
-          "esperado": "resolve; nenhum pedido"
+          "state before": "`anonymous`",
+          "call": "`retry()`",
+          "refresh response": "—",
+          "expected": "resolves; no request"
         },
         {
           "ex": "g",
-          "estado antes": "`offline` (R1)",
-          "chamada": "`requisitar(\"GET\", \"/teste\")`",
-          "resposta do refresh": "`200` com R2/A2",
-          "esperado": "refresh primeiro; `GET /teste` com `Bearer A2`; `authenticated`"
+          "state before": "`offline` (R1)",
+          "call": "`request(\"GET\", \"/test\")`",
+          "refresh response": "`200` with R2/A2",
+          "expected": "refresh first; `GET /test` with `Bearer A2`; `authenticated`"
         },
         {
           "ex": "h",
-          "estado antes": "`offline` (R1)",
-          "chamada": "`requisitar(\"GET\", \"/teste\")`",
-          "resposta do refresh": "sem rede",
-          "esperado": "rejeita `rede`; `offline`; loja R1; `GET /teste` não sai"
+          "state before": "`offline` (R1)",
+          "call": "`request(\"GET\", \"/test\")`",
+          "refresh response": "no network",
+          "expected": "rejects `network`; `offline`; store R1; `GET /test` is not sent"
         },
         {
           "ex": "i",
-          "estado antes": "`offline` (R1)",
-          "chamada": "`requisitar(\"GET\", \"/teste\")`",
-          "resposta do refresh": "`401`",
-          "esperado": "rejeita `sessao-expirada`; `anonymous`; loja vazia"
+          "state before": "`offline` (R1)",
+          "call": "`request(\"GET\", \"/test\")`",
+          "refresh response": "`401`",
+          "expected": "rejects `session-expired`; `anonymous`; empty store"
         },
         {
           "ex": "j",
-          "estado antes": "`offline` (R1)",
-          "chamada": "`tentarDeNovo()`",
-          "resposta do refresh": "`400`",
-          "esperado": "resolve; `anonymous`; loja vazia; `sessaoExpirou` 1×; `sessaoEncerrada` 1×"
+          "state before": "`offline` (R1)",
+          "call": "`retry()`",
+          "refresh response": "`400`",
+          "expected": "resolves; `anonymous`; empty store; `sessionExpired` 1×; `sessionEnded` 1×"
         },
         {
           "ex": "k",
-          "estado antes": "`offline` (R1)",
-          "chamada": "`tentarDeNovo()`",
-          "resposta do refresh": "`429`",
-          "esperado": "resolve; `offline`; loja R1"
+          "state before": "`offline` (R1)",
+          "call": "`retry()`",
+          "refresh response": "`429`",
+          "expected": "resolves; `offline`; store R1"
         },
         {
           "ex": "l",
-          "estado antes": "`offline` (R1)",
-          "chamada": "`tentarDeNovo()`",
-          "resposta do refresh": "`200` sem `refreshToken`",
-          "esperado": "resolve; `offline`; loja R1"
+          "state before": "`offline` (R1)",
+          "call": "`retry()`",
+          "refresh response": "`200` with no `refreshToken`",
+          "expected": "resolves; `offline`; store R1"
         }
       ]
     },
     "AC-12": {
       "columns": [
-        "estado antes",
-        "resposta do `POST /usuario/auth/login`",
-        "esperado: resultado",
-        "esperado: estado e loja"
+        "state before",
+        "response of `POST /user/auth/login`",
+        "expected: result",
+        "expected: state and store"
       ],
       "rows": [
         {
           "ex": "a",
-          "estado antes": "`anonymous`",
-          "resposta do `POST /usuario/auth/login`": "`200`, corpo de sessão da conta A com R1/A1",
-          "esperado: resultado": "resolve",
-          "esperado: estado e loja": "`authenticated`, `dados.activeContaId` = A; loja R1"
+          "state before": "`anonymous`",
+          "response of `POST /user/auth/login`": "`200`, session body of account A with R1/A1",
+          "expected: result": "resolves",
+          "expected: state and store": "`authenticated`, `data.activeAccountId` = A; store R1"
         },
         {
           "ex": "b",
-          "estado antes": "`anonymous`, aparelho `undefined`",
-          "resposta do `POST /usuario/auth/login`": "`200` com R1/A1",
-          "esperado: resultado": "resolve",
-          "esperado: estado e loja": "corpo do pedido sem a chave `aparelho`"
+          "state before": "`anonymous`, device `undefined`",
+          "response of `POST /user/auth/login`": "`200` with R1/A1",
+          "expected: result": "resolves",
+          "expected: state and store": "request body without the `device` key"
         },
         {
           "ex": "c",
-          "estado antes": "`anonymous`",
-          "resposta do `POST /usuario/auth/login`": "`401`",
-          "esperado: resultado": "rejeita `http`, `status` = `401`",
-          "esperado: estado e loja": "`anonymous`; loja vazia; nenhum `POST /usuario/auth/refresh`"
+          "state before": "`anonymous`",
+          "response of `POST /user/auth/login`": "`401`",
+          "expected: result": "rejects `http`, `status` = `401`",
+          "expected: state and store": "`anonymous`; empty store; no `POST /user/auth/refresh`"
         },
         {
           "ex": "d",
-          "estado antes": "`anonymous`",
-          "resposta do `POST /usuario/auth/login`": "`403` com `code` `EMAIL_NAO_CONFIRMADO`",
-          "esperado: resultado": "rejeita `http`, `codigo` = `EMAIL_NAO_CONFIRMADO`",
-          "esperado: estado e loja": "`anonymous`; loja vazia"
+          "state before": "`anonymous`",
+          "response of `POST /user/auth/login`": "`403` with `code` `EMAIL_NOT_CONFIRMED`",
+          "expected: result": "rejects `http`, `errorCode` = `EMAIL_NOT_CONFIRMED`",
+          "expected: state and store": "`anonymous`; empty store"
         },
         {
           "ex": "e",
-          "estado antes": "`anonymous`",
-          "resposta do `POST /usuario/auth/login`": "`429`",
-          "esperado: resultado": "rejeita `http`, `status` = `429`",
-          "esperado: estado e loja": "`anonymous`; 1 pedido só"
+          "state before": "`anonymous`",
+          "response of `POST /user/auth/login`": "`429`",
+          "expected: result": "rejects `http`, `status` = `429`",
+          "expected: state and store": "`anonymous`; only 1 request"
         },
         {
           "ex": "f",
-          "estado antes": "`anonymous`",
-          "resposta do `POST /usuario/auth/login`": "sem rede",
-          "esperado: resultado": "rejeita `rede`",
-          "esperado: estado e loja": "`anonymous`"
+          "state before": "`anonymous`",
+          "response of `POST /user/auth/login`": "no network",
+          "expected: result": "rejects `network`",
+          "expected: state and store": "`anonymous`"
         },
         {
           "ex": "g",
-          "estado antes": "`offline` (R0 na loja)",
-          "resposta do `POST /usuario/auth/login`": "`200` com R1/A1",
-          "esperado: resultado": "resolve",
-          "esperado: estado e loja": "limpezas 1× antes de `authenticated`; nenhum evento; loja R1; nenhum pedido com R0"
+          "state before": "`offline` (R0 in the store)",
+          "response of `POST /user/auth/login`": "`200` with R1/A1",
+          "expected: result": "resolves",
+          "expected: state and store": "cleanups 1× before `authenticated`; no event; store R1; no request with R0"
         },
         {
           "ex": "h",
-          "estado antes": "`offline` (R0 na loja)",
-          "resposta do `POST /usuario/auth/login`": "`401`",
-          "esperado: resultado": "rejeita `http`",
-          "esperado: estado e loja": "`offline`; loja R0; limpezas 0×"
+          "state before": "`offline` (R0 in the store)",
+          "response of `POST /user/auth/login`": "`401`",
+          "expected: result": "rejects `http`",
+          "expected: state and store": "`offline`; store R0; cleanups 0×"
         },
         {
           "ex": "i",
-          "estado antes": "`authenticated`",
-          "resposta do `POST /usuario/auth/login`": "—",
-          "esperado: resultado": "rejeita `sessao-ativa`",
-          "esperado: estado e loja": "nada muda; nenhum pedido"
+          "state before": "`authenticated`",
+          "response of `POST /user/auth/login`": "—",
+          "expected: result": "rejects `session-active`",
+          "expected: state and store": "nothing changes; no request"
         },
         {
           "ex": "j",
-          "estado antes": "`anonymous`, 2º `login` antes do 1º responder",
-          "resposta do `POST /usuario/auth/login`": "`200` com R1/A1",
-          "esperado: resultado": "o 2º rejeita `ocupado`; o 1º resolve",
-          "esperado: estado e loja": "1 pedido de login"
+          "state before": "`anonymous`, 2nd `login` before the 1st answers",
+          "response of `POST /user/auth/login`": "`200` with R1/A1",
+          "expected: result": "the 2nd rejects `busy`; the 1st resolves",
+          "expected: state and store": "1 login request"
         },
         {
           "ex": "k",
-          "estado antes": "`loading`",
-          "resposta do `POST /usuario/auth/login`": "—",
-          "esperado: resultado": "rejeita `ocupado`",
-          "esperado: estado e loja": "nenhum pedido de login"
+          "state before": "`loading`",
+          "response of `POST /user/auth/login`": "—",
+          "expected: result": "rejects `busy`",
+          "expected: state and store": "no login request"
         },
         {
           "ex": "l",
-          "estado antes": "`anonymous`",
-          "resposta do `POST /usuario/auth/login`": "`200` sem `refreshToken`",
-          "esperado: resultado": "rejeita `http`, `status` = `200`",
-          "esperado: estado e loja": "`anonymous`; loja vazia"
+          "state before": "`anonymous`",
+          "response of `POST /user/auth/login`": "`200` with no `refreshToken`",
+          "expected: result": "rejects `http`, `status` = `200`",
+          "expected: state and store": "`anonymous`; empty store"
         },
         {
           "ex": "m",
-          "estado antes": "`anonymous`",
-          "resposta do `POST /usuario/auth/login`": "`200` com R1/A1; `setItemAsync` rejeita",
-          "esperado: resultado": "rejeita `armazenamento`",
-          "esperado: estado e loja": "`anonymous`; loja vazia; limpezas 1×; `sessaoEncerrada` 1×; 1 `POST /usuario/auth/logout` com `{\"refreshToken\":\"R1\"}`"
+          "state before": "`anonymous`",
+          "response of `POST /user/auth/login`": "`200` with R1/A1; `setItemAsync` rejects",
+          "expected: result": "rejects `storage`",
+          "expected: state and store": "`anonymous`; empty store; cleanups 1×; `sessionEnded` 1×; 1 `POST /user/auth/logout` with `{\"refreshToken\":\"R1\"}`"
         },
         {
           "ex": "n",
-          "estado antes": "`anonymous`",
-          "resposta do `POST /usuario/auth/login`": "`200` com R1/A1; `setItemAsync` ainda pendente",
-          "esperado: resultado": "—",
-          "esperado: estado e loja": "`estado` segue `anonymous` e nenhum pedido usa A1 até a gravação resolver"
+          "state before": "`anonymous`",
+          "response of `POST /user/auth/login`": "`200` with R1/A1; `setItemAsync` still pending",
+          "expected: result": "—",
+          "expected: state and store": "`state` stays `anonymous` and no request uses A1 until the save resolves"
         },
         {
           "ex": "o",
-          "estado antes": "`anonymous`",
-          "resposta do `POST /usuario/auth/login`": "`200` com R1/A1 e sem `perms`",
-          "esperado: resultado": "rejeita `http`, `status` = `200`",
-          "esperado: estado e loja": "`anonymous`; loja vazia"
+          "state before": "`anonymous`",
+          "response of `POST /user/auth/login`": "`200` with R1/A1 and no `perms`",
+          "expected: result": "rejects `http`, `status` = `200`",
+          "expected: state and store": "`anonymous`; empty store"
         }
       ]
     },
     "AC-13": {
       "columns": [
-        "cenário",
-        "esperado: rede",
-        "esperado: resultado",
-        "esperado: estado e loja"
+        "scenario",
+        "expected: network",
+        "expected: result",
+        "expected: state and store"
       ],
       "rows": [
         {
           "ex": "a",
-          "cenário": "`GET /teste` → `401`; refresh `200` com R2/A2; repetição `200`",
-          "esperado: rede": "1 refresh com `{\"refreshToken\":\"R1\"}`; repetição com `Bearer A2`",
-          "esperado: resultado": "resolve com o JSON da repetição",
-          "esperado: estado e loja": "`authenticated`; loja R2"
+          "scenario": "`GET /test` → `401`; refresh `200` with R2/A2; retry `200`",
+          "expected: network": "1 refresh with `{\"refreshToken\":\"R1\"}`; retry with `Bearer A2`",
+          "expected: result": "resolves with the JSON of the retry",
+          "expected: state and store": "`authenticated`; store R2"
         },
         {
           "ex": "b",
-          "cenário": "`DELETE /teste/1` → `401`; refresh `200`; repetição `204`",
-          "esperado: rede": "1 refresh; `DELETE` sai 2 vezes",
-          "esperado: resultado": "resolve `undefined`",
-          "esperado: estado e loja": "loja R2"
+          "scenario": "`DELETE /test/1` → `401`; refresh `200`; retry `204`",
+          "expected: network": "1 refresh; `DELETE` sent 2 times",
+          "expected: result": "resolves `undefined`",
+          "expected: state and store": "store R2"
         },
         {
           "ex": "c",
-          "cenário": "`POST /teste` com corpo `{\"x\":1}` → `401`; refresh `200`; repetição `200`",
-          "esperado: rede": "a repetição leva o mesmo corpo `{\"x\":1}`",
-          "esperado: resultado": "resolve",
-          "esperado: estado e loja": "loja R2"
+          "scenario": "`POST /test` with body `{\"x\":1}` → `401`; refresh `200`; retry `200`",
+          "expected: network": "the retry carries the same body `{\"x\":1}`",
+          "expected: result": "resolves",
+          "expected: state and store": "store R2"
         },
         {
           "ex": "d",
-          "cenário": "3 pedidos simultâneos com A1 → `401` cada; refresh `200`",
-          "esperado: rede": "1 refresh só; 3 repetições com `Bearer A2`",
-          "esperado: resultado": "os 3 resolvem",
-          "esperado: estado e loja": "loja R2"
+          "scenario": "3 simultaneous requests with A1 → `401` each; refresh `200`",
+          "expected: network": "only 1 refresh; 3 retries with `Bearer A2`",
+          "expected: result": "all 3 resolve",
+          "expected: state and store": "store R2"
         },
         {
           "ex": "e",
-          "cenário": "`GET /teste` → `401`; refresh `200`; repetição → `401`",
-          "esperado: rede": "1 refresh só; 1 `POST /usuario/auth/logout` com `{\"refreshToken\":\"R2\"}`",
-          "esperado: resultado": "rejeita `sessao-expirada`",
-          "esperado: estado e loja": "`anonymous`; loja vazia; limpezas 1×; `sessaoExpirou` 1×; `sessaoEncerrada` 1×"
+          "scenario": "`GET /test` → `401`; refresh `200`; retry → `401`",
+          "expected: network": "only 1 refresh; 1 `POST /user/auth/logout` with `{\"refreshToken\":\"R2\"}`",
+          "expected: result": "rejects `session-expired`",
+          "expected: state and store": "`anonymous`; empty store; cleanups 1×; `sessionExpired` 1×; `sessionEnded` 1×"
         },
         {
           "ex": "f",
-          "cenário": "`GET /teste` → `401`; refresh `401`",
-          "esperado: rede": "`GET /teste` não é repetido",
-          "esperado: resultado": "rejeita `sessao-expirada`",
-          "esperado: estado e loja": "`anonymous`; loja vazia; limpezas 1×; `sessaoExpirou` 1×; `sessaoEncerrada` 1×"
+          "scenario": "`GET /test` → `401`; refresh `401`",
+          "expected: network": "`GET /test` is not retried",
+          "expected: result": "rejects `session-expired`",
+          "expected: state and store": "`anonymous`; empty store; cleanups 1×; `sessionExpired` 1×; `sessionEnded` 1×"
         },
         {
           "ex": "g",
-          "cenário": "`GET /teste` → `401`; refresh `403`",
-          "esperado: rede": "não repete",
-          "esperado: resultado": "rejeita `sessao-expirada`",
-          "esperado: estado e loja": "`anonymous`; loja vazia"
+          "scenario": "`GET /test` → `401`; refresh `403`",
+          "expected: network": "no retry",
+          "expected: result": "rejects `session-expired`",
+          "expected: state and store": "`anonymous`; empty store"
         },
         {
           "ex": "h",
-          "cenário": "`GET /teste` → `401`; refresh sem rede",
-          "esperado: rede": "não repete",
-          "esperado: resultado": "rejeita `rede`",
-          "esperado: estado e loja": "`authenticated`; loja R1"
+          "scenario": "`GET /test` → `401`; refresh with no network",
+          "expected: network": "no retry",
+          "expected: result": "rejects `network`",
+          "expected: state and store": "`authenticated`; store R1"
         },
         {
           "ex": "i",
-          "cenário": "`GET /teste` → `401`; refresh `503`",
-          "esperado: rede": "não repete",
-          "esperado: resultado": "rejeita `rede`",
-          "esperado: estado e loja": "`authenticated`; loja R1"
+          "scenario": "`GET /test` → `401`; refresh `503`",
+          "expected: network": "no retry",
+          "expected: result": "rejects `network`",
+          "expected: state and store": "`authenticated`; store R1"
         },
         {
           "ex": "j",
-          "cenário": "`GET /teste` → `401`; refresh sem resposta em 15 s",
-          "esperado: rede": "refresh abortado aos 15 s",
-          "esperado: resultado": "rejeita `rede`",
-          "esperado: estado e loja": "`authenticated`; loja R1"
+          "scenario": "`GET /test` → `401`; refresh with no response within 15 s",
+          "expected: network": "refresh aborted at 15 s",
+          "expected: result": "rejects `network`",
+          "expected: state and store": "`authenticated`; store R1"
         },
         {
           "ex": "k",
-          "cenário": "`GET /teste` enviado com A1 recebe `401` depois que outro refresh já trocou para A2",
-          "esperado: rede": "nenhum refresh novo; repetição com `Bearer A2`",
-          "esperado: resultado": "resolve",
-          "esperado: estado e loja": "loja R2"
+          "scenario": "`GET /test` sent with A1 gets `401` after another refresh already switched to A2",
+          "expected: network": "no new refresh; retry with `Bearer A2`",
+          "expected: result": "resolves",
+          "expected: state and store": "store R2"
         },
         {
           "ex": "l",
-          "cenário": "`GET /teste` chamado enquanto um refresh está em voo",
-          "esperado: rede": "sai depois do refresh, só com `Bearer A2`",
-          "esperado: resultado": "resolve",
-          "esperado: estado e loja": "loja R2"
+          "scenario": "`GET /test` called while a refresh is in flight",
+          "expected: network": "sent after the refresh, only with `Bearer A2`",
+          "expected: result": "resolves",
+          "expected: state and store": "store R2"
         },
         {
           "ex": "m",
-          "cenário": "`GET /teste` → `403`",
-          "esperado: rede": "nenhum refresh",
-          "esperado: resultado": "rejeita `http`, `status` = `403`",
-          "esperado: estado e loja": "`authenticated`; loja R1"
+          "scenario": "`GET /test` → `403`",
+          "expected: network": "no refresh",
+          "expected: result": "rejects `http`, `status` = `403`",
+          "expected: state and store": "`authenticated`; store R1"
         },
         {
           "ex": "n",
-          "cenário": "`logout()` → `401`",
-          "esperado: rede": "nenhum refresh",
-          "esperado: resultado": "resolve",
-          "esperado: estado e loja": "`anonymous`; loja vazia"
+          "scenario": "`logout()` → `401`",
+          "expected: network": "no refresh",
+          "expected: result": "resolves",
+          "expected: state and store": "`anonymous`; empty store"
         },
         {
           "ex": "o",
-          "cenário": "`GET /teste` → `401`; refresh `200` com R2/A2; `setItemAsync(R2)` rejeita",
-          "esperado: rede": "não repete; 1 `POST /usuario/auth/logout` com `{\"refreshToken\":\"R2\"}`",
-          "esperado: resultado": "rejeita `armazenamento`",
-          "esperado: estado e loja": "`anonymous`; loja vazia; limpezas 1×; `sessaoEncerrada` 1×"
+          "scenario": "`GET /test` → `401`; refresh `200` with R2/A2; `setItemAsync(R2)` rejects",
+          "expected: network": "no retry; 1 `POST /user/auth/logout` with `{\"refreshToken\":\"R2\"}`",
+          "expected: result": "rejects `storage`",
+          "expected: state and store": "`anonymous`; empty store; cleanups 1×; `sessionEnded` 1×"
         },
         {
           "ex": "p",
-          "cenário": "`GET /teste` → `401`; refresh `200` com `activeContaId` = C (era A)",
-          "esperado: rede": "`GET /teste` não é repetido",
-          "esperado: resultado": "rejeita `abortada`",
-          "esperado: estado e loja": "`authenticated` na conta C; loja R2; limpezas 1×; `contaTrocada` `{ de: \"A\", para: \"C\" }`"
+          "scenario": "`GET /test` → `401`; refresh `200` with `activeAccountId` = C (was A)",
+          "expected: network": "`GET /test` is not retried",
+          "expected: result": "rejects `aborted`",
+          "expected: state and store": "`authenticated` in account C; store R2; cleanups 1×; `accountSwitched` `{ from: \"A\", to: \"C\" }`"
         },
         {
           "ex": "q",
-          "cenário": "2 pedidos → `401`; o `AbortSignal` de um deles aborta durante o refresh",
-          "esperado: rede": "1 refresh; só o outro é repetido",
-          "esperado: resultado": "o abortado rejeita `abortada`; o outro resolve",
-          "esperado: estado e loja": "loja R2"
+          "scenario": "2 requests → `401`; the `AbortSignal` of one of them aborts during the refresh",
+          "expected: network": "1 refresh; only the other is retried",
+          "expected: result": "the aborted one rejects `aborted`; the other resolves",
+          "expected: state and store": "store R2"
         },
         {
           "ex": "r",
-          "cenário": "`GET /teste` → `401`; refresh `400`",
-          "esperado: rede": "não repete",
-          "esperado: resultado": "rejeita `sessao-expirada`",
-          "esperado: estado e loja": "`anonymous`; loja vazia; `sessaoExpirou` 1×"
+          "scenario": "`GET /test` → `401`; refresh `400`",
+          "expected: network": "no retry",
+          "expected: result": "rejects `session-expired`",
+          "expected: state and store": "`anonymous`; empty store; `sessionExpired` 1×"
         },
         {
           "ex": "s",
-          "cenário": "`GET /teste` → `401`; refresh `429`",
-          "esperado: rede": "não repete",
-          "esperado: resultado": "rejeita `rede`",
-          "esperado: estado e loja": "`authenticated`; loja R1"
+          "scenario": "`GET /test` → `401`; refresh `429`",
+          "expected: network": "no retry",
+          "expected: result": "rejects `network`",
+          "expected: state and store": "`authenticated`; store R1"
         },
         {
           "ex": "t",
-          "cenário": "`GET /teste` → `401`; refresh `302`",
-          "esperado: rede": "não repete",
-          "esperado: resultado": "rejeita `rede`",
-          "esperado: estado e loja": "`authenticated`; loja R1"
+          "scenario": "`GET /test` → `401`; refresh `302`",
+          "expected: network": "no retry",
+          "expected: result": "rejects `network`",
+          "expected: state and store": "`authenticated`; store R1"
         },
         {
           "ex": "u",
-          "cenário": "`GET /teste` → `401`; refresh `200` sem `refreshToken`",
-          "esperado: rede": "não repete",
-          "esperado: resultado": "rejeita `rede`",
-          "esperado: estado e loja": "`authenticated`; loja R1"
+          "scenario": "`GET /test` → `401`; refresh `200` with no `refreshToken`",
+          "expected: network": "no retry",
+          "expected: result": "rejects `network`",
+          "expected: state and store": "`authenticated`; store R1"
         },
         {
           "ex": "v",
-          "cenário": "`GET /teste` enviado com A1 recebe `401` depois que outro refresh já trocou para A2; a repetição com A2 também recebe `401`",
-          "esperado: rede": "nenhum refresh novo; 1 `POST /usuario/auth/logout` com `{\"refreshToken\":\"R2\"}`",
-          "esperado: resultado": "rejeita `sessao-expirada`",
-          "esperado: estado e loja": "`anonymous`; loja vazia"
+          "scenario": "`GET /test` sent with A1 gets `401` after another refresh already switched to A2; the retry with A2 also gets `401`",
+          "expected: network": "no new refresh; 1 `POST /user/auth/logout` with `{\"refreshToken\":\"R2\"}`",
+          "expected: result": "rejects `session-expired`",
+          "expected: state and store": "`anonymous`; empty store"
         },
         {
           "ex": "w",
-          "cenário": "`GET /teste` em voo quando uma expiração apaga a sessão; o `401` dele chega depois",
-          "esperado: rede": "nenhum refresh",
-          "esperado: resultado": "rejeita `abortada`",
-          "esperado: estado e loja": "`anonymous`; loja vazia"
+          "scenario": "`GET /test` in flight when an expiry deletes the session; its `401` arrives afterwards",
+          "expected: network": "no refresh",
+          "expected: result": "rejects `aborted`",
+          "expected: state and store": "`anonymous`; empty store"
         },
         {
           "ex": "x",
-          "cenário": "`GET /teste` → `401`; refresh `401`; `deleteItemAsync` rejeita",
-          "esperado: rede": "não repete",
-          "esperado: resultado": "rejeita `sessao-expirada`",
-          "esperado: estado e loja": "`anonymous`; loja com `MARCA_SEM_SESSAO`; limpezas 1×; `sessaoEncerrada` 1×"
+          "scenario": "`GET /test` → `401`; refresh `401`; `deleteItemAsync` rejects",
+          "expected: network": "no retry",
+          "expected: result": "rejects `session-expired`",
+          "expected: state and store": "`anonymous`; store with `NO_SESSION_MARK`; cleanups 1×; `sessionEnded` 1×"
         },
         {
           "ex": "y",
-          "cenário": "`GET /teste` → `401`; refresh `200` com R2/A2; repetição → `401`; `deleteItemAsync` rejeita",
-          "esperado: rede": "1 `POST /usuario/auth/logout` com `{\"refreshToken\":\"R2\"}`",
-          "esperado: resultado": "rejeita `sessao-expirada`",
-          "esperado: estado e loja": "`anonymous`; loja com `MARCA_SEM_SESSAO`"
+          "scenario": "`GET /test` → `401`; refresh `200` with R2/A2; retry → `401`; `deleteItemAsync` rejects",
+          "expected: network": "1 `POST /user/auth/logout` with `{\"refreshToken\":\"R2\"}`",
+          "expected: result": "rejects `session-expired`",
+          "expected: state and store": "`anonymous`; store with `NO_SESSION_MARK`"
         },
         {
           "ex": "z",
-          "cenário": "`GET /teste` → `401`; refresh `401`; `deleteItemAsync` e `setItemAsync` rejeitam; depois `criarSessao` com a mesma loja (R1 ainda dentro)",
-          "esperado: rede": "nenhum `POST /usuario/auth/refresh` no boot novo",
-          "esperado: resultado": "rejeita `sessao-expirada`",
-          "esperado: estado e loja": "a sessão nova vai a `anonymous`"
+          "scenario": "`GET /test` → `401`; refresh `401`; `deleteItemAsync` and `setItemAsync` reject; then `createSession` with the same store (R1 still inside)",
+          "expected: network": "no `POST /user/auth/refresh` at the new boot",
+          "expected: result": "rejects `session-expired`",
+          "expected: state and store": "the new session goes to `anonymous`"
         }
       ]
     },
     "AC-14": {
       "columns": [
-        "situação",
-        "resposta do `POST /usuario/auth/logout`",
-        "esperado"
+        "situation",
+        "response of `POST /user/auth/logout`",
+        "expected"
       ],
       "rows": [
         {
           "ex": "a",
-          "situação": "`authenticated` (R1), `logout()`",
-          "resposta do `POST /usuario/auth/logout`": "`200 {\"ok\":true}`",
-          "esperado": "pedido com `{\"refreshToken\":\"R1\"}`; resolve; `anonymous`; loja vazia; limpezas 1×; `sessaoEncerrada` 1×; `sessaoExpirou` não emitido"
+          "situation": "`authenticated` (R1), `logout()`",
+          "response of `POST /user/auth/logout`": "`200 {\"ok\":true}`",
+          "expected": "request with `{\"refreshToken\":\"R1\"}`; resolves; `anonymous`; empty store; cleanups 1×; `sessionEnded` 1×; `sessionExpired` not emitted"
         },
         {
           "ex": "b",
-          "situação": "`authenticated` (R1), `logout()`",
-          "resposta do `POST /usuario/auth/logout`": "sem rede",
-          "esperado": "resolve; `anonymous`; loja vazia; 1 pedido só"
+          "situation": "`authenticated` (R1), `logout()`",
+          "response of `POST /user/auth/logout`": "no network",
+          "expected": "resolves; `anonymous`; empty store; only 1 request"
         },
         {
           "ex": "c",
-          "situação": "`authenticated` (R1), `logout()`",
-          "resposta do `POST /usuario/auth/logout`": "`500`",
-          "esperado": "resolve; `anonymous`; loja vazia; 1 pedido só"
+          "situation": "`authenticated` (R1), `logout()`",
+          "response of `POST /user/auth/logout`": "`500`",
+          "expected": "resolves; `anonymous`; empty store; only 1 request"
         },
         {
           "ex": "d",
-          "situação": "`authenticated` (R1), `logout()`",
-          "resposta do `POST /usuario/auth/logout`": "nenhuma em 15 s",
-          "esperado": "aos 14,9 s: `logout()` pendente, `authenticated`, loja R1, limpezas 0×; aos 15 s: pedido abortado, resolve, `anonymous`, loja vazia, limpezas 1×"
+          "situation": "`authenticated` (R1), `logout()`",
+          "response of `POST /user/auth/logout`": "none within 15 s",
+          "expected": "at 14.9 s: `logout()` pending, `authenticated`, store R1, cleanups 0×; at 15 s: request aborted, resolves, `anonymous`, empty store, cleanups 1×"
         },
         {
           "ex": "e",
-          "situação": "`authenticated` (R1), `logout()`",
-          "resposta do `POST /usuario/auth/logout`": "`200` aos 3 s",
-          "esperado": "aos 2,9 s: pendente, loja R1, limpezas 0×; aos 3 s: limpezas 1× → loja vazia → `anonymous` → `sessaoEncerrada` → resolve"
+          "situation": "`authenticated` (R1), `logout()`",
+          "response of `POST /user/auth/logout`": "`200` at 3 s",
+          "expected": "at 2.9 s: pending, store R1, cleanups 0×; at 3 s: cleanups 1× → empty store → `anonymous` → `sessionEnded` → resolves"
         },
         {
           "ex": "f",
-          "situação": "`offline` (R0), `logout()`",
-          "resposta do `POST /usuario/auth/logout`": "`200`",
-          "esperado": "pedido com `{\"refreshToken\":\"R0\"}`; resolve; `anonymous`; loja vazia"
+          "situation": "`offline` (R0), `logout()`",
+          "response of `POST /user/auth/logout`": "`200`",
+          "expected": "request with `{\"refreshToken\":\"R0\"}`; resolves; `anonymous`; empty store"
         },
         {
           "ex": "g",
-          "situação": "`anonymous`, `logout()`",
-          "resposta do `POST /usuario/auth/logout`": "—",
-          "esperado": "resolve; nenhum pedido; limpezas não rodam; nenhum evento"
+          "situation": "`anonymous`, `logout()`",
+          "response of `POST /user/auth/logout`": "—",
+          "expected": "resolves; no request; cleanups do not run; no event"
         },
         {
           "ex": "h",
-          "situação": "`authenticated`, 2 pedidos em voo, `logout()`",
-          "resposta do `POST /usuario/auth/logout`": "`200`",
-          "esperado": "os 2 rejeitam `abortada` antes de o `POST /usuario/auth/logout` sair; as respostas que chegam depois não mudam estado nem loja"
+          "situation": "`authenticated`, 2 requests in flight, `logout()`",
+          "response of `POST /user/auth/logout`": "`200`",
+          "expected": "both reject `aborted` before the `POST /user/auth/logout` is sent; the responses that arrive later change neither state nor store"
         },
         {
           "ex": "i",
-          "situação": "`authenticated` (R1), refresh em voo, `logout()`",
-          "resposta do `POST /usuario/auth/logout`": "`200`",
-          "esperado": "o refresh é abortado; o `POST /usuario/auth/logout` leva `{\"refreshToken\":\"R1\"}`; a resposta atrasada do refresh com R2 não grava (loja vazia, `anonymous`)"
+          "situation": "`authenticated` (R1), refresh in flight, `logout()`",
+          "response of `POST /user/auth/logout`": "`200`",
+          "expected": "the refresh is aborted; the `POST /user/auth/logout` carries `{\"refreshToken\":\"R1\"}`; the late refresh response with R2 does not save (empty store, `anonymous`)"
         },
         {
           "ex": "j",
-          "situação": "`authenticated`, `trocarConta(B)` em voo, `logout()`",
-          "resposta do `POST /usuario/auth/logout`": "`200`",
-          "esperado": "a troca rejeita `abortada`; a resposta atrasada não grava"
+          "situation": "`authenticated`, `switchAccount(B)` in flight, `logout()`",
+          "response of `POST /user/auth/logout`": "`200`",
+          "expected": "the switch rejects `aborted`; the late response does not save"
         },
         {
           "ex": "k",
-          "situação": "`authenticated`, `logout()` pendente, chama `requisitar(\"GET\", \"/teste\")`",
-          "resposta do `POST /usuario/auth/logout`": "pendente",
-          "esperado": "rejeita `sem-sessao`; nenhum `GET /teste`"
+          "situation": "`authenticated`, `logout()` pending, calls `request(\"GET\", \"/test\")`",
+          "response of `POST /user/auth/logout`": "pending",
+          "expected": "rejects `no-session`; no `GET /test`"
         },
         {
           "ex": "l",
-          "situação": "`authenticated`, `logout()` pendente, chama `trocarConta(B)`",
-          "resposta do `POST /usuario/auth/logout`": "pendente",
-          "esperado": "rejeita `sem-sessao`; nenhum `POST /usuario/auth/conta-ativa`"
+          "situation": "`authenticated`, `logout()` pending, calls `switchAccount(B)`",
+          "response of `POST /user/auth/logout`": "pending",
+          "expected": "rejects `no-session`; no `POST /user/auth/active-account`"
         },
         {
           "ex": "m",
-          "situação": "`authenticated`, `logout()` pendente, chama `login({ login: \"u1\", password: \"senha-1\" })`",
-          "resposta do `POST /usuario/auth/logout`": "pendente",
-          "esperado": "rejeita `ocupado`; nenhum `POST /usuario/auth/login`"
+          "situation": "`authenticated`, `logout()` pending, calls `login({ login: \"u1\", password: \"password-1\" })`",
+          "response of `POST /user/auth/logout`": "pending",
+          "expected": "rejects `busy`; no `POST /user/auth/login`"
         },
         {
           "ex": "n",
-          "situação": "`authenticated`, `logout()` pendente, chama `logout()` de novo",
-          "resposta do `POST /usuario/auth/logout`": "`200`",
-          "esperado": "mesma promessa; 1 `POST /usuario/auth/logout` só; limpezas 1×"
+          "situation": "`authenticated`, `logout()` pending, calls `logout()` again",
+          "response of `POST /user/auth/logout`": "`200`",
+          "expected": "same promise; only 1 `POST /user/auth/logout`; cleanups 1×"
         },
         {
           "ex": "o",
-          "situação": "`authenticated` (R1), `logout()`; `deleteItemAsync` rejeita",
-          "resposta do `POST /usuario/auth/logout`": "`200`",
-          "esperado": "resolve; `anonymous`; loja com `MARCA_SEM_SESSAO`; um `criarSessao` seguinte com a mesma loja vai a `anonymous` sem pedido"
+          "situation": "`authenticated` (R1), `logout()`; `deleteItemAsync` rejects",
+          "response of `POST /user/auth/logout`": "`200`",
+          "expected": "resolves; `anonymous`; store with `NO_SESSION_MARK`; a later `createSession` with the same store goes to `anonymous` with no request"
         },
         {
           "ex": "p",
-          "situação": "`loading` (R1 na loja, refresh do boot em voo), `logout()`",
-          "resposta do `POST /usuario/auth/logout`": "`200`",
-          "esperado": "o refresh do boot é abortado; `POST /usuario/auth/logout` com `{\"refreshToken\":\"R1\"}`; depois limpezas 1×, loja vazia, `anonymous`; resolve"
+          "situation": "`loading` (R1 in the store, boot refresh in flight), `logout()`",
+          "response of `POST /user/auth/logout`": "`200`",
+          "expected": "the boot refresh is aborted; `POST /user/auth/logout` with `{\"refreshToken\":\"R1\"}`; then cleanups 1×, empty store, `anonymous`; resolves"
         },
         {
           "ex": "q",
-          "situação": "`anonymous`, `login` em voo sem resposta, `logout()`",
-          "resposta do `POST /usuario/auth/logout`": "—",
-          "esperado": "o login rejeita `abortada`; nenhum `POST /usuario/auth/logout`; `logout()` resolve; `anonymous`; loja vazia"
+          "situation": "`anonymous`, `login` in flight with no response, `logout()`",
+          "response of `POST /user/auth/logout`": "—",
+          "expected": "the login rejects `aborted`; no `POST /user/auth/logout`; `logout()` resolves; `anonymous`; empty store"
         },
         {
           "ex": "r",
-          "situação": "`anonymous`, `login` com resposta `200` (R1/A1) e `setItemAsync` pendente, `logout()`",
-          "resposta do `POST /usuario/auth/logout`": "`200`",
-          "esperado": "o logout espera a gravação; o login resolve; depois `POST /usuario/auth/logout` com `{\"refreshToken\":\"R1\"}`; limpezas 1×; loja vazia; `anonymous`"
+          "situation": "`anonymous`, `login` with response `200` (R1/A1) and `setItemAsync` pending, `logout()`",
+          "response of `POST /user/auth/logout`": "`200`",
+          "expected": "the logout waits for the save; the login resolves; then `POST /user/auth/logout` with `{\"refreshToken\":\"R1\"}`; cleanups 1×; empty store; `anonymous`"
         },
         {
           "ex": "s",
-          "situação": "`authenticated` (R1), `logout()`; `deleteItemAsync` e `setItemAsync` rejeitam",
-          "resposta do `POST /usuario/auth/logout`": "`200`",
-          "esperado": "resolve; `anonymous`; R1 segue na loja; um `criarSessao` seguinte com a mesma loja vai a `anonymous` sem `POST /usuario/auth/refresh`"
+          "situation": "`authenticated` (R1), `logout()`; `deleteItemAsync` and `setItemAsync` reject",
+          "response of `POST /user/auth/logout`": "`200`",
+          "expected": "resolves; `anonymous`; R1 stays in the store; a later `createSession` with the same store goes to `anonymous` with no `POST /user/auth/refresh`"
         }
       ]
     },
     "AC-15": {
       "columns": [
-        "situação",
-        "resposta do `conta-ativa`",
-        "esperado: resultado",
-        "esperado: sessão"
+        "situation",
+        "response of `active-account`",
+        "expected: result",
+        "expected: session"
       ],
       "rows": [
         {
           "ex": "a",
-          "situação": "`authenticated` na conta A (R1/A1), `trocarConta(B)`",
-          "resposta do `conta-ativa`": "`200`, corpo de sessão da conta B com R2/A2",
-          "esperado: resultado": "resolve",
-          "esperado: sessão": "`dados` = os da conta B (nenhum valor de A); loja R2; pedido seguinte com `Bearer A2`; limpezas 1×; `contaTrocada` `{ de: \"A\", para: \"B\" }`"
+          "situation": "`authenticated` in account A (R1/A1), `switchAccount(B)`",
+          "response of `active-account`": "`200`, session body of account B with R2/A2",
+          "expected: result": "resolves",
+          "expected: session": "`data` = those of account B (no value of A); store R2; next request with `Bearer A2`; cleanups 1×; `accountSwitched` `{ from: \"A\", to: \"B\" }`"
         },
         {
           "ex": "b",
-          "situação": "conta A, `trocarConta(B)`",
-          "resposta do `conta-ativa`": "`403`",
-          "esperado: resultado": "rejeita `http`, `status` = `403`",
-          "esperado: sessão": "`dados` da conta A; loja R1; `Bearer A1` segue; sem limpeza; sem evento; nenhum refresh"
+          "situation": "account A, `switchAccount(B)`",
+          "response of `active-account`": "`403`",
+          "expected: result": "rejects `http`, `status` = `403`",
+          "expected: session": "`data` of account A; store R1; `Bearer A1` stays; no cleanup; no event; no refresh"
         },
         {
           "ex": "c",
-          "situação": "conta A, `trocarConta(B)`",
-          "resposta do `conta-ativa`": "`401` sem `code`; refresh `200` com R2/A2; a repetição do `conta-ativa` dá `200` com R3/A3 na conta B",
-          "esperado: resultado": "resolve",
-          "esperado: sessão": "1 refresh; a repetição sai com `Bearer A2` e `{\"contaId\":\"B\",\"refreshToken\":\"R2\"}`; loja R3; `dados` da conta B"
+          "situation": "account A, `switchAccount(B)`",
+          "response of `active-account`": "`401` with no `code`; refresh `200` with R2/A2; the `active-account` retry gives `200` with R3/A3 in account B",
+          "expected: result": "resolves",
+          "expected: session": "1 refresh; the retry is sent with `Bearer A2` and `{\"accountId\":\"B\",\"refreshToken\":\"R2\"}`; store R3; `data` of account B"
         },
         {
           "ex": "d",
-          "situação": "conta A, `trocarConta(B)`",
-          "resposta do `conta-ativa`": "`401` com `code` `PERSONIFICACAO_NO_APP`",
-          "esperado: resultado": "rejeita `personificacao`",
-          "esperado: sessão": "conta A mantida; nenhum refresh"
+          "situation": "account A, `switchAccount(B)`",
+          "response of `active-account`": "`401` with `code` `IMPERSONATION_IN_APP`",
+          "expected: result": "rejects `impersonation`",
+          "expected: session": "account A kept; no refresh"
         },
         {
           "ex": "e",
-          "situação": "conta A, `trocarConta(B)`",
-          "resposta do `conta-ativa`": "sem rede",
-          "esperado: resultado": "rejeita `rede`",
-          "esperado: sessão": "conta A mantida"
+          "situation": "account A, `switchAccount(B)`",
+          "response of `active-account`": "no network",
+          "expected: result": "rejects `network`",
+          "expected: session": "account A kept"
         },
         {
           "ex": "f",
-          "situação": "conta A, `trocarConta(A)`",
-          "resposta do `conta-ativa`": "—",
-          "esperado: resultado": "resolve",
-          "esperado: sessão": "nenhum pedido; sem evento; sem limpeza"
+          "situation": "account A, `switchAccount(A)`",
+          "response of `active-account`": "—",
+          "expected: result": "resolves",
+          "expected: session": "no request; no event; no cleanup"
         },
         {
           "ex": "g",
-          "situação": "conta A, `trocarConta(B)` 2× antes da resposta",
-          "resposta do `conta-ativa`": "`200`",
-          "esperado: resultado": "as duas resolvem com a mesma promessa",
-          "esperado: sessão": "1 pedido"
+          "situation": "account A, `switchAccount(B)` 2× before the response",
+          "response of `active-account`": "`200`",
+          "expected: result": "both resolve with the same promise",
+          "expected: session": "1 request"
         },
         {
           "ex": "h",
-          "situação": "conta A, `trocarConta(B)` em voo, depois `trocarConta(C)`",
-          "resposta do `conta-ativa`": "`200` para B",
-          "esperado: resultado": "`trocarConta(C)` rejeita `ocupado`",
-          "esperado: sessão": "1 pedido; conta B"
+          "situation": "account A, `switchAccount(B)` in flight, then `switchAccount(C)`",
+          "response of `active-account`": "`200` for B",
+          "expected: result": "`switchAccount(C)` rejects `busy`",
+          "expected: session": "1 request; account B"
         },
         {
           "ex": "i",
-          "situação": "`anonymous`, `trocarConta(B)`",
-          "resposta do `conta-ativa`": "—",
-          "esperado: resultado": "rejeita `sem-sessao`",
-          "esperado: sessão": "nenhum pedido"
+          "situation": "`anonymous`, `switchAccount(B)`",
+          "response of `active-account`": "—",
+          "expected: result": "rejects `no-session`",
+          "expected: session": "no request"
         },
         {
           "ex": "j",
-          "situação": "`offline` (R0), `trocarConta(B)`",
-          "resposta do `conta-ativa`": "—",
-          "esperado: resultado": "rejeita `sem-sessao`",
-          "esperado: sessão": "nenhum pedido"
+          "situation": "`offline` (R0), `switchAccount(B)`",
+          "response of `active-account`": "—",
+          "expected: result": "rejects `no-session`",
+          "expected: session": "no request"
         },
         {
           "ex": "k",
-          "situação": "conta A, `trocarConta(B)` chamado com um refresh em voo (R1 → R2)",
-          "resposta do `conta-ativa`": "`200` com R3/A3",
-          "esperado: resultado": "resolve",
-          "esperado: sessão": "o `conta-ativa` sai depois do refresh, com `Bearer A2` e `{\"contaId\":\"B\",\"refreshToken\":\"R2\"}`; loja R3"
+          "situation": "account A, `switchAccount(B)` called with a refresh in flight (R1 → R2)",
+          "response of `active-account`": "`200` with R3/A3",
+          "expected: result": "resolves",
+          "expected: session": "the `active-account` is sent after the refresh, with `Bearer A2` and `{\"accountId\":\"B\",\"refreshToken\":\"R2\"}`; store R3"
         },
         {
           "ex": "l",
-          "situação": "conta A, `trocarConta(B)` em voo; um `GET /teste` da conta A recebe `401`",
-          "resposta do `conta-ativa`": "`200`",
-          "esperado: resultado": "`GET /teste` rejeita `abortada`",
-          "esperado: sessão": "nenhum refresh; `GET /teste` não é repetido"
+          "situation": "account A, `switchAccount(B)` in flight; a `GET /test` of account A gets `401`",
+          "response of `active-account`": "`200`",
+          "expected: result": "`GET /test` rejects `aborted`",
+          "expected: session": "no refresh; `GET /test` is not retried"
         },
         {
           "ex": "m",
-          "situação": "conta A, 2 pedidos da conta A em voo, `trocarConta(B)`",
-          "resposta do `conta-ativa`": "`200`",
-          "esperado: resultado": "os 2 pedidos rejeitam `abortada`",
-          "esperado: sessão": "as respostas que chegam depois não mudam `dados`"
+          "situation": "account A, 2 requests of account A in flight, `switchAccount(B)`",
+          "response of `active-account`": "`200`",
+          "expected: result": "both requests reject `aborted`",
+          "expected: session": "the responses that arrive later do not change `data`"
         },
         {
           "ex": "n",
-          "situação": "conta A, `trocarConta(B)`; `setItemAsync(R2)` rejeita",
-          "resposta do `conta-ativa`": "`200` com R2/A2",
-          "esperado: resultado": "rejeita `armazenamento`",
-          "esperado: sessão": "`anonymous`; loja vazia; limpezas 1×; `sessaoEncerrada` 1×"
+          "situation": "account A, `switchAccount(B)`; `setItemAsync(R2)` rejects",
+          "response of `active-account`": "`200` with R2/A2",
+          "expected: result": "rejects `storage`",
+          "expected: session": "`anonymous`; empty store; cleanups 1×; `sessionEnded` 1×"
         },
         {
           "ex": "o",
-          "situação": "conta A, `trocarConta(B)`",
-          "resposta do `conta-ativa`": "`200` sem `refreshToken`",
-          "esperado: resultado": "rejeita `http`, `status` = `200`",
-          "esperado: sessão": "conta A mantida; loja R1"
+          "situation": "account A, `switchAccount(B)`",
+          "response of `active-account`": "`200` with no `refreshToken`",
+          "expected: result": "rejects `http`, `status` = `200`",
+          "expected: session": "account A kept; store R1"
         },
         {
           "ex": "p",
-          "situação": "conta A, access A1 já vencido pelo `exp`, `trocarConta(B)`",
-          "resposta do `conta-ativa`": "`200` com R3/A3",
-          "esperado: resultado": "resolve",
-          "esperado: sessão": "antes, 1 refresh (R1 → R2/A2); o `conta-ativa` sai com `Bearer A2` e R2; loja R3"
+          "situation": "account A, access A1 already expired by `exp`, `switchAccount(B)`",
+          "response of `active-account`": "`200` with R3/A3",
+          "expected: result": "resolves",
+          "expected: session": "first, 1 refresh (R1 → R2/A2); the `active-account` is sent with `Bearer A2` and R2; store R3"
         },
         {
           "ex": "q",
-          "situação": "conta A, `trocarConta(B)`",
-          "resposta do `conta-ativa`": "`401` sem `code`; refresh `200` com R2/A2; a repetição dá `401` sem `code`",
-          "esperado: resultado": "rejeita `sessao-expirada`",
-          "esperado: sessão": "1 refresh só; 1 `POST /usuario/auth/logout` com `{\"refreshToken\":\"R2\"}`; `anonymous`; loja vazia"
+          "situation": "account A, `switchAccount(B)`",
+          "response of `active-account`": "`401` with no `code`; refresh `200` with R2/A2; the retry gives `401` with no `code`",
+          "expected: result": "rejects `session-expired`",
+          "expected: session": "only 1 refresh; 1 `POST /user/auth/logout` with `{\"refreshToken\":\"R2\"}`; `anonymous`; empty store"
         },
         {
           "ex": "r",
-          "situação": "conta A, `trocarConta(B)`",
-          "resposta do `conta-ativa`": "`401` sem `code`; refresh `401`",
-          "esperado: resultado": "rejeita `sessao-expirada`",
-          "esperado: sessão": "`anonymous`; loja vazia; `sessaoExpirou` 1×"
+          "situation": "account A, `switchAccount(B)`",
+          "response of `active-account`": "`401` with no `code`; refresh `401`",
+          "expected: result": "rejects `session-expired`",
+          "expected: session": "`anonymous`; empty store; `sessionExpired` 1×"
         },
         {
           "ex": "s",
-          "situação": "conta A, `trocarConta(B)`",
-          "resposta do `conta-ativa`": "`401` sem `code`; refresh sem rede",
-          "esperado: resultado": "rejeita `rede`",
-          "esperado: sessão": "conta A mantida; loja R1"
+          "situation": "account A, `switchAccount(B)`",
+          "response of `active-account`": "`401` with no `code`; refresh with no network",
+          "expected: result": "rejects `network`",
+          "expected: session": "account A kept; store R1"
         },
         {
           "ex": "t",
-          "situação": "conta A, access A1 sem `exp` legível, `trocarConta(B)`",
-          "resposta do `conta-ativa`": "`200` com R3/A3",
-          "esperado: resultado": "resolve",
-          "esperado: sessão": "antes, 1 refresh (R1 → R2/A2); o `conta-ativa` sai com `Bearer A2`; loja R3"
+          "situation": "account A, access A1 with no readable `exp`, `switchAccount(B)`",
+          "response of `active-account`": "`200` with R3/A3",
+          "expected: result": "resolves",
+          "expected: session": "first, 1 refresh (R1 → R2/A2); the `active-account` is sent with `Bearer A2`; store R3"
         }
       ]
     },
     "AC-16": {
       "columns": [
-        "gatilho",
-        "esperado: limpezas",
-        "esperado: eventos"
+        "trigger",
+        "expected: cleanups",
+        "expected: events"
       ],
       "rows": [
         {
           "ex": "a",
-          "gatilho": "`logout()`",
-          "esperado: limpezas": "cada uma 1×",
-          "esperado: eventos": "`sessaoEncerrada` 1×"
+          "trigger": "`logout()`",
+          "expected: cleanups": "each one 1×",
+          "expected: events": "`sessionEnded` 1×"
         },
         {
           "ex": "b",
-          "gatilho": "renovação `401`",
-          "esperado: limpezas": "cada uma 1×",
-          "esperado: eventos": "`sessaoExpirou` 1×, depois `sessaoEncerrada` 1×"
+          "trigger": "refresh `401`",
+          "expected: cleanups": "each one 1×",
+          "expected: events": "`sessionExpired` 1×, then `sessionEnded` 1×"
         },
         {
           "ex": "c",
-          "gatilho": "segundo `401` depois da renovação",
-          "esperado: limpezas": "cada uma 1×",
-          "esperado: eventos": "`sessaoExpirou` 1×, depois `sessaoEncerrada` 1×"
+          "trigger": "second `401` after the refresh",
+          "expected: cleanups": "each one 1×",
+          "expected: events": "`sessionExpired` 1×, then `sessionEnded` 1×"
         },
         {
           "ex": "d",
-          "gatilho": "`trocarConta(B)` com `200`",
-          "esperado: limpezas": "cada uma 1×",
-          "esperado: eventos": "`contaTrocada` 1× com `{ de: \"A\", para: \"B\" }`"
+          "trigger": "`switchAccount(B)` with `200`",
+          "expected: cleanups": "each one 1×",
+          "expected: events": "`accountSwitched` 1× with `{ from: \"A\", to: \"B\" }`"
         },
         {
           "ex": "e",
-          "gatilho": "`trocarConta(B)` com `403`",
-          "esperado: limpezas": "nenhuma",
-          "esperado: eventos": "nenhum"
+          "trigger": "`switchAccount(B)` with `403`",
+          "expected: cleanups": "none",
+          "expected: events": "none"
         },
         {
           "ex": "f",
-          "gatilho": "`login` vindo de `anonymous` com `200`",
-          "esperado: limpezas": "nenhuma",
-          "esperado: eventos": "nenhum"
+          "trigger": "`login` coming from `anonymous` with `200`",
+          "expected: cleanups": "none",
+          "expected: events": "none"
         },
         {
           "ex": "g",
-          "gatilho": "renovação `200` na mesma conta",
-          "esperado: limpezas": "nenhuma",
-          "esperado: eventos": "nenhum"
+          "trigger": "refresh `200` on the same account",
+          "expected: cleanups": "none",
+          "expected: events": "none"
         },
         {
           "ex": "h",
-          "gatilho": "limpeza cancelada antes do `logout()`",
-          "esperado: limpezas": "a cancelada não roda; as outras 1×",
-          "esperado: eventos": "`sessaoEncerrada` 1×"
+          "trigger": "cleanup cancelled before the `logout()`",
+          "expected: cleanups": "the cancelled one does not run; the others 1×",
+          "expected: events": "`sessionEnded` 1×"
         },
         {
           "ex": "i",
-          "gatilho": "2 limpezas, a 1ª lança",
-          "esperado: limpezas": "a 2ª roda; `logout()` resolve",
-          "esperado: eventos": "`sessaoEncerrada` 1×"
+          "trigger": "2 cleanups, the 1st throws",
+          "expected: cleanups": "the 2nd runs; `logout()` resolves",
+          "expected: events": "`sessionEnded` 1×"
         },
         {
           "ex": "j",
-          "gatilho": "`trocarConta(B)` com `200`",
-          "esperado: limpezas": "ordem: loja grava R2 → pedidos da conta A abortados → limpezas → `dados` de B visíveis → `contaTrocada`",
-          "esperado: eventos": "—"
+          "trigger": "`switchAccount(B)` with `200`",
+          "expected: cleanups": "order: store saves R2 → requests of account A aborted → cleanups → `data` of B visible → `accountSwitched`",
+          "expected: events": "—"
         },
         {
           "ex": "k",
-          "gatilho": "`logout()`, `login`, `logout()`",
-          "esperado: limpezas": "cada uma roda nos dois logouts (2× no total)",
-          "esperado: eventos": "`sessaoEncerrada` 2×"
+          "trigger": "`logout()`, `login`, `logout()`",
+          "expected: cleanups": "each one runs on both logouts (2× in total)",
+          "expected: events": "`sessionEnded` 2×"
         },
         {
           "ex": "l",
-          "gatilho": "`aoEvento(\"contaTrocada\", fn)` cancelado antes da troca",
-          "esperado: limpezas": "nenhuma chamada a `fn`",
-          "esperado: eventos": "—"
+          "trigger": "`onEvent(\"accountSwitched\", fn)` cancelled before the switch",
+          "expected: cleanups": "no call to `fn`",
+          "expected: events": "—"
         },
         {
           "ex": "m",
-          "gatilho": "boot com refresh `401`",
-          "esperado: limpezas": "cada uma 1×",
-          "esperado: eventos": "`sessaoExpirou` 1×, `sessaoEncerrada` 1×"
+          "trigger": "boot with refresh `401`",
+          "expected: cleanups": "each one 1×",
+          "expected: events": "`sessionExpired` 1×, `sessionEnded` 1×"
         },
         {
           "ex": "n",
-          "gatilho": "boot com `lixo-sem-pontos` na loja",
-          "esperado: limpezas": "cada uma 1×",
-          "esperado: eventos": "`sessaoEncerrada` 1×; sem `sessaoExpirou`"
+          "trigger": "boot with `junk-without-dots` in the store",
+          "expected: cleanups": "each one 1×",
+          "expected: events": "`sessionEnded` 1×; no `sessionExpired`"
         },
         {
           "ex": "o",
-          "gatilho": "`login` vindo de `offline` com `200`",
-          "esperado: limpezas": "cada uma 1×, antes de `authenticated`",
-          "esperado: eventos": "nenhum"
+          "trigger": "`login` coming from `offline` with `200`",
+          "expected: cleanups": "each one 1×, before `authenticated`",
+          "expected: events": "none"
         },
         {
           "ex": "p",
-          "gatilho": "2 limpezas, a 1ª devolve promessa rejeitada",
-          "esperado: limpezas": "a 2ª roda; `logout()` resolve; nenhuma rejeição sem tratamento",
-          "esperado: eventos": "`sessaoEncerrada` 1×"
+          "trigger": "2 cleanups, the 1st returns a rejected promise",
+          "expected: cleanups": "the 2nd runs; `logout()` resolves; no unhandled rejection",
+          "expected: events": "`sessionEnded` 1×"
         },
         {
           "ex": "q",
-          "gatilho": "durante o `logout()`, uma limpeza chama `requisitar(\"GET\", \"/teste\")`",
-          "esperado: limpezas": "a chamada só segue depois de todas as limpezas e rejeita `sem-sessao`; nenhum `GET /teste`",
-          "esperado: eventos": "—"
+          "trigger": "during the `logout()`, a cleanup calls `request(\"GET\", \"/test\")`",
+          "expected: cleanups": "the call only goes on after all cleanups and rejects `no-session`; no `GET /test`",
+          "expected: events": "—"
         },
         {
           "ex": "r",
-          "gatilho": "durante o `logout()`, uma limpeza registra outra limpeza",
-          "esperado: limpezas": "a nova não roda neste logout; roda 1× no próximo",
-          "esperado: eventos": "—"
+          "trigger": "during the `logout()`, a cleanup registers another cleanup",
+          "expected: cleanups": "the new one does not run in this logout; it runs 1× in the next",
+          "expected: events": "—"
         },
         {
           "ex": "s",
-          "gatilho": "`logout()`",
-          "esperado: limpezas": "ordem: limpezas → loja apagada → `anonymous` → `sessaoEncerrada` → `logout()` resolve",
-          "esperado: eventos": "—"
+          "trigger": "`logout()`",
+          "expected: cleanups": "order: cleanups → store deleted → `anonymous` → `sessionEnded` → `logout()` resolves",
+          "expected: events": "—"
         }
       ]
     },
     "AC-17": {
       "columns": [
-        "chamada",
-        "resposta",
-        "esperado"
+        "call",
+        "response",
+        "expected"
       ],
       "rows": [
         {
           "ex": "a",
-          "chamada": "`listarSessoes()`",
-          "resposta": "`200` com 1 item `{ id: \"s1\", cliente: \"app\", aparelho: \"Android 15 · Moto G\", criadaEm: \"2026-11-30T10:00:00.000Z\", ultimaRenovacao: \"2026-11-30T10:05:00.000Z\", atual: true }`",
-          "esperado": "resolve com o mesmo array"
+          "call": "`listSessions()`",
+          "response": "`200` with 1 item `{ id: \"s1\", client: \"app\", device: \"Android 15 · Moto G\", createdAt: \"2026-11-30T10:00:00.000Z\", lastRefresh: \"2026-11-30T10:05:00.000Z\", current: true }`",
+          "expected": "resolves with the same array"
         },
         {
           "ex": "b",
-          "chamada": "`listarSessoes()`",
-          "resposta": "`200 []`",
-          "esperado": "resolve `[]`"
+          "call": "`listSessions()`",
+          "response": "`200 []`",
+          "expected": "resolves `[]`"
         },
         {
           "ex": "c",
-          "chamada": "`encerrarSessao(\"s2\")` (outra sessão)",
-          "resposta": "`204`",
-          "esperado": "resolve; `authenticated` mantido; loja R1"
+          "call": "`endSession(\"s2\")` (another session)",
+          "response": "`204`",
+          "expected": "resolves; `authenticated` kept; store R1"
         },
         {
           "ex": "d",
-          "chamada": "`encerrarSessao(\"s9\")`",
-          "resposta": "`404`",
-          "esperado": "rejeita `http`, `status` = `404`; nada muda"
+          "call": "`endSession(\"s9\")`",
+          "response": "`404`",
+          "expected": "rejects `http`, `status` = `404`; nothing changes"
         },
         {
           "ex": "e",
-          "chamada": "`encerrarSessao(\"s1\")` (o `sid` de A1)",
-          "resposta": "`204`",
-          "esperado": "resolve; `anonymous`; loja vazia; limpezas 1×; `sessaoEncerrada` 1×; nenhum `POST /usuario/auth/logout`"
+          "call": "`endSession(\"s1\")` (the `sid` of A1)",
+          "response": "`204`",
+          "expected": "resolves; `anonymous`; empty store; cleanups 1×; `sessionEnded` 1×; no `POST /user/auth/logout`"
         },
         {
           "ex": "f",
-          "chamada": "`encerrarSessao(\"s1\")` (o `sid` de A1)",
-          "resposta": "sem rede",
-          "esperado": "rejeita `rede`; `authenticated`; loja R1"
+          "call": "`endSession(\"s1\")` (the `sid` of A1)",
+          "response": "no network",
+          "expected": "rejects `network`; `authenticated`; store R1"
         },
         {
           "ex": "g",
-          "chamada": "`listarSessoes()` em `anonymous`",
-          "resposta": "—",
-          "esperado": "rejeita `sem-sessao`; nenhum pedido"
+          "call": "`listSessions()` in `anonymous`",
+          "response": "—",
+          "expected": "rejects `no-session`; no request"
         },
         {
           "ex": "h",
-          "chamada": "A1 sem `sid`, `encerrarSessao(\"s1\")`",
-          "resposta": "`204`",
-          "esperado": "resolve; `authenticated` mantido; loja R1; limpezas 0×"
+          "call": "A1 with no `sid`, `endSession(\"s1\")`",
+          "response": "`204`",
+          "expected": "resolves; `authenticated` kept; store R1; cleanups 0×"
         }
       ]
     },
     "AC-18": {
       "columns": [
-        "situação",
-        "esperado"
+        "situation",
+        "expected"
       ],
       "rows": [
         {
           "ex": "a",
-          "situação": "montado, loja vazia",
-          "esperado": "1º render com `estado` = `loading`; depois `anonymous`"
+          "situation": "mounted, empty store",
+          "expected": "1st render with `state` = `loading`; then `anonymous`"
         },
         {
           "ex": "b",
-          "situação": "montado, loja R1, refresh `200` conta A",
-          "esperado": "`loading` → `authenticated`; `dados.activeContaId` = A"
+          "situation": "mounted, store R1, refresh `200` account A",
+          "expected": "`loading` → `authenticated`; `data.activeAccountId` = A"
         },
         {
           "ex": "c",
-          "situação": "montado, loja R1, refresh sem rede",
-          "esperado": "`offline`; `tentarDeNovo` é função"
+          "situation": "mounted, store R1, refresh with no network",
+          "expected": "`offline`; `retry` is a function"
         },
         {
           "ex": "d",
-          "situação": "sem prop `sessao`, `EXPO_PUBLIC_API_URL` ausente",
-          "esperado": "mostra o título `Algo deu errado`; nenhum pedido; loja não lida"
+          "situation": "no `session` prop, `EXPO_PUBLIC_API_URL` absent",
+          "expected": "shows the title `Something went wrong`; no request; store not read"
         },
         {
           "ex": "e",
-          "situação": "componente que lê `useSession().dados.perms`, depois `trocarConta(B)` com `200`",
-          "esperado": "re-renderiza com `[\"perm-b\"]`"
+          "situation": "component that reads `useSession().data.perms`, then `switchAccount(B)` with `200`",
+          "expected": "re-renders with `[\"perm-b\"]`"
         },
         {
           "ex": "f",
-          "situação": "`useSession()` fora de `SessionProvider`",
-          "esperado": "lança erro"
+          "situation": "`useSession()` outside `SessionProvider`",
+          "expected": "throws an error"
         },
         {
           "ex": "g",
-          "situação": "valor de `useSession()` em cada estado",
-          "esperado": "nenhuma chave nem valor com A1, A2, R1 ou R2"
+          "situation": "value of `useSession()` in each state",
+          "expected": "no key or value with A1, A2, R1 or R2"
         },
         {
           "ex": "h",
-          "situação": "montado dentro de `<StrictMode>`, loja R1, refresh `200`",
-          "esperado": "1 refresh só"
+          "situation": "mounted inside `<StrictMode>`, store R1, refresh `200`",
+          "expected": "only 1 refresh"
         },
         {
           "ex": "i",
-          "situação": "desmontado com o refresh do boot em voo; o refresh responde `200` depois",
-          "esperado": "nenhum render depois de desmontar"
+          "situation": "unmounted with the boot refresh in flight; the refresh answers `200` afterwards",
+          "expected": "no render after unmounting"
         },
         {
           "ex": "j",
-          "situação": "`dados` em `loading`, `anonymous` e `offline`",
-          "esperado": "`null` nos três"
+          "situation": "`data` in `loading`, `anonymous` and `offline`",
+          "expected": "`null` in all three"
         },
         {
           "ex": "k",
-          "situação": "prop `sessao` com uma sessão de `criarSessao`",
-          "esperado": "usa a sessão da prop; nenhuma leitura de `EXPO_PUBLIC_API_URL`"
+          "situation": "`session` prop with a session from `createSession`",
+          "expected": "uses the session of the prop; no read of `EXPO_PUBLIC_API_URL`"
         }
       ]
     },
     "AC-19": {
       "columns": [
-        "arquivo",
-        "linha adicionada",
-        "esperado: `sessaoMobile`"
+        "file",
+        "added line",
+        "expected: `mobileSession`"
       ],
       "rows": [
         {
           "ex": "a",
-          "arquivo": "`mobile/src/x.ts`",
-          "linha adicionada": "`import AsyncStorage from '@react-native-async-storage/async-storage'`",
-          "esperado: `sessaoMobile`": "contém `mobile/src/x.ts:1`"
+          "file": "`mobile/src/x.ts`",
+          "added line": "`import AsyncStorage from '@react-native-async-storage/async-storage'`",
+          "expected: `mobileSession`": "contains `mobile/src/x.ts:1`"
         },
         {
           "ex": "b",
-          "arquivo": "`mobile/src/x.ts`",
-          "linha adicionada": "`await AsyncStorage.setItem('k', v)`",
-          "esperado: `sessaoMobile`": "contém"
+          "file": "`mobile/src/x.ts`",
+          "added line": "`await AsyncStorage.setItem('k', v)`",
+          "expected: `mobileSession`": "contains"
         },
         {
           "ex": "c",
-          "arquivo": "`mobile/src/x.ts`",
-          "linha adicionada": "`localStorage.getItem('k')`",
-          "esperado: `sessaoMobile`": "contém"
+          "file": "`mobile/src/x.ts`",
+          "added line": "`localStorage.getItem('k')`",
+          "expected: `mobileSession`": "contains"
         },
         {
           "ex": "d",
-          "arquivo": "`mobile/src/x.ts`",
-          "linha adicionada": "`const r = await fetch(url)`",
-          "esperado: `sessaoMobile`": "contém"
+          "file": "`mobile/src/x.ts`",
+          "added line": "`const r = await fetch(url)`",
+          "expected: `mobileSession`": "contains"
         },
         {
           "ex": "e",
-          "arquivo": "`mobile/src/x.ts`",
-          "linha adicionada": "`const r = await globalThis.fetch(url)`",
-          "esperado: `sessaoMobile`": "contém"
+          "file": "`mobile/src/x.ts`",
+          "added line": "`const r = await globalThis.fetch(url)`",
+          "expected: `mobileSession`": "contains"
         },
         {
           "ex": "f",
-          "arquivo": "`mobile/src/api/cliente.ts`",
-          "linha adicionada": "`const r = await fetch(url, init)`",
-          "esperado: `sessaoMobile`": "vazio"
+          "file": "`mobile/src/api/cliente.ts`",
+          "added line": "`const r = await fetch(url, init)`",
+          "expected: `mobileSession`": "empty"
         },
         {
           "ex": "g",
-          "arquivo": "`mobile/src/x.ts`",
-          "linha adicionada": "`prefetch(url)`",
-          "esperado: `sessaoMobile`": "vazio"
+          "file": "`mobile/src/x.ts`",
+          "added line": "`prefetch(url)`",
+          "expected: `mobileSession`": "empty"
         },
         {
           "ex": "h",
-          "arquivo": "`mobile/src/x.ts`",
-          "linha adicionada": "`// fetch(url) no comentário`",
-          "esperado: `sessaoMobile`": "vazio"
+          "file": "`mobile/src/x.ts`",
+          "added line": "`// fetch(url) in the comment`",
+          "expected: `mobileSession`": "empty"
         },
         {
           "ex": "i",
-          "arquivo": "`mobile/src/x.ts`",
-          "linha adicionada": "`console.log('token', t)`",
-          "esperado: `sessaoMobile`": "contém"
+          "file": "`mobile/src/x.ts`",
+          "added line": "`console.log('token', t)`",
+          "expected: `mobileSession`": "contains"
         },
         {
           "ex": "j",
-          "arquivo": "`mobile/src/x.ts`",
-          "linha adicionada": "`logger.debug({ refreshToken })`",
-          "esperado: `sessaoMobile`": "contém"
+          "file": "`mobile/src/x.ts`",
+          "added line": "`logger.debug({ refreshToken })`",
+          "expected: `mobileSession`": "contains"
         },
         {
           "ex": "k",
-          "arquivo": "`mobile/src/x.ts`",
-          "linha adicionada": "`console.warn(h.Authorization)`",
-          "esperado: `sessaoMobile`": "contém"
+          "file": "`mobile/src/x.ts`",
+          "added line": "`console.warn(h.Authorization)`",
+          "expected: `mobileSession`": "contains"
         },
         {
           "ex": "l",
-          "arquivo": "`mobile/src/x.ts`",
-          "linha adicionada": "`console.log('conta trocada')`",
-          "esperado: `sessaoMobile`": "vazio"
+          "file": "`mobile/src/x.ts`",
+          "added line": "`console.log('account switched')`",
+          "expected: `mobileSession`": "empty"
         },
         {
           "ex": "m",
-          "arquivo": "`mobile/src/api/erros.ts`",
-          "linha adicionada": "`console.log('falhou')`",
-          "esperado: `sessaoMobile`": "contém"
+          "file": "`mobile/src/api/errors.ts`",
+          "added line": "`console.log('failed')`",
+          "expected: `mobileSession`": "contains"
         },
         {
           "ex": "n",
-          "arquivo": "`mobile/src/sessao/sessao.ts`",
-          "linha adicionada": "`if (__DEV__) console.error(e)`",
-          "esperado: `sessaoMobile`": "contém"
+          "file": "`mobile/src/sessao/sessao.ts`",
+          "added line": "`if (__DEV__) console.error(e)`",
+          "expected: `mobileSession`": "contains"
         },
         {
           "ex": "o",
-          "arquivo": "`mobile/src/x.ts`",
-          "linha adicionada": "`const h = { 'x-acme-cliente': 'app' }`",
-          "esperado: `sessaoMobile`": "contém"
+          "file": "`mobile/src/x.ts`",
+          "added line": "`const h = { 'x-acme-cliente': 'app' }`",
+          "expected: `mobileSession`": "contains"
         },
         {
           "ex": "p",
-          "arquivo": "`mobile/src/x.ts`",
-          "linha adicionada": "`const h = { 'X-Acme-Cliente': 'app' }`",
-          "esperado: `sessaoMobile`": "contém"
+          "file": "`mobile/src/x.ts`",
+          "added line": "`const h = { 'X-Acme-Cliente': 'app' }`",
+          "expected: `mobileSession`": "contains"
         },
         {
           "ex": "q",
-          "arquivo": "`mobile/src/x.ts`",
-          "linha adicionada": "`const h = { Authorization: auth }`",
-          "esperado: `sessaoMobile`": "contém"
+          "file": "`mobile/src/x.ts`",
+          "added line": "`const h = { Authorization: auth }`",
+          "expected: `mobileSession`": "contains"
         },
         {
           "ex": "r",
-          "arquivo": "`mobile/src/api/cliente.ts`",
-          "linha adicionada": "`headers.Authorization = 'Bearer ' + t`",
-          "esperado: `sessaoMobile`": "vazio"
+          "file": "`mobile/src/api/cliente.ts`",
+          "added line": "`headers.Authorization = 'Bearer ' + t`",
+          "expected: `mobileSession`": "empty"
         },
         {
           "ex": "s",
-          "arquivo": "`mobile/src/api/cliente.ts`",
-          "linha adicionada": "`headers[CABECALHO_CLIENTE] = CLIENTE_APP`",
-          "esperado: `sessaoMobile`": "vazio"
+          "file": "`mobile/src/api/cliente.ts`",
+          "added line": "`headers[CLIENT_HEADER] = APP_CLIENT`",
+          "expected: `mobileSession`": "empty"
         },
         {
           "ex": "t",
-          "arquivo": "`mobile/src/sessao/sessao.test.ts`",
-          "linha adicionada": "`const r = await fetch(url)`",
-          "esperado: `sessaoMobile`": "vazio"
+          "file": "`mobile/src/sessao/sessao.test.ts`",
+          "added line": "`const r = await fetch(url)`",
+          "expected: `mobileSession`": "empty"
         },
         {
           "ex": "u",
-          "arquivo": "`frontend/src/x.ts`",
-          "linha adicionada": "`localStorage.getItem('k')`",
-          "esperado: `sessaoMobile`": "vazio"
+          "file": "`frontend/src/x.ts`",
+          "added line": "`localStorage.getItem('k')`",
+          "expected: `mobileSession`": "empty"
         },
         {
           "ex": "v",
-          "arquivo": "`mobile/src/x.ts`",
-          "linha adicionada": "(linha removida: `const r = await fetch(url)`)",
-          "esperado: `sessaoMobile`": "vazio"
+          "file": "`mobile/src/x.ts`",
+          "added line": "(removed line: `const r = await fetch(url)`)",
+          "expected: `mobileSession`": "empty"
         },
         {
           "ex": "w",
-          "arquivo": "`mobile/src/x.ts`",
-          "linha adicionada": "`const r = await fetch(url); // sessao-ok: teste`",
-          "esperado: `sessaoMobile`": "contém (não há escape)"
+          "file": "`mobile/src/x.ts`",
+          "added line": "`const r = await fetch(url); // session-ok: test`",
+          "expected: `mobileSession`": "contains (there is no escape)"
         },
         {
           "ex": "x",
-          "arquivo": "FACTS com `sessaoMobile` = `[\"mobile/src/x.ts:1\"]` · `[]` · sem a chave",
-          "linha adicionada": "—",
-          "esperado: `sessaoMobile`": "`mechanicFailed` = verdadeiro · falso · falso; a linha `- Sessão mobile:` aparece nos dois primeiros e não no terceiro"
+          "file": "FACTS with `mobileSession` = `[\"mobile/src/x.ts:1\"]` · `[]` · without the key",
+          "added line": "—",
+          "expected: `mobileSession`": "`mechanicFailed` = true · false · false; the `- Mobile session:` line appears in the first two and not in the third"
         },
         {
           "ex": "y",
-          "arquivo": "`mobile/src/x.ts`",
-          "linha adicionada": "`const S = require('@react-native-async-storage/async-storage')`",
-          "esperado: `sessaoMobile`": "contém"
+          "file": "`mobile/src/x.ts`",
+          "added line": "`const S = require('@react-native-async-storage/async-storage')`",
+          "expected: `mobileSession`": "contains"
         },
         {
           "ex": "z",
-          "arquivo": "`mobile/src/x.ts`",
-          "linha adicionada": "`const s = 'fetch(x)'`",
-          "esperado: `sessaoMobile`": "vazio"
+          "file": "`mobile/src/x.ts`",
+          "added line": "`const s = 'fetch(x)'`",
+          "expected: `mobileSession`": "empty"
         },
         {
           "ex": "aa",
-          "arquivo": "`mobile/src/x.ts`",
-          "linha adicionada": "`x() // fetch(url)`",
-          "esperado: `sessaoMobile`": "vazio"
+          "file": "`mobile/src/x.ts`",
+          "added line": "`x() // fetch(url)`",
+          "expected: `mobileSession`": "empty"
         },
         {
           "ex": "ab",
-          "arquivo": "`mobile/src/x.ts`",
-          "linha adicionada": "`/* fetch(url) */`",
-          "esperado: `sessaoMobile`": "vazio"
+          "file": "`mobile/src/x.ts`",
+          "added line": "`/* fetch(url) */`",
+          "expected: `mobileSession`": "empty"
         },
         {
           "ex": "ac",
-          "arquivo": "`mobile/src/__mocks__/expo-secure-store.ts`",
-          "linha adicionada": "`await AsyncStorage.setItem('k', v)`",
-          "esperado: `sessaoMobile`": "vazio"
+          "file": "`mobile/src/__mocks__/expo-secure-store.ts`",
+          "added line": "`await AsyncStorage.setItem('k', v)`",
+          "expected: `mobileSession`": "empty"
         },
         {
           "ex": "ad",
-          "arquivo": "`mobile/src/api/cliente.test.ts`",
-          "linha adicionada": "`const r = await fetch(url)`",
-          "esperado: `sessaoMobile`": "vazio"
+          "file": "`mobile/src/api/cliente.test.ts`",
+          "added line": "`const r = await fetch(url)`",
+          "expected: `mobileSession`": "empty"
         },
         {
           "ex": "ae",
-          "arquivo": "`mobile/scripts/gerar.mjs`",
-          "linha adicionada": "`const r = await fetch(url)`",
-          "esperado: `sessaoMobile`": "vazio"
+          "file": "`mobile/scripts/generate.mjs`",
+          "added line": "`const r = await fetch(url)`",
+          "expected: `mobileSession`": "empty"
         },
         {
           "ex": "af",
-          "arquivo": "`mobile/src/x.ts`",
-          "linha adicionada": "`const nome = 'Authorization'`",
-          "esperado: `sessaoMobile`": "contém"
+          "file": "`mobile/src/x.ts`",
+          "added line": "`const name = 'Authorization'`",
+          "expected: `mobileSession`": "contains"
         }
       ]
     }
