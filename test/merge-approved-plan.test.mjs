@@ -24,38 +24,38 @@ const need = (n) =>
   });
 
 const ROWS = specRows('merge-approved-checa-antes', 'AC-2');
-const FILES = 'arquivos da branch';
-const DEV = 'registro de development';
-const MERGED = 'registro da árvore mesclada';
-const PLAN = 'esperado: plano pré-merge (em ordem)';
-const POST = 'esperado: pós-merge';
-const REPORT = /^(pulado|não rodou): /;
+const FILES = 'branch files';
+const DEV = 'development registry';
+const MERGED = 'merged tree registry';
+const PLAN = 'expected: pre-merge plan (in order)';
+const POST = 'expected: post-merge';
+const REPORT = /^(skipped|did not run): /;
 
 const spans = (text) => [...text.matchAll(/`([^`]+)`/g)].map((m) => m[1]);
 const rowOf = (ex) => ROWS.find((r) => r.ex === ex);
 
-// A registry cell is prose: "app `a`: `prepareMerge` [..], `postMerge` [..]; pacote `p`:
-// `consumers` [`a`]", "como em a", "igual", "não carrega", "sem `b`", or an override such
-// as "`a`: `postMerge` []". `base` is the registry an override or "igual" applies to.
+// A registry cell is prose: "app `a`: `prepareMerge` [..], `postMerge` [..]; package `p`:
+// `consumers` [`a`]", "as in a", "same", "does not load", "no `b`", or an override such
+// as "`a`: `postMerge` []". `base` is the registry an override or "same" applies to.
 function parseRegistry(cell, base) {
   let map = new Map([...base].map(([k, v]) => [k, { ...v }]));
-  const segments = cell.split(/;|,\s*e\s+(?=`)|,\s*(?=sem )/).map((s) => s.trim());
+  const segments = cell.split(/;|,\s*and\s+(?=`)|,\s*(?=without )/).map((s) => s.trim());
   for (const seg of segments) {
     let m;
-    if (/^igual/.test(seg)) continue;
-    if (/^qualquer/.test(seg)) continue;
-    if (/^não carrega/.test(seg)) return null;
-    if ((m = /^como em (\w)/.exec(seg))) {
+    if (/^same/.test(seg)) continue;
+    if (/^any/.test(seg)) continue;
+    if (/^does not load/.test(seg)) return null;
+    if ((m = /^as in (\w)/.exec(seg))) {
       map = parseRegistry(rowOf(m[1])[DEV], new Map());
-    } else if ((m = /^sem `(\w+)` em `(\w+)`/.exec(seg))) {
+    } else if ((m = /^without `(\w+)` in `(\w+)`/.exec(seg))) {
       map.get(m[2])[m[1]] = [];
-    } else if ((m = /^sem `(\w+)`/.exec(seg))) {
+    } else if ((m = /^no `(\w+)`/.exec(seg))) {
       map.delete(m[1]);
-    } else if ((m = /^(app|pacote)?\s*`(\w+)`:\s*(.*)$/.exec(seg))) {
+    } else if ((m = /^(app|package)?\s*`(\w+)`:\s*(.*)$/.exec(seg))) {
       const prev = map.get(m[2]) ?? {
         id: m[2],
         dir: m[2],
-        kind: m[1] === 'pacote' ? 'package' : 'app',
+        kind: m[1] === 'package' ? 'package' : 'app',
         consumers: [],
         prepareMerge: [],
         postMerge: [],
@@ -71,7 +71,7 @@ function parseRegistry(cell, base) {
 // Packages precede apps, as in the real registry.
 const asRegistry = (map) =>
   map === null
-    ? { error: 'registro do merge inválido' }
+    ? { error: 'merge registry invalid' }
     : { entries: [...map.values()].sort((x, y) => (x.kind === 'package' ? 0 : 1) - (y.kind === 'package' ? 0 : 1)) };
 
 const filesOf = (cell) => spans(cell).filter((t) => /[/.]/.test(t)).map((t) => (t.endsWith('/') ? `${t}x.txt` : t));
@@ -81,12 +81,12 @@ function expectedPlan(row) {
   const tokens = spans(text);
   const cmds = tokens.filter((t) => !REPORT.test(t));
   const report = tokens.filter((t) => REPORT.test(t));
-  if (/^vazio/.test(text)) return { cmds: [], report };
-  const base = /^o (mesmo )?de a/.exec(text);
+  if (/^empty/.test(text)) return { cmds: [], report };
+  const base = /^(the same as|that of) a\b/.exec(text);
   if (!base) return { cmds, report };
   const a = expectedPlan(rowOf('a')).cmds;
-  const without = /\bsem `([^`]+)`/.exec(text);
-  const more = /\bmais\b/.test(text) ? cmds : [];
+  const without = /\bwithout `([^`]+)`/.exec(text);
+  const more = /\bplus\b/.test(text) ? cmds : [];
   return { cmds: [...a.filter((c) => !(without && c === without[1])), ...more], report };
 }
 
@@ -105,7 +105,7 @@ for (const row of ROWS) {
       JSON.stringify({ plan, skipped }),
     );
     for (const line of want.report) {
-      const where = /^pulado: /.test(line) ? skipped : [...plan, ...skipped];
+      const where = /^skipped: /.test(line) ? skipped : [...plan, ...skipped];
       assert.ok(where.includes(line), `${line} in ${JSON.stringify({ plan, skipped })}`);
     }
     if (want.report.length === 0) assert.deepEqual(skipped, [], JSON.stringify(skipped));
@@ -133,11 +133,11 @@ test('merge-approved-checa-antes AC-2: mergedRegistry projects prepareMerge, abs
   assert.deepEqual(M.mergedRegistry(stub([good])), { entries: [{ ...good, prepareMerge: [] }] });
 });
 
-test('merge-approved-checa-antes AC-2: mergedRegistry rejects a prepareMerge that is not a list of text as `registro do merge inválido`', () => {
+test('merge-approved-checa-antes AC-2: mergedRegistry rejects a prepareMerge that is not a list of text as `merge registry invalid`', () => {
   for (const bad of ['npm --prefix server exec -- gen', [1], ['ok', null], {}]) {
     const res = M.mergedRegistry(stub([{ ...good, prepareMerge: bad }]));
     assert.equal(res.entries, undefined, JSON.stringify(bad));
-    assert.equal(res.error, 'registro do merge inválido', JSON.stringify(bad));
+    assert.equal(res.error, 'merge registry invalid', JSON.stringify(bad));
   }
 });
 

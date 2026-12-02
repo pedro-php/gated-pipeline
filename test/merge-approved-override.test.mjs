@@ -1,5 +1,5 @@
 // Item merge-approved-checa-antes, AC-4 — a refusal by a red (or not-run) check records
-// { branch, sha, dev, red }; `mergeQuestionFor` asks once, citing it; the answer `Mergear mesmo assim`
+// { branch, sha, dev, red }; `mergeQuestionFor` asks once, citing it; the answer `Merge anyway`
 // stores `checksOverride { dev, red }` only when the record is still the one the question showed; the
 // merge passes over the check only for the exact dev and exact red lines. Rows are the cases (specRows).
 // Run: unset NODE_TEST_CONTEXT; node --test .claude/hooks/merge-approved-override.test.mjs
@@ -36,11 +36,11 @@ after(cleanupKit);
 
 const A_FILE = { 'a/src/x.ts': 'export const x = 2;\n' };
 const AB_FILES = { ...A_FILE, 'b/src/y.ts': 'export const y = 2;\n' };
-const VA = `vermelho: ${CMD_A}`;
-const VB = `vermelho: ${CMD_B}`;
-const NA = `não rodou: ${CMD_A} — passou do tempo`;
-const COL_Q = 'esperado: `merge-question`';
-const COL_M = 'esperado: merge';
+const VA = `red: ${CMD_A}`;
+const VB = `red: ${CMD_B}`;
+const NA = `did not run: ${CMD_A} — timed out`;
+const COL_Q = 'expected: `merge-question`';
+const COL_M = 'expected: merge';
 const spans = (text) => [...text.matchAll(/`([^`]+)`/g)].map((m) => m[1]);
 const mqf = (...a) => {
   const f = M.mergeQuestionFor ?? S.mergeQuestionFor;
@@ -49,7 +49,7 @@ const mqf = (...a) => {
 };
 const today = (sha, verdict) => mqf(BR, sha, verdict);
 const sha8 = (s) => s.slice(0, 8);
-const verdictOf = (row) => spans(row['página'])[0];
+const verdictOf = (row) => spans(row['page'])[0];
 const readRefusal = (root, sha) => need('readChecksRefusal')(root, BR, sha);
 const recordRaw = (root, text) => {
   const p = need('checksRefusalPath')(root, BR);
@@ -57,30 +57,30 @@ const recordRaw = (root, text) => {
   writeFileSync(p, text);
 };
 
-// runCheck of a scenario: `red` maps cmd -> 'vermelho' | the reason of a not-run check.
+// runCheck of a scenario: `red` maps cmd -> 'red' | the reason of a not-run check.
 const runner = (red) => {
   const base = recorder((cmd) => (cmd in red ? 2 : 0));
   const runCheck = (cmd, o) => {
     const res = base.runCheck(cmd, o);
-    return red[cmd] && red[cmd] !== 'vermelho' ? { ...res, reason: red[cmd] } : res;
+    return red[cmd] && red[cmd] !== 'red' ? { ...res, reason: red[cmd] } : res;
   };
   return { calls: base.calls, runCheck };
 };
 
 const SCEN = {
-  a: { files: A_FILE, red: { [CMD_A]: 'vermelho' }, lines: [VA] },
-  b: { files: A_FILE, red: { [CMD_A]: 'vermelho' }, lines: [VA], override: [VA], twoRuns: true },
-  c: { files: A_FILE, red: { [CMD_A]: 'vermelho' }, lines: [VA], override: [VA], devMoves: true },
-  d: { files: AB_FILES, red: { [CMD_A]: 'vermelho', [CMD_B]: 'vermelho' }, lines: [VA, VB], override: [VA] },
-  e: { files: A_FILE, red: { [CMD_A]: 'vermelho' }, lines: [VA], notMerge: true },
-  f: { files: A_FILE, red: { [CMD_A]: 'vermelho' }, lines: [VA], notMerge: true },
+  a: { files: A_FILE, red: { [CMD_A]: 'red' }, lines: [VA] },
+  b: { files: A_FILE, red: { [CMD_A]: 'red' }, lines: [VA], override: [VA], twoRuns: true },
+  c: { files: A_FILE, red: { [CMD_A]: 'red' }, lines: [VA], override: [VA], devMoves: true },
+  d: { files: AB_FILES, red: { [CMD_A]: 'red', [CMD_B]: 'red' }, lines: [VA, VB], override: [VA] },
+  e: { files: A_FILE, red: { [CMD_A]: 'red' }, lines: [VA], notMerge: true },
+  f: { files: A_FILE, red: { [CMD_A]: 'red' }, lines: [VA], notMerge: true },
   g: { files: A_FILE, red: {}, lines: [] },
-  h: { files: A_FILE, red: { [CMD_A]: 'vermelho' }, lines: [VA], override: [VA], twoRuns: true },
-  i: { files: A_FILE, red: { [CMD_A]: 'vermelho' }, lines: [VA], noApproval: true },
+  h: { files: A_FILE, red: { [CMD_A]: 'red' }, lines: [VA], override: [VA], twoRuns: true },
+  i: { files: A_FILE, red: { [CMD_A]: 'red' }, lines: [VA], noApproval: true },
   j: { files: A_FILE, red: {}, lines: [], override: [VA] },
-  k: { files: AB_FILES, red: { [CMD_B]: 'vermelho' }, lines: [VB], override: [VA, VB] },
-  l: { files: A_FILE, red: { [CMD_A]: 'passou do tempo' }, lines: [NA], override: [NA] },
-  m: { files: A_FILE, red: { [CMD_A]: 'vermelho' }, lines: [VA], override: [NA] },
+  k: { files: AB_FILES, red: { [CMD_B]: 'red' }, lines: [VB], override: [VA, VB] },
+  l: { files: A_FILE, red: { [CMD_A]: 'timed out' }, lines: [NA], override: [NA] },
+  m: { files: A_FILE, red: { [CMD_A]: 'red' }, lines: [VA], override: [NA] },
 };
 
 // The question after a run: the real record, read back through the Interface.
@@ -88,21 +88,21 @@ function questionAfter(fx, row, expDev, lines) {
   const record = readRefusal(fx.root, fx.sha);
   const verdict = verdictOf(row);
   const q = mqf(BR, fx.sha, verdict, record);
-  const want = `Mergear ${BR} @ ${sha8(fx.sha)} em development? Página: ${verdict} · checagens vermelhas (development @ ${sha8(expDev)}): ${lines.join(' · ')}`;
+  const want = `Merge ${BR} @ ${sha8(fx.sha)} into development? Page: ${verdict} · red checks (development @ ${sha8(expDev)}): ${lines.join(' · ')}`;
   assert.equal(q.question, want);
-  assert.equal(q.approve, 'Mergear mesmo assim');
-  assert.equal(q.reject, 'Não mergear');
+  assert.equal(q.approve, 'Merge anyway');
+  assert.equal(q.reject, 'Do not merge');
   assert.deepEqual(Object.keys(q).sort(), ['approve', 'question', 'reject'], 'one question only');
-  const shown = spans(row[COL_Q]).find((s) => s.startsWith('Página:'));
+  const shown = spans(row[COL_Q]).find((s) => s.startsWith('Page:'));
   if (shown) assert.ok(q.question.endsWith(shown.replaceAll('<D8>', sha8(expDev))), shown);
   return q;
 }
 
 // --- p: the record rewritten between the question shown and the answer ---------------------------
 
-const ANSWER_LABEL = 'Mergear mesmo assim';
+const ANSWER_LABEL = 'Merge anyway';
 function answerHook(root, question) {
-  const questions = [{ question, header: 'Merge', multiSelect: false, options: [{ label: ANSWER_LABEL, description: 'mergeia' }, { label: 'Não mergear', description: 'não' }] }];
+  const questions = [{ question, header: 'Merge', multiSelect: false, options: [{ label: ANSWER_LABEL, description: 'merges' }, { label: 'Do not merge', description: 'no' }] }];
   return hook(root, 'answer-gate.mjs', {
     hook_event_name: 'PostToolUse',
     tool_name: 'AskUserQuestion',
@@ -123,12 +123,12 @@ function itemRepoNoPage() {
 }
 
 for (const row of specRows('merge-approved-checa-antes', 'AC-4')) {
-  test(`${SLUG} AC-4.${row.ex}: ${row['situação desta execução']} / ${row['aprovação gravada']} → ${row[COL_M]}`, () => {
+  test(`${SLUG} AC-4.${row.ex}: ${row['situation of this run']} / ${row['recorded approval']} → ${row[COL_M]}`, () => {
     if (row.ex === 'p') return rowP();
     if (row.ex === 'n' || row.ex === 'o') return rowNO(row);
     const sc = SCEN[row.ex];
     assert.ok(sc, `scenario of row ${row.ex}`);
-    const decision = sc.notMerge || verdictOf(row) !== 'MERGE' ? 'NÃO MERGEAR' : 'MERGE';
+    const decision = sc.notMerge || verdictOf(row) !== 'MERGE' ? 'DO NOT MERGE' : 'MERGE';
     const fx = preFixture({
       branchFiles: sc.files,
       decision,
@@ -175,8 +175,8 @@ for (const row of specRows('merge-approved-checa-antes', 'AC-4')) {
       if (row.ex === 'g') {
         assert.equal(refusalRecorded(fx.root, fx.sha), false);
         const q = today(fx.sha, 'MERGE');
-        assert.equal(q.question, `Mergear ${BR} @ ${sha8(fx.sha)} em development? Página: MERGE`);
-        assert.equal(q.approve, 'Mergear');
+        assert.equal(q.question, `Merge ${BR} @ ${sha8(fx.sha)} into development? Page: MERGE`);
+        assert.equal(q.approve, 'Merge');
         assert.deepEqual(mqf(BR, fx.sha, 'MERGE', null), q);
       }
       if (row.ex === 'l') assert.equal(r.checks.find((c) => c.cmd === CMD_A)?.override, true);
@@ -206,8 +206,8 @@ function rowNO(row) {
   assert.equal(rec, null);
   const q = mqf(BR, fx.sha, verdict, rec);
   assert.deepEqual(q, today(fx.sha, verdict));
-  assert.equal(q.question, `Mergear ${BR} @ ${sha8(fx.sha)} em development? Página: ${verdict}`);
-  assert.ok(!q.question.includes('checagens vermelhas'));
+  assert.equal(q.question, `Merge ${BR} @ ${sha8(fx.sha)} into development? Page: ${verdict}`);
+  assert.ok(!q.question.includes('red checks'));
 }
 
 function rowP() {
@@ -218,7 +218,7 @@ function rowP() {
   recordRaw(root, JSON.stringify({ branch: BR, sha, dev: D, red: [VA] }));
   const q = asked();
   assert.equal(q.status, 0, q.stderr);
-  assert.ok(q.json.question.includes(`checagens vermelhas (development @ ${sha8(D)}): ${VA}`), q.json.question);
+  assert.ok(q.json.question.includes(`red checks (development @ ${sha8(D)}): ${VA}`), q.json.question);
   assert.equal(q.json.approve, ANSWER_LABEL);
   // development moves, the refusal record is rewritten with D2
   write(root, 'other.txt', 'dev moved\n');
@@ -266,7 +266,7 @@ test(`${SLUG} AC-4.p: a record rewritten with the same development but other red
 });
 
 test('merge-approved-checa-antes AC-4.b: the report over a red check says fail (override)', () => {
-  const fx = preFixture({ branchFiles: { 'a/src/x.ts': 'export const x = 2;\n' }, checksOverride: (f) => ({ dev: f.devBefore, red: ['vermelho: ' + CMD_A] }) });
+  const fx = preFixture({ branchFiles: { 'a/src/x.ts': 'export const x = 2;\n' }, checksOverride: (f) => ({ dev: f.devBefore, red: ['red: ' + CMD_A] }) });
   const { runCheck } = recorder((cmd) => (cmd === CMD_A ? 2 : 0));
   const { r } = runMerge(fx, { runCheck });
   assert.equal(exitOf(r), 3, r.reason);

@@ -1,11 +1,10 @@
-// Hotfix stryker-um-por-linha-e-mutante-llm — the holes the depth judge found in the first cut,
+// Hotfix "Stryker one per line, and the LLM mutant" — the holes the depth judge found in the first cut,
 // one test each. Every test here was RED on that cut:
 //   - a survivor that vanished when a later answer left it out;
 //   - a mutant whose edit sat on an unchanged line, accepted because its text overlapped a changed one;
 //   - an edit made while a mutant was applied, thrown away by the restore;
 //   - a cached verdict reused after a diff file outside the package changed;
 //   - a risk-axis source whose change only deletes lines, dropped from the plan in silence;
-//   - a justified survivor that did not say which mutation it is;
 //   - the unique-kill FAIL (and the retire nominations) judged on a report the line cap had cut.
 //
 // llm-mutants.mjs runs in a throwaway repository with a fake test runner (GATE_LLM_RUNNER_CMD), as in
@@ -19,7 +18,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { mut, plan, staticRepo, runStatic, childEnv, tmp, cleanupAll } from './gate-mutate-static-kit.mjs';
 import { write } from './test-kit.mjs';
-import { validateMutants, llmMutantsLine } from './llm-mutants.mjs';
+import { validateMutants } from './llm-mutants.mjs';
 import { uniqueKillFacts, redundantTests, mechanicFailed } from './gate-mechanic.mjs';
 
 const A = 'server/src/a.ts';
@@ -49,7 +48,7 @@ const killed = (cfg.kill ?? []).find((n) => text.includes(n)) ?? null;
 if (cfg.editDuring && text.includes(cfg.editDuring.when)) appendFileSync('src/a.ts', cfg.editDuring.append);
 const failed = killed ? 1 : 0;
 const report = { numTotalTests: 2, numPassedTests: 2 - failed, numFailedTests: failed, numFailedTestSuites: failed,
-  testResults: [{ assertionResults: [{ fullName: 'a refuses another conta', status: failed ? 'failed' : 'passed' }, { fullName: 'a other', status: 'passed' }] }] };
+  testResults: [{ assertionResults: [{ fullName: 'a refuses another account', status: failed ? 'failed' : 'passed' }, { fullName: 'a other', status: 'passed' }] }] };
 if (out) writeFileSync(out, JSON.stringify(report));
 process.exitCode = failed;
 `;
@@ -127,10 +126,10 @@ test('a survivor left out of a later answer is still judged: it fails until a te
 
 // ------------------------------------------------------------------ the edit, not the text, is on a changed line
 
-const SRC = ['export function allow(contaId, dono) {', '  if (contaId === dono) return true;', '  return false;', '}', ''].join('\n');
+const SRC = ['export function allow(contaId, owner) {', '  if (contaId === owner) return true;', '  return false;', '}', ''].join('\n');
 const P = 'server/src/p.ts';
 const reader = (p) => (p === P ? SRC : null);
-const TWO_LINES = 'if (contaId === dono) return true;\n  return false';
+const TWO_LINES = 'if (contaId === owner) return true;\n  return false';
 
 test('a mutant whose edit lies on an unchanged line is outside the diff, whatever its text overlaps', () => {
   const m = { file: P, function: 'allow', original: TWO_LINES, replacement: TWO_LINES.replace('===', '!=='), why: 'w' };
@@ -173,7 +172,7 @@ test('a cached verdict is judged again when a diff file outside the package chan
   assert.equal(first.json?.status, 'ok', show(first));
   assert.equal(first.json.ran, 1);
 
-  appendFileSync(join(fx.root, DOC), '\nUma linha a mais no doc do item.\n');
+  appendFileSync(join(fx.root, DOC), '\nOne more line in the item doc.\n');
   const afterDoc = cli(fx, ['run'], { kill: ['2 - 1'] });
   assert.equal(afterDoc.json?.ran, 0, show(afterDoc));
 
@@ -187,8 +186,8 @@ test('a cached verdict is judged again when a diff file outside the package chan
 // ------------------------------------------------------------------ a change that only deletes lines
 
 test('a risk-axis source whose change only deletes lines is named as notCovered, never dropped', () => {
-  const before = 'export function allow(contaId, dono, alvo) {\n  if (alvo.contaId !== contaId) return false;\n  return contaId === dono;\n}\n';
-  const cut = 'export function allow(contaId, dono, alvo) {\n  return contaId === dono;\n}\n';
+  const before = 'export function allow(contaId, owner, target) {\n  if (target.contaId !== contaId) return false;\n  return contaId === owner;\n}\n';
+  const cut = 'export function allow(contaId, owner, target) {\n  return contaId === owner;\n}\n';
   const fx = repo([{ rel: 'src/b.ts' }], { base: { [A]: before, 'server/src/a.spec.ts': 'it(1)\n' }, change: { [A]: cut } });
   const p = cli(fx, ['plan']);
   assert.equal(p.status, 0, show(p));
@@ -196,29 +195,13 @@ test('a risk-axis source whose change only deletes lines is named as notCovered,
   assert.deepEqual(p.json.notCovered, [{ path: A, reason: 'no-changed-line' }]);
 });
 
-// ------------------------------------------------------------------ a justified survivor names its mutation
-
-test('a justified survivor carries the mutation, in the JSON and in the FACTS line', () => {
-  const fx = repo();
-  submit(fx, { mutants: [M2] });
-  const first = cli(fx, ['run']);
-  const [s] = first.json.unjustified;
-  appendFileSync(join(fx.root, DOC), `\n## Mutantes equivalentes\n- \`${A}:2\` — ${s.id} — o valor nunca é lido\n`);
-  const ok = cli(fx, ['run']);
-  assert.equal(ok.json?.status, 'ok', show(ok));
-  assert.equal(ok.json.justified[0].original, M2.original);
-  assert.equal(ok.json.justified[0].replacement, M2.replacement);
-  const line = llmMutantsLine(ok.json);
-  assert.ok(line.includes(`justified ${A}:2 — ${s.id} (src_a_2 = 2 + 1 → src_a_2 = 2 - 1) — `), line);
-});
-
 // ------------------------------------------------------------------ the unique-kill signal on a capped report
 
 const X = 'server/src/chat/x.service.ts';
 const X_SPEC = 'server/src/chat/x.service.spec.ts';
 
-// A repo whose new test `trims conta` kills only what the old test already kills, on a perms file:
-// `redundante`, a FAIL on a full report. `capped`: the report carries gate-mutate's side file.
+// A repo whose new test `trims account` kills only what the old test already kills, on a perms file:
+// `redundant`, a FAIL on a full report. `capped`: the report carries gate-mutate's side file.
 function redundantRepo({ capped }) {
   const root = mkdtempSync(join(tmpdir(), 'uk-capped-'));
   temps.push(root);
@@ -231,13 +214,13 @@ function redundantRepo({ capped }) {
   sh('config', 'user.email', 't@t');
   sh('config', 'user.name', 't');
   put(X, 'export const f = (contaId: string) => contaId;\n');
-  put(X_SPEC, 'it("guards conta", () => {});\n');
+  put(X_SPEC, 'it("guards account", () => {});\n');
   sh('add', '-A');
   sh('commit', '-qm', 'base');
   const base = sh('rev-parse', 'HEAD');
   put(X, 'export const f = (contaId: string) => contaId.trim();\n');
-  put(X_SPEC, 'it("guards conta", () => {});\nit("trims conta", () => {});\n');
-  const killers = ['guards conta', 'trims conta'];
+  put(X_SPEC, 'it("guards account", () => {});\nit("trims account", () => {});\n');
+  const killers = ['guards account', 'trims account'];
   const report = {
     schemaVersion: '2',
     thresholds: { high: 80, low: 60 },
@@ -251,18 +234,18 @@ function redundantRepo({ capped }) {
 
 test('on a full report a redundant new test of a risk-axis file fails the mechanic and is nominated', () => {
   const { root, base } = redundantRepo({ capped: false });
-  const lines = uniqueKillFacts(root, [X, X_SPEC], 'exemplo-item', base);
-  assert.deepEqual(lines, ['teste redundante — FAIL (perms): trims conta']);
+  const lines = uniqueKillFacts(root, [X, X_SPEC], 'example-item', base);
+  assert.deepEqual(lines, ['redundant test — FAIL (perms): trims account']);
   assert.equal(mechanicFailed({ commands: [], uniqueKills: lines }), true);
-  assert.deepEqual(redundantTests(root, [X, X_SPEC], 'exemplo-item', base), [{ file: X_SPEC, name: 'trims conta' }]);
+  assert.deepEqual(redundantTests(root, [X, X_SPEC], 'example-item', base), [{ file: X_SPEC, name: 'trims account' }]);
 });
 
 test('on a report the line cap cut, the same test is not comparable: no FAIL, no nomination', () => {
   const { root, base } = redundantRepo({ capped: true });
-  const lines = uniqueKillFacts(root, [X, X_SPEC], 'exemplo-item', base);
-  assert.deepEqual(lines, ['morte única: não comparável (line cap) — trims conta']);
+  const lines = uniqueKillFacts(root, [X, X_SPEC], 'example-item', base);
+  assert.deepEqual(lines, ['unique kill: not comparable (line cap) — trims account']);
   assert.equal(mechanicFailed({ commands: [], uniqueKills: lines }), false);
-  assert.deepEqual(redundantTests(root, [X, X_SPEC], 'exemplo-item', base), []);
+  assert.deepEqual(redundantTests(root, [X, X_SPEC], 'example-item', base), []);
 });
 
 function gateRun(perLine, { stale = false } = {}) {

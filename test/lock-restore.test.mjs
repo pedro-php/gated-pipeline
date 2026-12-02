@@ -1,4 +1,4 @@
-// Feature pipeline-exemplos-autonomia — `lock-restore.mjs`, the PostToolUse
+// Feature pipeline-examples-autonomy — `lock-restore.mjs`, the PostToolUse
 // hook of Bash that puts a locked test back from the lock photograph after a
 // command changed or deleted it (AC-44), and its registration (AC-45).
 //
@@ -53,7 +53,7 @@ function lockedRepo({ stage = 'implementation', snapshot, unlocks } = {}) {
 
 const unlock = (file, session = SESSION) => ({ file, at: new Date().toISOString(), session, via: 'test-owner', reason: 'fixture' });
 
-// AC-44 "Versão protegida": the test-owner's Write of a locked test — the
+// AC-44 "Protected version": the test-owner's Write of a locked test — the
 // request, what the tool did on disk, then the PostToolUse hook
 // (`unlock-record.mjs`) that records the unlock and the protected version.
 const A_OWNER = A_OLD + '// rewritten by the test-owner\n';
