@@ -32,7 +32,7 @@ delete process.env.GATE_MUTATE_SAMPLE;
 
 export const PKG = 'server';
 // The line Stryker prints when a worker dies of memory (log of the
-// banco-de-conhecimento premutate, quoted in the spec's questions).
+// knowledge-base item's premutate, quoted in the spec's questions).
 export const OOM_LINE = 'Child process [4242] ran out of memory';
 
 export const SPLIT_STRYKER = [

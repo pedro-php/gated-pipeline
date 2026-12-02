@@ -19,24 +19,24 @@ export const idsIn = (cell) => [...new Set(codes(cell).filter((c) => /^(R|AC)-\d
 
 export const sorted = (list) => [...list].sort();
 
-// The reasons that talk about one rule: `R-1 não provado: …`, `R-1 não tem teste …`.
+// The reasons that talk about one rule: `R-1 not proven: …`, `R-1 has no test …`.
 export const isRuleReason = (r) => /^R-\d+ /.test(r);
 
-// The "problemas do retire" cell: a list, or undefined when the item has no such key (`—`, `chave ausente`).
+// The "retire problems" cell: a list, or undefined when the item has no such key (`—`, `key missing`).
 export function problemsOf(cell) {
   const text = String(cell).trim();
-  if (text === 'nenhum') return [];
-  if (text === '—' || /chave ausente/.test(text)) return undefined;
+  if (text === 'none') return [];
+  if (text === '—' || /key missing|missing key/.test(text)) return undefined;
   const list = codes(text);
   if (!list.length) throw new Error(`retire-prova-kit: unknown problems cell: ${cell}`);
   return list;
 }
 
-// The "tipo" cell: `retire`, `fix`, `feature` as a code span, or `sem tipo` (undefined).
+// The "type" cell: `retire`, `fix`, `feature` as a code span, or `no type` (undefined).
 export function typeOf(cell) {
   const [type] = codes(cell);
   if (type) return type;
-  if (/sem tipo/.test(cell)) return undefined;
+  if (/no type/.test(cell)) return undefined;
   throw new Error(`retire-prova-kit: unknown type cell: ${cell}`);
 }
 
@@ -47,16 +47,16 @@ export function factsOf({ type, ids, named = [], problems, verdict = 'PASS' }) {
     gate: { verdict, rows: [], rounds: 1 },
     acEvidence: ids.map((id) => ({
       id,
-      text: 'texto',
-      tests: named.includes(id) ? [{ file: 'a.test.mjs', line: 3, name: `${id}: texto` }] : [],
+      text: 'text',
+      tests: named.includes(id) ? [{ file: 'a.test.mjs', line: 3, name: `${id}: text` }] : [],
       verified: named.includes(id),
       proof: null,
     })),
     integrity: { weakenedTests: [], focusSkips: [], mutation: null, escapes: { specPageWaived: null } },
     risk: { tags: [], migrations: [] },
-    e2e: 'spec criado em e2e/tests/x.spec.ts',
+    e2e: 'spec created in e2e/tests/x.spec.ts',
     visual: { frontendTouched: false, candidates: [] },
-    prose: { summary: 'resumo', changed: ['mudou algo'], findings: [], visual: { images: [], declared: null }, notTested: [] },
+    prose: { summary: 'summary', changed: ['something changed'], findings: [], visual: { images: [], declared: null }, notTested: [] },
     missing: [],
   };
   if (type !== undefined) f.type = type;

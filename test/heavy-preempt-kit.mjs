@@ -435,7 +435,7 @@ export async function until(pred, { timeout = 10000, what = 'condition', owners 
   }
 }
 
-// "Observa 2 s": at least 50 polls of 40 ms; `seen()` sampled every 40 ms.
+// "Observes 2 s": at least 50 polls of 40 ms; `seen()` sampled every 40 ms.
 // Returns the first truthy sample, or null.
 export async function observe(seen, { polls = 55, every = 40 } = {}) {
   for (let i = 0; i < polls; i++) {
@@ -617,7 +617,7 @@ export function toImplementation(root, extra = {}) {
   };
   const started = ok(wfRun(root, ['start', 'x', 'fix', 'auto'], extra), 'start');
   legacyItem(root);
-  kitWrite(root, started.json.artifacts.doc, featureDoc({ extra: '**Mutantes de spec:** não\n' }));
+  kitWrite(root, started.json.artifacts.doc, featureDoc({ extra: '**Spec mutants:** no\n' }));
   ok(wfRun(root, ['stage', 'tests'], extra), 'stage tests');
   ok(wfRun(root, ['stage', 'implementation', '--no-red-check', 'fixture'], extra), 'stage implementation');
   return started.json.artifacts.doc;

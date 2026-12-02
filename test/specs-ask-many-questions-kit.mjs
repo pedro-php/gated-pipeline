@@ -8,20 +8,20 @@
 //       state, false removes the marker `wf start` wrote (an item started before the interview).
 //   currentState(root) / putState(root, patch)  read / shallow-merge the item state
 //   specDoc({ type='feature', premises=[], extra='', specPage=SPEC_PAGE }) -> string
-//       valid published spec (OKF frontmatter). feature/fix: Especificações with one AC
-//       `**Sem tabela:**`, `**Premissas e questões em aberto**` then each `premises` line,
-//       Regras, Interface, Perguntas das amostras, Spec publicada. retire: Escopo da
-//       aposentadoria with `**Premissas**` + lines. `premises` = raw register lines,
-//       e.g. '- Premissa de X — perguntado Q-1'.
+//       valid published spec (OKF frontmatter). feature/fix: Specifications with one AC
+//       `**No table:**`, `**Premises and open questions**` then each `premises` line,
+//       Rules, Interface, Sample questions, Published spec. retire: Retirement scope
+//       with `**Premises**` + lines. `premises` = raw register lines,
+//       e.g. '- Premise of X — asked Q-1'.
 //   writeSpecDoc(root, docRel, opts)           write specDoc(opts) to the item doc path
 //   seedQuestions(root, questions, { slug, startToken }={}) -> object written
 //       questions: [{ id?, question?, answer?, at? }] (id defaults Q-<i+1>); slug/startToken
 //       default to the item's current ones
 //   seedInterview(root, runs, { slug, startToken }={}) -> object written
-//       runs: [{ checklist, novas, specWritten=false, at? }]
-//   run(checklist, novas, specWritten=false)   one run object
+//       runs: [{ checklist, newCount, specWritten=false, at? }]
+//   run(checklist, newCount, specWritten=false)   one run object
 //   readQuestions(root) / readInterview(root)  parsed file or null when absent
-//   dryPass(root, over) seeds 3 runs (the 3 CHECKLISTS) novas 0, specWritten false
+//   dryPass(root, over) seeds 3 runs (the 3 CHECKLISTS) newCount 0, specWritten false
 //   runWf(root, args, env) -> { json, status, stderr, stdout }
 //   runHook(root, name, payload) -> { decision, reason, status, stdout, stderr }
 //   cleanup() remove every fixture dir created
@@ -49,7 +49,7 @@ export function putState(root, patch) {
 }
 
 const frontmatter = (type) =>
-  ['---', `type: ${type}`, 'title: "Item x"', 'description: "Spec de fixture do item x."', 'timestamp: 2026-11-11T10:00:00Z', '---'].join('\n') + '\n';
+  ['---', `type: ${type}`, 'title: "Item x"', 'description: "Fixture spec of item x."', 'timestamp: 2026-11-11T10:00:00Z', '---'].join('\n') + '\n';
 
 export function specDoc({ type = 'feature', premises = [], extra = '', specPage = SPEC_PAGE } = {}) {
   if (type === 'retire') {
@@ -59,22 +59,22 @@ export function specDoc({ type = 'feature', premises = [], extra = '', specPage 
       '',
       '- **Slug:** x',
       '',
-      '## Escopo da aposentadoria',
-      'Alvo: `server/src/x.spec.ts`',
+      '## Retirement scope',
+      'Target: `server/src/x.spec.ts`',
       '',
       '- **L-1** — server · 1 min · `x`',
       '',
-      '**Premissas**',
+      '**Premises**',
       ...premises,
       '',
-      '## Escopo publicado',
+      '## Published scope',
       `- ${specPage}`,
       '',
-      '## Especificações',
-      '- **P-1** — apagar · `server/src/x.spec.ts` › `x` · indicado · risco: não — fixture',
+      '## Specifications',
+      '- **P-1** — delete · `server/src/x.spec.ts` › `x` · nominated · risk: no — fixture',
       '',
-      '## Regras',
-      '- **R-1** — só testes mudam.',
+      '## Rules',
+      '- **R-1** — only tests change.',
       '',
       extra,
     ].join('\n');
@@ -84,22 +84,22 @@ export function specDoc({ type = 'feature', premises = [], extra = '', specPage 
     frontmatter(folder),
     `# ${folder}: x`,
     '',
-    '## Especificações',
-    '- [ ] **AC-1** — faz X · **Sem tabela:** fixture sem exemplos · **Falha:** X não acontece',
+    '## Specifications',
+    '- [ ] **AC-1** — does X · **No table:** fixture without examples · **Failure:** X does not happen',
     '',
-    '**Premissas e questões em aberto**',
+    '**Premises and open questions**',
     ...premises,
     '',
-    '## Regras',
+    '## Rules',
     '- **R-1** — fixture.',
     '',
     '## Interface',
-    '- _(nenhum)_',
+    '- _(none)_',
     '',
-    '## Perguntas das amostras',
-    '- _(nenhuma)_',
+    '## Sample questions',
+    '- _(no entries)_',
     '',
-    ...(specPage ? ['## Spec publicada', `- ${specPage}`, ''] : []),
+    ...(specPage ? ['## Published spec', `- ${specPage}`, ''] : []),
     extra,
   ].join('\n');
 }
@@ -143,10 +143,10 @@ const AT = '2026-11-11T10:00:00Z';
 export function seedQuestions(root, questions, over = {}) {
   return stateFile(root, 'questions.json', {
     ...stamp(root, over),
-    questions: questions.map((q, i) => ({ id: `Q-${i + 1}`, question: `Pergunta ${i + 1}?`, answer: 'Resposta', at: AT, ...q })),
+    questions: questions.map((q, i) => ({ id: `Q-${i + 1}`, question: `Question ${i + 1}?`, answer: 'Answer', at: AT, ...q })),
   });
 }
-export const run = (checklist, novas, specWrittenFlag = false) => ({ checklist, novas, specWritten: specWrittenFlag, at: AT });
+export const run = (checklist, newCount, specWrittenFlag = false) => ({ checklist, newCount, specWritten: specWrittenFlag, at: AT });
 export function seedInterview(root, runs, over = {}) {
   return stateFile(root, 'interview.json', { ...stamp(root, over), runs: runs.map((r) => ({ at: AT, specWritten: false, ...r })) });
 }

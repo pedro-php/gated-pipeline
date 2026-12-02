@@ -84,7 +84,7 @@ export function readConfig(dir) {
 }
 
 // Turn the item `wf.mjs start` just created into one from before flow 2
-// (pipeline-exemplos-autonomia, "Fluxo novo × item antigo"): a fixture that
+// (pipeline-exemplos-autonomia, "New flow × old item"): a fixture that
 // only needs to reach a later stage is not asked for a published and approved
 // spec. Call it right after `start`.
 export function legacyItem(root) {

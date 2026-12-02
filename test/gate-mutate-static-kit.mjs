@@ -53,7 +53,7 @@ export const { specRows } = createRequire(import.meta.url)('../../spec-rows/load
 export const SLUG = 'premutate-server-rapido';
 export const STATIC_REASON = 'Static mutant (and "ignoreStatic" was enabled)';
 export const COMMENT_REASON = 'Ignored using a comment';
-export const RUNTIME_REASON = 'worker morto por memória/erro de runtime';
+export const RUNTIME_REASON = 'worker killed by memory/runtime error';
 export const PROGRESS_REL = '.claude/state/mutate-progress.json';
 export const LOCK_REL = '.claude/state/mutate-lock.json';
 

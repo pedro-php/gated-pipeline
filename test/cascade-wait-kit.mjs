@@ -87,11 +87,11 @@ export function spawnAsync(args, { cwd, env }) {
 export const gateMutateAsync = (root, args, extraEnv) => spawnAsync([join(root, '.claude', 'hooks', 'gate-mutate.mjs'), ...args], { cwd: root, env: envOf(extraEnv) });
 export const wfAsync = (root, args, extraEnv) => spawnAsync([join(root, '.claude', 'hooks', 'wf.mjs'), ...args], { cwd: root, env: envOf(extraEnv) });
 
-// 'termina 3 s depois' -> 3000, 'não termina' -> null, 'nenhuma' -> undefined.
+// 'ends 3 s later' -> 3000, 'never ends' -> null, 'none' -> undefined.
 export function liveOf(cell) {
-  const m = /termina (\d+) s depois/.exec(cell);
+  const m = /ends (\d+) s later/.exec(cell);
   if (m) return Number(m[1]) * 1000;
-  return /não termina/.test(cell) ? null : undefined;
+  return /never ends|does not end/.test(cell) ? null : undefined;
 }
 
 // 'refute: {1/R1: sonnet}, fix: {1/S-1: sonnet}' -> { refute: {...}, fix: {...} }
