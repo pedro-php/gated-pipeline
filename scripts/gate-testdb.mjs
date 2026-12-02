@@ -256,9 +256,9 @@ async function ready(root, id, ms) {
 export async function withThrowawayPostgres(root, use) {
   const compose = join(root, "docker-compose.yaml");
   const image = postgresImage(existsSync(compose) ? readFileSync(compose, "utf8") : null);
-  if (!image) return { failure: "container não subiu (docker-compose.yaml sem a image do serviço postgres)" };
+  if (!image) return { failure: "container did not come up (docker-compose.yaml has no image for the postgres service)" };
   const h = worktreeLabel(root);
-  if (removeLeftovers(root, h).absent) return { failure: "docker ausente" };
+  if (removeLeftovers(root, h).absent) return { failure: "docker missing" };
 
   const password = randomBytes(24).toString("hex");
   const box = { id: null, removed: false };
@@ -285,15 +285,15 @@ export async function withThrowawayPostgres(root, use) {
       ["run", "-d", "--rm", "--label", `${TESTDB_LABEL}=${h}`, "--label", `${OWNER_LABEL}=${owner}`, "-e", "POSTGRES_PASSWORD", "-p", "127.0.0.1::5432", image],
       { env: { ...process.env, POSTGRES_PASSWORD: password }, timeout: RUN_TIMEOUT_MS },
     );
-    if (absent(run)) return { failure: "docker ausente" };
+    if (absent(run)) return { failure: "docker missing" };
     const id = linesOf(run.stdout).at(-1) ?? "";
     // An id printed by a failed run is still a container to remove.
     if (/^[0-9a-f]{12,64}$/.test(id)) box.id = id;
-    if (run.status !== 0 || !box.id) return { failure: `container não subiu (${why(run, "docker run")})` };
+    if (run.status !== 0 || !box.id) return { failure: `container did not come up (${why(run, "docker run")})` };
     const port = hostPort(docker(root, ["port", box.id, "5432/tcp"]).stdout);
-    if (!port) return { failure: "container não subiu (docker port não informou a porta)" };
+    if (!port) return { failure: "container did not come up (docker port did not report the port)" };
     const ms = readyMs(process.env.GATE_TESTDB_READY_MS);
-    if (!(await ready(root, box.id, ms))) return { failure: `container não ficou pronto (pg_isready em ${ms} ms)` };
+    if (!(await ready(root, box.id, ms))) return { failure: `container did not become ready (pg_isready in ${ms} ms)` };
     const url = `postgresql://postgres:${password}@127.0.0.1:${port}/postgres`;
     const result = await use(url);
     return { ...result, tail: redact(result?.tail, [url, password]) };
