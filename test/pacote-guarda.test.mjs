@@ -1,5 +1,5 @@
 // Fix hooks-pacote-contracts — guard-stage and the test lock treat
-// packages/<nome>/src/** as implementation source and its tests (and test
+// packages/<name>/src/** as implementation source and its tests (and test
 // support) as tests, like the apps. The approved example rows are the cases.
 // Run: node --test .claude/hooks/pacote-guarda.test.mjs
 import { test, after } from 'node:test';
@@ -21,7 +21,7 @@ const code = (s) => {
   return m ? m[1] : String(s).trim();
 };
 const spans = (s) => [...String(s).matchAll(/`([^`]*)`/g)].map((m) => m[1]);
-const DECISION = { negado: 'deny', permitido: 'allow' };
+const DECISION = { denied: 'deny', allowed: 'allow' };
 
 const now = () => new Date().toISOString();
 function setState(root, stage) {
@@ -32,15 +32,15 @@ function setState(root, stage) {
 
 const AC5 = specRows('hooks-pacote-contracts', 'AC-5');
 for (const row of AC5) {
-  test(`AC-5.${row.ex}: ${row['estágio']} ${row.ferramenta} ${row.alvo} is ${row['esperado']}`, () => {
-    const tool = code(row.ferramenta);
-    const existing = /arquivo existente/.test(row.ferramenta);
-    const root = makeRepo(existing && tool !== 'Bash' ? { [code(row.alvo)]: 'export const old = 1;\n' } : {});
+  test(`AC-5.${row.ex}: ${row.stage} ${row.tool} ${row.target} is ${row['expected']}`, () => {
+    const tool = code(row.tool);
+    const existing = /existing file/.test(row.tool);
+    const root = makeRepo(existing && tool !== 'Bash' ? { [code(row.target)]: 'export const old = 1;\n' } : {});
     temps.push(root);
-    setState(root, code(row['estágio']));
-    const target = code(row.alvo).replaceAll('<raiz do repo>', root);
+    setState(root, code(row.stage));
+    const target = code(row.target).replaceAll('<repo root>', root);
     // Content in code spans joined by " + " is one line each.
-    const content = spans(row['conteúdo']).join('\n') + '\n';
+    const content = spans(row.content).join('\n') + '\n';
     let payload;
     if (tool === 'Bash') {
       payload = { tool_name: 'Bash', tool_input: { command: target } };
@@ -52,13 +52,13 @@ for (const row of AC5) {
     }
     const r = hook(root, 'guard-stage.mjs', payload);
     assert.equal(r.status, 0, 'the hook runs');
-    assert.equal(r.decision, DECISION[row['esperado']], `${row['esperado']} expected: ${r.reason}`);
+    assert.equal(r.decision, DECISION[row['expected']], `${row['expected']} expected: ${r.reason}`);
   });
 }
 
 // ------------------------------------------------------------------- AC-6
 
-// One item walked to `tests`; the files that exist "antes" are written, then
+// One item walked to `tests`; the files that exist "before" are written, then
 // the item enters `implementation` and the lock is taken (red check waived:
 // this fixture pins the lock, not the RED).
 let locked = null;
@@ -68,7 +68,7 @@ function lockedItem() {
   temps.push(root);
   const doc = walkTo(root, 'tests');
   for (const row of specRows('hooks-pacote-contracts', 'AC-6')) {
-    if (/antes de entrar/.test(row['quando existe'])) write(root, code(row.arquivo), '// fixture\nexport const a = 1;\n');
+    if (/before entering/.test(row['when it exists'])) write(root, code(row.file), '// fixture\nexport const a = 1;\n');
   }
   // agent-split-token-cut AC-7: `stage implementation` needs the test-writer's plan.
   recordLots((args) => wf(root, args), 'test-writer', read(root, doc));
@@ -82,13 +82,13 @@ function lockedItem() {
 
 const AC6 = specRows('hooks-pacote-contracts', 'AC-6');
 for (const row of AC6) {
-  test(`AC-6.${row.ex}: ${row.arquivo} (${row['quando existe']}) — ${row['ação em `implementation`']} → ${row['esperado']}`, () => {
+  test(`AC-6.${row.ex}: ${row.file} (${row['when it exists']}) — ${row['action in `implementation`']} → ${row['expected']}`, () => {
     const { root, state } = lockedItem();
-    const file = code(row.arquivo);
-    const action = row['ação em `implementation`'];
+    const file = code(row.file);
+    const action = row['action in `implementation`'];
     if (/testLock\.files/.test(action)) {
       const files = state.testLock?.files ?? [];
-      assert.equal(files.includes(file), row['esperado'] === 'sim', `testLock.files: ${JSON.stringify(files.filter((f) => f.startsWith('packages/')))}`);
+      assert.equal(files.includes(file), row['expected'] === 'yes', `testLock.files: ${JSON.stringify(files.filter((f) => f.startsWith('packages/')))}`);
       return;
     }
     const tool = spans(action)[0];
@@ -98,6 +98,6 @@ for (const row of AC6) {
         : { tool_name: 'Write', tool_input: { file_path: join(root, file), content: "it('a', () => {});\n" } };
     const r = hook(root, 'guard-stage.mjs', payload);
     assert.equal(r.status, 0, 'the hook runs');
-    assert.equal(r.decision, DECISION[row['esperado']], `${row['esperado']} expected: ${r.reason}`);
+    assert.equal(r.decision, DECISION[row['expected']], `${row['expected']} expected: ${r.reason}`);
   });
 }

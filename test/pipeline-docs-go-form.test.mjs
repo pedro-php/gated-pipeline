@@ -14,16 +14,16 @@ const TESTS_SLICE = '.claude/skills/_pipeline/stages/tests.md';
 const TEST_WRITER = '.claude/agents/test-writer.md';
 
 // Superseded by pipeline-essencial AC-7 (hard cut of the slices): the Go form
-// no longer lives in the tests slice; the rule inventory moves "Forma Go" to
+// no longer lives in the tests slice; the rule inventory moves "Go form" to
 // test-writer.md, where rows a/b/f/g still pin it. The slice must point there
 // instead (pinned below).
 const SUPERSEDED = new Set(['c', 'd', 'e']);
 
 for (const row of specRows('gate-go-spec-rows', 'AC-11')) {
   if (SUPERSEDED.has(row.ex)) continue;
-  test(`AC-11.${row.ex}: ${row['arquivo']} contains ${row['esperado: contém']}`, () => {
-    const text = readFileSync(join(ROOT, ticks(row['arquivo'])[0]), 'utf8');
-    assert.ok(text.includes(ticks(row['esperado: contém'])[0]));
+  test(`AC-11.${row.ex}: ${row.file} contains ${row['expected: contains']}`, () => {
+    const text = readFileSync(join(ROOT, ticks(row.file)[0]), 'utf8');
+    assert.ok(text.includes(ticks(row['expected: contains'])[0]));
   });
 }
 

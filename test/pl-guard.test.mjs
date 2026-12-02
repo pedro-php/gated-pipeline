@@ -31,24 +31,24 @@ const bash = (command) => ({ tool_name: 'Bash', tool_input: { command } });
 // --- AC-9: stubs during tests ---------------------------------------------------
 
 const GOOD_STUB =
-  "// @pipeline-stub\nexport class InvoiceService {\n  create(): never {\n    throw new Error('NotImplemented: create');\n  }\n}\n";
+  "// @pipeline-stub\nexport class ReportService {\n  create(): never {\n    throw new Error('NotImplemented: create');\n  }\n}\n";
 
 test('AC-9: a new stub file under src/ may be written during tests', () => {
   const root = makeRepo();
   setState(root, { stage: 'tests' });
-  assert.equal(guard(root, writeTool(root, 'server/src/inv/invoice.service.ts', GOOD_STUB)).decision, 'allow');
+  assert.equal(guard(root, writeTool(root, 'server/src/reports/report.service.ts', GOOD_STUB)).decision, 'allow');
   rmSync(root, { recursive: true, force: true });
 });
 
 test('AC-9: a stub with logic, without the marker, or over an existing file is denied', () => {
-  const root = makeRepo({ 'server/src/inv/old.service.ts': 'export const x = 1;\n' });
+  const root = makeRepo({ 'server/src/reports/old.service.ts': 'export const x = 1;\n' });
   setState(root, { stage: 'tests' });
   const withLogic = GOOD_STUB.replace("throw new Error('NotImplemented: create');", "if (a) return 1;\n    throw new Error('NotImplemented');");
-  assert.equal(guard(root, writeTool(root, 'server/src/inv/a.service.ts', withLogic)).decision, 'deny');
+  assert.equal(guard(root, writeTool(root, 'server/src/reports/a.service.ts', withLogic)).decision, 'deny');
   const noMarker = GOOD_STUB.replace('// @pipeline-stub\n', '');
-  assert.equal(guard(root, writeTool(root, 'server/src/inv/b.service.ts', noMarker)).decision, 'deny');
-  assert.equal(guard(root, writeTool(root, 'server/src/inv/old.service.ts', GOOD_STUB)).decision, 'deny');
-  assert.equal(guard(root, editTool(root, 'server/src/inv/old.service.ts')).decision, 'deny');
+  assert.equal(guard(root, writeTool(root, 'server/src/reports/b.service.ts', noMarker)).decision, 'deny');
+  assert.equal(guard(root, writeTool(root, 'server/src/reports/old.service.ts', GOOD_STUB)).decision, 'deny');
+  assert.equal(guard(root, editTool(root, 'server/src/reports/old.service.ts')).decision, 'deny');
   rmSync(root, { recursive: true, force: true });
 });
 
@@ -241,7 +241,7 @@ test('AC-27: merging needs the recorded approval of that exact branch HEAD', () 
     JSON.stringify({
       branch: 'feature/x',
       sha: git(root, ['rev-parse', 'feature/x']),
-      decision: 'MERGE COM CONDIÇÕES',
+      decision: 'MERGE WITH CONDITIONS',
       override: null,
       at: now(),
       via: 'question',
