@@ -46,12 +46,12 @@ function facts(root) {
 
 test('AC-30: in specs, wf await still hands the question to the user', () => {
   const { root } = itemAt('specs');
-  const r = wf(root, ['await', 'qual caixa de entrada?']);
+  const r = wf(root, ['await', 'which data source?']);
   assert.equal(r.status, 0, r.stderr);
-  assert.equal(state(root).awaitingUser, 'qual caixa de entrada?');
+  assert.equal(state(root).awaitingUser, 'which data source?');
   // The same command past specs is refused (the rest of AC-30, stage by stage, below).
   const { root: later } = itemAt('tests');
-  assert.equal(wf(later, ['await', 'qual caixa de entrada?']).status, 1);
+  assert.equal(wf(later, ['await', 'which data source?']).status, 1);
   rm(root);
   rm(later);
 });
@@ -60,7 +60,7 @@ for (const stage of ['tests', 'implementation', 'validation', 'docs']) {
   test(`AC-30: in ${stage}, wf await fails, points at wf.mjs bail and records nothing`, () => {
     const { root } = itemAt(stage);
     const before = raw(root);
-    const r = wf(root, ['await', 'posso seguir?']);
+    const r = wf(root, ['await', 'may I go on?']);
     assert.equal(r.status, 1, `await in ${stage} must fail: ${r.stdout}`);
     assert.match(r.stderr, /wf\.mjs bail/);
     assert.equal(raw(root), before, 'a refused await writes no state');
@@ -73,9 +73,9 @@ for (const stage of ['tests', 'implementation', 'validation', 'docs']) {
 
 // The example table of AC-31, row by row.
 const BAIL_ROWS = [
-  { ex: 'a', stage: 'implementation', args: ['sem saída'], expect: { stage: 'docs', bailStage: 'implementation' } },
-  { ex: 'b', stage: 'validation', args: ['fila pesada há 12h'], expect: { stage: 'docs', bailStage: 'validation' } },
-  { ex: 'f', stage: 'tests', args: ['spec impossível'], expect: { stage: 'docs', bailStage: 'tests' } },
+  { ex: 'a', stage: 'implementation', args: ['dead end'], expect: { stage: 'docs', bailStage: 'implementation' } },
+  { ex: 'b', stage: 'validation', args: ['heavy queue for 12h'], expect: { stage: 'docs', bailStage: 'validation' } },
+  { ex: 'f', stage: 'tests', args: ['impossible spec'], expect: { stage: 'docs', bailStage: 'tests' } },
   { ex: 'g', stage: 'implementation', args: ['   '], expect: 'refused' },
   { ex: 'c', stage: 'tests', args: [], expect: 'refused' },
   { ex: 'd', stage: 'specs', args: ['x'], expect: 'refused' },
@@ -97,7 +97,7 @@ for (const row of BAIL_ROWS) {
       // Control: what was refused is this call, not the command — a run that
       // can be ended (tests, with a reason) is ended by the same command.
       const { root: control } = itemAt('tests');
-      ok(wf(control, ['bail', 'controle']), 'control bail in tests');
+      ok(wf(control, ['bail', 'control']), 'control bail in tests');
       assert.equal(state(control).stage, 'docs');
       rm(root);
       rm(control);
@@ -124,8 +124,8 @@ for (const row of BAIL_ROWS) {
 
 test('AC-31: the reason is trimmed and cut at 300 characters', () => {
   const { root } = itemAt('implementation');
-  ok(wf(root, ['bail', '   travou no passo pesado \n']), 'bail');
-  assert.equal(state(root).bail.reason, 'travou no passo pesado');
+  ok(wf(root, ['bail', '   stuck in the heavy step \n']), 'bail');
+  assert.equal(state(root).bail.reason, 'stuck in the heavy step');
   rm(root);
 
   const { root: long } = itemAt('implementation');
@@ -141,70 +141,70 @@ test('AC-31: the reason is trimmed and cut at 300 characters', () => {
   rm(exact);
 });
 
-test('AC-31: after a bail the page decision is NÃO MERGEAR with the reason `run encerrado em <estágio>: <motivo>`', () => {
+test('AC-31: after a bail the page decision is DO NOT MERGE with the reason `run ended at <stage>: <reason>`', () => {
   const { root } = itemAt('implementation');
-  ok(wf(root, ['bail', 'sem saída']), 'bail');
+  ok(wf(root, ['bail', 'dead end']), 'bail');
   const d = facts(root).decision;
-  assert.equal(d.verdict, 'NÃO MERGEAR');
-  assert.ok(d.reasons.includes('run encerrado em implementation: sem saída'), JSON.stringify(d.reasons));
-  assert.ok(!d.reasons.includes('a spec mudou depois da aprovação'), 'the spec did not change in this run');
+  assert.equal(d.verdict, 'DO NOT MERGE');
+  assert.ok(d.reasons.includes('run ended at implementation: dead end'), JSON.stringify(d.reasons));
+  assert.ok(!d.reasons.includes('the spec changed after approval'), 'the spec did not change in this run');
   rm(root);
 
   const { root: inTests } = itemAt('tests');
-  ok(wf(inTests, ['bail', 'spec impossível']), 'bail');
+  ok(wf(inTests, ['bail', 'impossible spec']), 'bail');
   const reasons = facts(inTests).decision.reasons;
-  assert.ok(reasons.includes('run encerrado em tests: spec impossível'), JSON.stringify(reasons));
+  assert.ok(reasons.includes('run ended at tests: impossible spec'), JSON.stringify(reasons));
   rm(inTests);
 });
 
-test('AC-31: a bail over a spec that changed after its approval also carries `a spec mudou depois da aprovação`', () => {
+test('AC-31: a bail over a spec that changed after its approval also carries `the spec changed after approval`', () => {
   const { root, doc } = itemAt('implementation');
   const text = read(root, doc);
-  assert.ok(text.includes('faz X'), 'the fixture AC text');
+  assert.ok(text.includes('does X'), 'the fixture AC text');
   // The AC text edited after the user approved the spec.
-  const changed = text.replace('faz X', 'faz Y');
+  const changed = text.replace('does X', 'does Y');
   write(root, doc, changed);
-  ok(wf(root, ['bail', 'sem saída']), 'bail is not subject to the freeze');
+  ok(wf(root, ['bail', 'dead end']), 'bail is not subject to the freeze');
   const d = facts(root).decision;
-  assert.equal(d.verdict, 'NÃO MERGEAR');
-  assert.ok(d.reasons.includes('run encerrado em implementation: sem saída'), JSON.stringify(d.reasons));
-  assert.ok(d.reasons.includes('a spec mudou depois da aprovação'), JSON.stringify(d.reasons));
+  assert.equal(d.verdict, 'DO NOT MERGE');
+  assert.ok(d.reasons.includes('run ended at implementation: dead end'), JSON.stringify(d.reasons));
+  assert.ok(d.reasons.includes('the spec changed after approval'), JSON.stringify(d.reasons));
   rm(root);
 });
 
 const PAGE = `
-## Em resumo
-O run foi encerrado antes de terminar; nada deve ser mergeado.
+## In short
+The run was ended before it finished; nothing should be merged.
 
-## O que mudou
-- nada chegou a mudar para o usuário
+## What changed
+- nothing changed for the user
 
-## Pré-mortem
-- nenhum código novo entra → nenhum risco novo
+## Pre-mortem
+- no new code goes in → no new risk
 
-## Reversão
-- **Sinal:** não se aplica, nada foi mergeado
-- **Limiar:** não se aplica
+## Rollback
+- **Signal:** does not apply, nothing was merged
+- **Threshold:** does not apply
 
-## Achados e próximos passos
-- refazer a spec antes de tentar de novo
+## Findings and next steps
+- redo the spec before trying again
 
-## Avisos do teto
-- _(nenhum)_
+## Cap warnings
+- _(none)_
 
-## Testes enfraquecidos
-- _(nenhum)_
+## Weakened tests
+- _(none)_
 
-## Resumo publicado
+## Published summary
 - https://claude.ai/public/artifacts/fixture-summary
 `;
 
 test('AC-31: after a bail, finish still demands the published summary page — and goes through once it is linked', () => {
   const { root, doc } = itemAt('implementation');
-  ok(wf(root, ['bail', 'sem saída']), 'bail');
+  ok(wf(root, ['bail', 'dead end']), 'bail');
   const refused = wf(root, ['finish']);
   assert.equal(refused.status, 1, 'finish without the page must be refused');
-  assert.match(refused.stderr, /Resumo publicado/);
+  assert.match(refused.stderr, /Published summary/);
   assert.equal(state(root).stage, 'docs', 'the item is still there to be documented');
   appendFileSync(join(root, doc), PAGE);
   const done = wf(root, ['finish']);
@@ -231,7 +231,7 @@ test('AC-31: bail ends the running heavy step of this worktree and frees its slo
   assert.equal(entriesOf(dir).filter(isMine).length, 1, 'fixture: one queue entry of this worktree');
   assert.equal(entriesOf(dir).find(isMine).state, 'running');
 
-  const r = wf(root, ['bail', 'fila pesada há 12h'], childEnv({ HEAVY_SLOT_DIR: dir }));
+  const r = wf(root, ['bail', 'heavy queue for 12h'], childEnv({ HEAVY_SLOT_DIR: dir }));
   assert.equal(r.status, 0, r.stderr);
   await waitFor(() => mine.done, { timeout: 15000, what: 'the heavy step of this worktree is ended' });
   assert.ok(
@@ -264,7 +264,7 @@ test('AC-31: bail takes this worktree out of the heavy queue when its step is st
   const isMine = mineIn(root);
   await waitFor(() => entriesOf(dir).some((e) => isMine(e) && e.state === 'waiting'), { owners: [mine], what: 'this worktree waits in the queue' });
 
-  const r = wf(root, ['bail', 'fila pesada há 12h'], childEnv({ HEAVY_SLOT_DIR: dir }));
+  const r = wf(root, ['bail', 'heavy queue for 12h'], childEnv({ HEAVY_SLOT_DIR: dir }));
   assert.equal(r.status, 0, r.stderr);
   await waitFor(() => mine.done, { timeout: 15000, what: 'the waiting heavy step of this worktree is ended' });
   assert.equal(mine.ev('start'), undefined, 'it never got to run');
@@ -287,7 +287,7 @@ for (const stage of ['tests', 'implementation', 'validation']) {
   test(`AC-34: from ${stage}, after the spec was approved, stage specs --rewind is refused and points at wf.mjs bail`, () => {
     const { root } = itemAt(stage);
     const before = raw(root);
-    const r = wf(root, ['stage', 'specs', '--rewind', 'reabrir a spec']);
+    const r = wf(root, ['stage', 'specs', '--rewind', 'reopen the spec']);
     assert.equal(r.status, 1, `the spec must not be reopened: ${r.stdout}`);
     assert.match(r.stderr, /wf\.mjs bail/);
     assert.equal(raw(root), before, 'a refused rewind writes no state');
@@ -298,21 +298,21 @@ for (const stage of ['tests', 'implementation', 'validation']) {
 
 test('AC-34: the other rewinds still work after the approval', () => {
   const { root } = itemAt('validation');
-  const toImpl = wf(root, ['stage', 'implementation', '--rewind', 'achado do portão pede conserto']);
+  const toImpl = wf(root, ['stage', 'implementation', '--rewind', 'gate finding needs a fix']);
   assert.equal(toImpl.status, 0, toImpl.stderr);
   assert.equal(state(root).stage, 'implementation');
-  const toTests = wf(root, ['stage', 'tests', '--rewind', 'faltou um teste']);
+  const toTests = wf(root, ['stage', 'tests', '--rewind', 'a test was missing']);
   assert.equal(toTests.status, 0, toTests.stderr);
   const st = state(root);
   assert.equal(st.stage, 'tests');
   assert.deepEqual(
     st.rewinds.map((x) => [x.from, x.to, x.reason]),
     [
-      ['validation', 'implementation', 'achado do portão pede conserto'],
-      ['implementation', 'tests', 'faltou um teste'],
+      ['validation', 'implementation', 'gate finding needs a fix'],
+      ['implementation', 'tests', 'a test was missing'],
     ],
   );
   // The spec stays closed from there too.
-  assert.equal(wf(root, ['stage', 'specs', '--rewind', 'reabrir']).status, 1);
+  assert.equal(wf(root, ['stage', 'specs', '--rewind', 'reopen']).status, 1);
   rm(root);
 });

@@ -33,27 +33,27 @@ function frontmatter(md) {
 test('AC-20: spec-questioner lists, among its edges, the row types every example table should have', () => {
   const md = agent('spec-questioner.md');
   const kinds = [
-    ['normal case', /caso normal|normal case|happy path/i],
-    ['invalid input', /entrada inv[aá]lida|invalid input/i],
-    ['no permission', /sem permiss[aã]o|no permission|without permission/i],
-    ['another account', /outra conta|another account|other account/i],
-    ['empty', /\bvazi[oa]\b|\bempty\b/i],
+    ['normal case', /normal case|happy path/i],
+    ['invalid input', /invalid input/i],
+    ['no permission', /no permission|without permission/i],
+    ['another account', /another account|other account/i],
+    ['empty', /\bempty\b/i],
   ];
   for (const [name, re] of kinds) assert.match(md, re, `row type: ${name}`);
-  assert.match(md, /tabela|table/i, 'the row types are about the example tables');
+  assert.match(md, /table/i, 'the row types are about the example tables');
 });
 
-test('AC-20: spec-questioner asks whether an AC marked "Sem tabela" would fit in a table', () => {
+test('AC-20: spec-questioner asks whether an AC marked "No table" would fit in a table', () => {
   const md = agent('spec-questioner.md');
-  const line = md.split('\n').find((l) => /Sem tabela/.test(l) && /\?/.test(l));
-  assert.ok(line, 'a question that names `Sem tabela`');
-  assert.match(line, /caberia[^\n]*tabela|fit[^\n]*table|table[^\n]*fit/i);
+  const line = md.split('\n').find((l) => /No table/.test(l) && /\?/.test(l));
+  assert.ok(line, 'a question that names `No table`');
+  assert.match(line, /fit[^\n]*table|table[^\n]*fit/i);
 });
 
 // ---------------------------------------------------------------------- AC-46
 
 // Whole word, case-insensitive; letters with accents are word characters too.
-const FORBIDDEN = ['mutant', 'mutants', 'Stryker', 'judge', 'judges', 'juiz', 'juízes', 'gate', 'portão', 'round', 'rounds', 'rodada', 'rodadas'];
+const FORBIDDEN = ['mutant', 'mutants', 'Stryker', 'judge', 'judges', 'gate', 'round', 'rounds'];
 const wholeWord = (w) => new RegExp(`(?<![\\p{L}\\p{N}_])${w}(?![\\p{L}\\p{N}_])`, 'iu');
 
 // Model/effort superseded by agent-split-token-cut AC-14 (user decision):
@@ -67,9 +67,9 @@ test('AC-46: implementer.md exists as a Sonnet agent at medium effort (agent-spl
 
 test('AC-46: the implementer is handed the spec extract, the tests and the conventions', () => {
   const md = agent('implementer.md');
-  assert.match(md, /spec-extract|spec extract|extrato da spec/i, 'the spec extract');
-  assert.match(md, /\btests?\b|\btestes?\b/i, 'the tests');
-  assert.match(md, /conventions|convenções/i, 'the conventions');
+  assert.match(md, /spec-extract|spec extract/i, 'the spec extract');
+  assert.match(md, /\btests?\b/i, 'the tests');
+  assert.match(md, /conventions/i, 'the conventions');
 });
 
 test('AC-46: the implementer text never names the evaluator — no mutant, Stryker, judge, gate or round, as whole words in any case', () => {
@@ -78,7 +78,7 @@ test('AC-46: the implementer text never names the evaluator — no mutant, Stryk
     assert.ok(wholeWord(w).test(`before ${w.toUpperCase()}, after`), w);
     assert.ok(wholeWord(w).test(`(${w})`), w);
   }
-  for (const clean of ['gateway', 'investigate', 'around', 'surrounding', 'mutation', 'judgement', 'rodadazinha']) {
+  for (const clean of ['gateway', 'investigate', 'around', 'surrounding', 'mutation', 'judgement', 'roundabout']) {
     assert.deepEqual(
       FORBIDDEN.filter((w) => wholeWord(w).test(clean)),
       [],
@@ -92,8 +92,8 @@ test('AC-46: the implementer text never names the evaluator — no mutant, Stryk
 
 test('AC-46: for a fix, the implementer is told to reconsider the design instead of patching only the finding', () => {
   const md = agent('implementer.md');
-  assert.match(md, /(reconsider|rethink|revisit|reconsider[ea]r?|repens[ea]r?)[^\n]*(design|desenho)/i);
-  assert.match(md, /(instead of|rather than|em vez de|not just|não só)[^\n]*(patch|remend)/i);
+  assert.match(md, /(reconsider|rethink|revisit)[^\n]*design/i);
+  assert.match(md, /(instead of|rather than|not just)[^\n]*patch/i);
 });
 
 // ---------------------------------------------------------------------- AC-47

@@ -10,7 +10,7 @@
 //                 `--tag <tag>` — never a bare `wait`, which takes the newest
 //                 run of the worktree, a parallel agent's — and sets the Bash
 //                 tool `timeout: 178000` (the default 120 s kills a 170 s wait).
-//                 `test-output.mjs wait-agent <arquivo>` is another subcommand,
+//                 `test-output.mjs wait-agent <file>` is another subcommand,
 //                 with no `--tag`: it does not count as a `wait` here
 //   AC-8 / AC-11  the split-run brief of tests.md and implementation.md leaves
 //                 out the `--ac`/`--rules` flag of an empty list (a flag with

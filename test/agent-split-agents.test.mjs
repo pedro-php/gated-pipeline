@@ -40,14 +40,14 @@ const live = (ac) => specRows('agent-split-token-cut', ac).filter((row) => !SUPE
 // ------------------------------------------------------------------ AC-1
 
 for (const row of specRows('agent-split-token-cut', 'AC-1')) {
-  test(`AC-1.${row.ex}: .claude/settings.json ${row['chave em `.claude/settings.json`']} → ${row['esperado']}`, () => {
+  test(`AC-1.${row.ex}: .claude/settings.json ${row['key in `.claude/settings.json`']} → ${row.expected}`, () => {
     const settings = JSON.parse(readIf(join('.claude', 'settings.json')));
-    const key = unwrap(row['chave em `.claude/settings.json`']);
+    const key = unwrap(row['key in `.claude/settings.json`']);
     const value = key.split('.').reduce((o, k) => (o == null ? undefined : o[k]), settings);
-    const want = String(row['esperado']).trim();
-    if (/^ausente/.test(want)) assert.equal(value, undefined, `${key} absent`);
+    const want = String(row.expected).trim();
+    if (/^absent/.test(want)) assert.equal(value, undefined, `${key} absent`);
     else {
-      assert.match(want, /\(string\)$/, `esperado understood: ${want}`);
+      assert.match(want, /\(string\)$/, `expected understood: ${want}`);
       const literal = JSON.parse(spans(want)[0]);
       assert.equal(typeof value, 'string', `${key} is a string`);
       assert.equal(value, literal, `${key} = ${JSON.stringify(literal)}`);
@@ -73,20 +73,20 @@ test('AC-10: the recheck is no lens and has no agent file — lens:depth-recheck
 });
 
 for (const row of live('AC-10')) {
-  test(`AC-10.${row.ex}: effortOf(${row['papel em `wf.mjs model`']}) → ${row['esperado: `effortOf`']}`, () => {
-    const role = unwrap(row['papel em `wf.mjs model`']);
-    assert.equal(effortOf(REPO, role), unwrap(row['esperado: `effortOf`']));
+  test(`AC-10.${row.ex}: effortOf(${row['role in `wf.mjs model`']}) → ${row['expected: `effortOf`']}`, () => {
+    const role = unwrap(row['role in `wf.mjs model`']);
+    assert.equal(effortOf(REPO, role), unwrap(row['expected: `effortOf`']));
   });
 }
 
 // ------------------------------------------------------------------ AC-11
 
 for (const row of live('AC-11')) {
-  test(`AC-11.${row.ex}: ${row.arquivo} contains ${row['esperado: contém']}`, () => {
-    const rel = unwrap(row.arquivo);
+  test(`AC-11.${row.ex}: ${row.file} contains ${row['expected: contains']}`, () => {
+    const rel = unwrap(row.file);
     const text = readIf(rel);
     assert.ok(text !== null, `${rel} exists`);
-    const want = unwrap(row['esperado: contém']);
+    const want = unwrap(row['expected: contains']);
     assert.ok(text.includes(want), `${rel} contains ${want}`);
   });
 }
@@ -107,12 +107,12 @@ test('AC-11: validation-judges and validation name the round-2 recheck roles, ru
 // ------------------------------------------------------------------ AC-12
 
 for (const row of live('AC-12')) {
-  test(`AC-12.${row.ex}: ${row.arquivo} has ${row['esperado: contém']}, not ${row['esperado: não contém']}`, () => {
-    const rel = unwrap(row.arquivo);
+  test(`AC-12.${row.ex}: ${row.file} has ${row['expected: contains']}, not ${row['expected: does not contain']}`, () => {
+    const rel = unwrap(row.file);
     const text = readIf(rel);
     assert.ok(text !== null, `${rel} exists`);
-    for (const want of spans(row['esperado: contém'])) assert.ok(text.includes(want), `${rel} contains ${want}`);
-    for (const bad of spans(row['esperado: não contém'])) assert.ok(!text.includes(bad), `${rel} does not contain ${bad}`);
+    for (const want of spans(row['expected: contains'])) assert.ok(text.includes(want), `${rel} contains ${want}`);
+    for (const bad of spans(row['expected: does not contain'])) assert.ok(!text.includes(bad), `${rel} does not contain ${bad}`);
   });
 }
 
@@ -133,13 +133,13 @@ test('AC-12: the ## Calls section of implementer and test-writer carries the cal
 // `launchFor` (the file must be gone, and the role must launch at the row's
 // model and effort).
 for (const row of live('AC-14')) {
-  test(`AC-14.${row.ex}: ${row.agente} → model ${row['esperado: model']}, effort ${row['esperado: effort']}`, () => {
-    const name = unwrap(row.agente);
+  test(`AC-14.${row.ex}: ${row.agent} → model ${row['expected: model']}, effort ${row['expected: effort']}`, () => {
+    const name = unwrap(row.agent);
     const text = readIf(agentFile(name));
     const got = text !== null ? frontmatter(text).fm : launchFor(REPO, name);
     assert.ok(got, `${agentFile(name)} exists or ${name} is a role launchFor knows`);
-    assert.equal(got.model, unwrap(row['esperado: model']), `${name}: model`);
-    assert.equal(got.effort, unwrap(row['esperado: effort']), `${name}: effort`);
+    assert.equal(got.model, unwrap(row['expected: model']), `${name}: model`);
+    assert.equal(got.effort, unwrap(row['expected: effort']), `${name}: effort`);
   });
 }
 

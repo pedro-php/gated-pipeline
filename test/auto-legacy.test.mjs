@@ -56,31 +56,31 @@ test('AC-50.b: old state at validation — stage docs advances without asking fo
 });
 
 const PROSE = `
-## Em resumo
-O atendente passa a ver o valor do Pix antes de mandar a cobrança.
+## In short
+The editor now sees the word count before publishing a draft.
 
-## O que mudou
-- o atendente vê o valor antes de mandar
+## What changed
+- the editor sees the count before publishing
 
-## Pré-mortem
-- valor errado → reclamação de cobrança
+## Pre-mortem
+- wrong count → complaints about the limit
 
-## Reversão
-- **Sinal:** 5xx em /pix
-- **Limiar:** 1% por 10 min
+## Rollback
+- **Signal:** 5xx on /drafts
+- **Threshold:** 1% for 10 min
 
-## Achados e próximos passos
-- medir a conversão do Pix depois do merge
+## Findings and next steps
+- measure how often drafts hit the limit after the merge
 
-## Resumo publicado
+## Published summary
 - https://claude.ai/public/artifacts/fixture-summary
 `;
 
 test('AC-50.c: old state with the page published and the prose complete — finish concludes', () => {
   const root = makeRepo();
-  // The old doc: no `## Spec publicada`, no `## Avisos do teto`, no `## Testes enfraquecidos`.
+  // The old doc: no `## Published spec`, no `## Cap warnings`, no `## Weakened tests`.
   const st = writeLegacyState(root, { stage: 'docs' }, featureDoc({ specPage: null, extra: PROSE }));
-  assert.doesNotMatch(read(root, st.artifacts.doc), /Spec publicada|Avisos do teto|Testes enfraquecidos/);
+  assert.doesNotMatch(read(root, st.artifacts.doc), /Published spec|Cap warnings|Weakened tests/);
   const r = wf(root, ['finish']);
   assert.equal(r.status, 0, r.stderr);
   assert.equal(r.json.finished, 'x');
@@ -94,10 +94,10 @@ test('AC-50.d: flow 2 — with spec-approval.json deleted after stage tests, sta
   assert.equal(st.flow, 2);
   assert.equal(typeof st.specApproved?.fingerprint, 'string', 'stage tests copied the approval into the state');
   rmSync(join(root, APPROVAL), { force: true });
-  write(root, doc, read(root, doc).replace('faz X', 'faz Y'));
+  write(root, doc, read(root, doc).replace('does X', 'does Y'));
   const r = wf(root, ['stage', 'implementation', '--no-red-check', 'fixture']);
   assert.equal(r.status, 1, `a changed spec must not advance: ${r.stdout}`);
-  assert.match(r.stderr, /a spec mudou depois da aprovação/);
+  assert.match(r.stderr, /the spec changed after approval/);
   assert.equal(state(root).stage, 'tests');
   rm(root);
 });

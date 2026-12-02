@@ -1,6 +1,6 @@
 // Feature agent-split-token-cut — the FACTS file of a round carries no diff:
-// under `## Diff` an index, one line per package `- <pacote>: <arquivo> (<n>
-// linhas)`, and each package's diff in `facts-round-<n>.diff-<pacote>.md`
+// under `## Diff` an index, one line per package `- <package>: <file> (<n>
+// lines)`, and each package's diff in `facts-round-<n>.diff-<package>.md`
 // next to the FACTS, ending with `<!-- end of facts -->` (AC-9). The blocks of
 // all the package files are, block by block, the diff the whole FACTS carried
 // before (R-4).
@@ -61,11 +61,11 @@ function diffSection(text) {
   return text.slice(at + '\n## Diff'.length, end < 0 ? undefined : end);
 }
 
-// Index lines `- <pacote>: <arquivo> (<n> linhas)` of the `## Diff` section.
+// Index lines `- <package>: <file> (<n> lines)` of the `## Diff` section.
 function indexOf(text) {
   return diffSection(text)
     .split('\n')
-    .map((l) => /^- (\S+): (\S+) \((\d+) linhas\)$/.exec(l.trim()))
+    .map((l) => /^- (\S+): (\S+) \((\d+) lines\)$/.exec(l.trim()))
     .filter(Boolean)
     .map((m) => ({ pkg: m[1], file: m[2], n: Number(m[3]) }));
 }
@@ -92,7 +92,7 @@ function blocksOf(text) {
 }
 
 function assertFactsDiffPath(root, round, pkg) {
-  assert.equal(typeof gm.factsDiffPath, 'function', 'gate-mechanic.mjs exports factsDiffPath(root, round, pacote)');
+  assert.equal(typeof gm.factsDiffPath, 'function', 'gate-mechanic.mjs exports factsDiffPath(root, round, pkg)');
   const want = join(dirname(gm.factsFilePath(root, round)), `facts-round-${round}.diff-${pkg}.md`);
   assert.equal(gm.factsDiffPath(root, round, pkg), want, `factsDiffPath(root, ${round}, ${pkg})`);
   return want;
@@ -122,15 +122,15 @@ function roundTwoRepo() {
 }
 
 for (const row of specRows('agent-split-token-cut', 'AC-9')) {
-  test(`AC-9.${row.ex}: ${row['caminhos alterados']} → index ${row['esperado: índice sob `## Diff`']} · files ${row['esperado: arquivos de diff']}`, () => {
-    const changed = String(row['caminhos alterados']).trim();
+  test(`AC-9.${row.ex}: ${row['changed paths']} → index ${row['expected: index under `## Diff`']} · files ${row['expected: diff files']}`, () => {
+    const changed = String(row['changed paths']).trim();
     const paths = spans(changed).map((p) => p.replace('docs/features/<item>.md', ITEM_DOC));
     let root;
     let round = 1;
-    if (/^nada/.test(changed)) {
+    if (/^nothing/.test(changed)) {
       root = roundTwoRepo();
       round = 2;
-    } else if (/movido para/.test(changed)) {
+    } else if (/moved to/.test(changed)) {
       const [from, to] = paths;
       root = track(makeRepo({ ...PACKAGE_STUBS, [from]: 'export const moved = 1;\n' }));
       write(root, to, 'export const moved = 1;\n');
@@ -144,12 +144,12 @@ for (const row of specRows('agent-split-token-cut', 'AC-9')) {
     assert.ok(!/^diff --git /m.test(facts), 'the FACTS file carries no diff block');
     assert.equal(facts.replace(/\n+$/, '').split('\n').at(-1), END, 'FACTS: end marker last');
 
-    const wantIndex = spans(row['esperado: índice sob `## Diff`']);
-    const files = String(row['esperado: arquivos de diff']).trim();
+    const wantIndex = spans(row['expected: index under `## Diff`']);
+    const files = String(row['expected: diff files']).trim();
     if (wantIndex.length === 1 && wantIndex[0] === '(empty)') {
-      assert.equal(typeof gm.factsDiffPath, 'function', 'gate-mechanic.mjs exports factsDiffPath(root, round, pacote)');
+      assert.equal(typeof gm.factsDiffPath, 'function', 'gate-mechanic.mjs exports factsDiffPath(root, round, pkg)');
       assert.equal(diffSection(facts).trim(), '(empty)', 'index (empty)');
-      assert.equal(files, 'nenhum', `arquivos understood: ${files}`);
+      assert.equal(files, 'none', `files understood: ${files}`);
       assert.deepEqual(diffFiles(root, round), [], 'no package diff file');
       return;
     }
@@ -170,22 +170,22 @@ for (const row of specRows('agent-split-token-cut', 'AC-9')) {
       assert.ok(entry.file.endsWith(basename(abs)), `${pkg}: index names ${basename(abs)}`);
       assert.equal(entry.n, lineCount(text), `${pkg}: index gives the line count of its file`);
       const blocks = blocksOf(text);
-      const count = /com os (\d+) blocos/.exec(rest);
+      const count = /with the (\d+) hunks/.exec(rest);
       if (count) {
         assert.equal(blocks.length, Number(count[1]), `${pkg}: ${count[1]} blocks`);
         for (const p of paths) assert.ok(blocks.some((b) => b.startsWith(`diff --git a/${p} b/${p}`)), `${pkg}: block of ${p}`);
-      } else if (/com a remoção/.test(rest)) {
+      } else if (/with the removal/.test(rest)) {
         assert.equal(blocks.length, 1, `${pkg}: one block`);
         assert.match(blocks[0], /^deleted file mode/m, `${pkg}: the removal`);
         assert.ok(blocks[0].startsWith(`diff --git a/${paths[0]} b/${paths[0]}`), `${pkg}: block of ${paths[0]}`);
-      } else if (/com a criação/.test(rest)) {
+      } else if (/with the creation/.test(rest)) {
         assert.equal(blocks.length, 1, `${pkg}: one block`);
         assert.match(blocks[0], /^new file mode/m, `${pkg}: the creation`);
         assert.ok(blocks[0].startsWith(`diff --git a/${paths[1]} b/${paths[1]}`), `${pkg}: block of ${paths[1]}`);
       } else if (spans(rest).length) {
         assert.ok(text.includes(spans(rest)[0]), `${pkg}: has ${spans(rest)[0]}`);
       } else {
-        assert.equal(rest, '', `arquivos understood: ${rest}`);
+        assert.equal(rest, '', `files understood: ${rest}`);
         const mine = paths.filter((p) => blocks.some((b) => b.startsWith(`diff --git a/${p} `)));
         assert.equal(mine.length, 1, `${pkg}: carries the block of its path`);
       }
@@ -195,12 +195,12 @@ for (const row of specRows('agent-split-token-cut', 'AC-9')) {
 
 // ------------------------------------------------------------------ R-4
 
-// Where a path lands (AC-9): the registry packages, else .claude/docs/e2e/raiz.
+// Where a path lands (AC-9): the registry packages, else .claude/docs/e2e/root.
 function pkgOf(path) {
   for (const p of ['server', 'socket', 'frontend']) if (path.startsWith(`${p}/`)) return p;
   if (path.startsWith('packages/contracts/')) return 'contracts';
   for (const p of ['.claude', 'docs', 'e2e']) if (path.startsWith(`${p}/`)) return p;
-  return 'raiz';
+  return 'root';
 }
 
 const DIRS = ['server/src', 'socket/src', 'frontend/src', 'packages/contracts/src', '.claude/hooks', 'docs/knowledge', 'e2e/tests', ''];
@@ -219,7 +219,7 @@ function wholeDiffBlocks(root) {
 }
 
 test('R-4: for generated diffs over several packages, the diff --git blocks of the facts-round-<n>.diff-*.md files are, block by block, the whole diff the FACTS carried before', () => {
-  assert.equal(typeof gm.factsDiffPath, 'function', 'gate-mechanic.mjs exports factsDiffPath(root, round, pacote)');
+  assert.equal(typeof gm.factsDiffPath, 'function', 'gate-mechanic.mjs exports factsDiffPath(root, round, pkg)');
   for (let seed = 1; seed <= 24; seed++) {
     const r = rng(seed * 7919);
     const base = { ...PACKAGE_STUBS };

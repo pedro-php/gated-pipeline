@@ -2,7 +2,7 @@
 //   AC-6   wf.mjs lots <role> <plan.json> validates (validateLots) and records state.lots[role]
 //   AC-7   stage implementation / validation demand the plan and revalidate it
 //   AC-8   spec-extract.mjs <doc> --ac … [--rules …] prints one run's slice
-//   AC-13  summary-facts exposes `lots`; the summary page shows `Plano de runs:` per role
+//   AC-13  summary-facts exposes `lots`; the summary page shows `Run plan:` per role
 //   R-3    ∀ accepted plan, ∀ AC: the union of the runs' slices holds the AC exactly once
 //
 // Runners over the approved rows (spec-rows/agent-split-token-cut.json).
@@ -60,22 +60,22 @@ function lotsDoc() {
   return [
     '# Feature: x',
     '',
-    '## Especificações',
-    '**Objetivo / valor para o usuário:** fixture de divisão em runs',
+    '## Specifications',
+    '**Goal / user value:** fixture for the split into runs',
     '',
-    '**Critérios de aceitação**',
-    ...SPEC_ACS.map((id) => `- [ ] **${id}** — faz ${id} · **Sem tabela:** fixture sem exemplos · **Falha:** ${id} não acontece`),
+    '**Acceptance criteria**',
+    ...SPEC_ACS.map((id) => `- [ ] **${id}** — does ${id} · **No table:** fixture without examples · **Failure:** ${id} does not happen`),
     '',
-    '## Regras',
-    ...SPEC_RULES.map((id) => `- **${id}** — ∀ entrada: a propriedade ${id} vale`),
+    '## Rules',
+    ...SPEC_RULES.map((id) => `- **${id}** — ∀ input: property ${id} holds`),
     '',
     '## Interface',
-    '- _(nenhum)_',
+    '- _(none)_',
     '',
-    '## Perguntas das amostras',
-    '- _(nenhuma)_',
+    '## Sample questions',
+    '- _(no entries)_',
     '',
-    '## Spec publicada',
+    '## Published spec',
     `- ${SPEC_PAGE}`,
     '',
   ].join('\n');
@@ -134,7 +134,7 @@ function parseRun(part) {
     let mm;
     if (/^AC-\d+(\.\.AC-\d+)?$/.test(tok)) r.acs.push(...expandAcs(tok));
     else if (/^R-\d+$/.test(tok)) r.rules.push(tok);
-    else if (tok === 'acs vazio') r.acs = [];
+    else if (tok === 'empty acs') r.acs = [];
     else if (tok === 'parallel' || /^after:\S+$/.test(tok)) r.mode = tok;
     else if ((mm = tok.match(/^mode `([^`]+)`$/))) r.mode = mm[1];
     else if ((mm = tok.match(/^packages `([^`]+)`$/))) r.packages = JSON.parse(mm[1]);
@@ -146,28 +146,28 @@ function parseRun(part) {
 function planOf(cell) {
   const c = String(cell).trim();
   if (c === '`[]`') return { plan: [] };
-  if (/não é JSON/.test(c)) return { raw: 'isto não é { JSON' };
-  if (c === 'plano válido') return { plan: VALID_PLAN() };
+  if (/not JSON/.test(c)) return { raw: 'this is not { JSON' };
+  if (c === 'valid plan') return { plan: VALID_PLAN() };
   const many = c.match(/^(\d+) runs$/);
   if (many) {
     // n runs that cover the spec: AC-n in Ln, R-1 in every run.
     const n = Number(many[1]);
     return { plan: Array.from({ length: n }, (_, i) => run(`L${i + 1}`, SPEC_ACS[i] ? [SPEC_ACS[i]] : [])) };
   }
-  if (/id duplicado/.test(c)) return { plan: [run('L1', ['AC-1', 'AC-2']), run('L1', ['AC-3', 'AC-4'])] };
+  if (/duplicate id/.test(c)) return { plan: [run('L1', ['AC-1', 'AC-2']), run('L1', ['AC-3', 'AC-4'])] };
   const badId = c.match(/^id `([^`]+)`/);
   if (badId) return { plan: [run(badId[1], [...SPEC_ACS])] };
   const plan = [];
   for (const part of c.split(' · ')) {
     const { run: r, note } = parseRun(part);
     plan.push(r);
-    const owner = note.match(/^\((R-\d+) em (\S+)\)$/);
+    const owner = note.match(/^\((R-\d+) in (\S+)\)$/);
     if (owner) {
       const target = plan.find((p) => p.id === owner[2]);
       assert.ok(target, `AC-6: the note names a run of the plan: ${note}`);
       target.rules.push(owner[1]);
     } else {
-      assert.ok(note === '' || /^sem R-\d+$/.test(note), `AC-6: unknown note "${note}"`);
+      assert.ok(note === '' || /^without R-\d+$/.test(note), `AC-6: unknown note "${note}"`);
     }
   }
   return { plan };
@@ -181,18 +181,18 @@ function roleStageOf(cell) {
 
 function verdictOf(cell) {
   const c = String(cell);
-  if (/^gravado, exit 0$/.test(c)) return { ok: true, exit: 0 };
-  const m = c.match(/^recusa `([^`]+)`, exit (\d+)$/);
-  assert.ok(m, `AC-6: an esperado cell: ${c}`);
+  if (/^recorded, exit 0$/.test(c)) return { ok: true, exit: 0 };
+  const m = c.match(/^refusal `([^`]+)`, exit (\d+)$/);
+  assert.ok(m, `AC-6: an expected cell: ${c}`);
   return { ok: false, message: m[1], exit: Number(m[2]) };
 }
 
 for (const row of specRows('agent-split-token-cut', 'AC-6')) {
-  const cell = row['plano (spec com AC-1..AC-4 e R-1)'];
-  test(`AC-6.${row.ex}: ${cell} as ${row['papel / estágio']} → ${row['esperado']}`, () => {
-    const { role, stage } = roleStageOf(row['papel / estágio']);
+  const cell = row['plan (spec with AC-1..AC-4 and R-1)'];
+  test(`AC-6.${row.ex}: ${cell} as ${row['role / stage']} → ${row.expected}`, () => {
+    const { role, stage } = roleStageOf(row['role / stage']);
     const { plan, raw } = planOf(cell);
-    const want = verdictOf(row['esperado']);
+    const want = verdictOf(row.expected);
 
     const root = temp();
     walkLots(root, stage);
@@ -268,7 +268,7 @@ test('AC-6: a new plan for the role replaces the previous one', () => {
 test('AC-6: only ids and names reach the state — no free text from the plan file', () => {
   const root = temp();
   walkLots(root, 'implementation');
-  const plan = VALID_PLAN().map((r) => ({ ...r, note: 'texto livre do orquestrador' }));
+  const plan = VALID_PLAN().map((r) => ({ ...r, note: 'free text from the orchestrator' }));
   const r = lots(root, 'implementer', plan);
   const stored = readState(root).lots?.implementer;
   // Either the extra field is dropped, or the plan is refused naming it.
@@ -279,7 +279,7 @@ test('AC-6: only ids and names reach the state — no free text from the plan fi
     assert.match(r.stderr, /\bnote\b/, `the refusal names the unknown field: ${r.stderr}`);
     assert.equal(stored, undefined, 'nothing stored on refusal');
   }
-  assert.ok(!read(root, STATE).includes('texto livre'), 'the free text never reaches the state');
+  assert.ok(!read(root, STATE).includes('free text'), 'the free text never reaches the state');
 });
 
 // ---------------------------------------------------------------------- AC-7
@@ -287,16 +287,16 @@ test('AC-6: only ids and names reach the state — no free text from the plan fi
 function itemOf(cell) {
   const c = String(cell);
   if (c === 'feature' || c === 'fix' || c === 'hotfix') return { type: c, dropFlow: false };
-  if (/^feature sem `flow: 2`$/.test(c)) return { type: 'feature', dropFlow: true };
+  if (/^feature without `flow: 2`$/.test(c)) return { type: 'feature', dropFlow: true };
   return assert.fail(`AC-7: unknown item type ${c}`);
 }
 
 for (const row of specRows('agent-split-token-cut', 'AC-7')) {
-  test(`AC-7.${row.ex}: ${row['tipo do item']} ${row.movimento} with plan ${row['plano gravado']} → ${row['esperado']}`, () => {
-    const { type, dropFlow } = itemOf(row['tipo do item']);
-    const [move] = spans(row.movimento);
-    assert.ok(move === 'stage implementation' || move === 'stage validation', `AC-7: a stage move: ${row.movimento}`);
-    const recorded = String(row['plano gravado']);
+  test(`AC-7.${row.ex}: ${row['item kind']} ${row.move} with plan ${row['recorded plan']} → ${row.expected}`, () => {
+    const { type, dropFlow } = itemOf(row['item kind']);
+    const [move] = spans(row.move);
+    assert.ok(move === 'stage implementation' || move === 'stage validation', `AC-7: a stage move: ${row.move}`);
+    const recorded = String(row['recorded plan']);
     const root = temp();
 
     let r;
@@ -306,30 +306,30 @@ for (const row of specRows('agent-split-token-cut', 'AC-7')) {
       r = wf(root, ['stage', 'validation']);
     } else if (move === 'stage implementation') {
       walkLots(root, 'tests', type, { dropFlow });
-      if (/^`lots\.test-writer` presente$/.test(recorded)) {
+      if (/^`lots\.test-writer` present$/.test(recorded)) {
         const l = lots(root, 'test-writer', VALID_PLAN());
         assert.equal(l.status, 0, `wf lots test-writer: ${l.stderr}`);
       } else {
-        assert.equal(recorded, 'ausente', `AC-7: unknown plan cell ${recorded}`);
+        assert.equal(recorded, 'absent', `AC-7: unknown plan cell ${recorded}`);
       }
       r = wf(root, ['stage', 'implementation', '--no-red-check', 'fixture without tests']);
     } else {
       walkLots(root, 'implementation', type, { dropFlow });
-      const empty = recorded.match(/^`lots\.(implementer)` gravado `\[\]`$/);
+      const empty = recorded.match(/^`lots\.(implementer)` recorded `\[\]`$/);
       if (empty) patchState(root, (s) => (s.lots = { ...(s.lots ?? {}), [empty[1]]: [] }));
-      else assert.equal(recorded, 'ausente', `AC-7: unknown plan cell ${recorded}`);
+      else assert.equal(recorded, 'absent', `AC-7: unknown plan cell ${recorded}`);
       r = wf(root, preValidation((args) => wf(root, args)));
     }
 
-    const esperado = String(row['esperado']);
-    const refusal = esperado.match(/^recusa `([^`]+)`$/);
+    const expected = String(row.expected);
+    const refusal = expected.match(/^refusal `([^`]+)`$/);
     if (refusal) {
       assert.notEqual(r.status, 0, `${move} is refused (stdout: ${r.stdout})`);
       assert.ok(r.stderr.includes(refusal[1]), `stderr names "${refusal[1]}": ${r.stderr}`);
       return;
     }
-    assert.ok(/^(segue para as demais checagens|não recusa por isso)$/.test(esperado), `AC-7: unknown esperado ${esperado}`);
-    assert.ok(!/sem plano de runs/.test(r.stderr), `not refused for the plan: ${r.stderr}`);
+    assert.ok(/^(goes on to the other checks|not refused for this)$/.test(expected), `AC-7: unknown expected ${expected}`);
+    assert.ok(!/no run plan/.test(r.stderr), `not refused for the plan: ${r.stderr}`);
     assert.equal(r.status, 0, `${move} passes the remaining checks: ${r.stderr}`);
   });
 }
@@ -340,33 +340,33 @@ for (const row of specRows('agent-split-token-cut', 'AC-7')) {
 // sample questions — every piece carries a marker of its own.
 const SLICE = {
   acs: {
-    'AC-1': { text: 'criterio-alfa', row: 'linha-alfa' },
-    'AC-2': { text: 'criterio-beta', row: 'linha-beta' },
-    'AC-3': { text: 'criterio-gama', row: 'linha-gama' },
+    'AC-1': { text: 'criterion-alpha', row: 'row-alpha' },
+    'AC-2': { text: 'criterion-beta', row: 'row-beta' },
+    'AC-3': { text: 'criterion-gamma', row: 'row-gamma' },
   },
-  rules: { 'R-1': 'regra-um-marcador', 'R-2': 'regra-dois-marcador' },
-  questions: { 'AC-1': 'pergunta-alfa', 'AC-2': 'pergunta-beta', 'AC-3': 'pergunta-gama', none: 'pergunta-geral' },
+  rules: { 'R-1': 'rule-one-marker', 'R-2': 'rule-two-marker' },
+  questions: { 'AC-1': 'question-alpha', 'AC-2': 'question-beta', 'AC-3': 'question-gamma', none: 'question-general' },
 };
 
 function sliceDoc() {
   const lines = [
-    '# Feature: fatia de spec',
+    '# Feature: spec slice',
     '',
-    '## Especificações',
-    '**Objetivo / valor para o usuário:** objetivo-marcador',
+    '## Specifications',
+    '**Goal / user value:** goal-marker',
     '',
-    '**Critérios de aceitação**',
+    '**Acceptance criteria**',
     '',
   ];
   for (const [id, { text, row }] of Object.entries(SLICE.acs)) {
-    lines.push(`- [ ] **${id}** — ${text} · **Falha:** nada acontece`, '');
-    lines.push('  | ex | entrada | esperado |', '  |---|---|---|', `  | a | ${row} | ok |`, '');
+    lines.push(`- [ ] **${id}** — ${text} · **Failure:** nothing happens`, '');
+    lines.push('  | ex | input | expected |', '  |---|---|---|', `  | a | ${row} | ok |`, '');
   }
-  lines.push('**Escopo:** dentro — fixture · fora — nada', '', '## Regras');
+  lines.push('**Scope:** in — fixture · out — nothing', '', '## Rules');
   for (const [id, text] of Object.entries(SLICE.rules)) lines.push(`- **${id}** — ${text}`);
-  lines.push('', '## Interface', '- novo: `interfaceMarcadorUm`', '- existente: `interfaceMarcadorDois`', '', '## Perguntas das amostras');
+  lines.push('', '## Interface', '- new: `interfaceMarkerOne`', '- existing: `interfaceMarkerTwo`', '', '## Sample questions');
   for (const [id, text] of Object.entries(SLICE.questions)) {
-    lines.push(id === 'none' ? `- ${text} sem critério — **respondida:** sim` : `- ${text} sobre ${id} — **respondida:** sim`);
+    lines.push(id === 'none' ? `- ${text} with no criterion — **answered:** yes` : `- ${text} about ${id} — **answered:** yes`);
   }
   lines.push('');
   return lines.join('\n');
@@ -378,7 +378,7 @@ function extract(docAbs, flags, root = REPO) {
 
 function flagsOf(cell) {
   const c = String(cell);
-  if (c === '(nenhuma)') return [];
+  if (c === '(none)') return [];
   const [f] = spans(c);
   assert.ok(f, `AC-8: a flags cell: ${c}`);
   return f.split(' ');
@@ -388,22 +388,22 @@ const ALL_ACS = Object.keys(SLICE.acs);
 const ALL_RULES = Object.keys(SLICE.rules);
 
 for (const row of specRows('agent-split-token-cut', 'AC-8')) {
-  test(`AC-8.${row.ex}: spec-extract ${row.flags} → ACs ${row['esperado: ACs na saída']} · Regras ${row['esperado: Regras na saída']}`, () => {
+  test(`AC-8.${row.ex}: spec-extract ${row.flags} → ACs ${row['expected: ACs in the output']} · Rules ${row['expected: Rules in the output']}`, () => {
     const root = temp();
     const doc = sliceDoc();
-    const docAbs = write(root, 'docs/features/2026-10-14-fatia.md', doc);
+    const docAbs = write(root, 'docs/features/2026-10-14-slice.md', doc);
     const flags = flagsOf(row.flags);
     const r = extract(docAbs, flags, root);
-    const acsCell = String(row['esperado: ACs na saída']);
-    const rulesCell = String(row['esperado: Regras na saída']);
+    const acsCell = String(row['expected: ACs in the output']);
+    const rulesCell = String(row['expected: Rules in the output']);
 
     if (acsCell === '—') {
       assert.equal(r.status, 1, `exit 1 (stdout: ${r.stdout})`);
       const [msg] = spans(rulesCell);
       if (msg) assert.ok(r.stderr.includes(msg), `stderr names "${msg}": ${r.stderr}`);
       else {
-        assert.match(rulesCell, /uso no stderr/);
-        assert.match(r.stderr, /uso|usage/i, 'the usage goes to stderr');
+        assert.match(rulesCell, /usage on stderr/);
+        assert.match(r.stderr, /usage/i, 'the usage goes to stderr');
         assert.match(r.stderr, /--ac/, 'the usage names --ac');
       }
       return;
@@ -411,13 +411,13 @@ for (const row of specRows('agent-split-token-cut', 'AC-8')) {
 
     assert.equal(r.status, 0, r.stderr);
     const out = r.stdout;
-    const wantAcs = acsCell === 'todos' ? ALL_ACS : acsCell.match(/AC-\d+/g);
-    const wantRules = rulesCell === 'todas' ? ALL_RULES : rulesCell === 'nenhuma' ? [] : rulesCell.match(/R-\d+/g);
+    const wantAcs = acsCell === 'all' ? ALL_ACS : acsCell.match(/AC-\d+/g);
+    const wantRules = rulesCell === 'all' ? ALL_RULES : rulesCell === 'none' ? [] : rulesCell.match(/R-\d+/g);
     assert.ok(wantAcs?.length, `AC-8: ACs in the row: ${acsCell}`);
 
     if (flags.length === 0) assert.equal(out, extractSpec(doc), 'without flags the output is today’s');
-    assert.ok(out.includes('# Feature: fatia de spec'), 'the doc title');
-    assert.ok(out.includes('objetivo-marcador'), 'the **Objetivo** of ## Especificações');
+    assert.ok(out.includes('# Feature: spec slice'), 'the doc title');
+    assert.ok(out.includes('goal-marker'), 'the **Goal** of ## Specifications');
     for (const id of ALL_ACS) {
       const { text, row: tableRow } = SLICE.acs[id];
       const on = wantAcs.includes(id);
@@ -429,7 +429,7 @@ for (const row of specRows('agent-split-token-cut', 'AC-8')) {
       const on = wantRules.includes(id);
       assert.equal(out.includes(SLICE.rules[id]), on, `${id} ${on ? 'present' : 'absent'}`);
     }
-    assert.ok(out.includes('interfaceMarcadorUm') && out.includes('interfaceMarcadorDois'), '## Interface whole');
+    assert.ok(out.includes('interfaceMarkerOne') && out.includes('interfaceMarkerTwo'), '## Interface whole');
     for (const [id, marker] of Object.entries(SLICE.questions)) {
       const on = id === 'none' || wantAcs.includes(id);
       assert.equal(out.includes(marker), on, `sample question citing ${id} ${on ? 'present' : 'absent'}`);
@@ -456,21 +456,21 @@ function genSpec(rand) {
   const nRules = Math.floor(rand() * 4);
   const acs = Array.from({ length: nAcs }, (_, i) => `AC-${i + 1}`);
   const rules = Array.from({ length: nRules }, (_, i) => `R-${i + 1}`);
-  const lines = ['# Feature: propriedade', '', '## Especificações', '**Objetivo / valor para o usuário:** gerado', '', '**Critérios de aceitação**', ''];
+  const lines = ['# Feature: property', '', '## Specifications', '**Goal / user value:** generated', '', '**Acceptance criteria**', ''];
   for (const id of acs) {
-    lines.push(`- [ ] **${id}** — faz ${id} · **Falha:** não faz`, '');
-    lines.push('  | ex | entrada | esperado |', '  |---|---|---|', `  | a | linha de ${id} | ok |`, '');
+    lines.push(`- [ ] **${id}** — does ${id} · **Failure:** does not do it`, '');
+    lines.push('  | ex | input | expected |', '  |---|---|---|', `  | a | row of ${id} | ok |`, '');
   }
-  lines.push('## Regras', ...(rules.length ? rules.map((r) => `- **${r}** — vale ${r}`) : ['- _(nenhuma)_']));
-  lines.push('', '## Interface', '- _(nenhum)_', '', '## Perguntas das amostras');
-  lines.push(...acs.map((id) => `- dúvida sobre ${id} — **respondida:** sim`), '- dúvida geral — **respondida:** sim', '');
+  lines.push('## Rules', ...(rules.length ? rules.map((r) => `- **${r}** — ${r} holds`) : ['- _(no entries)_']));
+  lines.push('', '## Interface', '- _(none)_', '', '## Sample questions');
+  lines.push(...acs.map((id) => `- doubt about ${id} — **answered:** yes`), '- general doubt — **answered:** yes', '');
   return { acs, rules, doc: lines.join('\n') };
 }
 
 function genPlan(rand, { acs, rules }) {
   const pick = (arr) => arr[Math.floor(rand() * arr.length)];
   const nRuns = 1 + Math.floor(rand() * Math.min(6, acs.length + rules.length));
-  const runs = Array.from({ length: nRuns }, (_, i) => ({ id: `L${i + 1}`, acs: [], rules: [], packages: [pick(['.claude', 'docs', 'e2e', 'raiz'])], mode: 'parallel' }));
+  const runs = Array.from({ length: nRuns }, (_, i) => ({ id: `L${i + 1}`, acs: [], rules: [], packages: [pick(['.claude', 'docs', 'e2e', 'root'])], mode: 'parallel' }));
   for (const ac of acs) pick(runs).acs.push(ac);
   for (const r of rules) {
     for (const lot of runs) if (rand() < 0.4) lot.rules.push(r);
@@ -513,27 +513,27 @@ test('R-3: for every plan validateLots accepts, the union of the runs’ `spec-e
 
 const PAGE_DOC = `# Feature: item x
 
-## Especificações
-- [x] **AC-1** — primeiro
+## Specifications
+- [x] **AC-1** — first
 
-## Validação
-- Escopo: specific · **Nível do gate: reduced** — só pipeline
-- Resultado: PASS
+## Validation
+- Scope: specific · **Gate tier: reduced** — pipeline only
+- Result: PASS
 
-## Em resumo
-O orquestrador divide o item em runs.
+## In short
+The orchestrator splits the item into runs.
 
-## O que mudou
-- O plano de runs aparece na página
+## What changed
+- The run plan shows on the page
 
-## Resultado e próximos passos
-- **Cobertura e2e:** NÃO ganhou — pipeline
+## Outcome and next steps
+- **E2E coverage:** NO — pipeline
 `;
 
-// "implementer: L1 parallel, L2 parallel, L3 after:L1" → state.lots; "ausente" → none.
+// "implementer: L1 parallel, L2 parallel, L3 after:L1" → state.lots; "absent" → none.
 function lotsOf(cell) {
   const c = String(cell);
-  if (c === 'ausente') return undefined;
+  if (c === 'absent') return undefined;
   const m = c.match(/^(implementer|test-writer): (.+)$/);
   assert.ok(m, `AC-13: a "<role>: <runs>" cell: ${c}`);
   const runs = m[2].split(', ').map((part) => {
@@ -555,9 +555,9 @@ function holderOf(node, key) {
 }
 
 for (const row of specRows('agent-split-token-cut', 'AC-13')) {
-  test(`AC-13.${row.ex}: state.lots ${row['`state.lots`']} → ${row['esperado: linha na página']}`, () => {
-    const template = readFileSync(join(REPO, 'docs', 'templates', 'artifact-pagina.html'), 'utf8');
-    const root = temp({ 'docs/templates/artifact-pagina.html': template });
+  test(`AC-13.${row.ex}: state.lots ${row['`state.lots`']} → ${row['expected: page line']}`, () => {
+    const template = readFileSync(join(REPO, 'docs', 'templates', 'artifact-page.html'), 'utf8');
+    const root = temp({ 'docs/templates/artifact-page.html': template });
     const started = wf(root, ['start', 'x', 'feature']);
     assert.equal(started.status, 0, started.stderr);
     write(root, started.json.artifacts.doc, PAGE_DOC);
@@ -573,18 +573,18 @@ for (const row of specRows('agent-split-token-cut', 'AC-13')) {
     assert.ok(holder, 'summary-facts exposes lots');
     assert.deepEqual(holder.lots, seeded ?? {}, 'lots is the state plan, {} without one');
 
-    const out = join(scratch(), 'resumo.html');
+    const out = join(scratch(), 'summary.html');
     const p = spawnSync('node', [join(root, '.claude', 'hooks', 'summary-page.mjs'), '--out', out], { cwd: root, encoding: 'utf8', env: ENV });
     assert.equal(p.status, 0, p.stderr);
     const text = visibleText(readFileSync(out, 'utf8')).replace(/\s+/g, ' ');
-    const cell = String(row['esperado: linha na página']);
+    const cell = String(row['expected: page line']);
     const [line] = spans(cell);
-    if (/^nenhuma linha/.test(cell)) {
-      assert.ok(!text.includes('Plano de runs:'), 'no `Plano de runs:` line without a plan');
+    if (/^no `Run plan:` line/.test(cell)) {
+      assert.ok(!text.includes('Run plan:'), 'no `Run plan:` line without a plan');
       return;
     }
     assert.ok(line, `AC-13: an expected line in the row: ${cell}`);
-    assert.ok(text.includes(`Plano de runs: ${line}`), `the page shows "Plano de runs: ${line}" — page text: ${text.slice(0, 600)}`);
-    assert.equal(text.split('Plano de runs:').length - 1, Object.keys(seeded).length, 'one `Plano de runs:` line per role');
+    assert.ok(text.includes(`Run plan: ${line}`), `the page shows "Run plan: ${line}" — page text: ${text.slice(0, 600)}`);
+    assert.equal(text.split('Run plan:').length - 1, Object.keys(seeded).length, 'one `Run plan:` line per role');
   });
 }

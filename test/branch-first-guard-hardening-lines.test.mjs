@@ -5,7 +5,7 @@
 //   AC-1  runner over the approved rows (spec-rows/branch-first-guard-hardening.json);
 //         every row's line is also run for real in an independent copy of the
 //         item tree, and the branches holding its commit are checked against
-//         the row's "commit real cai em" column
+//         the row's "real commit lands on" column
 //   R-1   one more move never removes a possible branch (fixed enumerated corpus)
 //   R-2   a line whose real commit lands on development/main is denied
 //         (fixed enumerated corpus, 342 lines, including the ones git refuses)
@@ -33,13 +33,13 @@ const tmp = (prefix) => {
 
 const SESSION = 's1';
 const MAINLINE = ['development', 'main'];
-// The labels the "cai em" column uses when no branch holds the commit.
-const DETACHED = 'HEAD destacado';
-const NO_COMMIT = 'sem commit';
+// The labels the "lands on" column uses when no branch holds the commit.
+const DETACHED = 'detached HEAD';
+const NO_COMMIT = 'no commit';
 
 const spans = (cell) => [...String(cell).matchAll(/`([^`]*)`/g)].map((m) => m[1]);
 
-// "árvore de item": development holds the base commit and the tree sits on
+// "item tree": development holds the base commit and the tree sits on
 // feature-a, created from development (so `-` and `@{-1}` are development and
 // `@{-2}` does not exist); no `main`.
 function bareItemTree() {
@@ -51,15 +51,15 @@ function bareItemTree() {
 // The item the guard reads: in `tests`, started on feature-a, no waiver.
 function withItem(root) {
   const state = {
-    item: 'meu-item',
-    slug: 'meu-item',
+    item: 'my-item',
+    slug: 'my-item',
     type: 'fix',
     flow: 2,
     stage: 'tests',
     session: SESSION,
     touched: new Date().toISOString(),
     created: new Date().toISOString().slice(0, 10),
-    artifacts: { doc: 'docs/fixes/x-meu-item.md', tests: [] },
+    artifacts: { doc: 'docs/fixes/x-my-item.md', tests: [] },
     startBranch: 'feature-a',
   };
   write(root, '.claude/state/current.json', JSON.stringify(state, null, 2) + '\n');
@@ -86,36 +86,36 @@ function landing(line) {
 
 const decide = (root, command) => hook(root, 'guard-stage.mjs', { tool_name: 'Bash', tool_input: { command }, cwd: root, session_id: SESSION });
 
-// "nega", "nega (sobre-bloqueio aceito)", "nega; mensagem contém `a` e `b`",
-// "nega; mensagem não contém `a`", "permite".
-function check(res, esperado, command) {
-  const e = String(esperado);
-  if (/^nega/.test(e)) {
+// "deny", "deny (over-block accepted)", "deny; message contains `a` and `b`",
+// "deny; message does not contain `a`", "allow".
+function check(res, expected, command) {
+  const e = String(expected);
+  if (/^deny/.test(e)) {
     assert.equal(res.decision, 'deny', `must deny: ${command} — ${res.reason}`);
-    if (/mensagem não contém/.test(e)) {
+    if (/message does not contain/.test(e)) {
       for (const s of spans(e)) assert.ok(!res.reason.includes(s), `the denial must not contain \`${s}\`: ${res.reason}`);
-    } else if (/mensagem contém/.test(e)) {
+    } else if (/message contains/.test(e)) {
       for (const s of spans(e)) assert.ok(res.reason.includes(s), `the denial contains \`${s}\`: ${res.reason}`);
     } else {
-      assert.match(e, /^nega( \(sobre-bloqueio aceito\))?$/, `unreadable "esperado": ${e}`);
+      assert.match(e, /^deny( \(over-block accepted\))?$/, `unreadable "expected": ${e}`);
     }
   } else {
-    assert.match(e, /^permite$/, `unreadable "esperado": ${e}`);
+    assert.match(e, /^allow$/, `unreadable "expected": ${e}`);
     assert.equal(res.decision, 'allow', `must allow: ${command} — ${res.reason}`);
   }
 }
 
 for (const row of specRows('branch-first-guard-hardening', 'AC-1')) {
-  const [line] = spans(row['linha de comando']);
-  const cai = String(row['esperado: commit real cai em']);
-  test(`AC-1.${row.ex}: \`${line}\` on an item tree → ${row.esperado}; the real commit lands on ${cai}`, () => {
-    assert.ok(line, `AC-1.${row.ex}: no command line in: ${row['linha de comando']}`);
+  const [line] = spans(row['command line']);
+  const landsOn = String(row['expected: real commit lands on']);
+  test(`AC-1.${row.ex}: \`${line}\` on an item tree → ${row.expected}; the real commit lands on ${landsOn}`, () => {
+    assert.ok(line, `AC-1.${row.ex}: no command line in: ${row['command line']}`);
     const root = withItem(bareItemTree());
-    check(decide(root, line), row.esperado, line);
+    check(decide(root, line), row.expected, line);
     // The line was only judged: the item tree did not move.
     assert.equal(git(root, ['branch', '--show-current']), 'feature-a');
-    const expected = cai.split(/,\s*|\s+e\s+/).filter(Boolean).sort();
-    assert.deepEqual(landing(line), expected, `the commit of \`${line}\`, run for real, lands on ${cai}`);
+    const expected = landsOn.split(/,\s*|\s+and\s+/).filter(Boolean).sort();
+    assert.deepEqual(landing(line), expected, `the commit of \`${line}\`, run for real, lands on ${landsOn}`);
   });
 }
 
