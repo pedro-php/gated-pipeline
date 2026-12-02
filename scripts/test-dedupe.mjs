@@ -34,7 +34,7 @@
 //            checkEvidence. Records the batch in the evidence (reverted with
 //            the reason on any problem: exit 1, the test-owners put the files
 //            back) or, for a measure that was not analysed, a failed run or a
-//            spent budget, the "não analisado" item (exit 0 / 2 / 2). A removal
+//            spent budget, the "not analysed" item (exit 0 / 2 / 2). A removal
 //            the pick did not approve is a problem. The packages' line counts
 //            are refreshed on every verify (a batch to be reverted counted as
 //            already put back).
@@ -92,7 +92,7 @@ const BASELINE = `${DEDUPE_DIR}/@baseline.json`;
 // batches left unanalysed included: the budget is machine time, and the
 // evidence keeps minutes only on analysed batches.
 const SPENT = `${DEDUPE_DIR}/@spent.json`;
-// The user's limits (spec › Premissas): mutated files per batch, Stryker
+// The user's limits (spec › Premises): mutated files per batch, Stryker
 // minutes for the whole run.
 const FILE_CAP = 60;
 const BUDGET_MINUTES = 1800;
@@ -165,7 +165,7 @@ const mutantKey = (file, m) =>
 
 // ------------------------------------------------------------------ AC-1
 
-const INVALID_REPORT = "relatório Stryker inválido";
+const INVALID_REPORT = "invalid Stryker report";
 
 // Every test of the report by id: { byId: Map(id → key), keys: key[] }.
 function testIndex(report) {
@@ -177,9 +177,9 @@ function testIndex(report) {
     for (const t of data.tests) {
       if (!isObj(t) || t.id === undefined || t.id === null || typeof t.name !== "string") throw new Error(INVALID_REPORT);
       const id = String(t.id);
-      if (byId.has(id)) throw new Error(`id de teste repetido: ${id}`);
+      if (byId.has(id)) throw new Error(`repeated test id: ${id}`);
       const key = `${file}${SEP}${t.name}`;
-      if (seen.has(key)) throw new Error(`chave de teste repetida: ${key}`);
+      if (seen.has(key)) throw new Error(`repeated test key: ${key}`);
       byId.set(id, key);
       seen.add(key);
       keys.push(key);
@@ -198,7 +198,7 @@ function reportMutants(report, byId) {
       ...new Set(
         ids.map((id) => {
           const key = byId.get(String(id));
-          if (!key) throw new Error(`id de teste desconhecido: ${id}`);
+          if (!key) throw new Error(`unknown test id: ${id}`);
           return key;
         }),
       ),
@@ -336,19 +336,19 @@ const E2E_SPEC = /\.e2e-spec\.ts$/;
 
 export function protectionReason(facts = {}) {
   const file = facts?.file;
-  if (typeof file !== "string" || !file) throw new Error("arquivo de teste vazio");
+  if (typeof file !== "string" || !file) throw new Error("empty test file");
   const [pkg, top] = file.split("/");
-  if (!scopePackages().includes(pkg)) return "fora dos três pacotes";
-  if (top !== "src" || E2E_SPEC.test(file)) return "fora de src/";
-  if (DB_SPEC.test(file)) return "db-spec fora do Stryker";
-  if (facts.readsSourceAsText) return "lê fonte como texto";
-  if (facts.callsSpecRows) return "runner de specRows";
-  if (facts.coversUnattributed) return "cobre mutante sem atribuição";
+  if (!scopePackages().includes(pkg)) return "outside the three packages";
+  if (top !== "src" || E2E_SPEC.test(file)) return "outside src/";
+  if (DB_SPEC.test(file)) return "db-spec outside Stryker";
+  if (facts.readsSourceAsText) return "reads source as text";
+  if (facts.callsSpecRows) return "specRows runner";
+  if (facts.coversUnattributed) return "covers an unattributed mutant";
   const covered = Array.isArray(facts.coveredFiles) ? facts.coveredFiles : [];
   const batch = new Set(Array.isArray(facts.batchFiles) ? facts.batchFiles : []);
-  if (covered.some((f) => !batch.has(f))) return "cobertura fora do lote";
+  if (covered.some((f) => !batch.has(f))) return "coverage outside the batch";
   const risky = facts.isRisk ?? isRiskDefault;
-  if (facts.killsNothing && covered.some((f) => risky(f))) return "sem mortos em caminho de risco";
+  if (facts.killsNothing && covered.some((f) => risky(f))) return "no kills on a risk path";
   return null;
 }
 
@@ -357,15 +357,15 @@ export function protectionReason(facts = {}) {
 const SEGMENT = /^[A-Za-z0-9._-]+$/;
 
 export function dedupeReportPath(pkg, subject) {
-  if (!scopePackages().includes(pkg)) throw new Error(`pacote fora do escopo: ${pkg}`);
-  if (typeof subject !== "string" || subject === "") throw new Error("assunto vazio");
+  if (!scopePackages().includes(pkg)) throw new Error(`package out of scope: ${pkg}`);
+  if (typeof subject !== "string" || subject === "") throw new Error("empty subject");
   const parts = subject.split("/");
   const valid =
     parts.length > 1 &&
     parts[0] === "src" &&
     parts.every((s) => SEGMENT.test(s) && s !== "." && s !== "..") &&
     !subject.includes("__");
-  if (!valid) throw new Error(`assunto inválido: ${subject}`);
+  if (!valid) throw new Error(`invalid subject: ${subject}`);
   return `${DEDUPE_DIR}/${parts.join("__")}.json`;
 }
 
@@ -386,35 +386,35 @@ function afterDiff({ before, after, removedByFile } = {}) {
   const am = isObj(after?.mutants) ? after.mutants : {};
   for (const [m, status] of Object.entries(bm)) {
     if (!Object.hasOwn(am, m)) {
-      messages.push(`mutante ausente depois: ${m}`);
+      messages.push(`mutant missing afterwards: ${m}`);
       if (status === "Killed") lost.add(m);
     } else if (status === "Killed" && am[m] !== "Killed") {
-      messages.push(`mutante deixou de morrer: ${m}`);
+      messages.push(`mutant no longer killed: ${m}`);
       lost.add(m);
     }
   }
-  for (const m of Object.keys(am)) if (!Object.hasOwn(bm, m)) messages.push(`mutante novo depois: ${m}`);
+  for (const m of Object.keys(am)) if (!Object.hasOwn(bm, m)) messages.push(`new mutant afterwards: ${m}`);
 
   const bc = isObj(before?.coverage) ? before.coverage : {};
   const ac = isObj(after?.coverage) ? after.coverage : {};
   for (const [f, b] of Object.entries(bc)) {
     if (!Object.hasOwn(ac, f)) {
-      messages.push(`arquivo sem cobertura depois: ${f}`);
+      messages.push(`file without coverage afterwards: ${f}`);
       coverageDrops.add(f);
       continue;
     }
     const a = ac[f];
     const pairs = [
-      ["linhas", "linhas cobertas", b?.lines, a?.lines],
-      ["ramos", "ramos cobertos", b?.branches, a?.branches],
+      ["lines", "covered lines", b?.lines, a?.lines],
+      ["branches", "covered branches", b?.branches, a?.branches],
     ];
     for (const [what, covered, x, y] of pairs) {
       if (x?.total !== y?.total) {
-        messages.push(`total de ${what} mudou em ${f}: ${x?.total} → ${y?.total}`);
+        messages.push(`total ${what} changed in ${f}: ${x?.total} → ${y?.total}`);
         coverageDrops.add(f);
       }
       if ((y?.covered ?? 0) < (x?.covered ?? 0)) {
-        messages.push(`${covered} caíram em ${f}: ${x?.covered} → ${y?.covered}`);
+        messages.push(`${covered} dropped in ${f}: ${x?.covered} → ${y?.covered}`);
         coverageDrops.add(f);
       }
     }
@@ -425,19 +425,19 @@ function afterDiff({ before, after, removedByFile } = {}) {
   const removed = isObj(removedByFile) ? removedByFile : {};
   for (const [f, n] of Object.entries(bt)) {
     if (!Object.hasOwn(at, f)) {
-      messages.push(`arquivo de teste sumiu: ${f}`);
+      messages.push(`test file disappeared: ${f}`);
       countProblems.add(f);
       continue;
     }
     const expected = n - (Number(removed[f]) || 0);
     if (at[f] !== expected) {
-      messages.push(`contagem de ${f}: esperado ${expected}, achado ${at[f]}`);
+      messages.push(`count of ${f}: expected ${expected}, found ${at[f]}`);
       countProblems.add(f);
     }
   }
   for (const f of Object.keys(at)) {
     if (!Object.hasOwn(bt, f)) {
-      messages.push(`arquivo de teste novo: ${f}`);
+      messages.push(`new test file: ${f}`);
       countProblems.add(f);
     }
   }
@@ -498,10 +498,10 @@ export function countTestLoc(root, pkg) {
 
 // ------------------------------------------------- AC-13, AC-14 evidence
 
-const LEDGER_TITLE = "# Livro de testes redundantes removidos";
-const LEDGER_HEADER = "| pacote | arquivo | teste | ação | gêmeo(s) | mortos | ids | eixo | Δ linhas |";
+const LEDGER_TITLE = "# Ledger of removed redundant tests";
+const LEDGER_HEADER = "| package | file | test | action | twin(s) | kills | ids | axis | Δ lines |";
 const LEDGER_SEPARATOR = "|---|---|---|---|---|---|---|---|---|";
-const ACTIONS = { removed: "removido", merged: "fundido" };
+const ACTIONS = { removed: "removed", merged: "merged" };
 const EMAIL = /[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}/g;
 // 8 or more digits, with space - . ( ) + between them (and an opening ( or +).
 const DIGIT_RUN = /[(+]*\d(?:[ \-.()+]*\d){7,}/g;
@@ -512,7 +512,7 @@ function omitPersonal(s) {
   let out = s;
   for (let prev = null; prev !== out; ) {
     prev = out;
-    out = out.replace(EMAIL, "[omitido]").replace(DIGIT_RUN, "[omitido]");
+    out = out.replace(EMAIL, "[omitted]").replace(DIGIT_RUN, "[omitted]");
   }
   return out;
 }
@@ -524,7 +524,7 @@ const nameCell = (s) => cell(omitPersonal(oneLine(s)));
 const twinCell = (key) => cell(`${fileOfKey(key)}${SEP}${omitPersonal(oneLine(nameOfKey(key)))}`);
 
 function ledgerRow(pkg, e) {
-  const twins = e.twins.length ? e.twins.map(twinCell).join("; ") : e.kills === 0 ? "sem mortos" : "—";
+  const twins = e.twins.length ? e.twins.map(twinCell).join("; ") : e.kills === 0 ? "no kills" : "—";
   const delta = e.deltaLines > 0 ? `+${e.deltaLines}` : String(e.deltaLines);
   const cells = [
     cell(pkg),
@@ -541,7 +541,7 @@ function ledgerRow(pkg, e) {
 }
 
 export function ledgerMarkdown(evidence) {
-  if (checkEvidence(evidence).length) throw new Error("evidência com problemas: rode checkEvidence");
+  if (checkEvidence(evidence).length) throw new Error("evidence with problems: run checkEvidence");
   const rows = [];
   for (const b of evidence.batches) if (!b.reverted) for (const e of b.entries) rows.push([b.pkg, e]);
   rows.sort(([pa, a], [pb, b]) => byBytes(pa, pb) || byBytes(a.file, b.file) || byBytes(a.test, b.test));
@@ -552,9 +552,9 @@ export function ledgerMarkdown(evidence) {
     .filter((b) => b.reverted)
     .map((b) => [`${b.pkg}/${b.subject}`, b.reason])
     .sort(byWhere);
-  if (reverted.length) lines.push("", "## Lotes revertidos", "", ...reverted.map(item("revertido")));
+  if (reverted.length) lines.push("", "## Reverted batches", "", ...reverted.map(item("reverted")));
   const skipped = evidence.skipped.map((s) => [`${s.pkg}/${s.subject}`, s.reason]).sort(byWhere);
-  if (skipped.length) lines.push("", "## Lotes não analisados", "", ...skipped.map(item("não analisado")));
+  if (skipped.length) lines.push("", "## Batches not analysed", "", ...skipped.map(item("not analysed")));
   return `${lines.join("\n")}\n`;
 }
 
@@ -609,7 +609,7 @@ function evidenceOk(ev) {
 // The problems of one batch's entries: inside the subject, a twin for every
 // entry that kills, no twin that was removed, every twin alive afterwards, and
 // no removed test still alive afterwards. A removed key that is also a twin is
-// already "gêmeo removido" (AC-14.c); a merged test may keep its key as the
+// already "removed twin" (AC-14.c); a merged test may keep its key as the
 // name of its .each row.
 function entryProblems(b) {
   const out = [];
@@ -619,47 +619,47 @@ function entryProblems(b) {
   const after = new Set(b.afterTests);
   for (const e of b.entries) {
     const key = `${e.file}${SEP}${e.test}`;
-    if (!e.file.startsWith(`${b.pkg}/`) || subjectOf(e.file) !== where) out.push(`entrada fora do lote ${where}: ${e.file}`);
-    if (e.kills > 0 && !e.twins.length) out.push(`removido sem gêmeo: ${key}`);
-    if (e.action === "removed" && after.has(key) && !twinKeys.has(key)) out.push(`removido ainda presente depois: ${key}`);
+    if (!e.file.startsWith(`${b.pkg}/`) || subjectOf(e.file) !== where) out.push(`entry outside batch ${where}: ${e.file}`);
+    if (e.kills > 0 && !e.twins.length) out.push(`removed without a twin: ${key}`);
+    if (e.action === "removed" && after.has(key) && !twinKeys.has(key)) out.push(`removed but still present afterwards: ${key}`);
     for (const g of e.twins) {
-      if (removedKeys.has(g)) out.push(`gêmeo removido: ${g}`);
-      if (!after.has(g)) out.push(`gêmeo ausente depois: ${g}`);
+      if (removedKeys.has(g)) out.push(`removed twin: ${g}`);
+      if (!after.has(g)) out.push(`twin missing afterwards: ${g}`);
     }
   }
   return out;
 }
 
 export function checkEvidence(evidence) {
-  if (!evidenceOk(evidence)) return ["evidência inválida"];
+  if (!evidenceOk(evidence)) return ["invalid evidence"];
   const problems = new Set();
   const { batches, skipped } = evidence;
-  if (!batches.length && !skipped.length) problems.add("evidência sem lotes");
+  if (!batches.length && !skipped.length) problems.add("evidence without batches");
   const seen = new Map();
   for (const x of [...batches, ...skipped]) {
     const where = `${x.pkg}/${x.subject}`;
     seen.set(where, (seen.get(where) ?? 0) + 1);
   }
-  for (const [where, n] of seen) if (n > 1) problems.add(`lote repetido: ${where}`);
+  for (const [where, n] of seen) if (n > 1) problems.add(`repeated batch: ${where}`);
   for (const b of batches) {
     const where = `${b.pkg}/${b.subject}`;
-    if (b.verified !== true) problems.add(`lote sem verificação: ${where}`);
-    if (b.mutatedFiles <= 0) problems.add(`lote ${where} sem arquivo mutado`);
-    if (b.mutatedFiles > evidence.fileCap) problems.add(`lote ${where} acima do teto: ${b.mutatedFiles} > ${evidence.fileCap}`);
-    if (b.spentBeforeMinutes >= evidence.budgetMinutes) problems.add(`lote ${where} começou com orçamento gasto`);
+    if (b.verified !== true) problems.add(`batch not verified: ${where}`);
+    if (b.mutatedFiles <= 0) problems.add(`batch ${where} has no mutated file`);
+    if (b.mutatedFiles > evidence.fileCap) problems.add(`batch ${where} over the cap: ${b.mutatedFiles} > ${evidence.fileCap}`);
+    if (b.spentBeforeMinutes >= evidence.budgetMinutes) problems.add(`batch ${where} started with the budget spent`);
     if (b.reverted) {
-      if (b.entries.length) problems.add(`lote revertido com entradas: ${where}`);
+      if (b.entries.length) problems.add(`reverted batch with entries: ${where}`);
     } else {
-      for (const m of b.lost) problems.add(`lote ${where} perdeu mutante: ${m}`);
-      for (const f of b.coverageDrops) problems.add(`lote ${where} perdeu cobertura: ${f}`);
-      for (const f of b.countProblems) problems.add(`lote ${where} contagem errada: ${f}`);
+      for (const m of b.lost) problems.add(`batch ${where} lost mutant: ${m}`);
+      for (const f of b.coverageDrops) problems.add(`batch ${where} lost coverage: ${f}`);
+      for (const f of b.countProblems) problems.add(`batch ${where} wrong count: ${f}`);
     }
     for (const p of entryProblems(b)) problems.add(p);
   }
   const withEntries = new Set(batches.filter((b) => !b.reverted && b.entries.length).map((b) => b.pkg));
   for (const pkg of withEntries) {
     const loc = evidence.packages[pkg];
-    if (!loc || loc.after.testLoc >= loc.before.testLoc) problems.add(`linhas de teste não caíram em ${pkg}`);
+    if (!loc || loc.after.testLoc >= loc.before.testLoc) problems.add(`test lines did not drop in ${pkg}`);
   }
   return [...problems].sort(byBytes);
 }
@@ -845,8 +845,8 @@ class Fail extends Error {
 }
 
 const USAGE =
-  `uso: ${gcli("test-dedupe")} measure <pacote> <assunto> | pick <pacote> <assunto> | ` +
-  "verify <pacote> <assunto> --evidence <json> | ledger --evidence <json> --out <md>";
+  `usage: ${gcli("test-dedupe")} measure <package> <subject> | pick <package> <subject> | ` +
+  "verify <package> <subject> --evidence <json> | ledger --evidence <json> --out <md>";
 const FLAGS = new Set(["--evidence", "--out"]);
 const COMMANDS = {
   measure: { positional: 2, flags: [] },
@@ -878,22 +878,22 @@ function readJson(file, what) {
   try {
     text = readFileSync(file, "utf8");
   } catch (e) {
-    throw new Fail(2, `${what} ilegível: ${file} (${e.code ?? e.message})`);
+    throw new Fail(2, `${what} unreadable: ${file} (${e.code ?? e.message})`);
   }
   try {
     return JSON.parse(text);
   } catch (e) {
-    throw new Fail(2, `${what} ilegível: ${file} (${e.message})`);
+    throw new Fail(2, `${what} unreadable: ${file} (${e.message})`);
   }
 }
 
 // The evidence of --evidence; a missing file is an empty evidence.
 function readEvidence(file) {
   const evidence = existsSync(file)
-    ? readJson(file, "evidência")
+    ? readJson(file, "evidence")
     : { budgetMinutes: BUDGET_MINUTES, fileCap: FILE_CAP, packages: {}, skipped: [], batches: [] };
   if (!isObj(evidence) || !Array.isArray(evidence.batches) || !Array.isArray(evidence.skipped) || !isObj(evidence.packages))
-    throw new Fail(2, `evidência ilegível: ${file}`);
+    throw new Fail(2, `evidence unreadable: ${file}`);
   return evidence;
 }
 
@@ -917,21 +917,21 @@ function claimPackage(root, entry) {
   const reg = [entry];
   const other = liveRuns(root, reg)[0];
   if (other)
-    throw new Fail(2, `outra execução com Stryker viva em ${entry.id} (pid ${other.pid}): espere terminar; nada foi medido nem gravado`);
+    throw new Fail(2, `another live Stryker run in ${entry.id} (pid ${other.pid}): wait for it to finish; nothing was measured or recorded`);
   markRun(root, entry.id); // atomic: a run that took the mark since the check makes it throw (exit 2)
   const { restored, errors } = restoreDeadRuns(root, reg);
   if (errors.length) {
     unmarkRun(root, entry.id);
-    throw new Fail(2, `backup de execução morta recusado: ${errors.join("; ")}`);
+    throw new Fail(2, `backup of a dead run refused: ${errors.join("; ")}`);
   }
-  if (restored.length) process.stderr.write(`test-dedupe: execução morta deixou fonte instrumentada — restaurado ${restored.join(", ")}\n`);
+  if (restored.length) process.stderr.write(`test-dedupe: a dead run left instrumented source — restored ${restored.join(", ")}\n`);
 }
 
 function spentOf(root, pkg) {
   const file = join(root, pkg, SPENT);
   if (!existsSync(file)) return [];
-  const list = readJson(file, "contagem de minutos");
-  if (!Array.isArray(list) || !list.every((s) => isObj(s) && isNum(s.minutes))) throw new Fail(2, `contagem de minutos ilegível: ${file}`);
+  const list = readJson(file, "minute tally");
+  if (!Array.isArray(list) || !list.every((s) => isObj(s) && isNum(s.minutes))) throw new Fail(2, `minute tally unreadable: ${file}`);
   return list;
 }
 
@@ -965,7 +965,7 @@ function openSpent(root, pkg, subject, command) {
     try {
       close();
     } catch (e) {
-      process.stderr.write(`test-dedupe: minutos não gravados: ${e.message}\n`);
+      process.stderr.write(`test-dedupe: minutes not recorded: ${e.message}\n`);
     }
   };
   process.on("exit", atExit);
@@ -1018,7 +1018,7 @@ async function pretest(slot, root, entry) {
   const { program, args } = commandProgram(cmd);
   const r = await slot.run(program, args, { cwd: pkgDir });
   log(r, `pretest ${entry.id}`);
-  return r.status === 0 ? null : `pretest saiu ${r.status ?? r.signal}`;
+  return r.status === 0 ? null : `pretest exited ${r.status ?? r.signal}`;
 }
 
 // The command of one coverage run of `tests` (package-relative) with the
@@ -1050,7 +1050,7 @@ function runnerCommand(entry, pkgDir, tests, results, covDir) {
       `--outputFile=${results}`,
       ...tests,
     ];
-  throw new Fail(2, `executor desconhecido: ${entry.runner}`);
+  throw new Fail(2, `unknown runner: ${entry.runner}`);
 }
 
 // One coverage run: { tests: Record<file, count>, coverage: Record<file, {lines, branches}> }
@@ -1062,10 +1062,10 @@ async function coverageRun(slot, root, entry, tests) {
     const results = join(tmp, "results.json");
     const covDir = join(tmp, "coverage");
     const r = await slot.run(process.execPath, runnerCommand(entry, pkgDir, tests, results, covDir), { cwd: pkgDir });
-    log(r, `cobertura ${entry.id}`);
-    if (r.status !== 0) return { error: `execução com cobertura saiu ${r.status ?? r.signal}` };
+    log(r, `coverage ${entry.id}`);
+    if (r.status !== 0) return { error: `coverage run exited ${r.status ?? r.signal}` };
     const summaryFile = join(covDir, "coverage-summary.json");
-    if (!existsSync(results) || !existsSync(summaryFile)) return { error: "execução com cobertura sem relatório" };
+    if (!existsSync(results) || !existsSync(summaryFile)) return { error: "coverage run without a report" };
     const json = JSON.parse(readFileSync(results, "utf8"));
     const summary = JSON.parse(readFileSync(summaryFile, "utf8"));
     const counts = {};
@@ -1082,7 +1082,7 @@ async function coverageRun(slot, root, entry, tests) {
     }
     return { tests: counts, coverage };
   } catch (e) {
-    return { error: `execução com cobertura ilegível: ${e.message}` };
+    return { error: `coverage run unreadable: ${e.message}` };
   } finally {
     rmSync(tmp, { recursive: true, force: true });
   }
@@ -1100,7 +1100,7 @@ async function strykerRun(slot, root, entry, tests, mutate, reportRel) {
   mkdirSync(dirname(reportAbs), { recursive: true });
   const before = new Map(mutate.filter((f) => existsSync(join(pkgDir, f))).map((f) => [f, readFileSync(join(pkgDir, f), "utf8")]));
   const dirty = [...before].filter(([, text]) => text.includes("stryMutAct_")).map(([f]) => f);
-  if (dirty.length) return { error: `alvo ainda instrumentado pelo Stryker: ${dirty.join(", ")}` };
+  if (dirty.length) return { error: `target still instrumented by Stryker: ${dirty.join(", ")}` };
   const backup = join(pkgDir, BACKUP);
   mkdirSync(dirname(backup), { recursive: true });
   writeFileSync(backup, JSON.stringify(Object.fromEntries(before)));
@@ -1128,13 +1128,13 @@ async function strykerRun(slot, root, entry, tests, mutate, reportRel) {
         restored.push(`${entry.dir}/${f}`);
       }
     }
-    if (restored.length) return { error: `o Stryker deixou fonte mutada — restaurado ${restored.join(", ")}` };
-    if (r.status !== 0) return { error: `Stryker saiu ${r.status ?? r.signal}` };
-    if (!existsSync(reportAbs)) return { error: `Stryker sem relatório em ${entry.dir}/${reportRel}` };
+    if (restored.length) return { error: `Stryker left mutated source — restored ${restored.join(", ")}` };
+    if (r.status !== 0) return { error: `Stryker exited ${r.status ?? r.signal}` };
+    if (!existsSync(reportAbs)) return { error: `Stryker without a report at ${entry.dir}/${reportRel}` };
     try {
       return { report: JSON.parse(readFileSync(reportAbs, "utf8")) };
     } catch (e) {
-      return { error: `relatório do Stryker ilegível: ${e.message}` };
+      return { error: `Stryker report unreadable: ${e.message}` };
     }
   } finally {
     rmSync(backup, { force: true });
@@ -1194,10 +1194,10 @@ async function measureCommand(root, pkg, subject) {
   const entry = entryFor(pkg);
   const pkgDir = join(root, entry.dir);
   const testFiles = subjectTestFiles(root, entry, subject);
-  if (!testFiles.length) throw new Fail(2, `nenhum arquivo de teste no assunto ${pkg}/${subject}`);
+  if (!testFiles.length) throw new Fail(2, `no test file in subject ${pkg}/${subject}`);
   // A batch starts only while the minutes spent are under the budget.
   const spentBefore = spentMinutes(root);
-  if (spentBefore >= BUDGET_MINUTES) throw new Fail(2, `orçamento gasto (${spentBefore} ≥ ${BUDGET_MINUTES} min): nenhum lote novo`);
+  if (spentBefore >= BUDGET_MINUTES) throw new Fail(2, `budget spent (${spentBefore} ≥ ${BUDGET_MINUTES} min): no new batch`);
   claimPackage(root, entry);
   let line = null;
   let measurement;
@@ -1269,8 +1269,8 @@ async function measureClaimed(root, entry, subject, reportRel, testFiles, spentB
     Object.assign(measurement, { coveredFiles: covered, mutatedFiles: mutated });
     measurement.before.coverage = subsetOf(cov.coverage, mutated);
     measurement.before.tests = subsetOf(cov.tests, files);
-    if (!mutated.length) return skip("sem arquivo mutado", false);
-    if (mutated.length > FILE_CAP) return skip(`acima do teto (${mutated.length} > ${FILE_CAP})`, false);
+    if (!mutated.length) return skip("no mutated file", false);
+    if (mutated.length > FILE_CAP) return skip(`over the cap (${mutated.length} > ${FILE_CAP})`, false);
     const run = await strykerRun(
       slot,
       root,
@@ -1293,7 +1293,7 @@ async function measureClaimed(root, entry, subject, reportRel, testFiles, spentB
       });
       measurement.before.mutants = mutantStatuses(report);
     } catch (e) {
-      return skip(`relatório recusado: ${e.message}`, true);
+      return skip(`report refused: ${e.message}`, true);
     }
     return null;
   });
@@ -1302,9 +1302,9 @@ async function measureClaimed(root, entry, subject, reportRel, testFiles, spentB
 
 function readMeasurement(root, entry, reportRel) {
   const file = join(root, entry.dir, auxPath(reportRel, "measure"));
-  if (!existsSync(file)) throw new Fail(2, `sem medição: rode measure antes (${repoRel(root, file)})`);
-  const m = readJson(file, "medição");
-  if (!isObj(m) || !isObj(m.kills) || !isObj(m.before) || !Array.isArray(m.mutatedFiles)) throw new Fail(2, `medição ilegível: ${file}`);
+  if (!existsSync(file)) throw new Fail(2, `no measurement: run measure first (${repoRel(root, file)})`);
+  const m = readJson(file, "measurement");
+  if (!isObj(m) || !isObj(m.kills) || !isObj(m.before) || !Array.isArray(m.mutatedFiles)) throw new Fail(2, `measurement unreadable: ${file}`);
   return m;
 }
 
@@ -1367,8 +1367,8 @@ function pickCommand(root, pkg, subject) {
 function readPlan(root, entry, reportRel) {
   const file = join(root, entry.dir, auxPath(reportRel, "pick"));
   if (!existsSync(file)) return { entries: [] };
-  const plan = readJson(file, "plano");
-  if (!isObj(plan) || !Array.isArray(plan.entries ?? [])) throw new Fail(2, `plano ilegível: ${file}`);
+  const plan = readJson(file, "plan");
+  if (!isObj(plan) || !Array.isArray(plan.entries ?? [])) throw new Fail(2, `plan unreadable: ${file}`);
   return { entries: plan.entries ?? [] };
 }
 
@@ -1470,7 +1470,7 @@ async function verifyCommand(root, pkg, subject, evidencePath) {
   const spentBefore = round2(Math.max(spent, isNum(m.spentBeforeMinutes) ? m.spentBeforeMinutes : 0));
   const budget = isNum(evidence.budgetMinutes) ? evidence.budgetMinutes : BUDGET_MINUTES;
   if (spentBefore >= budget) {
-    const reason = `orçamento gasto (${spentBefore} ≥ ${budget} min)`;
+    const reason = `budget spent (${spentBefore} ≥ ${budget} min)`;
     record(null, reason, true);
     say({ pkg, subject, skipped: reason });
     return 2;
@@ -1497,7 +1497,7 @@ async function verifyCommand(root, pkg, subject, evidencePath) {
       try {
         afterTests = Object.keys(killSets(report).kills).sort(byBytes);
       } catch (e) {
-        return (failure = `relatório recusado: ${e.message}`);
+        return (failure = `report refused: ${e.message}`);
       }
       after = {
         mutants: mutantStatuses(report),
@@ -1512,7 +1512,7 @@ async function verifyCommand(root, pkg, subject, evidencePath) {
   }
   const minutes = round2((isNum(m.minutes) ? m.minutes : 0) + verifyMinutes);
   if (failure) {
-    const reason = `verificação falhou: ${failure}`;
+    const reason = `verification failed: ${failure}`;
     record(null, reason, true);
     say({ pkg, subject, skipped: reason });
     return 2;
@@ -1525,8 +1525,8 @@ async function verifyCommand(root, pkg, subject, evidencePath) {
   const extra = [];
   for (const e of entries) {
     const key = `${e.file}${SEP}${e.test}`;
-    if (!e.known) extra.push(`entrada sem medição: ${key}`);
-    else if (e.action === "removed" && !approved.has(key)) extra.push(`remoção fora do pick: ${key}`);
+    if (!e.known) extra.push(`entry without a measurement: ${key}`);
+    else if (e.action === "removed" && !approved.has(key)) extra.push(`removal outside the pick: ${key}`);
   }
   const clean = entries.map(({ known: _known, ...e }) => e);
   const batch = {
@@ -1552,10 +1552,10 @@ async function verifyCommand(root, pkg, subject, evidencePath) {
 }
 
 function ledgerCommand(flags) {
-  const evidence = readJson(resolve(process.cwd(), flags["--evidence"]), "evidência");
+  const evidence = readJson(resolve(process.cwd(), flags["--evidence"]), "evidence");
   const problems = checkEvidence(evidence);
   if (problems.length) {
-    process.stderr.write(`evidência com problemas:\n${problems.map((p) => `- ${p}`).join("\n")}\n`);
+    process.stderr.write(`evidence with problems:\n${problems.map((p) => `- ${p}`).join("\n")}\n`);
     return 1;
   }
   const out = resolve(process.cwd(), flags["--out"]);
