@@ -5,1406 +5,1406 @@
     "AC-1": {
       "columns": [
         "`GATE_MUTATE_STATIC`",
-        "pacote",
-        "esperado: `ignoreStatic`"
+        "package",
+        "expected: `ignoreStatic`"
       ],
       "rows": [
         {
           "ex": "a",
           "`GATE_MUTATE_STATIC`": "`ignore`",
-          "pacote": "`server`",
-          "esperado: `ignoreStatic`": "`true`"
+          "package": "`server`",
+          "expected: `ignoreStatic`": "`true`"
         },
         {
           "ex": "b",
           "`GATE_MUTATE_STATIC`": "`ignore`",
-          "pacote": "`socket`",
-          "esperado: `ignoreStatic`": "`true`"
+          "package": "`socket`",
+          "expected: `ignoreStatic`": "`true`"
         },
         {
           "ex": "c",
           "`GATE_MUTATE_STATIC`": "`ignore`",
-          "pacote": "`frontend`",
-          "esperado: `ignoreStatic`": "`true`"
+          "package": "`frontend`",
+          "expected: `ignoreStatic`": "`true`"
         },
         {
           "ex": "d",
           "`GATE_MUTATE_STATIC`": "`ignore`",
-          "pacote": "`mobile`",
-          "esperado: `ignoreStatic`": "`true`"
+          "package": "`mobile`",
+          "expected: `ignoreStatic`": "`true`"
         },
         {
           "ex": "e",
           "`GATE_MUTATE_STATIC`": "`ignore`",
-          "pacote": "`landing`",
-          "esperado: `ignoreStatic`": "`true`"
+          "package": "`landing`",
+          "expected: `ignoreStatic`": "`true`"
         },
         {
           "ex": "f",
           "`GATE_MUTATE_STATIC`": "`ignore`",
-          "pacote": "`packages/contracts`",
-          "esperado: `ignoreStatic`": "`true`"
+          "package": "`packages/contracts`",
+          "expected: `ignoreStatic`": "`true`"
         },
         {
           "ex": "g",
           "`GATE_MUTATE_STATIC`": "`1`",
-          "pacote": "`server`",
-          "esperado: `ignoreStatic`": "`false`"
+          "package": "`server`",
+          "expected: `ignoreStatic`": "`false`"
         },
         {
           "ex": "h",
           "`GATE_MUTATE_STATIC`": "`IGNORE`",
-          "pacote": "`frontend`",
-          "esperado: `ignoreStatic`": "`false`"
+          "package": "`frontend`",
+          "expected: `ignoreStatic`": "`false`"
         },
         {
           "ex": "i",
-          "`GATE_MUTATE_STATIC`": "ausente",
-          "pacote": "`server`",
-          "esperado: `ignoreStatic`": "`false`"
+          "`GATE_MUTATE_STATIC`": "absent",
+          "package": "`server`",
+          "expected: `ignoreStatic`": "`false`"
         },
         {
           "ex": "j",
           "`GATE_MUTATE_STATIC`": "`\"\"`",
-          "pacote": "`packages/contracts`",
-          "esperado: `ignoreStatic`": "`false`"
+          "package": "`packages/contracts`",
+          "expected: `ignoreStatic`": "`false`"
         }
       ]
     },
     "AC-2": {
       "columns": [
-        "quem chama",
-        "env do processo pai",
-        "esperado: `GATE_MUTATE_STATIC` no filho",
-        "esperado: `GATE_MUTATE_PROGRESS` no filho"
+        "caller",
+        "parent process env",
+        "expected: `GATE_MUTATE_STATIC` in the child",
+        "expected: `GATE_MUTATE_PROGRESS` in the child"
       ],
       "rows": [
         {
           "ex": "a",
-          "quem chama": "`gate-mutate.mjs`, passada 1",
-          "env do processo pai": "sem as duas",
-          "esperado: `GATE_MUTATE_STATIC` no filho": "`ignore`",
-          "esperado: `GATE_MUTATE_PROGRESS` no filho": "caminho absoluto de `mutate-progress.json`"
+          "caller": "`gate-mutate.mjs`, pass 1",
+          "parent process env": "neither of the two",
+          "expected: `GATE_MUTATE_STATIC` in the child": "`ignore`",
+          "expected: `GATE_MUTATE_PROGRESS` in the child": "absolute path of `mutate-progress.json`"
         },
         {
           "ex": "b",
-          "quem chama": "`gate-mutate.mjs`, passada 2",
-          "env do processo pai": "sem as duas",
-          "esperado: `GATE_MUTATE_STATIC` no filho": "ausente",
-          "esperado: `GATE_MUTATE_PROGRESS` no filho": "caminho absoluto de `mutate-progress.json`"
+          "caller": "`gate-mutate.mjs`, pass 2",
+          "parent process env": "neither of the two",
+          "expected: `GATE_MUTATE_STATIC` in the child": "absent",
+          "expected: `GATE_MUTATE_PROGRESS` in the child": "absolute path of `mutate-progress.json`"
         },
         {
           "ex": "c",
-          "quem chama": "`gate-mutate.mjs`, passada 3",
-          "env do processo pai": "sem as duas",
-          "esperado: `GATE_MUTATE_STATIC` no filho": "ausente",
-          "esperado: `GATE_MUTATE_PROGRESS` no filho": "caminho absoluto de `mutate-progress.json`"
+          "caller": "`gate-mutate.mjs`, pass 3",
+          "parent process env": "neither of the two",
+          "expected: `GATE_MUTATE_STATIC` in the child": "absent",
+          "expected: `GATE_MUTATE_PROGRESS` in the child": "absolute path of `mutate-progress.json`"
         },
         {
           "ex": "d",
-          "quem chama": "`gate-mutate.mjs`, retry de fantasma",
-          "env do processo pai": "sem as duas",
-          "esperado: `GATE_MUTATE_STATIC` no filho": "`ignore`",
-          "esperado: `GATE_MUTATE_PROGRESS` no filho": "caminho absoluto de `mutate-progress.json`"
+          "caller": "`gate-mutate.mjs`, phantom retry",
+          "parent process env": "neither of the two",
+          "expected: `GATE_MUTATE_STATIC` in the child": "`ignore`",
+          "expected: `GATE_MUTATE_PROGRESS` in the child": "absolute path of `mutate-progress.json`"
         },
         {
           "ex": "e",
-          "quem chama": "`test-dedupe.mjs`",
-          "env do processo pai": "`GATE_MUTATE_STATIC=ignore`",
-          "esperado: `GATE_MUTATE_STATIC` no filho": "ausente",
-          "esperado: `GATE_MUTATE_PROGRESS` no filho": "ausente"
+          "caller": "`test-dedupe.mjs`",
+          "parent process env": "`GATE_MUTATE_STATIC=ignore`",
+          "expected: `GATE_MUTATE_STATIC` in the child": "absent",
+          "expected: `GATE_MUTATE_PROGRESS` in the child": "absent"
         },
         {
           "ex": "f",
-          "quem chama": "`retire.mjs`",
-          "env do processo pai": "`GATE_MUTATE_STATIC=ignore`",
-          "esperado: `GATE_MUTATE_STATIC` no filho": "ausente",
-          "esperado: `GATE_MUTATE_PROGRESS` no filho": "ausente"
+          "caller": "`retire.mjs`",
+          "parent process env": "`GATE_MUTATE_STATIC=ignore`",
+          "expected: `GATE_MUTATE_STATIC` in the child": "absent",
+          "expected: `GATE_MUTATE_PROGRESS` in the child": "absent"
         },
         {
           "ex": "g",
-          "quem chama": "`test-dedupe.mjs`",
-          "env do processo pai": "`GATE_MUTATE_PROGRESS=/tmp/fixture-progress.json`",
-          "esperado: `GATE_MUTATE_STATIC` no filho": "ausente",
-          "esperado: `GATE_MUTATE_PROGRESS` no filho": "ausente"
+          "caller": "`test-dedupe.mjs`",
+          "parent process env": "`GATE_MUTATE_PROGRESS=/tmp/fixture-progress.json`",
+          "expected: `GATE_MUTATE_STATIC` in the child": "absent",
+          "expected: `GATE_MUTATE_PROGRESS` in the child": "absent"
         },
         {
           "ex": "h",
-          "quem chama": "`retire.mjs`",
-          "env do processo pai": "sem as duas",
-          "esperado: `GATE_MUTATE_STATIC` no filho": "ausente",
-          "esperado: `GATE_MUTATE_PROGRESS` no filho": "ausente"
+          "caller": "`retire.mjs`",
+          "parent process env": "neither of the two",
+          "expected: `GATE_MUTATE_STATIC` in the child": "absent",
+          "expected: `GATE_MUTATE_PROGRESS` in the child": "absent"
         },
         {
           "ex": "i",
-          "quem chama": "`gate-mutate.mjs`, retry de fantasma de um estático da passada 2",
-          "env do processo pai": "sem as duas",
-          "esperado: `GATE_MUTATE_STATIC` no filho": "ausente",
-          "esperado: `GATE_MUTATE_PROGRESS` no filho": "caminho absoluto de `mutate-progress.json`"
+          "caller": "`gate-mutate.mjs`, phantom retry of a static from pass 2",
+          "parent process env": "neither of the two",
+          "expected: `GATE_MUTATE_STATIC` in the child": "absent",
+          "expected: `GATE_MUTATE_PROGRESS` in the child": "absolute path of `mutate-progress.json`"
         }
       ]
     },
     "AC-3": {
       "columns": [
-        "resultado na passada 1",
+        "result in pass 1",
         "`static`",
-        "esperado"
+        "expected"
       ],
       "rows": [
         {
           "ex": "a",
-          "resultado na passada 1": "`Ignored`, `statusReason` `Static mutant (and \"ignoreStatic\" was enabled)`",
+          "result in pass 1": "`Ignored`, `statusReason` `Static mutant (and \"ignoreStatic\" was enabled)`",
           "`static`": "`true`",
-          "esperado": "entra no conjunto restrito"
+          "expected": "enters the restricted set"
         },
         {
           "ex": "b",
-          "resultado na passada 1": "`Survived`, `coveredBy` com 1 teste",
+          "result in pass 1": "`Survived`, `coveredBy` with 1 test",
           "`static`": "`true`",
-          "esperado": "entra no conjunto restrito"
+          "expected": "enters the restricted set"
         },
         {
           "ex": "c",
-          "resultado na passada 1": "`Killed`",
+          "result in pass 1": "`Killed`",
           "`static`": "`true`",
-          "esperado": "`Killed` final, fora do conjunto"
+          "expected": "final `Killed`, outside the set"
         },
         {
           "ex": "d",
-          "resultado na passada 1": "`Timeout`",
+          "result in pass 1": "`Timeout`",
           "`static`": "`true`",
-          "esperado": "`Timeout` final (morto), fora do conjunto"
+          "expected": "final `Timeout` (killed), outside the set"
         },
         {
           "ex": "e",
-          "resultado na passada 1": "`Ignored`, `statusReason` `Ignored using a comment`",
+          "result in pass 1": "`Ignored`, `statusReason` `Ignored using a comment`",
           "`static`": "`true`",
-          "esperado": "sobrevivente `Ignored` como hoje, fora do conjunto"
+          "expected": "`Ignored` survivor as today, outside the set"
         },
         {
           "ex": "f",
-          "resultado na passada 1": "`Ignored`, `statusReason` `Static mutant (and \"ignoreStatic\" was enabled)`",
+          "result in pass 1": "`Ignored`, `statusReason` `Static mutant (and \"ignoreStatic\" was enabled)`",
           "`static`": "`false`",
-          "esperado": "sobrevivente `Ignored` como hoje, fora do conjunto"
+          "expected": "`Ignored` survivor as today, outside the set"
         },
         {
           "ex": "g",
-          "resultado na passada 1": "`Survived`, `testsCompleted` 3",
+          "result in pass 1": "`Survived`, `testsCompleted` 3",
           "`static`": "`false`",
-          "esperado": "sobrevivente como hoje, fora do conjunto"
+          "expected": "survivor as today, outside the set"
         },
         {
           "ex": "h",
-          "resultado na passada 1": "`Survived`, `testsCompleted` 0",
+          "result in pass 1": "`Survived`, `testsCompleted` 0",
           "`static`": "`false`",
-          "esperado": "fantasma como hoje (retry de fantasma), fora do conjunto"
+          "expected": "phantom as today (phantom retry), outside the set"
         },
         {
           "ex": "i",
-          "resultado na passada 1": "nenhum mutante com `static: true` no relatório",
+          "result in pass 1": "no mutant with `static: true` in the report",
           "`static`": "—",
-          "esperado": "conjunto vazio: nenhuma passada 2"
+          "expected": "empty set: no pass 2"
         }
       ]
     },
     "AC-4": {
       "columns": [
-        "estáticos do conjunto restrito",
-        "guardas próprias (`testsByFile`)",
-        "esperado: execuções da passada 2"
+        "statics of the restricted set",
+        "own guards (`testsByFile`)",
+        "expected: pass 2 runs"
       ],
       "rows": [
         {
           "ex": "a",
-          "estáticos do conjunto restrito": "3 em `src/a.ts`",
-          "guardas próprias (`testsByFile`)": "`src/a.ts` → `[\"src/a.spec.ts\"]`",
-          "esperado: execuções da passada 2": "1 execução: 3 faixas de `src/a.ts`, `GATE_MUTATE_TESTS=[\"src/a.spec.ts\"]`"
+          "statics of the restricted set": "3 in `src/a.ts`",
+          "own guards (`testsByFile`)": "`src/a.ts` → `[\"src/a.spec.ts\"]`",
+          "expected: pass 2 runs": "1 run: 3 ranges of `src/a.ts`, `GATE_MUTATE_TESTS=[\"src/a.spec.ts\"]`"
         },
         {
           "ex": "b",
-          "estáticos do conjunto restrito": "1 em `src/a.ts`, 1 em `src/c.ts`",
-          "guardas próprias (`testsByFile`)": "ambos → `[\"src/x.spec.ts\"]`",
-          "esperado: execuções da passada 2": "1 execução: as 2 faixas, `GATE_MUTATE_TESTS=[\"src/x.spec.ts\"]`"
+          "statics of the restricted set": "1 in `src/a.ts`, 1 in `src/c.ts`",
+          "own guards (`testsByFile`)": "both → `[\"src/x.spec.ts\"]`",
+          "expected: pass 2 runs": "1 run: the 2 ranges, `GATE_MUTATE_TESTS=[\"src/x.spec.ts\"]`"
         },
         {
           "ex": "c",
-          "estáticos do conjunto restrito": "1 em `src/a.ts`, 1 em `src/b.ts`",
-          "guardas próprias (`testsByFile`)": "`src/a.ts` → `[\"src/a.spec.ts\"]`; `src/b.ts` → `[\"src/b.spec.ts\"]`",
-          "esperado: execuções da passada 2": "2 execuções em série, uma por conjunto"
+          "statics of the restricted set": "1 in `src/a.ts`, 1 in `src/b.ts`",
+          "own guards (`testsByFile`)": "`src/a.ts` → `[\"src/a.spec.ts\"]`; `src/b.ts` → `[\"src/b.spec.ts\"]`",
+          "expected: pass 2 runs": "2 runs in series, one per set"
         },
         {
           "ex": "d",
-          "estáticos do conjunto restrito": "2 em `src/d.ts`",
-          "guardas próprias (`testsByFile`)": "`src/d.ts` → `[]`",
-          "esperado: execuções da passada 2": "1 execução: as 2 faixas, `GATE_MUTATE_TESTS` = guarda completa"
+          "statics of the restricted set": "2 in `src/d.ts`",
+          "own guards (`testsByFile`)": "`src/d.ts` → `[]`",
+          "expected: pass 2 runs": "1 run: the 2 ranges, `GATE_MUTATE_TESTS` = full guard"
         },
         {
           "ex": "e",
-          "estáticos do conjunto restrito": "1 em `src/a.ts` com `location` início `3:14`, fim `3:20`",
-          "guardas próprias (`testsByFile`)": "`src/a.ts` → `[\"src/a.spec.ts\"]`",
-          "esperado: execuções da passada 2": "`--mutate src/a.ts:3:13-3:19`"
+          "statics of the restricted set": "1 in `src/a.ts` with `location` start `3:14`, end `3:20`",
+          "own guards (`testsByFile`)": "`src/a.ts` → `[\"src/a.spec.ts\"]`",
+          "expected: pass 2 runs": "`--mutate src/a.ts:3:13-3:19`"
         },
         {
           "ex": "f",
-          "estáticos do conjunto restrito": "1 em `src/a.ts`; a faixa traz também 1 mutante não estático aninhado",
-          "guardas próprias (`testsByFile`)": "`src/a.ts` → `[\"src/a.spec.ts\"]`",
-          "esperado: execuções da passada 2": "só o estático recebe veredito da passada 2; o aninhado mantém o da passada 1"
+          "statics of the restricted set": "1 in `src/a.ts`; the range also carries 1 nested non-static mutant",
+          "own guards (`testsByFile`)": "`src/a.ts` → `[\"src/a.spec.ts\"]`",
+          "expected: pass 2 runs": "only the static gets a pass 2 verdict; the nested one keeps its pass 1 verdict"
         },
         {
           "ex": "g",
-          "estáticos do conjunto restrito": "conjunto restrito vazio",
-          "guardas próprias (`testsByFile`)": "—",
-          "esperado: execuções da passada 2": "0 execuções"
+          "statics of the restricted set": "empty restricted set",
+          "own guards (`testsByFile`)": "—",
+          "expected: pass 2 runs": "0 runs"
         },
         {
           "ex": "h",
-          "estáticos do conjunto restrito": "1 estático que a passada 2 não devolve",
-          "guardas próprias (`testsByFile`)": "`src/a.ts` → `[\"src/a.spec.ts\"]`",
-          "esperado: execuções da passada 2": "exit 2 com `static mutant missing from the restricted run: server/src/a.ts:3`"
+          "statics of the restricted set": "1 static that pass 2 does not return",
+          "own guards (`testsByFile`)": "`src/a.ts` → `[\"src/a.spec.ts\"]`",
+          "expected: pass 2 runs": "exit 2 with `static mutant missing from the restricted run: server/src/a.ts:3`"
         },
         {
           "ex": "i",
-          "estáticos do conjunto restrito": "1 em `src/e.ts`",
-          "guardas próprias (`testsByFile`)": "sem chave `src/e.ts`",
-          "esperado: execuções da passada 2": "1 execução: a faixa, `GATE_MUTATE_TESTS` = guarda completa"
+          "statics of the restricted set": "1 in `src/e.ts`",
+          "own guards (`testsByFile`)": "no key `src/e.ts`",
+          "expected: pass 2 runs": "1 run: the range, `GATE_MUTATE_TESTS` = full guard"
         }
       ]
     },
     "AC-5": {
       "columns": [
-        "resultado na passada 2",
-        "guardas próprias × guarda completa",
-        "resultado na passada 3",
-        "esperado: veredito final",
-        "esperado: `killedBy`"
+        "result in pass 2",
+        "own guards × full guard",
+        "result in pass 3",
+        "expected: final verdict",
+        "expected: `killedBy`"
       ],
       "rows": [
         {
           "ex": "a",
-          "resultado na passada 2": "`Killed` por `src/a.spec.ts › tag`",
-          "guardas próprias × guarda completa": "menores",
-          "resultado na passada 3": "não roda",
-          "esperado: veredito final": "`Killed`",
-          "esperado: `killedBy`": "`src/a.spec.ts › tag`"
+          "result in pass 2": "`Killed` by `src/a.spec.ts › tag`",
+          "own guards × full guard": "fewer",
+          "result in pass 3": "does not run",
+          "expected: final verdict": "`Killed`",
+          "expected: `killedBy`": "`src/a.spec.ts › tag`"
         },
         {
           "ex": "b",
-          "resultado na passada 2": "`Survived`",
-          "guardas próprias × guarda completa": "menores",
-          "resultado na passada 3": "`Killed` por `src/b.spec.ts › neg`",
-          "esperado: veredito final": "`Killed`",
-          "esperado: `killedBy`": "`src/b.spec.ts › neg`"
+          "result in pass 2": "`Survived`",
+          "own guards × full guard": "fewer",
+          "result in pass 3": "`Killed` by `src/b.spec.ts › neg`",
+          "expected: final verdict": "`Killed`",
+          "expected: `killedBy`": "`src/b.spec.ts › neg`"
         },
         {
           "ex": "c",
-          "resultado na passada 2": "`Survived`",
-          "guardas próprias × guarda completa": "menores",
-          "resultado na passada 3": "`Survived`",
-          "esperado: veredito final": "sobrevivente `Survived`",
-          "esperado: `killedBy`": "`[]`"
+          "result in pass 2": "`Survived`",
+          "own guards × full guard": "fewer",
+          "result in pass 3": "`Survived`",
+          "expected: final verdict": "`Survived` survivor",
+          "expected: `killedBy`": "`[]`"
         },
         {
           "ex": "d",
-          "resultado na passada 2": "`Survived`",
-          "guardas próprias × guarda completa": "iguais",
-          "resultado na passada 3": "não roda",
-          "esperado: veredito final": "sobrevivente `Survived`",
-          "esperado: `killedBy`": "`[]`"
+          "result in pass 2": "`Survived`",
+          "own guards × full guard": "equal",
+          "result in pass 3": "does not run",
+          "expected: final verdict": "`Survived` survivor",
+          "expected: `killedBy`": "`[]`"
         },
         {
           "ex": "e",
-          "resultado na passada 2": "`Timeout`",
-          "guardas próprias × guarda completa": "menores",
-          "resultado na passada 3": "não roda",
-          "esperado: veredito final": "`Timeout` (morto)",
-          "esperado: `killedBy`": "`[]`"
+          "result in pass 2": "`Timeout`",
+          "own guards × full guard": "fewer",
+          "result in pass 3": "does not run",
+          "expected: final verdict": "`Timeout` (killed)",
+          "expected: `killedBy`": "`[]`"
         },
         {
           "ex": "f",
-          "resultado na passada 2": "`RuntimeError`",
-          "guardas próprias × guarda completa": "menores",
-          "resultado na passada 3": "`Killed` por `src/b.spec.ts › neg`",
-          "esperado: veredito final": "`Killed`",
-          "esperado: `killedBy`": "`src/b.spec.ts › neg`"
+          "result in pass 2": "`RuntimeError`",
+          "own guards × full guard": "fewer",
+          "result in pass 3": "`Killed` by `src/b.spec.ts › neg`",
+          "expected: final verdict": "`Killed`",
+          "expected: `killedBy`": "`src/b.spec.ts › neg`"
         },
         {
           "ex": "g",
-          "resultado na passada 2": "`RuntimeError`",
-          "guardas próprias × guarda completa": "menores",
-          "resultado na passada 3": "`RuntimeError`",
-          "esperado: veredito final": "sobrevivente com `worker morto por memória/erro de runtime`",
-          "esperado: `killedBy`": "`[]`"
+          "result in pass 2": "`RuntimeError`",
+          "own guards × full guard": "fewer",
+          "result in pass 3": "`RuntimeError`",
+          "expected: final verdict": "survivor with `worker killed by memory/runtime error`",
+          "expected: `killedBy`": "`[]`"
         },
         {
           "ex": "h",
-          "resultado na passada 2": "`NoCoverage`",
-          "guardas próprias × guarda completa": "iguais (guarda completa sem teste do arquivo)",
-          "resultado na passada 3": "não roda",
-          "esperado: veredito final": "sobrevivente `NoCoverage`, como hoje",
-          "esperado: `killedBy`": "`[]`"
+          "result in pass 2": "`NoCoverage`",
+          "own guards × full guard": "equal (full guard without a test of the file)",
+          "result in pass 3": "does not run",
+          "expected: final verdict": "`NoCoverage` survivor, as today",
+          "expected: `killedBy`": "`[]`"
         },
         {
           "ex": "i",
-          "resultado na passada 2": "`Ignored`, `statusReason` `Ignored using a comment`",
-          "guardas próprias × guarda completa": "menores",
-          "resultado na passada 3": "não roda",
-          "esperado: veredito final": "sobrevivente `Ignored`, como hoje",
-          "esperado: `killedBy`": "`[]`"
+          "result in pass 2": "`Ignored`, `statusReason` `Ignored using a comment`",
+          "own guards × full guard": "fewer",
+          "result in pass 3": "does not run",
+          "expected: final verdict": "`Ignored` survivor, as today",
+          "expected: `killedBy`": "`[]`"
         },
         {
           "ex": "j",
-          "resultado na passada 2": "`Survived`, `testsCompleted` 0",
-          "guardas próprias × guarda completa": "menores",
-          "resultado na passada 3": "`Survived`, `testsCompleted` 0",
-          "esperado: veredito final": "exit 2, mutante em `phantoms`",
-          "esperado: `killedBy`": "`[]`"
+          "result in pass 2": "`Survived`, `testsCompleted` 0",
+          "own guards × full guard": "fewer",
+          "result in pass 3": "`Survived`, `testsCompleted` 0",
+          "expected: final verdict": "exit 2, mutant in `phantoms`",
+          "expected: `killedBy`": "`[]`"
         },
         {
           "ex": "k",
-          "resultado na passada 2": "`Survived`, `testsCompleted` 0",
-          "guardas próprias × guarda completa": "iguais",
-          "resultado na passada 3": "não roda; retry de fantasma sem `ignoreStatic` dá `Killed` por `src/a.spec.ts › tag`",
-          "esperado: veredito final": "`Killed`",
-          "esperado: `killedBy`": "`src/a.spec.ts › tag`"
+          "result in pass 2": "`Survived`, `testsCompleted` 0",
+          "own guards × full guard": "equal",
+          "result in pass 3": "does not run; phantom retry without `ignoreStatic` gives `Killed` by `src/a.spec.ts › tag`",
+          "expected: final verdict": "`Killed`",
+          "expected: `killedBy`": "`src/a.spec.ts › tag`"
         }
       ]
     },
     "AC-6": {
       "columns": [
-        "estáticos por pacote",
+        "statics per package",
         "exit",
-        "esperado: `static`"
+        "expected: `static`"
       ],
       "rows": [
         {
           "ex": "a",
-          "estáticos por pacote": "`server`: 37 restritos, 5 na passada 3, 2 mortos nela",
+          "statics per package": "`server`: 37 restricted, 5 in pass 3, 2 killed in it",
           "exit": "1",
-          "esperado: `static`": "`{ \"server\": { \"restricted\": 37, \"fullGuard\": 5, \"killedInFullGuard\": 2 } }`"
+          "expected: `static`": "`{ \"server\": { \"restricted\": 37, \"fullGuard\": 5, \"killedInFullGuard\": 2 } }`"
         },
         {
           "ex": "b",
-          "estáticos por pacote": "`server`: nenhum; `frontend`: 4 restritos, 0 na passada 3",
+          "statics per package": "`server`: none; `frontend`: 4 restricted, 0 in pass 3",
           "exit": "0",
-          "esperado: `static`": "`{ \"frontend\": { \"restricted\": 4, \"fullGuard\": 0, \"killedInFullGuard\": 0 } }`"
+          "expected: `static`": "`{ \"frontend\": { \"restricted\": 4, \"fullGuard\": 0, \"killedInFullGuard\": 0 } }`"
         },
         {
           "ex": "c",
-          "estáticos por pacote": "nenhum pacote com estático",
+          "statics per package": "no package with a static",
           "exit": "0",
-          "esperado: `static`": "campo ausente"
+          "expected: `static`": "field absent"
         },
         {
           "ex": "d",
-          "estáticos por pacote": "`server`: 37 restritos, passada 2 falhou",
+          "statics per package": "`server`: 37 restricted, pass 2 failed",
           "exit": "2",
-          "esperado: `static`": "campo ausente"
+          "expected: `static`": "field absent"
         },
         {
           "ex": "e",
-          "estáticos por pacote": "retomada: `server` com 37 restritos, 20 deles com veredito da passada 2 no progresso; 5 na passada 3, 2 mortos",
+          "statics per package": "resume: `server` with 37 restricted, 20 of them with a pass 2 verdict in the progress; 5 in pass 3, 2 killed",
           "exit": "1",
-          "esperado: `static`": "`{ \"server\": { \"restricted\": 37, \"fullGuard\": 5, \"killedInFullGuard\": 2 } }`"
+          "expected: `static`": "`{ \"server\": { \"restricted\": 37, \"fullGuard\": 5, \"killedInFullGuard\": 2 } }`"
         }
       ]
     },
     "AC-7": {
       "columns": [
-        "saída do `gate-mutate`",
+        "`gate-mutate` output",
         "exit",
-        "esperado: fim da linha `Mutants:`"
+        "expected: end of the `Mutants:` line"
       ],
       "rows": [
         {
           "ex": "a",
-          "saída do `gate-mutate`": "`static` `server` 37/5/2, sem `progress`, sem sobrevivente",
+          "`gate-mutate` output": "`static` `server` 37/5/2, no `progress`, no survivor",
           "exit": "0",
-          "esperado: fim da linha `Mutants:`": "`clean · static server: 37 restricted, 5 full guard, 2 killed in full guard`"
+          "expected: end of the `Mutants:` line": "`clean · static server: 37 restricted, 5 full guard, 2 killed in full guard`"
         },
         {
           "ex": "b",
-          "saída do `gate-mutate`": "sem `static`, `progress` `{ \"resumed\": 300 }`",
+          "`gate-mutate` output": "no `static`, `progress` `{ \"resumed\": 300 }`",
           "exit": "0",
-          "esperado: fim da linha `Mutants:`": "`clean · progress resumed: 300`"
+          "expected: end of the `Mutants:` line": "`clean · progress resumed: 300`"
         },
         {
           "ex": "c",
-          "saída do `gate-mutate`": "sem `static`, `progress` `{ \"discarded\": 40 }`",
+          "`gate-mutate` output": "no `static`, `progress` `{ \"discarded\": 40 }`",
           "exit": "1",
-          "esperado: fim da linha `Mutants:`": "termina em `· progress discarded: 40`"
+          "expected: end of the `Mutants:` line": "ends in `· progress discarded: 40`"
         },
         {
           "ex": "d",
-          "saída do `gate-mutate`": "sem `static`, `progress` `{ \"discardedReason\": \"corrupt\" }`",
+          "`gate-mutate` output": "no `static`, `progress` `{ \"discardedReason\": \"corrupt\" }`",
           "exit": "0",
-          "esperado: fim da linha `Mutants:`": "`clean · progress discarded: corrupt`"
+          "expected: end of the `Mutants:` line": "`clean · progress discarded: corrupt`"
         },
         {
           "ex": "e",
-          "saída do `gate-mutate`": "`static` `server` 37/5/2, `progress` `{ \"resumed\": 120 }`",
+          "`gate-mutate` output": "`static` `server` 37/5/2, `progress` `{ \"resumed\": 120 }`",
           "exit": "2",
-          "esperado: fim da linha `Mutants:`": "começa com `exit 2`, contém `progress resumed: 120`, não contém `static server`"
+          "expected: end of the `Mutants:` line": "starts with `exit 2`, contains `progress resumed: 120`, does not contain `static server`"
         },
         {
           "ex": "f",
-          "saída do `gate-mutate`": "sem `static`, sem `progress`",
+          "`gate-mutate` output": "no `static`, no `progress`",
           "exit": "0",
-          "esperado: fim da linha `Mutants:`": "`clean`"
+          "expected: end of the `Mutants:` line": "`clean`"
         },
         {
           "ex": "g",
-          "saída do `gate-mutate`": "carry incremental (12 remutados, 300 levados, base `abcdef1234`), `static` `server` 37/5/2, `progress` `{ \"resumed\": 300 }`",
+          "`gate-mutate` output": "incremental carry (12 remutated, 300 carried, base `abcdef1234`), `static` `server` 37/5/2, `progress` `{ \"resumed\": 300 }`",
           "exit": "0",
-          "esperado: fim da linha `Mutants:`": "`clean · incremental: 12 remutated, 300 carried, base abcdef12 · static server: 37 restricted, 5 full guard, 2 killed in full guard · progress resumed: 300`"
+          "expected: end of the `Mutants:` line": "`clean · incremental: 12 remutated, 300 carried, base abcdef12 · static server: 37 restricted, 5 full guard, 2 killed in full guard · progress resumed: 300`"
         },
         {
           "ex": "h",
-          "saída do `gate-mutate`": "sem `static`, `progress` `{ \"resumed\": 200, \"discarded\": 40 }`",
+          "`gate-mutate` output": "no `static`, `progress` `{ \"resumed\": 200, \"discarded\": 40 }`",
           "exit": "0",
-          "esperado: fim da linha `Mutants:`": "`clean · progress resumed: 200, discarded: 40`"
+          "expected: end of the `Mutants:` line": "`clean · progress resumed: 200, discarded: 40`"
         }
       ]
     },
     "AC-8": {
       "columns": [
-        "o que muda",
-        "quando",
-        "esperado: exit",
-        "esperado: erro",
-        "esperado: progresso"
+        "what changes",
+        "when",
+        "expected: exit",
+        "expected: error",
+        "expected: progress"
       ],
       "rows": [
         {
           "ex": "a",
-          "o que muda": "`server/src/a.ts` (alvo) editado",
-          "quando": "entre a passada 1 e a 2",
-          "esperado: exit": "2",
-          "esperado: erro": "`the tree changed mid-run: server/src/a.ts`",
-          "esperado: progresso": "vereditos da passada 1 mantidos"
+          "what changes": "`server/src/a.ts` (target) edited",
+          "when": "between pass 1 and pass 2",
+          "expected: exit": "2",
+          "expected: error": "`the tree changed mid-run: server/src/a.ts`",
+          "expected: progress": "pass 1 verdicts kept"
         },
         {
           "ex": "b",
-          "o que muda": "`server/src/a.spec.ts` (guarda) editado",
-          "quando": "entre a passada 2 e a 3",
-          "esperado: exit": "2",
-          "esperado: erro": "`the tree changed mid-run: server/src/a.spec.ts`",
-          "esperado: progresso": "vereditos das passadas 1 e 2 mantidos"
+          "what changes": "`server/src/a.spec.ts` (guard) edited",
+          "when": "between pass 2 and pass 3",
+          "expected: exit": "2",
+          "expected: error": "`the tree changed mid-run: server/src/a.spec.ts`",
+          "expected: progress": "verdicts of passes 1 and 2 kept"
         },
         {
           "ex": "c",
-          "o que muda": "`docs/knowledge/x.md` (nem alvo nem guarda)",
-          "quando": "entre a passada 1 e a 2",
-          "esperado: exit": "0",
-          "esperado: erro": "nenhum",
-          "esperado: progresso": "segue normal"
+          "what changes": "`docs/knowledge/x.md` (neither target nor guard)",
+          "when": "between pass 1 and pass 2",
+          "expected: exit": "0",
+          "expected: error": "none",
+          "expected: progress": "carries on as normal"
         },
         {
           "ex": "d",
-          "o que muda": "nada",
-          "quando": "—",
-          "esperado: exit": "0",
-          "esperado: erro": "nenhum",
-          "esperado: progresso": "segue normal"
+          "what changes": "nothing",
+          "when": "—",
+          "expected: exit": "0",
+          "expected: error": "none",
+          "expected: progress": "carries on as normal"
         },
         {
           "ex": "e",
-          "o que muda": "`server/src/a.ts` instrumentado pelo Stryker durante a passada 1 e reposto ao fim",
-          "quando": "durante a passada 1",
-          "esperado: exit": "0",
-          "esperado: erro": "nenhum",
-          "esperado: progresso": "segue normal"
+          "what changes": "`server/src/a.ts` instrumented by Stryker during pass 1 and restored at the end",
+          "when": "during pass 1",
+          "expected: exit": "0",
+          "expected: error": "none",
+          "expected: progress": "carries on as normal"
         },
         {
           "ex": "f",
-          "o que muda": "`server/src/b.ts` (alvo do grupo 2) editado",
-          "quando": "entre o grupo 1 e o grupo 2 da passada 2",
-          "esperado: exit": "2",
-          "esperado: erro": "`the tree changed mid-run: server/src/b.ts`",
-          "esperado: progresso": "passada 1 e grupo 1 mantidos"
+          "what changes": "`server/src/b.ts` (target of group 2) edited",
+          "when": "between group 1 and group 2 of pass 2",
+          "expected: exit": "2",
+          "expected: error": "`the tree changed mid-run: server/src/b.ts`",
+          "expected: progress": "pass 1 and group 1 kept"
         }
       ]
     },
     "AC-9": {
       "columns": [
-        "falha",
-        "vereditos gravados antes",
-        "esperado: exit",
-        "esperado: progresso depois",
-        "esperado: passadas seguintes"
+        "failure",
+        "verdicts recorded before",
+        "expected: exit",
+        "expected: progress after",
+        "expected: later passes"
       ],
       "rows": [
         {
           "ex": "a",
-          "falha": "Stryker da passada 1 sai 1",
-          "vereditos gravados antes": "120 de 486",
-          "esperado: exit": "2",
-          "esperado: progresso depois": "120 vereditos da passada 1",
-          "esperado: passadas seguintes": "não rodam"
+          "failure": "pass 1 Stryker exits 1",
+          "verdicts recorded before": "120 of 486",
+          "expected: exit": "2",
+          "expected: progress after": "120 verdicts of pass 1",
+          "expected: later passes": "do not run"
         },
         {
           "ex": "b",
-          "falha": "teste inicial da passada 1 falha",
-          "vereditos gravados antes": "0",
-          "esperado: exit": "2",
-          "esperado: progresso depois": "0 vereditos",
-          "esperado: passadas seguintes": "não rodam"
+          "failure": "pass 1 initial test fails",
+          "verdicts recorded before": "0",
+          "expected: exit": "2",
+          "expected: progress after": "0 verdicts",
+          "expected: later passes": "do not run"
         },
         {
           "ex": "c",
-          "falha": "Stryker da passada 2 sai 1",
-          "vereditos gravados antes": "passada 1 inteira + 2 da passada 2",
-          "esperado: exit": "2",
-          "esperado: progresso depois": "passada 1 + 2 da passada 2",
-          "esperado: passadas seguintes": "passada 3 não roda"
+          "failure": "pass 2 Stryker exits 1",
+          "verdicts recorded before": "all of pass 1 + 2 of pass 2",
+          "expected: exit": "2",
+          "expected: progress after": "pass 1 + 2 of pass 2",
+          "expected: later passes": "pass 3 does not run"
         },
         {
           "ex": "d",
-          "falha": "Stryker da passada 3 sai 1",
-          "vereditos gravados antes": "passadas 1 e 2 inteiras",
-          "esperado: exit": "2",
-          "esperado: progresso depois": "passadas 1 e 2",
-          "esperado: passadas seguintes": "—"
+          "failure": "pass 3 Stryker exits 1",
+          "verdicts recorded before": "all of passes 1 and 2",
+          "expected: exit": "2",
+          "expected: progress after": "passes 1 and 2",
+          "expected: later passes": "—"
         },
         {
           "ex": "e",
-          "falha": "grupo da passada 2 com um só arquivo sem memória",
-          "vereditos gravados antes": "passada 1 inteira",
-          "esperado: exit": "76",
-          "esperado: progresso depois": "passada 1",
-          "esperado: passadas seguintes": "passada 3 não roda"
+          "failure": "pass 2 group with a single file out of memory",
+          "verdicts recorded before": "all of pass 1",
+          "expected: exit": "76",
+          "expected: progress after": "pass 1",
+          "expected: later passes": "pass 3 does not run"
         }
       ]
     },
     "AC-10": {
       "columns": [
-        "relatórios e logs do pacote",
-        "esperado: `mutants`",
-        "esperado: `dryRunMs`"
+        "package reports and logs",
+        "expected: `mutants`",
+        "expected: `dryRunMs`"
       ],
       "rows": [
         {
           "ex": "a",
-          "relatórios e logs do pacote": "passada 1: 400 cronometrados, log `net 10144 ms, overhead 60966 ms`; passada 2: 37, log `net 2000 ms, overhead 3000 ms`; passada 3: 5, log `net 4000 ms, overhead 5000 ms`",
-          "esperado: `mutants`": "`442`",
-          "esperado: `dryRunMs`": "`85110`"
+          "package reports and logs": "pass 1: 400 timed, log `net 10144 ms, overhead 60966 ms`; pass 2: 37, log `net 2000 ms, overhead 3000 ms`; pass 3: 5, log `net 4000 ms, overhead 5000 ms`",
+          "expected: `mutants`": "`442`",
+          "expected: `dryRunMs`": "`85110`"
         },
         {
           "ex": "b",
-          "relatórios e logs do pacote": "passada 1: 400 cronometrados + 37 `Ignored` sem `duration`; sem passada 2",
-          "esperado: `mutants`": "`400`",
-          "esperado: `dryRunMs`": "`71110`"
+          "package reports and logs": "pass 1: 400 timed + 37 `Ignored` without `duration`; no pass 2",
+          "expected: `mutants`": "`400`",
+          "expected: `dryRunMs`": "`71110`"
         },
         {
           "ex": "c",
-          "relatórios e logs do pacote": "só passada 1, 10 cronometrados, log `net 100 ms, overhead 900 ms`",
-          "esperado: `mutants`": "`10`",
-          "esperado: `dryRunMs`": "`1000`"
+          "package reports and logs": "pass 1 only, 10 timed, log `net 100 ms, overhead 900 ms`",
+          "expected: `mutants`": "`10`",
+          "expected: `dryRunMs`": "`1000`"
         },
         {
           "ex": "d",
-          "relatórios e logs do pacote": "passada 1 sem nenhum mutante cronometrado, log `net 100 ms, overhead 900 ms`",
-          "esperado: `mutants`": "`0`",
-          "esperado: `dryRunMs`": "`1000`"
+          "package reports and logs": "pass 1 without any timed mutant, log `net 100 ms, overhead 900 ms`",
+          "expected: `mutants`": "`0`",
+          "expected: `dryRunMs`": "`1000`"
         },
         {
           "ex": "e",
-          "relatórios e logs do pacote": "retomada: 300 vereditos do progresso; esta execução, 186 cronometrados, log `net 100 ms, overhead 900 ms`",
-          "esperado: `mutants`": "`186`",
-          "esperado: `dryRunMs`": "`1000`"
+          "package reports and logs": "resume: 300 verdicts from the progress; this run, 186 timed, log `net 100 ms, overhead 900 ms`",
+          "expected: `mutants`": "`186`",
+          "expected: `dryRunMs`": "`1000`"
         }
       ]
     },
     "AC-11": {
       "columns": [
-        "evento",
-        "estado do arquivo",
-        "esperado: arquivo depois"
+        "event",
+        "file state",
+        "expected: file after"
       ],
       "rows": [
         {
           "ex": "a",
-          "evento": "`Killed` por `src/a.spec.ts › tag`, passada 1",
-          "estado do arquivo": "2 entradas",
-          "esperado: arquivo depois": "3 entradas; a nova com `status` `Killed`, `killedBy` `[\"src/a.spec.ts › tag\"]`, `pass` `1`"
+          "event": "`Killed` by `src/a.spec.ts › tag`, pass 1",
+          "file state": "2 entries",
+          "expected: file after": "3 entries; the new one with `status` `Killed`, `killedBy` `[\"src/a.spec.ts › tag\"]`, `pass` `1`"
         },
         {
           "ex": "b",
-          "evento": "`Killed` por 2 testes, passada 2",
-          "estado do arquivo": "vazio de entradas",
-          "esperado: arquivo depois": "1 entrada com `killedBy` `[\"src/a.spec.ts › tag\", \"src/a.spec.ts › tag vazio\"]`, `pass` `2`"
+          "event": "`Killed` by 2 tests, pass 2",
+          "file state": "empty of entries",
+          "expected: file after": "1 entry with `killedBy` `[\"src/a.spec.ts › tag\", \"src/a.spec.ts › tag empty\"]`, `pass` `2`"
         },
         {
           "ex": "c",
-          "evento": "`Survived`, `replacement` `\"\"`, passada 3",
-          "estado do arquivo": "1 entrada",
-          "esperado: arquivo depois": "2 entradas; a nova com `replacement` `\"\"`, `pass` `3`"
+          "event": "`Survived`, `replacement` `\"\"`, pass 3",
+          "file state": "1 entry",
+          "expected: file after": "2 entries; the new one with `replacement` `\"\"`, `pass` `3`"
         },
         {
           "ex": "d",
-          "evento": "processo morto entre a cópia temporária e o `rename`",
-          "estado do arquivo": "5 entradas",
-          "esperado: arquivo depois": "as mesmas 5 entradas, JSON legível"
+          "event": "process killed between the temporary copy and the `rename`",
+          "file state": "5 entries",
+          "expected: file after": "the same 5 entries, readable JSON"
         },
         {
           "ex": "e",
-          "evento": "`GATE_MUTATE_PROGRESS` ausente, `Killed`",
-          "estado do arquivo": "sem arquivo",
-          "esperado: arquivo depois": "sem arquivo"
+          "event": "`GATE_MUTATE_PROGRESS` absent, `Killed`",
+          "file state": "no file",
+          "expected: file after": "no file"
         },
         {
           "ex": "f",
-          "evento": "plano pronto com 486 mutantes",
-          "estado do arquivo": "sem arquivo",
-          "esperado: arquivo depois": "cabeçalho + plano com 486 chaves, 0 entradas"
+          "event": "plan ready with 486 mutants",
+          "file state": "no file",
+          "expected: file after": "header + plan with 486 keys, 0 entries"
         },
         {
           "ex": "g",
-          "evento": "1º `Killed` de um 2º processo Stryker (grupo 2 da passada 2)",
-          "estado do arquivo": "490 entradas de processos anteriores",
-          "esperado: arquivo depois": "491 entradas; as 490 intactas"
+          "event": "1st `Killed` of a 2nd Stryker process (group 2 of pass 2)",
+          "file state": "490 entries from earlier processes",
+          "expected: file after": "491 entries; the 490 intact"
         },
         {
           "ex": "h",
-          "evento": "`Killed` por `src/a.spec.ts › aceita \"ç\" ✓`, `replacement` `\"a\\\"b\\n—\"`",
-          "estado do arquivo": "0 entradas",
-          "esperado: arquivo depois": "1 entrada; `killedBy` e `replacement` lidos de volta iguais, byte a byte"
+          "event": "`Killed` by `src/a.spec.ts › accepts \"ç\" ✓`, `replacement` `\"a\\\"b\\n—\"`",
+          "file state": "0 entries",
+          "expected: file after": "1 entry; `killedBy` and `replacement` read back equal, byte for byte"
         },
         {
           "ex": "i",
-          "evento": "`Killed`, passada 1",
-          "estado do arquivo": "2 entradas e uma cópia temporária com `{\"format\":1,\"entr`",
-          "esperado: arquivo depois": "3 entradas; a cópia temporária substituída pelo `rename`"
+          "event": "`Killed`, pass 1",
+          "file state": "2 entries and a temporary copy holding `{\"format\":1,\"entr`",
+          "expected: file after": "3 entries; the temporary copy replaced by the `rename`"
         },
         {
           "ex": "j",
-          "evento": "escrita falha com `ENOSPC`",
-          "estado do arquivo": "2 entradas",
-          "esperado: arquivo depois": "as mesmas 2 entradas; o Stryker segue; nota `progress write failed: ENOSPC`"
+          "event": "write fails with `ENOSPC`",
+          "file state": "2 entries",
+          "expected: file after": "the same 2 entries; Stryker carries on; note `progress write failed: ENOSPC`"
         }
       ]
     },
     "AC-12": {
       "columns": [
-        "interrupção",
-        "progresso gravado",
-        "próximo comando",
-        "esperado: Stryker roda",
-        "esperado: `progress`"
+        "interruption",
+        "recorded progress",
+        "next command",
+        "expected: Stryker runs",
+        "expected: `progress`"
       ],
       "rows": [
         {
           "ex": "a",
-          "interrupção": "SIGTERM (stop do usuário) na passada 1, fonte reposto",
-          "progresso gravado": "plano 486, 300 vereditos",
-          "próximo comando": "o mesmo `--pending`",
-          "esperado: Stryker roda": "as faixas dos 186 sem veredito",
-          "esperado: `progress`": "`{ \"resumed\": 300 }`"
+          "interruption": "SIGTERM (user stop) in pass 1, source restored",
+          "recorded progress": "plan 486, 300 verdicts",
+          "next command": "the same `--pending`",
+          "expected: Stryker runs": "the ranges of the 186 without a verdict",
+          "expected: `progress`": "`{ \"resumed\": 300 }`"
         },
         {
           "ex": "b",
-          "interrupção": "SIGINT na passada 1, fonte reposto",
-          "progresso gravado": "plano 486, 300 vereditos",
-          "próximo comando": "o mesmo `--pending`",
-          "esperado: Stryker roda": "as faixas dos 186 sem veredito",
-          "esperado: `progress`": "`{ \"resumed\": 300 }`"
+          "interruption": "SIGINT in pass 1, source restored",
+          "recorded progress": "plan 486, 300 verdicts",
+          "next command": "the same `--pending`",
+          "expected: Stryker runs": "the ranges of the 186 without a verdict",
+          "expected: `progress`": "`{ \"resumed\": 300 }`"
         },
         {
           "ex": "c",
-          "interrupção": "SIGKILL (kill do agente) na passada 1, fonte ainda instrumentado",
-          "progresso gravado": "plano 486, 300 vereditos",
-          "próximo comando": "o mesmo `--pending`, 2 vezes",
-          "esperado: Stryker roda": "1ª: nada, exit 2 `previous gate-mutate run died mid-Stryker — restored server/src/a.ts`; 2ª: as faixas dos 186",
-          "esperado: `progress`": "1ª: progresso intacto; 2ª: `{ \"resumed\": 300 }`"
+          "interruption": "SIGKILL (agent kill) in pass 1, source still instrumented",
+          "recorded progress": "plan 486, 300 verdicts",
+          "next command": "the same `--pending`, twice",
+          "expected: Stryker runs": "1st: nothing, exit 2 `previous gate-mutate run died mid-Stryker — restored server/src/a.ts`; 2nd: the ranges of the 186",
+          "expected: `progress`": "1st: progress intact; 2nd: `{ \"resumed\": 300 }`"
         },
         {
           "ex": "d",
-          "interrupção": "SIGTERM na passada 2: grupo 1 (3 estáticos) julgado, grupo 2 com 1 de 2 julgado",
-          "progresso gravado": "passada 1 inteira (486)",
-          "próximo comando": "a mesma rodada",
-          "esperado: Stryker roda": "nada da passada 1; do grupo 2, só o estático sem veredito",
-          "esperado: `progress`": "`{ \"resumed\": 490 }`"
+          "interruption": "SIGTERM in pass 2: group 1 (3 statics) judged, group 2 with 1 of 2 judged",
+          "recorded progress": "all of pass 1 (486)",
+          "next command": "the same round",
+          "expected: Stryker runs": "nothing of pass 1; of group 2, only the static without a verdict",
+          "expected: `progress`": "`{ \"resumed\": 490 }`"
         },
         {
           "ex": "e",
-          "interrupção": "SIGTERM na passada 3 com 2 de 5 julgados",
-          "progresso gravado": "passada 1 (486) e passada 2 (37) inteiras",
-          "próximo comando": "a mesma rodada",
-          "esperado: Stryker roda": "só os 3 da passada 3 sem veredito",
-          "esperado: `progress`": "`{ \"resumed\": 525 }`"
+          "interruption": "SIGTERM in pass 3 with 2 of 5 judged",
+          "recorded progress": "all of pass 1 (486) and pass 2 (37)",
+          "next command": "the same round",
+          "expected: Stryker runs": "only the 3 of pass 3 without a verdict",
+          "expected: `progress`": "`{ \"resumed\": 525 }`"
         },
         {
           "ex": "f",
-          "interrupção": "exit 2 da passada 1 (Stryker saiu 1)",
-          "progresso gravado": "plano 486, 120 vereditos",
-          "próximo comando": "o mesmo `--pending`",
-          "esperado: Stryker roda": "as faixas dos 366 sem veredito",
-          "esperado: `progress`": "`{ \"resumed\": 120 }`"
+          "interruption": "exit 2 of pass 1 (Stryker exited 1)",
+          "recorded progress": "plan 486, 120 verdicts",
+          "next command": "the same `--pending`",
+          "expected: Stryker runs": "the ranges of the 366 without a verdict",
+          "expected: `progress`": "`{ \"resumed\": 120 }`"
         },
         {
           "ex": "g",
-          "interrupção": "exit 76 (memória) na passada 1",
-          "progresso gravado": "plano 486, 200 vereditos",
-          "próximo comando": "o mesmo `--pending`",
-          "esperado: Stryker roda": "as faixas dos 286 sem veredito, em metades como hoje",
-          "esperado: `progress`": "`{ \"resumed\": 200 }`"
+          "interruption": "exit 76 (memory) in pass 1",
+          "recorded progress": "plan 486, 200 verdicts",
+          "next command": "the same `--pending`",
+          "expected: Stryker runs": "the ranges of the 286 without a verdict, in halves as today",
+          "expected: `progress`": "`{ \"resumed\": 200 }`"
         },
         {
           "ex": "h",
-          "interrupção": "exit 75 (preempção do slot pesado) na passada 1",
-          "progresso gravado": "plano 486, 250 vereditos",
-          "próximo comando": "o mesmo `--pending`",
-          "esperado: Stryker roda": "as faixas dos 236 sem veredito",
-          "esperado: `progress`": "`{ \"resumed\": 250 }`"
+          "interruption": "exit 75 (heavy slot preemption) in pass 1",
+          "recorded progress": "plan 486, 250 verdicts",
+          "next command": "the same `--pending`",
+          "expected: Stryker runs": "the ranges of the 236 without a verdict",
+          "expected: `progress`": "`{ \"resumed\": 250 }`"
         },
         {
           "ex": "i",
-          "interrupção": "SIGTERM antes do plano ficar pronto",
-          "progresso gravado": "sem plano, 0 vereditos",
-          "próximo comando": "o mesmo `--pending`",
-          "esperado: Stryker roda": "a janela inteira",
-          "esperado: `progress`": "campo ausente"
+          "interruption": "SIGTERM before the plan is ready",
+          "recorded progress": "no plan, 0 verdicts",
+          "next command": "the same `--pending`",
+          "expected: Stryker runs": "the whole window",
+          "expected: `progress`": "field absent"
         },
         {
           "ex": "j",
-          "interrupção": "nenhuma, execução terminou com exit 1",
-          "progresso gravado": "arquivo apagado",
-          "próximo comando": "o mesmo `--pending`",
-          "esperado: Stryker roda": "a janela pela regra do carry de hoje",
-          "esperado: `progress`": "campo ausente"
+          "interruption": "none, the run ended with exit 1",
+          "recorded progress": "file deleted",
+          "next command": "the same `--pending`",
+          "expected: Stryker runs": "the window by today's carry rule",
+          "expected: `progress`": "field absent"
         },
         {
           "ex": "k",
-          "interrupção": "SIGTERM na passada 1",
-          "progresso gravado": "plano 486, 300 vereditos",
-          "próximo comando": "`--dry-run`",
-          "esperado: Stryker roda": "nada (só leitura)",
-          "esperado: `progress`": "campo ausente; progresso intacto"
+          "interruption": "SIGTERM in pass 1",
+          "recorded progress": "plan 486, 300 verdicts",
+          "next command": "`--dry-run`",
+          "expected: Stryker runs": "nothing (read only)",
+          "expected: `progress`": "field absent; progress intact"
         },
         {
           "ex": "l",
-          "interrupção": "SIGTERM entre a passada 2 e a 3",
-          "progresso gravado": "passada 1 (486, 37 deles `Ignored`) e passada 2 (37) inteiras, 5 sobreviventes",
-          "próximo comando": "a mesma rodada",
-          "esperado: Stryker roda": "só os 5 na passada 3",
-          "esperado: `progress`": "`{ \"resumed\": 523 }`"
+          "interruption": "SIGTERM between pass 2 and pass 3",
+          "recorded progress": "all of pass 1 (486, 37 of them `Ignored`) and pass 2 (37), 5 survivors",
+          "next command": "the same round",
+          "expected: Stryker runs": "only the 5 in pass 3",
+          "expected: `progress`": "`{ \"resumed\": 523 }`"
         },
         {
           "ex": "m",
-          "interrupção": "SIGTERM depois do último veredito, antes de apagar o progresso",
-          "progresso gravado": "plano 486, 486 vereditos, nenhum estático",
-          "próximo comando": "o mesmo `--pending`",
-          "esperado: Stryker roda": "nenhuma execução Stryker",
-          "esperado: `progress`": "`{ \"resumed\": 486 }`"
+          "interruption": "SIGTERM after the last verdict, before deleting the progress",
+          "recorded progress": "plan 486, 486 verdicts, no static",
+          "next command": "the same `--pending`",
+          "expected: Stryker runs": "no Stryker run",
+          "expected: `progress`": "`{ \"resumed\": 486 }`"
         },
         {
           "ex": "n",
-          "interrupção": "SIGTERM na passada 1",
-          "progresso gravado": "plano 486, 300 vereditos, 1 deles `Survived` com `testsCompleted` 0",
-          "próximo comando": "o mesmo `--pending`",
-          "esperado: Stryker roda": "as faixas dos 187 (186 + o fantasma)",
-          "esperado: `progress`": "`{ \"resumed\": 299 }`"
+          "interruption": "SIGTERM in pass 1",
+          "recorded progress": "plan 486, 300 verdicts, 1 of them `Survived` with `testsCompleted` 0",
+          "next command": "the same `--pending`",
+          "expected: Stryker runs": "the ranges of the 187 (186 + the phantom)",
+          "expected: `progress`": "`{ \"resumed\": 299 }`"
         },
         {
           "ex": "o",
-          "interrupção": "SIGTERM na passada 1",
-          "progresso gravado": "plano 486 com 2 mutantes de mesma chave, os 2 com veredito; 300 vereditos",
-          "próximo comando": "o mesmo `--pending`",
-          "esperado: Stryker roda": "as faixas dos 188 (186 + os 2)",
-          "esperado: `progress`": "`{ \"resumed\": 298 }`"
+          "interruption": "SIGTERM in pass 1",
+          "recorded progress": "plan 486 with 2 mutants of the same key, both with a verdict; 300 verdicts",
+          "next command": "the same `--pending`",
+          "expected: Stryker runs": "the ranges of the 188 (186 + the 2)",
+          "expected: `progress`": "`{ \"resumed\": 298 }`"
         },
         {
           "ex": "p",
-          "interrupção": "SIGTERM na passada 1",
-          "progresso gravado": "plano 486, 300 vereditos, 1 deles `Killed` por `src/a.spec.ts › tag`",
-          "próximo comando": "o mesmo `--pending`",
-          "esperado: Stryker roda": "as faixas dos 186; no `mutation.json`, o `killedBy` do reaproveitado é o id de `src/a.spec.ts › tag`",
-          "esperado: `progress`": "`{ \"resumed\": 300 }`"
+          "interruption": "SIGTERM in pass 1",
+          "recorded progress": "plan 486, 300 verdicts, 1 of them `Killed` by `src/a.spec.ts › tag`",
+          "next command": "the same `--pending`",
+          "expected: Stryker runs": "the ranges of the 186; in `mutation.json`, the `killedBy` of the reused one is the id of `src/a.spec.ts › tag`",
+          "expected: `progress`": "`{ \"resumed\": 300 }`"
         },
         {
           "ex": "q",
-          "interrupção": "SIGKILL na passada 2, fonte ainda instrumentado",
-          "progresso gravado": "passada 1 (486) e grupo 1 (3)",
-          "próximo comando": "o mesmo `--pending`, 2 vezes",
-          "esperado: Stryker roda": "1ª: nada, exit 2 `previous gate-mutate run died mid-Stryker — restored server/src/a.ts`; 2ª: só os estáticos da passada 2 sem veredito",
-          "esperado: `progress`": "1ª: progresso intacto; 2ª: `{ \"resumed\": 489 }`"
+          "interruption": "SIGKILL in pass 2, source still instrumented",
+          "recorded progress": "pass 1 (486) and group 1 (3)",
+          "next command": "the same `--pending`, twice",
+          "expected: Stryker runs": "1st: nothing, exit 2 `previous gate-mutate run died mid-Stryker — restored server/src/a.ts`; 2nd: only the pass 2 statics without a verdict",
+          "expected: `progress`": "1st: progress intact; 2nd: `{ \"resumed\": 489 }`"
         },
         {
           "ex": "r",
-          "interrupção": "nenhuma, execução termina com exit 0",
-          "progresso gravado": "plano 486, 486 vereditos",
-          "próximo comando": "—",
-          "esperado: Stryker roda": "—",
-          "esperado: `progress`": "ordem das escritas: `mutation.json`, marca do carry, progresso apagado"
+          "interruption": "none, the run ends with exit 0",
+          "recorded progress": "plan 486, 486 verdicts",
+          "next command": "—",
+          "expected: Stryker runs": "—",
+          "expected: `progress`": "order of the writes: `mutation.json`, carry mark, progress deleted"
         }
       ]
     },
     "AC-13": {
       "columns": [
-        "mudança desde o progresso",
-        "veredito gravado",
-        "esperado"
+        "change since the progress",
+        "recorded verdict",
+        "expected"
       ],
       "rows": [
         {
           "ex": "a",
-          "mudança desde o progresso": "nenhuma",
-          "veredito gravado": "300 vereditos",
-          "esperado": "os 300 mantidos"
+          "change since the progress": "none",
+          "recorded verdict": "300 verdicts",
+          "expected": "the 300 kept"
         },
         {
           "ex": "b",
-          "mudança desde o progresso": "linha 12 de `server/src/a.ts` editada",
-          "veredito gravado": "`Killed` na linha 12",
-          "esperado": "rejulgado"
+          "change since the progress": "line 12 of `server/src/a.ts` edited",
+          "recorded verdict": "`Killed` on line 12",
+          "expected": "re-judged"
         },
         {
           "ex": "c",
-          "mudança desde o progresso": "linha 40 de `server/src/a.ts` editada",
-          "veredito gravado": "`Killed` na linha 12",
-          "esperado": "mantido"
+          "change since the progress": "line 40 of `server/src/a.ts` edited",
+          "recorded verdict": "`Killed` on line 12",
+          "expected": "kept"
         },
         {
           "ex": "d",
-          "mudança desde o progresso": "linha 40 de `server/src/a.ts` editada",
-          "veredito gravado": "`Survived` na linha 12",
-          "esperado": "rejulgado"
+          "change since the progress": "line 40 of `server/src/a.ts` edited",
+          "recorded verdict": "`Survived` on line 12",
+          "expected": "re-judged"
         },
         {
           "ex": "e",
-          "mudança desde o progresso": "`server/jest.config.ts` editado",
-          "veredito gravado": "300 vereditos de `server`",
-          "esperado": "todos os de `server` rejulgados"
+          "change since the progress": "`server/jest.config.ts` edited",
+          "recorded verdict": "300 verdicts of `server`",
+          "expected": "all of `server` re-judged"
         },
         {
           "ex": "f",
-          "mudança desde o progresso": "`server/src/b.spec.ts` (guarda) apagado",
-          "veredito gravado": "300 vereditos de `server`",
-          "esperado": "todos os de `server` rejulgados"
+          "change since the progress": "`server/src/b.spec.ts` (guard) deleted",
+          "recorded verdict": "300 verdicts of `server`",
+          "expected": "all of `server` re-judged"
         },
         {
           "ex": "g",
-          "mudança desde o progresso": "`server/src/a.spec.ts` (guarda) editado, não apagado",
-          "veredito gravado": "`Killed` na linha 12 de `server/src/a.ts`",
-          "esperado": "mantido (regra do carry: teste modificado leva os mortos)"
+          "change since the progress": "`server/src/a.spec.ts` (guard) edited, not deleted",
+          "recorded verdict": "`Killed` on line 12 of `server/src/a.ts`",
+          "expected": "kept (carry rule: a modified test carries the killed)"
         },
         {
           "ex": "h",
-          "mudança desde o progresso": "linha 12 de `socket/src/c.ts` editada",
-          "veredito gravado": "`Killed` na linha 5 de `server/src/a.ts`",
-          "esperado": "mantido"
+          "change since the progress": "line 12 of `socket/src/c.ts` edited",
+          "recorded verdict": "`Killed` on line 5 of `server/src/a.ts`",
+          "expected": "kept"
         },
         {
           "ex": "i",
-          "mudança desde o progresso": "2 linhas inseridas acima da linha 3 de `server/src/a.ts`",
-          "veredito gravado": "`Killed` na linha 12",
-          "esperado": "mantido, na linha 14"
+          "change since the progress": "2 lines inserted above line 3 of `server/src/a.ts`",
+          "recorded verdict": "`Killed` on line 12",
+          "expected": "kept, on line 14"
         },
         {
           "ex": "j",
-          "mudança desde o progresso": "função nova nas linhas 50 a 60 de `server/src/a.ts`",
-          "veredito gravado": "300 vereditos fora dessas linhas",
-          "esperado": "os 300 mantidos; os mutantes das linhas 50 a 60 julgados"
+          "change since the progress": "new function on lines 50 to 60 of `server/src/a.ts`",
+          "recorded verdict": "300 verdicts outside those lines",
+          "expected": "the 300 kept; the mutants of lines 50 to 60 judged"
         },
         {
           "ex": "k",
-          "mudança desde o progresso": "linha 12 de `server/src/a.ts` apagada",
-          "veredito gravado": "`Killed` na linha 12",
-          "esperado": "sai do progresso; `discarded` 1"
+          "change since the progress": "line 12 of `server/src/a.ts` deleted",
+          "recorded verdict": "`Killed` on line 12",
+          "expected": "leaves the progress; `discarded` 1"
         },
         {
           "ex": "l",
-          "mudança desde o progresso": "linha 12 de `server/src/a.ts` editada",
-          "veredito gravado": "estático `Survived` na passada 2, linha 12",
-          "esperado": "rejulgado desde a passada 1"
+          "change since the progress": "line 12 of `server/src/a.ts` edited",
+          "recorded verdict": "static `Survived` in pass 2, line 12",
+          "expected": "re-judged from pass 1"
         }
       ]
     },
     "AC-14": {
       "columns": [
-        "progresso gravado",
-        "execução de agora",
-        "esperado: Stryker",
-        "esperado: `progress`"
+        "recorded progress",
+        "current run",
+        "expected: Stryker",
+        "expected: `progress`"
       ],
       "rows": [
         {
           "ex": "a",
-          "progresso gravado": "rodada 1, 40 vereditos",
-          "execução de agora": "rodada 2 (`wf.mjs round start`)",
-          "esperado: Stryker": "janela inteira",
-          "esperado: `progress`": "`{ \"discarded\": 40 }`"
+          "recorded progress": "round 1, 40 verdicts",
+          "current run": "round 2 (`wf.mjs round start`)",
+          "expected: Stryker": "whole window",
+          "expected: `progress`": "`{ \"discarded\": 40 }`"
         },
         {
           "ex": "b",
-          "progresso gravado": "`rewinds` 0, 40 vereditos",
-          "execução de agora": "`rewinds` 1",
-          "esperado: Stryker": "janela inteira",
-          "esperado: `progress`": "`{ \"discarded\": 40 }`"
+          "recorded progress": "`rewinds` 0, 40 verdicts",
+          "current run": "`rewinds` 1",
+          "expected: Stryker": "whole window",
+          "expected: `progress`": "`{ \"discarded\": 40 }`"
         },
         {
           "ex": "c",
-          "progresso gravado": "`--pending` (premutate), 40 vereditos",
-          "execução de agora": "rodada 1 depois do `round start`",
-          "esperado: Stryker": "janela inteira",
-          "esperado: `progress`": "`{ \"discarded\": 40 }`"
+          "recorded progress": "`--pending` (premutate), 40 verdicts",
+          "current run": "round 1 after the `round start`",
+          "expected: Stryker": "whole window",
+          "expected: `progress`": "`{ \"discarded\": 40 }`"
         },
         {
           "ex": "d",
-          "progresso gravado": "`toBase` de antes de um merge de `development`, 40 vereditos",
-          "execução de agora": "`--pending` com outro `toBase`",
-          "esperado: Stryker": "janela inteira",
-          "esperado: `progress`": "`{ \"discarded\": 40 }`"
+          "recorded progress": "`toBase` from before a merge of `development`, 40 verdicts",
+          "current run": "`--pending` with another `toBase`",
+          "expected: Stryker": "whole window",
+          "expected: `progress`": "`{ \"discarded\": 40 }`"
         },
         {
           "ex": "e",
-          "progresso gravado": "bytes `{\"format\":1,\"entr`",
-          "execução de agora": "mesma janela",
-          "esperado: Stryker": "janela inteira",
-          "esperado: `progress`": "`{ \"discardedReason\": \"corrupt\" }`"
+          "recorded progress": "bytes `{\"format\":1,\"entr`",
+          "current run": "same window",
+          "expected: Stryker": "whole window",
+          "expected: `progress`": "`{ \"discardedReason\": \"corrupt\" }`"
         },
         {
           "ex": "f",
-          "progresso gravado": "`format` `0`",
-          "execução de agora": "mesma janela",
-          "esperado: Stryker": "janela inteira",
-          "esperado: `progress`": "`{ \"discardedReason\": \"format\" }`"
+          "recorded progress": "`format` `0`",
+          "current run": "same window",
+          "expected: Stryker": "whole window",
+          "expected: `progress`": "`{ \"discardedReason\": \"format\" }`"
         },
         {
           "ex": "g",
-          "progresso gravado": "`strykerVersions` `server` `10.1.0`, instalado `10.1.1`",
-          "execução de agora": "mesma janela",
-          "esperado: Stryker": "janela inteira",
-          "esperado: `progress`": "`{ \"discardedReason\": \"stryker-version\" }`"
+          "recorded progress": "`strykerVersions` `server` `10.1.0`, installed `10.1.1`",
+          "current run": "same window",
+          "expected: Stryker": "whole window",
+          "expected: `progress`": "`{ \"discardedReason\": \"stryker-version\" }`"
         },
         {
           "ex": "h",
-          "progresso gravado": "`configHash` de `testScope` `all`",
-          "execução de agora": "mesma janela com `testScope` `specific`",
-          "esperado: Stryker": "janela inteira",
-          "esperado: `progress`": "`{ \"discardedReason\": \"config-changed\" }`"
+          "recorded progress": "`configHash` of `testScope` `all`",
+          "current run": "same window with `testScope` `specific`",
+          "expected: Stryker": "whole window",
+          "expected: `progress`": "`{ \"discardedReason\": \"config-changed\" }`"
         },
         {
           "ex": "i",
-          "progresso gravado": "`root` `/tmp/fixture-outro-worktree`",
-          "execução de agora": "mesma janela, outro root",
-          "esperado: Stryker": "janela inteira",
-          "esperado: `progress`": "`{ \"discardedReason\": \"other-worktree\" }`"
+          "recorded progress": "`root` `/tmp/fixture-other-worktree`",
+          "current run": "same window, another root",
+          "expected: Stryker": "whole window",
+          "expected: `progress`": "`{ \"discardedReason\": \"other-worktree\" }`"
         },
         {
           "ex": "j",
-          "progresso gravado": "sem arquivo",
-          "execução de agora": "qualquer",
-          "esperado: Stryker": "janela inteira",
-          "esperado: `progress`": "campo ausente"
+          "recorded progress": "no file",
+          "current run": "any",
+          "expected: Stryker": "whole window",
+          "expected: `progress`": "field absent"
         },
         {
           "ex": "k",
-          "progresso gravado": "mesma janela, plano gravado e 0 vereditos",
-          "execução de agora": "mesma janela",
-          "esperado: Stryker": "janela inteira",
-          "esperado: `progress`": "campo ausente"
+          "recorded progress": "same window, plan recorded and 0 verdicts",
+          "current run": "same window",
+          "expected: Stryker": "whole window",
+          "expected: `progress`": "field absent"
         },
         {
           "ex": "l",
-          "progresso gravado": "JSON legível sem `plan`",
-          "execução de agora": "mesma janela",
-          "esperado: Stryker": "janela inteira",
-          "esperado: `progress`": "`{ \"discardedReason\": \"corrupt\" }`"
+          "recorded progress": "readable JSON without `plan`",
+          "current run": "same window",
+          "expected: Stryker": "whole window",
+          "expected: `progress`": "`{ \"discardedReason\": \"corrupt\" }`"
         },
         {
           "ex": "m",
-          "progresso gravado": "`format` `2`",
-          "execução de agora": "mesma janela",
-          "esperado: Stryker": "janela inteira",
-          "esperado: `progress`": "`{ \"discardedReason\": \"format\" }`"
+          "recorded progress": "`format` `2`",
+          "current run": "same window",
+          "expected: Stryker": "whole window",
+          "expected: `progress`": "`{ \"discardedReason\": \"format\" }`"
         },
         {
           "ex": "n",
-          "progresso gravado": "`item` `item-anterior`",
-          "execução de agora": "mesma janela, `item` `item-atual`",
-          "esperado: Stryker": "janela inteira",
-          "esperado: `progress`": "`{ \"discardedReason\": \"other-item\" }`"
+          "recorded progress": "`item` `previous-item`",
+          "current run": "same window, `item` `current-item`",
+          "expected: Stryker": "whole window",
+          "expected: `progress`": "`{ \"discardedReason\": \"other-item\" }`"
         },
         {
           "ex": "o",
-          "progresso gravado": "rodada 1, plano gravado e 0 vereditos",
-          "execução de agora": "rodada 2",
-          "esperado: Stryker": "janela inteira",
-          "esperado: `progress`": "campo ausente"
+          "recorded progress": "round 1, plan recorded and 0 verdicts",
+          "current run": "round 2",
+          "expected: Stryker": "whole window",
+          "expected: `progress`": "field absent"
         },
         {
           "ex": "p",
-          "progresso gravado": "mesma janela; `server` 200 vereditos, `socket` 40 vereditos",
-          "execução de agora": "`--pending` com `socket` fora do diff",
-          "esperado: Stryker": "de `server`, só os sem veredito; de `socket`, nada",
-          "esperado: `progress`": "`{ \"resumed\": 200, \"discarded\": 40 }`"
+          "recorded progress": "same window; `server` 200 verdicts, `socket` 40 verdicts",
+          "current run": "`--pending` with `socket` outside the diff",
+          "expected: Stryker": "of `server`, only those without a verdict; of `socket`, nothing",
+          "expected: `progress`": "`{ \"resumed\": 200, \"discarded\": 40 }`"
         }
       ]
     },
     "AC-15": {
       "columns": [
-        "trava encontrada",
-        "comando novo",
-        "esperado: exit",
-        "esperado"
+        "lock found",
+        "new command",
+        "expected: exit",
+        "expected"
       ],
       "rows": [
         {
           "ex": "a",
-          "trava encontrada": "viva: pid 4242, `--pending`, desde `2026-11-18T10:00:00Z`",
-          "comando novo": "rodada",
-          "esperado: exit": "2",
-          "esperado": "`a gate-mutate run is live in this worktree — pid 4242, --pending, since 2026-11-18T10:00:00Z: wait for it to finish; nothing was restored or mutated`; progresso de 4242 intacto"
+          "lock found": "live: pid 4242, `--pending`, since `2026-11-18T10:00:00Z`",
+          "new command": "round",
+          "expected: exit": "2",
+          "expected": "`a gate-mutate run is live in this worktree — pid 4242, --pending, since 2026-11-18T10:00:00Z: wait for it to finish; nothing was restored or mutated`; progress of 4242 intact"
         },
         {
           "ex": "b",
-          "trava encontrada": "pid 4242 morto (SIGKILL)",
-          "comando novo": "`--pending`",
-          "esperado: exit": "segue",
-          "esperado": "trava tomada, execução normal"
+          "lock found": "pid 4242 dead (SIGKILL)",
+          "new command": "`--pending`",
+          "expected: exit": "continues",
+          "expected": "lock taken, normal run"
         },
         {
           "ex": "c",
-          "trava encontrada": "pid 4242 vivo com outra hora de início (pid reusado)",
-          "comando novo": "`--pending`",
-          "esperado: exit": "segue",
-          "esperado": "trava tomada, execução normal"
+          "lock found": "pid 4242 alive with another start time (pid reused)",
+          "new command": "`--pending`",
+          "expected: exit": "continues",
+          "expected": "lock taken, normal run"
         },
         {
           "ex": "d",
-          "trava encontrada": "bytes `{\"pid\":`",
-          "comando novo": "`--pending`",
-          "esperado: exit": "segue",
-          "esperado": "trava tomada, execução normal"
+          "lock found": "bytes `{\"pid\":`",
+          "new command": "`--pending`",
+          "expected: exit": "continues",
+          "expected": "lock taken, normal run"
         },
         {
           "ex": "e",
-          "trava encontrada": "viva: pid 4242, `--pending`",
-          "comando novo": "`--dry-run`",
-          "esperado: exit": "0",
-          "esperado": "plano impresso, trava e progresso de 4242 intactos"
+          "lock found": "live: pid 4242, `--pending`",
+          "new command": "`--dry-run`",
+          "expected: exit": "0",
+          "expected": "plan printed, lock and progress of 4242 intact"
         },
         {
           "ex": "f",
-          "trava encontrada": "nenhuma; a execução termina com exit 0",
-          "comando novo": "—",
-          "esperado: exit": "0",
-          "esperado": "`mutate-lock.json` ausente depois"
+          "lock found": "none; the run ends with exit 0",
+          "new command": "—",
+          "expected: exit": "0",
+          "expected": "`mutate-lock.json` absent afterwards"
         },
         {
           "ex": "g",
-          "trava encontrada": "nenhuma; a execução termina com exit 2",
-          "comando novo": "—",
-          "esperado: exit": "2",
-          "esperado": "`mutate-lock.json` ausente depois"
+          "lock found": "none; the run ends with exit 2",
+          "new command": "—",
+          "expected: exit": "2",
+          "expected": "`mutate-lock.json` absent afterwards"
         },
         {
           "ex": "h",
-          "trava encontrada": "viva, de uma execução em outro worktree",
-          "comando novo": "`--pending` neste worktree",
-          "esperado: exit": "segue",
-          "esperado": "execução normal"
+          "lock found": "live, from a run in another worktree",
+          "new command": "`--pending` in this worktree",
+          "expected: exit": "continues",
+          "expected": "normal run"
         },
         {
           "ex": "i",
-          "trava encontrada": "nenhuma; a execução termina com exit 76",
-          "comando novo": "—",
-          "esperado: exit": "76",
-          "esperado": "`mutate-lock.json` ausente depois"
+          "lock found": "none; the run ends with exit 76",
+          "new command": "—",
+          "expected: exit": "76",
+          "expected": "`mutate-lock.json` absent afterwards"
         },
         {
           "ex": "j",
-          "trava encontrada": "nenhuma; a execução recebe SIGTERM",
-          "comando novo": "—",
-          "esperado: exit": "143",
-          "esperado": "`mutate-lock.json` ausente depois"
+          "lock found": "none; the run receives SIGTERM",
+          "new command": "—",
+          "expected: exit": "143",
+          "expected": "`mutate-lock.json` absent afterwards"
         },
         {
           "ex": "k",
-          "trava encontrada": "nenhuma; a execução recebe SIGINT",
-          "comando novo": "—",
-          "esperado: exit": "130",
-          "esperado": "`mutate-lock.json` ausente depois"
+          "lock found": "none; the run receives SIGINT",
+          "new command": "—",
+          "expected: exit": "130",
+          "expected": "`mutate-lock.json` absent afterwards"
         },
         {
           "ex": "l",
-          "trava encontrada": "nenhuma; preempção do slot pesado",
-          "comando novo": "—",
-          "esperado: exit": "75",
-          "esperado": "`mutate-lock.json` ausente depois"
+          "lock found": "none; heavy slot preemption",
+          "new command": "—",
+          "expected: exit": "75",
+          "expected": "`mutate-lock.json` absent afterwards"
         },
         {
           "ex": "m",
-          "trava encontrada": "viva: pid 4242, esperando o slot pesado `mutate`",
-          "comando novo": "`--pending`",
-          "esperado: exit": "2",
-          "esperado": "recusado com a mensagem da trava; nada restaurado"
+          "lock found": "live: pid 4242, waiting for the heavy slot `mutate`",
+          "new command": "`--pending`",
+          "expected: exit": "2",
+          "expected": "refused with the lock message; nothing restored"
         },
         {
           "ex": "n",
-          "trava encontrada": "viva: pid 4242, rodada 2, desde `2026-11-18T10:00:00Z`",
-          "comando novo": "`--pending`",
-          "esperado: exit": "2",
-          "esperado": "`a gate-mutate run is live in this worktree — pid 4242, round 2, since 2026-11-18T10:00:00Z: wait for it to finish; nothing was restored or mutated`"
+          "lock found": "live: pid 4242, round 2, since `2026-11-18T10:00:00Z`",
+          "new command": "`--pending`",
+          "expected: exit": "2",
+          "expected": "`a gate-mutate run is live in this worktree — pid 4242, round 2, since 2026-11-18T10:00:00Z: wait for it to finish; nothing was restored or mutated`"
         }
       ]
     },
     "AC-16": {
       "columns": [
         "fixture",
-        "esperado: veredito do estático",
-        "esperado: execução restrita",
-        "esperado: comparação com a completa"
+        "expected: verdict of the static",
+        "expected: restricted run",
+        "expected: comparison with the full run"
       ],
       "rows": [
         {
           "ex": "a",
-          "fixture": "constante de módulo em `src/a.ts`, morta por teste de `src/a.spec.ts`",
-          "esperado: veredito do estático": "`Killed`, `killedBy` só testes de `src/a.spec.ts`",
-          "esperado: execução restrita": "`testsCompleted` = número de testes de `src/a.spec.ts`",
-          "esperado: comparação com a completa": "mesmo par (mortos, vivos)"
+          "fixture": "module constant in `src/a.ts`, killed by a test of `src/a.spec.ts`",
+          "expected: verdict of the static": "`Killed`, `killedBy` only tests of `src/a.spec.ts`",
+          "expected: restricted run": "`testsCompleted` = number of tests of `src/a.spec.ts`",
+          "expected: comparison with the full run": "same pair (killed, alive)"
         },
         {
           "ex": "b",
-          "fixture": "constante de módulo em `src/a.ts` usada por `src/b.ts`, morta só por teste de `src/b.spec.ts` (`src/b.ts` também no diff)",
-          "esperado: veredito do estático": "`Killed` na passada 3, `killedInFullGuard` `1`",
-          "esperado: execução restrita": "passada 2 `Survived`",
-          "esperado: comparação com a completa": "mesmo par (mortos, vivos)"
+          "fixture": "module constant in `src/a.ts` used by `src/b.ts`, killed only by a test of `src/b.spec.ts` (`src/b.ts` also in the diff)",
+          "expected: verdict of the static": "`Killed` in pass 3, `killedInFullGuard` `1`",
+          "expected: restricted run": "pass 2 `Survived`",
+          "expected: comparison with the full run": "same pair (killed, alive)"
         },
         {
           "ex": "c",
-          "fixture": "constante de módulo em `src/a.ts` que nenhum teste lê",
-          "esperado: veredito do estático": "sobrevivente `Survived`",
-          "esperado: execução restrita": "passada 2 `Survived`; passada 3 `Survived`",
-          "esperado: comparação com a completa": "mesmo par (mortos, vivos)"
+          "fixture": "module constant in `src/a.ts` that no test reads",
+          "expected: verdict of the static": "`Survived` survivor",
+          "expected: restricted run": "pass 2 `Survived`; pass 3 `Survived`",
+          "expected: comparison with the full run": "same pair (killed, alive)"
         },
         {
           "ex": "d",
-          "fixture": "diretório sem Stryker `10.1.1`",
-          "esperado: veredito do estático": "—",
-          "esperado: execução restrita": "—",
-          "esperado: comparação com a completa": "`realStrykerFrom` lança `Stryker 10.1.1 not found in` + o diretório"
+          "fixture": "directory without Stryker `10.1.1`",
+          "expected: verdict of the static": "—",
+          "expected: restricted run": "—",
+          "expected: comparison with the full run": "`realStrykerFrom` throws `Stryker 10.1.1 not found in` + the directory"
         }
       ]
     },
     "AC-17": {
       "columns": [
-        "arquivo",
-        "esperado: contém",
-        "esperado: não contém"
+        "file",
+        "expected: contains",
+        "expected: does not contain"
       ],
       "rows": [
         {
           "ex": "a",
-          "arquivo": "`.claude/skills/_pipeline/stages/implementation.md`",
-          "esperado: contém": "`ignoreStatic`, `resumed`, `reuses`, `codeDocs`",
-          "esperado: não contém": "`--target`"
+          "file": "`.claude/skills/_pipeline/stages/implementation.md`",
+          "expected: contains": "`ignoreStatic`, `resumed`, `reuses`, `codeDocs`",
+          "expected: does not contain": "`--target`"
         },
         {
           "ex": "b",
-          "arquivo": "`.claude/skills/_pipeline/stages/mechanic-integrity.md`",
-          "esperado: contém": "`restricted`, `full guard`, `progress discarded`, `reused premutate`, `round-N`",
-          "esperado: não contém": "`--exact`"
+          "file": "`.claude/skills/_pipeline/stages/mechanic-integrity.md`",
+          "expected: contains": "`restricted`, `full guard`, `progress discarded`, `reused premutate`, `round-N`",
+          "expected: does not contain": "`--exact`"
         },
         {
           "ex": "c",
-          "arquivo": "`.claude/skills/_pipeline/stages/validation-mechanic.md`",
-          "esperado: contém": "`a gate-mutate run is live in this worktree`, `mutate-progress.json`",
-          "esperado: não contém": "`--target`"
+          "file": "`.claude/skills/_pipeline/stages/validation-mechanic.md`",
+          "expected: contains": "`a gate-mutate run is live in this worktree`, `mutate-progress.json`",
+          "expected: does not contain": "`--target`"
         },
         {
           "ex": "d",
-          "arquivo": "`docs/knowledge/pipeline.md`",
-          "esperado: contém": "`ignoreStatic`, `progresso parcial`, `remembered`, `timing`",
-          "esperado: não contém": "`rodada re-muta`"
+          "file": "`docs/knowledge/pipeline.md`",
+          "expected: contains": "`ignoreStatic`, `partial progress`, `remembered`, `timing`",
+          "expected: does not contain": "`round re-mutates`"
         }
       ]
     },
     "AC-18": {
       "columns": [
-        "mutante",
-        "onde morreu",
-        "testes daquela execução × guarda completa",
-        "esperado: `partialKilledBy`"
+        "mutant",
+        "where it died",
+        "tests of that run × full guard",
+        "expected: `partialKilledBy`"
       ],
       "rows": [
         {
           "ex": "a",
-          "mutante": "estático",
-          "onde morreu": "passada 2",
-          "testes daquela execução × guarda completa": "menores",
-          "esperado: `partialKilledBy`": "`true`"
+          "mutant": "static",
+          "where it died": "pass 2",
+          "tests of that run × full guard": "fewer",
+          "expected: `partialKilledBy`": "`true`"
         },
         {
           "ex": "b",
-          "mutante": "estático",
-          "onde morreu": "passada 2",
-          "testes daquela execução × guarda completa": "iguais (guardas próprias vazias)",
-          "esperado: `partialKilledBy`": "ausente"
+          "mutant": "static",
+          "where it died": "pass 2",
+          "tests of that run × full guard": "equal (own guards empty)",
+          "expected: `partialKilledBy`": "absent"
         },
         {
           "ex": "c",
-          "mutante": "estático",
-          "onde morreu": "passada 3",
-          "testes daquela execução × guarda completa": "iguais",
-          "esperado: `partialKilledBy`": "ausente"
+          "mutant": "static",
+          "where it died": "pass 3",
+          "tests of that run × full guard": "equal",
+          "expected: `partialKilledBy`": "absent"
         },
         {
           "ex": "d",
-          "mutante": "híbrido, `coveredBy` com 1 teste",
-          "onde morreu": "passada 1",
-          "testes daquela execução × guarda completa": "menores",
-          "esperado: `partialKilledBy`": "`true`"
+          "mutant": "hybrid, `coveredBy` with 1 test",
+          "where it died": "pass 1",
+          "tests of that run × full guard": "fewer",
+          "expected: `partialKilledBy`": "`true`"
         },
         {
           "ex": "e",
-          "mutante": "não estático",
-          "onde morreu": "passada 1",
-          "testes daquela execução × guarda completa": "—",
-          "esperado: `partialKilledBy`": "ausente"
+          "mutant": "non-static",
+          "where it died": "pass 1",
+          "tests of that run × full guard": "—",
+          "expected: `partialKilledBy`": "absent"
         },
         {
           "ex": "f",
-          "mutante": "estático sobrevivente `Survived`",
-          "onde morreu": "passada 3",
-          "testes daquela execução × guarda completa": "iguais",
-          "esperado: `partialKilledBy`": "ausente"
+          "mutant": "static `Survived` survivor",
+          "where it died": "pass 3",
+          "tests of that run × full guard": "equal",
+          "expected: `partialKilledBy`": "absent"
         },
         {
           "ex": "g",
-          "mutante": "estático `Timeout`",
-          "onde morreu": "passada 2",
-          "testes daquela execução × guarda completa": "menores",
-          "esperado: `partialKilledBy`": "`true`"
+          "mutant": "static `Timeout`",
+          "where it died": "pass 2",
+          "tests of that run × full guard": "fewer",
+          "expected: `partialKilledBy`": "`true`"
         },
         {
           "ex": "h",
-          "mutante": "relatório sem nenhum mutante estático",
-          "onde morreu": "—",
-          "testes daquela execução × guarda completa": "—",
-          "esperado: `partialKilledBy`": "ausente em todos"
+          "mutant": "report without any static mutant",
+          "where it died": "—",
+          "tests of that run × full guard": "—",
+          "expected: `partialKilledBy`": "absent in all"
         },
         {
           "ex": "i",
-          "mutante": "híbrido, `coveredBy` com todos os testes do relatório",
-          "onde morreu": "passada 1",
-          "testes daquela execução × guarda completa": "iguais",
-          "esperado: `partialKilledBy`": "ausente"
+          "mutant": "hybrid, `coveredBy` with every test of the report",
+          "where it died": "pass 1",
+          "tests of that run × full guard": "equal",
+          "expected: `partialKilledBy`": "absent"
         }
       ]
     },
     "AC-19": {
       "columns": [
-        "mutantes não parciais que o teste novo mata",
-        "mutantes parciais que o teste novo mata",
-        "mortos pelos testes antigos",
-        "esperado: classe",
-        "esperado: linha FACTS"
+        "non-partial mutants the new test kills",
+        "partial mutants the new test kills",
+        "killed by the old tests",
+        "expected: class",
+        "expected: FACTS line"
       ],
       "rows": [
         {
           "ex": "a",
-          "mutantes não parciais que o teste novo mata": "`m1`",
-          "mutantes parciais que o teste novo mata": "nenhum",
-          "mortos pelos testes antigos": "nenhum",
-          "esperado: classe": "`útil`",
-          "esperado: linha FACTS": "nenhuma"
+          "non-partial mutants the new test kills": "`m1`",
+          "partial mutants the new test kills": "none",
+          "killed by the old tests": "none",
+          "expected: class": "`useful`",
+          "expected: FACTS line": "none"
         },
         {
           "ex": "b",
-          "mutantes não parciais que o teste novo mata": "nenhum",
-          "mutantes parciais que o teste novo mata": "`m2`",
-          "mortos pelos testes antigos": "nenhum",
-          "esperado: classe": "`não comparável`",
-          "esperado: linha FACTS": "`morte única: não comparável — soma zero`"
+          "non-partial mutants the new test kills": "none",
+          "partial mutants the new test kills": "`m2`",
+          "killed by the old tests": "none",
+          "expected: class": "`not comparable`",
+          "expected: FACTS line": "`unique kill: not comparable — sum zero`"
         },
         {
           "ex": "c",
-          "mutantes não parciais que o teste novo mata": "nenhum",
-          "mutantes parciais que o teste novo mata": "`m2`",
-          "mortos pelos testes antigos": "`m2`",
-          "esperado: classe": "`não comparável`",
-          "esperado: linha FACTS": "`morte única: não comparável — soma zero`"
+          "non-partial mutants the new test kills": "none",
+          "partial mutants the new test kills": "`m2`",
+          "killed by the old tests": "`m2`",
+          "expected: class": "`not comparable`",
+          "expected: FACTS line": "`unique kill: not comparable — sum zero`"
         },
         {
           "ex": "d",
-          "mutantes não parciais que o teste novo mata": "`m1`",
-          "mutantes parciais que o teste novo mata": "`m2`",
-          "mortos pelos testes antigos": "`m1`",
-          "esperado: classe": "`não comparável`",
-          "esperado: linha FACTS": "`morte única: não comparável — soma zero`"
+          "non-partial mutants the new test kills": "`m1`",
+          "partial mutants the new test kills": "`m2`",
+          "killed by the old tests": "`m1`",
+          "expected: class": "`not comparable`",
+          "expected: FACTS line": "`unique kill: not comparable — sum zero`"
         },
         {
           "ex": "e",
-          "mutantes não parciais que o teste novo mata": "`m1`",
-          "mutantes parciais que o teste novo mata": "`m2`",
-          "mortos pelos testes antigos": "`m2`",
-          "esperado: classe": "`útil`",
-          "esperado: linha FACTS": "nenhuma"
+          "non-partial mutants the new test kills": "`m1`",
+          "partial mutants the new test kills": "`m2`",
+          "killed by the old tests": "`m2`",
+          "expected: class": "`useful`",
+          "expected: FACTS line": "none"
         },
         {
           "ex": "f",
-          "mutantes não parciais que o teste novo mata": "`m1`",
-          "mutantes parciais que o teste novo mata": "nenhum",
-          "mortos pelos testes antigos": "`m1`",
-          "esperado: classe": "`redundante`",
-          "esperado: linha FACTS": "`teste redundante (aviso): soma zero`"
+          "non-partial mutants the new test kills": "`m1`",
+          "partial mutants the new test kills": "none",
+          "killed by the old tests": "`m1`",
+          "expected: class": "`redundant`",
+          "expected: FACTS line": "`redundant test (warning): sum zero`"
         },
         {
           "ex": "g",
-          "mutantes não parciais que o teste novo mata": "nenhum",
-          "mutantes parciais que o teste novo mata": "nenhum",
-          "mortos pelos testes antigos": "nenhum",
-          "esperado: classe": "`sem dados`",
-          "esperado: linha FACTS": "`morte única: sem dados — soma zero`"
+          "non-partial mutants the new test kills": "none",
+          "partial mutants the new test kills": "none",
+          "killed by the old tests": "none",
+          "expected: class": "`no data`",
+          "expected: FACTS line": "`unique kill: no data — sum zero`"
         },
         {
           "ex": "h",
-          "mutantes não parciais que o teste novo mata": "`m1` num arquivo que lê `contaId` (eixo perms)",
-          "mutantes parciais que o teste novo mata": "nenhum",
-          "mortos pelos testes antigos": "`m1`",
-          "esperado: classe": "`redundante`",
-          "esperado: linha FACTS": "`teste redundante — FAIL (perms): soma zero`"
+          "non-partial mutants the new test kills": "`m1` in a file that reads `contaId` (perms axis)",
+          "partial mutants the new test kills": "none",
+          "killed by the old tests": "`m1`",
+          "expected: class": "`redundant`",
+          "expected: FACTS line": "`redundant test — FAIL (perms): sum zero`"
         },
         {
           "ex": "i",
-          "mutantes não parciais que o teste novo mata": "`m1`; título que nomeia um critério do item",
-          "mutantes parciais que o teste novo mata": "`m2`",
-          "mortos pelos testes antigos": "`m1`",
-          "esperado: classe": "`nomeia critério`",
-          "esperado: linha FACTS": "nenhuma"
+          "non-partial mutants the new test kills": "`m1`; a title that names a criterion of the item",
+          "partial mutants the new test kills": "`m2`",
+          "killed by the old tests": "`m1`",
+          "expected: class": "`names a criterion`",
+          "expected: FACTS line": "none"
         },
         {
           "ex": "j",
-          "mutantes não parciais que o teste novo mata": "nenhum",
-          "mutantes parciais que o teste novo mata": "`m2` num arquivo que lê `contaId` (eixo perms)",
-          "mortos pelos testes antigos": "nenhum",
-          "esperado: classe": "`não comparável`",
-          "esperado: linha FACTS": "`morte única: não comparável (perms) — soma zero`"
+          "non-partial mutants the new test kills": "none",
+          "partial mutants the new test kills": "`m2` in a file that reads `contaId` (perms axis)",
+          "killed by the old tests": "none",
+          "expected: class": "`not comparable`",
+          "expected: FACTS line": "`unique kill: not comparable (perms) — sum zero`"
         },
         {
           "ex": "k",
-          "mutantes não parciais que o teste novo mata": "nenhum",
-          "mutantes parciais que o teste novo mata": "`m2` num arquivo que lê `contaId` (eixo perms)",
-          "mortos pelos testes antigos": "`m2`",
-          "esperado: classe": "`não comparável`",
-          "esperado: linha FACTS": "`morte única: não comparável (perms) — soma zero`"
+          "non-partial mutants the new test kills": "none",
+          "partial mutants the new test kills": "`m2` in a file that reads `contaId` (perms axis)",
+          "killed by the old tests": "`m2`",
+          "expected: class": "`not comparable`",
+          "expected: FACTS line": "`unique kill: not comparable (perms) — sum zero`"
         },
         {
           "ex": "l",
-          "mutantes não parciais que o teste novo mata": "`m1`",
-          "mutantes parciais que o teste novo mata": "`m2` num arquivo que lê `contaId` (eixo perms)",
-          "mortos pelos testes antigos": "`m1`",
-          "esperado: classe": "`não comparável`",
-          "esperado: linha FACTS": "`morte única: não comparável (perms) — soma zero`"
+          "non-partial mutants the new test kills": "`m1`",
+          "partial mutants the new test kills": "`m2` in a file that reads `contaId` (perms axis)",
+          "killed by the old tests": "`m1`",
+          "expected: class": "`not comparable`",
+          "expected: FACTS line": "`unique kill: not comparable (perms) — sum zero`"
         },
         {
           "ex": "m",
-          "mutantes não parciais que o teste novo mata": "`m1` num arquivo que lê `contaId` (eixo perms); título `soma ${n}`",
-          "mutantes parciais que o teste novo mata": "nenhum",
-          "mortos pelos testes antigos": "nenhum",
-          "esperado: classe": "`não comparável`",
-          "esperado: linha FACTS": "`morte única: não comparável — soma ${n}`"
+          "non-partial mutants the new test kills": "`m1` in a file that reads `contaId` (perms axis); title `sum ${n}`",
+          "partial mutants the new test kills": "none",
+          "killed by the old tests": "none",
+          "expected: class": "`not comparable`",
+          "expected: FACTS line": "`unique kill: not comparable — sum ${n}`"
         }
       ]
     }
