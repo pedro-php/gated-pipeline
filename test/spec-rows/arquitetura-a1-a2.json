@@ -5,3077 +5,3077 @@
     "AC-1": {
       "columns": [
         "APP_ROLE",
-        "esperado"
+        "expected"
       ],
       "rows": [
         {
           "ex": "a",
-          "APP_ROLE": "(não definida)",
-          "esperado": "`all`"
+          "APP_ROLE": "(not set)",
+          "expected": "`all`"
         },
         {
           "ex": "b",
-          "APP_ROLE": "`` (vazia)",
-          "esperado": "`all`"
+          "APP_ROLE": "`` (empty)",
+          "expected": "`all`"
         },
         {
           "ex": "c",
           "APP_ROLE": "`api`",
-          "esperado": "`api`"
+          "expected": "`api`"
         },
         {
           "ex": "d",
           "APP_ROLE": "`worker`",
-          "esperado": "`worker`"
+          "expected": "`worker`"
         },
         {
           "ex": "e",
           "APP_ROLE": "`all`",
-          "esperado": "`all`"
+          "expected": "`all`"
         },
         {
           "ex": "f",
           "APP_ROLE": "`  worker  `",
-          "esperado": "`worker`"
+          "expected": "`worker`"
         },
         {
           "ex": "g",
           "APP_ROLE": "`API`",
-          "esperado": "erro `APP_ROLE must be one of api, worker, all, got \"API\"`"
+          "expected": "error `APP_ROLE must be one of api, worker, all, got \"API\"`"
         },
         {
           "ex": "h",
           "APP_ROLE": "`workers`",
-          "esperado": "erro `APP_ROLE must be one of api, worker, all, got \"workers\"`"
+          "expected": "error `APP_ROLE must be one of api, worker, all, got \"workers\"`"
         },
         {
           "ex": "i",
           "APP_ROLE": "`api,worker`",
-          "esperado": "erro `APP_ROLE must be one of api, worker, all, got \"api,worker\"`"
+          "expected": "error `APP_ROLE must be one of api, worker, all, got \"api,worker\"`"
         }
       ]
     },
     "AC-2": {
       "columns": [
         "APP_ROLE",
-        "esperado: módulo",
-        "esperado: Swagger",
-        "esperado: filtro de rotas",
-        "esperado: listen",
-        "esperado: erro"
+        "expected: module",
+        "expected: Swagger",
+        "expected: route filter",
+        "expected: listen",
+        "expected: error"
       ],
       "rows": [
         {
           "ex": "a",
-          "APP_ROLE": "(não definida)",
-          "esperado: módulo": "`AppModule.forRole('all')`",
-          "esperado: Swagger": "montado",
-          "esperado: filtro de rotas": "não aplicado",
-          "esperado: listen": "`3000`",
-          "esperado: erro": "nenhum"
+          "APP_ROLE": "(not set)",
+          "expected: module": "`AppModule.forRole('all')`",
+          "expected: Swagger": "mounted",
+          "expected: route filter": "not applied",
+          "expected: listen": "`3000`",
+          "expected: error": "none"
         },
         {
           "ex": "b",
           "APP_ROLE": "`api`",
-          "esperado: módulo": "`AppModule.forRole('api')`",
-          "esperado: Swagger": "montado",
-          "esperado: filtro de rotas": "não aplicado",
-          "esperado: listen": "`3000`",
-          "esperado: erro": "nenhum"
+          "expected: module": "`AppModule.forRole('api')`",
+          "expected: Swagger": "mounted",
+          "expected: route filter": "not applied",
+          "expected: listen": "`3000`",
+          "expected: error": "none"
         },
         {
           "ex": "c",
           "APP_ROLE": "`worker`",
-          "esperado: módulo": "`AppModule.forRole('worker')`",
-          "esperado: Swagger": "não montado",
-          "esperado: filtro de rotas": "aplicado",
-          "esperado: listen": "`3000`",
-          "esperado: erro": "nenhum"
+          "expected: module": "`AppModule.forRole('worker')`",
+          "expected: Swagger": "not mounted",
+          "expected: route filter": "applied",
+          "expected: listen": "`3000`",
+          "expected: error": "none"
         },
         {
           "ex": "d",
           "APP_ROLE": "`all`",
-          "esperado: módulo": "`AppModule.forRole('all')`",
-          "esperado: Swagger": "montado",
-          "esperado: filtro de rotas": "não aplicado",
-          "esperado: listen": "`3000`",
-          "esperado: erro": "nenhum"
+          "expected: module": "`AppModule.forRole('all')`",
+          "expected: Swagger": "mounted",
+          "expected: route filter": "not applied",
+          "expected: listen": "`3000`",
+          "expected: error": "none"
         },
         {
           "ex": "e",
           "APP_ROLE": "`x`",
-          "esperado: módulo": "`NestFactory.create` não chamado",
-          "esperado: Swagger": "não montado",
-          "esperado: filtro de rotas": "não aplicado",
-          "esperado: listen": "não chamado",
-          "esperado: erro": "`APP_ROLE must be one of api, worker, all, got \"x\"`"
+          "expected: module": "`NestFactory.create` not called",
+          "expected: Swagger": "not mounted",
+          "expected: route filter": "not applied",
+          "expected: listen": "not called",
+          "expected: error": "`APP_ROLE must be one of api, worker, all, got \"x\"`"
         }
       ]
     },
     "AC-39": {
       "columns": [
-        "papel",
-        "esperado: role",
-        "esperado: runsBackground"
+        "role",
+        "expected: role",
+        "expected: runsBackground"
       ],
       "rows": [
         {
           "ex": "a",
-          "papel": "`api`",
-          "esperado: role": "`api`",
-          "esperado: runsBackground": "`false`"
+          "role": "`api`",
+          "expected: role": "`api`",
+          "expected: runsBackground": "`false`"
         },
         {
           "ex": "b",
-          "papel": "`worker`",
-          "esperado: role": "`worker`",
-          "esperado: runsBackground": "`true`"
+          "role": "`worker`",
+          "expected: role": "`worker`",
+          "expected: runsBackground": "`true`"
         },
         {
           "ex": "c",
-          "papel": "`all`",
-          "esperado: role": "`all`",
-          "esperado: runsBackground": "`true`"
+          "role": "`all`",
+          "expected: role": "`all`",
+          "expected: runsBackground": "`true`"
         }
       ]
     },
     "AC-42": {
       "columns": [
         "APP_ROLE",
-        "esperado: stderr",
-        "esperado: código de saída",
-        "esperado: NestFactory.create"
+        "expected: stderr",
+        "expected: exit code",
+        "expected: NestFactory.create"
       ],
       "rows": [
         {
           "ex": "a",
           "APP_ROLE": "`x`",
-          "esperado: stderr": "`APP_ROLE must be one of api, worker, all, got \"x\"`",
-          "esperado: código de saída": "`1`",
-          "esperado: NestFactory.create": "não chamado"
+          "expected: stderr": "`APP_ROLE must be one of api, worker, all, got \"x\"`",
+          "expected: exit code": "`1`",
+          "expected: NestFactory.create": "not called"
         },
         {
           "ex": "b",
           "APP_ROLE": "`Worker`",
-          "esperado: stderr": "`APP_ROLE must be one of api, worker, all, got \"Worker\"`",
-          "esperado: código de saída": "`1`",
-          "esperado: NestFactory.create": "não chamado"
+          "expected: stderr": "`APP_ROLE must be one of api, worker, all, got \"Worker\"`",
+          "expected: exit code": "`1`",
+          "expected: NestFactory.create": "not called"
         },
         {
           "ex": "c",
           "APP_ROLE": "`api`",
-          "esperado: stderr": "vazio",
-          "esperado: código de saída": "nenhum (processo segue)",
-          "esperado: NestFactory.create": "chamado"
+          "expected: stderr": "empty",
+          "expected: exit code": "none (process goes on)",
+          "expected: NestFactory.create": "called"
         }
       ]
     },
     "AC-3": {
       "columns": [
-        "papel",
-        "método",
-        "caminho",
-        "esperado"
+        "role",
+        "method",
+        "path",
+        "expected"
       ],
       "rows": [
         {
           "ex": "a",
-          "papel": "`worker`",
-          "método": "`GET`",
-          "caminho": "`/`",
-          "esperado": "`true`"
+          "role": "`worker`",
+          "method": "`GET`",
+          "path": "`/`",
+          "expected": "`true`"
         },
         {
           "ex": "b",
-          "papel": "`worker`",
-          "método": "`GET`",
-          "caminho": "`/health`",
-          "esperado": "`true`"
+          "role": "`worker`",
+          "method": "`GET`",
+          "path": "`/health`",
+          "expected": "`true`"
         },
         {
           "ex": "c",
-          "papel": "`worker`",
-          "método": "`GET`",
-          "caminho": "`/version`",
-          "esperado": "`true`"
+          "role": "`worker`",
+          "method": "`GET`",
+          "path": "`/version`",
+          "expected": "`true`"
         },
         {
           "ex": "d",
-          "papel": "`worker`",
-          "método": "`HEAD`",
-          "caminho": "`/`",
-          "esperado": "`true`"
+          "role": "`worker`",
+          "method": "`HEAD`",
+          "path": "`/`",
+          "expected": "`true`"
         },
         {
           "ex": "e",
-          "papel": "`worker`",
-          "método": "`GET`",
-          "caminho": "`/health/`",
-          "esperado": "`true`"
+          "role": "`worker`",
+          "method": "`GET`",
+          "path": "`/health/`",
+          "expected": "`true`"
         },
         {
           "ex": "f",
-          "papel": "`worker`",
-          "método": "`POST`",
-          "caminho": "`/health`",
-          "esperado": "`false`"
+          "role": "`worker`",
+          "method": "`POST`",
+          "path": "`/health`",
+          "expected": "`false`"
         },
         {
           "ex": "g",
-          "papel": "`worker`",
-          "método": "`GET`",
-          "caminho": "`/docs`",
-          "esperado": "`false`"
+          "role": "`worker`",
+          "method": "`GET`",
+          "path": "`/docs`",
+          "expected": "`false`"
         },
         {
           "ex": "h",
-          "papel": "`worker`",
-          "método": "`GET`",
-          "caminho": "`/docs-json`",
-          "esperado": "`false`"
+          "role": "`worker`",
+          "method": "`GET`",
+          "path": "`/docs-json`",
+          "expected": "`false`"
         },
         {
           "ex": "i",
-          "papel": "`worker`",
-          "método": "`POST`",
-          "caminho": "`/usuario/auth/login`",
-          "esperado": "`false`"
+          "role": "`worker`",
+          "method": "`POST`",
+          "path": "`/user/auth/login`",
+          "expected": "`false`"
         },
         {
           "ex": "j",
-          "papel": "`worker`",
-          "método": "`POST`",
-          "caminho": "`/webhooks/evolution/inst-teste-1`",
-          "esperado": "`false`"
+          "role": "`worker`",
+          "method": "`POST`",
+          "path": "`/webhooks/provider/inst-test-1`",
+          "expected": "`false`"
         },
         {
           "ex": "k",
-          "papel": "`worker`",
-          "método": "`GET`",
-          "caminho": "`/conversations`",
-          "esperado": "`false`"
+          "role": "`worker`",
+          "method": "`GET`",
+          "path": "`/tasks`",
+          "expected": "`false`"
         },
         {
           "ex": "l",
-          "papel": "`worker`",
-          "método": "`GET`",
-          "caminho": "`/HEALTH`",
-          "esperado": "`false`"
+          "role": "`worker`",
+          "method": "`GET`",
+          "path": "`/HEALTH`",
+          "expected": "`false`"
         },
         {
           "ex": "m",
-          "papel": "`worker`",
-          "método": "`GET`",
-          "caminho": "`/health/extra`",
-          "esperado": "`false`"
+          "role": "`worker`",
+          "method": "`GET`",
+          "path": "`/health/extra`",
+          "expected": "`false`"
         },
         {
           "ex": "n",
-          "papel": "`worker`",
-          "método": "`GET`",
-          "caminho": "`/versionx`",
-          "esperado": "`false`"
+          "role": "`worker`",
+          "method": "`GET`",
+          "path": "`/versionx`",
+          "expected": "`false`"
         },
         {
           "ex": "o",
-          "papel": "`api`",
-          "método": "`POST`",
-          "caminho": "`/usuario/auth/login`",
-          "esperado": "`true`"
+          "role": "`api`",
+          "method": "`POST`",
+          "path": "`/user/auth/login`",
+          "expected": "`true`"
         },
         {
           "ex": "p",
-          "papel": "`api`",
-          "método": "`GET`",
-          "caminho": "`/docs`",
-          "esperado": "`true`"
+          "role": "`api`",
+          "method": "`GET`",
+          "path": "`/docs`",
+          "expected": "`true`"
         },
         {
           "ex": "q",
-          "papel": "`all`",
-          "método": "`POST`",
-          "caminho": "`/webhooks/evolution/inst-teste-1`",
-          "esperado": "`true`"
+          "role": "`all`",
+          "method": "`POST`",
+          "path": "`/webhooks/provider/inst-test-1`",
+          "expected": "`true`"
         },
         {
           "ex": "r",
-          "papel": "`worker`",
-          "método": "`OPTIONS`",
-          "caminho": "`/`",
-          "esperado": "`false`"
+          "role": "`worker`",
+          "method": "`OPTIONS`",
+          "path": "`/`",
+          "expected": "`false`"
         },
         {
           "ex": "s",
-          "papel": "`worker`",
-          "método": "`GET`",
-          "caminho": "`//health`",
-          "esperado": "`false`"
+          "role": "`worker`",
+          "method": "`GET`",
+          "path": "`//health`",
+          "expected": "`false`"
         },
         {
           "ex": "t",
-          "papel": "`worker`",
-          "método": "`GET`",
-          "caminho": "`/%68ealth`",
-          "esperado": "`false`"
+          "role": "`worker`",
+          "method": "`GET`",
+          "path": "`/%68ealth`",
+          "expected": "`false`"
         },
         {
           "ex": "u",
-          "papel": "`worker`",
-          "método": "`GET`",
-          "caminho": "`/version/`",
-          "esperado": "`true`"
+          "role": "`worker`",
+          "method": "`GET`",
+          "path": "`/version/`",
+          "expected": "`true`"
         },
         {
           "ex": "v",
-          "papel": "`worker`",
-          "método": "`GET`",
-          "caminho": "`/health//`",
-          "esperado": "`false`"
+          "role": "`worker`",
+          "method": "`GET`",
+          "path": "`/health//`",
+          "expected": "`false`"
         }
       ]
     },
     "AC-4": {
       "columns": [
-        "papel",
-        "método",
-        "url da requisição",
-        "esperado: status",
-        "esperado: mensagem",
-        "esperado: next"
+        "role",
+        "method",
+        "request url",
+        "expected: status",
+        "expected: message",
+        "expected: next"
       ],
       "rows": [
         {
           "ex": "a",
-          "papel": "`worker`",
-          "método": "`POST`",
-          "url da requisição": "`/usuario/auth/login`",
-          "esperado: status": "`404`",
-          "esperado: mensagem": "`Cannot POST /usuario/auth/login`",
-          "esperado: next": "não chamado"
+          "role": "`worker`",
+          "method": "`POST`",
+          "request url": "`/user/auth/login`",
+          "expected: status": "`404`",
+          "expected: message": "`Cannot POST /user/auth/login`",
+          "expected: next": "not called"
         },
         {
           "ex": "b",
-          "papel": "`worker`",
-          "método": "`GET`",
-          "url da requisição": "`/conversations`",
-          "esperado: status": "`404`",
-          "esperado: mensagem": "`Cannot GET /conversations`",
-          "esperado: next": "não chamado"
+          "role": "`worker`",
+          "method": "`GET`",
+          "request url": "`/tasks`",
+          "expected: status": "`404`",
+          "expected: message": "`Cannot GET /tasks`",
+          "expected: next": "not called"
         },
         {
           "ex": "c",
-          "papel": "`worker`",
-          "método": "`GET`",
-          "url da requisição": "`/docs`",
-          "esperado: status": "`404`",
-          "esperado: mensagem": "`Cannot GET /docs`",
-          "esperado: next": "não chamado"
+          "role": "`worker`",
+          "method": "`GET`",
+          "request url": "`/docs`",
+          "expected: status": "`404`",
+          "expected: message": "`Cannot GET /docs`",
+          "expected: next": "not called"
         },
         {
           "ex": "d",
-          "papel": "`worker`",
-          "método": "`GET`",
-          "url da requisição": "`/health`",
-          "esperado: status": "nenhum",
-          "esperado: mensagem": "nenhuma",
-          "esperado: next": "chamado"
+          "role": "`worker`",
+          "method": "`GET`",
+          "request url": "`/health`",
+          "expected: status": "none",
+          "expected: message": "none",
+          "expected: next": "called"
         },
         {
           "ex": "e",
-          "papel": "`api`",
-          "método": "`POST`",
-          "url da requisição": "`/usuario/auth/login`",
-          "esperado: status": "nenhum",
-          "esperado: mensagem": "nenhuma",
-          "esperado: next": "chamado"
+          "role": "`api`",
+          "method": "`POST`",
+          "request url": "`/user/auth/login`",
+          "expected: status": "none",
+          "expected: message": "none",
+          "expected: next": "called"
         },
         {
           "ex": "f",
-          "papel": "`all`",
-          "método": "`GET`",
-          "url da requisição": "`/docs`",
-          "esperado: status": "nenhum",
-          "esperado: mensagem": "nenhuma",
-          "esperado: next": "chamado"
+          "role": "`all`",
+          "method": "`GET`",
+          "request url": "`/docs`",
+          "expected: status": "none",
+          "expected: message": "none",
+          "expected: next": "called"
         },
         {
           "ex": "g",
-          "papel": "`worker`",
-          "método": "`GET`",
-          "url da requisição": "`/health?x=1`",
-          "esperado: status": "nenhum",
-          "esperado: mensagem": "nenhuma",
-          "esperado: next": "chamado"
+          "role": "`worker`",
+          "method": "`GET`",
+          "request url": "`/health?x=1`",
+          "expected: status": "none",
+          "expected: message": "none",
+          "expected: next": "called"
         },
         {
           "ex": "h",
-          "papel": "`worker`",
-          "método": "`GET`",
-          "url da requisição": "`/conversations?contaId=c-teste-1`",
-          "esperado: status": "`404`",
-          "esperado: mensagem": "`Cannot GET /conversations`",
-          "esperado: next": "não chamado"
+          "role": "`worker`",
+          "method": "`GET`",
+          "request url": "`/tasks?accountId=c-test-1`",
+          "expected: status": "`404`",
+          "expected: message": "`Cannot GET /tasks`",
+          "expected: next": "not called"
         },
         {
           "ex": "i",
-          "papel": "`worker`",
-          "método": "`GET`",
-          "url da requisição": "`/nao-existe`",
-          "esperado: status": "`404`",
-          "esperado: mensagem": "`Cannot GET /nao-existe`",
-          "esperado: next": "não chamado"
+          "role": "`worker`",
+          "method": "`GET`",
+          "request url": "`/does-not-exist`",
+          "expected: status": "`404`",
+          "expected: message": "`Cannot GET /does-not-exist`",
+          "expected: next": "not called"
         },
         {
           "ex": "j",
-          "papel": "`worker`",
-          "método": "`OPTIONS`",
-          "url da requisição": "`/health`",
-          "esperado: status": "`404`",
-          "esperado: mensagem": "`Cannot OPTIONS /health`",
-          "esperado: next": "não chamado"
+          "role": "`worker`",
+          "method": "`OPTIONS`",
+          "request url": "`/health`",
+          "expected: status": "`404`",
+          "expected: message": "`Cannot OPTIONS /health`",
+          "expected: next": "not called"
         }
       ]
     },
     "AC-5": {
       "columns": [
-        "papel",
-        "esperado: agendador `@Cron`",
-        "esperado: `AppRoleService.role`",
-        "esperado: `UsuarioAuthService` resolvível"
+        "role",
+        "expected: `@Cron` scheduler",
+        "expected: `AppRoleService.role`",
+        "expected: `UserAuthService` resolvable"
       ],
       "rows": [
         {
           "ex": "a",
-          "papel": "`api`",
-          "esperado: agendador `@Cron`": "ausente",
-          "esperado: `AppRoleService.role`": "`api`",
-          "esperado: `UsuarioAuthService` resolvível": "sim"
+          "role": "`api`",
+          "expected: `@Cron` scheduler": "absent",
+          "expected: `AppRoleService.role`": "`api`",
+          "expected: `UserAuthService` resolvable": "yes"
         },
         {
           "ex": "b",
-          "papel": "`worker`",
-          "esperado: agendador `@Cron`": "presente",
-          "esperado: `AppRoleService.role`": "`worker`",
-          "esperado: `UsuarioAuthService` resolvível": "sim"
+          "role": "`worker`",
+          "expected: `@Cron` scheduler": "present",
+          "expected: `AppRoleService.role`": "`worker`",
+          "expected: `UserAuthService` resolvable": "yes"
         },
         {
           "ex": "c",
-          "papel": "`all`",
-          "esperado: agendador `@Cron`": "presente",
-          "esperado: `AppRoleService.role`": "`all`",
-          "esperado: `UsuarioAuthService` resolvível": "sim"
+          "role": "`all`",
+          "expected: `@Cron` scheduler": "present",
+          "expected: `AppRoleService.role`": "`all`",
+          "expected: `UserAuthService` resolvable": "yes"
         }
       ]
     },
     "AC-6": {
       "columns": [
         "starter",
-        "papel",
-        "esperado: inicia"
+        "role",
+        "expected: starts"
       ],
       "rows": [
         {
           "ex": "a",
-          "starter": "`GatilhoWorkerService`",
-          "papel": "`api`",
-          "esperado: inicia": "não"
+          "starter": "`TriggerWorkerService`",
+          "role": "`api`",
+          "expected: starts": "no"
         },
         {
           "ex": "b",
-          "starter": "`GatilhoWorkerService`",
-          "papel": "`worker`",
-          "esperado: inicia": "sim"
+          "starter": "`TriggerWorkerService`",
+          "role": "`worker`",
+          "expected: starts": "yes"
         },
         {
           "ex": "c",
-          "starter": "`ScheduledMessageConsumer`",
-          "papel": "`api`",
-          "esperado: inicia": "não"
+          "starter": "`ScheduledTaskConsumer`",
+          "role": "`api`",
+          "expected: starts": "no"
         },
         {
           "ex": "d",
-          "starter": "`ScheduledMessageConsumer`",
-          "papel": "`worker`",
-          "esperado: inicia": "sim"
+          "starter": "`ScheduledTaskConsumer`",
+          "role": "`worker`",
+          "expected: starts": "yes"
         },
         {
           "ex": "e",
           "starter": "`AgentSessionConsumer`",
-          "papel": "`api`",
-          "esperado: inicia": "não"
+          "role": "`api`",
+          "expected: starts": "no"
         },
         {
           "ex": "f",
           "starter": "`AgentSessionConsumer`",
-          "papel": "`worker`",
-          "esperado: inicia": "sim"
+          "role": "`worker`",
+          "expected: starts": "yes"
         },
         {
           "ex": "g",
           "starter": "`AgentDebounceConsumer`",
-          "papel": "`api`",
-          "esperado: inicia": "não"
+          "role": "`api`",
+          "expected: starts": "no"
         },
         {
           "ex": "h",
           "starter": "`AgentDebounceConsumer`",
-          "papel": "`worker`",
-          "esperado: inicia": "sim"
+          "role": "`worker`",
+          "expected: starts": "yes"
         },
         {
           "ex": "i",
           "starter": "`AutomationRunConsumer`",
-          "papel": "`api`",
-          "esperado: inicia": "não"
+          "role": "`api`",
+          "expected: starts": "no"
         },
         {
           "ex": "j",
           "starter": "`AutomationRunConsumer`",
-          "papel": "`worker`",
-          "esperado: inicia": "sim"
+          "role": "`worker`",
+          "expected: starts": "yes"
         },
         {
           "ex": "k",
-          "starter": "`BroadcastConsumer`",
-          "papel": "`api`",
-          "esperado: inicia": "não"
+          "starter": "`NotificationConsumer`",
+          "role": "`api`",
+          "expected: starts": "no"
         },
         {
           "ex": "l",
-          "starter": "`BroadcastConsumer`",
-          "papel": "`worker`",
-          "esperado: inicia": "sim"
+          "starter": "`NotificationConsumer`",
+          "role": "`worker`",
+          "expected: starts": "yes"
         },
         {
           "ex": "m",
-          "starter": "`BroadcastStatusPublisher`",
-          "papel": "`api`",
-          "esperado: inicia": "não"
+          "starter": "`NotificationStatusPublisher`",
+          "role": "`api`",
+          "expected: starts": "no"
         },
         {
           "ex": "n",
-          "starter": "`BroadcastStatusPublisher`",
-          "papel": "`worker`",
-          "esperado: inicia": "sim"
+          "starter": "`NotificationStatusPublisher`",
+          "role": "`worker`",
+          "expected: starts": "yes"
         },
         {
           "ex": "o",
-          "starter": "`AutoFinalizarConsumer`",
-          "papel": "`api`",
-          "esperado: inicia": "não"
+          "starter": "`AutoCloseConsumer`",
+          "role": "`api`",
+          "expected: starts": "no"
         },
         {
           "ex": "p",
-          "starter": "`AutoFinalizarConsumer`",
-          "papel": "`worker`",
-          "esperado: inicia": "sim"
+          "starter": "`AutoCloseConsumer`",
+          "role": "`worker`",
+          "expected: starts": "yes"
         },
         {
           "ex": "q",
-          "starter": "`AgentFlowSweepConsumer`",
-          "papel": "`api`",
-          "esperado: inicia": "não"
+          "starter": "`WorkflowSweepConsumer`",
+          "role": "`api`",
+          "expected: starts": "no"
         },
         {
           "ex": "r",
-          "starter": "`AgentFlowSweepConsumer`",
-          "papel": "`worker`",
-          "esperado: inicia": "sim"
+          "starter": "`WorkflowSweepConsumer`",
+          "role": "`worker`",
+          "expected: starts": "yes"
         },
         {
           "ex": "s",
-          "starter": "`ContactSyncConsumer`",
-          "papel": "`api`",
-          "esperado: inicia": "não"
+          "starter": "`DirectorySyncConsumer`",
+          "role": "`api`",
+          "expected: starts": "no"
         },
         {
           "ex": "t",
-          "starter": "`ContactSyncConsumer`",
-          "papel": "`worker`",
-          "esperado: inicia": "sim"
+          "starter": "`DirectorySyncConsumer`",
+          "role": "`worker`",
+          "expected: starts": "yes"
         },
         {
           "ex": "u",
-          "starter": "`GatilhoWorkerService`",
-          "papel": "`all`",
-          "esperado: inicia": "sim"
+          "starter": "`TriggerWorkerService`",
+          "role": "`all`",
+          "expected: starts": "yes"
         },
         {
           "ex": "v",
           "starter": "`AgentDebounceConsumer`",
-          "papel": "sem `AppRoleService`",
-          "esperado: inicia": "sim"
+          "role": "without `AppRoleService`",
+          "expected: starts": "yes"
         }
       ]
     },
     "AC-7": {
       "columns": [
-        "consumidor",
-        "papel",
-        "esperado: assina"
+        "consumer",
+        "role",
+        "expected: subscribes"
       ],
       "rows": [
         {
           "ex": "a",
-          "consumidor": "`LogsConsumerService`",
-          "papel": "`api`",
-          "esperado: assina": "não"
+          "consumer": "`LogsConsumerService`",
+          "role": "`api`",
+          "expected: subscribes": "no"
         },
         {
           "ex": "b",
-          "consumidor": "`LogsConsumerService`",
-          "papel": "`worker`",
-          "esperado: assina": "sim"
+          "consumer": "`LogsConsumerService`",
+          "role": "`worker`",
+          "expected: subscribes": "yes"
         },
         {
           "ex": "c",
-          "consumidor": "`DeadLetterConsumer`",
-          "papel": "`api`",
-          "esperado: assina": "não"
+          "consumer": "`DeadLetterConsumer`",
+          "role": "`api`",
+          "expected: subscribes": "no"
         },
         {
           "ex": "d",
-          "consumidor": "`DeadLetterConsumer`",
-          "papel": "`worker`",
-          "esperado: assina": "sim"
+          "consumer": "`DeadLetterConsumer`",
+          "role": "`worker`",
+          "expected: subscribes": "yes"
         },
         {
           "ex": "e",
-          "consumidor": "`MetaQueueConsumer`",
-          "papel": "`api`",
-          "esperado: assina": "não"
+          "consumer": "`EmailQueueConsumer`",
+          "role": "`api`",
+          "expected: subscribes": "no"
         },
         {
           "ex": "f",
-          "consumidor": "`MetaQueueConsumer`",
-          "papel": "`worker`",
-          "esperado: assina": "sim"
+          "consumer": "`EmailQueueConsumer`",
+          "role": "`worker`",
+          "expected: subscribes": "yes"
         },
         {
           "ex": "g",
-          "consumidor": "`MessengerQueueConsumer`",
-          "papel": "`api`",
-          "esperado: assina": "não"
+          "consumer": "`ChatQueueConsumer`",
+          "role": "`api`",
+          "expected: subscribes": "no"
         },
         {
           "ex": "h",
-          "consumidor": "`MessengerQueueConsumer`",
-          "papel": "`worker`",
-          "esperado: assina": "sim"
+          "consumer": "`ChatQueueConsumer`",
+          "role": "`worker`",
+          "expected: subscribes": "yes"
         },
         {
           "ex": "i",
-          "consumidor": "`InstagramQueueConsumer`",
-          "papel": "`api`",
-          "esperado: assina": "não"
+          "consumer": "`CalendarQueueConsumer`",
+          "role": "`api`",
+          "expected: subscribes": "no"
         },
         {
           "ex": "j",
-          "consumidor": "`InstagramQueueConsumer`",
-          "papel": "`worker`",
-          "esperado: assina": "sim"
+          "consumer": "`CalendarQueueConsumer`",
+          "role": "`worker`",
+          "expected: subscribes": "yes"
         },
         {
           "ex": "k",
-          "consumidor": "`MessageQueueConsumer`",
-          "papel": "`api`",
-          "esperado: assina": "não"
+          "consumer": "`TaskQueueConsumer`",
+          "role": "`api`",
+          "expected: subscribes": "no"
         },
         {
           "ex": "l",
-          "consumidor": "`MessageQueueConsumer`",
-          "papel": "`worker`",
-          "esperado: assina": "sim"
+          "consumer": "`TaskQueueConsumer`",
+          "role": "`worker`",
+          "expected: subscribes": "yes"
         },
         {
           "ex": "m",
-          "consumidor": "`ReceiptQueueConsumer`",
-          "papel": "`api`",
-          "esperado: assina": "não"
+          "consumer": "`AckQueueConsumer`",
+          "role": "`api`",
+          "expected: subscribes": "no"
         },
         {
           "ex": "n",
-          "consumidor": "`ReceiptQueueConsumer`",
-          "papel": "`worker`",
-          "esperado: assina": "sim"
+          "consumer": "`AckQueueConsumer`",
+          "role": "`worker`",
+          "expected: subscribes": "yes"
         },
         {
           "ex": "o",
-          "consumidor": "`ProfilePictureConsumer`",
-          "papel": "`api`",
-          "esperado: assina": "não"
+          "consumer": "`AvatarConsumer`",
+          "role": "`api`",
+          "expected: subscribes": "no"
         },
         {
           "ex": "p",
-          "consumidor": "`ProfilePictureConsumer`",
-          "papel": "`worker`",
-          "esperado: assina": "sim"
+          "consumer": "`AvatarConsumer`",
+          "role": "`worker`",
+          "expected: subscribes": "yes"
         },
         {
           "ex": "q",
-          "consumidor": "`MediaSendConsumer`",
-          "papel": "`api`",
-          "esperado: assina": "não"
+          "consumer": "`AttachmentUploadConsumer`",
+          "role": "`api`",
+          "expected: subscribes": "no"
         },
         {
           "ex": "r",
-          "consumidor": "`MediaSendConsumer`",
-          "papel": "`worker`",
-          "esperado: assina": "sim"
+          "consumer": "`AttachmentUploadConsumer`",
+          "role": "`worker`",
+          "expected: subscribes": "yes"
         },
         {
           "ex": "s",
-          "consumidor": "`ConnectionQueueConsumer`",
-          "papel": "`api`",
-          "esperado: assina": "não"
+          "consumer": "`IntegrationQueueConsumer`",
+          "role": "`api`",
+          "expected: subscribes": "no"
         },
         {
           "ex": "t",
-          "consumidor": "`ConnectionQueueConsumer`",
-          "papel": "`worker`",
-          "esperado: assina": "sim"
+          "consumer": "`IntegrationQueueConsumer`",
+          "role": "`worker`",
+          "expected: subscribes": "yes"
         },
         {
           "ex": "u",
-          "consumidor": "`CallEventsConsumer`",
-          "papel": "`api`",
-          "esperado: assina": "não"
+          "consumer": "`WebhookEventsConsumer`",
+          "role": "`api`",
+          "expected: subscribes": "no"
         },
         {
           "ex": "v",
-          "consumidor": "`CallEventsConsumer`",
-          "papel": "`worker`",
-          "esperado: assina": "sim"
+          "consumer": "`WebhookEventsConsumer`",
+          "role": "`worker`",
+          "expected: subscribes": "yes"
         },
         {
           "ex": "w",
-          "consumidor": "`ReadReceiptConsumer`",
-          "papel": "`api`",
-          "esperado: assina": "não"
+          "consumer": "`ReadStateConsumer`",
+          "role": "`api`",
+          "expected: subscribes": "no"
         },
         {
           "ex": "x",
-          "consumidor": "`ReadReceiptConsumer`",
-          "papel": "`worker`",
-          "esperado: assina": "sim"
+          "consumer": "`ReadStateConsumer`",
+          "role": "`worker`",
+          "expected: subscribes": "yes"
         },
         {
           "ex": "y",
-          "consumidor": "`MessageQueueConsumer`",
-          "papel": "`all`",
-          "esperado: assina": "sim"
+          "consumer": "`TaskQueueConsumer`",
+          "role": "`all`",
+          "expected: subscribes": "yes"
         }
       ]
     },
     "AC-8": {
       "columns": [
-        "serviço",
-        "papel",
-        "esperado"
+        "service",
+        "role",
+        "expected"
       ],
       "rows": [
         {
           "ex": "a",
-          "serviço": "`RabbitPolicyService`",
-          "papel": "`api`",
-          "esperado": "`apply` não chamado"
+          "service": "`RabbitPolicyService`",
+          "role": "`api`",
+          "expected": "`apply` not called"
         },
         {
           "ex": "b",
-          "serviço": "`RabbitPolicyService`",
-          "papel": "`worker`",
-          "esperado": "`apply` chamado"
+          "service": "`RabbitPolicyService`",
+          "role": "`worker`",
+          "expected": "`apply` called"
         },
         {
           "ex": "c",
-          "serviço": "`RabbitPolicyService`",
-          "papel": "`all`",
-          "esperado": "`apply` chamado"
+          "service": "`RabbitPolicyService`",
+          "role": "`all`",
+          "expected": "`apply` called"
         },
         {
           "ex": "d",
-          "serviço": "`PtaxService`",
-          "papel": "`api`",
-          "esperado": "`garantirCotacaoRecente` não chamado no boot"
+          "service": "`HolidayCalendarService`",
+          "role": "`api`",
+          "expected": "`ensureRecentCalendar` not called at boot"
         },
         {
           "ex": "e",
-          "serviço": "`PtaxService`",
-          "papel": "`worker`",
-          "esperado": "`garantirCotacaoRecente` chamado no boot"
+          "service": "`HolidayCalendarService`",
+          "role": "`worker`",
+          "expected": "`ensureRecentCalendar` called at boot"
         },
         {
           "ex": "f",
-          "serviço": "`AmqpService`",
-          "papel": "`api`",
-          "esperado": "conecta (via `AMQP_CONNECT`) e declara a topologia"
+          "service": "`AmqpService`",
+          "role": "`api`",
+          "expected": "connects (via `AMQP_CONNECT`) and declares the topology"
         },
         {
           "ex": "g",
-          "serviço": "`UsuarioAuthService`",
-          "papel": "`api`",
-          "esperado": "resolvedor registrado no `LiveEventsService`"
+          "service": "`UserAuthService`",
+          "role": "`api`",
+          "expected": "resolver registered in the `LiveEventsService`"
         },
         {
           "ex": "h",
-          "serviço": "`UsuarioAuthService`",
-          "papel": "`worker`",
-          "esperado": "resolvedor registrado no `LiveEventsService`"
+          "service": "`UserAuthService`",
+          "role": "`worker`",
+          "expected": "resolver registered in the `LiveEventsService`"
         },
         {
           "ex": "i",
-          "serviço": "`BroadcastStatusPublisher.markDirty`",
-          "papel": "`api`",
-          "esperado": "grava no Redis e não agenda timer"
+          "service": "`NotificationStatusPublisher.markDirty`",
+          "role": "`api`",
+          "expected": "writes to Redis and schedules no timer"
         }
       ]
     },
     "AC-40": {
       "columns": [
-        "papel",
-        "fase",
-        "esperado: timers ativos",
-        "esperado: chamadas `consume`/`consumeQueue`",
-        "esperado: handlers em `onReconnect`",
-        "esperado: hooks que lançaram"
+        "role",
+        "phase",
+        "expected: active timers",
+        "expected: `consume`/`consumeQueue` calls",
+        "expected: handlers in `onReconnect`",
+        "expected: hooks that threw"
       ],
       "rows": [
         {
           "ex": "a",
-          "papel": "`api`",
-          "fase": "init + bootstrap",
-          "esperado: timers ativos": "`0`",
-          "esperado: chamadas `consume`/`consumeQueue`": "`0`",
-          "esperado: handlers em `onReconnect`": "`0`",
-          "esperado: hooks que lançaram": "`[]`"
+          "role": "`api`",
+          "phase": "init + bootstrap",
+          "expected: active timers": "`0`",
+          "expected: `consume`/`consumeQueue` calls": "`0`",
+          "expected: handlers in `onReconnect`": "`0`",
+          "expected: hooks that threw": "`[]`"
         },
         {
           "ex": "b",
-          "papel": "`worker`",
-          "fase": "init + bootstrap",
-          "esperado: timers ativos": "`> 0`",
-          "esperado: chamadas `consume`/`consumeQueue`": "`> 0`",
-          "esperado: handlers em `onReconnect`": "`> 0`",
-          "esperado: hooks que lançaram": "`[]`"
+          "role": "`worker`",
+          "phase": "init + bootstrap",
+          "expected: active timers": "`> 0`",
+          "expected: `consume`/`consumeQueue` calls": "`> 0`",
+          "expected: handlers in `onReconnect`": "`> 0`",
+          "expected: hooks that threw": "`[]`"
         },
         {
           "ex": "c",
-          "papel": "`all`",
-          "fase": "init + bootstrap",
-          "esperado: timers ativos": "`> 0`",
-          "esperado: chamadas `consume`/`consumeQueue`": "`> 0`",
-          "esperado: handlers em `onReconnect`": "`> 0`",
-          "esperado: hooks que lançaram": "`[]`"
+          "role": "`all`",
+          "phase": "init + bootstrap",
+          "expected: active timers": "`> 0`",
+          "expected: `consume`/`consumeQueue` calls": "`> 0`",
+          "expected: handlers in `onReconnect`": "`> 0`",
+          "expected: hooks that threw": "`[]`"
         },
         {
           "ex": "d",
-          "papel": "`api`",
-          "fase": "destroy + shutdown",
-          "esperado: timers ativos": "`0`",
-          "esperado: chamadas `consume`/`consumeQueue`": "`0`",
-          "esperado: handlers em `onReconnect`": "`0`",
-          "esperado: hooks que lançaram": "`[]`"
+          "role": "`api`",
+          "phase": "destroy + shutdown",
+          "expected: active timers": "`0`",
+          "expected: `consume`/`consumeQueue` calls": "`0`",
+          "expected: handlers in `onReconnect`": "`0`",
+          "expected: hooks that threw": "`[]`"
         },
         {
           "ex": "e",
-          "papel": "`worker`",
-          "fase": "destroy + shutdown",
-          "esperado: timers ativos": "`0`",
-          "esperado: chamadas `consume`/`consumeQueue`": "sem chamadas novas",
-          "esperado: handlers em `onReconnect`": "sem handlers novos",
-          "esperado: hooks que lançaram": "`[]`"
+          "role": "`worker`",
+          "phase": "destroy + shutdown",
+          "expected: active timers": "`0`",
+          "expected: `consume`/`consumeQueue` calls": "no new calls",
+          "expected: handlers in `onReconnect`": "no new handlers",
+          "expected: hooks that threw": "`[]`"
         }
       ]
     },
     "AC-9": {
       "columns": [
-        "papel",
-        "instante (ms desde o boot)",
+        "role",
+        "instant (ms since boot)",
         "redis",
-        "esperado: escritas",
-        "esperado: último valor",
-        "esperado: expiração",
-        "esperado: log"
+        "expected: writes",
+        "expected: last value",
+        "expected: expiry",
+        "expected: log"
       ],
       "rows": [
         {
           "ex": "a",
-          "papel": "`worker`",
-          "instante (ms desde o boot)": "`0`",
+          "role": "`worker`",
+          "instant (ms since boot)": "`0`",
           "redis": "ok",
-          "esperado: escritas": "`1`",
-          "esperado: último valor": "`1767225600000`",
-          "esperado: expiração": "nenhuma",
-          "esperado: log": "nenhum"
+          "expected: writes": "`1`",
+          "expected: last value": "`1767225600000`",
+          "expected: expiry": "none",
+          "expected: log": "none"
         },
         {
           "ex": "b",
-          "papel": "`worker`",
-          "instante (ms desde o boot)": "`15000`",
+          "role": "`worker`",
+          "instant (ms since boot)": "`15000`",
           "redis": "ok",
-          "esperado: escritas": "`2`",
-          "esperado: último valor": "`1767225615000`",
-          "esperado: expiração": "nenhuma",
-          "esperado: log": "nenhum"
+          "expected: writes": "`2`",
+          "expected: last value": "`1767225615000`",
+          "expected: expiry": "none",
+          "expected: log": "none"
         },
         {
           "ex": "c",
-          "papel": "`worker`",
-          "instante (ms desde o boot)": "`44999`",
+          "role": "`worker`",
+          "instant (ms since boot)": "`44999`",
           "redis": "ok",
-          "esperado: escritas": "`3`",
-          "esperado: último valor": "`1767225630000`",
-          "esperado: expiração": "nenhuma",
-          "esperado: log": "nenhum"
+          "expected: writes": "`3`",
+          "expected: last value": "`1767225630000`",
+          "expected: expiry": "none",
+          "expected: log": "none"
         },
         {
           "ex": "d",
-          "papel": "`all`",
-          "instante (ms desde o boot)": "`0`",
+          "role": "`all`",
+          "instant (ms since boot)": "`0`",
           "redis": "ok",
-          "esperado: escritas": "`1`",
-          "esperado: último valor": "`1767225600000`",
-          "esperado: expiração": "nenhuma",
-          "esperado: log": "nenhum"
+          "expected: writes": "`1`",
+          "expected: last value": "`1767225600000`",
+          "expected: expiry": "none",
+          "expected: log": "none"
         },
         {
           "ex": "e",
-          "papel": "`api`",
-          "instante (ms desde o boot)": "`60000`",
+          "role": "`api`",
+          "instant (ms since boot)": "`60000`",
           "redis": "ok",
-          "esperado: escritas": "`0`",
-          "esperado: último valor": "nenhum",
-          "esperado: expiração": "nenhuma",
-          "esperado: log": "nenhum"
+          "expected: writes": "`0`",
+          "expected: last value": "none",
+          "expected: expiry": "none",
+          "expected: log": "none"
         },
         {
           "ex": "f",
-          "papel": "`worker`",
-          "instante (ms desde o boot)": "`15000`",
-          "redis": "1ª escrita lança",
-          "esperado: escritas": "`2` tentativas, processo vivo",
-          "esperado: último valor": "`1767225615000`",
-          "esperado: expiração": "nenhuma",
-          "esperado: log": "`worker.heartbeat.failed` uma vez"
+          "role": "`worker`",
+          "instant (ms since boot)": "`15000`",
+          "redis": "1st write throws",
+          "expected: writes": "`2` attempts, process alive",
+          "expected: last value": "`1767225615000`",
+          "expected: expiry": "none",
+          "expected: log": "`worker.heartbeat.failed` once"
         },
         {
           "ex": "g",
-          "papel": "`worker`",
-          "instante (ms desde o boot)": "`60000`, destruído em `1000`",
+          "role": "`worker`",
+          "instant (ms since boot)": "`60000`, destroyed at `1000`",
           "redis": "ok",
-          "esperado: escritas": "`1`",
-          "esperado: último valor": "`1767225600000`",
-          "esperado: expiração": "nenhuma",
-          "esperado: log": "nenhum"
+          "expected: writes": "`1`",
+          "expected: last value": "`1767225600000`",
+          "expected: expiry": "none",
+          "expected: log": "none"
         },
         {
           "ex": "h",
-          "papel": "`worker`",
-          "instante (ms desde o boot)": "`0`",
-          "redis": "lança `connect ECONNREFUSED redis://:senha-teste@redis:6379`",
-          "esperado: escritas": "`1` tentativa, processo vivo",
-          "esperado: último valor": "nenhum",
-          "esperado: expiração": "nenhuma",
-          "esperado: log": "`reason: redis-error`, sem `senha-teste` nem `redis://`"
+          "role": "`worker`",
+          "instant (ms since boot)": "`0`",
+          "redis": "throws `connect ECONNREFUSED redis://:test-password@redis:6379`",
+          "expected: writes": "`1` attempt, process alive",
+          "expected: last value": "none",
+          "expected: expiry": "none",
+          "expected: log": "`reason: redis-error`, without `test-password` or `redis://`"
         }
       ]
     },
     "AC-10": {
       "columns": [
-        "papel",
-        "valor na chave",
-        "leitura",
-        "demais checks",
-        "rota",
-        "esperado: worker",
-        "esperado: status",
-        "esperado: http"
+        "role",
+        "value in the key",
+        "read",
+        "other checks",
+        "route",
+        "expected: worker",
+        "expected: status",
+        "expected: http"
       ],
       "rows": [
         {
           "ex": "a",
-          "papel": "`api`",
-          "valor na chave": "`1767225599000`",
-          "leitura": "ok",
-          "demais checks": "up",
-          "rota": "`GET /health`",
-          "esperado: worker": "`ok`",
-          "esperado: status": "`ok`",
-          "esperado: http": "`200`"
+          "role": "`api`",
+          "value in the key": "`1767225599000`",
+          "read": "ok",
+          "other checks": "up",
+          "route": "`GET /health`",
+          "expected: worker": "`ok`",
+          "expected: status": "`ok`",
+          "expected: http": "`200`"
         },
         {
           "ex": "b",
-          "papel": "`api`",
-          "valor na chave": "`1767225555000`",
-          "leitura": "ok",
-          "demais checks": "up",
-          "rota": "`GET /health`",
-          "esperado: worker": "`ok`",
-          "esperado: status": "`ok`",
-          "esperado: http": "`200`"
+          "role": "`api`",
+          "value in the key": "`1767225555000`",
+          "read": "ok",
+          "other checks": "up",
+          "route": "`GET /health`",
+          "expected: worker": "`ok`",
+          "expected: status": "`ok`",
+          "expected: http": "`200`"
         },
         {
           "ex": "c",
-          "papel": "`api`",
-          "valor na chave": "`1767225554999`",
-          "leitura": "ok",
-          "demais checks": "up",
-          "rota": "`GET /health`",
-          "esperado: worker": "`ausente`",
-          "esperado: status": "`error`",
-          "esperado: http": "`503`"
+          "role": "`api`",
+          "value in the key": "`1767225554999`",
+          "read": "ok",
+          "other checks": "up",
+          "route": "`GET /health`",
+          "expected: worker": "`absent`",
+          "expected: status": "`error`",
+          "expected: http": "`503`"
         },
         {
           "ex": "d",
-          "papel": "`api`",
-          "valor na chave": "(chave ausente)",
-          "leitura": "ok",
-          "demais checks": "up",
-          "rota": "`GET /health`",
-          "esperado: worker": "`ausente`",
-          "esperado: status": "`error`",
-          "esperado: http": "`503`"
+          "role": "`api`",
+          "value in the key": "(key absent)",
+          "read": "ok",
+          "other checks": "up",
+          "route": "`GET /health`",
+          "expected: worker": "`absent`",
+          "expected: status": "`error`",
+          "expected: http": "`503`"
         },
         {
           "ex": "e",
-          "papel": "`api`",
-          "valor na chave": "`1767225599000`",
-          "leitura": "lança",
-          "demais checks": "`redis` down",
-          "rota": "`GET /health`",
-          "esperado: worker": "`ausente`",
-          "esperado: status": "`error`",
-          "esperado: http": "`503`"
+          "role": "`api`",
+          "value in the key": "`1767225599000`",
+          "read": "throws",
+          "other checks": "`redis` down",
+          "route": "`GET /health`",
+          "expected: worker": "`absent`",
+          "expected: status": "`error`",
+          "expected: http": "`503`"
         },
         {
           "ex": "f",
-          "papel": "`api`",
-          "valor na chave": "`1767225599000`",
-          "leitura": "não responde em 1500 ms",
-          "demais checks": "up",
-          "rota": "`GET /health`",
-          "esperado: worker": "`ausente`",
-          "esperado: status": "`error`",
-          "esperado: http": "`503`"
+          "role": "`api`",
+          "value in the key": "`1767225599000`",
+          "read": "does not answer within 1500 ms",
+          "other checks": "up",
+          "route": "`GET /health`",
+          "expected: worker": "`absent`",
+          "expected: status": "`error`",
+          "expected: http": "`503`"
         },
         {
           "ex": "g",
-          "papel": "`api`",
-          "valor na chave": "`abc`",
-          "leitura": "ok",
-          "demais checks": "up",
-          "rota": "`GET /health`",
-          "esperado: worker": "`ausente`",
-          "esperado: status": "`error`",
-          "esperado: http": "`503`"
+          "role": "`api`",
+          "value in the key": "`abc`",
+          "read": "ok",
+          "other checks": "up",
+          "route": "`GET /health`",
+          "expected: worker": "`absent`",
+          "expected: status": "`error`",
+          "expected: http": "`503`"
         },
         {
           "ex": "h",
-          "papel": "`api`",
-          "valor na chave": "`1767225601000`",
-          "leitura": "ok",
-          "demais checks": "up",
-          "rota": "`GET /health`",
-          "esperado: worker": "`ok`",
-          "esperado: status": "`ok`",
-          "esperado: http": "`200`"
+          "role": "`api`",
+          "value in the key": "`1767225601000`",
+          "read": "ok",
+          "other checks": "up",
+          "route": "`GET /health`",
+          "expected: worker": "`ok`",
+          "expected: status": "`ok`",
+          "expected: http": "`200`"
         },
         {
           "ex": "i",
-          "papel": "`api`",
-          "valor na chave": "`1767225645001`",
-          "leitura": "ok",
-          "demais checks": "up",
-          "rota": "`GET /health`",
-          "esperado: worker": "`ausente`",
-          "esperado: status": "`error`",
-          "esperado: http": "`503`"
+          "role": "`api`",
+          "value in the key": "`1767225645001`",
+          "read": "ok",
+          "other checks": "up",
+          "route": "`GET /health`",
+          "expected: worker": "`absent`",
+          "expected: status": "`error`",
+          "expected: http": "`503`"
         },
         {
           "ex": "j",
-          "papel": "`api`",
-          "valor na chave": "`1767225599000`",
-          "leitura": "ok",
-          "demais checks": "`evolution` down",
-          "rota": "`GET /health`",
-          "esperado: worker": "`ok`",
-          "esperado: status": "`error`",
-          "esperado: http": "`503`"
+          "role": "`api`",
+          "value in the key": "`1767225599000`",
+          "read": "ok",
+          "other checks": "`provider` down",
+          "route": "`GET /health`",
+          "expected: worker": "`ok`",
+          "expected: status": "`error`",
+          "expected: http": "`503`"
         },
         {
           "ex": "k",
-          "papel": "`worker`",
-          "valor na chave": "`1767225599000`",
-          "leitura": "ok",
-          "demais checks": "up",
-          "rota": "`GET /health`",
-          "esperado: worker": "`ok`",
-          "esperado: status": "`ok`",
-          "esperado: http": "`200`"
+          "role": "`worker`",
+          "value in the key": "`1767225599000`",
+          "read": "ok",
+          "other checks": "up",
+          "route": "`GET /health`",
+          "expected: worker": "`ok`",
+          "expected: status": "`ok`",
+          "expected: http": "`200`"
         },
         {
           "ex": "l",
-          "papel": "`all`",
-          "valor na chave": "`1767225599000`",
-          "leitura": "ok",
-          "demais checks": "up",
-          "rota": "`GET /health`",
-          "esperado: worker": "`ok`",
-          "esperado: status": "`ok`",
-          "esperado: http": "`200`"
+          "role": "`all`",
+          "value in the key": "`1767225599000`",
+          "read": "ok",
+          "other checks": "up",
+          "route": "`GET /health`",
+          "expected: worker": "`ok`",
+          "expected: status": "`ok`",
+          "expected: http": "`200`"
         },
         {
           "ex": "m",
-          "papel": "`api`",
-          "valor na chave": "(chave ausente)",
-          "leitura": "ok",
-          "demais checks": "up",
-          "rota": "`GET /`",
-          "esperado: worker": "nenhum",
-          "esperado: status": "nenhum",
-          "esperado: http": "`200`"
+          "role": "`api`",
+          "value in the key": "(key absent)",
+          "read": "ok",
+          "other checks": "up",
+          "route": "`GET /`",
+          "expected: worker": "none",
+          "expected: status": "none",
+          "expected: http": "`200`"
         }
       ]
     },
     "AC-12": {
       "columns": [
-        "serviço",
-        "campo",
-        "esperado"
+        "service",
+        "field",
+        "expected"
       ],
       "rows": [
         {
           "ex": "a",
-          "serviço": "`app`",
-          "campo": "`environment` `APP_ROLE`",
-          "esperado": "`api`"
+          "service": "`app`",
+          "field": "`environment` `APP_ROLE`",
+          "expected": "`api`"
         },
         {
           "ex": "b",
-          "serviço": "`app`",
-          "campo": "`ports`",
-          "esperado": "`127.0.0.1:${APP_PORT:-3000}:3000`"
+          "service": "`app`",
+          "field": "`ports`",
+          "expected": "`127.0.0.1:${APP_PORT:-3000}:3000`"
         },
         {
           "ex": "c",
-          "serviço": "`app`",
-          "campo": "`mem_limit`",
-          "esperado": "`${APP_MEM_LIMIT:-1g}`"
+          "service": "`app`",
+          "field": "`mem_limit`",
+          "expected": "`${APP_MEM_LIMIT:-1g}`"
         },
         {
           "ex": "d",
-          "serviço": "`app`",
-          "campo": "`environment` `DB_POOL_MAX`",
-          "esperado": "ausente (vem do `.env`)"
+          "service": "`app`",
+          "field": "`environment` `DB_POOL_MAX`",
+          "expected": "absent (comes from `.env`)"
         },
         {
           "ex": "e",
-          "serviço": "`worker`",
-          "campo": "`image`",
-          "esperado": "`${REGISTRY}/gated-server:${IMAGE_TAG}`"
+          "service": "`worker`",
+          "field": "`image`",
+          "expected": "`${REGISTRY}/gated-server:${IMAGE_TAG}`"
         },
         {
           "ex": "f",
-          "serviço": "`worker`",
-          "campo": "`environment` `APP_ROLE`",
-          "esperado": "`worker`"
+          "service": "`worker`",
+          "field": "`environment` `APP_ROLE`",
+          "expected": "`worker`"
         },
         {
           "ex": "g",
-          "serviço": "`worker`",
-          "campo": "`ports`",
-          "esperado": "ausente"
+          "service": "`worker`",
+          "field": "`ports`",
+          "expected": "absent"
         },
         {
           "ex": "h",
-          "serviço": "`worker`",
-          "campo": "`mem_limit`",
-          "esperado": "`${WORKER_MEM_LIMIT:-1g}`"
+          "service": "`worker`",
+          "field": "`mem_limit`",
+          "expected": "`${WORKER_MEM_LIMIT:-1g}`"
         },
         {
           "ex": "i",
-          "serviço": "`worker`",
-          "campo": "`environment` `DB_POOL_MAX`",
-          "esperado": "`${WORKER_DB_POOL_MAX:-10}`"
+          "service": "`worker`",
+          "field": "`environment` `DB_POOL_MAX`",
+          "expected": "`${WORKER_DB_POOL_MAX:-10}`"
         },
         {
           "ex": "j",
-          "serviço": "`worker`",
-          "campo": "`healthcheck.test`",
-          "esperado": "o mesmo `fetch('http://localhost:3000/')` do `app`"
+          "service": "`worker`",
+          "field": "`healthcheck.test`",
+          "expected": "the same `fetch('http://localhost:3000/')` as the `app`"
         },
         {
           "ex": "k",
-          "serviço": "`worker`",
-          "campo": "`healthcheck.start_period`",
-          "esperado": "`90s`"
+          "service": "`worker`",
+          "field": "`healthcheck.start_period`",
+          "expected": "`90s`"
         },
         {
           "ex": "l",
-          "serviço": "`worker`",
-          "campo": "`depends_on`",
-          "esperado": "`postgres` healthy, `rabbitmq` healthy, `migrate` completed_successfully, `ollama` healthy"
+          "service": "`worker`",
+          "field": "`depends_on`",
+          "expected": "`postgres` healthy, `rabbitmq` healthy, `migrate` completed_successfully, `search` healthy"
         },
         {
           "ex": "m",
-          "serviço": "`worker`",
-          "campo": "`env_file`",
-          "esperado": "`.env`"
+          "service": "`worker`",
+          "field": "`env_file`",
+          "expected": "`.env`"
         },
         {
           "ex": "n",
-          "serviço": "`worker`",
-          "campo": "`volumes`",
-          "esperado": "`./shared:/app/shared:ro`"
+          "service": "`worker`",
+          "field": "`volumes`",
+          "expected": "`./shared:/app/shared:ro`"
         },
         {
           "ex": "o",
-          "serviço": "`worker`",
-          "campo": "`environment` (demais chaves)",
-          "esperado": "iguais às do `app` (`PERMS_CATALOG_PATH`, `VERTICAIS_CATALOG_PATH`, `OLLAMA_URL`, `OLLAMA_MODEL`, `OLLAMA_EMBED_MODEL`)"
+          "service": "`worker`",
+          "field": "`environment` (other keys)",
+          "expected": "same as the `app`'s (`PERMS_CATALOG_PATH`, `PRESETS_CATALOG_PATH`, `SEARCH_URL`, `SEARCH_MODEL`, `SEARCH_EMBED_MODEL`)"
         },
         {
           "ex": "p",
-          "serviço": "`worker`",
-          "campo": "`restart`",
-          "esperado": "`unless-stopped`"
+          "service": "`worker`",
+          "field": "`restart`",
+          "expected": "`unless-stopped`"
         },
         {
           "ex": "q",
-          "serviço": "`worker`",
-          "campo": "`logging`",
-          "esperado": "`*default-logging`"
+          "service": "`worker`",
+          "field": "`logging`",
+          "expected": "`*default-logging`"
         },
         {
           "ex": "r",
-          "serviço": "`frontend`",
-          "campo": "`depends_on`",
-          "esperado": "`app` healthy e `socket` healthy, sem `worker`"
+          "service": "`frontend`",
+          "field": "`depends_on`",
+          "expected": "`app` healthy and `socket` healthy, without `worker`"
         },
         {
           "ex": "s",
-          "serviço": "`postgres`",
-          "campo": "comentário do orçamento",
-          "esperado": "cita `WORKER_DB_POOL_MAX`"
+          "service": "`postgres`",
+          "field": "budget comment",
+          "expected": "names `WORKER_DB_POOL_MAX`"
         },
         {
           "ex": "t",
-          "serviço": "`app`",
-          "campo": "`healthcheck.test`",
-          "esperado": "`fetch('http://localhost:3000/')` (inalterado, nunca `/health`)"
+          "service": "`app`",
+          "field": "`healthcheck.test`",
+          "expected": "`fetch('http://localhost:3000/')` (unchanged, never `/health`)"
         }
       ]
     },
     "AC-13": {
       "columns": [
-        "serviço",
-        "campo",
-        "esperado"
+        "service",
+        "field",
+        "expected"
       ],
       "rows": [
         {
           "ex": "a",
-          "serviço": "`migrate`",
-          "campo": "`build.context`",
-          "esperado": "`.`"
+          "service": "`migrate`",
+          "field": "`build.context`",
+          "expected": "`.`"
         },
         {
           "ex": "b",
-          "serviço": "`migrate`",
-          "campo": "`build.dockerfile`",
-          "esperado": "`server/Dockerfile`"
+          "service": "`migrate`",
+          "field": "`build.dockerfile`",
+          "expected": "`server/Dockerfile`"
         },
         {
           "ex": "c",
-          "serviço": "`app`",
-          "campo": "`build.dockerfile`",
-          "esperado": "`server/Dockerfile` (contexto `.`)"
+          "service": "`app`",
+          "field": "`build.dockerfile`",
+          "expected": "`server/Dockerfile` (context `.`)"
         },
         {
           "ex": "d",
-          "serviço": "`app`",
-          "campo": "`environment` `APP_ROLE`",
-          "esperado": "`api`"
+          "service": "`app`",
+          "field": "`environment` `APP_ROLE`",
+          "expected": "`api`"
         },
         {
           "ex": "e",
-          "serviço": "`worker`",
-          "campo": "`build.dockerfile`",
-          "esperado": "`server/Dockerfile` (contexto `.`)"
+          "service": "`worker`",
+          "field": "`build.dockerfile`",
+          "expected": "`server/Dockerfile` (context `.`)"
         },
         {
           "ex": "f",
-          "serviço": "`worker`",
-          "campo": "`environment` `APP_ROLE`",
-          "esperado": "`worker`"
+          "service": "`worker`",
+          "field": "`environment` `APP_ROLE`",
+          "expected": "`worker`"
         },
         {
           "ex": "g",
-          "serviço": "`worker`",
-          "campo": "`ports`",
-          "esperado": "ausente"
+          "service": "`worker`",
+          "field": "`ports`",
+          "expected": "absent"
         },
         {
           "ex": "h",
-          "serviço": "`worker`",
-          "campo": "`environment` (demais chaves)",
-          "esperado": "iguais às do `app`"
+          "service": "`worker`",
+          "field": "`environment` (other keys)",
+          "expected": "same as the `app`'s"
         },
         {
           "ex": "i",
-          "serviço": "`worker`",
-          "campo": "`depends_on`",
-          "esperado": "igual ao do `app`"
+          "service": "`worker`",
+          "field": "`depends_on`",
+          "expected": "same as the `app`'s"
         },
         {
           "ex": "j",
-          "serviço": "`worker`",
-          "campo": "`healthcheck.start_period`",
-          "esperado": "`90s`"
+          "service": "`worker`",
+          "field": "`healthcheck.start_period`",
+          "expected": "`90s`"
         },
         {
           "ex": "k",
-          "serviço": "`socket`",
-          "campo": "`build.dockerfile`",
-          "esperado": "`socket/Dockerfile` (contexto `.`)"
+          "service": "`socket`",
+          "field": "`build.dockerfile`",
+          "expected": "`socket/Dockerfile` (context `.`)"
         },
         {
           "ex": "l",
-          "serviço": "`frontend`",
-          "campo": "`build.dockerfile`",
-          "esperado": "`frontend/Dockerfile` (contexto `.`)"
+          "service": "`frontend`",
+          "field": "`build.dockerfile`",
+          "expected": "`frontend/Dockerfile` (context `.`)"
         },
         {
           "ex": "m",
-          "serviço": "`frontend`",
-          "campo": "`build.additional_contexts`",
-          "esperado": "ausente"
+          "service": "`frontend`",
+          "field": "`build.additional_contexts`",
+          "expected": "absent"
         },
         {
           "ex": "n",
-          "serviço": "`frontend`",
-          "campo": "`depends_on`",
-          "esperado": "`app` healthy e `socket` healthy"
+          "service": "`frontend`",
+          "field": "`depends_on`",
+          "expected": "`app` healthy and `socket` healthy"
         },
         {
           "ex": "o",
-          "serviço": "`gateway-go`",
-          "campo": "`build`",
-          "esperado": "`./gateway-go` (inalterado)"
+          "service": "`gateway-go`",
+          "field": "`build`",
+          "expected": "`./gateway-go` (unchanged)"
         },
         {
           "ex": "p",
-          "serviço": "`app`",
-          "campo": "`healthcheck.test`",
-          "esperado": "`fetch('http://localhost:3000/')` (nunca `/health`)"
+          "service": "`app`",
+          "field": "`healthcheck.test`",
+          "expected": "`fetch('http://localhost:3000/')` (never `/health`)"
         },
         {
           "ex": "q",
-          "serviço": "`worker`",
-          "campo": "`healthcheck.test`",
-          "esperado": "`fetch('http://localhost:3000/')` (nunca `/health`)"
+          "service": "`worker`",
+          "field": "`healthcheck.test`",
+          "expected": "`fetch('http://localhost:3000/')` (never `/health`)"
         }
       ]
     },
     "AC-14": {
       "columns": [
-        "serviço",
-        "campo",
-        "esperado"
+        "service",
+        "field",
+        "expected"
       ],
       "rows": [
         {
           "ex": "a",
-          "serviço": "`migrate`",
-          "campo": "`build`",
-          "esperado": "contexto `.`, `server/Dockerfile.dev`"
+          "service": "`migrate`",
+          "field": "`build`",
+          "expected": "context `.`, `server/Dockerfile.dev`"
         },
         {
           "ex": "b",
-          "serviço": "`app`",
-          "campo": "`environment` `APP_ROLE`",
-          "esperado": "`api`"
+          "service": "`app`",
+          "field": "`environment` `APP_ROLE`",
+          "expected": "`api`"
         },
         {
           "ex": "c",
-          "serviço": "`app`",
-          "campo": "`volumes`",
-          "esperado": "contém `/app/dist` (anônimo)"
+          "service": "`app`",
+          "field": "`volumes`",
+          "expected": "contains `/app/dist` (anonymous)"
         },
         {
           "ex": "d",
-          "serviço": "`worker`",
-          "campo": "`build`",
-          "esperado": "contexto `.`, `server/Dockerfile.dev`"
+          "service": "`worker`",
+          "field": "`build`",
+          "expected": "context `.`, `server/Dockerfile.dev`"
         },
         {
           "ex": "e",
-          "serviço": "`worker`",
-          "campo": "`environment` `APP_ROLE`",
-          "esperado": "`worker`"
+          "service": "`worker`",
+          "field": "`environment` `APP_ROLE`",
+          "expected": "`worker`"
         },
         {
           "ex": "f",
-          "serviço": "`worker`",
-          "campo": "`command`",
-          "esperado": "`npm run start:dev`"
+          "service": "`worker`",
+          "field": "`command`",
+          "expected": "`npm run start:dev`"
         },
         {
           "ex": "g",
-          "serviço": "`worker`",
-          "campo": "`ports`",
-          "esperado": "ausente"
+          "service": "`worker`",
+          "field": "`ports`",
+          "expected": "absent"
         },
         {
           "ex": "h",
-          "serviço": "`worker`",
-          "campo": "`volumes`",
-          "esperado": "`./server:/app`, `/app/node_modules`, `/app/dist`, `./shared:/shared:ro`"
+          "service": "`worker`",
+          "field": "`volumes`",
+          "expected": "`./server:/app`, `/app/node_modules`, `/app/dist`, `./shared:/shared:ro`"
         },
         {
           "ex": "i",
-          "serviço": "`worker`",
-          "campo": "`environment` `PERMS_CATALOG_PATH`",
-          "esperado": "`/shared/perms.json`"
+          "service": "`worker`",
+          "field": "`environment` `PERMS_CATALOG_PATH`",
+          "expected": "`/shared/perms.json`"
         },
         {
           "ex": "j",
-          "serviço": "`socket`",
-          "campo": "`build`",
-          "esperado": "contexto `.`, `socket/Dockerfile.dev`"
+          "service": "`socket`",
+          "field": "`build`",
+          "expected": "context `.`, `socket/Dockerfile.dev`"
         },
         {
           "ex": "k",
-          "serviço": "`frontend`",
-          "campo": "`build`",
-          "esperado": "contexto `.`, `frontend/Dockerfile.dev`"
+          "service": "`frontend`",
+          "field": "`build`",
+          "expected": "context `.`, `frontend/Dockerfile.dev`"
         },
         {
           "ex": "l",
-          "serviço": "`frontend`",
-          "campo": "`environment` `API_PROXY_TARGET`",
-          "esperado": "`http://app:3000`"
+          "service": "`frontend`",
+          "field": "`environment` `API_PROXY_TARGET`",
+          "expected": "`http://app:3000`"
         },
         {
           "ex": "m",
-          "serviço": "`landing`",
-          "campo": "`build.context`",
-          "esperado": "`./landing` (inalterado)"
+          "service": "`landing`",
+          "field": "`build.context`",
+          "expected": "`./landing` (unchanged)"
         }
       ]
     },
     "AC-15": {
       "columns": [
-        "arquivo",
-        "campo",
-        "esperado"
+        "file",
+        "field",
+        "expected"
       ],
       "rows": [
         {
           "ex": "a",
-          "arquivo": "`docker-compose.e2e.yaml`",
-          "campo": "`worker.environment`",
-          "esperado": "mesmas chaves e valores do `app` (`MAGALU_*`, `MEDIA_TOKEN_SECRET`, `DEEPSEEK_API_KEY`, `DEEPSEEK_BASE_URL`)"
+          "file": "`docker-compose.e2e.yaml`",
+          "field": "`worker.environment`",
+          "expected": "same keys and values as the `app` (`STORAGE_*`, `FILE_TOKEN_SECRET`, `LLM_API_KEY`, `LLM_BASE_URL`)"
         },
         {
           "ex": "b",
-          "arquivo": "`docker-compose.e2e.yaml`",
-          "campo": "`worker.depends_on`",
-          "esperado": "`minio-bucket: service_completed_successfully`"
+          "file": "`docker-compose.e2e.yaml`",
+          "field": "`worker.depends_on`",
+          "expected": "`minio-bucket: service_completed_successfully`"
         },
         {
           "ex": "c",
-          "arquivo": "`docker-compose.e2e-images.yaml`",
-          "campo": "`worker.image`",
-          "esperado": "`${E2E_IMAGE_REGISTRY}/gated-server:${E2E_IMAGE_TAG}`"
+          "file": "`docker-compose.e2e-images.yaml`",
+          "field": "`worker.image`",
+          "expected": "`${E2E_IMAGE_REGISTRY}/gated-server:${E2E_IMAGE_TAG}`"
         },
         {
           "ex": "d",
-          "arquivo": "`run.mjs --dry-run --image-tag sha-teste`",
-          "campo": "linha do worker",
-          "esperado": "`image worker=registro.teste/gated-server:sha-teste`"
+          "file": "`run.mjs --dry-run --image-tag sha-test`",
+          "field": "worker line",
+          "expected": "`image worker=registry.test/gated-server:sha-test`"
         },
         {
           "ex": "e",
-          "arquivo": "`run.mjs --dry-run`",
-          "campo": "`waits` do plano",
-          "esperado": "`[\"app\", \"worker:healthy\", \"app:/health:worker=ok\", \"frontend\"]`"
+          "file": "`run.mjs --dry-run`",
+          "field": "`waits` of the plan",
+          "expected": "`[\"app\", \"worker:healthy\", \"app:/health:worker=ok\", \"frontend\"]`"
         },
         {
           "ex": "f",
-          "arquivo": "`run.mjs --dry-run --image-tag sha-teste`",
-          "campo": "serviços com linha `image`",
-          "esperado": "contém `worker`"
+          "file": "`run.mjs --dry-run --image-tag sha-test`",
+          "field": "services with an `image` line",
+          "expected": "contains `worker`"
         }
       ]
     },
     "AC-16": {
       "columns": [
         "stack",
-        "compose do alvo",
-        "contêineres `worker` existentes",
-        "esperado: chamadas `docker` em ordem"
+        "target compose",
+        "existing `worker` containers",
+        "expected: `docker` calls in order"
       ],
       "rows": [
         {
           "ex": "a",
           "stack": "`prod`",
-          "compose do alvo": "sem `worker`",
-          "contêineres `worker` existentes": "`wk-prod-1`",
-          "esperado: chamadas `docker` em ordem": "`config --services` → `ps -aq` com `project=acme_prod` e `service=worker` → `rm -f wk-prod-1` → `pull` → `up -d`"
+          "target compose": "without `worker`",
+          "existing `worker` containers": "`wk-prod-1`",
+          "expected: `docker` calls in order": "`config --services` → `ps -aq` with `project=acme_prod` and `service=worker` → `rm -f wk-prod-1` → `pull` → `up -d`"
         },
         {
           "ex": "b",
           "stack": "`development`",
-          "compose do alvo": "sem `worker`",
-          "contêineres `worker` existentes": "`wk-dev-1`",
-          "esperado: chamadas `docker` em ordem": "`config --services` → `ps -aq` com `project=acme_development` e `service=worker` → `rm -f wk-dev-1` → `pull` → `up -d`"
+          "target compose": "without `worker`",
+          "existing `worker` containers": "`wk-dev-1`",
+          "expected: `docker` calls in order": "`config --services` → `ps -aq` with `project=acme_development` and `service=worker` → `rm -f wk-dev-1` → `pull` → `up -d`"
         },
         {
           "ex": "c",
           "stack": "`prod`",
-          "compose do alvo": "sem `worker`",
-          "contêineres `worker` existentes": "nenhum",
-          "esperado: chamadas `docker` em ordem": "`config --services` → `ps -aq` com `project=acme_prod` e `service=worker` → `pull` → `up -d`"
+          "target compose": "without `worker`",
+          "existing `worker` containers": "none",
+          "expected: `docker` calls in order": "`config --services` → `ps -aq` with `project=acme_prod` and `service=worker` → `pull` → `up -d`"
         },
         {
           "ex": "d",
           "stack": "`prod`",
-          "compose do alvo": "com `worker`",
-          "contêineres `worker` existentes": "`wk-prod-1`",
-          "esperado: chamadas `docker` em ordem": "`config --services` → `pull` → `up -d`"
+          "target compose": "with `worker`",
+          "existing `worker` containers": "`wk-prod-1`",
+          "expected: `docker` calls in order": "`config --services` → `pull` → `up -d`"
         },
         {
           "ex": "e",
           "stack": "`development.yml` deploy",
-          "compose do alvo": "com `worker`",
-          "contêineres `worker` existentes": "nenhum",
-          "esperado: chamadas `docker` em ordem": "`pull` → `up -d` sem lista de serviços (inalterado)"
+          "target compose": "with `worker`",
+          "existing `worker` containers": "none",
+          "expected: `docker` calls in order": "`pull` → `up -d` without a service list (unchanged)"
         },
         {
           "ex": "f",
           "stack": "`main.yml` deploy",
-          "compose do alvo": "com `worker`",
-          "contêineres `worker` existentes": "nenhum",
-          "esperado: chamadas `docker` em ordem": "`pull` → `up -d` sem lista de serviços (inalterado)"
+          "target compose": "with `worker`",
+          "existing `worker` containers": "none",
+          "expected: `docker` calls in order": "`pull` → `up -d` without a service list (unchanged)"
         }
       ]
     },
     "AC-17": {
       "columns": [
-        "arquivo",
-        "variável",
-        "esperado"
+        "file",
+        "variable",
+        "expected"
       ],
       "rows": [
         {
           "ex": "a",
-          "arquivo": "`.env.example`",
-          "variável": "`APP_ROLE`",
-          "esperado": "comentário com `api`, `worker`, `all` e \"vazio = `all`\"; nenhuma linha ativa `APP_ROLE=`"
+          "file": "`.env.example`",
+          "variable": "`APP_ROLE`",
+          "expected": "comment with `api`, `worker`, `all` and \"empty = `all`\"; no active `APP_ROLE=` line"
         },
         {
           "ex": "b",
-          "arquivo": "`.env.prod.example`",
-          "variável": "`APP_ROLE`",
-          "esperado": "comentário; nenhuma linha ativa `APP_ROLE=`"
+          "file": "`.env.prod.example`",
+          "variable": "`APP_ROLE`",
+          "expected": "comment; no active `APP_ROLE=` line"
         },
         {
           "ex": "c",
-          "arquivo": "`.env.development.example`",
-          "variável": "`APP_ROLE`",
-          "esperado": "comentário; nenhuma linha ativa `APP_ROLE=`"
+          "file": "`.env.development.example`",
+          "variable": "`APP_ROLE`",
+          "expected": "comment; no active `APP_ROLE=` line"
         },
         {
           "ex": "d",
-          "arquivo": "`.env.prod.example`",
-          "variável": "`WORKER_MEM_LIMIT`",
-          "esperado": "`# WORKER_MEM_LIMIT=1g`"
+          "file": "`.env.prod.example`",
+          "variable": "`WORKER_MEM_LIMIT`",
+          "expected": "`# WORKER_MEM_LIMIT=1g`"
         },
         {
           "ex": "e",
-          "arquivo": "`.env.prod.example`",
-          "variável": "`WORKER_DB_POOL_MAX`",
-          "esperado": "`# WORKER_DB_POOL_MAX=10`"
+          "file": "`.env.prod.example`",
+          "variable": "`WORKER_DB_POOL_MAX`",
+          "expected": "`# WORKER_DB_POOL_MAX=10`"
         },
         {
           "ex": "f",
-          "arquivo": "`.env.development.example`",
-          "variável": "`WORKER_MEM_LIMIT`",
-          "esperado": "`WORKER_MEM_LIMIT=512m`"
+          "file": "`.env.development.example`",
+          "variable": "`WORKER_MEM_LIMIT`",
+          "expected": "`WORKER_MEM_LIMIT=512m`"
         },
         {
           "ex": "j",
-          "arquivo": "`.env.development.example`",
-          "variável": "`APP_MEM_LIMIT`",
-          "esperado": "`APP_MEM_LIMIT=512m`"
+          "file": "`.env.development.example`",
+          "variable": "`APP_MEM_LIMIT`",
+          "expected": "`APP_MEM_LIMIT=512m`"
         },
         {
           "ex": "k",
-          "arquivo": "`.env.prod.example`",
-          "variável": "`APP_MEM_LIMIT`",
-          "esperado": "`# APP_MEM_LIMIT=1g` (inalterado)"
+          "file": "`.env.prod.example`",
+          "variable": "`APP_MEM_LIMIT`",
+          "expected": "`# APP_MEM_LIMIT=1g` (unchanged)"
         },
         {
           "ex": "g",
-          "arquivo": "`.env.development.example`",
-          "variável": "`WORKER_DB_POOL_MAX`",
-          "esperado": "`# WORKER_DB_POOL_MAX=10`"
+          "file": "`.env.development.example`",
+          "variable": "`WORKER_DB_POOL_MAX`",
+          "expected": "`# WORKER_DB_POOL_MAX=10`"
         },
         {
           "ex": "h",
-          "arquivo": "`.env.prod.example`",
-          "variável": "comentário do orçamento",
-          "esperado": "`api DB_POOL_MAX + WORKER_DB_POOL_MAX + gateway-go + migrate + slack <= PG_MAX_CONNECTIONS (README §4.2)`"
+          "file": "`.env.prod.example`",
+          "variable": "budget comment",
+          "expected": "`api DB_POOL_MAX + WORKER_DB_POOL_MAX + gateway-go + migrate + slack <= PG_MAX_CONNECTIONS (README §4.2)`"
         },
         {
           "ex": "i",
-          "arquivo": "`.env.development.example`",
-          "variável": "comentário do orçamento",
-          "esperado": "`api DB_POOL_MAX + WORKER_DB_POOL_MAX + gateway-go + migrate + slack <= PG_MAX_CONNECTIONS (README §4.2)`"
+          "file": "`.env.development.example`",
+          "variable": "budget comment",
+          "expected": "`api DB_POOL_MAX + WORKER_DB_POOL_MAX + gateway-go + migrate + slack <= PG_MAX_CONNECTIONS (README §4.2)`"
         }
       ]
     },
     "AC-18": {
       "columns": [
-        "seção",
-        "esperado"
+        "section",
+        "expected"
       ],
       "rows": [
         {
           "ex": "a",
-          "seção": "§4.1 tabela",
-          "esperado": "linha `` `WORKER_MEM_LIMIT` `` com `` `1g` `` (prod) e `` `512m` `` (development)"
+          "section": "§4.1 table",
+          "expected": "row `` `WORKER_MEM_LIMIT` `` with `` `1g` `` (prod) and `` `512m` `` (development)"
         },
         {
           "ex": "b",
-          "seção": "§4.1 tabela",
-          "esperado": "linha `` `APP_MEM_LIMIT` `` com `` `1g` `` (prod) e `` `512m` `` (development)"
+          "section": "§4.1 table",
+          "expected": "row `` `APP_MEM_LIMIT` `` with `` `1g` `` (prod) and `` `512m` `` (development)"
         },
         {
           "ex": "c",
-          "seção": "§4.1 somas",
-          "esperado": "`10304 MB` (prod), `6288 MB` (development) e `16592 MB` no total, contra `16384 MB` da VPS"
+          "section": "§4.1 sums",
+          "expected": "`10304 MB` (prod), `6288 MB` (development) and `16592 MB` in total, against the VPS's `16384 MB`"
         },
         {
           "ex": "d",
-          "seção": "§4.1 excesso",
-          "esperado": "diz que os tetos passam da máquina, que teto não é reserva e que o excesso foi aceito"
+          "section": "§4.1 excess",
+          "expected": "says the caps exceed the machine, that a cap is not a reservation and that the excess was accepted"
         },
         {
           "ex": "e",
-          "seção": "§4.2 fórmula",
-          "esperado": "`DB_POOL_MAX (api) + WORKER_DB_POOL_MAX (worker) + gateway-go pool + migrate (1, só no deploy) + ~10 de folga ≤ max_connections`"
+          "section": "§4.2 formula",
+          "expected": "`DB_POOL_MAX (api) + WORKER_DB_POOL_MAX (worker) + gateway-go pool + migrate (1, deploy only) + ~10 of slack ≤ max_connections`"
         },
         {
           "ex": "f",
-          "seção": "§4 papéis",
-          "esperado": "cita `APP_ROLE` com `api`, `worker`, `all`, e que `api` sem nenhum `worker` não ingere mensagem nem roda cron"
+          "section": "§4 roles",
+          "expected": "names `APP_ROLE` with `api`, `worker`, `all`, and that `api` without any `worker` ingests no job and runs no cron"
         },
         {
           "ex": "g",
-          "seção": "§4 papéis",
-          "esperado": "o `worker` roda em réplica única"
+          "section": "§4 roles",
+          "expected": "the `worker` runs as a single replica"
         },
         {
           "ex": "h",
-          "seção": "§4 papéis",
-          "esperado": "1º deploy da divisão: por alguns segundos o `app` antigo (`all`) e o `worker` novo consomem juntos — aceito, `up -d` simples"
+          "section": "§4 roles",
+          "expected": "1st deploy of the split: for a few seconds the old `app` (`all`) and the new `worker` consume together — accepted, plain `up -d`"
         },
         {
           "ex": "i",
-          "seção": "§4 papéis",
-          "esperado": "`GET /health` do `app` dá `503` enquanto não houver batimento do worker; os healthchecks usam `GET /`"
+          "section": "§4 roles",
+          "expected": "`GET /health` of the `app` gives `503` while there is no worker heartbeat; the healthchecks use `GET /`"
         },
         {
           "ex": "j",
-          "seção": "§7 rollback",
-          "esperado": "o passo do worker órfão do AC-16, escopado ao projeto do stack"
+          "section": "§7 rollback",
+          "expected": "the orphan worker step of AC-16, scoped to the stack's project"
         }
       ]
     },
     "AC-19": {
       "columns": [
         "item",
-        "esperado"
+        "expected"
       ],
       "rows": [
         {
           "ex": "a",
-          "item": "último passo de `scripts.build`",
-          "esperado": "grava `dist/.build-stamp`"
+          "item": "last step of `scripts.build`",
+          "expected": "writes `dist/.build-stamp`"
         },
         {
           "ex": "b",
           "item": "`devDependencies[\"fast-check\"]`",
-          "esperado": "`4.10.2`"
+          "expected": "`4.10.2`"
         },
         {
           "ex": "c",
           "item": "`packages/contracts/scripts/ensure-built.cjs`",
-          "esperado": "presente, exporta `planoDeBuild` por `module.exports`"
+          "expected": "present, exports `buildPlan` through `module.exports`"
         },
         {
           "ex": "d",
-          "item": "`.gitignore` da raiz",
-          "esperado": "contém `.ensure-built.lock`"
+          "item": "root `.gitignore`",
+          "expected": "contains `.ensure-built.lock`"
         },
         {
           "ex": "e",
-          "item": "chaves exportadas pelo pacote",
-          "esperado": "contém `createPermCodec`, `decodeInboxClaims`, `LIVE_EVENT_NAMES`, `cabecalhoCsv`"
+          "item": "keys exported by the package",
+          "expected": "contains `createPermCodec`, `decodeBoardClaims`, `LIVE_EVENT_NAMES`, `csvHeader`"
         },
         {
           "ex": "f",
-          "item": "chaves exportadas pelo pacote",
-          "esperado": "não contém `PERMS_PLACEHOLDER`, `LIVE_EVENTS_PLACEHOLDER` nem `RELATORIOS_PLACEHOLDER`"
+          "item": "keys exported by the package",
+          "expected": "does not contain `PERMS_PLACEHOLDER`, `LIVE_EVENTS_PLACEHOLDER` nor `REPORTS_PLACEHOLDER`"
         },
         {
           "ex": "g",
           "item": "`dependencies`",
-          "esperado": "ausente (inalterado)"
+          "expected": "absent (unchanged)"
         }
       ]
     },
     "AC-20": {
       "columns": [
         "app",
-        "como carrega",
-        "esperado"
+        "how it loads",
+        "expected"
       ],
       "rows": [
         {
           "ex": "a",
           "app": "`server`",
-          "como carrega": "`package.json` `dependencies`",
-          "esperado": "`file:../packages/contracts`"
+          "how it loads": "`package.json` `dependencies`",
+          "expected": "`file:../packages/contracts`"
         },
         {
           "ex": "b",
           "app": "`socket`",
-          "como carrega": "`package.json` `dependencies`",
-          "esperado": "`file:../packages/contracts`"
+          "how it loads": "`package.json` `dependencies`",
+          "expected": "`file:../packages/contracts`"
         },
         {
           "ex": "c",
           "app": "`frontend`",
-          "como carrega": "`package.json` `dependencies`",
-          "esperado": "`file:../packages/contracts`"
+          "how it loads": "`package.json` `dependencies`",
+          "expected": "`file:../packages/contracts`"
         },
         {
           "ex": "d",
           "app": "`server`",
-          "como carrega": "`require` (Jest CJS, `@swc/jest`)",
-          "esperado": "`createPermCodec` é função"
+          "how it loads": "`require` (Jest CJS, `@swc/jest`)",
+          "expected": "`createPermCodec` is a function"
         },
         {
           "ex": "e",
           "app": "`socket`",
-          "como carrega": "`import` (Jest ESM)",
-          "esperado": "`createPermCodec` é função"
+          "how it loads": "`import` (Jest ESM)",
+          "expected": "`createPermCodec` is a function"
         },
         {
           "ex": "f",
           "app": "`frontend`",
-          "como carrega": "`import` (Vitest)",
-          "esperado": "`createPermCodec` é função"
+          "how it loads": "`import` (Vitest)",
+          "expected": "`createPermCodec` is a function"
         },
         {
           "ex": "g",
           "app": "`landing`",
-          "como carrega": "`package.json`",
-          "esperado": "sem `@acme/contracts`"
+          "how it loads": "`package.json`",
+          "expected": "without `@acme/contracts`"
         },
         {
           "ex": "h",
-          "app": "raiz",
-          "como carrega": "`package.json` / `package-lock.json`",
-          "esperado": "ausentes"
+          "app": "root",
+          "how it loads": "`package.json` / `package-lock.json`",
+          "expected": "absent"
         }
       ]
     },
     "AC-21": {
       "columns": [
         "app",
-        "esperado: scripts fora da allowlist sem o pré-script",
-        "esperado: allowlist"
+        "expected: scripts outside the allowlist without the pre-script",
+        "expected: allowlist"
       ],
       "rows": [
         {
           "ex": "a",
           "app": "`server`",
-          "esperado: scripts fora da allowlist sem o pré-script": "`[]`",
-          "esperado: allowlist": "`[\"prisma:generate\",\"db:deploy\",\"backfill:unidades\",\"backfill:fotos-canal\",\"sweep:agent-sessions\",\"reembed:memoria\",\"limpar:anexos-orfaos\",\"format\",\"start:prod\"]`"
+          "expected: scripts outside the allowlist without the pre-script": "`[]`",
+          "expected: allowlist": "`[\"prisma:generate\",\"db:deploy\",\"backfill:units\",\"backfill:source-avatars\",\"sweep:agent-sessions\",\"reindex:search\",\"clean:orphan-attachments\",\"format\",\"start:prod\"]`"
         },
         {
           "ex": "b",
           "app": "`socket`",
-          "esperado: scripts fora da allowlist sem o pré-script": "`[]`",
-          "esperado: allowlist": "`[]`"
+          "expected: scripts outside the allowlist without the pre-script": "`[]`",
+          "expected: allowlist": "`[]`"
         },
         {
           "ex": "c",
           "app": "`frontend`",
-          "esperado: scripts fora da allowlist sem o pré-script": "`[]`",
-          "esperado: allowlist": "`[\"preview\"]`"
+          "expected: scripts outside the allowlist without the pre-script": "`[]`",
+          "expected: allowlist": "`[\"preview\"]`"
         },
         {
           "ex": "d",
           "app": "`server` (`prebuild`)",
-          "esperado: scripts fora da allowlist sem o pré-script": "`prisma generate` antes de `ensure-built.cjs`",
-          "esperado: allowlist": "`[\"prisma:generate\",\"db:deploy\",\"backfill:unidades\",\"backfill:fotos-canal\",\"sweep:agent-sessions\",\"reembed:memoria\",\"limpar:anexos-orfaos\",\"format\",\"start:prod\"]`"
+          "expected: scripts outside the allowlist without the pre-script": "`prisma generate` before `ensure-built.cjs`",
+          "expected: allowlist": "`[\"prisma:generate\",\"db:deploy\",\"backfill:units\",\"backfill:source-avatars\",\"sweep:agent-sessions\",\"reindex:search\",\"clean:orphan-attachments\",\"format\",\"start:prod\"]`"
         }
       ]
     },
     "AC-22": {
       "columns": [
-        "temNodeModules",
-        "temDist",
-        "fonteMaisNova",
-        "esperado"
+        "hasNodeModules",
+        "hasDist",
+        "sourceIsNewer",
+        "expected"
       ],
       "rows": [
         {
           "ex": "a",
-          "temNodeModules": "`false`",
-          "temDist": "`false`",
-          "fonteMaisNova": "`false`",
-          "esperado": "`[\"npm ci --ignore-scripts\", \"npm run build\"]`"
+          "hasNodeModules": "`false`",
+          "hasDist": "`false`",
+          "sourceIsNewer": "`false`",
+          "expected": "`[\"npm ci --ignore-scripts\", \"npm run build\"]`"
         },
         {
           "ex": "b",
-          "temNodeModules": "`false`",
-          "temDist": "`false`",
-          "fonteMaisNova": "`true`",
-          "esperado": "`[\"npm ci --ignore-scripts\", \"npm run build\"]`"
+          "hasNodeModules": "`false`",
+          "hasDist": "`false`",
+          "sourceIsNewer": "`true`",
+          "expected": "`[\"npm ci --ignore-scripts\", \"npm run build\"]`"
         },
         {
           "ex": "c",
-          "temNodeModules": "`false`",
-          "temDist": "`true`",
-          "fonteMaisNova": "`false`",
-          "esperado": "`[]`"
+          "hasNodeModules": "`false`",
+          "hasDist": "`true`",
+          "sourceIsNewer": "`false`",
+          "expected": "`[]`"
         },
         {
           "ex": "d",
-          "temNodeModules": "`false`",
-          "temDist": "`true`",
-          "fonteMaisNova": "`true`",
-          "esperado": "`[\"npm ci --ignore-scripts\", \"npm run build\"]`"
+          "hasNodeModules": "`false`",
+          "hasDist": "`true`",
+          "sourceIsNewer": "`true`",
+          "expected": "`[\"npm ci --ignore-scripts\", \"npm run build\"]`"
         },
         {
           "ex": "e",
-          "temNodeModules": "`true`",
-          "temDist": "`false`",
-          "fonteMaisNova": "`false`",
-          "esperado": "`[\"npm run build\"]`"
+          "hasNodeModules": "`true`",
+          "hasDist": "`false`",
+          "sourceIsNewer": "`false`",
+          "expected": "`[\"npm run build\"]`"
         },
         {
           "ex": "f",
-          "temNodeModules": "`true`",
-          "temDist": "`false`",
-          "fonteMaisNova": "`true`",
-          "esperado": "`[\"npm run build\"]`"
+          "hasNodeModules": "`true`",
+          "hasDist": "`false`",
+          "sourceIsNewer": "`true`",
+          "expected": "`[\"npm run build\"]`"
         },
         {
           "ex": "g",
-          "temNodeModules": "`true`",
-          "temDist": "`true`",
-          "fonteMaisNova": "`false`",
-          "esperado": "`[]`"
+          "hasNodeModules": "`true`",
+          "hasDist": "`true`",
+          "sourceIsNewer": "`false`",
+          "expected": "`[]`"
         },
         {
           "ex": "h",
-          "temNodeModules": "`true`",
-          "temDist": "`true`",
-          "fonteMaisNova": "`true`",
-          "esperado": "`[\"npm run build\"]`"
+          "hasNodeModules": "`true`",
+          "hasDist": "`true`",
+          "sourceIsNewer": "`true`",
+          "expected": "`[\"npm run build\"]`"
         }
       ]
     },
     "AC-41": {
       "columns": [
-        "cenário",
-        "esperado: código de saída",
-        "esperado: builds executados",
-        "esperado: trava ao fim",
-        "esperado: stderr"
+        "scenario",
+        "expected: exit code",
+        "expected: builds run",
+        "expected: lock at the end",
+        "expected: stderr"
       ],
       "rows": [
         {
           "ex": "a",
-          "cenário": "`packages/contracts` ausente",
-          "esperado: código de saída": "`1`",
-          "esperado: builds executados": "`0`",
-          "esperado: trava ao fim": "ausente",
-          "esperado: stderr": "contém `Cannot find module`"
+          "scenario": "`packages/contracts` absent",
+          "expected: exit code": "`1`",
+          "expected: builds run": "`0`",
+          "expected: lock at the end": "absent",
+          "expected: stderr": "contains `Cannot find module`"
         },
         {
           "ex": "b",
-          "cenário": "`dist` ausente, 2 invocações em paralelo",
-          "esperado: código de saída": "`0` nas duas",
-          "esperado: builds executados": "`1`",
-          "esperado: trava ao fim": "ausente",
-          "esperado: stderr": "vazio"
+          "scenario": "`dist` absent, 2 invocations in parallel",
+          "expected: exit code": "`0` in both",
+          "expected: builds run": "`1`",
+          "expected: lock at the end": "absent",
+          "expected: stderr": "empty"
         },
         {
           "ex": "c",
-          "cenário": "trava órfã (pid `999999`), `dist` ausente",
-          "esperado: código de saída": "`0`",
-          "esperado: builds executados": "`1`",
-          "esperado: trava ao fim": "ausente",
-          "esperado: stderr": "vazio"
+          "scenario": "orphan lock (pid `999999`), `dist` absent",
+          "expected: exit code": "`0`",
+          "expected: builds run": "`1`",
+          "expected: lock at the end": "absent",
+          "expected: stderr": "empty"
         },
         {
           "ex": "d",
-          "cenário": "`build` do pacote falha",
-          "esperado: código de saída": "`≠ 0`",
-          "esperado: builds executados": "`1`",
-          "esperado: trava ao fim": "ausente",
-          "esperado: stderr": "contém a saída do build"
+          "scenario": "the package's `build` fails",
+          "expected: exit code": "`≠ 0`",
+          "expected: builds run": "`1`",
+          "expected: lock at the end": "absent",
+          "expected: stderr": "contains the build output"
         },
         {
           "ex": "e",
-          "cenário": "`dist` atual",
-          "esperado: código de saída": "`0`",
-          "esperado: builds executados": "`0`",
-          "esperado: trava ao fim": "ausente",
-          "esperado: stderr": "vazio"
+          "scenario": "`dist` current",
+          "expected: exit code": "`0`",
+          "expected: builds run": "`0`",
+          "expected: lock at the end": "absent",
+          "expected: stderr": "empty"
         }
       ]
     },
     "AC-23": {
       "columns": [
-        "nomes",
-        "esperado"
+        "names",
+        "expected"
       ],
       "rows": [
         {
           "ex": "a",
-          "nomes": "`[\"user.create\"]`",
-          "esperado": "`AQ`"
+          "names": "`[\"user.create\"]`",
+          "expected": "`AQ`"
         },
         {
           "ex": "b",
-          "nomes": "`[\"contact.view\",\"conversation.view\",\"message.edit\"]`",
-          "esperado": "`ACAIBA`"
+          "names": "`[\"project.view\",\"task.view\",\"comment.edit\"]`",
+          "expected": "`ACAIBA`"
         },
         {
           "ex": "c",
-          "nomes": "`[\"message.edit\",\"contact.view\",\"conversation.view\"]`",
-          "esperado": "`ACAIBA`"
+          "names": "`[\"comment.edit\",\"project.view\",\"task.view\"]`",
+          "expected": "`ACAIBA`"
         },
         {
           "ex": "d",
-          "nomes": "`[\"especialidade.manage\"]`",
-          "esperado": "`AAAAAAAAAAAAIA`"
+          "names": "`[\"label.manage\"]`",
+          "expected": "`AAAAAAAAAAAAIA`"
         },
         {
           "ex": "e",
-          "nomes": "`[\"assinatura.propria\"]`",
-          "esperado": "`AAAAAAAAAAAAAAAg`"
+          "names": "`[\"profile.own\"]`",
+          "expected": "`AAAAAAAAAAAAAAAg`"
         },
         {
           "ex": "f",
-          "nomes": "`[]`",
-          "esperado": "`` (vazio)"
+          "names": "`[]`",
+          "expected": "`` (empty)"
         },
         {
           "ex": "g",
-          "nomes": "`[\"nao.existe\"]`",
-          "esperado": "`` (vazio)"
+          "names": "`[\"does.not.exist\"]`",
+          "expected": "`` (empty)"
         },
         {
           "ex": "h",
-          "nomes": "`[\"etiqueta.manage.inbox\"]`",
-          "esperado": "`` (vazio)"
+          "names": "`[\"tag.manage.board\"]`",
+          "expected": "`` (empty)"
         },
         {
           "ex": "i",
-          "nomes": "`[\"user.create\",\"user.create\"]`",
-          "esperado": "`AQ`"
+          "names": "`[\"user.create\",\"user.create\"]`",
+          "expected": "`AQ`"
         },
         {
           "ex": "j",
-          "nomes": "`[\"user.create\",\"etiqueta.manage.inbox\"]`",
-          "esperado": "`AQ`"
+          "names": "`[\"user.create\",\"tag.manage.board\"]`",
+          "expected": "`AQ`"
         }
       ]
     },
     "AC-24": {
       "columns": [
         "claim",
-        "esperado"
+        "expected"
       ],
       "rows": [
         {
           "ex": "a",
           "claim": "`AQ`",
-          "esperado": "`[\"user.create\"]`"
+          "expected": "`[\"user.create\"]`"
         },
         {
           "ex": "b",
           "claim": "`ACAIBA`",
-          "esperado": "`[\"contact.view\",\"conversation.view\",\"message.edit\"]`"
+          "expected": "`[\"project.view\",\"task.view\",\"comment.edit\"]`"
         },
         {
           "ex": "c",
           "claim": "`AAAAAAAAAAAAIA`",
-          "esperado": "`[\"especialidade.manage\"]`"
+          "expected": "`[\"label.manage\"]`"
         },
         {
           "ex": "d",
           "claim": "`AAAAAAAAAAAAAAAg`",
-          "esperado": "`[\"assinatura.propria\"]`"
+          "expected": "`[\"profile.own\"]`"
         },
         {
           "ex": "e",
           "claim": "`AAAAAEA`",
-          "esperado": "`[]`"
+          "expected": "`[]`"
         },
         {
           "ex": "f",
           "claim": "`AQAAAEA`",
-          "esperado": "`[\"user.create\"]`"
+          "expected": "`[\"user.create\"]`"
         },
         {
           "ex": "g",
-          "claim": "`` (vazio)",
-          "esperado": "`[]`"
+          "claim": "`` (empty)",
+          "expected": "`[]`"
         },
         {
           "ex": "h",
           "claim": "`AQ==`",
-          "esperado": "`[]`"
+          "expected": "`[]`"
         },
         {
           "ex": "i",
-          "claim": "`!!! nao base64 !!!`",
-          "esperado": "`[]`"
+          "claim": "`!!! not base64 !!!`",
+          "expected": "`[]`"
         },
         {
           "ex": "j",
-          "claim": "`42` (número)",
-          "esperado": "`[]`"
+          "claim": "`42` (number)",
+          "expected": "`[]`"
         },
         {
           "ex": "k",
           "claim": "`null`",
-          "esperado": "`[]`"
+          "expected": "`[]`"
         },
         {
           "ex": "l",
           "claim": "`[\"team.edit\", 7]`",
-          "esperado": "`[\"team.edit\"]`"
+          "expected": "`[\"team.edit\"]`"
         },
         {
           "ex": "m",
-          "claim": "`[\"nao.existe\"]`",
-          "esperado": "`[\"nao.existe\"]`"
+          "claim": "`[\"does.not.exist\"]`",
+          "expected": "`[\"does.not.exist\"]`"
         },
         {
           "ex": "n",
           "claim": "`AQAAA`",
-          "esperado": "`[]`"
+          "expected": "`[]`"
         }
       ]
     },
     "AC-25": {
       "columns": [
-        "catálogo injetado",
-        "operação",
-        "entrada",
-        "esperado"
+        "injected catalog",
+        "operation",
+        "input",
+        "expected"
       ],
       "rows": [
         {
           "ex": "a",
-          "catálogo injetado": "`[{name:\"x.um\",bit:0,del:false},{name:\"x.dois\",bit:9,del:false}]`",
-          "operação": "encode",
-          "entrada": "`[\"x.um\",\"x.dois\"]`",
-          "esperado": "`AQI`"
+          "injected catalog": "`[{name:\"x.one\",bit:0,del:false},{name:\"x.two\",bit:9,del:false}]`",
+          "operation": "encode",
+          "input": "`[\"x.one\",\"x.two\"]`",
+          "expected": "`AQI`"
         },
         {
           "ex": "b",
-          "catálogo injetado": "`[{name:\"x.um\",bit:0,del:false},{name:\"x.dois\",bit:9,del:false}]`",
-          "operação": "decode",
-          "entrada": "`AQI`",
-          "esperado": "`[\"x.um\",\"x.dois\"]`"
+          "injected catalog": "`[{name:\"x.one\",bit:0,del:false},{name:\"x.two\",bit:9,del:false}]`",
+          "operation": "decode",
+          "input": "`AQI`",
+          "expected": "`[\"x.one\",\"x.two\"]`"
         },
         {
           "ex": "c",
-          "catálogo injetado": "`[{name:\"x.um\",bit:0,del:true}]`",
-          "operação": "decode",
-          "entrada": "`AQ`",
-          "esperado": "`[]`"
+          "injected catalog": "`[{name:\"x.one\",bit:0,del:true}]`",
+          "operation": "decode",
+          "input": "`AQ`",
+          "expected": "`[]`"
         },
         {
           "ex": "d",
-          "catálogo injetado": "`[]`",
-          "operação": "encode",
-          "entrada": "`[\"user.create\"]`",
-          "esperado": "`` (vazio)"
+          "injected catalog": "`[]`",
+          "operation": "encode",
+          "input": "`[\"user.create\"]`",
+          "expected": "`` (empty)"
         },
         {
           "ex": "e",
-          "catálogo injetado": "real, sem `Buffer`",
-          "operação": "encode",
-          "entrada": "`[\"contact.view\",\"conversation.view\",\"message.edit\"]`",
-          "esperado": "`ACAIBA`"
+          "injected catalog": "real, without `Buffer`",
+          "operation": "encode",
+          "input": "`[\"project.view\",\"task.view\",\"comment.edit\"]`",
+          "expected": "`ACAIBA`"
         },
         {
           "ex": "f",
-          "catálogo injetado": "real, sem `Buffer`",
-          "operação": "decode",
-          "entrada": "`AAAAAAAAAAAAIA`",
-          "esperado": "`[\"especialidade.manage\"]`"
+          "injected catalog": "real, without `Buffer`",
+          "operation": "decode",
+          "input": "`AAAAAAAAAAAAIA`",
+          "expected": "`[\"label.manage\"]`"
         }
       ]
     },
     "AC-26": {
       "columns": [
         "claims",
-        "esperado: inboxIds",
-        "esperado: viewInboxIds",
-        "esperado: inboxPerms"
+        "expected: boardIds",
+        "expected: viewBoardIds",
+        "expected: boardPerms"
       ],
       "rows": [
         {
           "ex": "a",
-          "claims": "`{ib:[A,B],inboxIds:[0,1],viewInboxIds:[1],inboxPerms:{\"0\":\"ACAIBA\"}}`",
-          "esperado: inboxIds": "`[A,B]`",
-          "esperado: viewInboxIds": "`[B]`",
-          "esperado: inboxPerms": "`{A:[\"contact.view\",\"conversation.view\",\"message.edit\"]}`"
+          "claims": "`{bd:[A,B],boardIds:[0,1],viewBoardIds:[1],boardPerms:{\"0\":\"ACAIBA\"}}`",
+          "expected: boardIds": "`[A,B]`",
+          "expected: viewBoardIds": "`[B]`",
+          "expected: boardPerms": "`{A:[\"project.view\",\"task.view\",\"comment.edit\"]}`"
         },
         {
           "ex": "b",
-          "claims": "`{inboxIds:[A],viewInboxIds:[A],inboxPerms:{A:[\"team.assign\"]}}`",
-          "esperado: inboxIds": "`[A]`",
-          "esperado: viewInboxIds": "`[A]`",
-          "esperado: inboxPerms": "`{A:[\"team.assign\"]}`"
+          "claims": "`{boardIds:[A],viewBoardIds:[A],boardPerms:{A:[\"team.assign\"]}}`",
+          "expected: boardIds": "`[A]`",
+          "expected: viewBoardIds": "`[A]`",
+          "expected: boardPerms": "`{A:[\"team.assign\"]}`"
         },
         {
           "ex": "c",
-          "claims": "`{ib:[A],inboxIds:[0],inboxPerms:{\"7\":\"AQ\"}}`",
-          "esperado: inboxIds": "`[A]`",
-          "esperado: viewInboxIds": "`[]`",
-          "esperado: inboxPerms": "`{}`"
+          "claims": "`{bd:[A],boardIds:[0],boardPerms:{\"7\":\"AQ\"}}`",
+          "expected: boardIds": "`[A]`",
+          "expected: viewBoardIds": "`[]`",
+          "expected: boardPerms": "`{}`"
         },
         {
           "ex": "d",
-          "claims": "`{ib:[A],inboxIds:[0,5]}`",
-          "esperado: inboxIds": "`[A]`",
-          "esperado: viewInboxIds": "`[]`",
-          "esperado: inboxPerms": "`{}`"
+          "claims": "`{bd:[A],boardIds:[0,5]}`",
+          "expected: boardIds": "`[A]`",
+          "expected: viewBoardIds": "`[]`",
+          "expected: boardPerms": "`{}`"
         },
         {
           "ex": "e",
-          "claims": "`{ib:[A],inboxIds:[B]}`",
-          "esperado: inboxIds": "`[B]`",
-          "esperado: viewInboxIds": "`[]`",
-          "esperado: inboxPerms": "`{}`"
+          "claims": "`{bd:[A],boardIds:[B]}`",
+          "expected: boardIds": "`[B]`",
+          "expected: viewBoardIds": "`[]`",
+          "expected: boardPerms": "`{}`"
         },
         {
           "ex": "f",
-          "claims": "`{ib:[A],inboxIds:[0],inboxPerms:\"nope\"}`",
-          "esperado: inboxIds": "`[A]`",
-          "esperado: viewInboxIds": "`[]`",
-          "esperado: inboxPerms": "`{}`"
+          "claims": "`{bd:[A],boardIds:[0],boardPerms:\"nope\"}`",
+          "expected: boardIds": "`[A]`",
+          "expected: viewBoardIds": "`[]`",
+          "expected: boardPerms": "`{}`"
         },
         {
           "ex": "g",
-          "claims": "JSON `{\"ib\":[\"i1\"],\"inboxIds\":[0],\"inboxPerms\":{\"__proto__\":\"AQ\"}}`",
-          "esperado: inboxIds": "`[\"i1\"]`",
-          "esperado: viewInboxIds": "`[]`",
-          "esperado: inboxPerms": "chave própria `__proto__` = `[\"user.create\"]`"
+          "claims": "JSON `{\"bd\":[\"b1\"],\"boardIds\":[0],\"boardPerms\":{\"__proto__\":\"AQ\"}}`",
+          "expected: boardIds": "`[\"b1\"]`",
+          "expected: viewBoardIds": "`[]`",
+          "expected: boardPerms": "own key `__proto__` = `[\"user.create\"]`"
         },
         {
           "ex": "h",
           "claims": "`{}`",
-          "esperado: inboxIds": "`[]`",
-          "esperado: viewInboxIds": "`[]`",
-          "esperado: inboxPerms": "`{}`"
+          "expected: boardIds": "`[]`",
+          "expected: viewBoardIds": "`[]`",
+          "expected: boardPerms": "`{}`"
         },
         {
           "ex": "i",
-          "claims": "`{ib:[],inboxIds:[A]}`",
-          "esperado: inboxIds": "`[A]`",
-          "esperado: viewInboxIds": "`[]`",
-          "esperado: inboxPerms": "`{}`"
+          "claims": "`{bd:[],boardIds:[A]}`",
+          "expected: boardIds": "`[A]`",
+          "expected: viewBoardIds": "`[]`",
+          "expected: boardPerms": "`{}`"
         },
         {
           "ex": "j",
-          "claims": "`{ib:[A],inboxPerms:{\"x\":\"AQ\"}}`",
-          "esperado: inboxIds": "`[]`",
-          "esperado: viewInboxIds": "`[]`",
-          "esperado: inboxPerms": "`{x:[\"user.create\"]}`"
+          "claims": "`{bd:[A],boardPerms:{\"x\":\"AQ\"}}`",
+          "expected: boardIds": "`[]`",
+          "expected: viewBoardIds": "`[]`",
+          "expected: boardPerms": "`{x:[\"user.create\"]}`"
         },
         {
           "ex": "k",
-          "claims": "`{ib:[A,3],inboxIds:[0,1]}`",
-          "esperado: inboxIds": "`[A]`",
-          "esperado: viewInboxIds": "`[]`",
-          "esperado: inboxPerms": "`{}`"
+          "claims": "`{bd:[A,3],boardIds:[0,1]}`",
+          "expected: boardIds": "`[A]`",
+          "expected: viewBoardIds": "`[]`",
+          "expected: boardPerms": "`{}`"
         },
         {
           "ex": "l",
-          "claims": "`{ib:[A,A],inboxIds:[0,1]}`",
-          "esperado: inboxIds": "`[A,A]`",
-          "esperado: viewInboxIds": "`[]`",
-          "esperado: inboxPerms": "`{}`"
+          "claims": "`{bd:[A,A],boardIds:[0,1]}`",
+          "expected: boardIds": "`[A,A]`",
+          "expected: viewBoardIds": "`[]`",
+          "expected: boardPerms": "`{}`"
         },
         {
           "ex": "m",
-          "claims": "`{ib:\"x\",inboxIds:[A]}`",
-          "esperado: inboxIds": "`[A]`",
-          "esperado: viewInboxIds": "`[]`",
-          "esperado: inboxPerms": "`{}`"
+          "claims": "`{bd:\"x\",boardIds:[A]}`",
+          "expected: boardIds": "`[A]`",
+          "expected: viewBoardIds": "`[]`",
+          "expected: boardPerms": "`{}`"
         },
         {
           "ex": "n",
-          "claims": "`{ib:[A],inboxIds:\"0\"}`",
-          "esperado: inboxIds": "`[]`",
-          "esperado: viewInboxIds": "`[]`",
-          "esperado: inboxPerms": "`{}`"
+          "claims": "`{bd:[A],boardIds:\"0\"}`",
+          "expected: boardIds": "`[]`",
+          "expected: viewBoardIds": "`[]`",
+          "expected: boardPerms": "`{}`"
         },
         {
           "ex": "o",
-          "claims": "`{ib:[A,B],inboxPerms:{\"-1\":\"AQ\"}}`",
-          "esperado: inboxIds": "`[]`",
-          "esperado: viewInboxIds": "`[]`",
-          "esperado: inboxPerms": "`{}`"
+          "claims": "`{bd:[A,B],boardPerms:{\"-1\":\"AQ\"}}`",
+          "expected: boardIds": "`[]`",
+          "expected: viewBoardIds": "`[]`",
+          "expected: boardPerms": "`{}`"
         },
         {
           "ex": "p",
-          "claims": "`{ib:[A,B],inboxPerms:{\"0.5\":\"AQ\"}}`",
-          "esperado: inboxIds": "`[]`",
-          "esperado: viewInboxIds": "`[]`",
-          "esperado: inboxPerms": "`{\"0.5\":[\"user.create\"]}`"
+          "claims": "`{bd:[A,B],boardPerms:{\"0.5\":\"AQ\"}}`",
+          "expected: boardIds": "`[]`",
+          "expected: viewBoardIds": "`[]`",
+          "expected: boardPerms": "`{\"0.5\":[\"user.create\"]}`"
         },
         {
           "ex": "q",
-          "claims": "`{ib:[A,B],inboxPerms:{\"01\":\"AQ\"}}`",
-          "esperado: inboxIds": "`[]`",
-          "esperado: viewInboxIds": "`[]`",
-          "esperado: inboxPerms": "`{B:[\"user.create\"]}`"
+          "claims": "`{bd:[A,B],boardPerms:{\"01\":\"AQ\"}}`",
+          "expected: boardIds": "`[]`",
+          "expected: viewBoardIds": "`[]`",
+          "expected: boardPerms": "`{B:[\"user.create\"]}`"
         },
         {
           "ex": "r",
-          "claims": "`{inboxIds:[A],inboxPerms:{A:[\"x.qualquer\"]}}`",
-          "esperado: inboxIds": "`[A]`",
-          "esperado: viewInboxIds": "`[]`",
-          "esperado: inboxPerms": "`{A:[\"x.qualquer\"]}`"
+          "claims": "`{boardIds:[A],boardPerms:{A:[\"x.any\"]}}`",
+          "expected: boardIds": "`[A]`",
+          "expected: viewBoardIds": "`[]`",
+          "expected: boardPerms": "`{A:[\"x.any\"]}`"
         }
       ]
     },
     "AC-27": {
       "columns": [
-        "trecho",
-        "esperado"
+        "snippet",
+        "expected"
       ],
       "rows": [
         {
           "ex": "a",
-          "trecho": "`(f: LiveEventFrame) => f.event === 'message.received' ? f.data.message.uid : ''`",
-          "esperado": "compila"
+          "snippet": "`(f: LiveEventFrame) => f.event === 'task.created' ? f.data.task.uid : ''`",
+          "expected": "compiles"
         },
         {
           "ex": "b",
-          "trecho": "`(f: LiveEventFrame) => f.event === 'connection.update' && f.data.connected === true`",
-          "esperado": "compila"
+          "snippet": "`(f: LiveEventFrame) => f.event === 'connection.update' && f.data.connected === true`",
+          "expected": "compiles"
         },
         {
           "ex": "c",
-          "trecho": "`const s: string = ({} as LiveEventData<'message.received'>).message.sentAt`",
-          "esperado": "compila"
+          "snippet": "`const s: string = ({} as LiveEventData<'task.created'>).task.createdAt`",
+          "expected": "compiles"
         },
         {
           "ex": "d",
-          "trecho": "`const d: Date = ({} as LiveEventData<'message.received'>).message.sentAt`",
-          "esperado": "erro de tipo"
+          "snippet": "`const d: Date = ({} as LiveEventData<'task.created'>).task.createdAt`",
+          "expected": "type error"
         },
         {
           "ex": "e",
-          "trecho": "`const n: LiveEventName = 'scope.changed'`",
-          "esperado": "erro de tipo"
+          "snippet": "`const n: LiveEventName = 'scope.changed'`",
+          "expected": "type error"
         },
         {
           "ex": "f",
-          "trecho": "`const n: LiveEventName = 'perms.changed'`",
-          "esperado": "compila"
+          "snippet": "`const n: LiveEventName = 'perms.changed'`",
+          "expected": "compiles"
         },
         {
           "ex": "g",
-          "trecho": "`(f: LiveEventFrame) => f.data.connected`",
-          "esperado": "erro de tipo"
+          "snippet": "`(f: LiveEventFrame) => f.data.connected`",
+          "expected": "type error"
         },
         {
           "ex": "h",
-          "trecho": "`const s: LiveEventData<'message.status'>['items'][number]['status'] = 'lido'`",
-          "esperado": "erro de tipo"
+          "snippet": "`const s: LiveEventData<'task.status'>['items'][number]['status'] = 'unknown-status'`",
+          "expected": "type error"
         },
         {
           "ex": "i",
-          "trecho": "`LIVE_EVENT_NAMES.length` (runtime)",
-          "esperado": "`37`",
-          "contestada": "o merge de development (feature `frontend-perf-f1-f12`) acrescentou os eventos `contact.changed` e `catalogo.changed`, publicados em `server/src/realtime/live-events.service.ts` e documentados no AsyncAPI; o conjunto publicado passou de 37 para 39 nomes. A igualdade com o AsyncAPI (R-5) continua valendo; só a contagem fixa da linha ficou velha."
+          "snippet": "`LIVE_EVENT_NAMES.length` (runtime)",
+          "expected": "`37`",
+          "contestada": "the merge of development (feature `frontend-perf-f1-f12`) added the events `project.changed` and `catalog.changed`, published in `server/src/realtime/live-events.service.ts` and documented in the AsyncAPI; the published set went from 37 to 39 names. Equality with the AsyncAPI (R-5) still holds; only the row's fixed count went stale."
         },
         {
           "ex": "j",
-          "trecho": "`const a: LiveEventName = null as unknown as (typeof LIVE_EVENT_NAMES)[number]`",
-          "esperado": "compila"
+          "snippet": "`const a: LiveEventName = null as unknown as (typeof LIVE_EVENT_NAMES)[number]`",
+          "expected": "compiles"
         },
         {
           "ex": "k",
-          "trecho": "`const b: (typeof LIVE_EVENT_NAMES)[number] = null as unknown as LiveEventName`",
-          "esperado": "compila"
+          "snippet": "`const b: (typeof LIVE_EVENT_NAMES)[number] = null as unknown as LiveEventName`",
+          "expected": "compiles"
         },
         {
           "ex": "l",
-          "trecho": "`const c: LiveEventMap['perms.changed'] = { usuarioId: 'u-teste-1' }`",
-          "esperado": "compila"
+          "snippet": "`const c: LiveEventMap['perms.changed'] = { userId: 'u-test-1' }`",
+          "expected": "compiles"
         }
       ]
     },
     "AC-28": {
       "columns": [
-        "trecho ou chamada",
-        "esperado"
+        "snippet or call",
+        "expected"
       ],
       "rows": [
         {
           "ex": "a",
-          "trecho ou chamada": "`svc['publish']('socket:usuario:u-teste-1', 'perms.changed', { usuarioId: 'u-teste-1' })`",
-          "esperado": "compila"
+          "snippet or call": "`svc['publish']('socket:user:u-test-1', 'perms.changed', { userId: 'u-test-1' })`",
+          "expected": "compiles"
         },
         {
           "ex": "b",
-          "trecho ou chamada": "`svc['publish']('socket:usuario:u-teste-1', 'evento.inexistente', {})`",
-          "esperado": "erro de tipo"
+          "snippet or call": "`svc['publish']('socket:user:u-test-1', 'event.missing', {})`",
+          "expected": "type error"
         },
         {
           "ex": "c",
-          "trecho ou chamada": "`svc['publish']('socket:usuario:u-teste-1', 'perms.changed', {})`",
-          "esperado": "erro de tipo"
+          "snippet or call": "`svc['publish']('socket:user:u-test-1', 'perms.changed', {})`",
+          "expected": "type error"
         },
         {
           "ex": "d",
-          "trecho ou chamada": "`svc['publish']('socket:inbox:i-teste-1', 'connection.update', { inboxId: 'i-teste-1', connected: 'sim', status: 'open' })`",
-          "esperado": "erro de tipo"
+          "snippet or call": "`svc['publish']('socket:board:b-test-1', 'connection.update', { boardId: 'b-test-1', connected: 'yes', status: 'open' })`",
+          "expected": "type error"
         },
         {
           "ex": "e",
-          "trecho ou chamada": "`messageReceived` com `sentAt = new Date('2026-01-02T03:04:05.000Z')` → `data.message.sentAt` publicado",
-          "esperado": "`2026-01-02T03:04:05.000Z` (string)"
+          "snippet or call": "`taskCreated` with `createdAt = new Date('2026-01-02T03:04:05.000Z')` → published `data.task.createdAt`",
+          "expected": "`2026-01-02T03:04:05.000Z` (string)"
         },
         {
           "ex": "f",
-          "trecho ou chamada": "`messageReceived` com `sentAt = new Date('invalida')` → `data.message.sentAt` publicado",
-          "esperado": "`null`, sem lançar"
+          "snippet or call": "`taskCreated` with `createdAt = new Date('invalid')` → published `data.task.createdAt`",
+          "expected": "`null`, without throwing"
         }
       ]
     },
     "AC-29": {
       "columns": [
-        "verificação",
-        "entrada",
-        "esperado"
+        "check",
+        "input",
+        "expected"
       ],
       "rows": [
         {
           "ex": "a",
-          "verificação": "TypeScript",
-          "entrada": "`const f: LiveEventFrame = ({} as LiveEvent)`",
-          "esperado": "compila"
+          "check": "TypeScript",
+          "input": "`const f: LiveEventFrame = ({} as LiveEvent)`",
+          "expected": "compiles"
         },
         {
           "ex": "b",
-          "verificação": "TypeScript",
-          "entrada": "`const e: LiveEvent = ({} as LiveEventFrame)`",
-          "esperado": "compila"
+          "check": "TypeScript",
+          "input": "`const e: LiveEvent = ({} as LiveEventFrame)`",
+          "expected": "compiles"
         },
         {
           "ex": "c",
-          "verificação": "ESLint em `src/usuario/Exemplo.tsx`",
-          "entrada": "`const d = e.data as { x?: string }`",
-          "esperado": "erro de lint"
+          "check": "ESLint on `src/user/Example.tsx`",
+          "input": "`const d = e.data as { x?: string }`",
+          "expected": "lint error"
         },
         {
           "ex": "d",
-          "verificação": "ESLint em `src/usuario/Exemplo.tsx`",
-          "entrada": "`const d = n.data as object`",
-          "esperado": "sem erro"
+          "check": "ESLint on `src/user/Example.tsx`",
+          "input": "`const d = n.data as object`",
+          "expected": "no error"
         },
         {
           "ex": "e",
-          "verificação": "ESLint em `src/usuario/Exemplo.tsx`",
-          "entrada": "`if (e.event === 'connection.update') usar(e.data.connected)`",
-          "esperado": "sem erro"
+          "check": "ESLint on `src/user/Example.tsx`",
+          "input": "`if (e.event === 'connection.update') use(e.data.connected)`",
+          "expected": "no error"
         },
         {
           "ex": "f",
-          "verificação": "`npm --prefix frontend run lint`",
-          "entrada": "código entregue",
-          "esperado": "`0` erros"
+          "check": "`npm --prefix frontend run lint`",
+          "input": "delivered code",
+          "expected": "`0` errors"
         },
         {
           "ex": "g",
-          "verificação": "ESLint em `src/usuario/Exemplo.tsx`",
-          "entrada": "`const d = (e.data as unknown) as { x?: string }`",
-          "esperado": "erro de lint"
+          "check": "ESLint on `src/user/Example.tsx`",
+          "input": "`const d = (e.data as unknown) as { x?: string }`",
+          "expected": "lint error"
         },
         {
           "ex": "h",
-          "verificação": "ESLint em `src/usuario/exemplo.ts`",
-          "entrada": "`const d = <{ x?: string }>e.data`",
-          "esperado": "erro de lint"
+          "check": "ESLint on `src/user/example.ts`",
+          "input": "`const d = <{ x?: string }>e.data`",
+          "expected": "lint error"
         },
         {
           "ex": "i",
-          "verificação": "ESLint em `src/usuario/Exemplo.tsx`",
-          "entrada": "`const d = ev.data as { x?: string }`",
-          "esperado": "sem erro"
+          "check": "ESLint on `src/user/Example.tsx`",
+          "input": "`const d = ev.data as { x?: string }`",
+          "expected": "no error"
         },
         {
           "ex": "j",
-          "verificação": "ESLint em `src/usuario/Exemplo.test.tsx`",
-          "entrada": "`const d = e.data as { x?: string }`",
-          "esperado": "sem erro"
+          "check": "ESLint on `src/user/Example.test.tsx`",
+          "input": "`const d = e.data as { x?: string }`",
+          "expected": "no error"
         },
         {
           "ex": "k",
-          "verificação": "ESLint em `src/usuario/Exemplo.tsx`",
-          "entrada": "`const d = e.data satisfies object`",
-          "esperado": "sem erro"
+          "check": "ESLint on `src/user/Example.tsx`",
+          "input": "`const d = e.data satisfies object`",
+          "expected": "no error"
         }
       ]
     },
     "AC-30": {
       "columns": [
-        "construtor",
-        "constante",
-        "esperado: cabeçalho"
+        "builder",
+        "constant",
+        "expected: header"
       ],
       "rows": [
         {
           "ex": "a",
-          "construtor": "`conversaoParaCsv`",
-          "constante": "`COLUNAS_CSV_CONVERSAO`",
-          "esperado: cabeçalho": "`Atendente;Conversas;Finalizadas;Encerradas por inatividade;Ganhas;Valor total (R$);Ticket médio (R$);Taxa de conversão`"
+          "builder": "`throughputToCsv`",
+          "constant": "`CSV_THROUGHPUT_COLUMNS`",
+          "expected: header": "`Assignee;Tasks;Completed;Closed for inactivity;Accepted;Total estimate ($);Average estimate ($);Acceptance rate`"
         },
         {
           "ex": "b",
-          "construtor": "`conversaoParaCsv` (bloco de motivos)",
-          "constante": "`COLUNAS_CSV_MOTIVOS`",
-          "esperado: cabeçalho": "`Motivo de perda;Quantidade`"
+          "builder": "`throughputToCsv` (reasons block)",
+          "constant": "`CSV_REASON_COLUMNS`",
+          "expected: header": "`Rejection reason;Count`"
         },
         {
           "ex": "c",
-          "construtor": "`canaisParaCsv`",
-          "constante": "`COLUNAS_CSV_CANAIS`",
-          "esperado: cabeçalho": "`Canal;Conversas;Recebidas;Enviadas`"
+          "builder": "`sourcesToCsv`",
+          "constant": "`CSV_SOURCE_COLUMNS`",
+          "expected: header": "`Source;Tasks;Opened;Closed`"
         },
         {
           "ex": "d",
-          "construtor": "`atendimentoParaCsv`",
-          "constante": "`COLUNAS_CSV_ATENDIMENTO`",
-          "esperado: cabeçalho": "`Atendente;Conversas;Finalizadas;Encerradas por inatividade;1ª resposta — média (s);1ª resposta — mediana (s);1ª resposta — p90 (s);Resolução — média (s);Resolução — mediana (s);Resolução — p90 (s);Não respondidas agora;Respondidas agora;Respondidas por I.A. agora;Nota média`"
+          "builder": "`responseToCsv`",
+          "constant": "`CSV_RESPONSE_COLUMNS`",
+          "expected: header": "`Assignee;Tasks;Completed;Closed for inactivity;1st response — mean (s);1st response — median (s);1st response — p90 (s);Resolution — mean (s);Resolution — median (s);Resolution — p90 (s);Unanswered now;Answered now;Answered by A.I. now;Average score`"
         },
         {
           "ex": "e",
-          "construtor": "`conversasParaCsv`",
-          "constante": "`COLUNAS_CSV_CONVERSAS`",
-          "esperado: cabeçalho": "`Contato;Telefone;Caixa;Entrada;Fechamento;Duração (s);Resultado;Valor (R$);Motivo`"
+          "builder": "`tasksToCsv`",
+          "constant": "`CSV_TASK_COLUMNS`",
+          "expected: header": "`Requester;Email;Board;Opened;Closed;Duration (s);Result;Estimate ($);Reason`"
         },
         {
           "ex": "f",
-          "construtor": "`agentesParaCsv`",
-          "constante": "`COLUNAS_CSV_AGENTES`",
-          "esperado: cabeçalho": "`Agente;Contatos únicos;Conversas respondidas;Taxa de transferência;Resposta — média (s);Resposta — mediana (s);Resposta — p90 (s);Fora do expediente;Perguntas sem resposta;Chamadas de IA;Tokens;Caracteres de voz`"
+          "builder": "`assigneesToCsv`",
+          "constant": "`CSV_ASSIGNEE_COLUMNS`",
+          "expected: header": "`Assignee;Unique requesters;Tasks answered;Reassignment rate;Response — mean (s);Response — median (s);Response — p90 (s);Outside business hours;Unanswered questions;Automation runs;Comments;Attachments`"
         },
         {
           "ex": "g",
-          "construtor": "`avaliacoesParaCsv`",
-          "constante": "`COLUNAS_CSV_AVALIACOES`",
-          "esperado: cabeçalho": "`Atendente;Tipo;Avaliações;Nota média;1 estrela;2 estrelas;3 estrelas;4 estrelas;5 estrelas;Nota humano;Avaliações humano;Nota IA;Avaliações IA;Pesquisas enviadas;Taxa de resposta`"
+          "builder": "`ratingsToCsv`",
+          "constant": "`CSV_RATING_COLUMNS`",
+          "expected: header": "`Assignee;Kind;Ratings;Average score;1 star;2 stars;3 stars;4 stars;5 stars;Human score;Human ratings;AI score;AI ratings;Surveys sent;Response rate`"
         },
         {
           "ex": "h",
-          "construtor": "`conversasAvaliadasParaCsv`",
-          "constante": "`COLUNAS_CSV_CONVERSAS_AVALIADAS`",
-          "esperado: cabeçalho": "`Contato;Telefone;Caixa;Estrelas;Avaliada em;Atendimento;Responsável`"
+          "builder": "`ratedTasksToCsv`",
+          "constant": "`CSV_RATED_TASK_COLUMNS`",
+          "expected: header": "`Requester;Email;Board;Stars;Rated on;Task;Owner`"
         }
       ]
     },
     "AC-31": {
       "columns": [
-        "constante da tela",
-        "esperado: colunas"
+        "screen constant",
+        "expected: columns"
       ],
       "rows": [
         {
           "ex": "a",
-          "constante da tela": "`COLUNAS_CONVERSAO`",
-          "esperado: colunas": "`Atendente;Conversas;Finalizadas;Encerradas por inatividade;Ganhas;Valor total;Ticket médio;Taxa de conversão`"
+          "screen constant": "`THROUGHPUT_COLUMNS`",
+          "expected: columns": "`Assignee;Tasks;Completed;Closed for inactivity;Accepted;Total estimate;Average estimate;Acceptance rate`"
         },
         {
           "ex": "b",
-          "constante da tela": "`COLUNAS_MOTIVOS`",
-          "esperado: colunas": "`Motivo de perda;Quantidade`"
+          "screen constant": "`REASON_COLUMNS`",
+          "expected: columns": "`Rejection reason;Count`"
         },
         {
           "ex": "c",
-          "constante da tela": "`COLUNAS_CANAIS`",
-          "esperado: colunas": "`Canal;Conversas;Recebidas;Enviadas`"
+          "screen constant": "`SOURCE_COLUMNS`",
+          "expected: columns": "`Source;Tasks;Opened;Closed`"
         },
         {
           "ex": "d",
-          "constante da tela": "`COLUNAS_ATENDIMENTO`",
-          "esperado: colunas": "`Atendente;Conversas;Finalizadas;Encerradas por inatividade;1ª resposta — média;1ª resposta — mediana;1ª resposta — p90;Resolução — média;Resolução — mediana;Resolução — p90;Não respondidas agora;Respondidas agora;Respondidas por I.A. agora;Nota média`"
+          "screen constant": "`RESPONSE_COLUMNS`",
+          "expected: columns": "`Assignee;Tasks;Completed;Closed for inactivity;1st response — mean;1st response — median;1st response — p90;Resolution — mean;Resolution — median;Resolution — p90;Unanswered now;Answered now;Answered by A.I. now;Average score`"
         },
         {
           "ex": "e",
-          "constante da tela": "`COLUNAS_CONVERSAS`",
-          "esperado: colunas": "`Contato;Telefone;Caixa;Entrada;Fechamento;Duração;Resultado;Valor;Motivo`"
+          "screen constant": "`TASK_COLUMNS`",
+          "expected: columns": "`Requester;Email;Board;Opened;Closed;Duration;Result;Estimate;Reason`"
         },
         {
           "ex": "f",
-          "constante da tela": "`COLUNAS_AGENTES`",
-          "esperado: colunas": "`Agente;Contatos únicos;Conversas respondidas;Taxa de transferência;Resposta — média;Resposta — mediana;Resposta — p90;Fora do expediente;Perguntas sem resposta;Chamadas de IA;Tokens;Caracteres de voz`"
+          "screen constant": "`ASSIGNEE_COLUMNS`",
+          "expected: columns": "`Assignee;Unique requesters;Tasks answered;Reassignment rate;Response — mean;Response — median;Response — p90;Outside business hours;Unanswered questions;Automation runs;Comments;Attachments`"
         },
         {
           "ex": "g",
-          "constante da tela": "`COLUNAS_AVALIACOES`",
-          "esperado: colunas": "`Atendente;Tipo;Avaliações;Nota média;1 estrela;2 estrelas;3 estrelas;4 estrelas;5 estrelas;Nota humano;Avaliações humano;Nota IA;Avaliações IA;Pesquisas enviadas;Taxa de resposta`"
+          "screen constant": "`RATING_COLUMNS`",
+          "expected: columns": "`Assignee;Kind;Ratings;Average score;1 star;2 stars;3 stars;4 stars;5 stars;Human score;Human ratings;AI score;AI ratings;Surveys sent;Response rate`"
         },
         {
           "ex": "h",
-          "constante da tela": "`COLUNAS_CONVERSAS_AVALIADAS`",
-          "esperado: colunas": "`Contato;Telefone;Caixa;Estrelas;Avaliada em;Atendimento;Responsável`"
+          "screen constant": "`RATED_TASK_COLUMNS`",
+          "expected: columns": "`Requester;Email;Board;Stars;Rated on;Task;Owner`"
         }
       ]
     },
     "AC-32": {
       "columns": [
-        "arquivo",
-        "esperado"
+        "file",
+        "expected"
       ],
       "rows": [
         {
           "ex": "a",
-          "arquivo": "`frontend/src/usuario/relatorios-csv-colunas.test.ts`",
-          "esperado": "ausente",
-          "contestada": "o pipeline não consegue apagar teste travado: `lock-restore.mjs` (`state.mjs` `restoreLocked`) devolve ao disco todo teste travado ausente depois de cada chamada Bash; `frontend/src/usuario/relatorios-csv-colunas.test.ts` foi esvaziado pelo dono do teste e o `git rm` fica para depois do merge, no checkout principal (decisão do usuário)."
+          "file": "`frontend/src/user/reports-csv-columns.test.ts`",
+          "expected": "absent",
+          "contestada": "the pipeline cannot delete a locked test: `lock-restore.mjs` (`state.mjs` `restoreLocked`) puts back on disk every locked test that is missing after each Bash call; `frontend/src/user/reports-csv-columns.test.ts` was emptied by the test owner and the `git rm` is left for after the merge, in the main checkout (user decision)."
         },
         {
           "ex": "b",
-          "arquivo": "`frontend/src/usuario/relatorios-csv-colunas-agentes.test.ts`",
-          "esperado": "ausente",
-          "contestada": "idem, `frontend/src/usuario/relatorios-csv-colunas-agentes.test.ts`."
+          "file": "`frontend/src/user/reports-csv-columns-assignees.test.ts`",
+          "expected": "absent",
+          "contestada": "same, `frontend/src/user/reports-csv-columns-assignees.test.ts`."
         },
         {
           "ex": "c",
-          "arquivo": "`frontend/src/usuario/relatorios-csv-colunas-avaliacoes.test.ts`",
-          "esperado": "ausente",
-          "contestada": "idem, `frontend/src/usuario/relatorios-csv-colunas-avaliacoes.test.ts`."
+          "file": "`frontend/src/user/reports-csv-columns-ratings.test.ts`",
+          "expected": "absent",
+          "contestada": "same, `frontend/src/user/reports-csv-columns-ratings.test.ts`."
         },
         {
           "ex": "d",
-          "arquivo": "`frontend/src/usuario/relatoriosColunas.inatividade.test.ts`",
-          "esperado": "ausente",
-          "contestada": "idem, `frontend/src/usuario/relatoriosColunas.inatividade.test.ts`."
+          "file": "`frontend/src/user/reportsColumns.inactivity.test.ts`",
+          "expected": "absent",
+          "contestada": "same, `frontend/src/user/reportsColumns.inactivity.test.ts`."
         },
         {
           "ex": "e",
-          "arquivo": "`frontend/src/usuario/test-utils/onboardingOrdem.test.ts`",
-          "esperado": "presente, sem alteração"
+          "file": "`frontend/src/user/test-utils/onboardingOrder.test.ts`",
+          "expected": "present, unchanged"
         },
         {
           "ex": "f",
-          "arquivo": "`frontend/src/verticais/agente-padrao.test.ts`",
-          "esperado": "presente, sem alteração"
+          "file": "`frontend/src/presets/default-preset.test.ts`",
+          "expected": "present, unchanged"
         }
       ]
     },
     "AC-33": {
       "columns": [
-        "caminho",
-        "esperado"
+        "path",
+        "expected"
       ],
       "rows": [
         {
           "ex": "a",
-          "caminho": "`server/src/main.ts`",
-          "esperado": "no contexto"
+          "path": "`server/src/main.ts`",
+          "expected": "in the context"
         },
         {
           "ex": "b",
-          "caminho": "`server/package-lock.json`",
-          "esperado": "no contexto"
+          "path": "`server/package-lock.json`",
+          "expected": "in the context"
         },
         {
           "ex": "c",
-          "caminho": "`packages/contracts/src/index.ts`",
-          "esperado": "no contexto"
+          "path": "`packages/contracts/src/index.ts`",
+          "expected": "in the context"
         },
         {
           "ex": "d",
-          "caminho": "`shared/perms.json`",
-          "esperado": "no contexto"
+          "path": "`shared/perms.json`",
+          "expected": "in the context"
         },
         {
           "ex": "e",
-          "caminho": "`frontend/nginx/40-env-js.sh`",
-          "esperado": "no contexto"
+          "path": "`frontend/nginx/40-env-js.sh`",
+          "expected": "in the context"
         },
         {
           "ex": "f",
-          "caminho": "`.passwords.json`",
-          "esperado": "fora"
+          "path": "`.passwords.json`",
+          "expected": "outside"
         },
         {
           "ex": "g",
-          "caminho": "`.env`",
-          "esperado": "fora"
+          "path": "`.env`",
+          "expected": "outside"
         },
         {
           "ex": "h",
-          "caminho": "`server/.env`",
-          "esperado": "fora"
+          "path": "`server/.env`",
+          "expected": "outside"
         },
         {
           "ex": "i",
-          "caminho": "`gated-deploy`",
-          "esperado": "fora"
+          "path": "`gated-deploy`",
+          "expected": "outside"
         },
         {
           "ex": "j",
-          "caminho": "`.git/HEAD`",
-          "esperado": "fora"
+          "path": "`.git/HEAD`",
+          "expected": "outside"
         },
         {
           "ex": "k",
-          "caminho": "`.claude/worktrees/wt-teste/server/src/main.ts`",
-          "esperado": "fora"
+          "path": "`.claude/worktrees/wt-test/server/src/main.ts`",
+          "expected": "outside"
         },
         {
           "ex": "l",
-          "caminho": "`node_modules/pacote-x/index.js`",
-          "esperado": "fora"
+          "path": "`node_modules/package-x/index.js`",
+          "expected": "outside"
         },
         {
           "ex": "m",
-          "caminho": "`server/node_modules/pacote-x/index.js`",
-          "esperado": "fora"
+          "path": "`server/node_modules/package-x/index.js`",
+          "expected": "outside"
         },
         {
           "ex": "n",
-          "caminho": "`packages/contracts/node_modules/typescript/package.json`",
-          "esperado": "fora"
+          "path": "`packages/contracts/node_modules/typescript/package.json`",
+          "expected": "outside"
         },
         {
           "ex": "o",
-          "caminho": "`packages/contracts/dist/cjs/index.js`",
-          "esperado": "fora"
+          "path": "`packages/contracts/dist/cjs/index.js`",
+          "expected": "outside"
         },
         {
           "ex": "p",
-          "caminho": "`server/dist/main.js`",
-          "esperado": "fora"
+          "path": "`server/dist/main.js`",
+          "expected": "outside"
         },
         {
           "ex": "q",
-          "caminho": "`server/src/app.controller.spec.ts`",
-          "esperado": "fora"
+          "path": "`server/src/app.controller.spec.ts`",
+          "expected": "outside"
         },
         {
           "ex": "r",
-          "caminho": "`frontend/src/App.test.tsx`",
-          "esperado": "fora"
+          "path": "`frontend/src/App.test.tsx`",
+          "expected": "outside"
         },
         {
           "ex": "s",
-          "caminho": "`docs/knowledge/INDEX.md`",
-          "esperado": "fora"
+          "path": "`docs/knowledge/INDEX.md`",
+          "expected": "outside"
         },
         {
           "ex": "t",
-          "caminho": "`e2e/tests/infra-runtime.spec.ts`",
-          "esperado": "fora"
+          "path": "`e2e/tests/infra-runtime.spec.ts`",
+          "expected": "outside"
         },
         {
           "ex": "u",
-          "caminho": "`landing/src/main.tsx`",
-          "esperado": "fora"
+          "path": "`landing/src/main.tsx`",
+          "expected": "outside"
         },
         {
           "ex": "v",
-          "caminho": "`deploy/registry/.env`",
-          "esperado": "fora"
+          "path": "`deploy/registry/.env`",
+          "expected": "outside"
         },
         {
           "ex": "w",
-          "caminho": "`server/.env.example`",
-          "esperado": "fora"
+          "path": "`server/.env.example`",
+          "expected": "outside"
         },
         {
           "ex": "x",
-          "caminho": "`frontend/.env.local`",
-          "esperado": "fora"
+          "path": "`frontend/.env.local`",
+          "expected": "outside"
         },
         {
           "ex": "y",
-          "caminho": "`server/src/certs/chave-teste.pem`",
-          "esperado": "fora"
+          "path": "`server/src/certs/test-key.pem`",
+          "expected": "outside"
         },
         {
           "ex": "z",
-          "caminho": "`socket/chave-teste.key`",
-          "esperado": "fora"
+          "path": "`socket/test-key.key`",
+          "expected": "outside"
         },
         {
           "ex": "aa",
-          "caminho": "`server/prisma/migrations/20260101000000_teste/migration.sql`",
-          "esperado": "no contexto"
+          "path": "`server/prisma/migrations/20260101000000_test/migration.sql`",
+          "expected": "in the context"
         },
         {
           "ex": "ab",
-          "caminho": "`socket/package-lock.json`",
-          "esperado": "no contexto"
+          "path": "`socket/package-lock.json`",
+          "expected": "in the context"
         },
         {
           "ex": "ac",
-          "caminho": "`frontend/package-lock.json`",
-          "esperado": "no contexto"
+          "path": "`frontend/package-lock.json`",
+          "expected": "in the context"
         },
         {
           "ex": "ad",
-          "caminho": "`packages/contracts/package-lock.json`",
-          "esperado": "no contexto"
+          "path": "`packages/contracts/package-lock.json`",
+          "expected": "in the context"
         },
         {
           "ex": "ae",
-          "caminho": "`packages/contracts/scripts/ensure-built.cjs`",
-          "esperado": "no contexto"
+          "path": "`packages/contracts/scripts/ensure-built.cjs`",
+          "expected": "in the context"
         },
         {
           "ex": "af",
-          "caminho": "`packages/contracts/src/perms/perm-codec.spec.ts`",
-          "esperado": "fora"
+          "path": "`packages/contracts/src/perms/perm-codec.spec.ts`",
+          "expected": "outside"
         },
         {
           "ex": "ag",
-          "caminho": "`server/test/db/test-prisma.ts`",
-          "esperado": "fora"
+          "path": "`server/test/db/test-prisma.ts`",
+          "expected": "outside"
         },
         {
           "ex": "ah",
-          "caminho": "`server/src/perms/perms.repository.leitor.db-spec.ts`",
-          "esperado": "fora"
+          "path": "`server/src/perms/perms.repository.reader.db-spec.ts`",
+          "expected": "outside"
         },
         {
           "ex": "ai",
-          "caminho": "`packages/contracts/.ensure-built.lock`",
-          "esperado": "fora"
+          "path": "`packages/contracts/.ensure-built.lock`",
+          "expected": "outside"
         },
         {
           "ex": "aj",
-          "caminho": "`packages/contracts/reports/mutation/mutation.json`",
-          "esperado": "fora"
+          "path": "`packages/contracts/reports/mutation/mutation.json`",
+          "expected": "outside"
         },
         {
           "ex": "ak",
-          "caminho": "`packages/contracts/.stryker-tmp/sandbox/x.js`",
-          "esperado": "fora"
+          "path": "`packages/contracts/.stryker-tmp/sandbox/x.js`",
+          "expected": "outside"
         },
         {
           "ex": "al",
-          "caminho": "`packages/contracts/tsconfig.cjs.json`",
-          "esperado": "no contexto"
+          "path": "`packages/contracts/tsconfig.cjs.json`",
+          "expected": "in the context"
         }
       ]
     },
     "AC-34": {
       "columns": [
-        "arquivo",
-        "esperado"
+        "file",
+        "expected"
       ],
       "rows": [
         {
           "ex": "a",
-          "arquivo": "`server/.dockerignore`",
-          "esperado": "ausente"
+          "file": "`server/.dockerignore`",
+          "expected": "absent"
         },
         {
           "ex": "b",
-          "arquivo": "`socket/.dockerignore`",
-          "esperado": "ausente"
+          "file": "`socket/.dockerignore`",
+          "expected": "absent"
         },
         {
           "ex": "c",
-          "arquivo": "`frontend/.dockerignore`",
-          "esperado": "ausente"
+          "file": "`frontend/.dockerignore`",
+          "expected": "absent"
         },
         {
           "ex": "d",
-          "arquivo": "`landing/.dockerignore`",
-          "esperado": "presente"
+          "file": "`landing/.dockerignore`",
+          "expected": "present"
         },
         {
           "ex": "e",
-          "arquivo": "`.dockerignore` (1ª regra)",
-          "esperado": "`*`"
+          "file": "`.dockerignore` (1st rule)",
+          "expected": "`*`"
         }
       ]
     },
     "AC-35": {
       "columns": [
         "Dockerfile",
-        "propriedade",
-        "esperado"
+        "property",
+        "expected"
       ],
       "rows": [
         {
           "ex": "a",
           "Dockerfile": "`server/Dockerfile`",
-          "propriedade": "build do pacote antes do `npm ci` do app",
-          "esperado": "sim"
+          "property": "package build before the app's `npm ci`",
+          "expected": "yes"
         },
         {
           "ex": "b",
           "Dockerfile": "`server/Dockerfile`",
-          "propriedade": "estágio final tem `/packages/contracts/dist` e `/packages/contracts/package.json`",
-          "esperado": "sim"
+          "property": "final stage has `/packages/contracts/dist` and `/packages/contracts/package.json`",
+          "expected": "yes"
         },
         {
           "ex": "c",
           "Dockerfile": "`server/Dockerfile`",
-          "propriedade": "estágio final `WORKDIR` e `CMD`",
-          "esperado": "`/app` e `node dist/main`"
+          "property": "final stage `WORKDIR` and `CMD`",
+          "expected": "`/app` and `node dist/main`"
         },
         {
           "ex": "d",
           "Dockerfile": "`server/Dockerfile`",
-          "propriedade": "estágio final `USER`",
-          "esperado": "`node`"
+          "property": "final stage `USER`",
+          "expected": "`node`"
         },
         {
           "ex": "e",
           "Dockerfile": "`socket/Dockerfile`",
-          "propriedade": "estágio final tem `/packages/contracts/dist` e `/packages/contracts/package.json`",
-          "esperado": "sim"
+          "property": "final stage has `/packages/contracts/dist` and `/packages/contracts/package.json`",
+          "expected": "yes"
         },
         {
           "ex": "f",
           "Dockerfile": "`frontend/Dockerfile`",
-          "propriedade": "copia `shared/` inteiro para `/shared`",
-          "esperado": "sim"
+          "property": "copies the whole `shared/` to `/shared`",
+          "expected": "yes"
         },
         {
           "ex": "g",
           "Dockerfile": "`frontend/Dockerfile`",
-          "propriedade": "`COPY --from=shared`",
-          "esperado": "ausente"
+          "property": "`COPY --from=shared`",
+          "expected": "absent"
         },
         {
           "ex": "h",
           "Dockerfile": "`frontend/Dockerfile`",
-          "propriedade": "build do pacote antes do `npm run build`",
-          "esperado": "sim"
+          "property": "package build before `npm run build`",
+          "expected": "yes"
         },
         {
           "ex": "i",
           "Dockerfile": "`server/Dockerfile.dev`",
-          "propriedade": "pacote construído em `/packages/contracts`",
-          "esperado": "sim"
+          "property": "package built in `/packages/contracts`",
+          "expected": "yes"
         },
         {
           "ex": "j",
           "Dockerfile": "`socket/Dockerfile.dev`",
-          "propriedade": "pacote construído em `/packages/contracts`",
-          "esperado": "sim"
+          "property": "package built in `/packages/contracts`",
+          "expected": "yes"
         },
         {
           "ex": "k",
           "Dockerfile": "`frontend/Dockerfile.dev`",
-          "propriedade": "pacote construído em `/packages/contracts`",
-          "esperado": "sim"
+          "property": "package built in `/packages/contracts`",
+          "expected": "yes"
         }
       ]
     },
     "AC-36": {
       "columns": [
-        "arquivo",
+        "file",
         "item",
-        "esperado"
+        "expected"
       ],
       "rows": [
         {
           "ex": "a",
-          "arquivo": "`.github/workflows/development.yml`",
-          "item": "matriz `build`, `server`",
-          "esperado": "`context: .`, `file: server/Dockerfile`"
+          "file": "`.github/workflows/development.yml`",
+          "item": "`build` matrix, `server`",
+          "expected": "`context: .`, `file: server/Dockerfile`"
         },
         {
           "ex": "b",
-          "arquivo": "`.github/workflows/development.yml`",
-          "item": "matriz `build`, `socket`",
-          "esperado": "`context: .`, `file: socket/Dockerfile`"
+          "file": "`.github/workflows/development.yml`",
+          "item": "`build` matrix, `socket`",
+          "expected": "`context: .`, `file: socket/Dockerfile`"
         },
         {
           "ex": "c",
-          "arquivo": "`.github/workflows/development.yml`",
-          "item": "matriz `build`, `frontend`",
-          "esperado": "`context: .`, `file: frontend/Dockerfile`, sem `build-contexts`"
+          "file": "`.github/workflows/development.yml`",
+          "item": "`build` matrix, `frontend`",
+          "expected": "`context: .`, `file: frontend/Dockerfile`, without `build-contexts`"
         },
         {
           "ex": "d",
-          "arquivo": "`.github/workflows/development.yml`",
-          "item": "matriz `build`, `gateway-go`",
-          "esperado": "`context: ./gateway-go`, sem `file`"
+          "file": "`.github/workflows/development.yml`",
+          "item": "`build` matrix, `gateway-go`",
+          "expected": "`context: ./gateway-go`, without `file`"
         },
         {
           "ex": "e",
-          "arquivo": "`.github/actions/build-push-retry/action.yml`",
+          "file": "`.github/actions/build-push-retry/action.yml`",
           "item": "input `file`",
-          "esperado": "`required: false`, `default: \"\"`"
+          "expected": "`required: false`, `default: \"\"`"
         },
         {
           "ex": "f",
-          "arquivo": "`.github/actions/build-push-retry/action.yml`",
-          "item": "as 3 tentativas",
-          "esperado": "`file: ${{ inputs.file }}`"
+          "file": "`.github/actions/build-push-retry/action.yml`",
+          "item": "the 3 attempts",
+          "expected": "`file: ${{ inputs.file }}`"
         },
         {
           "ex": "g",
-          "arquivo": "`.github/workflows/ci.yml`",
-          "item": "matriz `lint-unit` `pkg`",
-          "esperado": "contém `packages/contracts`"
+          "file": "`.github/workflows/ci.yml`",
+          "item": "`lint-unit` matrix `pkg`",
+          "expected": "contains `packages/contracts`"
         },
         {
           "ex": "h",
-          "arquivo": "`.github/workflows/development.yml`",
-          "item": "matriz `lint-unit` `pkg`",
-          "esperado": "contém `packages/contracts`"
+          "file": "`.github/workflows/development.yml`",
+          "item": "`lint-unit` matrix `pkg`",
+          "expected": "contains `packages/contracts`"
         },
         {
           "ex": "i",
-          "arquivo": "`.github/workflows/landing.yml`",
-          "item": "contexto do build",
-          "esperado": "`./landing` (inalterado)"
+          "file": "`.github/workflows/landing.yml`",
+          "item": "build context",
+          "expected": "`./landing` (unchanged)"
         },
         {
           "ex": "j",
-          "arquivo": "`.github/workflows/development.yml`",
+          "file": "`.github/workflows/development.yml`",
           "item": "`SERVICES`",
-          "esperado": "`server socket frontend gateway-go` (inalterado)"
+          "expected": "`server socket frontend gateway-go` (unchanged)"
         },
         {
           "ex": "k",
-          "arquivo": "`.github/workflows/main.yml`",
-          "item": "laço de promoção",
-          "esperado": "`server socket frontend gateway-go` (inalterado)"
+          "file": "`.github/workflows/main.yml`",
+          "item": "promotion loop",
+          "expected": "`server socket frontend gateway-go` (unchanged)"
         }
       ]
     },
     "AC-37": {
       "columns": [
-        "serviço",
-        "verificação",
-        "esperado"
+        "service",
+        "check",
+        "expected"
       ],
       "rows": [
         {
           "ex": "a",
-          "serviço": "`app`",
-          "verificação": "saúde do contêiner",
-          "esperado": "`healthy`"
+          "service": "`app`",
+          "check": "container health",
+          "expected": "`healthy`"
         },
         {
           "ex": "b",
-          "serviço": "`worker`",
-          "verificação": "saúde do contêiner",
-          "esperado": "`healthy`"
+          "service": "`worker`",
+          "check": "container health",
+          "expected": "`healthy`"
         },
         {
           "ex": "c",
-          "serviço": "`socket`",
-          "verificação": "saúde do contêiner",
-          "esperado": "`healthy`"
+          "service": "`socket`",
+          "check": "container health",
+          "expected": "`healthy`"
         },
         {
           "ex": "d",
-          "serviço": "`frontend`",
-          "verificação": "saúde do contêiner",
-          "esperado": "`healthy`"
+          "service": "`frontend`",
+          "check": "container health",
+          "expected": "`healthy`"
         },
         {
           "ex": "e",
-          "serviço": "`gateway-go`",
-          "verificação": "saúde do contêiner",
-          "esperado": "`healthy`"
+          "service": "`gateway-go`",
+          "check": "container health",
+          "expected": "`healthy`"
         },
         {
           "ex": "f",
-          "serviço": "`app`",
-          "verificação": "`GET /health` campo `worker`",
-          "esperado": "`ok`"
+          "service": "`app`",
+          "check": "`GET /health` field `worker`",
+          "expected": "`ok`"
         },
         {
           "ex": "g",
-          "serviço": "`worker`",
-          "verificação": "`docker inspect --format '{{.Config.User}}'`",
-          "esperado": "`node`"
+          "service": "`worker`",
+          "check": "`docker inspect --format '{{.Config.User}}'`",
+          "expected": "`node`"
         },
         {
           "ex": "h",
-          "serviço": "`app`",
-          "verificação": "`docker inspect --format '{{.Config.User}}'`",
-          "esperado": "`node`"
+          "service": "`app`",
+          "check": "`docker inspect --format '{{.Config.User}}'`",
+          "expected": "`node`"
         },
         {
           "ex": "i",
-          "serviço": "`worker`",
-          "verificação": "porta publicada (`docker compose port worker 3000`)",
-          "esperado": "nenhuma"
+          "service": "`worker`",
+          "check": "published port (`docker compose port worker 3000`)",
+          "expected": "none"
         }
       ]
     },
     "AC-38": {
       "columns": [
-        "caminho",
-        "esperado"
+        "path",
+        "expected"
       ],
       "rows": [
         {
           "ex": "a",
-          "caminho": "`amostras-voz/`",
-          "esperado": "ausente"
+          "path": "`sample-images/`",
+          "expected": "absent"
         },
         {
           "ex": "b",
-          "caminho": "`docs/assets/amostras-voz/1-saudacao.wav`",
-          "esperado": "presente"
+          "path": "`docs/assets/sample-images/1-greeting.png`",
+          "expected": "present"
         },
         {
           "ex": "c",
-          "caminho": "`docs/assets/amostras-voz/2-confirmacao.wav`",
-          "esperado": "presente"
+          "path": "`docs/assets/sample-images/2-confirmation.png`",
+          "expected": "present"
         },
         {
           "ex": "d",
-          "caminho": "`docs/assets/amostras-voz/3-nasais.wav`",
-          "esperado": "presente"
+          "path": "`docs/assets/sample-images/3-dark-mode.png`",
+          "expected": "present"
         },
         {
           "ex": "e",
-          "caminho": "`docs/assets/amostras-voz/4-valores.wav`",
-          "esperado": "presente"
+          "path": "`docs/assets/sample-images/4-totals.png`",
+          "expected": "present"
         },
         {
           "ex": "f",
-          "caminho": "`E2E-CLINICA-RISO-PENDENCIAS.md`",
-          "esperado": "ausente"
+          "path": "`E2E-CUSTOMER-PENDING-ITEMS.md`",
+          "expected": "absent"
         }
       ]
     }
