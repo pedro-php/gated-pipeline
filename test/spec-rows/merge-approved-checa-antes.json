@@ -4,541 +4,541 @@
   "acs": {
     "AC-1": {
       "columns": [
-        "mudança da branch",
-        "estado de development",
-        "resultado das checagens pré-merge",
-        "resposta gravada",
-        "esperado: development",
-        "esperado: saída"
+        "branch change",
+        "development state",
+        "pre-merge check result",
+        "recorded answer",
+        "expected: development",
+        "expected: output"
       ],
       "rows": [
         {
           "ex": "a",
-          "mudança da branch": "`a/src/uso.ts` importa o tipo `T` de `./tipo.service`",
-          "estado de development": "já moveu `T` para `./tipo.types`",
-          "resultado das checagens pré-merge": "`npm --prefix a run typecheck` sai 2",
-          "resposta gravada": "`Mergear`",
-          "esperado: development": "não anda",
-          "esperado: saída": "exit 1; razão com `vermelho: npm --prefix a run typecheck`"
+          "branch change": "`a/src/usage.ts` imports type `T` from `./type.service`",
+          "development state": "already moved `T` to `./type.types`",
+          "pre-merge check result": "`npm --prefix a run typecheck` exits 2",
+          "recorded answer": "`Merge`",
+          "expected: development": "does not move",
+          "expected: output": "exit 1; reason with `red: npm --prefix a run typecheck`"
         },
         {
           "ex": "b",
-          "mudança da branch": "muda `a/src/x.ts`",
-          "estado de development": "sem colisão",
-          "resultado das checagens pré-merge": "todas saem 0",
-          "resposta gravada": "`Mergear`",
-          "esperado: development": "commit de merge cuja árvore é a da árvore temporária conferida",
-          "esperado: saída": "exit 0"
+          "branch change": "changes `a/src/x.ts`",
+          "development state": "no collision",
+          "pre-merge check result": "all exit 0",
+          "recorded answer": "`Merge`",
+          "expected: development": "merge commit whose tree is that of the checked temporary tree",
+          "expected: output": "exit 0"
         },
         {
           "ex": "c",
-          "mudança da branch": "só `docs/nota.md`",
-          "estado de development": "qualquer",
-          "resultado das checagens pré-merge": "plano vazio, nada roda",
-          "resposta gravada": "`Mergear`",
-          "esperado: development": "commit de merge",
-          "esperado: saída": "exit 0; `checks` vazio; nenhuma árvore temporária criada"
+          "branch change": "only `docs/note.md`",
+          "development state": "any",
+          "pre-merge check result": "empty plan, nothing runs",
+          "recorded answer": "`Merge`",
+          "expected: development": "merge commit",
+          "expected: output": "exit 0; `checks` empty; no temporary tree created"
         },
         {
           "ex": "d",
-          "mudança da branch": "muda `a/src/x.ts` e `b/src/y.ts`",
-          "estado de development": "sem colisão",
-          "resultado das checagens pré-merge": "typecheck de `a` sai 2, build de `b` sai 0",
-          "resposta gravada": "`Mergear`",
-          "esperado: development": "não anda",
-          "esperado: saída": "exit 1; as duas rodaram; só a de `a` como `vermelho:`"
+          "branch change": "changes `a/src/x.ts` and `b/src/y.ts`",
+          "development state": "no collision",
+          "pre-merge check result": "typecheck of `a` exits 2, build of `b` exits 0",
+          "recorded answer": "`Merge`",
+          "expected: development": "does not move",
+          "expected: output": "exit 1; both ran; only the one of `a` as `red:`"
         },
         {
           "ex": "e",
-          "mudança da branch": "branch já contida em development",
-          "estado de development": "—",
-          "resultado das checagens pré-merge": "nada roda",
-          "resposta gravada": "`Mergear`",
-          "esperado: development": "não anda",
-          "esperado: saída": "exit 1; `nada foi mergeado`; nenhuma árvore temporária criada"
+          "branch change": "branch already contained in development",
+          "development state": "—",
+          "pre-merge check result": "nothing runs",
+          "recorded answer": "`Merge`",
+          "expected: development": "does not move",
+          "expected: output": "exit 1; `nothing was merged`; no temporary tree created"
         },
         {
           "ex": "f",
-          "mudança da branch": "conflito git real em `a/src/x.ts`",
-          "estado de development": "mudou a mesma linha",
-          "resultado das checagens pré-merge": "nada roda",
-          "resposta gravada": "`Mergear mesmo assim`",
-          "esperado: development": "não anda",
-          "esperado: saída": "exit 1; razão de conflito, como hoje"
+          "branch change": "real git conflict in `a/src/x.ts`",
+          "development state": "changed the same line",
+          "pre-merge check result": "nothing runs",
+          "recorded answer": "`Merge anyway`",
+          "expected: development": "does not move",
+          "expected: output": "exit 1; conflict reason, as today"
         },
         {
           "ex": "g",
-          "mudança da branch": "muda `a/src/x.ts`",
-          "estado de development": "sem colisão",
-          "resultado das checagens pré-merge": "typecheck de `a` sai 2",
-          "resposta gravada": "`Mergear`",
-          "esperado: development": "não anda",
-          "esperado: saída": "`git status --porcelain` do checkout principal igual ao de antes do run"
+          "branch change": "changes `a/src/x.ts`",
+          "development state": "no collision",
+          "pre-merge check result": "typecheck of `a` exits 2",
+          "recorded answer": "`Merge`",
+          "expected: development": "does not move",
+          "expected: output": "`git status --porcelain` of the main checkout same as before the run"
         },
         {
           "ex": "h",
-          "mudança da branch": "muda `a/src/x.ts`",
-          "estado de development": "só development mudou `b/src/z.ts` desde o merge-base",
-          "resultado das checagens pré-merge": "só as de `a` rodam",
-          "resposta gravada": "`Mergear`",
-          "esperado: development": "commit de merge",
-          "esperado: saída": "exit 0; nenhuma checagem de `b`"
+          "branch change": "changes `a/src/x.ts`",
+          "development state": "only development changed `b/src/z.ts` since the merge-base",
+          "pre-merge check result": "only those of `a` run",
+          "recorded answer": "`Merge`",
+          "expected: development": "merge commit",
+          "expected: output": "exit 0; no check of `b`"
         }
       ]
     },
     "AC-2": {
       "columns": [
-        "arquivos da branch",
-        "registro de development",
-        "registro da árvore mesclada",
-        "esperado: plano pré-merge (em ordem)",
-        "esperado: pós-merge"
+        "branch files",
+        "development registry",
+        "merged tree registry",
+        "expected: pre-merge plan (in order)",
+        "expected: post-merge"
       ],
       "rows": [
         {
           "ex": "a",
-          "arquivos da branch": "`a/src/x.ts`",
-          "registro de development": "app `a`: `prepareMerge` [`npm --prefix a exec -- gen`], `postMerge` [`npm --prefix a run typecheck`]; pacote `p`: `consumers` [`a`]",
-          "registro da árvore mesclada": "igual",
-          "esperado: plano pré-merge (em ordem)": "`npm --prefix p ci --ignore-scripts` · `npm --prefix a ci --ignore-scripts` · `npm --prefix a exec -- gen` · `npm --prefix a run typecheck`",
-          "esperado: pós-merge": "nada"
+          "branch files": "`a/src/x.ts`",
+          "development registry": "app `a`: `prepareMerge` [`npm --prefix a exec -- gen`], `postMerge` [`npm --prefix a run typecheck`]; package `p`: `consumers` [`a`]",
+          "merged tree registry": "same",
+          "expected: pre-merge plan (in order)": "`npm --prefix p ci --ignore-scripts` · `npm --prefix a ci --ignore-scripts` · `npm --prefix a exec -- gen` · `npm --prefix a run typecheck`",
+          "expected: post-merge": "nothing"
         },
         {
           "ex": "b",
-          "arquivos da branch": "`p/src/y.ts`",
-          "registro de development": "como em a, e `p`: `postMerge` [`npm --prefix p run build`]",
-          "registro da árvore mesclada": "igual",
-          "esperado: plano pré-merge (em ordem)": "`npm --prefix p ci --ignore-scripts` · `npm --prefix p run build` · `npm --prefix a ci --ignore-scripts` · `npm --prefix a exec -- gen` · `npm --prefix a run typecheck`",
-          "esperado: pós-merge": "nada"
+          "branch files": "`p/src/y.ts`",
+          "development registry": "as in a, and `p`: `postMerge` [`npm --prefix p run build`]",
+          "merged tree registry": "same",
+          "expected: pre-merge plan (in order)": "`npm --prefix p ci --ignore-scripts` · `npm --prefix p run build` · `npm --prefix a ci --ignore-scripts` · `npm --prefix a exec -- gen` · `npm --prefix a run typecheck`",
+          "expected: post-merge": "nothing"
         },
         {
           "ex": "c",
-          "arquivos da branch": "`a/src/x.ts` e `e2e/tests/z.spec.ts`",
-          "registro de development": "como em a",
-          "registro da árvore mesclada": "igual",
-          "esperado: plano pré-merge (em ordem)": "o mesmo de a",
-          "esperado: pós-merge": "`node scripts/e2e/run.mjs -- tests/z.spec.ts`"
+          "branch files": "`a/src/x.ts` and `e2e/tests/z.spec.ts`",
+          "development registry": "as in a",
+          "merged tree registry": "same",
+          "expected: pre-merge plan (in order)": "the same as a",
+          "expected: post-merge": "`node scripts/e2e/run.mjs -- tests/z.spec.ts`"
         },
         {
           "ex": "d",
-          "arquivos da branch": "`a/src/x.ts` e `.claude/hooks/packages.mjs` (tira o typecheck de `a`)",
-          "registro de development": "como em a",
-          "registro da árvore mesclada": "`a`: `postMerge` []",
-          "esperado: plano pré-merge (em ordem)": "o mesmo de a (a união mantém o typecheck)",
-          "esperado: pós-merge": "nada"
+          "branch files": "`a/src/x.ts` and `.claude/hooks/packages.mjs` (drops the typecheck of `a`)",
+          "development registry": "as in a",
+          "merged tree registry": "`a`: `postMerge` []",
+          "expected: pre-merge plan (in order)": "the same as a (the union keeps the typecheck)",
+          "expected: post-merge": "nothing"
         },
         {
           "ex": "e",
-          "arquivos da branch": "`a/src/x.ts` e `.claude/hooks/packages.mjs` (acrescenta lint)",
-          "registro de development": "como em a",
-          "registro da árvore mesclada": "`a`: `postMerge` [`npm --prefix a run typecheck`, `npm --prefix a run lint:ci`]",
-          "esperado: plano pré-merge (em ordem)": "o de a, mais `npm --prefix a run lint:ci` no fim",
-          "esperado: pós-merge": "nada"
+          "branch files": "`a/src/x.ts` and `.claude/hooks/packages.mjs` (adds lint)",
+          "development registry": "as in a",
+          "merged tree registry": "`a`: `postMerge` [`npm --prefix a run typecheck`, `npm --prefix a run lint:ci`]",
+          "expected: pre-merge plan (in order)": "that of a, plus `npm --prefix a run lint:ci` at the end",
+          "expected: post-merge": "nothing"
         },
         {
           "ex": "f",
-          "arquivos da branch": "`docs/nota.md`",
-          "registro de development": "qualquer",
-          "registro da árvore mesclada": "igual",
-          "esperado: plano pré-merge (em ordem)": "vazio",
-          "esperado: pós-merge": "nada"
+          "branch files": "`docs/note.md`",
+          "development registry": "any",
+          "merged tree registry": "same",
+          "expected: pre-merge plan (in order)": "empty",
+          "expected: post-merge": "nothing"
         },
         {
           "ex": "g",
-          "arquivos da branch": "`a/src/x.ts`",
-          "registro de development": "como em a",
-          "registro da árvore mesclada": "não carrega",
-          "esperado: plano pré-merge (em ordem)": "o de a, mais a linha `não rodou: registro do merge — registro do merge inválido`",
-          "esperado: pós-merge": "nada"
+          "branch files": "`a/src/x.ts`",
+          "development registry": "as in a",
+          "merged tree registry": "does not load",
+          "expected: pre-merge plan (in order)": "that of a, plus the line `did not run: merge registry — merge registry invalid`",
+          "expected: post-merge": "nothing"
         },
         {
           "ex": "h",
-          "arquivos da branch": "apaga `b/` inteiro",
-          "registro de development": "app `b`: `postMerge` [`npm --prefix b run build`]",
-          "registro da árvore mesclada": "sem `b`",
-          "esperado: plano pré-merge (em ordem)": "vazio; o relatório traz `pulado: npm --prefix b run build — pacote ausente no merge`",
-          "esperado: pós-merge": "nada"
+          "branch files": "deletes the whole `b/`",
+          "development registry": "app `b`: `postMerge` [`npm --prefix b run build`]",
+          "merged tree registry": "no `b`",
+          "expected: pre-merge plan (in order)": "empty; the report carries `skipped: npm --prefix b run build — package missing in the merge`",
+          "expected: post-merge": "nothing"
         },
         {
           "ex": "i",
-          "arquivos da branch": "`a/src/x.ts`",
-          "registro de development": "como em a, sem `prepareMerge` em `a`",
-          "registro da árvore mesclada": "igual",
-          "esperado: plano pré-merge (em ordem)": "o de a sem `npm --prefix a exec -- gen`",
-          "esperado: pós-merge": "nada"
+          "branch files": "`a/src/x.ts`",
+          "development registry": "as in a, without `prepareMerge` in `a`",
+          "merged tree registry": "same",
+          "expected: pre-merge plan (in order)": "that of a without `npm --prefix a exec -- gen`",
+          "expected: post-merge": "nothing"
         }
       ]
     },
     "AC-3": {
       "columns": [
-        "o que acontece",
-        "esperado: linha na razão",
-        "esperado: exit"
+        "what happens",
+        "expected: line in the reason",
+        "expected: exit"
       ],
       "rows": [
         {
           "ex": "a",
-          "o que acontece": "`npm --prefix a run typecheck` sai 2",
-          "esperado: linha na razão": "`vermelho: npm --prefix a run typecheck`, depois a cauda",
-          "esperado: exit": "1"
+          "what happens": "`npm --prefix a run typecheck` exits 2",
+          "expected: line in the reason": "`red: npm --prefix a run typecheck`, then the tail",
+          "expected: exit": "1"
         },
         {
           "ex": "b",
-          "o que acontece": "uma checagem não termina em 1 h",
-          "esperado: linha na razão": "`não rodou: <cmd> — passou do tempo`",
-          "esperado: exit": "1"
+          "what happens": "a check does not finish within 1 h",
+          "expected: line in the reason": "`did not run: <cmd> — timed out`",
+          "expected: exit": "1"
         },
         {
           "ex": "c",
-          "o que acontece": "um comando que `commandProgram` recusa",
-          "esperado: linha na razão": "`não rodou: <cmd> — comando recusado`",
-          "esperado: exit": "1"
+          "what happens": "a command that `commandProgram` refuses",
+          "expected: line in the reason": "`did not run: <cmd> — command refused`",
+          "expected: exit": "1"
         },
         {
           "ex": "d",
-          "o que acontece": "`npm --prefix a ci --ignore-scripts` sai 1",
-          "esperado: linha na razão": "`não rodou: npm --prefix a ci --ignore-scripts — instalação falhou`, e cada checagem seguinte de `a` como `não rodou: <cmd> — instalação falhou`, sem executá-la",
-          "esperado: exit": "1"
+          "what happens": "`npm --prefix a ci --ignore-scripts` exits 1",
+          "expected: line in the reason": "`did not run: npm --prefix a ci --ignore-scripts — install failed`, and every following check of `a` as `did not run: <cmd> — install failed`, without running it",
+          "expected: exit": "1"
         },
         {
           "ex": "e",
-          "o que acontece": "a árvore temporária não monta",
-          "esperado: linha na razão": "`não rodou: árvore temporária — preparo falhou`; nenhuma checagem executa",
-          "esperado: exit": "1"
+          "what happens": "the temporary tree does not build",
+          "expected: line in the reason": "`did not run: temporary tree — preparation failed`; no check runs",
+          "expected: exit": "1"
         },
         {
           "ex": "f",
-          "o que acontece": "todas saem 0",
-          "esperado: linha na razão": "nenhuma linha `vermelho:` nem `não rodou:`",
-          "esperado: exit": "0"
+          "what happens": "all exit 0",
+          "expected: line in the reason": "no `red:` or `did not run:` line",
+          "expected: exit": "0"
         },
         {
           "ex": "g",
-          "o que acontece": "`npm --prefix a run typecheck` sai 2 sem saída",
-          "esperado: linha na razão": "`vermelho: npm --prefix a run typecheck` sozinha",
-          "esperado: exit": "1"
+          "what happens": "`npm --prefix a run typecheck` exits 2 with no output",
+          "expected: line in the reason": "`red: npm --prefix a run typecheck` alone",
+          "expected: exit": "1"
         },
         {
           "ex": "h",
-          "o que acontece": "`npm --prefix p ci --ignore-scripts` sai 1 e `a` consome `p`",
-          "esperado: linha na razão": "`não rodou: npm --prefix p ci --ignore-scripts — instalação falhou`; as checagens de `a` executam e saem como derem",
-          "esperado: exit": "1"
+          "what happens": "`npm --prefix p ci --ignore-scripts` exits 1 and `a` consumes `p`",
+          "expected: line in the reason": "`did not run: npm --prefix p ci --ignore-scripts — install failed`; the checks of `a` run and exit however they do",
+          "expected: exit": "1"
         }
       ]
     },
     "AC-4": {
       "columns": [
-        "página",
-        "situação desta execução",
-        "aprovação gravada",
-        "esperado: `merge-question`",
-        "esperado: merge"
+        "page",
+        "situation of this run",
+        "recorded approval",
+        "expected: `merge-question`",
+        "expected: merge"
       ],
       "rows": [
         {
           "ex": "a",
-          "página": "`MERGE`",
-          "situação desta execução": "`npm --prefix a run typecheck` vermelho, development `D`",
-          "aprovação gravada": "`Mergear`, sem `checksOverride`",
-          "esperado: `merge-question`": "pergunta termina em `Página: MERGE · checagens vermelhas (development @ <D8>): vermelho: npm --prefix a run typecheck`; aprovar = `Mergear mesmo assim`",
-          "esperado: merge": "recusa, exit 1; registro `{branch, S, D, [vermelho: npm --prefix a run typecheck]}` gravado"
+          "page": "`MERGE`",
+          "situation of this run": "`npm --prefix a run typecheck` red, development `D`",
+          "recorded approval": "`Merge`, no `checksOverride`",
+          "expected: `merge-question`": "question ends in `Page: MERGE · red checks (development @ <D8>): red: npm --prefix a run typecheck`; approve = `Merge anyway`",
+          "expected: merge": "refusal, exit 1; record `{branch, S, D, [red: npm --prefix a run typecheck]}` saved"
         },
         {
           "ex": "b",
-          "página": "`MERGE`",
-          "situação desta execução": "o mesmo vermelho, development `D`",
-          "aprovação gravada": "`Mergear mesmo assim` com `checksOverride` `{D, [vermelho: npm --prefix a run typecheck]}`",
-          "esperado: `merge-question`": "—",
-          "esperado: merge": "commit de merge; o vermelho segue em `checks` com `override: true` e o relatório diz `fail (override)`; exit 3; registro apagado"
+          "page": "`MERGE`",
+          "situation of this run": "the same red, development `D`",
+          "recorded approval": "`Merge anyway` with `checksOverride` `{D, [red: npm --prefix a run typecheck]}`",
+          "expected: `merge-question`": "—",
+          "expected: merge": "merge commit; the red stays in `checks` with `override: true` and the report says `fail (override)`; exit 3; record deleted"
         },
         {
           "ex": "c",
-          "página": "`MERGE`",
-          "situação desta execução": "o mesmo vermelho, development agora `D2`",
-          "aprovação gravada": "`checksOverride` com `D`",
-          "esperado: `merge-question`": "pergunta de novo com `D2`",
-          "esperado: merge": "recusa, exit 1; registro regravado com `D2`"
+          "page": "`MERGE`",
+          "situation of this run": "the same red, development now `D2`",
+          "recorded approval": "`checksOverride` with `D`",
+          "expected: `merge-question`": "asks again with `D2`",
+          "expected: merge": "refusal, exit 1; record saved again with `D2`"
         },
         {
           "ex": "d",
-          "página": "`MERGE`",
-          "situação desta execução": "vermelhos agora typecheck e `npm --prefix b run build`, development `D`",
-          "aprovação gravada": "`checksOverride` `{D, [typecheck]}`",
-          "esperado: `merge-question`": "pergunta de novo citando as duas linhas",
-          "esperado: merge": "recusa, exit 1"
+          "page": "`MERGE`",
+          "situation of this run": "reds now typecheck and `npm --prefix b run build`, development `D`",
+          "recorded approval": "`checksOverride` `{D, [typecheck]}`",
+          "expected: `merge-question`": "asks again citing both lines",
+          "expected: merge": "refusal, exit 1"
         },
         {
           "ex": "e",
-          "página": "`NÃO MERGEAR`",
-          "situação desta execução": "typecheck vermelho",
-          "aprovação gravada": "`Mergear mesmo assim` gravado antes da recusa, sem `checksOverride`",
-          "esperado: `merge-question`": "pergunta de novo com página e vermelhos",
-          "esperado: merge": "recusa, exit 1"
+          "page": "`DO NOT MERGE`",
+          "situation of this run": "typecheck red",
+          "recorded approval": "`Merge anyway` recorded before the refusal, no `checksOverride`",
+          "expected: `merge-question`": "asks again with page and reds",
+          "expected: merge": "refusal, exit 1"
         },
         {
           "ex": "f",
-          "página": "`NÃO MERGEAR`",
-          "situação desta execução": "typecheck vermelho, registro gravado",
-          "aprovação gravada": "—",
-          "esperado: `merge-question`": "uma pergunta só: `Página: NÃO MERGEAR · checagens vermelhas (development @ <D8>): vermelho: npm --prefix a run typecheck`, um rótulo `Mergear mesmo assim`",
-          "esperado: merge": "—"
+          "page": "`DO NOT MERGE`",
+          "situation of this run": "typecheck red, record saved",
+          "recorded approval": "—",
+          "expected: `merge-question`": "a single question: `Page: DO NOT MERGE · red checks (development @ <D8>): red: npm --prefix a run typecheck`, one `Merge anyway` label",
+          "expected: merge": "—"
         },
         {
           "ex": "g",
-          "página": "`MERGE`",
-          "situação desta execução": "tudo verde",
-          "aprovação gravada": "`Mergear`",
-          "esperado: `merge-question`": "sem registro: pergunta igual à de hoje",
-          "esperado: merge": "commit de merge, exit 0"
+          "page": "`MERGE`",
+          "situation of this run": "all green",
+          "recorded approval": "`Merge`",
+          "expected: `merge-question`": "no record: question same as today's",
+          "expected: merge": "merge commit, exit 0"
         },
         {
           "ex": "h",
-          "página": "`MERGE`",
-          "situação desta execução": "segunda execução com o mesmo trio",
-          "aprovação gravada": "`checksOverride` `{D, [typecheck]}`",
-          "esperado: `merge-question`": "—",
-          "esperado: merge": "commit de merge, exit 3"
+          "page": "`MERGE`",
+          "situation of this run": "second run with the same trio",
+          "recorded approval": "`checksOverride` `{D, [typecheck]}`",
+          "expected: `merge-question`": "—",
+          "expected: merge": "merge commit, exit 3"
         },
         {
           "ex": "i",
-          "página": "`MERGE`",
-          "situação desta execução": "typecheck vermelho",
-          "aprovação gravada": "`Não mergear`",
-          "esperado: `merge-question`": "—",
-          "esperado: merge": "nada; sem aprovação, recusa como hoje"
+          "page": "`MERGE`",
+          "situation of this run": "typecheck red",
+          "recorded approval": "`Do not merge`",
+          "expected: `merge-question`": "—",
+          "expected: merge": "nothing; no approval, refusal as today"
         },
         {
           "ex": "j",
-          "página": "`MERGE`",
-          "situação desta execução": "tudo verde, development `D`",
-          "aprovação gravada": "`checksOverride` `{D, [typecheck]}`",
-          "esperado: `merge-question`": "—",
-          "esperado: merge": "commit de merge, exit 0; o override não aparece"
+          "page": "`MERGE`",
+          "situation of this run": "all green, development `D`",
+          "recorded approval": "`checksOverride` `{D, [typecheck]}`",
+          "expected: `merge-question`": "—",
+          "expected: merge": "merge commit, exit 0; the override does not show"
         },
         {
           "ex": "k",
-          "página": "`MERGE`",
-          "situação desta execução": "só `npm --prefix b run build` vermelho (subconjunto do aprovado `{D, [typecheck, build]}`)",
-          "aprovação gravada": "`checksOverride` com as duas",
-          "esperado: `merge-question`": "pergunta de novo",
-          "esperado: merge": "recusa, exit 1"
+          "page": "`MERGE`",
+          "situation of this run": "only `npm --prefix b run build` red (subset of the approved `{D, [typecheck, build]}`)",
+          "recorded approval": "`checksOverride` with both",
+          "expected: `merge-question`": "asks again",
+          "expected: merge": "refusal, exit 1"
         },
         {
           "ex": "l",
-          "página": "`MERGE`",
-          "situação desta execução": "`não rodou: npm --prefix a run typecheck — passou do tempo`",
-          "aprovação gravada": "`checksOverride` com essa linha",
-          "esperado: `merge-question`": "—",
-          "esperado: merge": "commit de merge, exit 3"
+          "page": "`MERGE`",
+          "situation of this run": "`did not run: npm --prefix a run typecheck — timed out`",
+          "recorded approval": "`checksOverride` with that line",
+          "expected: `merge-question`": "—",
+          "expected: merge": "merge commit, exit 3"
         },
         {
           "ex": "m",
-          "página": "`MERGE`",
-          "situação desta execução": "o mesmo comando, antes `não rodou: … — passou do tempo`, agora `vermelho:`",
-          "aprovação gravada": "`checksOverride` com a linha `não rodou:`",
-          "esperado: `merge-question`": "pergunta de novo",
-          "esperado: merge": "recusa, exit 1"
+          "page": "`MERGE`",
+          "situation of this run": "the same command, before `did not run: … — timed out`, now `red:`",
+          "recorded approval": "`checksOverride` with the `did not run:` line",
+          "expected: `merge-question`": "asks again",
+          "expected: merge": "refusal, exit 1"
         },
         {
           "ex": "n",
-          "página": "`MERGE`",
-          "situação desta execução": "registro gravado para sha `S0`, branch agora `S`",
-          "aprovação gravada": "—",
-          "esperado: `merge-question`": "pergunta igual à de hoje",
-          "esperado: merge": "—"
+          "page": "`MERGE`",
+          "situation of this run": "record saved for sha `S0`, branch now `S`",
+          "recorded approval": "—",
+          "expected: `merge-question`": "question same as today's",
+          "expected: merge": "—"
         },
         {
           "ex": "o",
-          "página": "`MERGE`",
-          "situação desta execução": "registro ilegível (JSON truncado)",
-          "aprovação gravada": "—",
-          "esperado: `merge-question`": "pergunta igual à de hoje",
-          "esperado: merge": "—"
+          "page": "`MERGE`",
+          "situation of this run": "unreadable record (truncated JSON)",
+          "recorded approval": "—",
+          "expected: `merge-question`": "question same as today's",
+          "expected: merge": "—"
         },
         {
           "ex": "p",
-          "página": "`MERGE`",
-          "situação desta execução": "registro regravado (`D2`) entre a pergunta mostrada (com `D`) e a resposta",
-          "aprovação gravada": "`Mergear mesmo assim`",
-          "esperado: `merge-question`": "—",
-          "esperado: merge": "aprovação gravada sem `checksOverride`; a próxima execução recusa e pergunta com `D2`"
+          "page": "`MERGE`",
+          "situation of this run": "record saved again (`D2`) between the question shown (with `D`) and the answer",
+          "recorded approval": "`Merge anyway`",
+          "expected: `merge-question`": "—",
+          "expected: merge": "approval recorded without `checksOverride`; the next run refuses and asks with `D2`"
         }
       ]
     },
     "AC-5": {
       "columns": [
-        "quando development anda",
-        "resultado das checagens",
-        "esperado: development",
-        "esperado: razão",
-        "esperado: registro de recusa",
-        "esperado: aprovação"
+        "when development moves",
+        "check result",
+        "expected: development",
+        "expected: reason",
+        "expected: refusal record",
+        "expected: approval"
       ],
       "rows": [
         {
           "ex": "a",
-          "quando development anda": "durante uma checagem (outro merge entra)",
-          "resultado das checagens": "verdes",
-          "esperado: development": "fica no commit do outro",
-          "esperado: razão": "`development mudou durante a conferência das checagens — refaça`",
-          "esperado: registro de recusa": "não gravado",
-          "esperado: aprovação": "intacta"
+          "when development moves": "during a check (another merge lands)",
+          "check result": "green",
+          "expected: development": "stays at the other one's commit",
+          "expected: reason": "`development moved during the checks — redo`",
+          "expected: refusal record": "not saved",
+          "expected: approval": "intact"
         },
         {
           "ex": "b",
-          "quando development anda": "durante uma checagem",
-          "resultado das checagens": "typecheck vermelho",
-          "esperado: development": "fica no commit do outro",
-          "esperado: razão": "a mesma de a",
-          "esperado: registro de recusa": "não gravado",
-          "esperado: aprovação": "intacta"
+          "when development moves": "during a check",
+          "check result": "typecheck red",
+          "expected: development": "stays at the other one's commit",
+          "expected: reason": "the same as a",
+          "expected: refusal record": "not saved",
+          "expected: approval": "intact"
         },
         {
           "ex": "c",
-          "quando development anda": "antes do run, depois da aprovação",
-          "resultado das checagens": "verdes",
-          "esperado: development": "merge sobre o development novo",
-          "esperado: razão": "—",
-          "esperado: registro de recusa": "—",
-          "esperado: aprovação": "a mesma vale"
+          "when development moves": "before the run, after the approval",
+          "check result": "green",
+          "expected: development": "merge on top of the new development",
+          "expected: reason": "—",
+          "expected: refusal record": "—",
+          "expected: approval": "the same one holds"
         },
         {
           "ex": "d",
-          "quando development anda": "antes do run, e agora há conflito git real",
-          "resultado das checagens": "nada roda",
-          "esperado: development": "não anda",
-          "esperado: razão": "razão de conflito, como hoje",
-          "esperado: registro de recusa": "não gravado",
-          "esperado: aprovação": "intacta"
+          "when development moves": "before the run, and now there is a real git conflict",
+          "check result": "nothing runs",
+          "expected: development": "does not move",
+          "expected: reason": "conflict reason, as today",
+          "expected: refusal record": "not saved",
+          "expected: approval": "intact"
         },
         {
           "ex": "e",
-          "quando development anda": "não anda",
-          "resultado das checagens": "verdes",
-          "esperado: development": "merge",
-          "esperado: razão": "—",
-          "esperado: registro de recusa": "—",
-          "esperado: aprovação": "—"
+          "when development moves": "does not move",
+          "check result": "green",
+          "expected: development": "merge",
+          "expected: reason": "—",
+          "expected: refusal record": "—",
+          "expected: approval": "—"
         }
       ]
     },
     "AC-6": {
       "columns": [
-        "situação",
-        "esperado: árvore temporária",
-        "esperado: development",
-        "esperado: exit"
+        "situation",
+        "expected: temporary tree",
+        "expected: development",
+        "expected: exit"
       ],
       "rows": [
         {
           "ex": "a",
-          "situação": "execução verde",
-          "esperado: árvore temporária": "criada com o prefixo e o pid deste processo, ausente ao fim e fora de `git worktree list`",
-          "esperado: development": "anda",
-          "esperado: exit": "0"
+          "situation": "green run",
+          "expected: temporary tree": "created with the prefix and pid of this process, absent at the end and not in `git worktree list`",
+          "expected: development": "moves",
+          "expected: exit": "0"
         },
         {
           "ex": "b",
-          "situação": "checagem vermelha",
-          "esperado: árvore temporária": "ausente ao fim",
-          "esperado: development": "não anda",
-          "esperado: exit": "1"
+          "situation": "red check",
+          "expected: temporary tree": "absent at the end",
+          "expected: development": "does not move",
+          "expected: exit": "1"
         },
         {
           "ex": "c",
-          "situação": "`runCheck` lança erro no meio",
-          "esperado: árvore temporária": "ausente ao fim",
-          "esperado: development": "não anda",
-          "esperado: exit": "1"
+          "situation": "`runCheck` throws midway",
+          "expected: temporary tree": "absent at the end",
+          "expected: development": "does not move",
+          "expected: exit": "1"
         },
         {
           "ex": "d",
-          "situação": "SIGTERM ao CLI durante uma checagem (processo filho real)",
-          "esperado: árvore temporária": "checagem filha encerrada; ausente ao fim",
-          "esperado: development": "não anda",
-          "esperado: exit": "1"
+          "situation": "SIGTERM to the CLI during a check (real child process)",
+          "expected: temporary tree": "child check ended; absent at the end",
+          "expected: development": "does not move",
+          "expected: exit": "1"
         },
         {
           "ex": "e",
-          "situação": "sobra `gated-merge-check-<pid morto>-x`",
-          "esperado: árvore temporária": "removida no início da próxima execução",
-          "esperado: development": "—",
-          "esperado: exit": "—"
+          "situation": "leftover `gated-merge-check-<dead pid>-x`",
+          "expected: temporary tree": "removed at the start of the next run",
+          "expected: development": "—",
+          "expected: exit": "—"
         },
         {
           "ex": "f",
-          "situação": "`gated-merge-check-<pid vivo>-y` de outra execução",
-          "esperado: árvore temporária": "intocada",
-          "esperado: development": "—",
-          "esperado: exit": "—"
+          "situation": "`gated-merge-check-<live pid>-y` of another run",
+          "expected: temporary tree": "untouched",
+          "expected: development": "—",
+          "expected: exit": "—"
         },
         {
           "ex": "g",
-          "situação": "diretório `outro-prefixo-1-z` no tmpdir",
-          "esperado: árvore temporária": "intocado",
-          "esperado: development": "—",
-          "esperado: exit": "—"
+          "situation": "directory `other-prefix-1-z` in the tmpdir",
+          "expected: temporary tree": "untouched",
+          "expected: development": "—",
+          "expected: exit": "—"
         },
         {
           "ex": "h",
-          "situação": "symlink `gated-merge-check-<pid morto>-s` apontando para outro diretório",
-          "esperado: árvore temporária": "intocado, e o alvo também",
-          "esperado: development": "—",
-          "esperado: exit": "—"
+          "situation": "symlink `gated-merge-check-<dead pid>-s` pointing to another directory",
+          "expected: temporary tree": "untouched, and so is the target",
+          "expected: development": "—",
+          "expected: exit": "—"
         },
         {
           "ex": "i",
-          "situação": "`gated-merge-check-abc-z` (sem pid numérico)",
-          "esperado: árvore temporária": "intocado",
-          "esperado: development": "—",
-          "esperado: exit": "—"
+          "situation": "`gated-merge-check-abc-z` (no numeric pid)",
+          "expected: temporary tree": "untouched",
+          "expected: development": "—",
+          "expected: exit": "—"
         },
         {
           "ex": "j",
-          "situação": "`alive` diz EPERM para o pid",
-          "esperado: árvore temporária": "intocado",
-          "esperado: development": "—",
-          "esperado: exit": "—"
+          "situation": "`alive` says EPERM for the pid",
+          "expected: temporary tree": "untouched",
+          "expected: development": "—",
+          "expected: exit": "—"
         },
         {
           "ex": "k",
-          "situação": "execução verde, a remoção do fim falha",
-          "esperado: árvore temporária": "fica; saída traz `aviso: árvore temporária não removida: <dir>`",
-          "esperado: development": "anda",
-          "esperado: exit": "0"
+          "situation": "green run, the removal at the end fails",
+          "expected: temporary tree": "stays; output carries `warning: temporary tree not removed: <dir>`",
+          "expected: development": "moves",
+          "expected: exit": "0"
         }
       ]
     },
     "AC-7": {
       "columns": [
-        "situação",
-        "esperado: `checks`",
-        "esperado: exit"
+        "situation",
+        "expected: `checks`",
+        "expected: exit"
       ],
       "rows": [
         {
           "ex": "a",
-          "situação": "pré verde, sem e2e",
-          "esperado: `checks`": "só as pré-merge, `phase: \"pre\"`; `runCheck` não é chamado depois do commit",
-          "esperado: exit": "0"
+          "situation": "pre green, no e2e",
+          "expected: `checks`": "only the pre-merge ones, `phase: \"pre\"`; `runCheck` is not called after the commit",
+          "expected: exit": "0"
         },
         {
           "ex": "b",
-          "situação": "pré verde, e2e sai 1",
-          "esperado: `checks`": "pré + e2e `phase: \"post\"` com status 1, chamado com `cwd` = checkout principal",
-          "esperado: exit": "3"
+          "situation": "pre green, e2e exits 1",
+          "expected: `checks`": "pre + e2e `phase: \"post\"` with status 1, called with `cwd` = main checkout",
+          "expected: exit": "3"
         },
         {
           "ex": "c",
-          "situação": "pré verde, fila encerra o e2e (75)",
-          "esperado: `checks`": "e2e `notRun` com `rerun`",
-          "esperado: exit": "4"
+          "situation": "pre green, the queue ends the e2e (75)",
+          "expected: `checks`": "e2e `notRun` with `rerun`",
+          "expected: exit": "4"
         },
         {
           "ex": "d",
-          "situação": "override com typecheck vermelho, sem e2e",
-          "esperado: `checks`": "typecheck `phase: \"pre\"` com status ≠ 0 e `override: true`",
-          "esperado: exit": "3"
+          "situation": "override with red typecheck, no e2e",
+          "expected: `checks`": "typecheck `phase: \"pre\"` with status ≠ 0 and `override: true`",
+          "expected: exit": "3"
         }
       ]
     }

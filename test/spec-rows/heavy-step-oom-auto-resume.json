@@ -4,839 +4,839 @@
   "acs": {
     "AC-1": {
       "columns": [
-        "entrada",
-        "esperado"
+        "input",
+        "expected"
       ],
       "rows": [
         {
           "ex": "a",
-          "entrada": "`MemTotal: 31457280 kB` / `MemAvailable: 12582912 kB`",
-          "esperado": "total 30G · available 12G"
+          "input": "`MemTotal: 31457280 kB` / `MemAvailable: 12582912 kB`",
+          "expected": "total 30G · available 12G"
         },
         {
           "ex": "b",
-          "entrada": "`MemTotal:31457280 kB` sem `MemAvailable`",
-          "esperado": "total 30G · available null"
+          "input": "`MemTotal:31457280 kB` without `MemAvailable`",
+          "expected": "total 30G · available null"
         },
         {
           "ex": "c",
-          "entrada": "`MemAvailable:    abc kB`",
-          "esperado": "available null"
+          "input": "`MemAvailable:    abc kB`",
+          "expected": "available null"
         },
         {
           "ex": "d",
-          "entrada": "texto vazio",
-          "esperado": "total null · available null"
+          "input": "empty text",
+          "expected": "total null · available null"
         },
         {
           "ex": "e",
-          "entrada": "limite: memTotal 30G, memMax 9G",
-          "esperado": "9G"
+          "input": "limit: memTotal 30G, memMax 9G",
+          "expected": "9G"
         },
         {
           "ex": "f",
-          "entrada": "limite: memTotal 12G, memMax 9G",
-          "esperado": "6G"
+          "input": "limit: memTotal 12G, memMax 9G",
+          "expected": "6G"
         },
         {
           "ex": "g",
-          "entrada": "limite: memTotal 18G, memMax 9G",
-          "esperado": "9G"
+          "input": "limit: memTotal 18G, memMax 9G",
+          "expected": "9G"
         },
         {
           "ex": "h",
-          "entrada": "limite: memTotal 8G, memMax 13G",
-          "esperado": "4G"
+          "input": "limit: memTotal 8G, memMax 13G",
+          "expected": "4G"
         },
         {
           "ex": "i",
-          "entrada": "limite: memTotal 3 bytes, memMax 9G",
-          "esperado": "1 byte"
+          "input": "limit: memTotal 3 bytes, memMax 9G",
+          "expected": "1 byte"
         },
         {
           "ex": "j",
-          "entrada": "limite: memTotal null, memMax 9G",
-          "esperado": "null"
+          "input": "limit: memTotal null, memMax 9G",
+          "expected": "null"
         },
         {
           "ex": "k",
-          "entrada": "limite: memTotal 0, memMax 9G",
-          "esperado": "null"
+          "input": "limit: memTotal 0, memMax 9G",
+          "expected": "null"
         }
       ]
     },
     "AC-2": {
       "columns": [
-        "limite",
-        "available lido em sequência",
-        "esperado: resultado",
-        "esperado: linhas escritas"
+        "limit",
+        "available read in sequence",
+        "expected: result",
+        "expected: lines written"
       ],
       "rows": [
         {
           "ex": "a",
-          "limite": "9G",
-          "available lido em sequência": "12G",
-          "esperado: resultado": "0",
-          "esperado: linhas escritas": "nenhuma"
+          "limit": "9G",
+          "available read in sequence": "12G",
+          "expected: result": "0",
+          "expected: lines written": "none"
         },
         {
           "ex": "b",
-          "limite": "9G",
-          "available lido em sequência": "4G, 4G, 10G",
-          "esperado: resultado": "0",
-          "esperado: linhas escritas": "`heavy: waiting for memory (4.0G free, need 9.0G)`"
+          "limit": "9G",
+          "available read in sequence": "4G, 4G, 10G",
+          "expected: result": "0",
+          "expected: lines written": "`heavy: waiting for memory (4.0G free, need 9.0G)`"
         },
         {
           "ex": "c",
-          "limite": "9G",
-          "available lido em sequência": "9G",
-          "esperado: resultado": "0",
-          "esperado: linhas escritas": "nenhuma"
+          "limit": "9G",
+          "available read in sequence": "9G",
+          "expected: result": "0",
+          "expected: lines written": "none"
         },
         {
           "ex": "d",
-          "limite": "9G",
-          "available lido em sequência": "3G, 5G, 9G",
-          "esperado: resultado": "0",
-          "esperado: linhas escritas": "`(3.0G free, …)` e `(5.0G free, …)`"
+          "limit": "9G",
+          "available read in sequence": "3G, 5G, 9G",
+          "expected: result": "0",
+          "expected: lines written": "`(3.0G free, …)` and `(5.0G free, …)`"
         },
         {
           "ex": "e",
-          "limite": "9G",
-          "available lido em sequência": "4.01G, 4.04G, 9G",
-          "esperado: resultado": "0",
-          "esperado: linhas escritas": "só `(4.0G free, need 9.0G)`"
+          "limit": "9G",
+          "available read in sequence": "4.01G, 4.04G, 9G",
+          "expected: result": "0",
+          "expected: lines written": "only `(4.0G free, need 9.0G)`"
         },
         {
           "ex": "f",
-          "limite": "9G",
-          "available lido em sequência": "8.96G, 9G",
-          "esperado: resultado": "0",
-          "esperado: linhas escritas": "`(8.9G free, need 9.0G)`"
+          "limit": "9G",
+          "available read in sequence": "8.96G, 9G",
+          "expected: result": "0",
+          "expected: lines written": "`(8.9G free, need 9.0G)`"
         },
         {
           "ex": "g",
-          "limite": "9G",
-          "available lido em sequência": "null",
-          "esperado: resultado": "2",
-          "esperado: linhas escritas": "`heavy: cannot read meminfo`"
+          "limit": "9G",
+          "available read in sequence": "null",
+          "expected: result": "2",
+          "expected: lines written": "`heavy: cannot read meminfo`"
         },
         {
           "ex": "h",
-          "limite": "9G",
-          "available lido em sequência": "4G, null, null, 10G",
-          "esperado: resultado": "0",
-          "esperado: linhas escritas": "`(4.0G free, …)` e `heavy: cannot read meminfo — still waiting` uma vez"
+          "limit": "9G",
+          "available read in sequence": "4G, null, null, 10G",
+          "expected: result": "0",
+          "expected: lines written": "`(4.0G free, …)` and `heavy: cannot read meminfo — still waiting` once"
         }
       ]
     },
     "AC-3": {
       "columns": [
         "waitCeilingHours",
-        "available o tempo todo (limite 9G)",
-        "tempo decorrido na leitura",
-        "esperado"
+        "available the whole time (limit 9G)",
+        "time elapsed at the read",
+        "expected"
       ],
       "rows": [
         {
           "ex": "a",
           "waitCeilingHours": "12",
-          "available o tempo todo (limite 9G)": "2G",
-          "tempo decorrido na leitura": "12h + 1 s",
-          "esperado": "3, linha `did not come back in 12h`"
+          "available the whole time (limit 9G)": "2G",
+          "time elapsed at the read": "12h + 1 s",
+          "expected": "3, line `did not come back in 12h`"
         },
         {
           "ex": "b",
           "waitCeilingHours": "12",
-          "available o tempo todo (limite 9G)": "2G",
-          "tempo decorrido na leitura": "12h exatas",
-          "esperado": "segue esperando"
+          "available the whole time (limit 9G)": "2G",
+          "time elapsed at the read": "exactly 12h",
+          "expected": "keeps waiting"
         },
         {
           "ex": "c",
           "waitCeilingHours": "12",
-          "available o tempo todo (limite 9G)": "2G até 11h59, depois 10G",
-          "tempo decorrido na leitura": "11h59",
-          "esperado": "0"
+          "available the whole time (limit 9G)": "2G until 11h59, then 10G",
+          "time elapsed at the read": "11h59",
+          "expected": "0"
         },
         {
           "ex": "d",
           "waitCeilingHours": "1",
-          "available o tempo todo (limite 9G)": "2G",
-          "tempo decorrido na leitura": "1h + 1 s",
-          "esperado": "3, linha `in 1h`"
+          "available the whole time (limit 9G)": "2G",
+          "time elapsed at the read": "1h + 1 s",
+          "expected": "3, line `in 1h`"
         }
       ]
     },
     "AC-4": {
       "columns": [
-        "estado deixado nesta worktree",
-        "outra worktree",
-        "esperado: exit",
-        "esperado: depois"
+        "state left in this worktree",
+        "other worktree",
+        "expected: exit",
+        "expected: after"
       ],
       "rows": [
         {
           "ex": "a",
-          "estado deixado nesta worktree": "nada",
-          "outra worktree": "—",
-          "esperado: exit": "0 (memória ok)",
-          "esperado: depois": "nada mudou"
+          "state left in this worktree": "nothing",
+          "other worktree": "—",
+          "expected: exit": "0 (memory ok)",
+          "expected: after": "nothing changed"
         },
         {
           "ex": "b",
-          "estado deixado nesta worktree": "`gate-backup.json` + 2 arquivos com sobra do Stryker",
-          "outra worktree": "—",
-          "esperado: exit": "0",
-          "esperado: depois": "os 2 com o texto do backup; sem `gate-backup.json`"
+          "state left in this worktree": "`gate-backup.json` + 2 files with Stryker leftovers",
+          "other worktree": "—",
+          "expected: exit": "0",
+          "expected: after": "the 2 with the backup's text; no `gate-backup.json`"
         },
         {
           "ex": "c",
-          "estado deixado nesta worktree": "marca `gate-run.json` de pid morto",
-          "outra worktree": "—",
-          "esperado: exit": "0",
-          "esperado: depois": "marca removida"
+          "state left in this worktree": "`gate-run.json` marker of a dead pid",
+          "other worktree": "—",
+          "expected: exit": "0",
+          "expected: after": "marker removed"
         },
         {
           "ex": "d",
-          "estado deixado nesta worktree": "entrada viva desta worktree na fila (comando órfão)",
-          "outra worktree": "—",
-          "esperado: exit": "0",
-          "esperado: depois": "comando encerrado, entrada removida"
+          "state left in this worktree": "live entry of this worktree in the queue (orphan command)",
+          "other worktree": "—",
+          "expected: exit": "0",
+          "expected: after": "command ended, entry removed"
         },
         {
           "ex": "e",
-          "estado deixado nesta worktree": "arquivo `server/src/a.ts` alterado com `stryMutAct_`, sem backup",
-          "outra worktree": "—",
-          "esperado: exit": "2",
-          "esperado: depois": "caminho no stderr; nada esperado"
+          "state left in this worktree": "file `server/src/a.ts` changed with `stryMutAct_`, no backup",
+          "other worktree": "—",
+          "expected: exit": "2",
+          "expected: after": "path on stderr; nothing waited for"
         },
         {
           "ex": "f",
-          "estado deixado nesta worktree": "nada",
-          "outra worktree": "entrada viva e backup na outra",
-          "esperado: exit": "0",
-          "esperado: depois": "a outra intacta"
+          "state left in this worktree": "nothing",
+          "other worktree": "live entry and backup in the other one",
+          "expected: exit": "0",
+          "expected: after": "the other one intact"
         },
         {
           "ex": "g",
-          "estado deixado nesta worktree": "`gate-backup.json` ilegível, árvore limpa",
-          "outra worktree": "—",
-          "esperado: exit": "0",
-          "esperado: depois": "backup removido"
+          "state left in this worktree": "`gate-backup.json` unreadable, clean tree",
+          "other worktree": "—",
+          "expected: exit": "0",
+          "expected: after": "backup removed"
         },
         {
           "ex": "h",
-          "estado deixado nesta worktree": "backup lista arquivo editado depois (sem sobra do Stryker)",
-          "outra worktree": "—",
-          "esperado: exit": "0",
-          "esperado: depois": "arquivo mantido como está"
+          "state left in this worktree": "backup lists a file edited afterwards (no Stryker leftovers)",
+          "other worktree": "—",
+          "expected: exit": "0",
+          "expected: after": "file kept as it is"
         },
         {
           "ex": "i",
-          "estado deixado nesta worktree": "marca `gate-run.json` de pid vivo fora da fila",
-          "outra worktree": "—",
-          "esperado: exit": "2",
-          "esperado: depois": "`a gate-mutate run is live`; marca intacta"
+          "state left in this worktree": "`gate-run.json` marker of a live pid outside the queue",
+          "other worktree": "—",
+          "expected: exit": "2",
+          "expected: after": "`a gate-mutate run is live`; marker intact"
         },
         {
           "ex": "j",
-          "estado deixado nesta worktree": "`stryMutAct_` só em `.claude/hooks/gate-mutate.test.mjs`",
-          "outra worktree": "—",
-          "esperado: exit": "0",
-          "esperado: depois": "nada (fora dos pacotes)"
+          "state left in this worktree": "`stryMutAct_` only in `.claude/hooks/gate-mutate.test.mjs`",
+          "other worktree": "—",
+          "expected: exit": "0",
+          "expected: after": "nothing (outside the packages)"
         },
         {
           "ex": "k",
-          "estado deixado nesta worktree": "12 arquivos alterados com `stryMutAct_`",
-          "outra worktree": "—",
-          "esperado: exit": "2",
-          "esperado: depois": "10 caminhos e `(+2 more)`"
+          "state left in this worktree": "12 files changed with `stryMutAct_`",
+          "other worktree": "—",
+          "expected: exit": "2",
+          "expected: after": "10 paths and `(+2 more)`"
         },
         {
           "ex": "l",
-          "estado deixado nesta worktree": "outro `wait-mem` vivo desta worktree",
-          "outra worktree": "—",
-          "esperado: exit": "0",
-          "esperado: depois": "o outro segue vivo"
+          "state left in this worktree": "another live `wait-mem` of this worktree",
+          "other worktree": "—",
+          "expected: exit": "0",
+          "expected: after": "the other one stays alive"
         }
       ]
     },
     "AC-5": {
       "columns": [
-        "já registrado",
-        "chamada",
-        "estado do item",
-        "esperado: exit"
+        "already recorded",
+        "call",
+        "item state",
+        "expected: exit"
       ],
       "rows": [
         {
           "ex": "a",
-          "já registrado": "nada",
-          "chamada": "`--step mechanic`",
-          "estado do item": "validation, round 1",
-          "esperado: exit": "0 e registra mechanic/validation/1"
+          "already recorded": "nothing",
+          "call": "`--step mechanic`",
+          "item state": "validation, round 1",
+          "expected: exit": "0 and records mechanic/validation/1"
         },
         {
           "ex": "b",
-          "já registrado": "mechanic/validation/1",
-          "chamada": "`--step mechanic`",
-          "estado do item": "validation, round 1",
-          "esperado: exit": "4, `gate-backup.json` presente fica"
+          "already recorded": "mechanic/validation/1",
+          "call": "`--step mechanic`",
+          "item state": "validation, round 1",
+          "expected: exit": "4, the present `gate-backup.json` stays"
         },
         {
           "ex": "c",
-          "já registrado": "mechanic/validation/1",
-          "chamada": "`--step mechanic`",
-          "estado do item": "validation, round 2",
-          "esperado: exit": "0"
+          "already recorded": "mechanic/validation/1",
+          "call": "`--step mechanic`",
+          "item state": "validation, round 2",
+          "expected: exit": "0"
         },
         {
           "ex": "d",
-          "já registrado": "mechanic/validation/1",
-          "chamada": "`--step premutate`",
-          "estado do item": "validation, round 1",
-          "esperado: exit": "0"
+          "already recorded": "mechanic/validation/1",
+          "call": "`--step premutate`",
+          "item state": "validation, round 1",
+          "expected: exit": "0"
         },
         {
           "ex": "e",
-          "já registrado": "run/tests/null",
-          "chamada": "`--step run`",
-          "estado do item": "tests, sem `gate`",
-          "esperado: exit": "4"
+          "already recorded": "run/tests/null",
+          "call": "`--step run`",
+          "item state": "tests, no `gate`",
+          "expected: exit": "4"
         },
         {
           "ex": "f",
-          "já registrado": "nada",
-          "chamada": "sem argumento",
-          "estado do item": "validation, round 1",
-          "esperado: exit": "2"
+          "already recorded": "nothing",
+          "call": "no argument",
+          "item state": "validation, round 1",
+          "expected: exit": "2"
         },
         {
           "ex": "g",
-          "já registrado": "nada",
-          "chamada": "`--step Mechanic`",
-          "estado do item": "validation, round 1",
-          "esperado: exit": "2"
+          "already recorded": "nothing",
+          "call": "`--step Mechanic`",
+          "item state": "validation, round 1",
+          "expected: exit": "2"
         },
         {
           "ex": "h",
-          "já registrado": "nada",
-          "chamada": "`--step mechanic --help`",
-          "estado do item": "validation, round 1",
-          "esperado: exit": "2, nada registrado"
+          "already recorded": "nothing",
+          "call": "`--step mechanic --help`",
+          "item state": "validation, round 1",
+          "expected: exit": "2, nothing recorded"
         },
         {
           "ex": "i",
-          "já registrado": "nada",
-          "chamada": "`--step=mechanic`",
-          "estado do item": "validation, round 1",
-          "esperado: exit": "2"
+          "already recorded": "nothing",
+          "call": "`--step=mechanic`",
+          "item state": "validation, round 1",
+          "expected: exit": "2"
         },
         {
           "ex": "j",
-          "já registrado": "nada",
-          "chamada": "`--step mechanic --step run`",
-          "estado do item": "validation, round 1",
-          "esperado: exit": "2"
+          "already recorded": "nothing",
+          "call": "`--step mechanic --step run`",
+          "item state": "validation, round 1",
+          "expected: exit": "2"
         },
         {
           "ex": "k",
-          "já registrado": "nada",
-          "chamada": "`--step deploy`",
-          "estado do item": "validation, round 1",
-          "esperado: exit": "2"
+          "already recorded": "nothing",
+          "call": "`--step deploy`",
+          "item state": "validation, round 1",
+          "expected: exit": "2"
         },
         {
           "ex": "l",
-          "já registrado": "nada",
-          "chamada": "`--step mechanic`",
-          "estado do item": "sem `current.json`",
-          "esperado: exit": "2, `no active pipeline item`"
+          "already recorded": "nothing",
+          "call": "`--step mechanic`",
+          "item state": "no `current.json`",
+          "expected: exit": "2, `no active pipeline item`"
         },
         {
           "ex": "m",
-          "já registrado": "arquivo corrompido",
-          "chamada": "`--step mechanic`",
-          "estado do item": "validation, round 1",
-          "esperado: exit": "0, arquivo reescrito válido"
+          "already recorded": "corrupted file",
+          "call": "`--step mechanic`",
+          "item state": "validation, round 1",
+          "expected: exit": "0, file rewritten valid"
         },
         {
           "ex": "n",
-          "já registrado": "nada",
-          "chamada": "`--step mechanic`, espera sai 3",
-          "estado do item": "validation, round 1",
-          "esperado: exit": "3, nada registrado"
+          "already recorded": "nothing",
+          "call": "`--step mechanic`, the wait exits 3",
+          "item state": "validation, round 1",
+          "expected: exit": "3, nothing recorded"
         },
         {
           "ex": "o",
-          "já registrado": "mechanic/validation/1 de outro item",
-          "chamada": "`--step mechanic`",
-          "estado do item": "validation, round 1",
-          "esperado: exit": "0"
+          "already recorded": "mechanic/validation/1 of another item",
+          "call": "`--step mechanic`",
+          "item state": "validation, round 1",
+          "expected: exit": "0"
         }
       ]
     },
     "AC-6": {
       "columns": [
-        "processo vivo",
+        "live process",
         "cwd",
-        "esperado"
+        "expected"
       ],
       "rows": [
         {
           "ex": "a",
-          "processo vivo": "`node .claude/hooks/heavy-slot.mjs wait-mem --step mechanic`",
-          "cwd": "raiz desta worktree",
-          "esperado": "true"
+          "live process": "`node .claude/hooks/heavy-slot.mjs wait-mem --step mechanic`",
+          "cwd": "root of this worktree",
+          "expected": "true"
         },
         {
           "ex": "b",
-          "processo vivo": "idem, caminho absoluto do script",
-          "cwd": "`server/` desta worktree",
-          "esperado": "true"
+          "live process": "same, absolute path of the script",
+          "cwd": "`server/` of this worktree",
+          "expected": "true"
         },
         {
           "ex": "c",
-          "processo vivo": "idem",
-          "cwd": "worktree irmã `…/heavy-step-oom-auto-resume-2`",
-          "esperado": "false"
+          "live process": "same",
+          "cwd": "sibling worktree `…/heavy-step-oom-auto-resume-2`",
+          "expected": "false"
         },
         {
           "ex": "d",
-          "processo vivo": "`node .claude/hooks/heavy-slot.mjs status`",
-          "cwd": "esta worktree",
-          "esperado": "false"
+          "live process": "`node .claude/hooks/heavy-slot.mjs status`",
+          "cwd": "this worktree",
+          "expected": "false"
         },
         {
           "ex": "e",
-          "processo vivo": "`grep wait-mem heavy-slot.mjs`",
-          "cwd": "esta worktree",
-          "esperado": "false"
+          "live process": "`grep wait-mem heavy-slot.mjs`",
+          "cwd": "this worktree",
+          "expected": "false"
         },
         {
           "ex": "f",
-          "processo vivo": "`wait-mem` zumbi",
-          "cwd": "esta worktree",
-          "esperado": "false"
+          "live process": "zombie `wait-mem`",
+          "cwd": "this worktree",
+          "expected": "false"
         },
         {
           "ex": "g",
-          "processo vivo": "`node .claude/hooks/heavy-slot.mjs run -- npm test`",
-          "cwd": "esta worktree",
-          "esperado": "true (como hoje)"
+          "live process": "`node .claude/hooks/heavy-slot.mjs run -- npm test`",
+          "cwd": "this worktree",
+          "expected": "true (as today)"
         }
       ]
     },
     "AC-7": {
       "columns": [
-        "slots livres",
-        "quem espera",
-        "faixa",
+        "free slots",
+        "who waits",
+        "lane",
         "MemAvailable",
-        "admitidas há < 60 s rodando",
-        "esperado"
+        "admitted < 60 s ago, running",
+        "expected"
       ],
       "rows": [
         {
           "ex": "a",
-          "slots livres": "1",
-          "quem espera": "1",
-          "faixa": "normal",
+          "free slots": "1",
+          "who waits": "1",
+          "lane": "normal",
           "MemAvailable": "12G",
-          "admitidas há < 60 s rodando": "0",
-          "esperado": "admitida"
+          "admitted < 60 s ago, running": "0",
+          "expected": "admitted"
         },
         {
           "ex": "b",
-          "slots livres": "1",
-          "quem espera": "1",
-          "faixa": "normal",
+          "free slots": "1",
+          "who waits": "1",
+          "lane": "normal",
           "MemAvailable": "5G",
-          "admitidas há < 60 s rodando": "0",
-          "esperado": "espera, `#1 in queue, waiting for memory (5.0G free, need 9.0G)`"
+          "admitted < 60 s ago, running": "0",
+          "expected": "waits, `#1 in queue, waiting for memory (5.0G free, need 9.0G)`"
         },
         {
           "ex": "c",
-          "slots livres": "0",
-          "quem espera": "1",
-          "faixa": "normal",
+          "free slots": "0",
+          "who waits": "1",
+          "lane": "normal",
           "MemAvailable": "20G",
-          "admitidas há < 60 s rodando": "0",
-          "esperado": "espera slot (como hoje)"
+          "admitted < 60 s ago, running": "0",
+          "expected": "waits for a slot (as today)"
         },
         {
           "ex": "d",
-          "slots livres": "1",
-          "quem espera": "1",
-          "faixa": "hotfix",
+          "free slots": "1",
+          "who waits": "1",
+          "lane": "hotfix",
           "MemAvailable": "5G",
-          "admitidas há < 60 s rodando": "0",
-          "esperado": "espera, mesma linha"
+          "admitted < 60 s ago, running": "0",
+          "expected": "waits, same line"
         },
         {
           "ex": "e",
-          "slots livres": "—",
-          "quem espera": "reentrante",
-          "faixa": "normal",
+          "free slots": "—",
+          "who waits": "reentrant",
+          "lane": "normal",
           "MemAvailable": "1G",
-          "admitidas há < 60 s rodando": "0",
-          "esperado": "roda no slot do pai"
+          "admitted < 60 s ago, running": "0",
+          "expected": "runs in the parent's slot"
         },
         {
           "ex": "f",
-          "slots livres": "1",
-          "quem espera": "2 (1ª sem memória)",
-          "faixa": "normal",
+          "free slots": "1",
+          "who waits": "2 (1st without memory)",
+          "lane": "normal",
           "MemAvailable": "5G",
-          "admitidas há < 60 s rodando": "0",
-          "esperado": "a 2ª segue atrás da 1ª"
+          "admitted < 60 s ago, running": "0",
+          "expected": "the 2nd stays behind the 1st"
         },
         {
           "ex": "g",
-          "slots livres": "1",
-          "quem espera": "1",
-          "faixa": "normal",
-          "MemAvailable": "ilegível",
-          "admitidas há < 60 s rodando": "0",
-          "esperado": "admitida, aviso uma vez"
+          "free slots": "1",
+          "who waits": "1",
+          "lane": "normal",
+          "MemAvailable": "unreadable",
+          "admitted < 60 s ago, running": "0",
+          "expected": "admitted, warning once"
         },
         {
           "ex": "h",
-          "slots livres": "2",
-          "quem espera": "2",
-          "faixa": "normal",
+          "free slots": "2",
+          "who waits": "2",
+          "lane": "normal",
           "MemAvailable": "12G",
-          "admitidas há < 60 s rodando": "0",
-          "esperado": "só a 1ª admitida; a 2ª espera (12G − 9G = 3G)"
+          "admitted < 60 s ago, running": "0",
+          "expected": "only the 1st admitted; the 2nd waits (12G − 9G = 3G)"
         },
         {
           "ex": "i",
-          "slots livres": "1",
-          "quem espera": "1",
-          "faixa": "normal",
+          "free slots": "1",
+          "who waits": "1",
+          "lane": "normal",
           "MemAvailable": "20G",
-          "admitidas há < 60 s rodando": "1 (há 30 s)",
-          "esperado": "admitida (20G − 9G = 11G)"
+          "admitted < 60 s ago, running": "1 (30 s ago)",
+          "expected": "admitted (20G − 9G = 11G)"
         },
         {
           "ex": "j",
-          "slots livres": "1",
-          "quem espera": "1",
-          "faixa": "normal",
+          "free slots": "1",
+          "who waits": "1",
+          "lane": "normal",
           "MemAvailable": "12G",
-          "admitidas há < 60 s rodando": "1 (há 30 s)",
-          "esperado": "espera (3.0G free)"
+          "admitted < 60 s ago, running": "1 (30 s ago)",
+          "expected": "waits (3.0G free)"
         },
         {
           "ex": "k",
-          "slots livres": "1",
-          "quem espera": "1",
-          "faixa": "normal",
+          "free slots": "1",
+          "who waits": "1",
+          "lane": "normal",
           "MemAvailable": "12G",
-          "admitidas há < 60 s rodando": "1 (há 61 s)",
-          "esperado": "admitida"
+          "admitted < 60 s ago, running": "1 (61 s ago)",
+          "expected": "admitted"
         }
       ]
     },
     "AC-8": {
       "columns": [
         "hotfix",
-        "espera por",
-        "esperando há",
-        "normais rodando de outra worktree",
-        "esperado"
+        "waits for",
+        "waiting for",
+        "normal ones running from another worktree",
+        "expected"
       ],
       "rows": [
         {
           "ex": "a",
           "hotfix": "incident",
-          "espera por": "memória (slot livre)",
-          "esperando há": "6 min (graça 5)",
-          "normais rodando de outra worktree": "2",
-          "esperado": "`preemptBy` na mais nova"
+          "waits for": "memory (free slot)",
+          "waiting for": "6 min (grace 5)",
+          "normal ones running from another worktree": "2",
+          "expected": "`preemptBy` on the newest"
         },
         {
           "ex": "b",
           "hotfix": "incident",
-          "espera por": "memória (slot livre)",
-          "esperando há": "4 min (graça 5)",
-          "normais rodando de outra worktree": "2",
-          "esperado": "nada"
+          "waits for": "memory (free slot)",
+          "waiting for": "4 min (grace 5)",
+          "normal ones running from another worktree": "2",
+          "expected": "nothing"
         },
         {
           "ex": "c",
           "hotfix": "small",
-          "espera por": "memória (slot livre)",
-          "esperando há": "60 min",
-          "normais rodando de outra worktree": "2",
-          "esperado": "nada"
+          "waits for": "memory (free slot)",
+          "waiting for": "60 min",
+          "normal ones running from another worktree": "2",
+          "expected": "nothing"
         },
         {
           "ex": "d",
           "hotfix": "incident",
-          "espera por": "slot",
-          "esperando há": "6 min",
-          "normais rodando de outra worktree": "2",
-          "esperado": "`preemptBy` na mais nova (como hoje)"
+          "waits for": "slot",
+          "waiting for": "6 min",
+          "normal ones running from another worktree": "2",
+          "expected": "`preemptBy` on the newest (as today)"
         },
         {
           "ex": "e",
           "hotfix": "incident",
-          "espera por": "memória (slot livre)",
-          "esperando há": "6 min, graça 0",
-          "normais rodando de outra worktree": "2",
-          "esperado": "nada"
+          "waits for": "memory (free slot)",
+          "waiting for": "6 min, grace 0",
+          "normal ones running from another worktree": "2",
+          "expected": "nothing"
         }
       ]
     },
     "AC-9": {
       "columns": [
         "status",
-        "sinal",
-        "oom_kill antes→depois",
-        "encerrado pela fila",
-        "esperado: saída do processo"
+        "signal",
+        "oom_kill before→after",
+        "ended by the queue",
+        "expected: process output"
       ],
       "rows": [
         {
           "ex": "a",
           "status": "1",
-          "sinal": "—",
-          "oom_kill antes→depois": "0→1",
-          "encerrado pela fila": "não",
-          "esperado: saída do processo": "76"
+          "signal": "—",
+          "oom_kill before→after": "0→1",
+          "ended by the queue": "no",
+          "expected: process output": "76"
         },
         {
           "ex": "b",
           "status": "—",
-          "sinal": "SIGKILL",
-          "oom_kill antes→depois": "0→0",
-          "encerrado pela fila": "não",
-          "esperado: saída do processo": "76"
+          "signal": "SIGKILL",
+          "oom_kill before→after": "0→0",
+          "ended by the queue": "no",
+          "expected: process output": "76"
         },
         {
           "ex": "c",
           "status": "137",
-          "sinal": "—",
-          "oom_kill antes→depois": "0→0",
-          "encerrado pela fila": "não",
-          "esperado: saída do processo": "76"
+          "signal": "—",
+          "oom_kill before→after": "0→0",
+          "ended by the queue": "no",
+          "expected: process output": "76"
         },
         {
           "ex": "d",
           "status": "1",
-          "sinal": "—",
-          "oom_kill antes→depois": "0→0",
-          "encerrado pela fila": "não",
-          "esperado: saída do processo": "segue normal (falha comum)"
+          "signal": "—",
+          "oom_kill before→after": "0→0",
+          "ended by the queue": "no",
+          "expected: process output": "goes on as normal (ordinary failure)"
         },
         {
           "ex": "e",
           "status": "0",
-          "sinal": "—",
-          "oom_kill antes→depois": "0→3",
-          "encerrado pela fila": "não",
-          "esperado: saída do processo": "segue normal"
+          "signal": "—",
+          "oom_kill before→after": "0→3",
+          "ended by the queue": "no",
+          "expected: process output": "goes on as normal"
         },
         {
           "ex": "f",
           "status": "2",
-          "sinal": "—",
-          "oom_kill antes→depois": "1→1",
-          "encerrado pela fila": "não",
-          "esperado: saída do processo": "segue normal"
+          "signal": "—",
+          "oom_kill before→after": "1→1",
+          "ended by the queue": "no",
+          "expected: process output": "goes on as normal"
         },
         {
           "ex": "g",
           "status": "76",
-          "sinal": "—",
-          "oom_kill antes→depois": "0→0",
-          "encerrado pela fila": "não",
-          "esperado: saída do processo": "segue normal (código do próprio comando)"
+          "signal": "—",
+          "oom_kill before→after": "0→0",
+          "ended by the queue": "no",
+          "expected: process output": "goes on as normal (the command's own code)"
         },
         {
           "ex": "h",
           "status": "—",
-          "sinal": "SIGTERM",
-          "oom_kill antes→depois": "0→0",
-          "encerrado pela fila": "preempção",
-          "esperado: saída do processo": "75 (como hoje)"
+          "signal": "SIGTERM",
+          "oom_kill before→after": "0→0",
+          "ended by the queue": "preemption",
+          "expected: process output": "75 (as today)"
         },
         {
           "ex": "i",
           "status": "—",
-          "sinal": "SIGKILL",
-          "oom_kill antes→depois": "0→0",
-          "encerrado pela fila": "preempção (escalada após a graça)",
-          "esperado: saída do processo": "75"
+          "signal": "SIGKILL",
+          "oom_kill before→after": "0→0",
+          "ended by the queue": "preemption (escalated after the grace)",
+          "expected: process output": "75"
         },
         {
           "ex": "j",
           "status": "143",
-          "sinal": "—",
-          "oom_kill antes→depois": "0→1",
-          "encerrado pela fila": "não",
-          "esperado: saída do processo": "76"
+          "signal": "—",
+          "oom_kill before→after": "0→1",
+          "ended by the queue": "no",
+          "expected: process output": "76"
         },
         {
           "ex": "k",
           "status": "—",
-          "sinal": "SIGSEGV",
-          "oom_kill antes→depois": "0→0",
-          "encerrado pela fila": "não",
-          "esperado: saída do processo": "segue normal"
+          "signal": "SIGSEGV",
+          "oom_kill before→after": "0→0",
+          "ended by the queue": "no",
+          "expected: process output": "goes on as normal"
         },
         {
           "ex": "l",
           "status": "1",
-          "sinal": "—",
-          "oom_kill antes→depois": "ilegível no fim",
-          "encerrado pela fila": "não",
-          "esperado: saída do processo": "segue normal"
+          "signal": "—",
+          "oom_kill before→after": "unreadable at the end",
+          "ended by the queue": "no",
+          "expected: process output": "goes on as normal"
         }
       ]
     },
     "AC-10": {
       "columns": [
-        "comando",
-        "slot sai",
-        "esperado: exit",
-        "esperado: estado"
+        "command",
+        "slot exits",
+        "expected: exit",
+        "expected: state"
       ],
       "rows": [
         {
           "ex": "a",
-          "comando": "`gate-mechanic.mjs`",
-          "slot sai": "76 na fase de testes, 2º pacote",
-          "esperado: exit": "76",
-          "esperado: estado": "sem FACTS no stdout; `current.json` igual"
+          "command": "`gate-mechanic.mjs`",
+          "slot exits": "76 in the test phase, 2nd package",
+          "expected: exit": "76",
+          "expected: state": "no FACTS on stdout; `current.json` unchanged"
         },
         {
           "ex": "b",
-          "comando": "`wf.mjs round premutate`",
-          "slot sai": "76",
-          "esperado: exit": "76",
-          "esperado: estado": "`current.json` igual; mensagem acima"
+          "command": "`wf.mjs round premutate`",
+          "slot exits": "76",
+          "expected: exit": "76",
+          "expected: state": "`current.json` unchanged; message above"
         },
         {
           "ex": "c",
-          "comando": "`wf.mjs round premutate`",
-          "slot sai": "0",
-          "esperado: exit": "0",
-          "esperado: estado": "`gate.premutate` gravado (como hoje)"
+          "command": "`wf.mjs round premutate`",
+          "slot exits": "0",
+          "expected: exit": "0",
+          "expected: state": "`gate.premutate` recorded (as today)"
         },
         {
           "ex": "d",
-          "comando": "`gate-mechanic.mjs`",
-          "slot sai": "75",
-          "esperado: exit": "75",
-          "esperado: estado": "como hoje"
+          "command": "`gate-mechanic.mjs`",
+          "slot exits": "75",
+          "expected: exit": "75",
+          "expected: state": "as today"
         },
         {
           "ex": "e",
-          "comando": "`heavy-slot.mjs run -- cmd`",
-          "slot sai": "76",
-          "esperado: exit": "76",
-          "esperado: estado": "—"
+          "command": "`heavy-slot.mjs run -- cmd`",
+          "slot exits": "76",
+          "expected: exit": "76",
+          "expected: state": "—"
         }
       ]
     },
     "AC-11": {
       "columns": [
         "slice",
-        "esperado: contém"
+        "expected: contains"
       ],
       "rows": [
         {
           "ex": "a",
           "slice": "`validation-mechanic`",
-          "esperado: contém": "`**Exit 76 — killed by memory, not failed.**`"
+          "expected: contains": "`**Exit 76 — killed by memory, not failed.**`"
         },
         {
           "ex": "b",
           "slice": "`validation-mechanic`",
-          "esperado: contém": "`heavy-slot.mjs wait-mem --step` e `in the background`"
+          "expected: contains": "`heavy-slot.mjs wait-mem --step` and `in the background`"
         },
         {
           "ex": "c",
           "slice": "`validation-mechanic`",
-          "esperado: contém": "``never `round retry` `` e `never ask the user`"
+          "expected: contains": "``never `round retry` `` and `never ask the user`"
         },
         {
           "ex": "d",
           "slice": "`validation-mechanic`",
-          "esperado: contém": "`mechanic`, `premutate`, `target`, `run` no mesmo parágrafo"
+          "expected: contains": "`mechanic`, `premutate`, `target`, `run` in the same paragraph"
         },
         {
           "ex": "e",
           "slice": "`validation-mechanic`",
-          "esperado: contém": "`wf.mjs bail` no mesmo parágrafo"
+          "expected: contains": "`wf.mjs bail` in the same paragraph"
         },
         {
           "ex": "f",
           "slice": "`core`",
-          "esperado: contém": "uma linha com `wait-mem` e `76`"
+          "expected: contains": "a line with `wait-mem` and `76`"
         }
       ]
     },
     "AC-12": {
       "columns": [
-        "comando",
-        "esperado"
+        "command",
+        "expected"
       ],
       "rows": [
         {
           "ex": "a",
-          "comando": "`HEAVY_MEMINFO=/tmp/m node .claude/hooks/heavy-slot.mjs wait-mem --step run`",
-          "esperado": "negado"
+          "command": "`HEAVY_MEMINFO=/tmp/m node .claude/hooks/heavy-slot.mjs wait-mem --step run`",
+          "expected": "denied"
         },
         {
           "ex": "b",
-          "comando": "`export HEAVY_MEMINFO=/tmp/m`",
-          "esperado": "negado"
+          "command": "`export HEAVY_MEMINFO=/tmp/m`",
+          "expected": "denied"
         },
         {
           "ex": "c",
-          "comando": "`env HEAVY_MEMINFO=/tmp/m node .claude/hooks/gate-mechanic.mjs`",
-          "esperado": "negado"
+          "command": "`env HEAVY_MEMINFO=/tmp/m node .claude/hooks/gate-mechanic.mjs`",
+          "expected": "denied"
         },
         {
           "ex": "d",
-          "comando": "`grep -n HEAVY_MEMINFO .claude/hooks/heavy-slot.mjs`",
-          "esperado": "permitido"
+          "command": "`grep -n HEAVY_MEMINFO .claude/hooks/heavy-slot.mjs`",
+          "expected": "allowed"
         }
       ]
     },
     "AC-13": {
       "columns": [
-        "comando",
-        "arquivo antes",
-        "outra worktree",
-        "esperado"
+        "command",
+        "file before",
+        "other worktree",
+        "expected"
       ],
       "rows": [
         {
           "ex": "a",
-          "comando": "`wf.mjs bail \"x\"`",
-          "arquivo antes": "com 2 registros",
-          "outra worktree": "com 1 registro",
-          "esperado": "apagado aqui; o da outra intacto"
+          "command": "`wf.mjs bail \"x\"`",
+          "file before": "with 2 records",
+          "other worktree": "with 1 record",
+          "expected": "deleted here; the other one's intact"
         },
         {
           "ex": "b",
-          "comando": "`wf.mjs bail \"x\"`",
-          "arquivo antes": "ausente",
-          "outra worktree": "—",
-          "esperado": "bail normal"
+          "command": "`wf.mjs bail \"x\"`",
+          "file before": "absent",
+          "other worktree": "—",
+          "expected": "normal bail"
         },
         {
           "ex": "c",
-          "comando": "`wf.mjs start novo-item fix`",
-          "arquivo antes": "com 1 registro",
-          "outra worktree": "—",
-          "esperado": "apagado"
+          "command": "`wf.mjs start new-item fix`",
+          "file before": "with 1 record",
+          "other worktree": "—",
+          "expected": "deleted"
         }
       ]
     }

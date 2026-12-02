@@ -4,786 +4,786 @@
   "acs": {
     "AC-1": {
       "columns": [
-        "execução termina em (s)",
-        "argumentos",
-        "esperado: exit"
+        "run ends at (s)",
+        "arguments",
+        "expected: exit"
       ],
       "rows": [
         {
           "ex": "a",
-          "execução termina em (s)": "260",
-          "argumentos": "sem `--max`",
-          "esperado: exit": "exit da execução"
+          "run ends at (s)": "260",
+          "arguments": "no `--max`",
+          "expected: exit": "exit of the run"
         },
         {
           "ex": "b",
-          "execução termina em (s)": "275",
-          "argumentos": "sem `--max`",
-          "esperado: exit": "124"
+          "run ends at (s)": "275",
+          "arguments": "no `--max`",
+          "expected: exit": "124"
         },
         {
           "ex": "c",
-          "execução termina em (s)": "275",
-          "argumentos": "`--max 900`",
-          "esperado: exit": "exit da execução"
+          "run ends at (s)": "275",
+          "arguments": "`--max 900`",
+          "expected: exit": "exit of the run"
         },
         {
           "ex": "d",
-          "execução termina em (s)": "285",
-          "argumentos": "`--max 900`",
-          "esperado: exit": "124"
+          "run ends at (s)": "285",
+          "arguments": "`--max 900`",
+          "expected: exit": "124"
         }
       ]
     },
     "AC-2": {
       "columns": [
-        "arquivo",
-        "esperado"
+        "file",
+        "expected"
       ],
       "rows": [
         {
           "ex": "a",
-          "arquivo": "`.claude/agents/pipeline-stage.md`",
-          "esperado": "contém `timeout: 290000`; sem `600000`, sem `540 s`"
+          "file": "`.claude/agents/pipeline-stage.md`",
+          "expected": "contains `timeout: 290000`; no `600000`, no `540 s`"
         },
         {
           "ex": "b",
-          "arquivo": "`.claude/agents/implementer.md`",
-          "esperado": "contém `timeout: 290000`; sem `600000`, sem `540 s`"
+          "file": "`.claude/agents/implementer.md`",
+          "expected": "contains `timeout: 290000`; no `600000`, no `540 s`"
         },
         {
           "ex": "c",
-          "arquivo": "`.claude/agents/implementer-deep.md`",
-          "esperado": "contém `timeout: 290000`; sem `600000`, sem `540 s`"
+          "file": "`.claude/agents/implementer-deep.md`",
+          "expected": "contains `timeout: 290000`; no `600000`, no `540 s`"
         },
         {
           "ex": "d",
-          "arquivo": "`.claude/agents/test-writer.md`",
-          "esperado": "contém `timeout: 290000`; sem `600000`, sem `540 s`"
+          "file": "`.claude/agents/test-writer.md`",
+          "expected": "contains `timeout: 290000`; no `600000`, no `540 s`"
         },
         {
           "ex": "e",
-          "arquivo": "`.claude/agents/validator-judge.md`",
-          "esperado": "contém `timeout: 290000`; sem `600000`, sem `540 s`"
+          "file": "`.claude/agents/validator-judge.md`",
+          "expected": "contains `timeout: 290000`; no `600000`, no `540 s`"
         },
         {
           "ex": "f",
-          "arquivo": "`.claude/agents/validator-depth.md`",
-          "esperado": "contém `timeout: 290000`; sem `600000`, sem `540 s`"
+          "file": "`.claude/agents/validator-depth.md`",
+          "expected": "contains `timeout: 290000`; no `600000`, no `540 s`"
         },
         {
           "ex": "g",
-          "arquivo": "`.claude/agents/validator-depth-recheck.md`",
-          "esperado": "contém `timeout: 290000`; sem `600000`, sem `540 s`"
+          "file": "`.claude/agents/validator-depth-recheck.md`",
+          "expected": "contains `timeout: 290000`; no `600000`, no `540 s`"
         },
         {
           "ex": "h",
-          "arquivo": "todo `.claude/agents/*.md` que cita `test-output.mjs wait`",
-          "esperado": "contém `timeout: 290000`"
+          "file": "every `.claude/agents/*.md` that cites `test-output.mjs wait`",
+          "expected": "contains `timeout: 290000`"
         },
         {
           "ex": "i",
-          "arquivo": "todo `.claude/agents/*.md` e `.claude/skills/_pipeline/**`",
-          "esperado": "sem `600000`, `540 s`, `590 s`"
+          "file": "every `.claude/agents/*.md` and `.claude/skills/_pipeline/**`",
+          "expected": "no `600000`, `540 s`, `590 s`"
         }
       ]
     },
     "AC-3": {
       "columns": [
-        "quem",
+        "who",
         "timeout",
         "run_in_background",
-        "comando",
-        "esperado"
+        "command",
+        "expected"
       ],
       "rows": [
         {
           "ex": "a",
-          "quem": "subagente",
+          "who": "subagent",
           "timeout": "290001",
-          "run_in_background": "ausente",
-          "comando": "`node x.mjs`",
-          "esperado": "nega; a mensagem cita `wait-agent` e `run_in_background`"
+          "run_in_background": "absent",
+          "command": "`node x.mjs`",
+          "expected": "denies; the message cites `wait-agent` and `run_in_background`"
         },
         {
           "ex": "b",
-          "quem": "subagente",
+          "who": "subagent",
           "timeout": "290000",
-          "run_in_background": "ausente",
-          "comando": "`node x.mjs`",
-          "esperado": "permite"
+          "run_in_background": "absent",
+          "command": "`node x.mjs`",
+          "expected": "allows"
         },
         {
           "ex": "c",
-          "quem": "subagente",
-          "timeout": "ausente",
-          "run_in_background": "ausente",
-          "comando": "`node x.mjs`",
-          "esperado": "permite"
+          "who": "subagent",
+          "timeout": "absent",
+          "run_in_background": "absent",
+          "command": "`node x.mjs`",
+          "expected": "allows"
         },
         {
           "ex": "d",
-          "quem": "subagente",
+          "who": "subagent",
           "timeout": "600000",
           "run_in_background": "`true`",
-          "comando": "`node x.mjs`",
-          "esperado": "permite"
+          "command": "`node x.mjs`",
+          "expected": "allows"
         },
         {
           "ex": "e",
-          "quem": "principal, sem `agent_id`",
+          "who": "main, no `agent_id`",
           "timeout": "600000",
-          "run_in_background": "ausente",
-          "comando": "`node x.mjs`",
-          "esperado": "permite"
+          "run_in_background": "absent",
+          "command": "`node x.mjs`",
+          "expected": "allows"
         },
         {
           "ex": "f",
-          "quem": "subagente",
-          "timeout": "`\"600000\"` em texto",
-          "run_in_background": "ausente",
-          "comando": "`node x.mjs`",
-          "esperado": "permite"
+          "who": "subagent",
+          "timeout": "`\"600000\"` as text",
+          "run_in_background": "absent",
+          "command": "`node x.mjs`",
+          "expected": "allows"
         },
         {
           "ex": "g",
-          "quem": "subagente",
+          "who": "subagent",
           "timeout": "120000",
-          "run_in_background": "ausente",
-          "comando": "`sleep 600`",
-          "esperado": "permite"
+          "run_in_background": "absent",
+          "command": "`sleep 600`",
+          "expected": "allows"
         },
         {
           "ex": "h",
-          "quem": "subagente",
+          "who": "subagent",
           "timeout": "120000",
-          "run_in_background": "ausente",
-          "comando": "`grep 'sleep 600' a.txt`",
-          "esperado": "permite"
+          "run_in_background": "absent",
+          "command": "`grep 'sleep 600' a.txt`",
+          "expected": "allows"
         },
         {
           "ex": "i",
-          "quem": "stdin que não é JSON",
+          "who": "stdin that is not JSON",
           "timeout": "—",
           "run_in_background": "—",
-          "comando": "—",
-          "esperado": "permite"
+          "command": "—",
+          "expected": "allows"
         },
         {
           "ex": "j",
-          "quem": "subagente, ferramenta `Edit`",
+          "who": "subagent, `Edit` tool",
           "timeout": "600000",
-          "run_in_background": "ausente",
-          "comando": "—",
-          "esperado": "permite"
+          "run_in_background": "absent",
+          "command": "—",
+          "expected": "allows"
         },
         {
           "ex": "k",
-          "quem": "subagente",
+          "who": "subagent",
           "timeout": "600000",
-          "run_in_background": "ausente",
-          "comando": "`sleep 600`",
-          "esperado": "nega"
+          "run_in_background": "absent",
+          "command": "`sleep 600`",
+          "expected": "denies"
         },
         {
           "ex": "l",
-          "quem": "subagente",
-          "timeout": "ausente",
-          "run_in_background": "ausente",
-          "comando": "`sleep 600`",
-          "esperado": "permite"
+          "who": "subagent",
+          "timeout": "absent",
+          "run_in_background": "absent",
+          "command": "`sleep 600`",
+          "expected": "allows"
         },
         {
           "ex": "m",
-          "quem": "subagente",
+          "who": "subagent",
           "timeout": "600000",
           "run_in_background": "`false`",
-          "comando": "`node x.mjs`",
-          "esperado": "nega"
+          "command": "`node x.mjs`",
+          "expected": "denies"
         },
         {
           "ex": "n",
-          "quem": "subagente",
+          "who": "subagent",
           "timeout": "600000",
-          "run_in_background": "`\"true\"` em texto",
-          "comando": "`node x.mjs`",
-          "esperado": "nega"
+          "run_in_background": "`\"true\"` as text",
+          "command": "`node x.mjs`",
+          "expected": "denies"
         },
         {
           "ex": "o",
-          "quem": "subagente",
+          "who": "subagent",
           "timeout": "290000.5",
-          "run_in_background": "ausente",
-          "comando": "`node x.mjs`",
-          "esperado": "nega"
+          "run_in_background": "absent",
+          "command": "`node x.mjs`",
+          "expected": "denies"
         },
         {
           "ex": "p",
-          "quem": "subagente",
+          "who": "subagent",
           "timeout": "`null`",
-          "run_in_background": "ausente",
-          "comando": "`node x.mjs`",
-          "esperado": "permite"
+          "run_in_background": "absent",
+          "command": "`node x.mjs`",
+          "expected": "allows"
         },
         {
           "ex": "q",
-          "quem": "subagente",
+          "who": "subagent",
           "timeout": "-1",
-          "run_in_background": "ausente",
-          "comando": "`node x.mjs`",
-          "esperado": "permite"
+          "run_in_background": "absent",
+          "command": "`node x.mjs`",
+          "expected": "allows"
         },
         {
           "ex": "r",
-          "quem": "`agent_id` `\"\"`",
+          "who": "`agent_id` `\"\"`",
           "timeout": "600000",
-          "run_in_background": "ausente",
-          "comando": "`node x.mjs`",
-          "esperado": "permite"
+          "run_in_background": "absent",
+          "command": "`node x.mjs`",
+          "expected": "allows"
         },
         {
           "ex": "s",
-          "quem": "`agent_id` `null`",
+          "who": "`agent_id` `null`",
           "timeout": "600000",
-          "run_in_background": "ausente",
-          "comando": "`node x.mjs`",
-          "esperado": "permite"
+          "run_in_background": "absent",
+          "command": "`node x.mjs`",
+          "expected": "allows"
         },
         {
           "ex": "t",
-          "quem": "subagente, sem `tool_input`",
+          "who": "subagent, no `tool_input`",
           "timeout": "—",
           "run_in_background": "—",
-          "comando": "—",
-          "esperado": "permite"
+          "command": "—",
+          "expected": "allows"
         }
       ]
     },
     "AC-4": {
       "columns": [
-        "onde",
-        "esperado"
+        "where",
+        "expected"
       ],
       "rows": [
         {
           "ex": "a",
-          "onde": "`.claude/settings.json` › `hooks.PreToolUse`",
-          "esperado": "entrada de matcher `Bash` com o comando exato `node \"$CLAUDE_PROJECT_DIR/.claude/hooks/guard-long-wait.mjs\"`"
+          "where": "`.claude/settings.json` › `hooks.PreToolUse`",
+          "expected": "`Bash` matcher entry with the exact command `node \"$CLAUDE_PROJECT_DIR/.claude/hooks/guard-long-wait.mjs\"`"
         },
         {
           "ex": "b",
-          "onde": "`.claude/settings.json` › `permissions.allow`",
-          "esperado": "contém `Bash(node .claude/hooks/token-report.mjs *)`"
+          "where": "`.claude/settings.json` › `permissions.allow`",
+          "expected": "contains `Bash(node .claude/hooks/token-report.mjs *)`"
         },
         {
           "ex": "c",
-          "onde": "`.claude/settings.json` › `hooks.PreToolUse`",
-          "esperado": "`guard-heavy.mjs` e `test-output-filter.mjs` seguem registrados"
+          "where": "`.claude/settings.json` › `hooks.PreToolUse`",
+          "expected": "`guard-heavy.mjs` and `test-output-filter.mjs` stay registered"
         }
       ]
     },
     "AC-5": {
       "columns": [
-        "fim do transcript",
-        "esperado: exit",
-        "esperado: saída"
+        "end of the transcript",
+        "expected: exit",
+        "expected: output"
       ],
       "rows": [
         {
           "ex": "a",
-          "fim do transcript": "`SubagentHandback` com mensagem `R`, depois `user` com `toolEndsTurn: true`",
-          "esperado: exit": "0",
-          "esperado: saída": "`R`"
+          "end of the transcript": "`SubagentHandback` with message `R`, then `user` with `toolEndsTurn: true`",
+          "expected: exit": "0",
+          "expected: output": "`R`"
         },
         {
           "ex": "b",
-          "fim do transcript": "`assistant` com `stop_reason` `end_turn` e texto `R`",
-          "esperado: exit": "0",
-          "esperado: saída": "`R`"
+          "end of the transcript": "`assistant` with `stop_reason` `end_turn` and text `R`",
+          "expected: exit": "0",
+          "expected: output": "`R`"
         },
         {
           "ex": "c",
-          "fim do transcript": "`assistant` com `stop_reason` `stop_sequence` e texto `R`",
-          "esperado: exit": "0",
-          "esperado: saída": "`R`"
+          "end of the transcript": "`assistant` with `stop_reason` `stop_sequence` and text `R`",
+          "expected: exit": "0",
+          "expected: output": "`R`"
         },
         {
           "ex": "d",
-          "fim do transcript": "`end_turn` com texto `R`, depois linha `attachment`",
-          "esperado: exit": "0",
-          "esperado: saída": "`R`"
+          "end of the transcript": "`end_turn` with text `R`, then an `attachment` line",
+          "expected: exit": "0",
+          "expected: output": "`R`"
         },
         {
           "ex": "e",
-          "fim do transcript": "`SubagentHandback` com `R1`, depois `end_turn` com texto `R2`",
-          "esperado: exit": "0",
-          "esperado: saída": "`R1`"
+          "end of the transcript": "`SubagentHandback` with `R1`, then `end_turn` with text `R2`",
+          "expected: exit": "0",
+          "expected: output": "`R1`"
         },
         {
           "ex": "f",
-          "fim do transcript": "`end_turn` sem texto",
-          "esperado: exit": "0",
-          "esperado: saída": "`test-output: worker terminou sem relatório — <arquivo>`"
+          "end of the transcript": "`end_turn` with no text",
+          "expected: exit": "0",
+          "expected: output": "`test-output: worker ended without a report — <file>`"
         },
         {
           "ex": "g",
-          "fim do transcript": "`SubagentHandback` com mensagem de 50000 caracteres, depois a marca `toolEndsTurn`",
-          "esperado: exit": "0",
-          "esperado: saída": "a mensagem inteira, sem corte"
+          "end of the transcript": "`SubagentHandback` with a 50000-character message, then the `toolEndsTurn` mark",
+          "expected: exit": "0",
+          "expected: output": "the whole message, uncut"
         },
         {
           "ex": "h",
-          "fim do transcript": "`assistant` com `stop_reason` `tool_use`",
-          "esperado: exit": "124",
-          "esperado: saída": "`test-output: worker ainda rodando — idle 0 min — <arquivo>`"
+          "end of the transcript": "`assistant` with `stop_reason` `tool_use`",
+          "expected: exit": "124",
+          "expected: output": "`test-output: worker still running — idle 0 min — <file>`"
         },
         {
           "ex": "i",
-          "fim do transcript": "`user` com `tool_result`, sem `toolEndsTurn`",
-          "esperado: exit": "124",
-          "esperado: saída": "`test-output: worker ainda rodando — idle 0 min — <arquivo>`"
+          "end of the transcript": "`user` with `tool_result`, no `toolEndsTurn`",
+          "expected: exit": "124",
+          "expected: output": "`test-output: worker still running — idle 0 min — <file>`"
         },
         {
           "ex": "j",
-          "fim do transcript": "última linha com JSON cortado",
-          "esperado: exit": "124",
-          "esperado: saída": "`test-output: worker ainda rodando — idle 0 min — <arquivo>`"
+          "end of the transcript": "last line with truncated JSON",
+          "expected: exit": "124",
+          "expected: output": "`test-output: worker still running — idle 0 min — <file>`"
         },
         {
           "ex": "k",
-          "fim do transcript": "arquivo vazio",
-          "esperado: exit": "124",
-          "esperado: saída": "`test-output: worker ainda rodando — idle 0 min — <arquivo>`"
+          "end of the transcript": "empty file",
+          "expected: exit": "124",
+          "expected: output": "`test-output: worker still running — idle 0 min — <file>`"
         },
         {
           "ex": "l",
-          "fim do transcript": "`SubagentHandback` com `R`, sem linha depois",
-          "esperado: exit": "124",
-          "esperado: saída": "`test-output: worker ainda rodando — idle 0 min — <arquivo>`"
+          "end of the transcript": "`SubagentHandback` with `R`, no line after it",
+          "expected: exit": "124",
+          "expected: output": "`test-output: worker still running — idle 0 min — <file>`"
         },
         {
           "ex": "m",
-          "fim do transcript": "`SubagentHandback` com `R1`, outro com `R3`, depois a marca `toolEndsTurn`",
-          "esperado: exit": "0",
-          "esperado: saída": "`R3`"
+          "end of the transcript": "`SubagentHandback` with `R1`, another with `R3`, then the `toolEndsTurn` mark",
+          "expected: exit": "0",
+          "expected: output": "`R3`"
         },
         {
           "ex": "n",
-          "fim do transcript": "`SubagentHandback` com mensagem vazia, depois a marca `toolEndsTurn`",
-          "esperado: exit": "0",
-          "esperado: saída": "`test-output: worker terminou sem relatório — <arquivo>`"
+          "end of the transcript": "`SubagentHandback` with an empty message, then the `toolEndsTurn` mark",
+          "expected: exit": "0",
+          "expected: output": "`test-output: worker ended without a report — <file>`"
         },
         {
           "ex": "o",
-          "fim do transcript": "a marca `toolEndsTurn` sem `SubagentHandback` no arquivo",
-          "esperado: exit": "0",
-          "esperado: saída": "`test-output: worker terminou sem relatório — <arquivo>`"
+          "end of the transcript": "the `toolEndsTurn` mark with no `SubagentHandback` in the file",
+          "expected: exit": "0",
+          "expected: output": "`test-output: worker ended without a report — <file>`"
         },
         {
           "ex": "p",
-          "fim do transcript": "`end_turn` com dois blocos de texto `A` e `B`",
-          "esperado: exit": "0",
-          "esperado: saída": "`A`, quebra de linha, `B`"
+          "end of the transcript": "`end_turn` with two text blocks `A` and `B`",
+          "expected: exit": "0",
+          "expected: output": "`A`, line break, `B`"
         },
         {
           "ex": "q",
-          "fim do transcript": "`assistant` com `stop_reason` `max_tokens`",
-          "esperado: exit": "124",
-          "esperado: saída": "`test-output: worker ainda rodando — idle 0 min — <arquivo>`"
+          "end of the transcript": "`assistant` with `stop_reason` `max_tokens`",
+          "expected: exit": "124",
+          "expected: output": "`test-output: worker still running — idle 0 min — <file>`"
         },
         {
           "ex": "r",
-          "fim do transcript": "`end_turn` com texto `R`, depois linha `system`",
-          "esperado: exit": "0",
-          "esperado: saída": "`R`"
+          "end of the transcript": "`end_turn` with text `R`, then a `system` line",
+          "expected: exit": "0",
+          "expected: output": "`R`"
         },
         {
           "ex": "s",
-          "fim do transcript": "`SubagentHandback` com `relatório ✓ 日本語`, depois a marca `toolEndsTurn`",
-          "esperado: exit": "0",
-          "esperado: saída": "`relatório ✓ 日本語`"
+          "end of the transcript": "`SubagentHandback` with `report ✓ 日本語`, then the `toolEndsTurn` mark",
+          "expected: exit": "0",
+          "expected: output": "`report ✓ 日本語`"
         }
       ]
     },
     "AC-6": {
       "columns": [
-        "estado do arquivo",
-        "argumentos",
-        "esperado: exit",
-        "esperado: saída"
+        "file state",
+        "arguments",
+        "expected: exit",
+        "expected: output"
       ],
       "rows": [
         {
           "ex": "a",
-          "estado do arquivo": "worker termina em 260 s",
-          "argumentos": "sem `--max`",
-          "esperado: exit": "0",
-          "esperado: saída": "o relatório"
+          "file state": "worker ends at 260 s",
+          "arguments": "no `--max`",
+          "expected: exit": "0",
+          "expected: output": "the report"
         },
         {
           "ex": "b",
-          "estado do arquivo": "worker ativo além de 275 s",
-          "argumentos": "sem `--max`",
-          "esperado: exit": "124",
-          "esperado: saída": "`ainda rodando`"
+          "file state": "worker active past 275 s",
+          "arguments": "no `--max`",
+          "expected: exit": "124",
+          "expected: output": "`still running`"
         },
         {
           "ex": "c",
-          "estado do arquivo": "worker termina em 275 s",
-          "argumentos": "`--max 900`",
-          "esperado: exit": "0",
-          "esperado: saída": "o relatório"
+          "file state": "worker ends at 275 s",
+          "arguments": "`--max 900`",
+          "expected: exit": "0",
+          "expected: output": "the report"
         },
         {
           "ex": "d",
-          "estado do arquivo": "worker ativo além de 285 s",
-          "argumentos": "`--max 900`",
-          "esperado: exit": "124",
-          "esperado: saída": "`ainda rodando`"
+          "file state": "worker active past 285 s",
+          "arguments": "`--max 900`",
+          "expected: exit": "124",
+          "expected: output": "`still running`"
         },
         {
           "ex": "e",
-          "estado do arquivo": "sem crescer há 25 min",
-          "argumentos": "`--max 1`",
-          "esperado: exit": "124",
-          "esperado: saída": "`idle 25 min`"
+          "file state": "not growing for 25 min",
+          "arguments": "`--max 1`",
+          "expected: exit": "124",
+          "expected: output": "`idle 25 min`"
         },
         {
           "ex": "f",
-          "estado do arquivo": "sem crescer há 48 h",
-          "argumentos": "`--max 1`",
-          "esperado: exit": "124",
-          "esperado: saída": "`idle 2880 min`"
+          "file state": "not growing for 48 h",
+          "arguments": "`--max 1`",
+          "expected: exit": "124",
+          "expected: output": "`idle 2880 min`"
         },
         {
           "ex": "g",
-          "estado do arquivo": "arquivo inexistente",
-          "argumentos": "`--max 1`",
-          "esperado: exit": "2",
-          "esperado: saída": "stderr `test-output: worker sem arquivo — <arquivo>`"
+          "file state": "missing file",
+          "arguments": "`--max 1`",
+          "expected: exit": "2",
+          "expected: output": "stderr `test-output: worker without a file — <file>`"
         },
         {
           "ex": "h",
-          "estado do arquivo": "sem caminho",
-          "argumentos": "—",
-          "esperado: exit": "2",
-          "esperado: saída": "stderr com o uso do comando"
+          "file state": "no path",
+          "arguments": "—",
+          "expected: exit": "2",
+          "expected: output": "stderr with the command's usage"
         },
         {
           "ex": "i",
-          "estado do arquivo": "existente",
-          "argumentos": "`--max 0`",
-          "esperado: exit": "2",
-          "esperado: saída": "stderr `test-output: --max inválido`"
+          "file state": "existing",
+          "arguments": "`--max 0`",
+          "expected: exit": "2",
+          "expected: output": "stderr `test-output: invalid --max`"
         },
         {
           "ex": "j",
-          "estado do arquivo": "existente",
-          "argumentos": "`--max abc`",
-          "esperado: exit": "2",
-          "esperado: saída": "stderr `test-output: --max inválido`"
+          "file state": "existing",
+          "arguments": "`--max abc`",
+          "expected: exit": "2",
+          "expected: output": "stderr `test-output: invalid --max`"
         },
         {
           "ex": "k",
-          "estado do arquivo": "existente",
-          "argumentos": "`--max 1.5`",
-          "esperado: exit": "2",
-          "esperado: saída": "stderr `test-output: --max inválido`"
+          "file state": "existing",
+          "arguments": "`--max 1.5`",
+          "expected: exit": "2",
+          "expected: output": "stderr `test-output: invalid --max`"
         },
         {
           "ex": "l",
-          "estado do arquivo": "existente",
-          "argumentos": "`--max -5`",
-          "esperado: exit": "2",
-          "esperado: saída": "stderr `test-output: --max inválido`"
+          "file state": "existing",
+          "arguments": "`--max -5`",
+          "expected: exit": "2",
+          "expected: output": "stderr `test-output: invalid --max`"
         },
         {
           "ex": "m",
-          "estado do arquivo": "existente",
-          "argumentos": "`--max` sem valor",
-          "esperado: exit": "2",
-          "esperado: saída": "stderr `test-output: --max inválido`"
+          "file state": "existing",
+          "arguments": "`--max` with no value",
+          "expected: exit": "2",
+          "expected: output": "stderr `test-output: invalid --max`"
         },
         {
           "ex": "n",
-          "estado do arquivo": "um diretório",
-          "argumentos": "`--max 1`",
-          "esperado: exit": "2",
-          "esperado: saída": "stderr `test-output: worker sem arquivo — <arquivo>`"
+          "file state": "a directory",
+          "arguments": "`--max 1`",
+          "expected: exit": "2",
+          "expected: output": "stderr `test-output: worker without a file — <file>`"
         },
         {
           "ex": "o",
-          "estado do arquivo": "mtime 1 h no futuro",
-          "argumentos": "`--max 1`",
-          "esperado: exit": "124",
-          "esperado: saída": "`idle 0 min`"
+          "file state": "mtime 1 h in the future",
+          "arguments": "`--max 1`",
+          "expected: exit": "124",
+          "expected: output": "`idle 0 min`"
         },
         {
           "ex": "p",
-          "estado do arquivo": "sem crescer há 24 min 50 s",
-          "argumentos": "`--max 1`",
-          "esperado: exit": "124",
-          "esperado: saída": "`idle 24 min`"
+          "file state": "not growing for 24 min 50 s",
+          "arguments": "`--max 1`",
+          "expected: exit": "124",
+          "expected: output": "`idle 24 min`"
         },
         {
           "ex": "q",
-          "estado do arquivo": "dois caminhos",
-          "argumentos": "`--max 1`",
-          "esperado: exit": "2",
-          "esperado: saída": "stderr com o uso do comando"
+          "file state": "two paths",
+          "arguments": "`--max 1`",
+          "expected: exit": "2",
+          "expected: output": "stderr with the command's usage"
         }
       ]
     },
     "AC-7": {
       "columns": [
-        "transcritos sintéticos",
-        "argumentos",
-        "esperado"
+        "synthetic transcripts",
+        "arguments",
+        "expected"
       ],
       "rows": [
         {
           "ex": "a",
-          "transcritos sintéticos": "principal `claude-opus-5-5`: 1 M de escrita 1h",
-          "argumentos": "período que contém",
-          "esperado": "linha `main`: custo 8,00"
+          "synthetic transcripts": "main `claude-opus-5-5`: 1 M of 1h write",
+          "arguments": "period that contains it",
+          "expected": "`main` line: cost 8,00"
         },
         {
           "ex": "b",
-          "transcritos sintéticos": "subagente `pipeline-stage`, `claude-opus-5-5`: 1 M de escrita 5m",
-          "argumentos": "período que contém",
-          "esperado": "linha `pipeline-stage`: custo 5,00"
+          "synthetic transcripts": "subagent `pipeline-stage`, `claude-opus-5-5`: 1 M of 5m write",
+          "arguments": "period that contains it",
+          "expected": "`pipeline-stage` line: cost 5,00"
         },
         {
           "ex": "c",
-          "transcritos sintéticos": "`claude-opus-5-5`: 1 M de leitura de cache e 1 M de saída",
-          "argumentos": "período que contém",
-          "esperado": "custo 20,20"
+          "synthetic transcripts": "`claude-opus-5-5`: 1 M of cache read and 1 M of output",
+          "arguments": "period that contains it",
+          "expected": "cost 20,20"
         },
         {
           "ex": "d",
-          "transcritos sintéticos": "`claude-sonnet-5-5`: 1 M de escrita 5m, 1 M de leitura de cache, 1 M de saída",
-          "argumentos": "período que contém",
-          "esperado": "custo 12,70"
+          "synthetic transcripts": "`claude-sonnet-5-5`: 1 M of 5m write, 1 M of cache read, 1 M of output",
+          "arguments": "period that contains it",
+          "expected": "cost 12,70"
         },
         {
           "ex": "e",
-          "transcritos sintéticos": "`claude-fable-5-1`: 1 M de escrita 1h, 1 M de saída",
-          "argumentos": "período que contém",
-          "esperado": "custo 70,00"
+          "synthetic transcripts": "`claude-fable-5-1`: 1 M of 1h write, 1 M of output",
+          "arguments": "period that contains it",
+          "expected": "cost 70,00"
         },
         {
           "ex": "f",
-          "transcritos sintéticos": "modelo sem preço na tabela: 1 M de saída",
-          "argumentos": "período que contém",
-          "esperado": "tokens somados; custo `?`"
+          "synthetic transcripts": "model with no price in the table: 1 M of output",
+          "arguments": "period that contains it",
+          "expected": "tokens summed; cost `?`"
         },
         {
           "ex": "g",
-          "transcritos sintéticos": "duas linhas com o mesmo `message.id`",
-          "argumentos": "período que contém",
-          "esperado": "conta uma vez"
+          "synthetic transcripts": "two lines with the same `message.id`",
+          "arguments": "period that contains it",
+          "expected": "counts once"
         },
         {
           "ex": "h",
-          "transcritos sintéticos": "subagente sem `.meta.json`",
-          "argumentos": "período que contém",
-          "esperado": "linha `unknown`"
+          "synthetic transcripts": "subagent without `.meta.json`",
+          "arguments": "period that contains it",
+          "expected": "`unknown` line"
         },
         {
           "ex": "i",
-          "transcritos sintéticos": "chamada com escrita 5m de 100 feita 301 s depois da anterior, no mesmo arquivo",
-          "argumentos": "período que contém",
-          "esperado": "escrita pós-pausa = 100"
+          "synthetic transcripts": "call with a 5m write of 100 made 301 s after the previous one, in the same file",
+          "arguments": "period that contains it",
+          "expected": "post-pause write = 100"
         },
         {
           "ex": "j",
-          "transcritos sintéticos": "chamada com escrita 5m de 100 feita 300 s depois da anterior",
-          "argumentos": "período que contém",
-          "esperado": "escrita pós-pausa = 0"
+          "synthetic transcripts": "call with a 5m write of 100 made 300 s after the previous one",
+          "arguments": "period that contains it",
+          "expected": "post-pause write = 0"
         },
         {
           "ex": "k",
-          "transcritos sintéticos": "chamada em 2026-11-01T23:59:59Z",
-          "argumentos": "`--from 2026-11-02 --to 2026-11-02`",
-          "esperado": "fora do período"
+          "synthetic transcripts": "call at 2026-11-01T23:59:59Z",
+          "arguments": "`--from 2026-11-02 --to 2026-11-02`",
+          "expected": "outside the period"
         },
         {
           "ex": "l",
-          "transcritos sintéticos": "chamada em 2026-11-02T23:59:59Z",
-          "argumentos": "`--from 2026-11-02 --to 2026-11-02`",
-          "esperado": "dentro do período"
+          "synthetic transcripts": "call at 2026-11-02T23:59:59Z",
+          "arguments": "`--from 2026-11-02 --to 2026-11-02`",
+          "expected": "inside the period"
         },
         {
           "ex": "m",
-          "transcritos sintéticos": "sessões em dois diretórios sob o mesmo pai",
-          "argumentos": "`--root` com o pai",
-          "esperado": "soma as duas"
+          "synthetic transcripts": "sessions in two directories under the same parent",
+          "arguments": "`--root` with the parent",
+          "expected": "sums both"
         },
         {
           "ex": "n",
-          "transcritos sintéticos": "linha de JSON cortado",
-          "argumentos": "período que contém",
-          "esperado": "ignora a linha e segue"
+          "synthetic transcripts": "truncated JSON line",
+          "arguments": "period that contains it",
+          "expected": "skips the line and goes on"
         },
         {
           "ex": "o",
-          "transcritos sintéticos": "nenhum transcrito no período",
-          "argumentos": "período vazio",
-          "esperado": "exit 0; `sem dados no período`"
+          "synthetic transcripts": "no transcript in the period",
+          "arguments": "empty period",
+          "expected": "exit 0; `no data in the period`"
         },
         {
           "ex": "p",
-          "transcritos sintéticos": "—",
-          "argumentos": "sem `--from`",
-          "esperado": "exit 2; stderr com o uso do comando"
+          "synthetic transcripts": "—",
+          "arguments": "no `--from`",
+          "expected": "exit 2; stderr with the command's usage"
         },
         {
           "ex": "q",
-          "transcritos sintéticos": "—",
-          "argumentos": "`--from ontem`",
-          "esperado": "exit 2; stderr com o uso do comando"
+          "synthetic transcripts": "—",
+          "arguments": "`--from yesterday`",
+          "expected": "exit 2; stderr with the command's usage"
         },
         {
           "ex": "r",
-          "transcritos sintéticos": "caso b",
-          "argumentos": "acrescenta `--json`",
-          "esperado": "array cujos objetos têm exatamente `agentType`, `spawns`, `calls`, `input`, `cacheWrite5m`, `cacheWrite1h`, `cacheRead`, `output`, `postPauseWrite`, `cost`"
+          "synthetic transcripts": "case b",
+          "arguments": "adds `--json`",
+          "expected": "array whose objects have exactly `agentType`, `spawns`, `calls`, `input`, `cacheWrite5m`, `cacheWrite1h`, `cacheRead`, `output`, `postPauseWrite`, `cost`"
         },
         {
           "ex": "s",
-          "transcritos sintéticos": "`claude-opus-5-5`: 1 M de entrada sem cache",
-          "argumentos": "período que contém",
-          "esperado": "custo 4,00"
+          "synthetic transcripts": "`claude-opus-5-5`: 1 M of uncached input",
+          "arguments": "period that contains it",
+          "expected": "cost 4,00"
         },
         {
           "ex": "t",
-          "transcritos sintéticos": "`claude-opus-5-5-20260101`: 1 M de saída",
-          "argumentos": "período que contém",
-          "esperado": "custo 20,00"
+          "synthetic transcripts": "`claude-opus-5-5-20260101`: 1 M of output",
+          "arguments": "period that contains it",
+          "expected": "cost 20,00"
         },
         {
           "ex": "u",
-          "transcritos sintéticos": "mesmo tipo de agente, um modelo com preço e outro sem",
-          "argumentos": "período que contém",
-          "esperado": "tokens somados; custo `?`"
+          "synthetic transcripts": "same agent type, one model with a price and another without",
+          "arguments": "period that contains it",
+          "expected": "tokens summed; cost `?`"
         },
         {
           "ex": "v",
-          "transcritos sintéticos": "caso f",
-          "argumentos": "acrescenta `--json`",
-          "esperado": "`cost` é `null`"
+          "synthetic transcripts": "case f",
+          "arguments": "adds `--json`",
+          "expected": "`cost` is `null`"
         },
         {
           "ex": "w",
-          "transcritos sintéticos": "linha com só `cache_creation_input_tokens` de 1 M, sem detalhe, `claude-opus-5-5`",
-          "argumentos": "período que contém",
-          "esperado": "conta como escrita 5m; custo 5,00"
+          "synthetic transcripts": "line with only `cache_creation_input_tokens` of 1 M, no detail, `claude-opus-5-5`",
+          "arguments": "period that contains it",
+          "expected": "counts as a 5m write; cost 5,00"
         },
         {
           "ex": "x",
-          "transcritos sintéticos": "linha `assistant` sem `usage`",
-          "argumentos": "período que contém",
-          "esperado": "ignora a linha e segue"
+          "synthetic transcripts": "`assistant` line without `usage`",
+          "arguments": "period that contains it",
+          "expected": "skips the line and goes on"
         },
         {
           "ex": "y",
-          "transcritos sintéticos": "mesmo `message.id` em dois arquivos",
-          "argumentos": "período que contém",
-          "esperado": "conta uma vez"
+          "synthetic transcripts": "same `message.id` in two files",
+          "arguments": "period that contains it",
+          "expected": "counts once"
         },
         {
           "ex": "z",
-          "transcritos sintéticos": "mesmo `message.id` com saída 10 e depois 50",
-          "argumentos": "período que contém",
-          "esperado": "saída = 50"
+          "synthetic transcripts": "same `message.id` with output 10 and then 50",
+          "arguments": "period that contains it",
+          "expected": "output = 50"
         },
         {
           "ex": "aa",
-          "transcritos sintéticos": "primeira chamada do arquivo, com escrita 5m de 100",
-          "argumentos": "período que contém",
-          "esperado": "escrita pós-pausa = 0"
+          "synthetic transcripts": "first call of the file, with a 5m write of 100",
+          "arguments": "period that contains it",
+          "expected": "post-pause write = 0"
         },
         {
           "ex": "ab",
-          "transcritos sintéticos": "chamada com escrita 1h de 100 feita 301 s depois da anterior",
-          "argumentos": "período que contém",
-          "esperado": "escrita pós-pausa = 0"
+          "synthetic transcripts": "call with a 1h write of 100 made 301 s after the previous one",
+          "arguments": "period that contains it",
+          "expected": "post-pause write = 0"
         },
         {
           "ex": "ac",
-          "transcritos sintéticos": "`.meta.json` com `agentType` `a\\nb`",
-          "argumentos": "período que contém",
-          "esperado": "linha `unknown`"
+          "synthetic transcripts": "`.meta.json` with `agentType` `a\\nb`",
+          "arguments": "period that contains it",
+          "expected": "`unknown` line"
         },
         {
           "ex": "ad",
-          "transcritos sintéticos": "`.meta.json` cortado",
-          "argumentos": "período que contém",
-          "esperado": "linha `unknown`"
+          "synthetic transcripts": "truncated `.meta.json`",
+          "arguments": "period that contains it",
+          "expected": "`unknown` line"
         },
         {
           "ex": "ae",
-          "transcritos sintéticos": "nenhum transcrito no período",
-          "argumentos": "período vazio com `--json`",
-          "esperado": "exit 0; `[]`"
+          "synthetic transcripts": "no transcript in the period",
+          "arguments": "empty period with `--json`",
+          "expected": "exit 0; `[]`"
         },
         {
           "ex": "af",
-          "transcritos sintéticos": "—",
-          "argumentos": "`--from 2026-11-03 --to 2026-11-02`",
-          "esperado": "exit 2; stderr com o uso do comando"
+          "synthetic transcripts": "—",
+          "arguments": "`--from 2026-11-03 --to 2026-11-02`",
+          "expected": "exit 2; stderr with the command's usage"
         },
         {
           "ex": "ag",
-          "transcritos sintéticos": "—",
-          "argumentos": "`--from 2026-02-30 --to 2026-03-01`",
-          "esperado": "exit 2; stderr com o uso do comando"
+          "synthetic transcripts": "—",
+          "arguments": "`--from 2026-02-30 --to 2026-03-01`",
+          "expected": "exit 2; stderr with the command's usage"
         },
         {
           "ex": "ah",
-          "transcritos sintéticos": "—",
-          "argumentos": "`--root` em diretório inexistente",
-          "esperado": "exit 2; stderr `token-report: --root inexistente`"
+          "synthetic transcripts": "—",
+          "arguments": "`--root` on a missing directory",
+          "expected": "exit 2; stderr `token-report: --root does not exist`"
         },
         {
           "ex": "ai",
-          "transcritos sintéticos": "linha de JSON cortado contendo `SEGREDO`",
-          "argumentos": "período que contém",
-          "esperado": "saída sem `SEGREDO`"
+          "synthetic transcripts": "truncated JSON line containing `SECRET`",
+          "arguments": "period that contains it",
+          "expected": "output without `SECRET`"
         },
         {
           "ex": "aj",
-          "transcritos sintéticos": "`HOME` falso com um diretório do projeto e outro de projeto alheio",
-          "argumentos": "sem `--root`",
-          "esperado": "soma só o do projeto"
+          "synthetic transcripts": "fake `HOME` with a directory of the project and another of a foreign project",
+          "arguments": "no `--root`",
+          "expected": "sums only the project's"
         }
       ]
     },
     "AC-8": {
       "columns": [
-        "onde",
-        "esperado"
+        "where",
+        "expected"
       ],
       "rows": [
         {
           "ex": "a",
-          "onde": "`.claude/agents/pipeline-stage.md`",
-          "esperado": "contém `test-output.mjs wait-agent`"
+          "where": "`.claude/agents/pipeline-stage.md`",
+          "expected": "contains `test-output.mjs wait-agent`"
         },
         {
           "ex": "b",
-          "onde": "`.claude/agents/pipeline-stage.md`",
-          "esperado": "contém a frase `idle alone never justifies bail`"
+          "where": "`.claude/agents/pipeline-stage.md`",
+          "expected": "contains the phrase `idle alone never justifies bail`"
         },
         {
           "ex": "c",
-          "onde": "`.claude/skills/_pipeline/stages/validation-mechanic.md`",
-          "esperado": "a linha de \"Subagents poll\" contém `test-output.mjs wait-agent`"
+          "where": "`.claude/skills/_pipeline/stages/validation-mechanic.md`",
+          "expected": "the \"Subagents poll\" line contains `test-output.mjs wait-agent`"
         },
         {
           "ex": "d",
-          "onde": "`.claude/agents/e2e-lane.md`",
-          "esperado": "contém `timeout: 290000`"
+          "where": "`.claude/agents/e2e-lane.md`",
+          "expected": "contains `timeout: 290000`"
         }
       ]
     }
