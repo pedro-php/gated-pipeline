@@ -7,7 +7,7 @@ order — the model cannot edit source before its tests are locked, cannot edit 
 locked test outside the test-owner agent, and cannot finish an item whose gate
 has not passed.
 
-It is the pipeline that ran inside the Acme monorepo (`.claude/hooks`,
+It is the pipeline that ran inside a private monorepo (`.claude/hooks`,
 `.claude/agents`, `.claude/skills`), extracted so any repository can enable it.
 See `IMPORTED_FROM` for the exact snapshot.
 

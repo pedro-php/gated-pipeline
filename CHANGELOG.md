@@ -2,22 +2,22 @@
 
 ## 0.3.1 — 2026-12-02
 
-Ports the one engine change Acme made after the 0.3.0 snapshot; nothing else.
+Ports the one engine change the source monorepo made after the 0.3.0 snapshot; nothing else.
 
 - `gate-mechanic` runs `scripts/path-names.test.mjs`, when the project has it,
   in every scope that runs tests (`specific` and `all`), once and sorted with
-  the other script tests (Acme `30d0efec3`, folders-without-spaces AC-6).
-- `IMPORTED_FROM` moves to Acme `30d0efec3`, so `cutover.mjs` accepts
-  Acme's current `development`.
+  the other script tests (source `30d0efec3`, folders-without-spaces AC-6).
+- `IMPORTED_FROM` moves to `30d0efec3`, so `cutover.mjs` accepts
+  the source's current `development`.
 
 ## 0.3.0 — 2026-12-01
 
-The plugin is now the pipeline that ran inside the Acme monorepo, not a
+The plugin is now the pipeline that ran inside a private monorepo, not a
 rewrite of it. Earlier 0.x releases (the simplified rebuild) are replaced.
 
 - Engine scripts in `scripts/`, agents, skills (`feature`, `fix`, `hotfix`,
   `retire`, `heavy-config`), protocol slices and templates imported from
-  Acme `9440fc4` (see `IMPORTED_FROM`).
+  the source at `9440fc4` (see `IMPORTED_FROM`).
 - Repository adapter `gated.config.json` replaces the hard-coded app registry
   and risk axes; `gated config check|show|init`.
 - `gated <tool>` on the Bash PATH replaces `node .claude/hooks/<tool>.mjs`;

@@ -1,4 +1,4 @@
-Imported from Acme development at 30d0efec3ed801d591bd6dc3d621db0934492446 (2026-12-01).
+Imported from the source monorepo (branch development) at 30d0efec3ed801d591bd6dc3d621db0934492446 (2026-12-01).
 
 .claude/hooks/*.mjs        -> scripts/ (engine) and test/ (*.test.mjs, *-kit.mjs, fixtures/)
 .claude/agents/*.md        -> agents/
