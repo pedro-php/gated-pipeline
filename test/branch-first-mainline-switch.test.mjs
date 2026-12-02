@@ -24,15 +24,15 @@ function itemTree() {
   const root = makeRepo({ 'a.txt': 'a\n' }, { branch: 'feature-a' });
   temps.push(root);
   const state = {
-    item: 'meu-item',
-    slug: 'meu-item',
+    item: 'my-item',
+    slug: 'my-item',
     type: 'fix',
     flow: 2,
     stage: 'tests',
     session: SESSION,
     touched: new Date().toISOString(),
     created: new Date().toISOString().slice(0, 10),
-    artifacts: { doc: 'docs/fixes/x-meu-item.md', tests: [] },
+    artifacts: { doc: 'docs/fixes/x-my-item.md', tests: [] },
     startBranch: 'feature-a',
   };
   write(root, '.claude/state/current.json', JSON.stringify(state, null, 2) + '\n');
@@ -53,8 +53,8 @@ const DENIED = [
   'git switch development && git switch --detach main && git switch main && git commit -m x',
   'git switch -t origin/development && git commit -m x',
   'git checkout --track origin/main && git commit -m x',
-  'git rebase outra development',
-  'git rebase --onto outra base main',
+  'git rebase other development',
+  'git rebase --onto other base main',
 ];
 for (const command of DENIED) {
   test(`AC-4 switch: \`${command}\` from feature-a commits on the mainline → denied`, () => {
@@ -83,7 +83,7 @@ for (const command of ALLOWED) {
   });
 }
 
-// Fail closed (pipeline.md, "Falha fechada na linha de comando"): the guard
+// Fail closed (pipeline.md, "Fail closed on the command line"): the guard
 // does not predict where each move leaves the tree. A line that passes
 // through development makes development a possible branch, and a later move
 // away never discards it — the commit is denied even though it would land off

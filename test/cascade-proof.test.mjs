@@ -187,7 +187,7 @@ test('cascata-modelo-barato-primeiro AC-6 cascade refute saves no record into an
 const NAMED =
   `import { test, describe } from 'node:test';\nimport assert from 'node:assert/strict';\n` +
   `test('R1 null input', () => {\n  assert.equal(1, 1);\n});\n` +
-  `test('R1 null input on the second conta', () => {\n  assert.equal(1, 2);\n});\n` +
+  `test('R1 null input on the second account', () => {\n  assert.equal(1, 2);\n});\n` +
   `describe('suite A', () => {\n  test('dup', () => {\n    assert.equal(1, 2);\n  });\n});\n` +
   `describe('suite B', () => {\n  test('dup', () => {\n    assert.equal(1, 2);\n  });\n});\n`;
 
@@ -196,7 +196,7 @@ test('cascata-modelo-barato-primeiro AC-6 --name measures the named test only: a
   write(root, 'proof.test.mjs', NAMED);
   const refute = (name) => wf(root, ['cascade', 'refute', 'R1', 'stands', '--test', 'proof.test.mjs', '--name', name], strykerEnv(root));
   assert.deepEqual(refute('R1 null input').json, { route: 'opus', proof: 'none' }, 'the named test passes');
-  assert.deepEqual(refute('R1 null input on the second conta').json, { route: 'sonnet', proof: 'red' }, 'the exact title is measured');
+  assert.deepEqual(refute('R1 null input on the second account').json, { route: 'sonnet', proof: 'red' }, 'the exact title is measured');
   assert.deepEqual(refute('dup').json, { route: 'opus', proof: 'none' }, 'two tests answer to dup: nothing measured');
   assert.deepEqual(refute('suite A › dup').json, { route: 'sonnet', proof: 'red' }, 'the full name picks one');
 });
@@ -230,7 +230,7 @@ test('cascata-modelo-barato-primeiro AC-6 --name measures a failing test nested 
 import { chmodSync } from 'node:fs';
 
 // A fake Jest bin (the server's `npx jest --json --outputFile=<o> <file>`): the report Jest writes
-// for describe('PlainService') › 'rejects the second conta', describe('PlainService') › describe('twice')
+// for describe('PlainService') › 'rejects the second account', describe('PlainService') › describe('twice')
 // › 'dup' and describe('Other') › 'dup', all three failing by an expect() assertion. Jest names each
 // result by fullName = describe titles and title joined by a plain space.
 const FAKE_JEST =
@@ -240,7 +240,7 @@ const FAKE_JEST =
   "const file = process.cwd() + '/' + process.argv[process.argv.length - 1];\n" +
   "const failure = ['Error: expect(received).toBe(expected) // Object.is equality\\n\\nExpected: 1\\nReceived: 2'];\n" +
   "const one = (ancestorTitles, title) => ({ ancestorTitles, title, fullName: [...ancestorTitles, title].join(' '), status: 'failed', failureMessages: failure });\n" +
-  "const asserts = [one(['PlainService'], 'rejects the second conta'), one(['PlainService', 'twice'], 'dup'), one(['Other'], 'dup')];\n" +
+  "const asserts = [one(['PlainService'], 'rejects the second account'), one(['PlainService', 'twice'], 'dup'), one(['Other'], 'dup')];\n" +
   "fs.writeFileSync(out, JSON.stringify({ testResults: [{ name: file, status: 'failed', assertionResults: asserts }] }));\n" +
   'process.exit(1);\n';
 
@@ -249,15 +249,15 @@ test('cascata-modelo-barato-primeiro AC-6 --name finds a Jest test nested in a d
   write(root, 'server/node_modules/.bin/jest', FAKE_JEST);
   chmodSync(join(root, 'server/node_modules/.bin/jest'), 0o755);
   const SPEC = 'server/src/plain.refute.spec.ts';
-  write(root, SPEC, "describe('PlainService', () => { it('rejects the second conta', () => { expect(2).toBe(1); }); });\n");
+  write(root, SPEC, "describe('PlainService', () => { it('rejects the second account', () => { expect(2).toBe(1); }); });\n");
   const refute = (name) => wf(root, ['cascade', 'refute', 'R1', 'stands', '--test', SPEC, '--name', name], strykerEnv(root)).json;
   const RED = { route: 'sonnet', proof: 'red' };
   const NONE = { route: 'opus', proof: 'none' };
-  assert.deepEqual(refute('rejects the second conta'), RED, 'its own title');
-  assert.deepEqual(refute('PlainService rejects the second conta'), RED, 'its full name, as Jest reports it');
-  assert.deepEqual(refute('PlainService › rejects the second conta'), RED, 'its describe path, as Jest prints a failure');
-  assert.deepEqual(refute('the second conta'), NONE, 'the tail of a longer title names nothing');
-  assert.deepEqual(refute('conta'), NONE, 'the last word of a title names nothing');
+  assert.deepEqual(refute('rejects the second account'), RED, 'its own title');
+  assert.deepEqual(refute('PlainService rejects the second account'), RED, 'its full name, as Jest reports it');
+  assert.deepEqual(refute('PlainService › rejects the second account'), RED, 'its describe path, as Jest prints a failure');
+  assert.deepEqual(refute('the second account'), NONE, 'the tail of a longer title names nothing');
+  assert.deepEqual(refute('account'), NONE, 'the last word of a title names nothing');
   assert.deepEqual(refute('dup'), NONE, 'two tests answer to dup: nothing measured');
   assert.deepEqual(refute('twice › dup'), RED, 'part of the describe path picks one');
   assert.deepEqual(refute('Other dup'), RED, 'a full name picks one');

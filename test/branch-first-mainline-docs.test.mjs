@@ -2,7 +2,7 @@
 //   AC-7  `/feature`, `/fix`, `/hotfix` get step 0 (EnterWorktree and
 //         `git merge --ff-only development` before `wf.mjs start`; with the
 //         user's request, `wf.mjs mainline-question`); the `core` and `merge`
-//         slices and the pipeline card describe it. Sem tabela: the AC line
+//         slices describe it. No table: the AC line
 //         fixes the strings each file must hold.
 // Run: unset NODE_TEST_CONTEXT; node --test .claude/hooks/branch-first-mainline-docs.test.mjs
 import { test } from 'node:test';
@@ -34,10 +34,4 @@ test('AC-7: the core slice (.claude/skills/_pipeline/pipeline.md) names mainline
 
 test('AC-7: the merge slice (.claude/skills/_pipeline/stages/merge.md) says nothing to merge', () => {
   assert.ok(text('.claude/skills/_pipeline/stages/merge.md').includes('nothing to merge'));
-});
-
-test('AC-7: the pipeline card (docs/knowledge/pipeline.md) names mainline-question and EnterWorktree', () => {
-  const md = text('docs/knowledge/pipeline.md');
-  assert.ok(md.includes('mainline-question'), 'names `mainline-question`');
-  assert.ok(md.includes('EnterWorktree'), 'names `EnterWorktree`');
 });

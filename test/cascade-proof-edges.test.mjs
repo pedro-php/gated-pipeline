@@ -43,19 +43,19 @@ function item(src) {
 
 // ------------------------------------------------------------------ AC-12
 for (const row of specRows('cascata-seguimento', 'AC-12')) {
-  test(`AC-12.${row.ex}: ${row['`--test`']} mutant ${row['`--mutant`']} -> ${row['esperado']}`, () => {
-    const root = item('alvo.ts');
-    const broken = row['`--test`'].includes('quebrado');
-    const file = broken ? '.claude/hooks/quebrado.test.mjs' : '.claude/hooks/ok.test.mjs';
+  test(`AC-12.${row.ex}: ${row['`--test`']} mutant ${row['`--mutant`']} -> ${row['expected']}`, () => {
+    const root = item('target.ts');
+    const broken = row['`--test`'].includes('broken');
+    const file = broken ? '.claude/hooks/broken.test.mjs' : '.claude/hooks/ok.test.mjs';
     const named = row.ex === 'd' ? 'a title nobody wrote' : TITLE;
     write(root, file, broken ? BROKEN : row.ex === 'c' ? FAILING : PASSING);
-    const withMutant = row['`--mutant`'] !== 'sem';
+    const withMutant = row['`--mutant`'] !== 'none';
     const mutant = withMutant ? unticked(row['`--mutant`']) : null;
-    const args = ['cascade', 'refute', 'R1', unticked(row.resposta), '--test', file, '--name', named, ...(mutant ? ['--mutant', mutant] : [])];
+    const args = ['cascade', 'refute', 'R1', unticked(row.answer), '--test', file, '--name', named, ...(mutant ? ['--mutant', mutant] : [])];
     const before = strykerCalls(root).length;
-    const r = wf(root, args, strykerEnv(root, reportOf('alvo.ts', 3, 'Killed')));
+    const r = wf(root, args, strykerEnv(root, reportOf('target.ts', 3, 'Killed')));
     assert.equal(r.status, 0, r.stderr + r.stdout);
-    const want = JSON.parse(unticked(row['esperado']));
+    const want = JSON.parse(unticked(row['expected']));
     assert.deepEqual(r.json, want);
     assert.equal(stateOf(root).cascade.refute['1/R1'], want.route);
     if (broken) {
@@ -68,9 +68,9 @@ for (const row of specRows('cascata-seguimento', 'AC-12')) {
 // ------------------------------------------------------------------ AC-13
 const NDJSON = (pkg) =>
   [
-    { Action: 'run', Package: pkg, Test: 'TestSoma' },
-    { Action: 'output', Package: pkg, Test: 'TestSoma', Output: 'x_test.go:12: got 1, want 2\n' },
-    { Action: 'fail', Package: pkg, Test: 'TestSoma' },
+    { Action: 'run', Package: pkg, Test: 'TestSum' },
+    { Action: 'output', Package: pkg, Test: 'TestSum', Output: 'x_test.go:12: got 1, want 2\n' },
+    { Action: 'fail', Package: pkg, Test: 'TestSum' },
     { Action: 'fail', Package: pkg },
   ]
     .map((e) => JSON.stringify(e))
@@ -84,20 +84,20 @@ const GO_RUN_STUB = [
 ].join('\n');
 
 for (const row of specRows('cascata-seguimento', 'AC-13')) {
-  test(`AC-13.${row.ex}: go-run exit ${row['exit do `go-run.mjs`']} -> ${row['esperado: saída']}`, () => {
+  test(`AC-13.${row.ex}: go-run exit ${row['`go-run.mjs` exit']} -> ${row['expected: output']}`, () => {
     const root = item('plain.ts');
     mkdirSync(join(root, 'gateway-go', 'pkg', 'a'), { recursive: true });
     writeFileSync(join(root, 'gateway-go', 'pkg', 'a', 'x.go'), 'package a\n');
-    writeFileSync(join(root, GO_FILE), 'package a\n\n// AC-1\nfunc TestSoma(t *testing.T) {\n}\n');
+    writeFileSync(join(root, GO_FILE), 'package a\n\n// AC-1\nfunc TestSum(t *testing.T) {\n}\n');
     writeFileSync(join(root, '.claude', 'hooks', 'go-run.mjs'), GO_RUN_STUB);
-    const exit = row['exit do `go-run.mjs`'].split(',')[0].trim();
+    const exit = row['`go-run.mjs` exit'].split(',')[0].trim();
     const env = { ...strykerEnv(root), GO_STUB_EXIT: exit };
     if (exit === '1') env.GO_STUB_JSON = NDJSON('example.com/mod/pkg/a');
-    const r = wf(root, ['cascade', 'refute', 'R1', 'stands', '--test', GO_FILE, '--name', 'TestSoma'], env);
-    assert.equal(r.status, Number(row['esperado: exit']), r.stderr + r.stdout);
-    assert.equal(r.stdout.trim(), unticked(row['esperado: saída']));
-    const route = JSON.parse(unticked(row['esperado: saída'])).route;
-    assert.equal(stateOf(root).cascade?.refute?.['1/R1'], route, row['esperado: state.cascade']);
+    const r = wf(root, ['cascade', 'refute', 'R1', 'stands', '--test', GO_FILE, '--name', 'TestSum'], env);
+    assert.equal(r.status, Number(row['expected: exit']), r.stderr + r.stdout);
+    assert.equal(r.stdout.trim(), unticked(row['expected: output']));
+    const route = JSON.parse(unticked(row['expected: output'])).route;
+    assert.equal(stateOf(root).cascade?.refute?.['1/R1'], route, row['expected: state.cascade']);
     if (exit === '75' || exit === '76') assert.match(r.stderr, /^heavy:/m, 'the heavy: lines of the exception reach stderr');
   });
 }
@@ -137,8 +137,8 @@ const runAc17 = (row) => {
   const root = item('a.ts');
   const testFile = unticked(row['`--test`']).split(' ')[0];
   if (testFile.endsWith('.mjs')) write(root, 'scripts/z.test.mjs', PASSING);
-  const withMutant = row['`--mutant`'] !== 'sem';
-  const args = ['cascade', 'refute', 'R1', unticked(row.resposta), '--test', testFile, '--name', TITLE, ...(withMutant ? ['--mutant', unticked(row['`--mutant`'])] : [])];
+  const withMutant = row['`--mutant`'] !== 'none';
+  const args = ['cascade', 'refute', 'R1', unticked(row.answer), '--test', testFile, '--name', TITLE, ...(withMutant ? ['--mutant', unticked(row['`--mutant`'])] : [])];
   const env = strykerEnv(root, { ...reportOf('a.ts', 3, 'Killed'), PATH: `${fakeNpx(root)}:${process.env.PATH}` });
   const before = strykerCalls(root).length;
   const r = wf(root, args, env);
@@ -146,10 +146,10 @@ const runAc17 = (row) => {
 };
 
 for (const row of ac17.filter((x) => !SUPERSEDED_AC17.has(x.ex))) {
-  test(`AC-17.${row.ex}: ${row['`--test`']} mutant ${row['`--mutant`']} -> ${row['esperado: saída']}`, () => {
+  test(`AC-17.${row.ex}: ${row['`--test`']} mutant ${row['`--mutant`']} -> ${row['expected: output']}`, () => {
     const { r } = runAc17(row);
     assert.equal(r.status, 0, r.stderr + r.stdout);
-    assert.equal(r.stdout.trim(), unticked(row['esperado: saída']));
+    assert.equal(r.stdout.trim(), unticked(row['expected: output']));
   });
 }
 
@@ -171,7 +171,7 @@ for (const row of ac17.filter((x) => SUPERSEDED_AC17.has(x.ex))) {
 // `node --test --test-reporter=tap` with the reporter in NODE_OPTIONS too
 // crashes before any test runs. The measure is the same as without it.
 test('cascata-seguimento AC-7: with NODE_OPTIONS=--test-reporter=tap inherited, a named failing test still measures red', () => {
-  const root = item('alvo.ts');
+  const root = item('target.ts');
   const file = '.claude/hooks/ok.test.mjs';
   write(root, file, FAILING);
   const r = wf(root, ['cascade', 'refute', 'R1', 'stands', '--test', file, '--name', TITLE], { ...strykerEnv(root), NODE_OPTIONS: '--test-reporter=tap' });
@@ -210,11 +210,11 @@ test('cascata-seguimento AC-13: a queued measure with --mutant starts no mutant 
   const root = item('plain.ts');
   mkdirSync(join(root, 'gateway-go', 'pkg', 'a'), { recursive: true });
   writeFileSync(join(root, 'gateway-go', 'pkg', 'a', 'x.go'), 'package a\n');
-  writeFileSync(join(root, GO_FILE), 'package a\n\n// AC-1\nfunc TestSoma(t *testing.T) {\n}\n');
+  writeFileSync(join(root, GO_FILE), 'package a\n\n// AC-1\nfunc TestSum(t *testing.T) {\n}\n');
   writeFileSync(join(root, '.claude', 'hooks', 'go-run.mjs'), GO_RUN_STUB);
   const before = strykerCalls(root).length;
   const env = { ...strykerEnv(root, reportOf('plain.ts', 3, 'Killed')), GO_STUB_EXIT: '75' };
-  const r = wf(root, ['cascade', 'refute', 'M1', 'refuted', '--test', GO_FILE, '--name', 'TestSoma', '--mutant', 'server/src/plain.ts:3'], env);
+  const r = wf(root, ['cascade', 'refute', 'M1', 'refuted', '--test', GO_FILE, '--name', 'TestSum', '--mutant', 'server/src/plain.ts:3'], env);
   assert.equal(r.status, 0, r.stderr + r.stdout);
   assert.equal(r.stdout.trim(), '{"route":"opus","proof":"none"}');
   assert.equal(strykerCalls(root).length, before, 'gate-mutate did not run');

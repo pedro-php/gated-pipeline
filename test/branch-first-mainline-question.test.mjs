@@ -24,13 +24,13 @@ after(() => {
 const STATE = '.claude/state/current.json';
 const WAIVER = '.claude/state/mainline-waiver.json';
 const ANSWER_HOOK = 'answer-gate.mjs';
-const MY_SLUG = 'meu-item';
+const MY_SLUG = 'my-item';
 const ISO = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z$/;
 
 const spans = (cell) => [...String(cell).matchAll(/`([^`]*)`/g)].map((m) => m[1]);
 
 function repoOn(cell) {
-  const detached = cell === '(HEAD destacado)';
+  const detached = cell === '(detached HEAD)';
   const root = makeRepo({ 'a.txt': 'a\n' }, { branch: detached || cell === 'development' ? null : cell });
   temps.push(root);
   if (detached) git(root, ['checkout', '-q', '--detach']);
@@ -39,10 +39,10 @@ function repoOn(cell) {
 
 const wfAs = (root, args, session = 's1') => wf(root, args, { CLAUDE_CODE_SESSION_ID: session, CLAUDE_SESSION_ID: '' });
 
-// "`outro` em tests" → an active item `outro` at stage tests.
+// "`other` in tests" → an active item `other` at stage tests.
 function activeItem(root, cell) {
-  if (cell === 'nenhum') return;
-  const m = String(cell).match(/^`([\w-]+)` em (\w+)$/);
+  if (cell === 'none') return;
+  const m = String(cell).match(/^`([\w-]+)` in (\w+)$/);
   assert.ok(m, `unreadable active-item cell: ${cell}`);
   write(root, STATE, JSON.stringify({ item: m[1], slug: m[1], type: 'fix', flow: 2, stage: m[2], session: 's1', touched: new Date().toISOString() }) + '\n');
 }
@@ -75,20 +75,20 @@ function pairsOf(cell) {
 const AC2 = specRows('branch-first-mainline', 'AC-2');
 
 for (const row of AC2) {
-  test(`AC-2.${row.ex}: mainline-question ${row.slug} on ${row['branch atual']} (item ${row['item ativo na árvore']}, waiver ${row['aviso pendente']}) → ${row.esperado}`, () => {
-    const branch = row['branch atual'];
+  test(`AC-2.${row.ex}: mainline-question ${row.slug} on ${row['current branch']} (item ${row['active item in the tree']}, waiver ${row['pending notice']}) → ${row.expected}`, () => {
+    const branch = row['current branch'];
     const root = repoOn(branch);
-    activeItem(root, row['item ativo na árvore']);
-    if (row['aviso pendente'] !== 'nenhum') {
-      const m = String(row['aviso pendente']).match(/^\{ ([^,]+), ([^}]+?) \}$/);
-      assert.ok(m, `unreadable waiver cell: ${row['aviso pendente']}`);
+    activeItem(root, row['active item in the tree']);
+    if (row['pending notice'] !== 'none') {
+      const m = String(row['pending notice']).match(/^\{ ([^,]+), ([^}]+?) \}$/);
+      assert.ok(m, `unreadable waiver cell: ${row['pending notice']}`);
       writeWaiver(root, { slug: m[1], branch: m[2] });
     }
-    const slugArgs = row.slug === '(sem slug)' ? [] : [row.slug];
+    const slugArgs = row.slug === '(no slug)' ? [] : [row.slug];
     const r = wfAs(root, ['mainline-question', ...slugArgs]);
-    const esperado = String(row.esperado);
+    const expectedCell = String(row.expected);
 
-    if (/^recusa/.test(esperado)) {
+    if (/^refusal/.test(expectedCell)) {
       assert.notEqual(r.status, 0, `mainline-question must refuse: ${r.stdout}`);
       assert.ok(r.stderr.trim().length > 0, 'the refusal is on stderr');
       assert.equal(r.json, null, `no question is printed: ${r.stdout}`);
@@ -103,12 +103,12 @@ for (const row of AC2) {
       return;
     }
     let expected;
-    if (/^`question` = /.test(esperado)) expected = pairsOf(esperado);
-    else if (/^imprime a mesma pergunta de (\w)$/.test(esperado)) {
-      const twin = AC2.find((x) => x.ex === esperado.match(/de (\w)$/)[1]);
-      assert.ok(twin, `AC-2: row ${esperado} not found`);
-      expected = pairsOf(twin.esperado);
-    } else assert.fail(`AC-2: unknown "esperado": ${esperado}`);
+    if (/^`question` = /.test(expectedCell)) expected = pairsOf(expectedCell);
+    else if (/^prints the same question as (\w)$/.test(expectedCell)) {
+      const twin = AC2.find((x) => x.ex === expectedCell.match(/as (\w)$/)[1]);
+      assert.ok(twin, `AC-2: row ${expectedCell} not found`);
+      expected = pairsOf(twin.expected);
+    } else assert.fail(`AC-2: unknown "expected": ${expectedCell}`);
 
     assert.equal(r.status, 0, `mainline-question must ask: ${r.stderr}`);
     assert.ok(r.json, `JSON on stdout: ${r.stdout}`);
@@ -126,11 +126,11 @@ function answer(root, q, label, extra = {}) {
   const questions = [
     {
       question: q.question,
-      header: 'Linha principal',
+      header: 'Mainline',
       multiSelect: false,
       options: [
-        { label: q.approve, description: 'trabalha direto na linha principal' },
-        { label: q.reject, description: 'cria a worktree' },
+        { label: q.approve, description: 'works directly on the mainline' },
+        { label: q.reject, description: 'creates the worktree' },
       ],
     },
   ];
@@ -154,40 +154,40 @@ function exactQuestion(root, slug) {
 }
 
 for (const row of specRows('branch-first-mainline', 'AC-3')) {
-  test(`AC-3.${row.ex}: answer "${row['pergunta respondida']}" with ${row.resposta} by ${row['quem respondeu']} on ${row['branch na hora']} (item ${row['item ativo']}) → ${row.esperado}`, () => {
+  test(`AC-3.${row.ex}: answer "${row['question answered']}" with ${row.answer} by ${row['who answered']} on ${row['branch at the time']} (item ${row['active item']}) → ${row.expected}`, () => {
     const root = repoOn('development');
-    const asked = String(row['pergunta respondida']);
-    const forSlug = asked.match(/mainline-question ([\w-]+)/)?.[1] ?? asked.match(/para `([\w-]+)`/)?.[1] ?? MY_SLUG;
+    const asked = String(row['question answered']);
+    const forSlug = asked.match(/mainline-question ([\w-]+)/)?.[1] ?? asked.match(/^the exact one for `([\w-]+)`/)?.[1] ?? MY_SLUG;
 
     // The question, as the agent got it on development.
     let q;
-    if (/^texto de `(\w+)`/.test(asked)) {
-      q = questionFor(forSlug, asked.match(/^texto de `(\w+)`/)[1]);
-    } else if (/^a exata/.test(asked)) {
+    if (/^text for `(\w+)`/.test(asked)) {
+      q = questionFor(forSlug, asked.match(/^text for `(\w+)`/)[1]);
+    } else if (/^the exact one/.test(asked)) {
       q = exactQuestion(root, forSlug);
-      if (/um espaço a mais/.test(asked)) q = { ...q, question: q.question.replace(' ', '  ') };
-    } else assert.fail(`AC-3: unknown "pergunta respondida": ${asked}`);
-    const before = /com aviso de ([\w-]+) já gravado/.test(asked) ? writeWaiver(root, { slug: asked.match(/com aviso de ([\w-]+) já gravado/)[1], branch: 'development' }) : null;
+      if (/one extra space/.test(asked)) q = { ...q, question: q.question.replace(' ', '  ') };
+    } else assert.fail(`AC-3: unknown "question answered": ${asked}`);
+    const before = /with a notice for ([\w-]+) already recorded/.test(asked) ? writeWaiver(root, { slug: asked.match(/with a notice for ([\w-]+) already recorded/)[1], branch: 'development' }) : null;
 
     // The tree at answer time.
-    const branchNow = row['branch na hora'];
+    const branchNow = row['branch at the time'];
     if (branchNow !== 'development') git(root, ['checkout', '-qb', branchNow]);
-    activeItem(root, row['item ativo']);
+    activeItem(root, row['active item']);
 
-    const who = String(row['quem respondeu']);
-    const session = who.match(/sessão (\S+)/)?.[1] ?? 's1';
-    const extra = { session_id: session, ...(who === 'subagente' ? { agent_type: 'implementer' } : {}) };
-    assert.ok(who === 'subagente' || /^agente principal/.test(who), `AC-3: unknown "quem respondeu": ${who}`);
-    const [label] = spans(row.resposta);
+    const who = String(row['who answered']);
+    const session = who.match(/session (\S+)/)?.[1] ?? 's1';
+    const extra = { session_id: session, ...(who === 'subagent' ? { agent_type: 'implementer' } : {}) };
+    assert.ok(who === 'subagent' || /^main agent/.test(who), `AC-3: unknown "who answered": ${who}`);
+    const [label] = spans(row.answer);
     answer(root, q, label, extra);
 
-    const esperado = String(row.esperado);
-    if (/^grava \{/.test(esperado)) {
+    const expectedCell = String(row.expected);
+    if (/^records \{/.test(expectedCell)) {
       assert.equal(typeof stateMod.mainlineWaiverPath, 'function', 'state.mjs exports mainlineWaiverPath(root)');
       assert.equal(stateMod.mainlineWaiverPath(root), join(root, WAIVER));
       const w = waiverOn(root);
       assert.ok(w, 'the waiver was recorded');
-      const want = Object.fromEntries([...esperado.matchAll(/(\w+): ([^,}\s]+)/g)].map((m) => [m[1], m[2]]));
+      const want = Object.fromEntries([...expectedCell.matchAll(/(\w+): ([^,}\s]+)/g)].map((m) => [m[1], m[2]]));
       assert.deepEqual(Object.keys(w).sort(), Object.keys(want).sort(), 'the waiver holds exactly { slug, branch, session, at }');
       for (const [k, v] of Object.entries(want)) {
         if (v === 'ISO') assert.match(String(w[k]), ISO, k);
@@ -195,16 +195,16 @@ for (const row of specRows('branch-first-mainline', 'AC-3')) {
       }
       return;
     }
-    if (/^aviso passa a ser \{ slug: ([\w-]+)/.test(esperado)) {
+    if (/^notice becomes \{ slug: ([\w-]+)/.test(expectedCell)) {
       const w = waiverOn(root);
       assert.ok(w, 'a waiver is there');
       assert.notEqual(read(root, WAIVER), before, 'the new approval overwrote the old waiver');
-      assert.equal(w.slug, esperado.match(/slug: ([\w-]+)/)[1]);
+      assert.equal(w.slug, expectedCell.match(/slug: ([\w-]+)/)[1]);
       assert.equal(w.branch, branchNow);
       assert.equal(w.session, session);
       return;
     }
-    assert.equal(esperado, 'nada gravado', `AC-3: unknown "esperado": ${esperado}`);
+    assert.equal(expectedCell, 'nothing recorded', `AC-3: unknown "expected": ${expectedCell}`);
     assert.equal(existsSync(join(root, WAIVER)), false, 'nothing recorded');
 
     // Control: in this same repo, the main agent's exact answer to the exact
