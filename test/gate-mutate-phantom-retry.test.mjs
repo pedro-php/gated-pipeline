@@ -133,7 +133,7 @@ function toImplementation(root, docExtra = '') {
   legacyItem(root);
   const doc = started.json?.artifacts?.doc;
   assert.ok(doc, 'wf start names the item doc');
-  write(root, doc, featureDoc({ extra: `**Mutantes de spec:** não\n\n${docExtra}` }));
+  write(root, doc, featureDoc({ extra: `**Spec mutants:** no\n\n${docExtra}` }));
   ok(w(root, ['stage', 'tests']), 'stage tests');
   ok(w(root, ['stage', 'implementation', '--no-red-check', 'fixture', '--no-spec-mutants', 'fixture']), 'stage implementation');
   return doc;
@@ -338,10 +338,10 @@ test('AC-3: a phantom NoCoverage on retry is a real unjustified survivor (exit 1
 test('AC-3: a phantom Ignored on retry is a real unjustified survivor (exit 1)', () => realOnRetry('Ignored', 0));
 test('AC-3: a phantom RuntimeError on retry is a real unjustified survivor (exit 1)', () => realOnRetry('RuntimeError', 0));
 
-test('AC-3: a phantom that survives the retry and is listed under ## Mutantes equivalentes is justified (exit 0)', () => {
+test('AC-3: a phantom that survives the retry and is listed under ## Equivalent mutants is justified (exit 0)', () => {
   const equivalents = [
-    '## Mutantes equivalentes',
-    '- `server/src/a.ts:2` — `v2` nunca é lido; trocar o valor não muda nada observável',
+    '## Equivalent mutants',
+    '- `server/src/a.ts:2` — `v2` is never read; changing the value changes nothing observable',
     '',
   ].join('\n');
   const { root } = pendingRepo(equivalents);

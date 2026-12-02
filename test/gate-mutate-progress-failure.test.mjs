@@ -23,16 +23,16 @@ const universe = (n, every = 0) =>
   );
 
 for (const row of specRows('premutate-server-rapido', 'AC-9')) {
-  const written = row['vereditos gravados antes'];
-  const wantExit = Number(row['esperado: exit']);
-  test(`${SLUG} AC-9.${row.ex}: ${row.falha} → exit ${wantExit}, progress kept`, () => {
+  const written = row['verdicts recorded before'];
+  const wantExit = Number(row['expected: exit']);
+  test(`${SLUG} AC-9.${row.ex}: ${row.failure} → exit ${wantExit}, progress kept`, () => {
     const { root } = staticRepo([{ rel: 'src/a.ts' }, { rel: 'src/b.ts' }]);
     let list;
     const pass = {};
     let want1;
     let want2 = 0;
     if (row.ex === 'a') {
-      const m = /^(\d+) de (\d+)$/.exec(written);
+      const m = /^(\d+) of (\d+)$/.exec(written);
       list = universe(Number(m[2]), 9);
       pass[1] = { after: Number(m[1]), exit: 1 };
       want1 = Number(m[1]);
@@ -41,7 +41,7 @@ for (const row of specRows('premutate-server-rapido', 'AC-9')) {
       pass[1] = { after: 0, exit: 1, stderr: 'Initial test run failed' };
       want1 = 0;
     } else if (row.ex === 'c') {
-      want2 = num(/\+ (\d+) da passada 2/, written);
+      want2 = num(/\+ (\d+) of pass 2/, written);
       list = universe(12, 2);
       pass[2] = { after: want2, exit: 1 };
       want1 = list.length;
@@ -63,10 +63,10 @@ for (const row of specRows('premutate-server-rapido', 'AC-9')) {
     assert.equal(entriesOf(root, 1).length, want1, `pass-1 verdicts kept: ${show(res)}`);
     assert.equal(entriesOf(root, 2).length, want2, `pass-2 verdicts kept: ${show(res)}`);
     assert.equal(entriesOf(root, 3).length, 0, 'pass 3 judged nothing');
-    assert.match(row['esperado: progresso depois'], /vereditos|passada/, 'the progress column names what is kept');
+    assert.match(row['expected: progress after'], /verdicts|pass/, 'the progress column names what is kept');
     const later = (n) => res.calls.filter((c) => c.pass === n).length;
-    if (/não rodam/.test(row['esperado: passadas seguintes'])) assert.equal(later(2) + later(3), 0, `later passes do not run: ${show(res)}`);
-    if (/passada 3 não roda/.test(row['esperado: passadas seguintes'])) assert.equal(later(3), 0, show(res));
+    if (/^do not run$/.test(row['expected: later passes'])) assert.equal(later(2) + later(3), 0, `later passes do not run: ${show(res)}`);
+    if (/pass 3 does not run/.test(row['expected: later passes'])) assert.equal(later(3), 0, show(res));
     if (row.ex === 'd') assert.equal(later(3), 1, 'pass 3 ran (and failed)');
   });
 }

@@ -23,7 +23,7 @@ test('cascata-seguimento AC-5 not ok inside the error text is not a failed test'
   writeFileSync(
     file,
     `import { describe, it } from 'node:test';
-describe('grupo', () => { describe('inner', () => { it('deep', () => { throw new Error('not ok 5 - fake\\nok 6 - x'); }); }); });
+describe('group', () => { describe('inner', () => { it('deep', () => { throw new Error('not ok 5 - fake\\nok 6 - x'); }); }); });
 `,
   );
   const run = spawnSync(process.execPath, ['--test', '--test-reporter=tap', file], { encoding: 'utf8', env: { ...withoutTestReporter(process.env), NODE_TEST_CONTEXT: undefined } });
@@ -113,23 +113,23 @@ test('cascata-seguimento AC-5 (R-1): a failed test whose error text quotes cance
 
 test('cascata-seguimento AC-5: a test() whose subtests failed is a parent whatever its type, so only the subtest is listed', () => {
   const out = tapOf(
-    '# Subtest: pai',
-    '    # Subtest: filho',
-    entryOf({ title: 'filho', indent: 4, location: `${SYNTHETIC_ROOT}/t.test.mjs:2:5`, failureType: 'testCodeFailure' }),
-    entryOf({ title: 'pai', type: 'test', location: `${SYNTHETIC_ROOT}/t.test.mjs:1:1`, failureType: 'subtestsFailed' }),
+    '# Subtest: parent',
+    '    # Subtest: child',
+    entryOf({ title: 'child', indent: 4, location: `${SYNTHETIC_ROOT}/t.test.mjs:2:5`, failureType: 'testCodeFailure' }),
+    entryOf({ title: 'parent', type: 'test', location: `${SYNTHETIC_ROOT}/t.test.mjs:1:1`, failureType: 'subtestsFailed' }),
   );
-  assert.deepEqual(gm.failedNodeTests(out, SYNTHETIC_ROOT), ['t.test.mjs:2 › pai › filho']);
+  assert.deepEqual(gm.failedNodeTests(out, SYNTHETIC_ROOT), ['t.test.mjs:2 › parent › child']);
 });
 
 test('cascata-seguimento AC-5: a directory named ..x is inside the root (a lexical check, not a prefix test of ..)', () => {
-  const out = tapOf(entryOf({ title: 'soma', location: `${SYNTHETIC_ROOT}/..x/t.test.mjs:3:1`, failureType: 'testCodeFailure' }));
-  assert.deepEqual(gm.failedNodeTests(out, SYNTHETIC_ROOT), ['..x/t.test.mjs:3 › soma']);
+  const out = tapOf(entryOf({ title: 'sum', location: `${SYNTHETIC_ROOT}/..x/t.test.mjs:3:1`, failureType: 'testCodeFailure' }));
+  assert.deepEqual(gm.failedNodeTests(out, SYNTHETIC_ROOT), ['..x/t.test.mjs:3 › sum']);
 });
 
 // Node's TAP reporter escapes a hash and a backslash in a title; the name
 // listed is the title as written in the test file.
-const HASH_TITLE = '## Mutantes equivalentes a\\b';
-const HASH_ESCAPED = '\\#\\# Mutantes equivalentes a\\\\b';
+const HASH_TITLE = '## Equivalent mutants a\\b';
+const HASH_ESCAPED = '\\#\\# Equivalent mutants a\\\\b';
 
 test('cascata-seguimento AC-5 (R-1): a failed test title with hash and backslash comes out unaltered', () => {
   const out = tapOf(
@@ -158,11 +158,11 @@ test('cascata-seguimento AC-5 (R-1): a real node --test TAP run gives back title
       [
         "import { test, describe } from 'node:test';",
         "import assert from 'node:assert/strict';",
-        String.raw`describe('grupo # 1 a\\b', () => {`,
-        String.raw`  test('caso # x \\ y', () => assert.equal(1, 2));`,
+        String.raw`describe('group # 1 a\\b', () => {`,
+        String.raw`  test('case # x \\ y', () => assert.equal(1, 2));`,
         '});',
-        "test('falha # TODO não', () => assert.equal(1, 2));",
-        "test('pendente', { todo: true }, () => assert.equal(1, 2));",
+        "test('fails # TODO not', () => assert.equal(1, 2));",
+        "test('pending', { todo: true }, () => assert.equal(1, 2));",
         '',
       ].join('\n'),
     );
@@ -171,7 +171,7 @@ test('cascata-seguimento AC-5 (R-1): a real node --test TAP run gives back title
     delete env.NODE_OPTIONS;
     const run = spawnSync(process.execPath, ['--test', '--test-reporter=tap', 'esc.test.mjs'], { cwd: dir, env, encoding: 'utf8' });
     assert.equal(run.status, 1, `the fixture run fails: ${run.stderr}`);
-    assert.deepEqual(gm.failedNodeTests(run.stdout, dir), ['esc.test.mjs:4 › grupo # 1 a\\b › caso # x \\ y', 'esc.test.mjs:6 › falha # TODO não']);
+    assert.deepEqual(gm.failedNodeTests(run.stdout, dir), ['esc.test.mjs:4 › group # 1 a\\b › case # x \\ y', 'esc.test.mjs:6 › fails # TODO not']);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
@@ -224,7 +224,7 @@ for (const kind of ['hooks', 'scripts']) {
     const { step, probe, file } = failingStep(kind);
     assert.notEqual(step.exit, 0);
     const lines = step.tail.split('\n');
-    assert.equal(lines[0], `${kind}: testes que falharam (1):`);
+    assert.equal(lines[0], `${kind}: failed tests (1):`);
     assert.ok(lines[1].startsWith(`  - ${file}:`) && lines[1].endsWith(' › probe-fails'), lines[1]);
     assert.equal(probe, '--test-reporter=tap');
   });

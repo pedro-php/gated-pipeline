@@ -31,17 +31,17 @@ const bt = (cell) => [...cell.matchAll(/`([^`]*)`/g)].map((m) => m[1]);
 const exitOfCell = (cell) => {
   const m = cell.match(/^exit (\d+)/);
   if (m) return m[1];
-  return /morto por timeout/.test(cell) ? 'kill' : '0';
+  return /killed by timeout/.test(cell) ? 'kill' : '0';
 };
 const failedCountOfCell = (cell) => {
-  if (/sem `failed`/.test(cell)) return 0;
-  const m = cell.match(/(\d+) testes/);
+  if (/no `failed`/.test(cell)) return 0;
+  const m = cell.match(/(\d+) (`failed` )?tests/);
   if (m) return Number(m[1]);
-  return /um (teste|`✘`)/.test(cell) ? 1 : 0;
+  return /\bone (`failed` test|`✘`)/.test(cell) ? 1 : 0;
 };
-const resultsOfCell = (cell) => (/anterior/.test(cell) ? 'old' : /desta/.test(cell) ? 'fresh' : 'none');
-const listedLogs = (cell) => (cell === 'nenhum' ? [] : bt(cell).filter((t) => t.includes('/')));
-const intactDirs = (cell) => (cell === 'nenhum' ? [] : bt(cell).filter((t) => !t.includes('/')));
+const resultsOfCell = (cell) => (/earlier/.test(cell) ? 'old' : /this run/.test(cell) ? 'fresh' : 'none');
+const listedLogs = (cell) => (cell === 'none' ? [] : bt(cell).filter((t) => t.includes('/')));
+const intactDirs = (cell) => (cell === 'none' ? [] : bt(cell).filter((t) => !t.includes('/')));
 
 const caseName = (ex, i) => `[chromium] › tests/${ex}.spec.ts:10:5 › suite › case-${ex}-${String(i).padStart(2, '0')}`;
 function e2eOutput({ ex, failed, partial, build }) {
@@ -120,86 +120,86 @@ const logOf = (root, rel) => readFileSync(join(evidenceDir(root), rel), 'utf8');
 
 // ---- AC-3: one test per approved row
 for (const row of specRows('logout-cliente-morto-e-agenda-e2e', 'AC-3')) {
-  test(`${SLUG} AC-3.${row.ex}: ${row['saída do passo e2e']} (${row['execução na rodada']}, test-results ${row['test-results']})`, { timeout: 600000 }, async () => {
+  test(`${SLUG} AC-3.${row.ex}: ${row['e2e step output']} (${row['run in the round']}, test-results ${row['test-results']})`, { timeout: 600000 }, async () => {
     need('saveE2eEvidence');
     need('failedE2eTests');
     const ex = row.ex;
-    const exitKind = exitOfCell(row['saída do passo e2e']);
+    const exitKind = exitOfCell(row['e2e step output']);
     const results = resultsOfCell(row['test-results']);
-    const failed = failedCountOfCell(row['saída do passo e2e']);
+    const failed = failedCountOfCell(row['e2e step output']);
     const output = e2eOutput({
       ex,
       failed,
-      partial: /parcial/.test(row['saída do passo e2e']) || /parcial/.test(row['esperado: log']),
-      build: /build/.test(row['saída do passo e2e']),
+      partial: /partial/.test(row['e2e step output']) || /partial/.test(row['expected: log']),
+      build: /build/.test(row['e2e step output']),
     });
-    const recordingFails = /gravação da evidência falha/.test(row['saída do passo e2e']);
+    const recordingFails = /saving the evidence fails/.test(row['e2e step output']);
     const mark = `mark-${ex}`;
     const args = { output, exit: exitKind, results, mark, tweak: recordingFails ? (root) => { mkdirSync(outDir(root), { recursive: true }); writeFileSync(evidenceDir(root), 'a regular file'); } : undefined };
 
     let run = await mechanicRun(args);
     let r1Log = null;
-    if (/2ª/.test(row['execução na rodada'])) {
+    if (/^2nd/.test(row['run in the round'])) {
       r1Log = existsSync(join(evidenceDir(run.root), 'r1-1', 'output.log')) ? logOf(run.root, 'r1-1/output.log') : null;
       run = await mechanicRun({ ...args, fresh: false });
     }
     const { root, facts } = run;
 
-    // esperado: log
-    const logs = listedLogs(row['esperado: log']);
+    // expected: log
+    const logs = listedLogs(row['expected: log']);
     if (logs.length === 0) {
       assert.deepEqual(filesUnder(evidenceDir(root)).filter((f) => f.endsWith('output.log')), [], 'no output.log written');
     }
     for (const l of logs) {
       assert.ok(existsSync(join(evidenceDir(root), l)), `${l} exists under e2e-evidence`);
       const text = logOf(root, l);
-      if (/parcial/.test(row['esperado: log'])) assert.ok(text.includes(`PARTIAL-MARK-${ex}`), 'the partial output is in the log');
+      if (/partial/.test(row['expected: log'])) assert.ok(text.includes(`PARTIAL-MARK-${ex}`), 'the partial output is in the log');
       if (failed > 0) assert.ok(text.includes(caseName(ex, 0)), 'the log holds the failed test');
     }
-    for (const d of intactDirs(row['esperado: log'])) {
+    for (const d of intactDirs(row['expected: log'])) {
       assert.ok(existsSync(join(evidenceDir(root), d, 'output.log')), `${d} is still there`);
       assert.equal(logOf(root, `${d}/output.log`), r1Log, `${d} is intact`);
     }
 
-    // esperado: cópia
+    // expected: copy
     const copied = logs.flatMap((l) => filesUnder(join(evidenceDir(root), dirname(l))).filter((f) => f !== 'output.log'));
-    if (row['esperado: cópia'] === 'sim') assert.ok(copied.some((f) => f.endsWith(`${mark}.txt`)), `the test-results file is copied: ${copied}`);
+    if (row['expected: copy'] === 'yes') assert.ok(copied.some((f) => f.endsWith(`${mark}.txt`)), `the test-results file is copied: ${copied}`);
     else assert.deepEqual(copied, [], 'nothing of test-results is copied');
 
-    // esperado: FACTS
-    const cell = row['esperado: FACTS'];
-    if (/como hoje/.test(cell)) {
+    // expected: FACTS
+    const cell = row['expected: FACTS'];
+    if (/as today/.test(cell)) {
       assert.equal(run.code, Number(exitKind), 'the e2e step ended by memory ends the mechanic with its exit');
       assert.equal(run.stdout, '', 'no FACTS printed');
       return;
     }
-    if (/sem linha de evidência/.test(cell)) {
+    if (/no evidence line/.test(cell)) {
       assert.ok(!facts.includes('e2e-evidence'), 'no evidence line in the FACTS');
       return;
     }
-    const evidenceLine = bt(cell).find((t) => t.includes('<motivo>'));
+    const evidenceLine = bt(cell).find((t) => t.includes('<reason>'));
     if (evidenceLine) {
-      assert.ok(facts.includes(evidenceLine.split('<motivo>')[0]), `FACTS carry the prefix of: ${evidenceLine}`);
+      assert.ok(facts.includes(evidenceLine.split('<reason>')[0]), `FACTS carry the prefix of: ${evidenceLine}`);
       assert.equal(run.code, 1, 'the e2e (hence the mechanic) stays failed');
       return;
     }
     const pathDir = dirname(logs[0]);
-    if (/caminho/.test(cell)) assert.ok(facts.includes(`e2e-evidence/${pathDir}`), `FACTS cite the path of ${pathDir}`);
+    if (/path/.test(cell)) assert.ok(facts.includes(`e2e-evidence/${pathDir}`), `FACTS cite the path of ${pathDir}`);
     for (const t of bt(cell).filter((x) => !x.startsWith('r1-'))) {
       if (t.startsWith('+')) assert.ok(facts.includes(t), `FACTS carry ${t}`);
       else assert.ok(facts.includes(t), `FACTS carry ${t}`);
     }
-    if (/20 nomes/.test(cell)) {
+    if (/20 names/.test(cell)) {
       const shown = Array.from({ length: failed }, (_, i) => caseName(ex, i)).filter((n) => facts.includes(n));
-      assert.equal(shown.length, Number(cell.match(/(\d+) nomes/)[1]), 'exactly that many names');
-    } else if (/nome do teste/.test(cell)) {
+      assert.equal(shown.length, Number(cell.match(/(\d+) names/)[1]), 'exactly that many names');
+    } else if (/^test name/.test(cell)) {
       assert.ok(facts.includes(caseName(ex, 0)), 'FACTS name the failed test');
     }
   });
 }
 
 // ---- one rich run for R-2, R-6 (mechanic side) and the whole-output requirement
-const HOME = '/home/lia-sintetica';
+const HOME = '/home/sample-user';
 const SECRET = 'SECRET-ERROR-TEXT-7d1c';
 let rich = null;
 async function richRun() {
@@ -208,7 +208,7 @@ async function richRun() {
   const filler = Array.from({ length: 40000 }, (_, i) => `progress line ${i} ........................................`).join('\n');
   const output = [
     'WHOLE-OUTPUT-START-MARKER',
-    `cwd ${r.root} and ${HOME}/proj and /home/zeca/work/app`,
+    `cwd ${r.root} and ${HOME}/proj and /home/other-user/work/app`,
     `  ✘  1 [chromium] › ${r.root}/tests/a.spec.ts:10:5 › ${HOME}/suite › R2NAME (3.2s)`,
     `Error: ${SECRET}`,
     filler,
@@ -233,7 +233,7 @@ test(`${SLUG} R-2: no machine path in output.log or the FACTS, not even inside a
   const run = await richRun();
   assert.ok(existsSync(join(evidenceDir(run.root), 'r1-1', 'output.log')), 'output.log exists');
   const log = logOf(run.root, 'r1-1/output.log');
-  for (const p of [run.root, HOME, '/home/zeca']) {
+  for (const p of [run.root, HOME, '/home/other-user']) {
     assert.ok(!log.includes(p), `output.log has no ${p}`);
     for (const l of lineOfName(run.facts)) assert.ok(!l.includes(p), `FACTS line has no ${p}: ${l}`);
   }
@@ -265,10 +265,10 @@ const kept = (root) => readdirSync(evidenceDir(root)).sort();
 test(`${SLUG} R-2: saveE2eEvidence scrubs the root and the home from output.log`, () => {
   need('saveE2eEvidence');
   const root = directRoot();
-  const res = mech.saveE2eEvidence({ root, round: 1, output: `at ${root}/e2e/a.spec.ts\nin ${HOME}/x and /home/zeca/y\nok\n`, startedAt: Date.now() });
+  const res = mech.saveE2eEvidence({ root, round: 1, output: `at ${root}/e2e/a.spec.ts\nin ${HOME}/x and /home/other-user/y\nok\n`, startedAt: Date.now() });
   assert.equal(res.error ?? null, null);
   const log = readFileSync(join(res.dir, 'output.log'), 'utf8');
-  for (const p of [root, HOME, '/home/zeca']) assert.ok(!log.includes(p), `no ${p}`);
+  for (const p of [root, HOME, '/home/other-user']) assert.ok(!log.includes(p), `no ${p}`);
   assert.ok(log.includes('ok'));
 });
 
@@ -440,7 +440,7 @@ test(`${SLUG} AC-3.i: a failed write leaves the names and the reason in the FACT
     },
   });
   assert.equal(run.code, 1, 'the e2e stays failed');
-  const reason = lineWith(run.facts, 'evidência não gravada: ');
+  const reason = lineWith(run.facts, 'evidence not saved: ');
   assert.ok(reason, 'the FACTS say the evidence was not saved');
   assert.ok(!reason.includes(run.root), 'the reason carries no machine path');
   assert.ok(run.facts.includes(FAILED_NAME), 'the FACTS still name the failed test');
@@ -476,7 +476,7 @@ test(`${SLUG} AC-3: a failed prune keeps the new evidence and its path, the fail
   assert.equal(basename(res.dir ?? ''), 'r1-7', 'the path of the saved log is returned');
   assert.equal(readFileSync(join(res.dir, 'output.log'), 'utf8'), 'the log');
   assert.equal(res.copied, true, 'the copy before the prune still counts');
-  assert.match(res.error, /^poda: /, 'the failure is named');
+  assert.match(res.error, /^pruning: /, 'the failure is named');
   assert.ok(!res.error.includes(root), 'no machine path in the failure');
   rmSync(root, { recursive: true, force: true });
 });
@@ -520,7 +520,7 @@ test(`${SLUG} AC-3: a copy that throws keeps the log and its path, copied false,
   assert.equal(basename(res.dir ?? ''), 'r1-1', 'the path of the saved log is returned');
   assert.equal(readFileSync(join(res.dir, 'output.log'), 'utf8'), 'the log');
   assert.equal(res.copied, false);
-  assert.match(res.error, /^cópia de test-results: /, 'the failure is named');
+  assert.match(res.error, /^test-results copy: /, 'the failure is named');
   assert.ok(!res.error.includes(root), 'no machine path in the failure');
   rmSync(root, { recursive: true, force: true });
 });
@@ -533,7 +533,7 @@ test(`${SLUG} AC-3: a copy and a prune that throw are both named, and the path s
   const res = saveWith(t, ['cpSync', 'rmSync'], { root, round: 1, output: 'the log', startedAt: 0 });
   assert.equal(basename(res.dir ?? ''), 'r1-7');
   assert.equal(res.copied, false);
-  assert.match(res.error, /^cópia de test-results: .*; poda: /s);
+  assert.match(res.error, /^test-results copy: .*; pruning: /s);
   rmSync(root, { recursive: true, force: true });
 });
 
@@ -544,7 +544,7 @@ const lastLineWith = (facts, text) => facts.split('\n').filter((l) => l.includes
 // The real failure, through the real mechanic, with e2e/test-results ignored as it is in the repo:
 // the mechanic reads every untracked file. Root reads a chmod 000 file: this test says so and skips
 // by name, and the direct tests above still hold under root.
-test(`${SLUG} AC-3: a copy refused by the filesystem still cites the log path in the FACTS, never "não gravada" (mechanic)`, { timeout: 600000 }, async (t) => {
+test(`${SLUG} AC-3: a copy refused by the filesystem still cites the log path in the FACTS, never "not saved" (mechanic)`, { timeout: 600000 }, async (t) => {
   if (process.getuid?.() === 0) return t.skip('chmod 000 does not bind root');
   let unreadable = null;
   let run;
@@ -565,11 +565,11 @@ test(`${SLUG} AC-3: a copy refused by the filesystem still cites the log path in
     if (unreadable) chmodSync(unreadable, 0o644);
   }
   assert.equal(run.code, 1, 'the e2e stays failed');
-  const where = lastLineWith(run.facts, 'e2e: evidência em ');
+  const where = lastLineWith(run.facts, 'e2e: evidence in ');
   assert.ok(where.includes('e2e-evidence/r1-1/output.log'), `the FACTS cite the log: ${where}`);
   assert.ok(!where.includes('test-results'), 'the copy is not claimed');
-  assert.ok(!run.facts.includes('evidência não gravada'), 'the log was written');
-  const failure = lastLineWith(run.facts, 'cópia de test-results: ');
+  assert.ok(!run.facts.includes('evidence not saved'), 'the log was written');
+  const failure = lastLineWith(run.facts, 'test-results copy: ');
   assert.ok(failure, 'the FACTS name the failed copy');
   assert.ok(!failure.includes(run.root), 'no machine path in the failure');
   assert.ok(run.facts.includes(FAILED_NAME), 'the FACTS still name the failed test');

@@ -1,7 +1,7 @@
 // Fix deploy-followups — AC-1 (planCommands plans ONE `scripts` test command)
 // and AC-2 (its result weighs on the mechanic verdict). Rows come from the
 // approved spec (spec-rows/deploy-followups.json); each fixture is derived from
-// the row cells (backticked tokens, `nenhum`, `apagado`, ...).
+// the row cells (backticked tokens, `none`, `deleted`, ...).
 // Run: node --test .claude/hooks/gate-mechanic-scripts.test.mjs
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
@@ -25,7 +25,7 @@ after(() => {
 
 const tokens = (cell) => [...String(cell).matchAll(/`([^`]+)`/g)].map((m) => m[1]);
 const fileTokens = (cell) => tokens(cell).filter((t) => !t.endsWith('/'));
-const none = (cell) => /nenhum/.test(String(cell));
+const none = (cell) => /^(no command\b|none$)/.test(String(cell).trim());
 
 function touch(root, rel, body = '') {
   const abs = join(root, rel);
@@ -47,13 +47,13 @@ const globToRe = (glob) => new RegExp(`^${glob.replace(/[.+^${}()|[\]\\]/g, '\\$
 // --------------------------------------------------------------------- AC-1
 
 for (const row of specRows('deploy-followups', 'AC-1')) {
-  const expected = row['esperado: comando do grupo `scripts`'];
+  const expected = row['expected: `scripts` group command'];
   test(`deploy-followups AC-1.${row.ex}: ${expected}`, () => {
-    const scope = tokens(row.escopo)[0];
-    const deleted = /apagado/.test(row['arquivos do item']);
-    const itemFiles = fileTokens(row['arquivos do item']);
-    let tests = /qualquer|nenhum/.test(row['testes do item']) ? [] : fileTokens(row['testes do item']);
-    if (/os dois/.test(row['testes do item'])) tests = itemFiles.filter((f) => /\.test\.mjs$/.test(f));
+    const scope = tokens(row.scope)[0];
+    const deleted = /deleted/.test(row['item files']);
+    const itemFiles = fileTokens(row['item files']);
+    let tests = /any|none/.test(row['item tests']) ? [] : fileTokens(row['item tests']);
+    if (/both/.test(row['item tests'])) tests = itemFiles.filter((f) => /\.test\.mjs$/.test(f));
     const existing = deleted ? [] : [...itemFiles, ...tests];
     // A non-matching neighbour, so the stem/prefix rule is pinned.
     const neighbours = ['scripts/other.test.mjs'];
@@ -114,7 +114,7 @@ for (const row of specRows('deploy-followups', 'AC-1')) {
       // by the node-options gate step (pkg `hooks`, kind `test`).
       assert.equal(hooks.length, 2);
       assert.equal(scripts.length, 1);
-      const [h, s] = [fileTokens(row['arquivos do item']).find((f) => f.startsWith('.claude/')), fileTokens(row['arquivos do item']).find((f) => f.startsWith('scripts/'))];
+      const [h, s] = [fileTokens(row['item files']).find((f) => f.startsWith('.claude/')), fileTokens(row['item files']).find((f) => f.startsWith('scripts/'))];
       assert.equal(hooks[0].cmd, `node --test ${h}`);
       assert.equal(hooks[0].kind, 'test');
       assert.equal(hooks[1].cmd, 'node .claude/hooks/node-options.mjs gate');
@@ -138,7 +138,7 @@ for (const row of specRows('deploy-followups', 'AC-1')) {
       assert.equal(cmds[0].cmd, `node --test ${target}`);
       return;
     }
-    // a, d, e, g, k: the cell is either the exact command or "nenhum comando".
+    // a, d, e, g, k: the cell is either the exact command or "no command".
     const root = fixtureRoot([...existing, ...neighbours, ...(row.ex === 'k' ? ['scripts/x.test.mjs'] : [])]);
     const cmds = scriptsCmds(plan(root, scope, itemFiles, tests));
     if (none(expected)) {
@@ -152,7 +152,7 @@ for (const row of specRows('deploy-followups', 'AC-1')) {
 }
 
 test('deploy-followups AC-1 a scripts test listed only in the tests of the item is planned', () => {
-  const only = 'scripts/so-nos-testes.test.mjs';
+  const only = 'scripts/only-in-tests.test.mjs';
   const root = fixtureRoot([only, 'scripts/other.test.mjs']);
   const cmds = scriptsCmds(plan(root, 'specific', [], [only]));
   assert.equal(cmds.length, 1);
@@ -178,8 +178,8 @@ const BODIES = [
 ];
 
 for (const [i, row] of specRows('deploy-followups', 'AC-2').entries()) {
-  const expected = row['esperado: fato do mecânico'];
-  test(`deploy-followups AC-2.${row.ex}: ${row['teste de script']} → ${expected}`, () => {
+  const expected = row['expected: mechanic fact'];
+  test(`deploy-followups AC-2.${row.ex}: ${row['script test']} → ${expected}`, () => {
     const root = mutationRepo({ 'README.md': 'x\n' });
     made.push(root);
     const started = wf(root, ['start', 'x', 'fix', 'auto']);
@@ -195,7 +195,7 @@ for (const [i, row] of specRows('deploy-followups', 'AC-2').entries()) {
     assert.ok(facts.files.includes('scripts/x.test.mjs'), `the item's changed files: ${JSON.stringify(facts.files)}`);
     const mine = facts.commands.filter((c) => c.pkg === 'scripts' && c.kind === 'test');
     assert.equal(mine.length, 1, `one scripts test command: ${JSON.stringify(facts.commands)}`);
-    if (/nenhuma falha/.test(expected)) {
+    if (/no failure/.test(expected)) {
       assert.equal(mine[0].exit, 0);
       assert.deepEqual(facts.commands.filter((c) => c.exit !== 0), []);
     } else {
@@ -208,15 +208,15 @@ for (const [i, row] of specRows('deploy-followups', 'AC-2').entries()) {
 // ---- folders-without-spaces AC-6
 
 const GUARD = 'scripts/path-names.test.mjs';
-const GUARD_COL = '`scripts/path-names.test.mjs` existe';
-const CMD_COL = 'esperado: comando `scripts`';
+const GUARD_COL = '`scripts/path-names.test.mjs` exists';
+const CMD_COL = 'expected: `scripts` command';
 
 for (const row of specRows('folders-without-spaces', 'AC-6')) {
   test(`folders-without-spaces AC-6.${row.ex}: ${row[CMD_COL]}`, () => {
-    const scope = tokens(row.escopo)[0];
-    const itemFiles = fileTokens(row['arquivos do item']);
+    const scope = tokens(row.scope)[0];
+    const itemFiles = fileTokens(row['item files']);
     const tests = itemFiles.filter((f) => /\.test\.mjs$/.test(f));
-    const guardExists = /^sim/.test(row[GUARD_COL]);
+    const guardExists = /^yes/.test(row[GUARD_COL]);
     const root = fixtureRoot([...itemFiles, ...(guardExists ? [GUARD] : [])]);
     const cmds = scriptsCmds(plan(root, scope, itemFiles, tests));
     const expected = row[CMD_COL];
@@ -226,7 +226,7 @@ for (const row of specRows('folders-without-spaces', 'AC-6')) {
     }
     assert.equal(cmds.length, 1);
     assert.equal(cmds[0].kind, 'test');
-    if (/contém/.test(expected)) {
+    if (/contains/.test(expected)) {
       assert.equal(cmds[0].cmd.split(' ').filter((p) => p === tokens(expected)[0]).length, 1);
       return;
     }
