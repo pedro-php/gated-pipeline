@@ -8,7 +8,7 @@
 //   node .claude/hooks/spec-extract.mjs <doc>   → the spec sections, as markdown
 //   node .claude/hooks/spec-extract.mjs <doc> --ac AC-1,AC-3 [--rules R-1]
 //        → the slice of one run (feature agent-split-token-cut AC-8): the title,
-//          the **Objetivo**, the asked ACs with their tables, the asked `R-n`
+//          the **Goal**, the asked ACs with their tables, the asked `R-n`
 //          (none without --rules), the whole Interface, and the sample questions
 //          that cite an asked AC or no AC at all.
 
@@ -16,8 +16,8 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { exitAfterFlush } from "./exit-after-flush.mjs";
 
-// `Regras` (pipeline-exemplos-autonomia AC-6): the test writer pins each `R-n`.
-const KEEP = ["Especificações", "Regras", "Interface", "Perguntas das amostras"];
+// `Rules` (pipeline-exemplos-autonomia AC-6): the test writer pins each `R-n`.
+const KEEP = ["Specifications", "Rules", "Interface", "Sample questions"];
 
 // A heading outside a code fence: { level, title } or null.
 function heading(line) {
@@ -103,22 +103,22 @@ function items(lines, isStart) {
   return out;
 }
 
-// The AC ids a spec's `## Especificações` declares, in doc order.
+// The AC ids a spec's `## Specifications` declares, in doc order.
 export function sliceAcIds(doc) {
-  const spec = sectionsOf(doc).sections.find((s) => s.title === "Especificações");
+  const spec = sectionsOf(doc).sections.find((s) => s.title === "Specifications");
   return spec ? items(spec.lines, (l) => AC_LINE.test(l)).map((it) => it.start.match(AC_LINE)[1]) : [];
 }
 
-// The R-n ids of `## Regras`, in doc order.
+// The R-n ids of `## Rules`, in doc order.
 export function sliceRuleIds(doc) {
-  const regras = sectionsOf(doc).sections.find((s) => s.title === "Regras");
-  return regras ? items(regras.lines, (l) => RULE_LINE.test(l)).map((it) => it.start.match(RULE_LINE)[1]) : [];
+  const rules = sectionsOf(doc).sections.find((s) => s.title === "Rules");
+  return rules ? items(rules.lines, (l) => RULE_LINE.test(l)).map((it) => it.start.match(RULE_LINE)[1]) : [];
 }
 
-// The **Objetivo** paragraph of `## Especificações`: its line and the lines
+// The **Goal** paragraph of `## Specifications`: its line and the lines
 // up to the next blank one.
 function objective(lines) {
-  const at = lines.findIndex((l) => /^\s*\*\*Objetivo\b/.test(l));
+  const at = lines.findIndex((l) => /^\s*\*\*Goal\b/.test(l));
   if (at === -1) return [];
   const out = [];
   for (const line of lines.slice(at)) {
@@ -137,21 +137,21 @@ export function extractSlice(doc, { acs = [], rules = [] } = {}) {
     out.push("", ...block);
   };
   for (const s of sections) {
-    if (s.title === "Especificações") {
+    if (s.title === "Specifications") {
       push([s.head]);
       const obj = objective(s.lines);
       if (obj.length) push(obj);
       for (const it of items(s.lines, (l) => AC_LINE.test(l)))
         if (wantAcs.has(it.start.match(AC_LINE)[1])) push(it.lines);
-    } else if (s.title === "Regras") {
+    } else if (s.title === "Rules") {
       push([s.head]);
       const kept = items(s.lines, (l) => RULE_LINE.test(l)).filter((it) => wantRules.has(it.start.match(RULE_LINE)[1]));
       if (kept.length) for (const it of kept) out.push(...it.lines);
-      else out.push("- _(nenhuma neste run)_");
+      else out.push("- _(none in this run)_");
     } else if (s.title === "Interface") {
       push([s.head, ...s.lines]);
       while (out.length && out.at(-1).trim() === "") out.pop();
-    } else if (s.title === "Perguntas das amostras") {
+    } else if (s.title === "Sample questions") {
       push([s.head]);
       for (const it of items(s.lines, (l) => BULLET.test(l))) {
         const cited = [...it.lines.join("\n").matchAll(/\bAC-(\d+)/g)].map((m) => `AC-${m[1]}`);
@@ -178,7 +178,7 @@ export function parseArgs(argv) {
       const value = argv[i + 1];
       if (lists[arg] || typeof value !== "string" || !value || value.startsWith("--")) return { error: USAGE };
       const ids = value.split(",").map((x) => x.trim());
-      if (ids.some((id) => !LISTS[arg].test(id))) return { error: `${arg}: ids separados por vírgula (${value})\n${USAGE}` };
+      if (ids.some((id) => !LISTS[arg].test(id))) return { error: `${arg}: comma-separated ids (${value})\n${USAGE}` };
       lists[arg] = [...new Set(ids)];
       i += 1;
     } else if (arg.startsWith("--") || file !== null) {
@@ -204,7 +204,7 @@ if (runAsMain(mainArgv1, mainUrl)) {
     try {
       doc = readFileSync(args.file, "utf8");
     } catch (e) {
-      process.stderr.write(`spec-extract: ${args.file} não lido: ${e?.code ?? e?.message ?? e}\n`);
+      process.stderr.write(`spec-extract: ${args.file} not read: ${e?.code ?? e?.message ?? e}\n`);
       exitAfterFlush(1);
     }
     if (doc !== null && args.acs === null && args.rules === null) process.stdout.write(extractSpec(doc));
@@ -216,7 +216,7 @@ if (runAsMain(mainArgv1, mainUrl)) {
         ...(args.rules ?? []).filter((id) => !knownRules.includes(id)),
       ];
       if (missing.length) {
-        process.stderr.write(`${missing.map((id) => `${id} não existe na spec`).join("\n")}\n`);
+        process.stderr.write(`${missing.map((id) => `${id} does not exist in the spec`).join("\n")}\n`);
         exitAfterFlush(1);
       } else process.stdout.write(extractSpec(doc, { acs: args.acs ?? [], rules: args.rules ?? [] }));
     }

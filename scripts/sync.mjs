@@ -241,11 +241,11 @@ function merge(root, state, from, to) {
   };
 }
 
-// The item doc with `row` after the last row of the `Rodadas do portão` table,
+// The item doc with `row` after the last row of the `Gate rounds` table,
 // or null when the doc has no such table (a /hotfix doc).
 export function withSyncRow(doc, row) {
   const lines = String(doc).split("\n");
-  const heading = lines.findIndex((l) => /^#{2,3}\s+Rodadas do portão\s*$/.test(l));
+  const heading = lines.findIndex((l) => /^#{2,3}\s+Gate rounds\s*$/.test(l));
   if (heading === -1) return null;
   let last = -1;
   for (let i = heading + 1; i < lines.length && !/^#{1,3}\s/.test(lines[i]); i++) if (lines[i].trim().startsWith("|")) last = i;
@@ -260,10 +260,10 @@ const short = (sha) => String(sha ?? "").slice(0, 9);
 // page never counts it as a finding).
 export function syncRow(r, roundNumber) {
   const outcome = [
-    `${r.accepted.length} teste(s) travado(s) aceito(s)`,
-    `${r.kept.length} pendente(s) do dono do teste`,
-    ...(r.round ? [`rodada ${roundNumber} re-fotografada`] : []),
-    ...(r.premutateDropped ? ["premutate descartado"] : []),
+    `${r.accepted.length} locked test(s) accepted`,
+    `${r.kept.length} pending for the test owner`,
+    ...(r.round ? [`round ${roundNumber} re-photographed`] : []),
+    ...(r.premutateDropped ? ["premutate dropped"] : []),
   ].join("; ");
-  return `| sync | \`development\` ${short(r.from)}→${short(r.to)} mergeado em ${short(r.head)} | — | — | — | ${outcome} |`;
+  return `| sync | \`development\` ${short(r.from)}→${short(r.to)} merged at ${short(r.head)} | — | — | — | ${outcome} |`;
 }
