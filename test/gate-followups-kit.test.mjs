@@ -2,7 +2,7 @@
 // It holds no test of its own; it is named *.test.mjs so it sits under the
 // test lock with the files that use it.
 //
-// The windows of Defeito 4 are built the way a real run builds them: an item
+// The windows of Defect 4 are built the way a real run builds them: an item
 // walked by `wf.mjs` (photographs taken by `round start`), `development`
 // advanced by a commit of its own and merged into the item branch in the
 // middle of the run. Every child runs with HEAVY_SLOT_DIR pointing at a
@@ -39,7 +39,7 @@ export function ok(r, what) {
 }
 
 // A test file with three assertions in one case, and a second case — the
-// shape every Defeito 4 window edits. Lines: 2 = expect(1), 3 = expect(2).
+// shape every Defect 4 window edits. Lines: 2 = expect(1), 3 = expect(2).
 export const SPEC_BASE = [
   "it('a', () => {",
   '  expect(1).toBe(1);',

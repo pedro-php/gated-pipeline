@@ -1,4 +1,4 @@
-// Fix gate-followups — gate round 2 finding on the base rule (Defeito 4),
+// Fix gate-followups — gate round 2 finding on the base rule (Defect 4),
 // pinned here (the suites of the earlier stages and rounds are locked):
 //   AC-10.a · AC-11.b · AC-12.a/b · AC-13.a · R-3  `development` merged into
 //         the item branch by a FAST-FORWARD (the branch has no commit of its
@@ -52,11 +52,11 @@ import {
 
 after(() => cleanup());
 
-const SPEC = 'server/src/o/outro.spec.ts';
-const SRC = 'server/src/o/outro.service.ts';
-const NEWSPEC = 'server/src/i/novo.spec.ts';
+const SPEC = 'server/src/o/other.spec.ts';
+const SRC = 'server/src/o/other.service.ts';
+const NEWSPEC = 'server/src/i/new.spec.ts';
 const CONFIG = 'server/jest.config.ts';
-const SKIPPED = "it.skip('novo', () => {\n  expect(1).toBe(1);\n});\n";
+const SKIPPED = "it.skip('new', () => {\n  expect(1).toBe(1);\n});\n";
 const ITEM_FILE = 'server/src/i/item.ts';
 
 const rev = (root, ref = 'HEAD') => git(root, ['rev-parse', ref]);
@@ -141,7 +141,7 @@ test('AC-12.a · AC-12.b · R-3 (fast-forward after round start): --pending --dr
   const root = fastForwardedAfterRoundStart();
   const mu = mutate(root, ['--pending', '--dry-run']);
   assert.ok(mu.json?.dryRun, `dry-run plan: ${mu.stderr}${mu.stdout}`);
-  assert.deepEqual(plannedFor(mu.json, 'src/o/outro.service.ts'), ['src/o/outro.service.ts:10-10'], `plan: ${JSON.stringify(mu.json.packages)}`);
+  assert.deepEqual(plannedFor(mu.json, 'src/o/other.service.ts'), ['src/o/other.service.ts:10-10'], `plan: ${JSON.stringify(mu.json.packages)}`);
 });
 
 test('AC-11.b · R-3 (fast-forward after round start): round 2\'s fix diff holds only the item\'s line 10', { timeout: 600000 }, () => {
@@ -191,7 +191,7 @@ test('AC-13.a · R-3 (rebase): integrity.weakening — files [] and applies fals
 function stackedThenFastForwarded() {
   const { root } = newItem({ [SPEC]: SPEC_BASE, [CONFIG]: "export default { testMatch: ['**/*.spec.ts'] };\n" });
   write(root, NEWSPEC, SKIPPED);
-  write(root, CONFIG, "export default { testMatch: ['**/nada.spec.ts'] };\n");
+  write(root, CONFIG, "export default { testMatch: ['**/nothing.spec.ts'] };\n");
   commitAll(root, 'feat: implementation');
   advanceDevElsewhere(root, (r) => dropLine(r, SPEC, 'expect(1)'));
   git(root, ['checkout', '-q', '-b', 'fix/stacked', BRANCH]);
@@ -234,7 +234,7 @@ function pickedThenRebased() {
   const { root } = newItem({ [SPEC]: SPEC_BASE });
   commitAll(root, 'item: docs');
   write(root, NEWSPEC, SKIPPED);
-  commitAll(root, 'feat: novo teste');
+  commitAll(root, 'feat: new test');
   const picked = rev(root);
   advanceDevElsewhere(root, (r) => {
     git(r, ['cherry-pick', picked]);
@@ -276,7 +276,7 @@ function resetThenFastForwarded() {
   const { root } = newItem({ [SPEC]: SPEC_BASE });
   git(root, ['checkout', '-q', '--detach']);
   write(root, NEWSPEC, SKIPPED);
-  commitAll(root, 'feat: novo teste');
+  commitAll(root, 'feat: new test');
   write(root, ITEM_FILE, 'export const item = 1;\n');
   commitAll(root, 'feat: implementation');
   const tip = rev(root);
@@ -360,7 +360,7 @@ test('AC-9 · AC-10: every photograph records the HEAD of its moment — testLoc
   write(root, ITEM_FILE, 'export const item = 1;\n');
   commitAll(root, 'feat: implementation');
   assert.notEqual(rev(root), lockHead, 'fixture: HEAD moved after the lock');
-  ok(w(root, ['stage', 'tests', '--rewind', 'faltou um teste']), 'stage tests --rewind');
+  ok(w(root, ['stage', 'tests', '--rewind', 'a test was missing']), 'stage tests --rewind');
   ok(w(root, ['stage', 'implementation', '--no-red-check', 'fixture without tests']), 're-entry in implementation');
   assert.equal(state(root).testLock.head, lockHead, 'testLock.head kept on re-entry');
   toValidation(root);

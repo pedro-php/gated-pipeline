@@ -1,4 +1,4 @@
-// Fix gate-followups — Defeito 1, AC-1: `dbTestDecision` runs `test:db` when
+// Fix gate-followups — Defect 1, AC-1: `dbTestDecision` runs `test:db` when
 // the item's diff holds a `*.repository.ts`, a `*.db-spec.ts` under `server/`,
 // anything under `server/prisma/` or under `server/test/db/` (deleted files
 // included); otherwise `no repository changed`.
@@ -25,21 +25,21 @@ const value = (cell) => {
   }
 };
 
-// The "arquivo mudado" cell: one path in a code span (a deleted file is still
+// The "changed file" cell: one path in a code span (a deleted file is still
 // a path of the diff), or no file at all.
 function changedFiles(cell) {
-  if (/nenhum arquivo/.test(cell)) return [];
+  if (/no file/.test(cell)) return [];
   const paths = spans(cell);
   assert.equal(paths.length, 1, `one path in the cell: ${cell}`);
   return paths;
 }
 
 for (const row of specRows('gate-followups', 'AC-1')) {
-  const cell = row['arquivo mudado'];
-  test(`AC-1.${row.ex}: ${cell} → run ${row['esperado: run']}, reason ${row['esperado: reason']}`, () => {
+  const cell = row['changed file'];
+  test(`AC-1.${row.ex}: ${cell} → run ${row['expected: run']}, reason ${row['expected: reason']}`, () => {
     const files = changedFiles(cell);
     const got = dbTestDecision({ files, dbReachable: true });
-    assert.equal(got.run, value(row['esperado: run']), `run: ${JSON.stringify(got)}`);
-    assert.equal(got.reason, value(row['esperado: reason']), `reason: ${JSON.stringify(got)}`);
+    assert.equal(got.run, value(row['expected: run']), `run: ${JSON.stringify(got)}`);
+    assert.equal(got.reason, value(row['expected: reason']), `reason: ${JSON.stringify(got)}`);
   });
 }
