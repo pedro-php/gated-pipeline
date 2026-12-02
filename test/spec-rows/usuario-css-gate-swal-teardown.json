@@ -4,221 +4,221 @@
   "acs": {
     "AC-1": {
       "columns": [
-        "escopo",
+        "scope",
         "files",
-        "tests do item",
-        "esperado: comando de teste do frontend"
+        "item tests",
+        "expected: frontend test command"
       ],
       "rows": [
         {
           "ex": "a",
-          "escopo": "specific",
-          "files": "`usuario/EtiquetasModal.css`",
-          "tests do item": "`usuario/EtiquetasModal.test.tsx`",
-          "esperado: comando de teste do frontend": "`-- src/usuario/EtiquetasModal.test.tsx src/usuario-css-split.test.ts`"
+          "scope": "specific",
+          "files": "`usuario/LabelsModal.css`",
+          "item tests": "`usuario/LabelsModal.test.tsx`",
+          "expected: frontend test command": "`-- src/usuario/LabelsModal.test.tsx src/usuario-css-split.test.ts`"
         },
         {
           "ex": "b",
-          "escopo": "specific",
-          "files": "`usuario/conhecimento/Barra.css`",
-          "tests do item": "`usuario/conhecimento/Barra.test.tsx`",
-          "esperado: comando de teste do frontend": "teste do item, depois o split por último"
+          "scope": "specific",
+          "files": "`usuario/knowledge/Toolbar.css`",
+          "item tests": "`usuario/knowledge/Toolbar.test.tsx`",
+          "expected: frontend test command": "the item's test, then the split last"
         },
         {
           "ex": "c",
-          "escopo": "specific",
-          "files": "`usuario/EtiquetasModal.css`",
-          "tests do item": "nenhum",
-          "esperado: comando de teste do frontend": "`-- src/usuario-css-split.test.ts`"
+          "scope": "specific",
+          "files": "`usuario/LabelsModal.css`",
+          "item tests": "none",
+          "expected: frontend test command": "`-- src/usuario-css-split.test.ts`"
         },
         {
           "ex": "d",
-          "escopo": "specific",
-          "files": "`usuario/EtiquetasModal.css`",
-          "tests do item": "`frontend/src/usuario-css-split.test.ts` + `usuario/EtiquetasModal.test.tsx`",
-          "esperado: comando de teste do frontend": "o split uma vez só, na posição em que o item já o tinha"
+          "scope": "specific",
+          "files": "`usuario/LabelsModal.css`",
+          "item tests": "`frontend/src/usuario-css-split.test.ts` + `usuario/LabelsModal.test.tsx`",
+          "expected: frontend test command": "the split only once, in the position the item already had it"
         },
         {
           "ex": "e",
-          "escopo": "specific",
-          "files": "`usuario/Velho.css` (apagado)",
-          "tests do item": "nenhum",
-          "esperado: comando de teste do frontend": "`-- src/usuario-css-split.test.ts`"
+          "scope": "specific",
+          "files": "`usuario/Old.css` (deleted)",
+          "item tests": "none",
+          "expected: frontend test command": "`-- src/usuario-css-split.test.ts`"
         },
         {
           "ex": "f",
-          "escopo": "specific",
+          "scope": "specific",
           "files": "`usuario/x.module.css`",
-          "tests do item": "nenhum",
-          "esperado: comando de teste do frontend": "`-- src/usuario-css-split.test.ts`"
+          "item tests": "none",
+          "expected: frontend test command": "`-- src/usuario-css-split.test.ts`"
         },
         {
           "ex": "g",
-          "escopo": "specific",
+          "scope": "specific",
           "files": "`frontend/src/ui/alerts.css`",
-          "tests do item": "`frontend/src/ui/alerts.test.ts`",
-          "esperado: comando de teste do frontend": "só `-- src/ui/alerts.test.ts`"
+          "item tests": "`frontend/src/ui/alerts.test.ts`",
+          "expected: frontend test command": "only `-- src/ui/alerts.test.ts`"
         },
         {
           "ex": "h",
-          "escopo": "specific",
+          "scope": "specific",
           "files": "`frontend/src/usuario-old/a.css`",
-          "tests do item": "nenhum",
-          "esperado: comando de teste do frontend": "nenhum comando de teste do frontend"
+          "item tests": "none",
+          "expected: frontend test command": "no frontend test command"
         },
         {
           "ex": "i",
-          "escopo": "specific",
+          "scope": "specific",
           "files": "`frontend/src/usuario.css`",
-          "tests do item": "nenhum",
-          "esperado: comando de teste do frontend": "nenhum comando de teste do frontend"
+          "item tests": "none",
+          "expected: frontend test command": "no frontend test command"
         },
         {
           "ex": "j",
-          "escopo": "specific",
+          "scope": "specific",
           "files": "`usuario/A.CSS`",
-          "tests do item": "nenhum",
-          "esperado: comando de teste do frontend": "nenhum comando de teste do frontend"
+          "item tests": "none",
+          "expected: frontend test command": "no frontend test command"
         },
         {
           "ex": "k",
-          "escopo": "specific",
+          "scope": "specific",
           "files": "`usuario/a.css.map`",
-          "tests do item": "nenhum",
-          "esperado: comando de teste do frontend": "nenhum comando de teste do frontend"
+          "item tests": "none",
+          "expected: frontend test command": "no frontend test command"
         },
         {
           "ex": "l",
-          "escopo": "specific",
-          "files": "`usuario/EtiquetasModal.tsx`",
-          "tests do item": "`usuario/EtiquetasModal.test.tsx`",
-          "esperado: comando de teste do frontend": "só o teste do item"
+          "scope": "specific",
+          "files": "`usuario/LabelsModal.tsx`",
+          "item tests": "`usuario/LabelsModal.test.tsx`",
+          "expected: frontend test command": "only the item's test"
         },
         {
           "ex": "m",
-          "escopo": "all",
-          "files": "`usuario/EtiquetasModal.css`",
-          "tests do item": "qualquer",
-          "esperado: comando de teste do frontend": "suíte inteira, como hoje"
+          "scope": "all",
+          "files": "`usuario/LabelsModal.css`",
+          "item tests": "any",
+          "expected: frontend test command": "whole suite, as today"
         },
         {
           "ex": "n",
-          "escopo": "specific",
-          "files": "`packages/contracts/src/x.ts` + `usuario/EtiquetasModal.css`",
-          "tests do item": "nenhum",
-          "esperado: comando de teste do frontend": "suíte inteira (consumidor), sem lista — a suíte inteira já contém o split"
+          "scope": "specific",
+          "files": "`packages/contracts/src/x.ts` + `usuario/LabelsModal.css`",
+          "item tests": "none",
+          "expected: frontend test command": "whole suite (consumer), no list — the whole suite already contains the split"
         },
         {
           "ex": "o",
-          "escopo": "specific",
+          "scope": "specific",
           "files": "`server/src/x.ts`",
-          "tests do item": "`server/src/x.spec.ts`",
-          "esperado: comando de teste do frontend": "nenhum comando de teste do frontend"
+          "item tests": "`server/src/x.spec.ts`",
+          "expected: frontend test command": "no frontend test command"
         }
       ]
     },
     "AC-2": {
       "columns": [
-        "estado antes",
-        "esperado depois de `await settleSwal()`"
+        "state before",
+        "expected: after `await settleSwal()`"
       ],
       "rows": [
         {
           "ex": "a",
-          "estado antes": "toast aberto (`notifySuccess`, 3200 ms correndo)",
-          "esperado depois de `await settleSwal()`": "sem `.swal2-container`; nenhum `focus` nos 3400 ms seguintes"
+          "state before": "toast open (`notifySuccess`, 3200 ms running)",
+          "expected: after `await settleSwal()`": "no `.swal2-container`; no `focus` in the next 3400 ms"
         },
         {
           "ex": "b",
-          "estado antes": "`confirmAction` fechado por `dismissAlert()` logo antes",
-          "esperado depois de `await settleSwal()`": "nenhum `focus` nos 200 ms seguintes"
+          "state before": "`confirmAction` closed by `dismissAlert()` just before",
+          "expected: after `await settleSwal()`": "no `focus` in the next 200 ms"
         },
         {
           "ex": "c",
-          "estado antes": "`confirmAction` aberto, sem resposta",
-          "esperado depois de `await settleSwal()`": "a promessa resolve `false`; sem container; nenhum `focus` depois"
+          "state before": "`confirmAction` open, no answer",
+          "expected: after `await settleSwal()`": "the promise resolves `false`; no container; no `focus` afterwards"
         },
         {
           "ex": "d",
-          "estado antes": "biblioteca nunca carregada",
-          "esperado depois de `await settleSwal()`": "resolve em < 100 ms; `loadedSwal()` continua `null`"
+          "state before": "library never loaded",
+          "expected: after `await settleSwal()`": "resolves in < 100 ms; `loadedSwal()` stays `null`"
         },
         {
           "ex": "e",
-          "estado antes": "carregamento em curso",
-          "esperado depois de `await settleSwal()`": "resolve depois dele; `loadedSwal()` não-nulo"
+          "state before": "load in progress",
+          "expected: after `await settleSwal()`": "resolves after it; `loadedSwal()` non-null"
         },
         {
           "ex": "f",
-          "estado antes": "carregada, nada aberto",
-          "esperado depois de `await settleSwal()`": "sem erro, entre 150 ms e 3 s"
+          "state before": "loaded, nothing open",
+          "expected: after `await settleSwal()`": "no error, between 150 ms and 3 s"
         },
         {
           "ex": "g",
-          "estado antes": "controle: toast fechado por `dismissAlert()`, sem settle, espera 200 ms",
-          "esperado depois de `await settleSwal()`": "`focus` é chamado (o temporizador existe)",
-          "contestada": "o controle não se monta como escrito: no `sweetalert2` instalado, `removePopupAndResetState` pula `restoreActiveElement` quando `isToast()`, então um toast fechado por `dismissAlert()` não agenda o temporizador de 100 ms e nunca chama `focus`; o temporizador que a linha quer provar só existe para modal (`confirmAction`), já coberto por AC-2.b/c."
+          "state before": "control: toast closed by `dismissAlert()`, no settle, waits 200 ms",
+          "expected: after `await settleSwal()`": "`focus` is called (the timer exists)",
+          "contestada": "the control cannot be built as written: in the installed `sweetalert2`, `removePopupAndResetState` skips `restoreActiveElement` when `isToast()`, so a toast closed by `dismissAlert()` does not schedule the 100 ms timer and never calls `focus`; the timer the row wants to prove only exists for a modal (`confirmAction`), already covered by AC-2.b/c."
         },
         {
           "ex": "h",
-          "estado antes": "carregada (mock) com `close` que lança",
-          "esperado depois de `await settleSwal()`": "resolve sem erro"
+          "state before": "loaded (mock) with a `close` that throws",
+          "expected: after `await settleSwal()`": "resolves without error"
         }
       ]
     },
     "AC-3": {
       "columns": [
-        "situação",
-        "esperado"
+        "situation",
+        "expected"
       ],
       "rows": [
         {
           "ex": "a",
-          "situação": "`setupFiles` do config importado",
-          "esperado": "`./src/setupTests.ts`, `./src/test-utils/swalTeardown.setup.ts`, nessa ordem"
+          "situation": "`setupFiles` of the imported config",
+          "expected": "`./src/setupTests.ts`, `./src/test-utils/swalTeardown.setup.ts`, in that order"
         },
         {
           "ex": "b",
-          "situação": "relógios falsos ligados antes do toast",
-          "esperado": "resolve em < 1 s; sem container; nenhum `focus` nos 200 ms seguintes"
+          "situation": "fake timers on before the toast",
+          "expected": "resolves in < 1 s; no container; no `focus` in the next 200 ms"
         },
         {
           "ex": "c",
-          "situação": "biblioteca nunca carregada",
-          "esperado": "resolve; `loadedSwal()` `null`"
+          "situation": "library never loaded",
+          "expected": "resolves; `loadedSwal()` `null`"
         },
         {
           "ex": "d",
-          "situação": "ambiente `node` (sem `document`)",
-          "esperado": "resolve sem erro"
+          "situation": "`node` environment (no `document`)",
+          "expected": "resolves without error"
         },
         {
           "ex": "e",
-          "situação": "`sweetalert2` mockado sem `close` nem `stopTimer`, carregado",
-          "esperado": "resolve sem erro"
+          "situation": "`sweetalert2` mocked without `close` or `stopTimer`, loaded",
+          "expected": "resolves without error"
         }
       ]
     },
     "AC-4": {
       "columns": [
-        "`setupFiles` do filho",
-        "esperado: exit",
-        "esperado: saída"
+        "child's `setupFiles`",
+        "expected: exit",
+        "expected: output"
       ],
       "rows": [
         {
           "ex": "a",
-          "`setupFiles` do filho": "os do app (com o teardown)",
-          "esperado: exit": "0",
-          "esperado: saída": "sem `Unhandled` nem `HTMLElement is not defined`",
-          "contestada": "o comando do AC-4 não se monta no Vitest 4.1.9 instalado: `--poolOptions.forks.singleFork` é recusado (`Unknown option`); com o equivalente (`--maxWorkers=1 --no-isolate`, em `forks` ou `threads`, ordem forçada por sequenciador) o Vitest roda o arquivo `jsdom` e o `node` em workers separados (medido: `threadId` 1 e 2) e o temporizador de 100 ms do primeiro nunca dispara no segundo; a saída 0 desta linha passa hoje sem o teardown e não prova nada."
+          "child's `setupFiles`": "the app's (with the teardown)",
+          "expected: exit": "0",
+          "expected: output": "no `Unhandled` and no `HTMLElement is not defined`",
+          "contestada": "the AC-4 command cannot be built on the installed Vitest 4.1.9: `--poolOptions.forks.singleFork` is refused (`Unknown option`); with the equivalent (`--maxWorkers=1 --no-isolate`, in `forks` or `threads`, order forced by a sequencer) Vitest runs the `jsdom` file and the `node` file in separate workers (measured: `threadId` 1 and 2) and the first one's 100 ms timer never fires in the second; this row's exit 0 passes today without the teardown and proves nothing."
         },
         {
           "ex": "b",
-          "`setupFiles` do filho": "controle: só `./src/setupTests.ts`",
-          "esperado: exit": "1",
-          "esperado: saída": "contém `HTMLElement is not defined`",
-          "contestada": "mesmo motivo do `AC-4.a`: o controle sem teardown sai 0, sem `HTMLElement is not defined`; o sintoma do deploy não se reproduz com duas fixtures em ambientes distintos. Reproduzir o erro original pede outro desenho (nova spec), fora deste item."
+          "child's `setupFiles`": "control: only `./src/setupTests.ts`",
+          "expected: exit": "1",
+          "expected: output": "contains `HTMLElement is not defined`",
+          "contestada": "same reason as `AC-4.a`: the control without teardown exits 0, without `HTMLElement is not defined`; the deploy symptom does not reproduce with two fixtures in different environments. Reproducing the original error needs another design (a new spec), outside this item."
         }
       ]
     }

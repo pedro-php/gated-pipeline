@@ -4,172 +4,172 @@
   "acs": {
     "AC-1": {
       "columns": [
-        "jid gravado",
-        "cliente no registro",
-        "esperado: resposta",
-        "esperado: registro",
-        "esperado: sinal de parada"
+        "stored session id",
+        "client in the registry",
+        "expected: response",
+        "expected: registry",
+        "expected: stop signal"
       ],
       "rows": [
         {
           "ex": "a",
-          "jid gravado": "vazio",
-          "cliente no registro": "registrado, sem conexão",
-          "esperado: resposta": "sucesso",
-          "esperado: registro": "removido",
-          "esperado: sinal de parada": "enviado"
+          "stored session id": "empty",
+          "client in the registry": "registered, not connected",
+          "expected: response": "success",
+          "expected: registry": "removed",
+          "expected: stop signal": "sent"
         },
         {
           "ex": "b",
-          "jid gravado": "vazio",
-          "cliente no registro": "ausente",
-          "esperado: resposta": "sucesso",
-          "esperado: registro": "ausente",
-          "esperado: sinal de parada": "nenhum"
+          "stored session id": "empty",
+          "client in the registry": "absent",
+          "expected: response": "success",
+          "expected: registry": "absent",
+          "expected: stop signal": "none"
         },
         {
           "ex": "c",
-          "jid gravado": "gravado",
-          "cliente no registro": "registrado, sem conexão",
-          "esperado: resposta": "erro `client disconnected`",
-          "esperado: registro": "mantido",
-          "esperado: sinal de parada": "nenhum"
+          "stored session id": "stored",
+          "client in the registry": "registered, not connected",
+          "expected: response": "error `client disconnected`",
+          "expected: registry": "kept",
+          "expected: stop signal": "none"
         },
         {
           "ex": "d",
-          "jid gravado": "gravado",
-          "cliente no registro": "ausente, partida falha",
-          "esperado: resposta": "erro `no active session found`",
-          "esperado: registro": "ausente",
-          "esperado: sinal de parada": "nenhum"
+          "stored session id": "stored",
+          "client in the registry": "absent, start fails",
+          "expected: response": "error `no active session found`",
+          "expected: registry": "absent",
+          "expected: stop signal": "none"
         },
         {
           "ex": "e",
-          "jid gravado": "vazio",
-          "cliente no registro": "registrado, sem conexão, `Logout` chamado duas vezes",
-          "esperado: resposta": "sucesso nas duas",
-          "esperado: registro": "removido",
-          "esperado: sinal de parada": "enviado uma vez"
+          "stored session id": "empty",
+          "client in the registry": "registered, not connected, `Logout` called twice",
+          "expected: response": "success on both",
+          "expected: registry": "removed",
+          "expected: stop signal": "sent once"
         }
       ]
     },
     "AC-2": {
       "columns": [
         "poll",
-        "esperado: timeout mínimo (ms)",
-        "esperado: linha impressa"
+        "expected: minimum timeout (ms)",
+        "expected: printed line"
       ],
       "rows": [
         {
           "ex": "a",
-          "poll": "materialização, mais de 300 linhas",
-          "esperado: timeout mínimo (ms)": "120000",
-          "esperado: linha impressa": "`[agenda-medida] materializacao=<ms>`"
+          "poll": "materialization, more than 300 rows",
+          "expected: minimum timeout (ms)": "120000",
+          "expected: printed line": "`[schedule-timing] materialization=<ms>`"
         },
         {
           "ex": "b",
-          "poll": "linha cancelada, igual a 1",
-          "esperado: timeout mínimo (ms)": "30000",
-          "esperado: linha impressa": "nenhuma"
+          "poll": "cancelled row, equal to 1",
+          "expected: minimum timeout (ms)": "30000",
+          "expected: printed line": "none"
         },
         {
           "ex": "c",
-          "poll": "exclusão, pendentes igual a 0",
-          "esperado: timeout mínimo (ms)": "120000",
-          "esperado: linha impressa": "`[agenda-medida] exclusao=<ms>`"
+          "poll": "deletion, pending equal to 0",
+          "expected: minimum timeout (ms)": "120000",
+          "expected: printed line": "`[schedule-timing] deletion=<ms>`"
         }
       ]
     },
     "AC-3": {
       "columns": [
-        "saída do passo e2e",
-        "execução na rodada",
+        "e2e step output",
+        "run in the round",
         "test-results",
-        "esperado: log",
-        "esperado: cópia",
-        "esperado: FACTS"
+        "expected: log",
+        "expected: copy",
+        "expected: FACTS"
       ],
       "rows": [
         {
           "ex": "a",
-          "saída do passo e2e": "exit 1, um teste `failed` na saída",
-          "execução na rodada": "1ª",
-          "test-results": "desta execução",
-          "esperado: log": "`r1-1/output.log`",
-          "esperado: cópia": "sim",
-          "esperado: FACTS": "nome do teste e caminho"
+          "e2e step output": "exit 1, one `failed` test in the output",
+          "run in the round": "1st",
+          "test-results": "from this run",
+          "expected: log": "`r1-1/output.log`",
+          "expected: copy": "yes",
+          "expected: FACTS": "test name and path"
         },
         {
           "ex": "b",
-          "saída do passo e2e": "exit 0",
-          "execução na rodada": "1ª",
-          "test-results": "desta execução",
-          "esperado: log": "nenhum",
-          "esperado: cópia": "não",
-          "esperado: FACTS": "sem linha de evidência"
+          "e2e step output": "exit 0",
+          "run in the round": "1st",
+          "test-results": "from this run",
+          "expected: log": "none",
+          "expected: copy": "no",
+          "expected: FACTS": "no evidence line"
         },
         {
           "ex": "c",
-          "saída do passo e2e": "exit 1, um teste `failed`",
-          "execução na rodada": "2ª",
-          "test-results": "desta execução",
-          "esperado: log": "`r1-2/output.log`, `r1-1` intacto",
-          "esperado: cópia": "sim",
-          "esperado: FACTS": "nome do teste e caminho de `r1-2`"
+          "e2e step output": "exit 1, one `failed` test",
+          "run in the round": "2nd",
+          "test-results": "from this run",
+          "expected: log": "`r1-2/output.log`, `r1-1` intact",
+          "expected: copy": "yes",
+          "expected: FACTS": "test name and `r1-2` path"
         },
         {
           "ex": "d",
-          "saída do passo e2e": "exit 1, sem `failed` (falha de build)",
-          "execução na rodada": "1ª",
-          "test-results": "de execução anterior",
-          "esperado: log": "`r1-1/output.log`",
-          "esperado: cópia": "não",
-          "esperado: FACTS": "`nenhum teste nomeado` e caminho"
+          "e2e step output": "exit 1, no `failed` (build failure)",
+          "run in the round": "1st",
+          "test-results": "from an earlier run",
+          "expected: log": "`r1-1/output.log`",
+          "expected: copy": "no",
+          "expected: FACTS": "`no test named` and path"
         },
         {
           "ex": "e",
-          "saída do passo e2e": "morto por timeout, sem `failed` na parcial",
-          "execução na rodada": "1ª",
-          "test-results": "ausente",
-          "esperado: log": "`r1-1/output.log` com a parcial",
-          "esperado: cópia": "não",
-          "esperado: FACTS": "`nenhum teste nomeado` e caminho"
+          "e2e step output": "killed by timeout, no `failed` in the partial output",
+          "run in the round": "1st",
+          "test-results": "absent",
+          "expected: log": "`r1-1/output.log` with the partial output",
+          "expected: copy": "no",
+          "expected: FACTS": "`no test named` and path"
         },
         {
           "ex": "f",
-          "saída do passo e2e": "morto por timeout, um `✘` na parcial",
-          "execução na rodada": "1ª",
-          "test-results": "desta execução",
-          "esperado: log": "`r1-1/output.log` com a parcial",
-          "esperado: cópia": "sim",
-          "esperado: FACTS": "nome do teste e caminho"
+          "e2e step output": "killed by timeout, one `✘` in the partial output",
+          "run in the round": "1st",
+          "test-results": "from this run",
+          "expected: log": "`r1-1/output.log` with the partial output",
+          "expected: copy": "yes",
+          "expected: FACTS": "test name and path"
         },
         {
           "ex": "g",
-          "saída do passo e2e": "exit 76, morto por memória",
-          "execução na rodada": "1ª",
-          "test-results": "ausente",
-          "esperado: log": "nenhum",
-          "esperado: cópia": "não",
-          "esperado: FACTS": "como hoje: o e2e não rodou"
+          "e2e step output": "exit 76, killed for memory",
+          "run in the round": "1st",
+          "test-results": "absent",
+          "expected: log": "none",
+          "expected: copy": "no",
+          "expected: FACTS": "as today: the e2e did not run"
         },
         {
           "ex": "h",
-          "saída do passo e2e": "exit 1, 25 testes `failed`",
-          "execução na rodada": "1ª",
-          "test-results": "desta execução",
-          "esperado: log": "`r1-1/output.log`",
-          "esperado: cópia": "sim",
-          "esperado: FACTS": "20 nomes, `+5` e caminho"
+          "e2e step output": "exit 1, 25 `failed` tests",
+          "run in the round": "1st",
+          "test-results": "from this run",
+          "expected: log": "`r1-1/output.log`",
+          "expected: copy": "yes",
+          "expected: FACTS": "20 names, `+5` and path"
         },
         {
           "ex": "i",
-          "saída do passo e2e": "exit 1, gravação da evidência falha",
-          "execução na rodada": "1ª",
-          "test-results": "desta execução",
-          "esperado: log": "nenhum",
-          "esperado: cópia": "não",
-          "esperado: FACTS": "`evidência não gravada: <motivo>`, e o e2e segue reprovado"
+          "e2e step output": "exit 1, saving the evidence fails",
+          "run in the round": "1st",
+          "test-results": "from this run",
+          "expected: log": "none",
+          "expected: copy": "no",
+          "expected: FACTS": "`evidence not saved: <reason>`, and the e2e stays failed"
         }
       ]
     }

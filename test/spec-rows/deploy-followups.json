@@ -4,319 +4,319 @@
   "acs": {
     "AC-1": {
       "columns": [
-        "escopo",
-        "arquivos do item",
-        "testes do item",
-        "esperado: comando do grupo `scripts`"
+        "scope",
+        "item files",
+        "item tests",
+        "expected: `scripts` group command"
       ],
       "rows": [
         {
           "ex": "a",
-          "escopo": "`specific`",
-          "arquivos do item": "`scripts/x.test.mjs`",
-          "testes do item": "`scripts/x.test.mjs`",
-          "esperado: comando do grupo `scripts`": "`node --test scripts/x.test.mjs`"
+          "scope": "`specific`",
+          "item files": "`scripts/x.test.mjs`",
+          "item tests": "`scripts/x.test.mjs`",
+          "expected: `scripts` group command": "`node --test scripts/x.test.mjs`"
         },
         {
           "ex": "b",
-          "escopo": "`specific`",
-          "arquivos do item": "`scripts/hotfix-prod.sh`",
-          "testes do item": "nenhum",
-          "esperado: comando do grupo `scripts`": "`node --test` com todo `scripts/hotfix-prod*.test.mjs`"
+          "scope": "`specific`",
+          "item files": "`scripts/hotfix-prod.sh`",
+          "item tests": "none",
+          "expected: `scripts` group command": "`node --test` with every `scripts/hotfix-prod*.test.mjs`"
         },
         {
           "ex": "c",
-          "escopo": "`specific`",
-          "arquivos do item": "`scripts/e2e/run.mjs`",
-          "testes do item": "nenhum",
-          "esperado: comando do grupo `scripts`": "`node --test` com todo `scripts/e2e/run*.test.mjs`"
+          "scope": "`specific`",
+          "item files": "`scripts/e2e/run.mjs`",
+          "item tests": "none",
+          "expected: `scripts` group command": "`node --test` with every `scripts/e2e/run*.test.mjs`"
         },
         {
           "ex": "d",
-          "escopo": "`specific`",
-          "arquivos do item": "`scripts/sem-teste.sh`",
-          "testes do item": "nenhum",
-          "esperado: comando do grupo `scripts`": "nenhum comando"
+          "scope": "`specific`",
+          "item files": "`scripts/no-test.sh`",
+          "item tests": "none",
+          "expected: `scripts` group command": "no command"
         },
         {
           "ex": "e",
-          "escopo": "`specific`",
-          "arquivos do item": "`server/src/a.ts`",
-          "testes do item": "`server/src/a.spec.ts`",
-          "esperado: comando do grupo `scripts`": "nenhum comando"
+          "scope": "`specific`",
+          "item files": "`server/src/a.ts`",
+          "item tests": "`server/src/a.spec.ts`",
+          "expected: `scripts` group command": "no command"
         },
         {
           "ex": "f",
-          "escopo": "`all`",
-          "arquivos do item": "qualquer",
-          "testes do item": "qualquer",
-          "esperado: comando do grupo `scripts`": "`node --test` com todo `*.test.mjs` existente sob `scripts/`, em qualquer profundidade, fora de `node_modules`"
+          "scope": "`all`",
+          "item files": "any",
+          "item tests": "any",
+          "expected: `scripts` group command": "`node --test` with every existing `*.test.mjs` under `scripts/`, at any depth, outside `node_modules`"
         },
         {
           "ex": "g",
-          "escopo": "`specific`",
-          "arquivos do item": "`scripts/x.test.mjs`, apagado pelo item",
-          "testes do item": "nenhum",
-          "esperado: comando do grupo `scripts`": "nenhum comando para o arquivo apagado"
+          "scope": "`specific`",
+          "item files": "`scripts/x.test.mjs`, deleted by the item",
+          "item tests": "none",
+          "expected: `scripts` group command": "no command for the deleted file"
         },
         {
           "ex": "h",
-          "escopo": "`specific`",
-          "arquivos do item": "`scripts/x.sh` e `scripts/x.test.mjs`",
-          "testes do item": "`scripts/x.test.mjs`",
-          "esperado: comando do grupo `scripts`": "o arquivo aparece uma vez só no comando"
+          "scope": "`specific`",
+          "item files": "`scripts/x.sh` and `scripts/x.test.mjs`",
+          "item tests": "`scripts/x.test.mjs`",
+          "expected: `scripts` group command": "the file shows up only once in the command"
         },
         {
           "ex": "i",
-          "escopo": "`specific`",
-          "arquivos do item": "`scripts/x.test.mjs` e `.claude/hooks/y.test.mjs`",
-          "testes do item": "os dois",
-          "esperado: comando do grupo `scripts`": "um comando `hooks` e um `scripts`"
+          "scope": "`specific`",
+          "item files": "`scripts/x.test.mjs` and `.claude/hooks/y.test.mjs`",
+          "item tests": "both",
+          "expected: `scripts` group command": "one `hooks` command and one `scripts`"
         },
         {
           "ex": "j",
-          "escopo": "`all`",
-          "arquivos do item": "qualquer, sem teste sob `scripts/`",
-          "testes do item": "nenhum",
-          "esperado: comando do grupo `scripts`": "nenhum comando"
+          "scope": "`all`",
+          "item files": "any, no test under `scripts/`",
+          "item tests": "none",
+          "expected: `scripts` group command": "no command"
         },
         {
           "ex": "k",
-          "escopo": "`none`",
-          "arquivos do item": "`scripts/x.sh`",
-          "testes do item": "nenhum",
-          "esperado: comando do grupo `scripts`": "nenhum comando"
+          "scope": "`none`",
+          "item files": "`scripts/x.sh`",
+          "item tests": "none",
+          "expected: `scripts` group command": "no command"
         }
       ]
     },
     "AC-2": {
       "columns": [
-        "teste de script",
-        "esperado: fato do mecânico"
+        "script test",
+        "expected: mechanic fact"
       ],
       "rows": [
         {
           "ex": "a",
-          "teste de script": "falha uma asserção",
-          "esperado: fato do mecânico": "falha registrada no grupo `scripts`, tipo `test`"
+          "script test": "one assertion fails",
+          "expected: mechanic fact": "failure recorded in the `scripts` group, kind `test`"
         },
         {
           "ex": "b",
-          "teste de script": "passa",
-          "esperado: fato do mecânico": "nenhuma falha"
+          "script test": "passes",
+          "expected: mechanic fact": "no failure"
         },
         {
           "ex": "c",
-          "teste de script": "erro de sintaxe no arquivo",
-          "esperado: fato do mecânico": "falha registrada no grupo `scripts`, tipo `test`"
+          "script test": "syntax error in the file",
+          "expected: mechanic fact": "failure recorded in the `scripts` group, kind `test`"
         }
       ]
     },
     "AC-3": {
       "columns": [
         "flags",
-        "situação",
-        "esperado"
+        "situation",
+        "expected"
       ],
       "rows": [
         {
           "ex": "a",
-          "flags": "nenhuma",
-          "situação": "tudo verde",
-          "esperado": "typecheck dos três pacotes, na ordem, antes do build de imagem; o `tsc -p tsconfig.build.json` do server continua"
+          "flags": "none",
+          "situation": "all green",
+          "expected": "typecheck of the three packages, in order, before the image build; the server's `tsc -p tsconfig.build.json` still runs"
         },
         {
           "ex": "b",
-          "flags": "nenhuma",
-          "situação": "typecheck de `server` falha",
-          "esperado": "exit diferente de 0, sem build de imagem, worktree temporária removida"
+          "flags": "none",
+          "situation": "`server` typecheck fails",
+          "expected": "non-zero exit, no image build, temporary worktree removed"
         },
         {
           "ex": "c",
-          "flags": "nenhuma",
-          "situação": "typecheck de `socket` falha",
-          "esperado": "exit diferente de 0, sem build de imagem"
+          "flags": "none",
+          "situation": "`socket` typecheck fails",
+          "expected": "non-zero exit, no image build"
         },
         {
           "ex": "d",
           "flags": "`--skip-tests`",
-          "situação": "qualquer",
-          "esperado": "nenhum typecheck"
+          "situation": "any",
+          "expected": "no typecheck"
         },
         {
           "ex": "e",
-          "flags": "nenhuma",
-          "situação": "typecheck de `packages/contracts` falha",
-          "esperado": "para ali: sem typecheck de `server` e `socket`, sem build de imagem"
+          "flags": "none",
+          "situation": "`packages/contracts` typecheck fails",
+          "expected": "stops there: no `server` or `socket` typecheck, no image build"
         }
       ]
     },
     "AC-4": {
       "columns": [
-        "commit alvo",
+        "target commit",
         "checkout",
-        "esperado: VPS",
-        "esperado: resultado"
+        "expected: VPS",
+        "expected: result"
       ],
       "rows": [
         {
           "ex": "a",
-          "commit alvo": "tem os dois",
-          "checkout": "conteúdo diferente do alvo",
-          "esperado: VPS": "arquivos iguais aos do alvo",
-          "esperado: resultado": "deploy conclui"
+          "target commit": "has both",
+          "checkout": "content different from the target",
+          "expected: VPS": "files identical to the target's",
+          "expected: result": "deploy completes"
         },
         {
           "ex": "b",
-          "commit alvo": "`--deploy-only --tag` de commit antigo com outro conteúdo",
-          "checkout": "atual",
-          "esperado: VPS": "arquivos iguais aos do commit antigo",
-          "esperado: resultado": "deploy conclui"
+          "target commit": "`--deploy-only --tag` of an old commit with other content",
+          "checkout": "current",
+          "expected: VPS": "files identical to the old commit's",
+          "expected: result": "deploy completes"
         },
         {
           "ex": "c",
-          "commit alvo": "sem `shared/perms.json`",
-          "checkout": "tem",
-          "esperado: VPS": "nenhum scp, nenhum `docker rm`",
-          "esperado: resultado": "exit 1, `.env` intocado"
+          "target commit": "without `shared/perms.json`",
+          "checkout": "has it",
+          "expected: VPS": "no scp, no `docker rm`",
+          "expected: result": "exit 1, `.env` untouched"
         },
         {
           "ex": "d",
-          "commit alvo": "sem `shared/verticais.json`",
-          "checkout": "tem",
-          "esperado: VPS": "nenhum scp, nenhum `docker rm`",
-          "esperado: resultado": "exit 1, `.env` intocado"
+          "target commit": "without `shared/verticals.json`",
+          "checkout": "has it",
+          "expected: VPS": "no scp, no `docker rm`",
+          "expected: result": "exit 1, `.env` untouched"
         },
         {
           "ex": "e",
-          "commit alvo": "tem os dois, falha no scp de `shared/verticais.json`",
-          "checkout": "qualquer",
-          "esperado: VPS": "`.env` intocado",
-          "esperado: resultado": "exit 1"
+          "target commit": "has both, scp of `shared/verticals.json` fails",
+          "checkout": "any",
+          "expected: VPS": "`.env` untouched",
+          "expected: result": "exit 1"
         },
         {
           "ex": "f",
-          "commit alvo": "`shared/perms.json` com 0 bytes",
-          "checkout": "tem",
-          "esperado: VPS": "nenhum scp, nenhum `docker rm`",
-          "esperado: resultado": "exit 1, `.env` intocado"
+          "target commit": "`shared/perms.json` with 0 bytes",
+          "checkout": "has it",
+          "expected: VPS": "no scp, no `docker rm`",
+          "expected: result": "exit 1, `.env` untouched"
         },
         {
           "ex": "g",
-          "commit alvo": "tem os dois, falha no scp de `shared/perms.json`",
-          "checkout": "qualquer",
-          "esperado: VPS": "`.env` intocado",
-          "esperado: resultado": "exit 1"
+          "target commit": "has both, scp of `shared/perms.json` fails",
+          "checkout": "any",
+          "expected: VPS": "`.env` untouched",
+          "expected: result": "exit 1"
         },
         {
           "ex": "h",
-          "commit alvo": "`--tag` de commit que não existe aqui",
-          "checkout": "qualquer",
-          "esperado: VPS": "nenhum scp",
-          "esperado: resultado": "exit 1, com o `FALHOU` de hoje"
+          "target commit": "`--tag` of a commit that does not exist here",
+          "checkout": "any",
+          "expected: VPS": "no scp",
+          "expected: result": "exit 1, with today's `FAILED`"
         }
       ]
     },
     "AC-5": {
       "columns": [
-        "commit alvo",
+        "target commit",
         "HEAD",
-        "esperado: `shared/telas.json`",
-        "esperado: resultado"
+        "expected: `shared/screens.json`",
+        "expected: result"
       ],
       "rows": [
         {
           "ex": "a",
-          "commit alvo": "não tem",
-          "HEAD": "tem",
-          "esperado: `shared/telas.json`": "nenhum envio",
-          "esperado: resultado": "conclui, com `AVISO: shared/telas.json não existe em`"
+          "target commit": "lacks it",
+          "HEAD": "has it",
+          "expected: `shared/screens.json`": "no upload",
+          "expected: result": "completes, with `WARNING: shared/screens.json does not exist in`"
         },
         {
           "ex": "b",
-          "commit alvo": "tem",
-          "HEAD": "não tem",
-          "esperado: `shared/telas.json`": "conteúdo do alvo",
-          "esperado: resultado": "conclui, sem esse aviso"
+          "target commit": "has it",
+          "HEAD": "lacks it",
+          "expected: `shared/screens.json`": "target's content",
+          "expected: result": "completes, without that warning"
         },
         {
           "ex": "c",
-          "commit alvo": "tem",
-          "HEAD": "tem, com outro conteúdo",
-          "esperado: `shared/telas.json`": "conteúdo do alvo",
-          "esperado: resultado": "conclui, sem esse aviso"
+          "target commit": "has it",
+          "HEAD": "has it, with other content",
+          "expected: `shared/screens.json`": "target's content",
+          "expected: result": "completes, without that warning"
         },
         {
           "ex": "d",
-          "commit alvo": "não tem",
-          "HEAD": "não tem",
-          "esperado: `shared/telas.json`": "nenhum envio",
-          "esperado: resultado": "conclui, com esse aviso"
+          "target commit": "lacks it",
+          "HEAD": "lacks it",
+          "expected: `shared/screens.json`": "no upload",
+          "expected: result": "completes, with that warning"
         }
       ]
     },
     "AC-6": {
       "columns": [
         "`git ls-tree`",
-        "`git show` do arquivo",
-        "esperado: VPS",
-        "esperado: resultado"
+        "`git show` of the file",
+        "expected: VPS",
+        "expected: result"
       ],
       "rows": [
         {
           "ex": "a",
-          "`git ls-tree`": "encontra",
-          "`git show` do arquivo": "falha",
-          "esperado: VPS": "nada enviado, `.env` intocado",
-          "esperado: resultado": "exit de falha, com `falhou o envio para a VPS`"
+          "`git ls-tree`": "finds it",
+          "`git show` of the file": "fails",
+          "expected: VPS": "nothing uploaded, `.env` untouched",
+          "expected: result": "failure exit, with `upload to the VPS failed`"
         }
       ]
     },
     "AC-7": {
       "columns": [
-        "situação",
-        "esperado: pasta temporária",
-        "esperado: `git worktree list` do principal"
+        "situation",
+        "expected: temporary folder",
+        "expected: main checkout's `git worktree list`"
       ],
       "rows": [
         {
           "ex": "a",
-          "situação": "deploy conclui com `gateway-go`",
-          "esperado: pasta temporária": "removida",
-          "esperado: `git worktree list` do principal": "sem a worktree temporária"
+          "situation": "deploy completes with `gateway-go`",
+          "expected: temporary folder": "removed",
+          "expected: main checkout's `git worktree list`": "without the temporary worktree"
         },
         {
           "ex": "b",
-          "situação": "build falha depois de iniciar o submódulo",
-          "esperado: pasta temporária": "removida",
-          "esperado: `git worktree list` do principal": "sem a worktree temporária"
+          "situation": "build fails after initializing the submodule",
+          "expected: temporary folder": "removed",
+          "expected: main checkout's `git worktree list`": "without the temporary worktree"
         },
         {
           "ex": "c",
-          "situação": "SIGINT depois de iniciar o submódulo",
-          "esperado: pasta temporária": "removida",
-          "esperado: `git worktree list` do principal": "sem a worktree temporária"
+          "situation": "SIGINT after initializing the submodule",
+          "expected: temporary folder": "removed",
+          "expected: main checkout's `git worktree list`": "without the temporary worktree"
         }
       ]
     },
     "AC-8": {
       "columns": [
         "skill",
-        "esperado: não contém",
-        "esperado: contém"
+        "expected: does not contain",
+        "expected: contains"
       ],
       "rows": [
         {
           "ex": "a",
           "skill": "`.claude/skills/deploy-dev/SKILL.md`",
-          "esperado: não contém": "`gitignored`, `machine-local`, `CTX=./server`, `4 images`",
-          "esperado: contém": "`uncommitted changes are NOT in the image`, `never read`"
+          "expected: does not contain": "`gitignored`, `machine-local`, `CTX=./server`, `4 images`",
+          "expected: contains": "`uncommitted changes are NOT in the image`, `never read`"
         },
         {
           "ex": "b",
           "skill": "`.claude/skills/deploy-prod/SKILL.md`",
-          "esperado: não contém": "`gitignored`, `machine-local`",
-          "esperado: contém": "`Never read`"
+          "expected: does not contain": "`gitignored`, `machine-local`",
+          "expected: contains": "`Never read`"
         }
       ]
     }

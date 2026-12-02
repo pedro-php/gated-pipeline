@@ -4,136 +4,136 @@
   "acs": {
     "AC-1": {
       "columns": [
-        "sinal recebido na fase `outside`",
-        "esperado: código de saída",
-        "esperado: fonte"
+        "signal received in the `outside` phase",
+        "expected: exit code",
+        "expected: source"
       ],
       "rows": [
         {
           "ex": "a",
-          "sinal recebido na fase `outside`": "`SIGINT`",
-          "esperado: código de saída": "130",
-          "esperado: fonte": "byte a byte igual, diário removido"
+          "signal received in the `outside` phase": "`SIGINT`",
+          "expected: exit code": "130",
+          "expected: source": "byte-for-byte identical, journal removed"
         },
         {
           "ex": "b",
-          "sinal recebido na fase `outside`": "`SIGTERM`",
-          "esperado: código de saída": "143",
-          "esperado: fonte": "byte a byte igual, diário removido"
+          "signal received in the `outside` phase": "`SIGTERM`",
+          "expected: exit code": "143",
+          "expected: source": "byte-for-byte identical, journal removed"
         },
         {
           "ex": "c",
-          "sinal recebido na fase `outside`": "`SIGHUP`",
-          "esperado: código de saída": "129",
-          "esperado: fonte": "byte a byte igual, diário removido"
+          "signal received in the `outside` phase": "`SIGHUP`",
+          "expected: exit code": "129",
+          "expected: source": "byte-for-byte identical, journal removed"
         },
         {
           "ex": "d",
-          "sinal recebido na fase `outside`": "`SIGINT` e logo depois `SIGTERM`",
-          "esperado: código de saída": "130",
-          "esperado: fonte": "byte a byte igual, diário removido"
+          "signal received in the `outside` phase": "`SIGINT` and right after `SIGTERM`",
+          "expected: exit code": "130",
+          "expected: source": "byte-for-byte identical, journal removed"
         },
         {
           "ex": "e",
-          "sinal recebido na fase `outside`": "nenhum (scan de `hooks-sem-process-exit` sobre `retire.mjs`)",
-          "esperado: código de saída": "—",
-          "esperado: fonte": "nenhuma chamada `process.exit` em código"
+          "signal received in the `outside` phase": "none (`hooks-sem-process-exit` scan over `retire.mjs`)",
+          "expected: exit code": "—",
+          "expected: source": "no `process.exit` call in code"
         }
       ]
     },
     "AC-2": {
       "columns": [
-        "entrada",
-        "esperado"
+        "input",
+        "expected"
       ],
       "rows": [
         {
           "ex": "a",
-          "entrada": "`canonicalTarget(\"server/src/agenda\")`",
-          "esperado": "alvo `server/src/agenda`"
+          "input": "`canonicalTarget(\"server/src/reports\")`",
+          "expected": "target `server/src/reports`"
         },
         {
           "ex": "b",
-          "entrada": "`canonicalTarget(\"./frontend/src/\")`",
-          "esperado": "alvo `frontend/src`"
+          "input": "`canonicalTarget(\"./frontend/src/\")`",
+          "expected": "target `frontend/src`"
         },
         {
           "ex": "c",
-          "entrada": "`canonicalTarget(\"landing/src\")`",
-          "esperado": "erro `alvo fora de server/src, socket/src ou frontend/src`"
+          "input": "`canonicalTarget(\"landing/src\")`",
+          "expected": "error `target outside server/src, socket/src or frontend/src`"
         },
         {
           "ex": "d",
-          "entrada": "`canonicalTarget(\"packages/contracts/src\")`",
-          "esperado": "erro `alvo fora de server/src, socket/src ou frontend/src`"
+          "input": "`canonicalTarget(\"packages/contracts/src\")`",
+          "expected": "error `target outside server/src, socket/src or frontend/src`"
         },
         {
           "ex": "e",
-          "entrada": "`canonicalTarget(\"gateway-go/cmd\")`",
-          "esperado": "erro `alvo fora de server/src, socket/src ou frontend/src`"
+          "input": "`canonicalTarget(\"gateway-go/cmd\")`",
+          "expected": "error `target outside server/src, socket/src or frontend/src`"
         },
         {
           "ex": "f",
-          "entrada": "`canonicalTarget(\"server/srcx\")`",
-          "esperado": "erro `alvo fora de server/src, socket/src ou frontend/src`"
+          "input": "`canonicalTarget(\"server/srcx\")`",
+          "expected": "error `target outside server/src, socket/src or frontend/src`"
         },
         {
           "ex": "g",
-          "entrada": "`canonicalTarget(\"socket\")`",
-          "esperado": "erro `alvo fora de server/src, socket/src ou frontend/src`"
+          "input": "`canonicalTarget(\"socket\")`",
+          "expected": "error `target outside server/src, socket/src or frontend/src`"
         },
         {
           "ex": "h",
-          "entrada": "`canonicalTarget(\"server/src/../../landing/src\")`",
-          "esperado": "erro `alvo inválido: ..`"
+          "input": "`canonicalTarget(\"server/src/../../landing/src\")`",
+          "expected": "error `invalid target: ..`"
         },
         {
           "ex": "i",
-          "entrada": "`parseScope`: linha de lote `L-1` com pacote `landing`",
-          "esperado": "problema `L-1: pacote inválido: landing`"
+          "input": "`parseScope`: batch line `L-1` with package `landing`",
+          "expected": "problem `L-1: invalid package: landing`"
         },
         {
           "ex": "j",
-          "entrada": "`parseScope`: linha de lote `L-1` com pacote `socket` e assunto `socket/src/x.ts`",
-          "esperado": "aceita, sem problema"
+          "input": "`parseScope`: batch line `L-1` with package `socket` and subject `socket/src/x.ts`",
+          "expected": "accepted, no problem"
         },
         {
           "ex": "k",
-          "entrada": "`parseScope`: linha de lote `L-1` com pacote `server` e assunto `socket/src/x.ts`",
-          "esperado": "problema `L-1: assunto fora do pacote`"
+          "input": "`parseScope`: batch line `L-1` with package `server` and subject `socket/src/x.ts`",
+          "expected": "problem `L-1: subject outside the package`"
         },
         {
           "ex": "l",
-          "entrada": "`targetTestFiles(root, \"server/src\")` num repo com testes em `server/src`, `landing/src` e `packages/contracts/src`",
-          "esperado": "só os de `server/src`, caminhos relativos, ordem de bytes"
+          "input": "`targetTestFiles(root, \"server/src\")` in a repo with tests in `server/src`, `landing/src` and `packages/contracts/src`",
+          "expected": "only those in `server/src`, relative paths, byte order"
         }
       ]
     },
     "AC-3": {
       "columns": [
-        "prefixo da linha da base (`gate.md`)",
-        "esperado"
+        "baseline line prefix (`gate.md`)",
+        "expected"
       ],
       "rows": [
         {
           "ex": "a",
-          "prefixo da linha da base (`gate.md`)": "`` `heavy-slot.mjs run --`), the preflight judge, a refuter — launches it in the background and then polls ``",
-          "esperado": "em `LATER`, 1 linha da base, em nenhuma fatia"
+          "baseline line prefix (`gate.md`)": "`` `heavy-slot.mjs run --`), the preflight judge, a refuter — launches it in the background and then polls ``",
+          "expected": "in `LATER`, 1 baseline line, in no slice"
         },
         {
           "ex": "b",
-          "prefixo da linha da base (`gate.md`)": "`until the process exits, never ending its turn while the step still runs: a subagent is not woken by`",
-          "esperado": "em `LATER`, 1 linha da base, em nenhuma fatia"
+          "baseline line prefix (`gate.md`)": "`until the process exits, never ending its turn while the step still runs: a subagent is not woken by`",
+          "expected": "in `LATER`, 1 baseline line, in no slice"
         },
         {
           "ex": "c",
-          "prefixo da linha da base (`gate.md`)": "as demais entradas de `LATER`",
-          "esperado": "inalteradas, cada uma ainda com 1 linha da base"
+          "baseline line prefix (`gate.md`)": "the other `LATER` entries",
+          "expected": "unchanged, each still with 1 baseline line"
         },
         {
           "ex": "d",
-          "prefixo da linha da base (`gate.md`)": "R-1 de `token-diet-slices`",
-          "esperado": "nenhuma linha perdida"
+          "baseline line prefix (`gate.md`)": "R-1 of `token-diet-slices`",
+          "expected": "no line lost"
         }
       ]
     }

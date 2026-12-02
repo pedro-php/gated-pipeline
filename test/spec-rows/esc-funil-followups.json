@@ -4,81 +4,81 @@
   "acs": {
     "AC-1": {
       "columns": [
-        "inspetor aberto em",
-        "ação",
-        "esperado: inspetor",
-        "esperado: editor"
+        "inspector open on",
+        "action",
+        "expected: inspector",
+        "expected: editor"
       ],
       "rows": [
         {
           "ex": "a",
-          "inspetor aberto em": "bloco A (clicado)",
-          "ação": "Esc com o foco no bloco A selecionado",
-          "esperado: inspetor": "fechado (\"Clique num bloco para editar\")",
-          "esperado: editor": "continua aberto"
+          "inspector open on": "block A (clicked)",
+          "action": "Esc with focus on the selected block A",
+          "expected: inspector": "closed (\"Click a block to edit\")",
+          "expected: editor": "stays open"
         },
         {
           "ex": "b",
-          "inspetor aberto em": "bloco A (clicado)",
-          "ação": "lote `[select A false]` (o que o xyflow manda num clique numa seta ou no arraste de outro bloco)",
-          "esperado: inspetor": "fechado",
-          "esperado: editor": "continua aberto"
+          "inspector open on": "block A (clicked)",
+          "action": "batch `[select A false]` (what xyflow sends on a click on an arrow or a drag of another block)",
+          "expected: inspector": "closed",
+          "expected: editor": "stays open"
         },
         {
           "ex": "c",
-          "inspetor aberto em": "bloco A (clicado)",
-          "ação": "lote `[select A false, select B true]` e clique no bloco B",
-          "esperado: inspetor": "aberto em B",
-          "esperado: editor": "continua aberto"
+          "inspector open on": "block A (clicked)",
+          "action": "batch `[select A false, select B true]` and a click on block B",
+          "expected: inspector": "open on B",
+          "expected: editor": "stays open"
         },
         {
           "ex": "d",
-          "inspetor aberto em": "bloco A (clicado)",
-          "ação": "clique no bloco B e lote `[select B true, select A false]`",
-          "esperado: inspetor": "aberto em B",
-          "esperado: editor": "continua aberto"
+          "inspector open on": "block A (clicked)",
+          "action": "click on block B and batch `[select B true, select A false]`",
+          "expected: inspector": "open on B",
+          "expected: editor": "stays open"
         },
         {
           "ex": "e",
-          "inspetor aberto em": "bloco A (clicado)",
-          "ação": "lote `[select B false]` (outro bloco ou id desconhecido)",
-          "esperado: inspetor": "aberto em A",
-          "esperado: editor": "continua aberto"
+          "inspector open on": "block A (clicked)",
+          "action": "batch `[select B false]` (another block or an unknown id)",
+          "expected: inspector": "open on A",
+          "expected: editor": "stays open"
         },
         {
           "ex": "f",
-          "inspetor aberto em": "nenhum",
-          "ação": "lote `[select A false]`",
-          "esperado: inspetor": "nenhum",
-          "esperado: editor": "continua aberto"
+          "inspector open on": "none",
+          "action": "batch `[select A false]`",
+          "expected: inspector": "none",
+          "expected: editor": "stays open"
         },
         {
           "ex": "g",
-          "inspetor aberto em": "Início (clicado)",
-          "ação": "lote `[select Início false]`",
-          "esperado: inspetor": "fechado",
-          "esperado: editor": "continua aberto"
+          "inspector open on": "Start (clicked)",
+          "action": "batch `[select Start false]`",
+          "expected: inspector": "closed",
+          "expected: editor": "stays open"
         },
         {
           "ex": "h",
-          "inspetor aberto em": "bloco A (clicado)",
-          "ação": "lote `[select B true]` sem clique (arraste ou caixa de seleção)",
-          "esperado: inspetor": "aberto em A",
-          "esperado: editor": "continua aberto"
+          "inspector open on": "block A (clicked)",
+          "action": "batch `[select B true]` without a click (drag or selection box)",
+          "expected: inspector": "open on A",
+          "expected: editor": "stays open"
         },
         {
           "ex": "i",
-          "inspetor aberto em": "nenhum",
-          "ação": "Esc no canvas, nada selecionado",
-          "esperado: inspetor": "nenhum",
-          "esperado: editor": "fecha (sai do editor, 1 Esc)"
+          "inspector open on": "none",
+          "action": "Esc on the canvas, nothing selected",
+          "expected: inspector": "none",
+          "expected: editor": "closes (leaves the editor, 1 Esc)"
         },
         {
           "ex": "j",
-          "inspetor aberto em": "bloco A (clicado)",
-          "ação": "Delete com A selecionado",
-          "esperado: inspetor": "fechado",
-          "esperado: editor": "continua aberto"
+          "inspector open on": "block A (clicked)",
+          "action": "Delete with A selected",
+          "expected: inspector": "closed",
+          "expected: editor": "stays open"
         }
       ]
     },
@@ -86,187 +86,187 @@
       "columns": [
         "target",
         "key",
-        "esperado: preventDefault",
-        "esperado: lança"
+        "expected: preventDefault",
+        "expected: throws"
       ],
       "rows": [
         {
           "ex": "a",
-          "target": "nó `Text` dentro de um `.react-flow__node.selected`",
+          "target": "`Text` node inside a `.react-flow__node.selected`",
           "key": "Escape",
-          "esperado: preventDefault": "não",
-          "esperado: lança": "não"
+          "expected: preventDefault": "no",
+          "expected: throws": "no"
         },
         {
           "ex": "b",
           "target": "`document`",
           "key": "Escape",
-          "esperado: preventDefault": "não",
-          "esperado: lança": "não"
+          "expected: preventDefault": "no",
+          "expected: throws": "no"
         },
         {
           "ex": "c",
           "target": "`null`",
           "key": "Escape",
-          "esperado: preventDefault": "não",
-          "esperado: lança": "não"
+          "expected: preventDefault": "no",
+          "expected: throws": "no"
         },
         {
           "ex": "d",
-          "target": "`div` dentro de um `.react-flow__node.selected`",
+          "target": "`div` inside a `.react-flow__node.selected`",
           "key": "Escape",
-          "esperado: preventDefault": "sim",
-          "esperado: lança": "não"
+          "expected: preventDefault": "yes",
+          "expected: throws": "no"
         },
         {
           "ex": "e",
-          "target": "`div` dentro de um `.react-flow__node` sem `.selected`",
+          "target": "`div` inside a `.react-flow__node` without `.selected`",
           "key": "Escape",
-          "esperado: preventDefault": "não",
-          "esperado: lança": "não"
+          "expected: preventDefault": "no",
+          "expected: throws": "no"
         },
         {
           "ex": "f",
-          "target": "`div` dentro de um `.react-flow__node.selected`",
+          "target": "`div` inside a `.react-flow__node.selected`",
           "key": "Enter",
-          "esperado: preventDefault": "não",
-          "esperado: lança": "não"
+          "expected: preventDefault": "no",
+          "expected: throws": "no"
         }
       ]
     },
     "AC-3": {
       "columns": [
-        "atendente da conversa",
-        "esperado: badge no cabeçalho",
-        "esperado: elementos interativos no badge"
+        "ticket assignee",
+        "expected: header badge",
+        "expected: interactive elements in the badge"
       ],
       "rows": [
         {
           "ex": "a",
-          "atendente da conversa": "Carla Mendes",
-          "esperado: badge no cabeçalho": "`.chat-panel-attendant` com nome \"Carla Mendes\", `title` \"Carla Mendes\", `aria-label` \"Atendente: Carla Mendes\"",
-          "esperado: elementos interativos no badge": "nenhum (`role=\"button\"`, `tabindex`, `role=\"tooltip\"`)"
+          "ticket assignee": "Alex Example",
+          "expected: header badge": "`.ticket-panel-assignee` with name \"Alex Example\", `title` \"Alex Example\", `aria-label` \"Assignee: Alex Example\"",
+          "expected: interactive elements in the badge": "none (`role=\"button\"`, `tabindex`, `role=\"tooltip\"`)"
         },
         {
           "ex": "b",
-          "atendente da conversa": "Bo",
-          "esperado: badge no cabeçalho": "nome \"Bo\" inteiro",
-          "esperado: elementos interativos no badge": "nenhum"
+          "ticket assignee": "Bo",
+          "expected: header badge": "whole name \"Bo\"",
+          "expected: interactive elements in the badge": "none"
         },
         {
           "ex": "c",
-          "atendente da conversa": "(sem atendente)",
-          "esperado: badge no cabeçalho": "nenhum `.chat-panel-attendant`",
-          "esperado: elementos interativos no badge": "nenhum"
+          "ticket assignee": "(no assignee)",
+          "expected: header badge": "no `.ticket-panel-assignee`",
+          "expected: interactive elements in the badge": "none"
         }
       ]
     },
     "AC-4": {
       "columns": [
-        "seletor",
-        "esperado"
+        "selector",
+        "expected"
       ],
       "rows": [
         {
           "ex": "a",
-          "seletor": "`.chat-attendant-tooltip`",
-          "esperado": "ausente"
+          "selector": "`.ticket-assignee-tooltip`",
+          "expected": "absent"
         },
         {
           "ex": "b",
-          "seletor": "`.chat-attendant-tooltip--below`",
-          "esperado": "ausente"
+          "selector": "`.ticket-assignee-tooltip--below`",
+          "expected": "absent"
         },
         {
           "ex": "c",
-          "seletor": "`.chat-row-attendant` (inclusive `svg` e tema escuro)",
-          "esperado": "ausente"
+          "selector": "`.ticket-row-assignee` (including `svg` and dark theme)",
+          "expected": "absent"
         },
         {
           "ex": "d",
-          "seletor": "`.chat-panel-attendant` (base, `svg`, tema escuro)",
-          "esperado": "presente, mesmas declarações"
+          "selector": "`.ticket-panel-assignee` (base, `svg`, dark theme)",
+          "expected": "present, same declarations"
         },
         {
           "ex": "e",
-          "seletor": "`.chat-attendant-wrap`",
-          "esperado": "presente, mesmas declarações"
+          "selector": "`.ticket-assignee-wrap`",
+          "expected": "present, same declarations"
         }
       ]
     },
     "AC-5": {
       "columns": [
-        "justificados",
-        "esperado: linhas"
+        "justified",
+        "expected: lines"
       ],
       "rows": [
         {
           "ex": "a",
-          "justificados": "(nenhum)",
-          "esperado: linhas": "(nenhuma)"
+          "justified": "(none)",
+          "expected: lines": "(none)"
         },
         {
           "ex": "b",
-          "justificados": "frontend/src/x.test.tsx — suíte isolada",
-          "esperado: linhas": "Arquivo de teste novo justificado: frontend/src/x.test.tsx — suíte isolada"
+          "justified": "frontend/src/x.test.tsx — isolated suite",
+          "expected: lines": "New test file justified: frontend/src/x.test.tsx — isolated suite"
         },
         {
           "ex": "c",
-          "justificados": "frontend/src/x.test.tsx — m1 · server/src/y.spec.ts — m2",
-          "esperado: linhas": "Arquivos de teste novos justificados: 2 (arquivos e motivos em \"Arquivos de teste novos\" no doc)"
+          "justified": "frontend/src/x.test.tsx — m1 · server/src/y.spec.ts — m2",
+          "expected: lines": "New test files justified: 2 (files and reasons in \"New test files\" in the doc)"
         },
         {
           "ex": "d",
-          "justificados": "11 arquivos, cada um com motivo de 200 caracteres",
-          "esperado: linhas": "Arquivos de teste novos justificados: 11 (arquivos e motivos em \"Arquivos de teste novos\" no doc)"
+          "justified": "11 files, each with a 200-character reason",
+          "expected: lines": "New test files justified: 11 (files and reasons in \"New test files\" in the doc)"
         },
         {
           "ex": "e",
-          "justificados": "frontend/src/x.test.tsx — m1 · (file vazio) — m2",
-          "esperado: linhas": "Arquivo de teste novo justificado: frontend/src/x.test.tsx — m1"
+          "justified": "frontend/src/x.test.tsx — m1 · (empty file) — m2",
+          "expected: lines": "New test file justified: frontend/src/x.test.tsx — m1"
         },
         {
           "ex": "f",
-          "justificados": "(file vazio) — m1",
-          "esperado: linhas": "(nenhuma)"
+          "justified": "(empty file) — m1",
+          "expected: lines": "(none)"
         }
       ]
     },
     "AC-6": {
       "columns": [
-        "justificados",
-        "bullets do doc",
-        "esperado: bullets inteiros",
-        "esperado: texto da seção ≤ 1000"
+        "justified",
+        "doc bullets",
+        "expected: whole bullets",
+        "expected: section text ≤ 1000"
       ],
       "rows": [
         {
           "ex": "a",
-          "justificados": "11 (motivo de 200 caracteres cada)",
-          "bullets do doc": "3 × 150 caracteres",
-          "esperado: bullets inteiros": "os 3",
-          "esperado: texto da seção ≤ 1000": "sim"
+          "justified": "11 (a 200-character reason each)",
+          "doc bullets": "3 × 150 characters",
+          "expected: whole bullets": "all 3",
+          "expected: section text ≤ 1000": "yes"
         },
         {
           "ex": "b",
-          "justificados": "1 (motivo de 40 caracteres)",
-          "bullets do doc": "2 × 150 caracteres",
-          "esperado: bullets inteiros": "os 2",
-          "esperado: texto da seção ≤ 1000": "sim"
+          "justified": "1 (a 40-character reason)",
+          "doc bullets": "2 × 150 characters",
+          "expected: whole bullets": "all 2",
+          "expected: section text ≤ 1000": "yes"
         },
         {
           "ex": "c",
-          "justificados": "(nenhum)",
-          "bullets do doc": "3 × 150 caracteres",
-          "esperado: bullets inteiros": "os 3",
-          "esperado: texto da seção ≤ 1000": "sim"
+          "justified": "(none)",
+          "doc bullets": "3 × 150 characters",
+          "expected: whole bullets": "all 3",
+          "expected: section text ≤ 1000": "yes"
         },
         {
           "ex": "d",
-          "justificados": "11 (motivo de 200 caracteres cada)",
-          "bullets do doc": "3 × 400 caracteres",
-          "esperado: bullets inteiros": "o 1º e o 2º; o 3º sai cortado",
-          "esperado: texto da seção ≤ 1000": "sim"
+          "justified": "11 (a 200-character reason each)",
+          "doc bullets": "3 × 400 characters",
+          "expected: whole bullets": "the 1st and the 2nd; the 3rd is cut",
+          "expected: section text ≤ 1000": "yes"
         }
       ]
     }
