@@ -46,7 +46,7 @@ const CORE = 'node_modules/@stryker-mutator/core/package.json';
 const install = (root, pkg, version) => {
   if (version !== null) write(root, `${pkg}/${CORE}`, JSON.stringify({ name: '@stryker-mutator/core', version }));
 };
-// A cell like "`"10.1.1"`" or "ausente" → "10.1.1" | null.
+// A cell like "`"10.1.1"`" or "absent" → "10.1.1" | null.
 const installed = (cell) => {
   const s = spans(cell)[0];
   return s === undefined ? null : JSON.parse(s);
@@ -65,17 +65,17 @@ const assertMark = (root, pkg, version, what) => {
 };
 
 for (const row of specRows('gate-mutate-reuse-speedup', 'AC-3')) {
-  test(`AC-3.${row.ex}: ${row['execução']} → ${row['esperado: `strykerVersions`']}`, async () => {
-    const exec = String(row['execução']);
-    const version = installed(row['versão instalada']);
+  test(`AC-3.${row.ex}: ${row['run']} → ${row['expected: `strykerVersions`']}`, async () => {
+    const exec = String(row['run']);
+    const version = installed(row['installed version']);
 
     if (row.ex === 'a' || row.ex === 'b') {
       const ctx = newItem();
       install(ctx.root, 'server', version);
       const res = runPending(ctx, KILLED);
       assert.equal(res.status, 0, `the full run exits 0: ${res.stderr}`);
-      assertMark(ctx.root, 'server', markVersion(row['esperado: marca de `server`']), row.ex);
-      assert.deepEqual(res.json?.strykerVersions, expected(row['esperado: `strykerVersions`']));
+      assertMark(ctx.root, 'server', markVersion(row['expected: `server` mark']), row.ex);
+      assert.deepEqual(res.json?.strykerVersions, expected(row['expected: `strykerVersions`']));
       return;
     }
 
@@ -91,8 +91,8 @@ for (const row of specRows('gate-mutate-reuse-speedup', 'AC-3')) {
       ok(wfRun(ctx.root, ['round', 'start', '--survivors', FIXTURE_WAIVER]), 'round start');
       const res = gateMutate(ctx.root, [], { spec: { server: SURVIVED } });
       assert.equal(res.status, 1, `the round run exits 1: ${res.stderr}${res.stdout}`);
-      assertMark(ctx.root, 'server', markVersion(row['esperado: marca de `server`']), row.ex);
-      assert.deepEqual(res.json?.strykerVersions, expected(row['esperado: `strykerVersions`']));
+      assertMark(ctx.root, 'server', markVersion(row['expected: `server` mark']), row.ex);
+      assert.deepEqual(res.json?.strykerVersions, expected(row['expected: `strykerVersions`']));
       return;
     }
 
@@ -108,7 +108,7 @@ for (const row of specRows('gate-mutate-reuse-speedup', 'AC-3')) {
       assert.ok(res.status === 0, `the run exits 0: ${res.stderr}${res.stdout}`);
       assertMark(ctx.root, 'server', version, row.ex);
       assertMark(ctx.root, 'socket', version, row.ex);
-      assert.deepEqual(res.json?.strykerVersions, expected(row['esperado: `strykerVersions`']));
+      assert.deepEqual(res.json?.strykerVersions, expected(row['expected: `strykerVersions`']));
       return;
     }
 
@@ -189,8 +189,8 @@ for (const row of specRows('gate-mutate-reuse-speedup', 'AC-3')) {
       /* asserted below */
     }
     assert.ok(out, `the run prints JSON: ${r.stderr}${r.stdout}`);
-    assert.deepEqual(out.strykerVersions, expected(row['esperado: `strykerVersions`']));
-    assertMark(root, 'server', markVersion(row['esperado: marca de `server`']), row.ex);
+    assert.deepEqual(out.strykerVersions, expected(row['expected: `strykerVersions`']));
+    assertMark(root, 'server', markVersion(row['expected: `server` mark']), row.ex);
     assert.ok(!('gateway-go' in (out.strykerVersions ?? {})), 'no gateway-go in strykerVersions');
   });
 }

@@ -242,8 +242,8 @@ export function moveSnapshot(ctx, edit, label) {
   clearCalls(ctx.root);
 }
 
-export const appendDocProse = (ctx) => write(ctx.root, ctx.doc, `${read(ctx.root, ctx.doc)}\nUma linha nova de prosa.\n`);
-export const appendDocEquivalent = (ctx, entry) => write(ctx.root, ctx.doc, `${read(ctx.root, ctx.doc)}\n## Mutantes equivalentes\n- \`${entry}\` — equivalente: fixture de teste\n`);
+export const appendDocProse = (ctx) => write(ctx.root, ctx.doc, `${read(ctx.root, ctx.doc)}\nA new line of prose.\n`);
+export const appendDocEquivalent = (ctx, entry) => write(ctx.root, ctx.doc, `${read(ctx.root, ctx.doc)}\n## Equivalent mutants\n- \`${entry}\` — equivalent: test fixture\n`);
 
 // One line of a file rewritten (a real source change), keeping the risk tail.
 export function rewriteLine(ctx, rel, lineNo, tail = ctx.tail ?? '') {
@@ -264,7 +264,7 @@ export const callsOf = (root) => strykerCalls(root).map((c) => ({ pkg: pkgOfCall
 
 const get = (obj, path) => path.split('.').reduce((o, k) => (o == null ? undefined : o[k]), obj);
 
-// An "esperado: saída" style cell against the JSON a run printed and its exit.
+// An "expected: output" style cell against the JSON a run printed and its exit.
 export function expectOut(ctx, cell, res) {
   const text = String(cell);
   const out = res.json;
@@ -282,17 +282,17 @@ export function expectOut(ctx, cell, res) {
     assert.ok(pathLines(out.justified).includes(m[1]), `justified holds ${m[1]}: ${JSON.stringify(pathLines(out.justified))}`);
     n++;
   }
-  if (/nem `incremental` nem `fullRun`/.test(text)) {
+  if (/neither `incremental` nor `fullRun`/.test(text)) {
     assert.ok(!('incremental' in out) && !('fullRun' in out), `neither incremental nor fullRun: ${Object.keys(out).join(',')}`);
     n++;
   }
-  const bare = text.replace(/`(?:incremental|fullRun)[\w.]*` = `[^`]*`/g, '').replace(/nem `incremental` nem `fullRun`/g, '');
-  const noReset = /sem reset `([\w-]+)`/.exec(bare);
+  const bare = text.replace(/`(?:incremental|fullRun)[\w.]*` = `[^`]*`/g, '').replace(/neither `incremental` nor `fullRun`/g, '');
+  const noReset = /no `([\w-]+)` reset/.exec(bare);
   if (/`incremental`/.test(bare)) {
     assert.ok(out.incremental, `incremental: ${JSON.stringify(out.fullRun)}`);
     n++;
   }
-  if (/sem reset$/.test(bare.trim())) {
+  if (/no reset$/.test(bare.trim())) {
     assert.ok(out.incremental, `incremental: ${JSON.stringify(out.fullRun)}`);
     assert.deepEqual(Object.keys(out.incremental.reset ?? {}), [], `no package was reset: ${JSON.stringify(out.incremental.reset)}`);
     n++;
@@ -302,7 +302,7 @@ export function expectOut(ctx, cell, res) {
     for (const reason of Object.values(out.incremental.reset ?? {})) assert.notEqual(reason, noReset[1], `no ${noReset[1]} reset: ${JSON.stringify(out.incremental.reset)}`);
     n++;
   }
-  if (/sobreviventes reclassificados/.test(text)) {
+  if (/survivors reclassified/.test(text)) {
     assert.deepEqual(pathLines(out.unjustified), ctx.firstUnjustified, 'the survivors of the record are reclassified');
     n++;
   }
@@ -314,7 +314,7 @@ export function expectOut(ctx, cell, res) {
   assert.ok(n > 0, `output cell understood: ${cell}`);
 }
 
-// An "esperado: Stryker" cell against the fake's calls.
+// An "expected: Stryker" cell against the fake's calls.
 export function expectCalls(ctx, cell) {
   const text = String(cell).trim();
   const calls = callsOf(ctx.root);
@@ -328,21 +328,21 @@ export function expectCalls(ctx, cell) {
     assert.deepEqual(linesOf(calls[0].mutate.split(',')), linesOf(mutate.split(',')), `the --mutate of ${pkg}`);
   };
   let m;
-  if (/^nenhuma chamada$/.test(text)) {
+  if (/^no call$/.test(text)) {
     assert.deepEqual(calls, [], 'Stryker is not called');
-  } else if ((m = /^janela inteira de `(\w+)`$/.exec(text))) {
+  } else if ((m = /^whole `(\w+)` window$/.exec(text))) {
     only(m[1], whole(m[1]));
-  } else if ((m = /^só `(\w+)`$/.exec(text))) {
+  } else if ((m = /^only `(\w+)`$/.exec(text))) {
     only(m[1], whole(m[1]));
-  } else if (/^janela inteira$/.test(text)) {
+  } else if (/^whole window$/.test(text)) {
     only('server', whole('server'));
-  } else if (/^só o alvo$/.test(text)) {
+  } else if (/^only the target$/.test(text)) {
     only('server', ctx.targetMutate);
-  } else if (/^só os mutantes da linha (\d+) e os sobreviventes$/.test(text)) {
-    only('server', `${ctx.rel}:${/linha (\d+)/.exec(text)[1]}-${/linha (\d+)/.exec(text)[1]}`);
-  } else if ((m = /^`(\w+)`, só o sobrevivente$/.exec(text)) || (m = /^`(\w+)`, conforme teste modificado$/.exec(text))) {
+  } else if (/^only the mutants of line (\d+) and the survivors$/.test(text)) {
+    only('server', `${ctx.rel}:${/line (\d+)/.exec(text)[1]}-${/line (\d+)/.exec(text)[1]}`);
+  } else if ((m = /^`(\w+)`, only the survivor$/.exec(text)) || (m = /^`(\w+)`, according to the modified test$/.exec(text))) {
     only(m[1], ctx.survivorMutate);
   } else {
-    assert.fail(`"esperado: Stryker" cell understood: ${cell}`);
+    assert.fail(`"expected: Stryker" cell understood: ${cell}`);
   }
 }

@@ -46,28 +46,28 @@ const pkgOf = (cell) => {
 const SURVIVE_2 = { lines: { 2: 'Survived' }, default: 'Killed' };
 
 // Each scenario builds the item, the records and the changes of one row, runs
-// the round and returns what the run printed; the `esperado` cells are read by
+// the round and returns what the run printed; the `expected` cells are read by
 // the kit. `understood` guards the prose of the two input cells.
 const SCENARIOS = {
   a(row) {
-    assert.match(row['registros (mais novo por último)'], /^premutate exit 0 em `T1`; `round retry` fotografou `T2`$/);
+    assert.match(row['records (newest last)'], /^premutate exit 0 on `T1`; `round retry` snapshotted `T2`$/);
     const ctx = scene({});
     openRound1(ctx);
-    const pkg = pkgOf(row['o que mudou desde a base']);
+    const pkg = pkgOf(row['what changed since the base']);
     retryWith(ctx, () => configChange(ctx, pkg));
     return { ctx, res: roundRun(ctx, killedAll(ctx)) };
   },
   b(row) {
-    assert.match(row['registros (mais novo por último)'], /^premutate exit 0 em `T1` com `server` e `socket`; `round retry` fotografou `T2`$/);
+    assert.match(row['records (newest last)'], /^premutate exit 0 on `T1` with `server` and `socket`; `round retry` snapshotted `T2`$/);
     const ctx = scene({ both: true });
     openRound1(ctx);
-    const pkg = pkgOf(row['o que mudou desde a base']);
+    const pkg = pkgOf(row['what changed since the base']);
     retryWith(ctx, () => configChange(ctx, pkg));
     return { ctx, res: roundRun(ctx, killedAll(ctx)) };
   },
   c(row) {
-    assert.match(row['registros (mais novo por último)'], /^premutate exit 0 em `T1`; rodada 1 exit 0 em `T2`$/);
-    assert.match(row['o que mudou desde a base'], /^nada/);
+    assert.match(row['records (newest last)'], /^premutate exit 0 on `T1`; round 1 exit 0 on `T2`$/);
+    assert.match(row['what changed since the base'], /^nothing/);
     const ctx = scene({});
     openRound1(ctx);
     retryWith(ctx, () => configChange(ctx, 'server'));
@@ -77,7 +77,7 @@ const SCENARIOS = {
     return { ctx, res: roundRun(ctx, killedAll(ctx)) };
   },
   d(row) {
-    assert.match(row['registros (mais novo por último)'], /^premutate exit 1 em `T1`; rodada 1 exit 1 em `T2`$/);
+    assert.match(row['records (newest last)'], /^premutate exit 1 on `T1`; round 1 exit 1 on `T2`$/);
     const ctx = scene({ file: 'r', prem: SURVIVE_2 });
     assert.equal(premutate(ctx.root).exit, 1, 'fixture: the premutate exits 1');
     openRound1(ctx);
@@ -90,20 +90,20 @@ const SCENARIOS = {
     return { ctx, res: roundRun(ctx, { server: SURVIVE_2 }) };
   },
   e(row) {
-    assert.match(row['registros (mais novo por último)'], /^premutate exit 0 em `T1`; rodada 1 morreu com exit 2 em `T2`$/);
+    assert.match(row['records (newest last)'], /^premutate exit 0 on `T1`; round 1 died with exit 2 on `T2`$/);
     const ctx = scene({});
     openRound1(ctx);
-    retryWith(ctx, () => configChange(ctx, pkgOf(row['o que mudou desde a base'])));
+    retryWith(ctx, () => configChange(ctx, pkgOf(row['what changed since the base'])));
     const died = roundRun(ctx, { server: { default: 'Killed', exit: 1 } });
     assert.equal(died.status, 2, `fixture: round 1 died with exit 2: ${died.stderr}${died.stdout}`);
     clearCalls(ctx.root);
     return { ctx, res: roundRun(ctx, killedAll(ctx)) };
   },
   f(row) {
-    assert.match(row['registros (mais novo por último)'], /^premutate exit 0 em `T1`$/);
-    const m = /`(server\/[\w./-]+\.ts):(\d+)` reescrita/.exec(row['o que mudou desde a base']);
-    assert.ok(m, `the change names a rewritten line: ${row['o que mudou desde a base']}`);
-    assert.match(row['o que mudou desde a base'], /\(estado montado à mão\)/);
+    assert.match(row['records (newest last)'], /^premutate exit 0 on `T1`$/);
+    const m = /`(server\/[\w./-]+\.ts):(\d+)` rewritten/.exec(row['what changed since the base']);
+    assert.ok(m, `the change names a rewritten line: ${row['what changed since the base']}`);
+    assert.match(row['what changed since the base'], /\(state built by hand\)/);
     const ctx = scene({});
     assert.equal(`${m[1]}`, `server/${ctx.rel}`, 'the fixture file is the one of the row');
     openRound1(ctx);
@@ -111,7 +111,7 @@ const SCENARIOS = {
     return { ctx, res: roundRun(ctx, killedAll(ctx)) };
   },
   g(row) {
-    assert.match(row['registros (mais novo por último)'], /^`gate\.roundMutate` da rodada 1 em `T2`; premutate da janela 1 exit 0 em `T3`; `round retry` da rodada 2 fotografou `T4`$/);
+    assert.match(row['records (newest last)'], /^`gate\.roundMutate` of round 1 on `T2`; premutate of window 1 exit 0 on `T3`; `round retry` of round 2 snapshotted `T4`$/);
     const ctx = scene({});
     openRound1(ctx);
     retryWith(ctx, () => configChange(ctx, 'server'));
@@ -136,7 +136,7 @@ const SCENARIOS = {
     return { ctx, res: roundRun(ctx, killedAll(ctx)) };
   },
   h(row) {
-    assert.equal(row['registros (mais novo por último)'], 'nenhum registro');
+    assert.equal(row['records (newest last)'], 'no record');
     const ctx = scene({});
     openRound1(ctx);
     patchState(ctx.root, (s) => {
@@ -146,8 +146,8 @@ const SCENARIOS = {
     return { ctx, res: roundRun(ctx, killedAll(ctx)) };
   },
   i(row) {
-    assert.match(row['registros (mais novo por último)'], /^premutate exit 0 em `T1`$/);
-    assert.match(row['o que mudou desde a base'], /^`--target server\/src\/a\.ts`$/);
+    assert.match(row['records (newest last)'], /^premutate exit 0 on `T1`$/);
+    assert.match(row['what changed since the base'], /^`--target server\/src\/a\.ts`$/);
     // A hunt needs a sampled run: 2000 lines are drawn from.
     const ctx = scene({ n: 2000 });
     openRound1(ctx);
@@ -166,11 +166,11 @@ const SCENARIOS = {
 
 // --target removed by pipeline-essencial AC-1.g: row AC-10.i ran `--target`, which no longer exists.
 for (const row of specRows('gate-mutate-reuse-speedup', 'AC-10')) {
-  test(`AC-10.${row.ex}: ${row['registros (mais novo por último)']} · ${row['o que mudou desde a base']} → ${row['esperado: saída']} · Stryker ${row['esperado: Stryker']}`, { skip: row.ex === 'i' ? '--target removed by pipeline-essencial AC-1.g' : false }, () => {
+  test(`AC-10.${row.ex}: ${row['records (newest last)']} · ${row['what changed since the base']} → ${row['expected: output']} · Stryker ${row['expected: Stryker']}`, { skip: row.ex === 'i' ? '--target removed by pipeline-essencial AC-1.g' : false }, () => {
     const scenario = SCENARIOS[row.ex];
     assert.equal(typeof scenario, 'function', `a scenario for the row ${row.ex}`);
     const { ctx, res } = scenario(row);
-    expectOut(ctx, row['esperado: saída'], res);
-    expectCalls(ctx, row['esperado: Stryker']);
+    expectOut(ctx, row['expected: output'], res);
+    expectCalls(ctx, row['expected: Stryker']);
   });
 }

@@ -6,7 +6,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { specRows, SLUG, fn, clean } from './gate-mutate-reuse-t5-kit.test.mjs';
 
-// "`null`" / "`30`" / "`\"x\"` (estado ilegível)" → null | number | string
+// "`null`" / "`30`" / "`\"x\"` (unreadable state)" → null | number | string
 function previousOf(cell) {
   const c = String(cell).trim();
   const q = /^`("[^"]*")/.exec(c);
@@ -25,23 +25,23 @@ function splitOf(cell) {
   const reason = /`reason`\s*`([a-z-]+)`/.exec(c)?.[1];
   assert.ok(reason, `"split" reason understood: ${cell}`);
   const rest = c.slice(c.indexOf(';') + 1);
-  const files = /só fatias de 1 arquivo|uma fatia de 1 arquivo/.test(rest) ? ['src/a.ts'] : ['src/a.ts', 'src/b.ts'];
+  const files = /only 1-file chunks|one chunk of 1 file/.test(rest) ? ['src/a.ts'] : ['src/a.ts', 'src/b.ts'];
   const chunks = [];
-  const grouped = /fatias de ([\d ]+(?:e \d+)*) testes,\s*`([a-z-]+)`/.exec(rest);
+  const grouped = /chunks of ([\d ]+(?:and \d+)*) tests,\s*`([a-z-]+)`/.exec(rest);
   if (grouped) {
-    for (const n of grouped[1].split(/\s+e\s+/)) chunks.push({ files, tests: Number(n), status: grouped[2] });
+    for (const n of grouped[1].split(/\s+and\s+/)) chunks.push({ files, tests: Number(n), status: grouped[2] });
   } else {
-    for (const m of rest.matchAll(/(\d+)\s*(?:testes?\s*)?`(ok|out-of-memory|no-tests|error)`/g)) chunks.push({ files, tests: Number(m[1]), status: m[2] });
+    for (const m of rest.matchAll(/(\d+)\s*(?:tests?\s*)?`(ok|out-of-memory|no-tests|error)`/g)) chunks.push({ files, tests: Number(m[1]), status: m[2] });
   }
   assert.ok(chunks.length > 0, `"split" chunks understood: ${cell}`);
   return { pkg: 'server', reason, chunks };
 }
 
 for (const row of specRows('gate-mutate-reuse-speedup', 'AC-13')) {
-  test(`AC-13.${row.ex}: chunkMemory(${row["`previous`"]}, ${row['`split` desta execução']}) = ${row['esperado']}`, () => {
+  test(`AC-13.${row.ex}: chunkMemory(${row["`previous`"]}, ${row['`split` of this run']}) = ${row['expected']}`, () => {
     const previous = previousOf(row["`previous`"]);
-    const split = splitOf(row['`split` desta execução']);
-    const want = clean(row['esperado']) === 'null' ? null : Number(clean(row['esperado']));
+    const split = splitOf(row['`split` of this run']);
+    const want = clean(row['expected']) === 'null' ? null : Number(clean(row['expected']));
     assert.deepEqual(fn('chunkMemory')(previous, split), want);
   });
 }

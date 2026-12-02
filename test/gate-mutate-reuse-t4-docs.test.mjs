@@ -40,8 +40,8 @@ const survivor = (line) => ({ lines: { [line]: 'Survived' }, default: 'Killed' }
 const SCENARIOS = {
   // only the item doc changed; record exit 0
   a(row) {
-    assert.equal(row['mudança desde a base'], 'só o doc do item');
-    assert.equal(row['registro'], 'exit 0');
+    assert.equal(row['change since the base'], 'only the item doc');
+    assert.equal(row['record'], 'exit 0');
     const ctx = scene({});
     // The reuse of the premutate is checked before the carry (AC-7.m would
     // answer this tree with `reused: "premutate"`). A record without
@@ -57,9 +57,9 @@ const SCENARIOS = {
   },
   // the item doc now lists a survivor as equivalent; record exit 1
   b(row) {
-    assert.match(row['mudança desde a base'], /^só o doc do item, que agora lista `[^`]+` em `## Mutantes equivalentes`$/);
-    assert.match(row['registro'], /^exit 1 com `[^`]+`$/);
-    const [entry] = spansOf(row['mudança desde a base']);
+    assert.match(row['change since the base'], /^only the item doc, which now lists `[^`]+` under `## Equivalent mutants`$/);
+    assert.match(row['record'], /^exit 1 with `[^`]+`$/);
+    const [entry] = spansOf(row['change since the base']);
     const [, line] = /^server\/src\/\w+\.ts:(\d+)$/.exec(entry) ?? [];
     assert.ok(line, `the entry is a server line: ${entry}`);
     const ctx = scene({ risk: true, prem: survivor(line) });
@@ -70,39 +70,39 @@ const SCENARIOS = {
   },
   // a contract doc cited by a socket test; record exit 1 with a socket survivor
   c(row) {
-    assert.match(row['mudança desde a base'], /^`docs\/[^`]+\.md`, citado por `socket\/[^`]+\.spec\.ts`$/);
-    assert.match(row['registro'], /^exit 1 com sobrevivente `socket\/[^`]+\.ts:\d+`$/);
-    const [doc, spec] = spansOf(row['mudança desde a base']);
-    const [path] = spansOf(row['registro']);
+    assert.match(row['change since the base'], /^`docs\/[^`]+\.md`, cited by `socket\/[^`]+\.spec\.ts`$/);
+    assert.match(row['record'], /^exit 1 with survivor `socket\/[^`]+\.ts:\d+`$/);
+    const [doc, spec] = spansOf(row['change since the base']);
+    const [path] = spansOf(row['record']);
     const [, file, line] = /^socket\/src\/(\w+)\.ts:(\d+)$/.exec(path) ?? [];
     assert.ok(file, `the survivor is a socket line: ${path}`);
-    const ctx = scene({ both: true, socketFile: file, dev: { [doc]: '# eventos\n', [spec]: `// ${doc}\nit('x', () => {});\n` }, premSocket: survivor(line) });
+    const ctx = scene({ both: true, socketFile: file, dev: { [doc]: '# events\n', [spec]: `// ${doc}\nit('x', () => {});\n` }, premSocket: survivor(line) });
     assert.equal(premutate(ctx.root).exit, 1, 'fixture: the record exits 1');
     openRound1(ctx);
-    retryWith(ctx, () => write(ctx.root, doc, `${read(ctx.root, doc)}\nUm evento novo.\n`));
+    retryWith(ctx, () => write(ctx.root, doc, `${read(ctx.root, doc)}\nA new event.\n`));
     ctx.survivorMutate = `src/${file}.ts:${line}-${line}`;
     return { ctx, res: roundRun(ctx, { server: { default: 'Killed' }, socket: survivor(line) }) };
   },
   // the same doc, a record without survivors
   d(row) {
-    assert.match(row['mudança desde a base'], /^`docs\/[^`]+\.md`, citado por `socket\/[^`]+\.spec\.ts`$/);
-    assert.equal(row['registro'], 'exit 0 sem sobrevivente');
-    const [doc, spec] = spansOf(row['mudança desde a base']);
-    const ctx = scene({ both: true, dev: { [doc]: '# eventos\n', [spec]: `// ${doc}\nit('x', () => {});\n` } });
+    assert.match(row['change since the base'], /^`docs\/[^`]+\.md`, cited by `socket\/[^`]+\.spec\.ts`$/);
+    assert.equal(row['record'], 'exit 0 with no survivor');
+    const [doc, spec] = spansOf(row['change since the base']);
+    const ctx = scene({ both: true, dev: { [doc]: '# events\n', [spec]: `// ${doc}\nit('x', () => {});\n` } });
     assert.equal(premutate(ctx.root).exit, 0, 'fixture: the record exits 0');
     openRound1(ctx);
-    retryWith(ctx, () => write(ctx.root, doc, `${read(ctx.root, doc)}\nUm evento novo.\n`));
+    retryWith(ctx, () => write(ctx.root, doc, `${read(ctx.root, doc)}\nA new event.\n`));
     return { ctx, res: roundRun(ctx, killedAll(ctx)) };
   },
   // a doc, and the blob of a package file missing: the check fails closed
   e(row) {
-    assert.match(row['mudança desde a base'], /^`docs\/[^`]+\.md` com o blob de `server\/[^`]+\.ts` faltando no repositório \(falha fechada\)$/);
-    assert.equal(row['registro'], 'exit 0');
-    const [doc, missing] = spansOf(row['mudança desde a base']);
+    assert.match(row['change since the base'], /^`docs\/[^`]+\.md` with the blob of `server\/[^`]+\.ts` missing from the repository \(fail closed\)$/);
+    assert.equal(row['record'], 'exit 0');
+    const [doc, missing] = spansOf(row['change since the base']);
     const ctx = scene({ dev: { [doc]: '# a\n', [missing]: "export const bee = 'b';\n" }, prem: survivor(40) });
     assert.equal(premutate(ctx.root).exit, 0, 'fixture: the record exits 0 (the survivor is a warning)');
     openRound1(ctx);
-    retryWith(ctx, () => write(ctx.root, doc, `${read(ctx.root, doc)}\nMais uma linha.\n`));
+    retryWith(ctx, () => write(ctx.root, doc, `${read(ctx.root, doc)}\nOne more line.\n`));
     const sha = git(ctx.root, ['hash-object', missing]).trim();
     const loose = join(ctx.root, '.git', 'objects', sha.slice(0, 2), sha.slice(2));
     assert.ok(existsSync(loose), 'fixture: the blob is a loose object');
@@ -119,8 +119,8 @@ const SCENARIOS = {
   },
   // the record died: nothing to repeat
   f(row) {
-    assert.equal(row['mudança desde a base'], 'só o doc do item');
-    assert.equal(row['registro'], 'exit 2');
+    assert.equal(row['change since the base'], 'only the item doc');
+    assert.equal(row['record'], 'exit 2');
     const ctx = scene({});
     openRound1(ctx);
     patchState(ctx.root, (s) => {
@@ -132,11 +132,11 @@ const SCENARIOS = {
 };
 
 for (const row of specRows('gate-mutate-reuse-speedup', 'AC-19')) {
-  test(`AC-19.${row.ex}: ${row['mudança desde a base']} · registro ${row['registro']} → Stryker ${row['esperado: Stryker']} · ${row['esperado: saída']}`, () => {
+  test(`AC-19.${row.ex}: ${row['change since the base']} · record ${row['record']} → Stryker ${row['expected: Stryker']} · ${row['expected: output']}`, () => {
     const scenario = SCENARIOS[row.ex];
     assert.equal(typeof scenario, 'function', `a scenario for the row ${row.ex}`);
     const { ctx, res } = scenario(row);
-    expectOut(ctx, row['esperado: saída'], res);
-    expectCalls(ctx, row['esperado: Stryker']);
+    expectOut(ctx, row['expected: output'], res);
+    expectCalls(ctx, row['expected: Stryker']);
   });
 }
