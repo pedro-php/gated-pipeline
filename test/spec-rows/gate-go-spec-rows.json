@@ -4,1133 +4,1133 @@
   "acs": {
     "AC-1": {
       "columns": [
-        "subcomando",
-        "argumentos",
+        "subcommand",
+        "arguments",
         "`specRowsPath`",
         "`sharedPath`",
-        "esperado: GOFLAGS",
-        "esperado: montagens de dados"
+        "expected: GOFLAGS",
+        "expected: data mounts"
       ],
       "rows": [
         {
           "ex": "a",
-          "subcomando": "`test`",
-          "argumentos": "`pkg/a`",
+          "subcommand": "`test`",
+          "arguments": "`pkg/a`",
           "`specRowsPath`": "`/w/spec-rows`",
           "`sharedPath`": "`/w/shared`",
-          "esperado: GOFLAGS": "`-mod=readonly -tags=specrows`",
-          "esperado: montagens de dados": "`/w/spec-rows:/gated/spec-rows:ro` e `/w/shared:/gated/shared:ro`"
+          "expected: GOFLAGS": "`-mod=readonly -tags=specrows`",
+          "expected: data mounts": "`/w/spec-rows:/gated/spec-rows:ro` and `/w/shared:/gated/shared:ro`"
         },
         {
           "ex": "b",
-          "subcomando": "`test-json`",
-          "argumentos": "`pkg/a`",
+          "subcommand": "`test-json`",
+          "arguments": "`pkg/a`",
           "`specRowsPath`": "`/w/spec-rows`",
-          "`sharedPath`": "ausente",
-          "esperado: GOFLAGS": "`-mod=readonly -tags=specrows`",
-          "esperado: montagens de dados": "`/w/spec-rows:/gated/spec-rows:ro`"
+          "`sharedPath`": "absent",
+          "expected: GOFLAGS": "`-mod=readonly -tags=specrows`",
+          "expected: data mounts": "`/w/spec-rows:/gated/spec-rows:ro`"
         },
         {
           "ex": "c",
-          "subcomando": "`vet`",
-          "argumentos": "nenhum",
-          "`specRowsPath`": "ausente",
-          "`sharedPath`": "ausente",
-          "esperado: GOFLAGS": "`-mod=readonly -tags=specrows`",
-          "esperado: montagens de dados": "nenhuma"
+          "subcommand": "`vet`",
+          "arguments": "none",
+          "`specRowsPath`": "absent",
+          "`sharedPath`": "absent",
+          "expected: GOFLAGS": "`-mod=readonly -tags=specrows`",
+          "expected: data mounts": "none"
         },
         {
           "ex": "d",
-          "subcomando": "`build`",
-          "argumentos": "nenhum",
-          "`specRowsPath`": "ausente",
+          "subcommand": "`build`",
+          "arguments": "none",
+          "`specRowsPath`": "absent",
           "`sharedPath`": "`/w/shared`",
-          "esperado: GOFLAGS": "`-mod=readonly -tags=specrows`",
-          "esperado: montagens de dados": "`/w/shared:/gated/shared:ro`"
+          "expected: GOFLAGS": "`-mod=readonly -tags=specrows`",
+          "expected: data mounts": "`/w/shared:/gated/shared:ro`"
         },
         {
           "ex": "e",
-          "subcomando": "`mutate`",
-          "argumentos": "base `0a1b2c3`",
+          "subcommand": "`mutate`",
+          "arguments": "base `0a1b2c3`",
           "`specRowsPath`": "`/w/spec-rows`",
           "`sharedPath`": "`/w/shared`",
-          "esperado: GOFLAGS": "`-mod=readonly -tags=specrows`",
-          "esperado: montagens de dados": "`/w/spec-rows:/gated/spec-rows:ro` e `/w/shared:/gated/shared:ro`"
+          "expected: GOFLAGS": "`-mod=readonly -tags=specrows`",
+          "expected: data mounts": "`/w/spec-rows:/gated/spec-rows:ro` and `/w/shared:/gated/shared:ro`"
         },
         {
           "ex": "f",
-          "subcomando": "`test`",
-          "argumentos": "`pkg/a`",
+          "subcommand": "`test`",
+          "arguments": "`pkg/a`",
           "`specRowsPath`": "`spec-rows`",
-          "`sharedPath`": "ausente",
-          "esperado: GOFLAGS": "recusa: `caminho de montagem recusado: specRowsPath`",
-          "esperado: montagens de dados": "nenhum argv"
+          "`sharedPath`": "absent",
+          "expected: GOFLAGS": "refusal: `mount path refused: specRowsPath`",
+          "expected: data mounts": "no argv"
         },
         {
           "ex": "g",
-          "subcomando": "`test`",
-          "argumentos": "`pkg/a`",
-          "`specRowsPath`": "ausente",
+          "subcommand": "`test`",
+          "arguments": "`pkg/a`",
+          "`specRowsPath`": "absent",
           "`sharedPath`": "`/w/a:b`",
-          "esperado: GOFLAGS": "recusa: `caminho de montagem recusado: sharedPath`",
-          "esperado: montagens de dados": "nenhum argv"
+          "expected: GOFLAGS": "refusal: `mount path refused: sharedPath`",
+          "expected: data mounts": "no argv"
         },
         {
           "ex": "h",
-          "subcomando": "`test`",
-          "argumentos": "`pkg/a`",
+          "subcommand": "`test`",
+          "arguments": "`pkg/a`",
           "`specRowsPath`": "`/w/../etc`",
-          "`sharedPath`": "ausente",
-          "esperado: GOFLAGS": "recusa: `caminho de montagem recusado: specRowsPath`",
-          "esperado: montagens de dados": "nenhum argv"
+          "`sharedPath`": "absent",
+          "expected: GOFLAGS": "refusal: `mount path refused: specRowsPath`",
+          "expected: data mounts": "no argv"
         },
         {
           "ex": "i",
-          "subcomando": "`test`",
-          "argumentos": "`pkg/a`",
+          "subcommand": "`test`",
+          "arguments": "`pkg/a`",
           "`specRowsPath`": "`/w/spec-rows/`",
-          "`sharedPath`": "ausente",
-          "esperado: GOFLAGS": "recusa: `caminho de montagem recusado: specRowsPath`",
-          "esperado: montagens de dados": "nenhum argv"
+          "`sharedPath`": "absent",
+          "expected: GOFLAGS": "refusal: `mount path refused: specRowsPath`",
+          "expected: data mounts": "no argv"
         },
         {
           "ex": "j",
-          "subcomando": "`test`",
-          "argumentos": "`pkg/a`",
-          "`specRowsPath`": "texto vazio",
-          "`sharedPath`": "ausente",
-          "esperado: GOFLAGS": "recusa: `caminho de montagem recusado: specRowsPath`",
-          "esperado: montagens de dados": "nenhum argv"
+          "subcommand": "`test`",
+          "arguments": "`pkg/a`",
+          "`specRowsPath`": "empty text",
+          "`sharedPath`": "absent",
+          "expected: GOFLAGS": "refusal: `mount path refused: specRowsPath`",
+          "expected: data mounts": "no argv"
         },
         {
           "ex": "k",
-          "subcomando": "`test`",
-          "argumentos": "`pkg/a`",
-          "`specRowsPath`": "ausente",
+          "subcommand": "`test`",
+          "arguments": "`pkg/a`",
+          "`specRowsPath`": "absent",
           "`sharedPath`": "`/w/a,b`",
-          "esperado: GOFLAGS": "recusa: `caminho de montagem recusado: sharedPath`",
-          "esperado: montagens de dados": "nenhum argv"
+          "expected: GOFLAGS": "refusal: `mount path refused: sharedPath`",
+          "expected: data mounts": "no argv"
         },
         {
           "ex": "l",
-          "subcomando": "`test`",
-          "argumentos": "`pkg/a`",
+          "subcommand": "`test`",
+          "arguments": "`pkg/a`",
           "`specRowsPath`": "`x`",
           "`sharedPath`": "`/w/a:b`",
-          "esperado: GOFLAGS": "recusa: `caminho de montagem recusado: specRowsPath`",
-          "esperado: montagens de dados": "nenhum argv"
+          "expected: GOFLAGS": "refusal: `mount path refused: specRowsPath`",
+          "expected: data mounts": "no argv"
         },
         {
           "ex": "m",
-          "subcomando": "`test`",
-          "argumentos": "`pkg/a`",
-          "`specRowsPath`": "`/w/a` + quebra de linha + `b`",
-          "`sharedPath`": "ausente",
-          "esperado: GOFLAGS": "recusa: `caminho de montagem recusado: specRowsPath`",
-          "esperado: montagens de dados": "nenhum argv"
+          "subcommand": "`test`",
+          "arguments": "`pkg/a`",
+          "`specRowsPath`": "`/w/a` + line break + `b`",
+          "`sharedPath`": "absent",
+          "expected: GOFLAGS": "refusal: `mount path refused: specRowsPath`",
+          "expected: data mounts": "no argv"
         },
         {
           "ex": "n",
-          "subcomando": "`test`",
-          "argumentos": "`pkg/a`",
-          "`specRowsPath`": "`/w/ação e espaço/spec-rows`",
-          "`sharedPath`": "ausente",
-          "esperado: GOFLAGS": "`-mod=readonly -tags=specrows`",
-          "esperado: montagens de dados": "`/w/ação e espaço/spec-rows:/gated/spec-rows:ro`"
+          "subcommand": "`test`",
+          "arguments": "`pkg/a`",
+          "`specRowsPath`": "`/w/café and space/spec-rows`",
+          "`sharedPath`": "absent",
+          "expected: GOFLAGS": "`-mod=readonly -tags=specrows`",
+          "expected: data mounts": "`/w/café and space/spec-rows:/gated/spec-rows:ro`"
         }
       ]
     },
     "AC-2": {
       "columns": [
-        "`spec-rows/` na raiz",
-        "`shared/` na raiz",
-        "esperado: specRowsPath",
-        "esperado: sharedPath",
-        "esperado: criado no disco"
+        "`spec-rows/` at the root",
+        "`shared/` at the root",
+        "expected: specRowsPath",
+        "expected: sharedPath",
+        "expected: created on disk"
       ],
       "rows": [
         {
           "ex": "a",
-          "`spec-rows/` na raiz": "diretório",
-          "`shared/` na raiz": "diretório",
-          "esperado: specRowsPath": "`<raiz>/spec-rows`",
-          "esperado: sharedPath": "`<raiz>/shared`",
-          "esperado: criado no disco": "nada"
+          "`spec-rows/` at the root": "directory",
+          "`shared/` at the root": "directory",
+          "expected: specRowsPath": "`<root>/spec-rows`",
+          "expected: sharedPath": "`<root>/shared`",
+          "expected: created on disk": "nothing"
         },
         {
           "ex": "b",
-          "`spec-rows/` na raiz": "diretório",
-          "`shared/` na raiz": "ausente",
-          "esperado: specRowsPath": "`<raiz>/spec-rows`",
-          "esperado: sharedPath": "ausente",
-          "esperado: criado no disco": "nada"
+          "`spec-rows/` at the root": "directory",
+          "`shared/` at the root": "absent",
+          "expected: specRowsPath": "`<root>/spec-rows`",
+          "expected: sharedPath": "absent",
+          "expected: created on disk": "nothing"
         },
         {
           "ex": "c",
-          "`spec-rows/` na raiz": "ausente",
-          "`shared/` na raiz": "ausente",
-          "esperado: specRowsPath": "ausente",
-          "esperado: sharedPath": "ausente",
-          "esperado: criado no disco": "nada"
+          "`spec-rows/` at the root": "absent",
+          "`shared/` at the root": "absent",
+          "expected: specRowsPath": "absent",
+          "expected: sharedPath": "absent",
+          "expected: created on disk": "nothing"
         },
         {
           "ex": "d",
-          "`spec-rows/` na raiz": "link simbólico para diretório",
-          "`shared/` na raiz": "diretório",
-          "esperado: specRowsPath": "ausente",
-          "esperado: sharedPath": "`<raiz>/shared`",
-          "esperado: criado no disco": "nada"
+          "`spec-rows/` at the root": "symbolic link to a directory",
+          "`shared/` at the root": "directory",
+          "expected: specRowsPath": "absent",
+          "expected: sharedPath": "`<root>/shared`",
+          "expected: created on disk": "nothing"
         },
         {
           "ex": "e",
-          "`spec-rows/` na raiz": "arquivo comum",
-          "`shared/` na raiz": "diretório",
-          "esperado: specRowsPath": "ausente",
-          "esperado: sharedPath": "`<raiz>/shared`",
-          "esperado: criado no disco": "nada"
+          "`spec-rows/` at the root": "regular file",
+          "`shared/` at the root": "directory",
+          "expected: specRowsPath": "absent",
+          "expected: sharedPath": "`<root>/shared`",
+          "expected: created on disk": "nothing"
         },
         {
           "ex": "f",
-          "`spec-rows/` na raiz": "diretório",
-          "`shared/` na raiz": "link simbólico para diretório",
-          "esperado: specRowsPath": "`<raiz>/spec-rows`",
-          "esperado: sharedPath": "ausente",
-          "esperado: criado no disco": "nada"
+          "`spec-rows/` at the root": "directory",
+          "`shared/` at the root": "symbolic link to a directory",
+          "expected: specRowsPath": "`<root>/spec-rows`",
+          "expected: sharedPath": "absent",
+          "expected: created on disk": "nothing"
         },
         {
           "ex": "g",
-          "`spec-rows/` na raiz": "ausente",
-          "`shared/` na raiz": "arquivo comum",
-          "esperado: specRowsPath": "ausente",
-          "esperado: sharedPath": "ausente",
-          "esperado: criado no disco": "nada"
+          "`spec-rows/` at the root": "absent",
+          "`shared/` at the root": "regular file",
+          "expected: specRowsPath": "absent",
+          "expected: sharedPath": "absent",
+          "expected: created on disk": "nothing"
         },
         {
           "ex": "h",
-          "`spec-rows/` na raiz": "diretório, raiz passada com barra final `<raiz>/`",
-          "`shared/` na raiz": "diretório",
-          "esperado: specRowsPath": "`<raiz>/spec-rows`",
-          "esperado: sharedPath": "`<raiz>/shared`",
-          "esperado: criado no disco": "nada"
+          "`spec-rows/` at the root": "directory, root passed with a trailing slash `<root>/`",
+          "`shared/` at the root": "directory",
+          "expected: specRowsPath": "`<root>/spec-rows`",
+          "expected: sharedPath": "`<root>/shared`",
+          "expected: created on disk": "nothing"
         },
         {
           "ex": "i",
-          "`spec-rows/` na raiz": "diretório, raiz passada por um link simbólico para `<raiz>`",
-          "`shared/` na raiz": "diretório",
-          "esperado: specRowsPath": "`<raiz>/spec-rows`",
-          "esperado: sharedPath": "`<raiz>/shared`",
-          "esperado: criado no disco": "nada"
+          "`spec-rows/` at the root": "directory, root passed through a symbolic link to `<root>`",
+          "`shared/` at the root": "directory",
+          "expected: specRowsPath": "`<root>/spec-rows`",
+          "expected: sharedPath": "`<root>/shared`",
+          "expected: created on disk": "nothing"
         },
         {
           "ex": "j",
-          "`spec-rows/` na raiz": "diretório sem permissão de leitura",
-          "`shared/` na raiz": "diretório",
-          "esperado: specRowsPath": "`<raiz>/spec-rows`",
-          "esperado: sharedPath": "`<raiz>/shared`",
-          "esperado: criado no disco": "nada"
+          "`spec-rows/` at the root": "directory without read permission",
+          "`shared/` at the root": "directory",
+          "expected: specRowsPath": "`<root>/spec-rows`",
+          "expected: sharedPath": "`<root>/shared`",
+          "expected: created on disk": "nothing"
         },
         {
           "ex": "k",
-          "`spec-rows/` na raiz": "raiz inexistente",
-          "`shared/` na raiz": "raiz inexistente",
-          "esperado: specRowsPath": "ausente",
-          "esperado: sharedPath": "ausente",
-          "esperado: criado no disco": "nada"
+          "`spec-rows/` at the root": "nonexistent root",
+          "`shared/` at the root": "nonexistent root",
+          "expected: specRowsPath": "absent",
+          "expected: sharedPath": "absent",
+          "expected: created on disk": "nothing"
         }
       ]
     },
     "AC-3": {
       "columns": [
-        "função",
-        "conteúdo de `<dir>/<slug>.json`",
+        "function",
+        "content of `<dir>/<slug>.json`",
         "slug",
         "ac",
-        "esperado: linhas",
-        "esperado: erro"
+        "expected: rows",
+        "expected: error"
       ],
       "rows": [
         {
           "ex": "a",
-          "função": "`RowsFrom`",
-          "conteúdo de `<dir>/<slug>.json`": "`{\"acs\":{\"AC-1\":{\"rows\":[{\"ex\":\"a\",\"x\":\"1\"},{\"ex\":\"b\",\"x\":\"2\"}]}}}`",
+          "function": "`RowsFrom`",
+          "content of `<dir>/<slug>.json`": "`{\"acs\":{\"AC-1\":{\"rows\":[{\"ex\":\"a\",\"x\":\"1\"},{\"ex\":\"b\",\"x\":\"2\"}]}}}`",
           "slug": "`s1`",
           "ac": "`AC-1`",
-          "esperado: linhas": "`a`, `b`",
-          "esperado: erro": "nenhum"
+          "expected: rows": "`a`, `b`",
+          "expected: error": "none"
         },
         {
           "ex": "b",
-          "função": "`RowsFrom`",
-          "conteúdo de `<dir>/<slug>.json`": "`{\"acs\":{\"AC-1\":{\"rows\":[{\"ex\":\"a\"},{\"ex\":\"b\",\"contestada\":\"m\"}]}}}`",
+          "function": "`RowsFrom`",
+          "content of `<dir>/<slug>.json`": "`{\"acs\":{\"AC-1\":{\"rows\":[{\"ex\":\"a\"},{\"ex\":\"b\",\"contestada\":\"m\"}]}}}`",
           "slug": "`s1`",
           "ac": "`AC-1`",
-          "esperado: linhas": "`a`",
-          "esperado: erro": "nenhum"
+          "expected: rows": "`a`",
+          "expected: error": "none"
         },
         {
           "ex": "c",
-          "função": "`RowsFrom`",
-          "conteúdo de `<dir>/<slug>.json`": "`{\"acs\":{\"AC-1\":{\"rows\":[{\"ex\":\"a\",\"contestada\":\"m\"}]}}}`",
+          "function": "`RowsFrom`",
+          "content of `<dir>/<slug>.json`": "`{\"acs\":{\"AC-1\":{\"rows\":[{\"ex\":\"a\",\"contestada\":\"m\"}]}}}`",
           "slug": "`s1`",
           "ac": "`AC-1`",
-          "esperado: linhas": "lista vazia",
-          "esperado: erro": "nenhum"
+          "expected: rows": "empty list",
+          "expected: error": "none"
         },
         {
           "ex": "d",
-          "função": "`RowsFrom`",
-          "conteúdo de `<dir>/<slug>.json`": "`{\"acs\":{\"AC-1\":{\"rows\":[]}}}`",
+          "function": "`RowsFrom`",
+          "content of `<dir>/<slug>.json`": "`{\"acs\":{\"AC-1\":{\"rows\":[]}}}`",
           "slug": "`s1`",
           "ac": "`AC-1`",
-          "esperado: linhas": "lista vazia",
-          "esperado: erro": "nenhum"
+          "expected: rows": "empty list",
+          "expected: error": "none"
         },
         {
           "ex": "e",
-          "função": "`RowsFrom`",
-          "conteúdo de `<dir>/<slug>.json`": "o da linha a",
+          "function": "`RowsFrom`",
+          "content of `<dir>/<slug>.json`": "the one from row a",
           "slug": "`s1`",
           "ac": "`AC-2`",
-          "esperado: linhas": "nenhuma",
-          "esperado: erro": "`spec-rows: unknown AC 'AC-2' in spec-rows/s1.json (has: AC-1)`"
+          "expected: rows": "none",
+          "expected: error": "`spec-rows: unknown AC 'AC-2' in spec-rows/s1.json (has: AC-1)`"
         },
         {
           "ex": "f",
-          "função": "`RowsFrom`",
-          "conteúdo de `<dir>/<slug>.json`": "`{\"acs\":{}}`",
+          "function": "`RowsFrom`",
+          "content of `<dir>/<slug>.json`": "`{\"acs\":{}}`",
           "slug": "`s1`",
           "ac": "`AC-1`",
-          "esperado: linhas": "nenhuma",
-          "esperado: erro": "`spec-rows: unknown AC 'AC-1' in spec-rows/s1.json (has: none)`"
+          "expected: rows": "none",
+          "expected: error": "`spec-rows: unknown AC 'AC-1' in spec-rows/s1.json (has: none)`"
         },
         {
           "ex": "g",
-          "função": "`RowsFrom`",
-          "conteúdo de `<dir>/<slug>.json`": "`{}`",
+          "function": "`RowsFrom`",
+          "content of `<dir>/<slug>.json`": "`{}`",
           "slug": "`s1`",
           "ac": "`AC-1`",
-          "esperado: linhas": "nenhuma",
-          "esperado: erro": "`spec-rows: unknown AC 'AC-1' in spec-rows/s1.json (has: none)`"
+          "expected: rows": "none",
+          "expected: error": "`spec-rows: unknown AC 'AC-1' in spec-rows/s1.json (has: none)`"
         },
         {
           "ex": "h",
-          "função": "`RowsFrom`",
-          "conteúdo de `<dir>/<slug>.json`": "arquivo ausente",
+          "function": "`RowsFrom`",
+          "content of `<dir>/<slug>.json`": "missing file",
           "slug": "`s9`",
           "ac": "`AC-1`",
-          "esperado: linhas": "nenhuma",
-          "esperado: erro": "`spec-rows: unknown slug 's9' (no spec-rows/s9.json)`"
+          "expected: rows": "none",
+          "expected: error": "`spec-rows: unknown slug 's9' (no spec-rows/s9.json)`"
         },
         {
           "ex": "i",
-          "função": "`RowsFrom`",
-          "conteúdo de `<dir>/<slug>.json`": "o da linha a em `<dir>/sub/x.json`",
+          "function": "`RowsFrom`",
+          "content of `<dir>/<slug>.json`": "the one from row a in `<dir>/sub/x.json`",
           "slug": "`sub/x`",
           "ac": "`AC-1`",
-          "esperado: linhas": "nenhuma",
-          "esperado: erro": "`spec-rows: unknown slug 'sub/x' (no spec-rows/sub/x.json)`"
+          "expected: rows": "none",
+          "expected: error": "`spec-rows: unknown slug 'sub/x' (no spec-rows/sub/x.json)`"
         },
         {
           "ex": "j",
-          "função": "`RowsFrom`",
-          "conteúdo de `<dir>/<slug>.json`": "`{\"acs\":`",
+          "function": "`RowsFrom`",
+          "content of `<dir>/<slug>.json`": "`{\"acs\":`",
           "slug": "`s1`",
           "ac": "`AC-1`",
-          "esperado: linhas": "nenhuma",
-          "esperado: erro": "`spec-rows: invalid JSON in spec-rows/s1.json`"
+          "expected: rows": "none",
+          "expected: error": "`spec-rows: invalid JSON in spec-rows/s1.json`"
         },
         {
           "ex": "k",
-          "função": "`RowsFrom`",
-          "conteúdo de `<dir>/<slug>.json`": "`{\"acs\":{\"AC-1\":{\"rows\":[{\"ex\":\"a\",\"x\":1}]}}}`",
+          "function": "`RowsFrom`",
+          "content of `<dir>/<slug>.json`": "`{\"acs\":{\"AC-1\":{\"rows\":[{\"ex\":\"a\",\"x\":1}]}}}`",
           "slug": "`s1`",
           "ac": "`AC-1`",
-          "esperado: linhas": "nenhuma",
-          "esperado: erro": "`spec-rows: invalid JSON in spec-rows/s1.json`"
+          "expected: rows": "none",
+          "expected: error": "`spec-rows: invalid JSON in spec-rows/s1.json`"
         },
         {
           "ex": "l",
-          "função": "`RowsFrom`",
-          "conteúdo de `<dir>/<slug>.json`": "o da linha a",
-          "slug": "texto vazio",
+          "function": "`RowsFrom`",
+          "content of `<dir>/<slug>.json`": "the one from row a",
+          "slug": "empty text",
           "ac": "`AC-1`",
-          "esperado: linhas": "nenhuma",
-          "esperado: erro": "`spec-rows: unknown slug '' (no spec-rows/.json)`"
+          "expected: rows": "none",
+          "expected: error": "`spec-rows: unknown slug '' (no spec-rows/.json)`"
         },
         {
           "ex": "m",
-          "função": "`Rows`",
-          "conteúdo de `<dir>/<slug>.json`": "arquivo ausente em `RowsDir` (temporário)",
+          "function": "`Rows`",
+          "content of `<dir>/<slug>.json`": "missing file in `RowsDir` (temporary)",
           "slug": "`s9`",
           "ac": "`AC-1`",
-          "esperado: linhas": "nenhuma",
-          "esperado: erro": "`Fatal` do `testing.TB` falso com `spec-rows: unknown slug 's9' (no spec-rows/s9.json)`"
+          "expected: rows": "none",
+          "expected: error": "`Fatal` of the fake `testing.TB` with `spec-rows: unknown slug 's9' (no spec-rows/s9.json)`"
         },
         {
           "ex": "n",
-          "função": "`Rows`",
-          "conteúdo de `<dir>/<slug>.json`": "o da linha a em `RowsDir` (temporário)",
+          "function": "`Rows`",
+          "content of `<dir>/<slug>.json`": "the one from row a in `RowsDir` (temporary)",
           "slug": "`s1`",
           "ac": "`AC-1`",
-          "esperado: linhas": "`a`, `b`",
-          "esperado: erro": "nenhum"
+          "expected: rows": "`a`, `b`",
+          "expected: error": "none"
         },
         {
           "ex": "o",
-          "função": "`RowsFrom`",
-          "conteúdo de `<dir>/<slug>.json`": "o da linha a em `<dir>/../x.json`",
+          "function": "`RowsFrom`",
+          "content of `<dir>/<slug>.json`": "the one from row a in `<dir>/../x.json`",
           "slug": "`../x`",
           "ac": "`AC-1`",
-          "esperado: linhas": "nenhuma",
-          "esperado: erro": "`spec-rows: unknown slug '../x' (no spec-rows/../x.json)`"
+          "expected: rows": "none",
+          "expected: error": "`spec-rows: unknown slug '../x' (no spec-rows/../x.json)`"
         },
         {
           "ex": "p",
-          "função": "`RowsFrom`",
-          "conteúdo de `<dir>/<slug>.json`": "nenhum `<dir>/...json`",
+          "function": "`RowsFrom`",
+          "content of `<dir>/<slug>.json`": "no `<dir>/...json`",
           "slug": "`..`",
           "ac": "`AC-1`",
-          "esperado: linhas": "nenhuma",
-          "esperado: erro": "`spec-rows: unknown slug '..' (no spec-rows/...json)`"
+          "expected: rows": "none",
+          "expected: error": "`spec-rows: unknown slug '..' (no spec-rows/...json)`"
         },
         {
           "ex": "q",
-          "função": "`RowsFrom`",
-          "conteúdo de `<dir>/<slug>.json`": "`{\"acs\":{\"AC-1\":{\"rows\":[{\"ex\":\"a\",\"x\":\"valor-sintetico-9\"`",
+          "function": "`RowsFrom`",
+          "content of `<dir>/<slug>.json`": "`{\"acs\":{\"AC-1\":{\"rows\":[{\"ex\":\"a\",\"x\":\"synthetic-value-9\"`",
           "slug": "`s1`",
           "ac": "`AC-1`",
-          "esperado: linhas": "nenhuma",
-          "esperado: erro": "exatamente `spec-rows: invalid JSON in spec-rows/s1.json`"
+          "expected: rows": "none",
+          "expected: error": "exactly `spec-rows: invalid JSON in spec-rows/s1.json`"
         },
         {
           "ex": "r",
-          "função": "`RowsFrom`",
-          "conteúdo de `<dir>/<slug>.json`": "o da linha a com BOM UTF-8 no início",
+          "function": "`RowsFrom`",
+          "content of `<dir>/<slug>.json`": "the one from row a with a UTF-8 BOM at the start",
           "slug": "`s1`",
           "ac": "`AC-1`",
-          "esperado: linhas": "nenhuma",
-          "esperado: erro": "`spec-rows: invalid JSON in spec-rows/s1.json`"
+          "expected: rows": "none",
+          "expected: error": "`spec-rows: invalid JSON in spec-rows/s1.json`"
         },
         {
           "ex": "s",
-          "função": "`RowsFrom`",
-          "conteúdo de `<dir>/<slug>.json`": "o da linha a seguido de `xyz`",
+          "function": "`RowsFrom`",
+          "content of `<dir>/<slug>.json`": "the one from row a followed by `xyz`",
           "slug": "`s1`",
           "ac": "`AC-1`",
-          "esperado: linhas": "nenhuma",
-          "esperado: erro": "`spec-rows: invalid JSON in spec-rows/s1.json`"
+          "expected: rows": "none",
+          "expected: error": "`spec-rows: invalid JSON in spec-rows/s1.json`"
         },
         {
           "ex": "t",
-          "função": "`RowsFrom`",
-          "conteúdo de `<dir>/<slug>.json`": "`{\"acs\":{\"AC-1\":{\"rows\":{}}}}`",
+          "function": "`RowsFrom`",
+          "content of `<dir>/<slug>.json`": "`{\"acs\":{\"AC-1\":{\"rows\":{}}}}`",
           "slug": "`s1`",
           "ac": "`AC-1`",
-          "esperado: linhas": "nenhuma",
-          "esperado: erro": "`spec-rows: invalid JSON in spec-rows/s1.json`"
+          "expected: rows": "none",
+          "expected: error": "`spec-rows: invalid JSON in spec-rows/s1.json`"
         },
         {
           "ex": "u",
-          "função": "`RowsFrom`",
-          "conteúdo de `<dir>/<slug>.json`": "`{\"acs\":{\"AC-1\":{\"rows\":[{\"ex\":\"a\",\"contestada\":\"\"},{\"x\":\"2\"}]}}}`",
+          "function": "`RowsFrom`",
+          "content of `<dir>/<slug>.json`": "`{\"acs\":{\"AC-1\":{\"rows\":[{\"ex\":\"a\",\"contestada\":\"\"},{\"x\":\"2\"}]}}}`",
           "slug": "`s1`",
           "ac": "`AC-1`",
-          "esperado: linhas": "a linha sem `ex`",
-          "esperado: erro": "nenhum"
+          "expected: rows": "the row without `ex`",
+          "expected: error": "none"
         },
         {
           "ex": "v",
-          "função": "`RowsDir`",
-          "conteúdo de `<dir>/<slug>.json`": "valor padrão",
-          "slug": "nenhum",
-          "ac": "nenhum",
-          "esperado: linhas": "`/gated/spec-rows`",
-          "esperado: erro": "nenhum"
+          "function": "`RowsDir`",
+          "content of `<dir>/<slug>.json`": "default value",
+          "slug": "none",
+          "ac": "none",
+          "expected: rows": "`/gated/spec-rows`",
+          "expected: error": "none"
         }
       ]
     },
     "AC-4": {
       "columns": [
-        "AC da tabela",
-        "arquivo",
-        "conteúdo",
-        "esperado"
+        "table AC",
+        "file",
+        "content",
+        "expected"
       ],
       "rows": [
         {
           "ex": "a",
-          "AC da tabela": "`AC-2`",
-          "arquivo": "`gateway-go/pkg/a/a_test.go`",
-          "conteúdo": "`//go:build specrows` antes de `package a`, `specrows.Rows(t, \"s1\", \"AC-2\")` e `\"esperado\"`",
-          "esperado": "nenhum problema"
+          "table AC": "`AC-2`",
+          "file": "`gateway-go/pkg/a/a_test.go`",
+          "content": "`//go:build specrows` before `package a`, `specrows.Rows(t, \"s1\", \"AC-2\")` and `\"expected\"`",
+          "expected": "no problem"
         },
         {
           "ex": "b",
-          "AC da tabela": "`AC-2`",
-          "arquivo": "`gateway-go/pkg/a/a_test.go`",
-          "conteúdo": "o da linha a com slug e AC entre crases",
-          "esperado": "nenhum problema"
+          "table AC": "`AC-2`",
+          "file": "`gateway-go/pkg/a/a_test.go`",
+          "content": "the one from row a with slug and AC in backticks",
+          "expected": "no problem"
         },
         {
           "ex": "c",
-          "AC da tabela": "`AC-2`",
-          "arquivo": "`gateway-go/pkg/a/a_test.go`",
-          "conteúdo": "o da linha a sem a linha `//go:build`",
-          "esperado": "`AC-2: gateway-go/pkg/a/a_test.go calls specrows.Rows without //go:build specrows`"
+          "table AC": "`AC-2`",
+          "file": "`gateway-go/pkg/a/a_test.go`",
+          "content": "the one from row a without the `//go:build` line",
+          "expected": "`AC-2: gateway-go/pkg/a/a_test.go calls specrows.Rows without //go:build specrows`"
         },
         {
           "ex": "d",
-          "AC da tabela": "`AC-2`",
-          "arquivo": "`gateway-go/pkg/a/a_test.go`",
-          "conteúdo": "o da linha a com `//go:build !specrows`",
-          "esperado": "`AC-2: gateway-go/pkg/a/a_test.go calls specrows.Rows without //go:build specrows`"
+          "table AC": "`AC-2`",
+          "file": "`gateway-go/pkg/a/a_test.go`",
+          "content": "the one from row a with `//go:build !specrows`",
+          "expected": "`AC-2: gateway-go/pkg/a/a_test.go calls specrows.Rows without //go:build specrows`"
         },
         {
           "ex": "e",
-          "AC da tabela": "`AC-2`",
-          "arquivo": "`gateway-go/pkg/a/a_test.go`",
-          "conteúdo": "o da linha a com `//go:build specrows && linux`",
-          "esperado": "nenhum problema"
+          "table AC": "`AC-2`",
+          "file": "`gateway-go/pkg/a/a_test.go`",
+          "content": "the one from row a with `//go:build specrows && linux`",
+          "expected": "no problem"
         },
         {
           "ex": "f",
-          "AC da tabela": "`AC-2`",
-          "arquivo": "`gateway-go/pkg/a/a_test.go`",
-          "conteúdo": "o da linha a com `//go:build specrows || linux`",
-          "esperado": "`AC-2: gateway-go/pkg/a/a_test.go calls specrows.Rows without //go:build specrows`"
+          "table AC": "`AC-2`",
+          "file": "`gateway-go/pkg/a/a_test.go`",
+          "content": "the one from row a with `//go:build specrows || linux`",
+          "expected": "`AC-2: gateway-go/pkg/a/a_test.go calls specrows.Rows without //go:build specrows`"
         },
         {
           "ex": "g",
-          "AC da tabela": "`AC-2`",
-          "arquivo": "`gateway-go/pkg/a/a_test.go`",
-          "conteúdo": "o da linha a com `//go:build specrows` depois de `package a`",
-          "esperado": "`AC-2: gateway-go/pkg/a/a_test.go calls specrows.Rows without //go:build specrows`"
+          "table AC": "`AC-2`",
+          "file": "`gateway-go/pkg/a/a_test.go`",
+          "content": "the one from row a with `//go:build specrows` after `package a`",
+          "expected": "`AC-2: gateway-go/pkg/a/a_test.go calls specrows.Rows without //go:build specrows`"
         },
         {
           "ex": "h",
-          "AC da tabela": "`AC-2`",
-          "arquivo": "`gateway-go/pkg/a/a_test.go`",
-          "conteúdo": "o da linha a sem `\"esperado\"`",
-          "esperado": "`AC-2: gateway-go/pkg/a/a_test.go calls specrows.Rows but never cites 'esperado'`"
+          "table AC": "`AC-2`",
+          "file": "`gateway-go/pkg/a/a_test.go`",
+          "content": "the one from row a without `\"expected\"`",
+          "expected": "`AC-2: gateway-go/pkg/a/a_test.go calls specrows.Rows but never cites 'expected'`"
         },
         {
           "ex": "i",
-          "AC da tabela": "`AC-2`",
-          "arquivo": "`gateway-go/pkg/a/a_test.go`",
-          "conteúdo": "o da linha a com `specrows.Rows(t, \"s2\", \"AC-2\")`",
-          "esperado": "`AC-2: no test file of the item calls specRows('s1', 'AC-2')`"
+          "table AC": "`AC-2`",
+          "file": "`gateway-go/pkg/a/a_test.go`",
+          "content": "the one from row a with `specrows.Rows(t, \"s2\", \"AC-2\")`",
+          "expected": "`AC-2: no test file of the item calls specRows('s1', 'AC-2')`"
         },
         {
           "ex": "j",
-          "AC da tabela": "`AC-1`",
-          "arquivo": "`gateway-go/pkg/a/a_test.go`",
-          "conteúdo": "`//go:build specrows`, `specrows.Rows(t, \"s1\", \"AC-10\")` e `\"esperado\"`",
-          "esperado": "`AC-1: no test file of the item calls specRows('s1', 'AC-1')`"
+          "table AC": "`AC-1`",
+          "file": "`gateway-go/pkg/a/a_test.go`",
+          "content": "`//go:build specrows`, `specrows.Rows(t, \"s1\", \"AC-10\")` and `\"expected\"`",
+          "expected": "`AC-1: no test file of the item calls specRows('s1', 'AC-1')`"
         },
         {
           "ex": "k",
-          "AC da tabela": "`AC-2`",
-          "arquivo": "`gateway-go/pkg/a/a_test.go`",
-          "conteúdo": "o da linha a com o pacote importado como `sr` e `sr.Rows(t, \"s1\", \"AC-2\")`",
-          "esperado": "`AC-2: no test file of the item calls specRows('s1', 'AC-2')`"
+          "table AC": "`AC-2`",
+          "file": "`gateway-go/pkg/a/a_test.go`",
+          "content": "the one from row a with the package imported as `sr` and `sr.Rows(t, \"s1\", \"AC-2\")`",
+          "expected": "`AC-2: no test file of the item calls specRows('s1', 'AC-2')`"
         },
         {
           "ex": "l",
-          "AC da tabela": "`AC-2`",
-          "arquivo": "`gateway-go/pkg/a/a_test.go`",
-          "conteúdo": "`//go:build specrows`, `specRows('s1', 'AC-2')` e `'esperado'`",
-          "esperado": "`AC-2: no test file of the item calls specRows('s1', 'AC-2')`"
+          "table AC": "`AC-2`",
+          "file": "`gateway-go/pkg/a/a_test.go`",
+          "content": "`//go:build specrows`, `specRows('s1', 'AC-2')` and `'expected'`",
+          "expected": "`AC-2: no test file of the item calls specRows('s1', 'AC-2')`"
         },
         {
           "ex": "m",
-          "AC da tabela": "`AC-2`",
-          "arquivo": "`.claude/hooks/a.test.mjs`",
-          "conteúdo": "`specrows.Rows(t, \"s1\", \"AC-2\")` e `\"esperado\"`",
-          "esperado": "`AC-2: no test file of the item calls specRows('s1', 'AC-2')`"
+          "table AC": "`AC-2`",
+          "file": "`.claude/hooks/a.test.mjs`",
+          "content": "`specrows.Rows(t, \"s1\", \"AC-2\")` and `\"expected\"`",
+          "expected": "`AC-2: no test file of the item calls specRows('s1', 'AC-2')`"
         },
         {
           "ex": "n",
-          "AC da tabela": "`AC-2`",
-          "arquivo": "`.claude/hooks/a.test.mjs`",
-          "conteúdo": "`specRows('s1', 'AC-2')` e `'esperado'`",
-          "esperado": "nenhum problema"
+          "table AC": "`AC-2`",
+          "file": "`.claude/hooks/a.test.mjs`",
+          "content": "`specRows('s1', 'AC-2')` and `'expected'`",
+          "expected": "no problem"
         },
         {
           "ex": "o",
-          "AC da tabela": "`AC-2`",
-          "arquivo": "nenhum arquivo",
-          "conteúdo": "nenhum",
-          "esperado": "`AC-2: no test file of the item calls specRows('s1', 'AC-2')`"
+          "table AC": "`AC-2`",
+          "file": "no file",
+          "content": "none",
+          "expected": "`AC-2: no test file of the item calls specRows('s1', 'AC-2')`"
         },
         {
           "ex": "p",
-          "AC da tabela": "`AC-2`",
-          "arquivo": "`gateway-go/pkg/a/a_test.go`",
-          "conteúdo": "o da linha a com `specrows.Rows(tb, \"s1\", \"AC-2\")`",
-          "esperado": "nenhum problema"
+          "table AC": "`AC-2`",
+          "file": "`gateway-go/pkg/a/a_test.go`",
+          "content": "the one from row a with `specrows.Rows(tb, \"s1\", \"AC-2\")`",
+          "expected": "no problem"
         },
         {
           "ex": "q",
-          "AC da tabela": "`AC-2`",
-          "arquivo": "`gateway-go/pkg/a/a_test.go`",
-          "conteúdo": "o da linha a com só `// +build specrows` no lugar do `//go:build`",
-          "esperado": "`AC-2: gateway-go/pkg/a/a_test.go calls specrows.Rows without //go:build specrows`"
+          "table AC": "`AC-2`",
+          "file": "`gateway-go/pkg/a/a_test.go`",
+          "content": "the one from row a with only `// +build specrows` in place of `//go:build`",
+          "expected": "`AC-2: gateway-go/pkg/a/a_test.go calls specrows.Rows without //go:build specrows`"
         },
         {
           "ex": "r",
-          "AC da tabela": "`AC-2`",
-          "arquivo": "`gateway-go/pkg/a/a_test.go`",
-          "conteúdo": "o da linha a com comentário de licença e linha em branco antes do `//go:build specrows`",
-          "esperado": "nenhum problema"
+          "table AC": "`AC-2`",
+          "file": "`gateway-go/pkg/a/a_test.go`",
+          "content": "the one from row a with a license comment and a blank line before `//go:build specrows`",
+          "expected": "no problem"
         },
         {
           "ex": "s",
-          "AC da tabela": "`AC-2`",
-          "arquivo": "`gateway-go/pkg/a/a_test.go`",
-          "conteúdo": "o da linha a com `//go:build specrows && !linux`",
-          "esperado": "nenhum problema"
+          "table AC": "`AC-2`",
+          "file": "`gateway-go/pkg/a/a_test.go`",
+          "content": "the one from row a with `//go:build specrows && !linux`",
+          "expected": "no problem"
         },
         {
           "ex": "t",
-          "AC da tabela": "`AC-2`",
-          "arquivo": "`gateway-go/pkg/a/a_test.go`",
-          "conteúdo": "o da linha a com `//go:build !specrows && linux`",
-          "esperado": "`AC-2: gateway-go/pkg/a/a_test.go calls specrows.Rows without //go:build specrows`"
+          "table AC": "`AC-2`",
+          "file": "`gateway-go/pkg/a/a_test.go`",
+          "content": "the one from row a with `//go:build !specrows && linux`",
+          "expected": "`AC-2: gateway-go/pkg/a/a_test.go calls specrows.Rows without //go:build specrows`"
         },
         {
           "ex": "u",
-          "AC da tabela": "`AC-2`",
-          "arquivo": "`gateway-go/pkg/a/a_test.go`",
-          "conteúdo": "o da linha a com `//go:build linux && (specrows || darwin)`",
-          "esperado": "`AC-2: gateway-go/pkg/a/a_test.go calls specrows.Rows without //go:build specrows`"
+          "table AC": "`AC-2`",
+          "file": "`gateway-go/pkg/a/a_test.go`",
+          "content": "the one from row a with `//go:build linux && (specrows || darwin)`",
+          "expected": "`AC-2: gateway-go/pkg/a/a_test.go calls specrows.Rows without //go:build specrows`"
         },
         {
           "ex": "v",
-          "AC da tabela": "`AC-2`",
-          "arquivo": "`gateway-go/pkg/a/a_test.go`",
-          "conteúdo": "o da linha a com um argumento por linha dentro de `specrows.Rows(`",
-          "esperado": "nenhum problema"
+          "table AC": "`AC-2`",
+          "file": "`gateway-go/pkg/a/a_test.go`",
+          "content": "the one from row a with one argument per line inside `specrows.Rows(`",
+          "expected": "no problem"
         },
         {
           "ex": "w",
-          "AC da tabela": "`AC-2`",
-          "arquivo": "`gateway-go/pkg/a/a_test.go`",
-          "conteúdo": "o da linha a com `specrows.Rows(t, \"s1\", ac)` e `ac` variável",
-          "esperado": "`AC-2: no test file of the item calls specRows('s1', 'AC-2')`"
+          "table AC": "`AC-2`",
+          "file": "`gateway-go/pkg/a/a_test.go`",
+          "content": "the one from row a with `specrows.Rows(t, \"s1\", ac)` and `ac` a variable",
+          "expected": "`AC-2: no test file of the item calls specRows('s1', 'AC-2')`"
         },
         {
           "ex": "x",
-          "AC da tabela": "`AC-2`",
-          "arquivo": "`gateway-go/pkg/a/a_test.go`",
-          "conteúdo": "o da linha a precedido de `specrows.Rows(t, \"s1\", \"AC-1\")`",
-          "esperado": "nenhum problema"
+          "table AC": "`AC-2`",
+          "file": "`gateway-go/pkg/a/a_test.go`",
+          "content": "the one from row a preceded by `specrows.Rows(t, \"s1\", \"AC-1\")`",
+          "expected": "no problem"
         },
         {
           "ex": "y",
-          "AC da tabela": "`AC-2` com colunas `esperado` e `esperado: erro`",
-          "arquivo": "`gateway-go/pkg/a/a_test.go`",
-          "conteúdo": "o da linha a, sem `\"esperado: erro\"`",
-          "esperado": "`AC-2: gateway-go/pkg/a/a_test.go calls specrows.Rows but never cites 'esperado: erro'`"
+          "table AC": "`AC-2` with columns `expected` and `expected: error`",
+          "file": "`gateway-go/pkg/a/a_test.go`",
+          "content": "the one from row a, without `\"expected: error\"`",
+          "expected": "`AC-2: gateway-go/pkg/a/a_test.go calls specrows.Rows but never cites 'expected: error'`"
         },
         {
           "ex": "z",
-          "AC da tabela": "`AC-2`",
-          "arquivo": "`gateway-go/pkg/a/a_test.go`",
-          "conteúdo": "o da linha a com a chamada comentada (`// specrows.Rows(…)`)",
-          "esperado": "nenhum problema"
+          "table AC": "`AC-2`",
+          "file": "`gateway-go/pkg/a/a_test.go`",
+          "content": "the one from row a with the call commented out (`// specrows.Rows(…)`)",
+          "expected": "no problem"
         }
       ]
     },
     "AC-5": {
       "columns": [
-        "resultado no `go test -json`",
-        "arquivos de teste do item no pacote",
-        "esperado: ids"
+        "result in `go test -json`",
+        "item test files in the package",
+        "expected: ids"
       ],
       "rows": [
         {
           "ex": "a",
-          "resultado no `go test -json`": "`TestX` falha; subteste `t.Run(\"AC-2 a\")`",
-          "arquivos de teste do item no pacote": "`x_test.go` novo declara `func TestX(`",
-          "esperado: ids": "`AC-2`"
+          "result in `go test -json`": "`TestX` fails; subtest `t.Run(\"AC-2 a\")`",
+          "item test files in the package": "new `x_test.go` declares `func TestX(`",
+          "expected: ids": "`AC-2`"
         },
         {
           "ex": "b",
-          "resultado no `go test -json`": "`TestOld` falha; subteste `t.Run(\"AC-2 a\")`",
-          "arquivos de teste do item no pacote": "`x_test.go` novo declara só `func TestX(`; `TestOld` está noutro arquivo do pacote",
-          "esperado: ids": "nenhum"
+          "result in `go test -json`": "`TestOld` fails; subtest `t.Run(\"AC-2 a\")`",
+          "item test files in the package": "new `x_test.go` declares only `func TestX(`; `TestOld` is in another file of the package",
+          "expected: ids": "none"
         },
         {
           "ex": "c",
-          "resultado no `go test -json`": "`TestX` falha; subteste `t.Run(\"AC-2 a\")`",
-          "arquivos de teste do item no pacote": "`x_test.go` existente declara `func TestX(`",
-          "esperado: ids": "nenhum"
+          "result in `go test -json`": "`TestX` fails; subtest `t.Run(\"AC-2 a\")`",
+          "item test files in the package": "existing `x_test.go` declares `func TestX(`",
+          "expected: ids": "none"
         },
         {
           "ex": "d",
-          "resultado no `go test -json`": "`TestX` falha; subteste `t.Run(\"s1 AC-2 a\")`",
-          "arquivos de teste do item no pacote": "`x_test.go` existente declara `func TestX(`",
-          "esperado: ids": "`AC-2`"
+          "result in `go test -json`": "`TestX` fails; subtest `t.Run(\"s1 AC-2 a\")`",
+          "item test files in the package": "existing `x_test.go` declares `func TestX(`",
+          "expected: ids": "`AC-2`"
         },
         {
           "ex": "e",
-          "resultado no `go test -json`": "`TestX` falha; `// AC-3` 2 linhas acima de `func TestX(`",
-          "arquivos de teste do item no pacote": "`x_test.go` existente",
-          "esperado: ids": "nenhum"
+          "result in `go test -json`": "`TestX` fails; `// AC-3` 2 lines above `func TestX(`",
+          "item test files in the package": "existing `x_test.go`",
+          "expected: ids": "none"
         },
         {
           "ex": "f",
-          "resultado no `go test -json`": "`TestX` falha; `// s1 AC-3` 2 linhas acima de `func TestX(`",
-          "arquivos de teste do item no pacote": "`x_test.go` existente",
-          "esperado: ids": "`AC-3`"
+          "result in `go test -json`": "`TestX` fails; `// s1 AC-3` 2 lines above `func TestX(`",
+          "item test files in the package": "existing `x_test.go`",
+          "expected: ids": "`AC-3`"
         },
         {
           "ex": "g",
-          "resultado no `go test -json`": "`TestX` falha; subteste `t.Run(\"s2 AC-2 a\")`",
-          "arquivos de teste do item no pacote": "`x_test.go` existente declara `func TestX(`",
-          "esperado: ids": "nenhum"
+          "result in `go test -json`": "`TestX` fails; subtest `t.Run(\"s2 AC-2 a\")`",
+          "item test files in the package": "existing `x_test.go` declares `func TestX(`",
+          "expected: ids": "none"
         },
         {
           "ex": "h",
-          "resultado no `go test -json`": "pacote não compila",
-          "arquivos de teste do item no pacote": "`x_test.go` novo com `AC-2`; `y_test.go` existente com `AC-3` e `s1 AC-4`",
-          "esperado: ids": "`AC-2`, `AC-4`"
+          "result in `go test -json`": "package does not compile",
+          "item test files in the package": "new `x_test.go` with `AC-2`; existing `y_test.go` with `AC-3` and `s1 AC-4`",
+          "expected: ids": "`AC-2`, `AC-4`"
         },
         {
           "ex": "i",
-          "resultado no `go test -json`": "`TestX` passa; `// AC-3` 2 linhas acima de `func TestX(`",
-          "arquivos de teste do item no pacote": "`x_test.go` novo",
-          "esperado: ids": "`AC-3`"
+          "result in `go test -json`": "`TestX` passes; `// AC-3` 2 lines above `func TestX(`",
+          "item test files in the package": "new `x_test.go`",
+          "expected: ids": "`AC-3`"
         },
         {
           "ex": "j",
-          "resultado no `go test -json`": "`TestX` falha; subteste `t.Run(\"AC-2 a\")`",
-          "arquivos de teste do item no pacote": "`x_test.go` declara `func TestX(`, sem `existing`",
-          "esperado: ids": "`AC-2`"
+          "result in `go test -json`": "`TestX` fails; subtest `t.Run(\"AC-2 a\")`",
+          "item test files in the package": "`x_test.go` declares `func TestX(`, without `existing`",
+          "expected: ids": "`AC-2`"
         },
         {
           "ex": "k",
-          "resultado no `go test -json`": "saída vazia",
-          "arquivos de teste do item no pacote": "nenhum arquivo do item no pacote",
-          "esperado: ids": "nenhum"
+          "result in `go test -json`": "empty output",
+          "item test files in the package": "no item file in the package",
+          "expected: ids": "none"
         },
         {
           "ex": "l",
-          "resultado no `go test -json`": "nome `TestX/s1_AC-2_a` no ndjson falha",
-          "arquivos de teste do item no pacote": "`x_test.go` existente declara `func TestX(`",
-          "esperado: ids": "`AC-2`"
+          "result in `go test -json`": "name `TestX/s1_AC-2_a` in the ndjson fails",
+          "item test files in the package": "existing `x_test.go` declares `func TestX(`",
+          "expected: ids": "`AC-2`"
         },
         {
           "ex": "m",
-          "resultado no `go test -json`": "`TestX` falha; subteste `t.Run(\"xs1 AC-2 a\")`",
-          "arquivos de teste do item no pacote": "`x_test.go` existente declara `func TestX(`",
-          "esperado: ids": "nenhum"
+          "result in `go test -json`": "`TestX` fails; subtest `t.Run(\"xs1 AC-2 a\")`",
+          "item test files in the package": "existing `x_test.go` declares `func TestX(`",
+          "expected: ids": "none"
         },
         {
           "ex": "n",
-          "resultado no `go test -json`": "nome `TestX/grupo/s1_AC-2_a` no ndjson falha",
-          "arquivos de teste do item no pacote": "`x_test.go` existente declara `func TestX(`",
-          "esperado: ids": "`AC-2`"
+          "result in `go test -json`": "name `TestX/group/s1_AC-2_a` in the ndjson fails",
+          "item test files in the package": "existing `x_test.go` declares `func TestX(`",
+          "expected: ids": "`AC-2`"
         },
         {
           "ex": "o",
-          "resultado no `go test -json`": "`TestX` de `pkg/b` falha; subteste `t.Run(\"AC-2 a\")`",
-          "arquivos de teste do item no pacote": "`x_test.go` novo de `pkg/a` declara `func TestX(`; nenhum arquivo do item em `pkg/b`",
-          "esperado: ids": "nenhum"
+          "result in `go test -json`": "`TestX` of `pkg/b` fails; subtest `t.Run(\"AC-2 a\")`",
+          "item test files in the package": "new `x_test.go` of `pkg/a` declares `func TestX(`; no item file in `pkg/b`",
+          "expected: ids": "none"
         },
         {
           "ex": "p",
-          "resultado no `go test -json`": "`TestY` falha; subteste `t.Run(\"AC-2 a\")`",
-          "arquivos de teste do item no pacote": "`x_test.go` existente ganhou `func TestY(` neste item",
-          "esperado: ids": "nenhum"
+          "result in `go test -json`": "`TestY` fails; subtest `t.Run(\"AC-2 a\")`",
+          "item test files in the package": "existing `x_test.go` gained `func TestY(` in this item",
+          "expected: ids": "none"
         }
       ]
     },
     "AC-6": {
       "columns": [
-        "situação",
-        "esperado"
+        "situation",
+        "expected"
       ],
       "rows": [
         {
           "ex": "a",
-          "situação": "gitlink da base `c1`; árvore de `c1` com `pkg/a/a_test.go`, `pkg/a/a.go` e `cmd/x/x_test.go`",
-          "esperado": "`gateway-go/pkg/a/a_test.go`, `gateway-go/cmd/x/x_test.go`"
+          "situation": "base gitlink `c1`; tree of `c1` with `pkg/a/a_test.go`, `pkg/a/a.go` and `cmd/x/x_test.go`",
+          "expected": "`gateway-go/pkg/a/a_test.go`, `gateway-go/cmd/x/x_test.go`"
         },
         {
           "ex": "b",
-          "situação": "árvore de `c1` com `gateway-lib/w_test.go` e `pkg/a/testdata/t_test.go`",
-          "esperado": "conjunto vazio"
+          "situation": "tree of `c1` with `gateway-lib/w_test.go` and `pkg/a/testdata/t_test.go`",
+          "expected": "empty set"
         },
         {
           "ex": "c",
-          "situação": "árvore de `c1` com `pkg/a/b c_test.go`",
-          "esperado": "`gateway-go/pkg/a/b c_test.go`"
+          "situation": "tree of `c1` with `pkg/a/b c_test.go`",
+          "expected": "`gateway-go/pkg/a/b c_test.go`"
         },
         {
           "ex": "d",
-          "situação": "árvore de `c1` com `pkg/a/ação_test.go`",
-          "esperado": "`gateway-go/pkg/a/ação_test.go`"
+          "situation": "tree of `c1` with `pkg/a/café_test.go`",
+          "expected": "`gateway-go/pkg/a/café_test.go`"
         },
         {
           "ex": "e",
-          "situação": "`pkg/a/a_test.go` só no HEAD do submódulo, ausente em `c1`",
-          "esperado": "conjunto vazio"
+          "situation": "`pkg/a/a_test.go` only at the submodule HEAD, absent in `c1`",
+          "expected": "empty set"
         },
         {
           "ex": "f",
-          "situação": "`gateway-go/` é cópia sem git",
-          "esperado": "conjunto vazio"
+          "situation": "`gateway-go/` is a copy without git",
+          "expected": "empty set"
         },
         {
           "ex": "g",
-          "situação": "commit `c1` ausente no submódulo",
-          "esperado": "conjunto vazio"
+          "situation": "commit `c1` missing in the submodule",
+          "expected": "empty set"
         },
         {
           "ex": "h",
-          "situação": "base sem gitlink de `gateway-go`",
-          "esperado": "conjunto vazio"
+          "situation": "base without a `gateway-go` gitlink",
+          "expected": "empty set"
         },
         {
           "ex": "i",
-          "situação": "base vazia (sem merge-base)",
-          "esperado": "conjunto vazio"
+          "situation": "empty base (no merge-base)",
+          "expected": "empty set"
         },
         {
           "ex": "j",
-          "situação": "árvore de `c1` com `cmd/testdata/y_test.go`",
-          "esperado": "conjunto vazio"
+          "situation": "tree of `c1` with `cmd/testdata/y_test.go`",
+          "expected": "empty set"
         },
         {
           "ex": "k",
-          "situação": "árvore de `c1` com `pkg/gateway-lib/z_test.go`",
-          "esperado": "`gateway-go/pkg/gateway-lib/z_test.go`"
+          "situation": "tree of `c1` with `pkg/gateway-lib/z_test.go`",
+          "expected": "`gateway-go/pkg/gateway-lib/z_test.go`"
         },
         {
           "ex": "l",
-          "situação": "árvore de `c1` com `pkg/a/l_test.go` como link simbólico (modo `120000`)",
-          "esperado": "conjunto vazio"
+          "situation": "tree of `c1` with `pkg/a/l_test.go` as a symbolic link (mode `120000`)",
+          "expected": "empty set"
         },
         {
           "ex": "m",
-          "situação": "árvore de `c1` com um `*_test.go` cujo nome tem quebra de linha",
-          "esperado": "o caminho com a quebra de linha, inteiro"
+          "situation": "tree of `c1` with a `*_test.go` whose name has a line break",
+          "expected": "the path with the line break, whole"
         },
         {
           "ex": "n",
-          "situação": "árvore de `c1` com `pkg/a/-x_test.go`",
-          "esperado": "`gateway-go/pkg/a/-x_test.go`"
+          "situation": "tree of `c1` with `pkg/a/-x_test.go`",
+          "expected": "`gateway-go/pkg/a/-x_test.go`"
         },
         {
           "ex": "o",
-          "situação": "árvore de `c1` com `pkg/a/_test.go`",
-          "esperado": "conjunto vazio"
+          "situation": "tree of `c1` with `pkg/a/_test.go`",
+          "expected": "empty set"
         },
         {
           "ex": "p",
-          "situação": "árvore de `c1` com gitlink aninhado `pkg/sub`",
-          "esperado": "conjunto vazio"
+          "situation": "tree of `c1` with nested gitlink `pkg/sub`",
+          "expected": "empty set"
         },
         {
           "ex": "q",
-          "situação": "o da linha a com `core.fsmonitor` do submódulo apontando para um script que cria um arquivo-sentinela",
-          "esperado": "o da linha a, e o sentinela não existe"
+          "situation": "the one from row a with the submodule's `core.fsmonitor` pointing at a script that creates a sentinel file",
+          "expected": "the one from row a, and the sentinel does not exist"
         }
       ]
     },
     "AC-7": {
       "columns": [
-        "na base do pai",
-        "na base do submódulo",
-        "esperado"
+        "at the parent's base",
+        "at the submodule's base",
+        "expected"
       ],
       "rows": [
         {
           "ex": "a",
-          "na base do pai": "`server/src/a.spec.ts`",
-          "na base do submódulo": "`gateway-go` ausente",
-          "esperado": "`server/src/a.spec.ts`"
+          "at the parent's base": "`server/src/a.spec.ts`",
+          "at the submodule's base": "`gateway-go` absent",
+          "expected": "`server/src/a.spec.ts`"
         },
         {
           "ex": "b",
-          "na base do pai": "`server/src/a.spec.ts`",
-          "na base do submódulo": "`pkg/a/a_test.go`",
-          "esperado": "`server/src/a.spec.ts`, `gateway-go/pkg/a/a_test.go`"
+          "at the parent's base": "`server/src/a.spec.ts`",
+          "at the submodule's base": "`pkg/a/a_test.go`",
+          "expected": "`server/src/a.spec.ts`, `gateway-go/pkg/a/a_test.go`"
         },
         {
           "ex": "c",
-          "na base do pai": "nenhum teste",
-          "na base do submódulo": "`pkg/a/a_test.go`",
-          "esperado": "`gateway-go/pkg/a/a_test.go`"
+          "at the parent's base": "no test",
+          "at the submodule's base": "`pkg/a/a_test.go`",
+          "expected": "`gateway-go/pkg/a/a_test.go`"
         },
         {
           "ex": "d",
-          "na base do pai": "`server/src/a.spec.ts`",
-          "na base do submódulo": "cópia sem git",
-          "esperado": "`server/src/a.spec.ts`"
+          "at the parent's base": "`server/src/a.spec.ts`",
+          "at the submodule's base": "copy without git",
+          "expected": "`server/src/a.spec.ts`"
         },
         {
           "ex": "e",
-          "na base do pai": "base vazia",
-          "na base do submódulo": "base vazia",
-          "esperado": "conjunto vazio"
+          "at the parent's base": "empty base",
+          "at the submodule's base": "empty base",
+          "expected": "empty set"
         },
         {
           "ex": "f",
-          "na base do pai": "git indisponível",
-          "na base do submódulo": "git indisponível",
-          "esperado": "conjunto vazio"
+          "at the parent's base": "git unavailable",
+          "at the submodule's base": "git unavailable",
+          "expected": "empty set"
         }
       ]
     },
     "AC-8": {
       "columns": [
-        "leitor",
-        "`gateway-go/pkg/a/a_test.go` na base do submódulo",
-        "conteúdo",
-        "esperado: AC creditado"
+        "reader",
+        "`gateway-go/pkg/a/a_test.go` at the submodule's base",
+        "content",
+        "expected: AC credited"
       ],
       "rows": [
         {
           "ex": "a",
-          "leitor": "`redCheck`",
-          "`gateway-go/pkg/a/a_test.go` na base do submódulo": "presente",
-          "conteúdo": "`TestX` falha no subteste `t.Run(\"AC-2 a\")`",
-          "esperado: AC creditado": "não"
+          "reader": "`redCheck`",
+          "`gateway-go/pkg/a/a_test.go` at the submodule's base": "present",
+          "content": "`TestX` fails in subtest `t.Run(\"AC-2 a\")`",
+          "expected: AC credited": "no"
         },
         {
           "ex": "b",
-          "leitor": "`redCheck`",
-          "`gateway-go/pkg/a/a_test.go` na base do submódulo": "presente",
-          "conteúdo": "`TestX` falha no subteste `t.Run(\"s1 AC-2 a\")`",
-          "esperado: AC creditado": "sim"
+          "reader": "`redCheck`",
+          "`gateway-go/pkg/a/a_test.go` at the submodule's base": "present",
+          "content": "`TestX` fails in subtest `t.Run(\"s1 AC-2 a\")`",
+          "expected: AC credited": "yes"
         },
         {
           "ex": "c",
-          "leitor": "`redCheck`",
-          "`gateway-go/pkg/a/a_test.go` na base do submódulo": "ausente",
-          "conteúdo": "`TestX` falha no subteste `t.Run(\"AC-2 a\")`",
-          "esperado: AC creditado": "sim"
+          "reader": "`redCheck`",
+          "`gateway-go/pkg/a/a_test.go` at the submodule's base": "absent",
+          "content": "`TestX` fails in subtest `t.Run(\"AC-2 a\")`",
+          "expected: AC credited": "yes"
         },
         {
           "ex": "d",
-          "leitor": "`collectFacts`",
-          "`gateway-go/pkg/a/a_test.go` na base do submódulo": "presente",
-          "conteúdo": "`t.Run(\"AC-2 a\", …)`",
-          "esperado: AC creditado": "não"
+          "reader": "`collectFacts`",
+          "`gateway-go/pkg/a/a_test.go` at the submodule's base": "present",
+          "content": "`t.Run(\"AC-2 a\", …)`",
+          "expected: AC credited": "no"
         },
         {
           "ex": "e",
-          "leitor": "`collectFacts`",
-          "`gateway-go/pkg/a/a_test.go` na base do submódulo": "presente",
-          "conteúdo": "`t.Run(\"s1 AC-2 a\", …)`",
-          "esperado: AC creditado": "sim"
+          "reader": "`collectFacts`",
+          "`gateway-go/pkg/a/a_test.go` at the submodule's base": "present",
+          "content": "`t.Run(\"s1 AC-2 a\", …)`",
+          "expected: AC credited": "yes"
         },
         {
           "ex": "f",
-          "leitor": "`conventionGreps`",
-          "`gateway-go/pkg/a/a_test.go` na base do submódulo": "presente",
-          "conteúdo": "`// AC-2` acima de `func TestX(`",
-          "esperado: AC creditado": "não"
+          "reader": "`conventionGreps`",
+          "`gateway-go/pkg/a/a_test.go` at the submodule's base": "present",
+          "content": "`// AC-2` above `func TestX(`",
+          "expected: AC credited": "no"
         },
         {
           "ex": "g",
-          "leitor": "`conventionGreps`",
-          "`gateway-go/pkg/a/a_test.go` na base do submódulo": "presente",
-          "conteúdo": "`// s1 AC-2` acima de `func TestX(`",
-          "esperado: AC creditado": "sim"
+          "reader": "`conventionGreps`",
+          "`gateway-go/pkg/a/a_test.go` at the submodule's base": "present",
+          "content": "`// s1 AC-2` above `func TestX(`",
+          "expected: AC credited": "yes"
         },
         {
           "ex": "h",
-          "leitor": "`collectFacts`",
-          "`gateway-go/pkg/a/a_test.go` na base do submódulo": "ausente (arquivo novo)",
-          "conteúdo": "`t.Run(\"AC-2 a\", …)`",
-          "esperado: AC creditado": "sim"
+          "reader": "`collectFacts`",
+          "`gateway-go/pkg/a/a_test.go` at the submodule's base": "absent (new file)",
+          "content": "`t.Run(\"AC-2 a\", …)`",
+          "expected: AC credited": "yes"
         },
         {
           "ex": "i",
-          "leitor": "`redCheck`",
-          "`gateway-go/pkg/a/a_test.go` na base do submódulo": "presente",
-          "conteúdo": "`func TestY(` novo neste item falha no subteste `t.Run(\"AC-2 a\")`",
-          "esperado: AC creditado": "não"
+          "reader": "`redCheck`",
+          "`gateway-go/pkg/a/a_test.go` at the submodule's base": "present",
+          "content": "`func TestY(` new in this item fails in subtest `t.Run(\"AC-2 a\")`",
+          "expected: AC credited": "no"
         },
         {
           "ex": "j",
-          "leitor": "`conventionGreps`",
-          "`gateway-go/pkg/a/a_test.go` na base do submódulo": "ausente (arquivo novo)",
-          "conteúdo": "`// AC-2` acima de `func TestX(`",
-          "esperado: AC creditado": "sim"
+          "reader": "`conventionGreps`",
+          "`gateway-go/pkg/a/a_test.go` at the submodule's base": "absent (new file)",
+          "content": "`// AC-2` above `func TestX(`",
+          "expected: AC credited": "yes"
         }
       ]
     },
     "AC-9": {
       "columns": [
-        "o que se confere",
-        "esperado"
+        "what is checked",
+        "expected"
       ],
       "rows": [
         {
           "ex": "a",
-          "o que se confere": "arquivo `server/src/evolution/fork-go-rows.spec.ts`",
-          "esperado": "ausente"
+          "what is checked": "file `server/src/gateway/fork-go-rows.spec.ts`",
+          "expected": "absent"
         },
         {
           "ex": "b",
-          "o que se confere": "ocorrências de `SPEC_ROWS_JSON` em `gateway-go/cmd` e `gateway-go/pkg`",
-          "esperado": "0"
+          "what is checked": "occurrences of `SPEC_ROWS_JSON` in `gateway-go/cmd` and `gateway-go/pkg`",
+          "expected": "0"
         },
         {
           "ex": "c",
-          "o que se confere": "ocorrências de `specrows.Load(` em `gateway-go/cmd` e `gateway-go/pkg`",
-          "esperado": "0"
+          "what is checked": "occurrences of `specrows.Load(` in `gateway-go/cmd` and `gateway-go/pkg`",
+          "expected": "0"
         },
         {
           "ex": "d",
-          "o que se confere": "cada um dos 16 ACs com tabela que a ponte rodava (números 1, 2, 3, 14, 15, 16, 17, 19, 20, 23, 26, 27, 28, 29, 30 e 31 do slug `evolution-otimizacao-e1-e6`)",
-          "esperado": "um `*_test.go` de `gateway-go/pkg` com `//go:build specrows` chama `specrows.Rows(t, \"evolution-otimizacao-e1-e6\", <o AC>)`"
+          "what is checked": "each of the 16 table ACs the bridge used to run (numbers 1, 2, 3, 14, 15, 16, 17, 19, 20, 23, 26, 27, 28, 29, 30 and 31 of slug `gateway-optimization-e1-e6`)",
+          "expected": "a `*_test.go` of `gateway-go/pkg` with `//go:build specrows` calls `specrows.Rows(t, \"gateway-optimization-e1-e6\", <the AC>)`"
         },
         {
           "ex": "e",
-          "o que se confere": "`runnerProblemsOf` sobre os `*_test.go` de `gateway-go/pkg` com as tabelas de `spec-rows/evolution-otimizacao-e1-e6.json`, só os 16 ACs da linha d",
-          "esperado": "nenhum problema"
+          "what is checked": "`runnerProblemsOf` over the `*_test.go` of `gateway-go/pkg` with the tables of `spec-rows/gateway-optimization-e1-e6.json`, only the 16 ACs of row d",
+          "expected": "no problem"
         },
         {
           "ex": "f",
-          "o que se confere": "`gateway-go/pkg/events/routing/fixture_r2_test.go`",
-          "esperado": "contém `specrows.SharedDir` e nenhum `\"..\"`"
+          "what is checked": "`gateway-go/pkg/events/routing/fixture_r2_test.go`",
+          "expected": "contains `specrows.SharedDir` and no `\"..\"`"
         },
         {
           "ex": "g",
-          "o que se confere": "funções `TestAC18ProcessStreams256MiBUnder32MiBHeap`, `TestAC21NoRawHTTPClientOutsideHttpfetch`, `TestAC22TooLargeIs400CitingTheLimit` e `TestR2FixtureMatchesCallWebhookPublishedEvents`",
-          "esperado": "continuam declaradas"
+          "what is checked": "functions `TestAC18ProcessStreams256MiBUnder32MiBHeap`, `TestAC21NoRawHTTPClientOutsideHttpfetch`, `TestAC22TooLargeIs400CitingTheLimit` and `TestR2FixtureMatchesCallWebhookPublishedEvents`",
+          "expected": "still declared"
         },
         {
           "ex": "h",
-          "o que se confere": "`LoadConfig`, `CaptureOutput`, `Recover` e `Row.Col` em `gateway-go/pkg/internal/specrows/specrows.go`",
-          "esperado": "continuam declarados"
+          "what is checked": "`LoadConfig`, `CaptureOutput`, `Recover` and `Row.Col` in `gateway-go/pkg/internal/specrows/specrows.go`",
+          "expected": "still declared"
         },
         {
           "ex": "i",
-          "o que se confere": "primeira linha de cada um dos 8 arquivos de `gateway-go/pkg` que hoje têm `//go:build specrows` (os 7 de tabela e `fixture_r2_test.go`)",
-          "esperado": "`//go:build specrows`"
+          "what is checked": "first line of each of the 8 files of `gateway-go/pkg` that have `//go:build specrows` today (the 7 table ones and `fixture_r2_test.go`)",
+          "expected": "`//go:build specrows`"
         },
         {
           "ex": "j",
-          "o que se confere": "ocorrências de `t.Skip(` nesses 8 arquivos",
-          "esperado": "0"
+          "what is checked": "occurrences of `t.Skip(` in those 8 files",
+          "expected": "0"
         }
       ]
     },
     "AC-10": {
       "columns": [
-        "linha da Interface",
-        "onde o nome aparece",
-        "esperado"
+        "Interface line",
+        "where the name appears",
+        "expected"
       ],
       "rows": [
         {
           "ex": "a",
-          "linha da Interface": "existente `FooBar`",
-          "onde o nome aparece": "só em `gateway-go/pkg/a/a.go`",
-          "esperado": "aceita"
+          "Interface line": "existing `FooBar`",
+          "where the name appears": "only in `gateway-go/pkg/a/a.go`",
+          "expected": "accepted"
         },
         {
           "ex": "b",
-          "linha da Interface": "novo `FooBar`",
-          "onde o nome aparece": "só em `gateway-go/pkg/a/a.go`",
-          "esperado": "recusa: `\"FooBar\" já existe no repositório — escolha outro nome ou marque como existente`"
+          "Interface line": "new `FooBar`",
+          "where the name appears": "only in `gateway-go/pkg/a/a.go`",
+          "expected": "refusal: `\"FooBar\" already exists in the repository — pick another name or mark it as existing`"
         },
         {
           "ex": "c",
-          "linha da Interface": "existente `FooBar`",
-          "onde o nome aparece": "só em `gateway-go/pkg/a/a_test.go`",
-          "esperado": "aceita"
+          "Interface line": "existing `FooBar`",
+          "where the name appears": "only in `gateway-go/pkg/a/a_test.go`",
+          "expected": "accepted"
         },
         {
           "ex": "d",
-          "linha da Interface": "existente `FooBar`",
-          "onde o nome aparece": "só em `gateway-go/gateway-lib/a.go`",
-          "esperado": "recusa: `\"FooBar\" não existe no repositório — nome inventado ou errado`"
+          "Interface line": "existing `FooBar`",
+          "where the name appears": "only in `gateway-go/gateway-lib/a.go`",
+          "expected": "refusal: `\"FooBar\" does not exist in the repository — made-up or wrong name`"
         },
         {
           "ex": "e",
-          "linha da Interface": "existente `FooBar`",
-          "onde o nome aparece": "só em `gateway-go/internal/a.go`",
-          "esperado": "recusa: `\"FooBar\" não existe no repositório — nome inventado ou errado`"
+          "Interface line": "existing `FooBar`",
+          "where the name appears": "only in `gateway-go/internal/a.go`",
+          "expected": "refusal: `\"FooBar\" does not exist in the repository — made-up or wrong name`"
         },
         {
           "ex": "f",
-          "linha da Interface": "existente `FooBar`",
-          "onde o nome aparece": "só em `server/src/a.ts`",
-          "esperado": "aceita"
+          "Interface line": "existing `FooBar`",
+          "where the name appears": "only in `server/src/a.ts`",
+          "expected": "accepted"
         },
         {
           "ex": "g",
-          "linha da Interface": "existente `FooBar`",
-          "onde o nome aparece": "em lugar nenhum",
-          "esperado": "recusa: `\"FooBar\" não existe no repositório — nome inventado ou errado`"
+          "Interface line": "existing `FooBar`",
+          "where the name appears": "nowhere",
+          "expected": "refusal: `\"FooBar\" does not exist in the repository — made-up or wrong name`"
         },
         {
           "ex": "h",
-          "linha da Interface": "existente `FooBar`",
-          "onde o nome aparece": "só num comentário de `gateway-go/cmd/x/main.go`",
-          "esperado": "aceita"
+          "Interface line": "existing `FooBar`",
+          "where the name appears": "only in a comment of `gateway-go/cmd/x/main.go`",
+          "expected": "accepted"
         },
         {
           "ex": "i",
-          "linha da Interface": "existente `FooBar`",
-          "onde o nome aparece": "só em `gateway-go/pkg/a/testdata/a.go`",
-          "esperado": "aceita"
+          "Interface line": "existing `FooBar`",
+          "where the name appears": "only in `gateway-go/pkg/a/testdata/a.go`",
+          "expected": "accepted"
         },
         {
           "ex": "j",
-          "linha da Interface": "existente `FooBar`",
-          "onde o nome aparece": "só como `foobar` em `gateway-go/pkg/a/a.go`",
-          "esperado": "recusa: `\"FooBar\" não existe no repositório — nome inventado ou errado`"
+          "Interface line": "existing `FooBar`",
+          "where the name appears": "only as `foobar` in `gateway-go/pkg/a/a.go`",
+          "expected": "refusal: `\"FooBar\" does not exist in the repository — made-up or wrong name`"
         }
       ]
     },
     "AC-11": {
       "columns": [
-        "arquivo",
-        "esperado: contém"
+        "file",
+        "expected: contains"
       ],
       "rows": [
         {
           "ex": "a",
-          "arquivo": "`.claude/agents/test-writer.md`",
-          "esperado: contém": "`specrows.Rows(t, \"<slug>\", \"AC-n\")`"
+          "file": "`.claude/agents/test-writer.md`",
+          "expected: contains": "`specrows.Rows(t, \"<slug>\", \"AC-n\")`"
         },
         {
           "ex": "b",
-          "arquivo": "`.claude/agents/test-writer.md`",
-          "esperado: contém": "`//go:build specrows`"
+          "file": "`.claude/agents/test-writer.md`",
+          "expected: contains": "`//go:build specrows`"
         },
         {
           "ex": "c",
-          "arquivo": "`.claude/skills/_pipeline/stages/tests.md`",
-          "esperado: contém": "`specrows.Rows(t, \"<slug>\", \"AC-n\")`"
+          "file": "`.claude/skills/_pipeline/stages/tests.md`",
+          "expected: contains": "`specrows.Rows(t, \"<slug>\", \"AC-n\")`"
         },
         {
           "ex": "d",
-          "arquivo": "`.claude/skills/_pipeline/stages/tests.md`",
-          "esperado: contém": "`//go:build specrows`"
+          "file": "`.claude/skills/_pipeline/stages/tests.md`",
+          "expected: contains": "`//go:build specrows`"
         },
         {
           "ex": "e",
-          "arquivo": "`.claude/skills/_pipeline/stages/tests.md`",
-          "esperado: contém": "`t.Run(\"<slug> AC-n \"`"
+          "file": "`.claude/skills/_pipeline/stages/tests.md`",
+          "expected: contains": "`t.Run(\"<slug> AC-n \"`"
         },
         {
           "ex": "f",
-          "arquivo": "`.claude/agents/test-writer.md`",
-          "esperado: contém": "`t.Run(\"<slug> AC-n \"`"
+          "file": "`.claude/agents/test-writer.md`",
+          "expected: contains": "`t.Run(\"<slug> AC-n \"`"
         },
         {
           "ex": "g",
-          "arquivo": "`.claude/agents/test-writer.md`",
-          "esperado: contém": "`// <slug> AC-n`"
+          "file": "`.claude/agents/test-writer.md`",
+          "expected: contains": "`// <slug> AC-n`"
         }
       ]
     }

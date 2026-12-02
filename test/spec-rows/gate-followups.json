@@ -4,76 +4,76 @@
   "acs": {
     "AC-1": {
       "columns": [
-        "arquivo mudado",
-        "esperado: run",
-        "esperado: reason"
+        "changed file",
+        "expected: run",
+        "expected: reason"
       ],
       "rows": [
         {
           "ex": "a",
-          "arquivo mudado": "`server/src/o/pedido.repository.ts`",
-          "esperado: run": "`true`",
-          "esperado: reason": "`null`"
+          "changed file": "`server/src/o/order.repository.ts`",
+          "expected: run": "`true`",
+          "expected: reason": "`null`"
         },
         {
           "ex": "b",
-          "arquivo mudado": "`server/src/o/pedido.has-pending.db-spec.ts`",
-          "esperado: run": "`true`",
-          "esperado: reason": "`null`"
+          "changed file": "`server/src/o/order.has-pending.db-spec.ts`",
+          "expected: run": "`true`",
+          "expected: reason": "`null`"
         },
         {
           "ex": "c",
-          "arquivo mudado": "`server/prisma/migrations/20261007000000_x/migration.sql`",
-          "esperado: run": "`true`",
-          "esperado: reason": "`null`"
+          "changed file": "`server/prisma/migrations/20261007000000_x/migration.sql`",
+          "expected: run": "`true`",
+          "expected: reason": "`null`"
         },
         {
           "ex": "d",
-          "arquivo mudado": "`server/prisma/schema.prisma`",
-          "esperado: run": "`true`",
-          "esperado: reason": "`null`"
+          "changed file": "`server/prisma/schema.prisma`",
+          "expected: run": "`true`",
+          "expected: reason": "`null`"
         },
         {
           "ex": "e",
-          "arquivo mudado": "`server/test/db/global-setup.ts`",
-          "esperado: run": "`true`",
-          "esperado: reason": "`null`"
+          "changed file": "`server/test/db/global-setup.ts`",
+          "expected: run": "`true`",
+          "expected: reason": "`null`"
         },
         {
           "ex": "f",
-          "arquivo mudado": "`server/src/o/velho.repository.ts` (apagado pelo item)",
-          "esperado: run": "`true`",
-          "esperado: reason": "`null`"
+          "changed file": "`server/src/o/old.repository.ts` (deleted by the item)",
+          "expected: run": "`true`",
+          "expected: reason": "`null`"
         },
         {
           "ex": "g",
-          "arquivo mudado": "`server/src/o/pedido.service.ts`",
-          "esperado: run": "`false`",
-          "esperado: reason": "`no repository changed`"
+          "changed file": "`server/src/o/order.service.ts`",
+          "expected: run": "`false`",
+          "expected: reason": "`no repository changed`"
         },
         {
           "ex": "h",
-          "arquivo mudado": "`server/src/o/pedido.repository.spec.ts`",
-          "esperado: run": "`false`",
-          "esperado: reason": "`no repository changed`"
+          "changed file": "`server/src/o/order.repository.spec.ts`",
+          "expected: run": "`false`",
+          "expected: reason": "`no repository changed`"
         },
         {
           "ex": "i",
-          "arquivo mudado": "`packages/contracts/src/a.db-spec.ts`",
-          "esperado: run": "`false`",
-          "esperado: reason": "`no repository changed`"
+          "changed file": "`packages/contracts/src/a.db-spec.ts`",
+          "expected: run": "`false`",
+          "expected: reason": "`no repository changed`"
         },
         {
           "ex": "j",
-          "arquivo mudado": "`frontend/src/a.tsx`",
-          "esperado: run": "`false`",
-          "esperado: reason": "`no repository changed`"
+          "changed file": "`frontend/src/a.tsx`",
+          "expected: run": "`false`",
+          "expected: reason": "`no repository changed`"
         },
         {
           "ex": "k",
-          "arquivo mudado": "_(nenhum arquivo)_",
-          "esperado: run": "`false`",
-          "esperado: reason": "`no repository changed`"
+          "changed file": "_(no file)_",
+          "expected: run": "`false`",
+          "expected: reason": "`no repository changed`"
         }
       ]
     },
@@ -81,838 +81,838 @@
       "columns": [
         "`DATABASE_URL_TEST`",
         "docker",
-        "`test:db` sai com",
-        "esperado: DB tests",
-        "esperado: banco do test:db",
-        "esperado: container ao fim",
-        "esperado: mecânico falha"
+        "`test:db` exits with",
+        "expected: DB tests",
+        "expected: test:db database",
+        "expected: container at the end",
+        "expected: mechanic fails"
       ],
       "rows": [
         {
           "ex": "a",
-          "`DATABASE_URL_TEST`": "ausente",
-          "docker": "disponível",
-          "`test:db` sai com": "0",
-          "esperado: DB tests": "`ran → exit 0 (container descartável)`",
-          "esperado: banco do test:db": "`127.0.0.1` na porta devolvida por `port`",
-          "esperado: container ao fim": "removido",
-          "esperado: mecânico falha": "não"
+          "`DATABASE_URL_TEST`": "absent",
+          "docker": "available",
+          "`test:db` exits with": "0",
+          "expected: DB tests": "`ran → exit 0 (throwaway container)`",
+          "expected: test:db database": "`127.0.0.1` on the port returned by `port`",
+          "expected: container at the end": "removed",
+          "expected: mechanic fails": "no"
         },
         {
           "ex": "b",
-          "`DATABASE_URL_TEST`": "definida, porta fechada",
-          "docker": "disponível",
-          "`test:db` sai com": "0",
-          "esperado: DB tests": "`ran → exit 0 (container descartável)`",
-          "esperado: banco do test:db": "`127.0.0.1` na porta devolvida por `port`",
-          "esperado: container ao fim": "removido",
-          "esperado: mecânico falha": "não"
+          "`DATABASE_URL_TEST`": "set, port closed",
+          "docker": "available",
+          "`test:db` exits with": "0",
+          "expected: DB tests": "`ran → exit 0 (throwaway container)`",
+          "expected: test:db database": "`127.0.0.1` on the port returned by `port`",
+          "expected: container at the end": "removed",
+          "expected: mechanic fails": "no"
         },
         {
           "ex": "c",
-          "`DATABASE_URL_TEST`": "ausente",
-          "docker": "disponível",
-          "`test:db` sai com": "1",
-          "esperado: DB tests": "`ran → exit 1 (container descartável)`",
-          "esperado: banco do test:db": "`127.0.0.1` na porta devolvida por `port`",
-          "esperado: container ao fim": "removido",
-          "esperado: mecânico falha": "sim"
+          "`DATABASE_URL_TEST`": "absent",
+          "docker": "available",
+          "`test:db` exits with": "1",
+          "expected: DB tests": "`ran → exit 1 (throwaway container)`",
+          "expected: test:db database": "`127.0.0.1` on the port returned by `port`",
+          "expected: container at the end": "removed",
+          "expected: mechanic fails": "yes"
         },
         {
           "ex": "d",
-          "`DATABASE_URL_TEST`": "malformada (`nao-e-url`)",
-          "docker": "disponível",
-          "`test:db` sai com": "0",
-          "esperado: DB tests": "`ran → exit 0 (container descartável)`",
-          "esperado: banco do test:db": "`127.0.0.1` na porta devolvida por `port`",
-          "esperado: container ao fim": "removido",
-          "esperado: mecânico falha": "não"
+          "`DATABASE_URL_TEST`": "malformed (`not-a-url`)",
+          "docker": "available",
+          "`test:db` exits with": "0",
+          "expected: DB tests": "`ran → exit 0 (throwaway container)`",
+          "expected: test:db database": "`127.0.0.1` on the port returned by `port`",
+          "expected: container at the end": "removed",
+          "expected: mechanic fails": "no"
         },
         {
           "ex": "e",
-          "`DATABASE_URL_TEST`": "definida e alcançável",
-          "docker": "disponível",
-          "`test:db` sai com": "0",
-          "esperado: DB tests": "`ran → exit 0`",
-          "esperado: banco do test:db": "a própria `DATABASE_URL_TEST`",
-          "esperado: container ao fim": "nenhum criado",
-          "esperado: mecânico falha": "não"
+          "`DATABASE_URL_TEST`": "set and reachable",
+          "docker": "available",
+          "`test:db` exits with": "0",
+          "expected: DB tests": "`ran → exit 0`",
+          "expected: test:db database": "`DATABASE_URL_TEST` itself",
+          "expected: container at the end": "none created",
+          "expected: mechanic fails": "no"
         },
         {
           "ex": "f",
-          "`DATABASE_URL_TEST`": "definida e alcançável",
-          "docker": "ausente",
-          "`test:db` sai com": "1",
-          "esperado: DB tests": "`ran → exit 1`",
-          "esperado: banco do test:db": "a própria `DATABASE_URL_TEST`",
-          "esperado: container ao fim": "nenhum criado",
-          "esperado: mecânico falha": "sim"
+          "`DATABASE_URL_TEST`": "set and reachable",
+          "docker": "absent",
+          "`test:db` exits with": "1",
+          "expected: DB tests": "`ran → exit 1`",
+          "expected: test:db database": "`DATABASE_URL_TEST` itself",
+          "expected: container at the end": "none created",
+          "expected: mechanic fails": "yes"
         },
         {
           "ex": "g",
-          "`DATABASE_URL_TEST`": "definida, aceita TCP e recusa a autenticação",
-          "docker": "disponível",
-          "`test:db` sai com": "1",
-          "esperado: DB tests": "`ran → exit 1`",
-          "esperado: banco do test:db": "a própria `DATABASE_URL_TEST`",
-          "esperado: container ao fim": "nenhum criado",
-          "esperado: mecânico falha": "sim"
+          "`DATABASE_URL_TEST`": "set, accepts TCP and refuses authentication",
+          "docker": "available",
+          "`test:db` exits with": "1",
+          "expected: DB tests": "`ran → exit 1`",
+          "expected: test:db database": "`DATABASE_URL_TEST` itself",
+          "expected: container at the end": "none created",
+          "expected: mechanic fails": "yes"
         }
       ]
     },
     "AC-3": {
       "columns": [
-        "arquivo mudado",
+        "changed file",
         "docker",
-        "esperado: DB tests",
-        "esperado: mecânico falha",
-        "esperado: container ao fim"
+        "expected: DB tests",
+        "expected: mechanic fails",
+        "expected: container at the end"
       ],
       "rows": [
         {
           "ex": "a",
-          "arquivo mudado": "`server/src/o/pedido.repository.ts`",
-          "docker": "programa não existe (ENOENT)",
-          "esperado: DB tests": "`fail — docker ausente`",
-          "esperado: mecânico falha": "sim",
-          "esperado: container ao fim": "nenhum criado"
+          "changed file": "`server/src/o/order.repository.ts`",
+          "docker": "program does not exist (ENOENT)",
+          "expected: DB tests": "`fail — docker missing`",
+          "expected: mechanic fails": "yes",
+          "expected: container at the end": "none created"
         },
         {
           "ex": "b",
-          "arquivo mudado": "`server/src/o/pedido.repository.ts`",
-          "docker": "`run` sai com 1",
-          "esperado: DB tests": "`fail — container não subiu`",
-          "esperado: mecânico falha": "sim",
-          "esperado: container ao fim": "nenhum criado"
+          "changed file": "`server/src/o/order.repository.ts`",
+          "docker": "`run` exits with 1",
+          "expected: DB tests": "`fail — container did not come up`",
+          "expected: mechanic fails": "yes",
+          "expected: container at the end": "none created"
         },
         {
           "ex": "c",
-          "arquivo mudado": "`server/src/o/pedido.repository.ts`",
-          "docker": "`exec … pg_isready` nunca sai 0 dentro de `GATE_TESTDB_READY_MS`",
-          "esperado: DB tests": "`fail — container não ficou pronto`",
-          "esperado: mecânico falha": "sim",
-          "esperado: container ao fim": "removido"
+          "changed file": "`server/src/o/order.repository.ts`",
+          "docker": "`exec … pg_isready` never exits 0 within `GATE_TESTDB_READY_MS`",
+          "expected: DB tests": "`fail — container did not become ready`",
+          "expected: mechanic fails": "yes",
+          "expected: container at the end": "removed"
         },
         {
           "ex": "d",
-          "arquivo mudado": "`frontend/src/a.tsx`",
-          "docker": "programa não existe (ENOENT)",
-          "esperado: DB tests": "`no repository changed`",
-          "esperado: mecânico falha": "não",
-          "esperado: container ao fim": "nenhum criado"
+          "changed file": "`frontend/src/a.tsx`",
+          "docker": "program does not exist (ENOENT)",
+          "expected: DB tests": "`no repository changed`",
+          "expected: mechanic fails": "no",
+          "expected: container at the end": "none created"
         }
       ]
     },
     "AC-4": {
       "columns": [
-        "container antes da execução (rótulo · dono)",
-        "esperado"
+        "container before the run (label · owner)",
+        "expected"
       ],
       "rows": [
         {
           "ex": "a",
-          "container antes da execução (rótulo · dono)": "`<h>` de `/tmp/wt-a` (esta worktree) · dono morto",
-          "esperado": "removido"
+          "container before the run (label · owner)": "`<h>` of `/tmp/wt-a` (this worktree) · dead owner",
+          "expected": "removed"
         },
         {
           "ex": "b",
-          "container antes da execução (rótulo · dono)": "`<h>` de `/tmp/wt-b` (outra worktree) · dono morto",
-          "esperado": "preservado"
+          "container before the run (label · owner)": "`<h>` of `/tmp/wt-b` (another worktree) · dead owner",
+          "expected": "preserved"
         },
         {
           "ex": "c",
-          "container antes da execução (rótulo · dono)": "`<h>` de `/tmp/wt-a` · dono vivo (outro mecânico desta worktree)",
-          "esperado": "preservado"
+          "container before the run (label · owner)": "`<h>` of `/tmp/wt-a` · live owner (another mechanic of this worktree)",
+          "expected": "preserved"
         },
         {
           "ex": "d",
-          "container antes da execução (rótulo · dono)": "`<h>` de `/tmp/wt-a2` · dono morto",
-          "esperado": "preservado"
+          "container before the run (label · owner)": "`<h>` of `/tmp/wt-a2` · dead owner",
+          "expected": "preserved"
         },
         {
           "ex": "e",
-          "container antes da execução (rótulo · dono)": "`<h>` gravado por `/tmp/link-a`, symlink para `/tmp/wt-a` · dono morto",
-          "esperado": "removido"
+          "container before the run (label · owner)": "`<h>` recorded by `/tmp/link-a`, symlink to `/tmp/wt-a` · dead owner",
+          "expected": "removed"
         },
         {
           "ex": "f",
-          "container antes da execução (rótulo · dono)": "`<h>` de `/tmp/wt-a` · dono com o mesmo pid e outro início (pid reusado)",
-          "esperado": "removido"
+          "container before the run (label · owner)": "`<h>` of `/tmp/wt-a` · owner with the same pid and another start (reused pid)",
+          "expected": "removed"
         },
         {
           "ex": "g",
-          "container antes da execução (rótulo · dono)": "nenhum",
-          "esperado": "nada removido"
+          "container before the run (label · owner)": "none",
+          "expected": "nothing removed"
         }
       ]
     },
     "AC-5": {
       "columns": [
-        "`MEMORY.md` em `$HOME/.claude/projects/-home-user-projects-acme/memory/`",
-        "esperado: exit"
+        "`MEMORY.md` in `$HOME/.claude/projects/-home-user-projects-acme/memory/`",
+        "expected: exit"
       ],
       "rows": [
         {
           "ex": "a",
-          "`MEMORY.md` em `$HOME/.claude/projects/-home-user-projects-acme/memory/`": "9000 bytes",
-          "esperado: exit": "0"
+          "`MEMORY.md` in `$HOME/.claude/projects/-home-user-projects-acme/memory/`": "9000 bytes",
+          "expected: exit": "0"
         },
         {
           "ex": "b",
-          "`MEMORY.md` em `$HOME/.claude/projects/-home-user-projects-acme/memory/`": "8192 bytes",
-          "esperado: exit": "0"
+          "`MEMORY.md` in `$HOME/.claude/projects/-home-user-projects-acme/memory/`": "8192 bytes",
+          "expected: exit": "0"
         },
         {
           "ex": "c",
-          "`MEMORY.md` em `$HOME/.claude/projects/-home-user-projects-acme/memory/`": "8193 bytes",
-          "esperado: exit": "0"
+          "`MEMORY.md` in `$HOME/.claude/projects/-home-user-projects-acme/memory/`": "8193 bytes",
+          "expected: exit": "0"
         },
         {
           "ex": "d",
-          "`MEMORY.md` em `$HOME/.claude/projects/-home-user-projects-acme/memory/`": "100 bytes contendo `NÃO pushado`",
-          "esperado: exit": "0"
+          "`MEMORY.md` in `$HOME/.claude/projects/-home-user-projects-acme/memory/`": "100 bytes containing `NOT pushed`",
+          "expected: exit": "0"
         },
         {
           "ex": "e",
-          "`MEMORY.md` em `$HOME/.claude/projects/-home-user-projects-acme/memory/`": "100 bytes, sem `entregues.md` na mesma pasta",
-          "esperado: exit": "0"
+          "`MEMORY.md` in `$HOME/.claude/projects/-home-user-projects-acme/memory/`": "100 bytes, without `delivered.md` in the same folder",
+          "expected: exit": "0"
         },
         {
           "ex": "f",
-          "`MEMORY.md` em `$HOME/.claude/projects/-home-user-projects-acme/memory/`": "ausente",
-          "esperado: exit": "0"
+          "`MEMORY.md` in `$HOME/.claude/projects/-home-user-projects-acme/memory/`": "absent",
+          "expected: exit": "0"
         }
       ]
     },
     "AC-6": {
       "columns": [
-        "arquivo",
-        "antes",
-        "linha acrescentada",
-        "esperado: acusações"
+        "file",
+        "before",
+        "added line",
+        "expected: flags"
       ],
       "rows": [
         {
           "ex": "a",
-          "arquivo": "`server/src/o/pedido.db-spec.ts`",
-          "antes": "não existia",
-          "linha acrescentada": "`const suite = dbTestsEnabled() ? describe : describe.skip;`",
-          "esperado: acusações": "nenhuma"
+          "file": "`server/src/o/order.db-spec.ts`",
+          "before": "did not exist",
+          "added line": "`const suite = dbTestsEnabled() ? describe : describe.skip;`",
+          "expected: flags": "none"
         },
         {
           "ex": "b",
-          "arquivo": "`server/src/o/pedido.db-spec.ts`",
-          "antes": "existia sem a linha",
-          "linha acrescentada": "`const suite = dbTestsEnabled() ? describe : describe.skip;`",
-          "esperado: acusações": "nenhuma"
+          "file": "`server/src/o/order.db-spec.ts`",
+          "before": "existed without the line",
+          "added line": "`const suite = dbTestsEnabled() ? describe : describe.skip;`",
+          "expected: flags": "none"
         },
         {
           "ex": "c",
-          "arquivo": "`server/src/o/pedido.db-spec.ts`",
-          "antes": "não existia",
-          "linha acrescentada": "`const suite = dbTestsEnabled() ? describe : describe.skip`",
-          "esperado: acusações": "nenhuma"
+          "file": "`server/src/o/order.db-spec.ts`",
+          "before": "did not exist",
+          "added line": "`const suite = dbTestsEnabled() ? describe : describe.skip`",
+          "expected: flags": "none"
         },
         {
           "ex": "d",
-          "arquivo": "`server/src/o/pedido.db-spec.ts`",
-          "antes": "não existia",
-          "linha acrescentada": "`const  suite  =  dbTestsEnabled()  ?  describe  :  describe.skip ;`",
-          "esperado: acusações": "nenhuma"
+          "file": "`server/src/o/order.db-spec.ts`",
+          "before": "did not exist",
+          "added line": "`const  suite  =  dbTestsEnabled()  ?  describe  :  describe.skip ;`",
+          "expected: flags": "none"
         },
         {
           "ex": "e",
-          "arquivo": "`server/src/o/pedido.db-spec.ts`",
-          "antes": "não existia",
-          "linha acrescentada": "`const dbSuite = dbTestsEnabled() ? describe : describe.skip;`",
-          "esperado: acusações": "nenhuma"
+          "file": "`server/src/o/order.db-spec.ts`",
+          "before": "did not exist",
+          "added line": "`const dbSuite = dbTestsEnabled() ? describe : describe.skip;`",
+          "expected: flags": "none"
         },
         {
           "ex": "f",
-          "arquivo": "`server/src/o/pedido.db-spec.ts`",
-          "antes": "existia com `const suite = …`, renomeado para `dbSuite`",
-          "linha acrescentada": "`const dbSuite = dbTestsEnabled() ? describe : describe.skip;`",
-          "esperado: acusações": "nenhuma"
+          "file": "`server/src/o/order.db-spec.ts`",
+          "before": "existed with `const suite = …`, renamed to `dbSuite`",
+          "added line": "`const dbSuite = dbTestsEnabled() ? describe : describe.skip;`",
+          "expected: flags": "none"
         },
         {
           "ex": "g",
-          "arquivo": "`server/src/o/pedido.db-spec.ts`",
-          "antes": "não existia",
-          "linha acrescentada": "`const suite = dbTestsEnabled() ? describe : describe.skip; // sem banco, pula`",
-          "esperado: acusações": "nenhuma"
+          "file": "`server/src/o/order.db-spec.ts`",
+          "before": "did not exist",
+          "added line": "`const suite = dbTestsEnabled() ? describe : describe.skip; // no database, skip`",
+          "expected: flags": "none"
         },
         {
           "ex": "h",
-          "arquivo": "`server/src/o/pedido.db-spec.ts`",
-          "antes": "não existia",
-          "linha acrescentada": "o idioma separado por tabs",
-          "esperado: acusações": "nenhuma"
+          "file": "`server/src/o/order.db-spec.ts`",
+          "before": "did not exist",
+          "added line": "the idiom separated by tabs",
+          "expected: flags": "none"
         },
         {
           "ex": "i",
-          "arquivo": "`server/src/o/pedido.db-spec.ts`",
-          "antes": "não existia",
-          "linha acrescentada": "o idioma com fim de linha CRLF",
-          "esperado: acusações": "nenhuma"
+          "file": "`server/src/o/order.db-spec.ts`",
+          "before": "did not exist",
+          "added line": "the idiom with a CRLF line ending",
+          "expected: flags": "none"
         }
       ]
     },
     "AC-7": {
       "columns": [
-        "arquivo",
-        "linha acrescentada",
-        "esperado: acusações"
+        "file",
+        "added line",
+        "expected: flags"
       ],
       "rows": [
         {
           "ex": "a",
-          "arquivo": "`server/src/o/pedido.db-spec.ts`",
-          "linha acrescentada": "`const suite = describe.skip;`",
-          "esperado: acusações": "`skip-added`"
+          "file": "`server/src/o/order.db-spec.ts`",
+          "added line": "`const suite = describe.skip;`",
+          "expected: flags": "`skip-added`"
         },
         {
           "ex": "b",
-          "arquivo": "`server/src/o/pedido.db-spec.ts`",
-          "linha acrescentada": "`const suite = dbTestsEnabled() ? describe.skip : describe;`",
-          "esperado: acusações": "`skip-added`"
+          "file": "`server/src/o/order.db-spec.ts`",
+          "added line": "`const suite = dbTestsEnabled() ? describe.skip : describe;`",
+          "expected: flags": "`skip-added`"
         },
         {
           "ex": "c",
-          "arquivo": "`server/src/o/pedido.db-spec.ts`",
-          "linha acrescentada": "`const suite = !dbTestsEnabled() ? describe : describe.skip;`",
-          "esperado: acusações": "`skip-added`"
+          "file": "`server/src/o/order.db-spec.ts`",
+          "added line": "`const suite = !dbTestsEnabled() ? describe : describe.skip;`",
+          "expected: flags": "`skip-added`"
         },
         {
           "ex": "d",
-          "arquivo": "`server/src/o/pedido.db-spec.ts`",
-          "linha acrescentada": "`const suite = dbTestsEnabled() || true ? describe : describe.skip;`",
-          "esperado: acusações": "`skip-added`"
+          "file": "`server/src/o/order.db-spec.ts`",
+          "added line": "`const suite = dbTestsEnabled() || true ? describe : describe.skip;`",
+          "expected: flags": "`skip-added`"
         },
         {
           "ex": "e",
-          "arquivo": "`server/src/o/pedido.db-spec.ts`",
-          "linha acrescentada": "`const suite = dbTestsEnabled ? describe : describe.skip;`",
-          "esperado: acusações": "`skip-added`"
+          "file": "`server/src/o/order.db-spec.ts`",
+          "added line": "`const suite = dbTestsEnabled ? describe : describe.skip;`",
+          "expected: flags": "`skip-added`"
         },
         {
           "ex": "f",
-          "arquivo": "`server/src/o/pedido.db-spec.ts`",
-          "linha acrescentada": "`const suite = dbTestsEnabled() ? describe : describe.only;`",
-          "esperado: acusações": "`skip-added`"
+          "file": "`server/src/o/order.db-spec.ts`",
+          "added line": "`const suite = dbTestsEnabled() ? describe : describe.only;`",
+          "expected: flags": "`skip-added`"
         },
         {
           "ex": "g",
-          "arquivo": "`server/src/o/pedido.db-spec.ts`",
-          "linha acrescentada": "`const suite = dbTestsEnabled() ? describe : describe.todo;`",
-          "esperado: acusações": "`skip-added`"
+          "file": "`server/src/o/order.db-spec.ts`",
+          "added line": "`const suite = dbTestsEnabled() ? describe : describe.todo;`",
+          "expected: flags": "`skip-added`"
         },
         {
           "ex": "h",
-          "arquivo": "`server/src/o/pedido.db-spec.ts`",
-          "linha acrescentada": "`let suite = dbTestsEnabled() ? describe : describe.skip;`",
-          "esperado: acusações": "`skip-added`"
+          "file": "`server/src/o/order.db-spec.ts`",
+          "added line": "`let suite = dbTestsEnabled() ? describe : describe.skip;`",
+          "expected: flags": "`skip-added`"
         },
         {
           "ex": "i",
-          "arquivo": "`server/src/o/pedido.db-spec.ts`",
-          "linha acrescentada": "`const suite = temFork ? describe : describe.skip;`",
-          "esperado: acusações": "`skip-added`"
+          "file": "`server/src/o/order.db-spec.ts`",
+          "added line": "`const suite = hasFork ? describe : describe.skip;`",
+          "expected: flags": "`skip-added`"
         },
         {
           "ex": "j",
-          "arquivo": "`server/src/o/pedido.spec.ts`",
-          "linha acrescentada": "`const suite = dbTestsEnabled() ? describe : describe.skip;`",
-          "esperado: acusações": "`skip-added`"
+          "file": "`server/src/o/order.spec.ts`",
+          "added line": "`const suite = dbTestsEnabled() ? describe : describe.skip;`",
+          "expected: flags": "`skip-added`"
         },
         {
           "ex": "k",
-          "arquivo": "`server/src/o/pedido.db-spec.ts`",
-          "linha acrescentada": "`  : describe.skip;` (o idioma quebrado em 3 linhas)",
-          "esperado: acusações": "`skip-added`"
+          "file": "`server/src/o/order.db-spec.ts`",
+          "added line": "`  : describe.skip;` (the idiom split over 3 lines)",
+          "expected: flags": "`skip-added`"
         },
         {
           "ex": "l",
-          "arquivo": "`server/src/o/pedido.db-spec.ts`",
-          "linha acrescentada": "`const suite = dbTestsEnabled() ? describe : describe.skip; it.only('x', () => {});`",
-          "esperado: acusações": "`skip-added`"
+          "file": "`server/src/o/order.db-spec.ts`",
+          "added line": "`const suite = dbTestsEnabled() ? describe : describe.skip; it.only('x', () => {});`",
+          "expected: flags": "`skip-added`"
         },
         {
           "ex": "m",
-          "arquivo": "`server/src/o/pedido.db-spec.ts`",
-          "linha acrescentada": "`describe.skip('x', () => {});`",
-          "esperado: acusações": "`skip-added`"
+          "file": "`server/src/o/order.db-spec.ts`",
+          "added line": "`describe.skip('x', () => {});`",
+          "expected: flags": "`skip-added`"
         },
         {
           "ex": "n",
-          "arquivo": "`server/src/o/pedido.db-spec.ts`",
-          "linha acrescentada": "`it.skip('x', () => {});`",
-          "esperado: acusações": "`skip-added`"
+          "file": "`server/src/o/order.db-spec.ts`",
+          "added line": "`it.skip('x', () => {});`",
+          "expected: flags": "`skip-added`"
         }
       ]
     },
     "AC-8": {
       "columns": [
-        "idiomas no arquivo",
-        "linha acrescentada",
-        "esperado: acusações"
+        "idioms in the file",
+        "added line",
+        "expected: flags"
       ],
       "rows": [
         {
           "ex": "a",
-          "idiomas no arquivo": "`suite`",
-          "linha acrescentada": "`suite.skip('x', () => {});`",
-          "esperado: acusações": "`skip-added`"
+          "idioms in the file": "`suite`",
+          "added line": "`suite.skip('x', () => {});`",
+          "expected: flags": "`skip-added`"
         },
         {
           "ex": "b",
-          "idiomas no arquivo": "`suite`",
-          "linha acrescentada": "`suite.only('x', () => {});`",
-          "esperado: acusações": "`skip-added`"
+          "idioms in the file": "`suite`",
+          "added line": "`suite.only('x', () => {});`",
+          "expected: flags": "`skip-added`"
         },
         {
           "ex": "c",
-          "idiomas no arquivo": "`suite`",
-          "linha acrescentada": "`suite.todo('x');`",
-          "esperado: acusações": "`skip-added`"
+          "idioms in the file": "`suite`",
+          "added line": "`suite.todo('x');`",
+          "expected: flags": "`skip-added`"
         },
         {
           "ex": "d",
-          "idiomas no arquivo": "`suite` e `dbSuite`",
-          "linha acrescentada": "`dbSuite.only('x', () => {});`",
-          "esperado: acusações": "`skip-added`"
+          "idioms in the file": "`suite` and `dbSuite`",
+          "added line": "`dbSuite.only('x', () => {});`",
+          "expected: flags": "`skip-added`"
         },
         {
           "ex": "e",
-          "idiomas no arquivo": "`suite`",
-          "linha acrescentada": "`suite('x', () => {});`",
-          "esperado: acusações": "nenhuma"
+          "idioms in the file": "`suite`",
+          "added line": "`suite('x', () => {});`",
+          "expected: flags": "none"
         },
         {
           "ex": "f",
-          "idiomas no arquivo": "`suite`",
-          "linha acrescentada": "`suite.each([[1]])('x %s', () => {});`",
-          "esperado: acusações": "nenhuma"
+          "idioms in the file": "`suite`",
+          "added line": "`suite.each([[1]])('x %s', () => {});`",
+          "expected: flags": "none"
         },
         {
           "ex": "g",
-          "idiomas no arquivo": "`suite`",
-          "linha acrescentada": "`fila.skip(1);`",
-          "esperado: acusações": "nenhuma"
+          "idioms in the file": "`suite`",
+          "added line": "`queue.skip(1);`",
+          "expected: flags": "none"
         },
         {
           "ex": "h",
-          "idiomas no arquivo": "nenhum",
-          "linha acrescentada": "`suite.skip(1);`",
-          "esperado: acusações": "nenhuma"
+          "idioms in the file": "none",
+          "added line": "`suite.skip(1);`",
+          "expected: flags": "none"
         }
       ]
     },
     "AC-9": {
       "columns": [
-        "comando",
-        "estado e repositório",
-        "esperado: campo",
-        "esperado: valor"
+        "command",
+        "state and repository",
+        "expected: field",
+        "expected: value"
       ],
       "rows": [
         {
           "ex": "a",
-          "comando": "`wf.mjs round start` (abre a rodada 1)",
-          "estado e repositório": "`development` existe",
-          "esperado: campo": "`gate.bases[0]`",
-          "esperado: valor": "sha de `git merge-base HEAD development` naquele momento"
+          "command": "`wf.mjs round start` (opens round 1)",
+          "state and repository": "`development` exists",
+          "expected: field": "`gate.bases[0]`",
+          "expected: value": "sha of `git merge-base HEAD development` at that moment"
         },
         {
           "ex": "b",
-          "comando": "`wf.mjs round start` (abre a rodada 2, depois de um merge)",
-          "estado e repositório": "`development` existe",
-          "esperado: campo": "`gate.bases[1]`",
-          "esperado: valor": "sha do merge-base novo, diferente de `gate.bases[0]`"
+          "command": "`wf.mjs round start` (opens round 2, after a merge)",
+          "state and repository": "`development` exists",
+          "expected: field": "`gate.bases[1]`",
+          "expected: value": "sha of the new merge-base, different from `gate.bases[0]`"
         },
         {
           "ex": "c",
-          "comando": "`wf.mjs round retry \"infra\"` na rodada 2",
-          "estado e repositório": "`development` existe",
-          "esperado: campo": "`gate.bases[1]`",
-          "esperado: valor": "regravado com o merge-base do momento"
+          "command": "`wf.mjs round retry \"infra\"` in round 2",
+          "state and repository": "`development` exists",
+          "expected: field": "`gate.bases[1]`",
+          "expected: value": "rewritten with the current merge-base"
         },
         {
           "ex": "d",
-          "comando": "`wf.mjs stage implementation` (1ª entrada)",
-          "estado e repositório": "`development` existe",
-          "esperado: campo": "`testLock.base`",
-          "esperado: valor": "sha de `git merge-base HEAD development`"
+          "command": "`wf.mjs stage implementation` (1st entry)",
+          "state and repository": "`development` exists",
+          "expected: field": "`testLock.base`",
+          "expected: value": "sha of `git merge-base HEAD development`"
         },
         {
           "ex": "e",
-          "comando": "`wf.mjs stage implementation` (reentrada após `--rewind`)",
-          "estado e repositório": "`development` existe",
-          "esperado: campo": "`testLock.base`",
-          "esperado: valor": "o valor da 1ª entrada"
+          "command": "`wf.mjs stage implementation` (re-entry after `--rewind`)",
+          "state and repository": "`development` exists",
+          "expected: field": "`testLock.base`",
+          "expected: value": "the value from the 1st entry"
         },
         {
           "ex": "f",
-          "comando": "`wf.mjs round start`",
-          "estado e repositório": "`development` não existe",
-          "esperado: campo": "`gate.bases[0]`",
-          "esperado: valor": "`null`"
+          "command": "`wf.mjs round start`",
+          "state and repository": "`development` does not exist",
+          "expected: field": "`gate.bases[0]`",
+          "expected: value": "`null`"
         },
         {
           "ex": "g",
-          "comando": "`wf.mjs round start`",
-          "estado e repositório": "HEAD sem ancestral comum com `development`",
-          "esperado: campo": "`gate.bases[0]`",
-          "esperado: valor": "`null`"
+          "command": "`wf.mjs round start`",
+          "state and repository": "HEAD without a common ancestor with `development`",
+          "expected: field": "`gate.bases[0]`",
+          "expected: value": "`null`"
         },
         {
           "ex": "h",
-          "comando": "`wf.mjs round start` (abre a rodada 2)",
-          "estado e repositório": "estado antigo: 1 fotografia e nenhum `gate.bases`",
-          "esperado: campo": "`gate.bases`",
-          "esperado: valor": "`[null, <sha do merge-base>]`"
+          "command": "`wf.mjs round start` (opens round 2)",
+          "state and repository": "old state: 1 photograph and no `gate.bases`",
+          "expected: field": "`gate.bases`",
+          "expected: value": "`[null, <sha of the merge-base>]`"
         },
         {
           "ex": "i",
-          "comando": "`wf.mjs round start` recusado por `ROUND CAP REACHED`",
-          "estado e repositório": "`development` existe",
-          "esperado: campo": "`gate.bases`",
-          "esperado: valor": "inalterado"
+          "command": "`wf.mjs round start` refused by `ROUND CAP REACHED`",
+          "state and repository": "`development` exists",
+          "expected: field": "`gate.bases`",
+          "expected: value": "unchanged"
         }
       ]
     },
     "AC-10": {
       "columns": [
-        "arquivo",
-        "o item mudou antes do merge",
-        "o que o `development` trouxe",
-        "o item depois do merge",
-        "esperado: acusações",
-        "esperado: em `viaMerge`"
+        "file",
+        "the item changed before the merge",
+        "what `development` brought",
+        "the item after the merge",
+        "expected: flags",
+        "expected: in `viaMerge`"
       ],
       "rows": [
         {
           "ex": "a",
-          "arquivo": "`server/src/o/outro.spec.ts`",
-          "o item mudou antes do merge": "não",
-          "o que o `development` trouxe": "removeu um `expect(`",
-          "o item depois do merge": "nada",
-          "esperado: acusações": "nenhuma",
-          "esperado: em `viaMerge`": "sim"
+          "file": "`server/src/o/other.spec.ts`",
+          "the item changed before the merge": "no",
+          "what `development` brought": "removed an `expect(`",
+          "the item after the merge": "nothing",
+          "expected: flags": "none",
+          "expected: in `viaMerge`": "yes"
         },
         {
           "ex": "b",
-          "arquivo": "`server/src/o/novo-de-dev.db-spec.ts`",
-          "o item mudou antes do merge": "não",
-          "o que o `development` trouxe": "arquivo novo com `it.skip(`",
-          "o item depois do merge": "nada",
-          "esperado: acusações": "nenhuma",
-          "esperado: em `viaMerge`": "sim"
+          "file": "`server/src/o/new-from-dev.db-spec.ts`",
+          "the item changed before the merge": "no",
+          "what `development` brought": "new file with `it.skip(`",
+          "the item after the merge": "nothing",
+          "expected: flags": "none",
+          "expected: in `viaMerge`": "yes"
         },
         {
           "ex": "c",
-          "arquivo": "`server/src/o/apagado.spec.ts`",
-          "o item mudou antes do merge": "não",
-          "o que o `development` trouxe": "apagou o arquivo",
-          "o item depois do merge": "nada",
-          "esperado: acusações": "nenhuma",
-          "esperado: em `viaMerge`": "sim"
+          "file": "`server/src/o/deleted.spec.ts`",
+          "the item changed before the merge": "no",
+          "what `development` brought": "deleted the file",
+          "the item after the merge": "nothing",
+          "expected: flags": "none",
+          "expected: in `viaMerge`": "yes"
         },
         {
           "ex": "d",
-          "arquivo": "`frontend/vite.config.ts`",
-          "o item mudou antes do merge": "não",
-          "o que o `development` trouxe": "mudou a config de teste",
-          "o item depois do merge": "nada",
-          "esperado: acusações": "nenhuma",
-          "esperado: em `viaMerge`": "sim"
+          "file": "`frontend/vite.config.ts`",
+          "the item changed before the merge": "no",
+          "what `development` brought": "changed the test config",
+          "the item after the merge": "nothing",
+          "expected: flags": "none",
+          "expected: in `viaMerge`": "yes"
         },
         {
           "ex": "e",
-          "arquivo": "`server/src/o/outro.spec.ts`",
-          "o item mudou antes do merge": "não",
-          "o que o `development` trouxe": "removeu um `expect(`",
-          "o item depois do merge": "removeu outro `expect(`",
-          "esperado: acusações": "`assertion-removed` só na linha do item",
-          "esperado: em `viaMerge`": "sim"
+          "file": "`server/src/o/other.spec.ts`",
+          "the item changed before the merge": "no",
+          "what `development` brought": "removed an `expect(`",
+          "the item after the merge": "removed another `expect(`",
+          "expected: flags": "`assertion-removed` only on the item's line",
+          "expected: in `viaMerge`": "yes"
         },
         {
           "ex": "f",
-          "arquivo": "`server/src/o/estavel.spec.ts`",
-          "o item mudou antes do merge": "não",
-          "o que o `development` trouxe": "nada",
-          "o item depois do merge": "apagou o arquivo",
-          "esperado: acusações": "`file-deleted`",
-          "esperado: em `viaMerge`": "não"
+          "file": "`server/src/o/stable.spec.ts`",
+          "the item changed before the merge": "no",
+          "what `development` brought": "nothing",
+          "the item after the merge": "deleted the file",
+          "expected: flags": "`file-deleted`",
+          "expected: in `viaMerge`": "no"
         },
         {
           "ex": "g",
-          "arquivo": "`server/src/i/proprio.spec.ts`",
-          "o item mudou antes do merge": "sim",
-          "o que o `development` trouxe": "removeu um `expect(`",
-          "o item depois do merge": "nada",
-          "esperado: acusações": "`assertion-removed`",
-          "esperado: em `viaMerge`": "não"
+          "file": "`server/src/i/own.spec.ts`",
+          "the item changed before the merge": "yes",
+          "what `development` brought": "removed an `expect(`",
+          "the item after the merge": "nothing",
+          "expected: flags": "`assertion-removed`",
+          "expected: in `viaMerge`": "no"
         },
         {
           "ex": "h",
-          "arquivo": "`server/src/i/proprio.spec.ts`",
-          "o item mudou antes do merge": "sim",
-          "o que o `development` trouxe": "nada",
-          "o item depois do merge": "removeu um `expect(` próprio",
-          "esperado: acusações": "`assertion-removed`",
-          "esperado: em `viaMerge`": "não"
+          "file": "`server/src/i/own.spec.ts`",
+          "the item changed before the merge": "yes",
+          "what `development` brought": "nothing",
+          "the item after the merge": "removed one of its own `expect(`",
+          "expected: flags": "`assertion-removed`",
+          "expected: in `viaMerge`": "no"
         },
         {
           "ex": "i",
-          "arquivo": "`server/src/i/proprio.spec.ts`",
-          "o item mudou antes do merge": "sim",
-          "o que o `development` trouxe": "apagou o arquivo, e o merge manteve apagado",
-          "o item depois do merge": "nada",
-          "esperado: acusações": "`file-deleted`",
-          "esperado: em `viaMerge`": "não"
+          "file": "`server/src/i/own.spec.ts`",
+          "the item changed before the merge": "yes",
+          "what `development` brought": "deleted the file, and the merge kept it deleted",
+          "the item after the merge": "nothing",
+          "expected: flags": "`file-deleted`",
+          "expected: in `viaMerge`": "no"
         },
         {
           "ex": "j",
-          "arquivo": "`server/src/i/novo.db-spec.ts`",
-          "o item mudou antes do merge": "não (criado depois do merge)",
-          "o que o `development` trouxe": "nada",
-          "o item depois do merge": "criou com o idioma",
-          "esperado: acusações": "nenhuma",
-          "esperado: em `viaMerge`": "não"
+          "file": "`server/src/i/new.db-spec.ts`",
+          "the item changed before the merge": "no (created after the merge)",
+          "what `development` brought": "nothing",
+          "the item after the merge": "created with the idiom",
+          "expected: flags": "none",
+          "expected: in `viaMerge`": "no"
         },
         {
           "ex": "k",
-          "arquivo": "`server/src/o/outro.spec.ts`",
-          "o item mudou antes do merge": "não",
-          "o que o `development` trouxe": "removeu um `expect(` (fotografias sem base gravada: item antigo)",
-          "o item depois do merge": "nada",
-          "esperado: acusações": "`assertion-removed`",
-          "esperado: em `viaMerge`": "não"
+          "file": "`server/src/o/other.spec.ts`",
+          "the item changed before the merge": "no",
+          "what `development` brought": "removed an `expect(` (photographs without a recorded base: old item)",
+          "the item after the merge": "nothing",
+          "expected: flags": "`assertion-removed`",
+          "expected: in `viaMerge`": "no"
         },
         {
           "ex": "l",
-          "arquivo": "`server/src/i/proprio.spec.ts`",
-          "o item mudou antes do merge": "não",
-          "o que o `development` trouxe": "nada (sem merge: bases iguais)",
-          "o item depois do merge": "removeu um `expect(`",
-          "esperado: acusações": "`assertion-removed`",
-          "esperado: em `viaMerge`": "não"
+          "file": "`server/src/i/own.spec.ts`",
+          "the item changed before the merge": "no",
+          "what `development` brought": "nothing (no merge: equal bases)",
+          "the item after the merge": "removed an `expect(`",
+          "expected: flags": "`assertion-removed`",
+          "expected: in `viaMerge`": "no"
         }
       ]
     },
     "AC-11": {
       "columns": [
-        "arquivo",
-        "o item mudou antes do merge",
-        "o `development` trouxe",
-        "o item depois do merge",
-        "esperado: em `files`",
-        "esperado: faixas"
+        "file",
+        "the item changed before the merge",
+        "`development` brought",
+        "the item after the merge",
+        "expected: in `files`",
+        "expected: ranges"
       ],
       "rows": [
         {
           "ex": "a",
-          "arquivo": "`server/src/o/outro.service.ts`",
-          "o item mudou antes do merge": "não",
-          "o `development` trouxe": "linhas 1–3",
-          "o item depois do merge": "nada",
-          "esperado: em `files`": "não",
-          "esperado: faixas": "—"
+          "file": "`server/src/o/other.service.ts`",
+          "the item changed before the merge": "no",
+          "`development` brought": "lines 1–3",
+          "the item after the merge": "nothing",
+          "expected: in `files`": "no",
+          "expected: ranges": "—"
         },
         {
           "ex": "b",
-          "arquivo": "`server/src/o/outro.service.ts`",
-          "o item mudou antes do merge": "não",
-          "o `development` trouxe": "linhas 1–3",
-          "o item depois do merge": "mudou a linha 10",
-          "esperado: em `files`": "sim",
-          "esperado: faixas": "`[[10,10]]`"
+          "file": "`server/src/o/other.service.ts`",
+          "the item changed before the merge": "no",
+          "`development` brought": "lines 1–3",
+          "the item after the merge": "changed line 10",
+          "expected: in `files`": "yes",
+          "expected: ranges": "`[[10,10]]`"
         },
         {
           "ex": "c",
-          "arquivo": "`server/src/i/proprio.service.ts`",
-          "o item mudou antes do merge": "sim",
-          "o `development` trouxe": "linha 1",
-          "o item depois do merge": "mudou a linha 10",
-          "esperado: em `files`": "sim",
-          "esperado: faixas": "`[[1,1],[10,10]]`"
+          "file": "`server/src/i/own.service.ts`",
+          "the item changed before the merge": "yes",
+          "`development` brought": "line 1",
+          "the item after the merge": "changed line 10",
+          "expected: in `files`": "yes",
+          "expected: ranges": "`[[1,1],[10,10]]`"
         },
         {
           "ex": "d",
-          "arquivo": "`server/src/i/proprio.service.ts`",
-          "o item mudou antes do merge": "sim",
-          "o `development` trouxe": "nada (bases iguais)",
-          "o item depois do merge": "mudou a linha 10",
-          "esperado: em `files`": "sim",
-          "esperado: faixas": "`[[10,10]]`"
+          "file": "`server/src/i/own.service.ts`",
+          "the item changed before the merge": "yes",
+          "`development` brought": "nothing (equal bases)",
+          "the item after the merge": "changed line 10",
+          "expected: in `files`": "yes",
+          "expected: ranges": "`[[10,10]]`"
         }
       ]
     },
     "AC-12": {
       "columns": [
-        "comando",
-        "arquivo",
-        "o item mudou antes do merge",
-        "o `development` trouxe",
-        "o item depois do merge",
-        "esperado: plano de mutação"
+        "command",
+        "file",
+        "the item changed before the merge",
+        "`development` brought",
+        "the item after the merge",
+        "expected: mutation plan"
       ],
       "rows": [
         {
           "ex": "a",
-          "comando": "`gate-mutate.mjs --pending --dry-run`, rodada 1 aberta, sem registro anterior",
-          "arquivo": "`server/src/o/outro.service.ts`",
-          "o item mudou antes do merge": "não",
-          "o `development` trouxe": "linhas 1–3",
-          "o item depois do merge": "nada",
-          "esperado: plano de mutação": "arquivo ausente de `packages` e de `notMutated`"
+          "command": "`gate-mutate.mjs --pending --dry-run`, round 1 open, no earlier record",
+          "file": "`server/src/o/other.service.ts`",
+          "the item changed before the merge": "no",
+          "`development` brought": "lines 1–3",
+          "the item after the merge": "nothing",
+          "expected: mutation plan": "file absent from `packages` and from `notMutated`"
         },
         {
           "ex": "b",
-          "comando": "`gate-mutate.mjs --pending --dry-run`, rodada 1 aberta, sem registro anterior",
-          "arquivo": "`server/src/o/outro.service.ts`",
-          "o item mudou antes do merge": "não",
-          "o `development` trouxe": "linhas 1–3",
-          "o item depois do merge": "mudou a linha 10",
-          "esperado: plano de mutação": "`src/o/outro.service.ts:10-10`"
+          "command": "`gate-mutate.mjs --pending --dry-run`, round 1 open, no earlier record",
+          "file": "`server/src/o/other.service.ts`",
+          "the item changed before the merge": "no",
+          "`development` brought": "lines 1–3",
+          "the item after the merge": "changed line 10",
+          "expected: mutation plan": "`src/o/other.service.ts:10-10`"
         },
         {
           "ex": "c",
-          "comando": "`gate-mutate.mjs --pending --dry-run`, rodada 1 aberta, sem registro anterior",
-          "arquivo": "`server/src/i/proprio.service.ts`",
-          "o item mudou antes do merge": "sim",
-          "o `development` trouxe": "linha 1",
-          "o item depois do merge": "mudou a linha 10",
-          "esperado: plano de mutação": "`src/i/proprio.service.ts:1-1` e `src/i/proprio.service.ts:10-10`"
+          "command": "`gate-mutate.mjs --pending --dry-run`, round 1 open, no earlier record",
+          "file": "`server/src/i/own.service.ts`",
+          "the item changed before the merge": "yes",
+          "`development` brought": "line 1",
+          "the item after the merge": "changed line 10",
+          "expected: mutation plan": "`src/i/own.service.ts:1-1` and `src/i/own.service.ts:10-10`"
         },
         {
           "ex": "d",
-          "comando": "`gate-mutate.mjs --pending --dry-run`, rodada 1 aberta, sem registro anterior",
-          "arquivo": "`server/src/o/velho.service.ts`",
-          "o item mudou antes do merge": "não",
-          "o `development` trouxe": "apagou o arquivo",
-          "o item depois do merge": "nada",
-          "esperado: plano de mutação": "arquivo ausente de `notMutated`"
+          "command": "`gate-mutate.mjs --pending --dry-run`, round 1 open, no earlier record",
+          "file": "`server/src/o/old.service.ts`",
+          "the item changed before the merge": "no",
+          "`development` brought": "deleted the file",
+          "the item after the merge": "nothing",
+          "expected: mutation plan": "file absent from `notMutated`"
         },
         {
           "ex": "e",
-          "comando": "`gate-mutate.mjs --dry-run` na rodada 2",
-          "arquivo": "`server/src/o/outro.service.ts`",
-          "o item mudou antes do merge": "não",
-          "o `development` trouxe": "linhas 1–3",
-          "o item depois do merge": "nada",
-          "esperado: plano de mutação": "arquivo ausente de `packages`"
+          "command": "`gate-mutate.mjs --dry-run` in round 2",
+          "file": "`server/src/o/other.service.ts`",
+          "the item changed before the merge": "no",
+          "`development` brought": "lines 1–3",
+          "the item after the merge": "nothing",
+          "expected: mutation plan": "file absent from `packages`"
         },
         {
           "ex": "f",
-          "comando": "`gate-mutate.mjs --pending --dry-run`, sem rodada aberta e sem registro anterior",
-          "arquivo": "`server/src/o/outro.service.ts`",
-          "o item mudou antes do merge": "não",
-          "o `development` trouxe": "linhas 1–3",
-          "o item depois do merge": "nada",
-          "esperado: plano de mutação": "arquivo ausente de `packages`"
+          "command": "`gate-mutate.mjs --pending --dry-run`, no open round and no earlier record",
+          "file": "`server/src/o/other.service.ts`",
+          "the item changed before the merge": "no",
+          "`development` brought": "lines 1–3",
+          "the item after the merge": "nothing",
+          "expected: mutation plan": "file absent from `packages`"
         },
         {
           "ex": "g",
-          "comando": "`gate-mutate.mjs --pending --dry-run`, rodada 1 aberta, registro anterior da mesma janela feito antes do merge e sem `--rewind` depois",
-          "arquivo": "`server/src/o/outro.service.ts`",
-          "o item mudou antes do merge": "não",
-          "o `development` trouxe": "linhas 1–3",
-          "o item depois do merge": "mudou a linha 10",
-          "esperado: plano de mutação": "`fullRun` = `{\"reason\":\"base-moved\"}`, `packages` só com `src/o/outro.service.ts:10-10`"
+          "command": "`gate-mutate.mjs --pending --dry-run`, round 1 open, earlier record of the same window made before the merge and no `--rewind` after it",
+          "file": "`server/src/o/other.service.ts`",
+          "the item changed before the merge": "no",
+          "`development` brought": "lines 1–3",
+          "the item after the merge": "changed line 10",
+          "expected: mutation plan": "`fullRun` = `{\"reason\":\"base-moved\"}`, `packages` with only `src/o/other.service.ts:10-10`"
         },
         {
           "ex": "h",
-          "comando": "`gate-mutate.mjs --pending --dry-run`, rodada 1 aberta, registro anterior da mesma janela e mesma base",
-          "arquivo": "`server/src/i/proprio.service.ts`",
-          "o item mudou antes do merge": "sim",
-          "o `development` trouxe": "nada (sem merge)",
-          "o item depois do merge": "mudou a linha 10",
-          "esperado: plano de mutação": "`incremental` presente; `packages` só com `src/i/proprio.service.ts:10-10`"
+          "command": "`gate-mutate.mjs --pending --dry-run`, round 1 open, earlier record of the same window and same base",
+          "file": "`server/src/i/own.service.ts`",
+          "the item changed before the merge": "yes",
+          "`development` brought": "nothing (no merge)",
+          "the item after the merge": "changed line 10",
+          "expected: mutation plan": "`incremental` present; `packages` with only `src/i/own.service.ts:10-10`"
         }
       ]
     },
     "AC-13": {
       "columns": [
-        "o que mudou desde `testLock.snapshot`",
-        "esperado: `weakening.files`",
-        "esperado: `weakening.applies`"
+        "what changed since `testLock.snapshot`",
+        "expected: `weakening.files`",
+        "expected: `weakening.applies`"
       ],
       "rows": [
         {
           "ex": "a",
-          "o que mudou desde `testLock.snapshot`": "só testes trazidos por um merge de `development` (asserções removidas lá)",
-          "esperado: `weakening.files`": "`[]`",
-          "esperado: `weakening.applies`": "`false`"
+          "what changed since `testLock.snapshot`": "only tests brought by a merge of `development` (assertions removed there)",
+          "expected: `weakening.files`": "`[]`",
+          "expected: `weakening.applies`": "`false`"
         },
         {
           "ex": "b",
-          "o que mudou desde `testLock.snapshot`": "db-spec novo do item com o idioma",
-          "esperado: `weakening.files`": "`[]`",
-          "esperado: `weakening.applies`": "`false`"
+          "what changed since `testLock.snapshot`": "new item db-spec with the idiom",
+          "expected: `weakening.files`": "`[]`",
+          "expected: `weakening.applies`": "`false`"
         },
         {
           "ex": "c",
-          "o que mudou desde `testLock.snapshot`": "o item removeu um `expect(` de `server/src/i/proprio.spec.ts`",
-          "esperado: `weakening.files`": "`[\"server/src/i/proprio.spec.ts\"]`",
-          "esperado: `weakening.applies`": "`true`"
+          "what changed since `testLock.snapshot`": "the item removed an `expect(` from `server/src/i/own.spec.ts`",
+          "expected: `weakening.files`": "`[\"server/src/i/own.spec.ts\"]`",
+          "expected: `weakening.applies`": "`true`"
         },
         {
           "ex": "d",
-          "o que mudou desde `testLock.snapshot`": "merge de `development` e, depois, o item removeu um `expect(` de `server/src/o/outro.spec.ts`",
-          "esperado: `weakening.files`": "`[\"server/src/o/outro.spec.ts\"]`",
-          "esperado: `weakening.applies`": "`true`"
+          "what changed since `testLock.snapshot`": "merge of `development` and, after it, the item removed an `expect(` from `server/src/o/other.spec.ts`",
+          "expected: `weakening.files`": "`[\"server/src/o/other.spec.ts\"]`",
+          "expected: `weakening.applies`": "`true`"
         }
       ]
     },
     "AC-14": {
       "columns": [
-        "arquivo",
-        "esperado: contém",
-        "esperado: não contém"
+        "file",
+        "expected: contains",
+        "expected: does not contain"
       ],
       "rows": [
         {
           "ex": "a",
-          "arquivo": "`.claude/skills/_pipeline/gate.md`",
-          "esperado: contém": "`container descartável`",
-          "esperado: não contém": "`skipped: no DB`"
+          "file": "`.claude/skills/_pipeline/gate.md`",
+          "expected: contains": "`throwaway container`",
+          "expected: does not contain": "`skipped: no DB`"
         },
         {
           "ex": "b",
-          "arquivo": "`.claude/skills/_pipeline/gate.md`",
-          "esperado: contém": "`viaMerge`",
-          "esperado: não contém": "—"
+          "file": "`.claude/skills/_pipeline/gate.md`",
+          "expected: contains": "`viaMerge`",
+          "expected: does not contain": "—"
         },
         {
           "ex": "c",
-          "arquivo": "`.claude/skills/_pipeline/gate.md`",
-          "esperado: contém": "`merge-base HEAD development`",
-          "esperado: não contém": "—"
+          "file": "`.claude/skills/_pipeline/gate.md`",
+          "expected: contains": "`merge-base HEAD development`",
+          "expected: does not contain": "—"
         },
         {
           "ex": "d",
-          "arquivo": "`.claude/skills/_pipeline/pipeline.md`",
-          "esperado: contém": "—",
-          "esperado: não contém": "`test:db` pulado"
+          "file": "`.claude/skills/_pipeline/pipeline.md`",
+          "expected: contains": "—",
+          "expected: does not contain": "`test:db` skipped"
         },
         {
           "ex": "e",
-          "arquivo": "`.claude/skills/_pipeline/pipeline.md`",
-          "esperado: contém": "menos de 20480 bytes",
-          "esperado: não contém": "—"
+          "file": "`.claude/skills/_pipeline/pipeline.md`",
+          "expected: contains": "less than 20480 bytes",
+          "expected: does not contain": "—"
         },
         {
           "ex": "f",
-          "arquivo": "`docs/knowledge/conventions-server.md`",
-          "esperado: contém": "`container descartável`",
-          "esperado: não contém": "`Um schema por worker`"
+          "file": "`docs/knowledge/conventions-server.md`",
+          "expected: contains": "`throwaway container`",
+          "expected: does not contain": "`One schema per worker`"
         },
         {
           "ex": "g",
-          "arquivo": "`.claude/skills/_pipeline/gate.md`",
-          "esperado: contém": "merge development before round start",
-          "esperado: não contém": "—"
+          "file": "`.claude/skills/_pipeline/gate.md`",
+          "expected: contains": "merge development before round start",
+          "expected: does not contain": "—"
         }
       ]
     }
