@@ -70,13 +70,13 @@ function sectionsOf(doc, heading) {
 
 // ------------------------------------------------------------------ AC-3 nominations
 
-const NOMINATION_HEADING = "Candidatos a aposentar";
+const NOMINATION_HEADING = "Retirement candidates";
 // The doc breaks lines on LF and CR only, so the readers of its one-line formats (this one, the
 // `P-n` line of the plan) take any other character as text — `[^\n\r]`, never `.`, which in
 // JavaScript also stops at U+2028 and U+2029 (an encodeCodeSpan output and a proof may hold them);
 // and never the `m` flag, whose `^`/`$` treat them as line ends too.
 const NOMINATION_REST = /^ — (\S[^\n\r]*)$/;
-const PLACEHOLDER_LINE = /^- _\(nenhum\)_$/;
+const PLACEHOLDER_LINE = /^- _\(none\)_$/;
 
 // An HTML comment is not a nomination (the templates carry an example line inside one): it is
 // blanked, keeping its line breaks. A `<!--` quoted in a code span opens nothing — the reading of
@@ -176,26 +176,26 @@ function readNomination(line) {
   return r ? { file: ft.file, title: ft.title, reason: r[1].trim() } : null;
 }
 
-// `text` is a doc: only its first `## Candidatos a aposentar` is read, and a doc without that
+// `text` is a doc: only its first `## Retirement candidates` is read, and a doc without that
 // section nominates nothing. A repeated section is a problem; the first one is still read. Every
-// line of it but a blank one and the placeholder is a nomination or `linha fora do formato` — a
+// line of it but a blank one and the placeholder is a nomination or `line out of format` — a
 // `*`, `+` or `1.` bullet and prose are never skipped in silence (AC-21).
 export function parseNominations(text) {
   const sections = sectionsOf(withoutComments(text), NOMINATION_HEADING);
   const entries = [];
   const problems = [];
-  if (sections.length > 1) problems.push("seção repetida");
+  if (sections.length > 1) problems.push("repeated section");
   for (const raw of (sections[0] ?? "").split("\n")) {
     const line = raw.trim();
     if (!line || PLACEHOLDER_LINE.test(line)) continue;
     const m = readNomination(line);
-    if (!m) problems.push("linha fora do formato");
+    if (!m) problems.push("line out of format");
     else entries.push(m);
   }
   return { entries, problems };
 }
 
-// AC-22: the doc with the gate's redundant tests added to `## Candidatos a aposentar`, file and
+// AC-22: the doc with the gate's redundant tests added to `## Retirement candidates`, file and
 // title written with encodeCodeSpan (nothing is left out: `skipped` is always empty). The present
 // lines stay as they are; the new ones follow, in byte order of their key, for a test with no line
 // yet (file and title compared decoded); the placeholder goes away when a line is added; a missing
@@ -204,7 +204,7 @@ export function mergeNominations(doc, tests) {
   const skipped = [];
   const wanted = new Map();
   for (const t of tests) {
-    wanted.set(`${t.file}${SEP}${t.name}`, `- ${encodeCodeSpan(t.file)} › ${encodeCodeSpan(t.name)} — redundante no portão`);
+    wanted.set(`${t.file}${SEP}${t.name}`, `- ${encodeCodeSpan(t.file)} › ${encodeCodeSpan(t.name)} — redundant in the gate`);
   }
   const text = String(doc ?? "");
   const lines = text.split("\n");
@@ -231,9 +231,9 @@ export function mergeNominations(doc, tests) {
 export function nominationProblems(doc) {
   const source = withoutComments(doc);
   // The section is found as parseNominations finds it (sectionsOf: lines split on LF only).
-  if (!sectionsOf(source, NOMINATION_HEADING).length) return [`seção ausente: ## ${NOMINATION_HEADING}`];
+  if (!sectionsOf(source, NOMINATION_HEADING).length) return [`section missing: ## ${NOMINATION_HEADING}`];
   const { entries, problems } = parseNominations(source);
-  if (entries.some((e) => [e.file, e.title, e.reason].some((v) => /^<[^>]*>$/.test(v)))) problems.push("placeholder do template (`<arquivo>` › `<título>` — <motivo>) não é uma indicação");
+  if (entries.some((e) => [e.file, e.title, e.reason].some((v) => /^<[^>]*>$/.test(v)))) problems.push("template placeholder (`<file>` › `<title>` — <reason>) is not a nomination");
   return problems;
 }
 
@@ -299,8 +299,8 @@ export function completeTitle(source, file, title) {
 
 const NOMINATION_DIRS = ["docs/features", "docs/fixes"];
 
-export function collectNominations(root, alvo, _deps = {}) {
-  const inTarget = targetMatcher(alvo);
+export function collectNominations(root, target, _deps = {}) {
+  const inTarget = targetMatcher(target);
   const found = new Map();
   const skipped = new Map();
   const skip = (key, reason) => skipped.set(`${key}\0${reason}`, { key, reason });
@@ -316,7 +316,7 @@ export function collectNominations(root, alvo, _deps = {}) {
         if (!inTarget(e.file)) continue;
         const key = `${e.file}${SEP}${e.title}`;
         if (e.file.split("/").includes("..") || e.file.startsWith("/") || e.file.includes("\\")) {
-          skip(key, "caminho inválido");
+          skip(key, "invalid path");
           continue;
         }
         let protectedBy = null;
@@ -326,17 +326,17 @@ export function collectNominations(root, alvo, _deps = {}) {
           protectedBy = err.message;
         }
         if (protectedBy) {
-          skip(key, `protegido: ${protectedBy}`);
+          skip(key, `protected: ${protectedBy}`);
           continue;
         }
         const fileAbs = join(root, e.file);
         if (!existsSync(fileAbs)) {
-          skip(key, "não existe mais");
+          skip(key, "no longer exists");
           continue;
         }
         const status = titleStatus(readFileSync(fileAbs, "utf8"), e.file, e.title);
-        if (status === "missing") skip(key, "título não encontrado");
-        else if (status === "repeated") skip(key, "título repetido no arquivo");
+        if (status === "missing") skip(key, "title not found");
+        else if (status === "repeated") skip(key, "title repeated in the file");
         else {
           const hit = found.get(key) ?? { file: e.file, title: e.title, origins: [] };
           if (!hit.origins.includes(doc)) hit.origins.push(doc);
@@ -354,24 +354,24 @@ export function collectNominations(root, alvo, _deps = {}) {
 const targetRoots = () => new RegExp(`^(?:${scopePackages().map(escapeRe).join("|")})/src(?:/|$)`);
 const refusalList = () => {
   const roots = scopePackages().map((p) => `${p}/src`);
-  return roots.length < 2 ? roots.join("") : `${roots.slice(0, -1).join(", ")} ou ${roots[roots.length - 1]}`;
+  return roots.length < 2 ? roots.join("") : `${roots.slice(0, -1).join(", ")} or ${roots[roots.length - 1]}`;
 };
 
-export function canonicalTarget(alvo) {
-  if (typeof alvo !== "string" || alvo.trim() === "") return { error: "alvo ausente" };
-  let t = alvo.trim();
-  if (t.startsWith("/")) return { error: "alvo inválido: caminho absoluto" };
-  if (t.includes("\\") || t.includes("\0")) return { error: "alvo inválido: caracteres" };
+export function canonicalTarget(raw) {
+  if (typeof raw !== "string" || raw.trim() === "") return { error: "target missing" };
+  let t = raw.trim();
+  if (t.startsWith("/")) return { error: "invalid target: absolute path" };
+  if (t.includes("\\") || t.includes("\0")) return { error: "invalid target: characters" };
   t = t.replace(/\/{2,}/g, "/");
   while (t.startsWith("./")) t = t.slice(2);
   t = t.replace(/\/+$/, "");
-  if (t.split("/").includes("..")) return { error: "alvo inválido: .." };
-  if (!targetRoots().test(t)) return { error: `alvo fora de ${refusalList()}` };
+  if (t.split("/").includes("..")) return { error: "invalid target: .." };
+  if (!targetRoots().test(t)) return { error: `target outside ${refusalList()}` };
   return { target: t };
 }
 
 // The runnable test files (`*.spec.*`, `*.test.*`; never db-spec or e2e-spec) of the target: what
-// `wf.mjs start <slug> retire <alvo>` needs to find before it opens an item. Repo-relative, byte order.
+// `wf.mjs start <slug> retire <target>` needs to find before it opens an item. Repo-relative, byte order.
 export function targetTestFiles(root, target) {
   const inTarget = targetMatcher(target);
   const files = [];
@@ -486,7 +486,7 @@ export function listSubjects(root, target) {
 
 // The place of `subject` in the item's `target`: a file of the subject's name that the target holds.
 // The listing (subjectFiles) is the runnable test files on disk in this place, and the picker (`plan`)
-// refuses a line whose file lies outside it — so a line `plan` accepts is never `fora do alvo` later.
+// refuses a line whose file lies outside it — so a line `plan` accepts is never `outside the target` later.
 function subjectPlace(subject, target) {
   const inTarget = targetMatcher(target);
   return (file) => subjectOf(file) === subject && inTarget(file);
@@ -523,10 +523,10 @@ export function tenancyMatch(text) {
 // a file it imports directly, or an import that cannot be resolved; null when none applies.
 function fileRiskReason(root, file, isRisk) {
   const named = siblingSource(root, file);
-  if (named && isRisk(named)) return "fonte nomeada";
+  if (named && isRisk(named)) return "named source";
   const direct = directImports(root, file);
-  if (srcFiles(direct.files).some((f) => isRisk(f))) return "import direto";
-  return direct.unresolved ? "import não resolvido" : null;
+  if (srcFiles(direct.files).some((f) => isRisk(f))) return "direct import";
+  return direct.unresolved ? "unresolved import" : null;
 }
 
 // `{ risk, why }` of a candidate: `{ root, file, title }` for a test, `{ root, file, harness }` for a
@@ -537,7 +537,7 @@ export function candidateRisk({ root, file, title, harness } = {}) {
   const yes = (why) => ({ risk: true, why });
   if (typeof harness !== "string") {
     if (fileWhy) return yes(fileWhy);
-    return tenancyMatch(`${file} ${title ?? ""}`) ? yes("padrão de tenancy") : { risk: false, why: null };
+    return tenancyMatch(`${file} ${title ?? ""}`) ? yes("tenancy pattern") : { risk: false, why: null };
   }
   if (fileWhy) return yes(fileWhy);
   let source = "";
@@ -546,29 +546,29 @@ export function candidateRisk({ root, file, title, harness } = {}) {
   } catch {
     source = "";
   }
-  for (const name of testNames(source, file).statics) if (tenancyMatch(`${file} ${name}`)) return yes("padrão de tenancy");
-  return isRisk(harness) ? yes("apoio de risco") : { risk: false, why: null };
+  for (const name of testNames(source, file).statics) if (tenancyMatch(`${file} ${name}`)) return yes("tenancy pattern");
+  return isRisk(harness) ? yes("risk support") : { risk: false, why: null };
 }
 
 
 // ------------------------------------------------------------------ scope section
 
-const SCOPE_HEADING = "Escopo da aposentadoria";
+const SCOPE_HEADING = "Retirement scope";
 
-// The scope as shown: only `Alvo:` is read; an `L-n` line (the old flow's batch) is a problem of its own.
+// The scope as shown: only `Target:` is read; an `L-n` line (the old flow's batch) is a problem of its own.
 // A line inside an HTML comment or a fenced block is neither.
 export function parseScope(doc) {
   const problems = [];
   const section = sectionsOf(visibleText(doc), SCOPE_HEADING);
-  if (!section.length) return { target: null, problems: ["sem seção de escopo"] };
+  if (!section.length) return { target: null, problems: ["no scope section"] };
   let target = null;
   for (const raw of section[0].split("\n")) {
     const line = raw.trim();
-    const alvo = line.match(/^Alvo:\s*`([^`]+)`$/);
-    if (alvo) target = alvo[1];
+    const scoped = line.match(/^Target:\s*`([^`]+)`$/);
+    if (scoped) target = scoped[1];
     else if (/^- \*\*L-/.test(line) && !problems.includes(OLD_FLOW)) problems.push(OLD_FLOW);
   }
-  if (!target) problems.unshift("escopo sem alvo");
+  if (!target) problems.unshift("scope without target");
   return { target, problems };
 }
 
@@ -580,9 +580,9 @@ const short = (hash) => String(hash).slice(0, 8);
 
 export function planQuestionFor(state, doc, root = findRoot(process.cwd())) {
   return {
-    question: `Aprovar o plano de aposentadoria de ${state.slug}${waiverClause(state, root)}? (impressão ${short(rowsFingerprint(doc))})`,
-    approve: "Aprovar plano",
-    reject: "Revisar plano",
+    question: `Approve the retirement plan of ${state.slug}${waiverClause(state, root)}? (fingerprint ${short(rowsFingerprint(doc))})`,
+    approve: "Approve plan",
+    reject: "Revise plan",
   };
 }
 
@@ -590,7 +590,7 @@ export function planQuestionFor(state, doc, root = findRoot(process.cwd())) {
 function retireSpecsRefusal(state, doc) {
   if (!state) return "no active item";
   if (state.stage !== "specs" || state.type !== "retire")
-    return `o plano só é aprovado em specs de um /retire (this ${state.type} is at '${state.stage}')`;
+    return `the plan is only approved in specs of a /retire (this ${state.type} is at '${state.stage}')`;
   if (!doc) return `the retire doc ${state.artifacts?.doc ?? ""} does not exist`;
   return null;
 }
@@ -600,7 +600,7 @@ function retireSpecsRefusal(state, doc) {
 // is a state of its own (AC-10.4, AC-13), not a problem. `{ entries, problems, empty }`.
 export function planOf(doc) {
   const plan = parsePlan(doc);
-  const problems = plan.problems.filter((p) => p !== "plano vazio");
+  const problems = plan.problems.filter((p) => p !== "empty plan");
   return { entries: plan.entries, problems, empty: !plan.entries.length && !problems.length };
 }
 
@@ -614,7 +614,7 @@ export function unreadSubjects(root, state) {
     .sort(byBytes);
 }
 
-// Whether the plan is the old flow's (`## Escopo da aposentadoria` with L-n lines, or batch evidence).
+// Whether the plan is the old flow's (`## Retirement scope` with L-n lines, or batch evidence).
 export function oldFlowOf(root, state, doc) {
   const old = oldFlowProblem(doc);
   if (old) return old;
@@ -631,37 +631,37 @@ export function planQuestionRefusal(state, doc, { root = findRoot(process.cwd())
   const old = oldFlowOf(root, state, doc);
   if (old) return old;
   const plan = planOf(doc);
-  if (plan.problems.length) return `plano com problema: ${plan.problems[0]}`;
-  if (plan.empty) return "plano vazio: nada a aprovar";
+  if (plan.problems.length) return `plan has a problem: ${plan.problems[0]}`;
+  if (plan.empty) return "empty plan: nothing to approve";
   const unread = unreadSubjects(root, state);
-  if (unread.length) return `assunto sem escolha: ${unread[0]}`;
+  if (unread.length) return `subject not picked: ${unread[0]}`;
   const inTarget = targetMatcher(state.retireScope);
   const outside = plan.entries.find((e) => !inTarget(e.file));
-  if (outside) return `${outside.id}: fora do alvo`;
-  if (!hasPublished(doc, "Plano publicado"))
-    return `publique a página do plano e ligue-a em '## Plano publicado' de ${state.artifacts?.doc ?? "the item doc"} antes de perguntar`;
+  if (outside) return `${outside.id}: outside the target`;
+  if (!hasPublished(doc, "Published plan"))
+    return `publish the plan page and link it in '## Published plan' of ${state.artifacts?.doc ?? "the item doc"} before asking`;
   return null;
 }
 
 // ------------------------------------------------------------------ AC-7 plan lines
 
-const SPEC_HEADING = "Especificações";
+const SPEC_HEADING = "Specifications";
 const TEST_FILE = /\.(?:spec|test|db-spec|e2e-spec)\.[cm]?[jt]sx?$/;
 const SUPPORT_FILE = /\.[cm]?[jt]sx?$/;
 // classifyPath reads a repo-relative path by the path alone; any root resolves it.
 const PATH_ROOT = resolve("/");
 // `[^\n\r]`, never `.`: see NOMINATION_REST (U+2028 and U+2029 are text inside a line).
-const ORIGIN_RISK = "(indicado|achado) · risco: (sim|não)$";
-// `apagar` / `fundir`: ` · <reason> · coberto por <coverage> · <origin> · risco: <risk>`.
-const PLAN_TAIL = new RegExp(`^ · ([^\\n\\r]+?) · coberto por ([^\\n\\r]*) · ${ORIGIN_RISK}`);
-// `harness`: ` · <reason> · <origin> · risco: <risk>` (a hand-written ` · coberto por …` lands in the reason).
+const ORIGIN_RISK = "(nominated|found) · risk: (yes|no)$";
+// `delete` / `combine`: ` · <reason> · covered by <cover> · <origin> · risk: <risk>`.
+const PLAN_TAIL = new RegExp(`^ · ([^\\n\\r]+?) · covered by ([^\\n\\r]*) · ${ORIGIN_RISK}`);
+// `harness`: ` · <reason> · <origin> · risk: <risk>` (a hand-written ` · covered by …` lands in the reason).
 const HARNESS_TAIL = new RegExp(`^ · ([^\\n\\r]+?) · ${ORIGIN_RISK}`);
 // The closed list of reasons and the action each one asks for (AC-9).
 const PLAN_REASONS = new Map([
-  ["duplicado", "apagar"],
-  ["subsumido", "apagar"],
-  ["mesmo ramo, outro dado", "fundir"],
-  ["preparo repetido", "harness"],
+  ["duplicate", "delete"],
+  ["subsumed", "delete"],
+  ["same branch, other data", "combine"],
+  ["repeated setup", "harness"],
 ]);
 
 // `` `file` › `title`, `file` › `title` `` as `file › title` keys, or null when the text is anything else.
@@ -680,7 +680,7 @@ function readCoverKeys(text) {
 const PLAN_HEAD = /^- \*\*(P-[^*\s]*)\*\*([^\n\r]*)$/;
 
 // The plan is the section the approval fingerprints (rowsFingerprint reads the first exact
-// `## Especificações`); a second section of that name would run lines nobody approved.
+// `## Specifications`); a second section of that name would run lines nobody approved.
 const planSection = (doc) => (sectionLines(doc, SPEC_HEADING) ?? []).join("\n");
 
 export function parsePlan(doc) {
@@ -690,7 +690,7 @@ export function parsePlan(doc) {
     .replace(/\r\n?/g, "\n")
     .split("\n")
     .filter((l) => new RegExp(`^##\\s+${escapeRe(SPEC_HEADING)}\\s*$`).test(l)).length;
-  if (heads > 1) problems.push(`seção repetida: ## ${SPEC_HEADING}`);
+  if (heads > 1) problems.push(`repeated section: ## ${SPEC_HEADING}`);
   const body = planSection(doc);
   const seenId = new Set();
   const byKey = new Map();
@@ -702,24 +702,24 @@ export function parsePlan(doc) {
       // A P-n bullet the format cannot read is a problem, never a line skipped in silence.
       if (line.trim().startsWith("- **P-")) {
         lines += 1;
-        problems.push(`${line.trim().slice(0, 40)}: linha fora do formato`);
+        problems.push(`${line.trim().slice(0, 40)}: line out of format`);
       }
       continue;
     }
     lines += 1;
     const id = head[1];
     if (!/^P-[1-9]\d*$/.test(id)) {
-      problems.push(`${id}: número inválido`);
+      problems.push(`${id}: invalid number`);
       continue;
     }
     if (seenId.has(id)) {
-      problems.push(`${id} repetido`);
+      problems.push(`${id} repeated`);
       continue;
     }
     seenId.add(id);
     const bad = (why) => problems.push(`${id}: ${why}`);
     if (!head[2].startsWith(" — ")) {
-      bad("linha fora do formato");
+      bad("line out of format");
       continue;
     }
     const rest = head[2].slice(3);
@@ -735,7 +735,7 @@ export function parsePlan(doc) {
       action = "harness";
       const h = rest.startsWith("harness ") ? readCodeSpan(rest, 8) : null;
       if (!h) {
-        bad("linha fora do formato");
+        bad("line out of format");
         continue;
       }
       harness = h.text;
@@ -743,7 +743,7 @@ export function parsePlan(doc) {
       if (after.startsWith(" · `")) {
         const f = readCodeSpan(after, 3);
         if (!f) {
-          bad("linha fora do formato");
+          bad("line out of format");
           continue;
         }
         file = f.text;
@@ -751,26 +751,26 @@ export function parsePlan(doc) {
       }
       tail = after.match(HARNESS_TAIL);
       if (!file) {
-        bad("harness sem arquivo de teste");
+        bad("harness without a test file");
         continue;
       }
-      // `harness não é arquivo de apoio` (the class the tests-stage guard gives the path, R-1) is a
+      // `harness is not a support file` (the class the tests-stage guard gives the path, R-1) is a
       // check of `plan` (AC-6), after the file checks: this reader only parses the line.
     } else {
-      if (actionText === "apagar") action = "apagar";
+      if (actionText === "delete") action = "delete";
       else {
-        const g = actionText.match(/^fundir (G-[1-9]\d*)$/);
+        const g = actionText.match(/^combine (G-[1-9]\d*)$/);
         if (g) {
-          action = "fundir";
+          action = "combine";
           group = g[1];
         } else {
-          bad(`ação desconhecida: ${actionText}`);
+          bad(`unknown action: ${actionText}`);
           continue;
         }
       }
       const m = cut === -1 ? null : readFileTitle(rest.slice(cut + 3));
       if (!m) {
-        bad("linha fora do formato");
+        bad("line out of format");
         continue;
       }
       file = m.file;
@@ -778,7 +778,7 @@ export function parsePlan(doc) {
       tail = m.rest.match(PLAN_TAIL);
     }
     if (!tail) {
-      bad("linha fora do formato");
+      bad("line out of format");
       continue;
     }
     let reason = "";
@@ -787,71 +787,71 @@ export function parsePlan(doc) {
     let risk = "";
     if (action === "harness") {
       [, reason, origin, risk] = tail;
-      if (reason.includes(" · coberto por ")) {
-        bad("cobertura não casa com a ação");
+      if (reason.includes(" · covered by ")) {
+        bad("cover does not match the action");
         continue;
       }
     } else {
       let cover = "";
       [, reason, cover, origin, risk] = tail;
       if (!PLAN_REASONS.has(reason)) {
-        bad("motivo fora da lista");
+        bad("reason not in the list");
         continue;
       }
       if (PLAN_REASONS.get(reason) !== action) {
-        bad("ação não casa com o motivo");
+        bad("action does not match the reason");
         continue;
       }
-      if (action === "fundir") {
+      if (action === "combine") {
         if (cover !== group) {
-          bad("cobertura não casa com a ação");
+          bad("cover does not match the action");
           continue;
         }
         covers = [group];
       } else {
         covers = readCoverKeys(cover);
         if (!covers) {
-          bad("cobertura não casa com a ação");
+          bad("cover does not match the action");
           continue;
         }
       }
     }
     if (action === "harness" && !PLAN_REASONS.has(reason)) {
-      bad("motivo fora da lista");
+      bad("reason not in the list");
       continue;
     }
     if (action === "harness" && PLAN_REASONS.get(reason) !== action) {
-      bad("ação não casa com o motivo");
+      bad("action does not match the reason");
       continue;
     }
     if (!TEST_FILE.test(file)) {
-      bad("não é arquivo de teste");
+      bad("not a test file");
       continue;
     }
     // The same protections as the nominations (a db-spec, an e2e-spec, a file outside a package's
     // src/): the lane never measures such a file, so no proof could ever cover its line.
     const shielded = protectionReason({ file });
     if (shielded) {
-      bad(`protegido: ${shielded}`);
+      bad(`protected: ${shielded}`);
       continue;
     }
     if (action !== "harness") {
       const key = `${file}${SEP}${title}`;
       if (byKey.has(key)) {
-        bad(`mesmo teste de ${byKey.get(key)}`);
+        bad(`same test as ${byKey.get(key)}`);
         continue;
       }
       byKey.set(key, id);
     }
     entries.push({ id, action, group, file, title, harness, reason, covers, origin, risk });
   }
-  if (!lines) problems.push("plano vazio");
+  if (!lines) problems.push("empty plan");
   const groups = new Map();
-  for (const e of entries) if (e.action === "fundir") groups.set(e.group, [...(groups.get(e.group) ?? []), e]);
+  for (const e of entries) if (e.action === "combine") groups.set(e.group, [...(groups.get(e.group) ?? []), e]);
   const dropped = new Set();
   for (const [g, list] of [...groups].sort((a, b) => byBytes(a[0], b[0]))) {
-    if (list.length < 2) problems.push(`${g}: fundir pede ao menos dois testes`);
-    else if (new Set(list.map((e) => e.file)).size > 1) problems.push(`${g}: fusão em arquivos diferentes`);
+    if (list.length < 2) problems.push(`${g}: combine needs at least two tests`);
+    else if (new Set(list.map((e) => e.file)).size > 1) problems.push(`${g}: combine across different files`);
     else continue;
     for (const e of list) dropped.add(e.id);
   }
@@ -879,15 +879,15 @@ export function coverageLoss(before, after) {
 
 // What the witness proves: the retired test fails with the patch while the rest of the batch passes.
 export function witnessVerdict({ proposed, applies, retiredFails, restFails } = {}) {
-  if (!proposed) return "sem testemunha";
-  if (!applies) return "não reproduziu";
-  return retiredFails && !restFails ? "testemunha" : "não reproduziu";
+  if (!proposed) return "no witness";
+  if (!applies) return "not reproduced";
+  return retiredFails && !restFails ? "witness" : "not reproduced";
 }
 
-const REFUSED_PATH = "recusado: caminho inválido";
-const REFUSED_LINK = "recusado: link simbólico";
+const REFUSED_PATH = "refused: invalid path";
+const REFUSED_LINK = "refused: symbolic link";
 const WITNESS_LIMIT_MS = 20 * 60000;
-const REFUSED_BATCH ="recusado: fora do lote";
+const REFUSED_BATCH ="refused: outside the batch";
 
 // Why a patch may not touch `path` (repo-relative); null when it may. `batchFiles` is the batch's source.
 export function witnessPathProblem(root, path, batchFiles) {
@@ -930,7 +930,7 @@ function patchPaths(text) {
 
 const SHA_RE = /^[0-9a-f]{40,64}$/;
 const HARNESS_REGISTRY = ".claude/test-harness.json";
-const VALID_VERDICTS = new Set(["sem testemunha", "não reproduziu"]);
+const VALID_VERDICTS = new Set(["no witness", "not reproduced"]);
 
 // The files of the diff against the base, working tree included: path → "A" | "M" | "D" (a rename is a
 // delete plus an add). null when git cannot say.
@@ -957,19 +957,19 @@ function diffAgainst(root, deps, base) {
   return changes;
 }
 
-// The evidence file read for `slug`: the parsed evidence, "ausente" or "ilegível".
+// The evidence file read for `slug`: the parsed evidence, "missing" or "unreadable".
 function readEvidenceFile(root, slug) {
   const file = retireEvidencePath(root);
-  if (!existsSync(file)) return "ausente";
+  if (!existsSync(file)) return "missing";
   try {
     const ev = JSON.parse(readFileSync(file, "utf8"));
-    return isObj(ev) && ev.slug === slug && (ev.batches === undefined || isObj(ev.batches)) && isObj(ev.verdicts) && Array.isArray(ev.kept) ? ev : "ilegível";
+    return isObj(ev) && ev.slug === slug && (ev.batches === undefined || isObj(ev.batches)) && isObj(ev.verdicts) && Array.isArray(ev.kept) ? ev : "unreadable";
   } catch {
-    return "ilegível";
+    return "unreadable";
   }
 }
 
-// cascata-modelo-barato-primeiro AC-7: `wf.mjs cascade witness` routed `pid` to the Opus — the
+// cascata-modelo-barato-primeiro (the cheap-model-first cascade) AC-7: `wf.mjs cascade witness` routed `pid` to the Opus — the
 // verdict recorded so far (the Sonnet's attempt) no longer settles the candidate: `check` owes its
 // witness again until `witness` records a new verdict (which rewrites the entry, flag and all).
 // With no verdict recorded yet the route came before the Sonnet's attempt was judged: the verdict
@@ -989,7 +989,7 @@ export function escalateWitness(root, slug, pid) {
 
 // AC-19: what justifies a weakening hit of a retire. Returns `(hit, oldText) → string | null`: for a
 // removed test or assertion (`hit.line` counts in the old version of the file) that sits inside the
-// block of a candidate of the approved plan — `aposentado pelo plano: P-n` (`G-n` for a merged
+// block of a candidate of the approved plan — `retired by the plan: P-n` (`G-n` for a merged
 // group). A line of one row of a `.each` table touches that row's test; any other line of the call
 // touches every test the call makes, and each of them must be a candidate. A candidate that stayed
 // (`kept`), a harness line, a skip, a call whose names the lane cannot spell out and anything else is
@@ -1015,22 +1015,22 @@ export function retireJustifier(root, state) {
       const touched = mine.length ? c.tests.filter((t) => mine.includes(t.row)) : c.tests;
       const found = touched.map((t) => entries.find((x) => x.action !== "harness" && x.file === hit.path && x.title === t.name));
       if (!found.length || found.some((e) => !e)) return null;
-      const merged = [...new Set(found.filter((e) => e.action === "fundir").map((e) => e.group))];
+      const merged = [...new Set(found.filter((e) => e.action === "combine").map((e) => e.group))];
       if (typeof newText === "string" && merged.length === 1 && found.every((e) => e.group === merged[0])) {
         // The group's table sits in the old text; the group is back when every member is kept and the
         // new text carries each member's block of the base.
-        const members = entries.filter((x) => x.action === "fundir" && x.group === merged[0]);
+        const members = entries.filter((x) => x.action === "combine" && x.group === merged[0]);
         const present = new Set(callModel(newText).flatMap((nc) => (nc.tests ?? []).map((t) => t.name)));
         if (members.every((m) => present.has(m.title))) {
           const baseOld = baseText(root, retireDeps, baseRef(root, retireDeps), hit.path) ?? "";
           const was = testsOf(baseOld).blocks;
           const is = testsOf(newText).blocks;
           const whole = members.every((m) => was.has(m.title) && is.get(m.title) === was.get(m.title));
-          return whole && members.every((m) => kept.has(m.id)) ? `fusão desfeita: ${merged[0]}` : null;
+          return whole && members.every((m) => kept.has(m.id)) ? `merge undone: ${merged[0]}` : null;
         }
       }
       if (found.some((e) => kept.has(e.id))) return null;
-      return `aposentado pelo plano: ${[...new Set(found.map((e) => (e.action === "fundir" ? e.group : e.id)))].join(", ")}`;
+      return `retired by the plan: ${[...new Set(found.map((e) => (e.action === "combine" ? e.group : e.id)))].join(", ")}`;
     }
     return null;
   };
@@ -1053,7 +1053,7 @@ function lineReader(text) {
 }
 
 // AC-20: the retire facts of the summary, read from the evidence and the plan lines — `null` when the
-// evidence is absent or unreadable. Counts by action (`apagar` → retired, `fundir` → merged, `harness`),
+// evidence is absent or unreadable. Counts by action (`delete` → retired, `combine` → merged, `harness`),
 // each without the candidates the evidence lists as `kept`; `kept` carries `id` and `reason` only.
 // The test lines before and after: the sum of the proved subjects' own counts, the item's top-level
 // pair when no subject carries one.
@@ -1068,11 +1068,11 @@ function testLinesOf(ev, number) {
 export function retireFacts(root, state, doc) {
   let ev = readEvidenceFile(root, state?.slug);
   // AC-13: an empty plan that jumped to docs reads no subject, so no evidence may exist: zero facts.
-  if (ev === "ausente" && state?.retireEmpty) ev = { subjects: {}, kept: [], testLines: {} };
+  if (ev === "missing" && state?.retireEmpty) ev = { subjects: {}, kept: [], testLines: {} };
   if (typeof ev === "string") return null;
   const lines = new Map();
   for (const raw of planSection(doc).split("\n")) {
-    const m = raw.match(/^- \*\*(P-[1-9]\d*)\*\*\s+—\s+(apagar|fundir\s+G-[1-9]\d*|harness)\b/);
+    const m = raw.match(/^- \*\*(P-[1-9]\d*)\*\*\s+—\s+(delete|combine\s+G-[1-9]\d*|harness)\b/);
     if (m && !lines.has(m[1])) lines.set(m[1], m[2].split(/\s/)[0]);
   }
   const kept = ev.kept.filter((k) => isObj(k) && typeof k.id === "string").map((k) => ({ id: k.id, reason: String(k.reason ?? "") }));
@@ -1092,15 +1092,15 @@ export function retireFacts(root, state, doc) {
     subjects: isObj(ev.subjects) ? Object.keys(ev.subjects).length : 0,
     strykerRuns: spent.length,
     strykerMinutes: round2(spent.reduce((sum, x) => sum + x.minutes, 0)),
-    retired: count("apagar"),
-    merged: count("fundir"),
+    retired: count("delete"),
+    merged: count("combine"),
     harness: count("harness"),
     kept,
     testLines: testLinesOf(ev, number),
   };
 }
 
-const OLD_FLOW = "item do fluxo antigo (lotes L-n): recomece o item";
+const OLD_FLOW = "item of the old flow (L-n batches): restart the item";
 
 // What a proof of `subject` stands on (AC-17): its test files, every file they import directly — the
 // source and the support outside `src/` alike — and the files of its harness lines. `listed` is
@@ -1130,9 +1130,9 @@ export function staleSubjects(root, entries, evidence, target = readState(root)?
 export function retireProblems(root, state, deps = retireDeps) {
   const mb = deps.git(root, ["merge-base", "HEAD", "refs/heads/development"]);
   const base = mb.status === 0 && SHA_RE.test(mb.stdout.trim()) ? mb.stdout.trim() : null;
-  if (!base) return ["base não encontrada"];
+  if (!base) return ["base not found"];
   const changes = diffAgainst(root, deps, base);
-  if (!changes) return ["base não encontrada"];
+  if (!changes) return ["base not found"];
   const rel = state?.artifacts?.doc;
   const doc = rel && existsSync(join(root, rel)) ? readFileSync(join(root, rel), "utf8") : "";
   const plan = parsePlan(doc);
@@ -1152,26 +1152,26 @@ export function retireProblems(root, state, deps = retireDeps) {
     outsideDocs = true;
     if (file === HARNESS_REGISTRY) continue;
     if (classifyPath(root, file) !== "test") {
-      problems.add(`fora da faixa: ${file}`);
+      problems.add(`outside the lane: ${file}`);
       continue;
     }
     if (!TEST_FILE.test(file)) {
-      if (!harnessPaths.has(file)) problems.add(`fora do plano: ${file}`);
+      if (!harnessPaths.has(file)) problems.add(`outside the plan: ${file}`);
       continue;
     }
     // With no candidate of the file out, the file is the base byte for byte (restore leaves it so).
     if (!candidateOut(file)) {
       const was = st === "A" ? null : deps.git(root, ["show", `${base}:${file}`]).stdout ?? "";
       const is = st === "D" ? null : currentText(root, file);
-      if (was !== is) problems.add(`difere da base sem candidato fora: ${file}`);
+      if (was !== is) problems.add(`differs from the base with no candidate out: ${file}`);
     }
     if (st === "A") {
-      problems.add(`fora do plano: ${file}`);
+      problems.add(`outside the plan: ${file}`);
       continue;
     }
     const before = deps.git(root, ["show", `${base}:${file}`]).stdout ?? "";
     const now = st === "D" ? "" : currentText(root, file);
-    if (testCount(before, file) > 0 && (st === "D" || testCount(now, file) === 0)) problems.add(`arquivo de teste vazio: ${file}`);
+    if (testCount(before, file) > 0 && (st === "D" || testCount(now, file) === 0)) problems.add(`empty test file: ${file}`);
     // Every test by its key (a `.each` row is a test of its own); a call whose names cannot be
     // spelled out is compared whole, by the family of names it makes.
     const was = testsOf(before);
@@ -1186,19 +1186,19 @@ export function retireProblems(root, state, deps = retireDeps) {
     const replacing = mergedReplacements(before, now, merged, inNow, inBase);
     for (const [name, block] of was.blocks) {
       if (!inNow(name)) {
-        if (outside(name)) problems.add(`fora do plano: ${file}${SEP}${name}`);
-      } else if (!harnessFiles.has(file) && is.blocks.get(name) !== block && outside(name)) problems.add(`fora do plano: ${file}${SEP}${name}`);
+        if (outside(name)) problems.add(`outside the plan: ${file}${SEP}${name}`);
+      } else if (!harnessFiles.has(file) && is.blocks.get(name) !== block && outside(name)) problems.add(`outside the plan: ${file}${SEP}${name}`);
     }
     for (const name of is.blocks.keys()) {
-      if (!inBase(name) && outside(name) && !replacing.names.has(name)) problems.add(`fora do plano: ${file}${SEP}${name}`);
+      if (!inBase(name) && outside(name) && !replacing.names.has(name)) problems.add(`outside the plan: ${file}${SEP}${name}`);
     }
     for (const [family, o] of was.opaque) {
       const n = is.opaque.get(family);
       if (n?.block === o.block || (n && harnessFiles.has(file)) || planned(o.re)) continue;
-      problems.add(`fora do plano: ${file}${SEP}${o.label}`);
+      problems.add(`outside the plan: ${file}${SEP}${o.label}`);
     }
     for (const [family, o] of is.opaque) {
-      if (!was.opaque.has(family) && !replacing.families.has(family) && !planned(o.re)) problems.add(`fora do plano: ${file}${SEP}${o.label}`);
+      if (!was.opaque.has(family) && !replacing.families.has(family) && !planned(o.re)) problems.add(`outside the plan: ${file}${SEP}${o.label}`);
     }
   }
 
@@ -1210,7 +1210,7 @@ export function retireProblems(root, state, deps = retireDeps) {
       const before = deps.git(root, ["show", `${base}:${e.file}`]);
       if (before.status !== 0 || !presentIn(before.stdout, e.file, e.title)) continue;
       const unit = units.find((u) => u.members.includes(e));
-      if (!unitOut(before.stdout, currentText(root, e.file), unit).includes(e)) problems.add(`${e.id}: no plano, presente e não mantido`);
+      if (!unitOut(before.stdout, currentText(root, e.file), unit).includes(e)) problems.add(`${e.id}: in the plan, present and not kept`);
     }
   }
   // Evidence of the old flow (batches) is never taken for the new one.
@@ -1218,7 +1218,7 @@ export function retireProblems(root, state, deps = retireDeps) {
   // Nothing but docs changed: there is nothing to prove, so no evidence is owed.
   if (!outsideDocs) return [...problems].sort(byBytes);
   if (typeof ev === "string") {
-    problems.add(`evidência ${ev}`);
+    problems.add(`evidence ${ev}`);
     return [...problems].sort(byBytes);
   }
   // Per subject: when a test file of the subject (or a harness line's file) changed, the proof must be
@@ -1232,13 +1232,13 @@ export function retireProblems(root, state, deps = retireDeps) {
     const edited = [...changes.keys()].some((f) => files.has(f) || (TEST_FILE.test(f) && subjectOf(f) === subject));
     // A subject whose every line the evidence keeps has nothing to prove (its tests are back).
     const owed = entries.some((e) => !ev.kept.some((k) => k?.id === e.id));
-    if (edited && owed && ev.subjects?.[subject]?.proof?.tree !== proofTree(root, subject, entries, listed)) problems.add(`assunto ${subject} sem prova da árvore atual`);
+    if (edited && owed && ev.subjects?.[subject]?.proof?.tree !== proofTree(root, subject, entries, listed)) problems.add(`subject ${subject} has no proof of the current tree`);
   }
   // A candidate out of the tree — removed, gutted or merged (unitOut), or a harness line applied (its
   // test file differs from the base, as verify reads it) — and not put back owes the judge's verdict.
   // A candidate the evidence keeps whose test is not in the tree: the tree and the evidence disagree.
   for (const e of plan.entries) {
-    if (kept.has(e.id) && e.action !== "harness" && !presentIn(currentText(root, e.file), e.file, e.title)) problems.add(`${e.id}: mantido mas fora da árvore`);
+    if (kept.has(e.id) && e.action !== "harness" && !presentIn(currentText(root, e.file), e.file, e.title)) problems.add(`${e.id}: kept but not in the tree`);
   }
   for (const e of plan.entries) {
     if (kept.has(e.id) || changes.get(e.file) !== "M") continue;
@@ -1252,7 +1252,7 @@ export function retireProblems(root, state, deps = retireDeps) {
     // A verdict escalated to the Opus (escalateWitness) is owed again, as before any witness; an
     // entry marked `escalateNext` holds no verdict yet, so it is owed as well.
     const v = ev.verdicts[e.id];
-    if (gone && (!VALID_VERDICTS.has(v?.verdict) || v?.escalated === true)) problems.add(`sem refutação: ${e.id}`);
+    if (gone && (!VALID_VERDICTS.has(v?.verdict) || v?.escalated === true)) problems.add(`no refutation: ${e.id}`);
   }
   return [...problems].sort(byBytes);
 }
@@ -1421,9 +1421,9 @@ async function runCoverage(root, entry, tests, slot, opts = {}) {
       args = [vitest, "run", "--coverage.enabled=true", "--coverage.provider=v8", "--coverage.reporter=json", `--coverage.reportsDirectory=${covDir}`, ...named, ...tests];
     } else return { unavailable: true };
     const r = await slot.run(process.execPath, args, { cwd: pkgDir, ...(opts.timeoutMs ? { timeout: opts.timeoutMs } : {}) });
-    if (r.status !== 0) return { error: `execução com cobertura saiu ${r.status ?? r.signal}` };
+    if (r.status !== 0) return { error: `coverage run exited ${r.status ?? r.signal}` };
     const file = join(covDir, "coverage-final.json");
-    if (!existsSync(file)) return { error: "execução com cobertura sem relatório" };
+    if (!existsSync(file)) return { error: "coverage run without a report" };
     const files = [];
     const lines = {};
     for (const [f, c] of Object.entries(JSON.parse(readFileSync(file, "utf8")))) {
@@ -1435,7 +1435,7 @@ async function runCoverage(root, entry, tests, slot, opts = {}) {
     }
     return { files: files.sort(byBytes), lines };
   } catch (e) {
-    return { error: `execução com cobertura ilegível: ${e.message}` };
+    return { error: `coverage run unreadable: ${e.message}` };
   } finally {
     rmSync(tmp, { recursive: true, force: true });
   }
@@ -1470,7 +1470,7 @@ function dryRunEstimate(log, reportAbs, wallMs) {
 // up where gate-mutate looks for them and put back if Stryker leaves one behind. `dryRun`: the same
 // run with `--dryRunOnly` — { estimate } instead of { report } (AC-5).
 async function runMutation(root, entry, { tests, mutate, reportRel, timeoutMs, dryRun = false }, slot) {
-  if (!Array.isArray(tests) || tests.length === 0) return { error: "sem teste para o Stryker" };
+  if (!Array.isArray(tests) || tests.length === 0) return { error: "no test for Stryker" };
   const pkgDir = join(root, entry.dir);
   const reportAbs = join(pkgDir, reportRel);
   const logAbs = `${reportAbs.replace(/\.json$/, "")}.stryker.log`;
@@ -1480,7 +1480,7 @@ async function runMutation(root, entry, { tests, mutate, reportRel, timeoutMs, d
   const mutateFiles = [...new Set(mutate.map((f) => f.replace(/:\d+-\d+$/, "")))];
   const before = new Map(mutateFiles.filter((f) => existsSync(join(pkgDir, f))).map((f) => [f, readFileSync(join(pkgDir, f), "utf8")]));
   const dirty = [...before].filter(([, text]) => text.includes("stryMutAct_")).map(([f]) => f);
-  if (dirty.length) return { error: "alvo ainda instrumentado pelo Stryker" };
+  if (dirty.length) return { error: "target still instrumented by Stryker" };
   const backup = join(pkgDir, BACKUP);
   mkdirSync(dirname(backup), { recursive: true });
   writeFileSync(backup, JSON.stringify(Object.fromEntries(before)));
@@ -1518,18 +1518,18 @@ async function runMutation(root, entry, { tests, mutate, reportRel, timeoutMs, d
       writeFileSync(logAbs, body.length > 64 * 1024 ? body.subarray(body.length - 64 * 1024) : body);
     } else rmSync(logAbs, { force: true });
     const logged = failed ? ` (log: ${repoRel(root, logAbs)})` : "";
-    if (left) return { error: `o Stryker deixou ${left} arquivo(s) de fonte mutado(s): restaurados${logged}` };
-    if (failed) return { error: `Stryker saiu ${r.status ?? r.signal}${logged}` };
+    if (left) return { error: `Stryker left ${left} mutated source file(s): restored${logged}` };
+    if (failed) return { error: `Stryker exited ${r.status ?? r.signal}${logged}` };
     if (dryRun) {
       const estimate = dryRunEstimate(r.stdout, reportAbs, wallMs);
       rmSync(reportAbs, { force: true });
-      return estimate ? { estimate } : { error: "dry run sem contagem de mutantes" };
+      return estimate ? { estimate } : { error: "dry run without a mutant count" };
     }
-    if (!existsSync(reportAbs)) return { error: "Stryker sem relatório" };
+    if (!existsSync(reportAbs)) return { error: "Stryker without a report" };
     try {
       return { report: JSON.parse(readFileSync(reportAbs, "utf8")) };
     } catch {
-      return { error: "relatório do Stryker ilegível" };
+      return { error: "Stryker report unreadable" };
     }
   } finally {
     rmSync(backup, { force: true });
@@ -1625,7 +1625,7 @@ function readJson(file, what) {
   try {
     return JSON.parse(readFileSync(file, "utf8"));
   } catch (e) {
-    throw new Fail(2, `${what} ilegível: ${repoName(file)} (${e.code ?? "JSON inválido"})`);
+    throw new Fail(2, `${what} unreadable: ${repoName(file)} (${e.code ?? "invalid JSON"})`);
   }
 }
 const repoName = (file) => file.split(sep).slice(-3).join("/");
@@ -1640,14 +1640,14 @@ function writeJsonAtomic(file, value) {
 // The active retire item: its state and its doc text.
 function activeRetire(root) {
   const state = readState(root);
-  if (!state || state.type !== "retire") throw new Fail(1, "sem item retire ativo");
+  if (!state || state.type !== "retire") throw new Fail(1, "no active retire item");
   let rel = state.artifacts?.doc;
   if (!rel || !existsSync(join(root, rel))) {
     const dir = join(root, "docs", "retires");
     const hit = existsSync(dir) ? readdirSync(dir).find((n) => n.endsWith(`-${state.slug}.md`)) : null;
     rel = hit ? `docs/retires/${hit}` : null;
   }
-  if (!rel || !existsSync(join(root, rel))) throw new Fail(1, "doc do retire não existe");
+  if (!rel || !existsSync(join(root, rel))) throw new Fail(1, "retire doc does not exist");
   return { state, doc: readFileSync(join(root, rel), "utf8"), docRel: rel };
 }
 
@@ -1658,8 +1658,8 @@ const spentFile = (root, pkg, slug) => join(root, pkg, DEDUPE_DIR, slug, "@spent
 function spentOf(root, pkg, slug) {
   const file = spentFile(root, pkg, slug);
   if (!existsSync(file)) return [];
-  const list = readJson(file, "contagem de minutos");
-  if (!Array.isArray(list) || !list.every((s) => isObj(s) && Number.isFinite(s.minutes))) throw new Fail(2, "contagem de minutos ilegível");
+  const list = readJson(file, "minute tally");
+  if (!Array.isArray(list) || !list.every((s) => isObj(s) && Number.isFinite(s.minutes))) throw new Fail(2, "minute tally unreadable");
   return list;
 }
 const spentMinutes = (root, slug) => round2(scopePackages().reduce((sum, p) => sum + spentOf(root, p, slug).reduce((t, x) => t + x.minutes, 0), 0));
@@ -1685,7 +1685,7 @@ function openSpent(root, pkg, slug, subject, command) {
     try {
       close();
     } catch {
-      process.stderr.write("retire: minutos não gravados\n");
+      process.stderr.write("retire: minutes not recorded\n");
     }
   };
   process.on("exit", atExit);
@@ -1698,16 +1698,16 @@ function openSpent(root, pkg, slug, subject, command) {
 }
 
 // The package's Stryker run mark (gate-mutate's): another live run refuses this one.
-function claimPackage(root, entry, refusal = (other) => `outra execução com Stryker viva em ${entry.id} (pid ${other.pid}): espere terminar; nada foi medido nem gravado`) {
+function claimPackage(root, entry, refusal = (other) => `another live Stryker run in ${entry.id} (pid ${other.pid}): wait for it to finish; nothing was measured or recorded`) {
   const other = liveRuns(root, [entry])[0];
   if (other) throw new Fail(2, refusal(other));
   markRun(root, entry.id);
   const { restored, errors } = restoreDeadRuns(root, [entry]);
   if (errors.length) {
     unmarkRun(root, entry.id);
-    throw new Fail(2, "backup de execução morta recusado");
+    throw new Fail(2, "backup of a dead run refused");
   }
-  if (restored.length) process.stderr.write(`retire: execução morta deixou fonte instrumentada — restaurado ${restored.join(", ")}\n`);
+  if (restored.length) process.stderr.write(`retire: a dead run left instrumented source — restored ${restored.join(", ")}\n`);
 }
 
 async function pretest(slot, root, entry) {
@@ -1717,7 +1717,7 @@ async function pretest(slot, root, entry) {
   if (typeof cmd !== "string" || !cmd.startsWith("node ")) return null;
   const { program, args } = commandProgram(cmd);
   const r = await slot.run(program, args, { cwd: pkgDir });
-  return r.status === 0 ? null : `pretest saiu ${r.status ?? r.signal}`;
+  return r.status === 0 ? null : `pretest exited ${r.status ?? r.signal}`;
 }
 
 // The report with every file key repo-relative (Stryker writes them relative to the package).
@@ -1730,13 +1730,13 @@ function repoReport(report, root, pkgDir) {
 
 // ------------------------------------------------------------------ AC-13..AC-17: verify, witness, restore
 
-const REASONS = ["mutante deixou de morrer", "piso de risco", "perdeu cobertura", "testemunha", "id de critério deixaria de ser nomeado", "skip adicionado", "only adicionado", "verificação falhou", "perda sem dono", "portão", "plano velho", "medição falhou", "testemunha falhou", "orçamento esgotado"];
+const REASONS = ["mutant no longer killed", "risk floor", "lost coverage", "witness", "criterion id would no longer be named", "skip added", "only added", "verification failed", "unowned loss", "gate", "stale plan", "measurement failed", "witness failed", "budget exhausted"];
 const REASON_FORM = new RegExp(`^(?:${REASONS.map(escapeRe).join("|")})(?:: (.+))?$`, "u");
 
 // The items a reason may cite after `: `, separated by `, ` (R-10): an id or a number (`P-2`, `m1`,
-// `12`, `AC-3.a`), optionally with a count `(1 de 2)`; a path, optionally with `:line` or
+// `12`, `AC-3.a`), optionally with a count `(1 of 2)`; a path, optionally with `:line` or
 // `:first-last`; a test key `<test file> › <title>`. Nothing else — no free text, no code.
-const REASON_ID = /^(?:[A-Za-z]{1,4}-?\d+(?:\.[A-Za-z0-9_-]+)?|\d+)(?: \(\d+ de \d+\))?$/u;
+const REASON_ID = /^(?:[A-Za-z]{1,4}-?\d+(?:\.[A-Za-z0-9_-]+)?|\d+)(?: \(\d+ of \d+\))?$/u;
 const REASON_PATH = /^(?:[A-Za-z0-9_@+-][A-Za-z0-9_.@+-]*\/)*[A-Za-z0-9_@+-][A-Za-z0-9_.@+-]*\.[A-Za-z0-9]+(?::\d+(?:[-–]\d+)?)?$/u;
 const REASON_KEY = /^((?:[A-Za-z0-9_@+-][A-Za-z0-9_.@+-]*\/)*[A-Za-z0-9_@+-][A-Za-z0-9_.@+-]*) › ([^`{};=\n\r]+)$/u;
 const reasonItem = (item) => {
@@ -1748,10 +1748,10 @@ const reasonItem = (item) => {
 // Why a reason may not be written (closed list, then only ids, keys or paths); null = fine.
 function reasonProblem(reason) {
   const m = String(reason ?? "").match(REASON_FORM);
-  if (!m) return "motivo fora da lista";
+  if (!m) return "reason not in the list";
   const tail = m[1];
   if (tail === undefined) return null;
-  if (tail.length > 300 || !tail.split(", ").every(reasonItem)) return "motivo fora da lista";
+  if (tail.length > 300 || !tail.split(", ").every(reasonItem)) return "reason not in the list";
   return null;
 }
 
@@ -1760,7 +1760,7 @@ const emptyEvidence = (slug) => ({ slug, batches: {}, verdicts: {}, kept: [], te
 function readEvidence(root, slug) {
   const file = retireEvidencePath(root);
   if (!existsSync(file)) return emptyEvidence(slug);
-  const ev = readJson(file, "evidência");
+  const ev = readJson(file, "evidence");
   if (!(isObj(ev) && ev.slug === slug && Array.isArray(ev.kept) && isObj(ev.verdicts))) return emptyEvidence(slug);
   return isObj(ev.batches) ? ev : { ...ev, batches: {} };
 }
@@ -1788,13 +1788,13 @@ function baseText(root, deps, ref, file) {
 }
 const currentText = (root, file) => (existsSync(join(root, file)) ? readFileSync(join(root, file), "utf8") : "");
 
-// The units a plan restores as one block: a test (`apagar`), a group (`fundir G-n`) or a harness line.
+// The units a plan restores as one block: a test (`delete`), a group (`combine G-n`) or a harness line.
 function planUnits(entries) {
   const units = [];
   const groups = new Map();
   for (const e of entries) {
     if (e.action === "harness") units.push({ id: e.id, kind: "harness", members: [e], file: e.file });
-    else if (e.action === "fundir") {
+    else if (e.action === "combine") {
       let u = groups.get(e.group);
       if (!u) {
         u = { id: e.group, kind: "group", members: [], file: e.file };
@@ -2070,8 +2070,8 @@ function presence(text, file) {
 const presentIn = (text, file, title) => presence(text, file)(title);
 
 // The members of a unit out of `cur`: a member is out when the file no longer names it or its block
-// changed — a test (`apagar`) gutted under its title is out as a removed one is (R-3); for a group
-// (`fundir G-n`), every member as soon as one is out — the merged test replaces the whole group,
+// changed — a test (`delete`) gutted under its title is out as a removed one is (R-3); for a group
+// (`combine G-n`), every member as soon as one is out — the merged test replaces the whole group,
 // even when it keeps the title of a member.
 function unitOut(base, cur, u) {
   const now = presence(cur, u.file);
@@ -2284,25 +2284,25 @@ function missingNames(now, text, calls) {
 function restoredText(ctx, unit, base, cur) {
   const others = ctx.units.filter((u) => u.file === unit.file && u.id !== unit.id);
   const harness = others.find((u) => u.kind === "harness" && !u.members.every((m) => ctx.kept.has(m.id)));
-  if (harness) throw new Fail(1, `restauração recusada: ${unit.id} divide o arquivo com harness ${harness.id} fora`);
+  if (harness) throw new Fail(1, `restore refused: ${unit.id} shares the file with harness ${harness.id} out`);
   const now = cur ?? "";
   const outs = others.filter((u) => u.kind !== "harness" && !u.members.every((m) => ctx.kept.has(m.id)) && unitOut(base, now, u).length > 0);
   if (!outs.length) return base;
   const B = callModel(base);
   const C = callModel(now);
   const baseSlices = new Set(B.map((c) => c.slice));
-  const where = `em ${unit.file}`;
-  const refuse = (m) => new Fail(1, `restauração recusada: ${m.id} não se corta ${where}`);
+  const where = `in ${unit.file}`;
+  const refuse = (m) => new Fail(1, `restore refused: ${m.id} does not cut out ${where}`);
   for (const u of outs) for (const m of u.members) if (nameCount(B, m.title) !== 1) throw refuse(m);
   const groups = ctx.units.filter((u) => u.kind === "group" && u.file === unit.file);
   const { calls: merged, unsure } = mergedCalls(base, now, groups, outs.filter((u) => u.kind === "group"), unit, presence(base, unit.file));
-  if (unsure.length) throw new Fail(1, `restauração recusada: ${unsure.map((u) => u.id).join(", ")} sem substituto certo ${where}`);
+  if (unsure.length) throw new Fail(1, `restore refused: ${unsure.map((u) => u.id).join(", ")} has no certain replacement ${where}`);
   let text = base;
   const puts = [];
   for (const u of outs) {
     const titles = new Set(u.members.map((m) => m.title));
     const calls = u.kind === "group" ? merged.get(u) : C.filter((c) => c.tests && !baseSlices.has(c.slice) && c.tests.some((t) => titles.has(t.name)));
-    if (u.kind === "group" && !calls.length) throw new Fail(1, `restauração recusada: ${u.id} sem substituto achado ${where}`);
+    if (u.kind === "group" && !calls.length) throw new Fail(1, `restore refused: ${u.id} no replacement found ${where}`);
     const at = (m) => B.findIndex((c) => c.tests?.some((t) => t.name === m.title));
     const first = calls.length ? u.members.reduce((a, m) => (at(m) < at(a) ? m : a)) : null;
     for (const m of u.members) {
@@ -2320,8 +2320,8 @@ function restoredText(ctx, unit, base, cur) {
   for (const c of callModel(text)) for (const t of c.tests ?? []) count.set(t.name, (count.get(t.name) ?? 0) + 1);
   for (const { u, calls } of puts) {
     const lacking = missingNames(now, text, calls);
-    if (lacking.length) throw new Fail(1, `restauração recusada: ${u.id} depende de ${lacking.join(", ")} fora da base ${where}`);
-    if (calls.some((c) => c.tests?.some((t) => count.get(t.name) > Math.max(1, nameCount(B, t.name))))) throw new Fail(1, `restauração recusada: ${u.id} repete título ${where}`);
+    if (lacking.length) throw new Fail(1, `restore refused: ${u.id} depends on ${lacking.join(", ")} outside the base ${where}`);
+    if (calls.some((c) => c.tests?.some((t) => count.get(t.name) > Math.max(1, nameCount(B, t.name))))) throw new Fail(1, `restore refused: ${u.id} repeats a title ${where}`);
   }
   return text;
 }
@@ -2363,7 +2363,7 @@ function restoreUnits(root, deps, ctx, list) {
     const fresh = unit.members.filter((m) => !ctx.kept.has(m.id));
     if (!fresh.length) continue;
     const base = baseText(root, deps, ctx.ref, unit.file);
-    if (base === null) throw new Fail(2, `base ilegível: ${unit.file}`);
+    if (base === null) throw new Fail(2, `base unreadable: ${unit.file}`);
     const abs = join(root, unit.file);
     const cur = existsSync(abs) ? readFileSync(abs, "utf8") : null;
     let next = base;
@@ -2387,7 +2387,7 @@ function recordKept(root, slug, done) {
   });
 }
 
-// AC-14, on leaving `specs`: every line of a stale subject goes into `kept` as `plano velho`, the tree
+// AC-14, on leaving `specs`: every line of a stale subject goes into `kept` as `stale plan`, the tree
 // untouched. Returns what `staleSubjects` found, for the caller to list.
 export function stalePlan(root, state, doc) {
   const { entries } = parsePlan(doc);
@@ -2395,7 +2395,7 @@ export function stalePlan(root, state, doc) {
   const ids = new Set(stale.flatMap((s) => s.ids));
   if (ids.size) {
     editEvidence(root, state.slug, (ev) => {
-      for (const e of entries) if (ids.has(e.id) && !ev.kept.some((k) => k.id === e.id)) ev.kept.push({ id: e.id, key: entryKey(e), reason: "plano velho" });
+      for (const e of entries) if (ids.has(e.id) && !ev.kept.some((k) => k.id === e.id)) ev.kept.push({ id: e.id, key: entryKey(e), reason: "stale plan" });
     });
   }
   return stale;
@@ -2405,7 +2405,7 @@ export function stalePlan(root, state, doc) {
 
 function readMeasure(report) {
   const bad = () => {
-    throw new Error("relatório inválido");
+    throw new Error("invalid report");
   };
   if (!isObj(report) || !isObj(report.files) || !isObj(report.testFiles)) bad();
   const byId = new Map();
@@ -2439,7 +2439,7 @@ async function restoreCommand(root, args, deps) {
   const target = args[0];
   if (!/^[PG]-[1-9]\d*$/.test(target ?? "")) throw new Fail(2, USAGE);
   const i = args.indexOf("--reason");
-  if (i === -1 || !args[i + 1]) throw new Fail(1, "falta --reason <motivo>");
+  if (i === -1 || !args[i + 1]) throw new Fail(1, "missing --reason <reason>");
   const problem = reasonProblem(args[i + 1]);
   if (problem) throw new Fail(1, problem);
   const { state, doc } = activeRetire(root);
@@ -2447,7 +2447,7 @@ async function restoreCommand(root, args, deps) {
   const { entries } = parsePlan(doc);
   const units = planUnits(entries);
   const unit = units.find((u) => u.id === target || u.members.some((m) => m.id === target));
-  if (!unit) throw new Fail(1, `${target} não está no plano`);
+  if (!unit) throw new Fail(1, `${target} is not in the plan`);
   const ctx = { ref: baseRef(root, deps), units, kept: new Set(readEvidence(root, state.slug).kept.map((k) => k.id)) };
   const already = unit.members.filter((m) => ctx.kept.has(m.id)).map((m) => m.id);
   const done = restoreUnits(root, deps, ctx, [{ unit, reason: args[i + 1] }]);
@@ -2530,10 +2530,10 @@ function recoverJournal(root, pkg) {
   const file = journalFile(root, pkg);
   if (!existsSync(file)) return;
   const raw = readJournal(file);
-  if (Number.isInteger(raw.pid) && raw.pid !== process.pid && pidAlive(raw.pid, raw.pidStart)) throw new Fail(2, `outra execução no pacote ${pkg} (pid ${raw.pid}): espere terminar; nada foi aplicado`);
+  if (Number.isInteger(raw.pid) && raw.pid !== process.pid && pidAlive(raw.pid, raw.pidStart)) throw new Fail(2, `another run in package ${pkg} (pid ${raw.pid}): wait for it to finish; nothing was applied`);
   const snap = new Map();
   for (const [rel, b64] of Object.entries(raw.files)) if (witnessPathProblem(root, rel, [rel]) !== REFUSED_PATH) snap.set(rel, b64 === null ? null : Buffer.from(String(b64), "base64"));
-  if (!putBack(root, snap)) throw new Fail(2, `testemunha anterior não desfeita no pacote ${pkg}: nada foi aplicado`);
+  if (!putBack(root, snap)) throw new Fail(2, `earlier witness not undone in package ${pkg}: nothing was applied`);
   rmSync(file, { force: true });
 }
 
@@ -2556,15 +2556,15 @@ async function witnessCommand(root, pid, patchArg, deps) {
   if (oldFlowProblem(doc)) throw new Fail(1, OLD_FLOW);
   const { entries } = parsePlan(doc);
   const unit = planUnits(entries).find((u) => u.members.some((m) => m.id === pid));
-  if (!unit) throw new Fail(1, `${pid} não está no plano`);
+  if (!unit) throw new Fail(1, `${pid} is not in the plan`);
   const member = unit.members.find((m) => m.id === pid);
   const subject = subjectOf(member.file);
   const listed = subjectFiles(root, subject, state.retireScope);
   const entry = listed ? entryFor(listed.pkg) : null;
-  if (!entry) throw new Fail(1, `assunto fora do alvo: ${subject}`);
+  if (!entry) throw new Fail(1, `subject outside the target: ${subject}`);
   const slug = state.slug;
   const patchFile = resolve(process.cwd(), patchArg);
-  if (!existsSync(patchFile)) throw new Fail(1, "patch ilegível");
+  if (!existsSync(patchFile)) throw new Fail(1, "patch unreadable");
   const text = readFileSync(patchFile, "utf8");
   let out = "";
   const record = (verdict) => {
@@ -2591,11 +2591,11 @@ async function witnessCommand(root, pid, patchArg, deps) {
   const modeWhy = patchModeProblem(text);
   if (modeWhy) throw new Fail(1, modeWhy);
   const other = liveRuns(root, [entry])[0];
-  if (other) throw new Fail(2, `outra execução no pacote ${entry.id} (pid ${other.pid}): espere terminar; nada foi aplicado`);
+  if (other) throw new Fail(2, `another run in package ${entry.id} (pid ${other.pid}): wait for it to finish; nothing was applied`);
   try {
     markRun(root, entry.id);
   } catch {
-    throw new Fail(2, `outra execução no pacote ${entry.id}: espere terminar; nada foi aplicado`);
+    throw new Fail(2, `another run in package ${entry.id}: wait for it to finish; nothing was applied`);
   }
   const copies = [];
   let snap = null;
@@ -2700,12 +2700,12 @@ async function witnessCommand(root, pid, patchArg, deps) {
   }
   const ctx = { ref: baseRef(root, deps), units: planUnits(entries), kept: new Set(readEvidence(root, slug).kept.map((k) => k.id)) };
   if (runnerFailed) {
-    recordKept(root, slug, restoreUnits(root, deps, ctx, [{ unit, reason: "testemunha falhou" }]));
-    return { code: 0, stdout: `${JSON.stringify({ verdict: null, restored: "testemunha falhou" })}\n`, stderr: "" };
+    recordKept(root, slug, restoreUnits(root, deps, ctx, [{ unit, reason: "witness failed" }]));
+    return { code: 0, stdout: `${JSON.stringify({ verdict: null, restored: "witness failed" })}\n`, stderr: "" };
   }
   record(verdict);
-  if (verdict === "testemunha") {
-    recordKept(root, slug, restoreUnits(root, deps, ctx, [{ unit, reason: "testemunha" }]));
+  if (verdict === "witness") {
+    recordKept(root, slug, restoreUnits(root, deps, ctx, [{ unit, reason: "witness" }]));
   }
   return { code: 0, stdout: out, stderr: "" };
 }
@@ -2714,10 +2714,10 @@ async function witnessCommand(root, pid, patchArg, deps) {
 
 const oldFlowProblem = (doc) => (parseScope(doc).problems.includes(OLD_FLOW) ? OLD_FLOW : null);
 
-const PRINT_LINE = /^impressão: (\S+)$/;
+const PRINT_LINE = /^fingerprint: (\S+)$/;
 
 // One physical line of the picker's file: `{ action, group, file, title, harness, reason, cover }` or
-// null when it is outside the format. `cover` is the text after ` · coberto por ` (null when absent).
+// null when it is outside the format. `cover` is the text after ` · covered by ` (null when absent).
 function readPickerLine(line) {
   if (!line.startsWith("- ")) return null;
   const body = line.slice(2);
@@ -2740,10 +2740,10 @@ function readPickerLine(line) {
     const cut = body.indexOf(" · ");
     if (cut === -1) return null;
     const actionText = body.slice(0, cut);
-    const g = actionText.match(/^fundir (G-[1-9]\d*)$/);
-    if (actionText === "apagar") action = "apagar";
+    const g = actionText.match(/^combine (G-[1-9]\d*)$/);
+    if (actionText === "delete") action = "delete";
     else if (g) {
-      action = "fundir";
+      action = "combine";
       group = g[1];
     } else return null;
     const ft = readFileTitle(body.slice(cut + 3));
@@ -2760,8 +2760,8 @@ function readPickerLine(line) {
   if (reason === "") return null;
   let cover = null;
   if (after !== null) {
-    if (!after.startsWith("coberto por ")) return null;
-    cover = after.slice("coberto por ".length);
+    if (!after.startsWith("covered by ")) return null;
+    cover = after.slice("covered by ".length);
   }
   if (action !== "harness" && cover === null) return null;
   return { action, group, file, title, harness, reason, cover };
@@ -2773,9 +2773,9 @@ const unsafePath = (file) => file.startsWith("/") || file.includes("\\") || file
 // that is a candidate (AC-7) and a group short of two members or spread over two files. The result
 // does not depend on the order of the lines (R-3): every joint check reads the set of survivors.
 // `entry` is the subject's listing for the item's `target` (subjectFiles). A candidate's file (or a
-// harness line's) outside the subject's place is `fora do assunto`; one inside it that is no runnable
-// test falls to the later checks (protegido, teste não existe), so a survivor's file is a listed one.
-// A cover must be a listed file — the only ones `prove` runs (AC-15) — else `cobertura em outro assunto`.
+// harness line's) outside the subject's place is `outside the subject`; one inside it that is no runnable
+// test falls to the later checks (protected, test does not exist), so a survivor's file is a listed one.
+// A cover must be a listed file — the only ones `prove` runs (AC-15) — else `cover in another subject`.
 function judgePickerLines(root, entry, target, lines) {
   const inPlace = subjectPlace(entry.subject, target);
   const listed = new Set(entry.tests);
@@ -2793,8 +2793,8 @@ function judgePickerLines(root, entry, target, lines) {
     return texts.get(file);
   };
   // A file that is not a test file (`parsePlan` reads the same TEST_FILE) holds no test: a candidate,
-  // a cover or the test file of a harness line naming one is `teste não existe` / `cobertura não
-  // existe`, so `plan` never writes a line `parsePlan` would refuse.
+  // a cover or the test file of a harness line naming one is `test does not exist` / `cover does not
+  // exist`, so `plan` never writes a line `parsePlan` would refuse.
   const holdsTests = (file) => TEST_FILE.test(file) && !unsafePath(file) && textOf(file) !== null;
   const statusOf = (file, title) => (holdsTests(file) ? completeTitle(textOf(file), file, title) : { status: "missing", title });
   const refused = [];
@@ -2804,39 +2804,39 @@ function judgePickerLines(root, entry, target, lines) {
     const no = (reason) => refused.push({ line: n, reason });
     let p = readPickerLine(line);
     if (!p) {
-      no("linha fora do formato");
+      no("line out of format");
       continue;
     }
     if (!PLAN_REASONS.has(p.reason)) {
-      no("motivo fora da lista");
+      no("reason not in the list");
       continue;
     }
     if (PLAN_REASONS.get(p.reason) !== p.action) {
-      no("ação não casa com o motivo");
+      no("action does not match the reason");
       continue;
     }
     let covers = [];
-    if (p.action === "apagar") {
+    if (p.action === "delete") {
       covers = readCoverKeys(p.cover) ?? null;
       if (!covers) {
-        no("cobertura não casa com a ação");
+        no("cover does not match the action");
         continue;
       }
-    } else if (p.action === "fundir") {
+    } else if (p.action === "combine") {
       if (p.cover !== p.group) {
-        no("cobertura não casa com a ação");
+        no("cover does not match the action");
         continue;
       }
     } else if (p.cover !== null) {
-      no("cobertura não casa com a ação");
+      no("cover does not match the action");
       continue;
     }
     if (!inPlace(p.file)) {
-      no("fora do assunto");
+      no("outside the subject");
       continue;
     }
     let shielded = null;
-    if (unsafePath(p.file)) shielded = "caminho inválido";
+    if (unsafePath(p.file)) shielded = "invalid path";
     else {
       const text = textOf(p.file);
       try {
@@ -2846,12 +2846,12 @@ function judgePickerLines(root, entry, target, lines) {
       }
     }
     if (shielded) {
-      no(`protegido: ${shielded}`);
+      no(`protected: ${shielded}`);
       continue;
     }
     const own = p.action === "harness" ? { status: holdsTests(p.file) ? "found" : "missing", title: p.title } : statusOf(p.file, p.title);
     if (own.status === "missing") {
-      no("teste não existe");
+      no("test does not exist");
       continue;
     }
     const coverReads = covers.map((k) => {
@@ -2859,34 +2859,34 @@ function judgePickerLines(root, entry, target, lines) {
       return { f, t, ...statusOf(f, t) };
     });
     if (own.status === "repeated" || coverReads.some((c) => c.status === "repeated")) {
-      no("título repetido no arquivo");
+      no("title repeated in the file");
       continue;
     }
     if (own.status === "ambiguous" || coverReads.some((c) => c.status === "ambiguous")) {
-      no("título ambíguo");
+      no("ambiguous title");
       continue;
     }
     const wasCompleted = own.status === "completed" || coverReads.some((c) => c.status === "completed");
     if (p.action !== "harness") p = { ...p, title: own.title };
     covers = coverReads.map((c) => `${c.f}${SEP}${c.title}`);
     if (p.action === "harness" && (TEST_FILE.test(p.harness) || !SUPPORT_FILE.test(p.harness) || !["test", "src"].includes(classifyPath(PATH_ROOT, p.harness)))) {
-      no("harness não é arquivo de apoio");
+      no("harness is not a support file");
       continue;
     }
     const key = p.action === "harness" ? null : `${p.file}${SEP}${p.title}`;
     if (key !== null) {
       if (seen.has(key)) {
-        no(`mesmo teste da linha ${seen.get(key)}`);
+        no(`same test as line ${seen.get(key)}`);
         continue;
       }
     }
     const missing = coverReads.find((c) => c.status === "missing");
     if (missing) {
-      no("cobertura não existe");
+      no("cover does not exist");
       continue;
     }
     if (covers.some((k) => !listed.has(splitKey(k)[0]))) {
-      no("cobertura em outro assunto");
+      no("cover in another subject");
       continue;
     }
     if (key !== null) seen.set(key, n);
@@ -2897,16 +2897,16 @@ function judgePickerLines(root, entry, target, lines) {
   const coverKeys = new Set(survivors.flatMap((s) => s.covers));
   const alone = [];
   for (const s of survivors) {
-    if (s.covers.some((k) => candidateKeys.has(k)) || (s.key !== null && coverKeys.has(s.key))) refused.push({ line: s.n, reason: "cobertura é candidata" });
+    if (s.covers.some((k) => candidateKeys.has(k)) || (s.key !== null && coverKeys.has(s.key))) refused.push({ line: s.n, reason: "cover is a candidate" });
     else alone.push(s);
   }
   const groups = new Map();
-  for (const s of alone) if (s.p.action === "fundir") groups.set(s.p.group, [...(groups.get(s.p.group) ?? []), s]);
+  for (const s of alone) if (s.p.action === "combine") groups.set(s.p.group, [...(groups.get(s.p.group) ?? []), s]);
   const dropped = new Set();
   for (const [g, list] of groups) {
     let why = null;
-    if (list.length < 2) why = `${g}: fundir pede ao menos dois testes`;
-    else if (new Set(list.map((s) => s.p.file)).size > 1) why = `${g}: fusão em arquivos diferentes`;
+    if (list.length < 2) why = `${g}: combine needs at least two tests`;
+    else if (new Set(list.map((s) => s.p.file)).size > 1) why = `${g}: combine across different files`;
     if (!why) continue;
     for (const s of list) {
       refused.push({ line: s.n, reason: why });
@@ -2928,21 +2928,21 @@ function planCommand(root, args) {
   const [subject, pickerPath, ...extra] = args;
   if (!subject || !pickerPath || extra.length) throw new Fail(2, USAGE);
   const { state, doc } = activeRetire(root);
-  if (state.stage !== "specs") throw new Fail(1, "o plano só muda em specs");
+  if (state.stage !== "specs") throw new Fail(1, "the plan only changes in specs");
   const old = oldFlowProblem(doc);
   if (old) throw new Fail(1, old);
   const entry = subjectFiles(root, subject, state.retireScope);
-  if (!entry) throw new Fail(1, `assunto fora do alvo: ${subject}`);
+  if (!entry) throw new Fail(1, `subject outside the target: ${subject}`);
   let raw = "";
   try {
     raw = readFileSync(pickerPath, "utf8");
   } catch {
-    throw new Fail(1, "arquivo do escolhedor ilegível");
+    throw new Fail(1, "picker file unreadable");
   }
   const physical = raw.replace(/^﻿/, "").split("\n").map((l, i) => ({ n: i + 1, line: l.replace(/\r$/, "").trimEnd() }));
   const first = physical.find((l) => l.line.trim() !== "");
   const printed = first?.line.match(PRINT_LINE);
-  if (!printed) throw new Fail(1, "arquivo do escolhedor sem impressão");
+  if (!printed) throw new Fail(1, "picker file without fingerprint");
   const candidates = physical.filter((l) => l.n > first.n && l.line.trim() !== "");
   const nominated = new Set(collectNominations(root, state.retireScope).candidates.map((c) => `${c.file}${SEP}${c.title}`));
   const evidenceFile = retireEvidencePath(root);
@@ -2951,9 +2951,9 @@ function planCommand(root, args) {
     const now = activeRetire(root);
     const ev = readEvidence(root, now.state.slug);
     ev.subjects = isObj(ev.subjects) ? ev.subjects : {};
-    if (Object.hasOwn(ev.subjects, subject)) throw new Fail(1, `assunto já no plano: ${subject}`);
+    if (Object.hasOwn(ev.subjects, subject)) throw new Fail(1, `subject already in the plan: ${subject}`);
     const fingerprint = subjectFingerprint(root, { tests: entry.tests, source: entry.source });
-    if (printed[1] !== fingerprint) throw new Fail(1, `plano velho: ${subject}`);
+    if (printed[1] !== fingerprint) throw new Fail(1, `stale plan: ${subject}`);
     const { accepted, refused } = judgePickerLines(root, entry, state.retireScope, candidates);
     const body = sectionLines(now.doc, SPEC_HEADING) ?? [];
     let nextP = 1 + Math.max(0, ...body.map((l) => Number(l.match(/^- \*\*P-(\d+)\*\*/)?.[1] ?? 0)));
@@ -2962,7 +2962,7 @@ function planCommand(root, args) {
     const risks = accepted.map((s) => {
       const { p } = s;
       const r = p.action === "harness" ? candidateRisk({ root, file: p.file, harness: p.harness }).risk : candidateRisk({ root, file: p.file, title: p.title }).risk;
-      if (p.action === "fundir" && r) groupRisk.set(p.group, true);
+      if (p.action === "combine" && r) groupRisk.set(p.group, true);
       return r;
     });
     const groupIds = new Map();
@@ -2972,21 +2972,21 @@ function planCommand(root, args) {
       const id = `P-${nextP++}`;
       added.push(id);
       let gid = null;
-      if (p.action === "fundir") {
+      if (p.action === "combine") {
         if (!groupIds.has(p.group)) groupIds.set(p.group, `G-${nextG++}`);
         gid = groupIds.get(p.group);
       }
-      const risk = p.action === "fundir" ? groupRisk.get(p.group) === true : risks[i];
-      const tail = `${nominated.has(key ?? "") ? "indicado" : "achado"} · risco: ${risk ? "sim" : "não"}`;
+      const risk = p.action === "combine" ? groupRisk.get(p.group) === true : risks[i];
+      const tail = `${nominated.has(key ?? "") ? "nominated" : "found"} · risk: ${risk ? "yes" : "no"}`;
       if (p.action === "harness") return `- **${id}** — harness ${encodeCodeSpan(p.harness)} · ${encodeCodeSpan(p.file)} · ${p.reason} · ${tail}`;
       const at = `${encodeCodeSpan(p.file)} › ${encodeCodeSpan(p.title)}`;
-      const cover = p.action === "fundir" ? gid : covers.map((k) => { const [f, t] = splitKey(k); return `${encodeCodeSpan(f)} › ${encodeCodeSpan(t)}`; }).join(", ");
-      return `- **${id}** — ${p.action === "fundir" ? `fundir ${gid}` : "apagar"} · ${at} · ${p.reason} · coberto por ${cover} · ${tail}`;
+      const cover = p.action === "combine" ? gid : covers.map((k) => { const [f, t] = splitKey(k); return `${encodeCodeSpan(f)} › ${encodeCodeSpan(t)}`; }).join(", ");
+      return `- **${id}** — ${p.action === "combine" ? `combine ${gid}` : "delete"} · ${at} · ${p.reason} · covered by ${cover} · ${tail}`;
     });
     if (newLines.length) {
       const lines = now.doc.split("\n");
       const head = lines.findIndex((l) => new RegExp(`^##\\s+${escapeRe(SPEC_HEADING)}\\s*$`).test(l.replace(/\r$/, "")));
-      if (head === -1) throw new Fail(1, `doc sem ## ${SPEC_HEADING}`);
+      if (head === -1) throw new Fail(1, `doc without ## ${SPEC_HEADING}`);
       let end = lines.findIndex((l, i) => i > head && /^##\s/.test(l));
       if (end === -1) end = lines.length;
       let last = head;
@@ -3046,18 +3046,18 @@ async function proveCommand(root, args, deps) {
   const { state, doc } = activeRetire(root);
   const old = oldFlowProblem(doc);
   if (old) throw new Fail(1, old);
-  if (state.stage !== "tests") throw new Fail(1, "prove só roda em tests");
+  if (state.stage !== "tests") throw new Fail(1, "prove only runs in tests");
   const planned = parsePlan(doc).all.filter((e) => subjectOf(e.file) === subject);
-  if (!planned.length) throw new Fail(1, `assunto sem linha no plano: ${subject}`);
+  if (!planned.length) throw new Fail(1, `subject without a line in the plan: ${subject}`);
   const listed = subjectFiles(root, subject, state.retireScope);
-  if (!listed) throw new Fail(1, `assunto fora do alvo: ${subject}`);
+  if (!listed) throw new Fail(1, `subject outside the target: ${subject}`);
   const entry = entryFor(listed.pkg);
-  if (!entry) throw new Fail(1, `pacote fora do escopo: ${listed.pkg}`);
+  if (!entry) throw new Fail(1, `package outside the scope: ${listed.pkg}`);
   const slug = state.slug;
   const skipped = (why) => ({ code: 0, stdout: `${JSON.stringify({ subject, skipped: why })}\n`, stderr: "" });
   const recorded = readEvidence(root, slug);
-  if (planned.every((e) => recorded.kept.some((k) => k.id === e.id))) return skipped("nada a provar");
-  if (recorded.subjects?.[subject]?.proof?.tree === proofTree(root, subject, planned, listed)) return skipped("já provado");
+  if (planned.every((e) => recorded.kept.some((k) => k.id === e.id))) return skipped("nothing to prove");
+  if (recorded.subjects?.[subject]?.proof?.tree === proofTree(root, subject, planned, listed)) return skipped("already proved");
   const pkgDir = join(root, entry.dir);
   const strip = (f) => f.slice(entry.dir.length + 1);
   const ref = baseRef(root, deps);
@@ -3075,7 +3075,7 @@ async function proveCommand(root, args, deps) {
     return unitOut(baseOf(u.file) ?? "", currentText(root, u.file), u).length > 0;
   };
   const active = units.filter(applied);
-  const isRiskUnit = (u) => u.members.some((m) => m.risk === "sim");
+  const isRiskUnit = (u) => u.members.some((m) => m.risk === "yes");
 
   const decisions = new Map();
   const decide = (u, reason) => {
@@ -3111,8 +3111,8 @@ async function proveCommand(root, args, deps) {
     } catch {
       mark = null;
     }
-    if (mark && Number.isInteger(mark.pid) && pidAlive(mark.pid, mark.pidStart)) throw new Fail(2, `outra execução no pacote ${entry.id} (pid ${mark.pid}): espere terminar; nada foi medido nem gravado`);
-    claimPackage(root, entry, (other) => `outra execução no pacote ${entry.id} (pid ${other.pid}): espere terminar; nada foi medido nem gravado`);
+    if (mark && Number.isInteger(mark.pid) && pidAlive(mark.pid, mark.pidStart)) throw new Fail(2, `another run in package ${entry.id} (pid ${mark.pid}): wait for it to finish; nothing was measured or recorded`);
+    claimPackage(root, entry, (other) => `another run in package ${entry.id} (pid ${other.pid}): wait for it to finish; nothing was measured or recorded`);
     const onTeardown = () => {
       dropCopies();
       unmarkRun(root, entry.id);
@@ -3130,12 +3130,12 @@ async function proveCommand(root, args, deps) {
           const copy = copyOf(u.file);
           const lines = new Set();
           let result = { lines };
-          if (!copy) result = { error: "sem cópia da base" };
+          if (!copy) result = { error: "no base copy" };
           else {
             for (const pattern of u.kind === "harness" ? [undefined] : u.members.map((m) => `^${escapeRe(m.title)}$`)) {
               const r = await cov([copy], pattern ? { pattern } : {});
               if (r.error || r.unavailable) {
-                result = { error: r.error ?? "cobertura indisponível" };
+                result = { error: r.error ?? "coverage unavailable" };
                 break;
               }
               for (const p of pairsOf(r.lines)) lines.add(p);
@@ -3152,10 +3152,10 @@ async function proveCommand(root, args, deps) {
           for (const u of risk) {
             const r = await unitLines(u);
             if (r.error) {
-              decideAll(risk, "medição falhou");
+              decideAll(risk, "measurement failed");
               break;
             }
-            if (!r.lines.size) decide(u, "medição falhou");
+            if (!r.lines.size) decide(u, "measurement failed");
           }
         }
 
@@ -3173,10 +3173,10 @@ async function proveCommand(root, args, deps) {
         if (active.length) {
           const bases = testFiles.map(copyOf).filter(Boolean);
           const b = await cov(bases);
-          if (b.error || b.unavailable) decideAllCov(active, "medição falhou");
+          if (b.error || b.unavailable) decideAllCov(active, "measurement failed");
           else {
             const a = await cov(testFiles);
-            if (a.error || a.unavailable) decideAllCov(active, "verificação falhou");
+            if (a.error || a.unavailable) decideAllCov(active, "verification failed");
             else {
               const loss = coverageLoss(srcOnly(b.lines), srcOnly(a.lines));
               const owners = new Map();
@@ -3191,12 +3191,12 @@ async function proveCommand(root, args, deps) {
                   for (const l of loss) if (r.lines.has(l)) owners.set(l, new Set([...(owners.get(l) ?? []), u.id]));
                 }
               }
-              if (failed) decideAll(plain, "medição falhou");
+              if (failed) decideAll(plain, "measurement failed");
               else {
                 for (const lost of loss) {
                   const own = owners.get(lost) ?? new Set();
-                  if (!own.size) decideAllCov(active, `perda sem dono: ${lost}`);
-                  else if (![...own].some((id) => decisions.has(id) || lateCoverage.has(active.find((u) => u.id === id)))) for (const u of active) if (own.has(u.id)) decideCov(u, `perdeu cobertura: ${lost}`);
+                  if (!own.size) decideAllCov(active, `unowned loss: ${lost}`);
+                  else if (![...own].some((id) => decisions.has(id) || lateCoverage.has(active.find((u) => u.id === id)))) for (const u of active) if (own.has(u.id)) decideCov(u, `lost coverage: ${lost}`);
                 }
               }
             }
@@ -3211,7 +3211,7 @@ async function proveCommand(root, args, deps) {
         const mutate = lineRanges(entry.dir, ranges);
         const treeSet = strykerTestSet(root, testFiles).tests;
         const baseSet = strykerTestSet(root, testFiles.map(copyOf).filter(Boolean)).tests;
-        if (!treeSet.length || !baseSet.length) return decideAll(live, "verificação falhou");
+        if (!treeSet.length || !baseSet.length) return decideAll(live, "verification failed");
         const two = active.some((u) => !decisions.has(u.id) && u.kind !== "single");
         const outKeys = new Set(active.filter((u) => !decisions.has(u.id)).flatMap((u) => (u.kind === "harness" ? [] : u.members.map(entryKey))));
         const safe = subject.replace(/[^A-Za-z0-9._-]/g, "_");
@@ -3235,18 +3235,18 @@ async function proveCommand(root, args, deps) {
             return null;
           }
         };
-        if (spentMinutes(root, slug) >= BUDGET_MINUTES) return decideAll(live, "orçamento esgotado");
+        if (spentMinutes(root, slug) >= BUDGET_MINUTES) return decideAll(live, "budget exhausted");
         const first = await run(baseSet, "base");
-        if (first.out.error) return decideAll(live, "medição falhou");
+        if (first.out.error) return decideAll(live, "measurement failed");
         const before = measure(first.out, unBaseReport);
-        if (!before) return decideAll(live, "medição falhou");
+        if (!before) return decideAll(live, "measurement failed");
         let after = null;
         if (two) {
-          if (spentMinutes(root, slug) >= BUDGET_MINUTES) return decideAll(live, "orçamento esgotado");
+          if (spentMinutes(root, slug) >= BUDGET_MINUTES) return decideAll(live, "budget exhausted");
           const second = await run(treeSet, "tree", Math.max(10, 2 * first.minutes) * 60000);
-          if (second.out.error) return decideAll(live, "verificação falhou");
+          if (second.out.error) return decideAll(live, "verification failed");
           after = measure(second.out, (r) => r);
-          if (!after) return decideAll(live, "verificação falhou");
+          if (!after) return decideAll(live, "verification failed");
         }
         for (const u of live) {
           const own = (key) => (u.kind === "harness" ? key.startsWith(`${u.file}${SEP}`) : u.members.some((m) => entryKey(m) === key));
@@ -3258,12 +3258,12 @@ async function proveCommand(root, args, deps) {
             const was = before.killers.get(ident);
             const now = after ? (after.killers.get(ident) ?? new Set()) : new Set([...was].filter((t) => !outKeys.has(t)));
             if (!now.size || (strict && ![...now].some((t) => strict.has(t)))) {
-              decide(u, `mutante deixou de morrer: ${info.id}`);
+              decide(u, `mutant no longer killed: ${info.id}`);
               break;
             }
             const need = Math.min(2, was.size);
             if (now.size < need) {
-              decide(u, `piso de risco: ${info.id} (${now.size} de ${need})`);
+              decide(u, `risk floor: ${info.id} (${now.size} of ${need})`);
               break;
             }
           }
@@ -3303,11 +3303,11 @@ async function proveCommand(root, args, deps) {
       let reason = null;
       let owners = inFile;
       if (lostIds.length) {
-        reason = `id de critério deixaria de ser nomeado: ${lostIds[0]}`;
+        reason = `criterion id would no longer be named: ${lostIds[0]}`;
         const own = inFile.filter((u) => u.members.some((m) => testIds(m.title ?? "").some((id) => lostIds.includes(id))));
         if (own.length) owners = own;
       } else if (testCount(base, file) > 0 && testCount(cur, file) === 0) {
-        reason = "arquivo de teste vazio";
+        reason = "empty test file";
         owners = [inFile[0]];
       }
       if (!reason) continue;
@@ -3319,7 +3319,7 @@ async function proveCommand(root, args, deps) {
       again = true;
     }
   }
-  const route = active.some(isRiskUnit) ? "stryker" : "cobertura";
+  const route = active.some(isRiskUnit) ? "stryker" : "coverage";
   // The tree as the restores left it: the listing is read again (a harness put back drops its import).
   const tree = proofTree(root, subject, planned, subjectFiles(root, subject, state.retireScope));
   editEvidence(root, slug, (ev) => {
@@ -3360,7 +3360,7 @@ export async function retireCommand(root, argv, deps = retireDeps) {
   }
 }
 
-const USAGE = `uso: ${gcli("retire")} collect | subjects | plan <assunto> <arquivo> | prove <assunto> | witness <P-n> <patch> | restore <P-n|G-n> --reason <motivo> | check`;
+const USAGE = `usage: ${gcli("retire")} collect | subjects | plan <subject> <file> | prove <subject> | witness <P-n> <patch> | restore <P-n|G-n> --reason <reason> | check`;
 
 async function main(argv, deps = retireDeps) {
   const r = await retireCommand(findRoot(process.cwd()), argv, deps);
