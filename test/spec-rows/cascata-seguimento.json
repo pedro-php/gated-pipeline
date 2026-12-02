@@ -4,297 +4,297 @@
   "acs": {
     "AC-1": {
       "columns": [
-        "estado",
-        "comando",
-        "esperado: exit",
-        "esperado: stderr",
-        "esperado: state.cascade"
+        "state",
+        "command",
+        "expected: exit",
+        "expected: stderr",
+        "expected: state.cascade"
       ],
       "rows": [
         {
           "ex": "a",
-          "estado": "sem item (função pura)",
-          "comando": "`refuteFirst({ lane: \"hotfix\", round: 2 })`",
-          "esperado: exit": "devolve `opus`",
-          "esperado: stderr": "vazio",
-          "esperado: state.cascade": "inalterado"
+          "state": "no item (pure function)",
+          "command": "`refuteFirst({ lane: \"hotfix\", round: 2 })`",
+          "expected: exit": "returns `opus`",
+          "expected: stderr": "empty",
+          "expected: state.cascade": "unchanged"
         },
         {
           "ex": "b",
-          "estado": "hotfix, validation, rodada 2",
-          "comando": "fix S-1 survivor passed",
-          "esperado: exit": "1",
-          "esperado: stderr": "`wf: cascade fix only runs in the feature and fix lanes (item is hotfix)`",
-          "esperado: state.cascade": "inalterado"
+          "state": "hotfix, validation, round 2",
+          "command": "fix S-1 survivor passed",
+          "expected: exit": "1",
+          "expected: stderr": "`wf: cascade fix only runs in the feature and fix lanes (item is hotfix)`",
+          "expected: state.cascade": "unchanged"
         },
         {
           "ex": "c",
-          "estado": "hotfix, validation, rodada 1",
-          "comando": "fix S-1 C untried",
-          "esperado: exit": "1",
-          "esperado: stderr": "`wf: cascade fix only runs in the feature and fix lanes (item is hotfix)`",
-          "esperado: state.cascade": "inalterado"
+          "state": "hotfix, validation, round 1",
+          "command": "fix S-1 C untried",
+          "expected: exit": "1",
+          "expected: stderr": "`wf: cascade fix only runs in the feature and fix lanes (item is hotfix)`",
+          "expected: state.cascade": "unchanged"
         },
         {
           "ex": "d",
-          "estado": "hotfix, validation, rodada 1",
-          "comando": "fix F-1 A untried",
-          "esperado: exit": "1",
-          "esperado: stderr": "`wf: cascade fix only runs in the feature and fix lanes (item is hotfix)`",
-          "esperado: state.cascade": "inalterado"
+          "state": "hotfix, validation, round 1",
+          "command": "fix F-1 A untried",
+          "expected: exit": "1",
+          "expected: stderr": "`wf: cascade fix only runs in the feature and fix lanes (item is hotfix)`",
+          "expected: state.cascade": "unchanged"
         },
         {
           "ex": "e",
-          "estado": "hotfix, validation, rodada 2",
-          "comando": "refute R1 stands",
-          "esperado: exit": "1",
-          "esperado: stderr": "`wf: cascade refute: the first refutation of hotfix round 2 is the Opus's — no Sonnet attempt to measure`",
-          "esperado: state.cascade": "inalterado"
+          "state": "hotfix, validation, round 2",
+          "command": "refute R1 stands",
+          "expected: exit": "1",
+          "expected: stderr": "`wf: cascade refute: the first refutation of hotfix round 2 is the Opus's — no Sonnet attempt to measure`",
+          "expected: state.cascade": "unchanged"
         },
         {
           "ex": "f",
-          "estado": "hotfix, validation, rodada 1",
-          "comando": "witness P-2 found",
-          "esperado: exit": "1",
-          "esperado: stderr": "`wf: cascade witness only runs at stage 'tests' of the retire lane (item is hotfix at 'validation')`",
-          "esperado: state.cascade": "inalterado"
+          "state": "hotfix, validation, round 1",
+          "command": "witness P-2 found",
+          "expected: exit": "1",
+          "expected: stderr": "`wf: cascade witness only runs at stage 'tests' of the retire lane (item is hotfix at 'validation')`",
+          "expected: state.cascade": "unchanged"
         }
       ]
     },
     "AC-2": {
       "columns": [
-        "estado",
-        "comando",
-        "esperado: exit",
-        "esperado: stderr",
-        "esperado: state.cascade"
+        "state",
+        "command",
+        "expected: exit",
+        "expected: stderr",
+        "expected: state.cascade"
       ],
       "rows": [
         {
           "ex": "a",
-          "estado": "retire, validation, rodada 1",
-          "comando": "fix S-1 survivor passed",
-          "esperado: exit": "1",
-          "esperado: stderr": "`wf: cascade fix only runs in the feature and fix lanes (item is retire)`",
-          "esperado: state.cascade": "inalterado"
+          "state": "retire, validation, round 1",
+          "command": "fix S-1 survivor passed",
+          "expected: exit": "1",
+          "expected: stderr": "`wf: cascade fix only runs in the feature and fix lanes (item is retire)`",
+          "expected: state.cascade": "unchanged"
         },
         {
           "ex": "b",
-          "estado": "retire, validation, rodada 2",
-          "comando": "fix S-1 C untried",
-          "esperado: exit": "1",
-          "esperado: stderr": "`wf: cascade fix only runs in the feature and fix lanes (item is retire)`",
-          "esperado: state.cascade": "inalterado"
+          "state": "retire, validation, round 2",
+          "command": "fix S-1 C untried",
+          "expected: exit": "1",
+          "expected: stderr": "`wf: cascade fix only runs in the feature and fix lanes (item is retire)`",
+          "expected: state.cascade": "unchanged"
         },
         {
           "ex": "c",
-          "estado": "feature, validation, rodada 1",
-          "comando": "fix S-1 survivor passed",
-          "esperado: exit": "0",
-          "esperado: stderr": "vazio",
-          "esperado: state.cascade": "fix: {1/S-1: sonnet}"
+          "state": "feature, validation, round 1",
+          "command": "fix S-1 survivor passed",
+          "expected: exit": "0",
+          "expected: stderr": "empty",
+          "expected: state.cascade": "fix: {1/S-1: sonnet}"
         },
         {
           "ex": "d",
-          "estado": "fix, validation, rodada 2",
-          "comando": "fix S-1 survivor failed",
-          "esperado: exit": "0",
-          "esperado: stderr": "vazio",
-          "esperado: state.cascade": "fix: {2/S-1: opus}"
+          "state": "fix, validation, round 2",
+          "command": "fix S-1 survivor failed",
+          "expected: exit": "0",
+          "expected: stderr": "empty",
+          "expected: state.cascade": "fix: {2/S-1: opus}"
         },
         {
           "ex": "e",
-          "estado": "feature, tests",
-          "comando": "fix S-1 survivor passed",
-          "esperado: exit": "1",
-          "esperado: stderr": "`wf: cascade fix only runs at stage 'validation' (item is at 'tests')`",
-          "esperado: state.cascade": "inalterado"
+          "state": "feature, tests",
+          "command": "fix S-1 survivor passed",
+          "expected: exit": "1",
+          "expected: stderr": "`wf: cascade fix only runs at stage 'validation' (item is at 'tests')`",
+          "expected: state.cascade": "unchanged"
         }
       ]
     },
     "AC-3": {
       "columns": [
-        "chamadas",
-        "trava antes",
-        "esperado: chaves gravadas",
-        "esperado: exit",
-        "esperado: trava depois"
+        "calls",
+        "lock before",
+        "expected: keys written",
+        "expected: exit",
+        "expected: lock after"
       ],
       "rows": [
         {
           "ex": "a",
-          "chamadas": "8 × `refute R<n> missing` em paralelo, n = 1…8, feature rodada 1",
-          "trava antes": "ausente",
-          "esperado: chaves gravadas": "refute: {1/R1: opus, …, 1/R8: opus} (8 chaves)",
-          "esperado: exit": "0 em cada",
-          "esperado: trava depois": "ausente"
+          "calls": "8 × `refute R<n> missing` in parallel, n = 1…8, feature round 1",
+          "lock before": "absent",
+          "expected: keys written": "refute: {1/R1: opus, …, 1/R8: opus} (8 keys)",
+          "expected: exit": "0 on each",
+          "expected: lock after": "absent"
         },
         {
           "ex": "b",
-          "chamadas": "4 × `refute R<n> missing` + 4 × `fix S-<n> survivor passed` em paralelo, n = 1…4, feature rodada 1",
-          "trava antes": "ausente",
-          "esperado: chaves gravadas": "refute: {1/R1…1/R4: opus}, fix: {1/S-1…1/S-4: sonnet}",
-          "esperado: exit": "0 em cada",
-          "esperado: trava depois": "ausente"
+          "calls": "4 × `refute R<n> missing` + 4 × `fix S-<n> survivor passed` in parallel, n = 1…4, feature round 1",
+          "lock before": "absent",
+          "expected: keys written": "refute: {1/R1…1/R4: opus}, fix: {1/S-1…1/S-4: sonnet}",
+          "expected: exit": "0 on each",
+          "expected: lock after": "absent"
         },
         {
           "ex": "c",
-          "chamadas": "`refute R1 missing`, feature rodada 1",
-          "trava antes": "`owner.json` com pid de processo morto",
-          "esperado: chaves gravadas": "refute: {1/R1: opus}",
-          "esperado: exit": "0",
-          "esperado: trava depois": "ausente"
+          "calls": "`refute R1 missing`, feature round 1",
+          "lock before": "`owner.json` with the pid of a dead process",
+          "expected: keys written": "refute: {1/R1: opus}",
+          "expected: exit": "0",
+          "expected: lock after": "absent"
         },
         {
           "ex": "d",
-          "chamadas": "`refute R1 missing`, feature rodada 1",
-          "trava antes": "`owner.json` com pid vivo e `pidStart` diferente",
-          "esperado: chaves gravadas": "refute: {1/R1: opus}",
-          "esperado: exit": "0",
-          "esperado: trava depois": "ausente"
+          "calls": "`refute R1 missing`, feature round 1",
+          "lock before": "`owner.json` with a live pid and a different `pidStart`",
+          "expected: keys written": "refute: {1/R1: opus}",
+          "expected: exit": "0",
+          "expected: lock after": "absent"
         },
         {
           "ex": "e",
-          "chamadas": "`refute R1 missing`, feature rodada 1",
-          "trava antes": "`owner.json` ilegível, mutex com 11 s",
-          "esperado: chaves gravadas": "refute: {1/R1: opus}",
-          "esperado: exit": "0",
-          "esperado: trava depois": "ausente"
+          "calls": "`refute R1 missing`, feature round 1",
+          "lock before": "`owner.json` unreadable, mutex 11 s old",
+          "expected: keys written": "refute: {1/R1: opus}",
+          "expected: exit": "0",
+          "expected: lock after": "absent"
         },
         {
           "ex": "f",
-          "chamadas": "`refute R1 missing`, feature rodada 1",
-          "trava antes": "`owner.json` de processo vivo, que remove o mutex 2 s depois",
-          "esperado: chaves gravadas": "refute: {1/R1: opus}, gravada só depois da remoção",
-          "esperado: exit": "0",
-          "esperado: trava depois": "ausente"
+          "calls": "`refute R1 missing`, feature round 1",
+          "lock before": "`owner.json` of a live process, which removes the mutex 2 s later",
+          "expected: keys written": "refute: {1/R1: opus}, written only after the removal",
+          "expected: exit": "0",
+          "expected: lock after": "absent"
         },
         {
           "ex": "g",
-          "chamadas": "`witness P-2 found`, retire `limpa-demo`, tests, evidência com JSON inválido",
-          "trava antes": "ausente",
-          "esperado: chaves gravadas": "nenhuma",
-          "esperado: exit": "1",
-          "esperado: trava depois": "ausente"
+          "calls": "`witness P-2 found`, retire `cleanup-demo`, tests, evidence with invalid JSON",
+          "lock before": "absent",
+          "expected: keys written": "none",
+          "expected: exit": "1",
+          "expected: lock after": "absent"
         },
         {
           "ex": "h",
-          "chamadas": "`refute R1 missing`, sem item ativo (stderr `wf: no active item`)",
-          "trava antes": "ausente",
-          "esperado: chaves gravadas": "nenhuma",
-          "esperado: exit": "1",
-          "esperado: trava depois": "ausente"
+          "calls": "`refute R1 missing`, no active item (stderr `wf: no active item`)",
+          "lock before": "absent",
+          "expected: keys written": "none",
+          "expected: exit": "1",
+          "expected: lock after": "absent"
         }
       ]
     },
     "AC-4": {
       "columns": [
-        "sequência em docs (feature, sem registro antes)",
-        "esperado: state.cascade.runner.docs"
+        "sequence in docs (feature, no prior record)",
+        "expected: state.cascade.runner.docs"
       ],
       "rows": [
         {
           "ex": "a",
-          "sequência em docs (feature, sem registro antes)": "resume, resume, início r1, resume",
-          "esperado: state.cascade.runner.docs": "`[\"sonnet\",\"opus\",\"opus\"]`"
+          "sequence in docs (feature, no prior record)": "resume, resume, start r1, resume",
+          "expected: state.cascade.runner.docs": "`[\"sonnet\",\"opus\",\"opus\"]`"
         },
         {
           "ex": "b",
-          "sequência em docs (feature, sem registro antes)": "resume, resume, início r1, resume, resume",
-          "esperado: state.cascade.runner.docs": "`[\"sonnet\",\"opus\",\"opus\"]`"
+          "sequence in docs (feature, no prior record)": "resume, resume, start r1, resume, resume",
+          "expected: state.cascade.runner.docs": "`[\"sonnet\",\"opus\",\"opus\"]`"
         },
         {
           "ex": "c",
-          "sequência em docs (feature, sem registro antes)": "resume, resume, resume",
-          "esperado: state.cascade.runner.docs": "`[\"sonnet\",\"opus\"]`"
+          "sequence in docs (feature, no prior record)": "resume, resume, resume",
+          "expected: state.cascade.runner.docs": "`[\"sonnet\",\"opus\"]`"
         },
         {
           "ex": "d",
-          "sequência em docs (feature, sem registro antes)": "resume, início r1, resume, resume",
-          "esperado: state.cascade.runner.docs": "`[\"sonnet\",\"opus\"]`"
+          "sequence in docs (feature, no prior record)": "resume, start r1, resume, resume",
+          "expected: state.cascade.runner.docs": "`[\"sonnet\",\"opus\"]`"
         },
         {
           "ex": "e",
-          "sequência em docs (feature, sem registro antes)": "resume, início r1, início r2, resume",
-          "esperado: state.cascade.runner.docs": "`[\"sonnet\"]`"
+          "sequence in docs (feature, no prior record)": "resume, start r1, start r2, resume",
+          "expected: state.cascade.runner.docs": "`[\"sonnet\"]`"
         },
         {
           "ex": "f",
-          "sequência em docs (feature, sem registro antes)": "resume, resume, início r1, início r1, resume",
-          "esperado: state.cascade.runner.docs": "`[\"sonnet\",\"opus\",\"opus\"]`"
+          "sequence in docs (feature, no prior record)": "resume, resume, start r1, start r1, resume",
+          "expected: state.cascade.runner.docs": "`[\"sonnet\",\"opus\",\"opus\"]`"
         }
       ]
     },
     "AC-5": {
       "columns": [
-        "saída TAP",
-        "esperado"
+        "TAP output",
+        "expected"
       ],
       "rows": [
         {
           "ex": "a",
-          "saída TAP": "`not ok 1 - soma` com `location: '/R/.claude/hooks/x.test.mjs:12:3'`",
-          "esperado": "`[\".claude/hooks/x.test.mjs:12 › soma\"]`"
+          "TAP output": "`not ok 1 - sum` with `location: '/R/.claude/hooks/x.test.mjs:12:3'`",
+          "expected": "`[\".claude/hooks/x.test.mjs:12 › sum\"]`"
         },
         {
           "ex": "b",
-          "saída TAP": "suíte `grupo` (`subtestsFailed`) em `x.test.mjs:10:1` com o subteste `caso` falhando em `/R/.claude/hooks/x.test.mjs:14:5`",
-          "esperado": "`[\".claude/hooks/x.test.mjs:14 › grupo › caso\"]`"
+          "TAP output": "suite `group` (`subtestsFailed`) at `x.test.mjs:10:1` with the subtest `case` failing at `/R/.claude/hooks/x.test.mjs:14:5`",
+          "expected": "`[\".claude/hooks/x.test.mjs:14 › group › case\"]`"
         },
         {
           "ex": "c",
-          "saída TAP": "suíte `grupo` em `/R/.claude/hooks/x.test.mjs:2:1` com `failureType: 'hookFailed'` e o subteste `caso` com `cancelledByParent`",
-          "esperado": "`[\".claude/hooks/x.test.mjs:2 › grupo\"]`"
+          "TAP output": "suite `group` at `/R/.claude/hooks/x.test.mjs:2:1` with `failureType: 'hookFailed'` and the subtest `case` with `cancelledByParent`",
+          "expected": "`[\".claude/hooks/x.test.mjs:2 › group\"]`"
         },
         {
           "ex": "d",
-          "saída TAP": "`ok 1 - soma` e `ok 2 - resto`",
-          "esperado": "`[]`"
+          "TAP output": "`ok 1 - sum` and `ok 2 - rest`",
+          "expected": "`[]`"
         },
         {
           "ex": "e",
-          "saída TAP": "`not ok 1 - .claude/hooks/quebrado.test.mjs` com `location: '/R/.claude/hooks/quebrado.test.mjs:1:1'` e `failureType: 'testCodeFailure'`",
-          "esperado": "`[\".claude/hooks/quebrado.test.mjs:1 › .claude/hooks/quebrado.test.mjs\"]`"
+          "TAP output": "`not ok 1 - .claude/hooks/broken.test.mjs` with `location: '/R/.claude/hooks/broken.test.mjs:1:1'` and `failureType: 'testCodeFailure'`",
+          "expected": "`[\".claude/hooks/broken.test.mjs:1 › .claude/hooks/broken.test.mjs\"]`"
         },
         {
           "ex": "f",
-          "saída TAP": "`not ok 1 - soma` com `location: 'file:///R/scripts/a%20b.test.mjs:7:3'`",
-          "esperado": "`[\"scripts/a b.test.mjs:7 › soma\"]`"
+          "TAP output": "`not ok 1 - sum` with `location: 'file:///R/scripts/a%20b.test.mjs:7:3'`",
+          "expected": "`[\"scripts/a b.test.mjs:7 › sum\"]`"
         },
         {
           "ex": "g",
-          "saída TAP": "`not ok 1 - soma` com `location: '/outro/z.test.mjs:3:1'`",
-          "esperado": "`[\"/outro/z.test.mjs:3 › soma\"]`"
+          "TAP output": "`not ok 1 - sum` with `location: '/other/z.test.mjs:3:1'`",
+          "expected": "`[\"/other/z.test.mjs:3 › sum\"]`"
         },
         {
           "ex": "h",
-          "saída TAP": "`not ok 1 - soma` sem linha `location:`",
-          "esperado": "`[\"soma\"]`"
+          "TAP output": "`not ok 1 - sum` with no `location:` line",
+          "expected": "`[\"sum\"]`"
         },
         {
           "ex": "i",
-          "saída TAP": "`not ok 1 - soma` com `location: '/R/.claude/hooks/x.test.mjs:12:3'` e `error: 'esperado 1, veio 2'`",
-          "esperado": "`[\".claude/hooks/x.test.mjs:12 › soma\"]`"
+          "TAP output": "`not ok 1 - sum` with `location: '/R/.claude/hooks/x.test.mjs:12:3'` and `error: 'expected 1, got 2'`",
+          "expected": "`[\".claude/hooks/x.test.mjs:12 › sum\"]`"
         },
         {
           "ex": "j",
-          "saída TAP": "o mesmo `not ok 1 - soma` em `/R/.claude/hooks/x.test.mjs:12:3` duas vezes",
-          "esperado": "`[\".claude/hooks/x.test.mjs:12 › soma\"]`"
+          "TAP output": "the same `not ok 1 - sum` at `/R/.claude/hooks/x.test.mjs:12:3` twice",
+          "expected": "`[\".claude/hooks/x.test.mjs:12 › sum\"]`"
         },
         {
           "ex": "k",
-          "saída TAP": "`not ok 1 - soma # TODO`",
-          "esperado": "`[]`"
+          "TAP output": "`not ok 1 - sum # TODO`",
+          "expected": "`[]`"
         },
         {
           "ex": "l",
-          "saída TAP": "texto sem TAP: `Error: boom`",
-          "esperado": "`[]`"
+          "TAP output": "text without TAP: `Error: boom`",
+          "expected": "`[]`"
         },
         {
           "ex": "m",
-          "saída TAP": "vazia",
-          "esperado": "`[]`"
+          "TAP output": "empty",
+          "expected": "`[]`"
         }
       ]
     },
@@ -302,402 +302,402 @@
       "columns": [
         "pkg",
         "exit",
-        "falhas nomeadas na saída",
-        "esperado: 1ª linha",
-        "esperado: linhas de item",
-        "esperado: última linha"
+        "failures named in the output",
+        "expected: 1st line",
+        "expected: item lines",
+        "expected: last line"
       ],
       "rows": [
         {
           "ex": "a",
           "pkg": "hooks",
           "exit": "1",
-          "falhas nomeadas na saída": "1, `.claude/hooks/x.test.mjs:12 › soma`, com `error: 'esperado 1, veio 2'`",
-          "esperado: 1ª linha": "`hooks: testes que falharam (1):`",
-          "esperado: linhas de item": "1",
-          "esperado: última linha": "`- .claude/hooks/x.test.mjs:12 › soma`"
+          "failures named in the output": "1, `.claude/hooks/x.test.mjs:12 › sum`, with `error: 'expected 1, got 2'`",
+          "expected: 1st line": "`hooks: failed tests (1):`",
+          "expected: item lines": "1",
+          "expected: last line": "`- .claude/hooks/x.test.mjs:12 › sum`"
         },
         {
           "ex": "b",
           "pkg": "hooks",
           "exit": "1",
-          "falhas nomeadas na saída": "20",
-          "esperado: 1ª linha": "`hooks: testes que falharam (20):`",
-          "esperado: linhas de item": "20",
-          "esperado: última linha": "o 20º item"
+          "failures named in the output": "20",
+          "expected: 1st line": "`hooks: failed tests (20):`",
+          "expected: item lines": "20",
+          "expected: last line": "the 20th item"
         },
         {
           "ex": "c",
           "pkg": "hooks",
           "exit": "1",
-          "falhas nomeadas na saída": "21",
-          "esperado: 1ª linha": "`hooks: testes que falharam (21):`",
-          "esperado: linhas de item": "20",
-          "esperado: última linha": "`+1`"
+          "failures named in the output": "21",
+          "expected: 1st line": "`hooks: failed tests (21):`",
+          "expected: item lines": "20",
+          "expected: last line": "`+1`"
         },
         {
           "ex": "d",
           "pkg": "hooks",
           "exit": "1",
-          "falhas nomeadas na saída": "22",
-          "esperado: 1ª linha": "`hooks: testes que falharam (22):`",
-          "esperado: linhas de item": "20",
-          "esperado: última linha": "`+2`"
+          "failures named in the output": "22",
+          "expected: 1st line": "`hooks: failed tests (22):`",
+          "expected: item lines": "20",
+          "expected: last line": "`+2`"
         },
         {
           "ex": "e",
           "pkg": "scripts",
           "exit": "1",
-          "falhas nomeadas na saída": "2, a última `scripts/y.test.mjs:9 › outro`",
-          "esperado: 1ª linha": "`scripts: testes que falharam (2):`",
-          "esperado: linhas de item": "2",
-          "esperado: última linha": "`- scripts/y.test.mjs:9 › outro`"
+          "failures named in the output": "2, the last one `scripts/y.test.mjs:9 › other`",
+          "expected: 1st line": "`scripts: failed tests (2):`",
+          "expected: item lines": "2",
+          "expected: last line": "`- scripts/y.test.mjs:9 › other`"
         },
         {
           "ex": "f",
           "pkg": "hooks",
           "exit": "1",
-          "falhas nomeadas na saída": "0 (saída `Error: boom`, sem TAP)",
-          "esperado: 1ª linha": "`hooks: nenhum teste nomeado`",
-          "esperado: linhas de item": "0",
-          "esperado: última linha": "`hooks: nenhum teste nomeado`"
+          "failures named in the output": "0 (output `Error: boom`, no TAP)",
+          "expected: 1st line": "`hooks: no test named`",
+          "expected: item lines": "0",
+          "expected: last line": "`hooks: no test named`"
         },
         {
           "ex": "g",
           "pkg": "hooks",
           "exit": "0",
-          "falhas nomeadas na saída": "0",
-          "esperado: 1ª linha": "`null`",
-          "esperado: linhas de item": "0",
-          "esperado: última linha": "`null`"
+          "failures named in the output": "0",
+          "expected: 1st line": "`null`",
+          "expected: item lines": "0",
+          "expected: last line": "`null`"
         },
         {
           "ex": "h",
           "pkg": "server",
           "exit": "1",
-          "falhas nomeadas na saída": "0 (saída do Jest)",
-          "esperado: 1ª linha": "`null`",
-          "esperado: linhas de item": "0",
-          "esperado: última linha": "`null`"
+          "failures named in the output": "0 (Jest output)",
+          "expected: 1st line": "`null`",
+          "expected: item lines": "0",
+          "expected: last line": "`null`"
         }
       ]
     },
     "AC-7": {
       "columns": [
-        "entrada",
-        "`NODE_OPTIONS` do ambiente",
-        "esperado: `NODE_OPTIONS`"
+        "input",
+        "environment `NODE_OPTIONS`",
+        "expected: `NODE_OPTIONS`"
       ],
       "rows": [
         {
           "ex": "a",
-          "entrada": "`nodeTestEnv`",
-          "`NODE_OPTIONS` do ambiente": "não definido",
-          "esperado: `NODE_OPTIONS`": "`--test-reporter=tap`"
+          "input": "`nodeTestEnv`",
+          "environment `NODE_OPTIONS`": "unset",
+          "expected: `NODE_OPTIONS`": "`--test-reporter=tap`"
         },
         {
           "ex": "b",
-          "entrada": "`nodeTestEnv`",
-          "`NODE_OPTIONS` do ambiente": "`--max-old-space-size=4096`",
-          "esperado: `NODE_OPTIONS`": "`--max-old-space-size=4096 --test-reporter=tap`"
+          "input": "`nodeTestEnv`",
+          "environment `NODE_OPTIONS`": "`--max-old-space-size=4096`",
+          "expected: `NODE_OPTIONS`": "`--max-old-space-size=4096 --test-reporter=tap`"
         },
         {
           "ex": "c",
-          "entrada": "`nodeTestEnv`",
-          "`NODE_OPTIONS` do ambiente": "`--test-reporter=spec`",
-          "esperado: `NODE_OPTIONS`": "`--test-reporter=tap`"
+          "input": "`nodeTestEnv`",
+          "environment `NODE_OPTIONS`": "`--test-reporter=spec`",
+          "expected: `NODE_OPTIONS`": "`--test-reporter=tap`"
         },
         {
           "ex": "d",
-          "entrada": "`nodeTestEnv`",
-          "`NODE_OPTIONS` do ambiente": "`--test-reporter spec --max-old-space-size=4096`",
-          "esperado: `NODE_OPTIONS`": "`--max-old-space-size=4096 --test-reporter=tap`"
+          "input": "`nodeTestEnv`",
+          "environment `NODE_OPTIONS`": "`--test-reporter spec --max-old-space-size=4096`",
+          "expected: `NODE_OPTIONS`": "`--max-old-space-size=4096 --test-reporter=tap`"
         },
         {
           "ex": "e",
-          "entrada": "`nodeTestEnv`",
-          "`NODE_OPTIONS` do ambiente": "`--test-reporter=tap --test-reporter-destination=/tmp/saida.tap`",
-          "esperado: `NODE_OPTIONS`": "`--test-reporter=tap`"
+          "input": "`nodeTestEnv`",
+          "environment `NODE_OPTIONS`": "`--test-reporter=tap --test-reporter-destination=/tmp/output.tap`",
+          "expected: `NODE_OPTIONS`": "`--test-reporter=tap`"
         },
         {
           "ex": "f",
-          "entrada": "`nodeTestEnv`",
-          "`NODE_OPTIONS` do ambiente": "vazio (`\"\"`)",
-          "esperado: `NODE_OPTIONS`": "`--test-reporter=tap`"
+          "input": "`nodeTestEnv`",
+          "environment `NODE_OPTIONS`": "empty (`\"\"`)",
+          "expected: `NODE_OPTIONS`": "`--test-reporter=tap`"
         },
         {
           "ex": "g",
-          "entrada": "passo `hooks` real (o teste do fixture grava o `NODE_OPTIONS` que vê)",
-          "`NODE_OPTIONS` do ambiente": "não definido",
-          "esperado: `NODE_OPTIONS`": "`--test-reporter=tap`"
+          "input": "real `hooks` step (the fixture's test writes the `NODE_OPTIONS` it sees)",
+          "environment `NODE_OPTIONS`": "unset",
+          "expected: `NODE_OPTIONS`": "`--test-reporter=tap`"
         },
         {
           "ex": "h",
-          "entrada": "passo `server` real",
-          "`NODE_OPTIONS` do ambiente": "não definido",
-          "esperado: `NODE_OPTIONS`": "não definido"
+          "input": "real `server` step",
+          "environment `NODE_OPTIONS`": "unset",
+          "expected: `NODE_OPTIONS`": "unset"
         }
       ]
     },
     "AC-8": {
       "columns": [
         "`<P-n>`",
-        "esperado: exit",
-        "esperado: saída",
-        "esperado: state.cascade"
+        "expected: exit",
+        "expected: output",
+        "expected: state.cascade"
       ],
       "rows": [
         {
           "ex": "a",
           "`<P-n>`": "`P-1`",
-          "esperado: exit": "0",
-          "esperado: saída": "`{\"route\":\"opus\",\"proof\":\"none\"}`",
-          "esperado: state.cascade": "witness: {P-1: opus}"
+          "expected: exit": "0",
+          "expected: output": "`{\"route\":\"opus\",\"proof\":\"none\"}`",
+          "expected: state.cascade": "witness: {P-1: opus}"
         },
         {
           "ex": "b",
           "`<P-n>`": "`P-1234567`",
-          "esperado: exit": "0",
-          "esperado: saída": "`{\"route\":\"opus\",\"proof\":\"none\"}`",
-          "esperado: state.cascade": "witness: {P-1234567: opus}"
+          "expected: exit": "0",
+          "expected: output": "`{\"route\":\"opus\",\"proof\":\"none\"}`",
+          "expected: state.cascade": "witness: {P-1234567: opus}"
         },
         {
           "ex": "c",
           "`<P-n>`": "`P-99999999999999999999`",
-          "esperado: exit": "0",
-          "esperado: saída": "`{\"route\":\"opus\",\"proof\":\"none\"}`",
-          "esperado: state.cascade": "witness: {P-99999999999999999999: opus}"
+          "expected: exit": "0",
+          "expected: output": "`{\"route\":\"opus\",\"proof\":\"none\"}`",
+          "expected: state.cascade": "witness: {P-99999999999999999999: opus}"
         },
         {
           "ex": "d",
           "`<P-n>`": "`P-0`",
-          "esperado: exit": "1",
-          "esperado: saída": "vazia",
-          "esperado: state.cascade": "inalterado"
+          "expected: exit": "1",
+          "expected: output": "empty",
+          "expected: state.cascade": "unchanged"
         },
         {
           "ex": "e",
           "`<P-n>`": "`P-01`",
-          "esperado: exit": "1",
-          "esperado: saída": "vazia",
-          "esperado: state.cascade": "inalterado"
+          "expected: exit": "1",
+          "expected: output": "empty",
+          "expected: state.cascade": "unchanged"
         },
         {
           "ex": "f",
           "`<P-n>`": "`P-`",
-          "esperado: exit": "1",
-          "esperado: saída": "vazia",
-          "esperado: state.cascade": "inalterado"
+          "expected: exit": "1",
+          "expected: output": "empty",
+          "expected: state.cascade": "unchanged"
         },
         {
           "ex": "g",
           "`<P-n>`": "`p-1`",
-          "esperado: exit": "1",
-          "esperado: saída": "vazia",
-          "esperado: state.cascade": "inalterado"
+          "expected: exit": "1",
+          "expected: output": "empty",
+          "expected: state.cascade": "unchanged"
         },
         {
           "ex": "h",
-          "`<P-n>`": "`P-１` (dígito de largura cheia)",
-          "esperado: exit": "1",
-          "esperado: saída": "vazia",
-          "esperado: state.cascade": "inalterado"
+          "`<P-n>`": "`P-１` (full-width digit)",
+          "expected: exit": "1",
+          "expected: output": "empty",
+          "expected: state.cascade": "unchanged"
         },
         {
           "ex": "i",
-          "`<P-n>`": "`P-1 ` (espaço no fim)",
-          "esperado: exit": "1",
-          "esperado: saída": "vazia",
-          "esperado: state.cascade": "inalterado"
+          "`<P-n>`": "`P-1 ` (trailing space)",
+          "expected: exit": "1",
+          "expected: output": "empty",
+          "expected: state.cascade": "unchanged"
         },
         {
           "ex": "j",
-          "`<P-n>`": "sem id",
-          "esperado: exit": "1",
-          "esperado: saída": "vazia",
-          "esperado: state.cascade": "inalterado"
+          "`<P-n>`": "no id",
+          "expected: exit": "1",
+          "expected: output": "empty",
+          "expected: state.cascade": "unchanged"
         }
       ]
     },
     "AC-9": {
       "columns": [
-        "`slug` da evidência",
-        "veredito gravado de `P-2`",
-        "esperado: exit",
-        "esperado: saída",
-        "esperado: state.cascade"
+        "evidence `slug`",
+        "recorded verdict of `P-2`",
+        "expected: exit",
+        "expected: output",
+        "expected: state.cascade"
       ],
       "rows": [
         {
           "ex": "a",
-          "`slug` da evidência": "`\"limpa-demo\"`",
-          "veredito gravado de `P-2`": "`testemunha`",
-          "esperado: exit": "0",
-          "esperado: saída": "`{\"route\":\"sonnet\",\"proof\":\"confirmed\"}`",
-          "esperado: state.cascade": "witness: {P-2: sonnet}"
+          "evidence `slug`": "`\"cleanup-demo\"`",
+          "recorded verdict of `P-2`": "`witness`",
+          "expected: exit": "0",
+          "expected: output": "`{\"route\":\"sonnet\",\"proof\":\"confirmed\"}`",
+          "expected: state.cascade": "witness: {P-2: sonnet}"
         },
         {
           "ex": "b",
-          "`slug` da evidência": "`\"outra-limpeza\"`",
-          "veredito gravado de `P-2`": "`testemunha`",
-          "esperado: exit": "0",
-          "esperado: saída": "`{\"route\":\"opus\",\"proof\":\"none\"}`",
-          "esperado: state.cascade": "witness: {P-2: opus}"
+          "evidence `slug`": "`\"other-cleanup\"`",
+          "recorded verdict of `P-2`": "`witness`",
+          "expected: exit": "0",
+          "expected: output": "`{\"route\":\"opus\",\"proof\":\"none\"}`",
+          "expected: state.cascade": "witness: {P-2: opus}"
         },
         {
           "ex": "c",
-          "`slug` da evidência": "`\"Limpa-Demo\"`",
-          "veredito gravado de `P-2`": "`testemunha`",
-          "esperado: exit": "0",
-          "esperado: saída": "`{\"route\":\"opus\",\"proof\":\"none\"}`",
-          "esperado: state.cascade": "witness: {P-2: opus}"
+          "evidence `slug`": "`\"Cleanup-Demo\"`",
+          "recorded verdict of `P-2`": "`witness`",
+          "expected: exit": "0",
+          "expected: output": "`{\"route\":\"opus\",\"proof\":\"none\"}`",
+          "expected: state.cascade": "witness: {P-2: opus}"
         },
         {
           "ex": "d",
-          "`slug` da evidência": "campo ausente",
-          "veredito gravado de `P-2`": "`testemunha`",
-          "esperado: exit": "0",
-          "esperado: saída": "`{\"route\":\"opus\",\"proof\":\"none\"}`",
-          "esperado: state.cascade": "witness: {P-2: opus}"
+          "evidence `slug`": "field absent",
+          "recorded verdict of `P-2`": "`witness`",
+          "expected: exit": "0",
+          "expected: output": "`{\"route\":\"opus\",\"proof\":\"none\"}`",
+          "expected: state.cascade": "witness: {P-2: opus}"
         },
         {
           "ex": "e",
-          "`slug` da evidência": "`null`",
-          "veredito gravado de `P-2`": "`testemunha`",
-          "esperado: exit": "0",
-          "esperado: saída": "`{\"route\":\"opus\",\"proof\":\"none\"}`",
-          "esperado: state.cascade": "witness: {P-2: opus}"
+          "evidence `slug`": "`null`",
+          "recorded verdict of `P-2`": "`witness`",
+          "expected: exit": "0",
+          "expected: output": "`{\"route\":\"opus\",\"proof\":\"none\"}`",
+          "expected: state.cascade": "witness: {P-2: opus}"
         },
         {
           "ex": "f",
-          "`slug` da evidência": "`5`",
-          "veredito gravado de `P-2`": "`testemunha`",
-          "esperado: exit": "0",
-          "esperado: saída": "`{\"route\":\"opus\",\"proof\":\"none\"}`",
-          "esperado: state.cascade": "witness: {P-2: opus}"
+          "evidence `slug`": "`5`",
+          "recorded verdict of `P-2`": "`witness`",
+          "expected: exit": "0",
+          "expected: output": "`{\"route\":\"opus\",\"proof\":\"none\"}`",
+          "expected: state.cascade": "witness: {P-2: opus}"
         },
         {
           "ex": "g",
-          "`slug` da evidência": "`\"limpa-demo\"`",
-          "veredito gravado de `P-2`": "nenhum",
-          "esperado: exit": "0",
-          "esperado: saída": "`{\"route\":\"opus\",\"proof\":\"none\"}`",
-          "esperado: state.cascade": "witness: {P-2: opus}"
+          "evidence `slug`": "`\"cleanup-demo\"`",
+          "recorded verdict of `P-2`": "none",
+          "expected: exit": "0",
+          "expected: output": "`{\"route\":\"opus\",\"proof\":\"none\"}`",
+          "expected: state.cascade": "witness: {P-2: opus}"
         },
         {
           "ex": "h",
-          "`slug` da evidência": "sem arquivo",
-          "veredito gravado de `P-2`": "nenhum",
-          "esperado: exit": "0",
-          "esperado: saída": "`{\"route\":\"opus\",\"proof\":\"none\"}`",
-          "esperado: state.cascade": "witness: {P-2: opus}"
+          "evidence `slug`": "no file",
+          "recorded verdict of `P-2`": "none",
+          "expected: exit": "0",
+          "expected: output": "`{\"route\":\"opus\",\"proof\":\"none\"}`",
+          "expected: state.cascade": "witness: {P-2: opus}"
         },
         {
           "ex": "i",
-          "`slug` da evidência": "arquivo com JSON inválido",
-          "veredito gravado de `P-2`": "não se aplica",
-          "esperado: exit": "1",
-          "esperado: saída": "vazia",
-          "esperado: state.cascade": "inalterado"
+          "evidence `slug`": "file with invalid JSON",
+          "recorded verdict of `P-2`": "n/a",
+          "expected: exit": "1",
+          "expected: output": "empty",
+          "expected: state.cascade": "unchanged"
         }
       ]
     },
     "AC-10": {
       "columns": [
-        "state no início",
-        "state ao gravar",
-        "esperado: exit",
-        "esperado: saída",
-        "esperado: registro gravado",
-        "esperado: stderr"
+        "state at start",
+        "state when writing",
+        "expected: exit",
+        "expected: output",
+        "expected: record written",
+        "expected: stderr"
       ],
       "rows": [
         {
           "ex": "a",
-          "state no início": "`demo`, created hoje, `startToken` t1",
-          "state ao gravar": "o mesmo, t1",
-          "esperado: exit": "0",
-          "esperado: saída": "`{\"route\":\"sonnet\",\"proof\":\"red\"}`",
-          "esperado: registro gravado": "`true`",
-          "esperado: stderr": "vazio"
+          "state at start": "`demo`, created today, `startToken` t1",
+          "state when writing": "the same, t1",
+          "expected: exit": "0",
+          "expected: output": "`{\"route\":\"sonnet\",\"proof\":\"red\"}`",
+          "expected: record written": "`true`",
+          "expected: stderr": "empty"
         },
         {
           "ex": "b",
-          "state no início": "`demo`, created hoje, t1",
-          "state ao gravar": "`demo` abandonado e reiniciado hoje, t2",
-          "esperado: exit": "0",
-          "esperado: saída": "`{\"route\":\"sonnet\",\"proof\":\"red\"}`",
-          "esperado: registro gravado": "`false`",
-          "esperado: stderr": "`wf: item 'demo' is no longer active — the cascade record was not saved`"
+          "state at start": "`demo`, created today, t1",
+          "state when writing": "`demo` abandoned and restarted today, t2",
+          "expected: exit": "0",
+          "expected: output": "`{\"route\":\"sonnet\",\"proof\":\"red\"}`",
+          "expected: record written": "`false`",
+          "expected: stderr": "`wf: item 'demo' is no longer active — the cascade record was not saved`"
         },
         {
           "ex": "c",
-          "state no início": "`demo`, created hoje, sem `startToken`",
-          "state ao gravar": "`demo`, created hoje, sem `startToken`",
-          "esperado: exit": "0",
-          "esperado: saída": "`{\"route\":\"sonnet\",\"proof\":\"red\"}`",
-          "esperado: registro gravado": "`true`",
-          "esperado: stderr": "vazio"
+          "state at start": "`demo`, created today, no `startToken`",
+          "state when writing": "`demo`, created today, no `startToken`",
+          "expected: exit": "0",
+          "expected: output": "`{\"route\":\"sonnet\",\"proof\":\"red\"}`",
+          "expected: record written": "`true`",
+          "expected: stderr": "empty"
         },
         {
           "ex": "d",
-          "state no início": "`demo`, created hoje, sem `startToken`",
-          "state ao gravar": "`demo` reiniciado hoje, t2",
-          "esperado: exit": "0",
-          "esperado: saída": "`{\"route\":\"sonnet\",\"proof\":\"red\"}`",
-          "esperado: registro gravado": "`false`",
-          "esperado: stderr": "`wf: item 'demo' is no longer active — the cascade record was not saved`"
+          "state at start": "`demo`, created today, no `startToken`",
+          "state when writing": "`demo` restarted today, t2",
+          "expected: exit": "0",
+          "expected: output": "`{\"route\":\"sonnet\",\"proof\":\"red\"}`",
+          "expected: record written": "`false`",
+          "expected: stderr": "`wf: item 'demo' is no longer active — the cascade record was not saved`"
         },
         {
           "ex": "e",
-          "state no início": "`demo`, created hoje, t1",
-          "state ao gravar": "`demo`, created hoje, sem `startToken`",
-          "esperado: exit": "0",
-          "esperado: saída": "`{\"route\":\"sonnet\",\"proof\":\"red\"}`",
-          "esperado: registro gravado": "`false`",
-          "esperado: stderr": "`wf: item 'demo' is no longer active — the cascade record was not saved`"
+          "state at start": "`demo`, created today, t1",
+          "state when writing": "`demo`, created today, no `startToken`",
+          "expected: exit": "0",
+          "expected: output": "`{\"route\":\"sonnet\",\"proof\":\"red\"}`",
+          "expected: record written": "`false`",
+          "expected: stderr": "`wf: item 'demo' is no longer active — the cascade record was not saved`"
         },
         {
           "ex": "f",
-          "state no início": "`demo`, created hoje, t1",
-          "state ao gravar": "nenhum item ativo",
-          "esperado: exit": "0",
-          "esperado: saída": "`{\"route\":\"sonnet\",\"proof\":\"red\"}`",
-          "esperado: registro gravado": "`false`",
-          "esperado: stderr": "`wf: item 'demo' is no longer active — the cascade record was not saved`"
+          "state at start": "`demo`, created today, t1",
+          "state when writing": "no active item",
+          "expected: exit": "0",
+          "expected: output": "`{\"route\":\"sonnet\",\"proof\":\"red\"}`",
+          "expected: record written": "`false`",
+          "expected: stderr": "`wf: item 'demo' is no longer active — the cascade record was not saved`"
         }
       ]
     },
     "AC-11": {
       "columns": [
-        "sequência",
-        "esperado: `startToken`"
+        "sequence",
+        "expected: `startToken`"
       ],
       "rows": [
         {
           "ex": "a",
-          "sequência": "`start demo fix`",
-          "esperado: `startToken`": "casa `^[0-9a-f]{32}$`"
+          "sequence": "`start demo fix`",
+          "expected: `startToken`": "matches `^[0-9a-f]{32}$`"
         },
         {
           "ex": "b",
-          "sequência": "`start demo fix`, `abandon`, `start demo fix` no mesmo dia",
-          "esperado: `startToken`": "casa `^[0-9a-f]{32}$` e é diferente do primeiro"
+          "sequence": "`start demo fix`, `abandon`, `start demo fix` on the same day",
+          "expected: `startToken`": "matches `^[0-9a-f]{32}$` and differs from the first"
         },
         {
           "ex": "c",
-          "sequência": "`start demo fix`, depois `model spec-writer m1` e `resume`",
-          "esperado: `startToken`": "igual ao do `start`"
+          "sequence": "`start demo fix`, then `model spec-writer m1` and `resume`",
+          "expected: `startToken`": "equal to the one from `start`"
         },
         {
           "ex": "d",
-          "sequência": "`start demo fix`, `abandon`",
-          "esperado: `startToken`": "o arquivo em `.claude/state/archive/` traz o mesmo token"
+          "sequence": "`start demo fix`, `abandon`",
+          "expected: `startToken`": "the file in `.claude/state/archive/` carries the same token"
         },
         {
           "ex": "e",
-          "sequência": "20 × (`start demo fix`, `abandon`)",
-          "esperado: `startToken`": "20 tokens distintos"
+          "sequence": "20 × (`start demo fix`, `abandon`)",
+          "expected: `startToken`": "20 distinct tokens"
         }
       ]
     },
@@ -705,203 +705,203 @@
       "columns": [
         "`--test`",
         "`--mutant`",
-        "resposta",
-        "esperado"
+        "answer",
+        "expected"
       ],
       "rows": [
         {
           "ex": "a",
-          "`--test`": "`.claude/hooks/quebrado.test.mjs` (lança no import)",
-          "`--mutant`": "sem",
-          "resposta": "`stands`",
-          "esperado": "`{\"route\":\"opus\",\"proof\":\"wrong-reason\"}`"
+          "`--test`": "`.claude/hooks/broken.test.mjs` (throws on import)",
+          "`--mutant`": "none",
+          "answer": "`stands`",
+          "expected": "`{\"route\":\"opus\",\"proof\":\"wrong-reason\"}`"
         },
         {
           "ex": "b",
-          "`--test`": "`.claude/hooks/quebrado.test.mjs` (lança no import)",
-          "`--mutant`": "`.claude/hooks/alvo.mjs:3`",
-          "resposta": "`refuted`",
-          "esperado": "`{\"route\":\"opus\",\"proof\":\"wrong-reason\"}`"
+          "`--test`": "`.claude/hooks/broken.test.mjs` (throws on import)",
+          "`--mutant`": "`.claude/hooks/target.mjs:3`",
+          "answer": "`refuted`",
+          "expected": "`{\"route\":\"opus\",\"proof\":\"wrong-reason\"}`"
         },
         {
           "ex": "c",
-          "`--test`": "`.claude/hooks/ok.test.mjs`, o teste nomeado falha por asserção",
-          "`--mutant`": "sem",
-          "resposta": "`stands`",
-          "esperado": "`{\"route\":\"sonnet\",\"proof\":\"red\"}`"
+          "`--test`": "`.claude/hooks/ok.test.mjs`, the named test fails on an assertion",
+          "`--mutant`": "none",
+          "answer": "`stands`",
+          "expected": "`{\"route\":\"sonnet\",\"proof\":\"red\"}`"
         },
         {
           "ex": "d",
-          "`--test`": "`.claude/hooks/ok.test.mjs`, nenhum teste com o `--name` dado",
-          "`--mutant`": "sem",
-          "resposta": "`stands`",
-          "esperado": "`{\"route\":\"opus\",\"proof\":\"none\"}`"
+          "`--test`": "`.claude/hooks/ok.test.mjs`, no test with the given `--name`",
+          "`--mutant`": "none",
+          "answer": "`stands`",
+          "expected": "`{\"route\":\"opus\",\"proof\":\"none\"}`"
         }
       ]
     },
     "AC-13": {
       "columns": [
-        "exit do `go-run.mjs`",
-        "esperado: exit",
-        "esperado: saída",
-        "esperado: state.cascade"
+        "`go-run.mjs` exit",
+        "expected: exit",
+        "expected: output",
+        "expected: state.cascade"
       ],
       "rows": [
         {
           "ex": "a",
-          "exit do `go-run.mjs`": "75",
-          "esperado: exit": "0",
-          "esperado: saída": "`{\"route\":\"opus\",\"proof\":\"none\"}`",
-          "esperado: state.cascade": "refute: {1/R1: opus}"
+          "`go-run.mjs` exit": "75",
+          "expected: exit": "0",
+          "expected: output": "`{\"route\":\"opus\",\"proof\":\"none\"}`",
+          "expected: state.cascade": "refute: {1/R1: opus}"
         },
         {
           "ex": "b",
-          "exit do `go-run.mjs`": "76",
-          "esperado: exit": "0",
-          "esperado: saída": "`{\"route\":\"opus\",\"proof\":\"none\"}`",
-          "esperado: state.cascade": "refute: {1/R1: opus}"
+          "`go-run.mjs` exit": "76",
+          "expected: exit": "0",
+          "expected: output": "`{\"route\":\"opus\",\"proof\":\"none\"}`",
+          "expected: state.cascade": "refute: {1/R1: opus}"
         },
         {
           "ex": "c",
-          "exit do `go-run.mjs`": "1, `TestSoma` falha por asserção",
-          "esperado: exit": "0",
-          "esperado: saída": "`{\"route\":\"sonnet\",\"proof\":\"red\"}`",
-          "esperado: state.cascade": "refute: {1/R1: sonnet}",
-          "contestada": "o `--name TestSoma` da linha não casa nenhum resultado Go: `runGoTests` (`red-check.mjs`) nomeia o resultado `<pacote> <Teste>` e não dá `title`, então `resultsNamed` só casa o nome inteiro; o conserto do AC-13 trata o `QueueExit` e não muda esse casamento (AC-13.a, b e d seguem testados)"
+          "`go-run.mjs` exit": "1, `TestSum` fails on an assertion",
+          "expected: exit": "0",
+          "expected: output": "`{\"route\":\"sonnet\",\"proof\":\"red\"}`",
+          "expected: state.cascade": "refute: {1/R1: sonnet}",
+          "contestada": "the row's `--name TestSum` matches no Go result: `runGoTests` (`red-check.mjs`) names the result `<package> <Test>` and gives no `title`, so `resultsNamed` only matches the whole name; the AC-13 fix handles the `QueueExit` and does not change that matching (AC-13.a, b and d stay tested)"
         },
         {
           "ex": "d",
-          "exit do `go-run.mjs`": "2, sem saída JSON",
-          "esperado: exit": "0",
-          "esperado: saída": "`{\"route\":\"opus\",\"proof\":\"none\"}`",
-          "esperado: state.cascade": "refute: {1/R1: opus}"
+          "`go-run.mjs` exit": "2, no JSON output",
+          "expected: exit": "0",
+          "expected: output": "`{\"route\":\"opus\",\"proof\":\"none\"}`",
+          "expected: state.cascade": "refute: {1/R1: opus}"
         }
       ]
     },
     "AC-14": {
       "columns": [
-        "modo",
-        "outra execução viva",
+        "mode",
+        "other live run",
         "`GATE_MUTATE_EXACT_WAIT_MS`",
-        "esperado: exit",
-        "esperado: `errors[0].reason`",
-        "esperado: duração"
+        "expected: exit",
+        "expected: `errors[0].reason`",
+        "expected: duration"
       ],
       "rows": [
         {
           "ex": "a",
-          "modo": "`--exact`",
-          "outra execução viva": "termina 3 s depois",
+          "mode": "`--exact`",
+          "other live run": "ends 3 s later",
           "`GATE_MUTATE_EXACT_WAIT_MS`": "`60000`",
-          "esperado: exit": "0",
-          "esperado: `errors[0].reason`": "sem erro",
-          "esperado: duração": "≥ 3000 ms"
+          "expected: exit": "0",
+          "expected: `errors[0].reason`": "no error",
+          "expected: duration": "≥ 3000 ms"
         },
         {
           "ex": "b",
-          "modo": "`--exact`",
-          "outra execução viva": "não termina",
+          "mode": "`--exact`",
+          "other live run": "never ends",
           "`GATE_MUTATE_EXACT_WAIT_MS`": "`2000`",
-          "esperado: exit": "2",
-          "esperado: `errors[0].reason`": "`a gate-mutate run is live in this worktree`",
-          "esperado: duração": "≥ 2000 ms"
+          "expected: exit": "2",
+          "expected: `errors[0].reason`": "`a gate-mutate run is live in this worktree`",
+          "expected: duration": "≥ 2000 ms"
         },
         {
           "ex": "c",
-          "modo": "`--exact`",
-          "outra execução viva": "nenhuma",
-          "`GATE_MUTATE_EXACT_WAIT_MS`": "não definido",
-          "esperado: exit": "0",
-          "esperado: `errors[0].reason`": "sem erro",
-          "esperado: duração": "sem espera"
+          "mode": "`--exact`",
+          "other live run": "none",
+          "`GATE_MUTATE_EXACT_WAIT_MS`": "unset",
+          "expected: exit": "0",
+          "expected: `errors[0].reason`": "no error",
+          "expected: duration": "no wait"
         },
         {
           "ex": "d",
-          "modo": "`--exact`",
-          "outra execução viva": "não termina",
+          "mode": "`--exact`",
+          "other live run": "never ends",
           "`GATE_MUTATE_EXACT_WAIT_MS`": "`0`",
-          "esperado: exit": "2",
-          "esperado: `errors[0].reason`": "`a gate-mutate run is live in this worktree`",
-          "esperado: duração": "< 10000 ms"
+          "expected: exit": "2",
+          "expected: `errors[0].reason`": "`a gate-mutate run is live in this worktree`",
+          "expected: duration": "< 10000 ms"
         },
         {
           "ex": "e",
-          "modo": "`--target` sem `--exact`",
-          "outra execução viva": "não termina",
+          "mode": "`--target` without `--exact`",
+          "other live run": "never ends",
           "`GATE_MUTATE_EXACT_WAIT_MS`": "`60000`",
-          "esperado: exit": "2",
-          "esperado: `errors[0].reason`": "`a gate-mutate run is live in this worktree`",
-          "esperado: duração": "< 10000 ms"
+          "expected: exit": "2",
+          "expected: `errors[0].reason`": "`a gate-mutate run is live in this worktree`",
+          "expected: duration": "< 10000 ms"
         }
       ]
     },
     "AC-15": {
       "columns": [
-        "outra execução viva",
+        "other live run",
         "`GATE_MUTATE_EXACT_WAIT_MS`",
-        "esperado: saída",
-        "esperado: state.cascade"
+        "expected: output",
+        "expected: state.cascade"
       ],
       "rows": [
         {
           "ex": "a",
-          "outra execução viva": "termina 3 s depois",
+          "other live run": "ends 3 s later",
           "`GATE_MUTATE_EXACT_WAIT_MS`": "`60000`",
-          "esperado: saída": "`{\"route\":\"sonnet\",\"proof\":\"mutant-only\"}`",
-          "esperado: state.cascade": "refute: {1/M1: sonnet}"
+          "expected: output": "`{\"route\":\"sonnet\",\"proof\":\"mutant-only\"}`",
+          "expected: state.cascade": "refute: {1/M1: sonnet}"
         },
         {
           "ex": "b",
-          "outra execução viva": "não termina",
+          "other live run": "never ends",
           "`GATE_MUTATE_EXACT_WAIT_MS`": "`2000`",
-          "esperado: saída": "`{\"route\":\"opus\",\"proof\":\"none\"}`",
-          "esperado: state.cascade": "refute: {1/M1: opus}"
+          "expected: output": "`{\"route\":\"opus\",\"proof\":\"none\"}`",
+          "expected: state.cascade": "refute: {1/M1: opus}"
         },
         {
           "ex": "c",
-          "outra execução viva": "nenhuma",
-          "`GATE_MUTATE_EXACT_WAIT_MS`": "não definido",
-          "esperado: saída": "`{\"route\":\"sonnet\",\"proof\":\"mutant-only\"}`",
-          "esperado: state.cascade": "refute: {1/M1: sonnet}"
+          "other live run": "none",
+          "`GATE_MUTATE_EXACT_WAIT_MS`": "unset",
+          "expected: output": "`{\"route\":\"sonnet\",\"proof\":\"mutant-only\"}`",
+          "expected: state.cascade": "refute: {1/M1: sonnet}"
         }
       ]
     },
     "AC-16": {
       "columns": [
-        "`mutation-phantom-retry.json` antes",
-        "o `--exact`",
-        "esperado: `mutation-phantom-retry.json` depois"
+        "`mutation-phantom-retry.json` before",
+        "the `--exact`",
+        "expected: `mutation-phantom-retry.json` after"
       ],
       "rows": [
         {
           "ex": "a",
-          "`mutation-phantom-retry.json` antes": "`{\"round\":1,\"retried\":[]}`",
-          "o `--exact`": "roda sem fantasma, exit 0",
-          "esperado: `mutation-phantom-retry.json` depois": "`{\"round\":1,\"retried\":[]}`, byte a byte"
+          "`mutation-phantom-retry.json` before": "`{\"round\":1,\"retried\":[]}`",
+          "the `--exact`": "runs with no phantom, exit 0",
+          "expected: `mutation-phantom-retry.json` after": "`{\"round\":1,\"retried\":[]}`, byte for byte"
         },
         {
           "ex": "b",
-          "`mutation-phantom-retry.json` antes": "`{\"round\":1,\"retried\":[]}`",
-          "o `--exact`": "refaz um fantasma, exit 0",
-          "esperado: `mutation-phantom-retry.json` depois": "`{\"round\":1,\"retried\":[]}`, byte a byte"
+          "`mutation-phantom-retry.json` before": "`{\"round\":1,\"retried\":[]}`",
+          "the `--exact`": "reruns one phantom, exit 0",
+          "expected: `mutation-phantom-retry.json` after": "`{\"round\":1,\"retried\":[]}`, byte for byte"
         },
         {
           "ex": "c",
-          "`mutation-phantom-retry.json` antes": "`{\"round\":1,\"retried\":[]}`",
-          "o `--exact`": "prazo de espera esgotado, exit 2",
-          "esperado: `mutation-phantom-retry.json` depois": "`{\"round\":1,\"retried\":[]}`, byte a byte"
+          "`mutation-phantom-retry.json` before": "`{\"round\":1,\"retried\":[]}`",
+          "the `--exact`": "wait deadline expired, exit 2",
+          "expected: `mutation-phantom-retry.json` after": "`{\"round\":1,\"retried\":[]}`, byte for byte"
         },
         {
           "ex": "d",
-          "`mutation-phantom-retry.json` antes": "`não é JSON`",
-          "o `--exact`": "refaz um fantasma, exit 0",
-          "esperado: `mutation-phantom-retry.json` depois": "`não é JSON`, byte a byte"
+          "`mutation-phantom-retry.json` before": "`not JSON`",
+          "the `--exact`": "reruns one phantom, exit 0",
+          "expected: `mutation-phantom-retry.json` after": "`not JSON`, byte for byte"
         },
         {
           "ex": "e",
-          "`mutation-phantom-retry.json` antes": "ausente",
-          "o `--exact`": "refaz um fantasma, exit 0",
-          "esperado: `mutation-phantom-retry.json` depois": "ausente"
+          "`mutation-phantom-retry.json` before": "absent",
+          "the `--exact`": "reruns one phantom, exit 0",
+          "expected: `mutation-phantom-retry.json` after": "absent"
         }
       ]
     },
@@ -909,306 +909,306 @@
       "columns": [
         "`--test`",
         "`--mutant`",
-        "resposta",
-        "mutante morre",
-        "esperado: saída"
+        "answer",
+        "mutant dies",
+        "expected: output"
       ],
       "rows": [
         {
           "ex": "a",
-          "`--test`": "`scripts/z.test.mjs` (fora do pacote mutado)",
+          "`--test`": "`scripts/z.test.mjs` (outside the mutated package)",
           "`--mutant`": "`server/src/a.ts:3`",
-          "resposta": "`refuted`",
-          "mutante morre": "sim, pelos specs vizinhos",
-          "esperado: saída": "`{\"route\":\"opus\",\"proof\":\"none\",\"notes\":[\"--with-test scripts/z.test.mjs: not a test of a mutated package — sibling specs guard\"]}`"
+          "answer": "`refuted`",
+          "mutant dies": "yes, by the sibling specs",
+          "expected: output": "`{\"route\":\"opus\",\"proof\":\"none\",\"notes\":[\"--with-test scripts/z.test.mjs: not a test of a mutated package — sibling specs guard\"]}`"
         },
         {
           "ex": "b",
           "`--test`": "`./scripts/z.test.mjs`",
           "`--mutant`": "`server/src/a.ts:3`",
-          "resposta": "`refuted`",
-          "mutante morre": "sim, pelos specs vizinhos",
-          "esperado: saída": "`{\"route\":\"opus\",\"proof\":\"none\",\"notes\":[\"--with-test scripts/z.test.mjs: not a test of a mutated package — sibling specs guard\"]}`"
+          "answer": "`refuted`",
+          "mutant dies": "yes, by the sibling specs",
+          "expected: output": "`{\"route\":\"opus\",\"proof\":\"none\",\"notes\":[\"--with-test scripts/z.test.mjs: not a test of a mutated package — sibling specs guard\"]}`"
         },
         {
           "ex": "c",
-          "`--test`": "`server/src/a.spec.ts` (do pacote mutado)",
+          "`--test`": "`server/src/a.spec.ts` (of the mutated package)",
           "`--mutant`": "`server/src/a.ts:3`",
-          "resposta": "`refuted`",
-          "mutante morre": "sim",
-          "esperado: saída": "`{\"route\":\"sonnet\",\"proof\":\"mutant-only\"}`"
+          "answer": "`refuted`",
+          "mutant dies": "yes",
+          "expected: output": "`{\"route\":\"sonnet\",\"proof\":\"mutant-only\"}`"
         },
         {
           "ex": "d",
           "`--test`": "`server/src/a.spec.ts`",
-          "`--mutant`": "sem",
-          "resposta": "`stands`",
-          "mutante morre": "não se aplica",
-          "esperado: saída": "`{\"route\":\"opus\",\"proof\":\"none\"}`"
+          "`--mutant`": "none",
+          "answer": "`stands`",
+          "mutant dies": "n/a",
+          "expected: output": "`{\"route\":\"opus\",\"proof\":\"none\"}`"
         }
       ]
     },
     "AC-18": {
       "columns": [
-        "`<caminho>`",
-        "esperado: exit",
-        "esperado: saída"
+        "`<path>`",
+        "expected: exit",
+        "expected: output"
       ],
       "rows": [
         {
           "ex": "a",
-          "`<caminho>`": "`..x/a.test.mjs` (existe na árvore)",
-          "esperado: exit": "0",
-          "esperado: saída": "`{\"route\":\"sonnet\",\"proof\":\"red\"}`"
+          "`<path>`": "`..x/a.test.mjs` (exists in the tree)",
+          "expected: exit": "0",
+          "expected: output": "`{\"route\":\"sonnet\",\"proof\":\"red\"}`"
         },
         {
           "ex": "b",
-          "`<caminho>`": "`./.claude/hooks/a.test.mjs`",
-          "esperado: exit": "0",
-          "esperado: saída": "`{\"route\":\"sonnet\",\"proof\":\"red\"}`"
+          "`<path>`": "`./.claude/hooks/a.test.mjs`",
+          "expected: exit": "0",
+          "expected: output": "`{\"route\":\"sonnet\",\"proof\":\"red\"}`"
         },
         {
           "ex": "c",
-          "`<caminho>`": "`.claude/x/../hooks/a.test.mjs`",
-          "esperado: exit": "0",
-          "esperado: saída": "`{\"route\":\"sonnet\",\"proof\":\"red\"}`"
+          "`<path>`": "`.claude/x/../hooks/a.test.mjs`",
+          "expected: exit": "0",
+          "expected: output": "`{\"route\":\"sonnet\",\"proof\":\"red\"}`"
         },
         {
           "ex": "d",
-          "`<caminho>`": "caminho absoluto de `.claude/hooks/a.test.mjs` na árvore",
-          "esperado: exit": "0",
-          "esperado: saída": "`{\"route\":\"sonnet\",\"proof\":\"red\"}`"
+          "`<path>`": "absolute path of `.claude/hooks/a.test.mjs` in the tree",
+          "expected: exit": "0",
+          "expected: output": "`{\"route\":\"sonnet\",\"proof\":\"red\"}`"
         },
         {
           "ex": "e",
-          "`<caminho>`": "`.`",
-          "esperado: exit": "1",
-          "esperado: saída": "vazia"
+          "`<path>`": "`.`",
+          "expected: exit": "1",
+          "expected: output": "empty"
         },
         {
           "ex": "f",
-          "`<caminho>`": "vazio (`\"\"`)",
-          "esperado: exit": "1",
-          "esperado: saída": "vazia"
+          "`<path>`": "empty (`\"\"`)",
+          "expected: exit": "1",
+          "expected: output": "empty"
         },
         {
           "ex": "g",
-          "`<caminho>`": "`.claude/hooks` (diretório)",
-          "esperado: exit": "1",
-          "esperado: saída": "vazia"
+          "`<path>`": "`.claude/hooks` (directory)",
+          "expected: exit": "1",
+          "expected: output": "empty"
         },
         {
           "ex": "h",
-          "`<caminho>`": "`..`",
-          "esperado: exit": "1",
-          "esperado: saída": "vazia"
+          "`<path>`": "`..`",
+          "expected: exit": "1",
+          "expected: output": "empty"
         },
         {
           "ex": "i",
-          "`<caminho>`": "`../fora.test.mjs`",
-          "esperado: exit": "1",
-          "esperado: saída": "vazia"
+          "`<path>`": "`../outside.test.mjs`",
+          "expected: exit": "1",
+          "expected: output": "empty"
         },
         {
           "ex": "j",
-          "`<caminho>`": "`.claude/../../fora.test.mjs`",
-          "esperado: exit": "1",
-          "esperado: saída": "vazia"
+          "`<path>`": "`.claude/../../outside.test.mjs`",
+          "expected: exit": "1",
+          "expected: output": "empty"
         },
         {
           "ex": "k",
-          "`<caminho>`": "caminho absoluto de um arquivo fora da raiz",
-          "esperado: exit": "1",
-          "esperado: saída": "vazia"
+          "`<path>`": "absolute path of a file outside the root",
+          "expected: exit": "1",
+          "expected: output": "empty"
         },
         {
           "ex": "l",
-          "`<caminho>`": "`inexistente.test.mjs`",
-          "esperado: exit": "1",
-          "esperado: saída": "vazia"
+          "`<path>`": "`nonexistent.test.mjs`",
+          "expected: exit": "1",
+          "expected: output": "empty"
         }
       ]
     },
     "AC-19": {
       "columns": [
-        "linha `description:`",
-        "esperado: ocorrências"
+        "`description:` line",
+        "expected: occurrences"
       ],
       "rows": [
         {
           "ex": "a",
-          "linha `description:`": "a nova, acima",
-          "esperado: ocorrências": "1"
+          "`description:` line": "the new one, above",
+          "expected: occurrences": "1"
         },
         {
           "ex": "b",
-          "linha `description:`": "a de hoje, que termina em `a defect found during validation goes to implementer-deep (the same instructions on Opus at effort xhigh).`",
-          "esperado: ocorrências": "0"
+          "`description:` line": "today's, which ends in `a defect found during validation goes to implementer-deep (the same instructions on Opus at effort xhigh).`",
+          "expected: occurrences": "0"
         }
       ]
     },
     "AC-20": {
       "columns": [
-        "arquivo",
-        "medida",
-        "esperado"
+        "file",
+        "measure",
+        "expected"
       ],
       "rows": [
         {
           "ex": "a",
-          "arquivo": "`.claude/agents/validator-refute.md`",
-          "medida": "ocorrências de `MODEL:`",
-          "esperado": "1"
+          "file": "`.claude/agents/validator-refute.md`",
+          "measure": "occurrences of `MODEL:`",
+          "expected": "1"
         },
         {
           "ex": "b",
-          "arquivo": "`.claude/agents/validator-refute.md`",
-          "medida": "linha que tem `MODEL:`",
-          "esperado": "começa com `Start your output with one line`"
+          "file": "`.claude/agents/validator-refute.md`",
+          "measure": "line that has `MODEL:`",
+          "expected": "starts with `Start your output with one line`"
         },
         {
           "ex": "c",
-          "arquivo": "`.claude/agents/validator-depth.md`",
-          "medida": "ocorrências de `MODEL:`",
-          "esperado": "1"
+          "file": "`.claude/agents/validator-depth.md`",
+          "measure": "occurrences of `MODEL:`",
+          "expected": "1"
         },
         {
           "ex": "d",
-          "arquivo": "`.claude/agents/validator-judge.md`",
-          "medida": "ocorrências de `MODEL:`",
-          "esperado": "1"
+          "file": "`.claude/agents/validator-judge.md`",
+          "measure": "occurrences of `MODEL:`",
+          "expected": "1"
         }
       ]
     },
     "AC-21": {
       "columns": [
-        "arquivo",
-        "frase",
-        "esperado"
+        "file",
+        "phrase",
+        "expected"
       ],
       "rows": [
         {
           "ex": "a",
-          "arquivo": "`.claude/skills/_pipeline/stages/validation-vote.md`",
-          "frase": "An item is settled by the Sonnet only when `wf.mjs cascade refute` prints `\"route\":\"sonnet\"` (`refuteRoute` gave `accept`); send to the `validator-depth` batch (`LENS: depth`, opus, same batching) only the items that printed `\"route\":\"opus\"`.",
-          "esperado": "presente"
+          "file": "`.claude/skills/_pipeline/stages/validation-vote.md`",
+          "phrase": "An item is settled by the Sonnet only when `wf.mjs cascade refute` prints `\"route\":\"sonnet\"` (`refuteRoute` gave `accept`); send to the `validator-depth` batch (`LENS: depth`, opus, same batching) only the items that printed `\"route\":\"opus\"`.",
+          "expected": "present"
         },
         {
           "ex": "b",
-          "arquivo": "`.claude/skills/_pipeline/stages/validation-vote.md`",
-          "frase": "The `<answer>` is the refuter's answer in the CLI's spelling: `stands`, `refuted`, `real-not-reproduced` (the refuter's `real, not reproduced`) or `missing`.",
-          "esperado": "presente"
+          "file": "`.claude/skills/_pipeline/stages/validation-vote.md`",
+          "phrase": "The `<answer>` is the refuter's answer in the CLI's spelling: `stands`, `refuted`, `real-not-reproduced` (the refuter's `real, not reproduced`) or `missing`.",
+          "expected": "present"
         },
         {
           "ex": "c",
-          "arquivo": "`.claude/skills/_pipeline/stages/validation-vote.md`",
-          "frase": "Only what comes back `accept` is settled by the Sonnet",
-          "esperado": "ausente"
+          "file": "`.claude/skills/_pipeline/stages/validation-vote.md`",
+          "phrase": "Only what comes back `accept` is settled by the Sonnet",
+          "expected": "absent"
         },
         {
           "ex": "d",
-          "arquivo": "`.claude/skills/_pipeline/stages/validation-vote.md`",
-          "frase": "Run `wf.mjs cascade refute` with `--mutant` in the background, like the other heavy steps: it may wait up to 15 min for a live gate-mutate run before Stryker starts.",
-          "esperado": "presente"
+          "file": "`.claude/skills/_pipeline/stages/validation-vote.md`",
+          "phrase": "Run `wf.mjs cascade refute` with `--mutant` in the background, like the other heavy steps: it may wait up to 15 min for a live gate-mutate run before Stryker starts.",
+          "expected": "present"
         },
         {
           "ex": "e",
-          "arquivo": "`.claude/skills/_pipeline/stages/validation-fix.md`",
-          "frase": "Call `wf.mjs cascade fix <id> <kind> untried` before the attempt; it prints `{\"route\":\"implementer\"}`.",
-          "esperado": "presente"
+          "file": "`.claude/skills/_pipeline/stages/validation-fix.md`",
+          "phrase": "Call `wf.mjs cascade fix <id> <kind> untried` before the attempt; it prints `{\"route\":\"implementer\"}`.",
+          "expected": "present"
         },
         {
           "ex": "f",
-          "arquivo": "`.claude/skills/_pipeline/stages/validation-fix.md`",
-          "frase": "After it, call `wf.mjs cascade fix <id> <kind> passed`, which prints `{\"route\":\"done\"}`, or `wf.mjs cascade fix <id> <kind> failed`, which prints `{\"route\":\"implementer-deep\"}`.",
-          "esperado": "presente"
+          "file": "`.claude/skills/_pipeline/stages/validation-fix.md`",
+          "phrase": "After it, call `wf.mjs cascade fix <id> <kind> passed`, which prints `{\"route\":\"done\"}`, or `wf.mjs cascade fix <id> <kind> failed`, which prints `{\"route\":\"implementer-deep\"}`.",
+          "expected": "present"
         }
       ]
     },
     "AC-22": {
       "columns": [
-        "linha em `validation.md`",
-        "esperado: ocorrências"
+        "line in `validation.md`",
+        "expected: occurrences"
       ],
       "rows": [
         {
           "ex": "a",
-          "linha em `validation.md`": "a nova",
-          "esperado: ocorrências": "1"
+          "line in `validation.md`": "the new one",
+          "expected: occurrences": "1"
         },
         {
           "ex": "b",
-          "linha em `validation.md`": "a antiga",
-          "esperado: ocorrências": "0"
+          "line in `validation.md`": "the old one",
+          "expected: occurrences": "0"
         }
       ]
     },
     "AC-23": {
       "columns": [
-        "em paralelo",
-        "esperado: duração do `fix S-1 survivor passed`",
-        "esperado: chaves gravadas"
+        "in parallel",
+        "expected: duration of `fix S-1 survivor passed`",
+        "expected: keys written"
       ],
       "rows": [
         {
           "ex": "a",
-          "em paralelo": "`refute R1 stands --test <arquivo cujo teste dorme 5 s e falha> --name soma`",
-          "esperado: duração do `fix S-1 survivor passed`": "< 3000 ms",
-          "esperado: chaves gravadas": "refute: {1/R1: sonnet}, fix: {1/S-1: sonnet}"
+          "in parallel": "`refute R1 stands --test <file whose test sleeps 5 s and fails> --name sum`",
+          "expected: duration of `fix S-1 survivor passed`": "< 3000 ms",
+          "expected: keys written": "refute: {1/R1: sonnet}, fix: {1/S-1: sonnet}"
         },
         {
           "ex": "b",
-          "em paralelo": "`refute M1 refuted --test … --mutant …` esperando uma execução viva que termina 6 s depois (`GATE_MUTATE_EXACT_WAIT_MS` = `60000`)",
-          "esperado: duração do `fix S-1 survivor passed`": "< 3000 ms",
-          "esperado: chaves gravadas": "refute: {1/M1: sonnet}, fix: {1/S-1: sonnet}"
+          "in parallel": "`refute M1 refuted --test … --mutant …` waiting on a live run that ends 6 s later (`GATE_MUTATE_EXACT_WAIT_MS` = `60000`)",
+          "expected: duration of `fix S-1 survivor passed`": "< 3000 ms",
+          "expected: keys written": "refute: {1/M1: sonnet}, fix: {1/S-1: sonnet}"
         }
       ]
     },
     "AC-24": {
       "columns": [
         "`GATE_MUTATE_EXACT_WAIT_MS`",
-        "esperado"
+        "expected"
       ],
       "rows": [
         {
           "ex": "a",
-          "`GATE_MUTATE_EXACT_WAIT_MS`": "não definido",
-          "esperado": "900000"
+          "`GATE_MUTATE_EXACT_WAIT_MS`": "unset",
+          "expected": "900000"
         },
         {
           "ex": "b",
           "`GATE_MUTATE_EXACT_WAIT_MS`": "`2000`",
-          "esperado": "2000"
+          "expected": "2000"
         },
         {
           "ex": "c",
           "`GATE_MUTATE_EXACT_WAIT_MS`": "`0`",
-          "esperado": "0"
+          "expected": "0"
         },
         {
           "ex": "d",
           "`GATE_MUTATE_EXACT_WAIT_MS`": "`abc`",
-          "esperado": "900000"
+          "expected": "900000"
         },
         {
           "ex": "e",
           "`GATE_MUTATE_EXACT_WAIT_MS`": "`-1`",
-          "esperado": "900000"
+          "expected": "900000"
         },
         {
           "ex": "f",
           "`GATE_MUTATE_EXACT_WAIT_MS`": "`1.5`",
-          "esperado": "900000"
+          "expected": "900000"
         },
         {
           "ex": "g",
-          "`GATE_MUTATE_EXACT_WAIT_MS`": "vazio (`\"\"`)",
-          "esperado": "900000"
+          "`GATE_MUTATE_EXACT_WAIT_MS`": "empty (`\"\"`)",
+          "expected": "900000"
         },
         {
           "ex": "h",
           "`GATE_MUTATE_EXACT_WAIT_MS`": "`2000ms`",
-          "esperado": "900000"
+          "expected": "900000"
         }
       ]
     }
