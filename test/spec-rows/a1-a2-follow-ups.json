@@ -4,383 +4,383 @@
   "acs": {
     "AC-1": {
       "columns": [
-        "papel",
-        "esperado: ensurePartition chamado"
+        "role",
+        "expected: ensurePartition called"
       ],
       "rows": [
         {
           "ex": "a",
-          "papel": "api",
-          "esperado: ensurePartition chamado": "nenhuma vez"
+          "role": "api",
+          "expected: ensurePartition called": "never"
         },
         {
           "ex": "b",
-          "papel": "worker",
-          "esperado: ensurePartition chamado": "com 0 e depois 1"
+          "role": "worker",
+          "expected: ensurePartition called": "with 0 then 1"
         },
         {
           "ex": "c",
-          "papel": "all",
-          "esperado: ensurePartition chamado": "com 0 e depois 1"
+          "role": "all",
+          "expected: ensurePartition called": "with 0 then 1"
         },
         {
           "ex": "d",
-          "papel": "sem AppRoleService",
-          "esperado: ensurePartition chamado": "com 0 e depois 1"
+          "role": "without AppRoleService",
+          "expected: ensurePartition called": "with 0 then 1"
         }
       ]
     },
     "AC-2": {
       "columns": [
-        "linha em `server/src/x/x.module.ts`",
-        "esperado: acusada"
+        "line in `server/src/x/x.module.ts`",
+        "expected: flagged"
       ],
       "rows": [
         {
           "ex": "a",
-          "linha em `server/src/x/x.module.ts`": "`import { PrismaModule } from '../prisma/prisma.module';`",
-          "esperado: acusada": "não"
+          "line in `server/src/x/x.module.ts`": "`import { PrismaModule } from '../prisma/prisma.module';`",
+          "expected: flagged": "no"
         },
         {
           "ex": "b",
-          "linha em `server/src/x/x.module.ts`": "`export { PrismaModule } from './prisma/prisma.module';`",
-          "esperado: acusada": "não"
+          "line in `server/src/x/x.module.ts`": "`export { PrismaModule } from './prisma/prisma.module';`",
+          "expected: flagged": "no"
         },
         {
           "ex": "c",
-          "linha em `server/src/x/x.module.ts`": "`const m = await import('../prisma/prisma.module');`",
-          "esperado: acusada": "não"
+          "line in `server/src/x/x.module.ts`": "`const m = await import('../prisma/prisma.module');`",
+          "expected: flagged": "no"
         },
         {
           "ex": "d",
-          "linha em `server/src/x/x.module.ts`": "`const m = require('../prisma/prisma.module');`",
-          "esperado: acusada": "não"
+          "line in `server/src/x/x.module.ts`": "`const m = require('../prisma/prisma.module');`",
+          "expected: flagged": "no"
         },
         {
           "ex": "e",
-          "linha em `server/src/x/x.module.ts`": "`return this.prisma.user.findMany();`",
-          "esperado: acusada": "sim"
+          "line in `server/src/x/x.module.ts`": "`return this.prisma.user.findMany();`",
+          "expected: flagged": "yes"
         },
         {
           "ex": "f",
-          "linha em `server/src/x/x.module.ts`": "`await prisma.$transaction(fn);`",
-          "esperado: acusada": "sim"
+          "line in `server/src/x/x.module.ts`": "`await prisma.$transaction(fn);`",
+          "expected: flagged": "yes"
         },
         {
           "ex": "g",
-          "linha em `server/src/x/x.module.ts`": "`` await tx.$queryRaw`select 1`; ``",
-          "esperado: acusada": "sim"
+          "line in `server/src/x/x.module.ts`": "`` await tx.$queryRaw`select 1`; ``",
+          "expected: flagged": "yes"
         },
         {
           "ex": "h",
-          "linha em `server/src/x/x.module.ts`": "`// this.prisma.user.findMany()`",
-          "esperado: acusada": "não"
+          "line in `server/src/x/x.module.ts`": "`// this.prisma.user.findMany()`",
+          "expected: flagged": "no"
         },
         {
           "ex": "i",
-          "linha em `server/src/x/x.module.ts`": "`import { x } from './y'; await this.prisma.user.count();`",
-          "esperado: acusada": "sim"
+          "line in `server/src/x/x.module.ts`": "`import { x } from './y'; await this.prisma.user.count();`",
+          "expected: flagged": "yes"
         },
         {
           "ex": "j",
-          "linha em `server/src/x/x.module.ts`": "`} from '../prisma/prisma.module';` (fim de import em várias linhas)",
-          "esperado: acusada": "não"
+          "line in `server/src/x/x.module.ts`": "`} from '../prisma/prisma.module';` (end of a multi-line import)",
+          "expected: flagged": "no"
         },
         {
           "ex": "k",
-          "linha em `server/src/x/x.module.ts`": "`const s = 'prisma.user';`",
-          "esperado: acusada": "sim"
+          "line in `server/src/x/x.module.ts`": "`const s = 'prisma.user';`",
+          "expected: flagged": "yes"
         }
       ]
     },
     "AC-3": {
       "columns": [
-        "caminho listado em Regras",
-        "estado do arquivo",
+        "path listed in Rules",
+        "file state",
         "spec",
-        "esperado: arquivo"
+        "expected: file"
       ],
       "rows": [
         {
           "ex": "a",
-          "caminho listado em Regras": "sim, com motivo",
-          "estado do arquivo": "apagado",
-          "spec": "aprovada, igual",
-          "esperado: arquivo": "continua apagado"
+          "path listed in Rules": "yes, with a reason",
+          "file state": "deleted",
+          "spec": "approved, unchanged",
+          "expected: file": "stays deleted"
         },
         {
           "ex": "b",
-          "caminho listado em Regras": "sim, com motivo",
-          "estado do arquivo": "alterado",
-          "spec": "aprovada, igual",
-          "esperado: arquivo": "restaurado"
+          "path listed in Rules": "yes, with a reason",
+          "file state": "modified",
+          "spec": "approved, unchanged",
+          "expected: file": "restored"
         },
         {
           "ex": "c",
-          "caminho listado em Regras": "não",
-          "estado do arquivo": "apagado",
-          "spec": "aprovada, igual",
-          "esperado: arquivo": "restaurado"
+          "path listed in Rules": "no",
+          "file state": "deleted",
+          "spec": "approved, unchanged",
+          "expected: file": "restored"
         },
         {
           "ex": "d",
-          "caminho listado em Regras": "sim, motivo só com espaços",
-          "estado do arquivo": "apagado",
-          "spec": "aprovada, igual",
-          "esperado: arquivo": "restaurado"
+          "path listed in Rules": "yes, reason with only spaces",
+          "file state": "deleted",
+          "spec": "approved, unchanged",
+          "expected: file": "restored"
         },
         {
           "ex": "e",
-          "caminho listado em Regras": "só fora de Regras (em Decisões)",
-          "estado do arquivo": "apagado",
-          "spec": "aprovada, igual",
-          "esperado: arquivo": "restaurado"
+          "path listed in Rules": "only outside Rules (in Decisions)",
+          "file state": "deleted",
+          "spec": "approved, unchanged",
+          "expected: file": "restored"
         },
         {
           "ex": "f",
-          "caminho listado em Regras": "sim, com motivo",
-          "estado do arquivo": "apagado",
-          "spec": "mudou depois da aprovação",
-          "esperado: arquivo": "restaurado"
+          "path listed in Rules": "yes, with a reason",
+          "file state": "deleted",
+          "spec": "changed after approval",
+          "expected: file": "restored"
         },
         {
           "ex": "g",
-          "caminho listado em Regras": "sim, com motivo",
-          "estado do arquivo": "apagado",
-          "spec": "sem aprovação",
-          "esperado: arquivo": "restaurado"
+          "path listed in Rules": "yes, with a reason",
+          "file state": "deleted",
+          "spec": "not approved",
+          "expected: file": "restored"
         },
         {
           "ex": "h",
-          "caminho listado em Regras": "outro arquivo listado",
-          "estado do arquivo": "este apagado",
-          "spec": "aprovada, igual",
-          "esperado: arquivo": "restaurado"
+          "path listed in Rules": "another file listed",
+          "file state": "this one deleted",
+          "spec": "approved, unchanged",
+          "expected: file": "restored"
         },
         {
           "ex": "i",
-          "caminho listado em Regras": "sim, com `./` na frente",
-          "estado do arquivo": "apagado",
-          "spec": "aprovada, igual",
-          "esperado: arquivo": "restaurado"
+          "path listed in Rules": "yes, with `./` in front",
+          "file state": "deleted",
+          "spec": "approved, unchanged",
+          "expected: file": "restored"
         },
         {
           "ex": "j",
-          "caminho listado em Regras": "sim, separador `-`",
-          "estado do arquivo": "apagado",
-          "spec": "aprovada, igual",
-          "esperado: arquivo": "continua apagado"
+          "path listed in Rules": "yes, `-` separator",
+          "file state": "deleted",
+          "spec": "approved, unchanged",
+          "expected: file": "stays deleted"
         },
         {
           "ex": "k",
-          "caminho listado em Regras": "sim, dentro de bloco de código em Regras",
-          "estado do arquivo": "apagado",
-          "spec": "aprovada, igual",
-          "esperado: arquivo": "restaurado"
+          "path listed in Rules": "yes, inside a code block in Rules",
+          "file state": "deleted",
+          "spec": "approved, unchanged",
+          "expected: file": "restored"
         }
       ]
     },
     "AC-4": {
       "columns": [
-        "Regras lista",
-        "arquivo no disco",
-        "esperado: condição"
+        "Rules lists",
+        "file on disk",
+        "expected: condition"
       ],
       "rows": [
         {
           "ex": "a",
-          "Regras lista": "`a.spec.ts` travado, motivo `obsoleto`",
-          "arquivo no disco": "ausente",
-          "esperado: condição": "`teste removido pela spec: a.spec.ts — obsoleto`"
+          "Rules lists": "`a.spec.ts` locked, reason `obsolete`",
+          "file on disk": "absent",
+          "expected: condition": "`test removed by the spec: a.spec.ts — obsolete`"
         },
         {
           "ex": "b",
-          "Regras lista": "`a.spec.ts`",
-          "arquivo no disco": "presente",
-          "esperado: condição": "nenhuma"
+          "Rules lists": "`a.spec.ts`",
+          "file on disk": "present",
+          "expected: condition": "none"
         },
         {
           "ex": "c",
-          "Regras lista": "nada",
-          "arquivo no disco": "—",
-          "esperado: condição": "nenhuma"
+          "Rules lists": "nothing",
+          "file on disk": "—",
+          "expected: condition": "none"
         },
         {
           "ex": "d",
-          "Regras lista": "`b.spec.ts` nunca travado",
-          "arquivo no disco": "ausente",
-          "esperado: condição": "nenhuma"
+          "Rules lists": "`b.spec.ts` never locked",
+          "file on disk": "absent",
+          "expected: condition": "none"
         }
       ]
     },
     "AC-6": {
       "columns": [
-        "beat (agora = `now`)",
-        "esperado"
+        "beat (current time = `now`)",
+        "expected"
       ],
       "rows": [
         {
           "ex": "a",
-          "beat (agora = `now`)": "`now` em dígitos",
-          "esperado": "ok"
+          "beat (current time = `now`)": "`now` in digits",
+          "expected": "ok"
         },
         {
           "ex": "b",
-          "beat (agora = `now`)": "`now` com espaço antes",
-          "esperado": "ausente"
+          "beat (current time = `now`)": "`now` with a leading space",
+          "expected": "absent"
         },
         {
           "ex": "c",
-          "beat (agora = `now`)": "`now` com espaço depois",
-          "esperado": "ausente"
+          "beat (current time = `now`)": "`now` with a trailing space",
+          "expected": "absent"
         },
         {
           "ex": "d",
-          "beat (agora = `now`)": "`now` em notação científica (`1.75968e12`-like)",
-          "esperado": "ausente"
+          "beat (current time = `now`)": "`now` in scientific notation (`1.75968e12`-like)",
+          "expected": "absent"
         },
         {
           "ex": "e",
-          "beat (agora = `now`)": "`now` com sinal `+`",
-          "esperado": "ausente"
+          "beat (current time = `now`)": "`now` with a `+` sign",
+          "expected": "absent"
         },
         {
           "ex": "f",
-          "beat (agora = `now`)": "`now` com casa decimal `.0`",
-          "esperado": "ausente"
+          "beat (current time = `now`)": "`now` with a `.0` decimal place",
+          "expected": "absent"
         },
         {
           "ex": "g",
-          "beat (agora = `now`)": "texto vazio",
-          "esperado": "ausente"
+          "beat (current time = `now`)": "empty text",
+          "expected": "absent"
         },
         {
           "ex": "h",
-          "beat (agora = `now`)": "null",
-          "esperado": "ausente"
+          "beat (current time = `now`)": "null",
+          "expected": "absent"
         },
         {
           "ex": "i",
-          "beat (agora = `now`)": "`now` com quebra de linha no fim",
-          "esperado": "ausente"
+          "beat (current time = `now`)": "`now` with a trailing line break",
+          "expected": "absent"
         },
         {
           "ex": "j",
-          "beat (agora = `now`)": "`now` negativo (sinal `-`)",
-          "esperado": "ausente"
+          "beat (current time = `now`)": "negative `now` (`-` sign)",
+          "expected": "absent"
         },
         {
           "ex": "k",
-          "beat (agora = `now`)": "`now` em dígitos arábico-índicos",
-          "esperado": "ausente"
+          "beat (current time = `now`)": "`now` in Arabic-Indic digits",
+          "expected": "absent"
         }
       ]
     },
     "AC-7": {
       "columns": [
         "APP_ROLE",
-        "esperado: motivo",
-        "esperado: erro de resolveAppRole"
+        "expected: reason",
+        "expected: resolveAppRole error"
       ],
       "rows": [
         {
           "ex": "a",
-          "APP_ROLE": "ausente",
-          "esperado: motivo": "default",
-          "esperado: erro de resolveAppRole": "nenhum"
+          "APP_ROLE": "absent",
+          "expected: reason": "default",
+          "expected: resolveAppRole error": "none"
         },
         {
           "ex": "b",
-          "APP_ROLE": "vazio",
-          "esperado: motivo": "default",
-          "esperado: erro de resolveAppRole": "nenhum"
+          "APP_ROLE": "empty",
+          "expected: reason": "default",
+          "expected: resolveAppRole error": "none"
         },
         {
           "ex": "c",
-          "APP_ROLE": "três espaços",
-          "esperado: motivo": "default",
-          "esperado: erro de resolveAppRole": "nenhum"
+          "APP_ROLE": "three spaces",
+          "expected: reason": "default",
+          "expected: resolveAppRole error": "none"
         },
         {
           "ex": "d",
           "APP_ROLE": "`api`",
-          "esperado: motivo": "env",
-          "esperado: erro de resolveAppRole": "nenhum"
+          "expected: reason": "env",
+          "expected: resolveAppRole error": "none"
         },
         {
           "ex": "e",
           "APP_ROLE": "` worker `",
-          "esperado: motivo": "env",
-          "esperado: erro de resolveAppRole": "nenhum"
+          "expected: reason": "env",
+          "expected: resolveAppRole error": "none"
         },
         {
           "ex": "f",
           "APP_ROLE": "`API`",
-          "esperado: motivo": "env",
-          "esperado: erro de resolveAppRole": "`InvalidAppRoleError`"
+          "expected: reason": "env",
+          "expected: resolveAppRole error": "`InvalidAppRoleError`"
         },
         {
           "ex": "g",
-          "APP_ROLE": "tab e quebra de linha",
-          "esperado: motivo": "default",
-          "esperado: erro de resolveAppRole": "nenhum"
+          "APP_ROLE": "tab and line break",
+          "expected: reason": "default",
+          "expected: resolveAppRole error": "none"
         },
         {
           "ex": "h",
           "APP_ROLE": "` API `",
-          "esperado: motivo": "env",
-          "esperado: erro de resolveAppRole": "`InvalidAppRoleError`"
+          "expected: reason": "env",
+          "expected: resolveAppRole error": "`InvalidAppRoleError`"
         }
       ]
     },
     "AC-8": {
       "columns": [
-        "evento",
-        "dados (mesmo sid)",
-        "esperado"
+        "event",
+        "data (same sid)",
+        "expected"
       ],
       "rows": [
         {
           "ex": "a",
-          "evento": "`agent.previa.item`",
-          "dados (mesmo sid)": "sem `item`",
-          "esperado": "lista inalterada, sem erro"
+          "event": "`agent.preview.item`",
+          "data (same sid)": "without `item`",
+          "expected": "list unchanged, no error"
         },
         {
           "ex": "b",
-          "evento": "`agent.previa.item`",
-          "dados (mesmo sid)": "com `item` novo",
-          "esperado": "item aparece"
+          "event": "`agent.preview.item`",
+          "data (same sid)": "with a new `item`",
+          "expected": "item shows up"
         },
         {
           "ex": "c",
-          "evento": "`agent.previa.estado`",
-          "dados (mesmo sid)": "sem `estado`",
-          "esperado": "estado anterior mantido"
+          "event": "`agent.preview.state`",
+          "data (same sid)": "without `state`",
+          "expected": "previous state kept"
         },
         {
           "ex": "d",
-          "evento": "`agent.previa.estado`",
-          "dados (mesmo sid)": "`estado` novo",
-          "esperado": "estado novo mostrado"
+          "event": "`agent.preview.state`",
+          "data (same sid)": "new `state`",
+          "expected": "new state shown"
         },
         {
           "ex": "e",
-          "evento": "`agent.previa.item`",
-          "dados (mesmo sid)": "`item: null`",
-          "esperado": "lista inalterada, sem erro"
+          "event": "`agent.preview.item`",
+          "data (same sid)": "`item: null`",
+          "expected": "list unchanged, no error"
         },
         {
           "ex": "f",
-          "evento": "`agent.previa.estado`",
-          "dados (mesmo sid)": "`estado: null`",
-          "esperado": "estado anterior mantido"
+          "event": "`agent.preview.state`",
+          "data (same sid)": "`state: null`",
+          "expected": "previous state kept"
         },
         {
           "ex": "g",
-          "evento": "`agent.previa.item`",
-          "dados (mesmo sid)": "outro sid, com `item`",
-          "esperado": "lista inalterada"
+          "event": "`agent.preview.item`",
+          "data (same sid)": "another sid, with `item`",
+          "expected": "list unchanged"
         }
       ]
     }

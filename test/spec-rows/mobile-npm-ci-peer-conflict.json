@@ -4,171 +4,171 @@
   "acs": {
     "AC-1": {
       "columns": [
-        "o que se confere",
-        "esperado"
+        "what is checked",
+        "expected"
       ],
       "rows": [
         {
           "ex": "a",
-          "o que se confere": "`npm --prefix mobile ci --ignore-scripts --dry-run`",
-          "esperado": "sai 0, sem `ERESOLVE`"
+          "what is checked": "`npm --prefix mobile ci --ignore-scripts --dry-run`",
+          "expected": "exits 0, no `ERESOLVE`"
         },
         {
           "ex": "b",
-          "o que se confere": "`dependencies[\"react-dom\"]` de `mobile/package.json`",
-          "esperado": "`19.3.0`"
+          "what is checked": "`dependencies[\"react-dom\"]` of `mobile/package.json`",
+          "expected": "`19.3.0`"
         },
         {
           "ex": "c",
-          "o que se confere": "entrada `node_modules/react-dom` de `mobile/package-lock.json`",
-          "esperado": "`version` `19.3.0`, sem `peer: true`"
+          "what is checked": "`node_modules/react-dom` entry of `mobile/package-lock.json`",
+          "expected": "`version` `19.3.0`, no `peer: true`"
         },
         {
           "ex": "d",
-          "o que se confere": "entrada `\"\"` (raiz) de `mobile/package-lock.json`",
-          "esperado": "`dependencies[\"react-dom\"]` = `19.3.0`"
+          "what is checked": "`\"\"` (root) entry of `mobile/package-lock.json`",
+          "expected": "`dependencies[\"react-dom\"]` = `19.3.0`"
         },
         {
           "ex": "e",
-          "o que se confere": "`git status --porcelain mobile/` antes e depois do dry-run da linha a",
-          "esperado": "igual (o dry-run não escreve na árvore)"
+          "what is checked": "`git status --porcelain mobile/` before and after row a's dry-run",
+          "expected": "identical (the dry-run does not write to the tree)"
         }
       ]
     },
     "AC-2": {
       "columns": [
-        "arquivos do diff",
-        "escopo",
-        "esperado"
+        "diff files",
+        "scope",
+        "expected"
       ],
       "rows": [
         {
           "ex": "a",
-          "arquivos do diff": "`mobile/package-lock.json`",
-          "escopo": "specific",
-          "esperado": "um `install` de mobile, `npm --prefix mobile ci --ignore-scripts --dry-run`, antes do `lint` de mobile"
+          "diff files": "`mobile/package-lock.json`",
+          "scope": "specific",
+          "expected": "one mobile `install`, `npm --prefix mobile ci --ignore-scripts --dry-run`, before the mobile `lint`"
         },
         {
           "ex": "b",
-          "arquivos do diff": "`mobile/package.json` e `mobile/package-lock.json`",
-          "escopo": "specific",
-          "esperado": "exatamente um `install` de mobile"
+          "diff files": "`mobile/package.json` and `mobile/package-lock.json`",
+          "scope": "specific",
+          "expected": "exactly one mobile `install`"
         },
         {
           "ex": "c",
-          "arquivos do diff": "`server/package.json`",
-          "escopo": "all",
-          "esperado": "um `install` de server, `npm --prefix server ci --ignore-scripts --dry-run`"
+          "diff files": "`server/package.json`",
+          "scope": "all",
+          "expected": "one server `install`, `npm --prefix server ci --ignore-scripts --dry-run`"
         },
         {
           "ex": "d",
-          "arquivos do diff": "`packages/contracts/package-lock.json`",
-          "escopo": "specific",
-          "esperado": "um `install` de `packages/contracts` (`--prefix packages/contracts`); nenhum `install` dos consumidores"
+          "diff files": "`packages/contracts/package-lock.json`",
+          "scope": "specific",
+          "expected": "one `packages/contracts` `install` (`--prefix packages/contracts`); no `install` of the consumers"
         },
         {
           "ex": "e",
-          "arquivos do diff": "`mobile/src/strings.ts`",
-          "escopo": "specific",
-          "esperado": "nenhum `install`"
+          "diff files": "`mobile/src/strings.ts`",
+          "scope": "specific",
+          "expected": "no `install`"
         },
         {
           "ex": "f",
-          "arquivos do diff": "`mobile/src/fixtures/package.json` (manifesto aninhado)",
-          "escopo": "specific",
-          "esperado": "nenhum `install`"
+          "diff files": "`mobile/src/fixtures/package.json` (nested manifest)",
+          "scope": "specific",
+          "expected": "no `install`"
         },
         {
           "ex": "g",
-          "arquivos do diff": "`gateway-go/go.mod` e `gateway-go/package.json`",
-          "escopo": "specific",
-          "esperado": "nenhum `install` (submodule/go)"
+          "diff files": "`gateway-go/go.mod` and `gateway-go/package.json`",
+          "scope": "specific",
+          "expected": "no `install` (submodule/go)"
         },
         {
           "ex": "h",
-          "arquivos do diff": "`server/package.json` e `mobile/package-lock.json`",
-          "escopo": "specific",
-          "esperado": "`install` de server logo antes do `lint` de server; `install` de mobile logo antes do `lint` de mobile"
+          "diff files": "`server/package.json` and `mobile/package-lock.json`",
+          "scope": "specific",
+          "expected": "server `install` right before the server `lint`; mobile `install` right before the mobile `lint`"
         },
         {
           "ex": "i",
-          "arquivos do diff": "`mobile-old/package.json` (pasta fora do registro, prefixo parecido)",
-          "escopo": "specific",
-          "esperado": "nenhum `install`"
+          "diff files": "`mobile-old/package.json` (folder outside the registry, similar prefix)",
+          "scope": "specific",
+          "expected": "no `install`"
         },
         {
           "ex": "j",
-          "arquivos do diff": "`mobile/package.json` apagado no diff (ausente em `root`)",
-          "escopo": "specific",
-          "esperado": "nenhum `install` de mobile"
+          "diff files": "`mobile/package.json` deleted in the diff (absent from `root`)",
+          "scope": "specific",
+          "expected": "no mobile `install`"
         }
       ]
     },
     "AC-3": {
       "columns": [
-        "comando `install`",
-        "esperado: `mechanicFailed`"
+        "`install` command",
+        "expected: `mechanicFailed`"
       ],
       "rows": [
         {
           "ex": "a",
-          "comando `install`": "exit 1 (ERESOLVE)",
-          "esperado: `mechanicFailed`": "`true`"
+          "`install` command": "exit 1 (ERESOLVE)",
+          "expected: `mechanicFailed`": "`true`"
         },
         {
           "ex": "b",
-          "comando `install`": "exit 0",
-          "esperado: `mechanicFailed`": "`false` (sem outra falha)"
+          "`install` command": "exit 0",
+          "expected: `mechanicFailed`": "`false` (no other failure)"
         },
         {
           "ex": "c",
-          "comando `install`": "exit `null` (timeout ou npm ausente)",
-          "esperado: `mechanicFailed`": "`true`"
+          "`install` command": "exit `null` (timeout or npm missing)",
+          "expected: `mechanicFailed`": "`true`"
         }
       ]
     },
     "AC-4": {
       "columns": [
-        "o merge traz",
-        "registro do processo que roda",
-        "esperado em `checks`"
+        "the merge brings",
+        "registry of the running process",
+        "expected: in `checks`"
       ],
       "rows": [
         {
           "ex": "a",
-          "o merge traz": "app novo `novo` (entrada em `.claude/hooks/packages.mjs` com `postMerge: [\"npm --prefix novo run build\"]`) + `novo/package.json`, sem `novo/node_modules`",
-          "registro do processo que roda": "sem `novo`",
-          "esperado em `checks`": "`npm --prefix novo ci --ignore-scripts` e depois `npm --prefix novo run build`"
+          "the merge brings": "new app `newapp` (entry in `.claude/hooks/packages.mjs` with `postMerge: [\"npm --prefix newapp run build\"]`) + `newapp/package.json`, no `newapp/node_modules`",
+          "registry of the running process": "without `newapp`",
+          "expected: in `checks`": "`npm --prefix newapp ci --ignore-scripts` then `npm --prefix newapp run build`"
         },
         {
           "ex": "b",
-          "o merge traz": "só um arquivo de `server/src`, registro igual",
-          "registro do processo que roda": "igual ao mergeado",
-          "esperado em `checks`": "o plano de hoje para server (`npm --prefix server run typecheck`)"
+          "the merge brings": "only one `server/src` file, same registry",
+          "registry of the running process": "same as the merged one",
+          "expected: in `checks`": "today's plan for server (`npm --prefix server run typecheck`)"
         },
         {
           "ex": "c",
-          "o merge traz": "árvore mergeada sem `.claude/hooks/packages.mjs`",
-          "registro do processo que roda": "com `server`",
-          "esperado em `checks`": "checagem `registro pós-merge` com `status` ≠ 0 + o plano de server pelo registro do processo; `checksOk` `false`"
+          "the merge brings": "merged tree without `.claude/hooks/packages.mjs`",
+          "registry of the running process": "with `server`",
+          "expected: in `checks`": "`post-merge registry` check with `status` ≠ 0 + the server plan from the process's registry; `checksOk` `false`"
         },
         {
           "ex": "d",
-          "o merge traz": "`.claude/hooks/packages.mjs` mergeado com erro de sintaxe",
-          "registro do processo que roda": "com `server`",
-          "esperado em `checks`": "igual à linha c"
+          "the merge brings": "`.claude/hooks/packages.mjs` merged with a syntax error",
+          "registry of the running process": "with `server`",
+          "expected: in `checks`": "same as row c"
         },
         {
           "ex": "e",
-          "o merge traz": "entrada `server` existe nos dois registros; a mergeada tem `postMerge: [\"npm --prefix server run build\"]`",
-          "registro do processo que roda": "`postMerge: [\"npm --prefix server run typecheck\"]`",
-          "esperado em `checks`": "`npm --prefix server run build` (o mergeado), não o `typecheck`"
+          "the merge brings": "`server` entry exists in both registries; the merged one has `postMerge: [\"npm --prefix server run build\"]`",
+          "registry of the running process": "`postMerge: [\"npm --prefix server run typecheck\"]`",
+          "expected: in `checks`": "`npm --prefix server run build` (the merged one), not the `typecheck`"
         },
         {
           "ex": "f",
-          "o merge traz": "entrada mergeada com `postMerge: [\"curl http://exemplo.invalid\"]`",
-          "registro do processo que roda": "sem essa entrada",
-          "esperado em `checks`": "checagem recusada pelo `runCheck` (`status` ≠ 0), nada executado; `checksOk` `false`"
+          "the merge brings": "merged entry with `postMerge: [\"curl http://example.invalid\"]`",
+          "registry of the running process": "without that entry",
+          "expected: in `checks`": "check refused by `runCheck` (`status` ≠ 0), nothing run; `checksOk` `false`"
         }
       ]
     }

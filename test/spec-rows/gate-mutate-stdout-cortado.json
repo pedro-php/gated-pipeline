@@ -4,334 +4,334 @@
   "acs": {
     "AC-1": {
       "columns": [
-        "bytes no stdout",
-        "bytes no stderr",
-        "destino",
-        "código pedido",
-        "esperado: bytes recebidos no stdout",
-        "esperado: bytes recebidos no stderr",
-        "esperado: código de saída"
+        "bytes on stdout",
+        "bytes on stderr",
+        "destination",
+        "requested code",
+        "expected: bytes received on stdout",
+        "expected: bytes received on stderr",
+        "expected: exit code"
       ],
       "rows": [
         {
           "ex": "a",
-          "bytes no stdout": "2 000 000",
-          "bytes no stderr": "0",
-          "destino": "pipe lido até o fim",
-          "código pedido": "1",
-          "esperado: bytes recebidos no stdout": "2 000 000",
-          "esperado: bytes recebidos no stderr": "0",
-          "esperado: código de saída": "1"
+          "bytes on stdout": "2 000 000",
+          "bytes on stderr": "0",
+          "destination": "pipe read to the end",
+          "requested code": "1",
+          "expected: bytes received on stdout": "2 000 000",
+          "expected: bytes received on stderr": "0",
+          "expected: exit code": "1"
         },
         {
           "ex": "b",
-          "bytes no stdout": "1 000 000",
-          "bytes no stderr": "0",
-          "destino": "pipe lido até o fim",
-          "código pedido": "0",
-          "esperado: bytes recebidos no stdout": "1 000 000",
-          "esperado: bytes recebidos no stderr": "0",
-          "esperado: código de saída": "0"
+          "bytes on stdout": "1 000 000",
+          "bytes on stderr": "0",
+          "destination": "pipe read to the end",
+          "requested code": "0",
+          "expected: bytes received on stdout": "1 000 000",
+          "expected: bytes received on stderr": "0",
+          "expected: exit code": "0"
         },
         {
           "ex": "c",
-          "bytes no stdout": "0",
-          "bytes no stderr": "2 000 000",
-          "destino": "pipe lido até o fim",
-          "código pedido": "2",
-          "esperado: bytes recebidos no stdout": "0",
-          "esperado: bytes recebidos no stderr": "2 000 000",
-          "esperado: código de saída": "2"
+          "bytes on stdout": "0",
+          "bytes on stderr": "2 000 000",
+          "destination": "pipe read to the end",
+          "requested code": "2",
+          "expected: bytes received on stdout": "0",
+          "expected: bytes received on stderr": "2 000 000",
+          "expected: exit code": "2"
         },
         {
           "ex": "d",
-          "bytes no stdout": "8 000 000",
-          "bytes no stderr": "8 000 000",
-          "destino": "pipes lidos em paralelo",
-          "código pedido": "3",
-          "esperado: bytes recebidos no stdout": "8 000 000",
-          "esperado: bytes recebidos no stderr": "8 000 000",
-          "esperado: código de saída": "3"
+          "bytes on stdout": "8 000 000",
+          "bytes on stderr": "8 000 000",
+          "destination": "pipes read in parallel",
+          "requested code": "3",
+          "expected: bytes received on stdout": "8 000 000",
+          "expected: bytes received on stderr": "8 000 000",
+          "expected: exit code": "3"
         },
         {
           "ex": "e",
-          "bytes no stdout": "1 024",
-          "bytes no stderr": "1 024",
-          "destino": "arquivo",
-          "código pedido": "0",
-          "esperado: bytes recebidos no stdout": "1 024",
-          "esperado: bytes recebidos no stderr": "1 024",
-          "esperado: código de saída": "0"
+          "bytes on stdout": "1 024",
+          "bytes on stderr": "1 024",
+          "destination": "file",
+          "requested code": "0",
+          "expected: bytes received on stdout": "1 024",
+          "expected: bytes received on stderr": "1 024",
+          "expected: exit code": "0"
         },
         {
           "ex": "f",
-          "bytes no stdout": "0",
-          "bytes no stderr": "0",
-          "destino": "pipe lido até o fim",
-          "código pedido": "0",
-          "esperado: bytes recebidos no stdout": "0",
-          "esperado: bytes recebidos no stderr": "0",
-          "esperado: código de saída": "0"
+          "bytes on stdout": "0",
+          "bytes on stderr": "0",
+          "destination": "pipe read to the end",
+          "requested code": "0",
+          "expected: bytes received on stdout": "0",
+          "expected: bytes received on stderr": "0",
+          "expected: exit code": "0"
         }
       ]
     },
     "AC-2": {
       "columns": [
-        "bytes escritos no stdout",
-        "bytes escritos no stderr",
-        "o que o destino faz",
-        "código pedido",
-        "esperado: termina em até 10 s",
-        "esperado: código de saída",
-        "esperado: pilha de erro no stderr"
+        "bytes written to stdout",
+        "bytes written to stderr",
+        "what the destination does",
+        "requested code",
+        "expected: ends within 10 s",
+        "expected: exit code",
+        "expected: error stack on stderr"
       ],
       "rows": [
         {
           "ex": "a",
-          "bytes escritos no stdout": "2 000 000",
-          "bytes escritos no stderr": "0",
-          "o que o destino faz": "leitor do stdout fecha após 1 024 bytes",
-          "código pedido": "1",
-          "esperado: termina em até 10 s": "sim",
-          "esperado: código de saída": "1",
-          "esperado: pilha de erro no stderr": "não"
+          "bytes written to stdout": "2 000 000",
+          "bytes written to stderr": "0",
+          "what the destination does": "stdout reader closes after 1 024 bytes",
+          "requested code": "1",
+          "expected: ends within 10 s": "yes",
+          "expected: exit code": "1",
+          "expected: error stack on stderr": "no"
         },
         {
           "ex": "b",
-          "bytes escritos no stdout": "2 000 000",
-          "bytes escritos no stderr": "0",
-          "o que o destino faz": "leitor do stdout fecha antes de ler",
-          "código pedido": "0",
-          "esperado: termina em até 10 s": "sim",
-          "esperado: código de saída": "0",
-          "esperado: pilha de erro no stderr": "não"
+          "bytes written to stdout": "2 000 000",
+          "bytes written to stderr": "0",
+          "what the destination does": "stdout reader closes before reading",
+          "requested code": "0",
+          "expected: ends within 10 s": "yes",
+          "expected: exit code": "0",
+          "expected: error stack on stderr": "no"
         },
         {
           "ex": "c",
-          "bytes escritos no stdout": "0",
-          "bytes escritos no stderr": "2 000 000",
-          "o que o destino faz": "leitor do stderr fecha após 1 024 bytes, stdout lido",
-          "código pedido": "2",
-          "esperado: termina em até 10 s": "sim",
-          "esperado: código de saída": "2",
-          "esperado: pilha de erro no stderr": "não"
+          "bytes written to stdout": "0",
+          "bytes written to stderr": "2 000 000",
+          "what the destination does": "stderr reader closes after 1 024 bytes, stdout read",
+          "requested code": "2",
+          "expected: ends within 10 s": "yes",
+          "expected: exit code": "2",
+          "expected: error stack on stderr": "no"
         },
         {
           "ex": "d",
-          "bytes escritos no stdout": "2 000 000",
-          "bytes escritos no stderr": "2 000 000",
-          "o que o destino faz": "os dois leitores fecham antes de ler",
-          "código pedido": "2",
-          "esperado: termina em até 10 s": "sim",
-          "esperado: código de saída": "2",
-          "esperado: pilha de erro no stderr": "não"
+          "bytes written to stdout": "2 000 000",
+          "bytes written to stderr": "2 000 000",
+          "what the destination does": "both readers close before reading",
+          "requested code": "2",
+          "expected: ends within 10 s": "yes",
+          "expected: exit code": "2",
+          "expected: error stack on stderr": "no"
         },
         {
           "ex": "e",
-          "bytes escritos no stdout": "10",
-          "bytes escritos no stderr": "0",
-          "o que o destino faz": "stdout já destruído antes da chamada",
-          "código pedido": "3",
-          "esperado: termina em até 10 s": "sim",
-          "esperado: código de saída": "3",
-          "esperado: pilha de erro no stderr": "não"
+          "bytes written to stdout": "10",
+          "bytes written to stderr": "0",
+          "what the destination does": "stdout already destroyed before the call",
+          "requested code": "3",
+          "expected: ends within 10 s": "yes",
+          "expected: exit code": "3",
+          "expected: error stack on stderr": "no"
         }
       ]
     },
     "AC-3": {
       "columns": [
-        "bytes escritos no stdout",
+        "bytes written to stdout",
         "`HOOK_FLUSH_TIMEOUT_MS`",
-        "leitor",
-        "código pedido",
-        "esperado: tempo até sair",
-        "esperado: código de saída"
+        "reader",
+        "requested code",
+        "expected: time until exit",
+        "expected: exit code"
       ],
       "rows": [
         {
           "ex": "a",
-          "bytes escritos no stdout": "2 000 000",
+          "bytes written to stdout": "2 000 000",
           "`HOOK_FLUSH_TIMEOUT_MS`": "500",
-          "leitor": "nunca lê, nunca fecha",
-          "código pedido": "2",
-          "esperado: tempo até sair": "entre 500 ms e 5 s",
-          "esperado: código de saída": "2"
+          "reader": "never reads, never closes",
+          "requested code": "2",
+          "expected: time until exit": "between 500 ms and 5 s",
+          "expected: exit code": "2"
         },
         {
           "ex": "b",
-          "bytes escritos no stdout": "2 000 000",
+          "bytes written to stdout": "2 000 000",
           "`HOOK_FLUSH_TIMEOUT_MS`": "500",
-          "leitor": "lê tudo",
-          "código pedido": "0",
-          "esperado: tempo até sair": "menos de 5 s, saída inteira",
-          "esperado: código de saída": "0"
+          "reader": "reads everything",
+          "requested code": "0",
+          "expected: time until exit": "under 5 s, whole output",
+          "expected: exit code": "0"
         },
         {
           "ex": "c",
-          "bytes escritos no stdout": "2 000 000",
+          "bytes written to stdout": "2 000 000",
           "`HOOK_FLUSH_TIMEOUT_MS`": "`abc`",
-          "leitor": "nunca lê, nunca fecha",
-          "código pedido": "1",
-          "esperado: tempo até sair": "entre 30 s e 35 s",
-          "esperado: código de saída": "1"
+          "reader": "never reads, never closes",
+          "requested code": "1",
+          "expected: time until exit": "between 30 s and 35 s",
+          "expected: exit code": "1"
         },
         {
           "ex": "d",
-          "bytes escritos no stdout": "10",
+          "bytes written to stdout": "10",
           "`HOOK_FLUSH_TIMEOUT_MS`": "500",
-          "leitor": "nunca lê, nunca fecha",
-          "código pedido": "0",
-          "esperado: tempo até sair": "menos de 500 ms",
-          "esperado: código de saída": "0"
+          "reader": "never reads, never closes",
+          "requested code": "0",
+          "expected: time until exit": "under 500 ms",
+          "expected: exit code": "0"
         }
       ]
     },
     "AC-4": {
       "columns": [
-        "primeira chamada",
-        "segunda chamada",
-        "esperado: código de saída"
+        "first call",
+        "second call",
+        "expected: exit code"
       ],
       "rows": [
         {
           "ex": "a",
-          "primeira chamada": "2",
-          "segunda chamada": "0",
-          "esperado: código de saída": "2"
+          "first call": "2",
+          "second call": "0",
+          "expected: exit code": "2"
         },
         {
           "ex": "b",
-          "primeira chamada": "0",
-          "segunda chamada": "1",
-          "esperado: código de saída": "0"
+          "first call": "0",
+          "second call": "1",
+          "expected: exit code": "0"
         },
         {
           "ex": "c",
-          "primeira chamada": "1",
-          "segunda chamada": "1",
-          "esperado: código de saída": "1"
+          "first call": "1",
+          "second call": "1",
+          "expected: exit code": "1"
         }
       ]
     },
     "AC-5": {
       "columns": [
-        "JSON do gate-mutate",
-        "código do gate-mutate",
-        "leitor do wf",
-        "esperado: result gravado",
-        "esperado: tree gravada",
-        "esperado: exit gravado",
-        "esperado: stdout do wf"
+        "gate-mutate JSON",
+        "gate-mutate code",
+        "wf reader",
+        "expected: result recorded",
+        "expected: tree recorded",
+        "expected: exit recorded",
+        "expected: wf stdout"
       ],
       "rows": [
         {
           "ex": "a",
-          "JSON do gate-mutate": "~2 000 000 bytes, 1 sobrevivente sem justificativa em arquivo de eixo de risco",
-          "código do gate-mutate": "1",
-          "leitor do wf": "lê tudo",
-          "esperado: result gravado": "objeto com 1 sobrevivente",
-          "esperado: tree gravada": "foto da árvore",
-          "esperado: exit gravado": "1",
-          "esperado: stdout do wf": "o JSON inteiro, válido"
+          "gate-mutate JSON": "~2 000 000 bytes, 1 unjustified survivor in a risk-axis file",
+          "gate-mutate code": "1",
+          "wf reader": "reads everything",
+          "expected: result recorded": "object with 1 survivor",
+          "expected: tree recorded": "tree snapshot",
+          "expected: exit recorded": "1",
+          "expected: wf stdout": "the whole JSON, valid"
         },
         {
           "ex": "b",
-          "JSON do gate-mutate": "~300 000 bytes, limpo",
-          "código do gate-mutate": "0",
-          "leitor do wf": "lê tudo",
-          "esperado: result gravado": "objeto sem sobrevivente",
-          "esperado: tree gravada": "foto da árvore",
-          "esperado: exit gravado": "0",
-          "esperado: stdout do wf": "o JSON inteiro, válido"
+          "gate-mutate JSON": "~300 000 bytes, clean",
+          "gate-mutate code": "0",
+          "wf reader": "reads everything",
+          "expected: result recorded": "object with no survivor",
+          "expected: tree recorded": "tree snapshot",
+          "expected: exit recorded": "0",
+          "expected: wf stdout": "the whole JSON, valid"
         },
         {
           "ex": "c",
-          "JSON do gate-mutate": "~1 000 bytes, limpo",
-          "código do gate-mutate": "0",
-          "leitor do wf": "lê tudo",
-          "esperado: result gravado": "objeto sem sobrevivente",
-          "esperado: tree gravada": "foto da árvore",
-          "esperado: exit gravado": "0",
-          "esperado: stdout do wf": "o JSON inteiro, válido"
+          "gate-mutate JSON": "~1 000 bytes, clean",
+          "gate-mutate code": "0",
+          "wf reader": "reads everything",
+          "expected: result recorded": "object with no survivor",
+          "expected: tree recorded": "tree snapshot",
+          "expected: exit recorded": "0",
+          "expected: wf stdout": "the whole JSON, valid"
         },
         {
           "ex": "d",
-          "JSON do gate-mutate": "~2 000 000 bytes, Stryker falso sai com erro",
-          "código do gate-mutate": "2",
-          "leitor do wf": "lê tudo",
-          "esperado: result gravado": "objeto com `errors` não vazio",
-          "esperado: tree gravada": "foto da árvore",
-          "esperado: exit gravado": "2",
-          "esperado: stdout do wf": "o JSON inteiro, válido"
+          "gate-mutate JSON": "~2 000 000 bytes, fake Stryker exits with an error",
+          "gate-mutate code": "2",
+          "wf reader": "reads everything",
+          "expected: result recorded": "object with non-empty `errors`",
+          "expected: tree recorded": "tree snapshot",
+          "expected: exit recorded": "2",
+          "expected: wf stdout": "the whole JSON, valid"
         },
         {
           "ex": "e",
-          "JSON do gate-mutate": "~2 000 000 bytes, limpo",
-          "código do gate-mutate": "0",
-          "leitor do wf": "fecha após 1 024 bytes",
-          "esperado: result gravado": "objeto sem sobrevivente",
-          "esperado: tree gravada": "foto da árvore",
-          "esperado: exit gravado": "0",
-          "esperado: stdout do wf": "começo do JSON, sem pilha de erro"
+          "gate-mutate JSON": "~2 000 000 bytes, clean",
+          "gate-mutate code": "0",
+          "wf reader": "closes after 1 024 bytes",
+          "expected: result recorded": "object with no survivor",
+          "expected: tree recorded": "tree snapshot",
+          "expected: exit recorded": "0",
+          "expected: wf stdout": "start of the JSON, no error stack"
         }
       ]
     },
     "AC-6": {
       "columns": [
-        "script e chamada",
-        "saída provocada",
-        "esperado: saída recebida",
-        "esperado: código de saída"
+        "script and call",
+        "output triggered",
+        "expected: output received",
+        "expected: exit code"
       ],
       "rows": [
         {
           "ex": "a",
-          "script e chamada": "`gate-mutate.mjs --pending` com Stryker falso (`GATE_STRYKER_CMD`), 1 sobrevivente em arquivo de eixo de risco",
-          "saída provocada": "JSON ~2 000 000 bytes",
-          "esperado: saída recebida": "inteira, JSON válido",
-          "esperado: código de saída": "1"
+          "script and call": "`gate-mutate.mjs --pending` with fake Stryker (`GATE_STRYKER_CMD`), 1 survivor in a risk-axis file",
+          "output triggered": "JSON ~2 000 000 bytes",
+          "expected: output received": "whole, valid JSON",
+          "expected: exit code": "1"
         },
         {
           "ex": "b",
-          "script e chamada": "`wf.mjs get`",
-          "saída provocada": "estado ~2 000 000 bytes",
-          "esperado: saída recebida": "inteira, JSON válido",
-          "esperado: código de saída": "0"
+          "script and call": "`wf.mjs get`",
+          "output triggered": "state ~2 000 000 bytes",
+          "expected: output received": "whole, valid JSON",
+          "expected: exit code": "0"
         },
         {
           "ex": "c",
-          "script e chamada": "`gate-mechanic.mjs --json` com um comando do escopo falhando",
-          "saída provocada": "FACTS ~2 000 000 bytes",
-          "esperado: saída recebida": "inteira, JSON válido",
-          "esperado: código de saída": "1"
+          "script and call": "`gate-mechanic.mjs --json` with one scope command failing",
+          "output triggered": "FACTS ~2 000 000 bytes",
+          "expected: output received": "whole, valid JSON",
+          "expected: exit code": "1"
         },
         {
           "ex": "d",
-          "script e chamada": "`gate-diff.mjs weakened` com 1 enfraquecimento sem justificativa",
-          "saída provocada": "relatório ~2 000 000 bytes",
-          "esperado: saída recebida": "inteira (contagem de bytes e marcador final)",
-          "esperado: código de saída": "1"
+          "script and call": "`gate-diff.mjs weakened` with 1 unjustified weakening",
+          "output triggered": "report ~2 000 000 bytes",
+          "expected: output received": "whole (byte count and end marker)",
+          "expected: exit code": "1"
         },
         {
           "ex": "e",
-          "script e chamada": "`heavy-slot.mjs run -- <filho que imprime 2 000 000 bytes no stdout e 2 000 000 no stderr e sai 3>`",
-          "saída provocada": "saída do filho",
-          "esperado: saída recebida": "inteira nos dois fluxos, em ordem",
-          "esperado: código de saída": "3"
+          "script and call": "`heavy-slot.mjs run -- <child that prints 2 000 000 bytes on stdout and 2 000 000 on stderr and exits 3>`",
+          "output triggered": "child output",
+          "expected: output received": "whole on both streams, in order",
+          "expected: exit code": "3"
         },
         {
           "ex": "f",
-          "script e chamada": "`heavy-slot.mjs run -- <filho que imprime 2 000 000 bytes e sai 0>`",
-          "saída provocada": "saída do filho",
-          "esperado: saída recebida": "inteira",
-          "esperado: código de saída": "0"
+          "script and call": "`heavy-slot.mjs run -- <child that prints 2 000 000 bytes and exits 0>`",
+          "output triggered": "child output",
+          "expected: output received": "whole",
+          "expected: exit code": "0"
         },
         {
           "ex": "g",
-          "script e chamada": "`spec-extract.mjs <doc grande>`",
-          "saída provocada": "extrato ~2 000 000 bytes",
-          "esperado: saída recebida": "inteira",
-          "esperado: código de saída": "0"
+          "script and call": "`spec-extract.mjs <large doc>`",
+          "output triggered": "extract ~2 000 000 bytes",
+          "expected: output received": "whole",
+          "expected: exit code": "0"
         }
       ]
     }

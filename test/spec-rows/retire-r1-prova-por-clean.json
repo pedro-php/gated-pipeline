@@ -4,264 +4,264 @@
   "acs": {
     "AC-1": {
       "columns": [
-        "tipo",
-        "regras no doc",
-        "teste que nomeia",
-        "problemas do retire",
-        "esperado: motivos das regras",
-        "esperado: outros motivos"
+        "kind",
+        "rules in the doc",
+        "naming test",
+        "retire problems",
+        "expected: rule reasons",
+        "expected: other reasons"
       ],
       "rows": [
         {
           "ex": "a",
-          "tipo": "`retire`",
-          "regras no doc": "`R-1`",
-          "teste que nomeia": "nenhum",
-          "problemas do retire": "nenhum",
-          "esperado: motivos das regras": "nenhum",
-          "esperado: outros motivos": "nenhum"
+          "kind": "`retire`",
+          "rules in the doc": "`R-1`",
+          "naming test": "none",
+          "retire problems": "none",
+          "expected: rule reasons": "none",
+          "expected: other reasons": "none"
         },
         {
           "ex": "b",
-          "tipo": "`retire`",
-          "regras no doc": "`R-1`, `R-2`",
-          "teste que nomeia": "nenhum",
-          "problemas do retire": "nenhum",
-          "esperado: motivos das regras": "nenhum",
-          "esperado: outros motivos": "nenhum"
+          "kind": "`retire`",
+          "rules in the doc": "`R-1`, `R-2`",
+          "naming test": "none",
+          "retire problems": "none",
+          "expected: rule reasons": "none",
+          "expected: other reasons": "none"
         },
         {
           "ex": "c",
-          "tipo": "`retire`",
-          "regras no doc": "`R-1`",
-          "teste que nomeia": "nenhum",
-          "problemas do retire": "`fora da faixa: server/src/x.ts`",
-          "esperado: motivos das regras": "`R-1 não provado: retire com problema`",
-          "esperado: outros motivos": "`retire com problema: fora da faixa: server/src/x.ts`"
+          "kind": "`retire`",
+          "rules in the doc": "`R-1`",
+          "naming test": "none",
+          "retire problems": "`outside the lane: server/src/x.ts`",
+          "expected: rule reasons": "`R-1 not proven: retire has a problem`",
+          "expected: other reasons": "`retire has a problem: outside the lane: server/src/x.ts`"
         },
         {
           "ex": "d",
-          "tipo": "`retire`",
-          "regras no doc": "`R-1`, `R-2`",
-          "teste que nomeia": "`R-2` nomeado",
-          "problemas do retire": "`base não encontrada`",
-          "esperado: motivos das regras": "`R-1 não provado: retire com problema` e `R-2 não provado: retire com problema`",
-          "esperado: outros motivos": "`retire com problema: base não encontrada`"
+          "kind": "`retire`",
+          "rules in the doc": "`R-1`, `R-2`",
+          "naming test": "`R-2` named",
+          "retire problems": "`base not found`",
+          "expected: rule reasons": "`R-1 not proven: retire has a problem` and `R-2 not proven: retire has a problem`",
+          "expected: other reasons": "`retire has a problem: base not found`"
         },
         {
           "ex": "e",
-          "tipo": "`retire`",
-          "regras no doc": "só `- _(nenhuma)_`",
-          "teste que nomeia": "nenhum",
-          "problemas do retire": "nenhum",
-          "esperado: motivos das regras": "nenhum",
-          "esperado: outros motivos": "nenhum"
+          "kind": "`retire`",
+          "rules in the doc": "only `- _(no entries)_`",
+          "naming test": "none",
+          "retire problems": "none",
+          "expected: rule reasons": "none",
+          "expected: other reasons": "none"
         },
         {
           "ex": "f",
-          "tipo": "`fix`",
-          "regras no doc": "`R-1`",
-          "teste que nomeia": "nenhum",
-          "problemas do retire": "—",
-          "esperado: motivos das regras": "`R-1 não tem teste que o nomeie`",
-          "esperado: outros motivos": "nenhum"
+          "kind": "`fix`",
+          "rules in the doc": "`R-1`",
+          "naming test": "none",
+          "retire problems": "—",
+          "expected: rule reasons": "`R-1 has no test that names it`",
+          "expected: other reasons": "none"
         },
         {
           "ex": "g",
-          "tipo": "sem tipo",
-          "regras no doc": "`R-1`",
-          "teste que nomeia": "nenhum",
-          "problemas do retire": "—",
-          "esperado: motivos das regras": "`R-1 não tem teste que o nomeie`",
-          "esperado: outros motivos": "nenhum"
+          "kind": "no kind",
+          "rules in the doc": "`R-1`",
+          "naming test": "none",
+          "retire problems": "—",
+          "expected: rule reasons": "`R-1 has no test that names it`",
+          "expected: other reasons": "none"
         },
         {
           "ex": "h",
-          "tipo": "`feature`",
-          "regras no doc": "`R-1`",
-          "teste que nomeia": "`R-1` nomeado",
-          "problemas do retire": "—",
-          "esperado: motivos das regras": "nenhum",
-          "esperado: outros motivos": "nenhum"
+          "kind": "`feature`",
+          "rules in the doc": "`R-1`",
+          "naming test": "`R-1` named",
+          "retire problems": "—",
+          "expected: rule reasons": "none",
+          "expected: other reasons": "none"
         },
         {
           "ex": "i",
-          "tipo": "`retire`",
-          "regras no doc": "`R-1` e um `AC-1` em caixa de seleção",
-          "teste que nomeia": "nenhum",
-          "problemas do retire": "nenhum",
-          "esperado: motivos das regras": "nenhum de `R-1`; `AC-1 não tem teste que o nomeie`",
-          "esperado: outros motivos": "nenhum"
+          "kind": "`retire`",
+          "rules in the doc": "`R-1` and an `AC-1` in a checkbox",
+          "naming test": "none",
+          "retire problems": "none",
+          "expected: rule reasons": "none for `R-1`; `AC-1 has no test that names it`",
+          "expected: other reasons": "none"
         },
         {
           "ex": "j",
-          "tipo": "`retire`",
-          "regras no doc": "`R-1`",
-          "teste que nomeia": "nenhum",
-          "problemas do retire": "`fora da faixa: a.ts` e `fora da faixa: b.ts`",
-          "esperado: motivos das regras": "só um `R-1 não provado: retire com problema`",
-          "esperado: outros motivos": "`retire com problema: fora da faixa: a.ts (+1)`"
+          "kind": "`retire`",
+          "rules in the doc": "`R-1`",
+          "naming test": "none",
+          "retire problems": "`outside the lane: a.ts` and `outside the lane: b.ts`",
+          "expected: rule reasons": "only one `R-1 not proven: retire has a problem`",
+          "expected: other reasons": "`retire has a problem: outside the lane: a.ts (+1)`"
         },
         {
           "ex": "k",
-          "tipo": "`retire`",
-          "regras no doc": "`R-1`",
-          "teste que nomeia": "nenhum",
-          "problemas do retire": "chave ausente",
-          "esperado: motivos das regras": "nenhum",
-          "esperado: outros motivos": "nenhum"
+          "kind": "`retire`",
+          "rules in the doc": "`R-1`",
+          "naming test": "none",
+          "retire problems": "key absent",
+          "expected: rule reasons": "none",
+          "expected: other reasons": "none"
         }
       ]
     },
     "AC-2": {
       "columns": [
-        "situação do check",
-        "esperado: `retireProblems`",
-        "esperado: motivos",
-        "esperado: texto do erro na saída"
+        "check situation",
+        "expected: `retireProblems`",
+        "expected: reasons",
+        "expected: error text in the output"
       ],
       "rows": [
         {
           "ex": "a",
-          "situação do check": "`retireDeps.git` lança com o marcador na mensagem",
-          "esperado: `retireProblems`": "`[\"retire.mjs check falhou\"]`",
-          "esperado: motivos": "`retire com problema: retire.mjs check falhou` e `R-1 não provado: retire com problema`",
-          "esperado: texto do erro na saída": "marcador ausente de `JSON.stringify` dos fatos inteiros"
+          "check situation": "`retireDeps.git` throws with the marker in the message",
+          "expected: `retireProblems`": "`[\"retire.mjs check failed\"]`",
+          "expected: reasons": "`retire has a problem: retire.mjs check failed` and `R-1 not proven: retire has a problem`",
+          "expected: error text in the output": "marker absent from `JSON.stringify` of the whole facts"
         },
         {
           "ex": "b",
-          "situação do check": "`retireDeps.git` real, nenhuma mudança contra a base",
-          "esperado: `retireProblems`": "`[]`",
-          "esperado: motivos": "nenhum motivo de `R-1`",
-          "esperado: texto do erro na saída": "—"
+          "check situation": "real `retireDeps.git`, no change against the base",
+          "expected: `retireProblems`": "`[]`",
+          "expected: reasons": "no `R-1` reason",
+          "expected: error text in the output": "—"
         }
       ]
     },
     "AC-3": {
       "columns": [
-        "tipo",
-        "regras no doc",
-        "problemas do retire",
-        "esperado: linhas",
-        "esperado: condições de `decide`"
+        "kind",
+        "rules in the doc",
+        "retire problems",
+        "expected: lines",
+        "expected: `decide` conditions"
       ],
       "rows": [
         {
           "ex": "a",
-          "tipo": "`retire`",
-          "regras no doc": "`R-1`",
-          "problemas do retire": "nenhum",
-          "esperado: linhas": "`R-1 provado por retire.mjs check`",
-          "esperado: condições de `decide`": "nenhuma"
+          "kind": "`retire`",
+          "rules in the doc": "`R-1`",
+          "retire problems": "none",
+          "expected: lines": "`R-1 proven by retire.mjs check`",
+          "expected: `decide` conditions": "none"
         },
         {
           "ex": "b",
-          "tipo": "`retire`",
-          "regras no doc": "`R-1`, `R-2`",
-          "problemas do retire": "nenhum",
-          "esperado: linhas": "`R-1 provado por retire.mjs check` e `R-2 provado por retire.mjs check`",
-          "esperado: condições de `decide`": "nenhuma"
+          "kind": "`retire`",
+          "rules in the doc": "`R-1`, `R-2`",
+          "retire problems": "none",
+          "expected: lines": "`R-1 proven by retire.mjs check` and `R-2 proven by retire.mjs check`",
+          "expected: `decide` conditions": "none"
         },
         {
           "ex": "c",
-          "tipo": "`retire`",
-          "regras no doc": "`R-1`",
-          "problemas do retire": "`fora da faixa: server/src/x.ts`",
-          "esperado: linhas": "nenhuma",
-          "esperado: condições de `decide`": "nenhuma"
+          "kind": "`retire`",
+          "rules in the doc": "`R-1`",
+          "retire problems": "`outside the lane: server/src/x.ts`",
+          "expected: lines": "none",
+          "expected: `decide` conditions": "none"
         },
         {
           "ex": "d",
-          "tipo": "`retire`",
-          "regras no doc": "só `- _(nenhuma)_`",
-          "problemas do retire": "nenhum",
-          "esperado: linhas": "nenhuma",
-          "esperado: condições de `decide`": "nenhuma"
+          "kind": "`retire`",
+          "rules in the doc": "only `- _(no entries)_`",
+          "retire problems": "none",
+          "expected: lines": "none",
+          "expected: `decide` conditions": "none"
         },
         {
           "ex": "e",
-          "tipo": "`fix`",
-          "regras no doc": "`R-1`",
-          "problemas do retire": "—",
-          "esperado: linhas": "nenhuma",
-          "esperado: condições de `decide`": "nenhuma"
+          "kind": "`fix`",
+          "rules in the doc": "`R-1`",
+          "retire problems": "—",
+          "expected: lines": "none",
+          "expected: `decide` conditions": "none"
         },
         {
           "ex": "f",
-          "tipo": "`retire`",
-          "regras no doc": "`R-1`, nomeado por um teste",
-          "problemas do retire": "nenhum",
-          "esperado: linhas": "`R-1 provado por retire.mjs check`",
-          "esperado: condições de `decide`": "nenhuma"
+          "kind": "`retire`",
+          "rules in the doc": "`R-1`, named by a test",
+          "retire problems": "none",
+          "expected: lines": "`R-1 proven by retire.mjs check`",
+          "expected: `decide` conditions": "none"
         },
         {
           "ex": "g",
-          "tipo": "`retire`",
-          "regras no doc": "`R-1` e um `AC-1`",
-          "problemas do retire": "nenhum",
-          "esperado: linhas": "só `R-1 provado por retire.mjs check`",
-          "esperado: condições de `decide`": "nenhuma"
+          "kind": "`retire`",
+          "rules in the doc": "`R-1` and an `AC-1`",
+          "retire problems": "none",
+          "expected: lines": "only `R-1 proven by retire.mjs check`",
+          "expected: `decide` conditions": "none"
         },
         {
           "ex": "h",
-          "tipo": "`retire`, portão FAIL",
-          "regras no doc": "`R-1`",
-          "problemas do retire": "nenhum",
-          "esperado: linhas": "`R-1 provado por retire.mjs check`",
-          "esperado: condições de `decide`": "nenhuma"
+          "kind": "`retire`, gate FAIL",
+          "rules in the doc": "`R-1`",
+          "retire problems": "none",
+          "expected: lines": "`R-1 proven by retire.mjs check`",
+          "expected: `decide` conditions": "none"
         },
         {
           "ex": "i",
-          "tipo": "`retire`",
-          "regras no doc": "`R-1`",
-          "problemas do retire": "chave ausente",
-          "esperado: linhas": "`R-1 provado por retire.mjs check`",
-          "esperado: condições de `decide`": "nenhuma"
+          "kind": "`retire`",
+          "rules in the doc": "`R-1`",
+          "retire problems": "key absent",
+          "expected: lines": "`R-1 proven by retire.mjs check`",
+          "expected: `decide` conditions": "none"
         }
       ]
     },
     "AC-4": {
       "columns": [
-        "tipo no estado",
-        "ids na spec do doc",
-        "esperado: `acCoverage`"
+        "kind in the state",
+        "ids in the doc's spec",
+        "expected: `acCoverage`"
       ],
       "rows": [
         {
           "ex": "a",
-          "tipo no estado": "`retire`",
-          "ids na spec do doc": "`AC-1` e `AC-2` citados em títulos `P-n`, `R-1` em Regras",
-          "esperado: `acCoverage`": "`skipped (retire)`"
+          "kind in the state": "`retire`",
+          "ids in the doc's spec": "`AC-1` and `AC-2` quoted in `P-n` titles, `R-1` in Rules",
+          "expected: `acCoverage`": "`skipped (retire)`"
         },
         {
           "ex": "b",
-          "tipo no estado": "`retire`",
-          "ids na spec do doc": "nenhum",
-          "esperado: `acCoverage`": "`skipped (retire)`"
+          "kind in the state": "`retire`",
+          "ids in the doc's spec": "none",
+          "expected: `acCoverage`": "`skipped (retire)`"
         },
         {
           "ex": "c",
-          "tipo no estado": "`fix`",
-          "ids na spec do doc": "`AC-1`, sem teste",
-          "esperado: `acCoverage`": "`{ covered: [], uncovered: [\"AC-1\"] }`"
+          "kind in the state": "`fix`",
+          "ids in the doc's spec": "`AC-1`, no test",
+          "expected: `acCoverage`": "`{ covered: [], uncovered: [\"AC-1\"] }`"
         },
         {
           "ex": "d",
-          "tipo no estado": "`fix`",
-          "ids na spec do doc": "nenhum",
-          "esperado: `acCoverage`": "`skipped (no AC IDs)`"
+          "kind in the state": "`fix`",
+          "ids in the doc's spec": "none",
+          "expected: `acCoverage`": "`skipped (no AC IDs)`"
         },
         {
           "ex": "e",
-          "tipo no estado": "sem estado",
-          "ids na spec do doc": "`AC-1`, sem teste",
-          "esperado: `acCoverage`": "`{ covered: [], uncovered: [\"AC-1\"] }`"
+          "kind in the state": "no state",
+          "ids in the doc's spec": "`AC-1`, no test",
+          "expected: `acCoverage`": "`{ covered: [], uncovered: [\"AC-1\"] }`"
         },
         {
           "ex": "f",
-          "tipo no estado": "`Retire`",
-          "ids na spec do doc": "`AC-1`, sem teste",
-          "esperado: `acCoverage`": "`{ covered: [], uncovered: [\"AC-1\"] }`"
+          "kind in the state": "`Retire`",
+          "ids in the doc's spec": "`AC-1`, no test",
+          "expected: `acCoverage`": "`{ covered: [], uncovered: [\"AC-1\"] }`"
         }
       ]
     }
