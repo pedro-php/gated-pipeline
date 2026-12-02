@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Example tables of a spec (feature pipeline-exemplos-autonomia). The user
-// approves rows, not prose: each AC of `## Especificações` carries a markdown
+// approves rows, not prose: each AC of `## Specifications` carries a markdown
 // table whose first column is `ex`, and the approved rows become the data the
 // item's tests run over (`spec-rows/<slug>.json`, read by `spec-rows/load.cjs`).
 //
@@ -177,17 +177,17 @@ function shownLines(lines) {
 }
 
 // Fix a1-a2-follow-ups (AC-3, gate round 1): what the approved spec shows of
-// `## Regras`, read from the fingerprinted text: the lines are the very ones
+// `## Rules`, read from the fingerprinted text: the lines are the very ones
 // `rowsFingerprint` hashes, through `shownLines`. Nothing above
-// `## Especificações` is read: it is not fingerprinted. null — no line can be
+// `## Specifications` is read: it is not fingerprinted. null — no line can be
 // taken as shown — when:
 // - either section is absent;
-// - `## Especificações` does not end at the `## Regras` title (the template
+// - `## Specifications` does not end at the `## Rules` title (the template
 //   order): what sits between is not fingerprinted and may hold the title in
 //   code or in a comment;
-// - `## Especificações` leaves a fence or a comment open at the title: the
+// - `## Specifications` leaves a fence or a comment open at the title: the
 //   title is code or hidden, and the section's bounds start inside it;
-// - a comment marker of `## Regras` is left unpaired: where a renderer stops
+// - a comment marker of `## Rules` is left unpaired: where a renderer stops
 //   hiding would depend on text outside the fingerprint;
 // - either section holds a line the reader cannot place (`shownLines`
 //   `unsure`, gate round 2): an indented fence marker or raw HTML.
@@ -197,11 +197,11 @@ function shownLines(lines) {
 // (state.mjs) honours only a removal also read when the approval entered the
 // state.
 export function visibleRegrasLines(doc) {
-  const own = sectionLines(doc, "Regras");
-  const spec = sectionLines(doc, "Especificações");
+  const own = sectionLines(doc, "Rules");
+  const spec = sectionLines(doc, "Specifications");
   if (own === null || spec === null) return null;
   const lines = cleanLines(doc);
-  if (lines.indexOf("## Especificações") + 1 + spec.length !== lines.indexOf("## Regras")) return null;
+  if (lines.indexOf("## Specifications") + 1 + spec.length !== lines.indexOf("## Rules")) return null;
   const above = shownLines(spec);
   if (above.fenced || above.open) return null;
   const shown = shownLines(own);
@@ -222,7 +222,7 @@ function normalised(doc, title) {
 const sha256 = (text) => createHash("sha256").update(text, "utf8").digest("hex");
 
 export function rowsFingerprint(doc) {
-  return sha256(`## Especificações\n${normalised(doc, "Especificações")}\n## Regras\n${normalised(doc, "Regras")}\n`);
+  return sha256(`## Specifications\n${normalised(doc, "Specifications")}\n## Rules\n${normalised(doc, "Rules")}\n`);
 }
 
 export function interfaceFingerprint(doc) {
@@ -232,7 +232,7 @@ export function interfaceFingerprint(doc) {
 // -------------------------------------------------------------------- tables
 
 const AC_LINE = /^\s*[-*]\s+(?:\[[ xX]\]\s+)?\*\*(AC-\d+)\*\*/;
-// The alphabet of an `ex` id — the same one a `## Linhas contestadas` bullet is
+// The alphabet of an `ex` id — the same one a `## Contested rows` bullet is
 // matched with (`AC-n.<ex>`), so every row that exists can be contested.
 const EX_ID = "[A-Za-z0-9_-]+";
 const EX_RE = new RegExp(`^${EX_ID}$`);
@@ -261,12 +261,12 @@ function exampleTable(block) {
   return null;
 }
 
-// Value of `**Sem tabela:**` in the AC's own text: undefined without the
+// Value of `**No table:**` in the AC's own text: undefined without the
 // marker, else the reason up to the next ` · **Label:**`.
 // A marker quoted in a code span is prose about the marker, not the label:
 // code spans are blanked (same length) to find it, the reason is read from
 // the text as written.
-const NO_TABLE = "**Sem tabela:**";
+const NO_TABLE = "**No table:**";
 function noTableReason(text) {
   const at = text.replace(/`[^`\n]*`/g, (span) => " ".repeat(span.length)).indexOf(NO_TABLE);
   if (at === -1) return undefined;
@@ -274,10 +274,10 @@ function noTableReason(text) {
   return line.split(/\s·\s+\*\*/)[0].trim();
 }
 
-// Every AC line of `## Especificações`, in doc order, with what sits under it
+// Every AC line of `## Specifications`, in doc order, with what sits under it
 // (up to the next AC line or title). Commented-out text is not read.
 function specAcs(doc) {
-  const lines = sectionLines(withoutComments(doc), "Especificações") ?? [];
+  const lines = sectionLines(withoutComments(doc), "Specifications") ?? [];
   const acs = [];
   for (let i = 0; i < lines.length; i++) {
     const m = lines[i].match(AC_LINE);
@@ -306,14 +306,14 @@ export function parseExamples(doc) {
 
 function tableProblems({ header, body }) {
   const found = [];
-  if (header.some((name, i) => header.indexOf(name) !== i)) found.push("coluna-duplicada");
-  if (!header.slice(1).some((c) => c.startsWith("esperado"))) found.push("sem-esperado");
-  if (!body.length) found.push("tabela-vazia");
-  if (body.some((b) => b.length !== header.length)) found.push("celulas");
+  if (header.some((name, i) => header.indexOf(name) !== i)) found.push("duplicate-column");
+  if (!header.slice(1).some((c) => c.startsWith("expected"))) found.push("no-expected");
+  if (!body.length) found.push("empty-table");
+  if (body.some((b) => b.length !== header.length)) found.push("cells");
   const ids = body.map((b) => b[0] ?? "");
-  if (ids.some((id) => !id)) found.push("ex-vazio");
-  if (ids.some((id) => id && !EX_RE.test(id))) found.push("ex-invalido");
-  if (ids.some((id, i) => id && ids.indexOf(id) !== i)) found.push("ex-duplicado");
+  if (ids.some((id) => !id)) found.push("empty-ex");
+  if (ids.some((id) => id && !EX_RE.test(id))) found.push("invalid-ex");
+  if (ids.some((id, i) => id && ids.indexOf(id) !== i)) found.push("duplicate-ex");
   return found;
 }
 
@@ -325,7 +325,7 @@ function tableProblems({ header, body }) {
 // bold, or under another title is refused — never silently left unchecked.
 function unrecognisedAcs(doc, known) {
   const visible = withoutComments(doc);
-  const cited = (sectionLines(visible, "Especificações") ?? []).join("\n").match(/\bAC-\d+\w*/g) ?? [];
+  const cited = (sectionLines(visible, "Specifications") ?? []).join("\n").match(/\bAC-\d+\w*/g) ?? [];
   const seen = [...specAcIds(visible).filter((id) => id.startsWith("AC-")), ...cited];
   return [...new Set(seen)].filter((id) => !known.has(id));
 }
@@ -334,13 +334,13 @@ export function checkExamples(doc) {
   const acs = specAcs(doc);
   const ids = acs.map((a) => a.ac);
   const problems = [];
-  if (!acs.length) problems.push({ ac: "Especificações", problem: "sem-acs" });
-  for (const ac of new Set(ids.filter((id, i) => ids.indexOf(id) !== i))) problems.push({ ac, problem: "ac-duplicado" });
-  for (const ac of unrecognisedAcs(doc, new Set(ids))) problems.push({ ac, problem: "ac-nao-reconhecido" });
+  if (!acs.length) problems.push({ ac: "Specifications", problem: "no-acs" });
+  for (const ac of new Set(ids.filter((id, i) => ids.indexOf(id) !== i))) problems.push({ ac, problem: "duplicate-ac" });
+  for (const ac of unrecognisedAcs(doc, new Set(ids))) problems.push({ ac, problem: "unrecognized-ac" });
   for (const { ac, table, noTable } of acs) {
     if (table) problems.push(...tableProblems(table).map((problem) => ({ ac, problem })));
-    else if (noTable === undefined) problems.push({ ac, problem: "sem-tabela" });
-    else if (isPlaceholder(noTable)) problems.push({ ac, problem: "motivo-vazio" });
+    else if (noTable === undefined) problems.push({ ac, problem: "no-table" });
+    else if (isPlaceholder(noTable)) problems.push({ ac, problem: "empty-reason" });
   }
   return problems;
 }
@@ -351,10 +351,10 @@ export function noTableAcs(doc) {
     .map((a) => a.ac);
 }
 
-// Bullets of `## Linhas contestadas`: - `AC-n.x` — motivo. The template's own
+// Bullets of `## Contested rows`: - `AC-n.x` — reason. The template's own
 // example (a placeholder reason, or inside a comment) is not a contested row.
 const CONTESTED = new RegExp(`^\\s*[-*]\\s+\`(AC-\\d+)\\.(${EX_ID})\`\\s+[—–-]\\s+(.*)$`);
-const contestedLines = (doc) => sectionLines(withoutComments(doc), "Linhas contestadas") ?? [];
+const contestedLines = (doc) => sectionLines(withoutComments(doc), "Contested rows") ?? [];
 
 export function contestedRows(doc) {
   const out = [];
@@ -366,9 +366,9 @@ export function contestedRows(doc) {
   return out;
 }
 
-// Bullets of `## Linhas contestadas` that name no row: a real bullet that is
-// not `` `AC-n.<ex>` — motivo ``. Dropping one in silence would leave the
-// disputed row running; a placeholder (`_(nenhuma)_`, `<motivo>`) is not one.
+// Bullets of `## Contested rows` that name no row: a real bullet that is
+// not `` `AC-n.<ex>` — reason ``. Dropping one in silence would leave the
+// disputed row running; a placeholder (`_(no entries)_`, `<reason>`) is not one.
 function malformedContested(doc) {
   const out = [];
   for (const line of contestedLines(doc)) {
@@ -391,13 +391,13 @@ function unknownContested(doc) {
   return contestedRows(doc).filter((c) => !known.has(c.row));
 }
 
-// What is wrong with `## Linhas contestadas`, as plain sentences.
+// What is wrong with `## Contested rows`, as plain sentences.
 function contestedProblems(doc) {
   return [
     ...malformedContested(doc).map(
-      (b) => `## Linhas contestadas has a bullet that names no row ("${b.slice(0, 80)}") — write it as \`AC-n.<ex>\` — motivo`,
+      (b) => `## Contested rows has a bullet that names no row ("${b.slice(0, 80)}") — write it as \`AC-n.<ex>\` — reason`,
     ),
-    ...unknownContested(doc).map((c) => `## Linhas contestadas cites ${c.row}, a row that is not in the doc`),
+    ...unknownContested(doc).map((c) => `## Contested rows cites ${c.row}, a row that is not in the doc`),
   ];
 }
 
@@ -410,7 +410,7 @@ export function generateRows(doc, slug) {
       columns,
       rows: rows.map((row) => {
         const reason = reasons.get(`${ac}.${row.ex}`);
-        return reason === undefined ? row : { ...row, contestada: reason };
+        return reason === undefined ? row : { ...row, contested: reason };
       }),
     };
   }
@@ -497,7 +497,7 @@ function runnerCall({ file, text }, slug, ac) {
 // `{ ac, columns }`. Every AC with a table needs, among the files, one that
 // calls its runner — `specRows('<slug>', '<AC>')` in JS, `specrows.Rows(t,
 // "<slug>", "<AC>")` under `//go:build specrows` in a `*_test.go` — and names
-// each `esperado*` column as a string. Contested rows do not excuse the
+// each `expected*` column as a string. Contested rows do not excuse the
 // runner. Each problem starts with its AC and names the repo-relative path.
 export function runnerProblemsOf(files, tables, slug) {
   const problems = [];
@@ -507,7 +507,7 @@ export function runnerProblemsOf(files, tables, slug) {
       problems.push(`${ac}: no test file of the item calls specRows('${slug}', '${ac}')`);
       continue;
     }
-    const expected = columns.filter((c) => c.startsWith("esperado"));
+    const expected = columns.filter((c) => c.startsWith("expected"));
     const missing = (c) => expected.filter((col) => !c.cites(col));
     if (callers.some((c) => c.tagged && !missing(c).length)) continue;
     const best = callers.find((c) => !c.tagged) ?? callers[0];

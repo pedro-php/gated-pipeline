@@ -81,16 +81,16 @@ export function cascadeLine(cascade) {
   };
   const blocks = [];
   const refute = tally(cascade.refute);
-  if (refute) blocks.push(`refutações ${refute[0]} no Sonnet, ${refute[1]} ao Opus`);
+  if (refute) blocks.push(`refutations ${refute[0]} on Sonnet, ${refute[1]} to Opus`);
   const fix = tally(cascade.fix);
-  if (fix) blocks.push(`correções ${fix[0]} no Sonnet, ${fix[1]} no implementer-deep`);
+  if (fix) blocks.push(`fixes ${fix[0]} on Sonnet, ${fix[1]} on implementer-deep`);
   const witness = tally(cascade.witness);
-  if (witness) blocks.push(`testemunhas ${witness[0]} no Sonnet, ${witness[1]} ao Opus`);
+  if (witness) blocks.push(`witnesses ${witness[0]} on Sonnet, ${witness[1]} to Opus`);
   if (isObj(cascade.runner)) {
     const stages = RUNNER_ORDER.filter((st) => Array.isArray(cascade.runner[st]) && cascade.runner[st].length).map(
       (st) => `${st} ${cascade.runner[st].join('→')}`,
     );
     if (stages.length) blocks.push(`runner ${stages.join(', ')}`);
   }
-  return blocks.length ? `Cascata: ${blocks.join(' · ')}` : null;
+  return blocks.length ? `Cascade: ${blocks.join(' · ')}` : null;
 }

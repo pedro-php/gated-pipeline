@@ -77,12 +77,12 @@ export function isApprovalQuestion(text, state) {
   const slug = state?.slug;
   if (typeof slug !== 'string' || slug === '') return false;
   const s = escapeRe(slug);
-  const waiver = '(?: sem entrevista \\([^()\\n]*\\))?';
+  const waiver = '(?: without interview \\([^()\\n]*\\))?';
   return [
-    `^Aprovar a spec de ${s}${waiver}\\? \\(impressão [0-9a-f]{8}\\)$`,
-    `^Aprovar o plano de aposentadoria de ${s}${waiver}\\? \\(impressão [0-9a-f]{8}\\)$`,
-    `^Mergear ${s} @ [0-9a-f]{8} em development\\? Página: \\S`,
-    `^Trabalhar o item ${s} direto em \\S+, sem worktree\\?$`,
+    `^Approve the spec of ${s}${waiver}\\? \\(fingerprint [0-9a-f]{8}\\)$`,
+    `^Approve the retirement plan of ${s}${waiver}\\? \\(fingerprint [0-9a-f]{8}\\)$`,
+    `^Merge ${s} @ [0-9a-f]{8} into development\\? Page: \\S`,
+    `^Work item ${s} directly on \\S+, without a worktree\\?$`,
   ].some((re) => new RegExp(re).test(q));
 }
 
@@ -93,8 +93,8 @@ export function parseNovas(text) {
     const line = raw.replace(/^[\s*]+|[\s*]+$/g, '');
     if (line !== '') last = line;
   }
-  if (!/^NOVAS:/i.test(last)) return null;
-  const m = /^\s*(\d+)\.?\s*$/.exec(last.slice(6));
+  if (!/^NEW:/i.test(last)) return null;
+  const m = /^\s*(\d+)\.?\s*$/.exec(last.slice(4));
   if (!m) return null;
   const n = Number(m[1]);
   return n <= 999 ? n : null;
@@ -107,18 +107,18 @@ export const RETIRE_SKELETON = [
   '- **Slug:** <slug>',
   '- **Date:** <YYYY-MM-DD>',
   '',
-  '## Escopo da aposentadoria',
+  '## Retirement scope',
   '',
-  '**Premissas**',
-  '- <premissa> — perguntado Q-<n> → <resposta>',
+  '**Premises**',
+  '- <premise> — asked Q-<n> → <answer>',
   '',
-  '## Escopo publicado',
+  '## Published scope',
   '',
-  '## Especificações',
+  '## Specifications',
   '',
-  '## Plano publicado',
+  '## Published plan',
   '',
-  '## Resumo publicado',
+  '## Published summary',
   '',
 ].join('\n');
 
@@ -134,7 +134,7 @@ function section(text, heading) {
 // The spec section of the doc already differs from the template's (AC-5).
 export function specWritten(state, doc, root) {
   const type = state?.type;
-  const heading = type === 'retire' ? 'Escopo da aposentadoria' : 'Especificações';
+  const heading = type === 'retire' ? 'Retirement scope' : 'Specifications';
   let current;
   try {
     current = section(readFileSync(join(root, doc), 'utf8'), heading);
@@ -159,12 +159,12 @@ export function specWritten(state, doc, root) {
 const LINE_CUT = 120;
 const PLACEHOLDER = /^<[^<>]*>$/;
 const Q_ID = 'Q-[1-9]\\d*';
-const ASKED = new RegExp(`^perguntado (${Q_ID}(?:, ${Q_ID})*) → (\\S.*)$`, 's');
+const ASKED = new RegExp(`^asked (${Q_ID}(?:, ${Q_ID})*) → (\\S.*)$`, 's');
 
 // The lines of the register list: [{ text, raw }] in doc order; null when there is no list.
 function registerLines(doc, type) {
-  const heading = type === 'retire' ? 'Escopo da aposentadoria' : 'Especificações';
-  const title = type === 'retire' ? '**Premissas**' : '**Premissas e questões em aberto**';
+  const heading = type === 'retire' ? 'Retirement scope' : 'Specifications';
+  const title = type === 'retire' ? '**Premises**' : '**Premises and open questions**';
   const body = section(doc, heading);
   if (body === null) return null;
   let inFence = false;
@@ -221,48 +221,48 @@ const lineCount = (file) => {
 function sourceProblem(token, root) {
   const link = /^\[[^\]]*\]\(([^)]*)\)$/.exec(token);
   const code = /^`([^`]+)`$/.exec(token);
-  if (!link && !code) return 'resolvido por sem fonte';
+  if (!link && !code) return 'resolved by with no source';
   let realRoot;
   try {
     realRoot = realpathSync(root);
   } catch {
-    return 'fonte não existe';
+    return 'source does not exist';
   }
   if (link) {
     const target = link[1].split('#')[0];
-    if (!target.startsWith('/')) return 'fonte não aceita';
+    if (!target.startsWith('/')) return 'source not accepted';
     const docsDir = join(root, 'docs');
     const abs = resolve(docsDir, `.${target}`);
-    if (!inside(docsDir, abs) || abs === docsDir) return 'fonte não aceita';
-    if (!existsSync(abs)) return 'fonte não existe';
+    if (!inside(docsDir, abs) || abs === docsDir) return 'source not accepted';
+    if (!existsSync(abs)) return 'source does not exist';
     try {
-      if (!inside(join(realRoot, 'docs'), realpathSync(abs))) return 'fonte não aceita';
+      if (!inside(join(realRoot, 'docs'), realpathSync(abs))) return 'source not accepted';
     } catch {
-      return 'fonte não existe';
+      return 'source does not exist';
     }
-    return regularFile(abs) ? '' : 'fonte não existe';
+    return regularFile(abs) ? '' : 'source does not exist';
   }
   const m = /^(.*?):(\d+)(?:-(\d+))?$/.exec(code[1]);
   const path = m ? m[1] : code[1];
-  if (path === '' || isAbsolute(path)) return 'fonte não aceita';
+  if (path === '' || isAbsolute(path)) return 'source not accepted';
   const abs = resolve(root, path);
   const stateDir = join(root, '.claude', 'state');
-  if (!inside(root, abs) || abs === resolve(root)) return 'fonte não aceita';
-  if (inside(stateDir, abs) || basename(abs).startsWith('.env')) return 'fonte não aceita';
+  if (!inside(root, abs) || abs === resolve(root)) return 'source not accepted';
+  if (inside(stateDir, abs) || basename(abs).startsWith('.env')) return 'source not accepted';
   let real;
   try {
     real = realpathSync(abs);
   } catch {
-    return 'fonte não existe';
+    return 'source does not exist';
   }
-  if (!inside(realRoot, real)) return 'fonte não aceita';
-  if (inside(join(realRoot, '.claude', 'state'), real) || basename(real).startsWith('.env')) return 'fonte não aceita';
-  if (!regularFile(real)) return 'fonte não aceita';
+  if (!inside(realRoot, real)) return 'source not accepted';
+  if (inside(join(realRoot, '.claude', 'state'), real) || basename(real).startsWith('.env')) return 'source not accepted';
+  if (!regularFile(real)) return 'source not accepted';
   if (m) {
     const n = Number(m[2]);
     const last = m[3] === undefined ? n : Number(m[3]);
     const total = lineCount(real);
-    if (n < 1 || n > total || last < n || last > total) return 'fonte não existe';
+    if (n < 1 || n > total || last < n || last > total) return 'source does not exist';
   }
   return '';
 }
@@ -279,56 +279,56 @@ export function registerProblems({ doc, type, questions, root }) {
   const add = (fragment, line) => {
     if (!problems.some((p) => p.fragment === fragment && p.line === line)) problems.push({ fragment, line });
   };
-  const alone = lines.length === 1 && lines[0] === '- _(nenhuma)_';
+  const alone = lines.length === 1 && lines[0] === '- _(no entries)_';
   for (const line of lines) {
-    if (line === '- _(nenhuma)_') {
-      if (!alone) add('premissa fora do formato', line);
+    if (line === '- _(no entries)_') {
+      if (!alone) add('premise out of format', line);
       continue;
     }
     if (!line.startsWith('- ')) {
-      add('premissa fora do formato', line);
+      add('premise out of format', line);
       continue;
     }
     const body = line.slice(2);
     const cut = body.indexOf(' — ');
     if (cut < 0) {
-      add('premissa sem destino', line);
+      add('premise without a destination', line);
       continue;
     }
     const premise = body.slice(0, cut).trim();
     const dest = body.slice(cut + 3).trimStart();
-    if (/^assumid/i.test(dest)) {
-      add('premissa assumida', line);
+    if (/^assumed/i.test(dest)) {
+      add('premise assumed', line);
       continue;
     }
     if (premise === '' || PLACEHOLDER.test(premise)) {
-      add('premissa fora do formato', line);
+      add('premise out of format', line);
       continue;
     }
     const asked = ASKED.exec(dest);
     if (asked) {
       const ids = asked[1].split(', ');
       if (new Set(ids).size !== ids.length || PLACEHOLDER.test(asked[2].trim())) {
-        add('premissa fora do formato', line);
+        add('premise out of format', line);
         continue;
       }
       for (const id of ids) {
         cited.add(id);
-        if (!known.has(id)) add(`${id} não foi perguntada neste item`, line);
+        if (!known.has(id)) add(`${id} was not asked in this item`, line);
       }
       continue;
     }
-    if (dest === 'resolvido por' || dest.startsWith('resolvido por ')) {
-      const rest = dest.slice('resolvido por'.length);
+    if (dest === 'resolved by' || dest.startsWith('resolved by ')) {
+      const rest = dest.slice('resolved by'.length);
       const arrow = rest.indexOf(' → ');
       const conclusion = arrow < 0 ? '' : rest.slice(arrow + 3).trim();
       if (arrow < 0 || conclusion === '' || PLACEHOLDER.test(conclusion)) {
-        add('premissa fora do formato', line);
+        add('premise out of format', line);
         continue;
       }
       const list = rest.slice(0, arrow).trim();
       if (list === '') {
-        add('resolvido por sem fonte', line);
+        add('resolved by with no source', line);
         continue;
       }
       for (const token of list.split(' · ')) {
@@ -337,13 +337,13 @@ export function registerProblems({ doc, type, questions, root }) {
       }
       continue;
     }
-    add('premissa fora do formato', line);
+    add('premise out of format', line);
   }
   return [...problems, ...orphans(cited, questions)];
 }
 
 function orphans(cited, questions) {
-  return (questions ?? []).filter((q) => !cited.has(q.id)).map((q) => ({ fragment: `${q.id} sem premissa no registro`, line: q.id }));
+  return (questions ?? []).filter((q) => !cited.has(q.id)).map((q) => ({ fragment: `${q.id} has no premise in the register`, line: q.id }));
 }
 
 
@@ -353,7 +353,7 @@ export function interviewStatus(runs) {
   for (const r of runs ?? []) {
     // A late null run never erases a valid run of the same checklist in the open pass.
     const prev = open.get(r.checklist);
-    if ((r.novas === null || r.novas === undefined) && prev && prev.novas !== null && prev.novas !== undefined) continue;
+    if ((r.newCount === null || r.newCount === undefined) && prev && prev.newCount !== null && prev.newCount !== undefined) continue;
     open.set(r.checklist, r);
     if (INTERVIEW_CHECKLISTS.every((c) => open.has(c))) {
       closed.push([...open.values()]);
@@ -366,13 +366,13 @@ export function interviewStatus(runs) {
   let last = null;
   for (const pass of closed) {
     if (pass.some((r) => r.specWritten)) late += 1;
-    else if (pass.some((r) => r.novas === null || r.novas === undefined)) invalid += 1;
+    else if (pass.some((r) => r.newCount === null || r.newCount === undefined)) invalid += 1;
     else {
       passes += 1;
       last = pass;
     }
   }
-  return { passes, dry: last !== null && last.every((r) => r.novas === 0), late, invalid };
+  return { passes, dry: last !== null && last.every((r) => r.newCount === 0), late, invalid };
 }
 
 // The recorded interview opens the lock by itself: the last valid pass is dry or there are 3 valid ones.
@@ -388,10 +388,10 @@ export function effectiveWaiver(state, root, reason = state?.interviewWaived) {
   return opens(interviewStatus(runs)) ? null : reason;
 }
 
-// ` sem entrevista (<motivo>)` when an escape is in force, else ''.
+// ` without interview (<reason>)` when an escape is in force, else ''.
 export const waiverClause = (state, root) => {
   const w = effectiveWaiver(state, root);
-  return w === null ? '' : ` sem entrevista (${w})`;
+  return w === null ? '' : ` without interview (${w})`;
 };
 
 const regLine = (p) => (/^Q-[1-9]\d*$/.test(p.line) ? p.fragment : `${p.fragment}: ${p.line.slice(0, LINE_CUT)}`);
@@ -404,15 +404,15 @@ export function interviewRefusal(state, doc, root, opts = {}) {
   const waiver = typeof waived === 'string' && waived !== '';
   const { questions, runs, unreadable } = readInterviewState(root, state);
   const broken = waiver ? unreadable.filter((f) => f === 'questions.json') : unreadable;
-  if (broken.length) return `estado da entrevista ilegível: ${broken.join(', ')}`;
+  if (broken.length) return `interview state unreadable: ${broken.join(', ')}`;
   const out = registerProblems({ doc, type: state?.type, questions, root }).map(regLine);
   if (!waiver) {
     const st = interviewStatus(runs);
     if (!opens(st)) {
-      const counts = `${st.passes} válidas, ${st.invalid} inválidas, ${st.late} tardias`;
-      if (st.passes > 0) out.push(`entrevista não secou (${counts})`);
-      else if (st.late > 0) out.push(`entrevista fora de ordem (${counts})`);
-      else out.push(`entrevista não registrada (${counts})`);
+      const counts = `${st.passes} valid, ${st.invalid} invalid, ${st.late} late`;
+      if (st.passes > 0) out.push(`interview did not dry up (${counts})`);
+      else if (st.late > 0) out.push(`interview out of order (${counts})`);
+      else out.push(`interview not recorded (${counts})`);
     }
   }
   return out.length ? out.join('\n') : null;
@@ -439,18 +439,18 @@ export function interviewReport(state, doc, root) {
     if (asked) {
       const ids = asked[1].split(', ');
       register.push({ line, ids, answers: ids.map((id) => answers.get(id) ?? null) });
-    } else if (dest.startsWith('resolvido por ') && !bad.has(line)) resolved += 1;
+    } else if (dest.startsWith('resolved by ') && !bad.has(line)) resolved += 1;
   }
-  const counts = `${questions.length} perguntadas · ${resolved} resolvidas por docs`;
+  const counts = `${questions.length} asked · ${resolved} resolved by docs`;
   let summary;
-  if (waived !== null) summary = `sem entrevista: ${waived} · ${counts}`;
+  if (waived !== null) summary = `without interview: ${waived} · ${counts}`;
   else {
-    let estado = 'não registrada';
-    if (st.dry && st.passes > 0) estado = 'secou';
-    else if (st.passes >= 3) estado = 'teto';
-    else if (st.passes >= 1) estado = 'incompleta';
-    else if (st.late > 0) estado = 'fora de ordem';
-    summary = `${st.passes} passadas · ${counts} · ${estado}`;
+    let status = 'not recorded';
+    if (st.dry && st.passes > 0) status = 'dried up';
+    else if (st.passes >= 3) status = 'cap';
+    else if (st.passes >= 1) status = 'incomplete';
+    else if (st.late > 0) status = 'out of order';
+    summary = `${st.passes} passes · ${counts} · ${status}`;
   }
   return {
     slug: state.slug,

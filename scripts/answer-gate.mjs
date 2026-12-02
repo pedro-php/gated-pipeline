@@ -84,7 +84,7 @@ function readJson(file) {
 }
 
 async function approveRetire(cwd, session, question, answer) {
-  if (!/^Aprovar o plano de aposentadoria de /.test(question)) return;
+  if (!/^Approve the retirement plan of /.test(question)) return;
   const root = findRoot(cwd);
   const state = readState(root);
   if (state?.type !== "retire" || state.stage !== "specs") return;
@@ -105,8 +105,8 @@ async function approveRetire(cwd, session, question, answer) {
   });
 }
 
-const MERGE_QUESTION =/^Mergear (\S+) @ [0-9a-f]{8} em development\? Página: /;
-const CHECKS_SHOWN = / · checagens vermelhas \(development @ ([0-9a-f]{8})\): (.+)$/;
+const MERGE_QUESTION =/^Merge (\S+) @ [0-9a-f]{8} into development\? Page: /;
+const CHECKS_SHOWN = / · red checks \(development @ ([0-9a-f]{8})\): (.+)$/;
 
 function approveMerge(cwd, question, answer) {
   const branch = MERGE_QUESTION.exec(question)?.[1];
@@ -117,7 +117,7 @@ function approveMerge(cwd, question, answer) {
   const sha = r.status === 0 ? r.stdout.trim() : "";
   if (!sha) return;
   const decision = pageDecision(cwd, branch);
-  const verdict = decision ?? "indisponível";
+  const verdict = decision ?? "unavailable";
   // A question that cites red checks (merge-approved-checa-antes AC-4) is rebuilt from what it shows.
   const shown = CHECKS_SHOWN.exec(question);
   const shownRefusal = shown ? { dev: shown[1], red: shown[2].split(" · ") } : null;
@@ -136,8 +136,8 @@ function approveMerge(cwd, question, answer) {
     sha,
     decision,
     ...(sameRecord ? { checksOverride: { dev: current.dev, red: current.red } } : {}),
-    // No allowing verdict was shown: the user's "mesmo assim" is the override.
-    override: ALLOWING.has(verdict) ? null : decision ? `aprovado na pergunta apesar de ${decision}` : "aprovado na pergunta com a página indisponível",
+    // No allowing verdict was shown: the user's "anyway" is the override.
+    override: ALLOWING.has(verdict) ? null : decision ? `approved in the question despite ${decision}` : "approved in the question with the page unavailable",
     at: new Date().toISOString(),
     via: "question",
   });
@@ -148,7 +148,7 @@ function approveMerge(cwd, question, answer) {
 // text names and the branch checked out NOW; it counts only where
 // `wf.mjs mainline-question` would ask it (on the mainline, no active item).
 // Recorded with the answering session (R-3: the waiver is bound to it).
-const MAINLINE_QUESTION = /^Trabalhar o item (\S+) direto em (\S+), sem worktree\?$/;
+const MAINLINE_QUESTION = /^Work item (\S+) directly on (\S+), without a worktree\?$/;
 
 function approveMainline(cwd, session, question, answer) {
   const slug = MAINLINE_QUESTION.exec(question)?.[1];
@@ -183,7 +183,7 @@ function recordQuestions(cwd, answers) {
   const fresh = [];
   for (const [question, raw] of Object.entries(answers)) {
     // The retired scope question is still an approval-type one: never recorded, never approves.
-    if (question.trim() === "" || isApprovalQuestion(question, state) || /^Aprovar o escopo de aposentadoria de /.test(question)) continue;
+    if (question.trim() === "" || isApprovalQuestion(question, state) || /^Approve the retirement scope of /.test(question)) continue;
     const answer = Array.isArray(raw) ? raw.filter((a) => typeof a === "string").join(", ") : raw;
     if (typeof answer !== "string" || answer === "") continue;
     fresh.push({ question, answer: answer.slice(0, ANSWER_CUT) });

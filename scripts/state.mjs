@@ -153,9 +153,9 @@ export function hasPublished(doc, heading) {
 // (mainlineQuestionFor, further down, is one of them too).
 export function specQuestionFor(state, doc, root = findRoot(process.cwd())) {
   return {
-    question: `Aprovar a spec de ${state.slug}${waiverClause(state, root)}? (impressão ${rowsFingerprint(doc).slice(0, 8)})`,
-    approve: "Aprovar spec",
-    reject: "Revisar spec",
+    question: `Approve the spec of ${state.slug}${waiverClause(state, root)}? (fingerprint ${rowsFingerprint(doc).slice(0, 8)})`,
+    approve: "Approve spec",
+    reject: "Revise spec",
   };
 }
 
@@ -169,23 +169,23 @@ export function specQuestionRefusal(state, doc) {
   if (!doc) return `the spec doc ${state.artifacts?.doc ?? ""} does not exist`;
   const problems = checkExamples(doc);
   if (problems.length) return `the example tables have problems: ${examplesText(problems)}`;
-  if (!hasPublished(doc, "Spec publicada"))
-    return `publish the spec page and link it under '## Spec publicada' in ${state.artifacts?.doc ?? "the item doc"} before asking`;
+  if (!hasPublished(doc, "Published spec"))
+    return `publish the spec page and link it under '## Published spec' in ${state.artifacts?.doc ?? "the item doc"} before asking`;
   return null;
 }
 
 // Verdicts that let an approved branch merge without an override.
-export const ALLOWING = new Set(["MERGE", "MERGE COM CONDIÇÕES"]);
-// `verdict` is the page decision, or "indisponível" when none can be computed.
+export const ALLOWING = new Set(["MERGE", "MERGE WITH CONDITIONS"]);
+// `verdict` is the page decision, or "unavailable" when none can be computed.
 // `refusal` ({ dev, red }) is the current record of a red pre-merge check: one question names the page and
 // the red lines, and its single approve label is the override.
 export function mergeQuestionFor(branch, sha, verdict, refusal) {
   const red = Array.isArray(refusal?.red) && typeof refusal?.dev === "string" ? refusal : null;
-  const checks = red ? ` · checagens vermelhas (development @ ${red.dev.slice(0, 8)}): ${red.red.join(" · ")}` : "";
+  const checks = red ? ` · red checks (development @ ${red.dev.slice(0, 8)}): ${red.red.join(" · ")}` : "";
   return {
-    question: `Mergear ${branch} @ ${sha.slice(0, 8)} em development? Página: ${verdict}${checks}`,
-    approve: red || !ALLOWING.has(verdict) ? "Mergear mesmo assim" : "Mergear",
-    reject: "Não mergear",
+    question: `Merge ${branch} @ ${sha.slice(0, 8)} into development? Page: ${verdict}${checks}`,
+    approve: red || !ALLOWING.has(verdict) ? "Merge anyway" : "Merge",
+    reject: "Do not merge",
   };
 }
 
@@ -215,9 +215,9 @@ export function mainlineWaiverPath(root) {
 // current branch at answer time.
 export function mainlineQuestionFor(slug, branch) {
   return {
-    question: `Trabalhar o item ${slug} direto em ${branch}, sem worktree?`,
-    approve: `Trabalhar em ${branch}`,
-    reject: "Criar worktree",
+    question: `Work item ${slug} directly on ${branch}, without a worktree?`,
+    approve: `Work on ${branch}`,
+    reject: "Create worktree",
   };
 }
 
@@ -334,7 +334,7 @@ export function classifyPath(root, filePath) {
   // Exactly the classes AC-7 names — no more. Every entry added here widens
   // what may be written before the implementation stage, so a directory like
   // `src/testing/` (a plausible production module) must not be on the list.
-  // Anchored to the package source roots, exactly as AC-7 words it ("sob
+  // Anchored to the package source roots, exactly as AC-7 words it ("under
   // `src/`"). Matching these names anywhere in the repo silently RE-classified
   // paths like `scripts/fixtures/seed.json` from always-writable "other" to
   // gated "test".
@@ -397,21 +397,21 @@ export function labeled(text, label) {
   return m && !isPlaceholder(m[1]) ? m[1].trim() : null;
 }
 
-// `## Em resumo` is a paragraph, not bullets (resumo-curto-no-topo): the
+// `## In short` is a paragraph, not bullets (resumo-curto-no-topo): the
 // second thing the page shows, right after the decision. "Short" needs a
 // ruler or it grows into three paragraphs on the first long run.
 export const SUMMARY_MAX = 600;
 // The summary page's fourth section (gate-convergencia-v2 AC-14).
-export const FINDINGS_SECTION = "Achados e próximos passos";
-export const SUMMARY_TOO_LONG = `## Em resumo (máx. ${SUMMARY_MAX} caracteres)`;
+export const FINDINGS_SECTION = "Findings and next steps";
+export const SUMMARY_TOO_LONG = `## In short (max. ${SUMMARY_MAX} characters)`;
 
-// The paragraph under `## Em resumo`, lines joined by one space; null when the
+// The paragraph under `## In short`, lines joined by one space; null when the
 // section is absent or holds only template placeholders. Placeholders are
 // dropped line by line, like `proseBullets` does per bullet: the template's
 // `<…>` sits on its own line, and prose written under it instead of over it
 // used to publish a literal `<…>` (resumo-placeholder-residual).
 export function summaryText(doc) {
-  const text = (docSection(doc, "Em resumo") ?? "")
+  const text = (docSection(doc, "In short") ?? "")
     .split("\n")
     .map((l) => l.trim())
     .filter((l) => !isPlaceholder(l))
@@ -424,14 +424,14 @@ export function summaryText(doc) {
 export function missingProse(doc) {
   const missing = [];
   const summary = summaryText(doc);
-  if (!summary) missing.push("## Em resumo");
+  if (!summary) missing.push("## In short");
   else if (summary.length > SUMMARY_MAX) missing.push(SUMMARY_TOO_LONG);
-  if (!proseBullets(docSection(doc, "O que mudou")).length) missing.push("## O que mudou");
+  if (!proseBullets(docSection(doc, "What changed")).length) missing.push("## What changed");
   // gate-convergencia-v2 AC-15: the page explains what the gate found and
   // what comes next; the generated gate line alone does not.
   if (!proseBullets(docSection(doc, FINDINGS_SECTION)).length) missing.push(`## ${FINDINGS_SECTION}`);
-  if (!proseBullets(docSection(doc, "Pré-mortem")).length) missing.push("## Pré-mortem");
-  if (!labeled(docSection(doc, "Reversão"), "Sinal")) missing.push("**Sinal:** em ## Reversão");
+  if (!proseBullets(docSection(doc, "Pre-mortem")).length) missing.push("## Pre-mortem");
+  if (!labeled(docSection(doc, "Rollback"), "Signal")) missing.push("**Signal:** in ## Rollback");
   return missing;
 }
 
@@ -609,7 +609,7 @@ export function recordLockAppend(root, file, agent, content) {
 }
 
 // Fix a1-a2-follow-ups (AC-3): the tests the spec retires — top-level bullets
-// `- **Remove** `<path>` — <reason>` of `## Regras` (separator `—` or `-`)
+// `- **Remove** `<path>` — <reason>` of `## Rules` (separator `—` or `-`)
 // whose reason has a non-blank character, among the lines the approved spec
 // shows (`visibleRegrasLines`: code and HTML comments blank; none at all when
 // that cannot be told from the fingerprinted text). One entry per bullet, the
@@ -631,7 +631,7 @@ export function specRemovals(doc) {
 // its first reason. No approval, no doc, or a doc changed since: none. The one
 // decision both readers share: `restoreLocked` leaves such a test deleted, and
 // `gate-diff weakened` counts its deletion justified by the spec.
-// Gate round 2: what `## Regras` shows depends on one thing the fingerprint
+// Gate round 2: what `## Rules` shows depends on one thing the fingerprint
 // does not hold (`visibleRegrasLines`: whether text sits between the two
 // sections), so a removal counts only when `wf.mjs stage tests` also read it
 // as the approval entered the state (`specApprovedRemovals`) — an edit after
