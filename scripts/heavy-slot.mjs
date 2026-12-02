@@ -527,14 +527,14 @@ function checkedValue(key, value, opts) {
 export function configQuestion(key, value, opts = {}) {
   const v = checkedValue(key, value, opts);
   return {
-    question: `Definir ${key} = ${v} na fila pesada desta máquina? (atual: ${heavyConfig(opts)[key]})`,
-    approve: "Definir",
-    reject: "Manter",
+    question: `Set ${key} = ${v} in this machine's heavy queue? (current: ${heavyConfig(opts)[key]})`,
+    approve: "Set",
+    reject: "Keep",
   };
 }
 
 export function parseConfigQuestion(text) {
-  const m = /^Definir (\S+) = (\S+) na fila pesada desta máquina\? \(atual: (\S+)\)$/.exec(String(text ?? ""));
+  const m = /^Set (\S+) = (\S+) in this machine's heavy queue\? \(current: (\S+)\)$/.exec(String(text ?? ""));
   return m ? { key: m[1], value: m[2], current: m[3] } : null;
 }
 

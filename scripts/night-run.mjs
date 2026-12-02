@@ -60,7 +60,7 @@ export function parseAt(text, now = nowDate()) {
   let m = s.match(/^(\d{2}):(\d{2})$/);
   if (m) {
     const [h, min] = [Number(m[1]), Number(m[2])];
-    if (h > 23 || min > 59) throw new Error('hora inválida');
+    if (h > 23 || min > 59) throw new Error('invalid time');
     // A wall time the local zone skips (DST) normalises to another hour; it is refused only when
     // it is the NEXT occurrence (today's skipped slot still ahead, or tomorrow's after today passed).
     const build = (dayOffset) => {
@@ -75,15 +75,15 @@ export function parseAt(text, now = nowDate()) {
       ? today.d > now
       : now.getHours() * 60 + now.getMinutes() < h * 60 + min;
     if (ahead) {
-      if (!today.real) throw new Error('hora inválida');
+      if (!today.real) throw new Error('invalid time');
       return today.d;
     }
     const tomorrow = build(1);
-    if (!tomorrow.real) throw new Error('hora inválida');
+    if (!tomorrow.real) throw new Error('invalid time');
     return tomorrow.d;
   }
   m = s.match(/^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2})$/);
-  if (!m) throw new Error('hora inválida');
+  if (!m) throw new Error('invalid time');
   const [y, mo, da, h, min] = m.slice(1).map(Number);
   const d = new Date(y, mo - 1, da, h, min, 0, 0);
   if (
@@ -93,8 +93,8 @@ export function parseAt(text, now = nowDate()) {
     d.getHours() !== h ||
     d.getMinutes() !== min
   )
-    throw new Error('hora inválida');
-  if (d < now) throw new Error('já passou');
+    throw new Error('invalid time');
+  if (d < now) throw new Error('already past');
   return d;
 }
 
@@ -118,7 +118,7 @@ export function nightQueueDir(opts = {}) {
   if (opts.dir) return opts.dir;
   if (process.env.NIGHT_QUEUE_DIR) return process.env.NIGHT_QUEUE_DIR;
   const common = commonDir(opts.cwd);
-  if (!common) throw new Error('fora de um repositório git');
+  if (!common) throw new Error('not inside a git repository');
   return join(common, 'gated-night');
 }
 
@@ -138,7 +138,7 @@ export function readNightQueue(opts = {}) {
     if (!data || !Array.isArray(data.entries)) throw new Error('shape');
     return { entries: data.entries };
   } catch {
-    throw new Error(`fila ilegível: ${file}`);
+    throw new Error(`unreadable queue: ${file}`);
   }
 }
 
@@ -234,7 +234,7 @@ function systemctl(args) {
   const r = spawnSync(bin, ['--user', ...args], { encoding: 'utf8' });
   if (r.error || r.status !== 0) {
     const out = `${r.stderr || ''}${r.stdout || ''}` || r.error?.message || '';
-    throw new Error(`systemctl --user ${args.join(' ')} falhou: ${out}`.trim());
+    throw new Error(`systemctl --user ${args.join(' ')} failed: ${out}`.trim());
   }
 }
 
@@ -297,7 +297,7 @@ function pageOf(entry) {
   try {
     const file = docOf(entry);
     if (!file) return null;
-    const section = docSection(readFileSync(file, 'utf8'), 'Resumo publicado');
+    const section = docSection(readFileSync(file, 'utf8'), 'Published summary');
     if (!section || isPlaceholder(section)) return null;
     const link = section.match(/https?:\/\/claude\.ai\/\S+/)?.[0];
     return link ? link.replace(/[)>\].,;]+$/, '') : null;
@@ -314,7 +314,7 @@ export function statusJson(opts = {}) {
       const line = { slug: e.slug, status: e.status, at: e.at ?? null, nudges: e.nudges ?? 0 };
       const open = e.status === 'queued' || e.status === 'running' || e.status === 'failed';
       const reason =
-        e.reason ?? (open && e.root && !existsSync(e.root) ? 'worktree sumiu' : undefined);
+        e.reason ?? (open && e.root && !existsSync(e.root) ? 'worktree gone' : undefined);
       if (reason) line.reason = reason;
       line.attach = `claude attach gated-${e.slug}`;
       line.page = pageOf(e);
@@ -329,18 +329,18 @@ export function statusJson(opts = {}) {
 function pick(entries, key) {
   const byRoot = entries.filter((e) => e.root === key || e.root === resolve(key));
   const hits = byRoot.length ? byRoot : entries.filter((e) => e.slug === key);
-  if (!hits.length) throw new Error(`${key} não está na fila`);
-  if (hits.length > 1) throw new Error(`slug ambíguo: ${key} — use o caminho do worktree`);
-  if (hits[0].status !== 'queued') throw new Error('o run noturno já começou');
+  if (!hits.length) throw new Error(`${key} is not in the queue`);
+  if (hits.length > 1) throw new Error(`ambiguous slug: ${key} — use the worktree path`);
+  if (hits[0].status !== 'queued') throw new Error('the night run already started');
   return hits[0];
 }
 
 function queueCommand(args, opts = {}) {
   const [sub, key, arg] = args;
-  const USAGE = 'uso: queue move <slug> <n> | queue at <slug> <hora> | queue cancel <slug>';
+  const USAGE = 'usage: queue move <slug> <n> | queue at <slug> <time> | queue cancel <slug>';
   if (!['move', 'at', 'cancel'].includes(sub) || !key) throw new Error(USAGE);
   if (sub === 'move') {
-    if (!/^\d+$/.test(arg ?? '') || Number(arg) < 1) throw new Error('posição inválida');
+    if (!/^\d+$/.test(arg ?? '') || Number(arg) < 1) throw new Error('invalid position');
     writeNightQueue((entries) => {
       const target = pick(entries, key);
       const rest = entries.filter((e) => e !== target);
@@ -377,7 +377,7 @@ export function runPrompt(slug) {
     `Run \`${gcli("wf")} resume\` and follow the pipeline until \`finish\`.`,
     FORBIDDEN,
     `If there is no way forward, run \`${gcli("wf")} bail "<reason>"\`.`,
-    `After \`finish\`, send one push with the PushNotification tool containing only: the slug "${slug}", the decision of the published page (MERGEAR, MERGE COM CONDIÇÕES or NÃO MERGEAR) and the link of the summary. Nothing from the doc, logs or tests.`,
+    `After \`finish\`, send one push with the PushNotification tool containing only: the slug "${slug}", the decision of the published page (MERGE, MERGE WITH CONDITIONS or DO NOT MERGE) and the link of the summary. Nothing from the doc, logs or tests.`,
   ].join('\n');
 }
 
@@ -386,7 +386,7 @@ export function nudgePrompt(slug) {
     `The night run of the item "${slug}" stopped. Continue it.`,
     `Run \`${gcli("wf")} resume\` and carry on until \`finish\`, or run \`${gcli("wf")} bail "<reason>"\` if there is no way forward.`,
     FORBIDDEN,
-    `After \`finish\`, send one push with the PushNotification tool containing only the slug "${slug}", the decision of the published page (MERGEAR, MERGE COM CONDIÇÕES or NÃO MERGEAR) and the link of the summary.`,
+    `After \`finish\`, send one push with the PushNotification tool containing only the slug "${slug}", the decision of the published page (MERGE, MERGE WITH CONDITIONS or DO NOT MERGE) and the link of the summary.`,
   ].join('\n');
 }
 
@@ -618,7 +618,7 @@ export function dispatchTick({ now = nowDate(), dir, claude = 'claude', home = h
 
     for (const e of entries.filter((x) => x.status === 'running')) {
       if (!e.root || !existsSync(e.root)) {
-        fail(e, 'worktree sumiu');
+        fail(e, 'worktree gone');
         continue;
       }
       const state = readState(e.root);
@@ -647,10 +647,10 @@ export function dispatchTick({ now = nowDate(), dir, claude = 'claude', home = h
         nudges: e.nudges ?? 0,
       });
       if (decision === 'fail') {
-        fail(e, 'parada após 6 cutucões');
+        fail(e, 'stopped after 6 nudges');
       } else if (decision === 'nudge') {
         if (!e.sessionId) {
-          fail(e, 'sessão não encontrada');
+          fail(e, 'session not found');
           continue;
         }
         // A session listed here is stopped before it is resumed (AC-10): `--resume` of a live
@@ -677,7 +677,7 @@ export function dispatchTick({ now = nowDate(), dir, claude = 'claude', home = h
       if (running >= parallel) break;
       if (e.status !== 'queued' || !(Date.parse(e.at) <= now.getTime())) continue;
       if (!e.root || !existsSync(e.root)) {
-        fail(e, 'worktree sumiu');
+        fail(e, 'worktree gone');
         continue;
       }
       roots ??= worktreeRoots(process.cwd());
@@ -689,7 +689,7 @@ export function dispatchTick({ now = nowDate(), dir, claude = 'claude', home = h
       }
       const state = readState(e.root);
       if (!SLUG_RE.test(e.slug ?? '') || !real || !roots.has(real) || state?.slug !== e.slug) {
-        fail(e, 'worktree não confere');
+        fail(e, 'worktree does not match');
         continue;
       }
       // Claim under queue.lock before spawning: a cancel/move that arrives during the launch sees
@@ -713,7 +713,7 @@ export function dispatchTick({ now = nowDate(), dir, claude = 'claude', home = h
         bgId = adopted?.id ?? null;
       }
       if (!bgId) {
-        fail(e, 'falha ao lançar');
+        fail(e, 'launch failed');
         patch(e, { launchedAt: undefined, bgId: undefined, sessionId: undefined });
         continue;
       }
@@ -741,7 +741,7 @@ export function main(argv) {
       queueCommand(rest);
     } else if (cmd === 'config') {
       if (rest[0] !== 'parallel' || !/^[1-6]$/.test(rest[1] ?? ''))
-        throw new Error('parallel é inteiro de 1 a 6');
+        throw new Error('parallel is an integer from 1 to 6');
       writeParallel(Number(rest[1]));
     } else if (cmd === 'install') {
       install();
@@ -754,11 +754,11 @@ export function main(argv) {
         claude: process.env.NIGHT_RUN_CLAUDE || 'claude',
         home: homedir(),
       });
-      if (r.busy) process.stderr.write('tique em andamento\n');
+      if (r.busy) process.stderr.write('tick in progress\n');
       else process.stdout.write(`${JSON.stringify(r)}\n`);
     } else {
       throw new Error(
-        'uso: night-run.mjs status | queue … | config parallel <n> | install | uninstall | dispatch',
+        'usage: night-run.mjs status | queue … | config parallel <n> | install | uninstall | dispatch',
       );
     }
     return 0;

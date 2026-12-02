@@ -20,8 +20,8 @@ import { fileURLToPath } from 'node:url';
 export const GREMLINS_VERSION = 'v0.6.0';
 
 const SUBCOMMANDS = new Set(['vet', 'build', 'test', 'test-json', 'mutate']);
-const OUT_OF_MODULE = 'pacote fora do módulo';
-const BAD_ARG = 'argumento recusado';
+const OUT_OF_MODULE = 'package outside the module';
+const BAD_ARG = 'argument refused';
 
 function normalizePackage(raw) {
   if (typeof raw !== 'string' || raw === '' || raw.startsWith('-') || !/^[A-Za-z0-9._/-]+$/.test(raw)) {
@@ -45,7 +45,7 @@ function commandOf(subcommand, args, options) {
   if (subcommand === 'mutate') {
     const base = args[0];
     if (args.length !== 1 || typeof base !== 'string' || !/^[0-9a-f]{7,40}$/i.test(base)) {
-      throw new Error(`base recusada: ${JSON.stringify(base)}`);
+      throw new Error(`base refused: ${JSON.stringify(base)}`);
     }
     const script =
       `go install github.com/go-gremlins/gremlins/cmd/gremlins@${GREMLINS_VERSION} && ` +
@@ -63,13 +63,13 @@ function dataMountOf(option, value, target) {
   if (value === undefined) return [];
   // eslint-disable-next-line no-control-regex
   if (typeof value !== 'string' || !isAbsolute(value) || resolve(value) !== value || /[:,\u0000-\u001f\u007f]/.test(value)) {
-    throw new Error(`caminho de montagem recusado: ${option}`);
+    throw new Error(`mount path refused: ${option}`);
   }
   return ['-v', `${value}:${target}:ro`];
 }
 
 export function goArgv(subcommand, args, options) {
-  if (!SUBCOMMANDS.has(subcommand)) throw new Error(`subcomando desconhecido: ${subcommand}`);
+  if (!SUBCOMMANDS.has(subcommand)) throw new Error(`unknown subcommand: ${subcommand}`);
   const { name, uid, gid, image, cacheDir, runDir, modulePath, parentGitPath, specRowsPath, sharedPath } = options;
   const dataVolumes = [
     ...dataMountOf('specRowsPath', specRowsPath, '/gated/spec-rows'),
@@ -111,12 +111,12 @@ export function goImage(dockerfileText) {
     if (!m) continue;
     const ref = m[1];
     if (!/^golang(?::|@|$)/.test(ref)) continue;
-    if (ref.includes('@')) throw new Error('imagem Go por digest não suportada');
+    if (ref.includes('@')) throw new Error('Go image by digest not supported');
     const tag = /^golang:(\d+\.\d+\.\d+)(?:-[A-Za-z][A-Za-z0-9._-]*)?$/.exec(ref);
-    if (!tag) throw new Error('versão Go sem patch no Dockerfile');
+    if (!tag) throw new Error('Go version without a patch in the Dockerfile');
     return `golang:${tag[1]}-trixie`;
   }
-  throw new Error('Dockerfile sem FROM golang');
+  throw new Error('Dockerfile without FROM golang');
 }
 
 // ---- CLI -------------------------------------------------------------------
