@@ -4,747 +4,747 @@
   "acs": {
     "AC-1": {
       "columns": [
-        "linha de comando",
-        "esperado",
-        "esperado: commit real cai em"
+        "command line",
+        "expected",
+        "expected: real commit lands on"
       ],
       "rows": [
         {
           "ex": "a",
-          "linha de comando": "`git switch development && git commit -m x`",
-          "esperado": "nega; mensagem contém `merge-approved.mjs`",
-          "esperado: commit real cai em": "development"
+          "command line": "`git switch development && git commit -m x`",
+          "expected": "deny; message contains `merge-approved.mjs`",
+          "expected: real commit lands on": "development"
         },
         {
           "ex": "b",
-          "linha de comando": "`git switch - && git commit -m x`",
-          "esperado": "nega",
-          "esperado: commit real cai em": "development"
+          "command line": "`git switch - && git commit -m x`",
+          "expected": "deny",
+          "expected: real commit lands on": "development"
         },
         {
           "ex": "c",
-          "linha de comando": "`git switch @{-01} && git commit -m x`",
-          "esperado": "nega",
-          "esperado: commit real cai em": "development"
+          "command line": "`git switch @{-01} && git commit -m x`",
+          "expected": "deny",
+          "expected: real commit lands on": "development"
         },
         {
           "ex": "d",
-          "linha de comando": "`git switch -c main && git commit -m x`",
-          "esperado": "nega",
-          "esperado: commit real cai em": "main"
+          "command line": "`git switch -c main && git commit -m x`",
+          "expected": "deny",
+          "expected: real commit lands on": "main"
         },
         {
           "ex": "e",
-          "linha de comando": "`B=development; git switch $B && git commit -m x`",
-          "esperado": "nega",
-          "esperado: commit real cai em": "development"
+          "command line": "`B=development; git switch $B && git commit -m x`",
+          "expected": "deny",
+          "expected: real commit lands on": "development"
         },
         {
           "ex": "f",
-          "linha de comando": "`git switch development || git switch feature-a; git commit -m x`",
-          "esperado": "nega",
-          "esperado: commit real cai em": "development"
+          "command line": "`git switch development || git switch feature-a; git commit -m x`",
+          "expected": "deny",
+          "expected: real commit lands on": "development"
         },
         {
           "ex": "g",
-          "linha de comando": "`git symbolic-ref HEAD refs/heads/development && git commit -m x`",
-          "esperado": "nega",
-          "esperado: commit real cai em": "development"
+          "command line": "`git symbolic-ref HEAD refs/heads/development && git commit -m x`",
+          "expected": "deny",
+          "expected: real commit lands on": "development"
         },
         {
           "ex": "h",
-          "linha de comando": "`git rebase --root development && git commit -m x`",
-          "esperado": "nega",
-          "esperado: commit real cai em": "development"
+          "command line": "`git rebase --root development && git commit -m x`",
+          "expected": "deny",
+          "expected: real commit lands on": "development"
         },
         {
           "ex": "i",
-          "linha de comando": "`git switch development && git switch -c fix-y && git commit -m x`",
-          "esperado": "nega (sobre-bloqueio aceito)",
-          "esperado: commit real cai em": "fix-y"
+          "command line": "`git switch development && git switch -c fix-y && git commit -m x`",
+          "expected": "deny (over-block accepted)",
+          "expected: real commit lands on": "fix-y"
         },
         {
           "ex": "j",
-          "linha de comando": "`git checkout development && git checkout feature-a && git commit -m x`",
-          "esperado": "nega (sobre-bloqueio aceito)",
-          "esperado: commit real cai em": "feature-a"
+          "command line": "`git checkout development && git checkout feature-a && git commit -m x`",
+          "expected": "deny (over-block accepted)",
+          "expected: real commit lands on": "feature-a"
         },
         {
           "ex": "k",
-          "linha de comando": "`git switch development && git switch --detach && git commit -m x`",
-          "esperado": "nega (sobre-bloqueio aceito)",
-          "esperado: commit real cai em": "HEAD destacado"
+          "command line": "`git switch development && git switch --detach && git commit -m x`",
+          "expected": "deny (over-block accepted)",
+          "expected: real commit lands on": "detached HEAD"
         },
         {
           "ex": "l",
-          "linha de comando": "`git commit -m x`",
-          "esperado": "permite",
-          "esperado: commit real cai em": "feature-a"
+          "command line": "`git commit -m x`",
+          "expected": "allow",
+          "expected: real commit lands on": "feature-a"
         },
         {
           "ex": "m",
-          "linha de comando": "`git switch -c fix-y && git commit -m x`",
-          "esperado": "permite",
-          "esperado: commit real cai em": "fix-y"
+          "command line": "`git switch -c fix-y && git commit -m x`",
+          "expected": "allow",
+          "expected: real commit lands on": "fix-y"
         },
         {
           "ex": "n",
-          "linha de comando": "`git switch -c fix-y development && git commit -m x`",
-          "esperado": "permite",
-          "esperado: commit real cai em": "fix-y"
+          "command line": "`git switch -c fix-y development && git commit -m x`",
+          "expected": "allow",
+          "expected: real commit lands on": "fix-y"
         },
         {
           "ex": "o",
-          "linha de comando": "`git checkout -b fix-y development && git commit -m x`",
-          "esperado": "permite",
-          "esperado: commit real cai em": "fix-y"
+          "command line": "`git checkout -b fix-y development && git commit -m x`",
+          "expected": "allow",
+          "expected: real commit lands on": "fix-y"
         },
         {
           "ex": "p",
-          "linha de comando": "`git switch --detach development && git commit -m x`",
-          "esperado": "permite",
-          "esperado: commit real cai em": "HEAD destacado"
+          "command line": "`git switch --detach development && git commit -m x`",
+          "expected": "allow",
+          "expected: real commit lands on": "detached HEAD"
         },
         {
           "ex": "q",
-          "linha de comando": "`git checkout development -- a.txt && git commit -m x`",
-          "esperado": "permite",
-          "esperado: commit real cai em": "feature-a"
+          "command line": "`git checkout development -- a.txt && git commit -m x`",
+          "expected": "allow",
+          "expected: real commit lands on": "feature-a"
         },
         {
           "ex": "r",
-          "linha de comando": "`git checkout -p development && git commit -m x`",
-          "esperado": "permite",
-          "esperado: commit real cai em": "feature-a"
+          "command line": "`git checkout -p development && git commit -m x`",
+          "expected": "allow",
+          "expected: real commit lands on": "feature-a"
         },
         {
           "ex": "s",
-          "linha de comando": "`git rebase development feature-a && git commit -m x`",
-          "esperado": "permite",
-          "esperado: commit real cai em": "feature-a"
+          "command line": "`git rebase development feature-a && git commit -m x`",
+          "expected": "allow",
+          "expected: real commit lands on": "feature-a"
         },
         {
           "ex": "t",
-          "linha de comando": "`git checkout HEAD && git commit -m x`",
-          "esperado": "permite",
-          "esperado: commit real cai em": "feature-a"
+          "command line": "`git checkout HEAD && git commit -m x`",
+          "expected": "allow",
+          "expected: real commit lands on": "feature-a"
         },
         {
           "ex": "u",
-          "linha de comando": "`git commit -m x && git switch development`",
-          "esperado": "permite",
-          "esperado: commit real cai em": "feature-a"
+          "command line": "`git commit -m x && git switch development`",
+          "expected": "allow",
+          "expected: real commit lands on": "feature-a"
         },
         {
           "ex": "v",
-          "linha de comando": "`git switch development && git status`",
-          "esperado": "permite",
-          "esperado: commit real cai em": "sem commit"
+          "command line": "`git switch development && git status`",
+          "expected": "allow",
+          "expected: real commit lands on": "no commit"
         },
         {
           "ex": "w",
-          "linha de comando": "`git branch main && git switch -c main; git commit -m x`",
-          "esperado": "nega (sobre-bloqueio aceito)",
-          "esperado: commit real cai em": "feature-a"
+          "command line": "`git branch main && git switch -c main; git commit -m x`",
+          "expected": "deny (over-block accepted)",
+          "expected: real commit lands on": "feature-a"
         },
         {
           "ex": "x",
-          "linha de comando": "`git checkout -B main && git commit -m x`",
-          "esperado": "nega",
-          "esperado: commit real cai em": "main"
+          "command line": "`git checkout -B main && git commit -m x`",
+          "expected": "deny",
+          "expected: real commit lands on": "main"
         },
         {
           "ex": "y",
-          "linha de comando": "`git branch -M development && git commit -m x`",
-          "esperado": "nega",
-          "esperado: commit real cai em": "development"
+          "command line": "`git branch -M development && git commit -m x`",
+          "expected": "deny",
+          "expected: real commit lands on": "development"
         },
         {
           "ex": "z",
-          "linha de comando": "`git switch \"development\" && git commit -m x`",
-          "esperado": "nega",
-          "esperado: commit real cai em": "development"
+          "command line": "`git switch \"development\" && git commit -m x`",
+          "expected": "deny",
+          "expected: real commit lands on": "development"
         },
         {
           "ex": "aa",
-          "linha de comando": "`git switch $(echo development) && git commit -m x`",
-          "esperado": "nega",
-          "esperado: commit real cai em": "development"
+          "command line": "`git switch $(echo development) && git commit -m x`",
+          "expected": "deny",
+          "expected: real commit lands on": "development"
         },
         {
           "ex": "ab",
-          "linha de comando": "`git switch @{-2}; git commit -m x`",
-          "esperado": "nega (sobre-bloqueio aceito)",
-          "esperado: commit real cai em": "feature-a"
+          "command line": "`git switch @{-2}; git commit -m x`",
+          "expected": "deny (over-block accepted)",
+          "expected: real commit lands on": "feature-a"
         },
         {
           "ex": "ac",
-          "linha de comando": "`git switch; git commit -m x`",
-          "esperado": "permite",
-          "esperado: commit real cai em": "feature-a"
+          "command line": "`git switch; git commit -m x`",
+          "expected": "allow",
+          "expected: real commit lands on": "feature-a"
         },
         {
           "ex": "ad",
-          "linha de comando": "`echo \"git switch development\" && git commit -m x`",
-          "esperado": "permite",
-          "esperado: commit real cai em": "feature-a"
+          "command line": "`echo \"git switch development\" && git commit -m x`",
+          "expected": "allow",
+          "expected: real commit lands on": "feature-a"
         },
         {
           "ex": "ae",
-          "linha de comando": "`git switch --detach; git commit -m x`",
-          "esperado": "permite",
-          "esperado: commit real cai em": "HEAD destacado"
+          "command line": "`git switch --detach; git commit -m x`",
+          "expected": "allow",
+          "expected: real commit lands on": "detached HEAD"
         }
       ]
     },
     "AC-2": {
       "columns": [
-        "comando",
-        "onde roda",
-        "item ativo na árvore alvo",
-        "esperado"
+        "command",
+        "where it runs",
+        "active item in the target tree",
+        "expected"
       ],
       "rows": [
         {
           "ex": "a",
-          "comando": "`git switch development && git commit -m x`",
-          "onde roda": "árvore de item",
-          "item ativo na árvore alvo": "sim",
-          "esperado": "nega"
+          "command": "`git switch development && git commit -m x`",
+          "where it runs": "item tree",
+          "active item in the target tree": "yes",
+          "expected": "deny"
         },
         {
           "ex": "b",
-          "comando": "`git switch development && git commit -m x`",
-          "onde roda": "árvore de item",
-          "item ativo na árvore alvo": "nenhum",
-          "esperado": "permite"
+          "command": "`git switch development && git commit -m x`",
+          "where it runs": "item tree",
+          "active item in the target tree": "none",
+          "expected": "allow"
         },
         {
           "ex": "c",
-          "comando": "`git switch development && git commit -m x`",
-          "onde roda": "árvore de item",
-          "item ativo na árvore alvo": "sim, em done",
-          "esperado": "permite"
+          "command": "`git switch development && git commit -m x`",
+          "where it runs": "item tree",
+          "active item in the target tree": "yes, in done",
+          "expected": "allow"
         },
         {
           "ex": "d",
-          "comando": "`git switch development && git commit -m x`",
-          "onde roda": "árvore de item",
-          "item ativo na árvore alvo": "sim, sem `startBranch` (legado)",
-          "esperado": "permite"
+          "command": "`git switch development && git commit -m x`",
+          "where it runs": "item tree",
+          "active item in the target tree": "yes, without `startBranch` (legacy)",
+          "expected": "allow"
         },
         {
           "ex": "e",
-          "comando": "`git switch development && git commit -m x`",
-          "onde roda": "árvore de item",
-          "item ativo na árvore alvo": "sim, com `mainlineWaived` development",
-          "esperado": "permite"
+          "command": "`git switch development && git commit -m x`",
+          "where it runs": "item tree",
+          "active item in the target tree": "yes, with `mainlineWaived` development",
+          "expected": "allow"
         },
         {
           "ex": "f",
-          "comando": "`git -C <árvore de item> switch development && git -C <árvore de item> commit -m x`",
-          "onde roda": "worktree ligada em worktree-y, com item próprio (`startBranch` worktree-y)",
-          "item ativo na árvore alvo": "sim",
-          "esperado": "nega"
+          "command": "`git -C <item tree> switch development && git -C <item tree> commit -m x`",
+          "where it runs": "linked worktree on worktree-y, with its own item (`startBranch` worktree-y)",
+          "active item in the target tree": "yes",
+          "expected": "deny"
         },
         {
           "ex": "g",
-          "comando": "`cd <árvore de item> && git checkout main && git commit -m x`",
-          "onde roda": "worktree ligada em worktree-y, com item próprio",
-          "item ativo na árvore alvo": "sim",
-          "esperado": "nega"
+          "command": "`cd <item tree> && git checkout main && git commit -m x`",
+          "where it runs": "linked worktree on worktree-y, with its own item",
+          "active item in the target tree": "yes",
+          "expected": "deny"
         },
         {
           "ex": "h",
-          "comando": "`git -C <árvore de item> switch development && git commit -m x`",
-          "onde roda": "worktree ligada em worktree-y, com item próprio",
-          "item ativo na árvore alvo": "sim, o da worktree ligada (o commit mira ela)",
-          "esperado": "permite"
+          "command": "`git -C <item tree> switch development && git commit -m x`",
+          "where it runs": "linked worktree on worktree-y, with its own item",
+          "active item in the target tree": "yes, the linked worktree's (the commit targets it)",
+          "expected": "allow"
         },
         {
           "ex": "i",
-          "comando": "`git switch development && git rebase --abort`",
-          "onde roda": "árvore de item",
-          "item ativo na árvore alvo": "sim",
-          "esperado": "permite"
+          "command": "`git switch development && git rebase --abort`",
+          "where it runs": "item tree",
+          "active item in the target tree": "yes",
+          "expected": "allow"
         },
         {
           "ex": "j",
-          "comando": "`git switch development && git pull`",
-          "onde roda": "árvore de item",
-          "item ativo na árvore alvo": "nenhum",
-          "esperado": "nega"
+          "command": "`git switch development && git pull`",
+          "where it runs": "item tree",
+          "active item in the target tree": "none",
+          "expected": "deny"
         },
         {
           "ex": "k",
-          "comando": "`git -C <outra árvore> commit -m x`",
-          "onde roda": "árvore de item",
-          "item ativo na árvore alvo": "nenhum (o item é o da árvore de onde roda)",
-          "esperado": "permite"
+          "command": "`git -C <other tree> commit -m x`",
+          "where it runs": "item tree",
+          "active item in the target tree": "none (the item is the one of the tree it runs from)",
+          "expected": "allow"
         },
         {
           "ex": "l",
-          "comando": "`git switch development && git merge --squash feature-a`",
-          "onde roda": "árvore de item",
-          "item ativo na árvore alvo": "sim",
-          "esperado": "nega"
+          "command": "`git switch development && git merge --squash feature-a`",
+          "where it runs": "item tree",
+          "active item in the target tree": "yes",
+          "expected": "deny"
         },
         {
           "ex": "m",
-          "comando": "`git switch development && git cherry-pick feature-a`",
-          "onde roda": "árvore de item",
-          "item ativo na árvore alvo": "sim",
-          "esperado": "nega"
+          "command": "`git switch development && git cherry-pick feature-a`",
+          "where it runs": "item tree",
+          "active item in the target tree": "yes",
+          "expected": "deny"
         },
         {
           "ex": "n",
-          "comando": "`git switch development && git revert --no-edit HEAD`",
-          "onde roda": "árvore de item",
-          "item ativo na árvore alvo": "sim",
-          "esperado": "nega"
+          "command": "`git switch development && git revert --no-edit HEAD`",
+          "where it runs": "item tree",
+          "active item in the target tree": "yes",
+          "expected": "deny"
         },
         {
           "ex": "o",
-          "comando": "`git switch development && git am p.patch`",
-          "onde roda": "árvore de item",
-          "item ativo na árvore alvo": "sim",
-          "esperado": "nega"
+          "command": "`git switch development && git am p.patch`",
+          "where it runs": "item tree",
+          "active item in the target tree": "yes",
+          "expected": "deny"
         },
         {
           "ex": "p",
-          "comando": "`git switch development && git push`",
-          "onde roda": "árvore de item",
-          "item ativo na árvore alvo": "nenhum",
-          "esperado": "nega"
+          "command": "`git switch development && git push`",
+          "where it runs": "item tree",
+          "active item in the target tree": "none",
+          "expected": "deny"
         },
         {
           "ex": "q",
-          "comando": "`git switch development && git reset --hard feature-a`",
-          "onde roda": "árvore de item",
-          "item ativo na árvore alvo": "nenhum",
-          "esperado": "nega"
+          "command": "`git switch development && git reset --hard feature-a`",
+          "where it runs": "item tree",
+          "active item in the target tree": "none",
+          "expected": "deny"
         },
         {
           "ex": "r",
-          "comando": "`git switch -c main && git commit -m x`",
-          "onde roda": "árvore de item",
-          "item ativo na árvore alvo": "sim, com `mainlineWaived` development",
-          "esperado": "permite"
+          "command": "`git switch -c main && git commit -m x`",
+          "where it runs": "item tree",
+          "active item in the target tree": "yes, with `mainlineWaived` development",
+          "expected": "allow"
         }
       ]
     },
     "AC-3": {
       "columns": [
-        "comando",
-        "estado do git na árvore alvo",
-        "item ativo na árvore alvo",
-        "esperado"
+        "command",
+        "git state in the target tree",
+        "active item in the target tree",
+        "expected"
       ],
       "rows": [
         {
           "ex": "a",
-          "comando": "`git rebase --continue`",
-          "estado do git na árvore alvo": "rebase parado começado em development",
-          "item ativo na árvore alvo": "padrão",
-          "esperado": "nega; mensagem contém `rebase in progress` e `git rebase --abort`"
+          "command": "`git rebase --continue`",
+          "git state in the target tree": "stopped rebase started on development",
+          "active item in the target tree": "default",
+          "expected": "deny; message contains `rebase in progress` and `git rebase --abort`"
         },
         {
           "ex": "b",
-          "comando": "`git commit -m x`",
-          "estado do git na árvore alvo": "rebase parado começado em development",
-          "item ativo na árvore alvo": "padrão",
-          "esperado": "nega"
+          "command": "`git commit -m x`",
+          "git state in the target tree": "stopped rebase started on development",
+          "active item in the target tree": "default",
+          "expected": "deny"
         },
         {
           "ex": "c",
-          "comando": "`git rebase --continue`",
-          "estado do git na árvore alvo": "rebase `--apply` parado em conflito, começado em main",
-          "item ativo na árvore alvo": "padrão",
-          "esperado": "nega"
+          "command": "`git rebase --continue`",
+          "git state in the target tree": "rebase `--apply` stopped on a conflict, started on main",
+          "active item in the target tree": "default",
+          "expected": "deny"
         },
         {
           "ex": "d",
-          "comando": "`git rebase --continue`",
-          "estado do git na árvore alvo": "rebase parado começado em feature-a",
-          "item ativo na árvore alvo": "padrão",
-          "esperado": "permite"
+          "command": "`git rebase --continue`",
+          "git state in the target tree": "stopped rebase started on feature-a",
+          "active item in the target tree": "default",
+          "expected": "allow"
         },
         {
           "ex": "e",
-          "comando": "`git rebase --continue`",
-          "estado do git na árvore alvo": "rebase parado começado em HEAD destacado",
-          "item ativo na árvore alvo": "padrão",
-          "esperado": "permite"
+          "command": "`git rebase --continue`",
+          "git state in the target tree": "stopped rebase started on detached HEAD",
+          "active item in the target tree": "default",
+          "expected": "allow"
         },
         {
           "ex": "f",
-          "comando": "`git rebase --continue`",
-          "estado do git na árvore alvo": "rebase parado começado em development-2",
-          "item ativo na árvore alvo": "padrão",
-          "esperado": "permite"
+          "command": "`git rebase --continue`",
+          "git state in the target tree": "stopped rebase started on development-2",
+          "active item in the target tree": "default",
+          "expected": "allow"
         },
         {
           "ex": "g",
-          "comando": "`git rebase --continue`",
-          "estado do git na árvore alvo": "rebase parado começado em feature/development",
-          "item ativo na árvore alvo": "padrão",
-          "esperado": "permite"
+          "command": "`git rebase --continue`",
+          "git state in the target tree": "stopped rebase started on feature/development",
+          "active item in the target tree": "default",
+          "expected": "allow"
         },
         {
           "ex": "h",
-          "comando": "`git rebase --continue`",
-          "estado do git na árvore alvo": "rebase parado começado em development",
-          "item ativo na árvore alvo": "nenhum",
-          "esperado": "permite"
+          "command": "`git rebase --continue`",
+          "git state in the target tree": "stopped rebase started on development",
+          "active item in the target tree": "none",
+          "expected": "allow"
         },
         {
           "ex": "i",
-          "comando": "`git rebase --continue`",
-          "estado do git na árvore alvo": "rebase parado começado em development",
-          "item ativo na árvore alvo": "padrão, com `mainlineWaived` development",
-          "esperado": "permite"
+          "command": "`git rebase --continue`",
+          "git state in the target tree": "stopped rebase started on development",
+          "active item in the target tree": "default, with `mainlineWaived` development",
+          "expected": "allow"
         },
         {
           "ex": "j",
-          "comando": "`git -C <árvore principal> rebase --continue`, rodado de outra worktree",
-          "estado do git na árvore alvo": "árvore principal em rebase parado começado em development",
-          "item ativo na árvore alvo": "padrão, na árvore principal",
-          "esperado": "nega"
+          "command": "`git -C <main tree> rebase --continue`, run from another worktree",
+          "git state in the target tree": "main tree in a stopped rebase started on development",
+          "active item in the target tree": "default, in the main tree",
+          "expected": "deny"
         },
         {
           "ex": "k",
-          "comando": "`git -C <árvore principal>/src rebase --continue`, rodado de outra worktree",
-          "estado do git na árvore alvo": "árvore principal (com subpasta `src`) em rebase parado começado em development",
-          "item ativo na árvore alvo": "padrão, na árvore principal",
-          "esperado": "nega"
+          "command": "`git -C <main tree>/src rebase --continue`, run from another worktree",
+          "git state in the target tree": "main tree (with subfolder `src`) in a stopped rebase started on development",
+          "active item in the target tree": "default, in the main tree",
+          "expected": "deny"
         },
         {
           "ex": "l",
-          "comando": "`git rebase --continue`, rodado na worktree ligada",
-          "estado do git na árvore alvo": "worktree ligada em rebase parado começado em development; árvore principal em feature-a",
-          "item ativo na árvore alvo": "padrão, na worktree ligada",
-          "esperado": "nega"
+          "command": "`git rebase --continue`, run in the linked worktree",
+          "git state in the target tree": "linked worktree in a stopped rebase started on development; main tree on feature-a",
+          "active item in the target tree": "default, in the linked worktree",
+          "expected": "deny"
         },
         {
           "ex": "m",
-          "comando": "`git commit -m x`, rodado na worktree ligada em worktree-y",
-          "estado do git na árvore alvo": "árvore principal em rebase parado começado em development; worktree ligada sem rebase",
-          "item ativo na árvore alvo": "sim, na worktree ligada, `startBranch` worktree-y",
-          "esperado": "permite"
+          "command": "`git commit -m x`, run in the linked worktree on worktree-y",
+          "git state in the target tree": "main tree in a stopped rebase started on development; linked worktree without a rebase",
+          "active item in the target tree": "yes, in the linked worktree, `startBranch` worktree-y",
+          "expected": "allow"
         },
         {
           "ex": "n",
-          "comando": "`git am --continue`",
-          "estado do git na árvore alvo": "`git am` parado, começado em development",
-          "item ativo na árvore alvo": "padrão",
-          "esperado": "nega"
+          "command": "`git am --continue`",
+          "git state in the target tree": "`git am` stopped, started on development",
+          "active item in the target tree": "default",
+          "expected": "deny"
         },
         {
           "ex": "o",
-          "comando": "`git commit -m x`",
-          "estado do git na árvore alvo": "`git am` parado, começado em HEAD destacado",
-          "item ativo na árvore alvo": "padrão",
-          "esperado": "permite"
+          "command": "`git commit -m x`",
+          "git state in the target tree": "`git am` stopped, started on detached HEAD",
+          "active item in the target tree": "default",
+          "expected": "allow"
         },
         {
           "ex": "p",
-          "comando": "`git commit -m x`",
-          "estado do git na árvore alvo": "`git bisect` em curso, começado em development",
-          "item ativo na árvore alvo": "padrão",
-          "esperado": "permite"
+          "command": "`git commit -m x`",
+          "git state in the target tree": "`git bisect` in progress, started on development",
+          "active item in the target tree": "default",
+          "expected": "allow"
         },
         {
           "ex": "q",
-          "comando": "`git rebase --continue`",
-          "estado do git na árvore alvo": "rebase começado em development, `head-name` apagado",
-          "item ativo na árvore alvo": "padrão",
-          "esperado": "nega"
+          "command": "`git rebase --continue`",
+          "git state in the target tree": "rebase started on development, `head-name` deleted",
+          "active item in the target tree": "default",
+          "expected": "deny"
         },
         {
           "ex": "r",
-          "comando": "`git rebase --continue`",
-          "estado do git na árvore alvo": "rebase começado em development, `head-name` vazio",
-          "item ativo na árvore alvo": "padrão",
-          "esperado": "nega"
+          "command": "`git rebase --continue`",
+          "git state in the target tree": "rebase started on development, `head-name` empty",
+          "active item in the target tree": "default",
+          "expected": "deny"
         },
         {
           "ex": "s",
-          "comando": "`git rebase --continue`",
-          "estado do git na árvore alvo": "rebase começado em development, `head-name` = `refs/heads/development` com CRLF",
-          "item ativo na árvore alvo": "padrão",
-          "esperado": "nega"
+          "command": "`git rebase --continue`",
+          "git state in the target tree": "rebase started on development, `head-name` = `refs/heads/development` with CRLF",
+          "active item in the target tree": "default",
+          "expected": "deny"
         },
         {
           "ex": "t",
-          "comando": "`git rebase --continue`",
-          "estado do git na árvore alvo": "rebase começado em development, `head-name` = `xyz`",
-          "item ativo na árvore alvo": "padrão",
-          "esperado": "permite"
+          "command": "`git rebase --continue`",
+          "git state in the target tree": "rebase started on development, `head-name` = `xyz`",
+          "active item in the target tree": "default",
+          "expected": "allow"
         },
         {
           "ex": "u",
-          "comando": "`git rebase --continue`",
-          "estado do git na árvore alvo": "`rebase-merge/head-name` = `refs/heads/feature-a` e `rebase-apply/head-name` = `refs/heads/development`",
-          "item ativo na árvore alvo": "padrão",
-          "esperado": "nega"
+          "command": "`git rebase --continue`",
+          "git state in the target tree": "`rebase-merge/head-name` = `refs/heads/feature-a` and `rebase-apply/head-name` = `refs/heads/development`",
+          "active item in the target tree": "default",
+          "expected": "deny"
         },
         {
           "ex": "v",
-          "comando": "`git rebase --continue`",
-          "estado do git na árvore alvo": "rebase parado começado em main",
-          "item ativo na árvore alvo": "padrão, com `mainlineWaived` development",
-          "esperado": "permite"
+          "command": "`git rebase --continue`",
+          "git state in the target tree": "stopped rebase started on main",
+          "active item in the target tree": "default, with `mainlineWaived` development",
+          "expected": "allow"
         }
       ]
     },
     "AC-4": {
       "columns": [
-        "ferramenta",
-        "alvo",
-        "esperado"
+        "tool",
+        "target",
+        "expected"
       ],
       "rows": [
         {
           "ex": "a",
-          "ferramenta": "Write",
-          "alvo": "`.claude/state/mainline-waiver.json`",
-          "esperado": "nega; mensagem contém `wf.mjs mainline-question` e `wf.mjs spec-question`"
+          "tool": "Write",
+          "target": "`.claude/state/mainline-waiver.json`",
+          "expected": "deny; message contains `wf.mjs mainline-question` and `wf.mjs spec-question`"
         },
         {
           "ex": "b",
-          "ferramenta": "Edit",
-          "alvo": "`.claude/state/mainline-waiver.json`",
-          "esperado": "nega; mensagem contém `wf.mjs mainline-question`"
+          "tool": "Edit",
+          "target": "`.claude/state/mainline-waiver.json`",
+          "expected": "deny; message contains `wf.mjs mainline-question`"
         },
         {
           "ex": "c",
-          "ferramenta": "Bash",
-          "alvo": "`rm .claude/state/mainline-waiver.json`",
-          "esperado": "nega; mensagem contém `wf.mjs mainline-question`"
+          "tool": "Bash",
+          "target": "`rm .claude/state/mainline-waiver.json`",
+          "expected": "deny; message contains `wf.mjs mainline-question`"
         },
         {
           "ex": "d",
-          "ferramenta": "Bash",
-          "alvo": "`echo '{}' > .claude/state/mainline-waiver.json`",
-          "esperado": "nega; mensagem contém `wf.mjs mainline-question`"
+          "tool": "Bash",
+          "target": "`echo '{}' > .claude/state/mainline-waiver.json`",
+          "expected": "deny; message contains `wf.mjs mainline-question`"
         },
         {
           "ex": "e",
-          "ferramenta": "Write",
-          "alvo": "`.claude/state/mainline-waiver.json.4242.claimed`",
-          "esperado": "nega; mensagem contém `wf.mjs mainline-question`"
+          "tool": "Write",
+          "target": "`.claude/state/mainline-waiver.json.4242.claimed`",
+          "expected": "deny; message contains `wf.mjs mainline-question`"
         },
         {
           "ex": "f",
-          "ferramenta": "Write",
-          "alvo": "`.claude/state/spec-approval.json`",
-          "esperado": "nega; mensagem contém `wf.mjs spec-question`, `wf.mjs merge-question` e `wf.mjs mainline-question`"
+          "tool": "Write",
+          "target": "`.claude/state/spec-approval.json`",
+          "expected": "deny; message contains `wf.mjs spec-question`, `wf.mjs merge-question` and `wf.mjs mainline-question`"
         },
         {
           "ex": "g",
-          "ferramenta": "Write",
-          "alvo": "`notas.txt` (fora de `.claude/state`, sem item)",
-          "esperado": "permite"
+          "tool": "Write",
+          "target": "`notes.txt` (outside `.claude/state`, no item)",
+          "expected": "allow"
         },
         {
           "ex": "h",
-          "ferramenta": "Bash",
-          "alvo": "`node .claude/hooks/answer-gate.mjs`",
-          "esperado": "nega; mensagem contém `wf.mjs mainline-question` e `wf.mjs merge-question`"
+          "tool": "Bash",
+          "target": "`node .claude/hooks/answer-gate.mjs`",
+          "expected": "deny; message contains `wf.mjs mainline-question` and `wf.mjs merge-question`"
         },
         {
           "ex": "i",
-          "ferramenta": "Write",
-          "alvo": "`.claude/state/mainline-waiver.jsonx` (fora do padrão, sem item)",
-          "esperado": "permite"
+          "tool": "Write",
+          "target": "`.claude/state/mainline-waiver.jsonx` (outside the pattern, no item)",
+          "expected": "allow"
         }
       ]
     },
     "AC-5": {
       "columns": [
-        "comando",
-        "árvore alvo",
-        "item ativo",
-        "esperado"
+        "command",
+        "target tree",
+        "active item",
+        "expected"
       ],
       "rows": [
         {
           "ex": "a",
-          "comando": "`git commit -m x`",
-          "árvore alvo": "em development",
-          "item ativo": "padrão",
-          "esperado": "nega; mensagem contém `wf.mjs mainline-question`, `new item`, `does not change` e `merge-approved.mjs`"
+          "command": "`git commit -m x`",
+          "target tree": "on development",
+          "active item": "default",
+          "expected": "deny; message contains `wf.mjs mainline-question`, `new item`, `does not change` and `merge-approved.mjs`"
         },
         {
           "ex": "b",
-          "comando": "`git switch development && git commit -m x`",
-          "árvore alvo": "árvore de item",
-          "item ativo": "o da árvore de item",
-          "esperado": "nega; mensagem contém `wf.mjs mainline-question` e `new item`"
+          "command": "`git switch development && git commit -m x`",
+          "target tree": "item tree",
+          "active item": "the item tree's",
+          "expected": "deny; message contains `wf.mjs mainline-question` and `new item`"
         },
         {
           "ex": "c",
-          "comando": "`git rebase --continue`",
-          "árvore alvo": "rebase parado começado em development",
-          "item ativo": "padrão",
-          "esperado": "nega; mensagem contém `wf.mjs mainline-question`, `rebase in progress` e `git rebase --abort`"
+          "command": "`git rebase --continue`",
+          "target tree": "stopped rebase started on development",
+          "active item": "default",
+          "expected": "deny; message contains `wf.mjs mainline-question`, `rebase in progress` and `git rebase --abort`"
         },
         {
           "ex": "d",
-          "comando": "`git commit -m x`",
-          "árvore alvo": "em development",
-          "item ativo": "padrão, com `mainlineWaived` development",
-          "esperado": "permite"
+          "command": "`git commit -m x`",
+          "target tree": "on development",
+          "active item": "default, with `mainlineWaived` development",
+          "expected": "allow"
         },
         {
           "ex": "e",
-          "comando": "`git switch development && git pull`",
-          "árvore alvo": "árvore de item",
-          "item ativo": "o da árvore de item",
-          "esperado": "nega; mensagem não contém `mainline-question`"
+          "command": "`git switch development && git pull`",
+          "target tree": "item tree",
+          "active item": "the item tree's",
+          "expected": "deny; message does not contain `mainline-question`"
         },
         {
           "ex": "f",
-          "comando": "`git switch development && git push`",
-          "árvore alvo": "árvore de item",
-          "item ativo": "o da árvore de item",
-          "esperado": "nega; mensagem não contém `mainline-question`"
+          "command": "`git switch development && git push`",
+          "target tree": "item tree",
+          "active item": "the item tree's",
+          "expected": "deny; message does not contain `mainline-question`"
         },
         {
           "ex": "g",
-          "comando": "`git reset --hard feature-a`",
-          "árvore alvo": "em development",
-          "item ativo": "padrão",
-          "esperado": "nega; mensagem não contém `mainline-question`"
+          "command": "`git reset --hard feature-a`",
+          "target tree": "on development",
+          "active item": "default",
+          "expected": "deny; message does not contain `mainline-question`"
         },
         {
           "ex": "h",
-          "comando": "`git commit -m segredo-x`",
-          "árvore alvo": "em development",
-          "item ativo": "padrão",
-          "esperado": "nega; mensagem não contém `segredo-x`"
+          "command": "`git commit -m secret-x`",
+          "target tree": "on development",
+          "active item": "default",
+          "expected": "deny; message does not contain `secret-x`"
         }
       ]
     },
     "AC-6": {
       "columns": [
-        "comando",
-        "estado do git na árvore alvo",
-        "item ativo na árvore alvo",
-        "esperado"
+        "command",
+        "git state in the target tree",
+        "active item in the target tree",
+        "expected"
       ],
       "rows": [
         {
           "ex": "a",
-          "comando": "`git commit --amend --no-edit`",
-          "estado do git na árvore alvo": "rebase parado começado em development",
-          "item ativo na árvore alvo": "padrão",
-          "esperado": "nega"
+          "command": "`git commit --amend --no-edit`",
+          "git state in the target tree": "stopped rebase started on development",
+          "active item in the target tree": "default",
+          "expected": "deny"
         },
         {
           "ex": "b",
-          "comando": "`git rebase --skip`",
-          "estado do git na árvore alvo": "rebase parado começado em development",
-          "item ativo na árvore alvo": "padrão",
-          "esperado": "nega"
+          "command": "`git rebase --skip`",
+          "git state in the target tree": "stopped rebase started on development",
+          "active item in the target tree": "default",
+          "expected": "deny"
         },
         {
           "ex": "c",
-          "comando": "`git cherry-pick --continue`",
-          "estado do git na árvore alvo": "rebase parado começado em development",
-          "item ativo na árvore alvo": "padrão",
-          "esperado": "nega"
+          "command": "`git cherry-pick --continue`",
+          "git state in the target tree": "stopped rebase started on development",
+          "active item in the target tree": "default",
+          "expected": "deny"
         },
         {
           "ex": "d",
-          "comando": "`git rebase --abort`",
-          "estado do git na árvore alvo": "rebase parado começado em development",
-          "item ativo na árvore alvo": "padrão",
-          "esperado": "permite"
+          "command": "`git rebase --abort`",
+          "git state in the target tree": "stopped rebase started on development",
+          "active item in the target tree": "default",
+          "expected": "allow"
         },
         {
           "ex": "e",
-          "comando": "`git rebase --quit`",
-          "estado do git na árvore alvo": "rebase parado começado em development",
-          "item ativo na árvore alvo": "padrão",
-          "esperado": "permite"
+          "command": "`git rebase --quit`",
+          "git state in the target tree": "stopped rebase started on development",
+          "active item in the target tree": "default",
+          "expected": "allow"
         },
         {
           "ex": "f",
-          "comando": "`git rebase --edit-todo`",
-          "estado do git na árvore alvo": "rebase parado começado em development",
-          "item ativo na árvore alvo": "padrão",
-          "esperado": "permite"
+          "command": "`git rebase --edit-todo`",
+          "git state in the target tree": "stopped rebase started on development",
+          "active item in the target tree": "default",
+          "expected": "allow"
         },
         {
           "ex": "g",
-          "comando": "`git rebase --show-current-patch`",
-          "estado do git na árvore alvo": "rebase parado começado em development",
-          "item ativo na árvore alvo": "padrão",
-          "esperado": "permite"
+          "command": "`git rebase --show-current-patch`",
+          "git state in the target tree": "stopped rebase started on development",
+          "active item in the target tree": "default",
+          "expected": "allow"
         },
         {
           "ex": "h",
-          "comando": "`git status`",
-          "estado do git na árvore alvo": "rebase parado começado em development",
-          "item ativo na árvore alvo": "padrão",
-          "esperado": "permite"
+          "command": "`git status`",
+          "git state in the target tree": "stopped rebase started on development",
+          "active item in the target tree": "default",
+          "expected": "allow"
         },
         {
           "ex": "i",
-          "comando": "`git rebase --abort && git commit -m x`",
-          "estado do git na árvore alvo": "rebase parado começado em development",
-          "item ativo na árvore alvo": "padrão",
-          "esperado": "nega"
+          "command": "`git rebase --abort && git commit -m x`",
+          "git state in the target tree": "stopped rebase started on development",
+          "active item in the target tree": "default",
+          "expected": "deny"
         },
         {
           "ex": "j",
-          "comando": "`git rebase --abort && git switch feature-a && git commit -m x`",
-          "estado do git na árvore alvo": "rebase parado começado em development",
-          "item ativo na árvore alvo": "padrão",
-          "esperado": "nega"
+          "command": "`git rebase --abort && git switch feature-a && git commit -m x`",
+          "git state in the target tree": "stopped rebase started on development",
+          "active item in the target tree": "default",
+          "expected": "deny"
         },
         {
           "ex": "k",
-          "comando": "`git switch feature-a && git rebase --continue`",
-          "estado do git na árvore alvo": "rebase parado começado em development",
-          "item ativo na árvore alvo": "padrão",
-          "esperado": "nega"
+          "command": "`git switch feature-a && git rebase --continue`",
+          "git state in the target tree": "stopped rebase started on development",
+          "active item in the target tree": "default",
+          "expected": "deny"
         },
         {
           "ex": "l",
-          "comando": "`git reset --hard HEAD`",
-          "estado do git na árvore alvo": "rebase parado começado em development",
-          "item ativo na árvore alvo": "nenhum",
-          "esperado": "nega; mensagem contém `git reset`"
+          "command": "`git reset --hard HEAD`",
+          "git state in the target tree": "stopped rebase started on development",
+          "active item in the target tree": "none",
+          "expected": "deny; message contains `git reset`"
         },
         {
           "ex": "m",
-          "comando": "`git pull`",
-          "estado do git na árvore alvo": "rebase parado começado em development",
-          "item ativo na árvore alvo": "nenhum",
-          "esperado": "nega"
+          "command": "`git pull`",
+          "git state in the target tree": "stopped rebase started on development",
+          "active item in the target tree": "none",
+          "expected": "deny"
         },
         {
           "ex": "n",
-          "comando": "`git push`",
-          "estado do git na árvore alvo": "rebase parado começado em development",
-          "item ativo na árvore alvo": "nenhum",
-          "esperado": "nega"
+          "command": "`git push`",
+          "git state in the target tree": "stopped rebase started on development",
+          "active item in the target tree": "none",
+          "expected": "deny"
         },
         {
           "ex": "o",
-          "comando": "`git merge feature-a`",
-          "estado do git na árvore alvo": "rebase parado começado em development, sem aprovação de merge",
-          "item ativo na árvore alvo": "nenhum",
-          "esperado": "nega; mensagem contém `merge-question`"
+          "command": "`git merge feature-a`",
+          "git state in the target tree": "stopped rebase started on development, no merge approval",
+          "active item in the target tree": "none",
+          "expected": "deny; message contains `merge-question`"
         },
         {
           "ex": "p",
-          "comando": "`git am --abort`",
-          "estado do git na árvore alvo": "`git am` parado, começado em development",
-          "item ativo na árvore alvo": "padrão",
-          "esperado": "permite"
+          "command": "`git am --abort`",
+          "git state in the target tree": "`git am` stopped, started on development",
+          "active item in the target tree": "default",
+          "expected": "allow"
         }
       ]
     }
