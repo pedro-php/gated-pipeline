@@ -158,7 +158,7 @@ test('gate-conv-v2 AC-1: at round ≥1 --pending diffs from the open round photo
 test('gate-conv-v2 AC-1: a --pending window without source lines is packages {} and exit 0, without Stryker', () => {
   const root = mutationRepo(A);
   toImplementation(root);
-  write(root, 'docs/nota.md', 'só texto\n');
+  write(root, 'docs/note.md', 'text only\n');
   const res = mutate(root, ['--pending']);
   assert.equal(res.status, 0, res.stdout + res.stderr);
   assert.equal(res.json?.pending, true);
@@ -251,9 +251,9 @@ test('gate-conv-v2 AC-17: a package whose every guarding test reads source as te
 // ---------------------------------------------------------------------- AC-5
 
 test('gate-conv-v2 AC-5: a clean premutate of the round tree is reused — no second Stryker run, same result', () => {
-  const justification = '- `server/src/a.ts:3` — `y` nunca é lido; trocar o valor não muda nada observável';
+  const justification = '- `server/src/a.ts:3` — `y` is never read; changing the value changes nothing observable';
   const root = mutationRepo({ ...A, 'lib/tool.mjs': 'export const t = 1;\n' });
-  toImplementation(root, `## Mutantes equivalentes\n${justification}\n`);
+  toImplementation(root, `## Equivalent mutants\n${justification}\n`);
   write(root, 'server/src/a.ts', 'export const a = 1; // contaId\nexport const z = 2;\nexport const y = 3;\n');
   write(root, 'lib/tool.mjs', 'export const t = 2;\n');
   const clean = reports({ server: { files: { 'src/a.ts': { mutants: [mutantAt(2, 'Killed'), mutantAt(3, 'Survived')] } } } });
@@ -303,7 +303,7 @@ test('gate-conv-v2 AC-5: after a retry re-photographs a changed config, the tree
   toRound1(root, { FAKE_REPORTS: KILLED_A2 });
   assert.equal(state(root)?.gate?.premutate?.exit, 0);
   write(root, 'server/package.json', '{ "name": "server" }\n');
-  ok(w(root, ['round', 'retry', 'registry devolveu 401']), 'round retry');
+  ok(w(root, ['round', 'retry', 'registry returned 401']), 'round retry');
   clearCalls(root);
 
   const res = mutate(root, [], { FAKE_REPORTS: KILLED_A2 });
@@ -327,12 +327,12 @@ test('gate-conv-v2 AC-6: a line inside a one-line logger/console call or an @Api
     'export class S {', // 1
     '  run(a: number) {', // 2
     '    this.logger.log(`count ${a > 1}`);', // 3
-    '    console.error("falhou", a > 2);', // 4
+    '    console.error("failed", a > 2);', // 4
     '    logger.warn("x", a > 3);', // 5
     '    return a > 4;', // 6
     '  }', // 7
-    '  @ApiProperty({ description: "limite", example: 1 > 0 })', // 8
-    '  limite: number;', // 9
+    '  @ApiProperty({ description: "limit", example: 1 > 0 })', // 8
+    '  limit: number;', // 9
     '}', // 10
   ].join('\n');
   for (const line of [3, 4, 5, 8]) assert.equal(isAridLine(src, line), true, `line ${line}`);
@@ -344,15 +344,15 @@ test('gate-conv-v2 AC-6: a multi-line call counts parentheses from its opener; a
   const src = [
     'export function f(a: number, b: number) {', // 1
     '  this.logger.debug(fmt(a), {', // 2
-    '    maior: g(a > b),', // 3
-    '    soma: a + b,', // 4
+    '    greater: g(a > b),', // 3
+    '    sum: a + b,', // 4
     '  });', // 5
     '  return a > b;', // 6
     '  this.repo.save({', // 7
     '    ok: a > b,', // 8
     '  });', // 9
     '  @ApiOperation({', // 10
-    '    summary: `lista ${a > b}`,', // 11
+    '    summary: `list ${a > b}`,', // 11
     '  })', // 12
     '  foo(', // 13
     '    a > b,', // 14
@@ -426,7 +426,7 @@ const X = 'server/src/x/x.service.ts';
 const B = 'frontend/src/b.tsx';
 const P = 'server/src/realtime/live-events.service.ts';
 const HOOK = '.claude/hooks/x.mjs';
-const X_BASE = '// contaId: every query is scoped by conta\nexport const r1 = 1;\n';
+const X_BASE = '// contaId: every query is scoped by account\nexport const r1 = 1;\n';
 const X_EDIT = `${X_BASE}export const lim = (contaId: string, n: number) => n > 3;\n`;
 const B_BASE = 'export const b = 1;\n';
 const B_EDIT = `${B_BASE}export const b2 = (n: number) => n > 3;\n`;
@@ -504,10 +504,10 @@ test('AC-41.c: --pending, survivor in a file without risk axis → `warnings`, e
   rmSync(root, { recursive: true, force: true });
 });
 
-test('AC-41.d: round 2, survivor in a risk-axis file listed in `## Mutantes equivalentes` → `justified`, exit 0', () => {
+test('AC-41.d: round 2, survivor in a risk-axis file listed in `## Equivalent mutants` → `justified`, exit 0', () => {
   const root = riskRepo();
-  const justification = `- \`${X}:3\` — o limite nunca é lido fora do teste; trocar não muda nada observável`;
-  atRound(root, 2, () => write(root, X, X_EDIT), `## Mutantes equivalentes\n${justification}\n`);
+  const justification = `- \`${X}:3\` — the limit is never read outside the test; changing it changes nothing observable`;
+  atRound(root, 2, () => write(root, X, X_EDIT), `## Equivalent mutants\n${justification}\n`);
   const res = mutate(root, [], { FAKE_REPORTS: reports(survivedIn('server', 'src/x/x.service.ts', 3)) });
   assert.equal(res.json?.round, 2);
   assert.deepEqual(buckets(res), { warnings: [], unjustified: [], justified: [`${X}:3`] });
@@ -612,9 +612,9 @@ test('AC-41: summarizeMutants writes the segment `warning <path>:<line> — <mut
   assert.ok(failing.includes('warning frontend/src/b.tsx:9 — BooleanLiteral → false'), failing);
 });
 
-const JUSTIFIED_X4 = '- `server/src/x/x.service.ts:4` — `unused` nunca é lido; trocar não muda nada observável';
+const JUSTIFIED_X4 = '- `server/src/x/x.service.ts:4` — `unused` is never read; changing it changes nothing observable';
 const X_ROUND3 = [
-  '// contaId: every query is scoped by conta', // 1
+  '// contaId: every query is scoped by account', // 1
   'export const r1 = 1;', // 2
   'export const lim = (contaId: string, n: number) => n > 3;', // 3
   'export const unused = 2 > 1;', // 4
@@ -651,7 +651,7 @@ test('AC-41 (gate-conv-v2 AC-8): the Mutants line shows arid and warning segment
       write(root, B, 'export const b = 1;\nexport const b2 = 2;\nexport const b3 = (n: number) => n > 3;\n');
       write(root, 'lib/tool.mjs', 'export const t = 2;\n');
     },
-    `## Mutantes equivalentes\n${JUSTIFIED_X4}\n`
+    `## Equivalent mutants\n${JUSTIFIED_X4}\n`
   );
   const line = mutantsLine(root, { FAKE_REPORTS: R3_REPORTS });
   assert.ok(line.includes('arid server/src/x/x.service.ts:6 — StringLiteral'), line);

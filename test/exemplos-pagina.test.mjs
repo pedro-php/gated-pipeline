@@ -1,5 +1,5 @@
 // Feature: pipeline-exemplos-autonomia — the summary page, parts G and H.
-//   AC-37  two warning sections after Achados: Avisos do teto, Testes enfraquecidos
+//   AC-37  two warning sections after Findings: Cap warnings, Weakened tests
 //   AC-38  summary-facts computes integrity.weakening by itself
 //   AC-39  wf finish refuses a mandatory section left empty (flow 2 only)
 //   AC-40  the new decision conditions
@@ -21,16 +21,16 @@ const LINK = 'https://claude.ai/artifact/Fx7exampleLinkFixture0';
 const STATE = '.claude/state/current.json';
 const HISTORY = '.claude/state/unlock-history.jsonl';
 const UNLOCKS = '.claude/state/unlocks.json';
-const ACHADOS = 'Achados e próximos passos';
-const CAP = 'Avisos do teto';
-const WEAK = 'Testes enfraquecidos';
-const FOUR = ['Decisão', 'Em resumo', 'O que mudou', ACHADOS];
-// token-ledger AC-8: Custo em tokens is always painted right after Achados, before the optional warnings.
-const COST = 'Custo em tokens';
+const FINDINGS = 'Findings and next steps';
+const CAP = 'Cap warnings';
+const WEAK = 'Weakened tests';
+const FOUR = ['Decision', 'In short', 'What changed', FINDINGS];
+// token-ledger AC-8: Token cost is always painted right after Findings, before the optional warnings.
+const COST = 'Token cost';
 const BASE = [...FOUR, COST];
 const SPEC = 'server/src/x.spec.ts';
-const SPEC_BASE = "it('soma', () => {\n  expect(1 + 2).toBe(3);\n  expect(2 + 2).toBe(4);\n});\n";
-const SPEC_WEAK = "it('soma', () => {\n  expect(1 + 2).toBe(3);\n});\n";
+const SPEC_BASE = "it('sum', () => {\n  expect(1 + 2).toBe(3);\n  expect(2 + 2).toBe(4);\n});\n";
+const SPEC_WEAK = "it('sum', () => {\n  expect(1 + 2).toBe(3);\n});\n";
 
 function node(root, script, args = []) {
   const r = spawnSync('node', [join(root, '.claude', 'hooks', script), ...args], {
@@ -58,7 +58,7 @@ function patchState(root, fn) {
 function repo(files = {}) {
   const root = mutationRepo({ [SPEC]: SPEC_BASE, ...files });
   mkdirSync(join(root, 'docs', 'templates'), { recursive: true });
-  copyFileSync(join(REPO, 'docs', 'templates', 'artifact-pagina.html'), join(root, 'docs', 'templates', 'artifact-pagina.html'));
+  copyFileSync(join(REPO, 'docs', 'templates', 'artifact-page.html'), join(root, 'docs', 'templates', 'artifact-page.html'));
   return root;
 }
 
@@ -84,23 +84,23 @@ function item(root, { type = 'hotfix', flow = 2 } = {}) {
 }
 
 const PROSE = `
-## Em resumo
-O portão passa a provar o conserto antes da rodada.
+## In short
+The gate now proves the fix before the round.
 
-## O que mudou
-- o consertador roda o Stryker antes de abrir a rodada
+## What changed
+- the fixer runs Stryker before opening the round
 
-## Pré-mortem
-- premutate lento → rodada atrasa
+## Pre-mortem
+- slow premutate → the round is late
 
-## Reversão
-- **Sinal:** ROUND CAP em itens pequenos
-- **Limiar:** 2 seguidos
+## Rollback
+- **Signal:** ROUND CAP on small items
+- **Threshold:** 2 in a row
 
-## ${ACHADOS}
-- medir o Stryker no CI
+## ${FINDINGS}
+- measure Stryker in CI
 `;
-const ROW3 = '| 3 | [major] a.ts:1 — segue falhando | adversarial | A | a.spec.ts › x | em aberto |';
+const ROW3 = '| 3 | [major] a.ts:1 — still failing | adversarial | A | a.spec.ts › x | open |';
 
 // An item doc whose prose is complete. `cap` / `weakened`: the body of the
 // section, or undefined to leave the section out of the doc altogether.
@@ -109,25 +109,25 @@ function docWith({ verdict = 'PASS', rows = [], cap, weakened } = {}) {
   return [
     '# Hotfix: x',
     '',
-    '## Validação',
-    `- Resultado: ${verdict}`,
+    '## Validation',
+    `- Result: ${verdict}`,
     '',
-    '### Rodadas do portão',
+    '### Gate rounds',
     '',
-    '| rodada | achado | lente | categoria | teste RED | resultado |',
+    '| round | finding | lens | category | RED test | result |',
     '|---|---|---|---|---|---|',
     ...rows,
     PROSE,
     section(CAP, cap),
     section(WEAK, weakened),
-    '## Resumo publicado',
+    '## Published summary',
     `- ${LINK}`,
     '',
   ].join('\n');
 }
 
 // One line of the unlock history, in the shape unlock-record.mjs writes.
-function unlockLine(file, reason = 'asserção trocada de propósito') {
+function unlockLine(file, reason = 'assertion changed on purpose') {
   return { file, at: '2026-09-30T00:00:00.000Z', session: 's-1', via: 'test-owner', reason };
 }
 function recordUnlock(root, file, { current = false } = {}) {
@@ -142,7 +142,7 @@ function facts(root) {
   return r.json;
 }
 function page(root) {
-  const out = join(mkdtempSync(join(tmpdir(), 'wt-exemplos-out-')), 'resumo.html');
+  const out = join(mkdtempSync(join(tmpdir(), 'wt-examples-out-')), 'summary.html');
   const r = node(root, 'summary-page.mjs', ['--out', out]);
   assert.equal(r.status, 0, r.stderr);
   return { json: r.json, html: readFileSync(out, 'utf8') };
@@ -174,17 +174,17 @@ function sectionOf(html, title) {
 
 // ---------------------------------------------------------------------- AC-37
 
-const CAP_BULLETS = '- `AC-4` ficou sem prova: o teste segue RED\n- achado de concorrência em aberto na rodada 3';
-const WEAK_BULLETS = `- \`${SPEC}\`: a asserção da soma foi trocada porque a regra mudou`;
+const CAP_BULLETS = '- `AC-4` was left without proof: the test is still RED\n- concurrency finding still open in round 3';
+const WEAK_BULLETS = `- \`${SPEC}\`: the sum assertion was changed because the rule changed`;
 
 test('AC-37: WARN_TEXT_MAX is 500', async () => {
   const m = await import(join(HOOKS, 'summary-page.mjs'));
   assert.equal(m.WARN_TEXT_MAX, 500);
 });
 
-test('AC-37.a: no cap, no weakening → Decisão, Em resumo, O que mudou, Achados plus Custo em tokens (token-ledger AC-8) and nothing else; the JSON still reports both lengths', () => {
+test('AC-37.a: no cap, no weakening → Decision, In short, What changed, Findings plus Token cost (token-ledger AC-8) and nothing else; the JSON still reports both lengths', () => {
   const root = repo();
-  write(root, item(root), docWith({ cap: '- _(nenhum)_', weakened: '- _(nenhum)_' }));
+  write(root, item(root), docWith({ cap: '- _(none)_', weakened: '- _(none)_' }));
   const { json, html } = page(root);
   assert.deepEqual(h2s(html), BASE);
   assert.ok(json && 'capTextLength' in json, `capTextLength in ${Object.keys(json ?? {})}`);
@@ -195,39 +195,39 @@ test('AC-37.a: no cap, no weakening → Decisão, Em resumo, O que mudou, Achado
   write(filled, item(filled), docWith({ cap: CAP_BULLETS, weakened: WEAK_BULLETS }));
   const other = page(filled);
   assert.deepEqual(h2s(other.html), BASE);
-  assert.ok(!visible(other.html).includes('segue RED'), 'no cap was reached: its prose stays in the doc');
+  assert.ok(!visible(other.html).includes('still RED'), 'no cap was reached: its prose stays in the doc');
   rmSync(root, { recursive: true, force: true });
   rmSync(filled, { recursive: true, force: true });
 });
 
-test('AC-37.b: cap reached → the four sections and Custo em tokens (token-ledger AC-8), plus Avisos do teto, with the doc bullets and capTextLength', () => {
+test('AC-37.b: cap reached → the four sections and Token cost (token-ledger AC-8), plus Cap warnings, with the doc bullets and capTextLength', () => {
   const root = repo();
-  write(root, item(root), docWith({ verdict: 'ROUND CAP REACHED', cap: CAP_BULLETS, weakened: '- _(nenhum)_' }));
+  write(root, item(root), docWith({ verdict: 'ROUND CAP REACHED', cap: CAP_BULLETS, weakened: '- _(none)_' }));
   const { json, html } = page(root);
   assert.deepEqual(h2s(html), [...BASE, CAP]);
   const sec = visible(sectionOf(html, CAP));
-  assert.match(sec, /^Avisos do teto /);
-  assert.ok(sec.includes('AC-4 ficou sem prova: o teste segue RED'), sec);
-  assert.ok(sec.includes('achado de concorrência em aberto na rodada 3'), sec);
+  assert.match(sec, /^Cap warnings /);
+  assert.ok(sec.includes('AC-4 was left without proof: the test is still RED'), sec);
+  assert.ok(sec.includes('concurrency finding still open in round 3'), sec);
   assert.ok(!sec.includes('…'), `text that fits is not cut: ${sec}`);
   assert.equal(json?.capTextLength, len(sec));
   rmSync(root, { recursive: true, force: true });
 });
 
-test('AC-37.c: weakening → the four sections and Custo em tokens (token-ledger AC-8), plus Testes enfraquecidos, with the doc summary and weakenedTextLength', () => {
+test('AC-37.c: weakening → the four sections and Token cost (token-ledger AC-8), plus Weakened tests, with the doc summary and weakenedTextLength', () => {
   const root = repo();
-  write(root, item(root), docWith({ cap: '- _(nenhum)_', weakened: WEAK_BULLETS }));
+  write(root, item(root), docWith({ cap: '- _(none)_', weakened: WEAK_BULLETS }));
   recordUnlock(root, SPEC);
   const { json, html } = page(root);
   assert.deepEqual(h2s(html), [...BASE, WEAK]);
   const sec = visible(sectionOf(html, WEAK));
-  assert.match(sec, /^Testes enfraquecidos /);
-  assert.ok(sec.includes('a asserção da soma foi trocada porque a regra mudou'), sec);
+  assert.match(sec, /^Weakened tests /);
+  assert.ok(sec.includes('the sum assertion was changed because the rule changed'), sec);
   assert.equal(json?.weakenedTextLength, len(sec));
   rmSync(root, { recursive: true, force: true });
 });
 
-test('AC-37.d: cap and weakening → the four sections and Custo em tokens (token-ledger AC-8), then Avisos do teto, then Testes enfraquecidos', () => {
+test('AC-37.d: cap and weakening → the four sections and Token cost (token-ledger AC-8), then Cap warnings, then Weakened tests', () => {
   const root = repo();
   write(root, item(root), docWith({ verdict: 'ROUND CAP REACHED', cap: CAP_BULLETS, weakened: WEAK_BULLETS }));
   recordUnlock(root, SPEC);
@@ -239,7 +239,7 @@ test('AC-37.d: cap and weakening → the four sections and Custo em tokens (toke
 });
 
 test('AC-37.e: 900 characters of cap prose are cut at 500 with …, measured after the cut; the other sections do not move', () => {
-  const long = `- ${'aviso '.repeat(150).trim()}`;
+  const long = `- ${'alert '.repeat(150).trim()}`;
   assert.equal(len(long), 901);
   const cutRoot = repo();
   write(cutRoot, item(cutRoot), docWith({ verdict: 'ROUND CAP REACHED', cap: long }));
@@ -252,7 +252,7 @@ test('AC-37.e: 900 characters of cap prose are cut at 500 with …, measured aft
   assert.equal(cut.json?.capTextLength, len(sec), 'the length is measured after the cut, … included');
 
   const shortRoot = repo();
-  write(shortRoot, item(shortRoot), docWith({ verdict: 'ROUND CAP REACHED', cap: '- aviso curto' }));
+  write(shortRoot, item(shortRoot), docWith({ verdict: 'ROUND CAP REACHED', cap: '- short alert' }));
   const short = page(shortRoot);
   const upTo = (html) => html.slice(0, html.indexOf(`>${CAP}</h2>`)).replace(/<time[^>]*>[\s\S]*?<\/time>/g, '<time/>');
   assert.equal(upTo(cut.html), upTo(short.html), 'the warning never eats the budget of the sections above it');
@@ -262,7 +262,7 @@ test('AC-37.e: 900 characters of cap prose are cut at 500 with …, measured aft
 
 test('AC-37.e: 900 characters of weakening prose are cut at 500 with … too', () => {
   const root = repo();
-  write(root, item(root), docWith({ weakened: `- ${'troca '.repeat(150).trim()}` }));
+  write(root, item(root), docWith({ weakened: `- ${'swaps '.repeat(150).trim()}` }));
   recordUnlock(root, SPEC);
   const { json, html } = page(root);
   const sec = visible(sectionOf(html, WEAK));
@@ -322,8 +322,8 @@ test('AC-38: a locked tree that only gained tests, and no unlock, does not apply
   const root = repo();
   write(root, item(root), docWith());
   lock(root);
-  write(root, 'server/src/novo.spec.ts', "it('novo', () => { expect(1).toBe(1); });\n");
-  write(root, SPEC, `${SPEC_BASE}it('mais', () => {\n  expect(3).toBe(3);\n});\n`);
+  write(root, 'server/src/new.spec.ts', "it('new', () => { expect(1).toBe(1); });\n");
+  write(root, SPEC, `${SPEC_BASE}it('more', () => {\n  expect(3).toBe(3);\n});\n`);
 
   assert.deepEqual(facts(root).integrity?.weakening, { applies: false, hits: 0, files: [], unlocked: [] });
   rmSync(root, { recursive: true, force: true });
@@ -362,10 +362,10 @@ function accepts(root) {
   assert.equal(r.status, 0, `finish must conclude: ${r.stderr}`);
 }
 
-test('AC-39.a AC-39.c: verdict ROUND CAP REACHED — an empty Avisos do teto refuses finish; with bullets it concludes', () => {
+test('AC-39.a AC-39.c: verdict ROUND CAP REACHED — an empty Cap warnings refuses finish; with bullets it concludes', () => {
   const root = repo();
   const doc = item(root);
-  write(root, doc, docWith({ verdict: 'ROUND CAP REACHED', cap: '- <o que ficou sem provar e por quê>' }));
+  write(root, doc, docWith({ verdict: 'ROUND CAP REACHED', cap: '- <what was left unproven and why>' }));
   refuses(root, CAP);
 
   write(root, doc, docWith({ verdict: 'ROUND CAP REACHED', cap: CAP_BULLETS }));
@@ -373,7 +373,7 @@ test('AC-39.a AC-39.c: verdict ROUND CAP REACHED — an empty Avisos do teto ref
   rmSync(root, { recursive: true, force: true });
 });
 
-test('AC-39.b: round = cap with a verdict that is not PASS — an empty Avisos do teto refuses finish', () => {
+test('AC-39.b: round = cap with a verdict that is not PASS — an empty Cap warnings refuses finish', () => {
   const root = repo();
   const doc = item(root);
   patchState(root, (s) => {
@@ -389,7 +389,7 @@ test('AC-39.b: round = cap with a verdict that is not PASS — an empty Avisos d
   rmSync(root, { recursive: true, force: true });
 });
 
-test('AC-39.d AC-39.e: weakening applies — an empty Testes enfraquecidos refuses finish; with a summary it concludes', () => {
+test('AC-39.d AC-39.e: weakening applies — an empty Weakened tests refuses finish; with a summary it concludes', () => {
   const root = repo();
   const doc = item(root);
   recordUnlock(root, SPEC);
@@ -412,10 +412,10 @@ test('AC-39.d: a test weakened after the lock photograph asks for the section to
   rmSync(root, { recursive: true, force: true });
 });
 
-test('AC-39.g AC-39.f: `_(nenhum)_` is empty when the cap was reached, and is accepted in both sections when nothing applies', () => {
+test('AC-39.g AC-39.f: `_(none)_` is empty when the cap was reached, and is accepted in both sections when nothing applies', () => {
   const root = repo();
   const doc = item(root);
-  const none = { cap: '- _(nenhum)_', weakened: '- _(nenhum)_' };
+  const none = { cap: '- _(none)_', weakened: '- _(none)_' };
   write(root, doc, docWith({ verdict: 'ROUND CAP REACHED', ...none }));
   const r = refuses(root, CAP);
   assert.ok(!r.stderr.includes(`## ${WEAK}`), `nothing was weakened, only the cap section is asked for: ${r.stderr}`);
@@ -440,12 +440,12 @@ test('AC-39.h: the cap was reached and the doc has no such section — a flow 2 
 
 test('AC-39: `missing` records the empty mandatory section of a flow 2 /fix too, and not of an old one', () => {
   const root = repo();
-  write(root, item(root, { type: 'fix' }), docWith({ verdict: 'ROUND CAP REACHED', cap: '- _(nenhum)_' }));
+  write(root, item(root, { type: 'fix' }), docWith({ verdict: 'ROUND CAP REACHED', cap: '- _(none)_' }));
   assert.ok(missingNames(root, CAP), JSON.stringify(facts(root).missing));
   assert.ok(!missingNames(root, WEAK), JSON.stringify(facts(root).missing));
 
   const old = repo();
-  write(old, item(old, { type: 'fix', flow: null }), docWith({ verdict: 'ROUND CAP REACHED', cap: '- _(nenhum)_' }));
+  write(old, item(old, { type: 'fix', flow: null }), docWith({ verdict: 'ROUND CAP REACHED', cap: '- _(none)_' }));
   assert.ok(!missingNames(old, CAP), JSON.stringify(facts(old).missing));
   rmSync(root, { recursive: true, force: true });
   rmSync(old, { recursive: true, force: true });
@@ -455,18 +455,18 @@ test('AC-39: `missing` records the empty mandatory section of a flow 2 /fix too,
 
 const conditions = (root) => facts(root).decision?.conditions ?? [];
 const TABLE_AC = [
-  '- [ ] **AC-1** — soma dois números · **Falha:** soma errada',
+  '- [ ] **AC-1** — adds two numbers · **Failure:** wrong sum',
   '',
-  '  | ex | a | b | esperado |',
+  '  | ex | a | b | expected |',
   '  |---|---|---|---|',
   '  | a | 1 | 2 | 3 |',
   '',
 ];
 function specDoc(acs) {
-  return ['# Fix: x', '', '## Especificações', '**Critérios de aceitação**', '', ...acs, '', '## Interface', '- _(nenhum)_', ''].join('\n');
+  return ['# Fix: x', '', '## Specifications', '**Acceptance criteria**', '', ...acs, '', '## Interface', '- _(none)_', ''].join('\n');
 }
 
-test('AC-40: ACs without an example table become the condition `N AC(s) sem tabela de exemplos`', () => {
+test('AC-40: ACs without an example table become the condition `N AC(s) without an example table`', () => {
   const root = repo();
   const doc = item(root, { type: 'fix' });
   write(
@@ -474,41 +474,41 @@ test('AC-40: ACs without an example table become the condition `N AC(s) sem tabe
     doc,
     specDoc([
       ...TABLE_AC,
-      '- [ ] **AC-2** — texto do botão · **Sem tabela:** texto de UI · **Falha:** botão sem rótulo',
-      '- [ ] **AC-3** — cor do aviso · **Sem tabela:** só estilo · **Falha:** aviso invisível',
+      '- [ ] **AC-2** — button text · **No table:** UI text · **Failure:** button without a label',
+      '- [ ] **AC-3** — warning color · **No table:** style only · **Failure:** invisible warning',
     ])
   );
-  assert.ok(conditions(root).includes('2 AC(s) sem tabela de exemplos'), JSON.stringify(conditions(root)));
+  assert.ok(conditions(root).includes('2 AC(s) without an example table'), JSON.stringify(conditions(root)));
 
-  write(root, doc, specDoc([...TABLE_AC, '- [ ] **AC-2** — texto do botão · **Sem tabela:** texto de UI · **Falha:** botão sem rótulo']));
-  assert.ok(conditions(root).includes('1 AC(s) sem tabela de exemplos'), JSON.stringify(conditions(root)));
+  write(root, doc, specDoc([...TABLE_AC, '- [ ] **AC-2** — button text · **No table:** UI text · **Failure:** button without a label']));
+  assert.ok(conditions(root).includes('1 AC(s) without an example table'), JSON.stringify(conditions(root)));
 
   // N = 0: a table under every AC, no such condition.
   write(root, doc, specDoc(TABLE_AC));
   const none = conditions(root);
-  assert.ok(!none.some((c) => /sem tabela de exemplos/.test(c)), JSON.stringify(none));
+  assert.ok(!none.some((c) => /without an example table/.test(c)), JSON.stringify(none));
   rmSync(root, { recursive: true, force: true });
 });
 
-test('AC-40: an Interface hash different from the one recorded at approval is the condition `Interface mudou depois da aprovação da spec`', () => {
+test('AC-40: an Interface hash different from the one recorded at approval is the condition `Interface changed after the spec approval`', () => {
   const root = repo();
   write(root, item(root, { type: 'fix' }), specDoc(TABLE_AC));
   const without = conditions(root);
-  assert.ok(!without.some((c) => /Interface mudou/.test(c)), `no approval recorded, nothing to compare: ${JSON.stringify(without)}`);
+  assert.ok(!without.some((c) => /Interface changed/.test(c)), `no approval recorded, nothing to compare: ${JSON.stringify(without)}`);
 
   patchState(root, (s) => {
     s.specApproved = { fingerprint: 'f'.repeat(64), interface: '0'.repeat(64) };
   });
-  assert.ok(conditions(root).includes('Interface mudou depois da aprovação da spec'), JSON.stringify(conditions(root)));
+  assert.ok(conditions(root).includes('Interface changed after the spec approval'), JSON.stringify(conditions(root)));
   rmSync(root, { recursive: true, force: true });
 });
 
-test('AC-40: the unlock condition reads `teste alterado pelo dono do teste: <arquivo>`', () => {
+test('AC-40: the unlock condition reads `test changed by the test owner: <file>`', () => {
   const root = repo();
   write(root, item(root), docWith({ weakened: WEAK_BULLETS }));
   lock(root);
   recordUnlock(root, SPEC, { current: true });
-  assert.ok(conditions(root).includes(`teste alterado pelo dono do teste: ${SPEC}`), JSON.stringify(conditions(root)));
+  assert.ok(conditions(root).includes(`test changed by the test owner: ${SPEC}`), JSON.stringify(conditions(root)));
   rmSync(root, { recursive: true, force: true });
 });
 
@@ -519,12 +519,12 @@ const X = 'server/src/x/x.service.ts';
 const PLAIN = 'server/src/plain.ts';
 const B = 'frontend/src/b.tsx';
 const SRC = {
-  [X]: '// contaId: every query is scoped by conta\nexport const r1 = 1;\nexport const lim = (contaId: string, n: number) => n > 3;\n',
+  [X]: '// contaId: every query is scoped by account\nexport const r1 = 1;\nexport const lim = (contaId: string, n: number) => n > 3;\n',
   [PLAIN]: 'export const p1 = (n: number) => n > 1;\nexport const p2 = (n: number) => n > 2;\n',
   [B]: 'export const b = 1;\nexport const b2 = (n: number) => n > 3;\n',
 };
-const WARN = (n, pkg) => `${n} mutante(s) vivo(s) fora de caminho de risco (aviso) em ${pkg}`;
-const RISK = (n, pkg) => `${n} mutante(s) sobrevivente(s) sem justificativa em ${pkg}`;
+const WARN = (n, pkg) => `${n} live mutant(s) outside a risk path (warning) in ${pkg}`;
+const RISK = (n, pkg) => `${n} surviving mutant(s) without justification in ${pkg}`;
 
 function mutationItem(byPkg) {
   const root = repo({ [X]: 'export {};\n', [PLAIN]: 'export {};\n', [B]: 'export {};\n' });
@@ -539,20 +539,20 @@ function mutationItem(byPkg) {
   return root;
 }
 
-test('AC-42: survivors in files without a risk axis are the warning condition, counted per package, and never "sem justificativa"', () => {
+test('AC-42: survivors in files without a risk axis are the warning condition, counted per package, and never "without justification"', () => {
   const root = mutationItem({ frontend: { 'src/b.tsx': [2] }, server: { 'src/plain.ts': [1, 2] } });
   const got = conditions(root);
   assert.ok(got.includes(WARN(1, 'frontend')), JSON.stringify(got));
   assert.ok(got.includes(WARN(2, 'server')), JSON.stringify(got));
-  assert.ok(!got.some((c) => /sem justificativa/.test(c)), JSON.stringify(got));
+  assert.ok(!got.some((c) => /without justification/.test(c)), JSON.stringify(got));
   rmSync(root, { recursive: true, force: true });
 });
 
-test('AC-42: a risk-axis survivor keeps `N mutante(s) sobrevivente(s) sem justificativa em <pacote>`; in one package the two kinds are counted apart, and the page shows the warning as a count', () => {
+test('AC-42: a risk-axis survivor keeps `N surviving mutant(s) without justification in <package>`; in one package the two kinds are counted apart, and the page shows the warning as a count', () => {
   const risky = mutationItem({ server: { 'src/x/x.service.ts': [3] } });
   const only = conditions(risky);
   assert.ok(only.includes(RISK(1, 'server')), JSON.stringify(only));
-  assert.ok(!only.some((c) => /fora de caminho de risco/.test(c)), JSON.stringify(only));
+  assert.ok(!only.some((c) => /outside a risk path/.test(c)), JSON.stringify(only));
   rmSync(risky, { recursive: true, force: true });
 
   const root = mutationItem({ server: { 'src/x/x.service.ts': [3], 'src/plain.ts': [1, 2] } });
@@ -560,11 +560,11 @@ test('AC-42: a risk-axis survivor keeps `N mutante(s) sobrevivente(s) sem justif
   assert.ok(got.includes(RISK(1, 'server')), JSON.stringify(got));
   assert.ok(got.includes(WARN(2, 'server')), JSON.stringify(got));
   const { html } = page(root);
-  assert.ok(visible(sectionOf(html, 'Decisão')).includes('2 mutante(s) vivo(s) fora de caminho de risco (aviso) em server'), visible(sectionOf(html, 'Decisão')));
+  assert.ok(visible(sectionOf(html, 'Decision')).includes('2 live mutant(s) outside a risk path (warning) in server'), visible(sectionOf(html, 'Decision')));
   // AC-58: the warning survivors are highlighted in the findings section, the risk-axis one is not.
-  const achados = visible(sectionOf(html, ACHADOS));
-  const line = /Mutantes vivos \(aviso\): ([^\n]*)/.exec(achados);
-  assert.ok(line, `no "Mutantes vivos (aviso):" line in ${JSON.stringify(achados)}`);
+  const findings = visible(sectionOf(html, FINDINGS));
+  const line = /Live mutants \(warning\): ([^\n]*)/.exec(findings);
+  assert.ok(line, `no "Live mutants (warning):" line in ${JSON.stringify(findings)}`);
   assert.ok(line[1].includes('src/plain.ts:1'), line[1]);
   assert.ok(line[1].includes('src/plain.ts:2'), line[1]);
   assert.ok(!line[1].includes('x.service.ts'), `the risk-axis survivor is not a warning: ${line[1]}`);

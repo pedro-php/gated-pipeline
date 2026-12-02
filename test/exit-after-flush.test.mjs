@@ -183,25 +183,25 @@ const tail = (s) => (s.length > 600 ? `…${s.slice(-600)}` : s);
 // ---------------------------------------------------------------------- AC-1
 
 for (const row of specRows('gate-mutate-stdout-cortado', 'AC-1')) {
-  test(`AC-1.${row.ex}: ${row['bytes no stdout']} B stdout + ${row['bytes no stderr']} B stderr to "${row.destino}", exitAfterFlush(${row['código pedido']})`, async () => {
+  test(`AC-1.${row.ex}: ${row['bytes on stdout']} B stdout + ${row['bytes on stderr']} B stderr to "${row.destination}", exitAfterFlush(${row['requested code']})`, async () => {
     const env = {
-      OUT_BYTES: num(row['bytes no stdout']),
-      ERR_BYTES: num(row['bytes no stderr']),
-      CODES: JSON.stringify([num(row['código pedido'])]),
+      OUT_BYTES: num(row['bytes on stdout']),
+      ERR_BYTES: num(row['bytes on stderr']),
+      CODES: JSON.stringify([num(row['requested code'])]),
     };
-    if (/arquivo/.test(row.destino)) {
+    if (/file/.test(row.destination)) {
       const r = await runChildToFiles(env);
-      assert.equal(r.code, num(row['esperado: código de saída']), `exit code; stderr: ${tail(r.err)}`);
-      assert.equal(r.outBytes, num(row['esperado: bytes recebidos no stdout']), 'stdout bytes in the file');
-      assert.equal(r.errBytes, num(row['esperado: bytes recebidos no stderr']), `stderr bytes in the file: ${tail(r.err)}`);
+      assert.equal(r.code, num(row['expected: exit code']), `exit code; stderr: ${tail(r.err)}`);
+      assert.equal(r.outBytes, num(row['expected: bytes received on stdout']), 'stdout bytes in the file');
+      assert.equal(r.errBytes, num(row['expected: bytes received on stderr']), `stderr bytes in the file: ${tail(r.err)}`);
       return;
     }
-    assert.match(row.destino, /pipe/, `AC-1.${row.ex}: unknown destination "${row.destino}"`);
+    assert.match(row.destination, /pipe/, `AC-1.${row.ex}: unknown destination "${row.destination}"`);
     const r = await runChild(env);
     assert.equal(r.killed, false, 'the child ended on its own');
-    assert.equal(r.code, num(row['esperado: código de saída']), `exit code; stderr: ${tail(r.err)}`);
-    assert.equal(r.out.length, num(row['esperado: bytes recebidos no stdout']), `stdout bytes received; stderr: ${tail(r.err)}`);
-    assert.equal(r.err.length, num(row['esperado: bytes recebidos no stderr']), `stderr bytes received: ${tail(r.err)}`);
+    assert.equal(r.code, num(row['expected: exit code']), `exit code; stderr: ${tail(r.err)}`);
+    assert.equal(r.out.length, num(row['expected: bytes received on stdout']), `stdout bytes received; stderr: ${tail(r.err)}`);
+    assert.equal(r.err.length, num(row['expected: bytes received on stderr']), `stderr bytes received: ${tail(r.err)}`);
     assert.equal(r.out, pattern(r.out.length, 'o'), 'stdout arrives in order');
     assert.equal(r.err, pattern(r.err.length, 'e'), 'stderr arrives in order');
   });
@@ -209,82 +209,82 @@ for (const row of specRows('gate-mutate-stdout-cortado', 'AC-1')) {
 
 // ---------------------------------------------------------------------- AC-2
 
-// "leitor do stdout fecha após 1 024 bytes", "os dois leitores fecham antes
-// de ler", "stdout já destruído antes da chamada"… → what each side does.
+// "stdout reader closes after 1 024 bytes", "both readers close before
+// reading", "stdout already destroyed before the call"… → what each side does.
 function destination(text) {
-  const after = /após\s+([\d\s]+?)\s*bytes/.exec(text);
-  const how = after ? closeAfter(num(after[1])) : /antes de ler/.test(text) ? CLOSE_NOW : null;
-  if (/já destruído/.test(text)) return { out: READ, err: READ, destroyStdout: true };
-  if (/os dois/.test(text) && how) return { out: how, err: how };
-  if (/leitor do stdout/.test(text) && how) return { out: how, err: READ };
-  if (/leitor do stderr/.test(text) && how) return { out: READ, err: how };
+  const after = /after\s+([\d\s]+?)\s*bytes/.exec(text);
+  const how = after ? closeAfter(num(after[1])) : /before reading/.test(text) ? CLOSE_NOW : null;
+  if (/already destroyed/.test(text)) return { out: READ, err: READ, destroyStdout: true };
+  if (/both readers/.test(text) && how) return { out: how, err: how };
+  if (/stdout reader/.test(text) && how) return { out: how, err: READ };
+  if (/stderr reader/.test(text) && how) return { out: READ, err: how };
   throw new Error(`AC-2: no setup for destination "${text}"`);
 }
 
 for (const row of specRows('gate-mutate-stdout-cortado', 'AC-2')) {
-  test(`AC-2.${row.ex}: ${row['o que o destino faz']} — exitAfterFlush(${row['código pedido']}) neither hangs nor crashes`, async () => {
-    const dest = destination(row['o que o destino faz']);
-    // The bound lives in the column name: "esperado: termina em até 10 s".
-    const ENDS = 'esperado: termina em até 10 s';
-    const bound = /até\s+([\d\s]+?)\s*(ms|s)$/.exec(ENDS);
+  test(`AC-2.${row.ex}: ${row['what the destination does']} — exitAfterFlush(${row['requested code']}) neither hangs nor crashes`, async () => {
+    const dest = destination(row['what the destination does']);
+    // The bound lives in the column name: "expected: ends within 10 s".
+    const ENDS = 'expected: ends within 10 s';
+    const bound = /within\s+([\d\s]+?)\s*(ms|s)$/.exec(ENDS);
     const limitMs = ms(bound[1], bound[2]);
     const r = await runChild(
       {
-        OUT_BYTES: num(row['bytes escritos no stdout']),
-        ERR_BYTES: num(row['bytes escritos no stderr']),
-        CODES: JSON.stringify([num(row['código pedido'])]),
+        OUT_BYTES: num(row['bytes written to stdout']),
+        ERR_BYTES: num(row['bytes written to stderr']),
+        CODES: JSON.stringify([num(row['requested code'])]),
         DESTROY_STDOUT: dest.destroyStdout ? '1' : undefined,
       },
       { out: dest.out, err: dest.err, limitMs }
     );
     const ended = !r.killed;
-    assert.equal(ended ? 'sim' : 'não', row[ENDS], `ended within ${limitMs} ms`);
-    assert.equal(r.code, num(row['esperado: código de saída']), `exit code; stderr: ${tail(r.err)}`);
-    assert.equal(STACK.test(r.err) ? 'sim' : 'não', row['esperado: pilha de erro no stderr'], `error stack on stderr: ${tail(r.err)}`);
+    assert.equal(ended ? 'yes' : 'no', row[ENDS], `ended within ${limitMs} ms`);
+    assert.equal(r.code, num(row['expected: exit code']), `exit code; stderr: ${tail(r.err)}`);
+    assert.equal(STACK.test(r.err) ? 'yes' : 'no', row['expected: error stack on stderr'], `error stack on stderr: ${tail(r.err)}`);
   });
 }
 
 // ---------------------------------------------------------------------- AC-3
 
-// "entre 500 ms e 5 s" / "menos de 5 s, saída inteira" / "menos de 500 ms".
+// "between 500 ms and 5 s" / "under 5 s, whole output" / "under 500 ms".
 function window(text) {
-  const between = /entre\s+([\d\s]+?)\s*(ms|s)\s+e\s+([\d\s]+?)\s*(ms|s)\b/.exec(text);
-  if (between) return { min: ms(between[1], between[2]), max: ms(between[3], between[4]), whole: /saída inteira/.test(text) };
-  const under = /menos de\s+([\d\s]+?)\s*(ms|s)\b/.exec(text);
-  if (under) return { min: 0, max: ms(under[1], under[2]), whole: /saída inteira/.test(text) };
+  const between = /between\s+([\d\s]+?)\s*(ms|s)\s+and\s+([\d\s]+?)\s*(ms|s)\b/.exec(text);
+  if (between) return { min: ms(between[1], between[2]), max: ms(between[3], between[4]), whole: /whole output/.test(text) };
+  const under = /under\s+([\d\s]+?)\s*(ms|s)\b/.exec(text);
+  if (under) return { min: 0, max: ms(under[1], under[2]), whole: /whole output/.test(text) };
   throw new Error(`AC-3: no time window in "${text}"`);
 }
 
 function reader(text) {
-  if (/nunca lê/.test(text)) return STALL;
-  if (/lê tudo/.test(text)) return READ;
+  if (/never reads/.test(text)) return STALL;
+  if (/reads everything/.test(text)) return READ;
   throw new Error(`AC-3: no setup for reader "${text}"`);
 }
 
 for (const row of specRows('gate-mutate-stdout-cortado', 'AC-3')) {
   const timeout = row['`HOOK_FLUSH_TIMEOUT_MS`'].replace(/`/g, '');
-  const win = window(row['esperado: tempo até sair']);
+  const win = window(row['expected: time until exit']);
   const slow = win.min >= 10000 ? ' (slow: waits the 30 s default)' : '';
   test(
-    `AC-3.${row.ex}: HOOK_FLUSH_TIMEOUT_MS=${timeout}, reader "${row.leitor}" — exits ${row['esperado: tempo até sair']}${slow}`,
+    `AC-3.${row.ex}: HOOK_FLUSH_TIMEOUT_MS=${timeout}, reader "${row.reader}" — exits ${row['expected: time until exit']}${slow}`,
     { timeout: win.max + 60000 },
     async () => {
       const callAt = scratch('call-at');
       const r = await runChild(
         {
-          OUT_BYTES: num(row['bytes escritos no stdout']),
-          CODES: JSON.stringify([num(row['código pedido'])]),
+          OUT_BYTES: num(row['bytes written to stdout']),
+          CODES: JSON.stringify([num(row['requested code'])]),
           HOOK_FLUSH_TIMEOUT_MS: timeout,
           CALL_AT: callAt,
         },
-        { out: reader(row.leitor), err: READ, limitMs: win.max + 15000 }
+        { out: reader(row.reader), err: READ, limitMs: win.max + 15000 }
       );
       assert.equal(r.killed, false, `the child ended on its own; stderr: ${tail(r.err)}`);
-      assert.equal(r.code, num(row['esperado: código de saída']), `exit code; stderr: ${tail(r.err)}`);
+      assert.equal(r.code, num(row['expected: exit code']), `exit code; stderr: ${tail(r.err)}`);
       assert.ok(existsSync(callAt), 'the child reached the exitAfterFlush call');
       const elapsed = r.exitAt - Number(readFileSync(callAt, 'utf8'));
       assert.ok(elapsed >= win.min && elapsed < win.max, `from the call to exit: ${elapsed} ms, expected [${win.min}, ${win.max}); stderr: ${tail(r.err)}`);
-      if (win.whole) assert.equal(r.out.length, num(row['bytes escritos no stdout']), 'the whole stdout arrived');
+      if (win.whole) assert.equal(r.out.length, num(row['bytes written to stdout']), 'the whole stdout arrived');
     }
   );
 }
@@ -292,14 +292,14 @@ for (const row of specRows('gate-mutate-stdout-cortado', 'AC-3')) {
 // ---------------------------------------------------------------------- AC-4
 
 for (const row of specRows('gate-mutate-stdout-cortado', 'AC-4')) {
-  test(`AC-4.${row.ex}: exitAfterFlush(${row['primeira chamada']}) then exitAfterFlush(${row['segunda chamada']}) — the first code wins, the second writes nothing`, async () => {
+  test(`AC-4.${row.ex}: exitAfterFlush(${row['first call']}) then exitAfterFlush(${row['second call']}) — the first code wins, the second writes nothing`, async () => {
     const late = scratch('late-mark');
     const r = await runChild({
       OUT_BYTES: 4096,
-      CODES: JSON.stringify([num(row['primeira chamada']), num(row['segunda chamada'])]),
+      CODES: JSON.stringify([num(row['first call']), num(row['second call'])]),
       LATE_MARK: late,
     });
-    assert.equal(r.code, num(row['esperado: código de saída']), `exit code; stderr: ${tail(r.err)}`);
+    assert.equal(r.code, num(row['expected: exit code']), `exit code; stderr: ${tail(r.err)}`);
     assert.equal(r.out, pattern(4096, 'o'), 'stdout holds only what was written before the first call');
     assert.equal(r.err, '', 'the second call writes nothing');
     assert.equal(existsSync(late), false, 'no effect of the caller runs after the call');
