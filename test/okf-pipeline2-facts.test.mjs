@@ -34,7 +34,7 @@ import {
 } from './okf-pipeline2-kit.test.mjs';
 
 const A = 'knowledge/a.md';
-const appendBody = (root, rel) => put(root, rel, `${get(root, rel)}\nParágrafo novo escrito no item.\n`);
+const appendBody = (root, rel) => put(root, rel, `${get(root, rel)}\nNew paragraph written in the item.\n`);
 const objectOf = (s) => JSON.parse(s.replace(/([{,]\s*)(\w+):/g, '$1"$2":'));
 
 // ------------------------------------------------------------------- AC-15
@@ -66,8 +66,8 @@ function mechanicFacts(dir) {
 }
 
 const AC15 = specRows('pipeline-escreve-okf', 'AC-15');
-const COL15 = 'estado do bundle ou dos fatos';
-const AC13_I = specRows('pipeline-escreve-okf', 'AC-13').find((r) => r.ex === 'i')['estado (resto do bundle válido)'];
+const COL15 = 'state of the bundle or of the facts';
+const AC13_I = specRows('pipeline-escreve-okf', 'AC-13').find((r) => r.ex === 'i')['state (rest of the bundle valid)'];
 
 // Package stubs in the base commit whose scripts pass: a change under
 // docs/knowledge/** makes the gate plan the whole server and socket suites
@@ -79,36 +79,36 @@ const PKG_STUBS = { 'server/package.json': pkgStub('server'), 'socket/package.js
 
 // The bundle of an AC-15 row in a git fixture with an item in validation.
 async function ac15Fixture(cell) {
-  const fx = await gitFixture({ hooks: true, scripts: true, extra: PKG_STUBS, bundle: !/sem `docs\/index\.md`/.test(cell) });
+  const fx = await gitFixture({ hooks: true, scripts: true, extra: PKG_STUBS, bundle: !/no `docs\/index\.md`/.test(cell) });
   const { dir, root } = fx;
   const state = writeState(dir, { type: 'fix', stage: 'validation' });
   const docRel = state.artifacts.doc;
   // The item doc, so the spec-rows fact of the round is clean.
   put(dir, docRel, itemDoc(docRel.slice('docs/'.length)));
-  if (/sem frontmatter/.test(cell)) put(root, A, stripFm(get(root, A)));
-  else if (/`description` de `knowledge\/a\.md` mudada/.test(cell)) put(root, A, setField(get(root, A), 'description', JSON.stringify('Outra descrição escrita à mão.')));
-  else if (/corpo de `knowledge\/a\.md` mudou/.test(cell)) appendBody(root, A);
-  else if (/doc do item com `description` = o texto provisório/.test(cell)) put(dir, docRel, itemDoc(docRel.slice('docs/'.length), { description: await provisional() }));
-  else if (/o bundle de AC-13 i/.test(cell)) {
-    const n = Number(/linha (\d+)/.exec(AC13_I)[1]);
-    put(root, A, docWithLines(A, { [n]: `Ver [x](./${phoneInCell(AC13_I)}.md) aqui.` }));
-  } else if (!/^válido$|sem `docs\/index\.md`/.test(cell.trim())) assert.fail(`AC-15: no fixture for ${cell}`);
+  if (/without frontmatter/.test(cell)) put(root, A, stripFm(get(root, A)));
+  else if (/`description` of `knowledge\/a\.md` changed/.test(cell)) put(root, A, setField(get(root, A), 'description', JSON.stringify('Another description written by hand.')));
+  else if (/body of `knowledge\/a\.md` changed/.test(cell)) appendBody(root, A);
+  else if (/item doc with `description` = the provisional text/.test(cell)) put(dir, docRel, itemDoc(docRel.slice('docs/'.length), { description: await provisional() }));
+  else if (/the bundle of AC-13 i/.test(cell)) {
+    const n = Number(/on line (\d+)/.exec(AC13_I)[1]);
+    put(root, A, docWithLines(A, { [n]: `See [x](./${phoneInCell(AC13_I)}.md) here.` }));
+  } else if (!/^valid$|no `docs\/index\.md`/.test(cell.trim())) assert.fail(`AC-15: no fixture for ${cell}`);
   return fx;
 }
 
 for (const row of AC15) {
   const cell = row[COL15];
-  const wantLine = row['esperado: linha OKF do FACTS'];
-  const wantFailed = row['esperado: `mechanicFailed`'];
+  const wantLine = row['expected: OKF line of FACTS'];
+  const wantFailed = row['expected: `mechanicFailed`'];
   test(`AC-15.${row.ex}: ${cell} → ${wantLine}; mechanicFailed ${wantFailed}`, async () => {
     const mech = await gateMechanic();
     assert.equal(typeof mech.okfFact, 'function', 'gate-mechanic.mjs exports okfFact()');
     let facts;
     let fx = null;
     try {
-      const n = /os (\d+) problemas `p1` a `p\d+`/.exec(cell);
+      const n = /the (\d+) problems `p1` to `p\d+`/.exec(cell);
       if (n) facts = { ...baseFacts(), okfBundle: mech.okfFact({ skipped: null, ok: false, problems: Array.from({ length: Number(n[1]) }, (_, i) => `p${i + 1}`) }) };
-      else if (/sem a chave `okfBundle`/.test(cell)) facts = baseFacts();
+      else if (/without the `okfBundle` key/.test(cell)) facts = baseFacts();
       else {
         fx = await ac15Fixture(cell);
         facts = mechanicFacts(fx.dir);
@@ -116,19 +116,19 @@ for (const row of AC15) {
       }
       const lines = mech.renderFacts(facts).split('\n');
       const okf = lines.filter((l) => l.startsWith('- OKF'));
-      if (/nenhuma linha que começa por/.test(wantLine)) assert.deepEqual(okf, []);
+      if (/no line that starts with/.test(wantLine)) assert.deepEqual(okf, []);
       else {
         assert.equal(okf.length, 1, `one OKF line:\n${lines.join('\n')}`);
         const at = lines.indexOf(okf[0]);
         assert.ok(lines[at - 1].startsWith('- Source-text tests:'), 'the OKF line comes right after - Source-text tests:');
         const line = okf[0];
-        if (/^começa por/.test(wantLine)) {
+        if (/^starts with/.test(wantLine)) {
           const [head, part] = spans(wantLine);
           assert.ok(line.startsWith(head), `${line} starts with ${head}`);
           assert.ok(line.includes(part), `${line} has ${part}`);
-        } else if (/^contém/.test(wantLine)) {
+        } else if (/^contains/.test(wantLine)) {
           assert.ok(line.includes(code(wantLine)), `${line} has ${code(wantLine)}`);
-          const sub = /assinante `([^`]+)`/.exec(AC13_I)[1];
+          const sub = /subscriber `([^`]+)`/.exec(AC13_I)[1];
           assert.ok(!line.includes(sub) && !line.includes(phoneInCell(AC13_I)), `no digit of the phone in ${line}`);
         } else assert.equal(line, code(wantLine));
       }
@@ -146,54 +146,54 @@ for (const row of AC15) {
 function itemDoc19(rel) {
   return okDoc(rel, {
     title: 'x',
-    description: 'A página cita a base certa.',
+    description: 'The page names the right base.',
     body: `# Fix: x
 
-## Especificações
-- [x] **AC-1** — a página cita a base certa · **Sem tabela:** texto de página · **Falha:** base errada
+## Specifications
+- [x] **AC-1** — the page names the right base · **No table:** page text · **Failure:** wrong base
 
-## Validação
-- Escopo: specific · **Nível do gate: reduced** — só hook
-- Resultado: PASS
+## Validation
+- Scope: specific · **Gate tier: reduced** — hook only
+- Result: PASS
 
-### Rodadas do portão
+### Gate rounds
 
-| rodada | achado | lente | categoria | teste RED | resultado |
+| round | finding | lens | category | RED test | result |
 |---|---|---|---|---|---|
 
-## Testes alterados entre rodadas
-- _(nenhum)_
+## Tests changed between rounds
+- _(none)_
 
-## Mutantes equivalentes
-- _(nenhum)_
+## Equivalent mutants
+- _(none)_
 
-## Em resumo
-A página cita a base certa.
+## In short
+The page names the right base.
 
-## O que mudou
-- a base é a branch
+## What changed
+- the base is the branch
 
-## Achados e próximos passos
-- nenhum achado; próximo passo: publicar a página
+## Findings and next steps
+- no finding; next step: publish the page
 
-## Pré-mortem
-- tag velha → base errada
+## Pre-mortem
+- stale tag → wrong base
 
-## Reversão
-- **Sinal:** página com base errada
-- **Limiar:** uma ocorrência
+## Rollback
+- **Signal:** page with the wrong base
+- **Threshold:** one occurrence
 
-## Não testado
-- _(nenhum)_
+## Not tested
+- _(none)_
 
-## Decisões
-- ref por refs/heads — tag homônima — nenhuma
+## Decisions
+- ref via refs/heads — tag with the same name — none
 
-## Resultado e próximos passos
-- **Cobertura e2e:** NÃO ganhou — mudança de pipeline
+## Outcome and next steps
+- **E2E coverage:** NO — pipeline change
 
-## Resumo publicado
-- https://claude.ai/public/artifacts/fixture-resumo
+## Published summary
+- https://claude.ai/public/artifacts/fixture-summary
 `,
   });
 }
@@ -204,7 +204,7 @@ const STATE19 = { type: 'fix', stage: 'docs', flow: undefined, created: '2026-01
 // committed on the item branch.
 function writeItem(dir) {
   put(dir, STATE19.artifacts.doc, itemDoc19(STATE19.artifacts.doc.slice('docs/'.length)));
-  put(dir, 'tools/a.test.mjs', "test('AC-1: cita a base', () => {});\n");
+  put(dir, 'tools/a.test.mjs', "test('AC-1: names the base', () => {});\n");
   commitItem(dir);
 }
 
@@ -212,20 +212,20 @@ const AC19 = specRows('pipeline-escreve-okf', 'AC-19');
 const okfMention = (s) => /OKF/.test(s);
 
 for (const row of AC19) {
-  const estado = row.estado;
-  const wantBundle = row['esperado: `okfBundle`'];
-  const wantDecision = row['esperado: decisão'];
-  test(`AC-19.${row.ex}: ${estado} → okfBundle ${wantBundle}; ${wantDecision}`, async () => {
+  const state = row.state;
+  const wantBundle = row['expected: `okfBundle`'];
+  const wantDecision = row['expected: decision'];
+  test(`AC-19.${row.ex}: ${state} → okfBundle ${wantBundle}; ${wantDecision}`, async () => {
     if (/`pageDecision`/.test(wantDecision)) return pageDecisionRow(row);
-    const fx = await gitFixture({ hooks: true, scripts: !/sem `scripts\/okf-migrate\.mjs`/.test(estado), bundle: !/sem `docs\/index\.md`/.test(estado) });
+    const fx = await gitFixture({ hooks: true, scripts: !/without `scripts\/okf-migrate\.mjs`/.test(state), bundle: !/no `docs\/index\.md`/.test(state) });
     const { dir, root } = fx;
     try {
       writeItem(dir);
-      const waived = /`okfWaived` = `([^`]+)`/.exec(estado)?.[1] ?? null;
+      const waived = /`okfWaived` = `([^`]+)`/.exec(state)?.[1] ?? null;
       writeState(dir, { ...STATE19, ...(waived ? { okfWaived: waived } : {}) });
-      if (/regenerado e carimbado|só a `description`/.test(estado)) stampFixture(dir);
-      if (/`knowledge\/a\.md` sem frontmatter/.test(estado)) put(root, A, stripFm(get(root, A)));
-      if (/só a `description` de `knowledge\/a\.md` mudada/.test(estado)) put(root, A, setField(get(root, A), 'description', JSON.stringify('Outra descrição escrita à mão.')));
+      if (/regenerated and stamped|only the `description`/.test(state)) stampFixture(dir);
+      if (/`knowledge\/a\.md` without frontmatter/.test(state)) put(root, A, stripFm(get(root, A)));
+      if (/only the `description` of `knowledge\/a\.md` changed/.test(state)) put(root, A, setField(get(root, A), 'description', JSON.stringify('Another description written by hand.')));
 
       const r = runNode(dir, '.claude/hooks/summary-facts.mjs');
       assert.equal(r.status, 0, `summary-facts: ${r.stderr.slice(0, 300)}`);
@@ -234,28 +234,28 @@ for (const row of AC19) {
       assert.equal(f.escapesPl?.okfWaived ?? null, waived, 'escapesPl.okfWaived is the okfWaived of the state');
       if (/^`\{/.test(wantBundle.trim())) assert.deepEqual(f.okfBundle, objectOf(code(wantBundle)));
       if (/`ok: false`/.test(wantBundle)) assert.equal(f.okfBundle?.ok, false);
-      const has = /`problems` contém `([^`]+)`/.exec(wantBundle)?.[1];
+      const has = /`problems` contains `([^`]+)`/.exec(wantBundle)?.[1];
       if (has) assert.ok(f.okfBundle?.problems?.includes(has), `problems has ${has}: ${JSON.stringify(f.okfBundle)}`);
 
       const d = f.decision;
-      if (/nenhum motivo nem condição sobre OKF/.test(wantDecision)) {
+      if (/no reason or condition about OKF/.test(wantDecision)) {
         assert.deepEqual(d.reasons.filter(okfMention), []);
         assert.deepEqual(d.conditions.filter(okfMention), []);
       }
-      if (/nada sobre OKF/.test(wantDecision)) {
+      if (/nothing about OKF/.test(wantDecision)) {
         assert.deepEqual(d.reasons.filter(okfMention), []);
         assert.deepEqual(d.conditions.filter(okfMention), []);
         assert.deepEqual((f.missing ?? []).filter(okfMention), []);
       }
-      if (/^`NÃO MERGEAR`/.test(wantDecision)) {
-        assert.equal(d.verdict, 'NÃO MERGEAR');
-        assert.ok(d.reasons.some((x) => x.startsWith('bundle OKF inválido: ')), `a reason starts with bundle OKF inválido: ${JSON.stringify(d.reasons)}`);
+      if (/^`DO NOT MERGE`/.test(wantDecision)) {
+        assert.equal(d.verdict, 'DO NOT MERGE');
+        assert.ok(d.reasons.some((x) => x.startsWith('invalid OKF bundle: ')), `a reason starts with invalid OKF bundle: ${JSON.stringify(d.reasons)}`);
       }
-      const prefix = /começa por `([^`]+)`/.exec(wantDecision)?.[1];
-      if (prefix && /com um motivo/.test(wantDecision)) assert.ok(d.reasons.some((x) => x.startsWith(prefix)), JSON.stringify(d.reasons));
-      const cond = /condição `([^`]+)`/.exec(wantDecision)?.[1];
+      const prefix = /starts with `([^`]+)`/.exec(wantDecision)?.[1];
+      if (prefix && /with a reason/.test(wantDecision)) assert.ok(d.reasons.some((x) => x.startsWith(prefix)), JSON.stringify(d.reasons));
+      const cond = /condition `([^`]+)`/.exec(wantDecision)?.[1];
       if (cond) assert.ok(d.conditions.includes(cond), `condition ${cond}: ${JSON.stringify(d.conditions)}`);
-      const noReason = /nenhum motivo que começa por `([^`]+)`/.exec(wantDecision)?.[1];
+      const noReason = /no reason that starts with `([^`]+)`/.exec(wantDecision)?.[1];
       if (noReason) assert.ok(!d.reasons.some((x) => x.startsWith(noReason)), JSON.stringify(d.reasons));
     } finally {
       rm(dir);
@@ -273,11 +273,11 @@ async function pageDecisionRow(row) {
     git(dir, ['worktree', 'add', '-q', '-b', 'fix/b', wt]);
     writeItem(wt);
     put(wt, `docs/${A}`, stripFm(get(wt, `docs/${A}`)));
-    const waived = /`okfWaived` = `([^`]+)`/.exec(row.estado)[1];
+    const waived = /`okfWaived` = `([^`]+)`/.exec(row.state)[1];
     const state = { item: 'x', slug: 'x', ...STATE19, stage: 'done', touched: new Date().toISOString(), okfWaived: waived };
     put(wt, '.claude/state/archive/2026-01-01-x.json', `${JSON.stringify(state, null, 2)}\n`);
     const { pageDecision } = await mergeApproved();
-    assert.equal(pageDecision(dir, 'fix/b'), /devolve `([^`]+)`/.exec(row['esperado: decisão'])[1]);
+    assert.equal(pageDecision(dir, 'fix/b'), /returns `([^`]+)`/.exec(row['expected: decision'])[1]);
   } finally {
     rm(dir);
   }
