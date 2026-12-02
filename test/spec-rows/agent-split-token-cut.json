@@ -4,761 +4,761 @@
   "acs": {
     "AC-1": {
       "columns": [
-        "chave em `.claude/settings.json`",
-        "esperado"
+        "key in `.claude/settings.json`",
+        "expected"
       ],
       "rows": [
         {
           "ex": "a",
-          "chave em `.claude/settings.json`": "`env.CLAUDE_AUTOCOMPACT_PCT_OVERRIDE`",
-          "esperado": "`\"20\"` (string)"
+          "key in `.claude/settings.json`": "`env.CLAUDE_AUTOCOMPACT_PCT_OVERRIDE`",
+          "expected": "`\"20\"` (string)"
         },
         {
           "ex": "b",
-          "chave em `.claude/settings.json`": "`env.CLAUDE_CODE_SUBAGENT_PROMPT_CACHE_TTL`",
-          "esperado": "ausente (o usuário recusou o TTL de 1h)"
+          "key in `.claude/settings.json`": "`env.CLAUDE_CODE_SUBAGENT_PROMPT_CACHE_TTL`",
+          "expected": "absent (the user refused the 1h TTL)"
         }
       ]
     },
     "AC-2": {
       "columns": [
-        "runner / saída do comando",
-        "exit do comando",
-        "esperado: stdout filtrado",
-        "esperado: exit"
+        "runner / command output",
+        "command exit",
+        "expected: filtered stdout",
+        "expected: exit"
       ],
       "rows": [
         {
           "ex": "a",
-          "runner / saída do comando": "jest, 2 suítes passam",
-          "exit do comando": "0",
-          "esperado: stdout filtrado": "só as linhas `Test Suites:`, `Tests:` e `Time:` + linha do log",
-          "esperado: exit": "0"
+          "runner / command output": "jest, 2 suites pass",
+          "command exit": "0",
+          "expected: filtered stdout": "only the `Test Suites:`, `Tests:` and `Time:` lines + the log line",
+          "expected: exit": "0"
         },
         {
           "ex": "b",
-          "runner / saída do comando": "jest, 1 teste falha (bloco `●` com 12 linhas de stack)",
-          "exit do comando": "1",
-          "esperado: stdout filtrado": "o bloco `●` inteiro + as linhas de resumo + linha do log",
-          "esperado: exit": "1"
+          "runner / command output": "jest, 1 test fails (`●` block with 12 stack lines)",
+          "command exit": "1",
+          "expected: filtered stdout": "the whole `●` block + the summary lines + the log line",
+          "expected: exit": "1"
         },
         {
           "ex": "c",
-          "runner / saída do comando": "vitest, 1 arquivo `FAIL` com 1 teste `×`",
-          "exit do comando": "1",
-          "esperado: stdout filtrado": "as linhas `FAIL`, `×`, o erro de asserção até a próxima linha em branco + `Test Files` e `Tests` + linha do log",
-          "esperado: exit": "1"
+          "runner / command output": "vitest, 1 `FAIL` file with 1 `×` test",
+          "command exit": "1",
+          "expected: filtered stdout": "the `FAIL` and `×` lines, the assertion error up to the next blank line + `Test Files` and `Tests` + the log line",
+          "expected: exit": "1"
         },
         {
           "ex": "d",
-          "runner / saída do comando": "`node --test`, 1 `not ok` com bloco YAML",
-          "exit do comando": "1",
-          "esperado: stdout filtrado": "a linha `not ok`, o bloco YAML dela + `# pass`, `# fail` + linha do log",
-          "esperado: exit": "1"
+          "runner / command output": "`node --test`, 1 `not ok` with a YAML block",
+          "command exit": "1",
+          "expected: filtered stdout": "the `not ok` line, its YAML block + `# pass`, `# fail` + the log line",
+          "expected: exit": "1"
         },
         {
           "ex": "e",
-          "runner / saída do comando": "jest, 40 testes falham (cerca de 900 linhas de falha)",
-          "exit do comando": "1",
-          "esperado: stdout filtrado": "as primeiras 200 linhas filtradas + `test-output: … <n> linhas omitidas` + linha do log",
-          "esperado: exit": "1"
+          "runner / command output": "jest, 40 tests fail (about 900 failure lines)",
+          "command exit": "1",
+          "expected: filtered stdout": "the first 200 filtered lines + `test-output: … <n> lines omitted` + the log line",
+          "expected: exit": "1"
         },
         {
           "ex": "f",
-          "runner / saída do comando": "o comando morre antes de qualquer resumo reconhecível (ex.: `SyntaxError` ao carregar)",
-          "exit do comando": "1",
-          "esperado: stdout filtrado": "as últimas 60 linhas da saída + linha do log",
-          "esperado: exit": "1"
+          "runner / command output": "the command dies before any recognizable summary (e.g. `SyntaxError` on load)",
+          "command exit": "1",
+          "expected: filtered stdout": "the last 60 lines of the output + the log line",
+          "expected: exit": "1"
         },
         {
           "ex": "g",
-          "runner / saída do comando": "`--b64` com base64 inválido",
-          "exit do comando": "—",
-          "esperado: stdout filtrado": "mensagem `test-output: base64 inválido` no stderr, nada roda",
-          "esperado: exit": "2"
+          "runner / command output": "`--b64` with invalid base64",
+          "command exit": "—",
+          "expected: filtered stdout": "message `test-output: invalid base64` on stderr, nothing runs",
+          "expected: exit": "2"
         },
         {
           "ex": "h",
-          "runner / saída do comando": "`heavy-slot.mjs run` termina com 75 (preempção por hotfix)",
-          "exit do comando": "75",
-          "esperado: stdout filtrado": "a linha `heavy: preempted …` do stderr + linha do log",
-          "esperado: exit": "75"
+          "runner / command output": "`heavy-slot.mjs run` ends with 75 (hotfix preemption)",
+          "command exit": "75",
+          "expected: filtered stdout": "the `heavy: preempted …` line from stderr + the log line",
+          "expected: exit": "75"
         },
         {
           "ex": "i",
-          "runner / saída do comando": "o comando não imprime nada",
-          "exit do comando": "0",
-          "esperado: stdout filtrado": "só a linha do log",
-          "esperado: exit": "0"
+          "runner / command output": "the command prints nothing",
+          "command exit": "0",
+          "expected: filtered stdout": "only the log line",
+          "expected: exit": "0"
         },
         {
           "ex": "j",
-          "runner / saída do comando": "o comando morre por SIGKILL",
-          "exit do comando": "—",
-          "esperado: stdout filtrado": "as últimas 60 linhas + linha do log",
-          "esperado: exit": "137 (128 + n do sinal)"
+          "runner / command output": "the command dies by SIGKILL",
+          "command exit": "—",
+          "expected: filtered stdout": "the last 60 lines + the log line",
+          "expected: exit": "137 (128 + signal number)"
         },
         {
           "ex": "k",
-          "runner / saída do comando": "payload em base64 de `rm -rf x` (não é comando de teste pelo AC-3)",
-          "exit do comando": "—",
-          "esperado: stdout filtrado": "`test-output: comando não é de teste` no stderr, nada roda",
-          "esperado: exit": "2"
+          "runner / command output": "base64 payload of `rm -rf x` (not a test command per AC-3)",
+          "command exit": "—",
+          "expected: filtered stdout": "`test-output: command is not a test command` on stderr, nothing runs",
+          "expected: exit": "2"
         },
         {
           "ex": "l",
-          "runner / saída do comando": "a saída traz `DATABASE_URL_TEST=postgresql://u:segredo@h/db`",
-          "exit do comando": "0",
-          "esperado: stdout filtrado": "no log, a senha mascarada (`***`), como no FACTS; o log é gravado com modo 0600",
-          "esperado: exit": "0"
+          "runner / command output": "the output carries `DATABASE_URL_TEST=postgresql://u:secret@h/db`",
+          "command exit": "0",
+          "expected: filtered stdout": "in the log, the password masked (`***`), as in the FACTS; the log is written with mode 0600",
+          "expected: exit": "0"
         }
       ]
     },
     "AC-3": {
       "columns": [
-        "comando",
+        "command",
         "env",
-        "esperado: rewrite"
+        "expected: rewrite"
       ],
       "rows": [
         {
           "ex": "a",
-          "comando": "`npm --prefix server test -- src/x.spec.ts`",
+          "command": "`npm --prefix server test -- src/x.spec.ts`",
           "env": "{}",
-          "esperado: rewrite": "true"
+          "expected: rewrite": "true"
         },
         {
           "ex": "b",
-          "comando": "`node .claude/hooks/heavy-slot.mjs run -- npm --prefix frontend run test -- src/a.test.tsx`",
+          "command": "`node .claude/hooks/heavy-slot.mjs run -- npm --prefix frontend run test -- src/a.test.tsx`",
           "env": "{}",
-          "esperado: rewrite": "true"
+          "expected: rewrite": "true"
         },
         {
           "ex": "c",
-          "comando": "`cd server && npx jest src/y.spec.ts`",
+          "command": "`cd server && npx jest src/y.spec.ts`",
           "env": "{}",
-          "esperado: rewrite": "true"
+          "expected: rewrite": "true"
         },
         {
           "ex": "d",
-          "comando": "`unset NODE_TEST_CONTEXT; node --test .claude/hooks/x.test.mjs`",
+          "command": "`unset NODE_TEST_CONTEXT; node --test .claude/hooks/x.test.mjs`",
           "env": "{}",
-          "esperado: rewrite": "true"
+          "expected: rewrite": "true"
         },
         {
           "ex": "e",
-          "comando": "`FULL_OUTPUT=1 npm --prefix server test`",
+          "command": "`FULL_OUTPUT=1 npm --prefix server test`",
           "env": "{}",
-          "esperado: rewrite": "false"
+          "expected: rewrite": "false"
         },
         {
           "ex": "f",
-          "comando": "`npm --prefix server test`",
+          "command": "`npm --prefix server test`",
           "env": "`{ FULL_OUTPUT: \"1\" }`",
-          "esperado: rewrite": "false"
+          "expected: rewrite": "false"
         },
         {
           "ex": "g",
-          "comando": "`npm --prefix server run lint:ci`",
+          "command": "`npm --prefix server run lint:ci`",
           "env": "{}",
-          "esperado: rewrite": "false"
+          "expected: rewrite": "false"
         },
         {
           "ex": "h",
-          "comando": "`node .claude/hooks/test-output.mjs run --b64 bnBtIHRlc3Q=`",
+          "command": "`node .claude/hooks/test-output.mjs run --b64 bnBtIHRlc3Q=`",
           "env": "{}",
-          "esperado: rewrite": "false (já reescrito)"
+          "expected: rewrite": "false (already rewritten)"
         },
         {
           "ex": "i",
-          "comando": "`node .claude/hooks/gate-mechanic.mjs --json`",
+          "command": "`node .claude/hooks/gate-mechanic.mjs --json`",
           "env": "{}",
-          "esperado: rewrite": "false (os scripts do portão não são filtrados)"
+          "expected: rewrite": "false (the gate scripts are not filtered)"
         },
         {
           "ex": "j",
-          "comando": "`grep -rn \"npm test\" docs/`",
+          "command": "`grep -rn \"npm test\" docs/`",
           "env": "{}",
-          "esperado: rewrite": "false (o texto está entre aspas, não é um segmento que roda)"
+          "expected: rewrite": "false (the text is inside quotes, not a segment that runs)"
         },
         {
           "ex": "k",
-          "comando": "(vazio)",
+          "command": "(empty)",
           "env": "{}",
-          "esperado: rewrite": "false"
+          "expected: rewrite": "false"
         },
         {
           "ex": "l",
-          "comando": "`npm --prefix server test; rm -rf dist`",
+          "command": "`npm --prefix server test; rm -rf dist`",
           "env": "{}",
-          "esperado: rewrite": "false (segmento que não é teste)"
+          "expected: rewrite": "false (segment that is not a test)"
         },
         {
           "ex": "m",
-          "comando": "`npm --prefix server test | tail -5`",
+          "command": "`npm --prefix server test | tail -5`",
           "env": "{}",
-          "esperado: rewrite": "false (pipe)"
+          "expected: rewrite": "false (pipe)"
         },
         {
           "ex": "n",
-          "comando": "`cd server && FULL_OUTPUT=1 npx jest`",
+          "command": "`cd server && FULL_OUTPUT=1 npx jest`",
           "env": "{}",
-          "esperado: rewrite": "false"
+          "expected: rewrite": "false"
         },
         {
           "ex": "o",
-          "comando": "`npm --prefix server run test:db`",
+          "command": "`npm --prefix server run test:db`",
           "env": "{}",
-          "esperado: rewrite": "true"
+          "expected: rewrite": "true"
         },
         {
           "ex": "p",
-          "comando": "`node scripts/e2e/run.mjs --no-build`",
+          "command": "`node scripts/e2e/run.mjs --no-build`",
           "env": "{}",
-          "esperado: rewrite": "false (e2e)"
+          "expected: rewrite": "false (e2e)"
         },
         {
           "ex": "q",
-          "comando": "`TEST_TAG=L2 npm --prefix socket test`",
+          "command": "`TEST_TAG=L2 npm --prefix socket test`",
           "env": "{}",
-          "esperado: rewrite": "true"
+          "expected: rewrite": "true"
         },
         {
           "ex": "r",
-          "comando": "`bash -c \"npm test\"`",
+          "command": "`bash -c \"npm test\"`",
           "env": "{}",
-          "esperado: rewrite": "false"
+          "expected: rewrite": "false"
         }
       ]
     },
     "AC-4": {
       "columns": [
-        "entrada do hook (`tool_input.command`)",
-        "esperado: stdout do hook",
-        "esperado: exit"
+        "hook input (`tool_input.command`)",
+        "expected: hook stdout",
+        "expected: exit"
       ],
       "rows": [
         {
           "ex": "a",
-          "entrada do hook (`tool_input.command`)": "`npm --prefix socket test`",
-          "esperado: stdout do hook": "JSON com `hookSpecificOutput.hookEventName` = `PreToolUse` e `updatedInput.command` começando por `node .claude/hooks/test-output.mjs run --b64 `",
-          "esperado: exit": "0"
+          "hook input (`tool_input.command`)": "`npm --prefix socket test`",
+          "expected: hook stdout": "JSON with `hookSpecificOutput.hookEventName` = `PreToolUse` and `updatedInput.command` starting with `node .claude/hooks/test-output.mjs run --b64 `",
+          "expected: exit": "0"
         },
         {
           "ex": "b",
-          "entrada do hook (`tool_input.command`)": "`git status`",
-          "esperado: stdout do hook": "vazio",
-          "esperado: exit": "0"
+          "hook input (`tool_input.command`)": "`git status`",
+          "expected: hook stdout": "empty",
+          "expected: exit": "0"
         },
         {
           "ex": "c",
-          "entrada do hook (`tool_input.command`)": "entrada que não é JSON",
-          "esperado: stdout do hook": "vazio",
-          "esperado: exit": "0 (o hook nunca bloqueia)"
+          "hook input (`tool_input.command`)": "input that is not JSON",
+          "expected: hook stdout": "empty",
+          "expected: exit": "0 (the hook never blocks)"
         },
         {
           "ex": "d",
-          "entrada do hook (`tool_input.command`)": "`tool_name` = `Read`",
-          "esperado: stdout do hook": "vazio",
-          "esperado: exit": "0"
+          "hook input (`tool_input.command`)": "`tool_name` = `Read`",
+          "expected: hook stdout": "empty",
+          "expected: exit": "0"
         },
         {
           "ex": "e",
-          "entrada do hook (`tool_input.command`)": "`tool_input` sem `command`, ou `command` que não é string",
-          "esperado: stdout do hook": "vazio",
-          "esperado: exit": "0"
+          "hook input (`tool_input.command`)": "`tool_input` without `command`, or a `command` that is not a string",
+          "expected: hook stdout": "empty",
+          "expected: exit": "0"
         }
       ]
     },
     "AC-5": {
       "columns": [
-        "estado da execução mais recente",
+        "state of the latest run",
         "`--max`",
-        "esperado: stdout",
-        "esperado: exit"
+        "expected: stdout",
+        "expected: exit"
       ],
       "rows": [
         {
           "ex": "a",
-          "estado da execução mais recente": "terminou com exit 1",
+          "state of the latest run": "ended with exit 1",
           "`--max`": "540",
-          "esperado: stdout": "a saída filtrada dela (como no AC-2)",
-          "esperado: exit": "1"
+          "expected: stdout": "its filtered output (as in AC-2)",
+          "expected: exit": "1"
         },
         {
           "ex": "b",
-          "estado da execução mais recente": "termina 2 s depois de chamado, exit 0",
+          "state of the latest run": "ends 2 s after the call, exit 0",
           "`--max`": "30",
-          "esperado: stdout": "a saída filtrada dela",
-          "esperado: exit": "0"
+          "expected: stdout": "its filtered output",
+          "expected: exit": "0"
         },
         {
           "ex": "c",
-          "estado da execução mais recente": "ainda rodando ao fim do prazo",
+          "state of the latest run": "still running at the deadline",
           "`--max`": "1",
-          "esperado: stdout": "`test-output: ainda rodando — <log>`",
-          "esperado: exit": "124"
+          "expected: stdout": "`test-output: still running — <log>`",
+          "expected: exit": "124"
         },
         {
           "ex": "d",
-          "estado da execução mais recente": "nenhuma execução nesta worktree",
+          "state of the latest run": "no run in this worktree",
           "`--max`": "540",
-          "esperado: stdout": "`test-output: nenhuma execução` (stderr)",
-          "esperado: exit": "2"
+          "expected: stdout": "`test-output: no run` (stderr)",
+          "expected: exit": "2"
         },
         {
           "ex": "e",
-          "estado da execução mais recente": "ainda rodando",
+          "state of the latest run": "still running",
           "`--max`": "900",
-          "esperado: stdout": "o prazo vira 590; o resto como em `c`",
-          "esperado: exit": "124"
+          "expected: stdout": "the deadline becomes 590; the rest as in `c`",
+          "expected: exit": "124"
         },
         {
           "ex": "f",
-          "estado da execução mais recente": "ainda rodando",
+          "state of the latest run": "still running",
           "`--max`": "`abc`",
-          "esperado: stdout": "`test-output: --max inválido` (stderr)",
-          "esperado: exit": "2"
+          "expected: stdout": "`test-output: invalid --max` (stderr)",
+          "expected: exit": "2"
         },
         {
           "ex": "g",
-          "estado da execução mais recente": "ainda rodando",
+          "state of the latest run": "still running",
           "`--max`": "`0`",
-          "esperado: stdout": "`test-output: --max inválido` (stderr)",
-          "esperado: exit": "2"
+          "expected: stdout": "`test-output: invalid --max` (stderr)",
+          "expected: exit": "2"
         },
         {
           "ex": "h",
-          "estado da execução mais recente": "pid morto, sem `.exit`",
+          "state of the latest run": "dead pid, no `.exit`",
           "`--max`": "540",
-          "esperado: stdout": "`test-output: execução morreu sem exit — <log>`",
-          "esperado: exit": "125"
+          "expected: stdout": "`test-output: run died without an exit — <log>`",
+          "expected: exit": "125"
         },
         {
           "ex": "i",
-          "estado da execução mais recente": "duas execuções: tag `L1` terminou com exit 1, tag `L2` (mais nova) rodando; chamado com `--tag L1`",
+          "state of the latest run": "two runs: tag `L1` ended with exit 1, tag `L2` (newer) running; called with `--tag L1`",
           "`--max`": "540",
-          "esperado: stdout": "a saída filtrada da `L1`",
-          "esperado: exit": "1"
+          "expected: stdout": "the filtered output of `L1`",
+          "expected: exit": "1"
         }
       ]
     },
     "AC-6": {
       "columns": [
-        "plano (spec com AC-1..AC-4 e R-1)",
-        "papel / estágio",
-        "esperado"
+        "plan (spec with AC-1..AC-4 and R-1)",
+        "role / stage",
+        "expected"
       ],
       "rows": [
         {
           "ex": "a",
-          "plano (spec com AC-1..AC-4 e R-1)": "L1{AC-1,AC-2,R-1,parallel} · L2{AC-3,AC-4,R-1,parallel}",
-          "papel / estágio": "implementer / implementation",
-          "esperado": "gravado, exit 0"
+          "plan (spec with AC-1..AC-4 and R-1)": "L1{AC-1,AC-2,R-1,parallel} · L2{AC-3,AC-4,R-1,parallel}",
+          "role / stage": "implementer / implementation",
+          "expected": "recorded, exit 0"
         },
         {
           "ex": "b",
-          "plano (spec com AC-1..AC-4 e R-1)": "L1{AC-1,AC-2,R-1,parallel} · L2{AC-3,AC-4,after:L1}",
-          "papel / estágio": "test-writer / tests",
-          "esperado": "gravado, exit 0"
+          "plan (spec with AC-1..AC-4 and R-1)": "L1{AC-1,AC-2,R-1,parallel} · L2{AC-3,AC-4,after:L1}",
+          "role / stage": "test-writer / tests",
+          "expected": "recorded, exit 0"
         },
         {
           "ex": "c",
-          "plano (spec com AC-1..AC-4 e R-1)": "7 runs",
-          "papel / estágio": "implementer / implementation",
-          "esperado": "recusa `mais de 6 runs`, exit 1"
+          "plan (spec with AC-1..AC-4 and R-1)": "7 runs",
+          "role / stage": "implementer / implementation",
+          "expected": "refusal `more than 6 runs`, exit 1"
         },
         {
           "ex": "d",
-          "plano (spec com AC-1..AC-4 e R-1)": "L1{AC-1,AC-2} · L2{AC-2,AC-3,AC-4} (R-1 em L1)",
-          "papel / estágio": "implementer / implementation",
-          "esperado": "recusa `AC-2 em mais de um run`, exit 1"
+          "plan (spec with AC-1..AC-4 and R-1)": "L1{AC-1,AC-2} · L2{AC-2,AC-3,AC-4} (R-1 in L1)",
+          "role / stage": "implementer / implementation",
+          "expected": "refusal `AC-2 in more than one run`, exit 1"
         },
         {
           "ex": "e",
-          "plano (spec com AC-1..AC-4 e R-1)": "L1{AC-1,AC-2,R-1} · L2{AC-3}",
-          "papel / estágio": "implementer / implementation",
-          "esperado": "recusa `AC-4 sem run`, exit 1"
+          "plan (spec with AC-1..AC-4 and R-1)": "L1{AC-1,AC-2,R-1} · L2{AC-3}",
+          "role / stage": "implementer / implementation",
+          "expected": "refusal `AC-4 has no run`, exit 1"
         },
         {
           "ex": "f",
-          "plano (spec com AC-1..AC-4 e R-1)": "L1{AC-1..AC-4} sem R-1",
-          "papel / estágio": "implementer / implementation",
-          "esperado": "recusa `R-1 sem run`, exit 1"
+          "plan (spec with AC-1..AC-4 and R-1)": "L1{AC-1..AC-4} without R-1",
+          "role / stage": "implementer / implementation",
+          "expected": "refusal `R-1 has no run`, exit 1"
         },
         {
           "ex": "g",
-          "plano (spec com AC-1..AC-4 e R-1)": "L1{after:L2, AC-1,AC-2,R-1} · L2{AC-3,AC-4,parallel}",
-          "papel / estágio": "implementer / implementation",
-          "esperado": "recusa `L1: after aponta run posterior ou inexistente`, exit 1"
+          "plan (spec with AC-1..AC-4 and R-1)": "L1{after:L2, AC-1,AC-2,R-1} · L2{AC-3,AC-4,parallel}",
+          "role / stage": "implementer / implementation",
+          "expected": "refusal `L1: after points to a later or missing run`, exit 1"
         },
         {
           "ex": "h",
-          "plano (spec com AC-1..AC-4 e R-1)": "L1{AC-1..AC-5,R-1}",
-          "papel / estágio": "implementer / implementation",
-          "esperado": "recusa `AC-5 não existe na spec`, exit 1"
+          "plan (spec with AC-1..AC-4 and R-1)": "L1{AC-1..AC-5,R-1}",
+          "role / stage": "implementer / implementation",
+          "expected": "refusal `AC-5 does not exist in the spec`, exit 1"
         },
         {
           "ex": "i",
-          "plano (spec com AC-1..AC-4 e R-1)": "plano válido",
-          "papel / estágio": "implementer / specs",
-          "esperado": "recusa `lots implementer só no estágio implementation`, exit 1"
+          "plan (spec with AC-1..AC-4 and R-1)": "valid plan",
+          "role / stage": "implementer / specs",
+          "expected": "refusal `lots implementer only in stage implementation`, exit 1"
         },
         {
           "ex": "j",
-          "plano (spec com AC-1..AC-4 e R-1)": "`[]`",
-          "papel / estágio": "test-writer / tests",
-          "esperado": "recusa `plano vazio`, exit 1"
+          "plan (spec with AC-1..AC-4 and R-1)": "`[]`",
+          "role / stage": "test-writer / tests",
+          "expected": "refusal `empty plan`, exit 1"
         },
         {
           "ex": "k",
-          "plano (spec com AC-1..AC-4 e R-1)": "arquivo que não é JSON",
-          "papel / estágio": "test-writer / tests",
-          "esperado": "recusa `plano ilegível`, exit 1"
+          "plan (spec with AC-1..AC-4 and R-1)": "file that is not JSON",
+          "role / stage": "test-writer / tests",
+          "expected": "refusal `unreadable plan`, exit 1"
         },
         {
           "ex": "l",
-          "plano (spec com AC-1..AC-4 e R-1)": "L1 e L1 (id duplicado), cobertura completa",
-          "papel / estágio": "implementer / implementation",
-          "esperado": "recusa `id L1 repetido`, exit 1"
+          "plan (spec with AC-1..AC-4 and R-1)": "L1 and L1 (duplicate id), full coverage",
+          "role / stage": "implementer / implementation",
+          "expected": "refusal `id L1 repeated`, exit 1"
         },
         {
           "ex": "m",
-          "plano (spec com AC-1..AC-4 e R-1)": "L1{AC-1..AC-4,R-1,after:L1}",
-          "papel / estágio": "implementer / implementation",
-          "esperado": "recusa `L1: after aponta run posterior ou inexistente`, exit 1"
+          "plan (spec with AC-1..AC-4 and R-1)": "L1{AC-1..AC-4,R-1,after:L1}",
+          "role / stage": "implementer / implementation",
+          "expected": "refusal `L1: after points to a later or missing run`, exit 1"
         },
         {
           "ex": "n",
-          "plano (spec com AC-1..AC-4 e R-1)": "L1{AC-1..AC-4,R-1, mode `serial`}",
-          "papel / estágio": "implementer / implementation",
-          "esperado": "recusa `L1: mode inválido`, exit 1"
+          "plan (spec with AC-1..AC-4 and R-1)": "L1{AC-1..AC-4,R-1, mode `serial`}",
+          "role / stage": "implementer / implementation",
+          "expected": "refusal `L1: invalid mode`, exit 1"
         },
         {
           "ex": "o",
-          "plano (spec com AC-1..AC-4 e R-1)": "L1{AC-1..AC-4,R-1, packages `[]`}",
-          "papel / estágio": "implementer / implementation",
-          "esperado": "recusa `L1: packages vazio`, exit 1"
+          "plan (spec with AC-1..AC-4 and R-1)": "L1{AC-1..AC-4,R-1, packages `[]`}",
+          "role / stage": "implementer / implementation",
+          "expected": "refusal `L1: empty packages`, exit 1"
         },
         {
           "ex": "p",
-          "plano (spec com AC-1..AC-4 e R-1)": "L1{AC-1..AC-4,R-1,R-7}",
-          "papel / estágio": "implementer / implementation",
-          "esperado": "recusa `R-7 não existe na spec`, exit 1"
+          "plan (spec with AC-1..AC-4 and R-1)": "L1{AC-1..AC-4,R-1,R-7}",
+          "role / stage": "implementer / implementation",
+          "expected": "refusal `R-7 does not exist in the spec`, exit 1"
         },
         {
           "ex": "q",
-          "plano (spec com AC-1..AC-4 e R-1)": "L1{AC-1,AC-2,R-1} · L2{acs vazio, R-1} · L3{AC-3,AC-4}",
-          "papel / estágio": "test-writer / tests",
-          "esperado": "gravado, exit 0"
+          "plan (spec with AC-1..AC-4 and R-1)": "L1{AC-1,AC-2,R-1} · L2{empty acs, R-1} · L3{AC-3,AC-4}",
+          "role / stage": "test-writer / tests",
+          "expected": "recorded, exit 0"
         },
         {
           "ex": "r",
-          "plano (spec com AC-1..AC-4 e R-1)": "id `L 1` (com espaço)",
-          "papel / estágio": "implementer / implementation",
-          "esperado": "recusa `id inválido`, exit 1"
+          "plan (spec with AC-1..AC-4 and R-1)": "id `L 1` (with a space)",
+          "role / stage": "implementer / implementation",
+          "expected": "refusal `invalid id`, exit 1"
         }
       ]
     },
     "AC-7": {
       "columns": [
-        "tipo do item",
-        "movimento",
-        "plano gravado",
-        "esperado"
+        "item kind",
+        "move",
+        "recorded plan",
+        "expected"
       ],
       "rows": [
         {
           "ex": "a",
-          "tipo do item": "feature",
-          "movimento": "`stage implementation`",
-          "plano gravado": "`lots.test-writer` presente",
-          "esperado": "segue para as demais checagens"
+          "item kind": "feature",
+          "move": "`stage implementation`",
+          "recorded plan": "`lots.test-writer` present",
+          "expected": "goes on to the other checks"
         },
         {
           "ex": "b",
-          "tipo do item": "feature",
-          "movimento": "`stage implementation`",
-          "plano gravado": "ausente",
-          "esperado": "recusa `sem plano de runs do test-writer (wf.mjs lots test-writer)`"
+          "item kind": "feature",
+          "move": "`stage implementation`",
+          "recorded plan": "absent",
+          "expected": "refusal `no run plan of the test-writer (wf.mjs lots test-writer)`"
         },
         {
           "ex": "c",
-          "tipo do item": "fix",
-          "movimento": "`stage validation`",
-          "plano gravado": "ausente",
-          "esperado": "recusa `sem plano de runs do implementer (wf.mjs lots implementer)`"
+          "item kind": "fix",
+          "move": "`stage validation`",
+          "recorded plan": "absent",
+          "expected": "refusal `no run plan of the implementer (wf.mjs lots implementer)`"
         },
         {
           "ex": "d",
-          "tipo do item": "hotfix",
-          "movimento": "`stage validation`",
-          "plano gravado": "ausente",
-          "esperado": "não recusa por isso"
+          "item kind": "hotfix",
+          "move": "`stage validation`",
+          "recorded plan": "absent",
+          "expected": "not refused for this"
         },
         {
           "ex": "e",
-          "tipo do item": "feature sem `flow: 2`",
-          "movimento": "`stage implementation`",
-          "plano gravado": "ausente",
-          "esperado": "não recusa por isso"
+          "item kind": "feature without `flow: 2`",
+          "move": "`stage implementation`",
+          "recorded plan": "absent",
+          "expected": "not refused for this"
         },
         {
           "ex": "f",
-          "tipo do item": "feature",
-          "movimento": "`stage validation`",
-          "plano gravado": "`lots.implementer` gravado `[]`",
-          "esperado": "recusa `plano vazio`"
+          "item kind": "feature",
+          "move": "`stage validation`",
+          "recorded plan": "`lots.implementer` recorded `[]`",
+          "expected": "refusal `empty plan`"
         }
       ]
     },
     "AC-8": {
       "columns": [
         "flags",
-        "esperado: ACs na saída",
-        "esperado: Regras na saída"
+        "expected: ACs in the output",
+        "expected: Rules in the output"
       ],
       "rows": [
         {
           "ex": "a",
-          "flags": "(nenhuma)",
-          "esperado: ACs na saída": "todos",
-          "esperado: Regras na saída": "todas"
+          "flags": "(none)",
+          "expected: ACs in the output": "all",
+          "expected: Rules in the output": "all"
         },
         {
           "ex": "b",
           "flags": "`--ac AC-2`",
-          "esperado: ACs na saída": "AC-2 com a tabela dele",
-          "esperado: Regras na saída": "nenhuma"
+          "expected: ACs in the output": "AC-2 with its table",
+          "expected: Rules in the output": "none"
         },
         {
           "ex": "c",
           "flags": "`--ac AC-1,AC-3 --rules R-2`",
-          "esperado: ACs na saída": "AC-1 e AC-3 com as tabelas",
-          "esperado: Regras na saída": "só R-2"
+          "expected: ACs in the output": "AC-1 and AC-3 with their tables",
+          "expected: Rules in the output": "only R-2"
         },
         {
           "ex": "d",
-          "flags": "`--ac AC-9` (inexistente)",
-          "esperado: ACs na saída": "—",
-          "esperado: Regras na saída": "exit 1, stderr `AC-9 não existe na spec`"
+          "flags": "`--ac AC-9` (missing)",
+          "expected: ACs in the output": "—",
+          "expected: Rules in the output": "exit 1, stderr `AC-9 does not exist in the spec`"
         },
         {
           "ex": "e",
-          "flags": "`--ac` sem valor",
-          "esperado: ACs na saída": "—",
-          "esperado: Regras na saída": "exit 1, uso no stderr"
+          "flags": "`--ac` with no value",
+          "expected: ACs in the output": "—",
+          "expected: Rules in the output": "exit 1, usage on stderr"
         }
       ]
     },
     "AC-9": {
       "columns": [
-        "caminhos alterados",
-        "esperado: índice sob `## Diff`",
-        "esperado: arquivos de diff"
+        "changed paths",
+        "expected: index under `## Diff`",
+        "expected: diff files"
       ],
       "rows": [
         {
           "ex": "a",
-          "caminhos alterados": "`server/src/a.ts`, `server/src/b.ts`",
-          "esperado: índice sob `## Diff`": "`server`",
-          "esperado: arquivos de diff": "`diff-server` com os 2 blocos"
+          "changed paths": "`server/src/a.ts`, `server/src/b.ts`",
+          "expected: index under `## Diff`": "`server`",
+          "expected: diff files": "`diff-server` with the 2 hunks"
         },
         {
           "ex": "b",
-          "caminhos alterados": "`frontend/src/x.tsx`, `.claude/hooks/y.mjs`",
-          "esperado: índice sob `## Diff`": "`frontend`, `.claude`",
-          "esperado: arquivos de diff": "`diff-frontend`, `diff-.claude`"
+          "changed paths": "`frontend/src/x.tsx`, `.claude/hooks/y.mjs`",
+          "expected: index under `## Diff`": "`frontend`, `.claude`",
+          "expected: diff files": "`diff-frontend`, `diff-.claude`"
         },
         {
           "ex": "c",
-          "caminhos alterados": "`packages/contracts/src/z.ts`, `README.md`",
-          "esperado: índice sob `## Diff`": "`contracts`, `raiz`",
-          "esperado: arquivos de diff": "`diff-contracts`, `diff-raiz`"
+          "changed paths": "`packages/contracts/src/z.ts`, `README.md`",
+          "expected: index under `## Diff`": "`contracts`, `root`",
+          "expected: diff files": "`diff-contracts`, `diff-root`"
         },
         {
           "ex": "d",
-          "caminhos alterados": "`server/.env.test`",
-          "esperado: índice sob `## Diff`": "`server`",
-          "esperado: arquivos de diff": "`diff-server` com `(omitido: .env)`"
+          "changed paths": "`server/.env.test`",
+          "expected: index under `## Diff`": "`server`",
+          "expected: diff files": "`diff-server` with `(omitted: .env)`"
         },
         {
           "ex": "e",
-          "caminhos alterados": "`docs/features/<item>.md`",
-          "esperado: índice sob `## Diff`": "`docs`",
-          "esperado: arquivos de diff": "`diff-docs` com `<omitido: spec>`"
+          "changed paths": "`docs/features/<item>.md`",
+          "expected: index under `## Diff`": "`docs`",
+          "expected: diff files": "`diff-docs` with `<omitted: spec>`"
         },
         {
           "ex": "f",
-          "caminhos alterados": "nada (rodada 2 sem linhas)",
-          "esperado: índice sob `## Diff`": "`(empty)`",
-          "esperado: arquivos de diff": "nenhum"
+          "changed paths": "nothing (round 2 with no lines)",
+          "expected: index under `## Diff`": "`(empty)`",
+          "expected: diff files": "none"
         },
         {
           "ex": "g",
-          "caminhos alterados": "`server/src/m.ts` movido para `socket/src/m.ts`",
-          "esperado: índice sob `## Diff`": "`server`, `socket`",
-          "esperado: arquivos de diff": "`diff-server` com a remoção, `diff-socket` com a criação"
+          "changed paths": "`server/src/m.ts` moved to `socket/src/m.ts`",
+          "expected: index under `## Diff`": "`server`, `socket`",
+          "expected: diff files": "`diff-server` with the removal, `diff-socket` with the creation"
         }
       ]
     },
     "AC-10": {
       "columns": [
-        "papel em `wf.mjs model`",
-        "esperado: `effortOf`"
+        "role in `wf.mjs model`",
+        "expected: `effortOf`"
       ],
       "rows": [
         {
           "ex": "a",
-          "papel em `wf.mjs model`": "`depth-recheck`",
-          "esperado: `effortOf`": "`high`"
+          "role in `wf.mjs model`": "`depth-recheck`",
+          "expected: `effortOf`": "`high`"
         },
         {
           "ex": "b",
-          "papel em `wf.mjs model`": "`spec-blind-recheck`",
-          "esperado: `effortOf`": "`high`"
+          "role in `wf.mjs model`": "`spec-blind-recheck`",
+          "expected: `effortOf`": "`high`"
         },
         {
           "ex": "c",
-          "papel em `wf.mjs model`": "`lens:depth-recheck`",
-          "esperado: `effortOf`": "`high`"
+          "role in `wf.mjs model`": "`lens:depth-recheck`",
+          "expected: `effortOf`": "`high`"
         },
         {
           "ex": "d",
-          "papel em `wf.mjs model`": "`depth`",
-          "esperado: `effortOf`": "`xhigh`"
+          "role in `wf.mjs model`": "`depth`",
+          "expected: `effortOf`": "`xhigh`"
         },
         {
           "ex": "e",
-          "papel em `wf.mjs model`": "`refute-1`",
-          "esperado: `effortOf`": "`xhigh`"
+          "role in `wf.mjs model`": "`refute-1`",
+          "expected: `effortOf`": "`xhigh`"
         }
       ]
     },
     "AC-11": {
       "columns": [
-        "arquivo",
-        "esperado: contém"
+        "file",
+        "expected: contains"
       ],
       "rows": [
         {
           "ex": "a",
-          "arquivo": "`.claude/skills/_pipeline/stages/validation-judges.md`",
-          "esperado: contém": "`validator-depth-recheck`"
+          "file": "`.claude/skills/_pipeline/stages/validation-judges.md`",
+          "expected: contains": "`validator-depth-recheck`"
         },
         {
           "ex": "b",
-          "arquivo": "`.claude/skills/_pipeline/stages/validation-judges.md`",
-          "esperado: contém": "`diff-<pacote>`"
+          "file": "`.claude/skills/_pipeline/stages/validation-judges.md`",
+          "expected: contains": "`diff-<package>`"
         },
         {
           "ex": "c",
-          "arquivo": "`.claude/skills/_pipeline/stages/implementation.md`",
-          "esperado: contém": "`wf.mjs lots implementer`"
+          "file": "`.claude/skills/_pipeline/stages/implementation.md`",
+          "expected: contains": "`wf.mjs lots implementer`"
         },
         {
           "ex": "d",
-          "arquivo": "`.claude/skills/_pipeline/stages/implementation.md`",
-          "esperado: contém": "`spec-extract.mjs <doc> --ac`"
+          "file": "`.claude/skills/_pipeline/stages/implementation.md`",
+          "expected: contains": "`spec-extract.mjs <doc> --ac`"
         },
         {
           "ex": "e",
-          "arquivo": "`.claude/skills/_pipeline/stages/tests.md`",
-          "esperado: contém": "`wf.mjs lots test-writer`"
+          "file": "`.claude/skills/_pipeline/stages/tests.md`",
+          "expected: contains": "`wf.mjs lots test-writer`"
         },
         {
           "ex": "f",
-          "arquivo": "`.claude/skills/_pipeline/stages/validation.md`",
-          "esperado: contém": "`validator-depth-recheck`"
+          "file": "`.claude/skills/_pipeline/stages/validation.md`",
+          "expected: contains": "`validator-depth-recheck`"
         }
       ]
     },
     "AC-12": {
       "columns": [
-        "arquivo",
-        "esperado: contém",
-        "esperado: não contém"
+        "file",
+        "expected: contains",
+        "expected: does not contain"
       ],
       "rows": [
         {
           "ex": "a",
-          "arquivo": "`.claude/agents/implementer.md`",
-          "esperado: contém": "`## Calls` e `test-output.mjs wait`",
-          "esperado: não contém": "`poll its output`"
+          "file": "`.claude/agents/implementer.md`",
+          "expected: contains": "`## Calls` and `test-output.mjs wait`",
+          "expected: does not contain": "`poll its output`"
         },
         {
           "ex": "b",
-          "arquivo": "`.claude/agents/implementer-deep.md`",
-          "esperado: contém": "`## Calls` e `test-output.mjs wait`",
-          "esperado: não contém": "`poll its output`"
+          "file": "`.claude/agents/implementer-deep.md`",
+          "expected: contains": "`## Calls` and `test-output.mjs wait`",
+          "expected: does not contain": "`poll its output`"
         },
         {
           "ex": "c",
-          "arquivo": "`.claude/agents/test-writer.md`",
-          "esperado: contém": "`## Calls` e `test-output.mjs wait`",
-          "esperado: não contém": "`poll its output`"
+          "file": "`.claude/agents/test-writer.md`",
+          "expected: contains": "`## Calls` and `test-output.mjs wait`",
+          "expected: does not contain": "`poll its output`"
         }
       ]
     },
     "AC-13": {
       "columns": [
         "`state.lots`",
-        "esperado: linha na página"
+        "expected: page line"
       ],
       "rows": [
         {
           "ex": "a",
           "`state.lots`": "implementer: L1 parallel, L2 parallel, L3 after:L1",
-          "esperado: linha na página": "`implementer 3 runs — L1 ∥ L2, L3 após L1`"
+          "expected: page line": "`implementer 3 runs — L1 ∥ L2, L3 after L1`"
         },
         {
           "ex": "b",
           "`state.lots`": "test-writer: L1 parallel",
-          "esperado: linha na página": "`test-writer 1 run — L1`"
+          "expected: page line": "`test-writer 1 run — L1`"
         },
         {
           "ex": "c",
-          "`state.lots`": "ausente",
-          "esperado: linha na página": "nenhuma linha `Plano de runs:`"
+          "`state.lots`": "absent",
+          "expected: page line": "no `Run plan:` line"
         }
       ]
     },
     "AC-14": {
       "columns": [
-        "agente",
-        "esperado: model",
-        "esperado: effort"
+        "agent",
+        "expected: model",
+        "expected: effort"
       ],
       "rows": [
         {
           "ex": "a",
-          "agente": "`implementer`",
-          "esperado: model": "`sonnet`",
-          "esperado: effort": "`medium`"
+          "agent": "`implementer`",
+          "expected: model": "`sonnet`",
+          "expected: effort": "`medium`"
         },
         {
           "ex": "b",
-          "agente": "`test-writer`",
-          "esperado: model": "`sonnet`",
-          "esperado: effort": "`medium`"
+          "agent": "`test-writer`",
+          "expected: model": "`sonnet`",
+          "expected: effort": "`medium`"
         },
         {
           "ex": "c",
-          "agente": "`implementer-deep`",
-          "esperado: model": "`opus`",
-          "esperado: effort": "`xhigh`"
+          "agent": "`implementer-deep`",
+          "expected: model": "`opus`",
+          "expected: effort": "`xhigh`"
         },
         {
           "ex": "d",
-          "agente": "`validator-depth-recheck`",
-          "esperado: model": "`opus`",
-          "esperado: effort": "`high`"
+          "agent": "`validator-depth-recheck`",
+          "expected: model": "`opus`",
+          "expected: effort": "`high`"
         },
         {
           "ex": "e",
-          "agente": "`validator-depth`",
-          "esperado: model": "`opus`",
-          "esperado: effort": "`xhigh`"
+          "agent": "`validator-depth`",
+          "expected: model": "`opus`",
+          "expected: effort": "`xhigh`"
         }
       ]
     }

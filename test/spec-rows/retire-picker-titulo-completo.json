@@ -4,580 +4,580 @@
   "acs": {
     "AC-1": {
       "columns": [
-        "testes do arquivo",
-        "título do candidato",
-        "esperado: recusa",
-        "esperado: título gravado"
+        "file's tests",
+        "candidate title",
+        "expected: refusal",
+        "expected: recorded title"
       ],
       "rows": [
         {
           "ex": "a",
-          "testes do arquivo": "`describe('DemoService') > it('soma dois valores')`",
-          "título do candidato": "`soma dois valores`",
-          "esperado: recusa": "—",
-          "esperado: título gravado": "`DemoService soma dois valores`"
+          "file's tests": "`describe('DemoService') > it('adds two values')`",
+          "candidate title": "`adds two values`",
+          "expected: refusal": "—",
+          "expected: recorded title": "`DemoService adds two values`"
         },
         {
           "ex": "b",
-          "testes do arquivo": "`describe('DemoService') > describe('soma') > it('dois valores')`",
-          "título do candidato": "`dois valores`",
-          "esperado: recusa": "—",
-          "esperado: título gravado": "`DemoService soma dois valores`"
+          "file's tests": "`describe('DemoService') > describe('adds') > it('two values')`",
+          "candidate title": "`two values`",
+          "expected: refusal": "—",
+          "expected: recorded title": "`DemoService adds two values`"
         },
         {
           "ex": "c",
-          "testes do arquivo": "`describe('DemoService') > describe('soma') > it('dois valores')`",
-          "título do candidato": "`soma dois valores`",
-          "esperado: recusa": "—",
-          "esperado: título gravado": "`DemoService soma dois valores`"
+          "file's tests": "`describe('DemoService') > describe('adds') > it('two values')`",
+          "candidate title": "`adds two values`",
+          "expected: refusal": "—",
+          "expected: recorded title": "`DemoService adds two values`"
         },
         {
           "ex": "d",
-          "testes do arquivo": "`describe('DemoService') > it('soma dois valores')`",
-          "título do candidato": "`DemoService soma dois valores`",
-          "esperado: recusa": "—",
-          "esperado: título gravado": "`DemoService soma dois valores`"
+          "file's tests": "`describe('DemoService') > it('adds two values')`",
+          "candidate title": "`DemoService adds two values`",
+          "expected: refusal": "—",
+          "expected: recorded title": "`DemoService adds two values`"
         },
         {
           "ex": "e",
-          "testes do arquivo": "`it('soma dois valores')` no topo e `describe('DemoService') > it('soma dois valores')`",
-          "título do candidato": "`soma dois valores`",
-          "esperado: recusa": "—",
-          "esperado: título gravado": "`soma dois valores`"
+          "file's tests": "`it('adds two values')` at the top level and `describe('DemoService') > it('adds two values')`",
+          "candidate title": "`adds two values`",
+          "expected: refusal": "—",
+          "expected: recorded title": "`adds two values`"
         },
         {
           "ex": "f",
-          "testes do arquivo": "`describe('DemoService') > it('soma dois valores')` e `describe('OutroService') > it('soma dois valores')`",
-          "título do candidato": "`soma dois valores`",
-          "esperado: recusa": "`título ambíguo`",
-          "esperado: título gravado": "—"
+          "file's tests": "`describe('DemoService') > it('adds two values')` and `describe('OtherService') > it('adds two values')`",
+          "candidate title": "`adds two values`",
+          "expected: refusal": "`ambiguous title`",
+          "expected: recorded title": "—"
         },
         {
           "ex": "g",
-          "testes do arquivo": "`describe('DemoService') > it('soma dois valores')` e `describe('OutroService') > it('soma dois valores')`",
-          "título do candidato": "`OutroService soma dois valores`",
-          "esperado: recusa": "—",
-          "esperado: título gravado": "`OutroService soma dois valores`"
+          "file's tests": "`describe('DemoService') > it('adds two values')` and `describe('OtherService') > it('adds two values')`",
+          "candidate title": "`OtherService adds two values`",
+          "expected: refusal": "—",
+          "expected: recorded title": "`OtherService adds two values`"
         },
         {
           "ex": "h",
-          "testes do arquivo": "`describe('DemoService') > describe('soma') > it('dois valores')` e `describe('OutroService') > it('soma dois valores')`",
-          "título do candidato": "`soma dois valores`",
-          "esperado: recusa": "`título ambíguo`",
-          "esperado: título gravado": "—"
+          "file's tests": "`describe('DemoService') > describe('adds') > it('two values')` and `describe('OtherService') > it('adds two values')`",
+          "candidate title": "`adds two values`",
+          "expected: refusal": "`ambiguous title`",
+          "expected: recorded title": "—"
         },
         {
           "ex": "i",
-          "testes do arquivo": "`describe('DemoService') > it('soma dois valores')` duas vezes",
-          "título do candidato": "`soma dois valores`",
-          "esperado: recusa": "`título ambíguo`",
-          "esperado: título gravado": "—"
+          "file's tests": "`describe('DemoService') > it('adds two values')` twice",
+          "candidate title": "`adds two values`",
+          "expected: refusal": "`ambiguous title`",
+          "expected: recorded title": "—"
         },
         {
           "ex": "j",
-          "testes do arquivo": "`describe('DemoService') > it('soma dois valores')` duas vezes",
-          "título do candidato": "`DemoService soma dois valores`",
-          "esperado: recusa": "`título repetido no arquivo`",
-          "esperado: título gravado": "—"
+          "file's tests": "`describe('DemoService') > it('adds two values')` twice",
+          "candidate title": "`DemoService adds two values`",
+          "expected: refusal": "`title repeated in the file`",
+          "expected: recorded title": "—"
         },
         {
           "ex": "k",
-          "testes do arquivo": "`describe('DemoService') > it('soma dois valores')`",
-          "título do candidato": "`ois valores`",
-          "esperado: recusa": "`teste não existe`",
-          "esperado: título gravado": "—"
+          "file's tests": "`describe('DemoService') > it('adds two values')`",
+          "candidate title": "`wo values`",
+          "expected: refusal": "`test does not exist`",
+          "expected: recorded title": "—"
         },
         {
           "ex": "l",
-          "testes do arquivo": "`describe('DemoService') > it('soma dois valores')`",
-          "título do candidato": "`dois valores`",
-          "esperado: recusa": "`teste não existe`",
-          "esperado: título gravado": "—"
+          "file's tests": "`describe('DemoService') > it('adds two values')`",
+          "candidate title": "`two values`",
+          "expected: refusal": "`test does not exist`",
+          "expected: recorded title": "—"
         },
         {
           "ex": "m",
-          "testes do arquivo": "`describe('DemoService soma') > it('dois valores')`",
-          "título do candidato": "`soma dois valores`",
-          "esperado: recusa": "`teste não existe`",
-          "esperado: título gravado": "—"
+          "file's tests": "`describe('DemoService adds') > it('two values')`",
+          "candidate title": "`adds two values`",
+          "expected: refusal": "`test does not exist`",
+          "expected: recorded title": "—"
         },
         {
           "ex": "n",
-          "testes do arquivo": "`describe('DemoService soma') > it('dois valores')`",
-          "título do candidato": "`dois valores`",
-          "esperado: recusa": "—",
-          "esperado: título gravado": "`DemoService soma dois valores`"
+          "file's tests": "`describe('DemoService adds') > it('two values')`",
+          "candidate title": "`two values`",
+          "expected: refusal": "—",
+          "expected: recorded title": "`DemoService adds two values`"
         },
         {
           "ex": "o",
-          "testes do arquivo": "`describe('DemoService') > describe('soma') > it('dois valores')`",
-          "título do candidato": "`DemoService soma`",
-          "esperado: recusa": "`teste não existe`",
-          "esperado: título gravado": "—"
+          "file's tests": "`describe('DemoService') > describe('adds') > it('two values')`",
+          "candidate title": "`DemoService adds`",
+          "expected: refusal": "`test does not exist`",
+          "expected: recorded title": "—"
         },
         {
           "ex": "p",
-          "testes do arquivo": "`describe('DemoService') > describe('soma') > it('dois valores')`",
-          "título do candidato": "`DemoService dois valores`",
-          "esperado: recusa": "`teste não existe`",
-          "esperado: título gravado": "—"
+          "file's tests": "`describe('DemoService') > describe('adds') > it('two values')`",
+          "candidate title": "`DemoService two values`",
+          "expected: refusal": "`test does not exist`",
+          "expected: recorded title": "—"
         },
         {
           "ex": "q",
-          "testes do arquivo": "`describe('DemoService') > it('soma dois valores')`",
-          "título do candidato": "três espaços",
-          "esperado: recusa": "`teste não existe`",
-          "esperado: título gravado": "—"
+          "file's tests": "`describe('DemoService') > it('adds two values')`",
+          "candidate title": "three spaces",
+          "expected: refusal": "`test does not exist`",
+          "expected: recorded title": "—"
         },
         {
           "ex": "r",
-          "testes do arquivo": "`describe('DemoService') > it('soma dois valores')`",
-          "título do candidato": "vazio (span de uma crase de cada lado, sem texto)",
-          "esperado: recusa": "`linha fora do formato`",
-          "esperado: título gravado": "—"
+          "file's tests": "`describe('DemoService') > it('adds two values')`",
+          "candidate title": "empty (a span of one backtick on each side, no text)",
+          "expected: refusal": "`line out of format`",
+          "expected: recorded title": "—"
         },
         {
           "ex": "s",
-          "testes do arquivo": "`describe('DemoService') > it.each([1])('soma fixa')`",
-          "título do candidato": "`soma fixa`",
-          "esperado: recusa": "`teste não existe`",
-          "esperado: título gravado": "—"
+          "file's tests": "`describe('DemoService') > it.each([1])('adds fixed')`",
+          "candidate title": "`adds fixed`",
+          "expected: refusal": "`test does not exist`",
+          "expected: recorded title": "—"
         },
         {
           "ex": "t",
-          "testes do arquivo": "`describe('DemoService') > it.each([1])('soma fixa')`",
-          "título do candidato": "`DemoService soma fixa`",
-          "esperado: recusa": "—",
-          "esperado: título gravado": "`DemoService soma fixa`"
+          "file's tests": "`describe('DemoService') > it.each([1])('adds fixed')`",
+          "candidate title": "`DemoService adds fixed`",
+          "expected: refusal": "—",
+          "expected: recorded title": "`DemoService adds fixed`"
         },
         {
           "ex": "u",
-          "testes do arquivo": "`describe('DemoService') > it('soma dois valores')` e `describe('OutroService') > it.each([1])('soma dois valores')`",
-          "título do candidato": "`soma dois valores`",
-          "esperado: recusa": "—",
-          "esperado: título gravado": "`DemoService soma dois valores`"
+          "file's tests": "`describe('DemoService') > it('adds two values')` and `describe('OtherService') > it.each([1])('adds two values')`",
+          "candidate title": "`adds two values`",
+          "expected: refusal": "—",
+          "expected: recorded title": "`DemoService adds two values`"
         },
         {
           "ex": "v",
-          "testes do arquivo": "`const n = 2` e ``describe('DemoService') > it(`soma ${n} valores`)``",
-          "título do candidato": "`soma 2 valores`",
-          "esperado: recusa": "`teste não existe`",
-          "esperado: título gravado": "—"
+          "file's tests": "`const n = 2` and ``describe('DemoService') > it(`adds ${n} values`)``",
+          "candidate title": "`adds 2 values`",
+          "expected: refusal": "`test does not exist`",
+          "expected: recorded title": "—"
         },
         {
           "ex": "w",
-          "testes do arquivo": "`const n = 2`, `describe('DemoService') > it('soma 2 valores')` e ``describe('OutroService') > it(`soma ${n} valores`)``",
-          "título do candidato": "`soma 2 valores`",
-          "esperado: recusa": "—",
-          "esperado: título gravado": "`DemoService soma 2 valores`"
+          "file's tests": "`const n = 2`, `describe('DemoService') > it('adds 2 values')` and ``describe('OtherService') > it(`adds ${n} values`)``",
+          "candidate title": "`adds 2 values`",
+          "expected: refusal": "—",
+          "expected: recorded title": "`DemoService adds 2 values`"
         },
         {
           "ex": "x",
-          "testes do arquivo": "`describe.each([1])('DemoService') > it('soma dois valores')`",
-          "título do candidato": "`soma dois valores`",
-          "esperado: recusa": "`teste não existe`",
-          "esperado: título gravado": "—"
+          "file's tests": "`describe.each([1])('DemoService') > it('adds two values')`",
+          "candidate title": "`adds two values`",
+          "expected: refusal": "`test does not exist`",
+          "expected: recorded title": "—"
         },
         {
           "ex": "y",
-          "testes do arquivo": "``describe('DemoService') > it(\"lê `x`\")``",
-          "título do candidato": "``lê `x` `` escrito como `encodeCodeSpan` escreve",
-          "esperado: recusa": "—",
-          "esperado: título gravado": "``DemoService lê `x` `` escrito como `encodeCodeSpan` escreve"
+          "file's tests": "``describe('DemoService') > it(\"reads `x`\")``",
+          "candidate title": "``reads `x` `` written the way `encodeCodeSpan` writes it",
+          "expected: refusal": "—",
+          "expected: recorded title": "``DemoService reads `x` `` written the way `encodeCodeSpan` writes it"
         },
         {
           "ex": "z",
-          "testes do arquivo": "``describe('DemoService') > it(\"lê `x`\")``",
-          "título do candidato": "`lê`, crase, `x`, crase, com `\\` antes de cada crase e uma crase de cada lado",
-          "esperado: recusa": "`linha fora do formato`",
-          "esperado: título gravado": "—"
+          "file's tests": "``describe('DemoService') > it(\"reads `x`\")``",
+          "candidate title": "`reads`, backtick, `x`, backtick, with `\\` before each backtick and one backtick on each side",
+          "expected: refusal": "`line out of format`",
+          "expected: recorded title": "—"
         }
       ]
     },
     "AC-2": {
       "columns": [
-        "testes do arquivo além do candidato",
-        "candidato",
-        "cobertura",
-        "esperado: recusa",
-        "esperado: cobertura gravada"
+        "file's tests besides the candidate",
+        "candidate",
+        "cover",
+        "expected: refusal",
+        "expected: recorded cover"
       ],
       "rows": [
         {
           "ex": "a",
-          "testes do arquivo além do candidato": "`describe('DemoService') > it('soma três valores')`",
-          "candidato": "`DemoService soma dois valores`",
-          "cobertura": "`soma três valores`",
-          "esperado: recusa": "—",
-          "esperado: cobertura gravada": "`DemoService soma três valores`"
+          "file's tests besides the candidate": "`describe('DemoService') > it('adds three values')`",
+          "candidate": "`DemoService adds two values`",
+          "cover": "`adds three values`",
+          "expected: refusal": "—",
+          "expected: recorded cover": "`DemoService adds three values`"
         },
         {
           "ex": "b",
-          "testes do arquivo além do candidato": "`describe('DemoService') > it('soma três valores')` e `describe('DemoService') > it('soma quatro valores')`",
-          "candidato": "`DemoService soma dois valores`",
-          "cobertura": "`soma três valores` e `soma quatro valores`",
-          "esperado: recusa": "—",
-          "esperado: cobertura gravada": "`DemoService soma três valores` e `DemoService soma quatro valores`"
+          "file's tests besides the candidate": "`describe('DemoService') > it('adds three values')` and `describe('DemoService') > it('adds four values')`",
+          "candidate": "`DemoService adds two values`",
+          "cover": "`adds three values` and `adds four values`",
+          "expected: refusal": "—",
+          "expected: recorded cover": "`DemoService adds three values` and `DemoService adds four values`"
         },
         {
           "ex": "c",
-          "testes do arquivo além do candidato": "`describe('DemoService') > it('soma três valores')` e `describe('OutroService') > it('soma três valores')`",
-          "candidato": "`DemoService soma dois valores`",
-          "cobertura": "`soma três valores`",
-          "esperado: recusa": "`título ambíguo`",
-          "esperado: cobertura gravada": "—"
+          "file's tests besides the candidate": "`describe('DemoService') > it('adds three values')` and `describe('OtherService') > it('adds three values')`",
+          "candidate": "`DemoService adds two values`",
+          "cover": "`adds three values`",
+          "expected: refusal": "`ambiguous title`",
+          "expected: recorded cover": "—"
         },
         {
           "ex": "d",
-          "testes do arquivo além do candidato": "`describe('DemoService') > it('soma três valores')`",
-          "candidato": "`DemoService soma dois valores`",
-          "cobertura": "`soma quatro valores`",
-          "esperado: recusa": "`cobertura não existe`",
-          "esperado: cobertura gravada": "—"
+          "file's tests besides the candidate": "`describe('DemoService') > it('adds three values')`",
+          "candidate": "`DemoService adds two values`",
+          "cover": "`adds four values`",
+          "expected: refusal": "`cover does not exist`",
+          "expected: recorded cover": "—"
         },
         {
           "ex": "e",
-          "testes do arquivo além do candidato": "``describe('DemoService') > it(\"lê `x`\")``",
-          "candidato": "`DemoService soma dois valores`",
-          "cobertura": "`lê`, crase, `x`, crase, com `\\` antes de cada crase e uma crase de cada lado",
-          "esperado: recusa": "`cobertura não casa com a ação`",
-          "esperado: cobertura gravada": "—"
+          "file's tests besides the candidate": "``describe('DemoService') > it(\"reads `x`\")``",
+          "candidate": "`DemoService adds two values`",
+          "cover": "`reads`, backtick, `x`, backtick, with `\\` before each backtick and one backtick on each side",
+          "expected: refusal": "`cover does not match the action`",
+          "expected: recorded cover": "—"
         },
         {
           "ex": "f",
-          "testes do arquivo além do candidato": "`describe('DemoService') > it('soma três valores')` e `describe('OutroService') > it('soma três valores')`",
-          "candidato": "`soma cinco valores`",
-          "cobertura": "`soma três valores`",
-          "esperado: recusa": "`teste não existe`",
-          "esperado: cobertura gravada": "—"
+          "file's tests besides the candidate": "`describe('DemoService') > it('adds three values')` and `describe('OtherService') > it('adds three values')`",
+          "candidate": "`adds five values`",
+          "cover": "`adds three values`",
+          "expected: refusal": "`test does not exist`",
+          "expected: recorded cover": "—"
         },
         {
           "ex": "g",
-          "testes do arquivo além do candidato": "`describe('DemoService') > it('soma três valores')` duas vezes e `describe('OutroService') > it('soma dois valores')`",
-          "candidato": "`soma dois valores`",
-          "cobertura": "`DemoService soma três valores`",
-          "esperado: recusa": "`título repetido no arquivo`",
-          "esperado: cobertura gravada": "—"
+          "file's tests besides the candidate": "`describe('DemoService') > it('adds three values')` twice and `describe('OtherService') > it('adds two values')`",
+          "candidate": "`adds two values`",
+          "cover": "`DemoService adds three values`",
+          "expected: refusal": "`title repeated in the file`",
+          "expected: recorded cover": "—"
         },
         {
           "ex": "h",
-          "testes do arquivo além do candidato": "`describe('DemoService') > it('soma três valores')` e `describe('OutroService') > it('soma três valores')`",
-          "candidato": "`DemoService soma dois valores`",
-          "cobertura": "`soma três valores` e `soma quatro valores`",
-          "esperado: recusa": "`título ambíguo`",
-          "esperado: cobertura gravada": "—"
+          "file's tests besides the candidate": "`describe('DemoService') > it('adds three values')` and `describe('OtherService') > it('adds three values')`",
+          "candidate": "`DemoService adds two values`",
+          "cover": "`adds three values` and `adds four values`",
+          "expected: refusal": "`ambiguous title`",
+          "expected: recorded cover": "—"
         },
         {
           "ex": "i",
-          "testes do arquivo além do candidato": "nenhum; `server/src/outro/outro.service.spec.ts`, de outro assunto, tem `describe('OutroService') > it('conta itens')`",
-          "candidato": "`DemoService soma dois valores`",
-          "cobertura": "`conta itens` em `server/src/outro/outro.service.spec.ts`",
-          "esperado: recusa": "`cobertura em outro assunto`",
-          "esperado: cobertura gravada": "—"
+          "file's tests besides the candidate": "none; `server/src/other/other.service.spec.ts`, of another subject, has `describe('OtherService') > it('counts items')`",
+          "candidate": "`DemoService adds two values`",
+          "cover": "`counts items` in `server/src/other/other.service.spec.ts`",
+          "expected: refusal": "`cover in another subject`",
+          "expected: recorded cover": "—"
         },
         {
           "ex": "j",
-          "testes do arquivo além do candidato": "`describe('DemoService') > it('soma três valores')`; o arquivo chama `specRows(`",
-          "candidato": "`soma dois valores`",
-          "cobertura": "`soma três valores`",
-          "esperado: recusa": "`protegido: runner de specRows`",
-          "esperado: cobertura gravada": "—"
+          "file's tests besides the candidate": "`describe('DemoService') > it('adds three values')`; the file calls `specRows(`",
+          "candidate": "`adds two values`",
+          "cover": "`adds three values`",
+          "expected: refusal": "`protected: specRows runner`",
+          "expected: recorded cover": "—"
         },
         {
           "ex": "k",
-          "testes do arquivo além do candidato": "`describe('DemoService') > it('soma três valores')`",
-          "candidato": "`soma dois valores`",
-          "cobertura": "`DemoService soma dois valores`",
-          "esperado: recusa": "`cobertura é candidata`",
-          "esperado: cobertura gravada": "—"
+          "file's tests besides the candidate": "`describe('DemoService') > it('adds three values')`",
+          "candidate": "`adds two values`",
+          "cover": "`DemoService adds two values`",
+          "expected: refusal": "`cover is a candidate`",
+          "expected: recorded cover": "—"
         },
         {
           "ex": "l",
-          "testes do arquivo além do candidato": "`describe('DemoService') > it('soma três valores')`",
-          "candidato": "`DemoService soma dois valores`",
-          "cobertura": "`soma três valores` e `DemoService soma três valores`",
-          "esperado: recusa": "—",
-          "esperado: cobertura gravada": "`DemoService soma três valores` duas vezes"
+          "file's tests besides the candidate": "`describe('DemoService') > it('adds three values')`",
+          "candidate": "`DemoService adds two values`",
+          "cover": "`adds three values` and `DemoService adds three values`",
+          "expected: refusal": "—",
+          "expected: recorded cover": "`DemoService adds three values` twice"
         }
       ]
     },
     "AC-3": {
       "columns": [
-        "linhas do picker",
-        "estado",
-        "esperado"
+        "picker lines",
+        "state",
+        "expected"
       ],
       "rows": [
         {
           "ex": "a",
-          "linhas do picker": "linha 2 `DemoService soma dois valores` coberto por `DemoService soma três valores`; linha 3 `soma dois valores` coberto por `DemoService soma quatro valores`",
-          "estado": "—",
-          "esperado": "linha 2 aceita · linha 3 `mesmo teste da linha 2`"
+          "picker lines": "line 2 `DemoService adds two values` covered by `DemoService adds three values`; line 3 `adds two values` covered by `DemoService adds four values`",
+          "state": "—",
+          "expected": "line 2 accepted · line 3 `same test as line 2`"
         },
         {
           "ex": "b",
-          "linhas do picker": "linha 2 `soma dois valores` coberto por `DemoService soma três valores`; linha 3 `DemoService soma dois valores` coberto por `DemoService soma quatro valores`",
-          "estado": "—",
-          "esperado": "linha 2 aceita · linha 3 `mesmo teste da linha 2`"
+          "picker lines": "line 2 `adds two values` covered by `DemoService adds three values`; line 3 `DemoService adds two values` covered by `DemoService adds four values`",
+          "state": "—",
+          "expected": "line 2 accepted · line 3 `same test as line 2`"
         },
         {
           "ex": "c",
-          "linhas do picker": "linha 2 `DemoService soma dois valores` coberto por `soma três valores`; linha 3 `DemoService soma três valores` coberto por `DemoService soma quatro valores`",
-          "estado": "—",
-          "esperado": "linhas 2 e 3 `cobertura é candidata`"
+          "picker lines": "line 2 `DemoService adds two values` covered by `adds three values`; line 3 `DemoService adds three values` covered by `DemoService adds four values`",
+          "state": "—",
+          "expected": "lines 2 and 3 `cover is a candidate`"
         },
         {
           "ex": "d",
-          "linhas do picker": "linha 2 `soma dois valores` coberto por `DemoService soma três valores`",
-          "estado": "`## Candidatos a aposentar` de `docs/fixes/2026-11-01-demo.md` indica `server/src/demo/demo.service.spec.ts` › `DemoService soma dois valores`",
-          "esperado": "linha do plano termina em `indicado · risco: não`"
+          "picker lines": "line 2 `adds two values` covered by `DemoService adds three values`",
+          "state": "`## Retirement candidates` of `docs/fixes/2026-11-01-demo.md` nominates `server/src/demo/demo.service.spec.ts` › `DemoService adds two values`",
+          "expected": "plan line ends in `nominated · risk: no`"
         },
         {
           "ex": "e",
-          "linhas do picker": "linha 2 `soma dois valores` coberto por `DemoService soma três valores`",
-          "estado": "`## Candidatos a aposentar` de `docs/fixes/2026-11-01-demo.md` indica `server/src/demo/demo.service.spec.ts` › `soma dois valores`",
-          "esperado": "linha do plano termina em `achado · risco: não`"
+          "picker lines": "line 2 `adds two values` covered by `DemoService adds three values`",
+          "state": "`## Retirement candidates` of `docs/fixes/2026-11-01-demo.md` nominates `server/src/demo/demo.service.spec.ts` › `adds two values`",
+          "expected": "plan line ends in `found · risk: no`"
         },
         {
           "ex": "f",
-          "linhas do picker": "linha 2 `soma dois valores` coberto por `DemoService soma três valores`",
-          "estado": "nenhuma indicação",
-          "esperado": "linha do plano termina em `achado · risco: não`"
+          "picker lines": "line 2 `adds two values` covered by `DemoService adds three values`",
+          "state": "no nomination",
+          "expected": "plan line ends in `found · risk: no`"
         },
         {
           "ex": "g",
-          "linhas do picker": "linha 2 `soma dois valores` coberto por `DemoService soma três valores`",
-          "estado": "o arquivo tem `describe('DemoService') > describe('outra conta') > it('soma dois valores')` no lugar de `it('soma dois valores')`",
-          "esperado": "linha do plano grava `DemoService outra conta soma dois valores` e termina em `achado · risco: sim`"
+          "picker lines": "line 2 `adds two values` covered by `DemoService adds three values`",
+          "state": "the file has `describe('DemoService') > describe('other sum') > it('adds two values')` instead of `it('adds two values')`",
+          "expected": "plan line records `DemoService other sum adds two values` and ends in `found · risk: yes`"
         },
         {
           "ex": "h",
-          "linhas do picker": "linha 2 `fundir G-1` · `soma dois valores` · `mesmo ramo, outro dado` · coberto por `G-1`; linha 3 igual, com `soma três valores`",
-          "estado": "—",
-          "esperado": "2 linhas `fundir G-1` no plano, com `DemoService soma dois valores` e `DemoService soma três valores`"
+          "picker lines": "line 2 `combine G-1` · `adds two values` · `same branch, other data` · covered by `G-1`; line 3 the same, with `adds three values`",
+          "state": "—",
+          "expected": "2 `combine G-1` lines in the plan, with `DemoService adds two values` and `DemoService adds three values`"
         }
       ]
     },
     "AC-4": {
       "columns": [
-        "linhas do picker",
-        "esperado: `completed`",
-        "esperado: `refused`"
+        "picker lines",
+        "expected: `completed`",
+        "expected: `refused`"
       ],
       "rows": [
         {
           "ex": "a",
-          "linhas do picker": "linha 2 `soma dois valores` coberto por `DemoService soma três valores`",
-          "esperado: `completed`": "`[2]`",
-          "esperado: `refused`": "`[]`"
+          "picker lines": "line 2 `adds two values` covered by `DemoService adds three values`",
+          "expected: `completed`": "`[2]`",
+          "expected: `refused`": "`[]`"
         },
         {
           "ex": "b",
-          "linhas do picker": "linha 2 `soma dois valores` coberto por `soma três valores`",
-          "esperado: `completed`": "`[2]`",
-          "esperado: `refused`": "`[]`"
+          "picker lines": "line 2 `adds two values` covered by `adds three values`",
+          "expected: `completed`": "`[2]`",
+          "expected: `refused`": "`[]`"
         },
         {
           "ex": "c",
-          "linhas do picker": "linha 2 `DemoService soma dois valores` coberto por `DemoService soma três valores`",
-          "esperado: `completed`": "`[]`",
-          "esperado: `refused`": "`[]`"
+          "picker lines": "line 2 `DemoService adds two values` covered by `DemoService adds three values`",
+          "expected: `completed`": "`[]`",
+          "expected: `refused`": "`[]`"
         },
         {
           "ex": "d",
-          "linhas do picker": "linha 2 `harness` `server/src/demo/demo.fixture.ts` · `server/src/demo/demo.service.spec.ts` · `preparo repetido`",
-          "esperado: `completed`": "`[]`",
-          "esperado: `refused`": "`[]`"
+          "picker lines": "line 2 `harness` `server/src/demo/demo.fixture.ts` · `server/src/demo/demo.service.spec.ts` · `repeated setup`",
+          "expected: `completed`": "`[]`",
+          "expected: `refused`": "`[]`"
         },
         {
           "ex": "e",
-          "linhas do picker": "linha 2 `DemoService soma dois valores` coberto por `soma cinco valores`; linha 3 `DemoService soma três valores` coberto por `DemoService soma cinco valores`; linha 4 `soma quatro valores` coberto por `DemoService soma seis valores`",
-          "esperado: `completed`": "`[2, 4]`",
-          "esperado: `refused`": "`[]`"
+          "picker lines": "line 2 `DemoService adds two values` covered by `adds five values`; line 3 `DemoService adds three values` covered by `DemoService adds five values`; line 4 `adds four values` covered by `DemoService adds six values`",
+          "expected: `completed`": "`[2, 4]`",
+          "expected: `refused`": "`[]`"
         },
         {
           "ex": "f",
-          "linhas do picker": "linha 2 `DemoService soma dois valores` coberto por `DemoService soma três valores`; linha 3 `soma dois valores` coberto por `DemoService soma quatro valores`",
-          "esperado: `completed`": "`[]`",
-          "esperado: `refused`": "`[{ line: 3, reason: \"mesmo teste da linha 2\" }]`"
+          "picker lines": "line 2 `DemoService adds two values` covered by `DemoService adds three values`; line 3 `adds two values` covered by `DemoService adds four values`",
+          "expected: `completed`": "`[]`",
+          "expected: `refused`": "`[{ line: 3, reason: \"same test as line 2\" }]`"
         },
         {
           "ex": "g",
-          "linhas do picker": "linha 2 `DemoService soma dois valores` coberto por `soma três valores`; linha 3 `DemoService soma três valores` coberto por `DemoService soma quatro valores`",
-          "esperado: `completed`": "`[]`",
-          "esperado: `refused`": "`[{ line: 2, reason: \"cobertura é candidata\" }, { line: 3, reason: \"cobertura é candidata\" }]`"
+          "picker lines": "line 2 `DemoService adds two values` covered by `adds three values`; line 3 `DemoService adds three values` covered by `DemoService adds four values`",
+          "expected: `completed`": "`[]`",
+          "expected: `refused`": "`[{ line: 2, reason: \"cover is a candidate\" }, { line: 3, reason: \"cover is a candidate\" }]`"
         },
         {
           "ex": "h",
-          "linhas do picker": "linha 2 `soma dois valores` coberto por `DemoService soma três valores`, com `describe('OutroService') > it('soma dois valores')` no arquivo",
-          "esperado: `completed`": "`[]`",
-          "esperado: `refused`": "`[{ line: 2, reason: \"título ambíguo\" }]`"
+          "picker lines": "line 2 `adds two values` covered by `DemoService adds three values`, with `describe('OtherService') > it('adds two values')` in the file",
+          "expected: `completed`": "`[]`",
+          "expected: `refused`": "`[{ line: 2, reason: \"ambiguous title\" }]`"
         },
         {
           "ex": "i",
-          "linhas do picker": "linha 2 `soma dois valores` coberto por `DemoService soma três valores`; linha 3 `soma sete valores` coberto por `DemoService soma quatro valores`",
-          "esperado: `completed`": "`[2]`",
-          "esperado: `refused`": "`[{ line: 3, reason: \"teste não existe\" }]`"
+          "picker lines": "line 2 `adds two values` covered by `DemoService adds three values`; line 3 `adds seven values` covered by `DemoService adds four values`",
+          "expected: `completed`": "`[2]`",
+          "expected: `refused`": "`[{ line: 3, reason: \"test does not exist\" }]`"
         },
         {
           "ex": "j",
-          "linhas do picker": "linha 2 `fundir G-1` · `soma dois valores` · `mesmo ramo, outro dado` · coberto por `G-1`; linha 3 igual, com `soma três valores`",
-          "esperado: `completed`": "`[2, 3]`",
-          "esperado: `refused`": "`[]`"
+          "picker lines": "line 2 `combine G-1` · `adds two values` · `same branch, other data` · covered by `G-1`; line 3 the same, with `adds three values`",
+          "expected: `completed`": "`[2, 3]`",
+          "expected: `refused`": "`[]`"
         },
         {
           "ex": "k",
-          "linhas do picker": "linha 2 `fundir G-1` · `soma dois valores` · `mesmo ramo, outro dado` · coberto por `G-1`, sozinha no grupo",
-          "esperado: `completed`": "`[]`",
-          "esperado: `refused`": "`[{ line: 2, reason: \"G-1: fundir pede ao menos dois testes\" }]`"
+          "picker lines": "line 2 `combine G-1` · `adds two values` · `same branch, other data` · covered by `G-1`, alone in the group",
+          "expected: `completed`": "`[]`",
+          "expected: `refused`": "`[{ line: 2, reason: \"G-1: combine needs at least two tests\" }]`"
         }
       ]
     },
     "AC-5": {
       "columns": [
-        "arquivo do picker",
-        "o que se lê",
-        "esperado"
+        "picker file",
+        "what is read",
+        "expected"
       ],
       "rows": [
         {
           "ex": "a",
-          "arquivo do picker": "`impressão:` + linha 2 `soma dois valores` coberto por `DemoService soma três valores`",
-          "o que se lê": "chaves do JSON de saída, na ordem",
-          "esperado": "`subject`, `added`, `refused`, `completed`"
+          "picker file": "`fingerprint:` + line 2 `adds two values` covered by `DemoService adds three values`",
+          "what is read": "keys of the output JSON, in order",
+          "expected": "`subject`, `added`, `refused`, `completed`"
         },
         {
           "ex": "b",
-          "arquivo do picker": "`impressão:` + linha 2 `soma dois valores` coberto por `DemoService soma três valores`",
-          "o que se lê": "`subjects[<assunto>]` na evidência",
-          "esperado": "`{ fingerprint, accepted: 1, refused: 0 }`"
+          "picker file": "`fingerprint:` + line 2 `adds two values` covered by `DemoService adds three values`",
+          "what is read": "`subjects[<subject>]` in the evidence",
+          "expected": "`{ fingerprint, accepted: 1, refused: 0 }`"
         },
         {
           "ex": "c",
-          "arquivo do picker": "só a linha `impressão:`",
-          "o que se lê": "JSON de saída",
-          "esperado": "`added: []`, `refused: []`, `completed: []`"
+          "picker file": "only the `fingerprint:` line",
+          "what is read": "output JSON",
+          "expected": "`added: []`, `refused: []`, `completed: []`"
         },
         {
           "ex": "d",
-          "arquivo do picker": "`impressão:` + linha 2 `soma dois valores` coberto por `DemoService soma três valores`",
-          "o que se lê": "o texto `soma dois valores` em `completed`",
-          "esperado": "ausente"
+          "picker file": "`fingerprint:` + line 2 `adds two values` covered by `DemoService adds three values`",
+          "what is read": "the text `adds two values` in `completed`",
+          "expected": "absent"
         }
       ]
     },
     "AC-6": {
       "columns": [
-        "testes de `server/src/demo/demo.service.spec.ts`",
-        "indicação em `docs/fixes/2026-11-01-demo.md`",
-        "esperado"
+        "tests of `server/src/demo/demo.service.spec.ts`",
+        "nomination in `docs/fixes/2026-11-01-demo.md`",
+        "expected"
       ],
       "rows": [
         {
           "ex": "a",
-          "testes de `server/src/demo/demo.service.spec.ts`": "`describe('DemoService') > it('soma dois valores')`",
-          "indicação em `docs/fixes/2026-11-01-demo.md`": "`server/src/demo/demo.service.spec.ts` › `soma dois valores`",
-          "esperado": "em `skipped` com `título não encontrado` · fora de `candidates`"
+          "tests of `server/src/demo/demo.service.spec.ts`": "`describe('DemoService') > it('adds two values')`",
+          "nomination in `docs/fixes/2026-11-01-demo.md`": "`server/src/demo/demo.service.spec.ts` › `adds two values`",
+          "expected": "in `skipped` with `title not found` · not in `candidates`"
         },
         {
           "ex": "b",
-          "testes de `server/src/demo/demo.service.spec.ts`": "`describe('DemoService') > it('soma dois valores')`",
-          "indicação em `docs/fixes/2026-11-01-demo.md`": "`server/src/demo/demo.service.spec.ts` › `DemoService soma dois valores`",
-          "esperado": "em `candidates`"
+          "tests of `server/src/demo/demo.service.spec.ts`": "`describe('DemoService') > it('adds two values')`",
+          "nomination in `docs/fixes/2026-11-01-demo.md`": "`server/src/demo/demo.service.spec.ts` › `DemoService adds two values`",
+          "expected": "in `candidates`"
         },
         {
           "ex": "c",
-          "testes de `server/src/demo/demo.service.spec.ts`": "`describe('DemoService') > it('soma dois valores')` e `describe('OutroService') > it('soma dois valores')`",
-          "indicação em `docs/fixes/2026-11-01-demo.md`": "`server/src/demo/demo.service.spec.ts` › `soma dois valores`",
-          "esperado": "em `skipped` com `título não encontrado`"
+          "tests of `server/src/demo/demo.service.spec.ts`": "`describe('DemoService') > it('adds two values')` and `describe('OtherService') > it('adds two values')`",
+          "nomination in `docs/fixes/2026-11-01-demo.md`": "`server/src/demo/demo.service.spec.ts` › `adds two values`",
+          "expected": "in `skipped` with `title not found`"
         }
       ]
     },
     "AC-7": {
       "columns": [
-        "o que se lê",
-        "esperado"
+        "what is read",
+        "expected"
       ],
       "rows": [
         {
           "ex": "a",
-          "o que se lê": "linhas de `## Especificações` em `docs/templates/retire.md`, aparadas",
-          "esperado": "nenhuma começa com `- **P-`"
+          "what is read": "lines of `## Specifications` in `docs/templates/retire.md`, trimmed",
+          "expected": "none starts with `- **P-`"
         },
         {
           "ex": "b",
-          "o que se lê": "o que não é linha em branco em `## Especificações` do template",
-          "esperado": "um só comentário HTML, que contém `**P-n** —`, `<título completo>` e `coberto por`"
+          "what is read": "what is not a blank line in the template's `## Specifications`",
+          "expected": "a single HTML comment, which contains `**P-n** —`, `<full title>` and `covered by`"
         },
         {
           "ex": "c",
-          "o que se lê": "o comentário de `## Especificações` do template",
-          "esperado": "nenhum `G-` seguido de dígito"
+          "what is read": "the comment of the template's `## Specifications`",
+          "expected": "no `G-` followed by a digit"
         },
         {
           "ex": "d",
-          "o que se lê": "`planOf` do doc semeado por `wf.mjs start` num `/retire`",
-          "esperado": "`{ entries: [], problems: [], empty: true }`"
+          "what is read": "`planOf` of the doc seeded by `wf.mjs start` in a `/retire`",
+          "expected": "`{ entries: [], problems: [], empty: true }`"
         },
         {
           "ex": "e",
-          "o que se lê": "`wf.mjs plan-question` no doc semeado",
-          "esperado": "exit 1 · saída de erro `wf: plan-question: plano vazio: nada a aprovar`"
+          "what is read": "`wf.mjs plan-question` on the seeded doc",
+          "expected": "exit 1 · error output `wf: plan-question: empty plan: nothing to approve`"
         },
         {
           "ex": "f",
-          "o que se lê": "doc semeado depois do primeiro `plan` com uma linha `apagar` aceita",
-          "esperado": "`added: [\"P-1\"]` · `parsePlan` sem problema"
+          "what is read": "doc seeded after the first `plan` with one accepted `delete` line",
+          "expected": "`added: [\"P-1\"]` · `parsePlan` with no problem"
         },
         {
           "ex": "g",
-          "o que se lê": "doc semeado depois do primeiro `plan` com um par `fundir` aceito",
-          "esperado": "`added: [\"P-1\", \"P-2\"]` · as duas linhas com `fundir G-1`"
+          "what is read": "doc seeded after the first `plan` with one accepted `combine` pair",
+          "expected": "`added: [\"P-1\", \"P-2\"]` · both lines with `combine G-1`"
         }
       ]
     },
     "AC-8": {
       "columns": [
-        "o que se lê",
-        "esperado: contém",
-        "esperado: não contém"
+        "what is read",
+        "expected: contains",
+        "expected: does not contain"
       ],
       "rows": [
         {
           "ex": "a",
-          "o que se lê": "corpo do contrato",
-          "esperado: contém": "`outermost first`, `one space` e `byte for byte`",
-          "esperado: não contém": "—"
+          "what is read": "contract body",
+          "expected: contains": "`outermost first`, `one space` and `byte for byte`",
+          "expected: does not contain": "—"
         },
         {
           "ex": "b",
-          "o que se lê": "corpo do contrato",
-          "esperado: contém": "`it('dois valores'` e `DemoService soma dois valores`",
-          "esperado: não contém": "—"
+          "what is read": "contract body",
+          "expected: contains": "`it('two values'` and `DemoService adds two values`",
+          "expected: does not contain": "—"
         },
         {
           "ex": "c",
-          "o que se lê": "corpo do contrato",
-          "esperado: contém": "`` `<arquivo>` › `<título completo>` ``",
-          "esperado: não contém": "`<título>`"
+          "what is read": "contract body",
+          "expected: contains": "`` `<file>` › `<full title>` ``",
+          "expected: does not contain": "`<title>`"
         },
         {
           "ex": "d",
-          "o que se lê": "corpo do contrato",
-          "esperado: contém": "`one backtick longer than the longest run` e `never a backslash before a backtick`",
-          "esperado: não contém": "—"
+          "what is read": "contract body",
+          "expected: contains": "`one backtick longer than the longest run` and `never a backslash before a backtick`",
+          "expected: does not contain": "—"
         },
         {
           "ex": "e",
-          "o que se lê": "corpo do contrato",
-          "esperado: contém": "`starts or ends with a backtick` e a saída de ``encodeCodeSpan(\"DemoService lê `x`\")``",
-          "esperado: não contém": "—"
+          "what is read": "contract body",
+          "expected: contains": "`starts or ends with a backtick` and the output of ``encodeCodeSpan(\"DemoService reads `x`\")``",
+          "expected: does not contain": "—"
         },
         {
           "ex": "f",
-          "o que se lê": "corpo do contrato",
-          "esperado: contém": "`same subject` e `never a candidate`",
-          "esperado: não contém": "—"
+          "what is read": "contract body",
+          "expected: contains": "`same subject` and `never a candidate`",
+          "expected: does not contain": "—"
         }
       ]
     }

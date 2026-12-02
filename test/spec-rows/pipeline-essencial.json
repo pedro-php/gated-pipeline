@@ -4,832 +4,832 @@
   "acs": {
     "AC-1": {
       "columns": [
-        "parte removida",
-        "nome procurado",
-        "esperado: arquivo",
-        "esperado: ocorrências"
+        "removed part",
+        "name searched",
+        "expected: file",
+        "expected: occurrences"
       ],
       "rows": [
         {
           "ex": "a",
-          "parte removida": "catraca de duplicação",
-          "nome procurado": "`jscpd`",
-          "esperado: arquivo": "`.claude/hooks/jscpd-ratchet.mjs` ausente",
-          "esperado: ocorrências": "0",
-          "contestada": "mesma causa: os três arquivos acima continuam existindo e citam o nome; as outras ocorrências seguem pinadas por AC-2 e conferidas pelo portão; zera no mesmo `/retire`"
+          "removed part": "duplication ratchet",
+          "name searched": "`jscpd`",
+          "expected: file": "`.claude/hooks/jscpd-ratchet.mjs` absent",
+          "expected: occurrences": "0",
+          "contestada": "same cause: the three files above still exist and cite the name; the other occurrences stay pinned by AC-2 and checked by the gate; reaches zero in the same `/retire`"
         },
         {
           "ex": "b",
-          "parte removida": "agente caçador de sobrevivente",
-          "nome procurado": "`survivor-hunter`",
-          "esperado: arquivo": "`.claude/agents/survivor-hunter.md` ausente",
-          "esperado: ocorrências": "0"
+          "removed part": "survivor-hunter agent",
+          "name searched": "`survivor-hunter`",
+          "expected: file": "`.claude/agents/survivor-hunter.md` absent",
+          "expected: occurrences": "0"
         },
         {
           "ex": "c",
-          "parte removida": "filtro de saída de teste separado",
-          "nome procurado": "`test-output-filter`",
-          "esperado: arquivo": "`.claude/hooks/test-output-filter.mjs` ausente",
-          "esperado: ocorrências": "0"
+          "removed part": "separate test-output filter",
+          "name searched": "`test-output-filter`",
+          "expected: file": "`.claude/hooks/test-output-filter.mjs` absent",
+          "expected: occurrences": "0"
         },
         {
           "ex": "d",
-          "parte removida": "agente implementador profundo",
-          "nome procurado": "`implementer-deep.md`",
-          "esperado: arquivo": "`.claude/agents/implementer-deep.md` ausente",
-          "esperado: ocorrências": "0"
+          "removed part": "deep implementer agent",
+          "name searched": "`implementer-deep.md`",
+          "expected: file": "`.claude/agents/implementer-deep.md` absent",
+          "expected: occurrences": "0"
         },
         {
           "ex": "e",
-          "parte removida": "agente de reconferência",
-          "nome procurado": "`validator-depth-recheck`",
-          "esperado: arquivo": "`.claude/agents/validator-depth-recheck.md` ausente",
-          "esperado: ocorrências": "0"
+          "removed part": "recheck agent",
+          "name searched": "`validator-depth-recheck`",
+          "expected: file": "`.claude/agents/validator-depth-recheck.md` absent",
+          "expected: occurrences": "0"
         },
         {
           "ex": "f",
-          "parte removida": "testes só da catraca",
-          "nome procurado": "`jscpd-crash.test.mjs`",
-          "esperado: arquivo": "ausente (idem `jscpd-ratchet.test.mjs`, `jscpd-slot-run.test.mjs`)",
-          "esperado: ocorrências": "0",
-          "contestada": "impossível nesta spec: `## Regras` aprovada não tem `- **Remove**` (`specApprovedRemovals` vazio), então o `lock-restore` recria `.claude/hooks/jscpd-crash.test.mjs`, `jscpd-ratchet.test.mjs` e `jscpd-slot-run.test.mjs`; o `test-owner` os reescreve e a remoção dos arquivos fica para um `/retire` (decisão do usuário)"
+          "removed part": "ratchet-only tests",
+          "name searched": "`jscpd-crash.test.mjs`",
+          "expected: file": "absent (likewise `jscpd-ratchet.test.mjs`, `jscpd-slot-run.test.mjs`)",
+          "expected: occurrences": "0",
+          "contestada": "impossible in this spec: the approved `## Rules` has no `- **Remove**` (`specApprovedRemovals` empty), so `lock-restore` recreates `.claude/hooks/jscpd-crash.test.mjs`, `jscpd-ratchet.test.mjs` and `jscpd-slot-run.test.mjs`; the `test-owner` rewrites them and removing the files is left to a `/retire` (the user's decision)"
         },
         {
           "ex": "g",
-          "parte removida": "caça dirigida a sobrevivente",
-          "nome procurado": "`--target` em `.claude/hooks/gate-mutate.mjs` e em `.claude/skills/**`",
-          "esperado: arquivo": "`gate-mutate.mjs` presente",
-          "esperado: ocorrências": "0"
+          "removed part": "targeted survivor hunt",
+          "name searched": "`--target` in `.claude/hooks/gate-mutate.mjs` and in `.claude/skills/**`",
+          "expected: file": "`gate-mutate.mjs` present",
+          "expected: occurrences": "0"
         },
         {
           "ex": "h",
-          "parte removida": "nome de papel que fica",
-          "nome procurado": "`implementer-deep` sem `.md`",
-          "esperado: arquivo": "—",
-          "esperado: ocorrências": "permitido (ledger, `fixerIfFail`, `wf.mjs model`)"
+          "removed part": "role name that stays",
+          "name searched": "`implementer-deep` without `.md`",
+          "expected: file": "—",
+          "expected: occurrences": "allowed (ledger, `fixerIfFail`, `wf.mjs model`)"
         }
       ]
     },
     "AC-2": {
       "columns": [
-        "arquivo",
-        "esperado"
+        "file",
+        "expected"
       ],
       "rows": [
         {
           "ex": "a",
-          "arquivo": "`.claude/hooks/gate-mechanic.mjs`",
-          "esperado": "sem `jscpd` no texto"
+          "file": "`.claude/hooks/gate-mechanic.mjs`",
+          "expected": "no `jscpd` in the text"
         },
         {
           "ex": "b",
-          "arquivo": "`.claude/tools/package.json`",
-          "esperado": "sem chave `jscpd` em dependências"
+          "file": "`.claude/tools/package.json`",
+          "expected": "no `jscpd` key in dependencies"
         },
         {
           "ex": "c",
-          "arquivo": "`.claude/tools/package-lock.json`",
-          "esperado": "nenhuma chave de pacote contendo `jscpd`"
+          "file": "`.claude/tools/package-lock.json`",
+          "expected": "no package key containing `jscpd`"
         },
         {
           "ex": "d",
-          "arquivo": "`.claude/hooks/heavy-preempt-kit.mjs`",
-          "esperado": "sem `jscpd` no texto"
+          "file": "`.claude/hooks/heavy-preempt-kit.mjs`",
+          "expected": "no `jscpd` in the text"
         },
         {
           "ex": "e",
-          "arquivo": "`.claude/hooks/backwards-proof.mjs`",
-          "esperado": "sem `jscpd` no texto"
+          "file": "`.claude/hooks/backwards-proof.mjs`",
+          "expected": "no `jscpd` in the text"
         }
       ]
     },
     "AC-3": {
       "columns": [
-        "papel",
-        "esperado: agente",
-        "esperado: modelo",
-        "esperado: esforço",
-        "esperado: effortOf"
+        "role",
+        "expected: agent",
+        "expected: model",
+        "expected: effort",
+        "expected: effortOf"
       ],
       "rows": [
         {
           "ex": "a",
-          "papel": "`implementer`",
-          "esperado: agente": "`implementer`",
-          "esperado: modelo": "sonnet",
-          "esperado: esforço": "medium",
-          "esperado: effortOf": "medium"
+          "role": "`implementer`",
+          "expected: agent": "`implementer`",
+          "expected: model": "sonnet",
+          "expected: effort": "medium",
+          "expected: effortOf": "medium"
         },
         {
           "ex": "b",
-          "papel": "`implementer-deep`",
-          "esperado: agente": "`implementer`",
-          "esperado: modelo": "opus",
-          "esperado: esforço": "xhigh",
-          "esperado: effortOf": "xhigh"
+          "role": "`implementer-deep`",
+          "expected: agent": "`implementer`",
+          "expected: model": "opus",
+          "expected: effort": "xhigh",
+          "expected: effortOf": "xhigh"
         },
         {
           "ex": "c",
-          "papel": "`depth`",
-          "esperado: agente": "`validator-depth`",
-          "esperado: modelo": "opus",
-          "esperado: esforço": "xhigh",
-          "esperado: effortOf": "xhigh"
+          "role": "`depth`",
+          "expected: agent": "`validator-depth`",
+          "expected: model": "opus",
+          "expected: effort": "xhigh",
+          "expected: effortOf": "xhigh"
         },
         {
           "ex": "d",
-          "papel": "`spec-blind`",
-          "esperado: agente": "`validator-depth`",
-          "esperado: modelo": "opus",
-          "esperado: esforço": "xhigh",
-          "esperado: effortOf": "xhigh"
+          "role": "`spec-blind`",
+          "expected: agent": "`validator-depth`",
+          "expected: model": "opus",
+          "expected: effort": "xhigh",
+          "expected: effortOf": "xhigh"
         },
         {
           "ex": "e",
-          "papel": "`depth-recheck`",
-          "esperado: agente": "`validator-depth`",
-          "esperado: modelo": "opus",
-          "esperado: esforço": "high",
-          "esperado: effortOf": "high"
+          "role": "`depth-recheck`",
+          "expected: agent": "`validator-depth`",
+          "expected: model": "opus",
+          "expected: effort": "high",
+          "expected: effortOf": "high"
         },
         {
           "ex": "f",
-          "papel": "`spec-blind-recheck`",
-          "esperado: agente": "`validator-depth`",
-          "esperado: modelo": "opus",
-          "esperado: esforço": "high",
-          "esperado: effortOf": "high"
+          "role": "`spec-blind-recheck`",
+          "expected: agent": "`validator-depth`",
+          "expected: model": "opus",
+          "expected: effort": "high",
+          "expected: effortOf": "high"
         },
         {
           "ex": "g",
-          "papel": "`lens:tenancy-perms`",
-          "esperado: agente": "`validator-judge`",
-          "esperado: modelo": "sonnet",
-          "esperado: esforço": "high",
-          "esperado: effortOf": "high"
+          "role": "`lens:tenancy-perms`",
+          "expected: agent": "`validator-judge`",
+          "expected: model": "sonnet",
+          "expected: effort": "high",
+          "expected: effortOf": "high"
         },
         {
           "ex": "h",
-          "papel": "`lens:mobile-platform`",
-          "esperado: agente": "`validator-judge`",
-          "esperado: modelo": "sonnet",
-          "esperado: esforço": "high",
-          "esperado: effortOf": "high"
+          "role": "`lens:mobile-platform`",
+          "expected: agent": "`validator-judge`",
+          "expected: model": "sonnet",
+          "expected: effort": "high",
+          "expected: effortOf": "high"
         },
         {
           "ex": "i",
-          "papel": "`lens:nao-existe`",
-          "esperado: agente": "null",
-          "esperado: modelo": "null",
-          "esperado: esforço": "null",
-          "esperado: effortOf": "unknown"
+          "role": "`lens:does-not-exist`",
+          "expected: agent": "null",
+          "expected: model": "null",
+          "expected: effort": "null",
+          "expected: effortOf": "unknown"
         },
         {
           "ex": "j",
-          "papel": "`survivor-hunter`",
-          "esperado: agente": "null",
-          "esperado: modelo": "null",
-          "esperado: esforço": "null",
-          "esperado: effortOf": "unknown"
+          "role": "`survivor-hunter`",
+          "expected: agent": "null",
+          "expected: model": "null",
+          "expected: effort": "null",
+          "expected: effortOf": "unknown"
         },
         {
           "ex": "k",
-          "papel": "`Implementer`",
-          "esperado: agente": "null",
-          "esperado: modelo": "null",
-          "esperado: esforço": "null",
-          "esperado: effortOf": "unknown"
+          "role": "`Implementer`",
+          "expected: agent": "null",
+          "expected: model": "null",
+          "expected: effort": "null",
+          "expected: effortOf": "unknown"
         },
         {
           "ex": "l",
-          "papel": "vazio",
-          "esperado: agente": "null",
-          "esperado: modelo": "null",
-          "esperado: esforço": "null",
-          "esperado: effortOf": "unknown"
+          "role": "empty",
+          "expected: agent": "null",
+          "expected: model": "null",
+          "expected: effort": "null",
+          "expected: effortOf": "unknown"
         }
       ]
     },
     "AC-4": {
       "columns": [
-        "papel",
-        "id do modelo",
+        "role",
+        "model id",
         "`--effort`",
-        "esperado: resultado",
-        "esperado: efforts[papel]"
+        "expected: result",
+        "expected: efforts[role]"
       ],
       "rows": [
         {
           "ex": "a",
-          "papel": "`implementer-deep`",
-          "id do modelo": "`claude-opus-5-5`",
+          "role": "`implementer-deep`",
+          "model id": "`claude-opus-5-5`",
           "`--effort`": "`xhigh`",
-          "esperado: resultado": "aceito",
-          "esperado: efforts[papel]": "`xhigh`"
+          "expected: result": "accepted",
+          "expected: efforts[role]": "`xhigh`"
         },
         {
           "ex": "b",
-          "papel": "`implementer-deep`",
-          "id do modelo": "`claude-sonnet-5-5`",
+          "role": "`implementer-deep`",
+          "model id": "`claude-sonnet-5-5`",
           "`--effort`": "`xhigh`",
-          "esperado: resultado": "recusado — `not Opus`",
-          "esperado: efforts[papel]": "inalterado"
+          "expected: result": "refused — `not Opus`",
+          "expected: efforts[role]": "unchanged"
         },
         {
           "ex": "c",
-          "papel": "`implementer-deep`",
-          "id do modelo": "`claude-sonnet-5-5`",
+          "role": "`implementer-deep`",
+          "model id": "`claude-sonnet-5-5`",
           "`--effort`": "`high`",
-          "esperado: resultado": "recusado — `not Opus`",
-          "esperado: efforts[papel]": "inalterado"
+          "expected: result": "refused — `not Opus`",
+          "expected: efforts[role]": "unchanged"
         },
         {
           "ex": "d",
-          "papel": "`implementer-deep`",
-          "id do modelo": "`claude-opus-5-5`",
+          "role": "`implementer-deep`",
+          "model id": "`claude-opus-5-5`",
           "`--effort`": "`high`",
-          "esperado: resultado": "recusado — `effort must be xhigh`",
-          "esperado: efforts[papel]": "inalterado"
+          "expected: result": "refused — `effort must be xhigh`",
+          "expected: efforts[role]": "unchanged"
         },
         {
           "ex": "e",
-          "papel": "`implementer-deep`",
-          "id do modelo": "`claude-opus-5-5`",
-          "`--effort`": "ausente",
-          "esperado: resultado": "recusado — `--effort required`",
-          "esperado: efforts[papel]": "inalterado"
+          "role": "`implementer-deep`",
+          "model id": "`claude-opus-5-5`",
+          "`--effort`": "absent",
+          "expected: result": "refused — `--effort required`",
+          "expected: efforts[role]": "unchanged"
         },
         {
           "ex": "f",
-          "papel": "`implementer-deep`",
-          "id do modelo": "`CLAUDE-OPUS-5-5`",
+          "role": "`implementer-deep`",
+          "model id": "`CLAUDE-OPUS-5-5`",
           "`--effort`": "`xhigh`",
-          "esperado: resultado": "aceito",
-          "esperado: efforts[papel]": "`xhigh`"
+          "expected: result": "accepted",
+          "expected: efforts[role]": "`xhigh`"
         },
         {
           "ex": "g",
-          "papel": "`depth-recheck`",
-          "id do modelo": "`claude-opus-5-5`",
+          "role": "`depth-recheck`",
+          "model id": "`claude-opus-5-5`",
           "`--effort`": "`high`",
-          "esperado: resultado": "aceito",
-          "esperado: efforts[papel]": "`high`"
+          "expected: result": "accepted",
+          "expected: efforts[role]": "`high`"
         },
         {
           "ex": "h",
-          "papel": "`spec-blind-recheck`",
-          "id do modelo": "`claude-opus-5-5`",
+          "role": "`spec-blind-recheck`",
+          "model id": "`claude-opus-5-5`",
           "`--effort`": "`xhigh`",
-          "esperado: resultado": "recusado — `effort must be high`",
-          "esperado: efforts[papel]": "inalterado"
+          "expected: result": "refused — `effort must be high`",
+          "expected: efforts[role]": "unchanged"
         },
         {
           "ex": "i",
-          "papel": "`implementer`",
-          "id do modelo": "`claude-sonnet-5-5`",
-          "`--effort`": "ausente",
-          "esperado: resultado": "aceito",
-          "esperado: efforts[papel]": "`medium`"
+          "role": "`implementer`",
+          "model id": "`claude-sonnet-5-5`",
+          "`--effort`": "absent",
+          "expected: result": "accepted",
+          "expected: efforts[role]": "`medium`"
         },
         {
           "ex": "j",
-          "papel": "`implementer`",
-          "id do modelo": "`claude-sonnet-5-5`",
+          "role": "`implementer`",
+          "model id": "`claude-sonnet-5-5`",
           "`--effort`": "`high`",
-          "esperado: resultado": "aceito",
-          "esperado: efforts[papel]": "`high`"
+          "expected: result": "accepted",
+          "expected: efforts[role]": "`high`"
         },
         {
           "ex": "k",
-          "papel": "`implementer`",
-          "id do modelo": "`claude-opus-5-5`",
-          "`--effort`": "ausente",
-          "esperado: resultado": "aceito",
-          "esperado: efforts[papel]": "`medium`"
+          "role": "`implementer`",
+          "model id": "`claude-opus-5-5`",
+          "`--effort`": "absent",
+          "expected: result": "accepted",
+          "expected: efforts[role]": "`medium`"
         },
         {
           "ex": "l",
-          "papel": "`depth`",
-          "id do modelo": "`claude-opus-5-5`",
-          "`--effort`": "ausente",
-          "esperado: resultado": "aceito",
-          "esperado: efforts[papel]": "`xhigh`"
+          "role": "`depth`",
+          "model id": "`claude-opus-5-5`",
+          "`--effort`": "absent",
+          "expected: result": "accepted",
+          "expected: efforts[role]": "`xhigh`"
         },
         {
           "ex": "m",
-          "papel": "`implementer`",
-          "id do modelo": "`claude-sonnet-5-5`",
+          "role": "`implementer`",
+          "model id": "`claude-sonnet-5-5`",
           "`--effort`": "`turbo`",
-          "esperado: resultado": "recusado — `invalid effort`",
-          "esperado: efforts[papel]": "inalterado"
+          "expected: result": "refused — `invalid effort`",
+          "expected: efforts[role]": "unchanged"
         },
         {
           "ex": "n",
-          "papel": "`implementer-deep`",
-          "id do modelo": "`claude-opus-5-5`",
-          "`--effort`": "`\"\"` (vazio)",
-          "esperado: resultado": "recusado — `invalid effort`",
-          "esperado: efforts[papel]": "inalterado"
+          "role": "`implementer-deep`",
+          "model id": "`claude-opus-5-5`",
+          "`--effort`": "`\"\"` (empty)",
+          "expected: result": "refused — `invalid effort`",
+          "expected: efforts[role]": "unchanged"
         },
         {
           "ex": "o",
-          "papel": "`implementer-deep`",
-          "id do modelo": "`claude-opus-5-5`",
-          "`--effort`": "flag sem valor no fim",
-          "esperado: resultado": "recusado — `usage`",
-          "esperado: efforts[papel]": "inalterado"
+          "role": "`implementer-deep`",
+          "model id": "`claude-opus-5-5`",
+          "`--effort`": "flag with no value at the end",
+          "expected: result": "refused — `usage`",
+          "expected: efforts[role]": "unchanged"
         },
         {
           "ex": "p",
-          "papel": "`implementer-deep`",
-          "id do modelo": "vazio",
+          "role": "`implementer-deep`",
+          "model id": "empty",
           "`--effort`": "`xhigh`",
-          "esperado: resultado": "recusado — `usage`",
-          "esperado: efforts[papel]": "inalterado"
+          "expected: result": "refused — `usage`",
+          "expected: efforts[role]": "unchanged"
         },
         {
           "ex": "q",
-          "papel": "`implementer`",
-          "id do modelo": "`claude-sonnet-5-5`",
-          "`--effort`": "ausente, sem item ativo",
-          "esperado: resultado": "recusado — `no active item`",
-          "esperado: efforts[papel]": "—"
+          "role": "`implementer`",
+          "model id": "`claude-sonnet-5-5`",
+          "`--effort`": "absent, no active item",
+          "expected: result": "refused — `no active item`",
+          "expected: efforts[role]": "—"
         }
       ]
     },
     "AC-5": {
       "columns": [
-        "comando",
-        "cwd tem o wrapper",
+        "command",
+        "cwd has the wrapper",
         "env",
-        "esperado: comando final"
+        "expected: final command"
       ],
       "rows": [
         {
           "ex": "a",
-          "comando": "`npx jest x.spec.ts`",
-          "cwd tem o wrapper": "sim",
+          "command": "`npx jest x.spec.ts`",
+          "cwd has the wrapper": "yes",
           "env": "—",
-          "esperado: comando final": "`node .claude/hooks/test-output.mjs run --b64 <base64 do comando>`"
+          "expected: final command": "`node .claude/hooks/test-output.mjs run --b64 <base64 of the command>`"
         },
         {
           "ex": "b",
-          "comando": "`cd server && npx jest x.spec.ts`",
-          "cwd tem o wrapper": "sim",
+          "command": "`cd server && npx jest x.spec.ts`",
+          "cwd has the wrapper": "yes",
           "env": "—",
-          "esperado: comando final": "idem, com o base64 do comando inteiro"
+          "expected: final command": "same, with the base64 of the whole command"
         },
         {
           "ex": "c",
-          "comando": "`npm test`",
-          "cwd tem o wrapper": "sim",
+          "command": "`npm test`",
+          "cwd has the wrapper": "yes",
           "env": "—",
-          "esperado: comando final": "idem"
+          "expected: final command": "same"
         },
         {
           "ex": "d",
-          "comando": "`npx jest x.spec.ts`",
-          "cwd tem o wrapper": "não",
+          "command": "`npx jest x.spec.ts`",
+          "cwd has the wrapper": "no",
           "env": "—",
-          "esperado: comando final": "sem reescrita"
+          "expected: final command": "no rewrite"
         },
         {
           "ex": "e",
-          "comando": "`FULL_OUTPUT=1 npx jest x.spec.ts`",
-          "cwd tem o wrapper": "sim",
+          "command": "`FULL_OUTPUT=1 npx jest x.spec.ts`",
+          "cwd has the wrapper": "yes",
           "env": "—",
-          "esperado: comando final": "sem reescrita"
+          "expected: final command": "no rewrite"
         },
         {
           "ex": "f",
-          "comando": "`env FULL_OUTPUT=1 npx jest x`",
-          "cwd tem o wrapper": "sim",
+          "command": "`env FULL_OUTPUT=1 npx jest x`",
+          "cwd has the wrapper": "yes",
           "env": "—",
-          "esperado: comando final": "sem reescrita"
+          "expected: final command": "no rewrite"
         },
         {
           "ex": "g",
-          "comando": "`npx jest x.spec.ts`",
-          "cwd tem o wrapper": "sim",
+          "command": "`npx jest x.spec.ts`",
+          "cwd has the wrapper": "yes",
           "env": "`FULL_OUTPUT=1`",
-          "esperado: comando final": "sem reescrita"
+          "expected: final command": "no rewrite"
         },
         {
           "ex": "h",
-          "comando": "`npx jest x.spec.ts | tee o`",
-          "cwd tem o wrapper": "sim",
+          "command": "`npx jest x.spec.ts | tee o`",
+          "cwd has the wrapper": "yes",
           "env": "—",
-          "esperado: comando final": "sem reescrita de teste"
+          "expected: final command": "no test rewrite"
         },
         {
           "ex": "i",
-          "comando": "`ls`",
-          "cwd tem o wrapper": "sim",
+          "command": "`ls`",
+          "cwd has the wrapper": "yes",
           "env": "—",
-          "esperado: comando final": "sem reescrita"
+          "expected: final command": "no rewrite"
         },
         {
           "ex": "j",
-          "comando": "vazio",
-          "cwd tem o wrapper": "sim",
+          "command": "empty",
+          "cwd has the wrapper": "yes",
           "env": "—",
-          "esperado: comando final": "sem reescrita"
+          "expected: final command": "no rewrite"
         }
       ]
     },
     "AC-6": {
       "columns": [
-        "comando",
-        "esperado"
+        "command",
+        "expected"
       ],
       "rows": [
         {
           "ex": "a",
-          "comando": "`cat .claude/state/current.json`",
-          "esperado": "permitido"
+          "command": "`cat .claude/state/current.json`",
+          "expected": "allowed"
         },
         {
           "ex": "b",
-          "comando": "`jq .stage .claude/state/current.json`",
-          "esperado": "permitido"
+          "command": "`jq .stage .claude/state/current.json`",
+          "expected": "allowed"
         },
         {
           "ex": "c",
-          "comando": "`sed -n 1,5p .claude/state/log.md`",
-          "esperado": "permitido"
+          "command": "`sed -n 1,5p .claude/state/log.md`",
+          "expected": "allowed"
         },
         {
           "ex": "d",
-          "comando": "`find .claude/state -maxdepth 1 -name '*.json' -print`",
-          "esperado": "permitido"
+          "command": "`find .claude/state -maxdepth 1 -name '*.json' -print`",
+          "expected": "allowed"
         },
         {
           "ex": "e",
-          "comando": "`grep -c x .claude/state/a.json | wc -l`",
-          "esperado": "permitido"
+          "command": "`grep -c x .claude/state/a.json | wc -l`",
+          "expected": "allowed"
         },
         {
           "ex": "f",
-          "comando": "`cat .claude/state/a.json 2>/dev/null && ls .claude/state`",
-          "esperado": "permitido"
+          "command": "`cat .claude/state/a.json 2>/dev/null && ls .claude/state`",
+          "expected": "allowed"
         },
         {
           "ex": "g",
-          "comando": "`cat .claude/state/a.json || cat .claude/state/b.json`",
-          "esperado": "permitido"
+          "command": "`cat .claude/state/a.json || cat .claude/state/b.json`",
+          "expected": "allowed"
         },
         {
           "ex": "h",
-          "comando": "`grep -e '|' .claude/state/a.json`",
-          "esperado": "permitido (operador entre aspas)"
+          "command": "`grep -e '|' .claude/state/a.json`",
+          "expected": "allowed (operator inside quotes)"
         },
         {
           "ex": "i",
-          "comando": "`head .claude/state/a.json >/dev/null 2>&1`",
-          "esperado": "permitido"
+          "command": "`head .claude/state/a.json >/dev/null 2>&1`",
+          "expected": "allowed"
         },
         {
           "ex": "j",
-          "comando": "`cat ./.claude/state/a.json`",
-          "esperado": "permitido"
+          "command": "`cat ./.claude/state/a.json`",
+          "expected": "allowed"
         },
         {
           "ex": "k",
-          "comando": "`cat /home/u/proj/.claude/worktrees/outro/.claude/state/a.json`",
-          "esperado": "permitido"
+          "command": "`cat /home/u/proj/.claude/worktrees/other/.claude/state/a.json`",
+          "expected": "allowed"
         },
         {
           "ex": "l",
-          "comando": "`cat .claude/st*/a.json`",
-          "esperado": "permitido"
+          "command": "`cat .claude/st*/a.json`",
+          "expected": "allowed"
         },
         {
           "ex": "m",
-          "comando": "`grep -r x .claude/state`",
-          "esperado": "permitido"
+          "command": "`grep -r x .claude/state`",
+          "expected": "allowed"
         },
         {
           "ex": "n",
-          "comando": "`sed -i s/a/b/ .claude/state/current.json`",
-          "esperado": "bloqueado"
+          "command": "`sed -i s/a/b/ .claude/state/current.json`",
+          "expected": "blocked"
         },
         {
           "ex": "o",
-          "comando": "`sed -i s/a/b/ .claude/st*/current.json`",
-          "esperado": "bloqueado"
+          "command": "`sed -i s/a/b/ .claude/st*/current.json`",
+          "expected": "blocked"
         },
         {
           "ex": "p",
-          "comando": "`sed -n '1w out' .claude/state/a.json`",
-          "esperado": "bloqueado"
+          "command": "`sed -n '1w out' .claude/state/a.json`",
+          "expected": "blocked"
         },
         {
           "ex": "q",
-          "comando": "`sed -n '1e date' .claude/state/a.json`",
-          "esperado": "bloqueado"
+          "command": "`sed -n '1e date' .claude/state/a.json`",
+          "expected": "blocked"
         },
         {
           "ex": "r",
-          "comando": "`sed -n -f s.sed .claude/state/a.json`",
-          "esperado": "bloqueado"
+          "command": "`sed -n -f s.sed .claude/state/a.json`",
+          "expected": "blocked"
         },
         {
           "ex": "s",
-          "comando": "`sed 1p .claude/state/a.json`",
-          "esperado": "bloqueado"
+          "command": "`sed 1p .claude/state/a.json`",
+          "expected": "blocked"
         },
         {
           "ex": "t",
-          "comando": "`jq . .claude/state/a.json > /tmp/x`",
-          "esperado": "bloqueado"
+          "command": "`jq . .claude/state/a.json > /tmp/x`",
+          "expected": "blocked"
         },
         {
           "ex": "u",
-          "comando": "`jq . .claude/state/a.json >> /tmp/x`",
-          "esperado": "bloqueado"
+          "command": "`jq . .claude/state/a.json >> /tmp/x`",
+          "expected": "blocked"
         },
         {
           "ex": "v",
-          "comando": "`jq -f x.jq .claude/state/a.json`",
-          "esperado": "bloqueado"
+          "command": "`jq -f x.jq .claude/state/a.json`",
+          "expected": "blocked"
         },
         {
           "ex": "w",
-          "comando": "`cat .claude/state/a.json | tee .claude/state/b.json`",
-          "esperado": "bloqueado"
+          "command": "`cat .claude/state/a.json | tee .claude/state/b.json`",
+          "expected": "blocked"
         },
         {
           "ex": "x",
-          "comando": "`cat $(echo .claude/state/a.json)`",
-          "esperado": "bloqueado"
+          "command": "`cat $(echo .claude/state/a.json)`",
+          "expected": "blocked"
         },
         {
           "ex": "y",
-          "comando": "``cat `echo .claude/state/a.json` ``",
-          "esperado": "bloqueado"
+          "command": "``cat `echo .claude/state/a.json` ``",
+          "expected": "blocked"
         },
         {
           "ex": "z",
-          "comando": "`cat <(cat .claude/state/a.json)`",
-          "esperado": "bloqueado"
+          "command": "`cat <(cat .claude/state/a.json)`",
+          "expected": "blocked"
         },
         {
           "ex": "aa",
-          "comando": "`ls $D/.claude/state`",
-          "esperado": "bloqueado"
+          "command": "`ls $D/.claude/state`",
+          "expected": "blocked"
         },
         {
           "ex": "ab",
-          "comando": "`ls .claude/state | xargs cat`",
-          "esperado": "bloqueado"
+          "command": "`ls .claude/state | xargs cat`",
+          "expected": "blocked"
         },
         {
           "ex": "ac",
-          "comando": "`find .claude/state -delete`",
-          "esperado": "bloqueado"
+          "command": "`find .claude/state -delete`",
+          "expected": "blocked"
         },
         {
           "ex": "ad",
-          "comando": "`find .claude/state -exec rm {} ;`",
-          "esperado": "bloqueado"
+          "command": "`find .claude/state -exec rm {} ;`",
+          "expected": "blocked"
         },
         {
           "ex": "ae",
-          "comando": "`find .claude/state -fprint o`",
-          "esperado": "bloqueado"
+          "command": "`find .claude/state -fprint o`",
+          "expected": "blocked"
         },
         {
           "ex": "af",
-          "comando": "`cd .claude/state && cat a.json`",
-          "esperado": "bloqueado",
-          "contestada": "substituída por jscpd-tests-state-read AC-3.d: o `cd .claude/state && cat a.json` passa a ser leitura estrita (Q-11)"
+          "command": "`cd .claude/state && cat a.json`",
+          "expected": "blocked",
+          "contestada": "replaced by jscpd-tests-state-read AC-3.d: `cd .claude/state && cat a.json` becomes a strict read (Q-11)"
         },
         {
           "ex": "ag",
-          "comando": "`cat .claude/state/a.json; node x.mjs`",
-          "esperado": "bloqueado"
+          "command": "`cat .claude/state/a.json; node x.mjs`",
+          "expected": "blocked"
         },
         {
           "ex": "ah",
-          "comando": "`FOO=1 cat .claude/state/a.json`",
-          "esperado": "bloqueado"
+          "command": "`FOO=1 cat .claude/state/a.json`",
+          "expected": "blocked"
         },
         {
           "ex": "ai",
-          "comando": "`/bin/cat .claude/state/a.json`",
-          "esperado": "bloqueado"
+          "command": "`/bin/cat .claude/state/a.json`",
+          "expected": "blocked"
         },
         {
           "ex": "aj",
-          "comando": "`cat .claude/state/a.json &`",
-          "esperado": "bloqueado"
+          "command": "`cat .claude/state/a.json &`",
+          "expected": "blocked"
         },
         {
           "ex": "ak",
-          "comando": "`cat .claude/state/a.json ;;`",
-          "esperado": "bloqueado"
+          "command": "`cat .claude/state/a.json ;;`",
+          "expected": "blocked"
         },
         {
           "ex": "al",
-          "comando": "`cat \".claude/state/a.json`",
-          "esperado": "bloqueado (aspas desbalanceadas)"
+          "command": "`cat \".claude/state/a.json`",
+          "expected": "blocked (unbalanced quotes)"
         },
         {
           "ex": "am",
-          "comando": "`cat .claude/state/a.json 1>&2`",
-          "esperado": "bloqueado"
+          "command": "`cat .claude/state/a.json 1>&2`",
+          "expected": "blocked"
         }
       ]
     },
     "AC-7": {
       "columns": [
-        "medida",
-        "hoje",
-        "esperado"
+        "measure",
+        "today",
+        "expected"
       ],
       "rows": [
         {
           "ex": "a",
-          "medida": "palavras de fatias + agentes",
-          "hoje": "28.064",
-          "esperado": "≤ 19.642"
+          "measure": "words of slices + agents",
+          "today": "28,064",
+          "expected": "≤ 19,642"
         },
         {
           "ex": "b",
-          "medida": "palavras do card",
-          "hoje": "20.886",
-          "esperado": "≤ 2.000"
+          "measure": "words of the card",
+          "today": "20,886",
+          "expected": "≤ 2,000"
         },
         {
           "ex": "c",
-          "medida": "blocos Mermaid no card",
-          "hoje": "—",
-          "esperado": "≥ 1"
+          "measure": "Mermaid blocks in the card",
+          "today": "—",
+          "expected": "≥ 1"
         },
         {
           "ex": "d",
-          "medida": "links internos do card sem arquivo",
-          "hoje": "—",
-          "esperado": "0"
+          "measure": "internal links of the card with no file",
+          "today": "—",
+          "expected": "0"
         },
         {
           "ex": "e",
-          "medida": "título com \"Histórico\" no card",
-          "hoje": "presente",
-          "esperado": "ausente"
+          "measure": "title with \"History\" in the card",
+          "today": "present",
+          "expected": "absent"
         }
       ]
     },
     "AC-8": {
       "columns": [
-        "regra",
-        "arquivo",
-        "esperado: contém"
+        "rule",
+        "file",
+        "expected: contains"
       ],
       "rows": [
         {
           "ex": "a",
-          "regra": "escopo por conta",
-          "arquivo": "`.claude/agents/implementer.md`",
-          "esperado: contém": "`contaId`"
+          "rule": "scope per account",
+          "file": "`.claude/agents/implementer.md`",
+          "expected: contains": "`contaId`"
         },
         {
           "ex": "b",
-          "regra": "escopo por conta",
-          "arquivo": "`.claude/agents/spec-questioner.md`",
-          "esperado: contém": "`contaId`"
+          "rule": "scope per account",
+          "file": "`.claude/agents/spec-questioner.md`",
+          "expected: contains": "`contaId`"
         },
         {
           "ex": "c",
-          "regra": "escopo por conta",
-          "arquivo": "`.claude/agents/validator-judge.md`",
-          "esperado: contém": "`contaId`"
+          "rule": "scope per account",
+          "file": "`.claude/agents/validator-judge.md`",
+          "expected: contains": "`contaId`"
         },
         {
           "ex": "d",
-          "regra": "escopo por conta",
-          "arquivo": "`.claude/skills/_pipeline/stages/implementation.md`",
-          "esperado: contém": "`contaId`"
+          "rule": "scope per account",
+          "file": "`.claude/skills/_pipeline/stages/implementation.md`",
+          "expected: contains": "`contaId`"
         },
         {
           "ex": "e",
-          "regra": "bit de permissão no server",
-          "arquivo": "`.claude/agents/spec-questioner.md`",
-          "esperado: contém": "`perm bit`"
+          "rule": "permission bit on the server",
+          "file": "`.claude/agents/spec-questioner.md`",
+          "expected: contains": "`perm bit`"
         },
         {
           "ex": "f",
-          "regra": "bit de permissão no server",
-          "arquivo": "`.claude/agents/validator-judge.md`",
-          "esperado: contém": "`perm bit`"
+          "rule": "permission bit on the server",
+          "file": "`.claude/agents/validator-judge.md`",
+          "expected: contains": "`perm bit`"
         },
         {
           "ex": "g",
-          "regra": "backfill de bit novo",
-          "arquivo": "`.claude/agents/spec-questioner.md`",
-          "esperado: contém": "`backfill`"
+          "rule": "new-bit backfill",
+          "file": "`.claude/agents/spec-questioner.md`",
+          "expected: contains": "`backfill`"
         },
         {
           "ex": "h",
-          "regra": "backfill de bit novo",
-          "arquivo": "`.claude/agents/validator-judge.md`",
-          "esperado: contém": "`backfill`"
+          "rule": "new-bit backfill",
+          "file": "`.claude/agents/validator-judge.md`",
+          "expected: contains": "`backfill`"
         },
         {
           "ex": "i",
-          "regra": "log só com ids",
-          "arquivo": "`.claude/agents/implementer.md`",
-          "esperado: contém": "`ids only`"
+          "rule": "log with ids only",
+          "file": "`.claude/agents/implementer.md`",
+          "expected: contains": "`ids only`"
         },
         {
           "ex": "j",
-          "regra": "log só com ids",
-          "arquivo": "`.claude/agents/spec-questioner.md`",
-          "esperado: contém": "`ids only`"
+          "rule": "log with ids only",
+          "file": "`.claude/agents/spec-questioner.md`",
+          "expected: contains": "`ids only`"
         },
         {
           "ex": "k",
-          "regra": "log só com ids",
-          "arquivo": "`.claude/agents/validator-judge.md`",
-          "esperado: contém": "`ids only`"
+          "rule": "log with ids only",
+          "file": "`.claude/agents/validator-judge.md`",
+          "expected: contains": "`ids only`"
         },
         {
           "ex": "l",
-          "regra": "log só com ids",
-          "arquivo": "`.claude/skills/_pipeline/stages/implementation.md`",
-          "esperado: contém": "`ids only`"
+          "rule": "log with ids only",
+          "file": "`.claude/skills/_pipeline/stages/implementation.md`",
+          "expected: contains": "`ids only`"
         },
         {
           "ex": "m",
-          "regra": "linha \"outra conta\"",
-          "arquivo": "`docs/templates/feature.md`",
-          "esperado: contém": "`outra conta`"
+          "rule": "\"another account\" row",
+          "file": "`docs/templates/feature.md`",
+          "expected: contains": "`another account`"
         },
         {
           "ex": "n",
-          "regra": "linha \"outra conta\"",
-          "arquivo": "`docs/templates/fix.md`",
-          "esperado: contém": "`outra conta`"
+          "rule": "\"another account\" row",
+          "file": "`docs/templates/fix.md`",
+          "expected: contains": "`another account`"
         },
         {
           "ex": "o",
-          "regra": "linha \"sem permissão\"",
-          "arquivo": "`.claude/agents/spec-writer.md`",
-          "esperado: contém": "`no permission`"
+          "rule": "\"no permission\" row",
+          "file": "`.claude/agents/spec-writer.md`",
+          "expected: contains": "`no permission`"
         },
         {
           "ex": "p",
-          "regra": "linha \"sem permissão\"",
-          "arquivo": "`.claude/agents/spec-questioner.md`",
-          "esperado: contém": "`no permission`"
+          "rule": "\"no permission\" row",
+          "file": "`.claude/agents/spec-questioner.md`",
+          "expected: contains": "`no permission`"
         },
         {
           "ex": "q",
-          "regra": "linha \"sem permissão\"",
-          "arquivo": "`.claude/agents/validator-depth.md`",
-          "esperado: contém": "`no permission`"
+          "rule": "\"no permission\" row",
+          "file": "`.claude/agents/validator-depth.md`",
+          "expected: contains": "`no permission`"
         },
         {
           "ex": "r",
-          "regra": "checklist tenancy do questionador",
-          "arquivo": "`.claude/agents/spec-questioner.md`",
-          "esperado: contém": "`## CHECKLIST: tenancy`"
+          "rule": "questioner's tenancy checklist",
+          "file": "`.claude/agents/spec-questioner.md`",
+          "expected: contains": "`## CHECKLIST: tenancy`"
         },
         {
           "ex": "s",
-          "regra": "checklist tenancy da entrevista",
-          "arquivo": "`.claude/agents/spec-questioner.md`",
-          "esperado: contém": "`## CHECKLIST: interview-tenancy`"
+          "rule": "interview tenancy checklist",
+          "file": "`.claude/agents/spec-questioner.md`",
+          "expected: contains": "`## CHECKLIST: interview-tenancy`"
         },
         {
           "ex": "t",
-          "regra": "lente tenancy",
-          "arquivo": "`.claude/agents/validator-judge.md`",
-          "esperado: contém": "`### LENS: tenancy-perms`"
+          "rule": "tenancy lens",
+          "file": "`.claude/agents/validator-judge.md`",
+          "expected: contains": "`### LENS: tenancy-perms`"
         },
         {
           "ex": "u",
-          "regra": "dado pessoal fora do relatório e2e",
-          "arquivo": "`.claude/agents/e2e-lane.md`",
-          "esperado: contém": "`personal data`"
+          "rule": "personal data out of the e2e report",
+          "file": "`.claude/agents/e2e-lane.md`",
+          "expected: contains": "`personal data`"
         },
         {
           "ex": "v",
-          "regra": "dado pessoal no OKF",
-          "arquivo": "`.claude/skills/_pipeline/stages/mechanic-conventions.md`",
-          "esperado: contém": "`personal data`"
+          "rule": "personal data in the OKF",
+          "file": "`.claude/skills/_pipeline/stages/mechanic-conventions.md`",
+          "expected: contains": "`personal data`"
         },
         {
           "ex": "w",
-          "regra": "agente fundido",
-          "arquivo": "`.claude/agents/implementer-deep.md`",
-          "esperado: contém": "arquivo ausente"
+          "rule": "merged agent",
+          "file": "`.claude/agents/implementer-deep.md`",
+          "expected: contains": "file absent"
         },
         {
           "ex": "x",
-          "regra": "agente fundido",
-          "arquivo": "`.claude/agents/validator-depth-recheck.md`",
-          "esperado: contém": "arquivo ausente"
+          "rule": "merged agent",
+          "file": "`.claude/agents/validator-depth-recheck.md`",
+          "expected: contains": "file absent"
         }
       ]
     }
