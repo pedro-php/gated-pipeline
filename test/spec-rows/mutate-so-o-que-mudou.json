@@ -4,746 +4,746 @@
   "acs": {
     "AC-1": {
       "columns": [
-        "registro anterior",
-        "janela atual",
-        "esperado"
+        "previous record",
+        "current window",
+        "expected"
       ],
       "rows": [
         {
           "ex": "a",
-          "registro anterior": "`null`",
-          "janela atual": "`{\"round\":0,\"from\":\"ffffffffffffffffffffffffffffffffffffffff\",\"rewinds\":0}`",
-          "esperado": "`\"no-record\"`"
+          "previous record": "`null`",
+          "current window": "`{\"round\":0,\"from\":\"ffffffffffffffffffffffffffffffffffffffff\",\"rewinds\":0}`",
+          "expected": "`\"no-record\"`"
         },
         {
           "ex": "b",
-          "registro anterior": "`{\"round\":0,\"tree\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"exit\":2,\"rewinds\":0,\"result\":{\"from\":\"ffffffffffffffffffffffffffffffffffffffff\"}}`",
-          "janela atual": "`{\"round\":0,\"from\":\"ffffffffffffffffffffffffffffffffffffffff\",\"rewinds\":0}`",
-          "esperado": "`\"previous-exit-2\"`"
+          "previous record": "`{\"round\":0,\"tree\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"exit\":2,\"rewinds\":0,\"result\":{\"from\":\"ffffffffffffffffffffffffffffffffffffffff\"}}`",
+          "current window": "`{\"round\":0,\"from\":\"ffffffffffffffffffffffffffffffffffffffff\",\"rewinds\":0}`",
+          "expected": "`\"previous-exit-2\"`"
         },
         {
           "ex": "c",
-          "registro anterior": "`{\"round\":0,\"tree\":null,\"exit\":1,\"rewinds\":0,\"result\":null}`",
-          "janela atual": "`{\"round\":0,\"from\":\"ffffffffffffffffffffffffffffffffffffffff\",\"rewinds\":0}`",
-          "esperado": "`\"previous-unreadable\"`"
+          "previous record": "`{\"round\":0,\"tree\":null,\"exit\":1,\"rewinds\":0,\"result\":null}`",
+          "current window": "`{\"round\":0,\"from\":\"ffffffffffffffffffffffffffffffffffffffff\",\"rewinds\":0}`",
+          "expected": "`\"previous-unreadable\"`"
         },
         {
           "ex": "d",
-          "registro anterior": "`{\"round\":0,\"tree\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"exit\":0,\"result\":{\"from\":\"ffffffffffffffffffffffffffffffffffffffff\"}}`",
-          "janela atual": "`{\"round\":0,\"from\":\"ffffffffffffffffffffffffffffffffffffffff\",\"rewinds\":0}`",
-          "esperado": "`\"previous-unreadable\"`"
+          "previous record": "`{\"round\":0,\"tree\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"exit\":0,\"result\":{\"from\":\"ffffffffffffffffffffffffffffffffffffffff\"}}`",
+          "current window": "`{\"round\":0,\"from\":\"ffffffffffffffffffffffffffffffffffffffff\",\"rewinds\":0}`",
+          "expected": "`\"previous-unreadable\"`"
         },
         {
           "ex": "e",
-          "registro anterior": "`{\"round\":0,\"tree\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"exit\":0,\"rewinds\":0,\"result\":{}}`",
-          "janela atual": "`{\"round\":0,\"from\":\"ffffffffffffffffffffffffffffffffffffffff\",\"rewinds\":0}`",
-          "esperado": "`\"previous-unreadable\"`"
+          "previous record": "`{\"round\":0,\"tree\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"exit\":0,\"rewinds\":0,\"result\":{}}`",
+          "current window": "`{\"round\":0,\"from\":\"ffffffffffffffffffffffffffffffffffffffff\",\"rewinds\":0}`",
+          "expected": "`\"previous-unreadable\"`"
         },
         {
           "ex": "f",
-          "registro anterior": "`{\"round\":0,\"tree\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"exit\":0,\"rewinds\":0,\"result\":\"texto\"}`",
-          "janela atual": "`{\"round\":0,\"from\":\"ffffffffffffffffffffffffffffffffffffffff\",\"rewinds\":0}`",
-          "esperado": "`\"previous-unreadable\"`"
+          "previous record": "`{\"round\":0,\"tree\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"exit\":0,\"rewinds\":0,\"result\":\"text\"}`",
+          "current window": "`{\"round\":0,\"from\":\"ffffffffffffffffffffffffffffffffffffffff\",\"rewinds\":0}`",
+          "expected": "`\"previous-unreadable\"`"
         },
         {
           "ex": "g",
-          "registro anterior": "`{\"round\":0,\"tree\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"exit\":0,\"rewinds\":0,\"result\":[]}`",
-          "janela atual": "`{\"round\":0,\"from\":\"ffffffffffffffffffffffffffffffffffffffff\",\"rewinds\":0}`",
-          "esperado": "`\"previous-unreadable\"`"
+          "previous record": "`{\"round\":0,\"tree\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"exit\":0,\"rewinds\":0,\"result\":[]}`",
+          "current window": "`{\"round\":0,\"from\":\"ffffffffffffffffffffffffffffffffffffffff\",\"rewinds\":0}`",
+          "expected": "`\"previous-unreadable\"`"
         },
         {
           "ex": "h",
-          "registro anterior": "`{\"round\":0,\"tree\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"exit\":0,\"rewinds\":1.5,\"result\":{\"from\":\"ffffffffffffffffffffffffffffffffffffffff\"}}`",
-          "janela atual": "`{\"round\":0,\"from\":\"ffffffffffffffffffffffffffffffffffffffff\",\"rewinds\":0}`",
-          "esperado": "`\"previous-unreadable\"`"
+          "previous record": "`{\"round\":0,\"tree\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"exit\":0,\"rewinds\":1.5,\"result\":{\"from\":\"ffffffffffffffffffffffffffffffffffffffff\"}}`",
+          "current window": "`{\"round\":0,\"from\":\"ffffffffffffffffffffffffffffffffffffffff\",\"rewinds\":0}`",
+          "expected": "`\"previous-unreadable\"`"
         },
         {
           "ex": "i",
-          "registro anterior": "`{\"round\":0,\"tree\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"exit\":0,\"rewinds\":-1,\"result\":{\"from\":\"ffffffffffffffffffffffffffffffffffffffff\"}}`",
-          "janela atual": "`{\"round\":0,\"from\":\"ffffffffffffffffffffffffffffffffffffffff\",\"rewinds\":0}`",
-          "esperado": "`\"previous-unreadable\"`"
+          "previous record": "`{\"round\":0,\"tree\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"exit\":0,\"rewinds\":-1,\"result\":{\"from\":\"ffffffffffffffffffffffffffffffffffffffff\"}}`",
+          "current window": "`{\"round\":0,\"from\":\"ffffffffffffffffffffffffffffffffffffffff\",\"rewinds\":0}`",
+          "expected": "`\"previous-unreadable\"`"
         },
         {
           "ex": "j",
-          "registro anterior": "`{\"round\":\"0\",\"tree\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"exit\":0,\"rewinds\":0,\"result\":{\"from\":\"ffffffffffffffffffffffffffffffffffffffff\"}}`",
-          "janela atual": "`{\"round\":0,\"from\":\"ffffffffffffffffffffffffffffffffffffffff\",\"rewinds\":0}`",
-          "esperado": "`\"previous-unreadable\"`"
+          "previous record": "`{\"round\":\"0\",\"tree\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"exit\":0,\"rewinds\":0,\"result\":{\"from\":\"ffffffffffffffffffffffffffffffffffffffff\"}}`",
+          "current window": "`{\"round\":0,\"from\":\"ffffffffffffffffffffffffffffffffffffffff\",\"rewinds\":0}`",
+          "expected": "`\"previous-unreadable\"`"
         },
         {
           "ex": "k",
-          "registro anterior": "`{\"round\":0,\"tree\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"exit\":\"0\",\"rewinds\":0,\"result\":{\"from\":\"ffffffffffffffffffffffffffffffffffffffff\"}}`",
-          "janela atual": "`{\"round\":0,\"from\":\"ffffffffffffffffffffffffffffffffffffffff\",\"rewinds\":0}`",
-          "esperado": "`\"previous-unreadable\"`"
+          "previous record": "`{\"round\":0,\"tree\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"exit\":\"0\",\"rewinds\":0,\"result\":{\"from\":\"ffffffffffffffffffffffffffffffffffffffff\"}}`",
+          "current window": "`{\"round\":0,\"from\":\"ffffffffffffffffffffffffffffffffffffffff\",\"rewinds\":0}`",
+          "expected": "`\"previous-unreadable\"`"
         },
         {
           "ex": "l",
-          "registro anterior": "`{\"round\":0,\"tree\":\"--output=x\",\"exit\":0,\"rewinds\":0,\"result\":{\"from\":\"ffffffffffffffffffffffffffffffffffffffff\"}}`",
-          "janela atual": "`{\"round\":0,\"from\":\"ffffffffffffffffffffffffffffffffffffffff\",\"rewinds\":0}`",
-          "esperado": "`\"previous-unreadable\"`"
+          "previous record": "`{\"round\":0,\"tree\":\"--output=x\",\"exit\":0,\"rewinds\":0,\"result\":{\"from\":\"ffffffffffffffffffffffffffffffffffffffff\"}}`",
+          "current window": "`{\"round\":0,\"from\":\"ffffffffffffffffffffffffffffffffffffffff\",\"rewinds\":0}`",
+          "expected": "`\"previous-unreadable\"`"
         },
         {
           "ex": "m",
-          "registro anterior": "`{\"round\":0,\"tree\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"exit\":0,\"rewinds\":0,\"result\":{\"from\":\"HEAD~1\"}}`",
-          "janela atual": "`{\"round\":0,\"from\":\"ffffffffffffffffffffffffffffffffffffffff\",\"rewinds\":0}`",
-          "esperado": "`\"previous-unreadable\"`"
+          "previous record": "`{\"round\":0,\"tree\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"exit\":0,\"rewinds\":0,\"result\":{\"from\":\"HEAD~1\"}}`",
+          "current window": "`{\"round\":0,\"from\":\"ffffffffffffffffffffffffffffffffffffffff\",\"rewinds\":0}`",
+          "expected": "`\"previous-unreadable\"`"
         },
         {
           "ex": "n",
-          "registro anterior": "`{\"round\":0,\"tree\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"exit\":0,\"rewinds\":0,\"result\":{\"from\":\"ffffffffffffffffffffffffffffffffffffffff\"}}`",
-          "janela atual": "`{\"round\":1,\"from\":\"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\",\"rewinds\":0}`",
-          "esperado": "`\"other-round\"`"
+          "previous record": "`{\"round\":0,\"tree\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"exit\":0,\"rewinds\":0,\"result\":{\"from\":\"ffffffffffffffffffffffffffffffffffffffff\"}}`",
+          "current window": "`{\"round\":1,\"from\":\"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\",\"rewinds\":0}`",
+          "expected": "`\"other-round\"`"
         },
         {
           "ex": "o",
-          "registro anterior": "`{\"round\":0,\"tree\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"exit\":0,\"rewinds\":0,\"result\":{\"from\":\"ffffffffffffffffffffffffffffffffffffffff\"}}`",
-          "janela atual": "`{\"round\":0,\"from\":\"dddddddddddddddddddddddddddddddddddddddd\",\"rewinds\":0}`",
-          "esperado": "`\"other-base\"`"
+          "previous record": "`{\"round\":0,\"tree\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"exit\":0,\"rewinds\":0,\"result\":{\"from\":\"ffffffffffffffffffffffffffffffffffffffff\"}}`",
+          "current window": "`{\"round\":0,\"from\":\"dddddddddddddddddddddddddddddddddddddddd\",\"rewinds\":0}`",
+          "expected": "`\"other-base\"`"
         },
         {
           "ex": "p",
-          "registro anterior": "`{\"round\":0,\"tree\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"exit\":0,\"rewinds\":0,\"result\":{\"from\":\"ffffffffffffffffffffffffffffffffffffffff\"}}`",
-          "janela atual": "`{\"round\":0,\"from\":\"ffffffffffffffffffffffffffffffffffffffff\",\"rewinds\":1}`",
-          "esperado": "`\"rewind\"`"
+          "previous record": "`{\"round\":0,\"tree\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"exit\":0,\"rewinds\":0,\"result\":{\"from\":\"ffffffffffffffffffffffffffffffffffffffff\"}}`",
+          "current window": "`{\"round\":0,\"from\":\"ffffffffffffffffffffffffffffffffffffffff\",\"rewinds\":1}`",
+          "expected": "`\"rewind\"`"
         },
         {
           "ex": "q",
-          "registro anterior": "`{\"round\":0,\"tree\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"exit\":1,\"rewinds\":0,\"result\":{\"from\":\"ffffffffffffffffffffffffffffffffffffffff\"}}`",
-          "janela atual": "`{\"round\":0,\"from\":\"ffffffffffffffffffffffffffffffffffffffff\",\"rewinds\":0}`",
-          "esperado": "`null`"
+          "previous record": "`{\"round\":0,\"tree\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"exit\":1,\"rewinds\":0,\"result\":{\"from\":\"ffffffffffffffffffffffffffffffffffffffff\"}}`",
+          "current window": "`{\"round\":0,\"from\":\"ffffffffffffffffffffffffffffffffffffffff\",\"rewinds\":0}`",
+          "expected": "`null`"
         },
         {
           "ex": "r",
-          "registro anterior": "`{\"round\":0,\"tree\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"exit\":0,\"rewinds\":0,\"result\":{\"from\":\"ffffffffffffffffffffffffffffffffffffffff\"}}`",
-          "janela atual": "`{\"round\":0,\"from\":\"ffffffffffffffffffffffffffffffffffffffff\",\"rewinds\":0}`",
-          "esperado": "`null`"
+          "previous record": "`{\"round\":0,\"tree\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"exit\":0,\"rewinds\":0,\"result\":{\"from\":\"ffffffffffffffffffffffffffffffffffffffff\"}}`",
+          "current window": "`{\"round\":0,\"from\":\"ffffffffffffffffffffffffffffffffffffffff\",\"rewinds\":0}`",
+          "expected": "`null`"
         },
         {
           "ex": "s",
-          "registro anterior": "`{\"round\":1,\"tree\":\"cccccccccccccccccccccccccccccccccccccccc\",\"exit\":0,\"rewinds\":2,\"result\":{\"from\":\"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\"}}`",
-          "janela atual": "`{\"round\":1,\"from\":\"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\",\"rewinds\":2}`",
-          "esperado": "`null`"
+          "previous record": "`{\"round\":1,\"tree\":\"cccccccccccccccccccccccccccccccccccccccc\",\"exit\":0,\"rewinds\":2,\"result\":{\"from\":\"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\"}}`",
+          "current window": "`{\"round\":1,\"from\":\"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\",\"rewinds\":2}`",
+          "expected": "`null`"
         },
         {
           "ex": "t",
-          "registro anterior": "`{\"round\":0,\"tree\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"exit\":2,\"rewinds\":0,\"result\":{\"from\":\"ffffffffffffffffffffffffffffffffffffffff\"}}`",
-          "janela atual": "`{\"round\":1,\"from\":\"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\",\"rewinds\":0}`",
-          "esperado": "`\"previous-exit-2\"`"
+          "previous record": "`{\"round\":0,\"tree\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"exit\":2,\"rewinds\":0,\"result\":{\"from\":\"ffffffffffffffffffffffffffffffffffffffff\"}}`",
+          "current window": "`{\"round\":1,\"from\":\"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\",\"rewinds\":0}`",
+          "expected": "`\"previous-exit-2\"`"
         }
       ]
     },
     "AC-2": {
       "columns": [
-        "marca (texto)",
-        "relatório",
-        "janela",
-        "mudanças do pacote",
-        "esperado"
+        "mark (text)",
+        "report",
+        "window",
+        "package changes",
+        "expected"
       ],
       "rows": [
         {
           "ex": "a",
-          "marca (texto)": "`null`",
-          "relatório": "`null`",
-          "janela": "padrão",
-          "mudanças do pacote": "`[]`",
-          "esperado": "`\"no-mark\"`"
+          "mark (text)": "`null`",
+          "report": "`null`",
+          "window": "default",
+          "package changes": "`[]`",
+          "expected": "`\"no-mark\"`"
         },
         {
           "ex": "b",
-          "marca (texto)": "`{\"tree\":`",
-          "relatório": "`\"abcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcd\"`",
-          "janela": "padrão",
-          "mudanças do pacote": "`[]`",
-          "esperado": "`\"mark-corrupt\"`"
+          "mark (text)": "`{\"tree\":`",
+          "report": "`\"abcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcd\"`",
+          "window": "default",
+          "package changes": "`[]`",
+          "expected": "`\"mark-corrupt\"`"
         },
         {
           "ex": "c",
-          "marca (texto)": "marca válida com `\"tree\":\"--output=x\"`",
-          "relatório": "`\"abcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcd\"`",
-          "janela": "padrão",
-          "mudanças do pacote": "`[]`",
-          "esperado": "`\"mark-corrupt\"`"
+          "mark (text)": "valid mark with `\"tree\":\"--output=x\"`",
+          "report": "`\"abcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcd\"`",
+          "window": "default",
+          "package changes": "`[]`",
+          "expected": "`\"mark-corrupt\"`"
         },
         {
           "ex": "d",
-          "marca (texto)": "marca válida com `\"mutated\":[\"src/a.ts:5-3\"]`",
-          "relatório": "`\"abcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcd\"`",
-          "janela": "padrão",
-          "mudanças do pacote": "`[]`",
-          "esperado": "`\"mark-corrupt\"`"
+          "mark (text)": "valid mark with `\"mutated\":[\"src/a.ts:5-3\"]`",
+          "report": "`\"abcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcd\"`",
+          "window": "default",
+          "package changes": "`[]`",
+          "expected": "`\"mark-corrupt\"`"
         },
         {
           "ex": "e",
-          "marca (texto)": "marca válida com `\"leftOut\":[\"src/a.ts:50-60\"]`",
-          "relatório": "`\"abcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcd\"`",
-          "janela": "padrão",
-          "mudanças do pacote": "`[]`",
-          "esperado": "`\"mark-corrupt\"`"
+          "mark (text)": "valid mark with `\"leftOut\":[\"src/a.ts:50-60\"]`",
+          "report": "`\"abcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcd\"`",
+          "window": "default",
+          "package changes": "`[]`",
+          "expected": "`\"mark-corrupt\"`"
         },
         {
           "ex": "f",
-          "marca (texto)": "marca válida com `\"tree\":\"eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee\"`",
-          "relatório": "`\"abcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcd\"`",
-          "janela": "padrão",
-          "mudanças do pacote": "`[]`",
-          "esperado": "`\"mark-stale\"`"
+          "mark (text)": "valid mark with `\"tree\":\"eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee\"`",
+          "report": "`\"abcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcd\"`",
+          "window": "default",
+          "package changes": "`[]`",
+          "expected": "`\"mark-stale\"`"
         },
         {
           "ex": "g",
-          "marca (texto)": "marca válida com `\"from\":\"dddddddddddddddddddddddddddddddddddddddd\"`",
-          "relatório": "`\"abcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcd\"`",
-          "janela": "padrão",
-          "mudanças do pacote": "`[]`",
-          "esperado": "`\"mark-stale\"`"
+          "mark (text)": "valid mark with `\"from\":\"dddddddddddddddddddddddddddddddddddddddd\"`",
+          "report": "`\"abcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcd\"`",
+          "window": "default",
+          "package changes": "`[]`",
+          "expected": "`\"mark-stale\"`"
         },
         {
           "ex": "h",
-          "marca (texto)": "marca válida",
-          "relatório": "`null`",
-          "janela": "padrão",
-          "mudanças do pacote": "`[]`",
-          "esperado": "`\"report-mismatch\"`"
+          "mark (text)": "valid mark",
+          "report": "`null`",
+          "window": "default",
+          "package changes": "`[]`",
+          "expected": "`\"report-mismatch\"`"
         },
         {
           "ex": "i",
-          "marca (texto)": "marca válida",
-          "relatório": "`\"dcbadcbadcbadcbadcbadcbadcbadcbadcbadcbadcbadcbadcbadcbadcbadcba\"`",
-          "janela": "padrão",
-          "mudanças do pacote": "`[]`",
-          "esperado": "`\"report-mismatch\"`"
+          "mark (text)": "valid mark",
+          "report": "`\"dcbadcbadcbadcbadcbadcbadcbadcbadcbadcbadcbadcbadcbadcbadcbadcba\"`",
+          "window": "default",
+          "package changes": "`[]`",
+          "expected": "`\"report-mismatch\"`"
         },
         {
           "ex": "j",
-          "marca (texto)": "marca válida",
-          "relatório": "`\"abcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcd\"`",
-          "janela": "`{\"from\":\"ffffffffffffffffffffffffffffffffffffffff\",\"mutateSample\":500}`",
-          "mudanças do pacote": "`[]`",
-          "esperado": "`\"sample-changed\"`"
+          "mark (text)": "valid mark",
+          "report": "`\"abcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcd\"`",
+          "window": "`{\"from\":\"ffffffffffffffffffffffffffffffffffffffff\",\"mutateSample\":500}`",
+          "package changes": "`[]`",
+          "expected": "`\"sample-changed\"`"
         },
         {
           "ex": "k",
-          "marca (texto)": "marca válida",
-          "relatório": "`\"abcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcd\"`",
-          "janela": "padrão",
-          "mudanças do pacote": "`[{\"path\":\"server/stryker.config.mjs\",\"class\":\"other\",\"status\":\"modified\"}]`",
-          "esperado": "`\"config-changed\"`"
+          "mark (text)": "valid mark",
+          "report": "`\"abcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcd\"`",
+          "window": "default",
+          "package changes": "`[{\"path\":\"server/stryker.config.mjs\",\"class\":\"other\",\"status\":\"modified\"}]`",
+          "expected": "`\"config-changed\"`"
         },
         {
           "ex": "l",
-          "marca (texto)": "marca válida",
-          "relatório": "`\"abcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcd\"`",
-          "janela": "padrão",
-          "mudanças do pacote": "`[{\"path\":\"server/package.json\",\"class\":\"other\",\"status\":\"modified\"}]`",
-          "esperado": "`\"config-changed\"`"
+          "mark (text)": "valid mark",
+          "report": "`\"abcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcd\"`",
+          "window": "default",
+          "package changes": "`[{\"path\":\"server/package.json\",\"class\":\"other\",\"status\":\"modified\"}]`",
+          "expected": "`\"config-changed\"`"
         },
         {
           "ex": "m",
-          "marca (texto)": "marca válida",
-          "relatório": "`\"abcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcd\"`",
-          "janela": "padrão",
-          "mudanças do pacote": "`[{\"path\":\"server/package-lock.json\",\"class\":\"other\",\"status\":\"modified\"}]`",
-          "esperado": "`\"config-changed\"`"
+          "mark (text)": "valid mark",
+          "report": "`\"abcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcd\"`",
+          "window": "default",
+          "package changes": "`[{\"path\":\"server/package-lock.json\",\"class\":\"other\",\"status\":\"modified\"}]`",
+          "expected": "`\"config-changed\"`"
         },
         {
           "ex": "n",
-          "marca (texto)": "marca válida",
-          "relatório": "`\"abcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcd\"`",
-          "janela": "padrão",
-          "mudanças do pacote": "`[{\"path\":\"frontend/vitest.config.ts\",\"class\":\"other\",\"status\":\"modified\"}]`",
-          "esperado": "`\"config-changed\"`"
+          "mark (text)": "valid mark",
+          "report": "`\"abcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcd\"`",
+          "window": "default",
+          "package changes": "`[{\"path\":\"frontend/vitest.config.ts\",\"class\":\"other\",\"status\":\"modified\"}]`",
+          "expected": "`\"config-changed\"`"
         },
         {
           "ex": "o",
-          "marca (texto)": "marca válida",
-          "relatório": "`\"abcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcd\"`",
-          "janela": "padrão",
-          "mudanças do pacote": "`[{\"path\":\"server/src/a.spec.ts\",\"class\":\"test\",\"status\":\"deleted\"}]`",
-          "esperado": "`\"test-deleted\"`"
+          "mark (text)": "valid mark",
+          "report": "`\"abcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcd\"`",
+          "window": "default",
+          "package changes": "`[{\"path\":\"server/src/a.spec.ts\",\"class\":\"test\",\"status\":\"deleted\"}]`",
+          "expected": "`\"test-deleted\"`"
         },
         {
           "ex": "p",
-          "marca (texto)": "marca válida",
-          "relatório": "`\"abcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcd\"`",
-          "janela": "padrão",
-          "mudanças do pacote": "`[{\"path\":\"server/src/a.spec.ts\",\"class\":\"test\",\"status\":\"modified\"}]`",
-          "esperado": "`null`"
+          "mark (text)": "valid mark",
+          "report": "`\"abcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcd\"`",
+          "window": "default",
+          "package changes": "`[{\"path\":\"server/src/a.spec.ts\",\"class\":\"test\",\"status\":\"modified\"}]`",
+          "expected": "`null`"
         },
         {
           "ex": "q",
-          "marca (texto)": "marca válida",
-          "relatório": "`\"abcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcd\"`",
-          "janela": "padrão",
-          "mudanças do pacote": "`[{\"path\":\"server/src/novo.spec.ts\",\"class\":\"test\",\"status\":\"added\"}]`",
-          "esperado": "`null`"
+          "mark (text)": "valid mark",
+          "report": "`\"abcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcd\"`",
+          "window": "default",
+          "package changes": "`[{\"path\":\"server/src/new.spec.ts\",\"class\":\"test\",\"status\":\"added\"}]`",
+          "expected": "`null`"
         },
         {
           "ex": "r",
-          "marca (texto)": "marca válida",
-          "relatório": "`\"abcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcd\"`",
-          "janela": "padrão",
-          "mudanças do pacote": "`[{\"path\":\"server/src/a.ts\",\"class\":\"src\",\"status\":\"modified\"}]`",
-          "esperado": "`null`"
+          "mark (text)": "valid mark",
+          "report": "`\"abcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcd\"`",
+          "window": "default",
+          "package changes": "`[{\"path\":\"server/src/a.ts\",\"class\":\"src\",\"status\":\"modified\"}]`",
+          "expected": "`null`"
         },
         {
           "ex": "s",
-          "marca (texto)": "marca válida",
-          "relatório": "`\"abcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcd\"`",
-          "janela": "padrão",
-          "mudanças do pacote": "`[]`",
-          "esperado": "`null`"
+          "mark (text)": "valid mark",
+          "report": "`\"abcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcd\"`",
+          "window": "default",
+          "package changes": "`[]`",
+          "expected": "`null`"
         },
         {
           "ex": "t",
-          "marca (texto)": "marca válida com `\"tree\":\"eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee\"`",
-          "relatório": "`\"abcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcd\"`",
-          "janela": "padrão",
-          "mudanças do pacote": "`[{\"path\":\"server/package.json\",\"class\":\"other\",\"status\":\"modified\"}]`",
-          "esperado": "`\"mark-stale\"`"
+          "mark (text)": "valid mark with `\"tree\":\"eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee\"`",
+          "report": "`\"abcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcd\"`",
+          "window": "default",
+          "package changes": "`[{\"path\":\"server/package.json\",\"class\":\"other\",\"status\":\"modified\"}]`",
+          "expected": "`\"mark-stale\"`"
         }
       ]
     },
     "AC-3": {
       "columns": [
-        "cabeçalhos",
-        "linha",
-        "esperado"
+        "headers",
+        "line",
+        "expected"
       ],
       "rows": [
         {
           "ex": "a",
-          "cabeçalhos": "`[]`",
-          "linha": "`10`",
-          "esperado": "`10`"
+          "headers": "`[]`",
+          "line": "`10`",
+          "expected": "`10`"
         },
         {
           "ex": "b",
-          "cabeçalhos": "`[\"@@ -5,0 +6,3 @@\"]`",
-          "linha": "`10`",
-          "esperado": "`13`"
+          "headers": "`[\"@@ -5,0 +6,3 @@\"]`",
+          "line": "`10`",
+          "expected": "`13`"
         },
         {
           "ex": "c",
-          "cabeçalhos": "`[\"@@ -5,0 +6,3 @@\"]`",
-          "linha": "`5`",
-          "esperado": "`5`"
+          "headers": "`[\"@@ -5,0 +6,3 @@\"]`",
+          "line": "`5`",
+          "expected": "`5`"
         },
         {
           "ex": "d",
-          "cabeçalhos": "`[\"@@ -8,2 +8,1 @@\"]`",
-          "linha": "`8`",
-          "esperado": "`null`"
+          "headers": "`[\"@@ -8,2 +8,1 @@\"]`",
+          "line": "`8`",
+          "expected": "`null`"
         },
         {
           "ex": "e",
-          "cabeçalhos": "`[\"@@ -8,2 +8,1 @@\"]`",
-          "linha": "`9`",
-          "esperado": "`null`"
+          "headers": "`[\"@@ -8,2 +8,1 @@\"]`",
+          "line": "`9`",
+          "expected": "`null`"
         },
         {
           "ex": "f",
-          "cabeçalhos": "`[\"@@ -8,2 +8,1 @@\"]`",
-          "linha": "`10`",
-          "esperado": "`9`"
+          "headers": "`[\"@@ -8,2 +8,1 @@\"]`",
+          "line": "`10`",
+          "expected": "`9`"
         },
         {
           "ex": "g",
-          "cabeçalhos": "`[\"@@ -3 +2,0 @@\"]`",
-          "linha": "`3`",
-          "esperado": "`null`"
+          "headers": "`[\"@@ -3 +2,0 @@\"]`",
+          "line": "`3`",
+          "expected": "`null`"
         },
         {
           "ex": "h",
-          "cabeçalhos": "`[\"@@ -3 +2,0 @@\"]`",
-          "linha": "`4`",
-          "esperado": "`3`"
+          "headers": "`[\"@@ -3 +2,0 @@\"]`",
+          "line": "`4`",
+          "expected": "`3`"
         },
         {
           "ex": "i",
-          "cabeçalhos": "`[\"@@ -2 +2 @@\",\"@@ -10,0 +11,2 @@\"]`",
-          "linha": "`12`",
-          "esperado": "`14`"
+          "headers": "`[\"@@ -2 +2 @@\",\"@@ -10,0 +11,2 @@\"]`",
+          "line": "`12`",
+          "expected": "`14`"
         },
         {
           "ex": "j",
-          "cabeçalhos": "`[\"@@ -2 +2 @@\"]`",
-          "linha": "`2`",
-          "esperado": "`null`"
+          "headers": "`[\"@@ -2 +2 @@\"]`",
+          "line": "`2`",
+          "expected": "`null`"
         },
         {
           "ex": "k",
-          "cabeçalhos": "`[\"@@ -0,0 +1,2 @@\"]`",
-          "linha": "`1`",
-          "esperado": "`3`"
+          "headers": "`[\"@@ -0,0 +1,2 @@\"]`",
+          "line": "`1`",
+          "expected": "`3`"
         },
         {
           "ex": "l",
-          "cabeçalhos": "`[]`",
-          "linha": "`0`",
-          "esperado": "`null`"
+          "headers": "`[]`",
+          "line": "`0`",
+          "expected": "`null`"
         },
         {
           "ex": "m",
-          "cabeçalhos": "`[\"lixo\"]`",
-          "linha": "`5`",
-          "esperado": "`null`"
+          "headers": "`[\"junk\"]`",
+          "line": "`5`",
+          "expected": "`null`"
         },
         {
           "ex": "n",
-          "cabeçalhos": "`[\"@@ -2,0 +3,2 @@ function soma(x) {\"]`",
-          "linha": "`5`",
-          "esperado": "`7`"
+          "headers": "`[\"@@ -2,0 +3,2 @@ function sum(x) {\"]`",
+          "line": "`5`",
+          "expected": "`7`"
         },
         {
           "ex": "o",
-          "cabeçalhos": "`[\"@@ -10 +10 @@\",\"@@ -2 +2 @@\"]`",
-          "linha": "`5`",
-          "esperado": "`null`"
+          "headers": "`[\"@@ -10 +10 @@\",\"@@ -2 +2 @@\"]`",
+          "line": "`5`",
+          "expected": "`null`"
         },
         {
           "ex": "p",
-          "cabeçalhos": "`[\"@@ -2,3 +2 @@\",\"@@ -3 +3 @@\"]`",
-          "linha": "`10`",
-          "esperado": "`null`"
+          "headers": "`[\"@@ -2,3 +2 @@\",\"@@ -3 +3 @@\"]`",
+          "line": "`10`",
+          "expected": "`null`"
         },
         {
           "ex": "q",
-          "cabeçalhos": "`[\"@@ -1.5 +2 @@\"]`",
-          "linha": "`5`",
-          "esperado": "`null`"
+          "headers": "`[\"@@ -1.5 +2 @@\"]`",
+          "line": "`5`",
+          "expected": "`null`"
         }
       ]
     },
     "AC-4": {
       "columns": [
-        "janela",
-        "histórico",
-        "sobreviventes",
-        "mortos",
-        "cabeçalhos",
-        "risco",
-        "esperado: remutar",
-        "esperado: leftOut",
-        "esperado: carregadas"
+        "window",
+        "history",
+        "survivors",
+        "killed",
+        "headers",
+        "risk",
+        "expected: remutate",
+        "expected: leftOut",
+        "expected: carried"
       ],
       "rows": [
         {
           "ex": "a",
-          "janela": "`[\"a.ts:1-100\"]`",
-          "histórico": "`{\"mutated\":[\"a.ts:1-100\"],\"leftOut\":[]}`",
-          "sobreviventes": "`[\"a.ts:40-40\"]`",
-          "mortos": "`[\"a.ts:10-10\"]`",
-          "cabeçalhos": "`{}`",
-          "risco": "`[]`",
-          "esperado: remutar": "`[\"a.ts:40-40\"]`",
-          "esperado: leftOut": "`[]`",
-          "esperado: carregadas": "`99`"
+          "window": "`[\"a.ts:1-100\"]`",
+          "history": "`{\"mutated\":[\"a.ts:1-100\"],\"leftOut\":[]}`",
+          "survivors": "`[\"a.ts:40-40\"]`",
+          "killed": "`[\"a.ts:10-10\"]`",
+          "headers": "`{}`",
+          "risk": "`[]`",
+          "expected: remutate": "`[\"a.ts:40-40\"]`",
+          "expected: leftOut": "`[]`",
+          "expected: carried": "`99`"
         },
         {
           "ex": "b",
-          "janela": "`[\"a.ts:1-102\"]`",
-          "histórico": "`{\"mutated\":[\"a.ts:1-100\"],\"leftOut\":[]}`",
-          "sobreviventes": "`[\"a.ts:40-40\"]`",
-          "mortos": "`[\"a.ts:50-50\"]`",
-          "cabeçalhos": "`{\"a.ts\":[\"@@ -10,0 +11,2 @@\"]}`",
-          "risco": "`[]`",
-          "esperado: remutar": "`[\"a.ts:11-12\",\"a.ts:42-42\"]`",
-          "esperado: leftOut": "`[]`",
-          "esperado: carregadas": "`99`"
+          "window": "`[\"a.ts:1-102\"]`",
+          "history": "`{\"mutated\":[\"a.ts:1-100\"],\"leftOut\":[]}`",
+          "survivors": "`[\"a.ts:40-40\"]`",
+          "killed": "`[\"a.ts:50-50\"]`",
+          "headers": "`{\"a.ts\":[\"@@ -10,0 +11,2 @@\"]}`",
+          "risk": "`[]`",
+          "expected: remutate": "`[\"a.ts:11-12\",\"a.ts:42-42\"]`",
+          "expected: leftOut": "`[]`",
+          "expected: carried": "`99`"
         },
         {
           "ex": "c",
-          "janela": "`[\"a.ts:1-100\"]`",
-          "histórico": "`{\"mutated\":[\"a.ts:1-100\"],\"leftOut\":[]}`",
-          "sobreviventes": "`[]`",
-          "mortos": "`[\"a.ts:20-20\"]`",
-          "cabeçalhos": "`{\"a.ts\":[\"@@ -20 +20 @@\"]}`",
-          "risco": "`[]`",
-          "esperado: remutar": "`[\"a.ts:20-20\"]`",
-          "esperado: leftOut": "`[]`",
-          "esperado: carregadas": "`99`"
+          "window": "`[\"a.ts:1-100\"]`",
+          "history": "`{\"mutated\":[\"a.ts:1-100\"],\"leftOut\":[]}`",
+          "survivors": "`[]`",
+          "killed": "`[\"a.ts:20-20\"]`",
+          "headers": "`{\"a.ts\":[\"@@ -20 +20 @@\"]}`",
+          "risk": "`[]`",
+          "expected: remutate": "`[\"a.ts:20-20\"]`",
+          "expected: leftOut": "`[]`",
+          "expected: carried": "`99`"
         },
         {
           "ex": "d",
-          "janela": "`[\"a.ts:1-99\"]`",
-          "histórico": "`{\"mutated\":[\"a.ts:1-100\"],\"leftOut\":[]}`",
-          "sobreviventes": "`[\"a.ts:40-40\"]`",
-          "mortos": "`[]`",
-          "cabeçalhos": "`{\"a.ts\":[\"@@ -40 +39,0 @@\"]}`",
-          "risco": "`[]`",
-          "esperado: remutar": "`[]`",
-          "esperado: leftOut": "`[]`",
-          "esperado: carregadas": "`99`"
+          "window": "`[\"a.ts:1-99\"]`",
+          "history": "`{\"mutated\":[\"a.ts:1-100\"],\"leftOut\":[]}`",
+          "survivors": "`[\"a.ts:40-40\"]`",
+          "killed": "`[]`",
+          "headers": "`{\"a.ts\":[\"@@ -40 +39,0 @@\"]}`",
+          "risk": "`[]`",
+          "expected: remutate": "`[]`",
+          "expected: leftOut": "`[]`",
+          "expected: carried": "`99`"
         },
         {
           "ex": "e",
-          "janela": "`[\"a.ts:1-102\"]`",
-          "histórico": "`{\"mutated\":[\"a.ts:1-100\"],\"leftOut\":[]}`",
-          "sobreviventes": "`[]`",
-          "mortos": "`[\"a.ts:30-35\"]`",
-          "cabeçalhos": "`{\"a.ts\":[\"@@ -32,0 +33,2 @@\"]}`",
-          "risco": "`[]`",
-          "esperado: remutar": "`[\"a.ts:30-37\"]`",
-          "esperado: leftOut": "`[]`",
-          "esperado: carregadas": "`94`"
+          "window": "`[\"a.ts:1-102\"]`",
+          "history": "`{\"mutated\":[\"a.ts:1-100\"],\"leftOut\":[]}`",
+          "survivors": "`[]`",
+          "killed": "`[\"a.ts:30-35\"]`",
+          "headers": "`{\"a.ts\":[\"@@ -32,0 +33,2 @@\"]}`",
+          "risk": "`[]`",
+          "expected: remutate": "`[\"a.ts:30-37\"]`",
+          "expected: leftOut": "`[]`",
+          "expected: carried": "`94`"
         },
         {
           "ex": "f",
-          "janela": "`[\"a.ts:1-100\",\"b.ts:1-5\"]`",
-          "histórico": "`{\"mutated\":[\"a.ts:1-100\"],\"leftOut\":[]}`",
-          "sobreviventes": "`[]`",
-          "mortos": "`[]`",
-          "cabeçalhos": "`{\"b.ts\":[\"@@ -0,0 +1,5 @@\"]}`",
-          "risco": "`[]`",
-          "esperado: remutar": "`[\"b.ts:1-5\"]`",
-          "esperado: leftOut": "`[]`",
-          "esperado: carregadas": "`100`"
+          "window": "`[\"a.ts:1-100\",\"b.ts:1-5\"]`",
+          "history": "`{\"mutated\":[\"a.ts:1-100\"],\"leftOut\":[]}`",
+          "survivors": "`[]`",
+          "killed": "`[]`",
+          "headers": "`{\"b.ts\":[\"@@ -0,0 +1,5 @@\"]}`",
+          "risk": "`[]`",
+          "expected: remutate": "`[\"b.ts:1-5\"]`",
+          "expected: leftOut": "`[]`",
+          "expected: carried": "`100`"
         },
         {
           "ex": "g",
-          "janela": "`[\"a.ts:1-100\"]`",
-          "histórico": "`{\"mutated\":[\"a.ts:1-100\"],\"leftOut\":[]}`",
-          "sobreviventes": "`[]`",
-          "mortos": "`[\"a.ts:10-10\"]`",
-          "cabeçalhos": "`{}`",
-          "risco": "`[]`",
-          "esperado: remutar": "`[]`",
-          "esperado: leftOut": "`[]`",
-          "esperado: carregadas": "`100`"
+          "window": "`[\"a.ts:1-100\"]`",
+          "history": "`{\"mutated\":[\"a.ts:1-100\"],\"leftOut\":[]}`",
+          "survivors": "`[]`",
+          "killed": "`[\"a.ts:10-10\"]`",
+          "headers": "`{}`",
+          "risk": "`[]`",
+          "expected: remutate": "`[]`",
+          "expected: leftOut": "`[]`",
+          "expected: carried": "`100`"
         },
         {
           "ex": "h",
-          "janela": "`[\"a.ts:1-100\"]`",
-          "histórico": "`{\"mutated\":[\"a.ts:1-49\",\"a.ts:61-100\"],\"leftOut\":[\"a.ts:50-60\"]}`",
-          "sobreviventes": "`[]`",
-          "mortos": "`[]`",
-          "cabeçalhos": "`{}`",
-          "risco": "`[\"a.ts\"]`",
-          "esperado: remutar": "`[\"a.ts:50-60\"]`",
-          "esperado: leftOut": "`[]`",
-          "esperado: carregadas": "`89`"
+          "window": "`[\"a.ts:1-100\"]`",
+          "history": "`{\"mutated\":[\"a.ts:1-49\",\"a.ts:61-100\"],\"leftOut\":[\"a.ts:50-60\"]}`",
+          "survivors": "`[]`",
+          "killed": "`[]`",
+          "headers": "`{}`",
+          "risk": "`[\"a.ts\"]`",
+          "expected: remutate": "`[\"a.ts:50-60\"]`",
+          "expected: leftOut": "`[]`",
+          "expected: carried": "`89`"
         },
         {
           "ex": "i",
-          "janela": "`[\"a.ts:1-100\"]`",
-          "histórico": "`{\"mutated\":[\"a.ts:1-49\",\"a.ts:61-100\"],\"leftOut\":[\"a.ts:50-60\"]}`",
-          "sobreviventes": "`[]`",
-          "mortos": "`[]`",
-          "cabeçalhos": "`{}`",
-          "risco": "`[]`",
-          "esperado: remutar": "`[]`",
-          "esperado: leftOut": "`[\"a.ts:50-60\"]`",
-          "esperado: carregadas": "`89`"
+          "window": "`[\"a.ts:1-100\"]`",
+          "history": "`{\"mutated\":[\"a.ts:1-49\",\"a.ts:61-100\"],\"leftOut\":[\"a.ts:50-60\"]}`",
+          "survivors": "`[]`",
+          "killed": "`[]`",
+          "headers": "`{}`",
+          "risk": "`[]`",
+          "expected: remutate": "`[]`",
+          "expected: leftOut": "`[\"a.ts:50-60\"]`",
+          "expected: carried": "`89`"
         },
         {
           "ex": "j",
-          "janela": "`[\"a.ts:1-100\"]`",
-          "histórico": "`null`",
-          "sobreviventes": "`[]`",
-          "mortos": "`[]`",
-          "cabeçalhos": "`{}`",
-          "risco": "`[]`",
-          "esperado: remutar": "`[\"a.ts:1-100\"]`",
-          "esperado: leftOut": "`[]`",
-          "esperado: carregadas": "`0`"
+          "window": "`[\"a.ts:1-100\"]`",
+          "history": "`null`",
+          "survivors": "`[]`",
+          "killed": "`[]`",
+          "headers": "`{}`",
+          "risk": "`[]`",
+          "expected: remutate": "`[\"a.ts:1-100\"]`",
+          "expected: leftOut": "`[]`",
+          "expected: carried": "`0`"
         },
         {
           "ex": "k",
-          "janela": "`[]`",
-          "histórico": "`{\"mutated\":[\"a.ts:1-100\"],\"leftOut\":[]}`",
-          "sobreviventes": "`[\"a.ts:40-40\"]`",
-          "mortos": "`[]`",
-          "cabeçalhos": "`{}`",
-          "risco": "`[]`",
-          "esperado: remutar": "`[]`",
-          "esperado: leftOut": "`[]`",
-          "esperado: carregadas": "`0`"
+          "window": "`[]`",
+          "history": "`{\"mutated\":[\"a.ts:1-100\"],\"leftOut\":[]}`",
+          "survivors": "`[\"a.ts:40-40\"]`",
+          "killed": "`[]`",
+          "headers": "`{}`",
+          "risk": "`[]`",
+          "expected: remutate": "`[]`",
+          "expected: leftOut": "`[]`",
+          "expected: carried": "`0`"
         },
         {
           "ex": "l",
-          "janela": "`[\"a.ts:1-90\"]`",
-          "histórico": "`{\"mutated\":[\"a.ts:1-100\"],\"leftOut\":[]}`",
-          "sobreviventes": "`[\"a.ts:95-95\"]`",
-          "mortos": "`[]`",
-          "cabeçalhos": "`{\"a.ts\":[\"@@ -91,10 +91,10 @@\"]}`",
-          "risco": "`[]`",
-          "esperado: remutar": "`[]`",
-          "esperado: leftOut": "`[]`",
-          "esperado: carregadas": "`90`"
+          "window": "`[\"a.ts:1-90\"]`",
+          "history": "`{\"mutated\":[\"a.ts:1-100\"],\"leftOut\":[]}`",
+          "survivors": "`[\"a.ts:95-95\"]`",
+          "killed": "`[]`",
+          "headers": "`{\"a.ts\":[\"@@ -91,10 +91,10 @@\"]}`",
+          "risk": "`[]`",
+          "expected: remutate": "`[]`",
+          "expected: leftOut": "`[]`",
+          "expected: carried": "`90`"
         },
         {
           "ex": "m",
-          "janela": "`[\"a.ts:1-100\",\"b.ts:1-10\"]`",
-          "histórico": "`{\"mutated\":[\"a.ts:1-100\",\"b.ts:1-10\"],\"leftOut\":[]}`",
-          "sobreviventes": "`[\"a.ts\"]`",
-          "mortos": "`[]`",
-          "cabeçalhos": "`{}`",
-          "risco": "`[]`",
-          "esperado: remutar": "`[\"a.ts:1-100\"]`",
-          "esperado: leftOut": "`[]`",
-          "esperado: carregadas": "`10`"
+          "window": "`[\"a.ts:1-100\",\"b.ts:1-10\"]`",
+          "history": "`{\"mutated\":[\"a.ts:1-100\",\"b.ts:1-10\"],\"leftOut\":[]}`",
+          "survivors": "`[\"a.ts\"]`",
+          "killed": "`[]`",
+          "headers": "`{}`",
+          "risk": "`[]`",
+          "expected: remutate": "`[\"a.ts:1-100\"]`",
+          "expected: leftOut": "`[]`",
+          "expected: carried": "`10`"
         },
         {
           "ex": "n",
-          "janela": "`[\"a.ts:1-100\"]`",
-          "histórico": "`{\"mutated\":[\"a.ts:1-100\"],\"leftOut\":[]}`",
-          "sobreviventes": "`[\"a.ts:1-100\"]`",
-          "mortos": "`[]`",
-          "cabeçalhos": "`{}`",
-          "risco": "`[]`",
-          "esperado: remutar": "`[\"a.ts:1-100\"]`",
-          "esperado: leftOut": "`[]`",
-          "esperado: carregadas": "`0`"
+          "window": "`[\"a.ts:1-100\"]`",
+          "history": "`{\"mutated\":[\"a.ts:1-100\"],\"leftOut\":[]}`",
+          "survivors": "`[\"a.ts:1-100\"]`",
+          "killed": "`[]`",
+          "headers": "`{}`",
+          "risk": "`[]`",
+          "expected: remutate": "`[\"a.ts:1-100\"]`",
+          "expected: leftOut": "`[]`",
+          "expected: carried": "`0`"
         },
         {
           "ex": "o",
-          "janela": "`[\"a.ts:1-100\"]`",
-          "histórico": "`{\"mutated\":[\"a.ts:1-100\"],\"leftOut\":[]}`",
-          "sobreviventes": "`[]`",
-          "mortos": "`[]`",
-          "cabeçalhos": "`{\"a.ts\":[\"lixo\"]}`",
-          "risco": "`[]`",
-          "esperado: remutar": "`[\"a.ts:1-100\"]`",
-          "esperado: leftOut": "`[]`",
-          "esperado: carregadas": "`0`"
+          "window": "`[\"a.ts:1-100\"]`",
+          "history": "`{\"mutated\":[\"a.ts:1-100\"],\"leftOut\":[]}`",
+          "survivors": "`[]`",
+          "killed": "`[]`",
+          "headers": "`{\"a.ts\":[\"junk\"]}`",
+          "risk": "`[]`",
+          "expected: remutate": "`[\"a.ts:1-100\"]`",
+          "expected: leftOut": "`[]`",
+          "expected: carried": "`0`"
         },
         {
           "ex": "p",
-          "janela": "`[\"a.ts:1-100\"]`",
-          "histórico": "`{\"mutated\":[\"a.ts:1-100\"],\"leftOut\":[]}`",
-          "sobreviventes": "`[\"c.ts:3-3\"]`",
-          "mortos": "`[]`",
-          "cabeçalhos": "`{}`",
-          "risco": "`[]`",
-          "esperado: remutar": "`[]`",
-          "esperado: leftOut": "`[]`",
-          "esperado: carregadas": "`100`"
+          "window": "`[\"a.ts:1-100\"]`",
+          "history": "`{\"mutated\":[\"a.ts:1-100\"],\"leftOut\":[]}`",
+          "survivors": "`[\"c.ts:3-3\"]`",
+          "killed": "`[]`",
+          "headers": "`{}`",
+          "risk": "`[]`",
+          "expected: remutate": "`[]`",
+          "expected: leftOut": "`[]`",
+          "expected: carried": "`100`"
         },
         {
           "ex": "q",
-          "janela": "`[\"b.ts:1-5\"]`",
-          "histórico": "`{\"mutated\":[\"a.ts:1-5\"],\"leftOut\":[]}`",
-          "sobreviventes": "`[]`",
-          "mortos": "`[\"a.ts:2-2\"]`",
-          "cabeçalhos": "`{\"a.ts\":[\"@@ -1,5 +0,0 @@\"],\"b.ts\":[\"@@ -0,0 +1,5 @@\"]}`",
-          "risco": "`[]`",
-          "esperado: remutar": "`[\"b.ts:1-5\"]`",
-          "esperado: leftOut": "`[]`",
-          "esperado: carregadas": "`0`"
+          "window": "`[\"b.ts:1-5\"]`",
+          "history": "`{\"mutated\":[\"a.ts:1-5\"],\"leftOut\":[]}`",
+          "survivors": "`[]`",
+          "killed": "`[\"a.ts:2-2\"]`",
+          "headers": "`{\"a.ts\":[\"@@ -1,5 +0,0 @@\"],\"b.ts\":[\"@@ -0,0 +1,5 @@\"]}`",
+          "risk": "`[]`",
+          "expected: remutate": "`[\"b.ts:1-5\"]`",
+          "expected: leftOut": "`[]`",
+          "expected: carried": "`0`"
         }
       ]
     },
     "AC-5": {
       "columns": [
-        "relatório anterior",
-        "relatório novo",
-        "cabeçalhos",
-        "janela",
-        "esperado"
+        "previous report",
+        "new report",
+        "headers",
+        "window",
+        "expected"
       ],
       "rows": [
         {
           "ex": "a",
-          "relatório anterior": "`[\"a.ts:50-50:Killed\"]`",
-          "relatório novo": "`[]`",
-          "cabeçalhos": "`{\"a.ts\":[\"@@ -10,0 +11,2 @@\"]}`",
-          "janela": "`[\"a.ts:1-102\"]`",
-          "esperado": "`[\"a.ts:52-52:Killed\"]`"
+          "previous report": "`[\"a.ts:50-50:Killed\"]`",
+          "new report": "`[]`",
+          "headers": "`{\"a.ts\":[\"@@ -10,0 +11,2 @@\"]}`",
+          "window": "`[\"a.ts:1-102\"]`",
+          "expected": "`[\"a.ts:52-52:Killed\"]`"
         },
         {
           "ex": "b",
-          "relatório anterior": "`[\"a.ts:20-20:Killed\"]`",
-          "relatório novo": "`[\"a.ts:20-20:Survived\"]`",
-          "cabeçalhos": "`{\"a.ts\":[\"@@ -20 +20 @@\"]}`",
-          "janela": "`[\"a.ts:1-100\"]`",
-          "esperado": "`[\"a.ts:20-20:Survived\"]`"
+          "previous report": "`[\"a.ts:20-20:Killed\"]`",
+          "new report": "`[\"a.ts:20-20:Survived\"]`",
+          "headers": "`{\"a.ts\":[\"@@ -20 +20 @@\"]}`",
+          "window": "`[\"a.ts:1-100\"]`",
+          "expected": "`[\"a.ts:20-20:Survived\"]`"
         },
         {
           "ex": "c",
-          "relatório anterior": "`[\"a.ts:40-40:Killed\"]`",
-          "relatório novo": "`[]`",
-          "cabeçalhos": "`{\"a.ts\":[\"@@ -40 +39,0 @@\"]}`",
-          "janela": "`[\"a.ts:1-99\"]`",
-          "esperado": "`[]`"
+          "previous report": "`[\"a.ts:40-40:Killed\"]`",
+          "new report": "`[]`",
+          "headers": "`{\"a.ts\":[\"@@ -40 +39,0 @@\"]}`",
+          "window": "`[\"a.ts:1-99\"]`",
+          "expected": "`[]`"
         },
         {
           "ex": "d",
-          "relatório anterior": "`[\"a.ts:30-35:Killed\"]`",
-          "relatório novo": "`[]`",
-          "cabeçalhos": "`{\"a.ts\":[\"@@ -32,0 +33,2 @@\"]}`",
-          "janela": "`[\"a.ts:1-102\"]`",
-          "esperado": "`[]`"
+          "previous report": "`[\"a.ts:30-35:Killed\"]`",
+          "new report": "`[]`",
+          "headers": "`{\"a.ts\":[\"@@ -32,0 +33,2 @@\"]}`",
+          "window": "`[\"a.ts:1-102\"]`",
+          "expected": "`[]`"
         },
         {
           "ex": "e",
-          "relatório anterior": "`[\"a.ts:40-40:Survived\"]`",
-          "relatório novo": "`[\"a.ts:40-40:Killed\"]`",
-          "cabeçalhos": "`{}`",
-          "janela": "`[\"a.ts:1-100\"]`",
-          "esperado": "`[\"a.ts:40-40:Killed\"]`"
+          "previous report": "`[\"a.ts:40-40:Survived\"]`",
+          "new report": "`[\"a.ts:40-40:Killed\"]`",
+          "headers": "`{}`",
+          "window": "`[\"a.ts:1-100\"]`",
+          "expected": "`[\"a.ts:40-40:Killed\"]`"
         },
         {
           "ex": "f",
-          "relatório anterior": "`[\"a.ts:40-40:Survived\"]`",
-          "relatório novo": "`[]`",
-          "cabeçalhos": "`{}`",
-          "janela": "`[\"a.ts:1-100\"]`",
-          "esperado": "`[]`"
+          "previous report": "`[\"a.ts:40-40:Survived\"]`",
+          "new report": "`[]`",
+          "headers": "`{}`",
+          "window": "`[\"a.ts:1-100\"]`",
+          "expected": "`[]`"
         },
         {
           "ex": "g",
-          "relatório anterior": "`[\"a.ts:95-95:Killed\"]`",
-          "relatório novo": "`[]`",
-          "cabeçalhos": "`{}`",
-          "janela": "`[\"a.ts:1-90\"]`",
-          "esperado": "`[]`"
+          "previous report": "`[\"a.ts:95-95:Killed\"]`",
+          "new report": "`[]`",
+          "headers": "`{}`",
+          "window": "`[\"a.ts:1-90\"]`",
+          "expected": "`[]`"
         },
         {
           "ex": "h",
-          "relatório anterior": "`[\"a.ts:10-10:Killed\"]`",
-          "relatório novo": "`[\"a.ts:10-10:Killed\"]`",
-          "cabeçalhos": "`{}`",
-          "janela": "`[\"a.ts:1-100\"]`",
-          "esperado": "`[\"a.ts:10-10:Killed\"]`"
+          "previous report": "`[\"a.ts:10-10:Killed\"]`",
+          "new report": "`[\"a.ts:10-10:Killed\"]`",
+          "headers": "`{}`",
+          "window": "`[\"a.ts:1-100\"]`",
+          "expected": "`[\"a.ts:10-10:Killed\"]`"
         },
         {
           "ex": "i",
-          "relatório anterior": "`[\"a.ts:5-5:Timeout\",\"a.ts:6-6:NoCoverage\",\"a.ts:7-7:CompileError\",\"a.ts:8-8:RuntimeError\",\"a.ts:9-9:Ignored\"]`",
-          "relatório novo": "`[]`",
-          "cabeçalhos": "`{}`",
-          "janela": "`[\"a.ts:1-100\"]`",
-          "esperado": "`[\"a.ts:5-5:Timeout\",\"a.ts:7-7:CompileError\"]`"
+          "previous report": "`[\"a.ts:5-5:Timeout\",\"a.ts:6-6:NoCoverage\",\"a.ts:7-7:CompileError\",\"a.ts:8-8:RuntimeError\",\"a.ts:9-9:Ignored\"]`",
+          "new report": "`[]`",
+          "headers": "`{}`",
+          "window": "`[\"a.ts:1-100\"]`",
+          "expected": "`[\"a.ts:5-5:Timeout\",\"a.ts:7-7:CompileError\"]`"
         },
         {
           "ex": "j",
-          "relatório anterior": "`null`",
-          "relatório novo": "`[\"a.ts:1-1:Killed\"]`",
-          "cabeçalhos": "`{}`",
-          "janela": "`[\"a.ts:1-100\"]`",
-          "esperado": "`[\"a.ts:1-1:Killed\"]`"
+          "previous report": "`null`",
+          "new report": "`[\"a.ts:1-1:Killed\"]`",
+          "headers": "`{}`",
+          "window": "`[\"a.ts:1-100\"]`",
+          "expected": "`[\"a.ts:1-1:Killed\"]`"
         },
         {
           "ex": "k",
-          "relatório anterior": "`[\"b.ts:5-5:Killed\"]`",
-          "relatório novo": "`[]`",
-          "cabeçalhos": "`{\"b.ts\":[\"@@ -1,10 +0,0 @@\"]}`",
-          "janela": "`[\"a.ts:1-100\"]`",
-          "esperado": "`[]`"
+          "previous report": "`[\"b.ts:5-5:Killed\"]`",
+          "new report": "`[]`",
+          "headers": "`{\"b.ts\":[\"@@ -1,10 +0,0 @@\"]}`",
+          "window": "`[\"a.ts:1-100\"]`",
+          "expected": "`[]`"
         },
         {
           "ex": "l",
-          "relatório anterior": "`[\"a.ts:10-10:Killed:BooleanLiteral\"]`",
-          "relatório novo": "`[\"a.ts:10-10:Survived:EqualityOperator\"]`",
-          "cabeçalhos": "`{}`",
-          "janela": "`[\"a.ts:1-100\"]`",
-          "esperado": "`[\"a.ts:10-10:Killed:BooleanLiteral\",\"a.ts:10-10:Survived:EqualityOperator\"]`"
+          "previous report": "`[\"a.ts:10-10:Killed:BooleanLiteral\"]`",
+          "new report": "`[\"a.ts:10-10:Survived:EqualityOperator\"]`",
+          "headers": "`{}`",
+          "window": "`[\"a.ts:1-100\"]`",
+          "expected": "`[\"a.ts:10-10:Killed:BooleanLiteral\",\"a.ts:10-10:Survived:EqualityOperator\"]`"
         },
         {
           "ex": "m",
-          "relatório anterior": "`[]`",
-          "relatório novo": "`[]`",
-          "cabeçalhos": "`{}`",
-          "janela": "`[]`",
-          "esperado": "`[]`"
+          "previous report": "`[]`",
+          "new report": "`[]`",
+          "headers": "`{}`",
+          "window": "`[]`",
+          "expected": "`[]`"
         }
       ]
     },
@@ -755,7 +755,7 @@
         "mutants",
         "killed",
         "alive",
-        "esperado"
+        "expected"
       ],
       "rows": [
         {
@@ -766,7 +766,7 @@
           "mutants": "`1020`",
           "killed": "`1000`",
           "alive": "`20`",
-          "esperado": "`{\"pkg\":\"server\",\"population\":1000,\"sampled\":510,\"mutants\":1020,\"killed\":1000,\"score\":98,\"margin\":0.9,\"estimated\":39}`"
+          "expected": "`{\"pkg\":\"server\",\"population\":1000,\"sampled\":510,\"mutants\":1020,\"killed\":1000,\"score\":98,\"margin\":0.9,\"estimated\":39}`"
         },
         {
           "ex": "b",
@@ -776,7 +776,7 @@
           "mutants": "`2000`",
           "killed": "`1990`",
           "alive": "`10`",
-          "esperado": "`null`"
+          "expected": "`null`"
         },
         {
           "ex": "c",
@@ -786,7 +786,7 @@
           "mutants": "`0`",
           "killed": "`0`",
           "alive": "`0`",
-          "esperado": "`null`"
+          "expected": "`null`"
         },
         {
           "ex": "d",
@@ -796,7 +796,7 @@
           "mutants": "`1000`",
           "killed": "`1000`",
           "alive": "`0`",
-          "esperado": "`{\"pkg\":\"frontend\",\"population\":600,\"sampled\":500,\"mutants\":1000,\"killed\":1000,\"score\":100,\"margin\":0,\"estimated\":0}`"
+          "expected": "`{\"pkg\":\"frontend\",\"population\":600,\"sampled\":500,\"mutants\":1000,\"killed\":1000,\"score\":100,\"margin\":0,\"estimated\":0}`"
         },
         {
           "ex": "e",
@@ -806,7 +806,7 @@
           "mutants": "`5`",
           "killed": "`5`",
           "alive": "`0`",
-          "esperado": "`null`"
+          "expected": "`null`"
         },
         {
           "ex": "f",
@@ -816,7 +816,7 @@
           "mutants": "`1000`",
           "killed": "`900`",
           "alive": "`100`",
-          "esperado": "`{\"pkg\":\"socket\",\"population\":1000,\"sampled\":500,\"mutants\":1000,\"killed\":900,\"score\":90,\"margin\":1.9,\"estimated\":200}`"
+          "expected": "`{\"pkg\":\"socket\",\"population\":1000,\"sampled\":500,\"mutants\":1000,\"killed\":900,\"score\":90,\"margin\":1.9,\"estimated\":200}`"
         },
         {
           "ex": "g",
@@ -826,570 +826,570 @@
           "mutants": "`4`",
           "killed": "`4`",
           "alive": "`0`",
-          "esperado": "`null`"
+          "expected": "`null`"
         }
       ]
     },
     "AC-7": {
       "columns": [
-        "registro anterior",
-        "mudança desde o registro",
-        "Stryker devolve",
-        "esperado: `--mutate`",
-        "esperado: modo",
-        "esperado: exit"
+        "previous record",
+        "change since the record",
+        "Stryker returns",
+        "expected: `--mutate`",
+        "expected: mode",
+        "expected: exit"
       ],
       "rows": [
         {
           "ex": "a",
-          "registro anterior": "nenhum",
-          "mudança desde o registro": "janela com `server/src/a.ts` linhas 1-100 novas",
-          "Stryker devolve": "`Survived` na 40, `Killed` nas outras",
-          "esperado: `--mutate`": "`src/a.ts:1-100`",
-          "esperado: modo": "`fullRun` = `{\"reason\":\"no-record\"}`",
-          "esperado: exit": "`0`"
+          "previous record": "none",
+          "change since the record": "window with `server/src/a.ts` lines 1-100 new",
+          "Stryker returns": "`Survived` at 40, `Killed` on the rest",
+          "expected: `--mutate`": "`src/a.ts:1-100`",
+          "expected: mode": "`fullRun` = `{\"reason\":\"no-record\"}`",
+          "expected: exit": "`0`"
         },
         {
           "ex": "b",
-          "registro anterior": "registro (a)",
-          "mudança desde o registro": "`server/src/a.extra.spec.ts` novo",
-          "Stryker devolve": "`Killed` na 40",
-          "esperado: `--mutate`": "`src/a.ts:40-40`",
-          "esperado: modo": "`incremental` = `{\"baseTree\":\"<tree de a>\",\"remutated\":1,\"carried\":99}`",
-          "esperado: exit": "`0`"
+          "previous record": "record (a)",
+          "change since the record": "new `server/src/a.extra.spec.ts`",
+          "Stryker returns": "`Killed` at 40",
+          "expected: `--mutate`": "`src/a.ts:40-40`",
+          "expected: mode": "`incremental` = `{\"baseTree\":\"<tree of a>\",\"remutated\":1,\"carried\":99}`",
+          "expected: exit": "`0`"
         },
         {
           "ex": "c",
-          "registro anterior": "registro (a)",
-          "mudança desde o registro": "linha 20 de `a.ts` reescrita e `server/src/a.extra.spec.ts` novo",
-          "Stryker devolve": "`Killed` na 20 e na 40",
-          "esperado: `--mutate`": "`src/a.ts:20-20,src/a.ts:40-40`",
-          "esperado: modo": "`incremental` com `remutated` 2 e `carried` 98",
-          "esperado: exit": "`0`"
+          "previous record": "record (a)",
+          "change since the record": "line 20 of `a.ts` rewritten and new `server/src/a.extra.spec.ts`",
+          "Stryker returns": "`Killed` at 20 and at 40",
+          "expected: `--mutate`": "`src/a.ts:20-20,src/a.ts:40-40`",
+          "expected: mode": "`incremental` with `remutated` 2 and `carried` 98",
+          "expected: exit": "`0`"
         },
         {
           "ex": "d",
-          "registro anterior": "registro (a) com `exit` trocado para 2",
-          "mudança desde o registro": "`server/src/a.extra.spec.ts` novo",
-          "Stryker devolve": "`Killed` em todas",
-          "esperado: `--mutate`": "`src/a.ts:1-100`",
-          "esperado: modo": "`fullRun` = `{\"reason\":\"previous-exit-2\"}`",
-          "esperado: exit": "`0`"
+          "previous record": "record (a) with `exit` changed to 2",
+          "change since the record": "new `server/src/a.extra.spec.ts`",
+          "Stryker returns": "`Killed` on all",
+          "expected: `--mutate`": "`src/a.ts:1-100`",
+          "expected: mode": "`fullRun` = `{\"reason\":\"previous-exit-2\"}`",
+          "expected: exit": "`0`"
         },
         {
           "ex": "e",
-          "registro anterior": "registro (a), item com a rodada 1 aberta sobre a árvore de (a)",
-          "mudança desde o registro": "linha 20 de `a.ts` reescrita",
-          "Stryker devolve": "`Killed` na 20",
-          "esperado: `--mutate`": "`src/a.ts:20-20`",
-          "esperado: modo": "`fullRun` = `{\"reason\":\"other-round\"}`",
-          "esperado: exit": "`0`"
+          "previous record": "record (a), item with round 1 open on the tree of (a)",
+          "change since the record": "line 20 of `a.ts` rewritten",
+          "Stryker returns": "`Killed` at 20",
+          "expected: `--mutate`": "`src/a.ts:20-20`",
+          "expected: mode": "`fullRun` = `{\"reason\":\"other-round\"}`",
+          "expected: exit": "`0`"
         },
         {
           "ex": "f",
-          "registro anterior": "registro (a) com `tree` = `bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb` (sha válido sem objeto no repositório)",
-          "mudança desde o registro": "`server/src/a.extra.spec.ts` novo",
-          "Stryker devolve": "`Killed` em todas",
-          "esperado: `--mutate`": "`src/a.ts:1-100`",
-          "esperado: modo": "`fullRun` = `{\"reason\":\"unreadable-base\"}`",
-          "esperado: exit": "`0`"
+          "previous record": "record (a) with `tree` = `bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb` (valid sha with no object in the repository)",
+          "change since the record": "new `server/src/a.extra.spec.ts`",
+          "Stryker returns": "`Killed` on all",
+          "expected: `--mutate`": "`src/a.ts:1-100`",
+          "expected: mode": "`fullRun` = `{\"reason\":\"unreadable-base\"}`",
+          "expected: exit": "`0`"
         },
         {
           "ex": "g",
-          "registro anterior": "registro (a), `server/reports/mutation/` apagada",
-          "mudança desde o registro": "`server/src/a.extra.spec.ts` novo",
-          "Stryker devolve": "`Killed` em todas",
-          "esperado: `--mutate`": "`src/a.ts:1-100`",
-          "esperado: modo": "`incremental.reset` = `{\"server\":\"no-mark\"}`",
-          "esperado: exit": "`0`"
+          "previous record": "record (a), `server/reports/mutation/` deleted",
+          "change since the record": "new `server/src/a.extra.spec.ts`",
+          "Stryker returns": "`Killed` on all",
+          "expected: `--mutate`": "`src/a.ts:1-100`",
+          "expected: mode": "`incremental.reset` = `{\"server\":\"no-mark\"}`",
+          "expected: exit": "`0`"
         },
         {
           "ex": "h",
-          "registro anterior": "registro (a)",
-          "mudança desde o registro": "`server/src/a.extra.spec.ts` novo",
-          "Stryker devolve": "o fake sai com 1",
-          "esperado: `--mutate`": "`src/a.ts:40-40`",
-          "esperado: modo": "`errors` com `stryker exited 1`",
-          "esperado: exit": "`2`"
+          "previous record": "record (a)",
+          "change since the record": "new `server/src/a.extra.spec.ts`",
+          "Stryker returns": "the fake exits with 1",
+          "expected: `--mutate`": "`src/a.ts:40-40`",
+          "expected: mode": "`errors` with `stryker exited 1`",
+          "expected: exit": "`2`"
         },
         {
           "ex": "i",
-          "registro anterior": "registro (r)",
-          "mudança desde o registro": "`server/src/r.extra.spec.ts` novo",
-          "Stryker devolve": "`Survived` na 40",
-          "esperado: `--mutate`": "`src/r.ts:40-40`",
-          "esperado: modo": "`incremental` com `remutated` 1",
-          "esperado: exit": "`1`"
+          "previous record": "record (r)",
+          "change since the record": "new `server/src/r.extra.spec.ts`",
+          "Stryker returns": "`Survived` at 40",
+          "expected: `--mutate`": "`src/r.ts:40-40`",
+          "expected: mode": "`incremental` with `remutated` 1",
+          "expected: exit": "`1`"
         },
         {
           "ex": "j",
-          "registro anterior": "registro (a)",
-          "mudança desde o registro": "`server/src/a.extra.spec.ts` novo, chamado com `--dry-run`",
-          "Stryker devolve": "—",
-          "esperado: `--mutate`": "Stryker não chamado",
-          "esperado: modo": "`packages` = `{\"server\":[\"src/a.ts:40-40\"]}` e `incremental` com `remutated` 1",
-          "esperado: exit": "`0`"
+          "previous record": "record (a)",
+          "change since the record": "new `server/src/a.extra.spec.ts`, called with `--dry-run`",
+          "Stryker returns": "—",
+          "expected: `--mutate`": "Stryker not called",
+          "expected: mode": "`packages` = `{\"server\":[\"src/a.ts:40-40\"]}` and `incremental` with `remutated` 1",
+          "expected: exit": "`0`"
         },
         {
           "ex": "k",
-          "registro anterior": "nenhum",
-          "mudança desde o registro": "janela da fixture, chamado com `--dry-run`",
-          "Stryker devolve": "—",
-          "esperado: `--mutate`": "Stryker não chamado",
-          "esperado: modo": "`packages` = `{\"server\":[\"src/a.ts:1-100\"]}` e `fullRun` = `{\"reason\":\"no-record\"}`",
-          "esperado: exit": "`0`"
+          "previous record": "none",
+          "change since the record": "fixture window, called with `--dry-run`",
+          "Stryker returns": "—",
+          "expected: `--mutate`": "Stryker not called",
+          "expected: mode": "`packages` = `{\"server\":[\"src/a.ts:1-100\"]}` and `fullRun` = `{\"reason\":\"no-record\"}`",
+          "expected: exit": "`0`"
         },
         {
           "ex": "l",
-          "registro anterior": "registro de uma 1ª execução em que o fake devolveu `Survived` na 40, `NoCoverage` na 41, `RuntimeError` na 42 e `Killed` nas outras",
-          "mudança desde o registro": "`server/src/a.extra.spec.ts` novo",
-          "Stryker devolve": "`Killed` na 40, 41 e 42",
-          "esperado: `--mutate`": "`src/a.ts:40-42`",
-          "esperado: modo": "`incremental` com `remutated` 3",
-          "esperado: exit": "`0`"
+          "previous record": "record of a 1st run in which the fake returned `Survived` at 40, `NoCoverage` at 41, `RuntimeError` at 42 and `Killed` on the rest",
+          "change since the record": "new `server/src/a.extra.spec.ts`",
+          "Stryker returns": "`Killed` at 40, 41 and 42",
+          "expected: `--mutate`": "`src/a.ts:40-42`",
+          "expected: mode": "`incremental` with `remutated` 3",
+          "expected: exit": "`0`"
         },
         {
           "ex": "m",
-          "registro anterior": "registro de uma 1ª execução com `GATE_MUTATE_SAMPLE=20` (10 linhas sorteadas), fake `Killed` em todas",
-          "mudança desde o registro": "linhas 61-90 de `a.ts` reescritas; `GATE_MUTATE_SAMPLE=20` de novo",
-          "Stryker devolve": "`Killed` em todas",
-          "esperado: `--mutate`": "10 linhas, todas dentro de `src/a.ts:61-90`",
-          "esperado: modo": "`incremental` com `remutated` 10; as 20 linhas reescritas não sorteadas no `leftOut` da marca",
-          "esperado: exit": "`0`"
+          "previous record": "record of a 1st run with `GATE_MUTATE_SAMPLE=20` (10 lines drawn), fake `Killed` on all",
+          "change since the record": "lines 61-90 of `a.ts` rewritten; `GATE_MUTATE_SAMPLE=20` again",
+          "Stryker returns": "`Killed` on all",
+          "expected: `--mutate`": "10 lines, all inside `src/a.ts:61-90`",
+          "expected: mode": "`incremental` with `remutated` 10; the 20 rewritten lines not drawn in the mark's `leftOut`",
+          "expected: exit": "`0`"
         },
         {
           "ex": "n",
-          "registro anterior": "nenhum, repositório sem a branch `development`",
-          "mudança desde o registro": "janela da fixture",
-          "Stryker devolve": "—",
-          "esperado: `--mutate`": "Stryker não chamado",
-          "esperado: modo": "`note` presente, sem `fullRun` e sem `incremental`",
-          "esperado: exit": "`0`"
+          "previous record": "none, repository without the `development` branch",
+          "change since the record": "fixture window",
+          "Stryker returns": "—",
+          "expected: `--mutate`": "Stryker not called",
+          "expected: mode": "`note` present, no `fullRun` and no `incremental`",
+          "expected: exit": "`0`"
         },
         {
           "ex": "o",
-          "registro anterior": "registro (b)",
-          "mudança desde o registro": "linha 20 de `a.ts` apagada",
-          "Stryker devolve": "—",
-          "esperado: `--mutate`": "Stryker não chamado",
-          "esperado: modo": "`incremental` com `remutated` 0 e `carried` 99",
-          "esperado: exit": "`0`"
+          "previous record": "record (b)",
+          "change since the record": "line 20 of `a.ts` deleted",
+          "Stryker returns": "—",
+          "expected: `--mutate`": "Stryker not called",
+          "expected: mode": "`incremental` with `remutated` 0 and `carried` 99",
+          "expected: exit": "`0`"
         }
       ]
     },
     "AC-8": {
       "columns": [
-        "registro anterior",
-        "mudança desde o registro",
-        "esperado: Stryker",
-        "esperado: resultado",
-        "esperado: exit"
+        "previous record",
+        "change since the record",
+        "expected: Stryker",
+        "expected: result",
+        "expected: exit"
       ],
       "rows": [
         {
           "ex": "a",
-          "registro anterior": "registro (a)",
-          "mudança desde o registro": "nenhuma",
-          "esperado: Stryker": "não chamado",
-          "esperado: resultado": "`warnings` com `server/src/a.ts:40` e `incremental` com `remutated` 0 e `carried` 100",
-          "esperado: exit": "`0`"
+          "previous record": "record (a)",
+          "change since the record": "none",
+          "expected: Stryker": "not called",
+          "expected: result": "`warnings` with `server/src/a.ts:40` and `incremental` with `remutated` 0 and `carried` 100",
+          "expected: exit": "`0`"
         },
         {
           "ex": "b",
-          "registro anterior": "registro (r)",
-          "mudança desde o registro": "só o doc do item, com um bullet de `server/src/r.ts:40` em código sob `## Mutantes equivalentes`",
-          "esperado: Stryker": "não chamado",
-          "esperado: resultado": "`justified` com `server/src/r.ts:40` e `unjustified` = `[]`",
-          "esperado: exit": "`0`"
+          "previous record": "record (r)",
+          "change since the record": "only the item doc, with a bullet of `server/src/r.ts:40` in code under `## Equivalent mutants`",
+          "expected: Stryker": "not called",
+          "expected: result": "`justified` with `server/src/r.ts:40` and `unjustified` = `[]`",
+          "expected: exit": "`0`"
         },
         {
           "ex": "c",
-          "registro anterior": "registro (r)",
-          "mudança desde o registro": "nenhuma",
-          "esperado: Stryker": "não chamado",
-          "esperado: resultado": "`unjustified` com `server/src/r.ts:40`",
-          "esperado: exit": "`1`"
+          "previous record": "record (r)",
+          "change since the record": "none",
+          "expected: Stryker": "not called",
+          "expected: result": "`unjustified` with `server/src/r.ts:40`",
+          "expected: exit": "`1`"
         },
         {
           "ex": "d",
-          "registro anterior": "registro (a)",
-          "mudança desde o registro": "só `server/src/a.extra.spec.ts` novo",
-          "esperado: Stryker": "chamado com `src/a.ts:40-40`",
-          "esperado: resultado": "`incremental` com `remutated` 1",
-          "esperado: exit": "`0`"
+          "previous record": "record (a)",
+          "change since the record": "only a new `server/src/a.extra.spec.ts`",
+          "expected: Stryker": "called with `src/a.ts:40-40`",
+          "expected: result": "`incremental` with `remutated` 1",
+          "expected: exit": "`0`"
         },
         {
           "ex": "e",
-          "registro anterior": "registro (a) com `round` trocado para 1, item ainda na rodada 0",
-          "mudança desde o registro": "nenhuma",
-          "esperado: Stryker": "chamado com `src/a.ts:1-100`",
-          "esperado: resultado": "`fullRun` = `{\"reason\":\"other-round\"}`",
-          "esperado: exit": "`0`"
+          "previous record": "record (a) with `round` changed to 1, item still in round 0",
+          "change since the record": "none",
+          "expected: Stryker": "called with `src/a.ts:1-100`",
+          "expected: result": "`fullRun` = `{\"reason\":\"other-round\"}`",
+          "expected: exit": "`0`"
         },
         {
           "ex": "f",
-          "registro anterior": "registro (a)",
-          "mudança desde o registro": "só `scripts/x.mjs` novo (fora de todo pacote)",
-          "esperado: Stryker": "chamado com `src/a.ts:40-40`",
-          "esperado: resultado": "`incremental` com `remutated` 1",
-          "esperado: exit": "`0`"
+          "previous record": "record (a)",
+          "change since the record": "only a new `scripts/x.mjs` (outside every package)",
+          "expected: Stryker": "called with `src/a.ts:40-40`",
+          "expected: result": "`incremental` with `remutated` 1",
+          "expected: exit": "`0`"
         },
         {
           "ex": "g",
-          "registro anterior": "registro (b)",
-          "mudança desde o registro": "só `scripts/x.mjs` novo",
-          "esperado: Stryker": "não chamado",
-          "esperado: resultado": "`incremental` com `remutated` 0 e `carried` 100",
-          "esperado: exit": "`0`"
+          "previous record": "record (b)",
+          "change since the record": "only a new `scripts/x.mjs`",
+          "expected: Stryker": "not called",
+          "expected: result": "`incremental` with `remutated` 0 and `carried` 100",
+          "expected: exit": "`0`"
         },
         {
           "ex": "h",
-          "registro anterior": "registro (a), `server/reports/mutation/` apagada",
-          "mudança desde o registro": "só o doc do item",
-          "esperado: Stryker": "chamado com `src/a.ts:1-100`",
-          "esperado: resultado": "`incremental.reset` = `{\"server\":\"no-mark\"}`",
-          "esperado: exit": "`0`"
+          "previous record": "record (a), `server/reports/mutation/` deleted",
+          "change since the record": "only the item doc",
+          "expected: Stryker": "called with `src/a.ts:1-100`",
+          "expected: result": "`incremental.reset` = `{\"server\":\"no-mark\"}`",
+          "expected: exit": "`0`"
         }
       ]
     },
     "AC-9": {
       "columns": [
-        "execução",
-        "esperado"
+        "run",
+        "expected"
       ],
       "rows": [
         {
           "ex": "a",
-          "execução": "`--pending` cheia da fixture, exit 0",
-          "esperado": "`server/reports/mutation/gate-carry.json` com `mutated` = `[\"src/a.ts:1-100\"]`, `leftOut` = `[]`, `round` 0, `mutateSample` 1000, `tree` igual ao `tree` da saída e `report` igual ao sha256 do `server/reports/mutation/mutation.json`"
+          "run": "full `--pending` of the fixture, exit 0",
+          "expected": "`server/reports/mutation/gate-carry.json` with `mutated` = `[\"src/a.ts:1-100\"]`, `leftOut` = `[]`, `round` 0, `mutateSample` 1000, `tree` equal to the output's `tree` and `report` equal to the sha256 of `server/reports/mutation/mutation.json`"
         },
         {
           "ex": "b",
-          "execução": "`--pending` incremental da linha b do AC-7",
-          "esperado": "marca com `mutated` = `[\"src/a.ts:1-100\"]` e `tree` da execução nova; `mutation.json` com 100 mutantes, todos `Killed`"
+          "run": "incremental `--pending` of row b of AC-7",
+          "expected": "mark with `mutated` = `[\"src/a.ts:1-100\"]` and the new run's `tree`; `mutation.json` with 100 mutants, all `Killed`"
         },
         {
           "ex": "c",
-          "execução": "`--pending` numa janela com `server` e `socket`, o fake sai com 1 só em `socket`",
-          "esperado": "exit 2; nem `server/reports/mutation/gate-carry.json` nem `socket/reports/mutation/gate-carry.json` existem"
+          "run": "`--pending` on a window with `server` and `socket`, the fake exits with 1 only in `socket`",
+          "expected": "exit 2; neither `server/reports/mutation/gate-carry.json` nor `socket/reports/mutation/gate-carry.json` exists"
         },
         {
           "ex": "d",
-          "execução": "`gate-mutate.mjs` sem `--pending` que roda o Stryker",
-          "esperado": "`gate-carry.json` ausente"
+          "run": "`gate-mutate.mjs` without `--pending` that runs Stryker",
+          "expected": "`gate-carry.json` absent"
         },
         {
           "ex": "e",
-          "execução": "`gate-mutate.mjs` sem `--pending` com `reused: \"premutate\"`",
-          "esperado": "`gate-carry.json` igual ao de antes"
+          "run": "`gate-mutate.mjs` without `--pending` with `reused: \"premutate\"`",
+          "expected": "`gate-carry.json` same as before"
         },
         {
           "ex": "f",
-          "execução": "`--target <arquivo>`",
-          "esperado": "`gate-carry.json` igual ao de antes"
+          "run": "`--target <file>`",
+          "expected": "`gate-carry.json` same as before"
         },
         {
           "ex": "g",
-          "execução": "`--pending --dry-run`",
-          "esperado": "`gate-carry.json` igual ao de antes"
+          "run": "`--pending --dry-run`",
+          "expected": "`gate-carry.json` same as before"
         },
         {
           "ex": "h",
-          "execução": "`--pending` com mudança só no doc do item, depois de registro (a)",
-          "esperado": "marca com `tree` novo e `from`, `round`, `mutated`, `leftOut`, `report` iguais aos de antes; `mutation.json` com os mesmos bytes"
+          "run": "`--pending` with a change only in the item doc, after record (a)",
+          "expected": "mark with a new `tree` and `from`, `round`, `mutated`, `leftOut`, `report` the same as before; `mutation.json` with the same bytes"
         },
         {
           "ex": "i",
-          "execução": "`--pending` incremental num pacote cuja marca tem `leftOut` = `[\"src/a.ts:50-60\"]`, sem mudança nessas linhas, arquivo sem eixo",
-          "esperado": "`server/reports/mutation/gate-sample.json` com `tree` novo e `leftOut` = as 11 linhas de `server/src/a.ts:50` a `server/src/a.ts:60`"
+          "run": "incremental `--pending` on a package whose mark has `leftOut` = `[\"src/a.ts:50-60\"]`, no change on those lines, file without an axis",
+          "expected": "`server/reports/mutation/gate-sample.json` with a new `tree` and `leftOut` = the 11 lines from `server/src/a.ts:50` to `server/src/a.ts:60`"
         },
         {
           "ex": "j",
-          "execução": "`--pending` incremental da linha b do AC-7, observado pelo fake durante a chamada",
-          "esperado": "`gate-carry.json` ausente enquanto o Stryker roda"
+          "run": "incremental `--pending` of row b of AC-7, observed by the fake during the call",
+          "expected": "`gate-carry.json` absent while Stryker runs"
         },
         {
           "ex": "k",
-          "execução": "`--pending` da linha o do AC-7",
-          "esperado": "`mutation.json` com 99 mutantes, os das antigas linhas 21-100 uma linha acima; marca com `mutated` = `[\"src/a.ts:1-99\"]` e `tree` novo"
+          "run": "`--pending` of row o of AC-7",
+          "expected": "`mutation.json` with 99 mutants, those of the old lines 21-100 one line up; mark with `mutated` = `[\"src/a.ts:1-99\"]` and a new `tree`"
         }
       ]
     },
     "AC-10": {
       "columns": [
-        "situação",
-        "esperado"
+        "situation",
+        "expected"
       ],
       "rows": [
         {
           "ex": "a",
-          "situação": "`state.rewinds` ausente",
-          "esperado": "`gate.premutate.rewinds` = `0`"
+          "situation": "`state.rewinds` absent",
+          "expected": "`gate.premutate.rewinds` = `0`"
         },
         {
           "ex": "b",
-          "situação": "`state.rewinds` = `[]`",
-          "esperado": "`gate.premutate.rewinds` = `0`"
+          "situation": "`state.rewinds` = `[]`",
+          "expected": "`gate.premutate.rewinds` = `0`"
         },
         {
           "ex": "c",
-          "situação": "`state.rewinds` com uma entrada",
-          "esperado": "`gate.premutate.rewinds` = `1`"
+          "situation": "`state.rewinds` with one entry",
+          "expected": "`gate.premutate.rewinds` = `1`"
         },
         {
           "ex": "d",
-          "situação": "`state.rewinds` com três entradas",
-          "esperado": "`gate.premutate.rewinds` = `3`"
+          "situation": "`state.rewinds` with three entries",
+          "expected": "`gate.premutate.rewinds` = `3`"
         },
         {
           "ex": "e",
-          "situação": "`state.rewinds` = `\"x\"`",
-          "esperado": "`gate.premutate.rewinds` = `0`"
+          "situation": "`state.rewinds` = `\"x\"`",
+          "expected": "`gate.premutate.rewinds` = `0`"
         },
         {
           "ex": "f",
-          "situação": "registro gravado antes deste item (sem `rewinds`), mesma rodada e mesma árvore; `stage validation`",
-          "esperado": "aceito, sem recusa por causa do premutate"
+          "situation": "record written before this item (no `rewinds`), same round and same tree; `stage validation`",
+          "expected": "accepted, no refusal because of the premutate"
         }
       ]
     },
     "AC-11": {
       "columns": [
         "`res`",
-        "esperado"
+        "expected"
       ],
       "rows": [
         {
           "ex": "a",
           "`res`": "`{\"exit\":0,\"json\":{\"incremental\":{\"baseTree\":\"abcdef1234567890\",\"remutated\":2,\"carried\":98}}}`",
-          "esperado": "`clean · incremental: 2 remutated, 98 carried, base abcdef12`"
+          "expected": "`clean · incremental: 2 remutated, 98 carried, base abcdef12`"
         },
         {
           "ex": "b",
           "`res`": "`{\"exit\":0,\"json\":{\"fullRun\":{\"reason\":\"no-record\"}}}`",
-          "esperado": "`clean · full run: no-record`"
+          "expected": "`clean · full run: no-record`"
         },
         {
           "ex": "c",
           "`res`": "`{\"exit\":0,\"json\":{\"incremental\":{\"baseTree\":\"abcdef1234567890\",\"remutated\":2,\"carried\":98,\"reset\":{\"socket\":\"no-mark\",\"server\":\"mark-stale\"}}}}`",
-          "esperado": "`clean · incremental: 2 remutated, 98 carried, base abcdef12, reset server=mark-stale, reset socket=no-mark`"
+          "expected": "`clean · incremental: 2 remutated, 98 carried, base abcdef12, reset server=mark-stale, reset socket=no-mark`"
         },
         {
           "ex": "d",
           "`res`": "`{\"exit\":0,\"json\":{\"reused\":\"premutate\",\"incremental\":{\"baseTree\":\"abcdef1234567890\",\"remutated\":2,\"carried\":98}}}`",
-          "esperado": "`reused premutate · incremental: 2 remutated, 98 carried, base abcdef12`"
+          "expected": "`reused premutate · incremental: 2 remutated, 98 carried, base abcdef12`"
         },
         {
           "ex": "e",
           "`res`": "`{\"exit\":2,\"json\":{\"errors\":[{\"reason\":\"stryker exited 1\"}],\"incremental\":{\"baseTree\":\"abcdef1234567890\",\"remutated\":2,\"carried\":98}}}`",
-          "esperado": "`exit 2 stryker exited 1`"
+          "expected": "`exit 2 stryker exited 1`"
         },
         {
           "ex": "f",
           "`res`": "`{\"exit\":0,\"json\":{}}`",
-          "esperado": "`clean`"
+          "expected": "`clean`"
         },
         {
           "ex": "g",
           "`res`": "`{\"exit\":0,\"json\":{\"incremental\":{\"baseTree\":\"abcdef1234567890\",\"remutated\":\"2\",\"carried\":98}}}`",
-          "esperado": "`clean`"
+          "expected": "`clean`"
         },
         {
           "ex": "h",
           "`res`": "`{\"exit\":0,\"json\":{\"fullRun\":{\"reason\":\"no-record\"},\"incremental\":{\"baseTree\":\"abcdef1234567890\",\"remutated\":2,\"carried\":98}}}`",
-          "esperado": "`clean`"
+          "expected": "`clean`"
         }
       ]
     },
     "AC-12": {
       "columns": [
         "`state.gate.premutate`",
-        "amostra nos fatos",
-        "esperado: `gate.premutateCarry`",
-        "esperado: `carryLine`"
+        "sample in the facts",
+        "expected: `gate.premutateCarry`",
+        "expected: `carryLine`"
       ],
       "rows": [
         {
           "ex": "a",
           "`state.gate.premutate`": "`{\"round\":0,\"tree\":\"t2\",\"exit\":0,\"rewinds\":0,\"result\":{\"incremental\":{\"baseTree\":\"abcdef1234567890\",\"remutated\":2,\"carried\":98}}}`",
-          "amostra nos fatos": "não",
-          "esperado: `gate.premutateCarry`": "`{\"mode\":\"incremental\",\"baseTree\":\"abcdef1234567890\",\"remutated\":2,\"carried\":98}`",
-          "esperado: `carryLine`": "`Prova de mutação incremental: 2 linha(s) remutada(s), 98 carregada(s) da árvore abcdef12 — mutante carregado não foi re-provado contra mudanças fora das linhas remutadas`"
+          "sample in the facts": "no",
+          "expected: `gate.premutateCarry`": "`{\"mode\":\"incremental\",\"baseTree\":\"abcdef1234567890\",\"remutated\":2,\"carried\":98}`",
+          "expected: `carryLine`": "`Incremental mutation proof: 2 line(s) remutated, 98 carried from tree abcdef12 — a carried mutant was not re-proven against changes outside the remutated lines`"
         },
         {
           "ex": "b",
           "`state.gate.premutate`": "`{\"round\":0,\"tree\":\"t1\",\"exit\":0,\"rewinds\":0,\"result\":{\"fullRun\":{\"reason\":\"no-record\"}}}`",
-          "amostra nos fatos": "não",
-          "esperado: `gate.premutateCarry`": "`{\"mode\":\"full\",\"reason\":\"no-record\"}`",
-          "esperado: `carryLine`": "`null`"
+          "sample in the facts": "no",
+          "expected: `gate.premutateCarry`": "`{\"mode\":\"full\",\"reason\":\"no-record\"}`",
+          "expected: `carryLine`": "`null`"
         },
         {
           "ex": "c",
-          "`state.gate.premutate`": "ausente",
-          "amostra nos fatos": "não",
-          "esperado: `gate.premutateCarry`": "`null`",
-          "esperado: `carryLine`": "`null`"
+          "`state.gate.premutate`": "absent",
+          "sample in the facts": "no",
+          "expected: `gate.premutateCarry`": "`null`",
+          "expected: `carryLine`": "`null`"
         },
         {
           "ex": "d",
           "`state.gate.premutate`": "`{\"round\":0,\"tree\":null,\"exit\":2,\"rewinds\":0,\"result\":null}`",
-          "amostra nos fatos": "não",
-          "esperado: `gate.premutateCarry`": "`null`",
-          "esperado: `carryLine`": "`null`"
+          "sample in the facts": "no",
+          "expected: `gate.premutateCarry`": "`null`",
+          "expected: `carryLine`": "`null`"
         },
         {
           "ex": "e",
           "`state.gate.premutate`": "`{\"round\":0,\"tree\":\"t1\",\"exit\":0,\"result\":{\"survivors\":[]}}`",
-          "amostra nos fatos": "não",
-          "esperado: `gate.premutateCarry`": "`null`",
-          "esperado: `carryLine`": "`null`"
+          "sample in the facts": "no",
+          "expected: `gate.premutateCarry`": "`null`",
+          "expected: `carryLine`": "`null`"
         },
         {
           "ex": "f",
           "`state.gate.premutate`": "`{\"round\":0,\"tree\":\"t2\",\"exit\":0,\"rewinds\":0,\"result\":{\"incremental\":{\"baseTree\":\"abcdef1234567890\",\"remutated\":2,\"carried\":98}}}`",
-          "amostra nos fatos": "sim, em `server`",
-          "esperado: `gate.premutateCarry`": "`{\"mode\":\"incremental\",\"baseTree\":\"abcdef1234567890\",\"remutated\":2,\"carried\":98}`",
-          "esperado: `carryLine`": "`Prova de mutação incremental: 2 linha(s) remutada(s), 98 carregada(s) da árvore abcdef12 — mutante carregado não foi re-provado contra mudanças fora das linhas remutadas; estimativa sobre amostra acumulada`"
+          "sample in the facts": "yes, in `server`",
+          "expected: `gate.premutateCarry`": "`{\"mode\":\"incremental\",\"baseTree\":\"abcdef1234567890\",\"remutated\":2,\"carried\":98}`",
+          "expected: `carryLine`": "`Incremental mutation proof: 2 line(s) remutated, 98 carried from tree abcdef12 — a carried mutant was not re-proven against changes outside the remutated lines; estimate over an accumulated sample`"
         },
         {
           "ex": "g",
           "`state.gate.premutate`": "`{\"round\":0,\"tree\":\"t2\",\"exit\":0,\"rewinds\":0,\"result\":{\"fullRun\":{\"reason\":\"no-record\"},\"incremental\":{\"baseTree\":\"abcdef1234567890\",\"remutated\":2,\"carried\":98}}}`",
-          "amostra nos fatos": "não",
-          "esperado: `gate.premutateCarry`": "`null`",
-          "esperado: `carryLine`": "`null`"
+          "sample in the facts": "no",
+          "expected: `gate.premutateCarry`": "`null`",
+          "expected: `carryLine`": "`null`"
         },
         {
           "ex": "h",
           "`state.gate.premutate`": "`{\"round\":0,\"tree\":\"t2\",\"exit\":0,\"rewinds\":0,\"result\":{\"incremental\":{\"baseTree\":\"abcdef1234567890\",\"remutated\":-1,\"carried\":98}}}`",
-          "amostra nos fatos": "não",
-          "esperado: `gate.premutateCarry`": "`null`",
-          "esperado: `carryLine`": "`null`"
+          "sample in the facts": "no",
+          "expected: `gate.premutateCarry`": "`null`",
+          "expected: `carryLine`": "`null`"
         }
       ]
     },
     "AC-13": {
       "columns": [
-        "arquivo na base",
-        "arquivo na árvore",
-        "esperado: faixas"
+        "file at base",
+        "file in tree",
+        "expected: ranges"
       ],
       "rows": [
         {
           "ex": "a",
-          "arquivo na base": "`[\"a\",\"b\"]`",
-          "arquivo na árvore": "`[\"a\",\"++count;\",\"b\"]`",
-          "esperado: faixas": "`[[2,2]]`"
+          "file at base": "`[\"a\",\"b\"]`",
+          "file in tree": "`[\"a\",\"++count;\",\"b\"]`",
+          "expected: ranges": "`[[2,2]]`"
         },
         {
           "ex": "b",
-          "arquivo na base": "`[\"a\"]`",
-          "arquivo na árvore": "`[\"a\",\"++x;\",\"++y;\"]`",
-          "esperado: faixas": "`[[2,3]]`"
+          "file at base": "`[\"a\"]`",
+          "file in tree": "`[\"a\",\"++x;\",\"++y;\"]`",
+          "expected: ranges": "`[[2,3]]`"
         },
         {
           "ex": "c",
-          "arquivo na base": "ausente",
-          "arquivo na árvore": "`[\"++z;\"]`",
-          "esperado: faixas": "`[[1,1]]`"
+          "file at base": "absent",
+          "file in tree": "`[\"++z;\"]`",
+          "expected: ranges": "`[[1,1]]`"
         },
         {
           "ex": "d",
-          "arquivo na base": "`[\"--i;\",\"b\"]`",
-          "arquivo na árvore": "`[\"i -= 1;\",\"b\"]`",
-          "esperado: faixas": "`[[1,1]]`"
+          "file at base": "`[\"--i;\",\"b\"]`",
+          "file in tree": "`[\"i -= 1;\",\"b\"]`",
+          "expected: ranges": "`[[1,1]]`"
         },
         {
           "ex": "e",
-          "arquivo na base": "`[\"a\"]`",
-          "arquivo na árvore": "`[\"a\",\"b\"]`",
-          "esperado: faixas": "`[[2,2]]`"
+          "file at base": "`[\"a\"]`",
+          "file in tree": "`[\"a\",\"b\"]`",
+          "expected: ranges": "`[[2,2]]`"
         },
         {
           "ex": "f",
-          "arquivo na base": "`[\"a\",\"b\"]`",
-          "arquivo na árvore": "`[\"a\",\"b\"]`",
-          "esperado: faixas": "arquivo fora da lista"
+          "file at base": "`[\"a\",\"b\"]`",
+          "file in tree": "`[\"a\",\"b\"]`",
+          "expected: ranges": "file not in the list"
         },
         {
           "ex": "g",
-          "arquivo na base": "`[\"++a;\"]`",
-          "arquivo na árvore": "ausente (arquivo apagado)",
-          "esperado: faixas": "`[]`, com `status` `deleted`"
+          "file at base": "`[\"++a;\"]`",
+          "file in tree": "absent (file deleted)",
+          "expected: ranges": "`[]`, with `status` `deleted`"
         },
         {
           "ex": "h",
-          "arquivo na base": "`[\"a\"]`",
-          "arquivo na árvore": "`[\"a\",\"++ b/x\"]`",
-          "esperado: faixas": "`[[2,2]]`"
+          "file at base": "`[\"a\"]`",
+          "file in tree": "`[\"a\",\"++ b/x\"]`",
+          "expected: ranges": "`[[2,2]]`"
         },
         {
           "ex": "i",
-          "arquivo na base": "`\"a\"` sem quebra de linha final",
-          "arquivo na árvore": "`[\"a\",\"b\"]`",
-          "esperado: faixas": "`[[1,2]]`"
+          "file at base": "`\"a\"` with no final newline",
+          "file in tree": "`[\"a\",\"b\"]`",
+          "expected: ranges": "`[[1,2]]`"
         },
         {
           "ex": "j",
-          "arquivo na base": "`[\"a\"]`",
-          "arquivo na árvore": "`[\"a\",\"@@ -1 +1 @@\"]`",
-          "esperado: faixas": "`[[2,2]]`"
+          "file at base": "`[\"a\"]`",
+          "file in tree": "`[\"a\",\"@@ -1 +1 @@\"]`",
+          "expected: ranges": "`[[2,2]]`"
         },
         {
           "ex": "k",
-          "arquivo na base": "`a.ts` e `b.ts` = `[\"a\"]`",
-          "arquivo na árvore": "os dois = `[\"a\",\"++x;\"]`",
-          "esperado: faixas": "`[[2,2]]` em cada um"
+          "file at base": "`a.ts` and `b.ts` = `[\"a\"]`",
+          "file in tree": "both = `[\"a\",\"++x;\"]`",
+          "expected: ranges": "`[[2,2]]` in each"
         }
       ]
     },
     "AC-14": {
       "columns": [
-        "arquivo",
-        "seção",
-        "esperado: contém"
+        "file",
+        "section",
+        "expected: contains"
       ],
       "rows": [
         {
           "ex": "a",
-          "arquivo": "`.claude/skills/_pipeline/gate.md`",
-          "seção": "`## Before round 1 — preflight and premutate`",
-          "esperado: contém": "`fullRun`"
+          "file": "`.claude/skills/_pipeline/gate.md`",
+          "section": "`## Before round 1 — preflight and premutate`",
+          "expected: contains": "`fullRun`"
         },
         {
           "ex": "b",
-          "arquivo": "`.claude/skills/_pipeline/gate.md`",
-          "seção": "`## Before round 1 — preflight and premutate`",
-          "esperado: contém": "`gate-carry.json`"
+          "file": "`.claude/skills/_pipeline/gate.md`",
+          "section": "`## Before round 1 — preflight and premutate`",
+          "expected: contains": "`gate-carry.json`"
         },
         {
           "ex": "c",
-          "arquivo": "`.claude/skills/_pipeline/gate.md`",
-          "seção": "`## Before round 1 — preflight and premutate`",
-          "esperado: contém": "`previous-unreadable`"
+          "file": "`.claude/skills/_pipeline/gate.md`",
+          "section": "`## Before round 1 — preflight and premutate`",
+          "expected: contains": "`previous-unreadable`"
         },
         {
           "ex": "d",
-          "arquivo": "`.claude/skills/_pipeline/gate.md`",
-          "seção": "a linha que começa com `- Mutants:`",
-          "esperado: contém": "`reused premutate · incremental:`"
+          "file": "`.claude/skills/_pipeline/gate.md`",
+          "section": "the line that starts with `- Mutants:`",
+          "expected: contains": "`reused premutate · incremental:`"
         },
         {
           "ex": "e",
-          "arquivo": "`docs/knowledge/pipeline.md`",
-          "seção": "`### validation — scripts primeiro, depois um painel misto que precisa reproduzir`",
-          "esperado: contém": "`mutante carregado`"
+          "file": "`docs/knowledge/pipeline.md`",
+          "section": "`### validation — scripts first, then a mixed panel that must reproduce`",
+          "expected: contains": "`carried mutant`"
         },
         {
           "ex": "f",
-          "arquivo": "`docs/knowledge/pipeline.md`",
-          "seção": "`### validation — scripts primeiro, depois um painel misto que precisa reproduzir`",
-          "esperado: contém": "`fullRun`"
+          "file": "`docs/knowledge/pipeline.md`",
+          "section": "`### validation — scripts first, then a mixed panel that must reproduce`",
+          "expected: contains": "`fullRun`"
         },
         {
           "ex": "g",
-          "arquivo": "`.claude/hooks/gate-mutate.mjs`",
-          "seção": "comentário antes do primeiro `import`",
-          "esperado: contém": "`incremental`"
+          "file": "`.claude/hooks/gate-mutate.mjs`",
+          "section": "comment before the first `import`",
+          "expected: contains": "`incremental`"
         }
       ]
     }

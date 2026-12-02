@@ -4,1321 +4,1321 @@
   "acs": {
     "AC-1": {
       "columns": [
-        "chave",
-        "esperado"
+        "key",
+        "expected"
       ],
       "rows": [
         {
           "ex": "a",
-          "chave": "`name`",
-          "esperado": "`pipeline-stage`"
+          "key": "`name`",
+          "expected": "`pipeline-stage`"
         },
         {
           "ex": "b",
-          "chave": "`model`",
-          "esperado": "`opus`"
+          "key": "`model`",
+          "expected": "`opus`"
         },
         {
           "ex": "c",
-          "chave": "`effort`",
-          "esperado": "`high`"
+          "key": "`effort`",
+          "expected": "`high`"
         },
         {
           "ex": "d",
-          "chave": "`tools`",
-          "esperado": "`Read, Grep, Glob, Edit, Write, Bash, Agent, ToolSearch`"
+          "key": "`tools`",
+          "expected": "`Read, Grep, Glob, Edit, Write, Bash, Agent, ToolSearch`"
         },
         {
           "ex": "e",
-          "chave": "`maxTurns`",
-          "esperado": "ausente"
+          "key": "`maxTurns`",
+          "expected": "absent"
         },
         {
           "ex": "f",
-          "chave": "`autoCompactWindow`",
-          "esperado": "ausente"
+          "key": "`autoCompactWindow`",
+          "expected": "absent"
         },
         {
           "ex": "g",
-          "chave": "`effortOf(REPO, \"pipeline-stage\")`",
-          "esperado": "`high`"
+          "key": "`effortOf(REPO, \"pipeline-stage\")`",
+          "expected": "`high`"
         },
         {
           "ex": "h",
-          "chave": "`effortOf(REPO, \"pipeline-stage-x\")`",
-          "esperado": "`null`",
-          "contestada": "`effortOf` em `.claude/hooks/agent-effort.mjs` devolve `\"unknown\"` (nunca `null`) para papel sem arquivo, contrato já fixado pelos testes de `agent-effort`; a linha esperava `null`, impossível sem quebrar esse contrato."
+          "key": "`effortOf(REPO, \"pipeline-stage-x\")`",
+          "expected": "`null`",
+          "contestada": "`effortOf` in `.claude/hooks/agent-effort.mjs` returns `\"unknown\"` (never `null`) for a role with no file, a contract already pinned by the `agent-effort` tests; the row expected `null`, impossible without breaking that contract."
         }
       ]
     },
     "AC-2": {
       "columns": [
-        "o corpo contém",
-        "esperado"
+        "the body contains",
+        "expected"
       ],
       "rows": [
         {
           "ex": "a",
-          "o corpo contém": "`MODEL: <id>`",
-          "esperado": "presente"
+          "the body contains": "`MODEL: <id>`",
+          "expected": "present"
         },
         {
           "ex": "b",
-          "o corpo contém": "`select:Agent`",
-          "esperado": "presente"
+          "the body contains": "`select:Agent`",
+          "expected": "present"
         },
         {
           "ex": "c",
-          "o corpo contém": "`node .claude/hooks/wf.mjs resume --slices`",
-          "esperado": "presente"
+          "the body contains": "`node .claude/hooks/wf.mjs resume --slices`",
+          "expected": "present"
         },
         {
           "ex": "d",
-          "o corpo contém": "`\"main agent\" means you`",
-          "esperado": "presente"
+          "the body contains": "`\"main agent\" means you`",
+          "expected": "present"
         },
         {
           "ex": "e",
-          "o corpo contém": "``never use `AskUserQuestion` ``",
-          "esperado": "presente"
+          "the body contains": "``never use `AskUserQuestion` ``",
+          "expected": "present"
         },
         {
           "ex": "f",
-          "o corpo contém": "`TEST_TAG=<tag>`",
-          "esperado": "presente"
+          "the body contains": "`TEST_TAG=<tag>`",
+          "expected": "present"
         },
         {
           "ex": "g",
-          "o corpo contém": "`test-output.mjs wait --tag <tag>`",
-          "esperado": "presente"
+          "the body contains": "`test-output.mjs wait --tag <tag>`",
+          "expected": "present"
         },
         {
           "ex": "h",
-          "o corpo contém": "`wf.mjs model`",
-          "esperado": "presente"
+          "the body contains": "`wf.mjs model`",
+          "expected": "present"
         },
         {
           "ex": "i",
-          "o corpo contém": "``never run `wf.mjs finish` ``",
-          "esperado": "presente"
+          "the body contains": "``never run `wf.mjs finish` ``",
+          "expected": "present"
         },
         {
           "ex": "j",
-          "o corpo contém": "`wf.mjs bail`",
-          "esperado": "presente"
+          "the body contains": "`wf.mjs bail`",
+          "expected": "present"
         },
         {
           "ex": "k",
-          "o corpo contém": "`1500 characters`",
-          "esperado": "presente"
+          "the body contains": "`1500 characters`",
+          "expected": "present"
         },
         {
           "ex": "l",
-          "o corpo contém": "`STAGE:`",
-          "esperado": "presente"
+          "the body contains": "`STAGE:`",
+          "expected": "present"
         },
         {
           "ex": "m",
-          "o corpo contém": "`RESULT:`",
-          "esperado": "presente"
+          "the body contains": "`RESULT:`",
+          "expected": "present"
         },
         {
           "ex": "n",
-          "o corpo contém": "`NEXT:`",
-          "esperado": "presente"
+          "the body contains": "`NEXT:`",
+          "expected": "present"
         },
         {
           "ex": "o",
-          "o corpo contém": "`POINTERS:`",
-          "esperado": "presente"
+          "the body contains": "`POINTERS:`",
+          "expected": "present"
         },
         {
           "ex": "p",
-          "o corpo contém": "`no customer data`",
-          "esperado": "presente"
+          "the body contains": "`no customer data`",
+          "expected": "present"
         }
       ]
     },
     "AC-3": {
       "columns": [
-        "arquivo",
-        "esperado: contém"
+        "file",
+        "expected: contains"
       ],
       "rows": [
         {
           "ex": "a",
-          "arquivo": "`.claude/skills/_pipeline/stages/agents.md`",
-          "esperado: contém": "`subagent_type: \"pipeline-stage\"`"
+          "file": "`.claude/skills/_pipeline/stages/agents.md`",
+          "expected: contains": "`subagent_type: \"pipeline-stage\"`"
         },
         {
           "ex": "b",
-          "arquivo": "`.claude/skills/_pipeline/stages/agents.md`",
-          "esperado: contém": "`node .claude/hooks/wf.mjs resume`"
+          "file": "`.claude/skills/_pipeline/stages/agents.md`",
+          "expected: contains": "`node .claude/hooks/wf.mjs resume`"
         },
         {
           "ex": "c",
-          "arquivo": "`.claude/skills/_pipeline/stages/agents.md`",
-          "esperado: contém": "`wf.mjs model pipeline-stage`"
+          "file": "`.claude/skills/_pipeline/stages/agents.md`",
+          "expected: contains": "`wf.mjs model pipeline-stage`"
         },
         {
           "ex": "d",
-          "arquivo": "`.claude/skills/_pipeline/stages/agents.md`",
-          "esperado: contém": "`at most 2`"
+          "file": "`.claude/skills/_pipeline/stages/agents.md`",
+          "expected: contains": "`at most 2`"
         },
         {
           "ex": "e",
-          "arquivo": "`.claude/skills/fix/SKILL.md`",
-          "esperado: contém": "`pipeline-stage`"
+          "file": "`.claude/skills/fix/SKILL.md`",
+          "expected: contains": "`pipeline-stage`"
         },
         {
           "ex": "f",
-          "arquivo": "`.claude/skills/feature/SKILL.md`",
-          "esperado: contém": "`pipeline-stage`"
+          "file": "`.claude/skills/feature/SKILL.md`",
+          "expected: contains": "`pipeline-stage`"
         },
         {
           "ex": "g",
-          "arquivo": "`.claude/skills/hotfix/SKILL.md`",
-          "esperado: contém": "sem `pipeline-stage`"
+          "file": "`.claude/skills/hotfix/SKILL.md`",
+          "expected: contains": "not `pipeline-stage`"
         }
       ]
     },
     "AC-4": {
       "columns": [
-        "estado do item",
-        "registro do estágio (`recipients`/`launches`)",
-        "esperado: `action`",
-        "esperado: `respawn`",
-        "esperado: exit"
+        "item state",
+        "stage record (`recipients`/`launches`)",
+        "expected: `action`",
+        "expected: `respawn`",
+        "expected: exit"
       ],
       "rows": [
         {
           "ex": "a",
-          "estado do item": "nenhum item ativo",
-          "registro do estágio (`recipients`/`launches`)": "—",
-          "esperado: `action`": "sem saída",
-          "esperado: `respawn`": "—",
-          "esperado: exit": "1"
+          "item state": "no active item",
+          "stage record (`recipients`/`launches`)": "—",
+          "expected: `action`": "no output",
+          "expected: `respawn`": "—",
+          "expected: exit": "1"
         },
         {
           "ex": "b",
-          "estado do item": "fix em `specs`, sem `spec-approval.json`",
-          "registro do estágio (`recipients`/`launches`)": "—",
-          "esperado: `action`": "`ask-spec-approval`",
-          "esperado: `respawn`": "ausente",
-          "esperado: exit": "0"
+          "item state": "fix in `specs`, no `spec-approval.json`",
+          "stage record (`recipients`/`launches`)": "—",
+          "expected: `action`": "`ask-spec-approval`",
+          "expected: `respawn`": "absent",
+          "expected: exit": "0"
         },
         {
           "ex": "c",
-          "estado do item": "fix em `specs`, aprovação com as duas impressões atuais",
-          "registro do estágio (`recipients`/`launches`)": "—",
-          "esperado: `action`": "`move-to-tests`",
-          "esperado: `respawn`": "ausente",
-          "esperado: exit": "0"
+          "item state": "fix in `specs`, approval with both current fingerprints",
+          "stage record (`recipients`/`launches`)": "—",
+          "expected: `action`": "`move-to-tests`",
+          "expected: `respawn`": "absent",
+          "expected: exit": "0"
         },
         {
           "ex": "d",
-          "estado do item": "fix em `specs`, aprovação com `rowsFingerprint` de uma versão anterior",
-          "registro do estágio (`recipients`/`launches`)": "—",
-          "esperado: `action`": "`ask-spec-approval`",
-          "esperado: `respawn`": "ausente",
-          "esperado: exit": "0"
+          "item state": "fix in `specs`, approval with the `rowsFingerprint` of an earlier version",
+          "stage record (`recipients`/`launches`)": "—",
+          "expected: `action`": "`ask-spec-approval`",
+          "expected: `respawn`": "absent",
+          "expected: exit": "0"
         },
         {
           "ex": "e",
-          "estado do item": "fix em `specs`, aprovação com `interfaceFingerprint` de uma versão anterior",
-          "registro do estágio (`recipients`/`launches`)": "—",
-          "esperado: `action`": "`ask-spec-approval`",
-          "esperado: `respawn`": "ausente",
-          "esperado: exit": "0"
+          "item state": "fix in `specs`, approval with the `interfaceFingerprint` of an earlier version",
+          "stage record (`recipients`/`launches`)": "—",
+          "expected: `action`": "`ask-spec-approval`",
+          "expected: `respawn`": "absent",
+          "expected: exit": "0"
         },
         {
           "ex": "f",
-          "estado do item": "feature em `tests`",
-          "registro do estágio (`recipients`/`launches`)": "0/0",
-          "esperado: `action`": "`spawn-stage`",
-          "esperado: `respawn`": "ausente",
-          "esperado: exit": "0"
+          "item state": "feature in `tests`",
+          "stage record (`recipients`/`launches`)": "0/0",
+          "expected: `action`": "`spawn-stage`",
+          "expected: `respawn`": "absent",
+          "expected: exit": "0"
         },
         {
           "ex": "g",
-          "estado do item": "fix em `tests`",
-          "registro do estágio (`recipients`/`launches`)": "1/1",
-          "esperado: `action`": "`spawn-stage`",
-          "esperado: `respawn`": "ausente",
-          "esperado: exit": "0"
+          "item state": "fix in `tests`",
+          "stage record (`recipients`/`launches`)": "1/1",
+          "expected: `action`": "`spawn-stage`",
+          "expected: `respawn`": "absent",
+          "expected: exit": "0"
         },
         {
           "ex": "h",
-          "estado do item": "fix em `tests`",
-          "registro do estágio (`recipients`/`launches`)": "2/2",
-          "esperado: `action`": "`bail`",
-          "esperado: `respawn`": "ausente",
-          "esperado: exit": "0"
+          "item state": "fix in `tests`",
+          "stage record (`recipients`/`launches`)": "2/2",
+          "expected: `action`": "`bail`",
+          "expected: `respawn`": "absent",
+          "expected: exit": "0"
         },
         {
           "ex": "i",
-          "estado do item": "fix em `implementation`",
-          "registro do estágio (`recipients`/`launches`)": "2/2",
-          "esperado: `action`": "`bail`",
-          "esperado: `respawn`": "ausente",
-          "esperado: exit": "0"
+          "item state": "fix in `implementation`",
+          "stage record (`recipients`/`launches`)": "2/2",
+          "expected: `action`": "`bail`",
+          "expected: `respawn`": "absent",
+          "expected: exit": "0"
         },
         {
           "ex": "j",
-          "estado do item": "fix em `validation`",
-          "registro do estágio (`recipients`/`launches`)": "2/2",
-          "esperado: `action`": "`bail`",
-          "esperado: `respawn`": "ausente",
-          "esperado: exit": "0"
+          "item state": "fix in `validation`",
+          "stage record (`recipients`/`launches`)": "2/2",
+          "expected: `action`": "`bail`",
+          "expected: `respawn`": "absent",
+          "expected: exit": "0"
         },
         {
           "ex": "k",
-          "estado do item": "fix em `implementation`",
-          "registro do estágio (`recipients`/`launches`)": "0/3",
-          "esperado: `action`": "`bail`",
-          "esperado: `respawn`": "ausente",
-          "esperado: exit": "0"
+          "item state": "fix in `implementation`",
+          "stage record (`recipients`/`launches`)": "0/3",
+          "expected: `action`": "`bail`",
+          "expected: `respawn`": "absent",
+          "expected: exit": "0"
         },
         {
           "ex": "l",
-          "estado do item": "fix em `implementation`, registro de `tests`",
-          "registro do estágio (`recipients`/`launches`)": "2/2",
-          "esperado: `action`": "`spawn-stage`",
-          "esperado: `respawn`": "ausente",
-          "esperado: exit": "0"
+          "item state": "fix in `implementation`, record of `tests`",
+          "stage record (`recipients`/`launches`)": "2/2",
+          "expected: `action`": "`spawn-stage`",
+          "expected: `respawn`": "absent",
+          "expected: exit": "0"
         },
         {
           "ex": "m",
-          "estado do item": "fix em `docs`",
-          "registro do estágio (`recipients`/`launches`)": "0/0",
-          "esperado: `action`": "`spawn-stage`",
-          "esperado: `respawn`": "ausente",
-          "esperado: exit": "0"
+          "item state": "fix in `docs`",
+          "stage record (`recipients`/`launches`)": "0/0",
+          "expected: `action`": "`spawn-stage`",
+          "expected: `respawn`": "absent",
+          "expected: exit": "0"
         },
         {
           "ex": "n",
-          "estado do item": "fix em `docs`",
-          "registro do estágio (`recipients`/`launches`)": "1/1",
-          "esperado: `action`": "`publish-summary`",
-          "esperado: `respawn`": "`true`",
-          "esperado: exit": "0"
+          "item state": "fix in `docs`",
+          "stage record (`recipients`/`launches`)": "1/1",
+          "expected: `action`": "`publish-summary`",
+          "expected: `respawn`": "`true`",
+          "expected: exit": "0"
         },
         {
           "ex": "o",
-          "estado do item": "fix em `docs`",
-          "registro do estágio (`recipients`/`launches`)": "2/2",
-          "esperado: `action`": "`publish-summary`",
-          "esperado: `respawn`": "`false`",
-          "esperado: exit": "0"
+          "item state": "fix in `docs`",
+          "stage record (`recipients`/`launches`)": "2/2",
+          "expected: `action`": "`publish-summary`",
+          "expected: `respawn`": "`false`",
+          "expected: exit": "0"
         },
         {
           "ex": "p",
-          "estado do item": "fix em `docs`",
-          "registro do estágio (`recipients`/`launches`)": "0/3",
-          "esperado: `action`": "`publish-summary`",
-          "esperado: `respawn`": "`false`",
-          "esperado: exit": "0"
+          "item state": "fix in `docs`",
+          "stage record (`recipients`/`launches`)": "0/3",
+          "expected: `action`": "`publish-summary`",
+          "expected: `respawn`": "`false`",
+          "expected: exit": "0"
         },
         {
           "ex": "q",
-          "estado do item": "fix em `done`",
-          "registro do estágio (`recipients`/`launches`)": "—",
-          "esperado: `action`": "`ask-merge`",
-          "esperado: `respawn`": "ausente",
-          "esperado: exit": "0"
+          "item state": "fix in `done`",
+          "stage record (`recipients`/`launches`)": "—",
+          "expected: `action`": "`ask-merge`",
+          "expected: `respawn`": "absent",
+          "expected: exit": "0"
         },
         {
           "ex": "r",
-          "estado do item": "hotfix em `implementation`",
-          "registro do estágio (`recipients`/`launches`)": "—",
-          "esperado: `action`": "`none`",
-          "esperado: `respawn`": "ausente",
-          "esperado: exit": "0"
+          "item state": "hotfix in `implementation`",
+          "stage record (`recipients`/`launches`)": "—",
+          "expected: `action`": "`none`",
+          "expected: `respawn`": "absent",
+          "expected: exit": "0"
         }
       ]
     },
     "AC-5": {
       "columns": [
-        "estado / ambiente",
-        "esperado"
+        "state / environment",
+        "expected"
       ],
       "rows": [
         {
           "ex": "a",
-          "estado / ambiente": "fix `item-x` em `tests`, 0/0",
-          "esperado": "`brief` contém `item-x`"
+          "state / environment": "fix `item-x` in `tests`, 0/0",
+          "expected": "`brief` contains `item-x`"
         },
         {
           "ex": "b",
-          "estado / ambiente": "o mesmo",
-          "esperado": "`brief` contém `node .claude/hooks/wf.mjs resume --slices`"
+          "state / environment": "the same",
+          "expected": "`brief` contains `node .claude/hooks/wf.mjs resume --slices`"
         },
         {
           "ex": "c",
-          "estado / ambiente": "o mesmo, doc `docs/fixes/2026-01-01-item-x.md`",
-          "esperado": "`brief` contém `docs/fixes/2026-01-01-item-x.md`"
+          "state / environment": "the same, doc `docs/fixes/2026-01-01-item-x.md`",
+          "expected": "`brief` contains `docs/fixes/2026-01-01-item-x.md`"
         },
         {
           "ex": "d",
-          "estado / ambiente": "slug de 64 caracteres, raiz de 300 caracteres",
-          "esperado": "`brief` ≤ 1200 caracteres e a linha ≤ 2000 bytes"
+          "state / environment": "64-character slug, 300-character root",
+          "expected": "`brief` ≤ 1200 characters and the line ≤ 2000 bytes"
         },
         {
           "ex": "e",
-          "estado / ambiente": "trava de testes com 300 arquivos",
-          "esperado": "linha sem `testLock` e sem `protocol`"
+          "state / environment": "test lock with 300 files",
+          "expected": "line without `testLock` and without `protocol`"
         },
         {
           "ex": "f",
-          "estado / ambiente": "fix em `tests`, 1/1",
-          "esperado": "`recipients` `1` e `launches` `2` na linha; `launches` `2` no estado"
+          "state / environment": "fix in `tests`, 1/1",
+          "expected": "`recipients` `1` and `launches` `2` in the line; `launches` `2` in the state"
         },
         {
           "ex": "g",
-          "estado / ambiente": "fix em `docs`, 1/1",
-          "esperado": "linha com `brief` e `agent`"
+          "state / environment": "fix in `docs`, 1/1",
+          "expected": "line with `brief` and `agent`"
         },
         {
           "ex": "h",
-          "estado / ambiente": "fix em `docs`, 2/2",
-          "esperado": "linha sem `brief` e sem `agent`"
+          "state / environment": "fix in `docs`, 2/2",
+          "expected": "line without `brief` and without `agent`"
         },
         {
           "ex": "i",
-          "estado / ambiente": "fix em `tests`, 2/2",
-          "esperado": "`reason` = `pipeline-stage launched 2 time(s), started 2 in tests without advancing`"
+          "state / environment": "fix in `tests`, 2/2",
+          "expected": "`reason` = `pipeline-stage launched 2 time(s), started 2 in tests without advancing`"
         },
         {
           "ex": "j",
-          "estado / ambiente": "estado sem `artifacts.doc`",
-          "esperado": "`doc` `null`"
+          "state / environment": "state without `artifacts.doc`",
+          "expected": "`doc` `null`"
         },
         {
           "ex": "k",
-          "estado / ambiente": "`state.session` `sess-a`, ambiente `CLAUDE_CODE_SESSION_ID=sess-b`",
-          "esperado": "`state.session` passa a `sess-b`"
+          "state / environment": "`state.session` `sess-a`, environment `CLAUDE_CODE_SESSION_ID=sess-b`",
+          "expected": "`state.session` becomes `sess-b`"
         },
         {
           "ex": "l",
-          "estado / ambiente": "`state.session` `sess-a`, ambiente sem `CLAUDE_CODE_SESSION_ID`",
-          "esperado": "`state.session` continua `sess-a`"
+          "state / environment": "`state.session` `sess-a`, environment without `CLAUDE_CODE_SESSION_ID`",
+          "expected": "`state.session` stays `sess-a`"
         }
       ]
     },
     "AC-6": {
       "columns": [
-        "estado",
-        "quem chama",
-        "esperado: stdout",
-        "esperado: `stageAgents`",
-        "esperado: exit"
+        "state",
+        "caller",
+        "expected: stdout",
+        "expected: `stageAgents`",
+        "expected: exit"
       ],
       "rows": [
         {
           "ex": "a",
-          "estado": "fix em `tests`, sessão `sess-a`, `launches` 1",
-          "quem chama": "`--recipient agent-a1`, ambiente `sess-a`",
-          "esperado: stdout": "`protocol.markdown` igual ao de `stageProtocol` para fix/`tests`",
-          "esperado: `stageAgents`": "`tests`, `[agent-a1]`, `launches` 1",
-          "esperado: exit": "0"
+          "state": "fix in `tests`, session `sess-a`, `launches` 1",
+          "caller": "`--recipient agent-a1`, environment `sess-a`",
+          "expected: stdout": "`protocol.markdown` equal to `stageProtocol`'s for fix/`tests`",
+          "expected: `stageAgents`": "`tests`, `[agent-a1]`, `launches` 1",
+          "expected: exit": "0"
         },
         {
           "ex": "b",
-          "estado": "o de a, depois de a",
-          "quem chama": "`--recipient agent-a1`",
-          "esperado: stdout": "`protocol.markdown` inteiro de novo",
-          "esperado: `stageAgents`": "`tests`, `[agent-a1]`, `launches` 1",
-          "esperado: exit": "0"
+          "state": "a's, after a",
+          "caller": "`--recipient agent-a1`",
+          "expected: stdout": "the whole `protocol.markdown` again",
+          "expected: `stageAgents`": "`tests`, `[agent-a1]`, `launches` 1",
+          "expected: exit": "0"
         },
         {
           "ex": "c",
-          "estado": "o de a, depois de a",
-          "quem chama": "`--recipient agent-b2`",
-          "esperado: stdout": "`protocol.markdown` inteiro",
-          "esperado: `stageAgents`": "`tests`, `[agent-a1, agent-b2]`, `launches` 1",
-          "esperado: exit": "0"
+          "state": "a's, after a",
+          "caller": "`--recipient agent-b2`",
+          "expected: stdout": "the whole `protocol.markdown`",
+          "expected: `stageAgents`": "`tests`, `[agent-a1, agent-b2]`, `launches` 1",
+          "expected: exit": "0"
         },
         {
           "ex": "d",
-          "estado": "fix em `tests`, sem registro",
-          "quem chama": "sem `--recipient`",
-          "esperado: stdout": "`protocol.markdown` inteiro",
-          "esperado: `stageAgents`": "`tests`, `[anon-1]`, `launches` 0",
-          "esperado: exit": "0"
+          "state": "fix in `tests`, no record",
+          "caller": "without `--recipient`",
+          "expected: stdout": "the whole `protocol.markdown`",
+          "expected: `stageAgents`": "`tests`, `[anon-1]`, `launches` 0",
+          "expected: exit": "0"
         },
         {
           "ex": "e",
-          "estado": "fix em `implementation`, registro de `tests`",
-          "quem chama": "`--recipient agent-c3`",
-          "esperado: stdout": "`protocol.markdown` de fix/`implementation`",
-          "esperado: `stageAgents`": "`implementation`, `[agent-c3]`, `launches` 0",
-          "esperado: exit": "0"
+          "state": "fix in `implementation`, record of `tests`",
+          "caller": "`--recipient agent-c3`",
+          "expected: stdout": "`protocol.markdown` of fix/`implementation`",
+          "expected: `stageAgents`": "`implementation`, `[agent-c3]`, `launches` 0",
+          "expected: exit": "0"
         },
         {
           "ex": "f",
-          "estado": "fix em `specs`",
-          "quem chama": "`--recipient agent-a1`",
-          "esperado: stdout": "vazio; stderr contém `resume --slices`",
-          "esperado: `stageAgents`": "inalterado",
-          "esperado: exit": "1"
+          "state": "fix in `specs`",
+          "caller": "`--recipient agent-a1`",
+          "expected: stdout": "empty; stderr contains `resume --slices`",
+          "expected: `stageAgents`": "unchanged",
+          "expected: exit": "1"
         },
         {
           "ex": "g",
-          "estado": "fix em `done`",
-          "quem chama": "`--recipient agent-a1`",
-          "esperado: stdout": "vazio; stderr contém `resume --slices`",
-          "esperado: `stageAgents`": "inalterado",
-          "esperado: exit": "1"
+          "state": "fix in `done`",
+          "caller": "`--recipient agent-a1`",
+          "expected: stdout": "empty; stderr contains `resume --slices`",
+          "expected: `stageAgents`": "unchanged",
+          "expected: exit": "1"
         },
         {
           "ex": "h",
-          "estado": "hotfix em `tests`",
-          "quem chama": "`--recipient agent-a1`",
-          "esperado: stdout": "vazio; stderr contém `hotfix`",
-          "esperado: `stageAgents`": "inalterado",
-          "esperado: exit": "1"
+          "state": "hotfix in `tests`",
+          "caller": "`--recipient agent-a1`",
+          "expected: stdout": "empty; stderr contains `hotfix`",
+          "expected: `stageAgents`": "unchanged",
+          "expected: exit": "1"
         },
         {
           "ex": "i",
-          "estado": "fix em `implementation`, sessão `sess-a`",
-          "quem chama": "`--recipient agent-a1`, ambiente `sess-b`",
-          "esperado: stdout": "vazio; stderr contém `another session`",
-          "esperado: `stageAgents`": "inalterado",
-          "esperado: exit": "1"
+          "state": "fix in `implementation`, session `sess-a`",
+          "caller": "`--recipient agent-a1`, environment `sess-b`",
+          "expected: stdout": "empty; stderr contains `another session`",
+          "expected: `stageAgents`": "unchanged",
+          "expected: exit": "1"
         },
         {
           "ex": "j",
-          "estado": "fix em `implementation`, sessão `sess-a`",
-          "quem chama": "`--recipient agent-a1`, ambiente sem sessão",
-          "esperado: stdout": "`protocol.markdown` inteiro",
-          "esperado: `stageAgents`": "`implementation`, `[agent-a1]`, `launches` 0",
-          "esperado: exit": "0"
+          "state": "fix in `implementation`, session `sess-a`",
+          "caller": "`--recipient agent-a1`, environment without a session",
+          "expected: stdout": "the whole `protocol.markdown`",
+          "expected: `stageAgents`": "`implementation`, `[agent-a1]`, `launches` 0",
+          "expected: exit": "0"
         },
         {
           "ex": "k",
-          "estado": "nenhum item ativo",
-          "quem chama": "`--recipient agent-a1`",
-          "esperado: stdout": "vazio; stderr `wf: no active item`",
-          "esperado: `stageAgents`": "—",
-          "esperado: exit": "1"
+          "state": "no active item",
+          "caller": "`--recipient agent-a1`",
+          "expected: stdout": "empty; stderr `wf: no active item`",
+          "expected: `stageAgents`": "—",
+          "expected: exit": "1"
         }
       ]
     },
     "AC-7": {
       "columns": [
-        "quem",
-        "árvore",
-        "comando",
-        "esperado"
+        "who",
+        "tree",
+        "command",
+        "expected"
       ],
       "rows": [
         {
           "ex": "a",
-          "quem": "`pipeline-stage`",
-          "árvore": "worktree",
-          "comando": "`npm test`",
-          "esperado": "negado"
+          "who": "`pipeline-stage`",
+          "tree": "worktree",
+          "command": "`npm test`",
+          "expected": "denied"
         },
         {
           "ex": "b",
-          "quem": "`pipeline-stage`",
-          "árvore": "worktree",
-          "comando": "`npx vitest run src/a.test.tsx`",
-          "esperado": "negado"
+          "who": "`pipeline-stage`",
+          "tree": "worktree",
+          "command": "`npx vitest run src/a.test.tsx`",
+          "expected": "denied"
         },
         {
           "ex": "c",
-          "quem": "`pipeline-stage`",
-          "árvore": "worktree",
-          "comando": "`node .claude/hooks/heavy-slot.mjs run -- npm test`",
-          "esperado": "permitido"
+          "who": "`pipeline-stage`",
+          "tree": "worktree",
+          "command": "`node .claude/hooks/heavy-slot.mjs run -- npm test`",
+          "expected": "allowed"
         },
         {
           "ex": "d",
-          "quem": "`pipeline-stage`",
-          "árvore": "checkout principal",
-          "comando": "`npm test`",
-          "esperado": "permitido"
+          "who": "`pipeline-stage`",
+          "tree": "main checkout",
+          "command": "`npm test`",
+          "expected": "allowed"
         },
         {
           "ex": "e",
-          "quem": "`test-writer`",
-          "árvore": "worktree",
-          "comando": "`npm test`",
-          "esperado": "permitido"
+          "who": "`test-writer`",
+          "tree": "worktree",
+          "command": "`npm test`",
+          "expected": "allowed"
         },
         {
           "ex": "f",
-          "quem": "principal (sem `agent_id`)",
-          "árvore": "worktree",
-          "comando": "`npm test`",
-          "esperado": "negado"
+          "who": "main (no `agent_id`)",
+          "tree": "worktree",
+          "command": "`npm test`",
+          "expected": "denied"
         },
         {
           "ex": "g",
-          "quem": "`pipeline-stage`",
-          "árvore": "worktree",
-          "comando": "`git status`",
-          "esperado": "permitido"
+          "who": "`pipeline-stage`",
+          "tree": "worktree",
+          "command": "`git status`",
+          "expected": "allowed"
         },
         {
           "ex": "h",
-          "quem": "`Pipeline-Stage`",
-          "árvore": "worktree",
-          "comando": "`npm test`",
-          "esperado": "permitido"
+          "who": "`Pipeline-Stage`",
+          "tree": "worktree",
+          "command": "`npm test`",
+          "expected": "allowed"
         }
       ]
     },
     "AC-8": {
       "columns": [
-        "comando",
-        "esperado: `kind`",
-        "esperado: começo do comando novo"
+        "command",
+        "expected: `kind`",
+        "expected: start of the new command"
       ],
       "rows": [
         {
           "ex": "a",
-          "comando": "`TEST_TAG=t1 node .claude/hooks/gate-mechanic.mjs`",
-          "esperado: `kind`": "`step`",
-          "esperado: começo do comando novo": "`node .claude/hooks/test-output.mjs step --b64 `"
+          "command": "`TEST_TAG=t1 node .claude/hooks/gate-mechanic.mjs`",
+          "expected: `kind`": "`step`",
+          "expected: start of the new command": "`node .claude/hooks/test-output.mjs step --b64 `"
         },
         {
           "ex": "b",
-          "comando": "`TEST_TAG=t1 node .claude/hooks/gate-mechanic.mjs --scope all --json`",
-          "esperado: `kind`": "`step`",
-          "esperado: começo do comando novo": "`node .claude/hooks/test-output.mjs step --b64 `"
+          "command": "`TEST_TAG=t1 node .claude/hooks/gate-mechanic.mjs --scope all --json`",
+          "expected: `kind`": "`step`",
+          "expected: start of the new command": "`node .claude/hooks/test-output.mjs step --b64 `"
         },
         {
           "ex": "c",
-          "comando": "`TEST_TAG=t1 node .claude/hooks/wf.mjs round premutate`",
-          "esperado: `kind`": "`step`",
-          "esperado: começo do comando novo": "`node .claude/hooks/test-output.mjs step --b64 `"
+          "command": "`TEST_TAG=t1 node .claude/hooks/wf.mjs round premutate`",
+          "expected: `kind`": "`step`",
+          "expected: start of the new command": "`node .claude/hooks/test-output.mjs step --b64 `"
         },
         {
           "ex": "d",
-          "comando": "`TEST_TAG=t1 node .claude/hooks/heavy-slot.mjs run -- node .claude/hooks/gate-mutate.mjs --target /tmp/x.json`",
-          "esperado: `kind`": "`step`",
-          "esperado: começo do comando novo": "`node .claude/hooks/test-output.mjs step --b64 `"
+          "command": "`TEST_TAG=t1 node .claude/hooks/heavy-slot.mjs run -- node .claude/hooks/gate-mutate.mjs --target /tmp/x.json`",
+          "expected: `kind`": "`step`",
+          "expected: start of the new command": "`node .claude/hooks/test-output.mjs step --b64 `"
         },
         {
           "ex": "e",
-          "comando": "`node .claude/hooks/gate-mechanic.mjs`",
-          "esperado: `kind`": "nenhum",
-          "esperado: começo do comando novo": "—"
+          "command": "`node .claude/hooks/gate-mechanic.mjs`",
+          "expected: `kind`": "none",
+          "expected: start of the new command": "—"
         },
         {
           "ex": "f",
-          "comando": "`TEST_TAG=t1 node .claude/hooks/gate-mechanic.mjs; rm -rf x`",
-          "esperado: `kind`": "nenhum",
-          "esperado: começo do comando novo": "—"
+          "command": "`TEST_TAG=t1 node .claude/hooks/gate-mechanic.mjs; rm -rf x`",
+          "expected: `kind`": "none",
+          "expected: start of the new command": "—"
         },
         {
           "ex": "g",
-          "comando": "`TEST_TAG=t1 node .claude/hooks/gate-mechanic.mjs $(echo x)`",
-          "esperado: `kind`": "nenhum",
-          "esperado: começo do comando novo": "—"
+          "command": "`TEST_TAG=t1 node .claude/hooks/gate-mechanic.mjs $(echo x)`",
+          "expected: `kind`": "none",
+          "expected: start of the new command": "—"
         },
         {
           "ex": "h",
-          "comando": "`TEST_TAG=t1 node .claude/hooks/gate-mutate.mjs --target \"/tmp/a;b\"`",
-          "esperado: `kind`": "nenhum",
-          "esperado: começo do comando novo": "—"
+          "command": "`TEST_TAG=t1 node .claude/hooks/gate-mutate.mjs --target \"/tmp/a;b\"`",
+          "expected: `kind`": "none",
+          "expected: start of the new command": "—"
         },
         {
           "ex": "i",
-          "comando": "`TEST_TAG=t1 npm test`",
-          "esperado: `kind`": "nenhum",
-          "esperado: começo do comando novo": "—"
+          "command": "`TEST_TAG=t1 npm test`",
+          "expected: `kind`": "none",
+          "expected: start of the new command": "—"
         },
         {
           "ex": "j",
-          "comando": "`TEST_TAG= node .claude/hooks/gate-mechanic.mjs`",
-          "esperado: `kind`": "nenhum",
-          "esperado: começo do comando novo": "—"
+          "command": "`TEST_TAG= node .claude/hooks/gate-mechanic.mjs`",
+          "expected: `kind`": "none",
+          "expected: start of the new command": "—"
         },
         {
           "ex": "k",
-          "comando": "o de a, numa árvore sem o marcador `bash-output-filter:step`",
-          "esperado: `kind`": "nenhum",
-          "esperado: começo do comando novo": "—"
+          "command": "a's, in a tree without the `bash-output-filter:step` marker",
+          "expected: `kind`": "none",
+          "expected: start of the new command": "—"
         }
       ]
     },
     "AC-9": {
       "columns": [
-        "passo",
-        "esperado: saída de `wait --tag t1`",
-        "esperado: exit"
+        "step",
+        "expected: output of `wait --tag t1`",
+        "expected: exit"
       ],
       "rows": [
         {
           "ex": "a",
-          "passo": "imprime `l1`, `l2`, `l3` e sai 0",
-          "esperado: saída de `wait --tag t1`": "`l1`, `l2`, `l3`",
-          "esperado: exit": "0"
+          "step": "prints `l1`, `l2`, `l3` and exits 0",
+          "expected: output of `wait --tag t1`": "`l1`, `l2`, `l3`",
+          "expected: exit": "0"
         },
         {
           "ex": "b",
-          "passo": "imprime `FACTS file: 3 lines` e sai 2",
-          "esperado: saída de `wait --tag t1`": "`FACTS file: 3 lines`",
-          "esperado: exit": "2"
+          "step": "prints `FACTS file: 3 lines` and exits 2",
+          "expected: output of `wait --tag t1`": "`FACTS file: 3 lines`",
+          "expected: exit": "2"
         },
         {
           "ex": "c",
-          "passo": "sai 75 com `heavy: preempted by hotfix h1, requeued` no stderr",
-          "esperado: saída de `wait --tag t1`": "`heavy: preempted by hotfix h1, requeued`",
-          "esperado: exit": "75"
+          "step": "exits 75 with `heavy: preempted by hotfix h1, requeued` on stderr",
+          "expected: output of `wait --tag t1`": "`heavy: preempted by hotfix h1, requeued`",
+          "expected: exit": "75"
         },
         {
           "ex": "d",
-          "passo": "imprime 20000 caracteres e sai 0",
-          "esperado: saída de `wait --tag t1`": "os 20000 caracteres",
-          "esperado: exit": "0"
+          "step": "prints 20000 characters and exits 0",
+          "expected: output of `wait --tag t1`": "the 20000 characters",
+          "expected: exit": "0"
         },
         {
           "ex": "e",
-          "passo": "imprime `postgresql://u:s3nha@h/db`",
-          "esperado: saída de `wait --tag t1`": "no log, `***` no lugar de `s3nha`; log com modo `0600`",
-          "esperado: exit": "0"
+          "step": "prints `postgresql://u:s3cret@h/db`",
+          "expected: output of `wait --tag t1`": "in the log, `***` in place of `s3cret`; log with mode `0600`",
+          "expected: exit": "0"
         },
         {
           "ex": "f",
-          "passo": "payload que decodifica para `rm -rf /tmp/x`",
-          "esperado: saída de `wait --tag t1`": "stderr `test-output: step refuses`; nada roda",
-          "esperado: exit": "2"
+          "step": "payload that decodes to `rm -rf /tmp/x`",
+          "expected: output of `wait --tag t1`": "stderr `test-output: step refuses`; nothing runs",
+          "expected: exit": "2"
         },
         {
           "ex": "g",
-          "passo": "payload que decodifica para `node .claude/hooks/gate-mutate.mjs --target \"/tmp/a;b\"`",
-          "esperado: saída de `wait --tag t1`": "stderr `test-output: step refuses`; nada roda",
-          "esperado: exit": "2"
+          "step": "payload that decodes to `node .claude/hooks/gate-mutate.mjs --target \"/tmp/a;b\"`",
+          "expected: output of `wait --tag t1`": "stderr `test-output: step refuses`; nothing runs",
+          "expected: exit": "2"
         },
         {
           "ex": "h",
-          "passo": "payload `%%%` (base64 inválido)",
-          "esperado: saída de `wait --tag t1`": "stderr `test-output: step refuses`; nada roda",
-          "esperado: exit": "2"
+          "step": "payload `%%%` (invalid base64)",
+          "expected: output of `wait --tag t1`": "stderr `test-output: step refuses`; nothing runs",
+          "expected: exit": "2"
         }
       ]
     },
     "AC-10": {
       "columns": [
-        "comando",
-        "quem",
-        "esperado: `kind`"
+        "command",
+        "who",
+        "expected: `kind`"
       ],
       "rows": [
         {
           "ex": "a",
-          "comando": "`ls -la`",
-          "quem": "principal, `session_id` `s-1`",
-          "esperado: `kind`": "`cap`"
+          "command": "`ls -la`",
+          "who": "main, `session_id` `s-1`",
+          "expected: `kind`": "`cap`"
         },
         {
           "ex": "b",
-          "comando": "`cd /w/t && git log -5`, `/w/t` raiz de árvore com o marcador",
-          "quem": "principal",
-          "esperado: `kind`": "`cap`, com `cd /w/t && ` antes do bloco"
+          "command": "`cd /w/t && git log -5`, `/w/t` the root of a tree with the marker",
+          "who": "main",
+          "expected: `kind`": "`cap`, with `cd /w/t && ` before the block"
         },
         {
           "ex": "c",
-          "comando": "`cd server && npm run lint`",
-          "quem": "principal",
-          "esperado: `kind`": "nenhum"
+          "command": "`cd server && npm run lint`",
+          "who": "main",
+          "expected: `kind`": "none"
         },
         {
           "ex": "d",
-          "comando": "`cd \"$HOME\" && ls`",
-          "quem": "principal",
-          "esperado: `kind`": "nenhum"
+          "command": "`cd \"$HOME\" && ls`",
+          "who": "main",
+          "expected: `kind`": "none"
         },
         {
           "ex": "e",
-          "comando": "`git diff | head -50`",
-          "quem": "principal",
-          "esperado: `kind`": "`cap`"
+          "command": "`git diff | head -50`",
+          "who": "main",
+          "expected: `kind`": "`cap`"
         },
         {
           "ex": "f",
-          "comando": "`git status`",
-          "quem": "subagente `agent_id` `a1`",
-          "esperado: `kind`": "`cap`"
+          "command": "`git status`",
+          "who": "subagent `agent_id` `a1`",
+          "expected: `kind`": "`cap`"
         },
         {
           "ex": "g",
-          "comando": "`node .claude/hooks/summary-facts.mjs`",
-          "quem": "principal",
-          "esperado: `kind`": "nenhum"
+          "command": "`node .claude/hooks/summary-facts.mjs`",
+          "who": "main",
+          "expected: `kind`": "none"
         },
         {
           "ex": "h",
-          "comando": "`node scripts/e2e/run.mjs --dry-run`",
-          "quem": "principal",
-          "esperado: `kind`": "nenhum"
+          "command": "`node scripts/e2e/run.mjs --dry-run`",
+          "who": "main",
+          "expected: `kind`": "none"
         },
         {
           "ex": "i",
-          "comando": "`npm test`",
-          "quem": "principal",
-          "esperado: `kind`": "nenhum"
+          "command": "`npm test`",
+          "who": "main",
+          "expected: `kind`": "none"
         },
         {
           "ex": "j",
-          "comando": "`FULL_OUTPUT=1 git log`",
-          "quem": "principal",
-          "esperado: `kind`": "nenhum"
+          "command": "`FULL_OUTPUT=1 git log`",
+          "who": "main",
+          "expected: `kind`": "none"
         },
         {
           "ex": "k",
-          "comando": "`ls` com `run_in_background: true`",
-          "quem": "principal",
-          "esperado: `kind`": "nenhum"
+          "command": "`ls` with `run_in_background: true`",
+          "who": "main",
+          "expected: `kind`": "none"
         },
         {
           "ex": "l",
-          "comando": "`sleep 1 & ls`",
-          "quem": "principal",
-          "esperado: `kind`": "nenhum"
+          "command": "`sleep 1 & ls`",
+          "who": "main",
+          "expected: `kind`": "none"
         },
         {
           "ex": "m",
-          "comando": "`ls; cd /tmp; ls`",
-          "quem": "principal",
-          "esperado: `kind`": "nenhum"
+          "command": "`ls; cd /tmp; ls`",
+          "who": "main",
+          "expected: `kind`": "none"
         },
         {
           "ex": "n",
-          "comando": "`echo \"sem fim`",
-          "quem": "principal",
-          "esperado: `kind`": "nenhum"
+          "command": "`echo \"no end`",
+          "who": "main",
+          "expected: `kind`": "none"
         },
         {
           "ex": "o",
-          "comando": "`ls \\`",
-          "quem": "principal",
-          "esperado: `kind`": "nenhum"
+          "command": "`ls \\`",
+          "who": "main",
+          "expected: `kind`": "none"
         },
         {
           "ex": "p",
-          "comando": "`\"\"` (vazio)",
-          "quem": "principal",
-          "esperado: `kind`": "nenhum"
+          "command": "`\"\"` (empty)",
+          "who": "main",
+          "expected: `kind`": "none"
         },
         {
           "ex": "q",
-          "comando": "70000 caracteres de `echo a;`",
-          "quem": "principal",
-          "esperado: `kind`": "nenhum"
+          "command": "70000 characters of `echo a;`",
+          "who": "main",
+          "expected: `kind`": "none"
         },
         {
           "ex": "r",
-          "comando": "`ls`, `cwd` sem o marcador `bash-output-filter:cap`",
-          "quem": "principal",
-          "esperado: `kind`": "nenhum"
+          "command": "`ls`, `cwd` without the `bash-output-filter:cap` marker",
+          "who": "main",
+          "expected: `kind`": "none"
         },
         {
           "ex": "s",
-          "comando": "`node .claude/hooks/test-output.mjs run --b64 bnBtIHRlc3Q=`",
-          "quem": "principal",
-          "esperado: `kind`": "nenhum"
+          "command": "`node .claude/hooks/test-output.mjs run --b64 bnBtIHRlc3Q=`",
+          "who": "main",
+          "expected: `kind`": "none"
         }
       ]
     },
     "AC-11": {
       "columns": [
-        "entrada do hook",
-        "esperado: stdout do hook",
-        "esperado: exit"
+        "hook input",
+        "expected: hook stdout",
+        "expected: exit"
       ],
       "rows": [
         {
           "ex": "a",
-          "entrada do hook": "Bash `ls`, `description` `d`, `timeout` `5000`",
-          "esperado: stdout do hook": "`updatedInput` com `command` novo, `description` `d` e `timeout` `5000`; sem `permissionDecision`",
-          "esperado: exit": "0"
+          "hook input": "Bash `ls`, `description` `d`, `timeout` `5000`",
+          "expected: hook stdout": "`updatedInput` with a new `command`, `description` `d` and `timeout` `5000`; no `permissionDecision`",
+          "expected: exit": "0"
         },
         {
           "ex": "b",
-          "entrada do hook": "Bash `npm test`",
-          "esperado: stdout do hook": "vazio",
-          "esperado: exit": "0"
+          "hook input": "Bash `npm test`",
+          "expected: hook stdout": "empty",
+          "expected: exit": "0"
         },
         {
           "ex": "c",
-          "entrada do hook": "`tool_name` `Edit`",
-          "esperado: stdout do hook": "vazio",
-          "esperado: exit": "0"
+          "hook input": "`tool_name` `Edit`",
+          "expected: hook stdout": "empty",
+          "expected: exit": "0"
         },
         {
           "ex": "d",
-          "entrada do hook": "texto que não é JSON",
-          "esperado: stdout do hook": "vazio",
-          "esperado: exit": "0"
+          "hook input": "text that is not JSON",
+          "expected: hook stdout": "empty",
+          "expected: exit": "0"
         },
         {
           "ex": "e",
-          "entrada do hook": "Bash sem `command`",
-          "esperado: stdout do hook": "vazio",
-          "esperado: exit": "0"
+          "hook input": "Bash without `command`",
+          "expected: hook stdout": "empty",
+          "expected: exit": "0"
         }
       ]
     },
     "AC-12": {
       "columns": [
-        "comando original",
-        "esperado: saída visível",
-        "esperado: exit"
+        "original command",
+        "expected: visible output",
+        "expected: exit"
       ],
       "rows": [
         {
           "ex": "a",
-          "comando original": "`printf 'a\\nb\\n'`",
-          "esperado: saída visível": "`a` e `b`, idênticos, sem nota",
-          "esperado: exit": "0"
+          "original command": "`printf 'a\\nb\\n'`",
+          "expected: visible output": "`a` and `b`, identical, no note",
+          "expected: exit": "0"
         },
         {
           "ex": "b",
-          "comando original": "200 linhas de 99 `x`",
-          "esperado: saída visível": "linhas 1 a 35, a nota com `lines 36-165 not shown`, linhas 166 a 200",
-          "esperado: exit": "0"
+          "original command": "200 lines of 99 `x`",
+          "expected: visible output": "lines 1 to 35, the note with `lines 36-165 not shown`, lines 166 to 200",
+          "expected: exit": "0"
         },
         {
           "ex": "c",
-          "comando original": "o de b",
-          "esperado: saída visível": "a nota contém `20000 chars, 200 lines`",
-          "esperado: exit": "0"
+          "original command": "b's",
+          "expected: visible output": "the note contains `20000 chars, 200 lines`",
+          "expected: exit": "0"
         },
         {
           "ex": "d",
-          "comando original": "o de b sem o `\\n` final",
-          "esperado: saída visível": "a nota contém `19999 chars, 200 lines`",
-          "esperado: exit": "0"
+          "original command": "b's without the final `\\n`",
+          "expected: visible output": "the note contains `19999 chars, 200 lines`",
+          "expected: exit": "0"
         },
         {
           "ex": "e",
-          "comando original": "34 linhas de 99 `x`, 1 de 200 `x`, 100 de 99 `x`",
-          "esperado: saída visível": "linhas 1 a 34, a nota com `lines 35-100 not shown`, linhas 101 a 135",
-          "esperado: exit": "0"
+          "original command": "34 lines of 99 `x`, 1 of 200 `x`, 100 of 99 `x`",
+          "expected: visible output": "lines 1 to 34, the note with `lines 35-100 not shown`, lines 101 to 135",
+          "expected: exit": "0"
         },
         {
           "ex": "f",
-          "comando original": "exatamente 8000 caracteres",
-          "esperado: saída visível": "os 8000, idênticos, sem nota",
-          "esperado: exit": "0"
+          "original command": "exactly 8000 characters",
+          "expected: visible output": "the 8000, identical, no note",
+          "expected: exit": "0"
         },
         {
           "ex": "g",
-          "comando original": "uma linha de 8001 caracteres",
-          "esperado: saída visível": "3500 caracteres, a nota com `chars 3501-4501 not shown`, 3500 caracteres",
-          "esperado: exit": "0"
+          "original command": "one line of 8001 characters",
+          "expected: visible output": "3500 characters, the note with `chars 3501-4501 not shown`, 3500 characters",
+          "expected: exit": "0"
         },
         {
           "ex": "h",
-          "comando original": "`exit 7`",
-          "esperado: saída visível": "vazio",
-          "esperado: exit": "7"
+          "original command": "`exit 7`",
+          "expected: visible output": "empty",
+          "expected: exit": "7"
         },
         {
           "ex": "i",
-          "comando original": "`printf x; false`",
-          "esperado: saída visível": "`x`",
-          "esperado: exit": "1"
+          "original command": "`printf x; false`",
+          "expected: visible output": "`x`",
+          "expected: exit": "1"
         },
         {
           "ex": "j",
-          "comando original": "`echo e >&2`",
-          "esperado: saída visível": "`e`",
-          "esperado: exit": "0"
+          "original command": "`echo e >&2`",
+          "expected: visible output": "`e`",
+          "expected: exit": "0"
         },
         {
           "ex": "k",
-          "comando original": "o de b; o log",
-          "esperado: saída visível": "20000 caracteres, arquivo `0600`, diretório `0700`",
-          "esperado: exit": "0"
+          "original command": "b's; the log",
+          "expected: visible output": "20000 characters, file `0600`, directory `0700`",
+          "expected: exit": "0"
         },
         {
           "ex": "l",
-          "comando original": "21 saídas cortadas seguidas",
-          "esperado: saída visível": "20 logs em `.claude/state/out/bash-cap/`",
-          "esperado: exit": "0"
+          "original command": "21 cut outputs in a row",
+          "expected: visible output": "20 logs in `.claude/state/out/bash-cap/`",
+          "expected: exit": "0"
         },
         {
           "ex": "m",
-          "comando original": "9000 caracteres com `postgresql://u:s3nha@h/db` nos primeiros 100",
-          "esperado: saída visível": "`***` no lugar de `s3nha` na tela e no log",
-          "esperado: exit": "0"
+          "original command": "9000 characters with `postgresql://u:s3cret@h/db` in the first 100",
+          "expected: visible output": "`***` in place of `s3cret` on screen and in the log",
+          "expected: exit": "0"
         },
         {
           "ex": "n",
-          "comando original": "o de b, `.claude/state/out/bash-cap/` sem permissão de escrita",
-          "esperado: saída visível": "o corte, com a nota contendo `full output: not saved`",
-          "esperado: exit": "0"
+          "original command": "b's, `.claude/state/out/bash-cap/` without write permission",
+          "expected: visible output": "the cut, with the note containing `full output: not saved`",
+          "expected: exit": "0"
         },
         {
           "ex": "o",
-          "comando original": "9000 caracteres e depois `sleep 30`, `TERM` no `cap`",
-          "esperado: saída visível": "o começo, a nota, o fim e `(interrupted)`",
-          "esperado: exit": "143"
+          "original command": "9000 characters and then `sleep 30`, `TERM` on the `cap`",
+          "expected: visible output": "the start, the note, the end and `(interrupted)`",
+          "expected: exit": "143"
         },
         {
           "ex": "p",
-          "comando original": "`wf.mjs finish` depois de b",
-          "esperado: saída visível": "`.claude/state/out/bash-cap/` não existe",
-          "esperado: exit": "0"
+          "original command": "`wf.mjs finish` after b",
+          "expected: visible output": "`.claude/state/out/bash-cap/` does not exist",
+          "expected: exit": "0"
         }
       ]
     },
     "AC-13": {
       "columns": [
-        "comando",
-        "quem",
-        "esperado: comando novo"
+        "command",
+        "who",
+        "expected: new command"
       ],
       "rows": [
         {
           "ex": "a",
-          "comando": "`node .claude/hooks/wf.mjs stage tests`",
-          "quem": "principal, `session_id` `s-1`",
-          "esperado: comando novo": "`node .claude/hooks/wf.mjs --recipient main-s-1 stage tests`"
+          "command": "`node .claude/hooks/wf.mjs stage tests`",
+          "who": "main, `session_id` `s-1`",
+          "expected: new command": "`node .claude/hooks/wf.mjs --recipient main-s-1 stage tests`"
         },
         {
           "ex": "b",
-          "comando": "`node .claude/hooks/wf.mjs resume --slices`",
-          "quem": "subagente `agent_id` `a7`",
-          "esperado: comando novo": "`node .claude/hooks/wf.mjs --recipient agent-a7 resume --slices`"
+          "command": "`node .claude/hooks/wf.mjs resume --slices`",
+          "who": "subagent `agent_id` `a7`",
+          "expected: new command": "`node .claude/hooks/wf.mjs --recipient agent-a7 resume --slices`"
         },
         {
           "ex": "c",
-          "comando": "`cd /w/t && node .claude/hooks/wf.mjs protocol tests`",
-          "quem": "principal, `s-1`",
-          "esperado: comando novo": "`cd /w/t && node .claude/hooks/wf.mjs --recipient main-s-1 protocol tests`"
+          "command": "`cd /w/t && node .claude/hooks/wf.mjs protocol tests`",
+          "who": "main, `s-1`",
+          "expected: new command": "`cd /w/t && node .claude/hooks/wf.mjs --recipient main-s-1 protocol tests`"
         },
         {
           "ex": "d",
-          "comando": "`node .claude/hooks/wf.mjs get | head -5`",
-          "quem": "principal, `s-1`",
-          "esperado: comando novo": "sem reescrita"
+          "command": "`node .claude/hooks/wf.mjs get | head -5`",
+          "who": "main, `s-1`",
+          "expected: new command": "no rewrite"
         },
         {
           "ex": "e",
-          "comando": "`node .claude/hooks/wf.mjs protocol tests > /tmp/p.md`",
-          "quem": "principal, `s-1`",
-          "esperado: comando novo": "sem reescrita"
+          "command": "`node .claude/hooks/wf.mjs protocol tests > /tmp/p.md`",
+          "who": "main, `s-1`",
+          "expected: new command": "no rewrite"
         },
         {
           "ex": "f",
-          "comando": "`node .claude/hooks/wf.mjs --recipient main-x get`",
-          "quem": "principal, `s-1`",
-          "esperado: comando novo": "sem reescrita"
+          "command": "`node .claude/hooks/wf.mjs --recipient main-x get`",
+          "who": "main, `s-1`",
+          "expected: new command": "no rewrite"
         },
         {
           "ex": "g",
-          "comando": "`node .claude/hooks/wf.mjs get`",
-          "quem": "principal, `session_id` `s/1;rm`",
-          "esperado: comando novo": "sem reescrita"
+          "command": "`node .claude/hooks/wf.mjs get`",
+          "who": "main, `session_id` `s/1;rm`",
+          "expected: new command": "no rewrite"
         },
         {
           "ex": "h",
-          "comando": "`node .claude/hooks/wf.mjs get`",
-          "quem": "sem `session_id` e sem `agent_id`",
-          "esperado: comando novo": "sem reescrita"
+          "command": "`node .claude/hooks/wf.mjs get`",
+          "who": "no `session_id` and no `agent_id`",
+          "expected: new command": "no rewrite"
         },
         {
           "ex": "i",
-          "comando": "`node .claude/hooks/wf.mjs get`, sem o marcador",
-          "quem": "principal, `s-1`",
-          "esperado: comando novo": "sem reescrita"
+          "command": "`node .claude/hooks/wf.mjs get`, without the marker",
+          "who": "main, `s-1`",
+          "expected: new command": "no rewrite"
         },
         {
           "ex": "j",
-          "comando": "`TEST_TAG=t1 node .claude/hooks/wf.mjs round premutate`",
-          "quem": "principal, `s-1`",
-          "esperado: comando novo": "`kind` `step`"
+          "command": "`TEST_TAG=t1 node .claude/hooks/wf.mjs round premutate`",
+          "who": "main, `s-1`",
+          "expected: new command": "`kind` `step`"
         }
       ]
     },
     "AC-14": {
       "columns": [
-        "já recebido por `main-s1`",
-        "comando (com `--recipient main-s1`)",
-        "esperado: `protocol.markdown`",
-        "esperado: `protocol.unchanged`"
+        "already received by `main-s1`",
+        "command (with `--recipient main-s1`)",
+        "expected: `protocol.markdown`",
+        "expected: `protocol.unchanged`"
       ],
       "rows": [
         {
           "ex": "a",
-          "já recebido por `main-s1`": "nada",
-          "comando (com `--recipient main-s1`)": "`start item-x fix`",
-          "esperado: `protocol.markdown`": "`core`, `agents`, `specs` e `pages` inteiros",
-          "esperado: `protocol.unchanged`": "ausente"
+          "already received by `main-s1`": "nothing",
+          "command (with `--recipient main-s1`)": "`start item-x fix`",
+          "expected: `protocol.markdown`": "`core`, `agents`, `specs` and `pages` whole",
+          "expected: `protocol.unchanged`": "absent"
         },
         {
           "ex": "b",
-          "já recebido por `main-s1`": "o do `start`",
-          "comando (com `--recipient main-s1`)": "`stage tests` (spec aprovada)",
-          "esperado: `protocol.markdown`": "só `tests`",
-          "esperado: `protocol.unchanged`": "`[\"agents\"]`"
+          "already received by `main-s1`": "the `start`'s",
+          "command (with `--recipient main-s1`)": "`stage tests` (spec approved)",
+          "expected: `protocol.markdown`": "only `tests`",
+          "expected: `protocol.unchanged`": "`[\"agents\"]`"
         },
         {
           "ex": "c",
-          "já recebido por `main-s1`": "o do `start`, e `agents.md` mudou depois",
-          "comando (com `--recipient main-s1`)": "`stage tests`",
-          "esperado: `protocol.markdown`": "`tests` e `agents` inteiros",
-          "esperado: `protocol.unchanged`": "ausente"
+          "already received by `main-s1`": "the `start`'s, and `agents.md` changed afterwards",
+          "command (with `--recipient main-s1`)": "`stage tests`",
+          "expected: `protocol.markdown`": "`tests` and `agents` whole",
+          "expected: `protocol.unchanged`": "absent"
         },
         {
           "ex": "d",
-          "já recebido por `main-s1`": "o do `start`, mas por `agent-a1`",
-          "comando (com `--recipient main-s1`)": "`stage tests`",
-          "esperado: `protocol.markdown`": "`tests` e `agents` inteiros",
-          "esperado: `protocol.unchanged`": "ausente"
+          "already received by `main-s1`": "the `start`'s, but by `agent-a1`",
+          "command (with `--recipient main-s1`)": "`stage tests`",
+          "expected: `protocol.markdown`": "`tests` and `agents` whole",
+          "expected: `protocol.unchanged`": "absent"
         },
         {
           "ex": "e",
-          "já recebido por `main-s1`": "o do `start`",
-          "comando (com `--recipient main-s1`)": "`bail \"x\"` em `implementation`",
-          "esperado: `protocol.markdown`": "`docs` e `merge` inteiros",
-          "esperado: `protocol.unchanged`": "`[\"pages\"]`"
+          "already received by `main-s1`": "the `start`'s",
+          "command (with `--recipient main-s1`)": "`bail \"x\"` in `implementation`",
+          "expected: `protocol.markdown`": "`docs` and `merge` whole",
+          "expected: `protocol.unchanged`": "`[\"pages\"]`"
         },
         {
           "ex": "f",
-          "já recebido por `main-s1`": "o do `start`",
-          "comando (com `--recipient main-s1`)": "`stage tests`, sem `--recipient`",
-          "esperado: `protocol.markdown`": "`tests` e `agents` inteiros",
-          "esperado: `protocol.unchanged`": "ausente"
+          "already received by `main-s1`": "the `start`'s",
+          "command (with `--recipient main-s1`)": "`stage tests`, without `--recipient`",
+          "expected: `protocol.markdown`": "`tests` and `agents` whole",
+          "expected: `protocol.unchanged`": "absent"
         }
       ]
     },
     "AC-15": {
       "columns": [
-        "antes",
-        "comando",
-        "esperado: stdout",
-        "esperado: exit"
+        "before",
+        "command",
+        "expected: stdout",
+        "expected: exit"
       ],
       "rows": [
         {
           "ex": "a",
-          "antes": "nada enviado",
-          "comando": "`--recipient main-s1 protocol tests`",
-          "esperado: stdout": "o texto inteiro de `tests`",
-          "esperado: exit": "0"
+          "before": "nothing sent",
+          "command": "`--recipient main-s1 protocol tests`",
+          "expected: stdout": "the whole text of `tests`",
+          "expected: exit": "0"
         },
         {
           "ex": "b",
-          "antes": "`tests` enviado a `main-s1`",
-          "comando": "`--recipient main-s1 protocol tests`",
-          "esperado: stdout": "`protocol tests: unchanged since it was sent to this context — node .claude/hooks/wf.mjs protocol tests --again prints it again`",
-          "esperado: exit": "0"
+          "before": "`tests` sent to `main-s1`",
+          "command": "`--recipient main-s1 protocol tests`",
+          "expected: stdout": "`protocol tests: unchanged since it was sent to this context — node .claude/hooks/wf.mjs protocol tests --again prints it again`",
+          "expected: exit": "0"
         },
         {
           "ex": "c",
-          "antes": "o de b",
-          "comando": "`--recipient main-s1 protocol tests --again`",
-          "esperado: stdout": "o texto inteiro de `tests`",
-          "esperado: exit": "0"
+          "before": "b's",
+          "command": "`--recipient main-s1 protocol tests --again`",
+          "expected: stdout": "the whole text of `tests`",
+          "expected: exit": "0"
         },
         {
           "ex": "d",
-          "antes": "o de b",
-          "comando": "`protocol tests`",
-          "esperado: stdout": "o texto inteiro de `tests`",
-          "esperado: exit": "0"
+          "before": "b's",
+          "command": "`protocol tests`",
+          "expected: stdout": "the whole text of `tests`",
+          "expected: exit": "0"
         },
         {
           "ex": "e",
-          "antes": "o de b",
-          "comando": "`--recipient agent-a1 protocol tests`",
-          "esperado: stdout": "o texto inteiro de `tests`",
-          "esperado: exit": "0"
+          "before": "b's",
+          "command": "`--recipient agent-a1 protocol tests`",
+          "expected: stdout": "the whole text of `tests`",
+          "expected: exit": "0"
         },
         {
           "ex": "f",
-          "antes": "o de b, e `tests.md` mudou",
-          "comando": "`--recipient main-s1 protocol tests`",
-          "esperado: stdout": "o texto novo inteiro",
-          "esperado: exit": "0"
+          "before": "b's, and `tests.md` changed",
+          "command": "`--recipient main-s1 protocol tests`",
+          "expected: stdout": "the whole new text",
+          "expected: exit": "0"
         },
         {
           "ex": "g",
-          "antes": "o de b",
-          "comando": "`--recipient main-s1 protocol`",
-          "esperado: stdout": "a lista de hoje, uma linha por fatia",
-          "esperado: exit": "0"
+          "before": "b's",
+          "command": "`--recipient main-s1 protocol`",
+          "expected: stdout": "the list of today, one line per slice",
+          "expected: exit": "0"
         },
         {
           "ex": "h",
-          "antes": "`resume --slices` por `agent-a1` com o item em `tests`",
-          "comando": "`--recipient agent-a1 protocol tests`",
-          "esperado: stdout": "a linha `protocol tests: unchanged …`",
-          "esperado: exit": "0"
+          "before": "`resume --slices` by `agent-a1` with the item in `tests`",
+          "command": "`--recipient agent-a1 protocol tests`",
+          "expected: stdout": "the line `protocol tests: unchanged …`",
+          "expected: exit": "0"
         },
         {
           "ex": "i",
-          "antes": "o de b, depois `--recipient main-s1 resume`",
-          "comando": "`--recipient main-s1 protocol tests`",
-          "esperado: stdout": "o texto inteiro de `tests`",
-          "esperado: exit": "0"
+          "before": "b's, then `--recipient main-s1 resume`",
+          "command": "`--recipient main-s1 protocol tests`",
+          "expected: stdout": "the whole text of `tests`",
+          "expected: exit": "0"
         },
         {
           "ex": "j",
-          "antes": "nada",
-          "comando": "`--recipient main-s1 protocol tests extra`",
-          "esperado: stdout": "stderr contém `usage: protocol`",
-          "esperado: exit": "1"
+          "before": "nothing",
+          "command": "`--recipient main-s1 protocol tests extra`",
+          "expected: stdout": "stderr contains `usage: protocol`",
+          "expected: exit": "1"
         },
         {
           "ex": "k",
-          "antes": "nada",
-          "comando": "`--recipient` sem valor",
-          "esperado: stdout": "stderr contém `--recipient`",
-          "esperado: exit": "1"
+          "before": "nothing",
+          "command": "`--recipient` without a value",
+          "expected: stdout": "stderr contains `--recipient`",
+          "expected: exit": "1"
         },
         {
           "ex": "l",
-          "antes": "nada",
-          "comando": "`--recipient=main-s1 protocol tests`",
-          "esperado: stdout": "stderr contém `--recipient`",
-          "esperado: exit": "1"
+          "before": "nothing",
+          "command": "`--recipient=main-s1 protocol tests`",
+          "expected: stdout": "stderr contains `--recipient`",
+          "expected: exit": "1"
         },
         {
           "ex": "m",
-          "antes": "nada",
-          "comando": "`--recipient ../x protocol tests`",
-          "esperado: stdout": "stderr contém `--recipient`",
-          "esperado: exit": "1"
+          "before": "nothing",
+          "command": "`--recipient ../x protocol tests`",
+          "expected: stdout": "stderr contains `--recipient`",
+          "expected: exit": "1"
         },
         {
           "ex": "n",
-          "antes": "nada",
-          "comando": "`--recipient x-1 protocol tests`",
-          "esperado: stdout": "stderr contém `--recipient`",
-          "esperado: exit": "1"
+          "before": "nothing",
+          "command": "`--recipient x-1 protocol tests`",
+          "expected: stdout": "stderr contains `--recipient`",
+          "expected: exit": "1"
         },
         {
           "ex": "o",
-          "antes": "nada",
-          "comando": "`--recipient main-s1 protocol nope`",
-          "esperado: stdout": "stderr contém `unknown slice nope`",
-          "esperado: exit": "1"
+          "before": "nothing",
+          "command": "`--recipient main-s1 protocol nope`",
+          "expected: stdout": "stderr contains `unknown slice nope`",
+          "expected: exit": "1"
         }
       ]
     },
     "AC-16": {
       "columns": [
-        "situação",
-        "esperado"
+        "situation",
+        "expected"
       ],
       "rows": [
         {
           "ex": "a",
-          "situação": "`start` com `main-s0.json` antigo",
-          "esperado": "`.claude/state/protocol-sent/` só com o arquivo do destinatário do `start`"
+          "situation": "`start` with an old `main-s0.json`",
+          "expected": "`.claude/state/protocol-sent/` only with the file of the `start`'s recipient"
         },
         {
           "ex": "b",
-          "situação": "`finish`",
-          "esperado": "`.claude/state/protocol-sent/` não existe"
+          "situation": "`finish`",
+          "expected": "`.claude/state/protocol-sent/` does not exist"
         },
         {
           "ex": "c",
-          "situação": "`abandon`",
-          "esperado": "`.claude/state/protocol-sent/` não existe"
+          "situation": "`abandon`",
+          "expected": "`.claude/state/protocol-sent/` does not exist"
         },
         {
           "ex": "d",
-          "situação": "51 arquivos de destinatário",
-          "esperado": "os 50 de modificação mais recente"
+          "situation": "51 recipient files",
+          "expected": "the 50 most recently modified"
         },
         {
           "ex": "e",
-          "situação": "`main-s1.json` com `{x`",
-          "esperado": "`protocol tests` com `--recipient main-s1` imprime o texto inteiro; o arquivo volta a ser JSON válido"
+          "situation": "`main-s1.json` with `{x`",
+          "expected": "`protocol tests` with `--recipient main-s1` prints the whole text; the file is valid JSON again"
         },
         {
           "ex": "f",
-          "situação": "`.claude/state/protocol-sent/` sem permissão de escrita",
-          "esperado": "`protocol tests` com `--recipient main-s1` imprime o texto inteiro; exit 0"
+          "situation": "`.claude/state/protocol-sent/` without write permission",
+          "expected": "`protocol tests` with `--recipient main-s1` prints the whole text; exit 0"
         },
         {
           "ex": "g",
-          "situação": "`PreCompact` com `session_id` `s1`, sem `agent_id`",
-          "esperado": "`main-s1.json` some; `agent-a1.json` fica"
+          "situation": "`PreCompact` with `session_id` `s1`, no `agent_id`",
+          "expected": "`main-s1.json` goes; `agent-a1.json` stays"
         },
         {
           "ex": "h",
-          "situação": "`PreCompact` com `agent_id` `a1`",
-          "esperado": "`agent-a1.json` some; `main-s1.json` fica"
+          "situation": "`PreCompact` with `agent_id` `a1`",
+          "expected": "`agent-a1.json` goes; `main-s1.json` stays"
         },
         {
           "ex": "i",
-          "situação": "`SessionStart` com `session_id` `s1`",
-          "esperado": "`main-s1.json` some"
+          "situation": "`SessionStart` with `session_id` `s1`",
+          "expected": "`main-s1.json` goes"
         },
         {
           "ex": "j",
-          "situação": "`PreCompact` sem `session_id` e sem `agent_id`",
-          "esperado": "nada muda"
+          "situation": "`PreCompact` with no `session_id` and no `agent_id`",
+          "expected": "nothing changes"
         },
         {
           "ex": "k",
-          "situação": "`PreCompact` sem item ativo",
-          "esperado": "nada escrito; exit 0"
+          "situation": "`PreCompact` with no active item",
+          "expected": "nothing written; exit 0"
         }
       ]
     },
     "AC-17": {
       "columns": [
-        "evento",
+        "event",
         "matcher",
-        "esperado: comando registrado"
+        "expected: registered command"
       ],
       "rows": [
         {
           "ex": "a",
-          "evento": "`PreToolUse`",
+          "event": "`PreToolUse`",
           "matcher": "`Bash`",
-          "esperado: comando registrado": "`node \"$CLAUDE_PROJECT_DIR/.claude/hooks/bash-output-filter.mjs\"`, depois do `test-output-filter.mjs`"
+          "expected: registered command": "`node \"$CLAUDE_PROJECT_DIR/.claude/hooks/bash-output-filter.mjs\"`, after `test-output-filter.mjs`"
         },
         {
           "ex": "b",
-          "evento": "`PreCompact`",
-          "matcher": "qualquer",
-          "esperado: comando registrado": "`node \"$CLAUDE_PROJECT_DIR/.claude/hooks/bash-output-filter.mjs\"`"
+          "event": "`PreCompact`",
+          "matcher": "any",
+          "expected: registered command": "`node \"$CLAUDE_PROJECT_DIR/.claude/hooks/bash-output-filter.mjs\"`"
         },
         {
           "ex": "c",
-          "evento": "`SessionStart`",
-          "matcher": "qualquer",
-          "esperado: comando registrado": "`node \"$CLAUDE_PROJECT_DIR/.claude/hooks/bash-output-filter.mjs\"`"
+          "event": "`SessionStart`",
+          "matcher": "any",
+          "expected: registered command": "`node \"$CLAUDE_PROJECT_DIR/.claude/hooks/bash-output-filter.mjs\"`"
         },
         {
           "ex": "d",
-          "evento": "`PreToolUse`",
+          "event": "`PreToolUse`",
           "matcher": "`Bash`",
-          "esperado: comando registrado": "`node \"$CLAUDE_PROJECT_DIR/.claude/hooks/test-output-filter.mjs\"`, como hoje"
+          "expected: registered command": "`node \"$CLAUDE_PROJECT_DIR/.claude/hooks/test-output-filter.mjs\"`, as today"
         }
       ]
     },
     "AC-18": {
       "columns": [
-        "quem",
-        "arquivo",
-        "esperado"
+        "who",
+        "file",
+        "expected"
       ],
       "rows": [
         {
           "ex": "a",
-          "quem": "`pipeline-stage`",
-          "arquivo": "teste travado `server/src/a.spec.ts`",
-          "esperado": "negado"
+          "who": "`pipeline-stage`",
+          "file": "locked test `server/src/a.spec.ts`",
+          "expected": "denied"
         },
         {
           "ex": "b",
-          "quem": "`test-owner`, com `unlock-request` da mesma sessão",
-          "arquivo": "teste travado `server/src/a.spec.ts`",
-          "esperado": "permitido"
+          "who": "`test-owner`, with an `unlock-request` from the same session",
+          "file": "locked test `server/src/a.spec.ts`",
+          "expected": "allowed"
         }
       ]
     }
