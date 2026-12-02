@@ -27,7 +27,7 @@ function durationAlt(text) {
 }
 
 // A status line template ("#1 running /x/wt-run mechanic pid <pid> 1m30s")
-// → an anchored regex; `<pid>` and `<id de V>` come from `vars`.
+// → an anchored regex; `<pid>` and `<V's id>` come from `vars`.
 function lineRe(template, vars = {}) {
   let re = esc(template);
   for (const [k, v] of Object.entries(vars)) re = re.split(esc(k)).join(esc(String(v)));
@@ -53,14 +53,14 @@ function arrange(cell) {
   };
   let prefix = '';
   for (const raw of cell.split(' · ').map((p) => p.trim())) {
-    // "esperando: normal … · hotfix …": a part without its own state shares the previous one.
-    const own = /^(rodando|esperando): /.exec(raw);
+    // "waiting: normal … · hotfix …": a part without its own state shares the previous one.
+    const own = /^(running|waiting): /.exec(raw);
     if (own) prefix = own[0];
     const part = own || !/^(normal|hotfix) /.test(raw) ? raw : prefix + raw;
     let m;
-    if (/^nenhuma entrada( e nenhum ticket)?$/.test(part)) continue;
-    if ((m = /^(rodando|esperando): (normal|hotfix) `(\w+)` em `([^`]+)` há (\d+ s)$/.exec(part))) {
-      const running = m[1] === 'rodando';
+    if (/^no entry( and no ticket)?$/.test(part)) continue;
+    if ((m = /^(running|waiting): (normal|hotfix) `(\w+)` in `([^`]+)` for (\d+ s)$/.exec(part))) {
+      const running = m[1] === 'running';
       add('only', {
         state: running ? 'running' : 'waiting',
         lane: m[2],
@@ -70,24 +70,24 @@ function arrange(cell) {
         enqueuedAt: running ? iso(durationMs(m[5]) + 60_000) : iso(durationMs(m[5])),
         startedAt: running ? iso(durationMs(m[5])) : null,
       });
-    } else if ((m = /^esperando: (normal|hotfix) `seq` (\d+) em `([^`]+)`$/.exec(part))) {
+    } else if ((m = /^waiting: (normal|hotfix) `seq` (\d+) in `([^`]+)`$/.exec(part))) {
       add(m[3], { state: 'waiting', lane: m[1], hotfixKind: m[1] === 'hotfix' ? 'incident' : null, kind: 'run', seq: Number(m[2]), worktree: m[3], startedAt: null, enqueuedAt: iso(20_000) });
-    } else if ((m = /^rodando: V normal com `preemptBy` de H \(`branch` `([^`]+)`\)$/.exec(part))) {
+    } else if ((m = /^running: V normal with `preemptBy` from H \(`branch` `([^`]+)`\)$/.exec(part))) {
       pendingBranch = m[1];
       add('V', { state: 'running', lane: 'normal', hotfixKind: null, kind: 'mutate', worktree: '/x/wt-v', startedAt: iso(120_000) });
-    } else if (/^rodando: V normal com `preemptBy` cujo `branch` tem um caractere de tabulação no meio de `fix\/hot`$/.test(part)) {
+    } else if (/^running: V normal with a `preemptBy` whose `branch` has a tab character in the middle of `fix\/hot`$/.test(part)) {
       pendingBranch = 'fix/\thot';
       tabBranch = true;
       add('V', { state: 'running', lane: 'normal', hotfixKind: null, kind: 'mutate', worktree: '/x/wt-v', startedAt: iso(120_000) });
-    } else if (/^esperando: H hotfix$/.test(part)) {
+    } else if (/^waiting: H hotfix$/.test(part)) {
       add('H', { state: 'waiting', lane: 'hotfix', hotfixKind: 'incident', kind: 'run', worktree: '/x/wt-hot', branch: pendingBranch, startedAt: null, enqueuedAt: iso(400_000) });
-    } else if ((m = /^rodando: hotfix há (\d+ min), `warnMinutes` (\d+)$/.exec(part))) {
+    } else if ((m = /^running: hotfix for (\d+ min), `warnMinutes` (\d+)$/.exec(part))) {
       config = { warnMinutes: Number(m[2]) };
       add('only', { state: 'running', lane: 'hotfix', hotfixKind: 'incident', kind: 'run', worktree: '/x/wt-hot', startedAt: iso(durationMs(m[1])) });
-    } else if ((m = /^ticket `([^`]+)`, `(\w+)`, (\d+), expira em (\d+) min (\d+) s$/.exec(part))) {
+    } else if ((m = /^ticket `([^`]+)`, `(\w+)`, (\d+), expires in (\d+) min (\d+) s$/.exec(part))) {
       const t = ticket({ worktree: m[1], kind: m[2], seq: Number(m[3]), expiresInMs: (Number(m[4]) * 60 + Number(m[5])) * 1000 });
       tickets.push(t);
-    } else if ((m = /^rodando: entrada sem `lane` \(formato antigo\) em `([^`]+)` há (\d+ s)$/.exec(part))) {
+    } else if ((m = /^running: entry with no `lane` \(old format\) in `([^`]+)` for (\d+ s)$/.exec(part))) {
       const e = add('only', { state: 'running', kind: 'mechanic', worktree: m[1], startedAt: iso(durationMs(m[2])) });
       delete e.lane;
       delete e.hotfixKind;
@@ -104,8 +104,8 @@ function arrange(cell) {
 }
 
 for (const row of specRows('heavy-queue-hotfix-priority-preempt', 'AC-13')) {
-  test(`AC-13.${row.ex}: status with ${row['fila e tickets']} → ${row['esperado: linha(s)']}`, async () => {
-    const q = arrange(row['fila e tickets']);
+  test(`AC-13.${row.ex}: status with ${row['queue and tickets']} → ${row['expected: line(s)']}`, async () => {
+    const q = arrange(row['queue and tickets']);
     const dir = tmp('heavy-st13-');
     writeQueue(dir, q.entries, q.entries.reduce((m, e) => Math.max(m, e.seq), 0));
     if (q.tickets.length) writeTicketsRaw(dir, { tickets: q.tickets });
@@ -113,13 +113,13 @@ for (const row of specRows('heavy-queue-hotfix-priority-preempt', 'AC-13')) {
     const r = runCli(['status'], { env: { HEAVY_SLOT_DIR: dir } });
     assert.equal(r.status, 0, r.stderr);
     const lines = r.stdout.replace(/\n$/, '').split('\n');
-    const want = row['esperado: linha(s)'].trim();
+    const want = row['expected: line(s)'].trim();
     const ctx = `status:\n${r.stdout}`;
     let m;
     const lineOf = (e) => lines.find((l) => new RegExp(`^#\\d+ \\w+ .* pid ${e.pid} `).test(l));
-    if ((m = /^só `([^`]+)`$/.exec(want))) {
+    if ((m = /^only `([^`]+)`$/.exec(want))) {
       assert.equal(r.stdout.trim(), m[1], ctx);
-    } else if ((m = /^`(ticket [^`]+)`, depois do cabeçalho$/.exec(want))) {
+    } else if ((m = /^`(ticket [^`]+)`, after the header$/.exec(want))) {
       const i = lines.findIndex((l) => lineRe(m[1]).test(l));
       assert.ok(i > 0, `the ticket line after the header — ${ctx}`);
       const hs = await heavyLib();
@@ -130,19 +130,19 @@ for (const row of specRows('heavy-queue-hotfix-priority-preempt', 'AC-13')) {
       const body = lines.filter((l) => l.startsWith('#'));
       assert.equal(body.length, 1, ctx);
       assert.match(body[0], lineRe(m[1], { '<pid>': e.pid }), ctx);
-    } else if ((m = /^`(#1 [^`…]+) …` antes de `(#2 [^`…]+) …`$/.exec(want))) {
+    } else if ((m = /^`(#1 [^`…]+) …` before `(#2 [^`…]+) …`$/.exec(want))) {
       const body = lines.filter((l) => l.startsWith('#'));
       assert.equal(body.length, 2, ctx);
       assert.ok(body[0].startsWith(`${m[1]} `), `first: ${m[1]} — ${ctx}`);
       assert.ok(body[1].startsWith(`${m[2]} `), `second: ${m[2]} — ${ctx}`);
-    } else if (/^linha de V termina em /.test(want) || /^a linha termina em /.test(want)) {
+    } else if (/^V's line ends in /.test(want) || /^the line ends in /.test(want)) {
       for (const clause of want.split('; ')) {
-        const c = /^(?:linha de (\w+)|a linha) termina em `([^`]+)`$/.exec(clause.trim());
+        const c = /^(?:(\w+)'s line|the line) ends in `([^`]+)`$/.exec(clause.trim());
         if (!c) throw new Error(`AC-13.${row.ex}: no check for "${clause}"`);
         const e = c[1] ? q.byName[c[1]] : q.byName.only;
         const line = lineOf(e);
         assert.ok(line, `a line for ${c[1] ?? 'the entry'} — ${ctx}`);
-        const tail = c[2].replace('<id de V>', q.byName.V?.id ?? '<id de V>');
+        const tail = c[2].replace("<V's id>", q.byName.V?.id ?? "<V's id>");
         assert.ok(line.endsWith(tail), `${JSON.stringify(line)} ends with ${JSON.stringify(tail)}`);
       }
       // The whole name of a request is on its one line (no raw control character).
@@ -165,7 +165,7 @@ test('R-8: heavySafeName(s) has no U+0000–U+001F or U+007F (each becomes ?), a
   const hs = await heavyLib();
   assert.equal(typeof hs.heavySafeName, 'function', 'heavy-slot.mjs exports heavySafeName');
   const r = rng(8008);
-  const pool = ['a', 'Z', '/', '-', '.', ' ', 'é', 'ç', '…', '😀', '\u0000', '\n', '\t', '\r', '\u001b', '\u001f', '\u007f', '\u0080', '?'];
+  const pool = ['a', 'Z', '/', '-', '.', ' ', 'ü', 'ñ', '…', '😀', '\u0000', '\n', '\t', '\r', '\u001b', '\u001f', '\u007f', '\u0080', '?'];
   for (let k = 0; k < 2000; k++) {
     const len = [0, 1, 79, 80, 81, 120, r(200)][r(7)];
     const s = Array.from({ length: len }, () => (r(3) === 0 ? pool[r(pool.length)] : String.fromCharCode(97 + r(26)))).join('');

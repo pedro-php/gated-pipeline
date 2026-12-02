@@ -23,7 +23,7 @@ async function lib() {
 // not in the queue). "hotfix" with no kind is `incident`.
 function requesterOf(text) {
   const t = text.trim();
-  if (/^id que não está na fila$/.test(t)) return { missing: true, id: 'H-missing' };
+  if (/^id that is not in the queue$/.test(t)) return { missing: true, id: 'H-missing' };
   const r = { id: 'H', seq: 100, worktree: '/x/wt-H', branch: 'fix/hot-a', state: 'waiting', startedAt: null };
   if (/^normal\b/.test(t)) Object.assign(r, { lane: 'normal', hotfixKind: null });
   else if (/^hotfix\b/.test(t)) Object.assign(r, { lane: 'hotfix', hotfixKind: 'incident' });
@@ -31,40 +31,40 @@ function requesterOf(text) {
   let m;
   if ((m = /^hotfix (H\d)\b/.exec(t))) r.id = m[1];
   if (/^hotfix `small`/.test(t)) r.hotfixKind = 'small';
-  if (/^hotfix sem `hotfixKind` na entrada/.test(t)) delete r.hotfixKind;
-  if ((m = /na worktree (\w+)/.exec(t))) r.worktree = `/x/${m[1]}`;
-  if ((m = /esperando há (\d+ (?:min|h))/.exec(t))) r.enqueuedAt = iso(NOW - durationMs(m[1]));
-  else if (/`enqueuedAt` 1 min \*\*depois\*\* de `now`/.test(t)) r.enqueuedAt = iso(NOW + 60_000);
+  if (/^hotfix with no `hotfixKind` in the entry/.test(t)) delete r.hotfixKind;
+  if ((m = /in worktree (\w+)/.exec(t))) r.worktree = `/x/${m[1]}`;
+  if ((m = /waiting for (\d+ (?:min|h))/.exec(t))) r.enqueuedAt = iso(NOW - durationMs(m[1]));
+  else if (/`enqueuedAt` 1 min \*\*after\*\* `now`/.test(t)) r.enqueuedAt = iso(NOW + 60_000);
   else throw new Error(`AC-7: no wait in requester "${text}"`);
-  if ((m = /`preemptRequestedAt` há (\d+ min)/.exec(t))) r.preemptRequestedAt = iso(NOW - durationMs(m[1]));
+  if ((m = /`preemptRequestedAt` (\d+ min) ago/.exec(t))) r.preemptRequestedAt = iso(NOW - durationMs(m[1]));
   return r;
 }
 
 // The running column → { entries, dead } (ids whose owner is not alive).
 function runningOf(text) {
   const dead = new Set();
-  if (/^nenhum$/.test(text.trim())) return { entries: [], dead };
+  if (/^none$/.test(text.trim())) return { entries: [], dead };
   const entries = text.split(' · ').map((part, i) => {
     const m = /^([A-Z]\d?): (.*)$/.exec(part.trim());
     if (!m) throw new Error(`AC-7: no setup for running entry "${part}"`);
     const id = m[1];
-    const body = m[2].replace(/\s*\(slots reduzido de \d+ para \d+\)\s*$/, '');
+    const body = m[2].replace(/\s*\(slots lowered from \d+ to \d+\)\s*$/, '');
     const [laneTok, kind, timeTok, ...marks] = body.split(', ');
     const e = { id, seq: i + 1, worktree: `/x/wt-${id}`, branch: `fix/${id}`, pid: 1, pidStart: 0, state: 'running', kind };
     if (laneTok === 'normal') Object.assign(e, { lane: 'normal', hotfixKind: null });
     else if (laneTok === 'hotfix') Object.assign(e, { lane: 'hotfix', hotfixKind: 'incident' });
     else if (laneTok === 'hotfix `small`') Object.assign(e, { lane: 'hotfix', hotfixKind: 'small' });
-    else if (laneTok !== 'sem `lane`') throw new Error(`AC-7: no setup for lane "${laneTok}"`);
+    else if (laneTok !== 'no `lane`') throw new Error(`AC-7: no setup for lane "${laneTok}"`);
     if (!['mechanic', 'mutate', 'run'].includes(kind)) throw new Error(`AC-7: no setup for kind "${kind}"`);
     let t;
-    if ((t = /^iniciado (\d\d:\d\d:\d\d)$/.exec(timeTok))) e.startedAt = `2026-10-08T${t[1]}.000Z`;
+    if ((t = /^started (\d\d:\d\d:\d\d)$/.exec(timeTok))) e.startedAt = `2026-10-08T${t[1]}.000Z`;
     else e.startedAt = iso(NOW - durationMs(timeTok));
     e.enqueuedAt = iso(Date.parse(e.startedAt) - 60_000);
     for (const mark of marks) {
       let x;
-      if (mark === 'com `preemptBy` de outro hotfix') e.preemptBy = { id: 'H-other', branch: 'fix/other-hot', at: iso(NOW - 30_000) };
-      else if (mark === 'com `preemptedAt` (retomada)') e.preemptedAt = iso(NOW - 20 * 60_000);
-      else if (mark === '`alive` falso') dead.add(id);
+      if (mark === 'with `preemptBy` from another hotfix') e.preemptBy = { id: 'H-other', branch: 'fix/other-hot', at: iso(NOW - 30_000) };
+      else if (mark === 'with `preemptedAt` (resumed)') e.preemptedAt = iso(NOW - 20 * 60_000);
+      else if (mark === '`alive` false') dead.add(id);
       else if ((x = /^`preemptBy` = (H\d?)$/.exec(mark))) e.preemptBy = { id: x[1], branch: 'fix/hot-a', at: iso(NOW - 60_000) };
       else if ((x = /^`seq` (\d+)$/.exec(mark))) e.seq = Number(x[1]);
       else if ((x = /^worktree (\w+)$/.exec(mark))) e.worktree = `/x/${x[1]}`;
@@ -78,18 +78,18 @@ function runningOf(text) {
 const graceOf = (text) => (/^0$/.test(text.trim()) ? 0 : durationMs(text));
 
 for (const row of specRows('heavy-queue-hotfix-priority-preempt', 'AC-7')) {
-  test(`AC-7.${row.ex}: requester ${row['requerente H']}, grace ${row['graça']}, slots ${row.slots}, running ${row['rodando (id: `lane`, `kind`, iniciado há, marcas)']} → ${row['esperado']}`, async () => {
-    const req = requesterOf(row['requerente H']);
-    const { entries, dead } = runningOf(row['rodando (id: `lane`, `kind`, iniciado há, marcas)']);
+  test(`AC-7.${row.ex}: requester ${row['requester H']}, grace ${row.grace}, slots ${row.slots}, running ${row['running (id: `lane`, `kind`, started ago, marks)']} → ${row.expected}`, async () => {
+    const req = requesterOf(row['requester H']);
+    const { entries, dead } = runningOf(row['running (id: `lane`, `kind`, started ago, marks)']);
     const queue = req.missing ? entries : [...entries, req];
     const hs = await lib();
     const got = hs.heavyPreemptVictim(structuredClone(queue), req.id, {
       now: NOW,
-      graceMs: graceOf(row['graça']),
+      graceMs: graceOf(row.grace),
       slots: Number(row.slots),
       alive: (e) => !dead.has(e.id),
     });
-    assert.equal(got, jsonCell(row['esperado']));
+    assert.equal(got, jsonCell(row.expected));
   });
 }
 

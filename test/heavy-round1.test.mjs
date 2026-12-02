@@ -143,7 +143,7 @@ test('heavy-step-queue R1-4 AC-16 AC-27: `wf.mjs round premutate` streams the qu
   const env = { GATE_STRYKER_CMD: join(root, 'fake-stryker.mjs') };
   const s = wf(root, ['start', 'x', 'fix', 'auto'], env);
   legacyItem(root);
-  write(root, s.json.artifacts.doc, featureDoc({ extra: '**Mutantes de spec:** não\n' }));
+  write(root, s.json.artifacts.doc, featureDoc({ extra: '**Spec mutants:** no\n' }));
   wf(root, ['stage', 'tests'], env);
   const impl = wf(root, ['stage', 'implementation', '--no-red-check', 'fixture'], env);
   assert.equal(impl.status, 0, `fixture reaches implementation: ${impl.stderr}`);

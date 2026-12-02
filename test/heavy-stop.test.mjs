@@ -194,13 +194,13 @@ test('AC-32: a heavy wait of 3 h and of 11 h is under the default 12 h ceiling �
   }
 });
 
-test('AC-32: past the default 12 h ceiling in the same episode — the stop blocks, counts, and asks for `wf.mjs bail "fila pesada há <N>h"`; nothing is signalled', async () => {
+test('AC-32: past the default 12 h ceiling in the same episode — the stop blocks, counts, and asks for `wf.mjs bail "heavy queue for <N>h"`; nothing is signalled', async () => {
   const root = makeGitTree(live({ heavyWait: { stage: 'implementation', since: hoursAgo(13.2) } }));
   const s = await startStep(root, join(root, '.claude', 'hooks', 'gate-mutate.mjs'));
   try {
     const r = runStop(root, { cwd: root, session_id: SESSION });
     assert.equal(r.decision, 'block', r.stdout);
-    assert.ok(r.reason.includes('node .claude/hooks/wf.mjs bail "fila pesada há 13h"'), r.reason);
+    assert.ok(r.reason.includes('node .claude/hooks/wf.mjs bail "heavy queue for 13h"'), r.reason);
     assert.doesNotMatch(r.reason, /wf\.mjs await/);
     assert.doesNotMatch(r.reason, /mode pause/);
     assert.equal(rounds(readState(root)), 1, 'counted like any block');

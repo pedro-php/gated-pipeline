@@ -21,16 +21,16 @@ after(async () => {
 function ownerOf(cell) {
   const t = cell.trim();
   if (/^`gate-mutate\.mjs --pending` \(via `wf\.mjs round premutate`\)$/.test(t)) return { kind: 'mutate', how: 'premutate', when: 'stryker' };
-  if (/^`gate-mutate\.mjs --pending` com dois pacotes, pedido visto entre o 1º e o 2º Stryker$/.test(t)) {
+  if (/^`gate-mutate\.mjs --pending` with two packages, request seen between the 1st and the 2nd Stryker$/.test(t)) {
     return { kind: 'mutate', how: 'mutate', pkgs: ['server', 'frontend'], when: 'between' };
   }
-  if (/^`gate-mechanic\.mjs`( \(o `gate-mutate` reentrante é o comando\))?$/.test(t)) return { kind: 'mechanic', how: 'mechanic', when: 'stryker' };
-  if (/^`gate-mechanic\.mjs` preemptado na fase de testes, antes do `gate-mutate`$/.test(t)) return { kind: 'mechanic', how: 'mechanic', when: 'tests' };
+  if (/^`gate-mechanic\.mjs`( \(the reentrant `gate-mutate` is the command\))?$/.test(t)) return { kind: 'mechanic', how: 'mechanic', when: 'stryker' };
+  if (/^`gate-mechanic\.mjs` preempted in the test phase, before `gate-mutate`$/.test(t)) return { kind: 'mechanic', how: 'mechanic', when: 'tests' };
   throw new Error(`AC-14: no setup for owner "${cell}"`);
 }
 
 // FAKE_STRYKER_ON_TERM → the mode, or null when Stryker never runs.
-const modeOf = (cell) => (/^não roda$/.test(cell.trim()) ? null : unticked(cell));
+const modeOf = (cell) => (/^does not run$/.test(cell.trim()) ? null : unticked(cell));
 
 // Rows of the older item superseded by the approved pipeline-essencial spec.
 // e: its owner is the directed hunt (`gate-mutate.mjs --target`), removed by
@@ -39,16 +39,16 @@ const modeOf = (cell) => (/^não roda$/.test(cell.trim()) ? null : unticked(cell
 const SUPERSEDED = new Set(['e']);
 
 for (const row of specRows('heavy-queue-hotfix-priority-preempt', 'AC-14').filter((r) => !SUPERSEDED.has(r.ex))) {
-  test(`AC-14.${row.ex}: ${row['dono do slot']}, FAKE_STRYKER_ON_TERM ${row['`FAKE_STRYKER_ON_TERM`']} → target ${row['esperado: arquivo-alvo']}, backup and stryker-setup ${row['esperado: `gate-backup.json` e `stryker-setup-<n>.js`']}, exit ${row['esperado: exit']}`, async () => {
-    const o = ownerOf(row['dono do slot']);
+  test(`AC-14.${row.ex}: ${row['slot owner']}, FAKE_STRYKER_ON_TERM ${row['`FAKE_STRYKER_ON_TERM`']} → target ${row['expected: target file']}, backup and stryker-setup ${row['expected: `gate-backup.json` and `stryker-setup-<n>.js`']}, exit ${row['expected: exit']}`, async () => {
+    const o = ownerOf(row['slot owner']);
     const mode = modeOf(row['`FAKE_STRYKER_ON_TERM`']);
     const f = await preemptFlow(o, mode);
     try {
       assert.ok(f.exited, `the preempted owner exits: ${f.owner.stderr().slice(-1500)}`);
-      assert.equal(f.owner.code, Number(row['esperado: exit']), `exit: ${f.owner.stderr().slice(-1500)}`);
-      assert.match(row['esperado: arquivo-alvo'], /^bytes de antes$/);
+      assert.equal(f.owner.code, Number(row['expected: exit']), `exit: ${f.owner.stderr().slice(-1500)}`);
+      assert.match(row['expected: target file'], /^bytes from before$/);
       for (const t of f.repo.targets) assert.equal(readText(f.repo.root, t), f.before[t], `${t}: the bytes from before Stryker`);
-      assert.match(row['esperado: `gate-backup.json` e `stryker-setup-<n>.js`'], /^ausentes$/);
+      assert.match(row['expected: `gate-backup.json` and `stryker-setup-<n>.js`'], /^absent$/);
       assert.deepEqual(leftovers(f.repo), [], 'no backup, no runner leftover');
     } finally {
       cleanup(f.repo);

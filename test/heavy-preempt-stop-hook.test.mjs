@@ -103,7 +103,7 @@ for (const [whose, want] of [
         assert.equal(st.stopRounds?.implementation ?? 0, 0, 'not counted');
       } else {
         assert.equal(st.heavyWait?.since, since, 'another worktree never restarts this episode');
-        assert.ok(r.reason.includes('wf.mjs bail "fila pesada há 13h"'), r.reason);
+        assert.ok(r.reason.includes('wf.mjs bail "heavy queue for 13h"'), r.reason);
       }
     } finally {
       step.kill('SIGKILL');
@@ -112,7 +112,7 @@ for (const [whose, want] of [
 }
 
 for (const row of specRows('heavy-queue-hotfix-priority-preempt', 'AC-18')) {
-  test(`AC-18.${row.ex}: heavyWait.since ${row['`heavyWait.since`']}, latest preemption ${row['preempção mais recente da worktree']}, heavy step alive ${row['passo pesado vivo']}, ceiling ${row.teto} → ${row['esperado: parada']}; since ${row['esperado: `heavyWait.since` depois']}`, async () => {
+  test(`AC-18.${row.ex}: heavyWait.since ${row['`heavyWait.since`']}, latest preemption ${row['most recent preemption of the worktree']}, heavy step alive ${row['heavy step alive']}, ceiling ${row.ceiling} → ${row['expected: stop']}; since ${row['expected: `heavyWait.since` after']}`, async () => {
     const since = agoIso(durationMs(row['`heavyWait.since`']));
     const root = makeTree({
       item: 'x',
@@ -125,15 +125,15 @@ for (const row of specRows('heavy-queue-hotfix-priority-preempt', 'AC-18')) {
       heavyWait: { stage: 'implementation', since },
     });
     const dir = queueDirOf(root);
-    const ceiling = /^(\d+) h$/.exec(row.teto.trim());
-    if (!ceiling) throw new Error(`AC-18.${row.ex}: no setup for ceiling "${row.teto}"`);
+    const ceiling = /^(\d+) h$/.exec(row.ceiling.trim());
+    if (!ceiling) throw new Error(`AC-18.${row.ex}: no setup for ceiling "${row.ceiling}"`);
     writeConfig(dir, { waitCeilingHours: Number(ceiling[1]) });
 
     // The latest preemption of the worktree, as the row puts it.
-    const pre = row['preempção mais recente da worktree'].trim();
+    const pre = row['most recent preemption of the worktree'].trim();
     let preemptedAt = null;
     let m;
-    if ((m = /^ticket( de outra worktree)? com `preemptedAt` há (\d+ (?:h|min))$/.exec(pre))) {
+    if ((m = /^ticket( of another worktree)? with `preemptedAt` (\d+ (?:h|min)) ago$/.exec(pre))) {
       preemptedAt = agoIso(durationMs(m[2]));
       writeTicketsRaw(dir, {
         tickets: [
@@ -147,40 +147,40 @@ for (const row of specRows('heavy-queue-hotfix-priority-preempt', 'AC-18')) {
           },
         ],
       });
-    } else if ((m = /^entrada retomada com `preemptedAt` há (\d+ (?:h|min))$/.exec(pre))) {
+    } else if ((m = /^resumed entry with `preemptedAt` (\d+ (?:h|min)) ago$/.exec(pre))) {
       preemptedAt = agoIso(durationMs(m[1]));
       const e = heldEntry({ seq: 3, worktree: root, kind: 'mutate', state: 'waiting', startedAt: null, lane: 'normal', hotfixKind: null, preemptedAt });
       writeQueue(dir, [e.e], 3);
-    } else if (pre !== 'nenhuma') throw new Error(`AC-18.${row.ex}: no setup for "${pre}"`);
+    } else if (pre !== 'none') throw new Error(`AC-18.${row.ex}: no setup for "${pre}"`);
 
-    const alive = row['passo pesado vivo'].trim();
-    const step = alive === 'sim' ? await startStep(root, join(root, '.claude', 'hooks', 'gate-mutate.mjs')) : null;
-    if (alive !== 'sim') assert.equal(alive, 'não');
+    const alive = row['heavy step alive'].trim();
+    const step = alive === 'yes' ? await startStep(root, join(root, '.claude', 'hooks', 'gate-mutate.mjs')) : null;
+    if (alive !== 'yes') assert.equal(alive, 'no');
     try {
       const r = runStop(root);
       assert.equal(r.status, 0, r.stderr);
       const st = readState(root);
       const rounds = st.stopRounds?.implementation ?? 0;
-      const want = row['esperado: parada'].trim();
-      if (want === 'liberada, sem contar') {
+      const want = row['expected: stop'].trim();
+      if (want === 'released, without counting') {
         assert.equal(r.decision, 'allow', r.stdout);
         assert.equal(r.stdout.trim(), '', 'released = exit 0 with an empty stdout');
         assert.equal(rounds, 0, 'a released stop is not counted');
-      } else if ((m = /^bloqueada, pede `([^`]+)`$/.exec(want))) {
+      } else if ((m = /^blocked, asks for `([^`]+)`$/.exec(want))) {
         assert.equal(r.decision, 'block', r.stdout);
         assert.ok(r.reason.includes(m[1]), `the block asks for ${m[1]}: ${r.reason}`);
-      } else if (want === 'bloqueada e contada (caminho normal)') {
+      } else if (want === 'blocked and counted (normal path)') {
         assert.equal(r.decision, 'block', r.stdout);
         assert.equal(rounds, 1, 'counted like any block');
       } else throw new Error(`AC-18.${row.ex}: no check for "${want}"`);
 
-      const after = row['esperado: `heavyWait.since` depois'].trim();
-      if (/^o `preemptedAt` d(o ticket|a entrada)$/.test(after)) {
+      const after = row['expected: `heavyWait.since` after'].trim();
+      if (/^the (ticket|entry)'s `preemptedAt`$/.test(after)) {
         assert.ok(st.heavyWait, 'heavyWait kept');
         assert.equal(Date.parse(st.heavyWait.since), Date.parse(preemptedAt), `since = the preemptedAt: ${st.heavyWait.since}`);
-      } else if (after === 'inalterado') {
+      } else if (after === 'unchanged') {
         assert.equal(st.heavyWait?.since, since, 'since unchanged');
-      } else if (after === '`heavyWait` removido') {
+      } else if (after === '`heavyWait` removed') {
         assert.equal(st.heavyWait, undefined);
       } else throw new Error(`AC-18.${row.ex}: no check for "${after}" ${ticks(after)}`);
     } finally {

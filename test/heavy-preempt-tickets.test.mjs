@@ -40,18 +40,18 @@ after(async () => {
 
 const MIN = 60_000;
 
-// "`/x/wt-a`, `run`, 12" (+ ", válido" / ", expirado" / ", expira em 20 min" /
-// ", expirou há 1 min") → { wt, kind, seq, expiresInMs }.
+// "`/x/wt-a`, `run`, 12" (+ ", valid" / ", expired" / ", expires in 20 min" /
+// ", expired 1 min ago") → { wt, kind, seq, expiresInMs }.
 function ticketSpec(text) {
   const m = /^`\/x\/(wt-\w+)`, `(run|mutate|mechanic)`, (\d+)(?:, (.*))?$/.exec(text.trim());
   if (!m) throw new Error(`no ticket setup for "${text}"`);
   const when = (m[4] ?? '').trim();
   let expiresInMs = 20 * MIN;
   let x;
-  if (when === '' || when === 'válido') expiresInMs = 20 * MIN;
-  else if (when === 'expirado') expiresInMs = -MIN;
-  else if ((x = /^expira em (\d+) min$/.exec(when))) expiresInMs = Number(x[1]) * MIN;
-  else if ((x = /^expirou há (\d+) (min|s)$/.exec(when))) expiresInMs = -Number(x[1]) * (x[2] === 'min' ? MIN : 1000);
+  if (when === '' || when === 'valid') expiresInMs = 20 * MIN;
+  else if (when === 'expired') expiresInMs = -MIN;
+  else if ((x = /^expires in (\d+) min$/.exec(when))) expiresInMs = Number(x[1]) * MIN;
+  else if ((x = /^expired (\d+) (min|s) ago$/.exec(when))) expiresInMs = -Number(x[1]) * (x[2] === 'min' ? MIN : 1000);
   else throw new Error(`no ticket setup for "${text}"`);
   return { wt: m[1], kind: m[2], seq: Number(m[3]), expiresInMs };
 }
@@ -67,25 +67,25 @@ function repos() {
 
 // --------------------------------------------------------------------- AC-10
 
-// "um: `/x/wt-a`, `run`, 12, …" / "dois: `run` 12 e `mechanic` 9" → [{ kind, seq, …flags }].
+// "one: `/x/wt-a`, `run`, 12, …" / "two: `run` 12 and `mechanic` 9" → [{ kind, seq, …flags }].
 function ticketsAfter(text) {
   const t = text.trim();
   let m;
-  if ((m = /^dois: `(\w+)` (\d+) e `(\w+)` (\d+)$/.exec(t))) {
+  if ((m = /^two: `(\w+)` (\d+) and `(\w+)` (\d+)$/.exec(t))) {
     return [
       { kind: m[1], seq: Number(m[2]) },
       { kind: m[3], seq: Number(m[4]) },
     ];
   }
-  if ((m = /^um: `\/x\/(wt-\w+)`, `(\w+)`, (\d+)(.*)$/.exec(t))) {
+  if ((m = /^one: `\/x\/(wt-\w+)`, `(\w+)`, (\d+)(.*)$/.exec(t))) {
     const rest = m[4];
     return [
       {
         kind: m[2],
         seq: Number(m[3]),
-        byRequester: /`by` = id do requerente/.test(rest),
-        ttl: /expira 30 min depois de `preemptedAt`/.test(rest),
-        newExpiry: /com o `expiresAt` da nova preempção/.test(rest),
+        byRequester: /`by` = the requester's id/.test(rest),
+        ttl: /expires 30 min after `preemptedAt`/.test(rest),
+        newExpiry: /with the `expiresAt` of the new preemption/.test(rest),
       },
     ];
   }
@@ -93,9 +93,9 @@ function ticketsAfter(text) {
 }
 
 for (const row of specRows('heavy-queue-hotfix-priority-preempt', 'AC-10')) {
-  test(`AC-10.${row.ex}: victim ${row['vítima (`worktree`, `kind`, `seq`)']}, tickets before ${row['tickets antes']} → tickets after ${row['esperado: tickets depois']}; victim entry ${row['esperado: entrada da vítima']}`, async () => {
+  test(`AC-10.${row.ex}: victim ${row['victim (`worktree`, `kind`, `seq`)']}, tickets before ${row['tickets before']} → tickets after ${row['expected: tickets after']}; victim entry ${row["expected: victim's entry"]}`, async () => {
     const repo = repos();
-    const v = ticketSpec(row['vítima (`worktree`, `kind`, `seq`)']);
+    const v = ticketSpec(row['victim (`worktree`, `kind`, `seq`)']);
     const root = repo(v.wt);
     const dir = tmp('heavy-tk10-');
     const ctl = tmp('heavy-tk10-ctl-');
@@ -113,8 +113,8 @@ for (const row of specRows('heavy-queue-hotfix-priority-preempt', 'AC-10')) {
     const mine = entriesOf(dir).find((e) => e.id === start.id);
     assert.equal(mine?.seq, v.seq, 'fixture: the victim holds the row seq');
     // Tickets already there (written after the victim entered, so it never consumed them).
-    if (!/^nenhum$/.test(row['tickets antes'].trim())) {
-      const before = ticketSpec(row['tickets antes']);
+    if (!/^none$/.test(row['tickets before'].trim())) {
+      const before = ticketSpec(row['tickets before']);
       await editTickets(dir, (t) => {
         t.tickets.push(ticket({ worktree: repo(before.wt), kind: before.kind, seq: before.seq, expiresInMs: before.expiresInMs, by: 'older-requester' }));
       });
@@ -128,7 +128,7 @@ for (const row of specRows('heavy-queue-hotfix-priority-preempt', 'AC-10')) {
     assert.equal(o.code, 75, o.stderr());
 
     const got = ticketList(dir);
-    const want = ticketsAfter(row['esperado: tickets depois']);
+    const want = ticketsAfter(row['expected: tickets after']);
     assert.equal(got.length, want.length, `tickets: ${JSON.stringify(got)}`);
     for (const w of want) {
       const t = got.find((x) => x.kind === w.kind && x.seq === w.seq);
@@ -145,7 +145,7 @@ for (const row of specRows('heavy-queue-hotfix-priority-preempt', 'AC-10')) {
         assert.ok(exp >= askedAt + TTL_MS - 1000 && exp <= doneAt + TTL_MS + 1000, `expiresAt ${t.expiresAt} is the new preemption's`);
       }
     }
-    assert.match(row['esperado: entrada da vítima'], /^removida$/);
+    assert.match(row["expected: victim's entry"], /^removed$/);
     assert.ok(!entriesOf(dir).some((e) => e.id === start.id), 'the victim entry is removed');
   });
 }
@@ -155,13 +155,13 @@ for (const row of specRows('heavy-queue-hotfix-priority-preempt', 'AC-10')) {
 const TOP = 30;
 
 for (const row of specRows('heavy-queue-hotfix-priority-preempt', 'AC-11')) {
-  test(`AC-11.${row.ex}: ticket ${row.ticket}, new entry ${row['nova entrada (`worktree`, `kind`)']}, waiting ${row['esperando na fila']} → seq ${row['esperado: `seq` da nova entrada']}, ticket ${row['esperado: ticket']}, order ${row['esperado: ordem de admissão']}`, async () => {
+  test(`AC-11.${row.ex}: ticket ${row.ticket}, new entry ${row['new entry (`worktree`, `kind`)']}, waiting ${row['waiting in the queue']} → seq ${row['expected: `seq` of the new entry']}, ticket ${row['expected: ticket']}, order ${row['expected: admission order']}`, async () => {
     const repo = repos();
     const dir = tmp('heavy-tk11-');
     // Slots full by a fixture, so new entries wait and can be read.
     const held = heldEntry({ seq: 1, worktree: '/x/wt-held', lane: 'normal', hotfixKind: null });
     const waiting = [];
-    const w = row['esperando na fila'].trim();
+    const w = row['waiting in the queue'].trim();
     let m;
     if ((m = /^([NH]) (normal|hotfix), `seq` (\d+)$/.exec(w))) {
       const f = waitingRequester(
@@ -170,16 +170,16 @@ for (const row of specRows('heavy-queue-hotfix-priority-preempt', 'AC-11')) {
           : { id: `fixture-${m[1]}`, seq: Number(m[3]), worktree: '/x/wt-h' }
       );
       waiting.push({ label: m[1], e: f.e });
-    } else if (w !== 'nenhuma') throw new Error(`AC-11.${row.ex}: no setup for "${w}"`);
+    } else if (w !== 'none') throw new Error(`AC-11.${row.ex}: no setup for "${w}"`);
     writeQueue(dir, [held.e, ...waiting.map((x) => x.e)], TOP);
     let tk = null;
-    if (!/^nenhum$/.test(row.ticket.trim())) {
+    if (!/^none$/.test(row.ticket.trim())) {
       const s = ticketSpec(row.ticket);
       tk = ticket({ worktree: repo(s.wt), kind: s.kind, seq: s.seq, expiresInMs: s.expiresInMs });
       writeTicketsRaw(dir, { tickets: [tk] });
     }
-    const who = row['nova entrada (`worktree`, `kind`)'].trim();
-    const two = /^duas entradas `\/x\/(wt-\w+)`, `(\w+)` entrando juntas$/.exec(who);
+    const who = row['new entry (`worktree`, `kind`)'].trim();
+    const two = /^two `\/x\/(wt-\w+)`, `(\w+)` entries coming in together$/.exec(who);
     const one = /^`\/x\/(wt-\w+)`, `(\w+)`$/.exec(who);
     if (!two && !one) throw new Error(`AC-11.${row.ex}: no setup for "${who}"`);
     const [, wt, kind] = two ?? one;
@@ -196,25 +196,25 @@ for (const row of specRows('heavy-queue-hotfix-priority-preempt', 'AC-11')) {
       { owners, what: 'the new entries enter' }
     );
 
-    const seqWant = row['esperado: `seq` da nova entrada'].trim();
+    const seqWant = row['expected: `seq` of the new entry'].trim();
     const topPlus = (n) => TOP + n;
     if (two) {
-      assert.match(seqWant, /^uma com (\d+), a outra com `seq` do topo \+ 1$/);
-      const n = Number(/^uma com (\d+)/.exec(seqWant)[1]);
+      assert.match(seqWant, /^one with (\d+), the other with top `seq` \+ 1$/);
+      const n = Number(/^one with (\d+)/.exec(seqWant)[1]);
       assert.deepEqual(mine.map((e) => e.seq).sort((a, b) => a - b), [n, topPlus(1)].sort((a, b) => a - b), `seqs: ${mine.map((e) => e.seq)}`);
     } else if (/^\d+$/.test(seqWant)) {
       assert.equal(mine[0].seq, Number(seqWant), 'the new entry inherits the ticket seq');
       assert.equal(mine[0].preemptedAt, tk.preemptedAt, 'and records the ticket preemptedAt');
     } else {
-      assert.match(seqWant, /^`seq` do topo \+ 1$/);
+      assert.match(seqWant, /^top `seq` \+ 1$/);
       assert.equal(mine[0].seq, topPlus(1), 'a fresh seq');
       assert.equal(mine[0].preemptedAt, undefined, 'no preemptedAt without a ticket');
     }
 
-    const tWant = row['esperado: ticket'].trim();
+    const tWant = row['expected: ticket'].trim();
     const left = ticketList(dir).filter((t) => tk && t.worktree === tk.worktree && t.kind === tk.kind && t.seq === tk.seq);
-    if (tWant === 'removido') assert.deepEqual(left, [], `the ticket is gone: ${JSON.stringify(readTickets(dir))}`);
-    else if (tWant === 'mantido') assert.deepEqual(left, [tk], 'the ticket stays as it was');
+    if (tWant === 'removed') assert.deepEqual(left, [], `the ticket is gone: ${JSON.stringify(readTickets(dir))}`);
+    else if (tWant === 'kept') assert.deepEqual(left, [tk], 'the ticket stays as it was');
     else assert.equal(tWant, '—');
 
     const hs = await heavyLib();
@@ -222,11 +222,11 @@ for (const row of specRows('heavy-queue-hotfix-priority-preempt', 'AC-11')) {
     const label = new Map(waiting.map((x) => [x.e.id, x.label]));
     if (two) {
       const byTicket = mine.find((e) => e.seq !== topPlus(1));
-      label.set(byTicket?.id, 'a de 12');
-      for (const e of mine) if (e !== byTicket) label.set(e.id, 'a outra');
-    } else label.set(mine[0].id, 'nova');
+      label.set(byTicket?.id, 'the one with 12');
+      for (const e of mine) if (e !== byTicket) label.set(e.id, 'the other');
+    } else label.set(mine[0].id, 'new');
     const order = hs.heavyAdmissionOrder(entriesOf(dir)).map((id) => label.get(id) ?? id);
-    assert.deepEqual(order, row['esperado: ordem de admissão'].split(', ').map((s) => s.trim()));
+    assert.deepEqual(order, row['expected: admission order'].split(', ').map((s) => s.trim()));
     for (const o of owners) o.child.kill('SIGTERM');
   });
 }
@@ -239,20 +239,20 @@ await m.stopWorktreeSteps(process.env.ROOT);
 `;
 
 for (const row of specRows('heavy-queue-hotfix-priority-preempt', 'AC-12')) {
-  test(`AC-12.${row.ex}: tickets.json ${row['`tickets.json` antes']}, then ${row['ação']} → ${row['esperado: `tickets.json` depois (valor lido)']}`, async () => {
+  test(`AC-12.${row.ex}: tickets.json ${row['`tickets.json` before']}, then ${row.action} → ${row['expected: `tickets.json` after (value read)']}`, async () => {
     const repo = repos();
     const dir = tmp('heavy-tk12-');
-    const before = row['`tickets.json` antes'].trim();
+    const before = row['`tickets.json` before'].trim();
     let valid = null;
     let m;
-    if ((m = /^`\/x\/(wt-\w+)`, `(\w+)`, (\d+) e `\/x\/(wt-\w+)`, `(\w+)`, (\d+), ambos válidos$/.exec(before))) {
+    if ((m = /^`\/x\/(wt-\w+)`, `(\w+)`, (\d+) and `\/x\/(wt-\w+)`, `(\w+)`, (\d+), both valid$/.exec(before))) {
       writeTicketsRaw(dir, {
         tickets: [
           ticket({ worktree: repo(m[1]), kind: m[2], seq: Number(m[3]) }),
           (valid = ticket({ worktree: repo(m[4]), kind: m[5], seq: Number(m[6]) })),
         ],
       });
-    } else if (/^um ticket válido e um sem `seq`$/.test(before)) {
+    } else if (/^one valid ticket and one without `seq`$/.test(before)) {
       valid = ticket({ worktree: '/x/wt-a', kind: 'run', seq: 12 });
       const noSeq = ticket({ worktree: '/x/wt-b', kind: 'mutate', seq: 3 });
       delete noSeq.seq;
@@ -267,18 +267,18 @@ for (const row of specRows('heavy-queue-hotfix-priority-preempt', 'AC-12')) {
       writeTicketsRaw(dir, t[0]);
     }
 
-    const action = row['ação'].trim();
+    const action = row.action.trim();
     let newEntry = null;
-    if (/^`heavy-slot\.mjs status`( de outra worktree)?$/.test(action)) {
+    if (/^`heavy-slot\.mjs status`( from another worktree)?$/.test(action)) {
       const r = runCli(['status'], { cwd: repo('wt-other'), env: { HEAVY_SLOT_DIR: dir } });
       assert.equal(r.status, 0, r.stderr);
-    } else if ((m = /^`stopWorktreeSteps` em `\/x\/(wt-\w+)`$/.exec(action))) {
+    } else if ((m = /^`stopWorktreeSteps` on `\/x\/(wt-\w+)`$/.exec(action))) {
       const r = spawnSync(process.execPath, ['--input-type=module', '-e', STOP], {
         encoding: 'utf8',
         env: childEnv({ LIB_URL: heavyLibUrl, ROOT: repo(m[1]), HEAVY_SLOT_DIR: dir }),
       });
       assert.equal(r.status, 0, `stopWorktreeSteps: ${r.stderr}`);
-    } else if ((m = /^entrada nova de `\/x\/(wt-\w+)`, `(\w+)`$/.exec(action))) {
+    } else if ((m = /^new entry from `\/x\/(wt-\w+)`, `(\w+)`$/.exec(action))) {
       writeQueue(dir, [], TOP);
       const hs = await heavyLib();
       await hs.withHeavySlot(
@@ -290,12 +290,12 @@ for (const row of specRows('heavy-queue-hotfix-priority-preempt', 'AC-12')) {
       );
     } else throw new Error(`AC-12.${row.ex}: no setup for "${action}"`);
 
-    const want = row['esperado: `tickets.json` depois (valor lido)'].trim();
+    const want = row['expected: `tickets.json` after (value read)'].trim();
     const got = readTickets(dir);
-    if ((m = /^`(\{[^`]*\})`(; a entrada recebe `seq` do topo \+ 1)?$/.exec(want))) {
+    if ((m = /^`(\{[^`]*\})`(; the entry gets top `seq` \+ 1)?$/.exec(want))) {
       assert.deepEqual(got, JSON.parse(m[1]), `tickets.json: ${JSON.stringify(got)}`);
       if (m[2]) assert.equal(newEntry?.seq, TOP + 1, 'the entry gets a fresh seq');
-    } else if (/^o mesmo ticket$/.test(want) || /^só o válido$/.test(want) || /^só `\/x\/wt-b`, `mutate`, 3$/.test(want)) {
+    } else if (/^the same ticket$/.test(want) || /^only the valid one$/.test(want) || /^only `\/x\/wt-b`, `mutate`, 3$/.test(want)) {
       assert.deepEqual(got, { tickets: [valid] }, `tickets.json: ${JSON.stringify(got)}`);
     } else throw new Error(`AC-12.${row.ex}: no check for "${want}"`);
   });
