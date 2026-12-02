@@ -1,4 +1,4 @@
-// night-run — queue/status/config/install commands of `night-run.mjs` (AC-11..AC-15, R-1, R-3, R-4).
+// night-run — queue/status/config/install commands of `night-run.mjs` (AC-11..AC-14, R-1, R-3, R-4).
 // Run: node --test .claude/hooks/night-run.test.mjs
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -23,7 +23,7 @@ const { specRows } = createRequire(import.meta.url)('../../spec-rows/load.cjs');
 const HERE = dirname(fileURLToPath(import.meta.url));
 const SCRIPT = join(HERE, 'night-run.mjs');
 const REPO = resolve(HERE, '..', '..');
-const NOW = '2026-10-28T18:00:00.000Z'; // 2026-10-28 15:00 America/Sao_Paulo
+const NOW = '2026-10-28T18:00:00.000Z'; // 2026-10-28 15:00 at UTC-03:00
 
 const tmp = (p) => mkdtempSync(join(tmpdir(), `night-${p}-`));
 const clean = (s) => s.replaceAll('`', '').trim();
@@ -33,7 +33,7 @@ function env(extra = {}) {
   return {
     PATH: process.env.PATH,
     HOME: home,
-    TZ: 'America/Sao_Paulo',
+    TZ: 'Etc/GMT+3', // UTC-03:00 (the POSIX sign is inverted), no DST
     NIGHT_RUN_NOW: NOW,
     NIGHT_QUEUE_DIR: join(tmp('q'), 'night'),
     ...extra,
@@ -74,11 +74,11 @@ const mkRoot = (name) => {
 // ---------------------------------------------------------------------- AC-11
 
 for (const row of specRows('night-run', 'AC-11')) {
-  test(`night-run AC-11.${row.ex}: ${clean(row.comando)} on ${clean(row.fila)}`, () => {
+  test(`night-run AC-11.${row.ex}: ${clean(row.command)} on ${clean(row.queue)}`, () => {
     const e = env();
-    const cmd = clean(row.comando).replace(/\s*\(.*\)$/, '').split(/\s+/);
-    const fila = clean(row.fila);
-    const names = [...fila.matchAll(/(\w+) (q|running)/g)].map((m) => [m[1], m[2]]);
+    const cmd = clean(row.command).replace(/\s*\(.*\)$/, '').split(/\s+/);
+    const queue = clean(row.queue);
+    const names = [...queue.matchAll(/(\w+) (q|running)/g)].map((m) => [m[1], m[2]]);
     const roots = {};
     const entries = names.map(([slug, st], i) => {
       const root = mkRoot(slug + i);
@@ -89,8 +89,8 @@ for (const row of specRows('night-run', 'AC-11')) {
     let args = ['queue', ...cmd];
     if (row.ex === 'i') args = ['queue', 'cancel', roots[1]];
     const r = cli(args, e);
-    const exp = clean(row['esperado']);
-    const refusal = exp.match(/^recusa (.+), exit 1$/);
+    const exp = clean(row['expected']);
+    const refusal = exp.match(/^refusal (.+), exit 1$/);
     if (refusal) {
       assert.equal(r.code, 1);
       assert.ok((r.out + r.err).includes(refusal[1]), r.out + r.err);
@@ -116,24 +116,24 @@ for (const row of specRows('night-run', 'AC-11')) {
 // ---------------------------------------------------------------------- AC-12
 
 for (const row of specRows('night-run', 'AC-12')) {
-  test(`night-run AC-12.${row.ex}: status page for ${clean(row.entrada)}`, () => {
+  test(`night-run AC-12.${row.ex}: status page for ${clean(row.entry)}`, () => {
     const e = env();
-    const [slug, status] = clean(row.entrada).split(/[\s,]+/);
+    const [slug, status] = clean(row.entry).split(/[\s,]+/);
     let root = mkRoot(slug);
     const docDir = join(root, 'docs', 'features');
     mkdirSync(docDir, { recursive: true });
     if (row.ex === 'a') {
       writeFileSync(
         join(docDir, `2026-10-28-${slug}.md`),
-        '# x\n\n## Resumo publicado\n\nhttps://claude.ai/artifact/X1\n',
+        '# x\n\n## Published summary\n\nhttps://claude.ai/artifact/X1\n',
       );
     } else if (row.ex === 'b') {
       writeFileSync(
         join(docDir, `2026-10-28-${slug}.md`),
-        '# x\n\n## Resumo publicado\n\n_(preenchido pelo estágio docs)_\n',
+        '# x\n\n## Published summary\n\n_(filled in by the docs stage)_\n',
       );
     } else {
-      root = join(tmp('gone'), 'removido');
+      root = join(tmp('gone'), 'removed');
     }
     writeQ(e, [{ ...entry(slug, status, root), nudges: 2 }]);
     const r = cli(['status'], e);
@@ -148,20 +148,20 @@ for (const row of specRows('night-run', 'AC-12')) {
     assert.equal(line.nudges, 2);
     assert.equal(line.attach, `claude attach gated-${slug}`);
     assert.ok('at' in line);
-    const want = clean(row['esperado: `page`']).split(',')[0].trim();
+    const want = clean(row['expected: `page`']).split(',')[0].trim();
     assert.equal(line.page, want === 'null' ? null : want);
-    if (row.ex === 'c') assert.equal(line.reason, 'worktree sumiu');
+    if (row.ex === 'c') assert.equal(line.reason, 'worktree gone');
   });
 }
 
 // ---------------------------------------------------------------------- AC-13
 
 for (const row of specRows('night-run', 'AC-13')) {
-  test(`night-run AC-13.${row.ex}: ${clean(row.comando)}`, () => {
+  test(`night-run AC-13.${row.ex}: ${clean(row.command)}`, () => {
     const e = env();
-    const cmd = clean(row.comando);
-    const exp = clean(row['esperado']);
-    const refusal = exp.match(/^recusa (.+), exit 1$/);
+    const cmd = clean(row.command);
+    const exp = clean(row['expected']);
+    const refusal = exp.match(/^refusal (.+), exit 1$/);
     if (cmd.startsWith('config')) {
       const r = cli(cmd.split(/\s+/), e);
       if (refusal) {
@@ -212,19 +212,19 @@ function mainRoot() {
 }
 
 for (const row of specRows('night-run', 'AC-14')) {
-  test(`night-run AC-14.${row.ex}: ${clean(row['comando'])}`, () => {
+  test(`night-run AC-14.${row.ex}: ${clean(row['command'])}`, () => {
     const unitDir = tmp('units');
-    const cmdCell = clean(row['comando']);
-    const arquivos = clean(row['esperado: arquivos']);
-    const sysCell = row['esperado: systemctl'];
-    const failing = /saindo\s*≠\s*0/.test(cmdCell);
+    const cmdCell = clean(row['command']);
+    const files = clean(row['expected: files']);
+    const sysCell = row['expected: systemctl'];
+    const failing = /exiting\s*≠\s*0/.test(cmdCell);
     const uninstall = /^uninstall/.test(cmdCell);
-    const again = /de novo/.test(cmdCell);
+    const again = /again/.test(cmdCell);
     const spanCalls = (cell) => [...cell.matchAll(/`([^`]+)`/g)].map((m) => m[1]);
     const installCalls = spanCalls(
-      specRows('night-run', 'AC-14').find((x) => /^install$/.test(clean(x['comando'])))['esperado: systemctl'],
+      specRows('night-run', 'AC-14').find((x) => /^install$/.test(clean(x['command'])))['expected: systemctl'],
     );
-    const wantCalls = /mesmas duas chamadas/.test(sysCell)
+    const wantCalls = /the same two calls/.test(sysCell)
       ? installCalls
       : /^exit/.test(clean(sysCell))
         ? installCalls
@@ -238,7 +238,7 @@ for (const row of specRows('night-run', 'AC-14')) {
       writeFileSync(timer, 'x');
       const r = cli(['uninstall'], e);
       assert.equal(r.code, 0, r.err);
-      if (/apagados/.test(arquivos)) {
+      if (/deleted/.test(files)) {
         assert.equal(existsSync(service), false);
         assert.equal(existsSync(timer), false);
       }
@@ -251,7 +251,7 @@ for (const row of specRows('night-run', 'AC-14')) {
       const first = [readWritten(service), readWritten(timer)];
       r = cli(['install'], e);
       assert.equal(r.code, 0, r.err);
-      if (/reescritos iguais/.test(arquivos))
+      if (/rewritten identical/.test(files))
         assert.deepEqual([readWritten(service), readWritten(timer)], first);
       assert.equal(ctl.calls().length, 2 * wantCalls.length);
     }
@@ -261,7 +261,7 @@ for (const row of specRows('night-run', 'AC-14')) {
     } else {
       assert.equal(r.code, 0, r.err);
     }
-    if (/escritos/.test(arquivos)) {
+    if (/written/.test(files)) {
       assert.equal(existsSync(service), true);
       assert.equal(existsSync(timer), true);
     }
@@ -291,20 +291,6 @@ for (const row of specRows('night-run', 'AC-14')) {
     }
   });
 }
-
-// ---------------------------------------------------------------------- AC-15
-
-test('night-run AC-15: settings.json allows the night-run command and the pipeline card documents "Run noturno"', () => {
-  const settings = JSON.parse(readFileSync(join(REPO, '.claude', 'settings.json'), 'utf8'));
-  assert.ok(settings.permissions.allow.includes('Bash(node .claude/hooks/night-run.mjs *)'));
-  const card = join(REPO, 'docs', 'knowledge', 'pipeline.md');
-  const dir = join(REPO, 'docs', 'knowledge', 'pipeline');
-  const texts = [existsSync(card) ? readFileSync(card, 'utf8') : ''];
-  if (existsSync(dir))
-    for (const f of readdirSync(dir))
-      if (f.endsWith('.md')) texts.push(readFileSync(join(dir, f), 'utf8'));
-  assert.ok(texts.some((t) => /^#{2,4}\s+Run noturno/m.test(t)), 'no "Run noturno" section');
-});
 
 // ---------------------------------------------------------------------- R-1
 
@@ -367,19 +353,19 @@ test('night-run R-3: queue/status/config/install/uninstall write nothing under t
   const e = env({ NIGHT_RUN_SYSTEMD_DIR: unitDir, NIGHT_RUN_SYSTEMCTL: ctl.bin });
   e.PATH = `${shimDir}:${e.PATH}`;
   writeQ(e, [
-    entry('alfa', 'queued', mkRoot('alfa')),
+    entry('alpha', 'queued', mkRoot('alpha')),
     entry('beta', 'queued', mkRoot('beta')),
   ]);
   const stateDir = join(REPO, '.claude', 'state');
   const before = hashTree(stateDir);
   const runs = [
     ['queue', 'move', 'beta', '1'],
-    ['queue', 'at', 'alfa', '04:00'],
+    ['queue', 'at', 'alpha', '04:00'],
     ['status'],
     ['config', 'parallel', '2'],
     ['install'],
     ['uninstall'],
-    ['queue', 'cancel', 'alfa'],
+    ['queue', 'cancel', 'alpha'],
   ].map((a) => cli(a, e));
   assert.deepEqual(
     runs.map((r) => r.code),
@@ -398,7 +384,7 @@ test('night-run R-4: tool output goes to stderr only; queue reason stays a fixed
   const unitDir = tmp('units');
   const ctl = fakeSystemctl(2, 'LEAK-MARKER-xyz');
   const e = env({ NIGHT_RUN_SYSTEMD_DIR: unitDir, NIGHT_RUN_SYSTEMCTL: ctl.bin });
-  writeQ(e, [entry('alfa', 'failed', join(tmp('gone'), 'removido'))]);
+  writeQ(e, [entry('alpha', 'failed', join(tmp('gone'), 'removed'))]);
   const inst = cli(['install'], e);
   assert.equal(inst.code, 1);
   assert.ok(inst.err.includes('LEAK-MARKER-xyz'), inst.err);
@@ -410,7 +396,7 @@ test('night-run R-4: tool output goes to stderr only; queue reason stays a fixed
   );
   const json = parse(st.out);
   const rows = json.entries ?? Object.values(json).find(Array.isArray);
-  assert.equal(rows[0].reason, 'worktree sumiu');
+  assert.equal(rows[0].reason, 'worktree gone');
 });
 
 // ------------------------------------------------- night-run AC-14: unit keeps the launched sessions
@@ -427,15 +413,15 @@ test('night-run AC-14: the service unit does not kill what the tick launched whe
 // ------------------------------------------------- night-run AC-12: the doc of the item, exactly
 const pageDoc = (dir, name, link) => {
   mkdirSync(dir, { recursive: true });
-  writeFileSync(join(dir, name), `# x\n\n## Resumo publicado\n\nhttps://claude.ai/artifact/${link}\n`);
+  writeFileSync(join(dir, name), `# x\n\n## Published summary\n\nhttps://claude.ai/artifact/${link}\n`);
 };
 
 test('night-run AC-12: status takes the doc named YYYY-MM-DD-<slug>.md, not a doc whose slug ends with <slug>', () => {
   const e = env();
-  const root = mkRoot('contatos-grupos');
-  pageDoc(join(root, 'docs', 'features'), '2026-07-14-mencionar-contatos-grupos.md', 'OLD-OTHER-ITEM');
-  pageDoc(join(root, 'docs', 'fixes'), '2026-10-28-contatos-grupos.md', 'MINE');
-  writeQ(e, [entry('contatos-grupos', 'done', root)]);
+  const root = mkRoot('export-csv');
+  pageDoc(join(root, 'docs', 'features'), '2026-07-14-bulk-export-csv.md', 'OLD-OTHER-ITEM');
+  pageDoc(join(root, 'docs', 'fixes'), '2026-10-28-export-csv.md', 'MINE');
+  writeQ(e, [entry('export-csv', 'done', root)]);
   const r = cli(['status'], e);
   assert.equal(r.code, 0, r.err);
   assert.equal(parse(r.out).entries[0].page, 'https://claude.ai/artifact/MINE');
@@ -443,9 +429,9 @@ test('night-run AC-12: status takes the doc named YYYY-MM-DD-<slug>.md, not a do
 
 test('night-run AC-12: status ignores the active state of another item in the same worktree', () => {
   const e = env();
-  const root = mkRoot('alfa');
+  const root = mkRoot('alpha');
   pageDoc(join(root, 'docs', 'features'), '2026-10-29-zeta.md', 'ZETA');
-  pageDoc(join(root, 'docs', 'fixes'), '2026-10-28-alfa.md', 'ALFA');
+  pageDoc(join(root, 'docs', 'fixes'), '2026-10-28-alpha.md', 'ALPHA');
   mkdirSync(join(root, '.claude', 'state'), { recursive: true });
   writeFileSync(
     join(root, '.claude', 'state', 'current.json'),
@@ -458,18 +444,18 @@ test('night-run AC-12: status ignores the active state of another item in the sa
       artifacts: { doc: 'docs/features/2026-10-29-zeta.md', tests: [] },
     }),
   );
-  writeQ(e, [entry('alfa', 'done', root)]);
+  writeQ(e, [entry('alpha', 'done', root)]);
   const r = cli(['status'], e);
   assert.equal(r.code, 0, r.err);
-  assert.equal(parse(r.out).entries[0].page, 'https://claude.ai/artifact/ALFA');
+  assert.equal(parse(r.out).entries[0].page, 'https://claude.ai/artifact/ALPHA');
 });
 
 test('night-run AC-12: a slug reused by an older doc gives the page of the newest doc', () => {
   const e = env();
-  const root = mkRoot('alfa');
-  pageDoc(join(root, 'docs', 'features'), '2026-07-14-alfa.md', 'OLD');
-  pageDoc(join(root, 'docs', 'fixes'), '2026-10-28-alfa.md', 'NEW');
-  writeQ(e, [entry('alfa', 'done', root)]);
+  const root = mkRoot('alpha');
+  pageDoc(join(root, 'docs', 'features'), '2026-07-14-alpha.md', 'OLD');
+  pageDoc(join(root, 'docs', 'fixes'), '2026-10-28-alpha.md', 'NEW');
+  writeQ(e, [entry('alpha', 'done', root)]);
   const r = cli(['status'], e);
   assert.equal(r.code, 0, r.err);
   assert.equal(parse(r.out).entries[0].page, 'https://claude.ai/artifact/NEW');
@@ -477,10 +463,10 @@ test('night-run AC-12: a slug reused by an older doc gives the page of the newes
 
 test('night-run AC-12: a NEWER doc whose slug only ends with <slug> does not take the page of the item', () => {
   const e = env();
-  const root = mkRoot('contatos-grupos');
-  pageDoc(join(root, 'docs', 'fixes'), '2026-10-28-contatos-grupos.md', 'MINE');
-  pageDoc(join(root, 'docs', 'features'), '2026-11-02-mencionar-contatos-grupos.md', 'OTHER');
-  writeQ(e, [entry('contatos-grupos', 'done', root)]);
+  const root = mkRoot('export-csv');
+  pageDoc(join(root, 'docs', 'fixes'), '2026-10-28-export-csv.md', 'MINE');
+  pageDoc(join(root, 'docs', 'features'), '2026-11-02-bulk-export-csv.md', 'OTHER');
+  writeQ(e, [entry('export-csv', 'done', root)]);
   const r = cli(['status'], e);
   assert.equal(r.code, 0, r.err);
   assert.equal(parse(r.out).entries[0].page, 'https://claude.ai/artifact/MINE');

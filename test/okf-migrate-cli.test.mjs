@@ -23,9 +23,9 @@ function argv(cmd, { root, base }) {
   for (const tok of cmd.split(' ').filter(Boolean)) {
     if (tok === '<fixture>') out.push(root);
     else if (tok.startsWith('<tmp>/')) out.push(join(base, tok.slice('<tmp>/'.length)));
-    else if (tok === '<arquivo-comum>') out.push(put(base, 'arquivo-comum.txt', 'x\n'));
-    else if (tok === '<link-simbólico-para-o-fixture>') {
-      const link = join(base, 'link-para-o-fixture');
+    else if (tok === '<regular-file>') out.push(put(base, 'regular-file.txt', 'x\n'));
+    else if (tok === '<symlink-to-the-fixture>') {
+      const link = join(base, 'link-to-the-fixture');
       symlinkSync(root, link);
       out.push(link);
     } else out.push(tok);
@@ -33,92 +33,92 @@ function argv(cmd, { root, base }) {
   return out;
 }
 
-const usage = (stderr) => stderr.split('\n').some((l) => l.startsWith('uso: okf-migrate.mjs'));
+const usage = (stderr) => stderr.split('\n').some((l) => l.startsWith('usage: okf-migrate.mjs'));
 
 // ------------------------------------------------------------------- AC-13
 
 const AC13 = specRows('docs-open-knowledge-format', 'AC-13');
 const rowA = AC13.find((r) => r.ex === 'a');
-const fixtureFiles = spans(rowA['estado do bundle']).filter((x) => x.endsWith('.md'));
+const fixtureFiles = spans(rowA['bundle state']).filter((x) => x.endsWith('.md'));
 const fixtureA = (root) => {
-  for (const p of fixtureFiles) put(root, p, `# ${posix.basename(p, '.md')}\n\nTexto de ${p}.\n`);
+  for (const p of fixtureFiles) put(root, p, `# ${posix.basename(p, '.md')}\n\nText of ${p}.\n`);
 };
 
 for (const row of AC13) {
-  test(`AC-13.${row.ex}: okf-migrate ${row.comando} on ${row['estado do bundle']} → exit ${row['esperado: exit']}, ${row['esperado: saída']}`, () =>
+  test(`AC-13.${row.ex}: okf-migrate ${row.command} on ${row['bundle state']} → exit ${row['expected: exit']}, ${row['expected: output']}`, () =>
     withBundle(async (root, base) => {
-      const estado = row['estado do bundle'];
-      const saida = row['esperado: saída'];
-      if (/bundle vazio/.test(estado)) {
+      const state = row['bundle state'];
+      const output = row['expected: output'];
+      if (/empty bundle/.test(state)) {
         // only the root folder
-      } else if (/resultado do exemplo k/.test(estado)) {
+      } else if (/the result of example k/.test(state)) {
         fixtureA(root);
         put(root, 'knowledge/d.md', '---\ntitle: "D"\n# D\n');
         cli(MIGRATE, ['--root', root]);
-      } else if (/o do exemplo a mais `knowledge\/d\.md`/.test(estado)) {
+      } else if (/the bundle of example a plus `knowledge\/d\.md`/.test(state)) {
         fixtureA(root);
         put(root, 'knowledge/d.md', '---\ntitle: "D"\n# D\n');
-      } else if (/resultado do exemplo a/.test(estado)) {
+      } else if (/the result of example a/.test(state)) {
         fixtureA(root);
         cli(MIGRATE, ['--root', root]);
-        const s = spans(estado);
-        if (/editada em/.test(estado)) {
+        const s = spans(state);
+        if (/edited in/.test(state)) {
           const rel = s.find((x) => x.endsWith('.md'));
           const line = s.find((x) => x.startsWith('description:'));
           const text = get(root, rel) ?? '';
           put(root, rel, text.replace(/^description: .*$/m, line));
-        } else if (/mais um link/.test(estado)) {
+        } else if (/plus a link/.test(state)) {
           const rel = s.find((x) => x.endsWith('.md') && x.includes('/'));
-          put(root, rel, `${get(root, rel) ?? ''}\nVer ${s.find((x) => x.startsWith('['))} aqui.\n`);
-        } else if (/novo/.test(estado)) {
+          put(root, rel, `${get(root, rel) ?? ''}\nSee ${s.find((x) => x.startsWith('['))} here.\n`);
+        } else if (/plus a new/.test(state)) {
           const rel = s.find((x) => x.endsWith('.md'));
-          put(root, rel, '# Novo\n\nTexto novo.\n');
+          put(root, rel, '# New\n\nNew text.\n');
         }
       } else {
-        // `nunca migrado`, `o do exemplo a`, or no state given (`—`)
+        // `never migrated`, `the bundle of example a`, or no state given (`—`)
         fixtureA(root);
       }
 
       const before = tree(root);
-      const args = argv(code(row.comando), { root, base });
+      const args = argv(code(row.command), { root, base });
       const r = cli(MIGRATE, args);
-      const exit = Number(code(row['esperado: exit']));
+      const exit = Number(code(row['expected: exit']));
       assert.equal(r.status, exit, `exit ${exit}; stdout ${r.stdout.slice(0, 300)}; stderr ${r.stderr.slice(0, 300)}`);
 
       if (exit === 2) {
         assert.equal(r.stdout, '', 'stdout empty on exit 2');
-        if (/stderr cita a raiz/.test(saida)) assert.ok(r.stderr.includes(args[args.indexOf('--root') + 1]), r.stderr);
-        if (/linha de uso/.test(saida)) assert.ok(usage(r.stderr), `usage line on stderr: ${r.stderr}`);
-        if (/nada escrito/.test(saida)) assert.deepEqual(tree(root), before);
+        if (/stderr names the root/.test(output)) assert.ok(r.stderr.includes(args[args.indexOf('--root') + 1]), r.stderr);
+        if (/usage line/.test(output)) assert.ok(usage(r.stderr), `usage line on stderr: ${r.stderr}`);
+        if (/nothing written/.test(output)) assert.deepEqual(tree(root), before);
         return;
       }
 
-      if (/stdout exatamente/.test(saida)) {
-        const [json, nl] = spans(saida);
+      if (/stdout exactly/.test(output)) {
+        const [json, nl] = spans(output);
         assert.equal(r.stdout, json + unescapeNl(nl));
-        if (/nenhum arquivo criado/.test(saida)) assert.deepEqual(tree(root), {});
+        if (/no file created/.test(output)) assert.deepEqual(tree(root), {});
         return;
       }
 
       const out = report(r);
       assert.deepEqual(Object.keys(out), ['changed', 'files', 'broken', 'outside', 'invalid', 'anonymized', 'anonymizeSkipped']);
-      const changed = /`changed: (\d+)`/.exec(saida);
+      const changed = /`changed: (\d+)`/.exec(output);
       if (changed) assert.equal(out.changed, Number(changed[1]));
-      if (/`files` = os 3 arquivos/.test(saida)) {
-        const extra = spans(saida).filter((x) => x.endsWith('.md'));
+      if (/`files` = the 3 files/.test(output)) {
+        const extra = spans(output).filter((x) => x.endsWith('.md'));
         assert.deepEqual(out.files, [...fixtureFiles, ...extra].sort());
       }
-      const contains = /`files` contém (.*)$/.exec(saida);
+      const contains = /`files` contains (.*)$/.exec(output);
       if (contains) for (const f of spans(contains[1]).filter((x) => x.endsWith('.md'))) assert.ok(out.files.includes(f), `files has ${f}: ${out.files}`);
-      if (/árvore byte a byte igual|nenhum arquivo escrito/.test(saida)) assert.deepEqual(tree(root), before);
-      const desc = /a description continua `([^`]+)`/.exec(saida);
-      if (desc) assert.equal(fmOf(root, spans(estado).find((x) => x.endsWith('.md'))).data.description, desc[1]);
-      const invalid = /`invalid` = `([^`]+)`/.exec(saida);
+      if (/tree byte-for-byte identical|no file written/.test(output)) assert.deepEqual(tree(root), before);
+      const desc = /the description stays `([^`]+)`/.exec(output);
+      if (desc) assert.equal(fmOf(root, spans(state).find((x) => x.endsWith('.md'))).data.description, desc[1]);
+      const invalid = /`invalid` = `([^`]+)`/.exec(output);
       if (invalid) assert.deepEqual(out.invalid, JSON.parse(invalid[1]));
-      if (/os outros arquivos migrados/.test(saida)) for (const f of fixtureFiles) fmOf(root, f);
-      const invalidWith = /`invalid` com `([^`]+)`/.exec(saida);
+      if (/the other files migrated/.test(output)) for (const f of fixtureFiles) fmOf(root, f);
+      const invalidWith = /`invalid` with `([^`]+)`/.exec(output);
       if (invalidWith) assert.ok(out.invalid.some((e) => e.file === invalidWith[1]), JSON.stringify(out.invalid));
-      if (/sem sobra temporária/.test(saida)) {
+      if (/no temporary leftover/.test(output)) {
         assert.deepEqual(Object.keys(tree(root)).sort(), [...new Set([...Object.keys(before), ...out.files])].sort());
       }
     }));
@@ -128,10 +128,10 @@ for (const row of AC13) {
 
 const AC33 = specRows('docs-open-knowledge-format', 'AC-33');
 const a33 = AC33.find((r) => r.ex === 'a');
-const PHONE = spans(a33['estado do bundle'])[1];
-const A_FILE = spans(a33['estado do bundle'])[0];
+const PHONE = spans(a33['bundle state'])[1];
+const A_FILE = spans(a33['bundle state'])[0];
 const aState = (root) => {
-  put(root, A_FILE, `# A\n\nLigue ${PHONE} hoje.\n`);
+  put(root, A_FILE, `# A\n\nCall ${PHONE} today.\n`);
   cli(MIGRATE, ['--root', root]);
 };
 // Item 2 (pipeline-escreve-okf) AC-27: every entry carries `max`, an integer
@@ -143,7 +143,7 @@ const allow = (root, files) =>
   JSON.stringify(
     files.map((file) => ({
       file,
-      motivo: 'o número é a evidência',
+      reason: 'the number is the evidence',
       max: Math.max(1, (get(root, file) ?? '').split(PHONE).length - 1),
     })),
   );
@@ -154,43 +154,43 @@ const allow = (root, files) =>
 const nonConverted = (rel) => [rel.replace(/\.md$/, '.txt'), `.${rel}`];
 
 for (const row of AC33) {
-  test(`AC-33.${row.ex}: okf-migrate ${row.comando} on ${row['estado do bundle']} → exit ${row['esperado: exit']}, ${row['esperado: saída e disco']}`, () =>
+  test(`AC-33.${row.ex}: okf-migrate ${row.command} on ${row['bundle state']} → exit ${row['expected: exit']}, ${row['expected: output and disk']}`, () =>
     withBundle(async (root, base) => {
-      const estado = row['estado do bundle'];
-      const want = row['esperado: saída e disco'];
-      const s = spans(estado);
+      const state = row['bundle state'];
+      const want = row['expected: output and disk'];
+      const s = spans(state);
       let watched = A_FILE;
       let alsoWatched = [];
-      if (/já migrado/.test(estado) || /o do exemplo a, antes/.test(estado)) aState(root);
-      else if (/resultado do exemplo a/.test(estado)) {
+      if (/already migrated/.test(state) || /the bundle of example a, before/.test(state)) aState(root);
+      else if (/the result of example a/.test(state)) {
         aState(root);
         cli(MIGRATE, ['--root', root, '--anonymize']);
-      } else if (/o do exemplo a com/.test(estado)) {
+      } else if (/the bundle of example a with/.test(state)) {
         aState(root);
         put(root, s[0], allow(root, [s[1]]));
-      } else if (/não convertido/.test(estado)) {
+      } else if (/not converted/.test(state)) {
         [watched, ...alsoWatched] = nonConverted(s[0]);
-        for (const f of [watched, ...alsoWatched]) put(root, f, `# R\n\nLigue ${s[1]} hoje.\n`);
-        put(root, 'knowledge/b.md', '# B\n\nTexto.\n');
-      } else if (/com conteúdo/.test(estado)) {
-        put(root, A_FILE, `# A\n\nLigue ${PHONE} hoje.\n`);
+        for (const f of [watched, ...alsoWatched]) put(root, f, `# R\n\nCall ${s[1]} today.\n`);
+        put(root, 'knowledge/b.md', '# B\n\nText.\n');
+      } else if (/with content/.test(state)) {
+        put(root, A_FILE, `# A\n\nCall ${PHONE} today.\n`);
         put(root, s[0], s[1]);
-      } else if (/nunca migrado/.test(estado)) {
+      } else if (/never migrated/.test(state)) {
         watched = s[0];
-        put(root, watched, `# Feature: A\n\n**Objetivo:** Ligar para ${s[1]} amanhã.\n\nLigue ${s[1]} hoje.\n`);
-      } else if (/lista de exceções com/.test(estado)) {
+        put(root, watched, `# Feature: A\n\n**Goal:** Call ${s[1]} tomorrow.\n\nCall ${s[1]} today.\n`);
+      } else if (/exception list with/.test(state)) {
         aState(root);
-        put(root, s[0], '# B\n\nTexto.\n');
+        put(root, s[0], '# B\n\nText.\n');
         put(root, '.okf-pii-allow.json', allow(root, [s[0]]));
-      } else assert.fail(`AC-33.${row.ex}: no fixture for "${estado}"`);
+      } else assert.fail(`AC-33.${row.ex}: no fixture for "${state}"`);
 
       const before = tree(root);
       const watchedBefore = get(root, watched);
       const alsoBefore = alsoWatched.map((f) => get(root, f));
-      // `o mesmo comando de novo` repeats the command of row a.
-      const cmd = /o mesmo comando/.test(row.comando) ? code(a33.comando) : code(row.comando);
+      // `the same command again` repeats the command of row a.
+      const cmd = /the same command/.test(row.command) ? code(a33.command) : code(row.command);
       const r = cli(MIGRATE, argv(cmd, { root, base }));
-      const exit = Number(code(row['esperado: exit']));
+      const exit = Number(code(row['expected: exit']));
       assert.equal(r.status, exit, `exit ${exit}; stdout ${r.stdout.slice(0, 300)}; stderr ${r.stderr.slice(0, 300)}`);
 
       if (exit === 2) {
@@ -211,14 +211,14 @@ for (const row of AC33) {
       listIs('anonymizeSkipped');
       const changed = /`changed: (\d+)`/.exec(want);
       if (changed) assert.equal(out.changed, Number(changed[1]));
-      if (/nada escrito/.test(want)) assert.deepEqual(tree(root), before);
-      if (/intocado|telefone intacto/.test(want)) {
+      if (/nothing written/.test(want)) assert.deepEqual(tree(root), before);
+      if (/untouched|phone intact/.test(want)) {
         assert.equal(get(root, watched), watchedBefore);
         alsoWatched.forEach((f, i) => assert.equal(get(root, f), alsoBefore[i], `${f} untouched`));
       }
       const now = get(root, watched) ?? '';
-      if (/^`anonymized` = .*; arquivo com `/.test(want)) assert.ok(now.includes(w.at(-1)) && !now.includes(PHONE), now);
-      if (/frontmatter `description` e corpo com/.test(want)) {
+      if (/^`anonymized` = .*; file with `/.test(want)) assert.ok(now.includes(w.at(-1)) && !now.includes(PHONE), now);
+      if (/frontmatter `description` and body with/.test(want)) {
         const synthetic = w.find((x) => x.startsWith('('));
         const fm = fmOf(root, watched);
         assert.ok(String(fm.data.description).includes(synthetic), `description: ${fm.data.description}`);

@@ -9,10 +9,10 @@ import { check, drop, fmOf, migrate, put, tmpBundle } from './okf-kit.test.mjs';
 test('AC-7: `../` and `..` from knowledge/ point at the root folder and become /index.md', async () => {
   const { base, root } = tmpBundle();
   try {
-    put(root, 'knowledge/a.md', '# A\n\nVer [raiz](../) e [topo](..#inicio) aqui.\n');
+    put(root, 'knowledge/a.md', '# A\n\nSee [root](../) and [top](..#start) here.\n');
     const res = await migrate(root);
     assert.deepEqual(res.broken, []);
-    assert.ok(fmOf(root, 'knowledge/a.md').body.includes('Ver [raiz](/index.md) e [topo](/index.md#inicio) aqui.'));
+    assert.ok(fmOf(root, 'knowledge/a.md').body.includes('See [root](/index.md) and [top](/index.md#start) here.'));
     assert.deepEqual((await check(root)).errors, []);
   } finally {
     drop(base);

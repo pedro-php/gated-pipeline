@@ -2,7 +2,7 @@
 // of the merge result before creating the merge commit (AC-9..AC-13, R-2, R-3).
 //
 // Fixtures are throwaway repos (makeRepo, in os.tmpdir()) with `development`
-// checked out and an approval recorded for branch fix/b. "Limpo" is a docs/
+// checked out and an approval recorded for branch fix/b. "Clean" is a docs/
 // with index.md, frontmatter and root-absolute links that passes
 // `okf-check --structure`.
 // Run: node --test .claude/hooks/okf-estrutura-development-merge.test.mjs
@@ -26,7 +26,7 @@ after(() => {
 });
 
 const BR = 'fix/b';
-const OVERRIDE = 'aprovado na pergunta apesar de NÃO MERGEAR';
+const OVERRIDE = 'approved at the question despite DO NOT MERGE';
 const IGNORE = '.claude/state/\n.claude/worktrees/\nnode_modules/\n';
 const noChecks = () => ({ status: 0 });
 const SEED = 20261007;
@@ -34,14 +34,14 @@ const SEED = 20261007;
 // ------------------------------------------------------------------ docs fixtures
 
 const CARD = 'knowledge/c.md';
-const cardBody = (line) => `# C\n\n${line}\n\nlinha dois.\n`;
+const cardBody = (line) => `# C\n\n${line}\n\nline two.\n`;
 const CLEAN = {
   'a.md': true,
-  [CARD]: okFile(CARD, { body: cardBody('linha um.') }),
+  [CARD]: okFile(CARD, { body: cardBody('line one.') }),
   'features/y.md': true,
 };
-const noFm = (rel) => `# ${posix.basename(rel, '.md')}\n\nTexto sem frontmatter do doc ${rel}.\n`;
-const card = (rel, hrefs) => okFile(rel, { body: `# Card\n\n${hrefs.map((h, i) => `- [alvo ${i + 1}](${h})`).join('\n')}\n` });
+const noFm = (rel) => `# ${posix.basename(rel, '.md')}\n\nText without frontmatter of the doc ${rel}.\n`;
+const card = (rel, hrefs) => okFile(rel, { body: `# Card\n\n${hrefs.map((h, i) => `- [target ${i + 1}](${h})`).join('\n')}\n` });
 
 function writeClean(root) {
   validBundle(join(root, 'docs'), CLEAN);
@@ -49,57 +49,57 @@ function writeClean(root) {
   assert.deepEqual(rep.errors, [], 'fixture: the clean docs/ passes okf-check --structure');
 }
 
-// `docs/` em development.
+// `docs/` on development.
 function applyDev(root, cell) {
   const c = cell.trim();
-  if (/^sem `docs\/index\.md`$/.test(c)) return;
+  if (/^no `docs\/index\.md`$/.test(c)) return;
   writeClean(root);
-  if (c === 'limpo') return;
-  const m = /^`docs\/([^`]+)` sem frontmatter$/.exec(c);
+  if (c === 'clean') return;
+  const m = /^`docs\/([^`]+)` without frontmatter$/.exec(c);
   if (m) return void write(root, `docs/${m[1]}`, noFm(m[1]));
-  assert.fail(`no fixture for docs/ em development: ${cell}`);
+  assert.fail(`no fixture for docs/ on development: ${cell}`);
 }
 
-// Mudança da branch (AC-9, AC-12).
+// Branch change (AC-9, AC-12).
 function applyBranch(root, cell) {
   const c = cell.trim();
   let m;
-  if ((m = /^`docs\/([^`]+)` novo, com frontmatter$/.exec(c))) return void write(root, `docs/${m[1]}`, okFile(m[1]));
-  if ((m = /^`docs\/([^`]+)` novo, sem frontmatter$/.exec(c))) return void write(root, `docs/${m[1]}`, noFm(m[1]));
-  if ((m = /^card com o link relativo `([^`]+)`$/.exec(c)) || (m = /^card com link para `([^`]+)`$/.exec(c))) {
+  if ((m = /^new `docs\/([^`]+)`, with frontmatter$/.exec(c))) return void write(root, `docs/${m[1]}`, okFile(m[1]));
+  if ((m = /^new `docs\/([^`]+)`, no frontmatter$/.exec(c))) return void write(root, `docs/${m[1]}`, noFm(m[1]));
+  if ((m = /^card with the relative link `([^`]+)`$/.exec(c)) || (m = /^card with a link to `([^`]+)`$/.exec(c))) {
     return void write(root, `docs/${CARD}`, card(CARD, [m[1]]));
   }
-  if ((m = /^põe frontmatter em `docs\/([^`]+)`$/.exec(c))) return void write(root, `docs/${m[1]}`, okFile(m[1]));
-  if ((m = /^só `([^`]+)`$/.exec(c))) return void write(root, m[1], 'b\n');
-  assert.fail(`no fixture for mudança da branch: ${cell}`);
+  if ((m = /^adds frontmatter to `docs\/([^`]+)`$/.exec(c))) return void write(root, `docs/${m[1]}`, okFile(m[1]));
+  if ((m = /^only `([^`]+)`$/.exec(c))) return void write(root, m[1], 'b\n');
+  assert.fail(`no fixture for branch change: ${cell}`);
 }
 
-// Resultado do merge (AC-10, AC-13) → { dev, branch(root), devAfter(root)?, links? }.
+// Merge result (AC-10, AC-13) → { dev, branch(root), devAfter(root)?, links? }.
 function resultPlan(cell) {
   const c = cell.trim();
   let m;
-  if ((m = /^`docs\/([^`]+)` sem frontmatter$/.exec(c))) {
+  if ((m = /^`docs\/([^`]+)` without frontmatter$/.exec(c))) {
     const rel = m[1];
-    return { dev: 'limpo', branch: (r) => write(r, `docs/${rel}`, noFm(rel)) };
+    return { dev: 'clean', branch: (r) => write(r, `docs/${rel}`, noFm(rel)) };
   }
-  if ((m = /^(\d+) links relativos em `docs\/([^`]+)`$/.exec(c))) {
+  if ((m = /^(\d+) relative links in `docs\/([^`]+)`$/.exec(c))) {
     const n = Number(m[1]);
     const rel = m[2];
     const href = posix.relative(posix.dirname(rel), 'a.md');
-    return { dev: 'limpo', n, branch: (r) => write(r, `docs/${rel}`, card(rel, Array.from({ length: n }, () => href))) };
+    return { dev: 'clean', n, branch: (r) => write(r, `docs/${rel}`, card(rel, Array.from({ length: n }, () => href))) };
   }
-  if ((m = /^conflito de texto em `docs\/([^`]+)`/.exec(c))) {
+  if ((m = /^text conflict in `docs\/([^`]+)`/.exec(c))) {
     const rel = m[1];
     assert.equal(rel, CARD, 'fixture: the conflicting doc is the card of the clean bundle');
     return {
-      dev: 'limpo',
-      branch: (r) => write(r, `docs/${rel}`, okFile(rel, { body: cardBody('linha um, na branch.') })),
-      devAfter: (r) => write(r, `docs/${rel}`, okFile(rel, { body: cardBody('linha um, em development.') })),
+      dev: 'clean',
+      branch: (r) => write(r, `docs/${rel}`, okFile(rel, { body: cardBody('line one, on the branch.') })),
+      devAfter: (r) => write(r, `docs/${rel}`, okFile(rel, { body: cardBody('line one, on development.') })),
     };
   }
-  if (c === 'limpo') return { dev: 'limpo', branch: (r) => write(r, 'server/src/a.ts', 'b\n') };
-  if (/^sem `docs\/index\.md`$/.test(c)) return { dev: c, branch: (r) => write(r, 'server/src/a.ts', 'b\n') };
-  return assert.fail(`no fixture for resultado do merge: ${cell}`);
+  if (c === 'clean') return { dev: 'clean', branch: (r) => write(r, 'server/src/a.ts', 'b\n') };
+  if (/^no `docs\/index\.md`$/.test(c)) return { dev: c, branch: (r) => write(r, 'server/src/a.ts', 'b\n') };
+  return assert.fail(`no fixture for merge result: ${cell}`);
 }
 
 // ------------------------------------------------------------------ repo fixtures
@@ -113,15 +113,15 @@ function build({ dev, branch, devAfter = null }) {
   const root = makeRepo({ '.gitignore': IGNORE, 'server/src/a.ts': 'a\n' }, { branch: null });
   temps.push(root);
   applyDev(root, dev);
-  commitAll(root, 'docs em development');
+  commitAll(root, 'docs on development');
   git(root, ['checkout', '-qb', BR]);
   branch(root);
-  commitAll(root, 'mudança da branch');
+  commitAll(root, 'branch change');
   const sha = head(root, BR);
   git(root, ['checkout', '-q', 'development']);
   if (devAfter) {
     devAfter(root);
-    commitAll(root, 'development anda');
+    commitAll(root, 'development moves');
   }
   return { root, sha };
 }
@@ -157,7 +157,7 @@ function treeErrors(root, tree) {
   }
 }
 
-// A problem line `arquivo regra detalhe` of a reason or of the okf field.
+// A problem line `file rule detail` of a reason or of the okf field.
 const PROBLEM_LINE = /^\s*(?:[-*•]\s*)?[\w./-]+\.md [a-z]+(?:-[a-z]+)+(?:\s.*)?$/;
 const problemLines = (text) => String(text ?? '').split('\n').slice(1).filter((l) => PROBLEM_LINE.test(l));
 
@@ -187,27 +187,27 @@ function snapshot(root) {
 }
 
 // Values the rows name, read from the rows (never copied here).
-const okfRefusal = () => code(specRows('okf-estrutura-development', 'AC-10').find((r) => r.ex === 'c')['esperado: reason começa com']);
-const okfValue = (ex) => code(specRows('okf-estrutura-development', 'AC-13').find((r) => r.ex === ex)['esperado: okf']);
+const okfRefusal = () => code(specRows('okf-estrutura-development', 'AC-10').find((r) => r.ex === 'c')['expected: reason starts with']);
+const okfValue = (ex) => code(specRows('okf-estrutura-development', 'AC-13').find((r) => r.ex === ex)['expected: okf']);
 
 // ------------------------------------------------------------------- AC-9
 
 for (const row of specRows('okf-estrutura-development', 'AC-9')) {
-  const dev = row['`docs/` em development'];
-  const change = row['mudança da branch'];
-  const wantOk = JSON.parse(code(row['esperado: ok']));
-  const wantDev = row['esperado: development'];
-  test(`AC-9.${row.ex}: docs/ em development ${dev}, branch ${change} → ok ${wantOk}, development ${wantDev}`, async () => {
+  const dev = row['`docs/` on development'];
+  const change = row['branch change'];
+  const wantOk = JSON.parse(code(row['expected: ok']));
+  const wantDev = row['expected: development'];
+  test(`AC-9.${row.ex}: docs/ on development ${dev}, branch ${change} → ok ${wantOk}, development ${wantDev}`, async () => {
     const { root, sha } = build({ dev, branch: (r) => applyBranch(r, change) });
     approve(root, sha);
     const before = head(root);
     const r = await merge(root);
     assert.equal(r.ok, wantOk, `ok: ${r.reason ?? ''}`);
-    if (/^com o commit de merge$/.test(wantDev)) {
+    if (/^with the merge commit$/.test(wantDev)) {
       const now = head(root);
       assert.notEqual(now, before, 'development moved');
       assert.deepEqual(parents(root, now), [before, sha], 'development points at a merge commit of development and the branch');
-    } else if (/^inalterado$/.test(wantDev)) assert.equal(head(root), before, 'development did not move');
+    } else if (/^unchanged$/.test(wantDev)) assert.equal(head(root), before, 'development did not move');
     else assert.fail(`AC-9.${row.ex}: no assertion for ${wantDev}`);
   });
 }
@@ -215,9 +215,9 @@ for (const row of specRows('okf-estrutura-development', 'AC-9')) {
 test('AC-9: mergeResultOkf(root, ref) gives the structure errors of the tree development would have with ref (git merge-tree), without touching the checkout', async () => {
   // development moves after the branch: its broken doc is only in the merge result.
   const { root } = build({
-    dev: 'limpo',
-    branch: (r) => write(r, 'docs/features/da-branch.md', noFm('features/da-branch.md')),
-    devAfter: (r) => write(r, 'docs/features/de-development.md', noFm('features/de-development.md')),
+    dev: 'clean',
+    branch: (r) => write(r, 'docs/features/from-branch.md', noFm('features/from-branch.md')),
+    devAfter: (r) => write(r, 'docs/features/from-development.md', noFm('features/from-development.md')),
   });
   const want = treeErrors(root, mergeTree(root));
   assert.equal(want.length, 2, 'fixture: the merge result has one error from each side');
@@ -231,7 +231,7 @@ test('AC-9: mergeResultOkf(root, ref) gives the structure errors of the tree dev
 });
 
 test('AC-9: mergeResultOkf(root, ref) skips (skipped: true, no errors) when the merge result has no docs/index.md', async () => {
-  const { root } = build({ dev: 'sem `docs/index.md`', branch: (r) => write(r, 'docs/x.md', noFm('x.md')) });
+  const { root } = build({ dev: 'no `docs/index.md`', branch: (r) => write(r, 'docs/x.md', noFm('x.md')) });
   const { mergeResultOkf } = await import(join(root, '.claude', 'hooks', 'merge-approved.mjs'));
   const got = mergeResultOkf(root, BR);
   assert.equal(got.skipped, true);
@@ -247,70 +247,70 @@ test('AC-9: mergeResultOkf(root, ref) skips (skipped: true, no errors) when the 
 const ITEM_DOC = 'docs/fixes/2026-01-01-x.md';
 const ITEM_BODY = `# Fix: x
 
-## Especificações
-- [x] **AC-1** — a página cita a base certa · **Sem tabela:** texto de página · **Falha:** base errada
+## Specifications
+- [x] **AC-1** — the page names the right base · **No table:** page text · **Failure:** wrong base
 
-## Validação
-- Escopo: specific · **Nível do gate: reduced** — só hook
-- Resultado: PASS
+## Validation
+- Scope: specific · **Gate tier: reduced** — hook only
+- Result: PASS
 
-### Rodadas do portão
+### Gate rounds
 
-| rodada | achado | lente | categoria | teste RED | resultado |
+| round | finding | lens | category | RED test | result |
 |---|---|---|---|---|---|
 
-## Testes alterados entre rodadas
-- _(nenhum)_
+## Tests changed between rounds
+- _(none)_
 
-## Mutantes equivalentes
-- _(nenhum)_
+## Equivalent mutants
+- _(none)_
 
-## Em resumo
-A página cita a base certa.
+## In short
+The page names the right base.
 
-## O que mudou
-- a base é a branch
+## What changed
+- the base is the branch
 
-## Achados e próximos passos
-- nenhum achado; próximo passo: publicar a página
+## Findings and next steps
+- no finding; next step: publish the page
 
-## Pré-mortem
-- tag velha → base errada
+## Pre-mortem
+- stale tag → wrong base
 
-## Reversão
-- **Sinal:** página com base errada
-- **Limiar:** uma ocorrência
+## Rollback
+- **Signal:** page with the wrong base
+- **Threshold:** one occurrence
 
-## Não testado
-- _(nenhum)_
+## Not tested
+- _(none)_
 
-## Decisões
-- ref por refs/heads — tag homônima — nenhuma
+## Decisions
+- ref through refs/heads — tag with the same name — none
 
-## Resultado e próximos passos
-- **Cobertura e2e:** NÃO ganhou — mudança de pipeline
+## Outcome and next steps
+- **E2E coverage:** NO — pipeline change
 `;
-const PAGE_DECISION = 'MERGE COM CONDIÇÕES';
+const PAGE_DECISION = 'MERGE WITH CONDITIONS';
 
 function buildWithWorktree(plan) {
   const root = makeRepo({ '.gitignore': IGNORE, 'server/src/a.ts': 'a\n' }, { branch: null });
   temps.push(root);
   applyDev(root, plan.dev);
-  commitAll(root, 'docs em development');
+  commitAll(root, 'docs on development');
   const wt = join(root, '.claude', 'worktrees', 'item');
   git(root, ['worktree', 'add', '-q', '-b', BR, wt]);
   plan.branch(wt);
   write(wt, ITEM_DOC, okFile(ITEM_DOC.slice('docs/'.length), { body: ITEM_BODY }));
-  write(wt, 'tools/a.test.mjs', "test('AC-1: cita a base', () => {});\n");
-  commitAll(wt, 'mudança da branch');
+  write(wt, 'tools/a.test.mjs', "test('AC-1: names the base', () => {});\n");
+  commitAll(wt, 'branch change');
   write(
     wt,
     '.claude/state/current.json',
-    JSON.stringify({ item: 'x', slug: 'x', type: 'fix', stage: 'docs', created: '2026-01-01', artifacts: { doc: ITEM_DOC }, okfWaived: 'fixture: OKF do item fora deste teste' }),
+    JSON.stringify({ item: 'x', slug: 'x', type: 'fix', stage: 'docs', created: '2026-01-01', artifacts: { doc: ITEM_DOC }, okfWaived: "fixture: the item's OKF is outside this test" }),
   );
   if (plan.devAfter) {
     plan.devAfter(root);
-    commitAll(root, 'development anda');
+    commitAll(root, 'development moves');
   }
   const sha = head(root, BR);
   approve(root, sha, { decision: PAGE_DECISION });
@@ -329,10 +329,10 @@ function cliMerge(root) {
 }
 
 for (const row of specRows('okf-estrutura-development', 'AC-10')) {
-  const result = row['resultado do merge'];
-  const starts = code(row['esperado: reason começa com']);
-  const has = code(row['esperado: reason contém']);
-  const exit = Number(row['esperado: exit']);
+  const result = row['merge result'];
+  const starts = code(row['expected: reason starts with']);
+  const has = code(row['expected: reason contains']);
+  const exit = Number(row['expected: exit']);
   test(`AC-10.${row.ex}: merge result ${result} → reason starts with ${starts}, contains ${has}, exit ${exit}`, () => {
     const plan = resultPlan(result);
     const { root } = buildWithWorktree(plan);
@@ -348,9 +348,9 @@ for (const row of specRows('okf-estrutura-development', 'AC-10')) {
   });
 }
 
-test('AC-10: the OKF refusal lists at most 10 `arquivo regra detalhe` lines and never the text of the doc', async () => {
+test('AC-10: the OKF refusal lists at most 10 `file rule detail` lines and never the text of the doc', async () => {
   const { root, sha } = build({
-    dev: 'limpo',
+    dev: 'clean',
     branch: (r) => {
       write(r, 'docs/features/x.md', noFm('features/x.md'));
       write(r, `docs/${CARD}`, card(CARD, Array.from({ length: 14 }, () => '../a.md')));
@@ -362,36 +362,36 @@ test('AC-10: the OKF refusal lists at most 10 `arquivo regra detalhe` lines and 
   assert.ok(String(r.reason).startsWith(okfRefusal()), r.reason);
   const lines = problemLines(r.reason);
   assert.equal(lines.length, 10, `10 problem lines: ${r.reason}`);
-  assert.ok(!r.reason.includes('Texto sem frontmatter'), 'the reason never carries the content of a doc');
-  assert.ok(!r.reason.includes('alvo 1'), 'the reason never carries the content of a doc');
+  assert.ok(!r.reason.includes('Text without frontmatter'), 'the reason never carries the content of a doc');
+  assert.ok(!r.reason.includes('target 1'), 'the reason never carries the content of a doc');
 });
 
 // ------------------------------------------------------------------- AC-11
 
 for (const row of specRows('okf-estrutura-development', 'AC-11')) {
-  const pre = row['checkout principal antes'];
-  const wantHead = row['esperado: HEAD de development'];
-  const wantState = row['esperado: estado depois'];
+  const pre = row['main checkout before'];
+  const wantHead = row['expected: development HEAD'];
+  const wantState = row['expected: state after'];
   test(`AC-11.${row.ex}: checkout ${pre}, OKF refusal → HEAD of development ${wantHead}, ${wantState}`, async () => {
     // An OKF refusal: the branch brings a doc without frontmatter.
-    const { root, sha } = build({ dev: 'limpo', branch: (r) => write(r, 'docs/features/x.md', noFm('features/x.md')) });
+    const { root, sha } = build({ dev: 'clean', branch: (r) => write(r, 'docs/features/x.md', noFm('features/x.md')) });
     approve(root, sha);
     let draft = null;
-    if (pre.trim() !== 'limpo') {
+    if (pre.trim() !== 'clean') {
       const [file, text] = spans(pre);
-      assert.ok(file && text && /não commitado/.test(pre), `fixture: ${pre}`);
+      assert.ok(file && text && /uncommitted/.test(pre), `fixture: ${pre}`);
       draft = { file, content: `${text}\n` };
       write(root, file, draft.content);
     }
     const before = head(root);
     const approvalBytes = readFileSync(approvalFile(root));
     const r = await merge(root);
-    assert.match(wantHead, /^igual ao de antes$/);
+    assert.match(wantHead, /^same as before$/);
     assert.equal(head(root), before, `HEAD of development unchanged (ok ${r.ok}: ${r.reason ?? ''})`);
-    if (/`git status --porcelain` vazio/.test(wantState)) assert.equal(git(root, ['status', '--porcelain']), '');
-    else if (/^sem `\.git\/MERGE_HEAD`$/.test(wantState)) assert.ok(!existsSync(join(root, '.git', 'MERGE_HEAD')), 'no merge in progress');
-    else if (/arquivo de aprovação da branch byte a byte igual/.test(wantState)) assert.deepEqual(readFileSync(approvalFile(root)), approvalBytes);
-    else if (/^`[^`]+` com `[^`]+`$/.test(wantState.trim())) {
+    if (/empty `git status --porcelain`/.test(wantState)) assert.equal(git(root, ['status', '--porcelain']), '');
+    else if (/^no `\.git\/MERGE_HEAD`$/.test(wantState)) assert.ok(!existsSync(join(root, '.git', 'MERGE_HEAD')), 'no merge in progress');
+    else if (/approval file byte for byte identical/.test(wantState)) assert.deepEqual(readFileSync(approvalFile(root)), approvalBytes);
+    else if (/^`[^`]+` with `[^`]+`$/.test(wantState.trim())) {
       const [file, text] = spans(wantState);
       assert.ok(draft && draft.file === file, `fixture: ${file} was written before`);
       const now = existsSync(join(root, file)) ? readFileSync(join(root, file), 'utf8') : null;
@@ -404,16 +404,16 @@ for (const row of specRows('okf-estrutura-development', 'AC-11')) {
 // ------------------------------------------------------------------- AC-12
 
 for (const row of specRows('okf-estrutura-development', 'AC-12')) {
-  const dev = row['`docs/` commitado em development'];
-  const worktree = row['árvore de trabalho do checkout principal'];
-  const change = row['mudança da branch'];
-  const wantOk = JSON.parse(code(row['esperado: ok']));
+  const dev = row['`docs/` committed on development'];
+  const worktree = row['working tree of the main checkout'];
+  const change = row['branch change'];
+  const wantOk = JSON.parse(code(row['expected: ok']));
   test(`AC-12.${row.ex}: committed ${dev}, working tree ${worktree}, branch ${change} → ok ${wantOk}`, async () => {
     const { root, sha } = build({ dev, branch: (r) => applyBranch(r, change) });
     approve(root, sha);
-    const m = /^`docs\/([^`]+)` (sem|com) frontmatter, não commitado$/.exec(worktree.trim());
+    const m = /^`docs\/([^`]+)` (without|with) frontmatter, uncommitted$/.exec(worktree.trim());
     assert.ok(m, `fixture: ${worktree}`);
-    write(root, `docs/${m[1]}`, m[2] === 'com' ? okFile(m[1]) : noFm(m[1]));
+    write(root, `docs/${m[1]}`, m[2] === 'with' ? okFile(m[1]) : noFm(m[1]));
     const draft = readFileSync(join(root, 'docs', m[1]));
     const r = await merge(root);
     assert.equal(r.ok, wantOk, `ok: ${r.reason ?? ''}`);
@@ -424,29 +424,29 @@ for (const row of specRows('okf-estrutura-development', 'AC-12')) {
 // ------------------------------------------------------------------- AC-13
 
 for (const row of specRows('okf-estrutura-development', 'AC-13')) {
-  const approval = row['aprovação'];
-  const decision = code(row['decisão da página']);
-  const result = row['resultado do merge'];
-  const wantOk = JSON.parse(code(row['esperado: ok']));
-  const wantOkf = row['esperado: okf'];
+  const approval = row['approval'];
+  const decision = code(row['page decision']);
+  const result = row['merge result'];
+  const wantOk = JSON.parse(code(row['expected: ok']));
+  const wantOkf = row['expected: okf'];
   test(`AC-13.${row.ex}: approval ${approval}, page ${decision}, merge result ${result} → ok ${wantOk}, okf ${wantOkf}`, async () => {
-    const override = /^sem override$/.test(approval.trim()) ? null : /override/.test(approval) ? OVERRIDE : assert.fail(`fixture: ${approval}`);
+    const override = /^no override$/.test(approval.trim()) ? null : /override/.test(approval) ? OVERRIDE : assert.fail(`fixture: ${approval}`);
     const plan = resultPlan(result);
     const { root, sha } = build(plan);
     approve(root, sha, { override, decision });
     const r = await merge(root, decision);
     assert.equal(r.ok, wantOk, `ok: ${r.reason ?? ''}`);
-    if (/^ausente$/.test(wantOkf.trim())) {
+    if (/^absent$/.test(wantOkf.trim())) {
       assert.equal(r.okf, undefined, 'no okf field');
       return;
     }
     assert.equal(typeof r.okf, 'string', `the result carries okf: ${JSON.stringify(r)}`);
     const [first, ...more] = spans(wantOkf);
-    if (/seguido de/.test(wantOkf)) {
+    if (/followed by/.test(wantOkf)) {
       assert.ok(r.okf.startsWith(first), `okf starts with ${first}: ${r.okf}`);
       for (const m of more) assert.ok(problemLines(r.okf).some((l) => l.includes(m)), `okf lists ${m} on a line after the first: ${r.okf}`);
-    } else if (/com (\d+) linhas/.test(wantOkf)) {
-      const n = Number(/com (\d+) linhas/.exec(wantOkf)[1]);
+    } else if (/with (\d+) lines/.test(wantOkf)) {
+      const n = Number(/with (\d+) lines/.exec(wantOkf)[1]);
       assert.ok(r.okf.startsWith(first), `okf starts with ${first}: ${r.okf}`);
       assert.equal(problemLines(r.okf).length, n, `${n} problem lines: ${r.okf}`);
       for (const m of more) assert.ok(r.okf.includes(m), `okf contains ${m}: ${r.okf}`);
@@ -458,9 +458,9 @@ for (const row of specRows('okf-estrutura-development', 'AC-13')) {
 
 // Broken docs the branch can bring (each gives structure errors).
 const BROKEN = [
-  (r, i) => write(r, `docs/features/sem-fm-${i}.md`, noFm(`features/sem-fm-${i}.md`)),
+  (r, i) => write(r, `docs/features/no-fm-${i}.md`, noFm(`features/no-fm-${i}.md`)),
   (r, i) => write(r, `docs/knowledge/rel-${i}.md`, card(`knowledge/rel-${i}.md`, ['../a.md'])),
-  (r, i) => write(r, `docs/knowledge/quebrado-${i}.md`, card(`knowledge/quebrado-${i}.md`, [`/knowledge/nao-existe-${i}.md`])),
+  (r, i) => write(r, `docs/knowledge/broken-${i}.md`, card(`knowledge/broken-${i}.md`, [`/knowledge/missing-${i}.md`])),
 ];
 
 test('R-2: every mergeApproved call refused by the OKF check leaves HEAD of development, index, working tree and .claude/state/approvals/ of the main checkout as they were', async () => {
@@ -469,7 +469,7 @@ test('R-2: every mergeApproved call refused by the OKF check leaves HEAD of deve
   for (let k = 0; k < 8; k++) {
     const nBroken = 1 + int(3);
     const { root, sha } = build({
-      dev: 'limpo',
+      dev: 'clean',
       branch: (r) => {
         for (let i = 0; i < nBroken; i++) BROKEN[int(BROKEN.length)](r, i);
       },
@@ -479,9 +479,9 @@ test('R-2: every mergeApproved call refused by the OKF check leaves HEAD of deve
     const dirt = int(4);
     for (let i = 0; i < dirt; i++) {
       const pick = int(4);
-      const text = `rascunho ${k}.${i} ${int(1e6)}\n`;
-      if (pick === 0) write(root, `notas-${i}.txt`, text);
-      else if (pick === 1) write(root, `docs/rascunho-${i}.md`, text);
+      const text = `draft ${k}.${i} ${int(1e6)}\n`;
+      if (pick === 0) write(root, `notes-${i}.txt`, text);
+      else if (pick === 1) write(root, `docs/draft-${i}.md`, text);
       else if (pick === 2) write(root, 'server/src/a.ts', text);
       else write(root, 'docs/a.md', okFile('a.md', { body: `# a\n\n${text}` }));
     }
@@ -512,7 +512,7 @@ test('R-3: for every accepted merge with docs/index.md in the result, with or wi
     const nb = int(3);
     const nd = 1 + int(2);
     const { root, sha } = build({
-      dev: 'limpo',
+      dev: 'clean',
       branch: (r) => {
         write(r, 'server/src/a.ts', `b${k}\n`);
         for (let i = 0; i < nb; i++) SIDE[int(kinds)](r, 'branch', i);
@@ -521,7 +521,7 @@ test('R-3: for every accepted merge with docs/index.md in the result, with or wi
         for (let i = 0; i < nd; i++) SIDE[int(kinds)](r, 'dev', i);
       },
     });
-    const decision = override ? 'NÃO MERGEAR' : 'MERGE';
+    const decision = override ? 'DO NOT MERGE' : 'MERGE';
     approve(root, sha, { override, decision });
     const tree = mergeTree(root);
     const errors = treeErrors(root, tree);

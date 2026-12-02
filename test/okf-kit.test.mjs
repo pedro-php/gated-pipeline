@@ -263,7 +263,7 @@ export function report(r) {
   }
 }
 
-// The `- **Date:**`-free UTC form `AAAA-MM-DDTHH:MM:SSZ`.
+// The `- **Date:**`-free UTC form `YYYY-MM-DDTHH:MM:SSZ`.
 export const iso = (d) => new Date(d).toISOString().replace(/\.\d{3}Z$/, 'Z');
 
 // ------------------------------------------------------------------ git
@@ -292,7 +292,7 @@ export function gitInit(dir) {
 }
 
 // Commits everything with the given committer date (and author, when given).
-export function gitCommit(dir, date, { name = 'Teste', email = 'teste@example.com' } = {}) {
+export function gitCommit(dir, date, { name = 'Tester', email = 'tester@example.com' } = {}) {
   git(dir, ['add', '-A']);
   git(dir, ['-c', `user.name=${name}`, '-c', `user.email=${email}`, '-c', 'commit.gpgsign=false', 'commit', '-qm', 'x', '--allow-empty'], {
     GIT_COMMITTER_DATE: date,
@@ -345,9 +345,9 @@ export function okFile(rel, { title = posix.basename(rel, '.md'), body = null } 
     block([
       `type: ${typeFor(rel)}`,
       `title: ${JSON.stringify(title)}`,
-      `description: ${JSON.stringify(`Descrição de ${title}.`)}`,
+      `description: ${JSON.stringify(`Description of ${title}.`)}`,
       'timestamp: 2026-01-01T00:00:00Z',
-    ]) + (body ?? `# ${title}\n\nTexto.\n`)
+    ]) + (body ?? `# ${title}\n\nText.\n`)
   );
 }
 
@@ -385,11 +385,11 @@ export function indexFile(folder, targets, extra = '') {
   return (
     block([
       'type: Index',
-      `title: ${JSON.stringify(`Índice ${folder || '/'}`)}`,
-      'description: "Índice curado."',
+      `title: ${JSON.stringify(`Index ${folder || '/'}`)}`,
+      'description: "Curated index."',
       'timestamp: 2026-01-01T00:00:00Z',
     ]) +
-    `# Índice\n\n${targets.map((t) => `- [${t}](${t})`).join('\n')}\n${extra}`
+    `# Index\n\n${targets.map((t) => `- [${t}](${t})`).join('\n')}\n${extra}`
   );
 }
 
@@ -493,7 +493,7 @@ const relLink = (fromDir, target) => {
 
 // A synthetic bundle: 1–6 files in features/, knowledge/, knowledge/modules/x/,
 // reports/ (a `prompt-` name at times), reports/2026/, qa/, reunions/,
-// templates/, outros/, the bundle root and the hidden .rascunhos/ (out of
+// templates/, others/, the bundle root and the hidden .drafts/ (out of
 // scope), relative links only to existing targets (each in a paragraph of its
 // own, text `L<n>`), some converted files with a valid frontmatter already,
 // some folders with a legacy INDEX.md/README.md, a non-.md file or a hidden
@@ -509,9 +509,9 @@ export function genBundle(rng, { sentinel = null } = {}) {
     'qa/',
     'reunions/',
     'templates/',
-    'outros/',
+    'others/',
     '',
-    '.rascunhos/',
+    '.drafts/',
   ];
   const n = int(rng, 1, 6);
   const rels = [];
@@ -530,8 +530,8 @@ export function genBundle(rng, { sentinel = null } = {}) {
     legacy.push(`${dir}${pick(rng, ['INDEX.md', 'README.md', 'Readme.md'])}`);
   }
   const others = [];
-  if (rng() < 0.3) others.push(pick(rng, ['reports/diagrama.png', 'templates/artifact-pagina.html']));
-  if (rng() < 0.2) others.push('knowledge/.oculto.md');
+  if (rng() < 0.3) others.push(pick(rng, ['reports/diagram.png', 'templates/artifact-page.html']));
+  if (rng() < 0.2) others.push('knowledge/.hidden.md');
   const all = [...rels, ...legacy, ...others];
   const folders = indexedFolders(all).filter(Boolean);
   const files = {};
@@ -585,10 +585,10 @@ export function genBundle(rng, { sentinel = null } = {}) {
       parts.push(`# ${rel.startsWith('features/') && rng() < 0.6 ? 'Feature: ' : ''}${t}`);
     }
     if (rel.startsWith('features/') && rng() < 0.4) parts.push(`- **Date:** 2026-02-0${int(rng, 1, 9)}`);
-    if (rel.startsWith('features/') && rng() < 0.3) parts.push('Pacotes afetados: **server**, frontend · Contratos: rest-api');
+    if (rel.startsWith('features/') && rng() < 0.3) parts.push('Affected packages: **server**, frontend · Contracts: rest-api');
     const paras = int(rng, 0, 3);
     for (let i = 0; i < paras; i++) parts.push(prose(rng));
-    if (sentinel) parts.push(`P ${sentinel} fim`);
+    if (sentinel) parts.push(`P ${sentinel} end`);
     if (isConverted(rel)) {
       const nLinks = int(rng, 0, 3);
       for (let i = 0; i < nLinks; i++) {
@@ -599,13 +599,13 @@ export function genBundle(rng, { sentinel = null } = {}) {
         if (!choices.length) break;
         const target = pick(rng, choices);
         const isDir = target.endsWith('/');
-        const anchor = rng() < 0.3 ? '#secao' : '';
+        const anchor = rng() < 0.3 ? '#section' : '';
         const dirHref = isDir ? relLink(dir, target.slice(0, -1)) : '';
         const href = isDir ? dirHref + (dirHref === '.' || rng() < 0.5 ? '/' : '') : relLink(dir, target);
         const text = `L${k++}`;
         const inCode = rng() < 0.15;
         const md = `${target.endsWith('.png') ? '!' : ''}[${text}](${href}${anchor})`;
-        parts.push(inCode ? `Código \`${md}\` fim.` : `Ver ${md} aqui.`);
+        parts.push(inCode ? `Code \`${md}\` end.` : `See ${md} here.`);
         let resolved = isDir ? `${target}index.md` : target;
         if (legacy.includes(resolved)) resolved = `${posix.dirname(resolved)}/index.md`;
         links.push({ file: rel, text, href: href + anchor, target: resolved, anchor, inCode });
@@ -617,7 +617,7 @@ export function genBundle(rng, { sentinel = null } = {}) {
   if (sentinel) {
     // A converted file whose block never closes (reported as invalid), with
     // the sentinel inside it.
-    files['knowledge/quebrado.md'] = `---\ntitle: ${JSON.stringify(sentinel)}\nlinha ${sentinel} sem dois pontos\n# corpo\n`;
+    files['knowledge/broken.md'] = `---\ntitle: ${JSON.stringify(sentinel)}\nline ${sentinel} without a colon\n# body\n`;
   }
   return { files, links, pre, legacy };
 }
