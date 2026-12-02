@@ -82,7 +82,7 @@ index 476d81acf..25a080bb7 100644
    precedentes [`css-split-etiqueta-subgroup`](/fixes/2026-10-27-css-split-etiqueta-subgroup.md), b3d06f8d).
  - **Animação usa keyframes do próprio arquivo ou do `base.css`.** Keyframes num chunk preguiçoso não
 diff --git a/docs/knowledge/conventions.md b/docs/knowledge/conventions.md
-index cbf35ac40..5e939548f 100644
+index e5f2cb6c9..8ef77fc62 100644
 --- a/docs/knowledge/conventions.md
 +++ b/docs/knowledge/conventions.md
 @@ -160,7 +160,7 @@ os juízes do portão leem ao rodar os testes com `LOG_LEVEL=debug`.
@@ -116,6 +116,15 @@ index cbf35ac40..5e939548f 100644
    antes de entregar um item que mexe em `.claude/`.
  
  ```mermaid
+@@ -226,7 +226,7 @@ flowchart LR
+   até 200 caracteres. Handoffs de design e notas de pesquisa importados com o nome da exportação são
+   renomeados antes do commit.
+ - **Guarda permanente:** `scripts/path-names.test.mjs` roda `portabilityProblems(trackedPaths(raiz))`
+-  sobre `git ls-files -z` e exige `[]`. O `planCommands` de `.claude/hooks/gate-mechanic.mjs` põe esse
++  sobre `git ls-files -z` e exige `[]`. O `planCommands` de `scripts/gate-mechanic.mjs` do plugin (`gated path gate-mechanic`) põe esse
+   teste no comando `scripts` em todo escopo que roda testes, então o portão pega nome ruim em todo item.
+ - **Renomear:** `renamePlan` (`scripts/path-names.mjs`) devolve os pares para `git mv`, com sufixo `_2`,
+   `_3`… em colisão; depois troque no texto toda citação ao nome antigo (`git grep -I -F`).
 diff --git a/docs/knowledge/modules/landing.md b/docs/knowledge/modules/landing.md
 index 6dba16d76..5e18c0dd1 100644
 --- a/docs/knowledge/modules/landing.md

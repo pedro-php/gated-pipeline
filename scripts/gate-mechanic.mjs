@@ -221,6 +221,9 @@ function scriptsTestFiles({ scope, tests, files, root }) {
   if (scope === "none") return [];
   const isTest = (f) => /^scripts\/(.+\/)?[^/]+\.test\.mjs$/.test(f);
   const out = new Set();
+  // folders-without-spaces AC-6: the path guard runs in every scope that runs tests.
+  const guard = "scripts/path-names.test.mjs";
+  if (existsSync(join(root, guard))) out.add(guard);
   if (scope === "all") {
     const walk = (rel) => {
       let entries = [];

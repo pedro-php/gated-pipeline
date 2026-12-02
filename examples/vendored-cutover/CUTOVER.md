@@ -2,10 +2,10 @@
 
 Acme keeps its vendored pipeline (`.claude/hooks`, `.claude/agents`, the
 pipeline skills) until this cut-over runs as **one `/fix` in Acme**, gated
-by that vendored pipeline for the last time, after `v0.3.0` of this plugin is
+by that vendored pipeline for the last time, after `v0.3.1` of this plugin is
 tagged. The engine is the one Acme runs today: `IMPORTED_FROM` names the
-snapshot (`9440fc4`). `cutover.mjs` refuses, changing nothing, unless
-`git diff --quiet 9440fc4 HEAD -- .claude/hooks .claude/agents .claude/skills`
+snapshot (`30d0efec3`). `cutover.mjs` refuses, changing nothing, unless
+`git diff --quiet 30d0efec3 HEAD -- .claude/hooks .claude/agents .claude/skills`
 holds (and the same against the working tree): a change made to the vendored
 engine since the import would be lost, so it is ported to the plugin first.
 
@@ -16,13 +16,13 @@ are written by hand in the same `/fix`.
 
 ## Order
 
-1. Tag `v0.3.0` here (CI green on `main`).
+1. Tag `v0.3.1` here (CI green on `main`).
 2. No pipeline item open in Acme: `.claude/state/current.json` absent in
    every worktree. An item started on the vendored engine cannot continue on the
    plugin; `cutover.mjs` refuses while one is open.
 3. In Acme, start the `/fix` (vendored pipeline). Its change:
    ```
-   git clone --branch v0.3.0 https://github.com/pedro-php/gated-pipeline /tmp/gp
+   git clone --branch v0.3.1 https://github.com/pedro-php/gated-pipeline /tmp/gp
    node /tmp/gp/examples/vendored-cutover/cutover.mjs .      # --dry-run first
    ```
    plus steps 6–8 below by hand. Its tests: `gated hook-tests` cannot run yet
@@ -39,7 +39,7 @@ are written by hand in the same `/fix`.
 
 `examples/vendored-cutover/gated.config.json` at the root. It is serialized from the
 `APPS` and `RISK_AXES` constants of `.claude/hooks/packages.mjs` and
-`risk-paths.mjs` at `9440fc4`, with two edits: the Go commands call
+`risk-paths.mjs` at `30d0efec3`, with two edits: the Go commands call
 `gated go-run …`, and the `pipeline` risk axis watches `.claude/**` and
 `gated.config.json` instead of `.claude/hooks/**`. `"okf": true`: Acme's
 `docs/` is an OKF bundle.
@@ -47,7 +47,7 @@ are written by hand in the same `/fix`.
 ### 2. `.claude/settings.json` (script)
 
 - `extraKnownMarketplaces` + `enabledPlugins` pin the plugin
-  (`examples/vendored-cutover/settings.snippet.json`) to the **commit** of `v0.3.0`,
+  (`examples/vendored-cutover/settings.snippet.json`) to the **commit** of `v0.3.1`,
   not the tag: a tag can be moved. The marketplace `source` has no `sha` field,
   but its `ref` takes a full commit SHA (Claude Code ≥ 2.1.324; marketplace
   reference, "Fields by type"). The snippet cannot carry the SHA of the commit
@@ -122,11 +122,11 @@ before its `e2e` step (by hand, step 8):
 
 ```yaml
       # The gated-pipeline engine run.mjs imports (heavy queue, worktree checks), at the pinned
-      # commit of v0.3.0 (the same SHA as .claude/settings.json; `git rev-parse v0.3.0^{commit}`).
+      # commit of v0.3.1 (the same SHA as .claude/settings.json; `git rev-parse v0.3.1^{commit}`).
       - uses: actions/checkout@v7.0.1
         with:
           repository: pedro-php/gated-pipeline
-          ref: <full SHA of v0.3.0>
+          ref: <full SHA of v0.3.1>
           path: .gated-pipeline
       - run: echo "GATED_ENGINE=$GITHUB_WORKSPACE/.gated-pipeline/scripts" >> "$GITHUB_ENV"
 ```
@@ -137,11 +137,11 @@ before its `e2e` step (by hand, step 8):
   `node .claude/hooks/worktree-env.mjs --prepare` becomes
   `gated worktree-env --prepare`.
 - `docs/templates/{feature,fix,hotfix,retire}.md` override the plugin's
-  templates. At `9440fc4` they are the text the plugin imported, naming the
+  templates. At `30d0efec3` they are the text the plugin imported, naming the
   tools by vendored path (`node .claude/hooks/wf.mjs protocol …`,
   `wf.mjs stage tests`, …); the plugin's copies are the same text with the
   tools renamed. The script replaces the four with the plugin's, and refuses
-  if Acme edited one since `9440fc4` (then rename it by hand).
+  if Acme edited one since `30d0efec3` (then rename it by hand).
   `index.md` and `artifact-pagina.html` name no tool and stay.
 
 ### 5. The tests of Acme's own content (script)
@@ -260,8 +260,11 @@ outside `.claude/hooks/` gives 5119 lines: the 23 of the table above, and these:
 
 Then: `git grep -nE '\.claude/(hooks|skills|agents)' -- ':!docs/features' ':!docs/fixes' ':!docs/hotfixes' ':!docs/retires' ':!docs/reports' ':!reports' ':!research_notes' ':!spec-rows' ':!.claude/hooks'`
 prints nothing. `examples/vendored-cutover/step7-renames.patch` is one way to write the
-renames, made on that clone (it leaves the grep empty, exit 1); apply it with
-`git apply --3way` or use it as a guide. It does not touch the content tests
+renames, made on that clone and regenerated for v0.3.1 on `development` at
+`2e5ca523c`, where `30d0efec3` had added one mention
+(`docs/knowledge/conventions.md:229`, `planCommands` of `gate-mechanic.mjs`);
+it leaves the grep empty, exit 1. Apply it with `git apply --3way` or use it
+as a guide. It does not touch the content tests
 below. `CLAUDE.md` and `docs/knowledge/pipeline.md` are read by content
 tests of step 5 (`auto-protocol`, `cascade-docs`, `gate-conv-v2-protocol`,
 `branch-first-mainline-docs`, `agent-effort-reduce`): those assert on
@@ -300,6 +303,28 @@ fail in Acme today: the `mobile` Stryker pins and `package.json` versions,
 the `gateway-go` spec tables (submodule not populated), protocol word
 ceilings, the `git status` of an item, `packages.mjs` text). **No test that
 passes in the baseline fails after the cut-over.**
+
+**v0.3.1 re-run, 2026-12-02**, on two clones of Acme `development` at
+`2e5ca523c` (after `30d0efec3`), this time with the `gateway-go` submodule
+and its nested `gateway-lib` populated (`git submodule update --init
+--recursive`). Cut over: `cutover.mjs --allow-untagged` from the v0.3.1
+branch (no drift refusal; v0.3.0 refuses this tree), then the plugin's
+`scripts/hook-tests.mjs` with `GATED_ENGINE` set, `--test-concurrency=2`.
+Baseline: the same files and test names `plan()` selects, run vendored in
+place with `node --test`.
+
+| | Tests | Pass | Fail |
+|---|---|---|---|
+| baseline | 594 | 582 | 12 |
+| **cut over** | **594** | **583** | **11** |
+
+The 11 cut-over failures all fail in the baseline too. The 7 fewer than above
+are the `gateway-go` spec tables, which pass once the submodule is there.
+The baseline's extra failure, `e2e-stack-heavy-queue AC-6.a` (admission order
+of a hotfix lane), passes in the cut-over run: timing, not the cut-over. Again
+no test that passes in the baseline fails after the cut-over. The new
+folders-without-spaces AC-6 rows are engine tests and run in this
+repository's `npm test`.
 
 A first cut-over run at `fe0e047` had 2 more failures (gate-rodadas AC-11,
 retire-lane-llm-speedup AC-23.k): that clone had run `gated gate-mutate`, so

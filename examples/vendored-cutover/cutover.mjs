@@ -7,7 +7,7 @@
 //
 // It edits files and removes the vendored engine; it never commits. Every
 // step checks what it expects to find and stops, changing nothing more, when
-// the tree is not the one it was written for (Acme .claude at 9440fc4).
+// the tree is not the one it was written for (Acme .claude at 30d0efec3).
 // The prose renames (CLAUDE.md, README.md, docs/knowledge) are not done here:
 // CUTOVER.md lists them.
 import { spawnSync } from "node:child_process";
