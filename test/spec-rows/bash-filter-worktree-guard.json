@@ -5,88 +5,88 @@
     "AC-1": {
       "columns": [
         "cwd",
-        "comando",
-        "esperado: rewrite",
-        "esperado: kind"
+        "command",
+        "expected: rewrite",
+        "expected: kind"
       ],
       "rows": [
         {
           "ex": "a",
-          "cwd": "`<raiz>/.claude/worktrees/wt-a`",
-          "comando": "`ls`",
-          "esperado: rewrite": "false",
-          "esperado: kind": "—"
+          "cwd": "`<root>/.claude/worktrees/wt-a`",
+          "command": "`ls`",
+          "expected: rewrite": "false",
+          "expected: kind": "—"
         },
         {
           "ex": "b",
-          "cwd": "`<raiz>/.claude/worktrees/wt-a/frontend`",
-          "comando": "`ls`",
-          "esperado: rewrite": "false",
-          "esperado: kind": "—"
+          "cwd": "`<root>/.claude/worktrees/wt-a/frontend`",
+          "command": "`ls`",
+          "expected: rewrite": "false",
+          "expected: kind": "—"
         },
         {
           "ex": "c",
-          "cwd": "`<raiz>`",
-          "comando": "`ls`",
-          "esperado: rewrite": "true",
-          "esperado: kind": "cap"
+          "cwd": "`<root>`",
+          "command": "`ls`",
+          "expected: rewrite": "true",
+          "expected: kind": "cap"
         },
         {
           "ex": "d",
-          "cwd": "`<raiz>`",
-          "comando": "`cd <raiz>/.claude/worktrees/wt-a && ls`",
-          "esperado: rewrite": "false",
-          "esperado: kind": "—"
+          "cwd": "`<root>`",
+          "command": "`cd <root>/.claude/worktrees/wt-a && ls`",
+          "expected: rewrite": "false",
+          "expected: kind": "—"
         },
         {
           "ex": "e",
-          "cwd": "`<raiz>/.claude/worktrees/wt-a`",
-          "comando": "`cd <raiz> && ls`",
-          "esperado: rewrite": "true",
-          "esperado: kind": "cap"
+          "cwd": "`<root>/.claude/worktrees/wt-a`",
+          "command": "`cd <root> && ls`",
+          "expected: rewrite": "true",
+          "expected: kind": "cap"
         },
         {
           "ex": "f",
-          "cwd": "`<raiz>/.claude/worktrees-velhos/wt-a`",
-          "comando": "`ls`",
-          "esperado: rewrite": "true",
-          "esperado: kind": "cap"
+          "cwd": "`<root>/.claude/worktrees-old/wt-a`",
+          "command": "`ls`",
+          "expected: rewrite": "true",
+          "expected: kind": "cap"
         },
         {
           "ex": "g",
-          "cwd": "`<raiz>/.claude/worktrees/wt-a`",
-          "comando": "`node .claude/hooks/wf.mjs get`",
-          "esperado: rewrite": "true",
-          "esperado: kind": "recipient"
+          "cwd": "`<root>/.claude/worktrees/wt-a`",
+          "command": "`node .claude/hooks/wf.mjs get`",
+          "expected: rewrite": "true",
+          "expected: kind": "recipient"
         },
         {
           "ex": "h",
-          "cwd": "`<raiz>/.claude/worktrees/wt-a`",
-          "comando": "`TEST_TAG=t-1 npm --prefix frontend test`",
-          "esperado: rewrite": "true",
-          "esperado: kind": "step",
-          "contestada": "`TEST_TAG=t-1 npm --prefix frontend test` é comando de execução de testes: `bashOutputRewrite` devolve `{ rewrite: false }` para ele em qualquer raiz (fica para `testOutputRewrite`, de `.claude/hooks/test-output.mjs`), e `isPipelineStep` só aceita os passos pesados do pipeline (`gate-mechanic.mjs`, `gate-mutate.mjs`, `wf.mjs round premutate`). Nunca dá `kind: step`, nem antes nem depois do fix. O `step` em worktree fica pinado pelo teste R-2 de `.claude/hooks/bash-output-filter-worktree.test.mjs`, com `TEST_TAG=t-1 node .claude/hooks/gate-mechanic.mjs`."
+          "cwd": "`<root>/.claude/worktrees/wt-a`",
+          "command": "`TEST_TAG=t-1 npm --prefix frontend test`",
+          "expected: rewrite": "true",
+          "expected: kind": "step",
+          "contestada": "`TEST_TAG=t-1 npm --prefix frontend test` is a test-run command: `bashOutputRewrite` returns `{ rewrite: false }` for it under any root (it is left to `testOutputRewrite`, from `.claude/hooks/test-output.mjs`), and `isPipelineStep` only accepts the pipeline's heavy steps (`gate-mechanic.mjs`, `gate-mutate.mjs`, `wf.mjs round premutate`). It never gives `kind: step`, neither before nor after the fix. The `step` in a worktree is pinned by test R-2 of `.claude/hooks/bash-output-filter-worktree.test.mjs`, with `TEST_TAG=t-1 node .claude/hooks/gate-mechanic.mjs`."
         },
         {
           "ex": "i",
-          "cwd": "`<raiz>/.claude/worktrees/wt-a`",
-          "comando": "`cd ../../.. && ls`",
-          "esperado: rewrite": "true",
-          "esperado: kind": "cap"
+          "cwd": "`<root>/.claude/worktrees/wt-a`",
+          "command": "`cd ../../.. && ls`",
+          "expected: rewrite": "true",
+          "expected: kind": "cap"
         },
         {
           "ex": "j",
-          "cwd": "`<raiz>`",
-          "comando": "`cd <raiz>/.claude/worktrees/wt-a && node .claude/hooks/wf.mjs get`",
-          "esperado: rewrite": "true",
-          "esperado: kind": "recipient"
+          "cwd": "`<root>`",
+          "command": "`cd <root>/.claude/worktrees/wt-a && node .claude/hooks/wf.mjs get`",
+          "expected: rewrite": "true",
+          "expected: kind": "recipient"
         },
         {
           "ex": "k",
-          "cwd": "`<raiz>/.claude/worktrees/wt-a/.claude/worktrees/wt-b`",
-          "comando": "`ls`",
-          "esperado: rewrite": "false",
-          "esperado: kind": "—"
+          "cwd": "`<root>/.claude/worktrees/wt-a/.claude/worktrees/wt-b`",
+          "command": "`ls`",
+          "expected: rewrite": "false",
+          "expected: kind": "—"
         }
       ]
     }
