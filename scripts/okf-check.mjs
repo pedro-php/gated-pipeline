@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// OKF validator (features docs-open-knowledge-format and pipeline-escreve-okf).
+// OKF validator (features docs-open-knowledge-format and pipeline-writes-okf).
 // Checks that `docs/` is an Open Knowledge Format bundle: a YAML frontmatter
 // on every converted file (`type`, `title`, `description`, `timestamp`,
 // optional `tags`/`resource`), root-absolute internal links that resolve, an
@@ -14,7 +14,7 @@
 // flag, an unreadable file or an internal error. It never writes. Reports
 // carry paths, rule names, field names and line numbers only — never the
 // content of a file (a link target holding personal data is reported as
-// `linha <n>`).
+// `line <n>`).
 //
 // Converted = every `.md` of the bundle, at any depth, outside a name or a
 // folder that starts with `.` and outside symbolic links. Everything else is
@@ -28,7 +28,7 @@
 // development`, or a text that differs from the base once the frontmatter
 // `timestamp:` line and the internal link targets are set aside. Without git,
 // the local ref or a merge base there is no base, and the rule that needs it
-// (description-mecanica) does not apply.
+// (description-mechanical) does not apply.
 //
 // Besides the Interface (checkBundle, parseFrontmatter, findPii, OKF_TYPES,
 // isConvertedPath, descriptionProblems, changedSinceBase, okfStatus and the
@@ -46,12 +46,12 @@ export const OKF_TYPES = ["Feature", "Fix", "Hotfix", "Retire", "Module", "Contr
 
 // What the `docs` stage regenerates (indexes) or writes (the description): the
 // gate's structure mode leaves them to `wf.mjs finish`.
-export const FINISH_ONLY_RULES = ["index-missing", "index-incomplete", "description-mecanica"];
+export const FINISH_ONLY_RULES = ["index-missing", "index-incomplete", "description-mechanical"];
 // What leaves the item doc outside OKF or would force an edit of its frozen
 // sections: `wf.mjs spec-question` refuses on them.
 export const SPEC_BLOCKING_RULES = ["frontmatter-missing", "frontmatter-invalid", "link-relative", "link-broken", "pii-suspect"];
 // The description `wf.mjs start` seeds; the `docs` stage replaces it.
-export const PROVISIONAL_DESCRIPTION = "Descrição provisória: troque por uma frase em pt-BR sobre o que o item entrega.";
+export const PROVISIONAL_DESCRIPTION = "Provisional description: replace it with one English sentence on what the item delivers.";
 
 export const ALLOW_FILE = ".okf-pii-allow.json";
 // The first non-empty line of the body of an index.md the script generated.
@@ -130,10 +130,10 @@ export function assertRoot(abs, label) {
   try {
     st = lstatSync(abs);
   } catch {
-    throw new Error(`${label}: raiz inexistente: ${abs}`);
+    throw new Error(`${label}: root does not exist: ${abs}`);
   }
-  if (st.isSymbolicLink()) throw new Error(`${label}: a raiz é um link simbólico: ${abs}`);
-  if (!st.isDirectory()) throw new Error(`${label}: a raiz não é uma pasta: ${abs}`);
+  if (st.isSymbolicLink()) throw new Error(`${label}: the root is a symbolic link: ${abs}`);
+  if (!st.isDirectory()) throw new Error(`${label}: the root is not a folder: ${abs}`);
 }
 
 // The stderr line of an exit-2 error: our own messages (they name paths
@@ -141,14 +141,14 @@ export function assertRoot(abs, label) {
 // could quote a file.
 export function errorLine(e, label) {
   if (e instanceof Error && e.message.startsWith(`${label}:`)) return e.message;
-  if (e && typeof e === "object" && typeof e.code === "string") return `${label}: erro interno: ${e.code}${typeof e.path === "string" ? ` ${e.path}` : ""}`;
-  return `${label}: erro interno`;
+  if (e && typeof e === "object" && typeof e.code === "string") return `${label}: internal error: ${e.code}${typeof e.path === "string" ? ` ${e.path}` : ""}`;
+  return `${label}: internal error`;
 }
 
 // `<git toplevel of cwd>/docs`; throws outside git.
 export function defaultRoot(label, cwd = process.cwd()) {
   const r = spawnSync("git", ["rev-parse", "--show-toplevel"], { cwd, encoding: "utf8" });
-  if (r.error || r.status !== 0 || !r.stdout.trim()) throw new Error(`${label}: fora de um repositório git; use --root <dir>`);
+  if (r.error || r.status !== 0 || !r.stdout.trim()) throw new Error(`${label}: not inside a git repository; use --root <dir>`);
   return join(r.stdout.trim(), "docs");
 }
 
@@ -264,7 +264,7 @@ function lineOfOffset(text, offset) {
 const UTF8 = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true });
 
 // The text of a file's bytes: { text, error: null } when they are UTF-8, else
-// { text, error: "linha <n>" } with the line of the first invalid byte and the
+// { text, error: "line <n>" } with the line of the first invalid byte and the
 // text read with U+FFFD in each bad place — a reading for reports only, never
 // to be written back. A newline byte is never inside a valid sequence, so
 // decoding line by line finds the same first error as decoding the whole.
@@ -283,20 +283,20 @@ export function decodeUtf8(bytes) {
       }
       start = end + 1;
     }
-    return { text: Buffer.from(bytes).toString("utf8"), error: `linha ${line}` };
+    return { text: Buffer.from(bytes).toString("utf8"), error: `line ${line}` };
   }
 }
 
-// The earliest of some `linha <n>` details (null ones skipped), or null.
+// The earliest of some `line <n>` details (null ones skipped), or null.
 export function earliestLine(...details) {
   let best = null;
-  for (const d of details) if (d && (best === null || Number(d.slice(6)) < Number(best.slice(6)))) best = d;
+  for (const d of details) if (d && (best === null || Number(d.match(/\d+$/)) < Number(best.match(/\d+$/)))) best = d;
   return best;
 }
 
 // The leading frontmatter block of `text`.
 //   no block      → { data: null, body: text, error: null }
-//   invalid block → { data: null, body: text, error: "linha <n>" }
+//   invalid block → { data: null, body: text, error: "line <n>" }
 //   valid block   → { data, body, error: null }; data maps key → text (quotes
 //                   decoded, plain values trimmed, empty = "") or list of texts;
 //                   body = the text after the closing `---` line.
@@ -304,7 +304,7 @@ export function earliestLine(...details) {
 // file whose line 1 is exactly `---` has a block. Never throws.
 export function parseFrontmatter(text) {
   const t = typeof text === "string" ? text : String(text ?? "");
-  const bad = (n) => ({ data: null, body: t, error: `linha ${n}` });
+  const bad = (n) => ({ data: null, body: t, error: `line ${n}` });
   if (t.charCodeAt(0) === 0xfeff) return bad(1);
   const cr = t.indexOf("\r");
   if (cr >= 0) return bad(lineOfOffset(t, cr));
@@ -659,7 +659,8 @@ const PHONE_RE = new RegExp(
 const SYNTHETIC_SUBSCRIBER = /^(?:87654321|12345678|23456789|0000000\d)$/;
 const EMAIL_LOCAL = /[A-Za-z0-9._%+-]/;
 const EMAIL_DOMAIN = /[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?)*\.[A-Za-z]{2,}/y;
-const TECH_DOMAINS = new Set(["s.whatsapp.net", "g.us", "c.us"]);
+// Chat-id domains of messaging gateways: an address there is a technical id, not a mailbox.
+const TECH_DOMAINS = new Set(["g.us", "c.us"]);
 const RESERVED_DOMAINS = ["example.com", "example.org", "example.net", "exemplo.com"];
 const RESERVED_TLDS = new Set(["example", "test", "invalid", "localhost", "service"]);
 // A label of the domain, in any position but the last, that marks the
@@ -788,7 +789,7 @@ export function findPii(text) {
 // Whether an exception-list entry carries the count it allows: an integer ≥ 1.
 export const allowMaxValid = (entry) => Number.isInteger(entry?.max) && entry.max >= 1;
 
-// The exception list at the bundle root: { entries: [{ file, motivo, max? }] }
+// The exception list at the bundle root: { entries: [{ file, reason, max? }] }
 // when absent or a JSON array of objects with the two text keys, { entries:
 // null } otherwise (`max` is each reader's to judge). Throws when it cannot be
 // read.
@@ -805,7 +806,7 @@ export function readAllowList(absRoot, label) {
   try {
     raw = readFileSync(abs, "utf8");
   } catch {
-    throw new Error(`${label}: não foi possível ler ${ALLOW_FILE}`);
+    throw new Error(`${label}: could not read ${ALLOW_FILE}`);
   }
   let parsed;
   try {
@@ -815,24 +816,24 @@ export function readAllowList(absRoot, label) {
   }
   if (!Array.isArray(parsed)) return { entries: null };
   for (const e of parsed) {
-    if (!e || typeof e !== "object" || Array.isArray(e) || typeof e.file !== "string" || typeof e.motivo !== "string") return { entries: null };
+    if (!e || typeof e !== "object" || Array.isArray(e) || typeof e.file !== "string" || typeof e.reason !== "string") return { entries: null };
   }
   return { entries: parsed };
 }
 
 // ------------------------------------------------------------------ description
 
-// Why a description is mechanical (AC-25), in this order: `reticencias` (ends
+// Why a description is mechanical (AC-25), in this order: `ellipsis` (ends
 // in `…` once the trailing spaces are cut), `placeholder` (`<…>` on one line
-// with something inside), `longa` (more than 200 code points) and
-// `provisoria` (the text `wf.mjs start` seeds). Pure.
+// with something inside), `too-long` (more than 200 code points) and
+// `provisional` (the text `wf.mjs start` seeds). Pure.
 export function descriptionProblems(description) {
   if (typeof description !== "string") return [];
   const out = [];
-  if (description.trimEnd().endsWith("…")) out.push("reticencias");
+  if (description.trimEnd().endsWith("…")) out.push("ellipsis");
   if (/<[^<>\r\n]+>/.test(description)) out.push("placeholder");
-  if (Array.from(description).length > DESCRIPTION_MAX) out.push("longa");
-  if (description.trim() === PROVISIONAL_DESCRIPTION) out.push("provisoria");
+  if (Array.from(description).length > DESCRIPTION_MAX) out.push("too-long");
+  if (description.trim() === PROVISIONAL_DESCRIPTION) out.push("provisional");
   return out;
 }
 
@@ -928,16 +929,16 @@ function baseBlobs(cwd, sha, names) {
 // at the base (read once, on first call).
 export function baseChanges(absRoot, base) {
   const abs = resolve(String(absRoot));
-  if (typeof base !== "string" || base === "") return { error: "nenhuma branch de base informada" };
+  if (typeof base !== "string" || base === "") return { error: "no base branch given" };
   const probe = gitIn(abs, ["rev-parse", "--show-toplevel", "--show-prefix"]);
-  if (probe === null) return { error: "a raiz não está num repositório git" };
+  if (probe === null) return { error: "the root is not in a git repository" };
   const prefix = probe.split("\n")[1] ?? "";
   const ref = `refs/heads/${base}`;
-  if (gitIn(abs, ["rev-parse", "--verify", "--quiet", `${ref}^{commit}`]) === null) return { error: `a branch local ${base} não existe` };
+  if (gitIn(abs, ["rev-parse", "--verify", "--quiet", `${ref}^{commit}`]) === null) return { error: `the local branch ${base} does not exist` };
   const sha = (gitIn(abs, ["merge-base", "HEAD", ref]) ?? "").trim();
-  if (!/^[0-9a-f]{40,64}$/.test(sha)) return { error: `HEAD e ${base} não têm merge-base` };
+  if (!/^[0-9a-f]{40,64}$/.test(sha)) return { error: `HEAD and ${base} have no merge-base` };
   const instant = Date.parse((gitIn(abs, ["show", "-s", "--format=%cI", sha]) ?? "").trim());
-  if (!Number.isFinite(instant)) return { error: `sem a data do commit de base de ${base}` };
+  if (!Number.isFinite(instant)) return { error: `no date for the base commit of ${base}` };
 
   const under = (name) => (name.startsWith(prefix) ? name.slice(prefix.length) : null);
   // A path of the bundle: under the root, no dot segment, a regular file of
@@ -953,7 +954,7 @@ export function baseChanges(absRoot, base) {
   const paths = new Set();
   const modified = [];
   const diff = gitIn(abs, ["diff", "--no-renames", "--no-ext-diff", "--name-status", "-z", sha, "--", "."]);
-  if (diff === null) return { error: "git diff falhou" };
+  if (diff === null) return { error: "git diff failed" };
   const parts = diff.split("\0");
   for (let i = 0; i + 1 < parts.length; i += 2) {
     const status = parts[i];
@@ -963,7 +964,7 @@ export function baseChanges(absRoot, base) {
     else modified.push(rel);
   }
   const others = gitIn(abs, ["ls-files", "--others", "--exclude-standard", "-z", "--full-name", "--", "."]);
-  if (others === null) return { error: "git ls-files falhou" };
+  if (others === null) return { error: "git ls-files failed" };
   for (const name of others.split("\0")) {
     const rel = under(name);
     if (name && bundleFile(rel)) paths.add(rel);
@@ -1036,13 +1037,13 @@ function fieldErrors(rel, data, push) {
 // Validates the OKF bundle at `root` (read only). `mode`: "full" runs every
 // rule, "structure" leaves out FINISH_ONLY_RULES. `base`: the local branch
 // whose merge base with HEAD tells what changed in the item (for
-// description-mecanica; no base → the rule does not apply). Throws for a
+// description-mechanical; no base → the rule does not apply). Throws for a
 // missing root, a root that is a file or a symbolic link, an unreadable file
 // and an unknown mode.
 export function checkBundle(root, opts = {}) {
   const { base = "development", mode = "full" } = opts ?? {};
-  if (typeof root !== "string" || root === "") throw new Error("okf-check: raiz não informada");
-  if (mode !== "full" && mode !== "structure") throw new Error("okf-check: modo inválido (full | structure)");
+  if (typeof root !== "string" || root === "") throw new Error("okf-check: root not given");
+  if (mode !== "full" && mode !== "structure") throw new Error("okf-check: invalid mode (full | structure)");
   const structure = mode === "structure";
   const abs = resolve(root);
   assertRoot(abs, "okf-check");
@@ -1061,7 +1062,7 @@ export function checkBundle(root, opts = {}) {
   const changed = structure ? null : changedSinceBase(abs, base);
 
   // The exception list. An entry protects its doc up to `max` occurrences; an
-  // invalid one (unknown or unconverted file, empty motivo, repeated, `max`
+  // invalid one (unknown or unconverted file, empty reason, repeated, `max`
   // missing or not an integer ≥ 1) protects nothing. A doc with fewer
   // occurrences than `max` makes its entry stale (the list only shrinks).
   const allow = readAllowList(abs, "okf-check");
@@ -1071,7 +1072,7 @@ export function checkBundle(root, opts = {}) {
   else {
     const seen = new Set();
     for (const e of allow.entries) {
-      const bad = !fileSet.has(e.file) || !isConvertedPath(e.file) || e.motivo.trim() === "" || seen.has(e.file) || !allowMaxValid(e);
+      const bad = !fileSet.has(e.file) || !isConvertedPath(e.file) || e.reason.trim() === "" || seen.has(e.file) || !allowMaxValid(e);
       seen.add(e.file);
       if (bad) allowInvalid.add(e.file);
       else allowed.set(e.file, e.max);
@@ -1116,7 +1117,7 @@ export function checkBundle(root, opts = {}) {
     try {
       bytes = readFileSync(join(abs, rel));
     } catch {
-      throw new Error(`okf-check: não foi possível ler ${rel}`);
+      throw new Error(`okf-check: could not read ${rel}`);
     }
     // Bytes that are not UTF-8 make the file invalid like a BOM or a `\r`:
     // the first bad line is reported, the rest is read as decoded.
@@ -1128,13 +1129,13 @@ export function checkBundle(root, opts = {}) {
     else fieldErrors(rel, fm.data, push);
 
     const body = fm.data ? fm.body : text;
-    // The detail of a link rule: the target as written, or `linha <n>` (the
+    // The detail of a link rule: the target as written, or `line <n>` (the
     // line of the file, frontmatter included) when the target holds personal
     // data — never the text of the doc.
     const linkDetail = (link) => {
       if (!findPii(link.href).length) return link.href;
       const before = fm.data ? text.split("\n").indexOf("---", 1) + 1 : 0;
-      return `linha ${before + lineOfOffset(body, link.destStart)}`;
+      return `line ${before + lineOfOffset(body, link.destStart)}`;
     };
     const dir = folderOf(rel);
     const linked = new Set();
@@ -1162,16 +1163,16 @@ export function checkBundle(root, opts = {}) {
     // A doc changed in the item carries a description written by hand; the
     // generated indexes and the root log.md are the script's.
     if (changed && changed.paths.has(rel) && fm.data && !invalidAt && rel !== "log.md" && !(baseOf(rel) === "index.md" && isGeneratedIndex(text))) {
-      if (descriptionProblems(fm.data.description).length) push(rel, "description-mecanica", "description");
+      if (descriptionProblems(fm.data.description).length) push(rel, "description-mechanical", "description");
     }
 
     const hits = findPii(text);
     if (!allowed.has(rel)) {
       const lines = new Set(hits.map((m) => m.line));
-      for (const n of lines) push(rel, "pii-suspect", `linha ${n}`);
+      for (const n of lines) push(rel, "pii-suspect", `line ${n}`);
     } else {
       const max = allowed.get(rel);
-      if (hits.length > max) push(rel, "pii-suspect", `linha ${hits[max].line}`);
+      if (hits.length > max) push(rel, "pii-suspect", `line ${hits[max].line}`);
       else if (hits.length < max) allowInvalid.add(rel);
     }
   }
@@ -1194,11 +1195,11 @@ function hasBundle(repo) {
 }
 
 // One of the two scripts of the repository at `repo`, run with this node:
-// { code: exit code or "sinal", json: the parsed stdout or null }.
+// { code: exit code or "signal", json: the parsed stdout or null }.
 function runScript(repo, args) {
   try {
     const r = spawnSync(process.execPath, args, { cwd: repo, encoding: "utf8", maxBuffer: 1 << 28 });
-    const code = r.status === null ? "sinal" : r.status;
+    const code = r.status === null ? "signal" : r.status;
     let json = null;
     try {
       json = JSON.parse(r.stdout);
@@ -1207,7 +1208,7 @@ function runScript(repo, args) {
     }
     return { code, json };
   } catch {
-    return { code: "sinal", json: null };
+    return { code: "signal", json: null };
   }
 }
 
@@ -1217,17 +1218,17 @@ const isText = (v) => typeof v === "string";
 //   mode "structure" — `node .claude/hooks/okf-check.mjs --root docs --structure`;
 //   mode "full"      — `okf-check --root docs` and
 //                      `node scripts/okf-migrate.mjs --root docs --check --stamp`.
-// Without docs/index.md: { skipped: "docs/index.md ausente", ok: true,
+// Without docs/index.md: { skipped: "docs/index.md missing", ok: true,
 // problems: [] }. Else { skipped: null, ok, problems }: each validator error
 // as `<file> <rule>[ <detail>]`, then (full) each file the script would write
-// as `<file> a regenerar` in byte order, then `okf-check exit <n>` /
-// `okf-migrate exit <n>` for a run that exits 2, dies (n = sinal) or prints
+// as `<file> to regenerate` in byte order, then `okf-check exit <n>` /
+// `okf-migrate exit <n>` for a run that exits 2, dies (n = signal) or prints
 // no readable JSON. ok = no problem.
 export function okfStatus(repoRoot, opts = {}) {
   const { mode = "full" } = opts ?? {};
   try {
     const repo = resolve(String(repoRoot));
-    if (!hasBundle(repo)) return { skipped: "docs/index.md ausente", ok: true, problems: [] };
+    if (!hasBundle(repo)) return { skipped: "docs/index.md missing", ok: true, problems: [] };
     const problems = [];
     const failures = [];
     const check = runScript(repo, [engineScript(repo, "okf-check"), "--root", "docs", ...(mode === "structure" ? ["--structure"] : [])]);
@@ -1239,19 +1240,19 @@ export function okfStatus(repoRoot, opts = {}) {
       const migrate = runScript(repo, [okfMigrateScript(repo), "--root", "docs", "--check", "--stamp"]);
       const files = migrate.json?.files;
       if ((migrate.code === 0 || migrate.code === 1) && Array.isArray(files) && files.every(isText)) {
-        for (const f of [...files].sort(byteCompare)) problems.push(`${f} a regenerar`);
+        for (const f of [...files].sort(byteCompare)) problems.push(`${f} to regenerate`);
       } else failures.push(`okf-migrate exit ${migrate.code}`);
     }
     problems.push(...failures);
     return { skipped: null, ok: problems.length === 0, problems };
   } catch {
-    return { skipped: null, ok: false, problems: ["okf-check exit sinal"] };
+    return { skipped: null, ok: false, problems: ["okf-check exit signal"] };
   }
 }
 
 // ------------------------------------------------------------------ CLI
 
-const USAGE = "uso: okf-check.mjs [--root <dir>] [--structure]";
+const USAGE = "usage: okf-check.mjs [--root <dir>] [--structure]";
 
 function parseArgs(argv) {
   let root = null;
@@ -1296,7 +1297,7 @@ if (runAsMain(mainArgv1, mainUrl)) {
   try {
     main();
   } catch {
-    process.stderr.write("okf-check: erro interno\n");
+    process.stderr.write("okf-check: internal error\n");
     process.exitCode = 2;
   }
 }

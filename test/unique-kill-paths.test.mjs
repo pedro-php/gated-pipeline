@@ -29,7 +29,7 @@ const mutant = (id, killedBy) => ({
 });
 
 // A repo whose base has `base` as the spec; the change edits the source (it
-// reads contaId: a perms file) and makes the spec `tree`. `mutants` kill by name.
+// reads accountId: a perms file) and makes the spec `tree`. `mutants` kill by name.
 function run({ base, tree, names, mutants }) {
   const root = mkdtempSync(join(tmpdir(), 'uk-paths-'));
   const sh = (...a) => execFileSync('/usr/bin/git', ['-C', root, ...a], { stdio: 'pipe' }).toString().trim();
@@ -41,12 +41,12 @@ function run({ base, tree, names, mutants }) {
     sh('init', '-q');
     sh('config', 'user.email', 't@t');
     sh('config', 'user.name', 't');
-    put(SRC, 'export const f = (contaId: string) => contaId;\n');
+    put(SRC, 'export const f = (accountId: string) => accountId;\n');
     put(SPEC, base);
     sh('add', '-A');
     sh('commit', '-qm', 'base');
     const sha = sh('rev-parse', 'HEAD');
-    put(SRC, 'export const f = (contaId: string) => contaId.trim();\n');
+    put(SRC, 'export const f = (accountId: string) => accountId.trim();\n');
     put(SPEC, tree);
     const report = {
       schemaVersion: '2',
@@ -55,7 +55,7 @@ function run({ base, tree, names, mutants }) {
       testFiles: { 'src/chat/x.service.spec.ts': { tests: names.map((n) => ({ id: n, name: n })) } },
     };
     put('server/reports/mutation/mutation.json', JSON.stringify(report));
-    return uniqueKillFacts(root, [SRC, SPEC], 'exemplo-item', sha);
+    return uniqueKillFacts(root, [SRC, SPEC], 'example-item', sha);
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
@@ -72,19 +72,19 @@ const ONLY_PLACEHOLDERS = [
 
 for (const [label, line, oldName] of ONLY_PLACEHOLDERS) {
   test(`test-redundancy-reduce AC-27: a base title made only of ${label} marks no new name as old`, () => {
-    const base = `it("guards conta", () => {});\n${line}\n`;
-    const tree = `${base}it.each([["x"]])("nova %s", () => {});\nit("trims conta", () => {});\n`;
+    const base = `it("guards account", () => {});\n${line}\n`;
+    const tree = `${base}it.each([["x"]])("new %s", () => {});\nit("trims account", () => {});\n`;
     const lines = run({
       base,
       tree,
-      names: ['guards conta', oldName, 'nova x', 'trims conta'],
+      names: ['guards account', oldName, 'new x', 'trims account'],
       mutants: [
-        ['m1', ['guards conta', oldName]],
-        ['m2', ['nova x', 'trims conta']],
+        ['m1', ['guards account', oldName]],
+        ['m2', ['new x', 'trims account']],
       ],
     });
-    // "nova x" is new (a dynamic title: a note); "trims conta" kills m2, which no old test kills.
-    assert.deepEqual(lines, ['morte única: não comparável — nova x']);
+    // "new x" is new (a dynamic title: a note); "trims account" kills m2, which no old test kills.
+    assert.deepEqual(lines, ['unique kill: not comparable — new x']);
     assert.equal(mechanicFailed({ commands: [], uniqueKills: lines }), false);
   });
 }
@@ -94,36 +94,36 @@ for (const [label, line, oldName] of ONLY_PLACEHOLDERS) {
 test('test-redundancy-reduce AC-27: an old title written under another describe is a new test — the FAIL line on a perms file', () => {
   const base = [
     "describe('create', () => {",
-    "  it('rejeita vazio', () => {});",
+    "  it('rejects empty', () => {});",
     '});',
     "describe('update', () => {",
-    "  it('aceita', () => {});",
+    "  it('accepts', () => {});",
     '});',
     '',
   ].join('\n');
-  const tree = base.replace("  it('aceita', () => {});", "  it('aceita', () => {});\n  it('rejeita vazio', () => {});");
+  const tree = base.replace("  it('accepts', () => {});", "  it('accepts', () => {});\n  it('rejects empty', () => {});");
   const lines = run({
     base,
     tree,
-    names: ['create rejeita vazio', 'update aceita', 'update rejeita vazio'],
-    mutants: [['m1', ['create rejeita vazio', 'update aceita', 'update rejeita vazio']]],
+    names: ['create rejects empty', 'update accepts', 'update rejects empty'],
+    mutants: [['m1', ['create rejects empty', 'update accepts', 'update rejects empty']]],
   });
-  assert.deepEqual(lines, ['teste redundante — FAIL (perms): update rejeita vazio']);
+  assert.deepEqual(lines, ['redundant test — FAIL (perms): update rejects empty']);
 });
 
 // ------------------------------------------ a title read from a variable (D-G)
 
 test('test-redundancy-reduce AC-27: an untouched base test whose title is a variable is old when a string of its file names it', () => {
   const base = [
-    "const CASOS = [{ nome: 'rejeita a' }, { nome: 'rejeita b' }];",
-    'CASOS.forEach((c) => it(c.nome, () => {}));',
-    "describe('Casos', () => {",
-    '  CASOS.forEach((c) => it(c.nome, () => {}));',
+    "const CASES = [{ name: 'rejects a' }, { name: 'rejects b' }];",
+    'CASES.forEach((c) => it(c.name, () => {}));',
+    "describe('Cases', () => {",
+    '  CASES.forEach((c) => it(c.name, () => {}));',
     '});',
-    "it('guards conta', () => {});",
+    "it('guards account', () => {});",
     '',
   ].join('\n');
-  const names = ['rejeita a', 'rejeita b', 'Casos rejeita a', 'Casos rejeita b', 'guards conta'];
+  const names = ['rejects a', 'rejects b', 'Cases rejects a', 'Cases rejects b', 'guards account'];
   const lines = run({ base, tree: `${base}// touched\n`, names, mutants: [['m1', names]] });
   assert.deepEqual(lines, []);
 });

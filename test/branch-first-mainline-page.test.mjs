@@ -2,7 +2,7 @@
 // waiver has no branch to merge, and its page says so as a condition.
 //   AC-5  `wf.mjs merge-question` with no branch, on the mainline, with the
 //         tree's item waived, refuses with "nothing to merge"
-//   AC-6  `decide()` lists `trabalho direto em <branch>: dispensado pelo usuário`
+//   AC-6  `decide()` lists `work directly on <branch>: waived by the user`
 //   R-2   the session id never appears in the page text (only the branch)
 // Runners over the approved rows (spec-rows/branch-first-mainline.json).
 // Run: unset NODE_TEST_CONTEXT; node --test .claude/hooks/branch-first-mainline-page.test.mjs
@@ -37,7 +37,7 @@ const putState = (root, s) => write(root, STATE, JSON.stringify(s, null, 2) + '\
 function startedOn(branch) {
   const root = makeRepo({ 'a.txt': 'a\n' }, { branch: 'scratch-start' });
   temps.push(root);
-  const s = wfAs(root, ['start', 'meu-item', 'fix']);
+  const s = wfAs(root, ['start', 'my-item', 'fix']);
   assert.equal(s.status, 0, `fixture: wf start: ${s.stderr}`);
   write(root, stateOf(root).artifacts.doc, featureDoc());
   commitAll(root, 'item doc');
@@ -49,15 +49,15 @@ function startedOn(branch) {
 // ---------------------------------------------------------------------- AC-5
 
 const AC5 = specRows('branch-first-mainline', 'AC-5');
-// The spans the waived refusal must carry (row a) — the "como hoje" rows use
+// The spans the waived refusal must carry (row a) — the "as today" rows use
 // them for their control.
-const waivedSpans = () => spans(AC5.find((r) => r.ex === 'a').esperado);
+const waivedSpans = () => spans(AC5.find((r) => r.ex === 'a').expected);
 
-// "done, `mainlineWaived` development" → { stage, waivedOn }; "nenhum" → null.
+// "done, `mainlineWaived` development" → { stage, waivedOn }; "none" → null.
 function itemOf(cell) {
   const c = String(cell);
-  if (c === 'nenhum') return null;
-  const m = c.match(/^(\w+), (?:`mainlineWaived` ([\w-]+)|sem dispensa)$/);
+  if (c === 'none') return null;
+  const m = c.match(/^(\w+), (?:`mainlineWaived` ([\w-]+)|no waiver)$/);
   assert.ok(m, `AC-5: unreadable item cell: ${c}`);
   return { stage: m[1], waivedOn: m[2] ?? null };
 }
@@ -73,35 +73,35 @@ function setItem(root, item, branch) {
 }
 
 for (const row of AC5) {
-  test(`AC-5.${row.ex}: merge-question ${row.argumento} on ${row['branch atual']} with item ${row['item da árvore']} → ${row.esperado}`, () => {
-    const branch = row['branch atual'];
+  test(`AC-5.${row.ex}: merge-question ${row.argument} on ${row['current branch']} with item ${row["tree's item"]} → ${row.expected}`, () => {
+    const branch = row['current branch'];
     const root = startedOn(branch);
-    const item = itemOf(row['item da árvore']);
+    const item = itemOf(row["tree's item"]);
     const original = stateOf(root);
     setItem(root, item, branch);
-    const [arg] = spans(row.argumento);
+    const [arg] = spans(row.argument);
     if (arg) {
       git(root, ['branch', arg, 'scratch-start']);
     }
     const r = wfAs(root, ['merge-question', ...(arg ? [arg] : [])]);
-    const esperado = String(row.esperado);
+    const expected = String(row.expected);
 
-    if (/^recusa/.test(esperado)) {
+    if (/^refusal/.test(expected)) {
       assert.notEqual(r.status, 0, `merge-question must refuse: ${r.stdout}`);
-      for (const s of spans(esperado)) assert.ok(r.stderr.includes(s), `the refusal names \`${s}\`: ${r.stderr}`);
+      for (const s of spans(expected)) assert.ok(r.stderr.includes(s), `the refusal names \`${s}\`: ${r.stderr}`);
     } else {
-      assert.match(esperado, /^pergunta de merge/, `AC-5: unknown "esperado": ${esperado}`);
+      assert.match(expected, /^merge question/, `AC-5: unknown "expected": ${expected}`);
       const asked = arg ?? branch;
       assert.equal(r.status, 0, `merge-question asks: ${r.stderr}`);
       const sha = git(root, ['rev-parse', `refs/heads/${asked}`]);
-      const verdict = String(r.json?.question ?? '').replace(/^.*Página: /, '');
+      const verdict = String(r.json?.question ?? '').replace(/^.*Page: /, '');
       assert.deepEqual(r.json, mergeQuestionFor(asked, sha, verdict), `the merge question of ${asked}, as today`);
     }
 
     // Control: the same repo, on development with the item done and waived
     // there, refuses with the waiver's message — so a row that behaves "as
     // today" does so because of its difference, not because nothing changed.
-    if (/como hoje|mensagem de hoje/.test(esperado)) {
+    if (/as today|today's message/.test(expected)) {
       if (branch !== 'development') git(root, ['checkout', '-q', 'development']);
       if (!item) putState(root, original);
       setItem(root, { stage: 'done', waivedOn: 'development' }, 'development');
@@ -115,25 +115,25 @@ for (const row of AC5) {
 // ---------------------------------------------------------------------- AC-6
 
 // All-green facts (the shape summary-decision.test.mjs pins); `rest` moves
-// one signal, as the row's "resto dos fatos" says.
+// one signal, as the row's "rest of the facts" says.
 function green(rest) {
   const f = {
     type: 'fix',
     gate: { verdict: 'PASS', rows: [] },
-    acEvidence: [{ id: 'AC-1', text: 'algo', tests: [{ file: 'a.spec.ts', line: 3, name: 'AC-1: algo' }], verified: true }],
+    acEvidence: [{ id: 'AC-1', text: 'something', tests: [{ file: 'a.spec.ts', line: 3, name: 'AC-1: something' }], verified: true }],
     integrity: { weakenedTests: [], focusSkips: [], mutation: null, escapes: { specPageWaived: null } },
     risk: { tags: [], migrations: [] },
-    e2e: 'spec criado em e2e/tests/x.spec.ts',
+    e2e: 'spec created in e2e/tests/x.spec.ts',
     visual: { frontendTouched: false, candidates: [] },
     prose: { visual: { images: [], declared: null }, notTested: [] },
     missing: [],
   };
-  if (rest === 'limpo') return f;
+  if (rest === 'clean') return f;
   if (rest === 'gate FAIL') return { ...f, gate: { verdict: 'FAIL', rows: [] } };
-  if (rest === 'um achado adiado') {
-    return { ...f, gate: { verdict: 'PASS', rows: [{ rodada: 3, achado: '[major] a.ts:1 — texto', lente: 'adversarial', categoria: 'A', testeRed: '—', resultado: 'adiado' }] } };
+  if (rest === 'one deferred finding') {
+    return { ...f, gate: { verdict: 'PASS', rows: [{ round: 3, finding: '[major] a.ts:1 — text', lens: 'adversarial', category: 'A', redTest: '—', result: 'deferred' }] } };
   }
-  return assert.fail(`AC-6: unknown "resto dos fatos": ${rest}`);
+  return assert.fail(`AC-6: unknown "rest of the facts": ${rest}`);
 }
 
 // What collectFacts reads from `mainlineWaived` in the state, whatever field
@@ -156,48 +156,48 @@ function waiverFacts(waivedOn) {
 }
 
 const AC6 = specRows('branch-first-mainline', 'AC-6');
-const WAIVED_COL = '`mainlineWaived` no estado';
-const COND_COL = 'esperado: condições de `decide()`';
+const WAIVED_COL = '`mainlineWaived` in the state';
+const COND_COL = 'expected: `decide()` conditions';
 
-// "{ branch: development }" → 'development'; "ausente" → null.
+// "{ branch: development }" → 'development'; "absent" → null.
 function waivedOf(cell) {
-  if (cell === 'ausente') return null;
+  if (cell === 'absent') return null;
   const m = String(cell).match(/^\{ branch: ([\w-]+) \}$/);
   assert.ok(m, `AC-6: unreadable state cell: ${cell}`);
   return m[1];
 }
 
 for (const row of AC6) {
-  test(`AC-6.${row.ex}: mainlineWaived ${row[WAIVED_COL]}, facts ${row['resto dos fatos']} → ${row['esperado: veredito']}, ${row[COND_COL]}`, () => {
+  test(`AC-6.${row.ex}: mainlineWaived ${row[WAIVED_COL]}, facts ${row['rest of the facts']} → ${row['expected: verdict']}, ${row[COND_COL]}`, () => {
     const waivedOn = waivedOf(row[WAIVED_COL]);
-    const facts = { ...green(row['resto dos fatos']), ...waiverFacts(waivedOn) };
+    const facts = { ...green(row['rest of the facts']), ...waiverFacts(waivedOn) };
     const d = decide(facts);
-    assert.equal(d.verdict, row['esperado: veredito'], JSON.stringify(d));
+    assert.equal(d.verdict, row['expected: verdict'], JSON.stringify(d));
     const conds = (d.conditions ?? []).map(String);
-    const esperado = String(row[COND_COL]);
+    const expected = String(row[COND_COL]);
 
-    if (/^contém /.test(esperado)) {
-      for (const s of spans(esperado)) assert.ok(conds.includes(s), `conditions contain \`${s}\`: ${JSON.stringify(conds)}`);
-    } else if (/^nenhuma com /.test(esperado)) {
-      const [frag] = spans(esperado);
+    if (/^contains /.test(expected)) {
+      for (const s of spans(expected)) assert.ok(conds.includes(s), `conditions contain \`${s}\`: ${JSON.stringify(conds)}`);
+    } else if (/^none with /.test(expected)) {
+      const [frag] = spans(expected);
       assert.deepEqual(conds.filter((c) => c.includes(frag)), [], `no condition with \`${frag}\``);
       // Control: the same facts with the field present do carry it — the
       // absence above is the row's difference.
-      const other = AC6.find((r) => /^contém /.test(String(r[COND_COL])));
-      const withIt = decide({ ...green(row['resto dos fatos']), ...waiverFacts(waivedOf(other[WAIVED_COL])) });
+      const other = AC6.find((r) => /^contains /.test(String(r[COND_COL])));
+      const withIt = decide({ ...green(row['rest of the facts']), ...waiverFacts(waivedOf(other[WAIVED_COL])) });
       assert.ok((withIt.conditions ?? []).some((c) => String(c).includes(frag)), `control: with mainlineWaived a condition has \`${frag}\`: ${JSON.stringify(withIt.conditions)}`);
-    } else if (/^as duas condições listadas$/.test(esperado)) {
+    } else if (/^both conditions listed$/.test(expected)) {
       // The waiver's condition (the one a row with the same state names) and
       // the condition the other facts give on their own.
-      const twin = AC6.find((r) => r[WAIVED_COL] === row[WAIVED_COL] && /^contém /.test(String(r[COND_COL])));
+      const twin = AC6.find((r) => r[WAIVED_COL] === row[WAIVED_COL] && /^contains /.test(String(r[COND_COL])));
       assert.ok(twin, 'AC-6: a row naming this waiver condition');
       const [waiverCond] = spans(twin[COND_COL]);
-      const alone = (decide(green(row['resto dos fatos'])).conditions ?? []).map(String);
+      const alone = (decide(green(row['rest of the facts'])).conditions ?? []).map(String);
       assert.ok(alone.length > 0, 'fixture: the other facts give a condition on their own');
       assert.ok(conds.includes(waiverCond), `the waiver condition: ${JSON.stringify(conds)}`);
       for (const c of alone) assert.ok(conds.includes(c), `and the facts' own condition ${c}: ${JSON.stringify(conds)}`);
     } else {
-      assert.fail(`AC-6: unknown conditions cell: ${esperado}`);
+      assert.fail(`AC-6: unknown conditions cell: ${expected}`);
     }
   });
 }
@@ -218,7 +218,7 @@ const ALNUM = 'abcdefghijklmnopqrstuvwxyz0123456789';
 const sessionId = (r) => Array.from({ length: 4 }, () => Array.from({ length: 6 }, () => ALNUM[Math.floor(r() * ALNUM.length)]).join('')).join('-');
 
 function render(root, session) {
-  const out = join(mkdtempSync(join(tmpdir(), 'wt-page-out-')), 'resumo.html');
+  const out = join(mkdtempSync(join(tmpdir(), 'wt-page-out-')), 'summary.html');
   temps.push(join(out, '..'));
   const r = spawnSync('node', [join(root, '.claude', 'hooks', 'summary-page.mjs'), '--out', out], {
     cwd: root,
@@ -230,7 +230,7 @@ function render(root, session) {
 }
 
 test('R-2: the page of an item waived on the mainline names the branch, never the session id', () => {
-  const [waivedRow] = AC6.filter((r) => waivedOf(r[WAIVED_COL]) === 'development' && /^contém /.test(String(r[COND_COL])));
+  const [waivedRow] = AC6.filter((r) => waivedOf(r[WAIVED_COL]) === 'development' && /^contains /.test(String(r[COND_COL])));
   const [condition] = spans(waivedRow[COND_COL]);
   for (const seed of [61, 62, 63]) {
     const r = rng(seed);
@@ -238,13 +238,13 @@ test('R-2: the page of an item waived on the mainline names the branch, never th
     const root = makeRepo({ 'a.txt': 'a\n' }, { branch: null });
     temps.push(root);
     mkdirSync(join(root, 'docs', 'templates'), { recursive: true });
-    copyFileSync(join(REPO, 'docs', 'templates', 'artifact-pagina.html'), join(root, 'docs', 'templates', 'artifact-pagina.html'));
+    copyFileSync(join(REPO, 'docs', 'templates', 'artifact-page.html'), join(root, 'docs', 'templates', 'artifact-page.html'));
 
     // The real flow: the question, the user's approval through the hook in
     // this session, then the start that consumes it.
-    const q = wfAs(root, ['mainline-question', 'meu-item'], session);
+    const q = wfAs(root, ['mainline-question', 'my-item'], session);
     assert.equal(q.status, 0, `seed ${seed}: mainline-question: ${q.stderr}`);
-    const questions = [{ question: q.json.question, header: 'Linha principal', multiSelect: false, options: [{ label: q.json.approve }, { label: q.json.reject }] }];
+    const questions = [{ question: q.json.question, header: 'Mainline', multiSelect: false, options: [{ label: q.json.approve }, { label: q.json.reject }] }];
     hook(root, 'answer-gate.mjs', {
       hook_event_name: 'PostToolUse',
       tool_name: 'AskUserQuestion',
@@ -253,7 +253,7 @@ test('R-2: the page of an item waived on the mainline names the branch, never th
       tool_input: { questions },
       tool_response: { questions, answers: { [q.json.question]: q.json.approve } },
     });
-    const s = wfAs(root, ['start', 'meu-item', 'fix'], session);
+    const s = wfAs(root, ['start', 'my-item', 'fix'], session);
     assert.equal(s.status, 0, `seed ${seed}: start with the waiver: ${s.stderr}`);
     assert.equal(stateOf(root).mainlineWaived?.branch, 'development', `seed ${seed}: the item is waived`);
     write(root, stateOf(root).artifacts.doc, featureDoc());

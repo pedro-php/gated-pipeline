@@ -34,16 +34,16 @@ import {
 
 after(cleanup);
 
-// The cell of "esperado: `gate.roundMutate`" against the record before and after.
+// The cell of "expected: `gate.roundMutate`" against the record before and after.
 function expectRecord(ctx, cell, before, after) {
   const text = String(cell);
   let n = 0;
-  if (/^inalterado/.test(text.trim())) {
+  if (/^unchanged/.test(text.trim())) {
     assert.ok(before, 'fixture: there was a record before');
     assert.deepEqual(after, before, 'gate.roundMutate is as it was');
     n++;
   }
-  if (/^ausente$/.test(text.trim())) {
+  if (/^absent$/.test(text.trim())) {
     assert.equal(after, undefined, `gate.roundMutate is absent: ${JSON.stringify(after)}`);
     n++;
   }
@@ -69,7 +69,7 @@ function expectRecord(ctx, cell, before, after) {
     for (const key of ['rewinds', 'strykerVersions', 'configHash', 'result']) assert.ok(key in (after ?? {}), `gate.roundMutate carries ${key}: ${JSON.stringify(after)}`);
     assert.ok(after.result && typeof after.result === 'object', 'result is the run result');
   }
-  if (/`gate\.round` novo preservado/.test(text)) {
+  if (/the new `gate\.round` preserved/.test(text)) {
     assert.equal(state(ctx.root)?.gate?.round, 2, 'the gate.round another process wrote is kept');
     n++;
   }
@@ -93,7 +93,7 @@ function ranAtT2() {
 
 const SCENARIOS = {
   async a(row) {
-    assert.equal(row['execução da rodada'], 'rodada 1 em `T2`, exit 0');
+    assert.equal(row['round run'], 'round 1 on `T2`, exit 0');
     const ctx = scene({});
     openRound1(ctx);
     retryWith(ctx, () => configChange(ctx, 'server'));
@@ -103,7 +103,7 @@ const SCENARIOS = {
     return { ctx, before: undefined };
   },
   async b(row) {
-    assert.equal(row['execução da rodada'], 'rodada 1 em `T2`, exit 1');
+    assert.equal(row['round run'], 'round 1 on `T2`, exit 1');
     const ctx = scene({ file: 'r' });
     openRound1(ctx);
     retryWith(ctx, () => configChange(ctx, 'server'));
@@ -112,7 +112,7 @@ const SCENARIOS = {
     return { ctx, before: undefined };
   },
   async c(row) {
-    assert.equal(row['execução da rodada'], 'rodada 1 em `T3`, exit 0');
+    assert.equal(row['round run'], 'round 1 on `T3`, exit 0');
     const { ctx, before } = ranAtT2();
     moveSnapshot(ctx, () => configChange(ctx, 'server'), 'T3');
     const res = roundRun(ctx, killedAll(ctx));
@@ -121,7 +121,7 @@ const SCENARIOS = {
     return { ctx, before };
   },
   async d(row) {
-    assert.equal(row['execução da rodada'], 'rodada 1, exit 2');
+    assert.equal(row['round run'], 'round 1, exit 2');
     const { ctx, before } = ranAtT2();
     moveSnapshot(ctx, () => configChange(ctx, 'server'), 'T3');
     const res = roundRun(ctx, { server: { default: 'Killed', exit: 1 } });
@@ -129,7 +129,7 @@ const SCENARIOS = {
     return { ctx, before };
   },
   async e(row) {
-    assert.equal(row['execução da rodada'], 'rodada 1, exit 75 (preempção)');
+    assert.equal(row['round run'], 'round 1, exit 75 (preemption)');
     const { ctx, before } = ranAtT2();
     moveSnapshot(ctx, () => configChange(ctx, 'server'), 'T3');
     const held = await parked(ctx.root, [], { spec: killedAll(ctx) });
@@ -140,7 +140,7 @@ const SCENARIOS = {
     return { ctx, before };
   },
   async f(row) {
-    assert.equal(row['execução da rodada'], 'rodada 1, morta por memória (exit 76)');
+    assert.equal(row['round run'], 'round 1, killed for memory (exit 76)');
     const { ctx, before } = ranAtT2();
     moveSnapshot(ctx, () => configChange(ctx, 'server'), 'T3');
     const res = roundRun(ctx, killedAll(ctx), { env: { FAKE_SIGKILL: '1' } });
@@ -148,7 +148,7 @@ const SCENARIOS = {
     return { ctx, before };
   },
   async g(row) {
-    assert.equal(row['execução da rodada'], '`reused: "premutate"`');
+    assert.equal(row['round run'], '`reused: "premutate"`');
     const ctx = scene({});
     openRound1(ctx);
     const res = roundRun(ctx, killedAll(ctx));
@@ -156,7 +156,7 @@ const SCENARIOS = {
     return { ctx, before: undefined };
   },
   async h(row) {
-    assert.equal(row['execução da rodada'], '`--dry-run`');
+    assert.equal(row['round run'], '`--dry-run`');
     const ctx = scene({});
     openRound1(ctx);
     retryWith(ctx, () => configChange(ctx, 'server'));
@@ -165,7 +165,7 @@ const SCENARIOS = {
     return { ctx, before: undefined };
   },
   async i(row) {
-    assert.equal(row['execução da rodada'], '`--target server/src/a.ts`');
+    assert.equal(row['round run'], '`--target server/src/a.ts`');
     const ctx = scene({ n: 2000 });
     openRound1(ctx);
     roundRun(ctx, killedAll(ctx));
@@ -178,7 +178,7 @@ const SCENARIOS = {
     return { ctx, before: undefined };
   },
   async j(row) {
-    assert.equal(row['execução da rodada'], '`--pending` (premutate)');
+    assert.equal(row['round run'], '`--pending` (premutate)');
     const { ctx, before } = ranAtT2();
     rewriteLine(ctx, `server/${ctx.rel}`, 7);
     const pre = wfRun(ctx.root, ['round', 'premutate'], { spec: { server: { default: 'Killed' } } });
@@ -187,7 +187,7 @@ const SCENARIOS = {
     return { ctx, before };
   },
   async k(row) {
-    assert.equal(row['execução da rodada'], 'rodada 1 em `T2`, exit 0; `wf.mjs` grava `gate.round` enquanto o Stryker roda');
+    assert.equal(row['round run'], 'round 1 on `T2`, exit 0; `wf.mjs` writes `gate.round` while Stryker runs');
     const ctx = scene({});
     openRound1(ctx);
     retryWith(ctx, () => configChange(ctx, 'server'));
@@ -202,12 +202,12 @@ const SCENARIOS = {
   },
 };
 
-// --target removed by pipeline-essencial AC-1.g: row AC-11.i ran `--target`, which no longer exists.
+// --target removed by pipeline-essentials AC-1.g: row AC-11.i ran `--target`, which no longer exists.
 for (const row of specRows('gate-mutate-reuse-speedup', 'AC-11')) {
-  test(`AC-11.${row.ex}: ${row['execução da rodada']} · antes ${row['`gate.roundMutate` antes']} → ${row['esperado: `gate.roundMutate`']}`, { skip: row.ex === 'i' ? '--target removed by pipeline-essencial AC-1.g' : false }, async () => {
+  test(`AC-11.${row.ex}: ${row['round run']} · before ${row['`gate.roundMutate` before']} → ${row['expected: `gate.roundMutate`']}`, { skip: row.ex === 'i' ? '--target removed by pipeline-essentials AC-1.g' : false }, async () => {
     const scenario = SCENARIOS[row.ex];
     assert.equal(typeof scenario, 'function', `a scenario for the row ${row.ex}`);
     const { ctx, before } = await scenario(row);
-    expectRecord(ctx, row['esperado: `gate.roundMutate`'], before, roundMutateOf(ctx.root));
+    expectRecord(ctx, row['expected: `gate.roundMutate`'], before, roundMutateOf(ctx.root));
   });
 }

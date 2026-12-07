@@ -38,7 +38,7 @@ const jsonIn = (cell) => {
   const m = /`(\{[^`]*\})`/.exec(String(cell));
   return m ? JSON.parse(m[1]) : null;
 };
-const HEADER = Object.keys(specRows('gate-mutate-reuse-speedup', 'AC-15')[0]).find((k) => /gravado/.test(k));
+const HEADER = Object.keys(specRows('gate-mutate-reuse-speedup', 'AC-15')[0]).find((k) => /is written/.test(k));
 const WRITTEN = jsonIn(HEADER); // {"server":44}
 
 // An item at implementation whose package `server` has two files of `n` guard
@@ -74,21 +74,21 @@ const EVENTS = [
   [/`wf\.mjs finish`/, 'finish'],
   [/`wf\.mjs abandon`/, 'abandon'],
   [/`gate\.round`/, 'concurrent-round'],
-  [/outro worktree/, 'worktree'],
+  [/another worktree/, 'worktree'],
   [/`wf\.mjs bail/, 'bail'],
-  [/outro processo grava/, 'concurrent-memory'],
-  [/`socket` morre/, 'socket-dies'],
-  [/estado com/, 'synthetic'],
+  [/another process writes/, 'concurrent-memory'],
+  [/`socket` dies/, 'socket-dies'],
+  [/state with/, 'synthetic'],
 ];
 
 for (const row of specRows('gate-mutate-reuse-speedup', 'AC-15')) {
   const event = row[HEADER];
-  const expected = row['esperado: `gate.mutateChunks`'];
+  const expected = row['expected: `gate.mutateChunks`'];
   test(`AC-15.${row.ex}: ${event} -> ${expected}`, () => {
     const kind = EVENTS.find(([re]) => re.test(event.trim()))?.[1];
-    assert.ok(kind, `"evento" understood: ${event}`);
-    const want = /^`\{/.test(expected.trim()) ? jsonIn(expected) : 'ausente';
-    assert.ok(want, `"esperado" understood: ${expected}`);
+    assert.ok(kind, `"event" understood: ${event}`);
+    const want = /^`\{/.test(expected.trim()) ? jsonIn(expected) : 'absent';
+    assert.ok(want, `"expected" understood: ${expected}`);
     const n = WRITTEN.server;
     let after;
 
@@ -131,7 +131,7 @@ for (const row of specRows('gate-mutate-reuse-speedup', 'AC-15')) {
       assert.equal(end.status, 0, `${kind}: ${end.stderr}`);
       const next = runWf(root, ['start', 'other', 'fix']);
       assert.equal(next.status, 0, `start of another item: ${next.stderr}`);
-      after = memoryOf(root) ?? 'ausente';
+      after = memoryOf(root) ?? 'absent';
     } else if (kind === 'worktree') {
       const { root } = item(n);
       written(root, n);
@@ -139,7 +139,7 @@ for (const row of specRows('gate-mutate-reuse-speedup', 'AC-15')) {
       git(root, ['worktree', 'add', '-q', '-b', 'worktree-other', join(other, 'wt')]);
       const dir = join(other, 'wt');
       const stateFile = join(dir, STATE);
-      after = existsSync(stateFile) ? (JSON.parse(readFileSync(stateFile, 'utf8'))?.gate?.mutateChunks ?? 'ausente') : 'ausente';
+      after = existsSync(stateFile) ? (JSON.parse(readFileSync(stateFile, 'utf8'))?.gate?.mutateChunks ?? 'absent') : 'absent';
       assert.deepEqual(memoryOf(root), { server: n }, 'the worktree that ran keeps its limit');
       void spawnSync;
     } else if (kind === 'concurrent-round') {
@@ -162,7 +162,7 @@ for (const row of specRows('gate-mutate-reuse-speedup', 'AC-15')) {
       assert.equal(res.status, 76, `socket is killed by memory pressure: ${brief(res)}`);
       after = memoryOf(root);
     } else {
-      // synthetic: {"server":44,"pacote-sintetico":3} and a server run without overflow
+      // synthetic: {"server":44,"synthetic-package":3} and a server run without overflow
       const { root } = item(5);
       seedMemory(root, jsonIn(event));
       const res = runSplit(root, {});

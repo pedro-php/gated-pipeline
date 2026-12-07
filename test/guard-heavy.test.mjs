@@ -110,7 +110,7 @@ test('AC-39: the same commands are allowed for a subagent (agent_id present) and
 
 test('AC-40: no deny when the pattern is not at a segment start, nor for the gate\'s own queued commands', () => {
   for (const cmd of [
-    'git commit -m "roda npm test"',
+    'git commit -m "runs npm test"',
     'grep -n "npx jest" server/package.json',
     'echo npx vitest',
     'node .claude/hooks/gate-mechanic.mjs',
@@ -139,7 +139,7 @@ test('AC-41: settings.json registers guard-heavy.mjs on PreToolUse with matcher 
   assert.equal(reg.hooks.find((h) => h.command === want).type, 'command');
   const all = JSON.stringify(settings);
   // prompt-gate.mjs left with the typed /unlock and /approve (feature
-  // pipeline-exemplos-autonomia): it is no longer one of the hooks to keep.
+  // pipeline-examples-autonomy): it is no longer one of the hooks to keep.
   for (const kept of ['guard-stage.mjs', 'guard-worktree-path.mjs', 'unlock-record.mjs', 'guard-completion.mjs']) {
     assert.ok(all.includes(`.claude/hooks/${kept}`), `${kept} still registered`);
   }

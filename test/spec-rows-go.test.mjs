@@ -13,7 +13,7 @@ const ROWS = specRows('gate-go-spec-rows', 'AC-4');
 const ticks = (cell) => [...cell.matchAll(/`([^`]*)`/g)].map((m) => m[1]);
 const isBuild = (t) => t.startsWith('//go:build') || t.startsWith('// +build');
 
-// A content cell → parts of a test file. The base ("o da linha a") is parsed from row a.
+// A content cell → parts of a test file. The base ("the one from row a") is parsed from row a.
 function partsOf(cell) {
   const t = ticks(cell).filter((x) => !x.startsWith('package '));
   const build = t.find((x) => x.startsWith('//go:build')) ?? null;
@@ -22,28 +22,28 @@ function partsOf(cell) {
   const lits = rest.filter((x) => x !== call);
   return { build, call, lits, alias: null, prefix: '', before: [], commented: false, spread: false, buildAfter: false };
 }
-const base = () => partsOf(ROWS.find((r) => r.ex === 'a')['conteúdo']);
+const base = () => partsOf(ROWS.find((r) => r.ex === 'a').content);
 
 function modify(cell) {
   const p = base();
   const t = ticks(cell);
-  if (cell.includes('entre crases')) p.call = p.call.replace(/"([^"]*)"/g, '`$1`');
-  if (cell.includes('sem a linha')) p.build = null;
-  else if (cell.includes('no lugar do')) p.build = t[0];
+  if (cell.includes('in backticks')) p.call = p.call.replace(/"([^"]*)"/g, '`$1`');
+  if (cell.includes('without the `//go:build` line')) p.build = null;
+  else if (cell.includes('in place of')) p.build = t[0];
   else if (t[0]?.startsWith('//go:build')) {
     p.build = t[0];
-    if (cell.includes('depois de')) p.buildAfter = true;
+    if (cell.includes('after `package a`')) p.buildAfter = true;
   }
-  if (cell.includes('licença')) p.prefix = '// Copyright notice\n\n';
-  if (cell.includes('um argumento por linha')) p.spread = true;
-  if (cell.includes('comentada')) p.commented = true;
-  if (cell.includes('precedido de')) p.before = [t[0]];
-  if (cell.includes('importado como')) {
+  if (cell.includes('license')) p.prefix = '// Copyright notice\n\n';
+  if (cell.includes('one argument per line')) p.spread = true;
+  if (cell.includes('commented out')) p.commented = true;
+  if (cell.includes('preceded by')) p.before = [t[0]];
+  if (cell.includes('imported as')) {
     p.alias = t[0];
     p.call = t[1];
-  } else if (/^specrows\.Rows\(.*\)$/.test(t[0] ?? '') && !cell.includes('precedido de')) p.call = t[0];
+  } else if (/^specrows\.Rows\(.*\)$/.test(t[0] ?? '') && !cell.includes('preceded by')) p.call = t[0];
   // A bare `specrows.Rows(` (row v) names where the spread happens, not a replacement call.
-  if (/ sem `"esperado[^`]*"`/.test(cell)) p.lits = p.lits.filter((l) => l !== t[0]);
+  if (/ without `"expected[^`]*"`/.test(cell)) p.lits = p.lits.filter((l) => l !== t[0]);
   return p;
 }
 
@@ -62,21 +62,21 @@ function goText(p) {
 const jsText = (p) => [p.call, ...p.lits.map((l) => `const x = ${l}`)].join(';\n') + ';\n';
 
 function filesOf(row) {
-  const file = ticks(row['arquivo'])[0];
+  const file = ticks(row.file)[0];
   if (!file) return [];
-  const raw = row['conteúdo'];
-  const p = raw.startsWith('o da linha a') ? modify(raw) : partsOf(raw);
+  const raw = row.content;
+  const p = raw.startsWith('the one from row a') ? modify(raw) : partsOf(raw);
   return [{ file, text: file.endsWith('.go') ? goText(p) : jsText(p) }];
 }
 function tableOf(row) {
-  const t = ticks(row['AC da tabela']);
-  return [{ ac: t[0], columns: ['entrada', ...(t.length > 1 ? t.slice(1) : ['esperado'])] }];
+  const t = ticks(row['table AC']);
+  return [{ ac: t[0], columns: ['input', ...(t.length > 1 ? t.slice(1) : ['expected'])] }];
 }
 
 for (const row of ROWS) {
-  test(`AC-4.${row.ex}: ${row['conteúdo']}`, () => {
+  test(`AC-4.${row.ex}: ${row.content}`, () => {
     const res = runnerProblemsOf(filesOf(row), tableOf(row), SLUG);
-    const want = row['esperado'] === 'nenhum problema' ? [] : [ticks(row['esperado'])[0]];
+    const want = row.expected === 'no problem' ? [] : [ticks(row.expected)[0]];
     assert.deepEqual(res.problems, want);
     assert.equal(res.ok, want.length === 0);
   });
@@ -96,7 +96,7 @@ const JS_EXT = ['.mjs', '.js', '.cjs', '.ts', '.tsx'];
 const JS_CALL = `specRows('${SLUG}', 'AC-1')`;
 const GO_CALL = `specrows.Rows(t, "${SLUG}", "AC-1")`;
 const GO_TAG = '//go:build specrows';
-const TABLE = [{ ac: 'AC-1', columns: ['entrada', 'esperado'] }];
+const TABLE = [{ ac: 'AC-1', columns: ['input', 'expected'] }];
 
 test('R-2: a JS test file counts by the JS form only; the Go form never counts in it', () => {
   const next = rng(42);
@@ -106,7 +106,7 @@ test('R-2: a JS test file counts by the JS form only; the Go form never counts i
     const go = next() < 0.5;
     const col = next() < 0.5;
     const tag = next() < 0.5;
-    const text = [tag && go ? GO_TAG : '', js ? JS_CALL : '', go ? GO_CALL : '', col ? "'esperado'" : '', col && next() < 0.5 ? '"esperado"' : ''].join('\n');
+    const text = [tag && go ? GO_TAG : '', js ? JS_CALL : '', go ? GO_CALL : '', col ? "'expected'" : '', col && next() < 0.5 ? '"expected"' : ''].join('\n');
     const file = `dir/x${i}.test${pick(JS_EXT)}`;
     const res = runnerProblemsOf([{ file, text }], TABLE, SLUG);
     assert.equal(res.ok, js && col, `${file}\n${text}`);
@@ -117,14 +117,14 @@ test('R-2: a JS test file counts by the JS form only; the Go form never counts i
 test('R-2: the JS form never counts in a .go file', () => {
   const next = rng(7);
   for (let i = 0; i < 100; i++) {
-    const text = [next() < 0.5 ? GO_TAG : '', JS_CALL, "'esperado'", '"esperado"'].join('\n');
+    const text = [next() < 0.5 ? GO_TAG : '', JS_CALL, "'expected'", '"expected"'].join('\n');
     const res = runnerProblemsOf([{ file: `gateway-go/pkg/p${i}/p_test.go`, text: `${text}\npackage p\n` }], TABLE, SLUG);
     assert.equal(res.ok, false, text);
   }
 });
 
 test('R-2: the complete Go form in a .go file counts (control for the property above)', () => {
-  const text = `${GO_TAG}\n\npackage p\n\nfunc TestP(t *testing.T) {\n\t${GO_CALL}\n\t_ = "esperado"\n}\n`;
+  const text = `${GO_TAG}\n\npackage p\n\nfunc TestP(t *testing.T) {\n\t${GO_CALL}\n\t_ = "expected"\n}\n`;
   assert.deepEqual(runnerProblemsOf([{ file: 'gateway-go/pkg/p/p_test.go', text }], TABLE, SLUG), { ok: true, problems: [] });
 });
 
@@ -136,7 +136,7 @@ test('R-5: every problem of runnerProblemsOf carries the repo-relative path, nev
     const variants = [
       `package a\n\n${GO_CALL}\n`, // no tag
       `${GO_TAG}\n\npackage a\n\n${GO_CALL}\n`, // no column
-      `//go:build !specrows\n\npackage a\n\n${GO_CALL}\n\t_ = "esperado"\n`, // negated tag
+      `//go:build !specrows\n\npackage a\n\n${GO_CALL}\n\t_ = "expected"\n`, // negated tag
     ];
     const res = runnerProblemsOf([{ file, text: variants[Math.floor(next() * variants.length)] }], TABLE, SLUG);
     assert.equal(res.ok, false);

@@ -11,22 +11,22 @@ import { testBodies, normalizeBody, mockSurface, weighFile } from './test-weight
 const { specRows } = createRequire(import.meta.url)('../../spec-rows/load.cjs');
 
 // Cell conventions of the spec: ` ⏎ ` is a line break, `·` separates list
-// items in order, `(nenhum)` / `(nenhuma)` / `(vazio)` is the empty list.
+// items in order, `(none)` / `(empty)` is the empty list.
 const text = (cell) => String(cell).replaceAll(' ⏎ ', '\n');
-const list = (cell) => (/^\((nenhum|nenhuma|vazio)\)$/.test(String(cell).trim()) ? [] : String(cell).split(' · '));
+const list = (cell) => (/^\((none|empty)\)$/.test(String(cell).trim()) ? [] : String(cell).split(' · '));
 const yes = (cell) => {
-  assert.ok(cell === 'sim' || cell === 'não', `a yes/no cell: ${cell}`);
-  return cell === 'sim';
+  assert.ok(cell === 'yes' || cell === 'no', `a yes/no cell: ${cell}`);
+  return cell === 'yes';
 };
 
 // ------------------------------------------------------------------- AC-1
 
 for (const row of specRows('test-weight-reduce', 'AC-1')) {
-  const want = row['esperado: chaves'];
-  test(`AC-1.${row.ex}: testBodies(${row.texto}) → ${want}`, () => {
-    const source = text(row.texto);
-    if (want === 'não analisável') {
-      assert.throws(() => testBodies(source), /não analisável/);
+  const want = row['expected: keys'];
+  test(`AC-1.${row.ex}: testBodies(${row.text}) → ${want}`, () => {
+    const source = text(row.text);
+    if (want === 'not analysable') {
+      assert.throws(() => testBodies(source), /not analysable/);
       return;
     }
     const bodies = testBodies(source);
@@ -41,10 +41,10 @@ for (const row of specRows('test-weight-reduce', 'AC-1')) {
 // ------------------------------------------------------------------- AC-2
 
 for (const row of specRows('test-weight-reduce', 'AC-2')) {
-  const want = yes(row['esperado: iguais']);
-  test(`AC-2.${row.ex}: normalizeBody(${row['corpo a']}) ${want ? '===' : '!=='} normalizeBody(${row['corpo b']})`, () => {
-    const a = normalizeBody(text(row['corpo a']));
-    const b = normalizeBody(text(row['corpo b']));
+  const want = yes(row['expected: equal']);
+  test(`AC-2.${row.ex}: normalizeBody(${row['body a']}) ${want ? '===' : '!=='} normalizeBody(${row['body b']})`, () => {
+    const a = normalizeBody(text(row['body a']));
+    const b = normalizeBody(text(row['body b']));
     assert.equal(a === b, want, `normalized a: ${JSON.stringify(a)}\nnormalized b: ${JSON.stringify(b)}`);
   });
 }
@@ -52,26 +52,26 @@ for (const row of specRows('test-weight-reduce', 'AC-2')) {
 // ------------------------------------------------------------------- AC-3
 
 for (const row of specRows('test-weight-reduce', 'AC-3')) {
-  test(`AC-3.${row.ex}: mockSurface(${row.texto}) → ${row['esperado: caminho']} ${row['esperado: real']}`, () => {
-    const surface = mockSurface(text(row.texto));
+  test(`AC-3.${row.ex}: mockSurface(${row.text}) → ${row['expected: path']} ${row['expected: real']}`, () => {
+    const surface = mockSurface(text(row.text));
     assert.ok(Array.isArray(surface), 'mockSurface returns an array');
     assert.equal(surface.length, 1, `one mocked path: ${JSON.stringify(surface)}`);
     const [m] = surface;
-    assert.equal(m.path, row['esperado: caminho']);
-    assert.equal(m.real, row['esperado: real']);
-    assert.deepEqual(m.names, list(row['esperado: nomes']));
-    assert.deepEqual(m.specials, list(row['esperado: especiais']));
+    assert.equal(m.path, row['expected: path']);
+    assert.equal(m.real, row['expected: real']);
+    assert.deepEqual(m.names, list(row['expected: names']));
+    assert.deepEqual(m.specials, list(row['expected: special']));
   });
 }
 
 // ------------------------------------------------------------------ AC-10
 
 for (const row of specRows('test-weight-reduce', 'AC-10')) {
-  test(`AC-10.${row.ex}: weighFile(${row.nome}, ${row.texto})`, () => {
-    const w = weighFile(row.nome, text(row.texto));
-    assert.equal(w.lines, Number(row['esperado: lines']), 'lines');
-    assert.equal(w.preamble, Number(row['esperado: preamble']), 'preamble');
-    assert.equal(w.tests, Number(row['esperado: tests']), 'tests');
-    assert.equal(w.mutantFile, yes(row['esperado: mutantFile']), 'mutantFile');
+  test(`AC-10.${row.ex}: weighFile(${row.name}, ${row.text})`, () => {
+    const w = weighFile(row.name, text(row.text));
+    assert.equal(w.lines, Number(row['expected: lines']), 'lines');
+    assert.equal(w.preamble, Number(row['expected: preamble']), 'preamble');
+    assert.equal(w.tests, Number(row['expected: tests']), 'tests');
+    assert.equal(w.mutantFile, yes(row['expected: mutantFile']), 'mutantFile');
   });
 }

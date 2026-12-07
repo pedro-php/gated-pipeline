@@ -20,14 +20,14 @@ function fragments(cell) {
 const paragraphOf = (text) => text.split(/\n\s*\n/).find((p) => p.startsWith(MARKER)) ?? '';
 
 // Row d listed the `target` step (`gate-mutate.mjs --target`): superseded by
-// pipeline-essencial AC-1.g (the directed hunt and `--target` are gone from the
+// pipeline-essentials AC-1.g (the directed hunt and `--target` are gone from the
 // gate and from `.claude/skills/**`). Replaced by the AC-11.d test below.
 const SUPERSEDED = new Set(['d']);
 
 for (const row of specRows('heavy-step-oom-auto-resume', 'AC-11')) {
   if (SUPERSEDED.has(row.ex)) continue;
   test(`AC-11.${row.ex}: protocol text pins the memory-kill paragraph — ${row.ex}`, () => {
-    const wanted = fragments(row['esperado: contém']);
+    const wanted = fragments(row['expected: contains']);
     assert.ok(wanted.length > 0);
     if (row.slice.includes('core')) {
       const core = readFileSync(join(PIPE, 'pipeline.md'), 'utf8');
@@ -43,7 +43,7 @@ for (const row of specRows('heavy-step-oom-auto-resume', 'AC-11')) {
 }
 
 // Replaces superseded row AC-11 d: the paragraph still names every surviving
-// step kind, and no longer the removed `target` step (pipeline-essencial AC-1.g).
+// step kind, and no longer the removed `target` step (pipeline-essentials AC-1.g).
 test('AC-11.d: memory-kill paragraph names the step kinds without the removed target step', () => {
   const paragraph = paragraphOf(readFileSync(join(PIPE, 'stages', 'validation-mechanic.md'), 'utf8'));
   assert.ok(paragraph, 'a paragraph starts with the Exit 76 marker');
@@ -65,9 +65,9 @@ function repo() {
 
 for (const row of specRows('heavy-step-oom-auto-resume', 'AC-12')) {
   test(`AC-12.${row.ex}: guard-stage on a Bash command naming HEAVY_MEMINFO — ${row.ex}`, () => {
-    const command = row['comando'].replace(/^`|`$/g, '');
+    const command = row.command.replace(/^`|`$/g, '');
     const r = hook(repo(), 'guard-stage.mjs', { session_id: 's-1', tool_name: 'Bash', tool_input: { command } });
-    if (row['esperado'].startsWith('negado')) {
+    if (row.expected.startsWith('denied')) {
       assert.equal(r.decision, 'deny', command);
       assert.ok(r.reason.includes('HEAVY_MEMINFO'), r.reason);
     } else {

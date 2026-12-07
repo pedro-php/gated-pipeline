@@ -4,487 +4,487 @@
   "acs": {
     "AC-1": {
       "columns": [
-        "texto",
-        "esperado: chaves"
+        "text",
+        "expected: keys"
       ],
       "rows": [
         {
           "ex": "a",
-          "texto": "it('soma', () => { expect(1).toBe(1) })",
-          "esperado: chaves": "it:'soma'"
+          "text": "it('sum', () => { expect(1).toBe(1) })",
+          "expected: keys": "it:'sum'"
         },
         {
           "ex": "b",
-          "texto": "describe('x', () => { it('a', () => {}); test('b', () => {}) })",
-          "esperado: chaves": "it:'a' · test:'b'"
+          "text": "describe('x', () => { it('a', () => {}); test('b', () => {}) })",
+          "expected: keys": "it:'a' · test:'b'"
         },
         {
           "ex": "c",
-          "texto": "it.each(rows)('AC-1.$ex', (r) => { expect(r).toBeTruthy() })",
-          "esperado: chaves": "it.each(rows):'AC-1.$ex'"
+          "text": "it.each(rows)('AC-1.$ex', (r) => { expect(r).toBeTruthy() })",
+          "expected: keys": "it.each(rows):'AC-1.$ex'"
         },
         {
           "ex": "d",
-          "texto": "for (const row of specRows('s', 'AC-2')) { it(`AC-2.${row.ex}`, () => {}) }",
-          "esperado: chaves": "it:`AC-2.${row.ex}`"
+          "text": "for (const row of specRows('s', 'AC-2')) { it(`AC-2.${row.ex}`, () => {}) }",
+          "expected: keys": "it:`AC-2.${row.ex}`"
         },
         {
           "ex": "e",
-          "texto": "it.skip('pulado', () => {})",
-          "esperado: chaves": "it.skip:'pulado'"
+          "text": "it.skip('skipped', () => {})",
+          "expected: keys": "it.skip:'skipped'"
         },
         {
           "ex": "f",
-          "texto": "const x = 1",
-          "esperado: chaves": "(nenhuma)"
+          "text": "const x = 1",
+          "expected: keys": "(none)"
         },
         {
           "ex": "g",
-          "texto": "it('a', () => {}); it('a', () => {})",
-          "esperado: chaves": "it:'a' · it:'a'"
+          "text": "it('a', () => {}); it('a', () => {})",
+          "expected: keys": "it:'a' · it:'a'"
         },
         {
           "ex": "h",
-          "texto": "it(\"a\", async () => {}, 10000)",
-          "esperado: chaves": "it:'a'"
+          "text": "it(\"a\", async () => {}, 10000)",
+          "expected: keys": "it:'a'"
         },
         {
           "ex": "i",
-          "texto": "describe.each(['M', 'I'])('%s', () => { it('a', () => {}) })",
-          "esperado: chaves": "it:'a'"
+          "text": "describe.each(['M', 'I'])('%s', () => { it('a', () => {}) })",
+          "expected: keys": "it:'a'"
         },
         {
           "ex": "j",
-          "texto": "function roda() { it('dentro', () => {}) } ⏎ roda()",
-          "esperado: chaves": "it:'dentro'"
+          "text": "function run() { it('inside', () => {}) } ⏎ run()",
+          "expected: keys": "it:'inside'"
         },
         {
           "ex": "k",
-          "texto": "it.each([[1, 2], [3, 4]])('par %i', (a, b) => {})",
-          "esperado: chaves": "it.each([[1,2],[3,4]]):'par %i'"
+          "text": "it.each([[1, 2], [3, 4]])('pair %i', (a, b) => {})",
+          "expected: keys": "it.each([[1,2],[3,4]]):'pair %i'"
         },
         {
           "ex": "l",
-          "texto": "it('a', () => {",
-          "esperado: chaves": "não analisável"
+          "text": "it('a', () => {",
+          "expected: keys": "not analysable"
         }
       ]
     },
     "AC-2": {
       "columns": [
-        "corpo a",
-        "corpo b",
-        "esperado: iguais"
+        "body a",
+        "body b",
+        "expected: equal"
       ],
       "rows": [
         {
           "ex": "a",
-          "corpo a": "{ expect(a).toBe(1); }",
-          "corpo b": "{  expect(a).toBe(1) }",
-          "esperado: iguais": "sim"
+          "body a": "{ expect(a).toBe(1); }",
+          "body b": "{  expect(a).toBe(1) }",
+          "expected: equal": "yes"
         },
         {
           "ex": "b",
-          "corpo a": "{ f(a, b,) }",
-          "corpo b": "{ f(a, b) }",
-          "esperado: iguais": "sim"
+          "body a": "{ f(a, b,) }",
+          "body b": "{ f(a, b) }",
+          "expected: equal": "yes"
         },
         {
           "ex": "c",
-          "corpo a": "{ expect(a).toBe(1) }",
-          "corpo b": "{ expect(a).toBe(2) }",
-          "esperado: iguais": "não"
+          "body a": "{ expect(a).toBe(1) }",
+          "body b": "{ expect(a).toBe(2) }",
+          "expected: equal": "no"
         },
         {
           "ex": "d",
-          "corpo a": "{ expect(a).toBe(1) // nota }",
-          "corpo b": "{ expect(a).toBe(1) }",
-          "esperado: iguais": "sim",
-          "contestada": "o corpo a está numa linha só, e o `// nota` comenta também o `}` final; pela regra do próprio AC (comentário sai, o resto conta) os corpos diferem por um `}`, e a linha esperava `iguais: sim`."
+          "body a": "{ expect(a).toBe(1) // note }",
+          "body b": "{ expect(a).toBe(1) }",
+          "expected: equal": "yes",
+          "contested": "body a is on a single line, and the `// note` also comments out the final `}`; by the AC's own rule (the comment goes, the rest counts) the bodies differ by a `}`, and the row expected `equal: yes`."
         },
         {
           "ex": "e",
-          "corpo a": "{ expect(s).toBe('a b') }",
-          "corpo b": "{ expect(s).toBe('ab') }",
-          "esperado: iguais": "não"
+          "body a": "{ expect(s).toBe('a b') }",
+          "body b": "{ expect(s).toBe('ab') }",
+          "expected: equal": "no"
         },
         {
           "ex": "f",
-          "corpo a": "{ expect(s).toBe(\"a\") }",
-          "corpo b": "{ expect(s).toBe('a') }",
-          "esperado: iguais": "sim"
+          "body a": "{ expect(s).toBe(\"a\") }",
+          "body b": "{ expect(s).toBe('a') }",
+          "expected: equal": "yes"
         },
         {
           "ex": "g",
-          "corpo a": "{ expect(a).toBe(1) }",
-          "corpo b": "{ expect(a).not.toBe(1) }",
-          "esperado: iguais": "não"
+          "body a": "{ expect(a).toBe(1) }",
+          "body b": "{ expect(a).not.toBe(1) }",
+          "expected: equal": "no"
         },
         {
           "ex": "h",
-          "corpo a": "{ get('http://a') }",
-          "corpo b": "{ get('http://b') }",
-          "esperado: iguais": "não"
+          "body a": "{ get('http://a') }",
+          "body b": "{ get('http://b') }",
+          "expected: equal": "no"
         },
         {
           "ex": "i",
-          "corpo a": "{ s = 'it\\'s' }",
-          "corpo b": "{ s = \"it's\" }",
-          "esperado: iguais": "sim"
+          "body a": "{ s = 'it\\'s' }",
+          "body b": "{ s = \"it's\" }",
+          "expected: equal": "yes"
         },
         {
           "ex": "j",
-          "corpo a": "{ x = `a b` }",
-          "corpo b": "{ x = `ab` }",
-          "esperado: iguais": "não"
+          "body a": "{ x = `a b` }",
+          "body b": "{ x = `ab` }",
+          "expected: equal": "no"
         },
         {
           "ex": "k",
-          "corpo a": "{ a; b }",
-          "corpo b": "{ ab }",
-          "esperado: iguais": "não"
+          "body a": "{ a; b }",
+          "body b": "{ ab }",
+          "expected: equal": "no"
         },
         {
           "ex": "l",
-          "corpo a": "{ /* bloco */ f() }",
-          "corpo b": "{ f() }",
-          "esperado: iguais": "sim"
+          "body a": "{ /* block */ f() }",
+          "body b": "{ f() }",
+          "expected: equal": "yes"
         }
       ]
     },
     "AC-3": {
       "columns": [
-        "texto",
-        "esperado: caminho",
-        "esperado: real",
-        "esperado: nomes",
-        "esperado: especiais"
+        "text",
+        "expected: path",
+        "expected: real",
+        "expected: names",
+        "expected: special"
       ],
       "rows": [
         {
           "ex": "a",
-          "texto": "vi.mock('./api', async (importOriginal) => { const actual = await importOriginal(); return { ...actual, getMe: vi.fn(), listContacts: vi.fn() } })",
-          "esperado: caminho": "./api",
-          "esperado: real": "sim",
-          "esperado: nomes": "getMe · listContacts",
-          "esperado: especiais": "(nenhum)"
+          "text": "vi.mock('./api', async (importOriginal) => { const actual = await importOriginal(); return { ...actual, getMe: vi.fn(), listItems: vi.fn() } })",
+          "expected: path": "./api",
+          "expected: real": "yes",
+          "expected: names": "getMe · listItems",
+          "expected: special": "(none)"
         },
         {
           "ex": "b",
-          "texto": "vi.mock('./api', async (importOriginal) => (await import('./test-utils/homepage-harness')).mockKeepingActual(importOriginal, ['listContacts', 'getMe']))",
-          "esperado: caminho": "./api",
-          "esperado: real": "sim",
-          "esperado: nomes": "getMe · listContacts",
-          "esperado: especiais": "(nenhum)"
+          "text": "vi.mock('./api', async (importOriginal) => (await import('./test-utils/homepage-harness')).mockKeepingActual(importOriginal, ['listItems', 'getMe']))",
+          "expected: path": "./api",
+          "expected: real": "yes",
+          "expected: names": "getMe · listItems",
+          "expected: special": "(none)"
         },
         {
           "ex": "c",
-          "texto": "vi.mock('../ui/alerts', () => ({ confirmAction: vi.fn().mockResolvedValue(true), notifyError: vi.fn() }))",
-          "esperado: caminho": "../ui/alerts",
-          "esperado: real": "não",
-          "esperado: nomes": "confirmAction · notifyError",
-          "esperado: especiais": "confirmAction=vi.fn().mockResolvedValue(true)"
+          "text": "vi.mock('../ui/alerts', () => ({ confirmAction: vi.fn().mockResolvedValue(true), notifyError: vi.fn() }))",
+          "expected: path": "../ui/alerts",
+          "expected: real": "no",
+          "expected: names": "confirmAction · notifyError",
+          "expected: special": "confirmAction=vi.fn().mockResolvedValue(true)"
         },
         {
           "ex": "d",
-          "texto": "vi.mock('../ui/alerts', async () => (await import('./test-utils/homepage-harness')).mockReplacing(['notifyError', 'confirmAction'], { confirmAction: vi.fn().mockResolvedValue(true) }))",
-          "esperado: caminho": "../ui/alerts",
-          "esperado: real": "não",
-          "esperado: nomes": "confirmAction · notifyError",
-          "esperado: especiais": "confirmAction=vi.fn().mockResolvedValue(true)"
+          "text": "vi.mock('../ui/alerts', async () => (await import('./test-utils/homepage-harness')).mockReplacing(['notifyError', 'confirmAction'], { confirmAction: vi.fn().mockResolvedValue(true) }))",
+          "expected: path": "../ui/alerts",
+          "expected: real": "no",
+          "expected: names": "confirmAction · notifyError",
+          "expected: special": "confirmAction=vi.fn().mockResolvedValue(true)"
         },
         {
           "ex": "e",
-          "texto": "vi.mock('./ws', () => ({ createLiveClient: (h) => live.createLiveClient(h) }))",
-          "esperado: caminho": "./ws",
-          "esperado: real": "não",
-          "esperado: nomes": "createLiveClient",
-          "esperado: especiais": "createLiveClient=(h)=>live.createLiveClient(h)"
+          "text": "vi.mock('./ws', () => ({ createLiveClient: (h) => live.createLiveClient(h) }))",
+          "expected: path": "./ws",
+          "expected: real": "no",
+          "expected: names": "createLiveClient",
+          "expected: special": "createLiveClient=(h)=>live.createLiveClient(h)"
         },
         {
           "ex": "f",
-          "texto": "vi.mock('./x', fabrica)",
-          "esperado: caminho": "./x",
-          "esperado: real": "não analisável",
-          "esperado: nomes": "(nenhum)",
-          "esperado: especiais": "fabrica"
+          "text": "vi.mock('./x', factory)",
+          "expected: path": "./x",
+          "expected: real": "not analysable",
+          "expected: names": "(none)",
+          "expected: special": "factory"
         },
         {
           "ex": "g",
-          "texto": "jest.mock('../push/push.service')",
-          "esperado: caminho": "../push/push.service",
-          "esperado: real": "automock",
-          "esperado: nomes": "(nenhum)",
-          "esperado: especiais": "(nenhum)"
+          "text": "jest.mock('../push/push.service')",
+          "expected: path": "../push/push.service",
+          "expected: real": "automock",
+          "expected: names": "(none)",
+          "expected: special": "(none)"
         },
         {
           "ex": "h",
-          "texto": "vi.mock('./session', async (importOriginal) => ({ ...(await importOriginal()), getUsuarioClaims: () => ({ perms: [], inboxPerms: { i1: ['conversation.view'] } }) }))",
-          "esperado: caminho": "./session",
-          "esperado: real": "sim",
-          "esperado: nomes": "getUsuarioClaims",
-          "esperado: especiais": "getUsuarioClaims=()=>({perms:[],inboxPerms:{i1:['conversation.view']}})"
+          "text": "vi.mock('./session', async (importOriginal) => ({ ...(await importOriginal()), getUserClaims: () => ({ perms: [], folderPerms: { i1: ['note.view'] } }) }))",
+          "expected: path": "./session",
+          "expected: real": "yes",
+          "expected: names": "getUserClaims",
+          "expected: special": "getUserClaims=()=>({perms:[],folderPerms:{i1:['note.view']}})"
         },
         {
           "ex": "i",
-          "texto": "vi.mock('./y')",
-          "esperado: caminho": "./y",
-          "esperado: real": "automock",
-          "esperado: nomes": "(nenhum)",
-          "esperado: especiais": "(nenhum)"
+          "text": "vi.mock('./y')",
+          "expected: path": "./y",
+          "expected: real": "automock",
+          "expected: names": "(none)",
+          "expected: special": "(none)"
         }
       ]
     },
     "AC-4": {
       "columns": [
-        "antes",
-        "depois",
-        "esperado: problemas"
+        "before",
+        "after",
+        "expected: problems"
       ],
       "rows": [
         {
           "ex": "a",
-          "antes": "{\"A.test.tsx\":\"it('a', () => { expect(1).toBe(1) })\"}",
-          "depois": "{\"A.test.tsx\":\"it('a', () => { expect(1).toBe(1) })\"}",
-          "esperado: problemas": "(nenhum)"
+          "before": "{\"A.test.tsx\":\"it('a', () => { expect(1).toBe(1) })\"}",
+          "after": "{\"A.test.tsx\":\"it('a', () => { expect(1).toBe(1) })\"}",
+          "expected: problems": "(none)"
         },
         {
           "ex": "b",
-          "antes": "{\"A.test.tsx\":\"it('a', () => { expect(1).toBe(1) })\",\"A.mutants.test.tsx\":\"it('m', () => { expect(2).toBe(2) })\"}",
-          "depois": "{\"A.test.tsx\":\"it('a', () => { expect(1).toBe(1) }); it('m', () => { expect(2).toBe(2) })\"}",
-          "esperado: problemas": "(nenhum)"
+          "before": "{\"A.test.tsx\":\"it('a', () => { expect(1).toBe(1) })\",\"A.mutants.test.tsx\":\"it('m', () => { expect(2).toBe(2) })\"}",
+          "after": "{\"A.test.tsx\":\"it('a', () => { expect(1).toBe(1) }); it('m', () => { expect(2).toBe(2) })\"}",
+          "expected: problems": "(none)"
         },
         {
           "ex": "c",
-          "antes": "{\"A.test.tsx\":\"it('a', () => { expect(1).toBe(1) }); it('b', () => {})\"}",
-          "depois": "{\"A.test.tsx\":\"it('a', () => { expect(1).toBe(1) })\"}",
-          "esperado: problemas": "perdido: it:'b'"
+          "before": "{\"A.test.tsx\":\"it('a', () => { expect(1).toBe(1) }); it('b', () => {})\"}",
+          "after": "{\"A.test.tsx\":\"it('a', () => { expect(1).toBe(1) })\"}",
+          "expected: problems": "lost: it:'b'"
         },
         {
           "ex": "d",
-          "antes": "{\"A.test.tsx\":\"it('a', () => { expect(1).toBe(1) })\"}",
-          "depois": "{\"A.test.tsx\":\"it('a', () => { expect(1).toBe(2) })\"}",
-          "esperado: problemas": "corpo mudou: it:'a'"
+          "before": "{\"A.test.tsx\":\"it('a', () => { expect(1).toBe(1) })\"}",
+          "after": "{\"A.test.tsx\":\"it('a', () => { expect(1).toBe(2) })\"}",
+          "expected: problems": "body changed: it:'a'"
         },
         {
           "ex": "e",
-          "antes": "{\"A.test.tsx\":\"it('a', () => { expect(1).toBe(1) })\"}",
-          "depois": "{\"A.test.tsx\":\"it('a', () => { expect(1).toBe(1) })\",\"B.test.tsx\":\"it('a', () => { expect(1).toBe(1) })\"}",
-          "esperado: problemas": "duplicado: it:'a'"
+          "before": "{\"A.test.tsx\":\"it('a', () => { expect(1).toBe(1) })\"}",
+          "after": "{\"A.test.tsx\":\"it('a', () => { expect(1).toBe(1) })\",\"B.test.tsx\":\"it('a', () => { expect(1).toBe(1) })\"}",
+          "expected: problems": "duplicate: it:'a'"
         },
         {
           "ex": "f",
-          "antes": "{\"A.test.tsx\":\"vi.mock('./api', () => ({ getMe: vi.fn() })); it('a', () => {})\",\"B.test.tsx\":\"vi.mock('./api', () => ({ getMe: vi.fn(), listX: vi.fn() })); it('b', () => {})\"}",
-          "depois": "{\"B.test.tsx\":\"vi.mock('./api', () => ({ getMe: vi.fn(), listX: vi.fn() })); it('b', () => {}); it('a', () => {})\"}",
-          "esperado: problemas": "contexto mudou: it:'a'"
+          "before": "{\"A.test.tsx\":\"vi.mock('./api', () => ({ getMe: vi.fn() })); it('a', () => {})\",\"B.test.tsx\":\"vi.mock('./api', () => ({ getMe: vi.fn(), listX: vi.fn() })); it('b', () => {})\"}",
+          "after": "{\"B.test.tsx\":\"vi.mock('./api', () => ({ getMe: vi.fn(), listX: vi.fn() })); it('b', () => {}); it('a', () => {})\"}",
+          "expected: problems": "context changed: it:'a'"
         },
         {
           "ex": "g",
-          "antes": "{\"A.test.tsx\":\"const c = { id: 1 }; it('a', () => { expect(c).toBeTruthy() })\",\"h.ts\":\"\"}",
-          "depois": "{\"A.test.tsx\":\"import { c } from './h'; it('a', () => { expect(c).toBeTruthy() })\",\"h.ts\":\"export const c = { id: 1 }\"}",
-          "esperado: problemas": "(nenhum)"
+          "before": "{\"A.test.tsx\":\"const c = { id: 1 }; it('a', () => { expect(c).toBeTruthy() })\",\"h.ts\":\"\"}",
+          "after": "{\"A.test.tsx\":\"import { c } from './h'; it('a', () => { expect(c).toBeTruthy() })\",\"h.ts\":\"export const c = { id: 1 }\"}",
+          "expected: problems": "(none)"
         },
         {
           "ex": "h",
-          "antes": "{\"A.test.tsx\":\"vi.mock('./api', async (importOriginal) => ({ ...(await importOriginal()), getMe: vi.fn() })); it('a', () => {})\"}",
-          "depois": "{\"A.test.tsx\":\"vi.mock('./api', async (importOriginal) => (await import('./h')).mockKeepingActual(importOriginal, ['getMe'])); it('a', () => {})\"}",
-          "esperado: problemas": "(nenhum)"
+          "before": "{\"A.test.tsx\":\"vi.mock('./api', async (importOriginal) => ({ ...(await importOriginal()), getMe: vi.fn() })); it('a', () => {})\"}",
+          "after": "{\"A.test.tsx\":\"vi.mock('./api', async (importOriginal) => (await import('./h')).mockKeepingActual(importOriginal, ['getMe'])); it('a', () => {})\"}",
+          "expected: problems": "(none)"
         },
         {
           "ex": "i",
-          "antes": "{\"A.test.tsx\":\"it('a', () => {})\"}",
-          "depois": "{\"A.test.tsx\":\"it('a', () => {}); it('z', () => {})\"}",
-          "esperado: problemas": "(nenhum)"
+          "before": "{\"A.test.tsx\":\"it('a', () => {})\"}",
+          "after": "{\"A.test.tsx\":\"it('a', () => {}); it('z', () => {})\"}",
+          "expected: problems": "(none)"
         },
         {
           "ex": "j",
-          "antes": "{\"A.test.tsx\":\"it('a', () => {})\"}",
-          "depois": "{\"A.test.tsx\":\"it.skip('a', () => {})\"}",
-          "esperado: problemas": "perdido: it:'a'"
+          "before": "{\"A.test.tsx\":\"it('a', () => {})\"}",
+          "after": "{\"A.test.tsx\":\"it.skip('a', () => {})\"}",
+          "expected: problems": "lost: it:'a'"
         },
         {
           "ex": "k",
-          "antes": "{\"A.test.tsx\":\"const CONTA = 'c1'; it('a', () => { expect(CONTA).toBe('c1') })\"}",
-          "depois": "{\"A.test.tsx\":\"const CONTA = 'c2'; it('a', () => { expect(CONTA).toBe('c1') })\"}",
-          "esperado: problemas": "contexto mudou: it:'a'"
+          "before": "{\"A.test.tsx\":\"const ACCOUNT = 'c1'; it('a', () => { expect(ACCOUNT).toBe('c1') })\"}",
+          "after": "{\"A.test.tsx\":\"const ACCOUNT = 'c2'; it('a', () => { expect(ACCOUNT).toBe('c1') })\"}",
+          "expected: problems": "context changed: it:'a'"
         },
         {
           "ex": "l",
-          "antes": "{\"A.test.tsx\":\"beforeEach(() => { vi.useFakeTimers() }); it('a', () => {})\"}",
-          "depois": "{\"A.test.tsx\":\"it('a', () => {})\"}",
-          "esperado: problemas": "contexto mudou: it:'a'"
+          "before": "{\"A.test.tsx\":\"beforeEach(() => { vi.useFakeTimers() }); it('a', () => {})\"}",
+          "after": "{\"A.test.tsx\":\"it('a', () => {})\"}",
+          "expected: problems": "context changed: it:'a'"
         },
         {
           "ex": "m",
-          "antes": "{\"A.test.tsx\":\"it('a', () => {})\",\"B.test.tsx\":\"it('a', () => {})\"}",
-          "depois": "{\"C.test.tsx\":\"it('a', () => {}); it('a', () => {})\"}",
-          "esperado: problemas": "(nenhum)"
+          "before": "{\"A.test.tsx\":\"it('a', () => {})\",\"B.test.tsx\":\"it('a', () => {})\"}",
+          "after": "{\"C.test.tsx\":\"it('a', () => {}); it('a', () => {})\"}",
+          "expected: problems": "(none)"
         },
         {
           "ex": "n",
-          "antes": "{\"A.test.tsx\":\"it('a', () => {}); it('b', () => {})\"}",
-          "depois": "{\"A.test.tsx\":\"it('a', () => {}); it.only('b', () => {})\"}",
-          "esperado: problemas": "only: it.only:'b' · perdido: it:'b'"
+          "before": "{\"A.test.tsx\":\"it('a', () => {}); it('b', () => {})\"}",
+          "after": "{\"A.test.tsx\":\"it('a', () => {}); it.only('b', () => {})\"}",
+          "expected: problems": "only: it.only:'b' · lost: it:'b'"
         },
         {
           "ex": "o",
-          "antes": "{\"A.test.tsx\":\"const c = { id: 1 }; it('a', () => { expect(c).toBeTruthy() })\",\"h.ts\":\"\"}",
-          "depois": "{\"A.test.tsx\":\"import { c } from './h'; it('a', () => { expect(c).toBeTruthy() })\",\"h.ts\":\"export const c = { id: 2 }\"}",
-          "esperado: problemas": "contexto mudou: it:'a'"
+          "before": "{\"A.test.tsx\":\"const c = { id: 1 }; it('a', () => { expect(c).toBeTruthy() })\",\"h.ts\":\"\"}",
+          "after": "{\"A.test.tsx\":\"import { c } from './h'; it('a', () => { expect(c).toBeTruthy() })\",\"h.ts\":\"export const c = { id: 2 }\"}",
+          "expected: problems": "context changed: it:'a'"
         },
         {
           "ex": "p",
-          "antes": "{\"A.test.tsx\":\"function build() { return 1 }; it('a', () => { build() })\",\"h.ts\":\"\"}",
-          "depois": "{\"A.test.tsx\":\"import { build } from './h'; it('a', () => { build() })\",\"h.ts\":\"export function build() { return 1 + 0 }\"}",
-          "esperado: problemas": "(nenhum)"
+          "before": "{\"A.test.tsx\":\"function build() { return 1 }; it('a', () => { build() })\",\"h.ts\":\"\"}",
+          "after": "{\"A.test.tsx\":\"import { build } from './h'; it('a', () => { build() })\",\"h.ts\":\"export function build() { return 1 + 0 }\"}",
+          "expected: problems": "(none)"
         },
         {
           "ex": "q",
-          "antes": "{\"A.test.tsx\":\"it('a', () => {\"}",
-          "depois": "{\"A.test.tsx\":\"it('a', () => {})\"}",
-          "esperado: problemas": "não analisável: A.test.tsx"
+          "before": "{\"A.test.tsx\":\"it('a', () => {\"}",
+          "after": "{\"A.test.tsx\":\"it('a', () => {})\"}",
+          "expected: problems": "not analysable: A.test.tsx"
         }
       ]
     },
     "AC-5": {
       "columns": [
-        "arquivo",
-        "conteúdo",
-        "registro",
-        "esperado: acertos"
+        "file",
+        "content",
+        "registry",
+        "expected: hits"
       ],
       "rows": [
         {
           "ex": "a",
-          "arquivo": "frontend/src/usuario/HomePage.x.test.tsx",
-          "conteúdo": "import { mockReplacing } from './test-utils/homepage-harness'",
-          "registro": "files=frontend/src/usuario/HomePage*.test.tsx; harness=frontend/src/usuario/test-utils/homepage-harness.tsx; forbid=importOriginal<typeof import",
-          "esperado: acertos": "(nenhum)"
+          "file": "frontend/src/user/HomePage.x.test.tsx",
+          "content": "import { mockReplacing } from './test-utils/homepage-harness'",
+          "registry": "files=frontend/src/user/HomePage*.test.tsx; harness=frontend/src/user/test-utils/homepage-harness.tsx; forbid=importOriginal<typeof import",
+          "expected: hits": "(none)"
         },
         {
           "ex": "b",
-          "arquivo": "frontend/src/usuario/HomePage.x.test.tsx",
-          "conteúdo": "import { render } from '@testing-library/react'",
-          "registro": "igual a a",
-          "esperado: acertos": "sem harness: frontend/src/usuario/HomePage.x.test.tsx"
+          "file": "frontend/src/user/HomePage.x.test.tsx",
+          "content": "import { render } from '@testing-library/react'",
+          "registry": "same as a",
+          "expected: hits": "no harness: frontend/src/user/HomePage.x.test.tsx"
         },
         {
           "ex": "c",
-          "arquivo": "frontend/src/usuario/HomePage.x.test.tsx",
-          "conteúdo": "import { h } from './test-utils/homepage-harness' ⏎ const actual = await importOriginal<typeof import('./api')>()",
-          "registro": "igual a a",
-          "esperado: acertos": "redeclara: frontend/src/usuario/HomePage.x.test.tsx:2"
+          "file": "frontend/src/user/HomePage.x.test.tsx",
+          "content": "import { h } from './test-utils/homepage-harness' ⏎ const actual = await importOriginal<typeof import('./api')>()",
+          "registry": "same as a",
+          "expected: hits": "redeclares: frontend/src/user/HomePage.x.test.tsx:2"
         },
         {
           "ex": "d",
-          "arquivo": "frontend/src/usuario/Outro.test.tsx",
-          "conteúdo": "import { render } from '@testing-library/react'",
-          "registro": "igual a a",
-          "esperado: acertos": "(nenhum)"
+          "file": "frontend/src/user/Other.test.tsx",
+          "content": "import { render } from '@testing-library/react'",
+          "registry": "same as a",
+          "expected: hits": "(none)"
         },
         {
           "ex": "e",
-          "arquivo": "frontend/src/usuario/HomePage.x.test.tsx",
-          "conteúdo": "import { h } from './test-utils/homepage-harness'",
-          "registro": "igual a a, com harness=frontend/src/usuario/test-utils/nao-existe.tsx",
-          "esperado: acertos": "harness ausente: frontend/src/usuario/test-utils/nao-existe.tsx"
+          "file": "frontend/src/user/HomePage.x.test.tsx",
+          "content": "import { h } from './test-utils/homepage-harness'",
+          "registry": "same as a, with harness=frontend/src/user/test-utils/does-not-exist.tsx",
+          "expected: hits": "harness missing: frontend/src/user/test-utils/does-not-exist.tsx"
         },
         {
           "ex": "f",
-          "arquivo": "server/src/chat/conversation.x.db-spec.ts",
-          "conteúdo": "import { Test } from '@nestjs/testing'",
-          "registro": "files=server/src/chat/conversation*.spec.ts",
-          "esperado: acertos": "(nenhum)"
+          "file": "server/src/notes/note.x.db-spec.ts",
+          "content": "import { Test } from '@nestjs/testing'",
+          "registry": "files=server/src/notes/note*.spec.ts",
+          "expected: hits": "(none)"
         },
         {
           "ex": "g",
-          "arquivo": "frontend/src/usuario/HomePage.x.test.tsx",
-          "conteúdo": "// import { h } from './test-utils/homepage-harness'",
-          "registro": "igual a a",
-          "esperado: acertos": "sem harness: frontend/src/usuario/HomePage.x.test.tsx"
+          "file": "frontend/src/user/HomePage.x.test.tsx",
+          "content": "// import { h } from './test-utils/homepage-harness'",
+          "registry": "same as a",
+          "expected: hits": "no harness: frontend/src/user/HomePage.x.test.tsx"
         },
         {
           "ex": "h",
-          "arquivo": "frontend/src/usuario/HomePage.x.test.tsx",
-          "conteúdo": "import { h } from './test-utils/homepage-harness' ⏎ // importOriginal<typeof import('./api')>",
-          "registro": "igual a a",
-          "esperado: acertos": "(nenhum)"
+          "file": "frontend/src/user/HomePage.x.test.tsx",
+          "content": "import { h } from './test-utils/homepage-harness' ⏎ // importOriginal<typeof import('./api')>",
+          "registry": "same as a",
+          "expected: hits": "(none)"
         },
         {
           "ex": "i",
-          "arquivo": "server/src/chat/test-utils/conversation-harness.ts",
-          "conteúdo": "{ provide: ContactRepository, useValue: { find: () => [] } }",
-          "registro": "files=server/src/chat/conversation*.spec.ts; harness=server/src/chat/test-utils/conversation-harness.ts; strict=true",
-          "esperado: acertos": "padrão frouxo: server/src/chat/test-utils/conversation-harness.ts:1"
+          "file": "server/src/notes/test-utils/note-harness.ts",
+          "content": "{ provide: AccountRepository, useValue: { find: () => [] } }",
+          "registry": "files=server/src/notes/note*.spec.ts; harness=server/src/notes/test-utils/note-harness.ts; strict=true",
+          "expected: hits": "lenient pattern: server/src/notes/test-utils/note-harness.ts:1"
         },
         {
           "ex": "j",
-          "arquivo": "frontend/src/usuario/HomePage.x.test.tsx",
-          "conteúdo": "import { h } from './test-utils/homepage-harness'",
-          "registro": "registro com JSON quebrado",
-          "esperado: acertos": "registro inválido: JSON"
+          "file": "frontend/src/user/HomePage.x.test.tsx",
+          "content": "import { h } from './test-utils/homepage-harness'",
+          "registry": "registry with broken JSON",
+          "expected: hits": "invalid registry: JSON"
         },
         {
           "ex": "k",
-          "arquivo": "frontend/src/usuario/HomePage.x.test.tsx",
-          "conteúdo": "import { h } from './test-utils/homepage-harness'",
-          "registro": "igual a a, com forbid=(",
-          "esperado: acertos": "registro inválido: forbid"
+          "file": "frontend/src/user/HomePage.x.test.tsx",
+          "content": "import { h } from './test-utils/homepage-harness'",
+          "registry": "same as a, with forbid=(",
+          "expected: hits": "invalid registry: forbid"
         },
         {
           "ex": "l",
-          "arquivo": "frontend/src/usuario/sub/HomePage.x.test.tsx",
-          "conteúdo": "import { render } from '@testing-library/react'",
-          "registro": "igual a a",
-          "esperado: acertos": "(nenhum)"
+          "file": "frontend/src/user/sub/HomePage.x.test.tsx",
+          "content": "import { render } from '@testing-library/react'",
+          "registry": "same as a",
+          "expected: hits": "(none)"
         }
       ]
     },
     "AC-6": {
       "columns": [
-        "adicionado",
-        "esperado: acerto"
+        "added",
+        "expected: hit"
       ],
       "rows": [
         {
           "ex": "a",
-          "adicionado": "server/src/chat/x.mutants.spec.ts",
-          "esperado: acerto": "sim"
+          "added": "server/src/notes/x.mutants.spec.ts",
+          "expected: hit": "yes"
         },
         {
           "ex": "b",
-          "adicionado": "frontend/src/usuario/HomePage.y.mutantes.test.tsx",
-          "esperado: acerto": "sim"
+          "added": "frontend/src/user/HomePage.y.mutantes.test.tsx",
+          "expected: hit": "yes"
         },
         {
           "ex": "c",
-          "adicionado": "server/src/chat/x.test-weight-reduce.gate.spec.ts",
-          "esperado: acerto": "não"
+          "added": "server/src/notes/x.test-weight-reduce.gate.spec.ts",
+          "expected: hit": "no"
         },
         {
           "ex": "d",
-          "adicionado": "server/src/chat/mutants-helper.ts",
-          "esperado: acerto": "não"
+          "added": "server/src/notes/mutants-helper.ts",
+          "expected: hit": "no"
         },
         {
           "ex": "e",
-          "adicionado": "socket/src/a.mutants.spec.ts",
-          "esperado: acerto": "sim"
+          "added": "socket/src/a.mutants.spec.ts",
+          "expected: hit": "yes"
         },
         {
           "ex": "f",
-          "adicionado": "server/src/chat/x.mutants.ts",
-          "esperado: acerto": "não"
+          "added": "server/src/notes/x.mutants.ts",
+          "expected: hit": "no"
         },
         {
           "ex": "g",
-          "adicionado": "server/src/chat/x.Mutants.db-spec.ts",
-          "esperado: acerto": "sim"
+          "added": "server/src/notes/x.Mutants.db-spec.ts",
+          "expected: hit": "yes"
         },
         {
           "ex": "h",
-          "adicionado": "server/src/mutants/a.spec.ts",
-          "esperado: acerto": "não"
+          "added": "server/src/mutants/a.spec.ts",
+          "expected: hit": "no"
         }
       ]
     },
@@ -492,260 +492,260 @@
       "columns": [
         "harness",
         "mutantNames",
-        "esperado: falha"
+        "expected: failure"
       ],
       "rows": [
         {
           "ex": "a",
-          "harness": "sem harness: frontend/src/usuario/HomePage.x.test.tsx",
-          "mutantNames": "(vazio)",
-          "esperado: falha": "sim"
+          "harness": "no harness: frontend/src/user/HomePage.x.test.tsx",
+          "mutantNames": "(empty)",
+          "expected: failure": "yes"
         },
         {
           "ex": "b",
-          "harness": "(vazio)",
-          "mutantNames": "server/src/chat/x.mutants.spec.ts",
-          "esperado: falha": "sim"
+          "harness": "(empty)",
+          "mutantNames": "server/src/notes/x.mutants.spec.ts",
+          "expected: failure": "yes"
         },
         {
           "ex": "c",
-          "harness": "(vazio)",
-          "mutantNames": "(vazio)",
-          "esperado: falha": "não"
+          "harness": "(empty)",
+          "mutantNames": "(empty)",
+          "expected: failure": "no"
         }
       ]
     },
     "AC-8": {
       "columns": [
-        "situação",
-        "esperado: saída",
-        "esperado: texto"
+        "situation",
+        "expected: output",
+        "expected: text"
       ],
       "rows": [
         {
           "ex": "a",
-          "situação": "árvore igual à base",
-          "esperado: saída": "0",
-          "esperado: texto": "(nada)"
+          "situation": "tree equal to the base",
+          "expected: output": "0",
+          "expected: text": "(nothing)"
         },
         {
           "ex": "b",
-          "situação": "um teste removido de um arquivo registrado",
-          "esperado: saída": "1",
-          "esperado: texto": "perdido:"
+          "situation": "a test removed from a registered file",
+          "expected: output": "1",
+          "expected: text": "lost:"
         },
         {
           "ex": "c",
-          "situação": "--base ref-que-nao-existe",
-          "esperado: saída": "2",
-          "esperado: texto": "ref"
+          "situation": "--base ref-that-does-not-exist",
+          "expected: output": "2",
+          "expected: text": "ref"
         },
         {
           "ex": "d",
-          "situação": "argumento desconhecido --xyz",
-          "esperado: saída": "2",
-          "esperado: texto": "uso"
+          "situation": "unknown argument --xyz",
+          "expected: output": "2",
+          "expected: text": "usage"
         },
         {
           "ex": "e",
-          "situação": "--base sem valor",
-          "esperado: saída": "2",
-          "esperado: texto": "uso"
+          "situation": "--base without a value",
+          "expected: output": "2",
+          "expected: text": "usage"
         },
         {
           "ex": "f",
-          "situação": "arquivo registrado novo, só na árvore, com um teste novo e o harness importado",
-          "esperado: saída": "0",
-          "esperado: texto": "(nada)"
+          "situation": "new registered file, only in the tree, with a new test and the harness imported",
+          "expected: output": "0",
+          "expected: text": "(nothing)"
         }
       ]
     },
     "AC-10": {
       "columns": [
-        "nome",
-        "texto",
-        "esperado: lines",
-        "esperado: preamble",
-        "esperado: tests",
-        "esperado: mutantFile"
+        "name",
+        "text",
+        "expected: lines",
+        "expected: preamble",
+        "expected: tests",
+        "expected: mutantFile"
       ],
       "rows": [
         {
           "ex": "a",
-          "nome": "A.test.tsx",
-          "texto": "import x from 'y' ⏎ const a = 1 ⏎ describe('d', () => { it('t', () => {}) })",
-          "esperado: lines": "3",
-          "esperado: preamble": "2",
-          "esperado: tests": "1",
-          "esperado: mutantFile": "não"
+          "name": "A.test.tsx",
+          "text": "import x from 'y' ⏎ const a = 1 ⏎ describe('d', () => { it('t', () => {}) })",
+          "expected: lines": "3",
+          "expected: preamble": "2",
+          "expected: tests": "1",
+          "expected: mutantFile": "no"
         },
         {
           "ex": "b",
-          "nome": "A.mutants.test.tsx",
-          "texto": "it.each(rows)('t', () => {})",
-          "esperado: lines": "1",
-          "esperado: preamble": "0",
-          "esperado: tests": "1",
-          "esperado: mutantFile": "sim"
+          "name": "A.mutants.test.tsx",
+          "text": "it.each(rows)('t', () => {})",
+          "expected: lines": "1",
+          "expected: preamble": "0",
+          "expected: tests": "1",
+          "expected: mutantFile": "yes"
         },
         {
           "ex": "c",
-          "nome": "A.spec.ts",
-          "texto": "const a = 1",
-          "esperado: lines": "1",
-          "esperado: preamble": "1",
-          "esperado: tests": "0",
-          "esperado: mutantFile": "não"
+          "name": "A.spec.ts",
+          "text": "const a = 1",
+          "expected: lines": "1",
+          "expected: preamble": "1",
+          "expected: tests": "0",
+          "expected: mutantFile": "no"
         },
         {
           "ex": "d",
-          "nome": "A.spec.ts",
-          "texto": "const a = 1 ⏎   describe.each([1])('%i', () => { it('t', () => {}) })",
-          "esperado: lines": "2",
-          "esperado: preamble": "1",
-          "esperado: tests": "1",
-          "esperado: mutantFile": "não"
+          "name": "A.spec.ts",
+          "text": "const a = 1 ⏎   describe.each([1])('%i', () => { it('t', () => {}) })",
+          "expected: lines": "2",
+          "expected: preamble": "1",
+          "expected: tests": "1",
+          "expected: mutantFile": "no"
         }
       ]
     },
     "AC-11": {
       "columns": [
-        "ACs do doc",
-        "seção",
-        "esperado: problemas"
+        "doc ACs",
+        "section",
+        "expected: problems"
       ],
       "rows": [
         {
           "ex": "a",
-          "ACs do doc": "AC-1",
-          "seção": "(ausente)",
-          "esperado: problemas": "(nenhum)"
+          "doc ACs": "AC-1",
+          "section": "(absent)",
+          "expected: problems": "(none)"
         },
         {
           "ex": "b",
-          "ACs do doc": "AC-1",
-          "seção": "- <caminho> › <título> — substituído por <AC-n>",
-          "esperado: problemas": "## Substitui sem resposta"
+          "doc ACs": "AC-1",
+          "section": "- <path> › <title> — replaced by <AC-n>",
+          "expected: problems": "## Replaces has no answer"
         },
         {
           "ex": "c",
-          "ACs do doc": "AC-1",
-          "seção": "- _(nenhum)_",
-          "esperado: problemas": "(nenhum)"
+          "doc ACs": "AC-1",
+          "section": "- _(none)_",
+          "expected: problems": "(none)"
         },
         {
           "ex": "d",
-          "ACs do doc": "AC-1",
-          "seção": "- `frontend/src/x.test.tsx` › `AC-3: mostra o selo` — substituído por AC-1",
-          "esperado: problemas": "(nenhum)"
+          "doc ACs": "AC-1",
+          "section": "- `frontend/src/x.test.tsx` › `AC-3: shows the badge` — replaced by AC-1",
+          "expected: problems": "(none)"
         },
         {
           "ex": "e",
-          "ACs do doc": "AC-1",
-          "seção": "- `frontend/src/x.test.tsx` › `AC-3: mostra o selo`",
-          "esperado: problemas": "## Substitui: linha fora do formato"
+          "doc ACs": "AC-1",
+          "section": "- `frontend/src/x.test.tsx` › `AC-3: shows the badge`",
+          "expected: problems": "## Replaces: line out of format"
         },
         {
           "ex": "f",
-          "ACs do doc": "AC-1",
-          "seção": "- `server/src/a.spec.ts` — arquivo inteiro, substituído por AC-1",
-          "esperado: problemas": "(nenhum)"
+          "doc ACs": "AC-1",
+          "section": "- `server/src/a.spec.ts` — whole file, replaced by AC-1",
+          "expected: problems": "(none)"
         },
         {
           "ex": "g",
-          "ACs do doc": "AC-1",
-          "seção": "(título sem bullet)",
-          "esperado: problemas": "## Substitui sem resposta"
+          "doc ACs": "AC-1",
+          "section": "(title without a bullet)",
+          "expected: problems": "## Replaces has no answer"
         },
         {
           "ex": "h",
-          "ACs do doc": "AC-1",
-          "seção": "- `server/src/a.spec.ts` — arquivo inteiro, substituído por AC-2",
-          "esperado: problemas": "## Substitui: AC-2 não existe"
+          "doc ACs": "AC-1",
+          "section": "- `server/src/a.spec.ts` — whole file, replaced by AC-2",
+          "expected: problems": "## Replaces: AC-2 does not exist"
         },
         {
           "ex": "i",
-          "ACs do doc": "AC-1",
-          "seção": "- `server/src/a.spec.ts` — arquivo inteiro, substituído por AC-1 ⏎ - `server/src/b.spec.ts`",
-          "esperado: problemas": "## Substitui: linha fora do formato"
+          "doc ACs": "AC-1",
+          "section": "- `server/src/a.spec.ts` — whole file, replaced by AC-1 ⏎ - `server/src/b.spec.ts`",
+          "expected: problems": "## Replaces: line out of format"
         }
       ]
     },
     "AC-12": {
       "columns": [
-        "arquivo",
-        "esperado: contém"
+        "file",
+        "expected: contains"
       ],
       "rows": [
         {
           "ex": "a",
-          "arquivo": ".claude/agents/test-writer.md",
-          "esperado: contém": ".claude/test-harness.json"
+          "file": ".claude/agents/test-writer.md",
+          "expected: contains": ".claude/test-harness.json"
         },
         {
           "ex": "b",
-          "arquivo": ".claude/agents/test-writer.md",
-          "esperado: contém": "never name a test file `*.mutants.*`"
+          "file": ".claude/agents/test-writer.md",
+          "expected: contains": "never name a test file `*.mutants.*`"
         },
         {
           "ex": "c",
-          "arquivo": ".claude/agents/test-owner.md",
-          "esperado: contém": ".claude/test-harness.json"
+          "file": ".claude/agents/test-owner.md",
+          "expected: contains": ".claude/test-harness.json"
         },
         {
           "ex": "d",
-          "arquivo": ".claude/agents/implementer-deep.md",
-          "esperado: contém": "`<module>.<slug>.gate.`",
-          "contestada": "`implementer-deep.md` não pode conter a palavra `gate`: os testes travados `agent-effort-reduce.test.mjs` (AC-2.d) e `auto-agents.test.mjs` (AC-46) proíbem que o texto do implementador nomeie o avaliador. A regra do arquivo único por módulo fica em `validation-fix.md` (AC-12.f), e o agente principal passa o caminho do arquivo no briefing."
+          "file": ".claude/agents/implementer-deep.md",
+          "expected: contains": "`<module>.<slug>.gate.`",
+          "contested": "`implementer-deep.md` cannot contain the word `gate`: the locked tests `agent-effort-reduce.test.mjs` (AC-2.d) and `auto-agents.test.mjs` (AC-46) forbid the implementer's text from naming the evaluator. The one-file-per-module rule lives in `validation-fix.md` (AC-12.f), and the main agent passes the file path in the briefing."
         },
         {
           "ex": "e",
-          "arquivo": ".claude/agents/implementer.md",
-          "esperado: contém": "`<module>.<slug>.gate.`",
-          "contestada": "mesmo motivo de `AC-12.d`, para `implementer.md` (`auto-agents.test.mjs`, AC-46)."
+          "file": ".claude/agents/implementer.md",
+          "expected: contains": "`<module>.<slug>.gate.`",
+          "contested": "same reason as `AC-12.d`, for `implementer.md` (`auto-agents.test.mjs`, AC-46)."
         },
         {
           "ex": "f",
-          "arquivo": ".claude/skills/_pipeline/stages/validation-fix.md",
-          "esperado: contém": "`<module>.<slug>.gate.`"
+          "file": ".claude/skills/_pipeline/stages/validation-fix.md",
+          "expected: contains": "`<module>.<slug>.gate.`"
         },
         {
           "ex": "g",
-          "arquivo": ".claude/skills/_pipeline/stages/specs.md",
-          "esperado: contém": "## Substitui"
+          "file": ".claude/skills/_pipeline/stages/specs.md",
+          "expected: contains": "## Replaces"
         },
         {
           "ex": "h",
-          "arquivo": ".claude/agents/spec-writer.md",
-          "esperado: contém": "## Substitui"
+          "file": ".claude/agents/spec-writer.md",
+          "expected: contains": "## Replaces"
         },
         {
           "ex": "i",
-          "arquivo": "docs/templates/feature.md",
-          "esperado: contém": "## Substitui"
+          "file": "docs/templates/feature.md",
+          "expected: contains": "## Replaces"
         },
         {
           "ex": "j",
-          "arquivo": "docs/templates/fix.md",
-          "esperado: contém": "## Substitui"
+          "file": "docs/templates/fix.md",
+          "expected: contains": "## Replaces"
         }
       ]
     },
     "AC-13": {
       "columns": [
-        "seção no doc",
-        "esperado: stage tests"
+        "section in the doc",
+        "expected: stage tests"
       ],
       "rows": [
         {
           "ex": "a",
-          "seção no doc": "- <caminho> › <título> — substituído por <AC-n>",
-          "esperado: stage tests": "recusa: ## Substitui sem resposta"
+          "section in the doc": "- <path> › <title> — replaced by <AC-n>",
+          "expected: stage tests": "refusal: ## Replaces has no answer"
         },
         {
           "ex": "b",
-          "seção no doc": "(ausente)",
-          "esperado: stage tests": "não recusa por ## Substitui"
+          "section in the doc": "(absent)",
+          "expected: stage tests": "no refusal for ## Replaces"
         }
       ]
     }

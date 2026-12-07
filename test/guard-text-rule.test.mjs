@@ -1,4 +1,4 @@
-// Feature pipeline-exemplos-autonomia, round 1 — the text rule of
+// Feature pipeline-examples-autonomy, round 1 — the text rule of
 // guard-stage.mjs for Bash: a write hidden in a command substitution
 // (AC-14.g), a `cd` into a protected directory followed by anything but a
 // plain read (AC-14.h, AC-14.i), and the test seams of the heavy queue that
@@ -51,7 +51,7 @@ for (const [name, command] of HIDDEN) {
   });
 }
 
-// pipeline-essencial AC-6 replaced "a plain read inside a substitution passes"
+// pipeline-essentials AC-6 replaced "a plain read inside a substitution passes"
 // for commands that name the state directory: `$` outside single quotes,
 // backticks and `<(` are blocked there, whatever runs inside.
 test('AC-6: a command that names the state directory and uses a substitution is denied, even when only plain reads run inside it', () => {

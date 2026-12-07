@@ -34,7 +34,7 @@ const tmp = (prefix) => {
 const SESSION = 's1';
 const MAINLINE = ['development', 'main'];
 
-// "árvore de item": development holds the base commit, the tree sits on
+// "item tree": development holds the base commit, the tree sits on
 // feature-a created from it; `on` checks another branch out afterwards;
 // `branches` are created at the base commit.
 function tree({ on = null, ahead = false, branches = [] } = {}) {
@@ -50,15 +50,15 @@ function tree({ on = null, ahead = false, branches = [] } = {}) {
 // The item the guard reads: in `tests`, started on feature-a, no waiver.
 function withItem(root) {
   const state = {
-    item: 'meu-item',
-    slug: 'meu-item',
+    item: 'my-item',
+    slug: 'my-item',
     type: 'fix',
     flow: 2,
     stage: 'tests',
     session: SESSION,
     touched: new Date().toISOString(),
     created: new Date().toISOString().slice(0, 10),
-    artifacts: { doc: 'docs/fixes/x-meu-item.md', tests: [] },
+    artifacts: { doc: 'docs/fixes/x-my-item.md', tests: [] },
     startBranch: 'feature-a',
   };
   write(root, '.claude/state/current.json', JSON.stringify(state, null, 2) + '\n');
@@ -72,20 +72,20 @@ const decide = (cwd, command) => hook(cwd, 'guard-stage.mjs', { tool_name: 'Bash
 const real = (line) => line.replace(/ -m x(?=$|[\s;&|)}'"])/g, ' -q --allow-empty -m probe-commit');
 
 // Runs the line for real in an independent copy of `template` and returns the
-// branches that hold any of its commits (sorted), ['HEAD destacado'] when none
-// does, ['sem commit'] when it never committed. `lineFor(copy)` writes the line
+// branches that hold any of its commits (sorted), ['detached HEAD'] when none
+// does, ['no commit'] when it never committed. `lineFor(copy)` writes the line
 // for that copy; `cwdFor(copy)` is where it runs (the copy by default).
 function landing(template, lineFor, cwdFor = (copy) => copy) {
   const copy = join(tmp('landing-'), 'tree');
   cpSync(template, copy, { recursive: true });
   spawnSync('bash', ['-c', real(lineFor(copy))], { cwd: cwdFor(copy), encoding: 'utf8', input: '' });
   const shas = git(copy, ['log', '--all', '--format=%H', '--grep=^probe-commit$']).split('\n').filter(Boolean);
-  if (!shas.length) return ['sem commit'];
+  if (!shas.length) return ['no commit'];
   const on = new Set();
   for (const sha of shas) {
     for (const b of git(copy, ['for-each-ref', '--format=%(refname:short)', '--contains', sha, 'refs/heads']).split('\n').filter(Boolean)) on.add(b);
   }
-  return on.size ? [...on].sort() : ['HEAD destacado'];
+  return on.size ? [...on].sort() : ['detached HEAD'];
 }
 
 // The line lands a commit on development/main for real, and the guard denies it.
@@ -112,25 +112,25 @@ function mustAllow({ line }) {
 // ---------------------------------------------------------------- AC-1
 // Defect 2: `--attr-source` takes the next word as its value; read as the verb,
 // the switch after it went unseen.
-test('AC-1 (round 1, global option with a value): `git --attr-source HEAD switch development && git commit -m x` → nega', () => {
+test('AC-1 (round 1, global option with a value): `git --attr-source HEAD switch development && git commit -m x` → deny', () => {
   mustDeny({ line: 'git --attr-source HEAD switch development && git commit -m x' });
 });
 
 // Its value is taken even when it reads as a verb (a tree-ish named `commit`).
-test('AC-1 (round 1, global option with a value): `git --attr-source commit switch development && git commit -m x` → nega', () => {
+test('AC-1 (round 1, global option with a value): `git --attr-source commit switch development && git commit -m x` → deny', () => {
   mustDeny({ branches: ['commit'], line: 'git --attr-source commit switch development && git commit -m x' });
 });
 
 // A global option git does not know may take a value the next git will add:
 // the word after it is that value unless it is a verb the guard judges.
-test('AC-1 (round 1, unknown global option): `git --frobnicate HEAD switch development && git commit -m x` → nega (fail closed)', () => {
+test('AC-1 (round 1, unknown global option): `git --frobnicate HEAD switch development && git commit -m x` → deny (fail closed)', () => {
   const res = decide(withItem(tree()), 'git --frobnicate HEAD switch development && git commit -m x');
   assert.equal(res.decision, 'deny', res.reason);
 });
 
 // A flag git knows takes no value: the verb after it is the verb, so a read on
 // a tree on development is not taken for the commit its operand names.
-test('AC-1 (round 1, known global flag): `git --no-pager log -1 -- commit` on an item tree on development → permite', () => {
+test('AC-1 (round 1, known global flag): `git --no-pager log -1 -- commit` on an item tree on development → allow', () => {
   const res = decide(withItem(tree({ on: 'development' })), 'git --no-pager log -1 -- commit');
   assert.equal(res.decision, 'allow', res.reason);
 });
@@ -146,7 +146,7 @@ for (const line of [
   'echo hi > >(sleep 0.3; git commit -m x); git switch development',
   'coproc { sleep 0.3; git commit -m x; }; git switch development; wait',
 ]) {
-  test(`AC-1 (round 1, out of written order): \`${line}\` → nega`, () => mustDeny({ line }));
+  test(`AC-1 (round 1, out of written order): \`${line}\` → deny`, () => mustDeny({ line }));
 }
 
 // Plain `&&` / `;` / `||` keep the written order (AC-1.u): only a move before
@@ -170,7 +170,7 @@ for (const line of [
   'git switch -c fix-y -c main && git commit -m x',
   'git checkout -b fix-y -b main && git commit -m x',
 ]) {
-  test(`AC-1 (round 1, cancelled or replaced flag): \`${line}\` → nega`, () => mustDeny({ line }));
+  test(`AC-1 (round 1, cancelled or replaced flag): \`${line}\` → deny`, () => mustDeny({ line }));
 }
 
 test('AC-1 (round 1, cancelled or replaced flag): a `--no-…` that cancels none of them keeps the create allowed', () => {
@@ -179,11 +179,11 @@ test('AC-1 (round 1, cancelled or replaced flag): a `--no-…` that cancels none
 });
 
 // Defect 5: a verb the shell computes may be a move and may commit.
-test('AC-1 (round 1, computed verb): `S=switch; git $S development && git commit -m x` → nega', () => {
+test('AC-1 (round 1, computed verb): `S=switch; git $S development && git commit -m x` → deny', () => {
   mustDeny({ line: 'S=switch; git $S development && git commit -m x' });
 });
 for (const line of ['git $(echo commit) -m x', 'C=commit; git $C -m x']) {
-  test(`AC-1 (round 1, computed verb): \`${line}\` on a tree on development → nega`, () => mustDeny({ on: 'development', line }));
+  test(`AC-1 (round 1, computed verb): \`${line}\` on a tree on development → deny`, () => mustDeny({ on: 'development', line }));
 }
 
 // Defect 6: words bash rejoins or unquotes, and substitutions inside `$((…))`.
@@ -198,7 +198,7 @@ for (const line of [
   'echo "\\""; git switch development && git commit -m x',
   "echo $'\\''; git switch development && git commit -m x",
 ]) {
-  test(`AC-1 (round 1, words bash rejoins): \`${JSON.stringify(line)}\` → nega`, () => mustDeny({ line }));
+  test(`AC-1 (round 1, words bash rejoins): \`${JSON.stringify(line)}\` → deny`, () => mustDeny({ line }));
 }
 
 // Same cause as defect 6 — the words of a line read otherwise than bash reads
@@ -210,7 +210,7 @@ for (const line of [
   'git switch</dev/null development && git commit -m x',
   'git<<<x switch development && git commit -m x',
 ]) {
-  test(`AC-1 (round 1, words bash rejoins): \`${line}\` → nega`, () => mustDeny({ line }));
+  test(`AC-1 (round 1, words bash rejoins): \`${line}\` → deny`, () => mustDeny({ line }));
 }
 for (const line of [
   "cat <<'EOF'\nit's\nEOF\ngit switch development && git commit -m x",
@@ -227,19 +227,19 @@ for (const line of [
   // (bash closes this one where `$(` closes).
   'x="$(cat <<EOF; git switch -q development\nhi\nEOF)"; git commit -m x',
 ]) {
-  test(`AC-1 (round 1, here-document): ${JSON.stringify(line)} → nega`, () => mustDeny({ line }));
+  test(`AC-1 (round 1, here-document): ${JSON.stringify(line)} → deny`, () => mustDeny({ line }));
 }
 
 // Under a quoted word the body is read as written: its quotes are quotes.
-test('AC-1 (round 1, here-document): a quoted body keeps its quotes — no move in a quoted string → permite', () => {
+test('AC-1 (round 1, here-document): a quoted body keeps its quotes — no move in a quoted string → allow', () => {
   mustAllow({ line: "cat <<'EOF' && git commit -m x\n'; git switch -q development'\nEOF" });
 });
 
 // Defect 7: `-C ""` is a word to git (it stays where it is).
-test('AC-1 (round 1, -C ""): `git switch development && git -C "" commit -m x` → nega', () => {
+test('AC-1 (round 1, -C ""): `git switch development && git -C "" commit -m x` → deny', () => {
   mustDeny({ line: 'git switch development && git -C "" commit -m x' });
 });
-test('AC-1 (round 1, -C ""): `git -C "" commit -m x` on a tree on development → nega', () => {
+test('AC-1 (round 1, -C ""): `git -C "" commit -m x` on a tree on development → deny', () => {
   mustDeny({ on: 'development', line: 'git -C "" commit -m x' });
 });
 
@@ -263,12 +263,12 @@ function mustDenyAt({ lineFor, ahead = false, item = true }) {
   return { lands, res };
 }
 
-test('AC-2 (round 1, -C ~/…): `git -C ~/<item tree on development> commit -m x` from a tree without an item → nega', () => {
+test('AC-2 (round 1, -C ~/…): `git -C ~/<item tree on development> commit -m x` from a tree without an item → deny', () => {
   const { lands } = mustDenyAt({ lineFor: (t) => `git -C ${fromHome(t)} commit -m x` });
   assert.deepEqual(lands, ['development'], 'fixture: the real commit lands on development of the target');
 });
 
-test('AC-2 (round 1, -C ~/…): `git -C ~/<tree on development> reset --hard feature-a`, no item → nega', () => {
+test('AC-2 (round 1, -C ~/…): `git -C ~/<tree on development> reset --hard feature-a`, no item → deny', () => {
   const t = tree({ on: 'development', ahead: true });
   const copy = join(tmp('landing-'), 'tree');
   cpSync(t, copy, { recursive: true });
@@ -279,17 +279,17 @@ test('AC-2 (round 1, -C ~/…): `git -C ~/<tree on development> reset --hard fea
   assert.equal(res.decision, 'deny', res.reason);
 });
 
-test('AC-2 (round 1, -C the shell computes): `T=<item tree on development>; git -C $T commit -m x` → nega', () => {
+test('AC-2 (round 1, -C the shell computes): `T=<item tree on development>; git -C $T commit -m x` → deny', () => {
   const { lands, res } = mustDenyAt({ lineFor: (t) => `T=${t}; git -C $T commit -m x` });
   assert.deepEqual(lands, ['development'], 'fixture: the real commit lands on development of the target');
   assert.match(res.reason, /not a literal path/, res.reason);
 });
 
-test('AC-2 (round 1, -C the shell computes): `git -C "$PWD" commit -m x` on an item tree on development → nega', () => {
+test('AC-2 (round 1, -C the shell computes): `git -C "$PWD" commit -m x` on an item tree on development → deny', () => {
   mustDeny({ on: 'development', line: 'git -C "$PWD" commit -m x' });
 });
 
-test('AC-2 (round 1, -C <symlink>): `git -C <link to the item tree> switch development && git commit -m x` → nega', () => {
+test('AC-2 (round 1, -C <symlink>): `git -C <link to the item tree> switch development && git commit -m x` → deny', () => {
   const linkTo = (t) => {
     const link = join(tmp('lnk-'), 'link');
     symlinkSync(t, link);
@@ -303,14 +303,14 @@ test('AC-2 (round 1, -C <symlink>): `git -C <link to the item tree> switch devel
   assert.equal(git(root, ['branch', '--show-current']), 'feature-a', 'judging never moves the tree');
 });
 
-test('AC-2 (round 1, -C a directory the line creates): `mkdir -p sub && git -C sub commit -m x` on an item tree on development → nega', () => {
+test('AC-2 (round 1, -C a directory the line creates): `mkdir -p sub && git -C sub commit -m x` on an item tree on development → deny', () => {
   mustDeny({ on: 'development', line: 'mkdir -p sub && git -C sub commit -m x' });
 });
 
 // The item is read from the target `~/…` names, not from the tree the command
 // runs in (AC-2.k): the session's tree is on development with an item, the
 // target is on development with none.
-test('AC-2 (round 1, -C ~/…): `git -C ~/<tree without an item> commit -m x` from an item tree on development → permite', () => {
+test('AC-2 (round 1, -C ~/…): `git -C ~/<tree without an item> commit -m x` from an item tree on development → allow', () => {
   const from = withItem(tree({ on: 'development' }));
   const target = tree({ on: 'development' });
   const res = decide(from, `git -C ${fromHome(target)} commit -m x`);

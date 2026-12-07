@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// OKF migration (features docs-open-knowledge-format and pipeline-escreve-okf).
+// OKF migration (features docs-open-knowledge-format and pipeline-writes-okf).
 // Turns `docs/` into an Open Knowledge Format bundle and keeps it one:
 // idempotent, re-runnable.
 //
@@ -79,12 +79,12 @@ import {
 const LABEL = "okf-migrate";
 const BLOCK_START = "<!-- okf:index:start -->";
 const BLOCK_END = "<!-- okf:index:end -->";
-const LOG_TITLE = "Histórico de mudanças";
-const LOG_DESCRIPTION = "Os 200 itens mais recentes (features, fixes, hotfixes), do mais novo para o mais antigo.";
+const LOG_TITLE = "Change history";
+const LOG_DESCRIPTION = "The 200 most recent items (features, fixes, hotfixes), newest first.";
 const LOG_MAX = 200;
 const DESCRIPTION_MAX = 200;
 const ITEM_TYPES = { features: "Feature", fixes: "Fix", hotfixes: "Hotfix", retires: "Retire" };
-// The type of the other first-level folders (AC-1 of pipeline-escreve-okf);
+// The type of the other first-level folders (AC-1 of pipeline-writes-okf);
 // reports/ is Report or, for a `prompt-` file name, Prompt.
 const FOLDER_TYPES = new Map([
   ["qa", "Prompt"],
@@ -93,9 +93,9 @@ const FOLDER_TYPES = new Map([
 ]);
 const INDEX_NAME = /^(index|readme)\.md$/i;
 const PACKAGES = /(?<![A-Za-z0-9_-])(server|socket|frontend|landing|e2e|shared|contracts|gateway-go)(?![A-Za-z0-9_-])/g;
-const PACKAGES_LABEL = "Pacotes afetados:";
+const PACKAGES_LABEL = "Affected packages:";
 const DATE_BULLET = /^- \*\*Date:\*\* (\d{4})-(\d{2})-(\d{2})(?!\d)/;
-const OBJECTIVE = /^ {0,3}(?:[-*+][ \t]+)?\*\*Objetivo[^*\n]*:\*\*/;
+const OBJECTIVE = /^ {0,3}(?:[-*+][ \t]+)?\*\*Goal[^*\n]*:\*\*/;
 const HEADING = /^ {0,3}#{1,6}(?:[ \t]|$)/;
 const SETEXT = /^ {0,3}(?:=+|-+)[ \t]*$/;
 const THEMATIC = /^ {0,3}([-*_])(?:[ \t]*\1){2,}[ \t]*$/;
@@ -192,7 +192,7 @@ function truncate(s) {
   return cps.length > DESCRIPTION_MAX ? `${cps.slice(0, DESCRIPTION_MAX - 1).join("")}…` : s;
 }
 
-// The `**Objetivo…:**` text, else the first prose paragraph after the H1 (AC-3);
+// The `**Goal…:**` text, else the first prose paragraph after the H1 (AC-3);
 // null when there is neither.
 function deriveDescription(md) {
   const { lines, visible } = md;
@@ -236,7 +236,7 @@ function deriveDescription(md) {
   return null;
 }
 
-// Package names of the first `Pacotes afetados:` line of an item doc, or the
+// Package names of the first `Affected packages:` line of an item doc, or the
 // folders of a knowledge card (AC-4).
 function deriveTags(md, rel) {
   const top = topOf(rel);
@@ -273,7 +273,7 @@ function bodyOffset(raw, parsed) {
 }
 
 // The `okf:index` markers of a curated body: { start, end } line indexes,
-// or { error: "linha <n>" } when malformed.
+// or { error: "line <n>" } when malformed.
 function blockMarkers(body, offset) {
   const { kind, starts } = scanMarkdown(body);
   const lines = body.split("\n");
@@ -284,14 +284,14 @@ function blockMarkers(body, offset) {
     if (k === K_FENCE || k === K_CODE) continue;
     const l = lines[i].trimEnd();
     if (l === BLOCK_START) {
-      if (start >= 0) return { error: `linha ${offset + i + 1}` };
+      if (start >= 0) return { error: `line ${offset + i + 1}` };
       start = i;
     } else if (l === BLOCK_END) {
-      if (start < 0 || end >= 0) return { error: `linha ${offset + i + 1}` };
+      if (start < 0 || end >= 0) return { error: `line ${offset + i + 1}` };
       end = i;
     }
   }
-  if (start >= 0 && end < 0) return { error: `linha ${offset + start + 1}` };
+  if (start >= 0 && end < 0) return { error: `line ${offset + start + 1}` };
   return { start, end };
 }
 
@@ -336,7 +336,7 @@ function renderLinks(text, links, from, to, decide) {
 // ------------------------------------------------------------------ personal data
 
 const pad4 = (n) => {
-  if (n > 9999) throw new Error(`${LABEL}: mais de 9999 telefones distintos num arquivo`);
+  if (n > 9999) throw new Error(`${LABEL}: more than 9999 distinct phones in one file`);
   return String(n).padStart(4, "0");
 };
 
@@ -363,7 +363,7 @@ function docEdits(src, docs) {
       if (!numbers.has(d.digits)) {
         do n++;
         while (taken.has(n));
-        if (String(n).length > fam.width) throw new Error(`${LABEL}: mais ${fam.word} distintos num arquivo do que a família sintética comporta`);
+        if (String(n).length > fam.width) throw new Error(`${LABEL}: more distinct ${fam.word} in one file than the synthetic family can hold`);
         const base = fam.head + String(n).padStart(fam.width, "0");
         numbers.set(d.digits, base + docVerifiers(kind, base));
       }
@@ -378,7 +378,7 @@ function docEdits(src, docs) {
 
 // AC-32: each phone → DDD 11 and subscriber 99999/9999 + n (one n per distinct
 // DDD + last 8 digits, skipping n that already ends a synthetic phone of the
-// text); each e-mail → contato@exemplo.com; each CPF and CNPJ → docEdits.
+// text); each e-mail → contact@example.com; each CPF and CNPJ → docEdits.
 // Only digits and addresses change.
 function anonymizeText(src) {
   const ms = piiMatches(src);
@@ -404,7 +404,7 @@ function anonymizeText(src) {
     p.sub.forEach((at, k) => (chars[at - p.start] = sub[k]));
     edits.push({ start: p.start, end: p.end, text: chars.join("") });
   }
-  for (const e of emails) edits.push({ start: e.start, end: e.end, text: "contato@exemplo.com" });
+  for (const e of emails) edits.push({ start: e.start, end: e.end, text: "contact@example.com" });
   edits.push(...docEdits(src, docs));
   edits.sort((a, b) => b.start - a.start);
   let out = src;
@@ -489,18 +489,18 @@ function withTimestamp(text, iso) {
 // without a base, a name collision and a bad exception list — before writing
 // anything.
 export function migrateBundle({ root, check = false, anonymize = false, stamp = false, base = "development", now = new Date() } = {}) {
-  if (typeof root !== "string" || root === "") throw new Error(`${LABEL}: raiz não informada`);
+  if (typeof root !== "string" || root === "") throw new Error(`${LABEL}: root not given`);
   const abs = resolve(root);
   assertRoot(abs, LABEL);
   const nowMs = (now instanceof Date ? now : new Date(now)).getTime();
-  if (!Number.isFinite(nowMs)) throw new Error(`${LABEL}: instante now inválido`);
+  if (!Number.isFinite(nowMs)) throw new Error(`${LABEL}: invalid now instant`);
   const nowIso = isoSeconds(nowMs);
 
   // The base of the item (AC-8, AC-9): what changed since it and its instant.
   let item = null;
   if (stamp) {
     item = baseChanges(abs, base);
-    if (item.error) throw new Error(`${LABEL}: --stamp sem base: ${item.error}`);
+    if (item.error) throw new Error(`${LABEL}: --stamp without a base: ${item.error}`);
   }
 
   const { files, dirs } = walkBundle(abs);
@@ -523,7 +523,7 @@ export function migrateBundle({ root, check = false, anonymize = false, stamp = 
     else if (names.length === 1 && baseOf(names[0]) !== "index.md") renames.set(names[0], dir ? `${dir}/index.md` : "index.md");
   }
   if (collisions.length) {
-    throw new Error(`${LABEL}: mais de um candidato a index.md na mesma pasta (renomeie ou junte à mão): ${collisions.join(", ")}`);
+    throw new Error(`${LABEL}: more than one index.md candidate in the same folder (rename or merge them by hand): ${collisions.join(", ")}`);
   }
 
   // A listed doc is never rewritten, whatever its count (the excess is the
@@ -533,7 +533,7 @@ export function migrateBundle({ root, check = false, anonymize = false, stamp = 
   if (anonymize) {
     const allow = readAllowList(abs, LABEL);
     if (allow.entries === null || !allow.entries.every(allowMaxValid)) {
-      throw new Error(`${LABEL}: ${ALLOW_FILE} não é um array JSON de { file, motivo, max } (max inteiro ≥ 1)`);
+      throw new Error(`${LABEL}: ${ALLOW_FILE} is not a JSON array of { file, reason, max } (max an integer ≥ 1)`);
     }
     allowed = new Set(allow.entries.map((e) => e.file));
   }
@@ -704,7 +704,7 @@ export function migrateBundle({ root, check = false, anonymize = false, stamp = 
       bytes = readFileSync(file);
       r.mode = statSync(file).mode & 0o7777;
     } catch {
-      throw new Error(`${LABEL}: não foi possível ler ${r.oldRel}`);
+      throw new Error(`${LABEL}: could not read ${r.oldRel}`);
     }
     const decoded = decodeUtf8(bytes);
     r.raw = decoded.text;
@@ -819,7 +819,7 @@ export function migrateBundle({ root, check = false, anonymize = false, stamp = 
     }
     for (const sub of needs) {
       if (sub === "" || folderOf(sub) !== dir) continue;
-      const info = indexInfo.get(sub) ?? { title: `Índice de /${sub}/`, description: `Índice de /${sub}/`, ms: null };
+      const info = indexInfo.get(sub) ?? { title: `Index of /${sub}/`, description: `Index of /${sub}/`, ms: null };
       out.push({ name: baseOf(sub), rel: `${sub}/index.md`, ...info });
     }
     return out.sort((a, b) => byteCompare(a.name, b.name));
@@ -860,12 +860,12 @@ export function migrateBundle({ root, check = false, anonymize = false, stamp = 
     const where = dir ? `/${dir}/` : "/";
     const fm = [
       "type: Index",
-      `title: ${quoted(`Índice de ${where}`)}`,
-      `description: ${quoted(`Índice gerado: um arquivo de ${where} por linha.`)}`,
+      `title: ${quoted(`Index of ${where}`)}`,
+      `description: ${quoted(`Generated index: one file of ${where} per line.`)}`,
       `timestamp: ${maxIso(list, nowIso)}`,
     ];
     const lines = list.map(entryLine);
-    return `---\n${fm.join("\n")}\n---\n${GEN_MARK}\n\n# Índice de ${where}\n${lines.length ? `\n${lines.join("\n")}\n` : ""}`;
+    return `---\n${fm.join("\n")}\n---\n${GEN_MARK}\n\n# Index of ${where}\n${lines.length ? `\n${lines.join("\n")}\n` : ""}`;
   };
 
   const created = [];
@@ -902,7 +902,7 @@ export function migrateBundle({ root, check = false, anonymize = false, stamp = 
     const lines = listed.map((it) => `- ${it.date} · ${entryText(it.type)} · [${entryText(it.title)}](/${encodePath(it.rel)})`);
     const content = finish(
       "log.md",
-      `---\ntype: Guide\ntitle: ${quoted(LOG_TITLE)}\ndescription: ${quoted(LOG_DESCRIPTION)}\ntimestamp: ${ts}\n---\n# ${LOG_TITLE}\n\n${lines.length ? lines.join("\n") : "_(nenhum item)_"}\n`,
+      `---\ntype: Guide\ntitle: ${quoted(LOG_TITLE)}\ndescription: ${quoted(LOG_DESCRIPTION)}\ntimestamp: ${ts}\n---\n# ${LOG_TITLE}\n\n${lines.length ? lines.join("\n") : "_(no items)_"}\n`,
     );
     const r = byRel.get("log.md");
     if (r) {
@@ -920,7 +920,7 @@ export function migrateBundle({ root, check = false, anonymize = false, stamp = 
     const r = byRel.get(dir ? `${dir}/index.md` : "index.md");
     if (r && r.role === "curated") {
       finalizeCurated(r);
-      const info = r.info ?? { title: `Índice de /${dir}/`, description: `Índice de /${dir}/`, ms: null };
+      const info = r.info ?? { title: `Index of /${dir}/`, description: `Index of /${dir}/`, ms: null };
       indexInfo.set(dir, { title: info.title, description: info.description, ms: info.ms });
     } else finalizeGenerated(dir, r);
   };
@@ -977,7 +977,7 @@ export function migrateBundle({ root, check = false, anonymize = false, stamp = 
 
 // ------------------------------------------------------------------ CLI
 
-const USAGE = "uso: okf-migrate.mjs [--root <dir>] [--check] [--anonymize] [--stamp]";
+const USAGE = "usage: okf-migrate.mjs [--root <dir>] [--check] [--anonymize] [--stamp]";
 
 function parseArgs(argv) {
   const out = { root: null, check: false, anonymize: false, stamp: false };
@@ -1023,7 +1023,7 @@ if (runAsMain(mainArgv1, mainUrl)) {
   try {
     main();
   } catch {
-    process.stderr.write(`${LABEL}: erro interno\n`);
+    process.stderr.write(`${LABEL}: internal error\n`);
     process.exitCode = 2;
   }
 }

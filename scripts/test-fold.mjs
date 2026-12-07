@@ -2,16 +2,16 @@
 // a locked test file append-only (fix test-redundancy-reduce).
 //   moduleOf            module of a test file (registry `module: true`, else longest dotted prefix with a source)
 //   foldHits            new test files whose module already has tests of the same kind
-//   justifiedTestFiles  files the item doc justifies in `## Arquivos de teste novos`
+//   justifiedTestFiles  files the item doc justifies in `## New test files`
 //   itemIdsIn           criterion and rule ids a test text credits to the item
 //   appendOnlyProblems  why `next` is not `reference` plus inserted lines
 //   baseTestFiles       test files that exist at the merge-base
-//   submoduleBaseTests  Go test files of the gateway-go fork at the base gitlink
+//   submoduleBaseTests  Go test files of the Go fork at the base gitlink
 //   existingTestFiles   baseTestFiles plus submoduleBaseTests
 import { execFileSync } from 'node:child_process';
 import { join } from 'node:path';
 
-import { hookRegistry } from './packages.mjs';
+import { goFork, hookRegistry } from './packages.mjs';
 import { forkGit } from './risk-paths.mjs';
 import { comparePilot, declaratorsOf, globRe, statementsOf, tokenTree } from './test-weight.mjs';
 
@@ -52,7 +52,7 @@ export function foldHits({ added, before, exists, registry = [], justified = [] 
     if (mod === null) continue;
     const db = DB_SUFFIX.test(file);
     const same = before.filter((b) => DB_SUFFIX.test(b) === db && exists(b) && moduleOf(b, { exists, registry }) === mod);
-    if (same.length > 0) hits.push(`arquivo de teste novo em módulo com testes: ${file} → ${mod} (${same.length} existentes)`);
+    if (same.length > 0) hits.push(`new test file in a module with tests: ${file} → ${mod} (${same.length} existing)`);
   }
   return hits;
 }
@@ -61,7 +61,7 @@ export function foldHits({ added, before, exists, registry = [], justified = [] 
 
 export function justifiedTestFiles(doc) {
   const lines = String(doc).split(/\r?\n/);
-  const start = lines.findIndex((l) => /^##\s+Arquivos de teste novos\s*$/.test(l));
+  const start = lines.findIndex((l) => /^##\s+New test files\s*$/.test(l));
   if (start === -1) return [];
   const out = [];
   const seen = new Set();
@@ -69,7 +69,7 @@ export function justifiedTestFiles(doc) {
     const m = /^\s*-\s+`([^`]+)`\s+—\s*(.*)$/.exec(lines[i]);
     if (!m || !/\S/.test(m[2]) || seen.has(m[1])) continue;
     seen.add(m[1]);
-    out.push({ file: m[1], motivo: m[2].trim() });
+    out.push({ file: m[1], reason: m[2].trim() });
   }
   return out;
 }
@@ -193,12 +193,12 @@ function insertedProblems(nxt, matched, delta) {
     for (let j = start; j <= i; j++) {
       rel += delta[j];
       if (rel < 0) {
-        out.push(`contexto mudou: linha ${j + 1}: bloco inserido fecha um escopo existente`);
+        out.push(`context changed: line ${j + 1}: inserted block closes an existing scope`);
         return out;
       }
     }
     if (rel !== 0) {
-      out.push(`contexto mudou: linha ${start + 1}: bloco inserido abre um escopo sobre linhas existentes`);
+      out.push(`context changed: line ${start + 1}: inserted block opens a scope over existing lines`);
       return out;
     }
   }
@@ -206,14 +206,14 @@ function insertedProblems(nxt, matched, delta) {
 }
 
 // ------------------------------------------------------------ insertedEffects
-// Gate round 1 (AC-16 Falha, R-1): read as a token tree, a statement made only
+// Gate round 1 (AC-16 Failure, R-1): read as a token tree, a statement made only
 // of inserted lines (a new statement) sits at the top level or directly in an
 // existing describe, and it may not
 //   - bind a name the existing code of its scope reads, or a test global
-//     (`it`, `expect`, …): `contexto mudou: linha n: <nome> sombreia uma ligação existente`;
+//     (`it`, `expect`, …): `context changed: line n: <name> shadows an existing binding`;
 //   - import a module only for its side effects.
 // Inserted lines inside an existing statement that is not a describe (a
-// helper, a class, a hook, a test) are `inserção dentro de <o quê> existente`.
+// helper, a class, a hook, a test) are `insertion inside an existing <what>`.
 //
 // Gate round 2 (AC-16, R-1): what a new statement runs while the file loads —
 // the top level and the describe bodies — is read statement by statement
@@ -626,11 +626,11 @@ function staticRuns(body, m) {
 //     function, except a pure built-in (`JSON.*`, `Math.*`, `Object.keys` …);
 //   - invoke a function (an IIFE, a new helper, a callback of a load-time call)
 //     whose body breaks none of these.
-// Anything else is `o bloco inserido roda uma instrução ao carregar o arquivo`.
+// Anything else is `the inserted block runs a statement while the file loads`.
 function loadTime({ at, jsx }) {
   const problems = [];
-  const say = (tok, msg) => problems.push(`${at(tok)}: o bloco inserido ${msg}`);
-  const changes = (tok, origin) => problems.push(`${at(tok)}: o bloco inserido altera ${origin}, que não declara`);
+  const say = (tok, msg) => problems.push(`${at(tok)}: the inserted block ${msg}`);
+  const changes = (tok, origin) => problems.push(`${at(tok)}: the inserted block changes ${origin}, which it does not declare`);
   const invoked = new Set();
   const resolving = new Set();
 
@@ -863,7 +863,7 @@ function loadTime({ at, jsx }) {
         const args = seg.kind === 'call' ? splitComma(seg.group.items) : tplArgs(seg.tpl);
         if (mock) values(args, s);
         // A method of what a call returned is a method of a new value (D-B).
-        else if (called) call(args, s, seg.tok, path.at(-1) ?? 'função', true);
+        else if (called) call(args, s, seg.tok, path.at(-1) ?? 'function', true);
         else mock = firstCall(recv, path, args, s, seg.tok, ctor);
         called = true;
       }
@@ -873,16 +873,16 @@ function loadTime({ at, jsx }) {
   // The first call of a chain: whose function runs. True for a `jest.fn()` / `vi.fn()` chain.
   function firstCall(recv, path, args, s, tok, ctor) {
     if (recv.kind === 'iife') {
-      call(args, s, tok, 'função', true);
+      call(args, s, tok, 'function', true);
       body(recv.fn, s, null);
       return false;
     }
     if (recv.kind === 'alias') {
-      say(tok, `chama um método de ${recv.origin} ao carregar o arquivo`);
+      say(tok, `calls a method of ${recv.origin} while the file loads`);
       return false;
     }
     if (recv.kind === 'new') {
-      call(args, s, tok, path.at(-1) ?? recv.name ?? 'função', true);
+      call(args, s, tok, path.at(-1) ?? recv.name ?? 'function', true);
       if (!path.length && recv.fn) body(recv.fn, s, null);
       return false;
     }
@@ -897,7 +897,7 @@ function loadTime({ at, jsx }) {
         values(args, s);
         return true;
       }
-      say(tok, `chama um método de ${name} ao carregar o arquivo`);
+      say(tok, `calls a method of ${name} while the file loads`);
       return false;
     }
     if (path.length === 1 && MUTATORS[name]?.has(path[0])) {
@@ -911,7 +911,7 @@ function loadTime({ at, jsx }) {
       call(args, s, tok, path[0], false);
       return false;
     }
-    say(tok, `chama um método de ${name} ao carregar o arquivo`);
+    say(tok, `calls a method of ${name} while the file loads`);
     return false;
   }
 
@@ -924,7 +924,7 @@ function loadTime({ at, jsx }) {
       walk(a, s);
       const o = valueOrigin(a, s);
       if (o && passes) {
-        say(tok, `passa ${o} a ${fname} ao carregar o arquivo`);
+        say(tok, `passes ${o} to ${fname} while the file loads`);
         return;
       }
       origin ??= o;
@@ -978,7 +978,7 @@ function loadTime({ at, jsx }) {
     }
     const args = splitComma(tc.args.items);
     if (HOOK_FNS.has(tc.fn) && !inNewDescribe(s)) {
-      say(firstTok(items[k]), 'registra um hook fora de um describe novo');
+      say(firstTok(items[k]), 'registers a hook outside a new describe');
       return;
     }
     if (!DESCRIBE_FNS.has(tc.fn)) {
@@ -1014,7 +1014,7 @@ function loadTime({ at, jsx }) {
   function classDecl(items, k, s) {
     const end = classEnd(items, k);
     if (!opens(items[end], '{')) {
-      say(firstTok(items[k]), 'roda uma instrução ao carregar o arquivo');
+      say(firstTok(items[k]), 'runs a statement while the file loads');
       return end;
     }
     const ext = items.findIndex((x, j) => j > k && j < end && isId(x, 'extends'));
@@ -1022,7 +1022,7 @@ function loadTime({ at, jsx }) {
     if (ext !== -1) walk(items.slice(ext + 1, impl > ext ? impl : end), s);
     const inside = items[end].items;
     const decorated = flatTokens(items.slice(k, end + 1)).some((t) => isP(t, '@'));
-    if (decorated || inside.some((_, m) => staticRuns(inside, m))) say(firstTok(items[k]), 'roda uma instrução ao carregar o arquivo');
+    if (decorated || inside.some((_, m) => staticRuns(inside, m))) say(firstTok(items[k]), 'runs a statement while the file loads');
     return end;
   }
 
@@ -1090,7 +1090,7 @@ function loadTime({ at, jsx }) {
     if (!control) walk(st.slice(k), s);
     // `export default <value>` declares; in a called function an expression runs only what it calls.
     const declares = inBody || isId(st[k - 1], 'default');
-    if (problems.length === before && (control || !declares)) say(firstTok(h), 'roda uma instrução ao carregar o arquivo');
+    if (problems.length === before && (control || !declares)) say(firstTok(h), 'runs a statement while the file loads');
   }
 
   return { problems, scope, declare, statement };
@@ -1099,7 +1099,7 @@ function loadTime({ at, jsx }) {
 function insertedEffects(nxt, matched, rel) {
   const text = nxt.join('\n');
   const root = tokenTree(text, rel);
-  if (!root) return [`não analisável: ${rel}`];
+  if (!root) return [`not analysable: ${rel}`];
   const starts = [0];
   for (let i = 0; i < nxt.length - 1; i++) starts.push(starts[i] + nxt[i].length + 1);
   const lineOf = (s) => {
@@ -1113,21 +1113,21 @@ function insertedEffects(nxt, matched, rel) {
     return lo;
   };
   const inserted = (t) => !matched.has(lineOf(t.s));
-  const at = (t) => `contexto mudou: linha ${lineOf(t.s) + 1}`;
+  const at = (t) => `context changed: line ${lineOf(t.s) + 1}`;
   const old = (t) => !inserted(t);
   const existing = freeIds(root.items, old);
 
   const label = (st) => {
     const chain = testChain(st, 0);
-    if (chain && TEST_FNS.has(chain.fn)) return 'teste';
+    if (chain && TEST_FNS.has(chain.fn)) return 'test';
     if (chain && HOOK_FNS.has(chain.fn)) return 'hook';
     if (chain && DESCRIBE_FNS.has(chain.fn)) return 'describe';
     let k = 0;
     while (isId(st[k], 'export') || isId(st[k], 'declare') || isId(st[k], 'default') || isId(st[k], 'async')) k++;
-    if (isId(st[k], 'function')) return 'função';
-    if (isId(st[k], 'class')) return 'classe';
-    if (isId(st[k]) && DECLARE_WORDS.has(st[k].v)) return 'declaração';
-    return 'instrução';
+    if (isId(st[k], 'function')) return 'function';
+    if (isId(st[k], 'class')) return 'class';
+    if (isId(st[k]) && DECLARE_WORDS.has(st[k].v)) return 'declaration';
+    return 'statement';
   };
 
   // The new statements, each with the names the existing code of its scope
@@ -1147,7 +1147,7 @@ function insertedEffects(nxt, matched, rel) {
       const body = chain && DESCRIBE_FNS.has(chain.fn) && chain.end === st.length - 1 ? callbackBody(chain.args) : null;
       const inBody = (t) => body && t.s > body.open.s && t.s < body.close.s;
       if (body && old(body.open) && old(body.close) && ins.every(inBody)) visit(body.items, freeIds(body.items, old), body);
-      else problems.push(`${at(ins[0])}: inserção dentro de ${label(st)} existente`);
+      else problems.push(`${at(ins[0])}: insertion inside an existing ${label(st)}`);
     }
   };
   visit(root.items, existing, root);
@@ -1155,9 +1155,9 @@ function insertedEffects(nxt, matched, rel) {
 
   for (const { st, scopeNames } of fresh) {
     const { names = [], sideEffect } = statementNames(st);
-    if (sideEffect) problems.push(`${at(sideEffect)}: import com efeito colateral`);
+    if (sideEffect) problems.push(`${at(sideEffect)}: import with a side effect`);
     for (const { name, tok } of names) {
-      if (TEST_GLOBALS.has(name) || scopeNames.has(name)) problems.push(`${at(tok)}: ${name} sombreia uma ligação existente`);
+      if (TEST_GLOBALS.has(name) || scopeNames.has(name)) problems.push(`${at(tok)}: ${name} shadows an existing binding`);
     }
   }
   if (problems.length) return problems;
@@ -1174,7 +1174,7 @@ function insertedEffects(nxt, matched, rel) {
   // One problem per line: the first one found there.
   const seen = new Set();
   return problems.filter((p) => {
-    const line = p.slice(0, p.indexOf(':', 'contexto mudou: '.length));
+    const line = p.slice(0, p.indexOf(':', 'context changed: '.length));
     if (seen.has(line)) return false;
     seen.add(line);
     return true;
@@ -1182,7 +1182,7 @@ function insertedEffects(nxt, matched, rel) {
 }
 
 export function appendOnlyProblems(reference, next, rel) {
-  if (reference === null || reference === undefined) return ['referência ilegível'];
+  if (reference === null || reference === undefined) return ['unreadable reference'];
   const ref = String(reference).split('\n').map((l) => l.replace(/\r$/, ''));
   const nxt = String(next ?? '').split('\n').map((l) => l.replace(/\r$/, ''));
   const removed = [];
@@ -1190,7 +1190,7 @@ export function appendOnlyProblems(reference, next, rel) {
   let at = 0;
   ref.forEach((line, i) => {
     const found = nxt.indexOf(line, at);
-    if (found === -1) removed.push(`linha removida: ${i + 1}`);
+    if (found === -1) removed.push(`line removed: ${i + 1}`);
     else {
       at = found + 1;
       matched.add(found);
@@ -1199,19 +1199,19 @@ export function appendOnlyProblems(reference, next, rel) {
   if (removed.length) return removed;
   // Outside script files the lines cannot be read as declarations or tests:
   // any insertion is a change.
-  if (!SCRIPT.test(String(rel ?? "")) && matched.size !== nxt.length) return [`não analisável: ${rel}`];
+  if (!SCRIPT.test(String(rel ?? "")) && matched.size !== nxt.length) return [`not analysable: ${rel}`];
   const refText = ref.join('\n');
   const nxtText = nxt.join('\n');
   const refTree = tokenTree(refText, rel);
   const nxtTree = tokenTree(nxtText, rel);
-  if (!refTree || !nxtTree) return [`não analisável: ${rel}`];
+  if (!refTree || !nxtTree) return [`not analysable: ${rel}`];
   const was = declarations(refText, refTree);
   const now = declarations(nxtText, nxtTree);
-  const changed = [...was].filter(([name, text]) => now.get(name) !== text).map(([name]) => `declaração mudou: ${name}`);
+  const changed = [...was].filter(([name, text]) => now.get(name) !== text).map(([name]) => `declaration changed: ${name}`);
   if (changed.length) return changed;
   const problems = comparePilot({ [rel]: ref.join('\n') }, { [rel]: nxt.join('\n') });
-  // A file that does not parse has no tests: its `perdido` lines are noise.
-  const unparsable = problems.filter((p) => p.startsWith('não analisável'));
+  // A file that does not parse has no tests: its `lost` lines are noise.
+  const unparsable = problems.filter((p) => p.startsWith('not analysable'));
   if (unparsable.length) return unparsable;
   // The `only:` key names the test, not the modifier that flagged it.
   const named = problems.map((p) => p.replace(/^only: (\w+)\.only:/, 'only: $1:'));
@@ -1245,18 +1245,19 @@ export function baseTestFiles({ root, base }) {
 
 // ---------------------------------------------------------- submoduleBaseTests
 
-// Go test files of the gateway-go fork in its tree at the gitlink the base
-// holds, as `gateway-go/<path>`. Every git call disarms fsmonitor and hooks
+// Go test files of the Go fork (packages.mjs › goFork) in its tree at the gitlink the base
+// holds, as `<fork dir>/<path>`. Every git call disarms fsmonitor and hooks
 // (forkGit, R-4) and may not look above the checkout (a copy without git
 // would read the parent). Blobs only (a symlink or a nested gitlink is not a
-// test), never `gateway-lib/` at the module root nor a `testdata/` segment.
+// test), never under a nested module of the fork nor a `testdata/` segment.
 // No gitlink, no commit, no git, any failure: the empty set.
-const SUBMODULE = 'gateway-go';
 const GO_TEST = /[^/]_test\.go$/;
 const GO_BLOB = new Set(['100644', '100755']);
 export function submoduleBaseTests({ root, base }) {
   try {
-    if (!base) return new Set();
+    const fork = goFork(root);
+    if (!base || !fork) return new Set();
+    const SUBMODULE = fork.dir;
     const parent = forkGit(root);
     const link = parent(['ls-tree', '-z', base, '--', SUBMODULE]);
     const sha = link.status === 0 ? /^160000 commit ([0-9a-f]{40})\t/.exec(link.stdout.split('\0')[0])?.[1] : null;
@@ -1271,7 +1272,7 @@ export function submoduleBaseTests({ root, base }) {
       const [mode, type] = entry.slice(0, tab).split(' ');
       const path = entry.slice(tab + 1);
       if (type !== 'blob' || !GO_BLOB.has(mode) || !GO_TEST.test(path)) continue;
-      if (path.startsWith('gateway-lib/') || path.split('/').includes('testdata')) continue;
+      if (fork.nested.some((d) => path.startsWith(`${d}/`)) || path.split('/').includes('testdata')) continue;
       out.add(`${SUBMODULE}/${path}`);
     }
     return out;

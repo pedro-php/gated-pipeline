@@ -30,7 +30,7 @@ after(() => {
   for (const d of temps) rmSync(d, { recursive: true, force: true });
 });
 
-// "árvore de item": development holds the base commit, the tree is on
+// "item tree": development holds the base commit, the tree is on
 // feature-a (`on` checks another branch out), and its item (stage tests)
 // started on feature-a with no mainline waiver.
 function itemTree({ on = null } = {}) {
@@ -38,15 +38,15 @@ function itemTree({ on = null } = {}) {
   temps.push(root);
   if (on) git(root, ['checkout', '-q', on]);
   const state = {
-    item: 'meu-item',
-    slug: 'meu-item',
+    item: 'my-item',
+    slug: 'my-item',
     type: 'fix',
     flow: 2,
     stage: 'tests',
     session: SESSION,
     touched: new Date().toISOString(),
     created: new Date().toISOString().slice(0, 10),
-    artifacts: { doc: 'docs/fixes/x-meu-item.md', tests: [] },
+    artifacts: { doc: 'docs/fixes/x-my-item.md', tests: [] },
     startBranch: 'feature-a',
   };
   write(root, join('.claude', 'state', 'current.json'), JSON.stringify(state, null, 2) + '\n');
@@ -108,13 +108,13 @@ for (const line of [
   'time -p for b in 1 2; do ' + CM + '; ' + SW + '; done',
   'time function f { ' + CM + '; }; ' + SW + '; f',
 ]) {
-  test(`AC-1 (round 2, time keyword): \`${line}\` → nega`, () => mustDeny(line));
+  test(`AC-1 (round 2, time keyword): \`${line}\` → deny`, () => mustDeny(line));
 }
 
 // Defect B: a quoted empty word is a word, also glued to a redirection — it is
 // not the descriptor of the operator.
 for (const line of ['git -C ""</dev/null switch development && ' + CM, 'git -C "">/dev/null switch development && ' + CM]) {
-  test(`AC-1 (round 2, -C "" glued to a redirection): \`${line}\` → nega`, () => mustDeny(line));
+  test(`AC-1 (round 2, -C "" glued to a redirection): \`${line}\` → deny`, () => mustDeny(line));
 }
 
 // Defect C: the here-document word as bash reads it — the body closes where
@@ -133,28 +133,28 @@ for (const line of [
   // script that shell runs when the substitution is read again.
   "X=$(bash <<'EOF'\n" + SW + '\nEOF\n) && ' + CM,
 ]) {
-  test(`AC-1 (round 2, here-document word): ${JSON.stringify(line)} → nega`, () => mustDeny(line));
+  test(`AC-1 (round 2, here-document word): ${JSON.stringify(line)} → deny`, () => mustDeny(line));
 }
 
 // Defect D: a here-string fed to a shell is the script it runs.
-test('AC-1 (round 2, here-string): `bash <<< "git switch development" && git commit -m x` → nega', () => {
+test('AC-1 (round 2, here-string): `bash <<< "git switch development" && git commit -m x` → deny', () => {
   mustDeny('bash <<< "' + SW + '" && ' + CM);
 });
-test('AC-1 (round 2, here-string): `cat <<< "git switch development" && git commit -m x` → permite (a reader prints it)', () => {
+test('AC-1 (round 2, here-string): `cat <<< "git switch development" && git commit -m x` → allow (a reader prints it)', () => {
   mustAllow('cat <<< "' + SW + '" && ' + CM);
 });
 
 // Defect G: a here-document fed to a reader is text, unless what the reader
 // prints runs (a pipe into a shell) or its body expands a substitution.
-test('AC-1 (round 2, here-document fed to a reader): `cat > docs/nota.md <<\'EOF\'` with `git switch main` in the body → permite', () => {
-  mustAllow("mkdir -p docs && cat > docs/nota.md <<'EOF'\ngit switch main\nEOF\n" + CM);
+test('AC-1 (round 2, here-document fed to a reader): `cat > docs/note.md <<\'EOF\'` with `git switch main` in the body → allow', () => {
+  mustAllow("mkdir -p docs && cat > docs/note.md <<'EOF'\ngit switch main\nEOF\n" + CM);
 });
 for (const line of ["cat <<'EOF' | bash\n" + SW + '\nEOF\n' + CM, 'cat <<EOF\n$(' + SW + ')\nEOF\n' + CM, "cat <<EOF\nit's $(" + SW + ')\nEOF\n' + CM]) {
-  test(`AC-1 (round 2, here-document fed to a reader): ${JSON.stringify(line)} → nega`, () => mustDeny(line));
+  test(`AC-1 (round 2, here-document fed to a reader): ${JSON.stringify(line)} → deny`, () => mustDeny(line));
 }
 
 // Under a quoted word nothing in the body is expanded: a `$(…)` there is text.
-test('AC-1 (round 2, here-document word): a quoted word keeps the body unexpanded — `cat <<\'EOF\' && git commit -m x` over `$(git switch development)` → permite', () => {
+test('AC-1 (round 2, here-document word): a quoted word keeps the body unexpanded — `cat <<\'EOF\' && git commit -m x` over `$(git switch development)` → allow', () => {
   mustAllow("cat <<'EOF' && " + CM + '\n$(' + SW + ')\nEOF');
 });
 
@@ -163,7 +163,7 @@ test('AC-1 (round 2, here-document word): a quoted word keeps the body unexpande
 // unescaped (they run there), and an ANSI-C string `$'…'` is the decoded text
 // bash runs.
 for (const line of ['bash <<EOF && ' + CM + '\necho \\`' + SW + '\\`\nEOF', 'bash <<EOF && ' + CM + '\necho \\$(' + SW + ')\nEOF']) {
-  test(`AC-1 (round 2, here-document fed to a shell): ${JSON.stringify(line)} → nega`, () => mustDeny(line));
+  test(`AC-1 (round 2, here-document fed to a shell): ${JSON.stringify(line)} → deny`, () => mustDeny(line));
 }
 for (const line of [
   "bash -c $'" + SW + "' && " + CM,
@@ -173,16 +173,16 @@ for (const line of [
   "bash -c $'" + SW + "\\0 junk' && " + CM,
   "echo $'it\\'s' && " + SWCM,
 ]) {
-  test(`AC-1 (round 2, ANSI-C string): ${JSON.stringify(line)} → nega`, () => mustDeny(line));
+  test(`AC-1 (round 2, ANSI-C string): ${JSON.stringify(line)} → deny`, () => mustDeny(line));
 }
 
 // Defect F: `--no-literal-pathspecs` is a flag of git; it never swallows the
 // `-c`/`-C` after it, and a reading where it takes a value is never the only
 // one.
 for (const line of ['git --no-literal-pathspecs -c user.name=x switch development && ' + CM, 'git --no-literal-pathspecs -C . switch development && ' + CM]) {
-  test(`AC-1 (round 2, global flag): \`${line}\` → nega`, () => mustDeny(line));
+  test(`AC-1 (round 2, global flag): \`${line}\` → deny`, () => mustDeny(line));
 }
-test('AC-1 (round 2, global flag): `git --no-literal-pathspecs log -1 -- commit` on an item tree on development → permite', () => {
+test('AC-1 (round 2, global flag): `git --no-literal-pathspecs log -1 -- commit` on an item tree on development → allow', () => {
   const res = decide(itemTree({ on: 'development' }), 'git --no-literal-pathspecs log -1 -- commit');
   assert.equal(res.decision, 'allow', res.reason);
 });
@@ -190,7 +190,7 @@ test('AC-1 (round 2, global flag): `git --no-literal-pathspecs log -1 -- commit`
 // Defect L: `--shallow-file` takes the next word as its value; git's table
 // (`--attr-source` too) and the words that end git's option parsing
 // (`--version`) are read as git reads them, with no over-deny.
-test('AC-1 (round 2, global option with a value): `git switch development && git --shallow-file stash commit -m x` → nega', () => {
+test('AC-1 (round 2, global option with a value): `git switch development && git --shallow-file stash commit -m x` → deny', () => {
   mustDeny(SW + ' && git --shallow-file stash commit -m x');
 });
 for (const line of [
@@ -198,44 +198,44 @@ for (const line of [
   'git --attr-source switch development; ' + CM,
   'git --version switch development; ' + CM,
 ]) {
-  test(`AC-1 (round 2, global option with a value): \`${line}\` → permite (git never switches)`, () => mustAllow(line));
+  test(`AC-1 (round 2, global option with a value): \`${line}\` → allow (git never switches)`, () => mustAllow(line));
 }
 
 // Defect J: a `#` inside `${…}` (or inside a word) opens no comment.
 for (const line of ['echo ${x:-a #b} && ' + SWCM, 'echo a#b && ' + SWCM]) {
-  test(`AC-1 (round 2, comment): \`${line}\` → nega`, () => mustDeny(line));
+  test(`AC-1 (round 2, comment): \`${line}\` → deny`, () => mustDeny(line));
 }
 
 // Defect M: the `&` of `2>&1` or `&>` belongs to the redirection: it does not
 // end the git statement before its verb, nor send it to the background.
 for (const line of ['git 2>&1 switch development && ' + CM, 'git &>/dev/null switch development && ' + CM]) {
-  test(`AC-1 (round 2, redirection with &): \`${line}\` → nega`, () => mustDeny(line));
+  test(`AC-1 (round 2, redirection with &): \`${line}\` → deny`, () => mustDeny(line));
 }
-test('AC-1 (round 2, redirection with &): `git commit -m x &>/dev/null && git switch development` → permite (in written order)', () => {
+test('AC-1 (round 2, redirection with &): `git commit -m x &>/dev/null && git switch development` → allow (in written order)', () => {
   mustAllow(CM + ' &>/dev/null && ' + SW);
 });
 
 // Defects I and K: a line nested deeper than the guard reads, or a call the
 // guard fails on, is denied by the hook (exit 0) — never let through by a
 // crash, never judged in part; a switch nested 9 substitutions deep is seen.
-test('AC-1 (round 2, past what the guard reads): a `$((` nested 5000 deep in a comment → nega, exit 0', () => {
+test('AC-1 (round 2, past what the guard reads): a `$((` nested 5000 deep in a comment → deny, exit 0', () => {
   const line = SWCM + ' # ' + '$(('.repeat(5000) + '1' + '))'.repeat(5000);
   assert.ok(landing(line, itemTree()).includes('development'), 'fixture: the real commit lands on development');
   deniedCleanly(decide(itemTree(), line), 'a comment nested 5000 deep');
 });
-test('AC-1 (round 2, past what the guard reads): a `$((` nested 5000 deep → nega, exit 0', () => {
+test('AC-1 (round 2, past what the guard reads): a `$((` nested 5000 deep → deny, exit 0', () => {
   deniedCleanly(decide(itemTree(), 'echo ' + '$(('.repeat(5000) + '1' + '))'.repeat(5000) + ' && ' + CM), 'arithmetic nested 5000 deep');
 });
-test('AC-1 (round 2, past what the guard reads): arithmetic nested 40 deep → nega, exit 0', () => {
+test('AC-1 (round 2, past what the guard reads): arithmetic nested 40 deep → deny, exit 0', () => {
   deniedCleanly(decide(itemTree(), 'echo ' + '$(('.repeat(40) + '1' + '))'.repeat(40)), 'arithmetic nested 40 deep');
 });
-test('AC-1 (round 2, past what the guard reads): substitutions nested 40 deep → nega, exit 0', () => {
+test('AC-1 (round 2, past what the guard reads): substitutions nested 40 deep → deny, exit 0', () => {
   deniedCleanly(decide(itemTree(), 'echo ' + '$(echo '.repeat(40) + 'hi' + ')'.repeat(40)), 'substitutions nested 40 deep');
 });
-test('AC-1 (round 2, past what the guard reads): a git line with more unknown global options than the guard follows → nega, exit 0', () => {
+test('AC-1 (round 2, past what the guard reads): a git line with more unknown global options than the guard follows → deny, exit 0', () => {
   deniedCleanly(decide(itemTree(), 'git' + ' --zz'.repeat(10) + ' status'), 'ten unknown global options');
 });
-test('AC-1 (round 2, past what the guard reads): a call the guard fails on (a cwd that is no path) → nega, exit 0', () => {
+test('AC-1 (round 2, past what the guard reads): a call the guard fails on (a cwd that is no path) → deny, exit 0', () => {
   const root = itemTree();
   const r = spawnSync('node', [join(root, '.claude', 'hooks', 'guard-stage.mjs')], {
     cwd: root,
@@ -250,7 +250,7 @@ test('AC-1 (round 2, past what the guard reads): a call the guard fails on (a cw
   }
   deniedCleanly({ decision, status: r.status, stderr: r.stderr, reason: r.stdout }, 'a cwd that is a number');
 });
-test('AC-1 (round 2, past what the guard reads): a switch nested 9 substitutions deep → nega', () => {
+test('AC-1 (round 2, past what the guard reads): a switch nested 9 substitutions deep → deny', () => {
   mustDeny('echo ' + '$(echo '.repeat(8) + '$(' + SW + ')' + ')'.repeat(8) + ' && ' + CM);
 });
 
@@ -266,7 +266,7 @@ const elsewhere = [
   ['a move run elsewhere, after the commit is written', (o, it) => 'g() { ' + CM + '; }; cd ' + o + ' && f() { ' + SW + '; }; cd ' + it + ' && f && g'],
 ];
 for (const [what, lineFor] of elsewhere) {
-  test(`AC-2 (round 2, runs where the shell is): ${what} → nega`, () => {
+  test(`AC-2 (round 2, runs where the shell is): ${what} → deny`, () => {
     const ranItem = itemTree();
     const lands = landing(lineFor(otherTree(), ranItem), ranItem);
     assert.ok(lands.includes('development'), `fixture: the real commit lands on development of the item tree (${JSON.stringify(lands)})`);
@@ -277,7 +277,7 @@ for (const [what, lineFor] of elsewhere) {
 }
 // Called from a tree without an item, the function still runs in the item
 // tree the line moves to.
-test('AC-2 (round 2, runs where the shell is): a function written in a tree without an item, run in the item tree → nega', () => {
+test('AC-2 (round 2, runs where the shell is): a function written in a tree without an item, run in the item tree → deny', () => {
   const lineFor = (it) => 'f() { ' + CM + '; }; cd ' + it + ' && ' + SW + ' && f';
   const ranItem = itemTree();
   const ranFrom = otherTree();
@@ -290,15 +290,15 @@ test('AC-2 (round 2, runs where the shell is): a function written in a tree with
 
 // Defect H: a `-C` the shell computes, on a verb that only reads, moves
 // nothing and commits nothing; a denial quotes the word as the line wrote it.
-test('AC-2 (round 2, -C the shell computes): `git -C "$PWD" status` → permite', () => {
+test('AC-2 (round 2, -C the shell computes): `git -C "$PWD" status` → allow', () => {
   const res = decide(itemTree(), 'git -C "$PWD" status');
   assert.equal(res.decision, 'allow', res.reason);
 });
-test('AC-2 (round 2, -C the shell computes): `git -C "$PWD" log --output=out.txt` (writes a file) → nega', () => {
+test('AC-2 (round 2, -C the shell computes): `git -C "$PWD" log --output=out.txt` (writes a file) → deny', () => {
   assert.equal(decide(itemTree(), 'git -C "$PWD" log --output=out.txt').decision, 'deny');
 });
 for (const line of ['git -C "$(pwd)" commit -m x', 'cd "$(pwd)" && git commit -m x']) {
-  test(`AC-2 (round 2, -C the shell computes): \`${line}\` → nega, quoting \`$(pwd)\`, never the placeholder`, () => {
+  test(`AC-2 (round 2, -C the shell computes): \`${line}\` → deny, quoting \`$(pwd)\`, never the placeholder`, () => {
     const res = decide(itemTree(), line);
     assert.equal(res.decision, 'deny');
     assert.ok(res.reason.includes('"$(pwd)"') && !res.reason.includes('"_"'), res.reason);

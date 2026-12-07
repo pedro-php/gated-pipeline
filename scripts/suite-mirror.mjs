@@ -42,25 +42,6 @@ const copy = (from, to) => cpSync(from, to, { recursive: true });
 // layout: the two runners, and okf-migrate (a project script there).
 const NOT_ENGINE = new Set(["run-tests.mjs", "hook-tests.mjs", "suite-mirror.mjs", "okf-migrate.mjs"]);
 
-// test/not-run.txt: tests this plugin's suite does not run, because they check
-// the content of the repository the engine came from (or failed there). A line
-// is a test file, or `<file> :: <test name>`.
-export function notRun() {
-  const file = at("test", "not-run.txt");
-  const lines = existsSync(file)
-    ? readFileSync(file, "utf8").split("\n").map((l) => l.replace(/^#.*/, "").trim()).filter(Boolean)
-    : [];
-  const files = new Set(lines.filter((l) => !l.includes(" :: ")));
-  const tests = new Map();
-  for (const l of lines.filter((x) => x.includes(" :: "))) {
-    const [f, ...name] = l.split(" :: ");
-    (tests.get(f) ?? tests.set(f, []).get(f)).push(name.join(" :: "));
-  }
-  return { files, tests };
-}
-
-export const escapePattern = (t) => t.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&");
-
 // `gated <tool>` → the vendored reference (`queue`: per tool, the forms of its
 // references in order; null → names and agents only, for files already done).
 export function renderVendored(text, queue) {

@@ -54,7 +54,7 @@ function approvedRepo({ override } = {}) {
   return { root, sha };
 }
 
-// pipeline-exemplos-autonomia AC-18: the refusal asks for the merge question,
+// pipeline-examples-autonomy AC-18: the refusal asks for the merge question,
 // the `/approve` command is gone.
 test('AC-18: without an approval nothing merges, and the refusal asks for the merge question', () => {
   const { root } = approvedRepo();
@@ -62,7 +62,7 @@ test('AC-18: without an approval nothing merges, and the refusal asks for the me
   const ran = [];
   const r = mergeApproved({ root, branch: 'feature/x', decision: 'MERGE', runCheck: (c) => ran.push(c) });
   assert.equal(r.ok, false);
-  assert.match(r.reason, /a pergunta de merge/);
+  assert.match(r.reason, /the merge question/);
   assert.doesNotMatch(r.reason, /\/approve/);
   assert.equal(git(root, ['rev-parse', 'development']), git(root, ['rev-parse', 'development']));
   assert.deepEqual(ran, []);
@@ -77,18 +77,18 @@ test('AC-27: a branch that moved after approval is refused', () => {
   git(root, ['checkout', '-q', 'development']);
   const r = mergeApproved({ root, branch: 'feature/x', decision: 'MERGE', runCheck: () => {} });
   assert.equal(r.ok, false);
-  assert.match(r.reason, /changed|mudou/i);
+  assert.match(r.reason, /moved after approval/i);
   rmSync(root, { recursive: true, force: true });
 });
 
-test('AC-27: NÃO MERGEAR needs an override', () => {
+test('AC-27: DO NOT MERGE needs an override', () => {
   let { root } = approvedRepo();
-  let r = mergeApproved({ root, branch: 'feature/x', decision: 'NÃO MERGEAR', runCheck: () => {} });
+  let r = mergeApproved({ root, branch: 'feature/x', decision: 'DO NOT MERGE', runCheck: () => {} });
   assert.equal(r.ok, false);
   assert.match(r.reason, /override/);
   rmSync(root, { recursive: true, force: true });
-  ({ root } = approvedRepo({ override: 'decisão do usuário' }));
-  r = mergeApproved({ root, branch: 'feature/x', decision: 'NÃO MERGEAR', runCheck: () => ({ status: 0 }) });
+  ({ root } = approvedRepo({ override: "user's decision" }));
+  r = mergeApproved({ root, branch: 'feature/x', decision: 'DO NOT MERGE', runCheck: () => ({ status: 0 }) });
   assert.equal(r.ok, true, r.reason);
   rmSync(root, { recursive: true, force: true });
 });
@@ -121,16 +121,16 @@ const base = {
   acEvidence: [],
   integrity: { focusSkips: [] },
   risk: { migrations: [] },
-  prose: { naoTestado: [] },
+  prose: { notTested: [] },
   missing: [],
 };
 
-// pipeline-exemplos-autonomia AC-40: the test owner edits the test, not the
+// pipeline-examples-autonomy AC-40: the test owner edits the test, not the
 // user through `/unlock` — the condition says so.
-test('AC-40: an unlocked test is the merge condition `teste alterado pelo dono do teste: <arquivo>`', () => {
+test('AC-40: an unlocked test is the merge condition `test changed by the test owner: <file>`', () => {
   const d = decide({ ...base, testLock: { blocked: 2, unlocks: [{ file: 'lib/a.test.mjs' }] } });
   assert.notEqual(d.verdict, 'MERGE');
-  assert.ok(d.conditions.includes('teste alterado pelo dono do teste: lib/a.test.mjs'), JSON.stringify(d.conditions));
+  assert.ok(d.conditions.includes('test changed by the test owner: lib/a.test.mjs'), JSON.stringify(d.conditions));
 });
 
 test('AC-17: testLockFacts reads blocked attempts and unlocks from state', () => {
@@ -148,15 +148,15 @@ test('AC-17: testLockFacts reads blocked attempts and unlocks from state', () =>
 });
 
 test('AC-23: an unproven high-risk finding is a merge condition', () => {
-  const d = decide({ ...base, unprovenRisks: ['corrida no contador de rodízio'] });
+  const d = decide({ ...base, unprovenRisks: ['race on the retry counter'] });
   assert.notEqual(d.verdict, 'MERGE');
-  assert.ok(d.conditions.some((c) => /corrida no contador/.test(c)));
+  assert.ok(d.conditions.some((c) => /race on the retry counter/.test(c)));
 });
 
 test('AC-8: e2e-only ACs and a waived red check weigh on the decision', () => {
-  const d = decide({ ...base, redCheck: { e2eOnly: ['AC-4'], waived: 'motivo x' } });
+  const d = decide({ ...base, redCheck: { e2eOnly: ['AC-4'], waived: 'reason x' } });
   assert.ok(d.conditions.some((c) => /AC-4/.test(c)));
-  assert.ok(d.conditions.some((c) => /motivo x/.test(c)));
+  assert.ok(d.conditions.some((c) => /reason x/.test(c)));
 });
 
 test('AC-24: models appear in the facts and never block by themselves', () => {

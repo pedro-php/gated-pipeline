@@ -61,7 +61,7 @@ export function commitAll(root, msg = 'wip') {
 // specs-ask-many-questions: `wf start` now marks a feature/fix/retire (`interview: 1`) and the
 // spec/scope question is refused until the interview is recorded. A fixture of an older suite has
 // no interview, so after `start` it gets the dry pass a hook would have recorded (three runs,
-// `novas` 0). The suites of the interview itself (`interview*.test.mjs`) start from the real
+// `newCount` 0). The suites of the interview itself (`interview*.test.mjs`) start from the real
 // state: they seed what they need.
 const OWN_INTERVIEW_SUITE = /(^|[\\/])interview[^\\/]*\.test\.mjs$/.test(process.argv[1] ?? '');
 export function seedDryInterview(root) {
@@ -75,7 +75,7 @@ export function seedDryInterview(root) {
   }
   if (state.interview !== 1) return;
   const at = new Date().toISOString();
-  const runs = ['interview-scope', 'interview-edges', 'interview-tenancy'].map((checklist) => ({ checklist, novas: 0, specWritten: false, at }));
+  const runs = ['interview-scope', 'interview-edges', 'interview-tenancy'].map((checklist) => ({ checklist, newCount: 0, specWritten: false, at }));
   writeFileSync(join(dir, 'interview.json'), JSON.stringify({ slug: state.slug, startToken: state.startToken ?? null, runs }, null, 2) + '\n');
 }
 
@@ -122,36 +122,36 @@ export function hook(root, name, payload) {
 }
 
 // A feature doc that passes every specs→tests check; pieces overridable.
-// pipeline-exemplos-autonomia: the default AC carries `**Sem tabela:**` (an AC
+// pipeline-examples-autonomy: the default AC carries `**No table:**` (an AC
 // needs an example table or that marker) and the doc links its published spec
 // page — `specPage: null` drops the section.
 export const SPEC_PAGE = 'https://claude.ai/public/artifacts/fixture-spec';
 export function featureDoc({
-  acs = ['- [ ] **AC-1** — faz X · **Sem tabela:** fixture sem exemplos · **Falha:** X não acontece'],
-  iface = '- _(nenhum)_',
-  perguntas = '- _(nenhuma)_',
+  acs = ['- [ ] **AC-1** — does X · **No table:** fixture without examples · **Failure:** X does not happen'],
+  iface = '- _(none)_',
+  perguntas = '- _(no entries)_',
   extra = '',
   specPage = SPEC_PAGE,
 } = {}) {
   return [
     '# Feature: x',
     '',
-    '## Especificações',
-    '**Critérios de aceitação**',
+    '## Specifications',
+    '**Acceptance criteria**',
     ...acs,
     '',
     '## Interface',
     iface,
     '',
-    '## Perguntas das amostras',
+    '## Sample questions',
     perguntas,
     '',
-    ...(specPage ? ['## Spec publicada', `- ${specPage}`, ''] : []),
+    ...(specPage ? ['## Published spec', `- ${specPage}`, ''] : []),
     extra,
   ].join('\n');
 }
 
-// pipeline-exemplos-autonomia: the spec is approved by the user answering the
+// pipeline-examples-autonomy: the spec is approved by the user answering the
 // question `wf.mjs spec-question` builds; the PostToolUse hook `answer-gate.mjs`
 // records the answer. Fixtures approve the same way — the question wf prints,
 // answered with its `approve` label through the hook. Returns the
@@ -160,7 +160,7 @@ export function featureDoc({
 export function approveSpec(root, wfRun = (args) => wf(root, args), session = 's-1') {
   let q = wfRun(['spec-question']);
   // specs-ask-many-questions: a suite with its own runner starts a marked item with no interview.
-  if ((q.status ?? q.code) !== 0 && /entrevista/.test(q.stderr ?? '')) q = wfRun(['spec-question', '--no-interview', 'fixture']);
+  if ((q.status ?? q.code) !== 0 && /interview/.test(q.stderr ?? '')) q = wfRun(['spec-question', '--no-interview', 'fixture']);
   // Suites bring their own wf runner: some return the parsed `json`, some only stdout.
   let out = q.json ?? null;
   if (!out) {
@@ -223,7 +223,7 @@ export function walkTo(root, stage, type = 'fix', env = {}) {
 // fixtures have no tests to run).
 // `wfRun(args)` is the suite's own wf runner; a stuck stage fails as an
 // assertion, so it can never masquerade as the behaviour under test.
-// gate-convergencia-v2 AC-3/AC-13: feature/fix enter validation only after the
+// gate-convergence-v2 AC-3/AC-13: feature/fix enter validation only after the
 // preflight judge is recorded and `round premutate` measured the tree.
 export function walkToValidation(root, wfRun, docRel, type = 'fix') {
   write(root, docRel, featureDoc());
@@ -252,15 +252,15 @@ export function walkToValidation(root, wfRun, docRel, type = 'fix') {
 export function recordLots(wfRun, role, docText) {
   const { acs, rules } = specIdsOf(docText);
   const file = join(mkdtempSync(join(tmpdir(), 'lots-')), `${role}.json`);
-  writeFileSync(file, JSON.stringify([{ id: 'all', acs, rules, packages: ['raiz'], mode: 'parallel' }]));
+  writeFileSync(file, JSON.stringify([{ id: 'all', acs, rules, packages: ['root'], mode: 'parallel' }]));
   const r = wfRun(['lots', role, file]);
   assert.equal(r.status ?? r.code, 0, `wf lots ${role}: ${r.stderr}`);
 }
 
-// gate-convergencia-v2: what a fixture runs in `implementation` before
+// gate-convergence-v2: what a fixture runs in `implementation` before
 // `stage validation` — record the preflight judge and measure the tree with
 // `round premutate`. Returns the `stage validation` args: a premutate with
-// survivors (exit 1) needs `--survivors "<motivo>"` to open.
+// survivors (exit 1) needs `--survivors "<reason>"` to open.
 export const FIXTURE_WAIVER = 'fixture: survivors accepted';
 export function preValidation(wfRun) {
   const m = wfRun(['model', 'preflight', 'fixture-model']);
@@ -284,7 +284,7 @@ function premutate(wfRun) {
   return st;
 }
 
-// gate-convergencia-v2 AC-4: every round opens on a premutate of the current
+// gate-convergence-v2 AC-4: every round opens on a premutate of the current
 // tree; survivors (exit 1) are waived with `--survivors`. Returns the
 // `round start` result unchecked: callers assert on it.
 export function openRound(wfRun, reason = FIXTURE_WAIVER) {
@@ -345,7 +345,7 @@ export function mutantAt(line, status, mutatorName = 'ConditionalExpression', re
 // Every non-test hook module, for suites that build their own temp trees.
 export const HOOK_MODULES = readdirSync(HOOKS).filter((f) => f.endsWith('.mjs') && !f.endsWith('.test.mjs'));
 
-// pipeline-exemplos-autonomia AC-50: the state of an item started before the
+// pipeline-examples-autonomy AC-50: the state of an item started before the
 // new flow — a fixed JSON (fixtures/legacy-state.json: `mode`, `specMutants`,
 // `specPageWaived`, no `flow`), as `wf` wrote it then. Only `touched` is
 // refreshed, so the item is live; `over` replaces top-level fields. The item
@@ -521,17 +521,17 @@ function importSpecifiers(src) {
   return out;
 }
 
-// Copy a module to destino/nome plus, recursively, each relative import at the
-// same path relative to the folder of origem. Returns the sorted copied paths.
-// The copy is keyed by destination path: when the tree imports origem back by
-// its real name, origem is written there too (one file per path a module
+// Copy a module to dest/name plus, recursively, each relative import at the
+// same path relative to the folder of source. Returns the sorted copied paths.
+// The copy is keyed by destination path: when the tree imports source back by
+// its real name, source is written there too (one file per path a module
 // asks for); two different sources for one path throw.
-export function copyModuleTree(origem, destino, nome) {
-  const root = resolve(origem);
-  if (!existsSync(root) || !statSync(root).isFile()) throw new Error(`copyModuleTree: origem not found: ${origem}`);
+export function copyModuleTree(source, dest, name) {
+  const root = resolve(source);
+  if (!existsSync(root) || !statSync(root).isFile()) throw new Error(`copyModuleTree: source not found: ${source}`);
   const base = dirname(root);
   const importsOf = new Map(); // source path -> [target, target path relative to base][], read and scanned once
-  const written = new Map(); // path relative to destino -> source path
+  const written = new Map(); // path relative to dest -> source path
   const relativeImports = (abs) =>
     importSpecifiers(readFileSync(abs, 'utf8'))
       .filter((spec) => spec.startsWith('./') || spec.startsWith('../'))
@@ -539,7 +539,7 @@ export function copyModuleTree(origem, destino, nome) {
         const target = resolve(dirname(abs), spec);
         const targetRel = relative(base, target);
         if (/^\.\.(?:[\\/]|$)/.test(targetRel) || isAbsolute(targetRel)) {
-          throw new Error(`copyModuleTree: import ${spec} in ${abs} leaves the folder of ${origem}`);
+          throw new Error(`copyModuleTree: import ${spec} in ${abs} leaves the folder of ${source}`);
         }
         if (!existsSync(target) || !statSync(target).isFile()) {
           throw new Error(`copyModuleTree: import ${spec} in ${abs} does not exist`);
@@ -552,20 +552,20 @@ export function copyModuleTree(origem, destino, nome) {
     if (held !== undefined) throw new Error(`copyModuleTree: ${rel} would hold both ${held} and ${abs}`);
     written.set(rel, abs);
     if (!importsOf.has(abs)) importsOf.set(abs, relativeImports(abs));
-    const out = join(destino, rel);
+    const out = join(dest, rel);
     mkdirSync(dirname(out), { recursive: true });
     copyFileSync(abs, out);
     for (const [target, targetRel] of importsOf.get(abs)) visit(target, targetRel);
   };
-  visit(root, nome);
+  visit(root, name);
   return [...written.keys()].sort();
 }
 
 // The plan plus one node-options gate step after the last hooks `node --test`
 // step, unless the plan already has it (mirrors gate-mechanic.mjs).
-export function planWithNodeOptionsGate(plano) {
+export function planWithNodeOptionsGate(plan) {
   const gate = { pkg: 'hooks', kind: 'test', cmd: 'node .claude/hooks/node-options.mjs gate' };
-  const out = [...plano];
+  const out = [...plan];
   if (out.some((p) => p.pkg === gate.pkg && p.kind === gate.kind && p.cmd === gate.cmd)) return out;
   let last = -1;
   out.forEach((p, i) => {

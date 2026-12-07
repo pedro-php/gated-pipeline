@@ -1,6 +1,6 @@
 // Fix branch-first-mainline AC-4 (gate rounds 1–2) — `guard-stage` judges a
-// whole command line before it runs and fails closed (pipeline.md, "Falha
-// fechada na linha de comando"): it does not predict where each move leaves
+// whole command line before it runs and fails closed (pipeline.md, "Fail
+// closed on the command line"): it does not predict where each move leaves
 // the tree; it collects every branch the line MAY leave it on (the on-disk
 // branch and every destination of every move, never discarded by a later
 // move; `-`, `@{…}` count as mainline) and denies the committing verb when
@@ -49,15 +49,15 @@ function tree({ path = ['feature-a'], remote = false } = {}) {
 // The item the guard reads: started on the tree's branch, no waiver.
 function withItem(root) {
   const state = {
-    item: 'meu-item',
-    slug: 'meu-item',
+    item: 'my-item',
+    slug: 'my-item',
     type: 'fix',
     flow: 2,
     stage: 'tests',
     session: SESSION,
     touched: new Date().toISOString(),
     created: new Date().toISOString().slice(0, 10),
-    artifacts: { doc: 'docs/fixes/x-meu-item.md', tests: [] },
+    artifacts: { doc: 'docs/fixes/x-my-item.md', tests: [] },
     startBranch: git(root, ['branch', '--show-current']),
   };
   write(root, '.claude/state/current.json', JSON.stringify(state, null, 2) + '\n');

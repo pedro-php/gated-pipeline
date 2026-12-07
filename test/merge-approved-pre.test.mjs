@@ -1,4 +1,4 @@
-// Item merge-approved-checa-antes, AC-1, AC-5, R-1, R-3 — the pre-merge checks run on a temporary
+// Item merge-approved-checks-first, AC-1, AC-5, R-1, R-3 — the pre-merge checks run on a temporary
 // tree holding the exact merge result, before `development` moves; a red (or not-run) check refuses
 // and leaves development and the main checkout as they were; development moving during the checks
 // refuses without a refusal record and keeps the approval. Rows are the cases (specRows).
@@ -45,60 +45,60 @@ const realCmds = (calls) => calls.map((c) => c.cmd).filter(notCi);
 
 // --- AC-1 -----------------------------------------------------------------------------------------
 
-const MUDANCA = 'mudança da branch';
-const ESTADO = 'estado de development';
-const CHECAGENS = 'resultado das checagens pré-merge';
-const RESPOSTA = 'resposta gravada';
-const DEVCOL = 'esperado: development';
-const SAIDA = 'esperado: saída';
+const CHANGE = 'branch change';
+const STATE = 'development state';
+const CHECKS = 'pre-merge check result';
+const ANSWER = 'recorded answer';
+const DEVCOL = 'expected: development';
+const OUTPUT = 'expected: output';
 
-// "`cmd` sai 2" | "todas saem 0" | "typecheck de `a` sai 2, build de `b` sai 0"
+// "`cmd` exits 2" | "all exit 0" | "typecheck of `a` exits 2, build of `b` exits 0"
 function statusMap(cell) {
   const map = new Map();
-  // only a full command span (has a space); "de `a` sai 2" is read by the line below
-  for (const m of cell.matchAll(/`([^`]+)`\s+sai\s+(\d+)/g)) if (/\s/.test(m[1])) map.set(m[1], Number(m[2]));
-  for (const m of cell.matchAll(/(typecheck|build) de `(\w+)` sai (\d+)/g)) map.set(`npm --prefix ${m[2]} run ${m[1]}`, Number(m[3]));
+  // only a full command span (has a space); "of `a` exits 2" is read by the line below
+  for (const m of cell.matchAll(/`([^`]+)`\s+exits\s+(\d+)/g)) if (/\s/.test(m[1])) map.set(m[1], Number(m[2]));
+  for (const m of cell.matchAll(/(typecheck|build) of `(\w+)` exits (\d+)/g)) map.set(`npm --prefix ${m[2]} run ${m[1]}`, Number(m[3]));
   return map;
 }
 
 function fixtureOf(row) {
-  const contained = /já contida/.test(row[MUDANCA]);
-  const conflict = /conflito git real/.test(row[MUDANCA]);
-  const branchFiles = Object.fromEntries(pathsOf(row[MUDANCA]).map((p) => [p, conflict ? '// branch side\n' : `// branch ${p}\n`]));
-  let devFiles = Object.fromEntries(pathsOf(row[ESTADO]).map((p) => [p, `// development ${p}\n`]));
-  if (/mesma linha/.test(row[ESTADO])) devFiles = Object.fromEntries(Object.keys(branchFiles).map((p) => [p, '// development side\n']));
-  if (/moveu/.test(row[ESTADO])) devFiles = { 'a/src/tipo.types.ts': 'export type T = string;\n', 'a/src/tipo.service.ts': 'export {};\n' };
-  const mesmoAssim = /mesmo assim/.test(row[RESPOSTA]);
+  const contained = /already contained/.test(row[CHANGE]);
+  const conflict = /real git conflict/.test(row[CHANGE]);
+  const branchFiles = Object.fromEntries(pathsOf(row[CHANGE]).map((p) => [p, conflict ? '// branch side\n' : `// branch ${p}\n`]));
+  let devFiles = Object.fromEntries(pathsOf(row[STATE]).map((p) => [p, `// development ${p}\n`]));
+  if (/same line/.test(row[STATE])) devFiles = Object.fromEntries(Object.keys(branchFiles).map((p) => [p, '// development side\n']));
+  if (/moved/.test(row[STATE])) devFiles = { 'a/src/type.types.ts': 'export type T = string;\n', 'a/src/type.service.ts': 'export {};\n' };
+  const anyway = /anyway/.test(row[ANSWER]);
   return preFixture({
     branchFiles,
     devFiles,
     contained,
-    decision: mesmoAssim ? 'NÃO MERGEAR' : 'MERGE',
-    override: mesmoAssim ? OVERRIDE : null,
+    decision: anyway ? 'DO NOT MERGE' : 'MERGE',
+    override: anyway ? OVERRIDE : null,
   });
 }
 
-for (const row of specRows('merge-approved-checa-antes', 'AC-1')) {
-  test(`${SLUG} AC-1.${row.ex}: ${row[MUDANCA]} / ${row[CHECAGENS]} → development ${row[DEVCOL]}; ${row[SAIDA]}`, () => {
+for (const row of specRows('merge-approved-checks-first', 'AC-1')) {
+  test(`${SLUG} AC-1.${row.ex}: ${row[CHANGE]} / ${row[CHECKS]} → development ${row[DEVCOL]}; ${row[OUTPUT]}`, () => {
     const fx = fixtureOf(row);
-    const wanted = statusMap(row[CHECAGENS]);
+    const wanted = statusMap(row[CHECKS]);
     const { calls, runCheck } = recorder((cmd) => wanted.get(cmd) ?? 0);
     const mainBefore = status(fx.root);
     const { r, threw, prepared } = runMerge(fx, { runCheck });
     assert.ok(r, `mergeApproved returned: ${threw?.message}`);
     const advanced = dev(fx) !== fx.devBefore;
-    assert.equal(advanced, !/não anda/.test(row[DEVCOL]), `${row[DEVCOL]}: ${r.reason}`);
+    assert.equal(advanced, !/does not move/.test(row[DEVCOL]), `${row[DEVCOL]}: ${r.reason}`);
     for (const c of calls) assert.ok(inside(c.cwd, fx.tmp), `check ran inside the temporary tree: ${c.cwd}`);
     assert.deepEqual(leftovers(fx.tmp), [], 'no temporary tree is left');
 
-    const code = /exit (\d)/.exec(row[SAIDA]);
+    const code = /exit (\d)/.exec(row[OUTPUT]);
     if (code) assert.equal(exitOf(r), Number(code[1]), r.reason);
     const reds = [...wanted].filter(([, s]) => s !== 0).map(([c]) => c);
     const reason = String(r.reason ?? '');
     const reported = (r.checks ?? []).map((c) => c.cmd).filter(notCi);
 
     if (row.ex === 'a') {
-      assert.ok(reason.includes(`vermelho: ${CMD_A}`), reason);
+      assert.ok(reason.includes(`red: ${CMD_A}`), reason);
       assert.deepEqual(realCmds(calls), [CMD_A]);
     }
     if (row.ex === 'b') {
@@ -115,22 +115,22 @@ for (const row of specRows('merge-approved-checa-antes', 'AC-1')) {
     }
     if (row.ex === 'd') {
       assert.deepEqual(realCmds(calls).sort(), [CMD_A, CMD_B].sort(), 'both ran');
-      assert.ok(reason.includes(`vermelho: ${reds[0]}`), reason);
-      assert.ok(!reason.includes(`vermelho: ${CMD_B}`), reason);
+      assert.ok(reason.includes(`red: ${reds[0]}`), reason);
+      assert.ok(!reason.includes(`red: ${CMD_B}`), reason);
       assert.deepEqual(reported.sort(), [CMD_A, CMD_B].sort());
     }
     if (row.ex === 'e') {
-      assert.ok(reason.includes('nada foi mergeado'), reason);
+      assert.ok(reason.includes('nothing was merged'), reason);
       assert.deepEqual(calls, []);
       assert.deepEqual(prepared, [], 'no temporary tree created');
     }
     if (row.ex === 'f') {
-      assert.match(reason, /conflit/i);
+      assert.match(reason, /conflict/i);
       assert.deepEqual(calls, []);
     }
     if (row.ex === 'g') {
       assert.equal(status(fx.root), mainBefore, 'main checkout `git status --porcelain` unchanged');
-      assert.ok(reason.includes(`vermelho: ${CMD_A}`), reason);
+      assert.ok(reason.includes(`red: ${CMD_A}`), reason);
     }
     if (row.ex === 'h') {
       assert.deepEqual(realCmds(calls), [CMD_A]);
@@ -142,20 +142,20 @@ for (const row of specRows('merge-approved-checa-antes', 'AC-1')) {
 
 // --- AC-5 -----------------------------------------------------------------------------------------
 
-const QUANDO = 'quando development anda';
-const RESULT = 'resultado das checagens';
-const REASON5 = 'esperado: razão';
-const DEV5 = 'esperado: development';
-const REG5 = 'esperado: registro de recusa';
-const APR5 = 'esperado: aprovação';
-const MOVED = 'development mudou durante a conferência das checagens — refaça';
+const WHEN = 'when development moves';
+const RESULT = 'check result';
+const REASON5 = 'expected: reason';
+const DEV5 = 'expected: development';
+const REG5 = 'expected: refusal record';
+const APR5 = 'expected: approval';
+const MOVED = 'development moved during the checks — redo';
 
-for (const row of specRows('merge-approved-checa-antes', 'AC-5')) {
-  test(`${SLUG} AC-5.${row.ex}: development anda ${row[QUANDO]} / ${row[RESULT]} → ${row[DEV5]}; ${row[REASON5]}`, () => {
-    const during = /durante/.test(row[QUANDO]);
-    const before = /antes do run/.test(row[QUANDO]);
-    const conflict = /conflito git real/.test(row[QUANDO]);
-    const redRow = /vermelho/.test(row[RESULT]);
+for (const row of specRows('merge-approved-checks-first', 'AC-5')) {
+  test(`${SLUG} AC-5.${row.ex}: development moves ${row[WHEN]} / ${row[RESULT]} → ${row[DEV5]}; ${row[REASON5]}`, () => {
+    const during = /during/.test(row[WHEN]);
+    const before = /before the run/.test(row[WHEN]);
+    const conflict = /real git conflict/.test(row[WHEN]);
+    const redRow = /red/.test(row[RESULT]);
     const fx = preFixture({ branchFiles: { 'a/src/x.ts': '// branch side\n' } });
     const approvalBefore = readApprovalText(fx.root);
     let other = null;
@@ -172,8 +172,8 @@ for (const row of specRows('merge-approved-checa-antes', 'AC-5')) {
     assert.ok(r, `mergeApproved returned: ${threw?.message}`);
     const now = dev(fx);
     // the refusal-record and approval columns, read from the row
-    const noRecord = /não gravado/.test(row[REG5]);
-    const approvalKept = /intacta|a mesma vale/.test(row[APR5]);
+    const noRecord = /not saved/.test(row[REG5]);
+    const approvalKept = /intact|the same one holds/.test(row[APR5]);
     if (noRecord) assert.equal(refusalRecorded(fx.root, fx.sha), false, `refusal record: ${row[REG5]}`);
     if (approvalKept) assert.equal(readApprovalText(fx.root), approvalBefore, `approval: ${row[APR5]}`);
 
@@ -182,14 +182,14 @@ for (const row of specRows('merge-approved-checa-antes', 'AC-5')) {
       assert.equal(now, other, row[DEV5]);
       assert.equal(r.ok, false);
       assert.ok(String(r.reason).includes(MOVED), r.reason);
-      assert.ok(!String(r.reason).includes('vermelho:'), `this reason comes before any red: ${r.reason}`);
+      assert.ok(!String(r.reason).includes('red:'), `this reason comes before any red: ${r.reason}`);
       assert.equal(exitOf(r), 1);
       assert.equal(refusalRecorded(fx.root, fx.sha), false, 'refusal record not written');
       assert.equal(readApprovalText(fx.root), approvalBefore, 'approval intact');
     } else if (conflict) {
       assert.equal(now, other, 'development does not move');
       assert.equal(r.ok, false);
-      assert.match(String(r.reason), /conflit/i);
+      assert.match(String(r.reason), /conflict/i);
       assert.deepEqual(calls, []);
       assert.equal(refusalRecorded(fx.root, fx.sha), false, 'refusal record not written');
       assert.equal(readApprovalText(fx.root), approvalBefore, 'approval intact');
@@ -220,12 +220,12 @@ test(`${SLUG} R-1: development advances only if every pre-merge check exited 0, 
     const touched = TOUCH[Math.floor(rnd() * TOUCH.length)];
     const failing = new Set(touched.filter(() => rnd() < 0.5).map((p) => (p.startsWith('a/') ? CMD_A : CMD_B)));
     const mode = ['none', 'exact', 'wrongDev', 'missingLine', 'extraLine'][Math.floor(rnd() * 5)];
-    const redLines = [...failing].map((c) => `vermelho: ${c}`).sort();
+    const redLines = [...failing].map((c) => `red: ${c}`).sort();
     const checksOverride = (fx) => {
       if (mode === 'none') return undefined;
       if (mode === 'wrongDev') return { dev: fx.sha, red: redLines };
       if (mode === 'missingLine') return { dev: fx.devBefore, red: redLines.slice(1) };
-      if (mode === 'extraLine') return { dev: fx.devBefore, red: [...redLines, `vermelho: ${CMD_B} extra`] };
+      if (mode === 'extraLine') return { dev: fx.devBefore, red: [...redLines, `red: ${CMD_B} extra`] };
       return { dev: fx.devBefore, red: redLines };
     };
     const fx = preFixture({ branchFiles: Object.fromEntries(touched.map((p) => [p, `// seed ${seed}\n`])), checksOverride });
@@ -298,9 +298,9 @@ function branchFixture(base, onBranch) {
 }
 
 // Gate round 2 (refute R3): with rename detection git lists only the destination of a move.
-test('merge-approved-checa-antes AC-2: a file moved from package a to package b plans the checks of a as well as b', () => {
+test('merge-approved-checks-first AC-2: a file moved from package a to package b plans the checks of a as well as b', () => {
   const content = 'export const x = 1;\nexport const y = 2;\nexport const z = 3;\nexport const w = 4;\n';
-  const fx = branchFixture({ 'a/src/x.ts': content, 'a/src/keep.ts': 'k\n', 'b/src/y.ts': 'y\n', 'docs/nota.md': 'n\n' }, (root) => {
+  const fx = branchFixture({ 'a/src/x.ts': content, 'a/src/keep.ts': 'k\n', 'b/src/y.ts': 'y\n', 'docs/note.md': 'n\n' }, (root) => {
     rmSync(join(root, 'a/src/x.ts'));
     write(root, 'b/src/x.ts', content);
   });
@@ -317,8 +317,8 @@ test('merge-approved-checa-antes AC-2: a file moved from package a to package b 
 
 // Without -z git quotes a path holding a double quote, whatever core.quotePath says: read as `"a/src/…"`, it would
 // match no package and plan nothing.
-test('merge-approved-checa-antes AC-2: a branch file whose name git quotes (double quotes, spaces) plans the checks of its package', () => {
-  const fx = branchFixture({ 'a/src/x.ts': 'x\n', 'b/src/y.ts': 'y\n' }, (root) => write(root, 'a/src/nome "com" aspas.ts', 'q\n'));
+test('merge-approved-checks-first AC-2: a branch file whose name git quotes (double quotes, spaces) plans the checks of its package', () => {
+  const fx = branchFixture({ 'a/src/x.ts': 'x\n', 'b/src/y.ts': 'y\n' }, (root) => write(root, 'a/src/name "with" quotes.ts', 'q\n'));
   try {
     const { calls, runCheck } = recorder();
     const r = need('mergeApproved')({ root: fx.root, branch: BR, decision: 'MERGE', runCheck, tmp: tempDir('quoted-tmp-') });
@@ -331,13 +331,13 @@ test('merge-approved-checa-antes AC-2: a branch file whose name git quotes (doub
 
 // A `git merge-base` or `git diff` that fails while the branch's files are listed refuses the run: an empty list
 // would plan no check and merge unchecked. git is a wrapper, first on PATH, that fails that one subcommand.
-test('merge-approved-checa-antes AC-2: a failed git merge-base or git diff while listing the branch files refuses the merge, nothing checked', () => {
+test('merge-approved-checks-first AC-2: a failed git merge-base or git diff while listing the branch files refuses the merge, nothing checked', () => {
   const realGit = spawnSync('sh', ['-c', 'command -v git'], { encoding: 'utf8' }).stdout.trim();
   assert.ok(realGit, 'git on PATH');
   for (const sub of ['merge-base', 'diff']) {
     const fx = preFixture({ branchFiles: { 'a/src/x.ts': `// ${sub} fails\n` } });
     const bin = tempDir('git-wrap-');
-    writeFileSync(join(bin, 'git'), `#!/bin/sh\nif [ "$1" = "${sub}" ]; then echo "fatal: ${sub} simulado" >&2; exit 128; fi\nexec "${realGit}" "$@"\n`, { mode: 0o755 });
+    writeFileSync(join(bin, 'git'), `#!/bin/sh\nif [ "$1" = "${sub}" ]; then echo "fatal: ${sub} simulated" >&2; exit 128; fi\nexec "${realGit}" "$@"\n`, { mode: 0o755 });
     const { calls, runCheck } = recorder();
     const PATH = process.env.PATH;
     process.env.PATH = `${bin}:${PATH}`;
@@ -349,7 +349,7 @@ test('merge-approved-checa-antes AC-2: a failed git merge-base or git diff while
     }
     assert.ok(out.r, out.threw?.message);
     assert.equal(out.r.ok, false, `${sub}: ${out.r.reason}`);
-    assert.ok(String(out.r.reason).startsWith(`git ${sub} falhou (nada foi mergeado): `), out.r.reason);
+    assert.ok(String(out.r.reason).startsWith(`git ${sub} failed (nothing was merged): `), out.r.reason);
     assert.equal(dev(fx), fx.devBefore, 'development does not move');
     assert.deepEqual(calls, [], 'nothing checked');
     assert.deepEqual(out.prepared, [], 'no temporary tree');
@@ -358,11 +358,11 @@ test('merge-approved-checa-antes AC-2: a failed git merge-base or git diff while
 
 // The pre-merge plan reads both sides of a move; after the merge the e2e runs the specs the merge holds — the old
 // path of a moved spec is gone and would fail the e2e for nothing.
-test('merge-approved-checa-antes AC-7: a moved e2e spec runs after the merge at its new path only', () => {
+test('merge-approved-checks-first AC-7: a moved e2e spec runs after the merge at its new path only', () => {
   const spec = "import { test } from '@playwright/test';\ntest('x', () => {});\n";
-  const fx = branchFixture({ 'a/src/x.ts': 'x\n', 'e2e/tests/antigo.spec.ts': spec }, (root) => {
-    rmSync(join(root, 'e2e/tests/antigo.spec.ts'));
-    write(root, 'e2e/tests/novo.spec.ts', spec);
+  const fx = branchFixture({ 'a/src/x.ts': 'x\n', 'e2e/tests/old.spec.ts': spec }, (root) => {
+    rmSync(join(root, 'e2e/tests/old.spec.ts'));
+    write(root, 'e2e/tests/new.spec.ts', spec);
   });
   try {
     const { calls, runCheck } = recorder();
@@ -370,7 +370,7 @@ test('merge-approved-checa-antes AC-7: a moved e2e spec runs after the merge at 
     assert.equal(r.ok, true, r.reason);
     assert.deepEqual(
       calls.filter((c) => c.phase === 'post').map((c) => c.cmd),
-      ['node scripts/e2e/run.mjs -- tests/novo.spec.ts'],
+      ['node scripts/e2e/run.mjs -- tests/new.spec.ts'],
     );
   } finally {
     rmSync(fx.root, { recursive: true, force: true });
@@ -383,7 +383,7 @@ test('merge-approved-checa-antes AC-7: a moved e2e spec runs after the merge at 
 // docs/ with the repository's scripts/okf-migrate.mjs: a copy of the hooks alone has none and skips
 // (backwards-proof.mjs links scripts/ into its copy).
 const NO_MIGRATE = !existsSync(new URL('../../scripts/okf-migrate.mjs', import.meta.url)) && 'no scripts/okf-migrate.mjs beside these hooks (a copy of the hooks alone)';
-test('merge-approved-checa-antes AC-2: a resolved file whose stat changes with the same bytes during the pre-merge checks still merges', { skip: NO_MIGRATE }, async () => {
+test('merge-approved-checks-first AC-2: a resolved file whose stat changes with the same bytes during the pre-merge checks still merges', { skip: NO_MIGRATE }, async () => {
   const kit = await import('./merge-question-asked-twice-kit.test.mjs');
   try {
     const plan = {

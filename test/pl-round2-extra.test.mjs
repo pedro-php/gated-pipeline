@@ -65,7 +65,7 @@ test('AC-27: merge-approved honours the decision recorded with the approval and 
   assert.equal(first.ok, true, first.reason);
   const again = mergeApproved({ root, branch: 'feature/x', decision: null, runCheck: () => ({ status: 0 }) });
   assert.equal(again.ok, false);
-  assert.match(again.reason, /nada foi mergeado/);
+  assert.match(again.reason, /nothing was merged/);
   rmSync(root, { recursive: true, force: true });
 });
 
@@ -89,7 +89,7 @@ function locked() {
   return root;
 }
 
-// pipeline-exemplos-autonomia: Bash is no longer denied for the test lock (the
+// pipeline-examples-autonomy: Bash is no longer denied for the test lock (the
 // PostToolUse hook restores a locked test); a state file is still off limits.
 test('AC-16: an inline script is denied when it names a state file, not for reading or running other files', () => {
   const root = locked();
@@ -144,7 +144,7 @@ test('AC-15: a rewind keeps the test lock snapshot and weighs on the page', asyn
   assert.ok(state.testLock.files.includes('lib/b.test.mjs'));
   const { decide } = await import(join(root, '.claude/hooks/summary-facts.mjs'));
   const d = decide({ type: 'fix', gate: { verdict: 'PASS', rows: [] }, rewinds: state.rewinds });
-  assert.ok(d.conditions.some((c) => /implementation para tests: spec gap/.test(c)));
+  assert.ok(d.conditions.some((c) => /from implementation to tests: spec gap/.test(c)));
   rmSync(root, { recursive: true, force: true });
 });
 
@@ -193,12 +193,12 @@ test('AC-19: a knowledge-card change runs the server and socket suites', async (
 test('AC-4: an existing dotted name is still looked up by its last segment', async () => {
   const { checkInterface } = await import('./interface-check.mjs');
   const search = (t) => t === 'list' || t === 'Dup.run';
-  assert.equal(checkInterface([{ kind: 'existente', name: 'MotivoService.list' }], search).ok, true);
-  assert.equal(checkInterface([{ kind: 'novo', name: 'Dup.run' }], search).ok, false);
+  assert.equal(checkInterface([{ kind: 'existing', name: 'ReasonService.list' }], search).ok, true);
+  assert.equal(checkInterface([{ kind: 'new', name: 'Dup.run' }], search).ok, false);
 });
 
-test('AC-2: @Public and contaId outside server code do not add the perms axis', async () => {
+test('AC-2: @Public and accountId outside server code do not add the perms axis', async () => {
   const { riskAxes } = await import('./risk-paths.mjs');
   assert.ok(riskAxes(['server/src/a/a.controller.ts'], () => '@Public()').includes('perms'));
-  assert.ok(!riskAxes(['frontend/src/a.tsx'], () => 'contaId').includes('perms'));
+  assert.ok(!riskAxes(['frontend/src/a.tsx'], () => 'accountId').includes('perms'));
 });

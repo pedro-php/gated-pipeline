@@ -73,21 +73,21 @@ function markedRoot({ recipient = true } = {}) {
 }
 
 for (const row of specRows('token-cut-stage-session-slices-effort', 'AC-13')) {
-  test(`${SLUG} AC-13.${row.ex}: ${row.comando} (${row.quem}) → ${row['esperado: comando novo']}`, () => {
+  test(`${SLUG} AC-13.${row.ex}: ${row.command} (${row.who}) → ${row['expected: new command']}`, () => {
     assert.equal(typeof bof.bashOutputRewrite, 'function', 'bashOutputRewrite is exported');
     const root = markedRoot();
-    const cell = String(row.comando);
+    const cell = String(row.command);
     const cmd = spans(cell)[0].replaceAll('/w/t', root);
     let cwd = root;
-    if (/sem o marcador/.test(cell)) cwd = markedRoot({ recipient: false });
+    if (/without the marker/.test(cell)) cwd = markedRoot({ recipient: false });
     else if (/^cd /.test(cmd)) cwd = plainDir();
-    const who = spans(row.quem);
-    const agentId = /subagente/.test(row.quem) ? who[1] : undefined;
-    const input = hookInput(cmd, { root: cwd, sessionId: /session_id/.test(row.quem) ? who[1] : 's-1', agentId });
-    if (/sem `session_id`/.test(row.quem)) delete input.session_id;
+    const who = spans(row.who);
+    const agentId = /subagent/.test(row.who) ? who[1] : undefined;
+    const input = hookInput(cmd, { root: cwd, sessionId: /session_id/.test(row.who) ? who[1] : 's-1', agentId });
+    if (/no `session_id`/.test(row.who)) delete input.session_id;
     const v = bof.bashOutputRewrite(cmd, input);
-    const want = String(row['esperado: comando novo']).trim();
-    if (want === 'sem reescrita') {
+    const want = String(row['expected: new command']).trim();
+    if (want === 'no rewrite') {
       assert.equal(v.rewrite, false, `not rewritten: ${cmd}`);
       return;
     }
@@ -122,19 +122,19 @@ test(`${SLUG} AC-13: recipientKey is agent-<agent_id> or main-<session_id>; ids 
 // ------------------------------------------------------------------ AC-14
 
 for (const row of specRows('token-cut-stage-session-slices-effort', 'AC-14')) {
-  const cmdCell = row['comando (com `--recipient main-s1`)'];
-  test(`${SLUG} AC-14.${row.ex}: ${row['já recebido por `main-s1`']} / ${cmdCell}`, () => {
+  const cmdCell = row['command (with `--recipient main-s1`)'];
+  test(`${SLUG} AC-14.${row.ex}: ${row['already received by `main-s1`']} / ${cmdCell}`, () => {
     const root = fresh();
-    const had = String(row['já recebido por `main-s1`']);
-    const startAs = /por `agent-a1`/.test(had) ? 'agent-a1' : /^nada/.test(had) ? 'main-s1' : 'main-s1';
+    const had = String(row['already received by `main-s1`']);
+    const startAs = /by `agent-a1`/.test(had) ? 'agent-a1' : /^nothing/.test(had) ? 'main-s1' : 'main-s1';
     const cmd = String(cmdCell);
-    const withRecipient = !/sem `--recipient`/.test(cmd);
+    const withRecipient = !/without `--recipient`/.test(cmd);
     let r;
     if (/^`start /.test(cmd)) {
       r = run(root, ['start', 'item-x', 'fix'], 'main-s1');
     } else {
       begin(root, 'fix', startAs);
-      if (/agents.md. mudou/.test(had)) appendFileSync(sliceFile(root, 'agents'), '\nchanged after the start\n');
+      if (/agents.md. changed/.test(had)) appendFileSync(sliceFile(root, 'agents'), '\nchanged after the start\n');
       if (/`bail/.test(cmd)) {
         toTests(root);
         toImplementation(root);
@@ -147,9 +147,9 @@ for (const row of specRows('token-cut-stage-session-slices-effort', 'AC-14')) {
     assert.equal(r.status, 0, r.stderr);
     const p = r.json?.protocol;
     assert.ok(p, `the reply carries protocol: ${r.stdout.slice(0, 200)}`);
-    const mdIds = spans(row['esperado: `protocol.markdown`']).filter((s) => SLICE_IDS.includes(s));
+    const mdIds = spans(row['expected: `protocol.markdown`']).filter((s) => SLICE_IDS.includes(s));
     assert.equal(p.markdown, mdIds.map((id) => sliceText(root, id)).join('\n\n'), 'protocol.markdown = the slices not yet received, a blank line apart');
-    const skipped = absent(row['esperado: `protocol.unchanged`']) ? [] : JSON.parse(unwrap(row['esperado: `protocol.unchanged`']));
+    const skipped = absent(row['expected: `protocol.unchanged`']) ? [] : JSON.parse(unwrap(row['expected: `protocol.unchanged`']));
     if (skipped.length) {
       assert.deepEqual(p.unchanged, skipped, 'protocol.unchanged');
       assert.match(p.again, AGAIN, 'protocol.again');
@@ -170,12 +170,12 @@ for (const row of specRows('token-cut-stage-session-slices-effort', 'AC-14')) {
 // ------------------------------------------------------------------ AC-15
 
 const AC15 = specRows('token-cut-stage-session-slices-effort', 'AC-15');
-const LINE = (id) => unwrap(AC15.find((r) => r.ex === 'b')['esperado: stdout']).replaceAll('tests', id);
+const LINE = (id) => unwrap(AC15.find((r) => r.ex === 'b')['expected: stdout']).replaceAll('tests', id);
 
 for (const row of AC15) {
-  test(`${SLUG} AC-15.${row.ex}: ${row.antes} / ${row.comando} → exit ${row['esperado: exit']}`, () => {
+  test(`${SLUG} AC-15.${row.ex}: ${row.before} / ${row.command} → exit ${row['expected: exit']}`, () => {
     const root = fresh();
-    const before = String(row.antes);
+    const before = String(row.before);
     if (/resume --slices/.test(before)) {
       ok(wfx(root, ['start', 'item-x', 'fix']), 'start');
       write(root, state(root).artifacts.doc, featureDoc());
@@ -184,24 +184,24 @@ for (const row of AC15) {
     } else if (/resume/.test(before)) {
       begin(root, 'fix');
     }
-    if (/^`tests` enviado|^o de b/.test(before)) ok(wfx(root, ['--recipient', 'main-s1', 'protocol', 'tests']), 'first protocol tests');
-    if (/tests.md. mudou/.test(before)) appendFileSync(sliceFile(root, 'tests'), '\nchanged since it was sent\n');
-    if (/depois `--recipient main-s1 resume`/.test(before)) ok(wfx(root, ['--recipient', 'main-s1', 'resume']), 'resume');
+    if (/^`tests` sent|^b's/.test(before)) ok(wfx(root, ['--recipient', 'main-s1', 'protocol', 'tests']), 'first protocol tests');
+    if (/tests.md. changed/.test(before)) appendFileSync(sliceFile(root, 'tests'), '\nchanged since it was sent\n');
+    if (/then `--recipient main-s1 resume`/.test(before)) ok(wfx(root, ['--recipient', 'main-s1', 'resume']), 'resume');
 
-    const args = /sem valor/.test(row.comando) ? ['--recipient'] : argv(row.comando);
+    const args = /without a value/.test(row.command) ? ['--recipient'] : argv(row.command);
     const r = wfx(root, args);
-    assert.equal(r.status, Number(row['esperado: exit']), r.stderr);
-    const out = String(row['esperado: stdout']);
-    if (/^stderr contém/.test(out)) {
+    assert.equal(r.status, Number(row['expected: exit']), r.stderr);
+    const out = String(row['expected: stdout']);
+    if (/^stderr contains/.test(out)) {
       assert.ok(r.stderr.includes(spans(out)[0]), `stderr has ${spans(out)[0]}: ${r.stderr}`);
       assert.equal(r.stdout, '');
       return;
     }
-    if (/^a linha/.test(out) || /^`protocol tests: unchanged/.test(out)) {
+    if (/^the line/.test(out) || /^`protocol tests: unchanged/.test(out)) {
       assert.equal(r.stdout.trim(), LINE('tests'));
       return;
     }
-    if (/^a lista/.test(out)) {
+    if (/^the list/.test(out)) {
       assert.equal(r.stdout, wfx(root, ['protocol']).stdout, 'the listing of today');
       assert.equal(r.stdout.split('\n').filter(Boolean).length, SLICE_IDS.length, 'one line per slice');
       return;
@@ -222,12 +222,12 @@ test(`${SLUG} AC-15: the unchanged line names the slice asked for, and --again r
 
 // ------------------------------------------------------------------ AC-16
 
-const out = (row) => String(row['esperado']);
+const out = (row) => String(row.expected);
 
 for (const row of specRows('token-cut-stage-session-slices-effort', 'AC-16')) {
-  test(`${SLUG} AC-16.${row.ex}: ${row['situação']}`, () => {
+  test(`${SLUG} AC-16.${row.ex}: ${row.situation}`, () => {
     const root = fresh();
-    const sit = String(row['situação']);
+    const sit = String(row.situation);
     switch (row.ex) {
       case 'a': {
         seed(root, 'main-s0');
@@ -340,22 +340,22 @@ const BOF = 'node "$CLAUDE_PROJECT_DIR/.claude/hooks/bash-output-filter.mjs"';
 const commandsOf = (event, matcher) =>
   (settings.hooks?.[event] ?? []).filter((e) => matcher === undefined || e.matcher === matcher).flatMap((e) => (e.hooks ?? []).map((h) => h.command));
 
-// Rows superseded by pipeline-essencial AC-5 (the test filter hook was merged into
+// Rows superseded by pipeline-essentials AC-5 (the test filter hook was merged into
 // bash-output-filter.mjs; settings.json registers no separate test filter on PreToolUse):
 // a — "after the test filter" no longer has a predecessor to order against;
 // d — the separate test filter is no longer registered.
 const SUPERSEDED17 = new Set(['a', 'd']);
 for (const row of specRows('token-cut-stage-session-slices-effort', 'AC-17').filter((r) => !SUPERSEDED17.has(r.ex))) {
-  test(`${SLUG} AC-17.${row.ex}: ${row.evento} ${row.matcher} → ${row['esperado: comando registrado']}`, () => {
-    const event = spans(row.evento)[0];
-    const cmds = spans(row['esperado: comando registrado'])[0];
+  test(`${SLUG} AC-17.${row.ex}: ${row.event} ${row.matcher} → ${row['expected: registered command']}`, () => {
+    const event = spans(row.event)[0];
+    const cmds = spans(row['expected: registered command'])[0];
     const matcher = /`Bash`/.test(row.matcher) ? 'Bash' : undefined;
     const listed = commandsOf(event, matcher);
     assert.ok(listed.includes(cmds), `${event} registers ${cmds}: ${JSON.stringify(listed)}`);
   });
 }
 
-test(`${SLUG} AC-17 (pipeline-essencial AC-5): PreToolUse Bash registers bash-output-filter.mjs as the only output filter`, () => {
+test(`${SLUG} AC-17 (pipeline-essentials AC-5): PreToolUse Bash registers bash-output-filter.mjs as the only output filter`, () => {
   const listed = commandsOf('PreToolUse', 'Bash');
   assert.ok(listed.includes(BOF), `PreToolUse Bash registers ${BOF}: ${JSON.stringify(listed)}`);
   const filters = commandsOf('PreToolUse').filter((c) => /output-filter/.test(c));
@@ -367,9 +367,9 @@ test(`${SLUG} AC-17: permissions.allow gains no entry`, () => {
   assert.equal(dev.status, 0, dev.stderr);
   // The approved night-run spec (AC-15) adds exactly this allow entry; any other new entry still fails.
   const NIGHT_RUN = 'Bash(node .claude/hooks/night-run.mjs *)';
-  // The approved stage-runner-sem-espera-longa spec (AC-4.b) adds exactly this allow entry.
+  // The approved stage-runner-no-long-wait spec (AC-4.b) adds exactly this allow entry.
   const TOKEN_REPORT = 'Bash(node .claude/hooks/token-report.mjs *)';
-  // The approved mobile-expo-fundacao spec (AC-16.a) adds exactly these three allow entries.
+  // The approved mobile-expo-foundation spec (AC-16.a) adds exactly these three allow entries.
   const MOBILE = ['lint', 'typecheck', 'build'].map((s) => `Bash(npm --prefix mobile run ${s} *)`);
   const without = (list) => list.filter((p) => p !== NIGHT_RUN && p !== TOKEN_REPORT && !MOBILE.includes(p));
   assert.deepEqual(without(settings.permissions.allow), without(JSON.parse(dev.stdout).permissions.allow));
@@ -442,16 +442,16 @@ test(`${SLUG} R-5: without --recipient every answer is today's: whole slices, no
   assert.ok(again.json.item, 'get still answers');
 });
 
-test(`${SLUG} AC-13: round start --survivors "<motivo>" with the hook's --recipient is read as without it; one more argument is still refused`, () => {
+test(`${SLUG} AC-13: round start --survivors "<reason>" with the hook's --recipient is read as without it; one more argument is still refused`, () => {
   const root = fresh();
   begin(root, 'fix');
   const ONLY = /takes only --survivors/;
   for (const recipient of [undefined, 'main-abc', 'agent-1f2e']) {
-    const accepted = run(root, ['round', 'start', '--survivors', 'mutantes equivalentes'], recipient);
+    const accepted = run(root, ['round', 'start', '--survivors', 'equivalent mutants'], recipient);
     assert.equal(accepted.status, 1, accepted.stderr);
     assert.doesNotMatch(accepted.stderr, ONLY, `--recipient ${recipient} is no extra argument of round start`);
     assert.match(accepted.stderr, /round start only runs at stage 'validation' \(item is at 'specs'\)/);
-    const extra = run(root, ['round', 'start', '--survivors', 'mutantes equivalentes', 'mais'], recipient);
+    const extra = run(root, ['round', 'start', '--survivors', 'equivalent mutants', 'more'], recipient);
     assert.equal(extra.status, 1);
     assert.match(extra.stderr, ONLY, `an argument after the reason is refused (--recipient ${recipient})`);
   }

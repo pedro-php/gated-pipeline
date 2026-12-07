@@ -1,5 +1,5 @@
-// Feature mutate-so-o-que-mudou — AC-5: "O `source` de cada arquivo é o texto
-// atual". The merged mutation.json an incremental `--pending` leaves on disk
+// Feature mutate-only-what-changed — AC-5: "The `source` of every file is the current
+// text". The merged mutation.json an incremental `--pending` leaves on disk
 // (the one the page reads) carries, for every file, the text of the current
 // tree — never the text of the tree the carried mutants came from.
 // Run: unset NODE_TEST_CONTEXT; node --test .claude/hooks/mutate-incremental-source.test.mjs
@@ -11,7 +11,7 @@ after(cleanup);
 
 test('AC-5: after an incremental run that moved the carried mutants, every file of the merged report holds the current text as its source', () => {
   const ctx = newItem();
-  recordFirst(ctx, fakeSpec(ac7('a')['Stryker devolve']));
+  recordFirst(ctx, fakeSpec(ac7('a')['Stryker returns']));
   // Two lines on top: every carried mutant moves two lines down.
   write(ctx.root, ctx.src, 'export const top1 = 1;\nexport const top2 = 2;\n' + read(ctx.root, ctx.src));
   const res = runPending(ctx, { default: 'Killed' });

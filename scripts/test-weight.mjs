@@ -17,7 +17,7 @@
 // check    per entry, comparePilot between the files matching `files` at the
 //          base (`git show`) and in the working tree (disk, untracked files
 //          included), then harnessHits over the tree. Prints one problem per
-//          line — `<tipo>: <alvo>`, a test only by its key cut at 120
+//          line — `<kind>: <target>`, a test only by its key cut at 120
 //          characters, never its body — and exits 1; exits 0 with nothing.
 // measure  per entry, `{ base: {files, lines, preamble, tests, mutantFiles}, tree: {…} }`
 //          as JSON on stdout.
@@ -108,7 +108,7 @@ function scan(src, { jsx = true } = {}) {
       } else if (c === "/" && src[i + 1] === "*") {
         const s = i;
         const end = src.indexOf("*/", i + 2);
-        if (end === -1) throw new Unparsable("comentário aberto");
+        if (end === -1) throw new Unparsable("open comment");
         if (src.slice(s, end).includes("\n")) nl = true;
         i = end + 2;
         comments.push([s, i]);
@@ -121,13 +121,13 @@ function scan(src, { jsx = true } = {}) {
     i++;
     let val = "";
     for (;;) {
-      if (i >= n) throw new Unparsable("string aberta");
+      if (i >= n) throw new Unparsable("open string");
       const c = src[i];
       if (c === q) {
         i++;
         return push("str", quote(val), s);
       }
-      if (c === "\n") throw new Unparsable("string aberta");
+      if (c === "\n") throw new Unparsable("open string");
       if (c !== "\\") {
         val += c;
         i++;
@@ -135,7 +135,7 @@ function scan(src, { jsx = true } = {}) {
       }
       const d = src[i + 1];
       i += 2;
-      if (d === undefined) throw new Unparsable("string aberta");
+      if (d === undefined) throw new Unparsable("open string");
       if (d === "\r") {
         if (src[i] === "\n") i++;
       } else if (d === "\n" || d === "\u2028" || d === "\u2029") {
@@ -146,7 +146,7 @@ function scan(src, { jsx = true } = {}) {
         i += 2;
       } else if (d === "u" && src[i] === "{") {
         const end = src.indexOf("}", i);
-        if (end === -1) throw new Unparsable("escape aberto");
+        if (end === -1) throw new Unparsable("open escape");
         val += String.fromCodePoint(parseInt(src.slice(i + 1, end), 16));
         i = end + 1;
       } else if (d === "u" && /^[\da-fA-F]{4}/.test(src.slice(i, i + 4))) {
@@ -161,7 +161,7 @@ function scan(src, { jsx = true } = {}) {
     let head = true;
     i++;
     for (;;) {
-      if (i >= n) throw new Unparsable("template aberto");
+      if (i >= n) throw new Unparsable("open template");
       const c = src[i];
       if (c === "\\") {
         i += 2;
@@ -327,7 +327,7 @@ function scan(src, { jsx = true } = {}) {
     for (;;) {
       trivia();
       if (i >= n) {
-        if (inner) throw new Unparsable("chave aberta");
+        if (inner) throw new Unparsable("open brace");
         return;
       }
       const c = src[i];
@@ -432,7 +432,7 @@ function group(toks) {
       stack.pop();
     } else top.items.push(tk);
   }
-  if (stack.length !== 1) throw new Unparsable("aberto");
+  if (stack.length !== 1) throw new Unparsable("open");
   return root;
 }
 
@@ -665,7 +665,7 @@ function parse(text, name) {
     const tests = walkTests(root.items, { hooks: hooksIn(root.items), describes: [], mods: [], refs: [], only: false, scopes: [], decls: [], path: [] }, []);
     return { root, tests };
   } catch (e) {
-    if (e instanceof Unparsable) throw new Error(`não analisável: ${name ?? "<texto>"}`);
+    if (e instanceof Unparsable) throw new Error(`not analysable: ${name ?? "<text>"}`);
     throw e;
   }
 }
@@ -790,7 +790,7 @@ function objectSurface(items) {
   return { names, specials, spread };
 }
 
-const UNANALYSABLE = "não analisável";
+const UNANALYSABLE = "not analysable";
 
 function factorySurface(factory) {
   const whole = norm(factory);
@@ -800,10 +800,10 @@ function factorySurface(factory) {
   if (expr.length === 1 && isGroup(expr[0]) && isP(expr[0].open, "{")) {
     const o = objectSurface(expr[0].items);
     if (!o) return bad;
-    let real = "não";
+    let real = "no";
     if (o.spread) {
       if (![...refsOf(factory)].some((r) => ACTUAL.has(r))) return bad;
-      real = "sim";
+      real = "yes";
     }
     return { real, names: o.names, specials: o.specials };
   }
@@ -829,7 +829,7 @@ function factorySurface(factory) {
     names.push(...o.names);
     specials.push(...o.specials);
   }
-  return { real: keeping ? "sim" : "não", names, specials };
+  return { real: keeping ? "yes" : "no", names, specials };
 }
 
 function surfaceOf(root) {
@@ -879,7 +879,7 @@ export function mockSurface(text, name) {
   try {
     return surfaceOf(group(scan(String(text), { jsx: jsxFor(name) }).toks));
   } catch (e) {
-    if (e instanceof Unparsable) throw new Error(`não analisável: ${name ?? "<texto>"}`);
+    if (e instanceof Unparsable) throw new Error(`not analysable: ${name ?? "<text>"}`);
     throw e;
   }
 }
@@ -1121,7 +1121,7 @@ function sideTests(files, read, problems) {
     try {
       parsed = parse(files[name], name);
     } catch {
-      problems.add(`não analisável: ${name}`);
+      problems.add(`not analysable: ${name}`);
       continue;
     }
     if (!parsed.tests.length) continue;
@@ -1131,7 +1131,7 @@ function sideTests(files, read, problems) {
     // support — a file of the compared set itself (its harness, AC-4.g), a
     // harness, `test-utils` or another test file, the rule of the helper
     // identity (`declReader`): a literal of the product code a test imports is
-    // no fixture, and a product change to it is no `contexto mudou`.
+    // no fixture, and a product change to it is no `context changed`.
     const binding = (id, scopes) => {
       for (let s = scopes.length - 1; s >= 0; s--) if (scopes[s].has(id)) return scopes[s].get(id);
       if (local.has(id)) return local.get(id);
@@ -1316,10 +1316,10 @@ function helperProblems(pairs, readBefore, readAfter, problems) {
       const r = compare(name, beforeAt, at);
       if (!r) continue;
       if (r.bad) {
-        problems.add(`auxiliar ilegível: ${name}`);
+        problems.add(`helper unreadable: ${name}`);
         continue;
       }
-      if (r.changed) problems.add(`auxiliar mudou: ${name}`);
+      if (r.changed) problems.add(`helper changed: ${name}`);
       for (const w of r.refs) queue.push([w, r.at, r.beforeAt]);
     }
   }
@@ -1350,13 +1350,13 @@ export function comparePilot(before, after, { readBefore = null, readAfter = nul
       else {
         pairs.push([o, left[i]]);
         left.splice(i, 1);
-        problems.add(`contexto mudou: ${cut(key)}`);
+        problems.add(`context changed: ${cut(key)}`);
       }
     }
-    if (rest.length && left.length) problems.add(`corpo mudou: ${cut(key)}`);
+    if (rest.length && left.length) problems.add(`body changed: ${cut(key)}`);
     const now = a.get(key)?.length ?? 0;
-    if (now < olds.length) problems.add(`perdido: ${cut(key)}`);
-    if (now > olds.length) problems.add(`duplicado: ${cut(key)}`);
+    if (now < olds.length) problems.add(`lost: ${cut(key)}`);
+    if (now > olds.length) problems.add(`duplicate: ${cut(key)}`);
   }
   // `.only` (or `fit` / `fdescribe`) on the test or a describe around it, read
   // from the call chains — a table in the key (`describe.each([{ a: 1 }])`)
@@ -1456,29 +1456,29 @@ function readRegistry(registry) {
     try {
       entries = JSON.parse(registry);
     } catch {
-      return { problems: ["registro inválido: JSON"] };
+      return { problems: ["invalid registry: JSON"] };
     }
   }
-  if (!Array.isArray(entries)) return { problems: ["registro inválido: lista"] };
+  if (!Array.isArray(entries)) return { problems: ["invalid registry: list"] };
   const problems = new Set();
   for (const e of entries) {
     if (!e || typeof e !== "object") {
-      problems.add("registro inválido: entrada");
+      problems.add("invalid registry: entry");
       continue;
     }
-    if (typeof e.files !== "string" || !e.files) problems.add("registro inválido: files");
-    if (typeof e.harness !== "string" || !e.harness) problems.add("registro inválido: harness");
-    if (e.strict !== undefined && typeof e.strict !== "boolean") problems.add("registro inválido: strict");
-    if (e.module !== undefined && typeof e.module !== "boolean") problems.add("registro inválido: module");
-    if (e.helpers !== undefined && typeof e.helpers !== "boolean") problems.add("registro inválido: helpers");
+    if (typeof e.files !== "string" || !e.files) problems.add("invalid registry: files");
+    if (typeof e.harness !== "string" || !e.harness) problems.add("invalid registry: harness");
+    if (e.strict !== undefined && typeof e.strict !== "boolean") problems.add("invalid registry: strict");
+    if (e.module !== undefined && typeof e.module !== "boolean") problems.add("invalid registry: module");
+    if (e.helpers !== undefined && typeof e.helpers !== "boolean") problems.add("invalid registry: helpers");
     const forbid = e.forbid ?? [];
-    if (!Array.isArray(forbid) || !forbid.every((f) => typeof f === "string")) problems.add("registro inválido: forbid");
+    if (!Array.isArray(forbid) || !forbid.every((f) => typeof f === "string")) problems.add("invalid registry: forbid");
     else
       for (const f of forbid) {
         try {
           new RegExp(f);
         } catch {
-          problems.add("registro inválido: forbid");
+          problems.add("invalid registry: forbid");
         }
       }
   }
@@ -1639,14 +1639,14 @@ export function harnessHits(files, registry) {
   const hits = new Set();
   for (const e of reg.entries) {
     if (!Object.hasOwn(files, e.harness)) {
-      hits.add(`harness ausente: ${e.harness}`);
+      hits.add(`harness missing: ${e.harness}`);
       continue;
     }
     if (e.strict) {
       // Every `useValue:` value, judged alone, is `strictFake(…)` or comes
       // from `overrides`; any other fallback (`overrides.X ?? {}`) or a literal
       // beside a `strictFake(` on the same line is a lenient fake.
-      for (const line of lenientLines(files[e.harness], e.harness)) hits.add(`padrão frouxo: ${e.harness}:${line}`);
+      for (const line of lenientLines(files[e.harness], e.harness)) hits.add(`lenient pattern: ${e.harness}:${line}`);
     }
     const re = globRe(e.files);
     for (const path of Object.keys(files)) {
@@ -1655,11 +1655,11 @@ export function harnessHits(files, registry) {
       // A `module: true` entry declares which files form one module (the fold,
       // AC-8) — a whole area, harness users or not — so it asks no import; the
       // entries of the groups do.
-      if (e.module !== true && !importsHarness(path, text, e.harness)) hits.add(`sem harness: ${path}`);
+      if (e.module !== true && !importsHarness(path, text, e.harness)) hits.add(`no harness: ${path}`);
       withoutComments(text, path)
         .split("\n")
         .forEach((line, i) => {
-          if (e.forbid.some((f) => f.test(line))) hits.add(`redeclara: ${path}:${i + 1}`);
+          if (e.forbid.some((f) => f.test(line))) hits.add(`redeclares: ${path}:${i + 1}`);
         });
     }
   }
@@ -1677,7 +1677,7 @@ export function mutantNameHits(added) {
   const hits = new Set();
   for (const p of added ?? []) {
     const base = posix.basename(String(p));
-    if (TEST_FILE.test(base) && MUTANT_SEGMENT.test(base)) hits.add(`nome mutants: ${p}`);
+    if (TEST_FILE.test(base) && MUTANT_SEGMENT.test(base)) hits.add(`mutants name: ${p}`);
   }
   return [...hits].sort();
 }
@@ -1701,9 +1701,9 @@ export function weighFile(name, text) {
 
 // ---------------------------------------------------------- substituiProblems
 
-const SUBSTITUI_PLACEHOLDER = "- <caminho> › <título> — substituído por <AC-n>";
-const SUBSTITUI_TEST = /^- `[^`]+` › `.+` — substituído por (AC-\d+)$/;
-const SUBSTITUI_FILE = /^- `[^`]+` — arquivo inteiro, substituído por (AC-\d+)$/;
+const SUBSTITUI_PLACEHOLDER = "- <path> › <title> — replaced by <AC-n>";
+const SUBSTITUI_TEST = /^- `[^`]+` › `.+` — replaced by (AC-\d+)$/;
+const SUBSTITUI_FILE = /^- `[^`]+` — whole file, replaced by (AC-\d+)$/;
 
 function h2Section(doc, title) {
   const lines = String(doc ?? "").split("\n");
@@ -1715,27 +1715,27 @@ function h2Section(doc, title) {
 }
 
 export function substituiProblems(doc) {
-  const section = h2Section(doc, "Substitui");
+  const section = h2Section(doc, "Replaces");
   if (section === null) return [];
   const bullets = section
     .split("\n")
     .map((l) => l.trim())
     .filter((l) => /^[-*] /.test(l));
-  if (!bullets.length || bullets.some((l) => l === SUBSTITUI_PLACEHOLDER)) return ["## Substitui sem resposta"];
-  if (bullets.length === 1 && bullets[0] === "- _(nenhum)_") return [];
-  const acs = new Set([...(h2Section(doc, "Especificações") ?? "").matchAll(/\*\*(AC-\d+)\*\*/g)].map((m) => m[1]));
+  if (!bullets.length || bullets.some((l) => l === SUBSTITUI_PLACEHOLDER)) return ["## Replaces has no answer"];
+  if (bullets.length === 1 && bullets[0] === "- _(none)_") return [];
+  const acs = new Set([...(h2Section(doc, "Specifications") ?? "").matchAll(/\*\*(AC-\d+)\*\*/g)].map((m) => m[1]));
   const problems = new Set();
   for (const l of bullets) {
     const m = SUBSTITUI_TEST.exec(l) ?? SUBSTITUI_FILE.exec(l);
-    if (!m) problems.add("## Substitui: linha fora do formato");
-    else if (!acs.has(m[1])) problems.add(`## Substitui: ${m[1]} não existe`);
+    if (!m) problems.add("## Replaces: line out of format");
+    else if (!acs.has(m[1])) problems.add(`## Replaces: ${m[1]} does not exist`);
   }
   return [...problems].sort();
 }
 
 // ------------------------------------------------------------------------ CLI
 
-const USAGE = `uso: ${gcli("test-weight")} check|measure [--root <dir>] [--base <ref>]`;
+const USAGE = `usage: ${gcli("test-weight")} check|measure [--root <dir>] [--base <ref>]`;
 
 function git(root, args) {
   const r = spawnSync("git", args, { cwd: root, encoding: "utf8", maxBuffer: 256 * 1024 * 1024 });
@@ -1744,14 +1744,14 @@ function git(root, args) {
 
 function parseArgs(argv) {
   const [cmd, ...rest] = argv;
-  if (cmd !== "check" && cmd !== "measure") return { error: cmd ? `comando desconhecido: ${cmd}` : "falta o comando" };
+  if (cmd !== "check" && cmd !== "measure") return { error: cmd ? `unknown command: ${cmd}` : "missing command" };
   const opts = {};
   for (let k = 0; k < rest.length; k++) {
     const a = rest[k];
-    if (a !== "--root" && a !== "--base") return { error: `opção desconhecida: ${a}` };
+    if (a !== "--root" && a !== "--base") return { error: `unknown option: ${a}` };
     const v = rest[k + 1];
-    if (v === undefined || v.startsWith("--")) return { error: `${a} sem valor` };
-    if (opts[a.slice(2)] !== undefined) return { error: `${a} repetido` };
+    if (v === undefined || v.startsWith("--")) return { error: `${a} without a value` };
+    if (opts[a.slice(2)] !== undefined) return { error: `${a} repeated` };
     opts[a.slice(2)] = v;
     k++;
   }
@@ -1806,18 +1806,18 @@ function cli(argv) {
   }
   const root = args.root ? resolve(args.root) : git(process.cwd(), ["rev-parse", "--show-toplevel"])?.trim();
   if (!root || git(root, ["rev-parse", "--git-dir"]) === null) {
-    process.stderr.write(`test-weight: não é um repositório git: ${args.root ?? process.cwd()}\n`);
+    process.stderr.write(`test-weight: not a git repository: ${args.root ?? process.cwd()}\n`);
     return 2;
   }
   const ref = git(root, ["rev-parse", "--verify", "--quiet", `${args.base}^{commit}`])?.trim();
   if (!ref) {
-    process.stderr.write(`test-weight: ref inexistente: ${args.base}\n`);
+    process.stderr.write(`test-weight: ref does not exist: ${args.base}\n`);
     return 2;
   }
   const baseCommit = git(root, ["merge-base", ref, "HEAD"])?.trim() || ref;
   const regPath = resolve(root, ".claude", "test-harness.json");
   if (!existsSync(regPath)) {
-    process.stderr.write("test-weight: registro ausente: .claude/test-harness.json\n");
+    process.stderr.write("test-weight: registry missing: .claude/test-harness.json\n");
     return 2;
   }
   const regText = readFileSync(regPath, "utf8");

@@ -11,85 +11,85 @@ import { moduleOf, foldHits, justifiedTestFiles, itemIdsIn, appendOnlyProblems }
 const { specRows } = createRequire(import.meta.url)('../../spec-rows/load.cjs');
 
 // Cell conventions: ` ⏎ ` is a line break, ` · ` separates list items,
-// `(nenhum)` / `(vazio)` / `(módulo nulo)` is the empty list or value.
+// `(none)` / `(empty)` / `(null module)` is the empty list or value.
 // foldHits takes `added` and `before` as repo-relative path arrays, `exists`
 // as a predicate over paths (sources and surviving tests) and `justified` as
 // an array of paths; it returns an array of hit strings.
-const NONE = /^\((nenhum|nenhuma|vazio|módulo nulo)\)$/;
+const NONE = /^\((none|empty|null module)\)$/;
 const list = (cell) => (NONE.test(String(cell).trim()) ? [] : String(cell).split(' · '));
 const dirOf = (rel) => rel.slice(0, rel.lastIndexOf('/'));
 const yes = (cell) => {
-  assert.ok(cell === 'sim' || cell === 'não', `a yes/no cell: ${cell}`);
-  return cell === 'sim';
+  assert.ok(cell === 'yes' || cell === 'no', `a yes/no cell: ${cell}`);
+  return cell === 'yes';
 };
 const globsOf = (cell) => (String(cell).match(/[\w./*-]+\.spec\.ts/g) ?? []).map((files) => ({ files, module: true }));
 
 // ------------------------------------------------------------------- AC-8
 
 for (const row of specRows('test-redundancy-reduce', 'AC-8')) {
-  test(`AC-8.${row.ex}: moduleOf(${row.arquivo}) → ${row['esperado: módulo']}`, () => {
-    const dir = dirOf(row.arquivo);
-    const known = new Set(list(row['fontes no diretório']).map((f) => `${dir}/${f}`));
-    const registry = globsOf(row.registro);
-    const want = row['esperado: módulo'] === '(nenhum)' ? null : row['esperado: módulo'];
-    assert.equal(moduleOf(row.arquivo, { exists: (p) => known.has(p), registry }), want);
+  test(`AC-8.${row.ex}: moduleOf(${row.file}) → ${row['expected: module']}`, () => {
+    const dir = dirOf(row.file);
+    const known = new Set(list(row['sources in the directory']).map((f) => `${dir}/${f}`));
+    const registry = globsOf(row.registry);
+    const want = row['expected: module'] === '(none)' ? null : row['expected: module'];
+    assert.equal(moduleOf(row.file, { exists: (p) => known.has(p), registry }), want);
   });
 }
 
 // ------------------------------------------------------------------- AC-9
 
 for (const row of specRows('test-redundancy-reduce', 'AC-9')) {
-  test(`AC-9.${row.ex}: foldHits(${row['arquivo adicionado']}) → ${row['esperado: acerto']}`, () => {
-    const cell = row['arquivo adicionado'];
+  test(`AC-9.${row.ex}: foldHits(${row['added file']}) → ${row['expected: hit']}`, () => {
+    const cell = row['added file'];
     const added = cell.startsWith('(') ? [] : [cell.split(',')[0]];
-    const dir = added.length ? dirOf(added[0]) : 'server/src/chat';
-    const moduleCell = row['arquivos do módulo no merge-base, ainda na árvore'];
-    const deleted = /apagado na árvore/.test(moduleCell);
-    const names = deleted ? ['send.service.spec.ts'] : list(moduleCell);
+    const dir = added.length ? dirOf(added[0]) : 'server/src/orders';
+    const moduleCell = row['module files at the merge-base, still in the tree'];
+    const deleted = /deleted in the tree/.test(moduleCell);
+    const names = deleted ? ['ship.service.spec.ts'] : list(moduleCell);
     const before = names.map((n) => `${dir}/${n}`);
     const known = new Set();
     // the module's source, present in the tree (absent for a null module)
-    const nullModule = /módulo nulo/.test(moduleCell) || (added.length > 0 && added[0].endsWith('.mjs'));
-    if (added.length && !nullModule) known.add(dir.endsWith('webhooks') ? `${dir}/webhooks.module.ts` : `${dir}/send.service.ts`);
+    const nullModule = /null module/.test(moduleCell) || (added.length > 0 && added[0].endsWith('.mjs'));
+    if (added.length && !nullModule) known.add(dir.endsWith('webhooks') ? `${dir}/webhooks.module.ts` : `${dir}/ship.service.ts`);
     if (!deleted) for (const b of before) known.add(b);
-    const registry = dir.endsWith('webhooks') ? [{ files: 'server/src/webhooks/webhooks.captura*.spec.ts', module: true }] : [];
-    const justified = yes(row.justificado) ? added : [];
+    const registry = dir.endsWith('webhooks') ? [{ files: 'server/src/webhooks/webhooks.capture*.spec.ts', module: true }] : [];
+    const justified = yes(row.justified) ? added : [];
     const hits = foldHits({ added, before, exists: (p) => known.has(p), registry, justified });
-    assert.deepEqual(hits, list(row['esperado: acerto']));
+    assert.deepEqual(hits, list(row['expected: hit']));
   });
 }
 
 // ------------------------------------------------------------------ AC-10
 
 const unwrap = (line) => {
-  const dbl = /^`` (.*) ``( seguido de três espaços)?$/.exec(line);
+  const dbl = /^`` (.*) ``( followed by three spaces)?$/.exec(line);
   if (dbl) return dbl[1] + (dbl[2] ? '   ' : '');
   const one = /^`(.*)`$/.exec(line);
   return one ? one[1] : line;
 };
 
 for (const row of specRows('test-redundancy-reduce', 'AC-10')) {
-  test(`AC-10.${row.ex}: justifiedTestFiles → ${row['esperado: arquivos justificados']}`, () => {
-    const cell = row['seção no doc'];
+  test(`AC-10.${row.ex}: justifiedTestFiles → ${row['expected: justified files']}`, () => {
+    const cell = row['doc section'];
     const body = cell.startsWith('(') ? '' : cell.split(' ⏎ ').map(unwrap).join('\n');
-    const doc = `# Fix: exemplo\n\n## Especificações\n\ntexto\n\n${body}\n\n## Regras\n- R-1\n`;
+    const doc = `# Fix: example\n\n## Specifications\n\ntext\n\n${body}\n\n## Rules\n- R-1\n`;
     const got = justifiedTestFiles(doc);
     assert.deepEqual(
       got.map((g) => g.file),
-      list(row['esperado: arquivos justificados']),
+      list(row['expected: justified files']),
     );
-    for (const g of got) assert.match(g.motivo, /\S/);
+    for (const g of got) assert.match(g.reason, /\S/);
   });
 }
 
 test('AC-10: only the first section counts and a repeated path counts once', () => {
   const doc = [
-    '## Arquivos de teste novos',
-    '- `a/x.spec.ts` — um',
-    '- `a/x.spec.ts` — dois',
+    '## New test files',
+    '- `a/x.spec.ts` — one',
+    '- `a/x.spec.ts` — two',
     '',
-    '## Arquivos de teste novos',
-    '- `b/y.spec.ts` — fora da primeira',
+    '## New test files',
+    '- `b/y.spec.ts` — outside the first',
   ].join('\n');
   assert.deepEqual(
     justifiedTestFiles(doc).map((g) => g.file),
@@ -100,54 +100,54 @@ test('AC-10: only the first section counts and a repeated path counts once', () 
 // ------------------------------------------------------------------ AC-13
 
 for (const row of specRows('test-redundancy-reduce', 'AC-13')) {
-  test(`AC-13.${row.ex}: itemIdsIn(${row.texto}) → ${row['esperado: ids']}`, () => {
-    const cell = String(row.texto);
+  test(`AC-13.${row.ex}: itemIdsIn(${row.text}) → ${row['expected: ids']}`, () => {
+    const cell = String(row.text);
     const source = NONE.test(cell) ? '' : cell.slice(1, cell.lastIndexOf('`'));
-    const existing = yes(row['arquivo existia na base']);
-    const got = itemIdsIn(source, { slug: 'exemplo-item', existing });
-    assert.deepEqual([...got].sort(), list(row['esperado: ids']).sort());
+    const existing = yes(row['file existed at the base']);
+    const got = itemIdsIn(source, { slug: 'example-item', existing });
+    assert.deepEqual([...got].sort(), list(row['expected: ids']).sort());
   });
 }
 
 // ------------------------------------------------------------------ AC-16
 
-const REL = 'server/src/chat/exemplo.spec.ts';
+const REL = 'server/src/orders/example.spec.ts';
 const cellLines = (cell) => {
   let eol = '\n';
   const lines = String(cell)
     .replace(/^harness: /, '')
     .split(' ⏎ ')
     .map((seg) => {
-      const m = /^`(.*)`( com fim de linha (CRLF|LF))?$/.exec(seg);
+      const m = /^`(.*)`( with (CRLF|LF) line endings)?$/.exec(seg);
       if (m?.[3] === 'CRLF') eol = '\r\n';
-      if (seg === '(linha em branco)') return '';
+      if (seg === '(blank line)') return '';
       return m ? m[1] : seg;
     });
   return { lines, eol };
 };
 
 for (const row of specRows('test-redundancy-reduce', 'AC-16')) {
-  test(`AC-16.${row.ex}: appendOnlyProblems → ${row['esperado: problemas']}`, () => {
+  test(`AC-16.${row.ex}: appendOnlyProblems → ${row['expected: problems']}`, () => {
     let reference = null;
     let next;
     let refLines = [];
-    if (row['referência'] !== '(nula)') {
-      const r = cellLines(row['referência']);
+    if (row['reference'] !== '(null)') {
+      const r = cellLines(row['reference']);
       refLines = r.lines;
       reference = r.lines.join(r.eol);
     }
-    if (row['próximo'].startsWith('o mesmo')) {
-      const [head, ...tail] = row['próximo'].split(' ⏎ ');
+    if (row['next'].startsWith('the same')) {
+      const [head, ...tail] = row['next'].split(' ⏎ ');
       const lines = [...refLines];
-      const ins = /com `(.*)` inserido antes do `(.*)`/.exec(head);
+      const ins = /with `(.*)` inserted before the `(.*)`/.exec(head);
       if (ins) lines.splice(lines.findIndex((l) => l.trim().startsWith(ins[2])), 0, ins[1]);
       for (const t of tail) lines.push(cellLines(t).lines[0]);
       next = lines.join('\n');
     } else {
-      const n = cellLines(row['próximo']);
+      const n = cellLines(row['next']);
       next = n.lines.join(n.eol);
     }
-    assert.deepEqual(appendOnlyProblems(reference, next, REL), list(row['esperado: problemas']));
+    assert.deepEqual(appendOnlyProblems(reference, next, REL), list(row['expected: problems']));
   });
 }
 
@@ -170,7 +170,7 @@ test('R-1: a new test inserted between lines of any analyzable file, touching no
     const first = wrapped ? 2 : 1;
     const last = wrapped ? ref.length - 1 : ref.length;
     const at = first + rand(last - first + 1);
-    const next = [...ref.slice(0, at), `it('inedito${round}', () => { expect(x).toBeDefined() })`, ...ref.slice(at)];
+    const next = [...ref.slice(0, at), `it('unseen${round}', () => { expect(x).toBeDefined() })`, ...ref.slice(at)];
     assert.deepEqual(appendOnlyProblems(ref.join('\n'), next.join('\n'), REL), [], next.join('\n'));
   }
 });
@@ -185,8 +185,8 @@ test('R-2: removing any single line of a test file is never append-only', () => 
 
 test('R-5: moduleOf(module + test suffix) gives the module back', () => {
   const suffixes = ['.spec.ts', '.spec.tsx', '.test.ts', '.test.tsx', '.db-spec.ts'];
-  const prefixes = ['send.service', 'HomePage', 'a.b.c', 'grupo', 'x-y.z'];
-  const dirs = ['server/src/chat', 'frontend/src/usuario', 'socket/src'];
+  const prefixes = ['ship.service', 'HomePage', 'a.b.c', 'group', 'x-y.z'];
+  const dirs = ['server/src/orders', 'frontend/src/user', 'socket/src'];
   for (const dir of dirs) {
     for (const prefix of prefixes) {
       for (const s of suffixes) {
@@ -200,10 +200,10 @@ test('R-5: moduleOf(module + test suffix) gives the module back', () => {
 });
 
 test('R-6: ids credited to an existing file are a subset of those of a new file', () => {
-  const words = ['C3.a:', 'G2', 'exemplo-item', 'outro-item', 'C30', 'R-4', 'AC-7.b', ' ', 'x', 'it(', "'"];
+  const words = ['C3.a:', 'G2', 'example-item', 'other-item', 'C30', 'R-4', 'AC-7.b', ' ', 'x', 'it(', "'"];
   for (let round = 0; round < 80; round++) {
     const text = Array.from({ length: 1 + rand(10) }, () => words[rand(words.length)]).join(rand(2) ? ' ' : '');
-    const slug = ['exemplo-item', 'outro-item', 'x'][rand(3)];
+    const slug = ['example-item', 'other-item', 'x'][rand(3)];
     const old = new Set(itemIdsIn(text, { slug, existing: true }));
     const all = new Set(itemIdsIn(text, { slug, existing: false }));
     for (const id of old) assert.ok(all.has(id), `${id} in ${JSON.stringify(text)}`);
@@ -211,9 +211,9 @@ test('R-6: ids credited to an existing file are a subset of those of a new file'
 });
 
 test('R-7: a justification only removes hits and no hit cites a justified file', () => {
-  const pool = Array.from({ length: 6 }, (_, i) => `server/src/chat/send.service.n${i}z.spec.ts`);
-  const before = ['server/src/chat/send.service.spec.ts'];
-  const known = new Set(['server/src/chat/send.service.ts', ...before]);
+  const pool = Array.from({ length: 6 }, (_, i) => `server/src/orders/ship.service.n${i}z.spec.ts`);
+  const before = ['server/src/orders/ship.service.spec.ts'];
+  const known = new Set(['server/src/orders/ship.service.ts', ...before]);
   const exists = (p) => known.has(p);
   for (let round = 0; round < 40; round++) {
     const added = pool.filter(() => rand(2) === 1);

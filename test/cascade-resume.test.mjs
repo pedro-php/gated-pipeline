@@ -1,4 +1,4 @@
-// Item cascata-modelo-barato-primeiro — AC-5 (`wf.mjs resume` carries `model` and
+// Item cascade-cheap-model-first — AC-5 (`wf.mjs resume` carries `model` and
 // appends it to state.cascade.runner), the `decide()` part of AC-4, and R-3 at
 // the level of `decide`/`resume`.
 // Run: unset NODE_TEST_CONTEXT; node --test .claude/hooks/cascade-resume.test.mjs
@@ -71,24 +71,24 @@ const parseRunner = (cell) => {
   return { [m[1]]: m[2].split(',').map((x) => x.trim()) };
 };
 
-for (const row of specRows('cascata-modelo-barato-primeiro', 'AC-5')) {
-  test(`AC-5 ${row.ex}: ${row['estado antes']} -> ${row['esperado: model']}`, () => {
+for (const row of specRows('cascade-cheap-model-first', 'AC-5')) {
+  test(`AC-5 ${row.ex}: ${row['state before']} -> ${row['expected: model']}`, () => {
     const root = temp();
     SETUP[row.ex](root);
     const before = stateOf(root).cascade;
     const r = wf(root, ['resume']);
     assert.equal(r.status, 0, r.stderr);
     assert.ok(r.json, `one JSON line: ${r.stdout}`);
-    const wantModel = row['esperado: model'];
-    if (wantModel === 'ausente') {
+    const wantModel = row['expected: model'];
+    if (wantModel === 'absent') {
       assert.equal('model' in r.json, false, 'no model key');
     } else {
       assert.equal(r.json.model, wantModel);
       assert.ok(r.json.agent && r.json.brief, 'agent and brief next to model');
     }
     const after = stateOf(root).cascade;
-    const wantRunner = row['esperado: state.cascade.runner'];
-    if (wantRunner === 'inalterado') {
+    const wantRunner = row['expected: state.cascade.runner'];
+    if (wantRunner === 'unchanged') {
       assert.deepEqual(after, before);
     } else {
       assert.deepEqual(after?.runner, parseRunner(wantRunner));
@@ -126,7 +126,7 @@ test('AC-4 decide: publish-summary with respawn carries model, other actions non
   assert.equal('model' in decide(mk('hotfix', 'validation', 0), { approved: false }), false);
 });
 
-test('cascata-modelo-barato-primeiro AC-5 at docs a repeated publish-summary respawn with no launch between records the runner once', () => {
+test('cascade-cheap-model-first AC-5 at docs a repeated publish-summary respawn with no launch between records the runner once', () => {
   const root = temp();
   walkTo(root, 'tests', 'feature');
   patch(root, (s) => {

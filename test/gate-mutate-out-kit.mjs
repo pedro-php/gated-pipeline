@@ -1,4 +1,4 @@
-// Extra helpers of run OUT (premutate-server-rapido: static field, tree check, timing, partialKilledBy).
+// Extra helpers of run OUT (premutate-server-fast: static field, tree check, timing, partialKilledBy).
 // Not a test file. Built on gate-mutate-static-kit.mjs (not edited): the same 3-pass fake Stryker plus
 //   - `duration` on every judged mutant of the report except `Ignored` (default 7 ms);
 //   - FAKE_EDIT (JSON { pass, files?, path, mode }): at the end of the call of that pass (and, with

@@ -33,10 +33,10 @@ function ok(r, what) {
 function implementationRepo() {
   const root = mutationRepo({ 'server/src/a.ts': 'export const a = 1;\n', 'server/src/a.spec.ts': "it('a', () => {});\n" });
   const doc = ok(w(root, ['start', 'x', 'fix', 'auto']), 'start').json?.artifacts?.doc;
-  // pipeline-exemplos-autonomia: the fixture only needs to reach `implementation`,
+  // pipeline-examples-autonomy: the fixture only needs to reach `implementation`,
   // so the item is one from before flow 2 (no published and approved spec asked).
   legacyItem(root);
-  write(root, doc, featureDoc({ extra: '**Mutantes de spec:** não\n' }));
+  write(root, doc, featureDoc({ extra: '**Spec mutants:** no\n' }));
   ok(w(root, ['stage', 'tests']), 'stage tests');
   ok(w(root, ['stage', 'implementation', '--no-red-check', 'fixture', '--no-spec-mutants', 'fixture']), 'stage implementation');
   return root;

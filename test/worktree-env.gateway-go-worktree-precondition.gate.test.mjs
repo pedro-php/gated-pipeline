@@ -1,30 +1,25 @@
 // Fix gateway-go-worktree-precondition — gate findings, pinned:
 //   - a `worktreeLocal.copy` entry counts for completeness like any other entry,
 //     and is the tree's own only when no component of its path is a link
-//     (`@prisma` linked to the principal makes `@prisma/client` shared);
+//     (`@prisma` linked to the main checkout makes `@prisma/client` shared);
 //   - prepareEnv fixes exactly what checkEnv reports: the first link on the
 //     path of a gap is replaced, and `after` runs only once the copies are own;
-//   - a principal submodule dir that is not a repo of its own copies nothing;
-//   - `wf start` reports what is missing even when prepareEnv crashes;
-//   - the temp dirs prepare builds beside a target are ignored by git;
-//   - `run.mjs` on the principal points at `git submodule update`, not `--prepare`.
+//   - a main-checkout submodule dir that is not a repo of its own copies nothing;
+//   - `wf start` reports what is missing even when prepareEnv crashes.
 // Run: node --test .claude/hooks/worktree-env.gateway-go-worktree-precondition.gate.test.mjs
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import {
-  chmodSync, cpSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync,
+  lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync,
   readlinkSync, realpathSync, rmSync, symlinkSync, writeFileSync,
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, sep } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { checkEnv, prepareEnv } from './worktree-env.mjs';
 import { makeRepo, wf, write } from './test-kit.mjs';
 
-const HOOKS = dirname(fileURLToPath(import.meta.url));
-const REPO = join(HOOKS, '..', '..');
 const GENERATE = ['npm', '--prefix', 'server', 'run', 'prisma:generate'];
 const J = JSON.stringify;
 
@@ -45,7 +40,7 @@ const put = (file, text = 'x') => {
 };
 const isLink = (p) => lstatSync(p).isSymbolicLink();
 const isRealDir = (p) => lstatSync(p).isDirectory();
-// prepareEnv's result without the `.env` port-block warnings (e2e-rabbitmq-porta-por-worktree
+// prepareEnv's result without the `.env` port-block warnings (e2e-rabbitmq-port-per-worktree
 // AC-3.i/AC-4: a fixture tree without `.env`/`.env.example` warns) — out of these tests' concern.
 const withoutEnvWarnings = (res) => ({ ...res, warnings: res.warnings.filter((x) => !x.includes('.env')) });
 // A runner that records each call and what `look()` saw at that moment.
@@ -54,9 +49,9 @@ const recorder = (look = () => null) => {
   return { calls, run: (argv, cwd) => (calls.push({ argv, cwd, seen: look() }), { status: 0 }) };
 };
 
-// Principal and tree as plain dirs (`main` passed explicitly: no submodule, no
+// Main checkout and tree as plain dirs (`main` passed explicitly: no submodule, no
 // git needed); `server` is the module dir whose registry `worktreeLocal` copies
-// `.prisma` and `@prisma/client`. The principal holds a Prisma layout that loads.
+// `.prisma` and `@prisma/client`. The main checkout holds a Prisma layout that loads.
 function prismaWorld(label) {
   const dir = base(label);
   const main = join(dir, 'main');
@@ -86,30 +81,30 @@ function preparedPrisma(label) {
 
 // ------------------------------------------------------------------ AC-1.h
 
-test('AC-1.h: a real server/node_modules without @prisma/client, which the principal has, is (incompleto)', () => {
+test('AC-1.h: a real server/node_modules without @prisma/client, which the main checkout has, is (incomplete)', () => {
   const w = preparedPrisma('noclient');
   rmSync(join(w.treeNm, '@prisma', 'client'), { recursive: true });
   assert.throws(() => prismaOf(w.tree), /Cannot find module .@prisma\/client./, 'the fixture: the tree has no Prisma client');
-  assert.deepEqual(checkEnv(w.tree, { main: w.main }), { ok: false, missing: ['server/node_modules (incompleto)'] });
+  assert.deepEqual(checkEnv(w.tree, { main: w.main }), { ok: false, missing: ['server/node_modules (incomplete)'] });
 });
 
-test('AC-1.h: a real server/node_modules without .prisma, which the principal has, is (incompleto)', () => {
+test('AC-1.h: a real server/node_modules without .prisma, which the main checkout has, is (incomplete)', () => {
   const w = preparedPrisma('nogenerated');
   rmSync(join(w.treeNm, '.prisma'), { recursive: true });
   assert.throws(() => prismaOf(w.tree), /Cannot find module .\.prisma\/client\/default./, 'the fixture: no generated client');
-  assert.deepEqual(checkEnv(w.tree, { main: w.main }), { ok: false, missing: ['server/node_modules (incompleto)'] });
+  assert.deepEqual(checkEnv(w.tree, { main: w.main }), { ok: false, missing: ['server/node_modules (incomplete)'] });
 });
 
-test('AC-1.h: a linked entry the principal has, missing from a real server/node_modules, is still (incompleto)', () => {
+test('AC-1.h: a linked entry the main checkout has, missing from a real server/node_modules, is still (incomplete)', () => {
   const w = preparedPrisma('noplain');
   rmSync(join(w.treeNm, 'a'));
-  assert.deepEqual(checkEnv(w.tree, { main: w.main }), { ok: false, missing: ['server/node_modules (incompleto)'] });
+  assert.deepEqual(checkEnv(w.tree, { main: w.main }), { ok: false, missing: ['server/node_modules (incomplete)'] });
 });
 
 // ------------------------------------------------------------------ AC-1.g / AC-3.j: a linked scope
 
 // Tree server/node_modules real: `a` linked, `.prisma` its own, `@prisma` a link
-// to the principal's scope — so `@prisma/client` is the principal's.
+// to the main checkout's scope — so `@prisma/client` is the main checkout's.
 function linkedScope(label, { linkPrisma = false } = {}) {
   const w = prismaWorld(label);
   mkdirSync(w.treeNm, { recursive: true });
@@ -120,12 +115,12 @@ function linkedScope(label, { linkPrisma = false } = {}) {
   return w;
 }
 
-test('AC-1.g: a real server/node_modules whose @prisma scope links to the principal reports @prisma/client (compartilhado)', () => {
+test('AC-1.g: a real server/node_modules whose @prisma scope links to the main checkout reports @prisma/client (shared)', () => {
   const w = linkedScope('scope-check');
-  assert.ok(prismaOf(w.tree).file.startsWith(w.main + sep), 'the fixture: the tree loads the principal client');
+  assert.ok(prismaOf(w.tree).file.startsWith(w.main + sep), 'the fixture: the tree loads the main checkout client');
   assert.deepEqual(checkEnv(w.tree, { main: w.main }), {
     ok: false,
-    missing: ['server/node_modules/@prisma/client (compartilhado)'],
+    missing: ['server/node_modules/@prisma/client (shared)'],
   });
 });
 
@@ -145,7 +140,7 @@ test('AC-3.j: prepareEnv replaces a linked @prisma scope by a real dir — @pris
   const loaded = prismaOf(w.tree);
   assert.equal(loaded.value, 'own');
   assert.ok(loaded.file.startsWith(w.tree + sep), loaded.file);
-  assert.ok(isRealDir(join(w.mainNm, '@prisma')) && !isLink(join(w.mainNm, '@prisma', 'client')), 'R-3: principal intact');
+  assert.ok(isRealDir(join(w.mainNm, '@prisma')) && !isLink(join(w.mainNm, '@prisma', 'client')), 'R-3: main checkout intact');
   const again = recorder();
   assert.deepEqual(prepareEnv(w.tree, { main: w.main, run: again.run }).done, [], 'R-2');
   assert.equal(again.calls.length, 0, 'R-2');
@@ -164,7 +159,7 @@ test('AC-3.j: .prisma and the @prisma scope both linked — both become own befo
 
 // ------------------------------------------------------------------ AC-1.h / AC-3.e: scopes without a copy entry
 
-// `socket` (no worktreeLocal): the principal has `b` and the scope `@s` with `p`, `q`.
+// `socket` (no worktreeLocal): the main checkout has `b` and the scope `@s` with `p`, `q`.
 function socketWorld(label) {
   const dir = base(label);
   const main = join(dir, 'main');
@@ -177,10 +172,10 @@ function socketWorld(label) {
   return { main, tree, mainNm, treeNm };
 }
 
-test('AC-1.h: a broken link at a scope hides its entries — (incompleto); prepareEnv replaces it by a real scope of links', () => {
+test('AC-1.h: a broken link at a scope hides its entries — (incomplete); prepareEnv replaces it by a real scope of links', () => {
   const w = socketWorld('broken-scope');
   symlinkSync(join(w.tree, '..', 'nowhere'), join(w.treeNm, '@s'));
-  assert.deepEqual(checkEnv(w.tree, { main: w.main }), { ok: false, missing: ['socket/node_modules (incompleto)'] });
+  assert.deepEqual(checkEnv(w.tree, { main: w.main }), { ok: false, missing: ['socket/node_modules (incomplete)'] });
   const r = recorder();
   const res = prepareEnv(w.tree, { main: w.main, run: r.run });
   assert.ok(isRealDir(join(w.treeNm, '@s')) && !isLink(join(w.treeNm, '@s')), J(res));
@@ -190,7 +185,7 @@ test('AC-1.h: a broken link at a scope hides its entries — (incompleto); prepa
   assert.equal(r.calls.length, 0, 'no worktreeLocal: nothing to run');
 });
 
-test('AC-1.c: a scope linked to the principal one, with no copy entry beneath, is complete and left as it is', () => {
+test('AC-1.c: a scope linked to the main checkout one, with no copy entry beneath, is complete and left as it is', () => {
   const w = socketWorld('linked-scope');
   symlinkSync(join(w.mainNm, '@s'), join(w.treeNm, '@s'));
   assert.deepEqual(checkEnv(w.tree, { main: w.main }), { ok: true, missing: [] });
@@ -198,9 +193,9 @@ test('AC-1.c: a scope linked to the principal one, with no copy entry beneath, i
   assert.equal(readlinkSync(join(w.treeNm, '@s')), join(w.mainNm, '@s'));
 });
 
-// ------------------------------------------------------------------ R-2: principal submodule dir without a repo of its own
+// ------------------------------------------------------------------ R-2: main-checkout submodule dir without a repo of its own
 
-test('R-2: a principal submodule dir that is not a repo of its own copies nothing, is never done, and warns', () => {
+test('R-2: a main-checkout submodule dir that is not a repo of its own copies nothing, is never done, and warns', () => {
   const dir = base('norepo');
   const main = join(dir, 'main');
   mkdirSync(main);
@@ -244,7 +239,10 @@ function startWithStub(checkBody) {
   write(
     root,
     join('.claude', 'hooks', 'worktree-env.mjs'),
-    `export function checkEnv() { ${checkBody} }\n` + "export function prepareEnv() { throw new Error('boom-prepare-env'); }\n"
+    `export function checkEnv() { ${checkBody} }\n` +
+      "export function prepareEnv() { throw new Error('boom-prepare-env'); }\n" +
+      // wf.mjs also imports the stale-copy suffix.
+      "export const STALE = '(outdated)';\n"
   );
   const r = wf(root, ['start', 'x', 'fix']);
   assert.equal(r.status, 0, r.stderr);
@@ -265,46 +263,4 @@ test('AC-4.d: wf start whose prepareEnv and checkEnv both throw reports env.miss
     warnings: ['boom-prepare-env'],
     missing: [],
   });
-});
-
-// ------------------------------------------------------------------ AC-2.i: temp dirs ignored
-
-test('AC-2.i: the temp dirs prepare builds beside a target (.<name>.tmp-<pid>-<hex>) are ignored by git', () => {
-  for (const p of ['.gateway-go.tmp-4242-a1b2c3', 'server/.node_modules.tmp-4242-a1b2c3', 'e2e/.node_modules.tmp-7-ffffff']) {
-    const r = spawnSync('git', ['check-ignore', '-q', '--no-index', p], { cwd: REPO, encoding: 'utf8' });
-    assert.equal(r.status, 0, `${p} is not ignored: ${r.stderr}`);
-  }
-  const tracked = spawnSync('git', ['ls-files', '-ci', '--exclude-standard'], { cwd: REPO, encoding: 'utf8' });
-  assert.equal(tracked.status, 0, tracked.stderr);
-  assert.deepEqual(tracked.stdout.split('\n').filter((l) => /\.tmp-/.test(l)), [], 'the pattern hides nothing tracked');
-});
-
-// ------------------------------------------------------------------ AC-7.a on the principal
-
-test('AC-7.a: run.mjs refusing on the principal cites git submodule update --init --recursive, not --prepare', () => {
-  const dir = base('runmain');
-  const main = join(dir, 'main');
-  mkdirSync(main);
-  git(main, 'init', '-q', '-b', 'main');
-  put(join(main, '.gitmodules'), '[submodule "gateway-go"]\n\tpath = gateway-go\n\turl = https://example.invalid/e.git\n');
-  put(join(main, 'e2e', 'package.json'), '{"name":"e2e"}');
-  git(main, 'add', '.');
-  git(main, 'commit', '-q', '-m', 'init');
-  mkdirSync(join(main, 'gateway-go'));
-  put(join(main, 'e2e', 'node_modules', 'a', 'i.js'));
-  mkdirSync(join(main, 'scripts', 'e2e'), { recursive: true });
-  cpSync(join(REPO, 'scripts', 'e2e', 'run.mjs'), join(main, 'scripts', 'e2e', 'run.mjs'));
-  cpSync(HOOKS, join(main, '.claude', 'hooks'), { recursive: true });
-  const bin = join(dir, 'bin');
-  const log = join(dir, 'docker.log');
-  put(join(bin, 'docker'), `#!/bin/sh\necho "$@" >> "${log}"\nexit 1\n`);
-  chmodSync(join(bin, 'docker'), 0o755);
-  const env = { ...process.env, PATH: `${bin}:${process.env.PATH}` };
-  delete env.E2E_IMAGE_REGISTRY;
-  const r = spawnSync(process.execPath, ['scripts/e2e/run.mjs'], { cwd: main, env, encoding: 'utf8', timeout: 60000 });
-  assert.equal(r.status, 2, r.stdout + r.stderr);
-  assert.match(r.stderr, /gateway-go/);
-  assert.match(r.stderr, /git submodule update --init --recursive/);
-  assert.doesNotMatch(r.stderr, /--prepare/);
-  assert.ok(!existsSync(log), 'docker never ran');
 });

@@ -1,4 +1,4 @@
-// Loader of the approved example rows (feature pipeline-exemplos-autonomia).
+// Loader of the approved example rows (feature pipeline-examples-autonomy).
 // A table runner reads its cases from `spec-rows/<slug>.json` — generated from
 // the spec the user approved — instead of copying values into the test file.
 // CommonJS so Jest (server), Vitest and node:test can all require it.
@@ -18,7 +18,7 @@ function specRows(slug, ac) {
   if (!Object.hasOwn(acs, ac)) {
     throw new Error(`spec-rows: unknown AC '${ac}' in spec-rows/${slug}.json (has: ${Object.keys(acs).join(', ') || 'none'})`);
   }
-  return acs[ac].rows.filter((row) => !('contestada' in row));
+  return acs[ac].rows.filter((row) => !('contested' in row));
 }
 
 module.exports = { specRows };

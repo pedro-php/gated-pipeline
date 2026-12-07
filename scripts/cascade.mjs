@@ -1,5 +1,5 @@
 // Cascade module: pure routing functions of the "cheap model first" cascade
-// (item cascata-modelo-barato-primeiro; AC-1 refuteFirst, AC-2 refuteRoute, AC-3 fixRoute, R-1, R-2).
+// (item cascade-cheap-model-first; AC-1 refuteFirst, AC-2 refuteRoute, AC-3 fixRoute, R-1, R-2).
 //   refuteFirst({lane, round})         -> 'sonnet' | 'opus'  who makes the first refutation attempt
 //   refuteRoute({kind, answer, proof}) -> 'accept' | 'opus'  accept only on a strict answer confirmed by proof
 //   fixRoute({kind, round, sonnet})    -> 'implementer' | 'implementer-deep' | 'done' | 'none'
@@ -81,16 +81,16 @@ export function cascadeLine(cascade) {
   };
   const blocks = [];
   const refute = tally(cascade.refute);
-  if (refute) blocks.push(`refutações ${refute[0]} no Sonnet, ${refute[1]} ao Opus`);
+  if (refute) blocks.push(`refutations ${refute[0]} on Sonnet, ${refute[1]} to Opus`);
   const fix = tally(cascade.fix);
-  if (fix) blocks.push(`correções ${fix[0]} no Sonnet, ${fix[1]} no implementer-deep`);
+  if (fix) blocks.push(`fixes ${fix[0]} on Sonnet, ${fix[1]} on implementer-deep`);
   const witness = tally(cascade.witness);
-  if (witness) blocks.push(`testemunhas ${witness[0]} no Sonnet, ${witness[1]} ao Opus`);
+  if (witness) blocks.push(`witnesses ${witness[0]} on Sonnet, ${witness[1]} to Opus`);
   if (isObj(cascade.runner)) {
     const stages = RUNNER_ORDER.filter((st) => Array.isArray(cascade.runner[st]) && cascade.runner[st].length).map(
       (st) => `${st} ${cascade.runner[st].join('→')}`,
     );
     if (stages.length) blocks.push(`runner ${stages.join(', ')}`);
   }
-  return blocks.length ? `Cascata: ${blocks.join(' · ')}` : null;
+  return blocks.length ? `Cascade: ${blocks.join(' · ')}` : null;
 }

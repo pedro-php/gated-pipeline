@@ -22,7 +22,7 @@ function pathOf(root, scratch, cell) {
   const t = unticked(cell);
   if (t.startsWith('<git-common-dir>/')) return join(root, '.git', t.slice('<git-common-dir>/'.length));
   if (t.startsWith('<scratchpad>/')) return join(scratch, t.slice('<scratchpad>/'.length));
-  if (/ da worktree$/.test(cell.trim())) return join(root, t);
+  if (/ of the worktree$/.test(cell.trim())) return join(root, t);
   throw new Error(`AC-20: no setup for path "${cell}"`);
 }
 
@@ -33,22 +33,22 @@ function payload(tool, file) {
   throw new Error(`AC-20: no setup for tool "${tool}"`);
 }
 
-const DECISION = { negado: 'deny', permitido: 'allow' };
+const DECISION = { denied: 'deny', allowed: 'allow' };
 
 for (const row of specRows('heavy-queue-hotfix-priority-preempt', 'AC-20')) {
-  test(`AC-20.${row.ex}: ${row.ferramenta} on ${row.caminho} → ${row['esperado']}, with and without an item in the tree`, () => {
-    const want = DECISION[row['esperado'].trim()];
-    assert.ok(want, `AC-20.${row.ex}: no check for "${row['esperado']}"`);
+  test(`AC-20.${row.ex}: ${row.tool} on ${row.path} → ${row.expected}, with and without an item in the tree`, () => {
+    const want = DECISION[row.expected.trim()];
+    assert.ok(want, `AC-20.${row.ex}: no check for "${row.expected}"`);
     const root = makeRepo();
     const scratch = tmp('heavy-guard-scratch-');
-    const file = pathOf(root, scratch, row.caminho);
+    const file = pathOf(root, scratch, row.path);
     try {
       // No item: the queue is one per machine, not per item.
-      const free = hook(root, 'guard-stage.mjs', payload(row.ferramenta, file));
+      const free = hook(root, 'guard-stage.mjs', payload(row.tool, file));
       assert.equal(free.status, 0, free.stderr);
       assert.equal(free.decision, want, `no item: ${free.reason}`);
       setItem(root, 'implementation');
-      const live = hook(root, 'guard-stage.mjs', payload(row.ferramenta, file));
+      const live = hook(root, 'guard-stage.mjs', payload(row.tool, file));
       assert.equal(live.status, 0, live.stderr);
       assert.equal(live.decision, want, `item in implementation: ${live.reason}`);
       if (want === 'deny') {

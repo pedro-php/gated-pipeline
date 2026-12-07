@@ -1,0 +1,310 @@
+{
+  "slug": "retire-pick-title-with-backtick",
+  "fingerprint": "64a00250fcab20a4f9e4a12352882a1e7f1cccdafba352f7e77f7d94d698e084",
+  "acs": {
+    "AC-1": {
+      "columns": [
+        "test title in the report",
+        "twin in the proof",
+        "expected: title span in the line",
+        "expected: parsePlan title"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "test title in the report": "`Adds two values`",
+          "twin in the proof": "—",
+          "expected: title span in the line": "`` `Adds two values` ``",
+          "expected: parsePlan title": "`Adds two values`"
+        },
+        {
+          "ex": "b",
+          "test title in the report": "`AC-3: ** unpaired` with a backtick around `**` (`AC-3: \\`**\\` unpaired`)",
+          "twin in the proof": "—",
+          "expected: title span in the line": "fence of 2 backticks",
+          "expected: parsePlan title": "the original title, backticks included"
+        },
+        {
+          "ex": "c",
+          "test title in the report": "title with a run of 2 backticks (`a \\`\\`b\\`\\` c`)",
+          "twin in the proof": "—",
+          "expected: title span in the line": "fence of 3 backticks",
+          "expected: parsePlan title": "the original title"
+        },
+        {
+          "ex": "d",
+          "test title in the report": "title that starts with a backtick (`\\`x\\` at the start`)",
+          "twin in the proof": "—",
+          "expected: title span in the line": "fence of 2 backticks and one space on each side",
+          "expected: parsePlan title": "the original title"
+        },
+        {
+          "ex": "e",
+          "test title in the report": "`line one` LF `line two`",
+          "twin in the proof": "—",
+          "expected: title span in the line": "`` `line one\\nline two` ``, single line",
+          "expected: parsePlan title": "`line one` LF `line two`"
+        },
+        {
+          "ex": "f",
+          "test title in the report": "`a\\b` (literal backslash)",
+          "twin in the proof": "—",
+          "expected: title span in the line": "`` `a\\\\b` ``",
+          "expected: parsePlan title": "`a\\b`"
+        },
+        {
+          "ex": "g",
+          "test title in the report": "`a\\nb` (literal backslash and `n`, no LF)",
+          "twin in the proof": "—",
+          "expected: title span in the line": "`` `a\\\\nb` ``",
+          "expected: parsePlan title": "`a\\nb`, no LF"
+        },
+        {
+          "ex": "h",
+          "test title in the report": "`x` CR LF `y`",
+          "twin in the proof": "—",
+          "expected: title span in the line": "`` `x\\r\\ny` ``",
+          "expected: parsePlan title": "`x` CR LF `y`"
+        },
+        {
+          "ex": "i",
+          "test title in the report": "`Sum`",
+          "twin in the proof": "name with LF (`p` LF `q`)",
+          "expected: title span in the line": "`` `Sum` ``; proof `… killed by p q`, single line",
+          "expected: parsePlan title": "`Sum`"
+        },
+        {
+          "ex": "j",
+          "test title in the report": "`Sum`",
+          "twin in the proof": "name with CR LF (`p` CR LF `q`)",
+          "expected: title span in the line": "proof `… killed by p q` (one space)",
+          "expected: parsePlan title": "`Sum`"
+        },
+        {
+          "ex": "k",
+          "test title in the report": "`Sum`",
+          "twin in the proof": "name with 2 LF (`p` LF LF `q`)",
+          "expected: title span in the line": "proof `… killed by p q` (one space)",
+          "expected: parsePlan title": "`Sum`"
+        },
+        {
+          "ex": "l",
+          "test title in the report": "`sum · with › sign — end`",
+          "twin in the proof": "—",
+          "expected: title span in the line": "`` `sum · with › sign — end` ``",
+          "expected: parsePlan title": "`sum · with › sign — end`"
+        },
+        {
+          "ex": "m",
+          "test title in the report": "a single backtick (`` ` ``)",
+          "twin in the proof": "—",
+          "expected: title span in the line": "fence of 2 backticks and one space on each side",
+          "expected: parsePlan title": "one backtick"
+        },
+        {
+          "ex": "n",
+          "test title in the report": "` a` (one leading space)",
+          "twin in the proof": "—",
+          "expected: title span in the line": "`` ` a` ``, no extra space",
+          "expected: parsePlan title": "` a`"
+        },
+        {
+          "ex": "o",
+          "test title in the report": "` a ` (a space at both ends)",
+          "twin in the proof": "—",
+          "expected: title span in the line": "one extra space on each side",
+          "expected: parsePlan title": "` a `"
+        },
+        {
+          "ex": "p",
+          "test title in the report": "`ends in \\` (backslash at the end)",
+          "twin in the proof": "—",
+          "expected: title span in the line": "`` `ends in \\\\` ``",
+          "expected: parsePlan title": "`ends in \\`"
+        },
+        {
+          "ex": "q",
+          "test title in the report": "`Sum`, file `server/src/demo/a\\`b.spec.ts` (backtick in the path)",
+          "twin in the proof": "—",
+          "expected: title span in the line": "file with a fence of 2 backticks",
+          "expected: parsePlan title": "`Sum`; `file` = the original path"
+        }
+      ]
+    },
+    "AC-2": {
+      "columns": [
+        "line (after `- **P-1** — `)",
+        "expected: file · title",
+        "expected: problems"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "line (after `- **P-1** — `)": "`` delete · `F` › `DemoService sum` · nominated · risk: no — p ``",
+          "expected: file · title": "`F` · `DemoService sum`",
+          "expected: problems": "none"
+        },
+        {
+          "ex": "b",
+          "line (after `- **P-1** — `)": "```` delete · `F` › `` uses `x` here `` · nominated · risk: no — p ````",
+          "expected: file · title": "`F` · `uses \\`x\\` here`",
+          "expected: problems": "none"
+        },
+        {
+          "ex": "c",
+          "line (after `- **P-1** — `)": "`` delete · `F` › `matches \\d+` · … ``",
+          "expected: file · title": "`F` · `matches \\d+` (unknown escape stays literal)",
+          "expected: problems": "none"
+        },
+        {
+          "ex": "d",
+          "line (after `- **P-1** — `)": "`` delete · `F` › `a\\\\nb` · … ``",
+          "expected: file · title": "`F` · `a\\nb` (backslash and `n`, no LF)",
+          "expected: problems": "none"
+        },
+        {
+          "ex": "e",
+          "line (after `- **P-1** — `)": "```` delete · `F` › `` opens and never closes · … ````",
+          "expected: file · title": "—",
+          "expected: problems": "`P-1: line out of format`"
+        },
+        {
+          "ex": "f",
+          "line (after `- **P-1** — `)": "```` delete · `F` › `` closes with one ` · … ````",
+          "expected: file · title": "—",
+          "expected: problems": "`P-1: line out of format`"
+        },
+        {
+          "ex": "g",
+          "line (after `- **P-1** — `)": "```` delete · `F` › `` a `` · … ```` (only spaces around)",
+          "expected: file · title": "`F` · `a`",
+          "expected: problems": "none"
+        },
+        {
+          "ex": "h",
+          "line (after `- **P-1** — `)": "`` delete · `F` › `a`b · … `` (text glued after the fence)",
+          "expected: file · title": "—",
+          "expected: problems": "`P-1: line out of format`"
+        },
+        {
+          "ex": "i",
+          "line (after `- **P-1** — `)": "```` delete · ``F › `T` · … ```` (the file's fence does not close)",
+          "expected: file · title": "—",
+          "expected: problems": "`P-1: line out of format`"
+        },
+        {
+          "ex": "j",
+          "line (after `- **P-1** — `)": "```` combine G-1 · `F` › `` uses `x` `` · nominated · risk: no — p ````",
+          "expected: file · title": "`F` · `uses \\`x\\``",
+          "expected: problems": "none"
+        },
+        {
+          "ex": "k",
+          "line (after `- **P-1** — `)": "`` harness `server/src/demo/test-utils/demo-harness.ts` · `F` · nominated · risk: no — p ``",
+          "expected: file · title": "`F` · harness `server/src/demo/test-utils/demo-harness.ts`",
+          "expected: problems": "none"
+        },
+        {
+          "ex": "l",
+          "line (after `- **P-1** — `)": "`` delete · `F` › `sum · with › sign` · nominated · risk: no — p ``",
+          "expected: file · title": "`F` · `sum · with › sign`",
+          "expected: problems": "none"
+        }
+      ]
+    },
+    "AC-3": {
+      "columns": [
+        "situation",
+        "expected: line in the section",
+        "expected: output"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "situation": "gate finds `server/src/demo/demo.service.spec.ts › DemoService uses \\`x\\`` redundant",
+          "expected: line in the section": "```` - `server/src/demo/demo.service.spec.ts` › `` DemoService uses `x` `` — redundant in the gate ````",
+          "expected: output": "no `not nominated`"
+        },
+        {
+          "ex": "b",
+          "situation": "gate finds a title with LF (`p` LF `q`) redundant",
+          "expected: line in the section": "`` - `…` › `p\\nq` — redundant in the gate ``",
+          "expected: output": "no `not nominated`"
+        },
+        {
+          "ex": "c",
+          "situation": "doc with a hand-written nomination ```` - `server/src/demo/demo.service.spec.ts` › `` uses `x` `` — reason ````",
+          "expected: line in the section": "`collect` returns a candidate with title `uses \\`x\\``",
+          "expected: output": "no problem"
+        },
+        {
+          "ex": "d",
+          "situation": "gate finds `DemoService sum` redundant (no backtick)",
+          "expected: line in the section": "`` - `…` › `DemoService sum` — redundant in the gate `` (same as today)",
+          "expected: output": "no `not nominated`"
+        },
+        {
+          "ex": "e",
+          "situation": "section already has ```` - `F` › `` uses `x` `` — written by hand ```` and the gate finds the same test redundant",
+          "expected: line in the section": "only the hand-written line, once",
+          "expected: output": "no new line"
+        },
+        {
+          "ex": "f",
+          "situation": "hand-written nomination `` - `F` › `Sum` — reason with a `backtick` and — a dash ``",
+          "expected: line in the section": "`collect` returns title `Sum`",
+          "expected: output": "no problem"
+        },
+        {
+          "ex": "g",
+          "situation": "hand-written nomination ```` - `F` › `` opens and never closes — reason ````",
+          "expected: line in the section": "—",
+          "expected: output": "`finish`: `line out of format`"
+        }
+      ]
+    },
+    "AC-4": {
+      "columns": [
+        "doc before",
+        "expected: first new line"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "doc before": "only the template line `- **P-1** — delete · \\`<test file>\\` › \\`<title>\\` · …`",
+          "expected: first new line": "`P-1`"
+        },
+        {
+          "ex": "b",
+          "doc before": "real `P-1`…`P-3`",
+          "expected: first new line": "`P-4`"
+        },
+        {
+          "ex": "c",
+          "doc before": "template line + a real `P-2`",
+          "expected: first new line": "`P-3`"
+        },
+        {
+          "ex": "d",
+          "doc before": "no `P-n` at all",
+          "expected: first new line": "`P-1`"
+        },
+        {
+          "ex": "e",
+          "doc before": "real `P-1` and `P-5` (gap)",
+          "expected: first new line": "`P-6`"
+        },
+        {
+          "ex": "f",
+          "doc before": "template line numbered `P-7`, nothing else",
+          "expected: first new line": "`P-1`"
+        },
+        {
+          "ex": "g",
+          "doc before": "a real `P-2` + `**P-9**` cited in `## Rules`",
+          "expected: first new line": "`P-10`"
+        }
+      ]
+    }
+  }
+}

@@ -7,15 +7,15 @@
 //
 //   node .claude/hooks/gate-mutate.mjs            # run; exit 0 clean, 1 unjustified survivor in a risk-axis file, 2 mechanical failure (incl. Survived with testsCompleted 0 after the --disableBail phantom retry)
 //   node .claude/hooks/gate-mutate.mjs --dry-run  # print the plan only
-//   node .claude/hooks/gate-mutate.mjs --pending  # fix window base → working tree, no drift guard (gate-convergencia-v2 AC-1); incremental after the first
+//   node .claude/hooks/gate-mutate.mjs --pending  # fix window base → working tree, no drift guard (gate-convergence-v2 AC-1); incremental after the first
 //
-// Sampling (pipeline-exemplos-autonomia AC-57): in files with no risk axis a
+// Sampling (pipeline-examples-autonomy AC-57): in files with no risk axis a
 // package with more than mutateSample / 2 changed lines has only that many
 // mutated, drawn by a seed made of the window tree and the package name. A
 // risk-axis file is always mutated whole. What was drawn is recorded beside
 // the report (SAMPLE_FILE).
 //
-// Incremental premutate (feature mutate-so-o-que-mudou): only the first
+// Incremental premutate (feature mutate-only-what-changed): only the first
 // `--pending` of a window mutates it whole. The next ones, while the record
 // (`state.gate.premutate`) is of the same round, base and rewind count, hand
 // Stryker only the lines changed since the record's tree, the previous
@@ -30,7 +30,7 @@
 // changes outside the remutated lines, and a new node that starts on a
 // carried line is mutated only by a full run of the window.
 //
-// A survivor is justified only by `path:line` under `## Mutantes equivalentes`
+// A survivor is justified only by `path:line` under `## Equivalent mutants`
 // in the item doc, with the reason the mutation cannot change behaviour. An
 // unjustified survivor in a file with no risk axis is a warning, never a failure.
 // GATE_STRYKER_CMD (a node script) replaces the Stryker binary — tests only.
@@ -80,7 +80,7 @@ export function mutationPair(state, base) {
   return { round, from: gate.snapshots[round - 2], to: gate.snapshots[round - 1], whole: false };
 }
 
-// gate-convergencia-v2 AC-1: the base of the `--pending` window. Same rule as
+// gate-convergence-v2 AC-1: the base of the `--pending` window. Same rule as
 // mutationPair's rounds ≥1, but round 0 diffs from the fork point (recomputed
 // every call — the fixer's own change is not counted twice as base moves).
 export function pendingBase(state, root) {
@@ -124,7 +124,7 @@ export const REPORT = "reports/mutation/mutation.json";
 // The raw report of the phantom retry, kept beside the merged REPORT
 // (fix gate-mutate-phantom-rerun).
 export const RETRY_REPORT = "reports/mutation/mutation-phantom-retry.json";
-export const EQUIVALENT_SECTION = "Mutantes equivalentes";
+export const EQUIVALENT_SECTION = "Equivalent mutants";
 // What a sampled run drew — JSON beside the package's report, keyed by the
 // window tree. summary-facts reads it.
 export const SAMPLE_FILE = "reports/mutation/gate-sample.json";
@@ -227,7 +227,7 @@ function sampleRecord(tree, pkg, d) {
 }
 
 // ------------------------------------------------- incremental premutate
-// feature mutate-so-o-que-mudou: from the second `--pending` of a window on,
+// feature mutate-only-what-changed: from the second `--pending` of a window on,
 // Stryker gets only what changed since the previous premutate's tree, the
 // previous survivors and the dead mutants the change touched; every other
 // verdict is carried from the previous report. The proof of the whole window
@@ -769,7 +769,7 @@ function writeBeside(root, pkg, rel, value) {
 
 // Every target's pre-run text, on disk while Stryker mutates in place — so a
 // run killed mid-mutant can be undone by the NEXT gate-mutate, not only by a
-// process that is already gone (fix gate-adiados). test-dedupe.mjs backs up
+// process that is already gone (fix gate-deferred). test-dedupe.mjs backs up
 // its own in-place targets here too, so the same restore applies to them.
 export const BACKUP = join(".stryker-tmp", "gate-backup.json");
 // Who is running Stryker in a package right now: `{ pid, pidStart }`, the
@@ -876,7 +876,7 @@ const MUTABLE = /\.[cm]?[jt]sx?$/;
 // RuntimeError, and that proves nothing about the mutant. A Timeout cannot be
 // told apart from a legitimate infinite loop, so it stays killed.
 const KILLED = new Set(["Killed", "Timeout", "CompileError"]);
-export const RUNTIME_ERROR_REASON = "worker morto por memória/erro de runtime";
+export const RUNTIME_ERROR_REASON = "worker killed by memory/runtime error";
 const TEST_FILE = /\.(spec|test)\.[cm]?[jt]sx?$/;
 const CODE_EXT = /\.[cm]?[jt]sx?$/;
 
@@ -894,7 +894,7 @@ const splitPath = (p) => {
 // no stryker.config.mjs is `no-stryker`.
 // An app whose `*.spec.*` files are not tests (packages.mjs > specFilesAreTests
 // false): its non-code files under src/ read `not-source` and its test files
-// get no `test-only` note (mobile-expo-fundacao AC-7).
+// get no `test-only` note (mobile-expo-foundation AC-7).
 const strictApp = (entry) => entry.kind === "app" && entry.specFilesAreTests === false;
 
 export function planMutation(files, registry = hookRegistry(), { gitlink = GITLINK_UNSET } = {}) {
@@ -1113,7 +1113,7 @@ export function splitInHalves(files) {
   return [sorted.slice(0, cut), sorted.slice(cut)];
 }
 
-// gate-convergencia-v2 AC-17: a test that reads a source file as TEXT
+// gate-convergence-v2 AC-17: a test that reads a source file as TEXT
 // (readFileSync/readSource/openSync) fails Stryker's in-place instrumentation
 // on the dry run, so it can never guard a mutation run. Real guards rarely
 // pass a literal path: they build it with join(...), take it as a helper's
@@ -1136,7 +1136,7 @@ export function readsSourceAsText(text) {
     .some((l) => isSourcePath(l) && !/(^|\/)prisma\/migrations\//.test(l));
 }
 
-// gate-convergencia-v2 AC-6: a survivor sitting inside a
+// gate-convergence-v2 AC-6: a survivor sitting inside a
 // `logger.<m>(`/`this.logger.<m>(`/`console.<m>(` call or an `@Api<X>(`
 // decorator's parentheses is arid — killing it proves nothing. The call may
 // span several lines; the balance is tracked from the opener, up to 30 lines
@@ -1275,7 +1275,7 @@ function aridRange(sourceText, first, last) {
 
 // A `Survived` mutant no test completed against (`testsCompleted: 0`) is a
 // runner failure, not a survivor: nothing ran, so nothing was proven
-// (fix gate-mutate-survivor-zero-testes). Strictly 0 — a report without the
+// (fix gate-mutate-survivor-zero-tests). Strictly 0 — a report without the
 // field still counts its survivors.
 const isPhantom = (m) => m.status === "Survived" && m.testsCompleted === 0;
 
@@ -1421,7 +1421,7 @@ function gremlinsRel(name, prefix) {
 
 /**
  * parseGremlinsReport(jsonText, prefix) → { survivors, killed, notRun }
- * fix gate-roda-go-submodulo AC-11 (gremlins v0.6.0 report: files[].file_name,
+ * fix gate-runs-go-submodule AC-11 (gremlins v0.6.0 report: files[].file_name,
  * mutations[].line/status). Paths come out as `<prefix>/<module-relative>`.
  * @param {string} jsonText gremlins JSON report
  * @param {string} prefix repo prefix of the module
@@ -1433,7 +1433,7 @@ export function parseGremlinsReport(jsonText, prefix) {
   } catch {
     report = null;
   }
-  if (!report || typeof report !== "object" || !Array.isArray(report.files)) throw new Error("gremlins sem relatório");
+  if (!report || typeof report !== "object" || !Array.isArray(report.files)) throw new Error("gremlins wrote no report");
   const survivors = [];
   const killed = [];
   const notRun = [];
@@ -1493,7 +1493,7 @@ function goModuleLines(root, id, baseSha) {
   return subDiffLines(root, dir, id, baseSha, forkGit(dir));
 }
 
-// Fix gate-roda-go-submodulo (AC-10, R-4): the changed lines of each Go
+// Fix gate-runs-go-submodule (AC-10, R-4): the changed lines of each Go
 // submodule against its gitlink at the merge-base of HEAD and `base`, as
 // diffLines-shaped entries `<id>/<path>`. Unreadable (no checkout, no base
 // gitlink) → no inner file.
@@ -1574,10 +1574,10 @@ function outsidePackage(base, rel) {
 // targets Stryker left behind (strykerLeftover) — the proof the mutant was
 // never undone. A clean target was already restored (Stryker undoes its own
 // in-place work on SIGTERM) and may hold the fixer's newer edit, which a
-// blind restore would silently erase (fix gate-adiados, gate round 1).
+// blind restore would silently erase (fix gate-deferred, gate round 1).
 // A backup only ever holds files of its own package: a key that leaves the
 // package is forged or corrupt — nothing of that backup is restored, and the
-// run fails (fix hooks-pacote-contracts).
+// run fails (fix hooks-package-contracts).
 export function restoreDeadRuns(root, registry) {
   const restored = [];
   const stale = [];
@@ -1664,7 +1664,7 @@ export function restoreAfterPreempt(root) {
 // The file of a `--mutate` range: `a.ts:3-5` and `a.ts:3:0-5:2` both → `a.ts`.
 const rangeFile = (r) => r.replace(/:\d+(?::\d+)?-\d+(?::\d+)?$/, "");
 
-// ------------------------------------------------ premutate-server-rapido: static mutants in 3 passes
+// ------------------------------------------------ premutate-server-fast: static mutants in 3 passes
 
 // Pass 1 runs with ignoreStatic: a static mutant it did not judge is `Ignored` with this reason.
 const STATIC_REASON = 'Static mutant (and "ignoreStatic" was enabled)';
@@ -1831,7 +1831,7 @@ function putBack(original, view, drop) {
   return out;
 }
 
-// ------------------------------------------------ premutate-server-rapido: the per-mutant progress (AC-12 to AC-14)
+// ------------------------------------------------ premutate-server-fast: the per-mutant progress (AC-12 to AC-14)
 
 const PROGRESS_FORMAT = 1;
 const PROGRESS_STATUSES = new Set(["Killed", "Survived", "NoCoverage", "Timeout", "CompileError", "RuntimeError", "Ignored", "Pending"]);
@@ -2570,7 +2570,7 @@ async function strykerOnce(root, pkg, ranges, tests, extraArgs, slot, label = ""
   // Each package's stryker.config.mjs narrows its test run to GATE_MUTATE_TESTS
   // and its disableTypeChecks (`// @ts-nocheck`) to GATE_MUTATE_FILES — the
   // backed-up targets, never the whole package (fix heavy-step-queue AC-29).
-  // premutate-server-rapido AC-2: GATE_MUTATE_STATIC=ignore only on pass 1 (and its phantom
+  // premutate-server-fast AC-2: GATE_MUTATE_STATIC=ignore only on pass 1 (and its phantom
   // retry), GATE_MUTATE_PROGRESS on every pass — set on the child, never on this process.
   const progress = join(root, PROGRESS_FILE);
   mkdirSync(dirname(progress), { recursive: true });
@@ -2597,7 +2597,7 @@ async function strykerOnce(root, pkg, ranges, tests, extraArgs, slot, label = ""
   // Stryker's own progress goes to stderr so stdout stays one JSON document.
   process.stderr.write(`--- stryker ${pkg}${label ? ` (${label})` : ""} ---\n${r.stdout || ""}${r.stderr || ""}`);
   timingOf(pkg).logs.push(`${r.stdout || ""}\n${r.stderr || ""}`);
-  // premutate-server-rapido AC-11: the reporter says a progress write failed through Stryker's log.
+  // premutate-server-fast AC-11: the reporter says a progress write failed through Stryker's log.
   for (const m of `${r.stdout || ""}\n${r.stderr || ""}`.matchAll(/progress write failed: ([A-Za-z0-9_]+)/g)) progressWriteFailures.add(m[1]);
   // Runner leftovers: the vitest runner writes stryker-setup-<n>.js into the
   // package when it runs in place, and a killed run never deletes them.
@@ -2799,14 +2799,14 @@ function carryField(carry, mutate) {
   return { incremental: { baseTree: carry.baseTree, ...(carry.base ? { base: carry.base } : {}), remutated, carried, ...(Object.keys(reset).length ? { reset } : {}) } };
 }
 
-// Survivors against the `## Mutantes equivalentes` of the item doc of now (AC-8
+// Survivors against the `## Equivalent mutants` of the item doc of now (AC-8
 // reads the record's survivors through it again, never by their recorded class).
 function classifySurvivors(all, { root, state, from, hasAxis, sourceOf, isGoPath }) {
   const listed = sectionTokens(readItemDoc(root, state), EQUIVALENT_SECTION);
   const listedFrom = sectionTokens(docAt(root, state, from), EQUIVALENT_SECTION);
   const key = (s) => `${s.path}:${s.line}`;
 
-  // gate-convergencia-v2 AC-6: arid survivors never count, in --pending too.
+  // gate-convergence-v2 AC-6: arid survivors never count, in --pending too.
   const arid = all.filter(
     (s) =>
       s.line != null &&
@@ -2827,7 +2827,7 @@ function classifySurvivors(all, { root, state, from, hasAxis, sourceOf, isGoPath
       justification: listed.get(key(s)).join(" | "),
       newThisRound: isNewJustification(listed.get(key(s)), listedFrom.get(key(s))),
     }));
-  // pipeline-exemplos-autonomia AC-41: an unjustified survivor fails the run
+  // pipeline-examples-autonomy AC-41: an unjustified survivor fails the run
   // only in a file with a risk axis, read per file from the content on disk.
   // Anywhere else it is a warning — in every round and in --pending. `NoTest`
   // is no mutant: a change no test guards fails the run wherever it sits.
@@ -2977,7 +2977,7 @@ async function clearToRun(root, registry) {
   return { errors: [], notes };
 }
 
-// premutate-server-rapido AC-15, R-4: one gate-mutate at a time per worktree. The lock file lives in the
+// premutate-server-fast AC-15, R-4: one gate-mutate at a time per worktree. The lock file lives in the
 // worktree's state dir (never shared between worktrees) and names the owner by pid, process start time,
 // mode (`--pending` or `round <n>`, never the argv) and start. Read and write are one step under the
 // mutex (withLockSync); the file is written to a temporary copy and renamed. An owner that is gone (or
@@ -3122,7 +3122,7 @@ async function main(argv) {
   const tests = Object.fromEntries(pkgs.map((p) => [p, guardingTests(root, p, files, plan.packages[p])]));
   const excluded = pkgs.flatMap((p) => excludedTests(root, p, files, plan.packages[p]));
 
-  // feature mutate-so-o-que-mudou: a `--pending` run carries what the previous
+  // feature mutate-only-what-changed: a `--pending` run carries what the previous
   // premutate of the same window proved (AC-1 to AC-8).
   // AC-7, AC-8: a premutate of exactly this round's window, exit 0 or 1, is the
   // same Stryker run — never pay it twice. Its survivors are classified again by
@@ -3294,7 +3294,7 @@ async function main(argv) {
   // the report is `no-mutants`, a mutant that did not run `not-run`.
   for (const id of carry?.repeat ? [] : goPkgs) {
     if (!gitlinks[id]) {
-      errors.push({ pkg: id, reason: "gitlink da base ausente" });
+      errors.push({ pkg: id, reason: "base gitlink missing" });
       continue;
     }
     const g = runGremlins(root, id, plan.commands[id]);

@@ -290,6 +290,6 @@ test('AC-5: a launch with a new tag that never reached the wrapper gets exit 2 �
   assert.equal(raw.status, 1, 'fixture: the bypassing launch fails');
   const w = waitSync(root, ['--tag', 'impl-2'], { TEST_OUTPUT_SECOND_MS: '100' });
   assert.equal(w.status, 2, `no run of impl-2 (stdout: ${w.stdout})`);
-  assert.match(w.stderr, /test-output: nenhuma execução/);
+  assert.match(w.stderr, /test-output: no run/);
   assert.equal(w.stdout, '');
 });

@@ -1,4 +1,4 @@
-// Fix: gate-rodadas-convergencia — gate-mutate turns "revert the fix, see RED"
+// Fix: gate-rounds-convergence — gate-mutate turns "revert the fix, see RED"
 // into Stryker runs over the lines each gate round's fixes changed.
 // Run: node --test .claude/hooks/gate-mutate.test.mjs
 import { test } from 'node:test';
@@ -8,10 +8,9 @@ import { mkdtempSync, mkdirSync, copyFileSync, writeFileSync, readFileSync, exis
 import { HOOK_MODULES, walkToValidation, openRound } from './test-kit.mjs';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { fileURLToPath } from 'node:url';
 
 const HOOKS = dirname(fileURLToPath(import.meta.url));
-const REPO = join(HOOKS, '..', '..');
 const lib = () => import(join(HOOKS, 'gate-mutate.mjs'));
 
 function git(root, ...args) {
@@ -59,13 +58,13 @@ function makeRepo() {
     copyFileSync(join(HOOKS, f), join(root, '.claude', 'hooks', f));
   }
   put(root, '.gitignore', '.claude/state/\nreports/\n.stryker-tmp/\nfake-stryker.mjs\nfake.log\n');
-  // pipeline-exemplos-autonomia AC-41: a survivor only fails the gate in a file
-  // with a risk axis, so every fixture source carries one on line 1 — `contaId`
+  // pipeline-examples-autonomy AC-41: a survivor only fails the gate in a file
+  // with a risk axis, so every fixture source carries one on line 1 — `accountId`
   // (perms, server) and `setInterval(` (concurrency, any package).
-  put(root, 'server/src/a.ts', 'export const a = 1; // contaId\n');
+  put(root, 'server/src/a.ts', 'export const a = 1; // accountId\n');
   put(root, 'frontend/src/b.tsx', 'export const b = 1; // setInterval(\n');
   put(root, 'fake-stryker.mjs', FAKE);
-  // gate-convergencia-v2: the round-0 premutate diffs from the fork point with
+  // gate-convergence-v2: the round-0 premutate diffs from the fork point with
   // `development`. The repo stays on development so a test can land more base
   // commits; `onBranch` starts the item's branch.
   git(root, 'init', '-q', '-b', 'development');
@@ -76,7 +75,7 @@ function makeRepo() {
 
 const onBranch = (root) => git(root, 'checkout', '-qb', 'fix/x');
 
-// gate-convergencia-v2 AC-4: a round opens on a premutate of its tree. The
+// gate-convergence-v2 AC-4: a round opens on a premutate of its tree. The
 // fixture premutate sees a survivor on lines 1–5 of each source, so the round
 // opens with `--survivors` and — the premutate being unclean — the round's own
 // run still calls Stryker (AC-5 reuse off).
@@ -115,7 +114,7 @@ function run(root, args, env = {}) {
   return { json, status: r.status, stdout: r.stdout, stderr: r.stderr };
 }
 
-// gate-convergencia-v2: `round premutate` runs gate-mutate through wf, so wf
+// gate-convergence-v2: `round premutate` runs gate-mutate through wf, so wf
 // carries the fake Stryker and the fixture report too.
 function wf(root, args) {
   return spawnSync('node', [join(root, '.claude', 'hooks', 'wf.mjs'), ...args], {
@@ -133,7 +132,7 @@ function wf(root, args) {
 }
 
 // Round 1 photographs the base, then `change` edits the tree, round 2 photographs it.
-// Each round opens on a premutate (gate-convergencia-v2); the fixture's own
+// Each round opens on a premutate (gate-convergence-v2); the fixture's own
 // Stryker calls are cleared, so `calls()` sees only the test's run.
 function toRound2(root, change) {
   onBranch(root);
@@ -165,7 +164,7 @@ const calls = (root) =>
     ? readFileSync(join(root, 'fake.log'), 'utf8').trim().split('\n').map((l) => JSON.parse(l))
     : [];
 
-test('gate-rodadas AC-9: the plan mutates only src lines, per package, in Stryker range syntax', async () => {
+test('gate-rounds AC-9: the plan mutates only src lines, per package, in Stryker range syntax', async () => {
   const { planMutation } = await lib();
   const plan = planMutation([
     { path: 'server/src/a.ts', class: 'src', status: 'modified', ranges: [[3, 3], [10, 12]] },
@@ -194,7 +193,7 @@ test('gate-rodadas AC-9: the plan mutates only src lines, per package, in Stryke
   ]);
 });
 
-test('gate-rodadas AC-9: a test changed without its source is listed for the manual proof', async () => {
+test('gate-rounds AC-9: a test changed without its source is listed for the manual proof', async () => {
   const { planMutation } = await lib();
   const plan = planMutation([
     { path: 'server/src/a.ts', class: 'src', status: 'modified', ranges: [[1, 1]] },
@@ -207,13 +206,13 @@ test('gate-rodadas AC-9: a test changed without its source is listed for the man
   assert.deepEqual(plan.notMutated, [{ path: 'server/src/b.spec.ts', reason: 'test-only' }]);
 });
 
-test('gate-rodadas AC-9: a deletion-only fix is not "nothing to mutate"', () => {
+test('gate-rounds AC-9: a deletion-only fix is not "nothing to mutate"', () => {
   const root = makeRepo();
-  put(root, 'server/src/a.ts', 'export const a = 1; // contaId\nif (x) throw new Error();\n');
+  put(root, 'server/src/a.ts', 'export const a = 1; // accountId\nif (x) throw new Error();\n');
   git(root, 'add', '-A');
   git(root, 'commit', '-qm', 'guard');
-  toRound2(root, () => put(root, 'server/src/a.ts', 'export const a = 1; // contaId\n'));
-  // gate-convergencia-v2: the fix window's premutate (the same planner, on
+  toRound2(root, () => put(root, 'server/src/a.ts', 'export const a = 1; // accountId\n'));
+  // gate-convergence-v2: the fix window's premutate (the same planner, on
   // the same tree) is what the fixer read; it is clean, so the round reuses it.
   const pre = premutateResult(root);
   assert.match(pre?.note ?? '', /manual proof/);
@@ -226,9 +225,9 @@ test('gate-rodadas AC-9: a deletion-only fix is not "nothing to mutate"', () => 
   rmSync(root, { recursive: true, force: true });
 });
 
-// gate-convergencia-v2 AC-1: an empty window is `packages: {}` with exit 0; the
+// gate-convergence-v2 AC-1: an empty window is `packages: {}` with exit 0; the
 // round then reuses that clean premutate (AC-5) — Stryker never runs.
-test('gate-rodadas AC-9: nothing to mutate never invokes Stryker', () => {
+test('gate-rounds AC-9: nothing to mutate never invokes Stryker', () => {
   const root = makeRepo();
   toRound2(root, () => put(root, 'docs/only.md', 'text\n'));
   assert.deepEqual(premutateResult(root)?.packages, {});
@@ -238,9 +237,9 @@ test('gate-rodadas AC-9: nothing to mutate never invokes Stryker', () => {
   rmSync(root, { recursive: true, force: true });
 });
 
-test('gate-rodadas AC-9: --dry-run prints the plan and does not run', () => {
+test('gate-rounds AC-9: --dry-run prints the plan and does not run', () => {
   const root = makeRepo();
-  toRound2(root, () => put(root, 'server/src/a.ts', 'export const a = 1; // contaId\nexport const z = 2;\n'));
+  toRound2(root, () => put(root, 'server/src/a.ts', 'export const a = 1; // accountId\nexport const z = 2;\n'));
   const res = run(root, ['--dry-run']);
   assert.equal(res.status, 0, res.stderr);
   assert.deepEqual(res.json.packages, { server: ['src/a.ts:2-2'] });
@@ -258,7 +257,7 @@ const mutant = (line, status, extra = {}) => ({
 });
 
 // heavy-step-queue AC-30: RuntimeError (worker killed by memory) is never killed.
-test('gate-rodadas AC-10: Survived, NoCoverage, Ignored and RuntimeError survive; the rest are killed', async () => {
+test('gate-rounds AC-10: Survived, NoCoverage, Ignored and RuntimeError survive; the rest are killed', async () => {
   const { survivors } = await lib();
   const report = {
     files: {
@@ -284,10 +283,10 @@ test('gate-rodadas AC-10: Survived, NoCoverage, Ignored and RuntimeError survive
   ]);
 });
 
-test('gate-rodadas AC-10: a survivor fails the gate until the doc marks it equivalent', () => {
+test('gate-rounds AC-10: a survivor fails the gate until the doc marks it equivalent', () => {
   const root = makeRepo();
   const doc = toRound2(root, () => {
-    put(root, 'server/src/a.ts', 'export const a = 1; // contaId\nexport const z = 2;\n');
+    put(root, 'server/src/a.ts', 'export const a = 1; // accountId\nexport const z = 2;\n');
     put(root, 'server/src/a.spec.ts', "it('z', () => {});\n");
     put(root, 'frontend/src/b.tsx', 'export const b = 1; // setInterval(\nexport const y = 2;\n');
     put(root, 'frontend/src/b.test.tsx', "it('y', () => {});\n");
@@ -309,7 +308,7 @@ test('gate-rodadas AC-10: a survivor fails the gate until the doc marks it equiv
   const server = invoked.find((c) => c.cwd.endsWith('/server'));
   assert.deepEqual(server.args, ['run', '--mutate', 'src/a.ts:2-2']);
 
-  put(root, doc, '## Mutantes equivalentes\n- `server/src/a.ts:2` — `z` nunca é lido; trocar o valor não muda nada observável\n');
+  put(root, doc, '## Equivalent mutants\n- `server/src/a.ts:2` — `z` is never read; changing the value changes nothing observable\n');
   forgetPremutateReports(root);
   const pass = run(root, [], { FAKE_REPORTS: reports });
   assert.equal(pass.status, 0, pass.stdout + pass.stderr);
@@ -317,10 +316,10 @@ test('gate-rodadas AC-10: a survivor fails the gate until the doc marks it equiv
   rmSync(root, { recursive: true, force: true });
 });
 
-test('gate-rodadas AC-10: Stryker failing, or leaving no fresh report, is a mechanical failure', () => {
+test('gate-rounds AC-10: Stryker failing, or leaving no fresh report, is a mechanical failure', () => {
   const root = makeRepo();
   toRound2(root, () => {
-    put(root, 'server/src/a.ts', 'export const a = 2; // contaId\n');
+    put(root, 'server/src/a.ts', 'export const a = 2; // accountId\n');
     put(root, 'server/src/a.spec.ts', "it('a', () => {});\n");
   });
   const ok = JSON.stringify({ server: { files: { 'src/a.ts': { mutants: [mutant(1, 'Killed')] } } } });
@@ -334,7 +333,7 @@ test('gate-rodadas AC-10: Stryker failing, or leaving no fresh report, is a mech
   rmSync(root, { recursive: true, force: true });
 });
 
-test('gate-rodadas AC-9: Stryker runs only the guarding tests — fix-diff tests plus siblings of the mutated file', () => {
+test('gate-rounds AC-9: Stryker runs only the guarding tests — fix-diff tests plus siblings of the mutated file', () => {
   const root = makeRepo();
   // An old sibling spec of the mutated file, and an unrelated spec that must not run.
   put(root, 'server/src/a.spec.ts', "it('a', () => {});\n");
@@ -343,7 +342,7 @@ test('gate-rodadas AC-9: Stryker runs only the guarding tests — fix-diff tests
   git(root, 'add', '-A');
   git(root, 'commit', '-qm', 'specs');
   toRound2(root, () => {
-    put(root, 'server/src/a.ts', 'export const a = 1; // contaId\nexport const z = 2;\n');
+    put(root, 'server/src/a.ts', 'export const a = 1; // accountId\nexport const z = 2;\n');
     // The regression test written for the fix lives elsewhere: it is in the fix diff.
     put(root, 'server/src/deep/z.regression.spec.ts', "it('z', () => {});\n");
   });
@@ -361,9 +360,9 @@ test('gate-rodadas AC-9: Stryker runs only the guarding tests — fix-diff tests
   rmSync(root, { recursive: true, force: true });
 });
 
-test('gate-rodadas AC-9: a package with no guarding test fails without running Stryker', () => {
+test('gate-rounds AC-9: a package with no guarding test fails without running Stryker', () => {
   const root = makeRepo();
-  toRound2(root, () => put(root, 'server/src/a.ts', 'export const a = 1; // contaId\nexport const z = 2;\n'));
+  toRound2(root, () => put(root, 'server/src/a.ts', 'export const a = 1; // accountId\nexport const z = 2;\n'));
   const res = run(root, []);
   assert.equal(res.status, 1, res.stdout + res.stderr);
   assert.deepEqual(calls(root), [], 'no test to kill a mutant: do not spend a Stryker run');
@@ -374,10 +373,10 @@ test('gate-rodadas AC-9: a package with no guarding test fails without running S
   rmSync(root, { recursive: true, force: true });
 });
 
-test('gate-rodadas AC-10: source Stryker leaves mutated is restored and fails the round', () => {
+test('gate-rounds AC-10: source Stryker leaves mutated is restored and fails the round', () => {
   const root = makeRepo();
   toRound2(root, () => {
-    put(root, 'server/src/a.ts', 'export const a = 2; // contaId\n');
+    put(root, 'server/src/a.ts', 'export const a = 2; // accountId\n');
     put(root, 'server/src/a.spec.ts', "it('a', () => {});\n");
   });
   const ok = JSON.stringify({ server: { files: { 'src/a.ts': { mutants: [mutant(1, 'Killed')] } } } });
@@ -386,21 +385,21 @@ test('gate-rodadas AC-10: source Stryker leaves mutated is restored and fails th
   const res = run(root, [], { FAKE_REPORTS: ok, FAKE_MUTATE: 'src/a.ts' });
   assert.equal(res.status, 2, res.stdout);
   assert.match(JSON.stringify(res.json.errors), /restored/);
-  assert.equal(readFileSync(join(root, 'server/src/a.ts'), 'utf8'), 'export const a = 2; // contaId\n');
+  assert.equal(readFileSync(join(root, 'server/src/a.ts'), 'utf8'), 'export const a = 2; // accountId\n');
   rmSync(root, { recursive: true, force: true });
 });
 
-// --- fix gate-adiados -------------------------------------------------------
+// --- fix gate-deferred -------------------------------------------------------
 
-test('gate-adiados AC-1: a test is guarded only by the source its name starts with', async () => {
+test('gate-deferred AC-1: a test is guarded only by the source its name starts with', async () => {
   const { planMutation } = await lib();
   const nest = planMutation([
-    { path: 'server/src/conversa/conversa.service.ts', class: 'src', status: 'modified', ranges: [[10, 10]] },
-    { path: 'server/src/conversa/conversa.controller.spec.ts', class: 'test', status: 'modified', ranges: [[5, 5]] },
-    { path: 'server/src/conversa/conversa.service.spec.ts', class: 'test', status: 'modified', ranges: [[5, 5]] },
+    { path: 'server/src/report/report.service.ts', class: 'src', status: 'modified', ranges: [[10, 10]] },
+    { path: 'server/src/report/report.controller.spec.ts', class: 'test', status: 'modified', ranges: [[5, 5]] },
+    { path: 'server/src/report/report.service.spec.ts', class: 'test', status: 'modified', ranges: [[5, 5]] },
   ]);
-  // The controller spec guards conversa.controller.ts, which was not mutated.
-  assert.deepEqual(nest.notMutated, [{ path: 'server/src/conversa/conversa.controller.spec.ts', reason: 'test-only' }]);
+  // The controller spec guards report.controller.ts, which was not mutated.
+  assert.deepEqual(nest.notMutated, [{ path: 'server/src/report/report.controller.spec.ts', reason: 'test-only' }]);
   const dotted = planMutation([
     { path: 'server/src/a.b.ts', class: 'src', status: 'modified', ranges: [[1, 1]] },
     { path: 'server/src/a.spec.ts', class: 'test', status: 'modified', ranges: [[1, 1]] },
@@ -408,14 +407,14 @@ test('gate-adiados AC-1: a test is guarded only by the source its name starts wi
   assert.deepEqual(dotted.notMutated, [{ path: 'server/src/a.spec.ts', reason: 'test-only' }]);
 });
 
-test('gate-adiados AC-6: a non-source file inside a package is listed as not-source', async () => {
+test('gate-deferred AC-6: a non-source file inside a package is listed as not-source', async () => {
   const { planMutation } = await lib();
   const plan = planMutation([{ path: 'server/package.json', class: 'other', status: 'modified', ranges: [[1, 1]] }]);
   assert.deepEqual(plan.notMutated, [{ path: 'server/package.json', reason: 'not-source' }]);
 });
 
-test('gate-adiados AC-5: a justified survivor carries its doc line and whether it is new this round', () => {
-  const line = '- `server/src/a.ts:2` — `z` nunca é lido; trocar o valor não muda nada observável';
+test('gate-deferred AC-5: a justified survivor carries its doc line and whether it is new this round', () => {
+  const line = '- `server/src/a.ts:2` — `z` is never read; changing the value changes nothing observable';
   const reports = JSON.stringify({ server: { files: { 'src/a.ts': { mutants: [mutant(2, 'Survived')] } } } });
   for (const early of [true, false]) {
     const root = makeRepo();
@@ -425,13 +424,13 @@ test('gate-adiados AC-5: a justified survivor carries its doc line and whether i
     walkToValidation(root, (args) => wf(root, args), started.artifacts.doc);
     const doc = JSON.parse(wf(root, ['get']).stdout).artifacts.doc;
     // early: the justification was already in the doc at the round-1 photograph.
-    if (early) put(root, doc, `## Mutantes equivalentes\n${line}\n`);
-    // gate-convergencia-v2: each round opens on a premutate of its tree.
+    if (early) put(root, doc, `## Equivalent mutants\n${line}\n`);
+    // gate-convergence-v2: each round opens on a premutate of its tree.
     assert.equal(openRound((args) => wf(root, args)).status, 0, 'round 1');
-    put(root, 'server/src/a.ts', 'export const a = 1; // contaId\nexport const z = 2;\n');
+    put(root, 'server/src/a.ts', 'export const a = 1; // accountId\nexport const z = 2;\n');
     put(root, 'server/src/a.spec.ts', "it('z', () => {});\n");
     assert.equal(openRound((args) => wf(root, args)).status, 0, 'round 2');
-    if (!early) put(root, doc, `## Mutantes equivalentes\n${line}\n`);
+    if (!early) put(root, doc, `## Equivalent mutants\n${line}\n`);
     forgetPremutateReports(root);
     const res = run(root, [], { FAKE_REPORTS: reports });
     assert.equal(res.status, 0, res.stdout + res.stderr);
@@ -441,10 +440,10 @@ test('gate-adiados AC-5: a justified survivor carries its doc line and whether i
   }
 });
 
-test('gate-adiados AC-7: gate-mutate refuses a tree that changed after round start', () => {
+test('gate-deferred AC-7: gate-mutate refuses a tree that changed after round start', () => {
   const root = makeRepo();
   toRound2(root, () => {
-    put(root, 'server/src/a.ts', 'export const a = 2; // contaId\n');
+    put(root, 'server/src/a.ts', 'export const a = 2; // accountId\n');
     put(root, 'server/src/a.spec.ts', "it('a', () => {});\n");
   });
   put(root, 'server/src/a.ts', 'export const a = 3;\n');
@@ -455,10 +454,10 @@ test('gate-adiados AC-7: gate-mutate refuses a tree that changed after round sta
   rmSync(root, { recursive: true, force: true });
 });
 
-test('gate-adiados AC-9: the in-place backup exists while Stryker runs and is gone after', () => {
+test('gate-deferred AC-9: the in-place backup exists while Stryker runs and is gone after', () => {
   const root = makeRepo();
   toRound2(root, () => {
-    put(root, 'server/src/a.ts', 'export const a = 2; // contaId\n');
+    put(root, 'server/src/a.ts', 'export const a = 2; // accountId\n');
     put(root, 'server/src/a.spec.ts', "it('a', () => {});\n");
   });
   const ok = JSON.stringify({ server: { files: { 'src/a.ts': { mutants: [mutant(1, 'Killed')] } } } });
@@ -470,19 +469,19 @@ test('gate-adiados AC-9: the in-place backup exists while Stryker runs and is go
   rmSync(root, { recursive: true, force: true });
 });
 
-test('gate-adiados AC-9: a backup left by a dead run is restored first, and the round fails', () => {
+test('gate-deferred AC-9: a backup left by a dead run is restored first, and the round fails', () => {
   const root = makeRepo();
   toRound2(root, () => {
-    put(root, 'server/src/a.ts', 'export const a = 2; // contaId\n');
+    put(root, 'server/src/a.ts', 'export const a = 2; // accountId\n');
     put(root, 'server/src/a.spec.ts', "it('a', () => {});\n");
   });
   // A killed in-place run: the backup is on disk and the source still holds the mutant.
-  put(root, 'server/.stryker-tmp/gate-backup.json', JSON.stringify({ 'src/a.ts': 'export const a = 2; // contaId\n' }));
+  put(root, 'server/.stryker-tmp/gate-backup.json', JSON.stringify({ 'src/a.ts': 'export const a = 2; // accountId\n' }));
   put(root, 'server/src/a.ts', 'export const a = stryMutAct_9fa48("1") ? 0 : 2;\n');
   const res = run(root, []);
   assert.equal(res.status, 2, res.stdout);
   assert.match(res.stdout + res.stderr, /previous gate-mutate run died/);
-  assert.equal(readFileSync(join(root, 'server/src/a.ts'), 'utf8'), 'export const a = 2; // contaId\n');
+  assert.equal(readFileSync(join(root, 'server/src/a.ts'), 'utf8'), 'export const a = 2; // accountId\n');
   assert.ok(!existsSync(join(root, 'server/.stryker-tmp/gate-backup.json')));
   assert.deepEqual(calls(root), []);
   rmSync(root, { recursive: true, force: true });
@@ -490,10 +489,10 @@ test('gate-adiados AC-9: a backup left by a dead run is restored first, and the 
 
 // Gate round 1 (adversarial, survived refute): a stale backup overwrote the
 // fixer's later edit of the same file, and --dry-run wrote to disk.
-test('gate-adiados AC-9: a stale backup never overwrites a clean file the fixer edited', () => {
+test('gate-deferred AC-9: a stale backup never overwrites a clean file the fixer edited', () => {
   const root = makeRepo();
   toRound2(root, () => {
-    put(root, 'server/src/a.ts', 'export const a = 2; // contaId\n');
+    put(root, 'server/src/a.ts', 'export const a = 2; // accountId\n');
     put(root, 'server/src/a.spec.ts', "it('a', () => {});\n");
   });
   // Left by a run that died; Stryker had already put its mutant back, and
@@ -502,21 +501,21 @@ test('gate-adiados AC-9: a stale backup never overwrites a clean file the fixer 
   const ok = JSON.stringify({ server: { files: { 'src/a.ts': { mutants: [mutant(1, 'Killed')] } } } });
   forgetPremutateReports(root);
   const res = run(root, [], { FAKE_REPORTS: ok });
-  assert.equal(readFileSync(join(root, 'server/src/a.ts'), 'utf8'), 'export const a = 2; // contaId\n', 'the fix must survive');
+  assert.equal(readFileSync(join(root, 'server/src/a.ts'), 'utf8'), 'export const a = 2; // accountId\n', 'the fix must survive');
   assert.equal(res.status, 0, res.stdout + res.stderr);
   assert.match(JSON.stringify(res.json), /stale backup/);
   assert.ok(!existsSync(join(root, 'server/.stryker-tmp/gate-backup.json')));
   rmSync(root, { recursive: true, force: true });
 });
 
-test('gate-adiados AC-9: --dry-run never writes, even with a dead-run backup on disk', () => {
+test('gate-deferred AC-9: --dry-run never writes, even with a dead-run backup on disk', () => {
   const root = makeRepo();
   toRound2(root, () => {
-    put(root, 'server/src/a.ts', 'export const a = 2; // contaId\n');
+    put(root, 'server/src/a.ts', 'export const a = 2; // accountId\n');
     put(root, 'server/src/a.spec.ts', "it('a', () => {});\n");
   });
   const mutated = 'export const a = stryMutAct_9fa48("1") ? 0 : 2;\n';
-  put(root, 'server/.stryker-tmp/gate-backup.json', JSON.stringify({ 'src/a.ts': 'export const a = 2; // contaId\n' }));
+  put(root, 'server/.stryker-tmp/gate-backup.json', JSON.stringify({ 'src/a.ts': 'export const a = 2; // accountId\n' }));
   put(root, 'server/src/a.ts', mutated);
   run(root, ['--dry-run']);
   assert.equal(readFileSync(join(root, 'server/src/a.ts'), 'utf8'), mutated);
@@ -525,10 +524,10 @@ test('gate-adiados AC-9: --dry-run never writes, even with a dead-run backup on 
   rmSync(root, { recursive: true, force: true });
 });
 
-// gate-convergencia-v2 AC-4: an instrumented target now stops the round from
+// gate-convergence-v2 AC-4: an instrumented target now stops the round from
 // opening (its premutate exits 2), so the refusal is pinned on the fixer's
 // `--pending` run of the fix window — and on the round that cannot open.
-test('gate-adiados AC-9: a target still holding Stryker instrumentation is refused', () => {
+test('gate-deferred AC-9: a target still holding Stryker instrumentation is refused', () => {
   const root = makeRepo();
   onBranch(root);
   const started = JSON.parse(wf(root, ['start', 'x', 'fix', 'auto']).stdout);
@@ -550,7 +549,7 @@ test('gate-adiados AC-9: a target still holding Stryker instrumentation is refus
 
 // Gate round 2 (dogfood): in-place vitest runs left stryker-setup-<n>.js in
 // frontend/, and the next round's photograph carried them as new files.
-test('gate-rodadas AC-10: runner leftovers are removed after every Stryker run', () => {
+test('gate-rounds AC-10: runner leftovers are removed after every Stryker run', () => {
   const root = makeRepo();
   toRound2(root, () => {
     put(root, 'frontend/src/b.tsx', 'export const b = 2; // setInterval(\n');
@@ -562,41 +561,4 @@ test('gate-rodadas AC-10: runner leftovers are removed after every Stryker run',
   assert.equal(res.status, 0, res.stdout + res.stderr);
   assert.ok(!existsSync(join(root, 'frontend/stryker-setup-7.js')), 'leftover must be gone');
   rmSync(root, { recursive: true, force: true });
-});
-
-test('gate-rodadas AC-11: Stryker is pinned in every package with the right runner and config', async () => {
-  const runners = { server: 'jest-runner', socket: 'jest-runner', frontend: 'vitest-runner' };
-  for (const [pkg, runner] of Object.entries(runners)) {
-    const dev = JSON.parse(readFileSync(join(REPO, pkg, 'package.json'), 'utf8')).devDependencies;
-    // gate-mutate-reuse-speedup AC-1 replaces gate-rodadas AC-11's pin.
-    assert.equal(dev['@stryker-mutator/core'], '10.1.1', pkg);
-    assert.equal(dev[`@stryker-mutator/${runner}`], '10.1.1', pkg);
-
-    const file = join(REPO, pkg, 'stryker.config.mjs');
-    assert.ok(existsSync(file), `${pkg}/stryker.config.mjs`);
-    const config = (await import(pathToFileURL(file).href)).default;
-    // hotfix stryker-jest-teste-por-arquivo: `gate-jest` wraps the stock jest runner; the stock package pin above is still what it loads.
-    assert.equal(config.testRunner, runner === 'jest-runner' ? 'gate-jest' : 'vitest', pkg);
-    assert.ok(config.reporters.includes('json'), pkg);
-    // gate-mutate reads exactly this path.
-    assert.equal(config.jsonReporter.fileName, 'reports/mutation/mutation.json', pkg);
-    if (pkg === 'socket') assert.ok(config.testRunnerNodeArgs.includes('--experimental-vm-modules'));
-    // Gate round 1 (contract, reproduced with real Stryker): all three packages
-    // read the repo-root shared/ catalogs by relative path (socket perm-bits.ts,
-    // frontend perms/catalog.ts, server verticais), which a sandbox copy under
-    // .stryker-tmp/ cannot resolve — the initial run dies and burns a round.
-    assert.equal(config.inPlace, true, `${pkg} must mutate in place`);
-  }
-  // Ask git, not the text: `reports/mutation/` reads right but is anchored to
-  // the repo root and never matched the reports inside the packages.
-  for (const pkg of Object.keys(runners)) {
-    for (const rel of [
-      `${pkg}/reports/mutation/mutation.json`,
-      `${pkg}/.stryker-tmp/sandbox-x/a.ts`,
-      `${pkg}/stryker-setup-3.js`,
-    ]) {
-      const r = spawnSync('git', ['check-ignore', '-q', rel], { cwd: REPO });
-      assert.equal(r.status, 0, `${rel} must be gitignored`);
-    }
-  }
 });

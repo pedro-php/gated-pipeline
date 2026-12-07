@@ -1,5 +1,39 @@
 # Changelog
 
+## 0.4.0 — 2026-12-07
+
+Breaking: the engine, its protocol, templates, agents and item docs are English
+only; a doc written in the Portuguese format no longer parses.
+
+- Engine messages, doc headings and labels, spec-row columns and CLI words are
+  English. The mechanic's "Docs language" check flags Portuguese.
+- The Go fork submodule is read from `gated.config.json`: the package with
+  `kind: "submodule"` and `runner: "go"` (its `dir`, default its id) and its new
+  `nestedModules` list. Nothing names `gateway-go` any more.
+- `test/not-run.txt` and the skip logic of `run-tests` are gone: the suite runs
+  every test it has. `gated hook-tests` runs a project's `.claude/hooks` test
+  files whole.
+- `examples/vendored-cutover/cutover.mjs` reads the project's own edits from a
+  plan (`cutover.json`, see `cutover.example.json`); `CUTOVER.md` is a generic
+  guide.
+- The agent prompts' tenancy and privacy rules are generic (the tenant key,
+  privacy law).
+- The engine's domain heuristics have generic defaults and config keys for a
+  project's own words (README, "Set up a repository"): `tenancyWords` for
+  `retire`'s tenancy floor (the built-in words are now English), `permsContent`
+  and the new `moneyContent` for the summary's risk tags, `sessionClient` for
+  the mobile session rule (off without it), `worktreePorts` for the worktree
+  `.env` ports (the default list has `GATEWAY_PORT` in place of the old
+  gateway key). A project that relied on the old built-in words sets them here.
+- The OKF e-mail check exempts only the `g.us` and `c.us` chat-id domains.
+- `gated` moves from `bin/` to `cli/` (claude.ai refuses a plugin with files
+  in `bin/`; `claude plugin validate --strict` fails on it). The SessionStart
+  hook puts `cli/` first on the Bash PATH through `CLAUDE_ENV_FILE`, beside
+  `GATED_ENGINE`; start a new session after updating.
+- Ready for the claude.ai plugin directory: an icon (`.claude-plugin/icon.png`),
+  `homepage`, and `network.hosts: []` (the plugin reaches no host of its own).
+  Requires Claude Code 2.1.328 or later.
+
 ## 0.3.1 — 2026-12-02
 
 Ports the one engine change the source monorepo made after the 0.3.0 snapshot; nothing else.

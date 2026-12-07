@@ -1,4 +1,4 @@
-// Feature pipeline-exemplos-autonomia — the approved example rows as data:
+// Feature pipeline-examples-autonomy — the approved example rows as data:
 // `spec-rows.mjs gen | check | runners` (AC-21, AC-22, AC-25), the loader
 // `spec-rows/load.cjs` (AC-24), the rule R-1, and the places that enforce them
 // (`wf.mjs stage tests` AC-3, `wf.mjs stage implementation` and the mechanic
@@ -18,8 +18,8 @@ const ROWS_FILE = 'spec-rows/x.json';
 
 // --- fixtures ----------------------------------------------------------------
 
-const ac = (n, rest = '') => `- [ ] **AC-${n}** — faz a coisa ${n} · **Falha:** a coisa ${n} não acontece${rest}`;
-const SEM_TABELA = ' · **Sem tabela:** texto de UI';
+const ac = (n, rest = '') => `- [ ] **AC-${n}** — does thing ${n} · **Failure:** thing ${n} does not happen${rest}`;
+const NO_TABLE = ' · **No table:** UI text';
 
 function table(header, rows) {
   return [
@@ -31,22 +31,22 @@ function table(header, rows) {
   ];
 }
 
-function doc({ specs, contestadas = null, extra = [] }) {
+function doc({ specs, contested = null, extra = [] }) {
   return [
     '# Feature: x',
     '',
-    '## Especificações',
-    '**Critérios de aceitação**',
+    '## Specifications',
+    '**Acceptance criteria**',
     '',
     ...specs,
     '',
     '## Interface',
-    '- _(nenhum)_',
+    '- _(none)_',
     '',
-    '## Perguntas das amostras',
-    '- _(nenhuma)_',
+    '## Sample questions',
+    '- _(no entries)_',
     '',
-    ...(contestadas ? ['## Linhas contestadas', ...contestadas, ''] : []),
+    ...(contested ? ['## Contested rows', ...contested, ''] : []),
     ...extra,
   ].join('\n');
 }
@@ -115,18 +115,18 @@ function load(root, slug, acs) {
   return JSON.parse(r.stdout);
 }
 
-const T3 = table(['ex', 'quem', 'estado', 'esperado: status'], [
-  ['a', 'dono', 'aberto', '200'],
-  ['b', 'outra conta', 'aberto', '403'],
-  ['c', 'dono', '`x \\| y`', '400'],
+const T3 = table(['ex', 'who', 'state', 'expected: status'], [
+  ['a', 'owner', 'open', '200'],
+  ['b', 'another tenant', 'open', '403'],
+  ['c', 'owner', '`x \\| y`', '400'],
 ]);
-const T2 = table(['ex', 'entrada', 'esperado'], [
-  ['a', 'um', 'sim'],
-  ['b', 'dois', 'não'],
+const T2 = table(['ex', 'input', 'expected'], [
+  ['a', 'one', 'yes'],
+  ['b', 'two', 'no'],
 ]);
-// AC-3 (table), AC-1 (Sem tabela), AC-2 (table): doc order is not numeric order.
-const SPECS = [ac(3), ...T3, ac(1, SEM_TABELA), '', ac(2), ...T2];
-const MOTIVO = 'o esperado contradiz a regra de permissão';
+// AC-3 (table), AC-1 (No table), AC-2 (table): doc order is not numeric order.
+const SPECS = [ac(3), ...T3, ac(1, NO_TABLE), '', ac(2), ...T2];
+const REASON = 'the expected value contradicts the permission rule';
 
 // --- AC-21: gen --------------------------------------------------------------
 
@@ -144,18 +144,18 @@ test('AC-21: gen writes spec-rows/<slug>.json with slug, fingerprint and the row
     fingerprint: rowsFingerprint(text),
     acs: {
       'AC-3': {
-        columns: ['quem', 'estado', 'esperado: status'],
+        columns: ['who', 'state', 'expected: status'],
         rows: [
-          { ex: 'a', quem: 'dono', estado: 'aberto', 'esperado: status': '200' },
-          { ex: 'b', quem: 'outra conta', estado: 'aberto', 'esperado: status': '403' },
-          { ex: 'c', quem: 'dono', estado: '`x | y`', 'esperado: status': '400' },
+          { ex: 'a', who: 'owner', state: 'open', 'expected: status': '200' },
+          { ex: 'b', who: 'another tenant', state: 'open', 'expected: status': '403' },
+          { ex: 'c', who: 'owner', state: '`x | y`', 'expected: status': '400' },
         ],
       },
       'AC-2': {
-        columns: ['entrada', 'esperado'],
+        columns: ['input', 'expected'],
         rows: [
-          { ex: 'a', entrada: 'um', esperado: 'sim' },
-          { ex: 'b', entrada: 'dois', esperado: 'não' },
+          { ex: 'a', input: 'one', expected: 'yes' },
+          { ex: 'b', input: 'two', expected: 'no' },
         ],
       },
     },
@@ -164,27 +164,27 @@ test('AC-21: gen writes spec-rows/<slug>.json with slug, fingerprint and the row
   // Canonical form: key order, 2-space JSON, final newline.
   assert.deepEqual(Object.keys(data), ['slug', 'fingerprint', 'acs']);
   assert.deepEqual(Object.keys(data.acs), ['AC-3', 'AC-2'], 'ACs in the order of the doc');
-  assert.deepEqual(Object.keys(data.acs['AC-3'].rows[1]), ['ex', 'quem', 'estado', 'esperado: status']);
+  assert.deepEqual(Object.keys(data.acs['AC-3'].rows[1]), ['ex', 'who', 'state', 'expected: status']);
   assert.equal(file, JSON.stringify(data, null, 2) + '\n');
   rmSync(root, { recursive: true, force: true });
 });
 
-test('AC-21: a row cited in ## Linhas contestadas gets contestada = its reason; no other row has the key', () => {
-  const text = doc({ specs: SPECS, contestadas: [`- \`AC-3.b\` — ${MOTIVO}`] });
+test('AC-21: a row cited in ## Contested rows gets contested = its reason; no other row has the key', () => {
+  const text = doc({ specs: SPECS, contested: [`- \`AC-3.b\` — ${REASON}`] });
   const { root } = item(text);
   ok(rows(root, 'gen'), 'gen');
   const data = JSON.parse(rowsFile(root));
   const [a, b, c] = data.acs['AC-3'].rows;
-  assert.equal(b.contestada, MOTIVO);
-  assert.deepEqual(Object.keys(b).slice(0, 4), ['ex', 'quem', 'estado', 'esperado: status'], 'ex first, then the columns');
-  for (const row of [a, c, ...data.acs['AC-2'].rows]) assert.ok(!('contestada' in row), JSON.stringify(row));
+  assert.equal(b.contested, REASON);
+  assert.deepEqual(Object.keys(b).slice(0, 4), ['ex', 'who', 'state', 'expected: status'], 'ex first, then the columns');
+  for (const row of [a, c, ...data.acs['AC-2'].rows]) assert.ok(!('contested' in row), JSON.stringify(row));
   // The contested row of AC-3 is `b`; AC-2 has a `b` too and keeps it clean.
-  assert.deepEqual(data.acs['AC-2'].rows[1], { ex: 'b', entrada: 'dois', esperado: 'não' });
+  assert.deepEqual(data.acs['AC-2'].rows[1], { ex: 'b', input: 'two', expected: 'no' });
   rmSync(root, { recursive: true, force: true });
 });
 
 test('AC-21: gen is deterministic — the same doc gives the same bytes, run twice and in another tree', () => {
-  const text = doc({ specs: SPECS, contestadas: [`- \`AC-3.b\` — ${MOTIVO}`] });
+  const text = doc({ specs: SPECS, contested: [`- \`AC-3.b\` — ${REASON}`] });
   const one = item(text);
   ok(rows(one.root, 'gen'), 'gen');
   const first = read(one.root, ROWS_FILE);
@@ -197,7 +197,7 @@ test('AC-21: gen is deterministic — the same doc gives the same bytes, run twi
   assert.equal(read(two.root, ROWS_FILE), first);
 
   // …and a different doc gives different bytes.
-  write(one.root, one.docPath, text.replace('| a | um | sim |', '| a | um | talvez |'));
+  write(one.root, one.docPath, text.replace('| a | one | yes |', '| a | one | maybe |'));
   ok(rows(one.root, 'gen'), 'gen after an edit');
   assert.notEqual(read(one.root, ROWS_FILE), first);
   rmSync(one.root, { recursive: true, force: true });
@@ -229,7 +229,7 @@ function assertDrift(r) {
 }
 
 test('AC-22.a: check exits 0 when the file is what gen would write', () => {
-  const { root } = item(doc({ specs: SPECS, contestadas: [`- \`AC-3.b\` — ${MOTIVO}`] }));
+  const { root } = item(doc({ specs: SPECS, contested: [`- \`AC-3.b\` — ${REASON}`] }));
   ok(rows(root, 'gen'), 'gen');
   assertClean(checked(root));
   rmSync(root, { recursive: true, force: true });
@@ -249,7 +249,7 @@ test('AC-22.b: check exits 1 when the doc moved on after gen, and 0 again after 
   const text = doc({ specs: SPECS });
   const { root, docPath } = item(text);
   ok(rows(root, 'gen'), 'gen');
-  write(root, docPath, text.replace('| a | um | sim |', '| a | um | talvez |'));
+  write(root, docPath, text.replace('| a | one | yes |', '| a | one | maybe |'));
   assertDrift(checked(root));
   ok(rows(root, 'gen'), 'gen again');
   assertClean(checked(root));
@@ -265,18 +265,18 @@ test('AC-22.c: check exits 1 when the file is missing and the doc has a table', 
 });
 
 test('AC-22.d: check exits 0 when the doc has no table at all and the file is missing', () => {
-  const { root } = item(doc({ specs: [ac(1, SEM_TABELA), '', ac(2, SEM_TABELA)] }));
+  const { root } = item(doc({ specs: [ac(1, NO_TABLE), '', ac(2, NO_TABLE)] }));
   assert.equal(existsSync(join(root, ROWS_FILE)), false);
   assertClean(checked(root));
   rmSync(root, { recursive: true, force: true });
 });
 
-test('AC-22.e: check exits 1 when ## Linhas contestadas cites a row that does not exist', () => {
+test('AC-22.e: check exits 1 when ## Contested rows cites a row that does not exist', () => {
   const specs = [ac(9), ...T2];
   const { root, docPath } = item(doc({ specs }));
   ok(rows(root, 'gen'), 'gen');
   assertClean(checked(root));
-  write(root, docPath, doc({ specs, contestadas: ['- `AC-9.z` — linha que não existe'] }));
+  write(root, docPath, doc({ specs, contested: ['- `AC-9.z` — a row that does not exist'] }));
   rows(root, 'gen');
   const r = checked(root);
   assertDrift(r);
@@ -293,16 +293,16 @@ const HAND_FILE =
       fingerprint: 'f'.repeat(64),
       acs: {
         'AC-3': {
-          columns: ['quem', 'esperado: status'],
+          columns: ['who', 'expected: status'],
           rows: [
-            { ex: 'a', quem: 'dono', 'esperado: status': '200' },
-            { ex: 'b', quem: 'outra conta', 'esperado: status': '403', contestada: MOTIVO },
-            { ex: 'c', quem: 'ninguém', 'esperado: status': '401' },
+            { ex: 'a', who: 'owner', 'expected: status': '200' },
+            { ex: 'b', who: 'another tenant', 'expected: status': '403', contested: REASON },
+            { ex: 'c', who: 'nobody', 'expected: status': '401' },
           ],
         },
         'AC-5': {
-          columns: ['esperado'],
-          rows: [{ ex: 'a', esperado: 'sim', contestada: 'sem saída' }],
+          columns: ['expected'],
+          rows: [{ ex: 'a', expected: 'yes', contested: 'no way out' }],
         },
       },
     },
@@ -321,8 +321,8 @@ test('AC-24: specRows(slug, ac) returns the rows of that AC that are not contest
   const out = load(root, 'x', ['AC-3', 'AC-5']);
   assert.equal(out['AC-3'].error, undefined);
   assert.deepEqual(out['AC-3'].rows, [
-    { ex: 'a', quem: 'dono', 'esperado: status': '200' },
-    { ex: 'c', quem: 'ninguém', 'esperado: status': '401' },
+    { ex: 'a', who: 'owner', 'expected: status': '200' },
+    { ex: 'c', who: 'nobody', 'expected: status': '401' },
   ]);
   assert.equal(out['AC-5'].error, undefined, 'an AC whose rows are all contested is known: no error');
   assert.deepEqual(out['AC-5'].rows, []);
@@ -342,7 +342,7 @@ test('AC-24: an unknown AC throws an Error whose message carries `spec-rows:`', 
 
 test('AC-24: an unknown slug throws an Error whose message carries `spec-rows:`', () => {
   const root = loaderRepo();
-  const out = load(root, 'outro-slug', ['AC-3']);
+  const out = load(root, 'other-slug', ['AC-3']);
   assert.equal(out['AC-3'].rows, undefined);
   assert.equal(out['AC-3'].isError, true);
   assert.match(out['AC-3'].error, /spec-rows:/);
@@ -360,7 +360,7 @@ function rng(seed) {
   };
 }
 const pick = (rand, list) => list[Math.floor(rand() * list.length)];
-const WORDS = ['um', 'dois', 'conta A', 'vazio', '`null`', 'x \\| y', 'sem permissão', '200', 'recusa', 'não'];
+const WORDS = ['one', 'two', 'item A', 'empty', '`null`', 'x \\| y', 'no permission', '200', 'refuses', 'no'];
 
 function randomCase(rand) {
   const specs = [];
@@ -369,10 +369,10 @@ function randomCase(rand) {
   const nAcs = 1 + Math.floor(rand() * 4);
   for (let n = 1; n <= nAcs; n++) {
     if (rand() < 0.2) {
-      specs.push(ac(n, SEM_TABELA), '');
+      specs.push(ac(n, NO_TABLE), '');
       continue;
     }
-    const cols = ['ex', ...['entrada', 'quem', 'estado'].slice(0, 1 + Math.floor(rand() * 3)), 'esperado'];
+    const cols = ['ex', ...['input', 'who', 'state'].slice(0, 1 + Math.floor(rand() * 3)), 'expected'];
     const nRows = 1 + Math.floor(rand() * 5);
     const body = [];
     for (let r = 0; r < nRows; r++) {
@@ -380,18 +380,18 @@ function randomCase(rand) {
       body.push([ex, ...cols.slice(1).map(() => pick(rand, WORDS))]);
       if (rand() < 0.3) contested.push({ ac: `AC-${n}`, ex });
     }
-    if (rand() < 0.3) specs.push(`### Parte ${n}`, '');
+    if (rand() < 0.3) specs.push(`### Part ${n}`, '');
     specs.push(ac(n), ...table(cols, body));
     tabled.push(`AC-${n}`);
   }
-  const contestadas = contested.length ? contested.map((c) => `- \`${c.ac}.${c.ex}\` — ${pick(rand, WORDS)}`) : null;
-  return { text: doc({ specs, contestadas }), contested, tabled };
+  const bullets = contested.length ? contested.map((c) => `- \`${c.ac}.${c.ex}\` — ${pick(rand, WORDS)}`) : null;
+  return { text: doc({ specs, contested: bullets }), contested, tabled };
 }
 
 test('R-1: for every doc and every AC with a table, specRows = the parseExamples rows minus the contested ones, in doc order', () => {
   const rand = rng(424242);
   const root = repo();
-  const docPath = startItem(root, doc({ specs: [ac(1, SEM_TABELA)] }));
+  const docPath = startItem(root, doc({ specs: [ac(1, NO_TABLE)] }));
   let compared = 0;
   let dropped = 0;
   for (let i = 0; i < 25; i++) {
@@ -419,17 +419,17 @@ test('R-1: for every doc and every AC with a table, specRows = the parseExamples
 // --- AC-25: runners ----------------------------------------------------------
 
 // A test file of the item, the way the test-writer writes a table runner.
-function runnerFile({ call = "specRows('x', 'AC-3')", cites = ['esperado', 'esperado: status'] } = {}) {
+function runnerFile({ call = "specRows('x', 'AC-3')", cites = ['expected', 'expected: status'] } = {}) {
   return [
     "import { test } from 'node:test';",
     "import assert from 'node:assert/strict';",
     "import { createRequire } from 'node:module';",
     "import { decide } from './decide.mjs';",
     "const { specRows } = createRequire(import.meta.url)('../spec-rows/load.cjs');",
-    call ? `const ROWS = ${call};` : 'const ROWS = [{ ex: "a", entrada: "um" }];',
+    call ? `const ROWS = ${call};` : 'const ROWS = [{ ex: "a", input: "one" }];',
     'for (const row of ROWS) {',
     '  test(`AC-3.${row.ex}: decides the row`, () => {',
-    '    const got = decide(row.entrada);',
+    '    const got = decide(row.input);',
     ...cites.map((c, i) => `    assert.equal(String(got[${i}]), row[${JSON.stringify(c).replace(/"/g, "'")}]);`),
     '    assert.ok(got);',
     '  });',
@@ -439,14 +439,14 @@ function runnerFile({ call = "specRows('x', 'AC-3')", cites = ['esperado', 'espe
 }
 const DECIDE_STUB = "// @pipeline-stub\nexport function decide() {\n  throw new Error('NotImplemented: decide');\n}\n";
 
-const T_RUN = table(['ex', 'entrada', 'esperado', 'esperado: status'], [
-  ['a', 'um', 'sim', '200'],
-  ['b', 'dois', 'não', '403'],
+const T_RUN = table(['ex', 'input', 'expected', 'expected: status'], [
+  ['a', 'one', 'yes', '200'],
+  ['b', 'two', 'no', '403'],
 ]);
-const RUN_SPECS = [ac(3), ...T_RUN, ac(4, SEM_TABELA)];
+const RUN_SPECS = [ac(3), ...T_RUN, ac(4, NO_TABLE)];
 
-function runnersRepo(testFile, { contestadas = null } = {}) {
-  const { root } = item(doc({ specs: RUN_SPECS, contestadas }));
+function runnersRepo(testFile, { contested = null } = {}) {
+  const { root } = item(doc({ specs: RUN_SPECS, contested }));
   ok(rows(root, 'gen'), 'gen');
   write(root, 'lib/decide.mjs', DECIDE_STUB);
   if (testFile) write(root, 'lib/ac3.test.mjs', testFile);
@@ -462,14 +462,14 @@ function assertRunnerProblem(r) {
   assert.equal(r.json.ok, false);
   const text = JSON.stringify(r.json.problems);
   assert.match(text, /AC-3\b/, 'the problem names the AC');
-  assert.doesNotMatch(text, /AC-4\b/, 'a Sem tabela AC is left out');
+  assert.doesNotMatch(text, /AC-4\b/, 'a No table AC is left out');
 }
 
-test('AC-25.a: a test file that calls specRows(slug, AC) and cites every esperado* column is no problem', () => {
+test('AC-25.a: a test file that calls specRows(slug, AC) and cites every expected* column is no problem', () => {
   const root = runnersRepo(runnerFile());
   const r = runners(root);
   assert.equal(r.status, 0, r.stdout + r.stderr);
-  assert.deepEqual(r.json, { ok: true, problems: [] }, 'AC-4 is Sem tabela and needs no runner');
+  assert.deepEqual(r.json, { ok: true, problems: [] }, 'AC-4 is No table and needs no runner');
   rmSync(root, { recursive: true, force: true });
 });
 
@@ -489,21 +489,21 @@ test('AC-25.b: no test file at all, another slug or another AC in the call are p
   for (const root of [none, otherSlug, otherAc]) rmSync(root, { recursive: true, force: true });
 });
 
-test('AC-25.c: a runner that calls specRows but never cites the column `esperado: status` is a problem', () => {
-  const root = runnersRepo(runnerFile({ cites: ['esperado'] }));
+test('AC-25.c: a runner that calls specRows but never cites the column `expected: status` is a problem', () => {
+  const root = runnersRepo(runnerFile({ cites: ['expected'] }));
   assertRunnerProblem(runners(root));
-  // The other esperado* column missing is a problem just the same.
-  const other = runnersRepo(runnerFile({ cites: ['esperado: status'] }));
+  // The other expected* column missing is a problem just the same.
+  const other = runnersRepo(runnerFile({ cites: ['expected: status'] }));
   assertRunnerProblem(runners(other));
   rmSync(root, { recursive: true, force: true });
   rmSync(other, { recursive: true, force: true });
 });
 
 test('AC-25.d: an AC whose rows are all contested still needs its runner', () => {
-  const contestadas = ['- `AC-3.a` — contradiz o texto do critério', '- `AC-3.b` — contradiz o texto do critério'];
-  const without = runnersRepo(runnerFile({ call: null }), { contestadas });
+  const contested = ['- `AC-3.a` — contradicts the criterion text', '- `AC-3.b` — contradicts the criterion text'];
+  const without = runnersRepo(runnerFile({ call: null }), { contested });
   assertRunnerProblem(runners(without));
-  const withRunner = runnersRepo(runnerFile(), { contestadas });
+  const withRunner = runnersRepo(runnerFile(), { contested });
   const r = runners(withRunner);
   assert.equal(r.status, 0, r.stdout + r.stderr);
   assert.deepEqual(r.json, { ok: true, problems: [] });
@@ -528,9 +528,9 @@ test('AC-3: stage tests of a /feature and of a /fix refuses while checkExamples 
 
 test('AC-3: an invalid table is refused the same way; a /hotfix (which starts in tests) is not held to tables', () => {
   const root = repo();
-  const dup = table(['ex', 'entrada', 'esperado'], [
-    ['a', 'um', 'sim'],
-    ['a', 'dois', 'não'],
+  const dup = table(['ex', 'input', 'expected'], [
+    ['a', 'one', 'yes'],
+    ['a', 'two', 'no'],
   ]);
   startItem(root, doc({ specs: [ac(1), ...T2, ac(7), ...dup] }));
   const r = wf(root, ['stage', 'tests']);
@@ -556,7 +556,7 @@ const LINK = 'https://claude.ai/public/artifacts/0f1e2d3c-spec';
 // the rows file.
 function testsStageRepo() {
   const root = repo();
-  startItem(root, doc({ specs: RUN_SPECS, extra: ['## Spec publicada', `- ${LINK}`, ''] }));
+  startItem(root, doc({ specs: RUN_SPECS, extra: ['## Published spec', `- ${LINK}`, ''] }));
   const q = ok(wf(root, ['spec-question']), 'wf spec-question').json;
   const questions = [{ question: q.question, header: 'Spec', options: [{ label: q.approve }, { label: q.reject }], multiSelect: false }];
   const h = hook(root, 'answer-gate.mjs', {
@@ -578,7 +578,7 @@ test('AC-23 AC-25: stage implementation opens when the rows file matches the doc
   const root = testsStageRepo();
   write(root, 'lib/ac3.test.mjs', runnerFile());
   // agent-split-token-cut AC-7: the move also needs the test-writer's run plan.
-  recordLots((args) => wf(root, args), 'test-writer', doc({ specs: RUN_SPECS, extra: ['## Spec publicada', `- ${LINK}`, ''] }));
+  recordLots((args) => wf(root, args), 'test-writer', doc({ specs: RUN_SPECS, extra: ['## Published spec', `- ${LINK}`, ''] }));
   ok(toImplementation(root), 'wf stage implementation');
   assert.equal(JSON.parse(read(root, '.claude/state/current.json')).stage, 'implementation');
   rmSync(root, { recursive: true, force: true });

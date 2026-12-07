@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 // summary-page — renders the docs-stage summary page from the FACTS.
 //
-//   node .claude/hooks/summary-page.mjs --out <scratchpad>/resumo.html
+//   node .claude/hooks/summary-page.mjs --out <scratchpad>/summary.html
 //   node .claude/hooks/summary-page.mjs --doc <path> --base <ref> --out <file>
 //
-// The page is generated, not hand-filled (resumo-publicado-decisao): the agent
+// The page is generated, not hand-filled (summary-published-decision): the agent
 // used to copy the shell and write the page from memory, which is where a
 // published page drifted from its contract, leaked the shell's instruction
 // comment and replaced the per-AC proof with "all 25 have a test". Here every
@@ -23,7 +23,7 @@ import { FINDINGS_SECTION } from "./state.mjs";
 import { cascadeLine } from "./cascade.mjs";
 import { defaultDirs } from "./token-report.mjs";
 
-const SHELL = "docs/templates/artifact-pagina.html";
+const SHELL = "docs/templates/artifact-page.html";
 
 const esc = (s) =>
   String(s ?? "")
@@ -35,41 +35,41 @@ const esc = (s) =>
 // Doc prose keeps its `code` spans; everything else is escaped first.
 const inline = (s) => esc(s).replace(/`([^`]+)`/g, "<code>$1</code>");
 
-const TONE = { MERGE: "ok", "MERGE COM CONDIÇÕES": "warn", "NÃO MERGEAR": "bad" };
+const TONE = { MERGE: "ok", "MERGE WITH CONDITIONS": "warn", "DO NOT MERGE": "bad" };
 
-function ul(items, render = inline, empty = '<p class="muted">nenhum</p>') {
+function ul(items, render = inline, empty = '<p class="muted">none</p>') {
   if (!items?.length) return empty;
   return `<ul>${items.map((i) => `<li>${render(i)}</li>`).join("")}</ul>`;
 }
 const section = (title, body, cls = "card") => `<section class="${cls}"><h2>${esc(title)}</h2>${body}</section>`;
 
 function stylesheet(root) {
-  const path = templatePath(root, "artifact-pagina.html");
+  const path = templatePath(root, "artifact-page.html");
   if (!existsSync(path)) return "";
   const m = readFileSync(path, "utf8").match(/<style>([\s\S]*?)<\/style>/);
   return m ? m[1].trim() : "";
 }
 
 // ------------------------------------------------------------------ budget
-// resumo-tres-secoes (user decision 22/09): Decisão, Em resumo and O que mudou
-// share PAGE_TEXT_MAX visible characters. A fourth section, Achados e próximos
-// passos, has its own ACHADOS_TEXT_MAX (gate-convergencia-v2, 24/09). Both
-// limits and the reserves doubled in pipeline-exemplos-autonomia (AC-36).
+// summary-three-sections (user decision 22/09): Decision, In short and What changed
+// share PAGE_TEXT_MAX visible characters. A fourth section, Findings and next
+// steps, has its own ACHADOS_TEXT_MAX (gate-convergence-v2, 24/09). Both
+// limits and the reserves doubled in pipeline-examples-autonomy (AC-36).
 // Every other fact still weighs on the verdict through `decide()`; it just is
 // not painted. Each fragment costs its length plus one — the space its tag
 // becomes when read — so the count never undershoots what a reader sees.
 export const PAGE_TEXT_MAX = 2000;
-const TITLES = ["Decisão", "Em resumo", "O que mudou"];
-const MISSING = "faltando";
+const TITLES = ["Decision", "In short", "What changed"];
+const MISSING = "missing";
 // The decision may not eat the prose: past this it gives way, unless the
 // prose is short enough to leave it the room.
 const DECISION_ROOM = 400;
 const SUMMARY_RESERVE = 300;
 const CHANGED_RESERVE = 240;
-// gate-convergencia-v2 AC-14 (user decision 24/09): a fourth section with its
+// gate-convergence-v2 AC-14 (user decision 24/09): a fourth section with its
 // own budget, so explaining the findings never eats the decision's budget.
 export const ACHADOS_TEXT_MAX = 1000;
-// pipeline-exemplos-autonomia AC-37: the two mandatory warnings — what the
+// pipeline-examples-autonomy AC-37: the two mandatory warnings — what the
 // round cap left unproven, which tests were weakened — get a section each,
 // with its own budget, painted only when it applies.
 export const WARN_TEXT_MAX = 500;
@@ -176,23 +176,23 @@ function layout(f) {
 export function gateLine(f) {
   const g = f.gate ?? {};
   const rows = g.rows ?? [];
-  const confirmed = rows.filter((r) => /CONFIRMED/i.test(r.resultado ?? "")).length;
-  const deferred = rows.filter((r) => /adiad|aberto/i.test(r.resultado ?? "")).length;
+  const confirmed = rows.filter((r) => /CONFIRMED/i.test(r.result ?? "")).length;
+  const deferred = rows.filter((r) => /deferred|open/i.test(r.result ?? "")).length;
   // feature token-diet AC-20: a lens the fold kept off the panel is named
   // here, so nobody approves the merge without knowing it did not run.
   const folded = (Array.isArray(g.folded) ? g.folded : []).filter((x) => x && typeof x.lens === "string");
   const foldText = folded.length
-    ? ` · lente(s) dobrada(s) no preflight: ${folded
-        .map((x) => `${x.lens} (${x.soloConfirmed ?? 0} confirmados só por ela em ${x.runs ?? "?"} execuções)`)
+    ? ` · lens(es) folded at preflight: ${folded
+        .map((x) => `${x.lens} (${x.soloConfirmed ?? 0} confirmed by it alone in ${x.runs ?? "?"} runs)`)
         .join(", ")}`
     : "";
   return (
-    `Portão: rodada ${g.rounds ?? 0}/${g.roundCap ?? 3} · ${confirmed} confirmado(s) · ` +
-    `${deferred} adiado(s) · ${(g.retries ?? []).length} retry(s)${foldText}`
+    `Gate: round ${g.rounds ?? 0}/${g.roundCap ?? 3} · ${confirmed} confirmed · ` +
+    `${deferred} deferred · ${(g.retries ?? []).length} retry(s)${foldText}`
   );
 }
 
-// pipeline-exemplos-autonomia AC-58: the live mutants outside a risk axis are a
+// pipeline-examples-autonomy AC-58: the live mutants outside a risk axis are a
 // warning, but never just a number nobody opens — up to SURVIVORS_SHOWN of
 // them by `path:line`, then `(+K)`. K counts the live MUTANTS not shown — the
 // number the condition gives minus the entries listed — so two mutants on one
@@ -204,10 +204,10 @@ export function survivorsLine(f) {
   const shown = live.slice(0, SURVIVORS_SHOWN);
   const total = f.integrity?.liveWarningMutants;
   const more = (Number.isInteger(total) && total >= live.length ? total : live.length) - shown.length;
-  return `Mutantes vivos (aviso): ${shown.join(", ")}${more > 0 ? ` (+${more})` : ""}`;
+  return `Live mutants (warning): ${shown.join(", ")}${more > 0 ? ` (+${more})` : ""}`;
 }
 
-// feature mutate-so-o-que-mudou AC-12: the proof (and the estimate) the last
+// feature mutate-only-what-changed AC-12: the proof (and the estimate) the last
 // premutate carried instead of re-proving — counts and a tree prefix only, no
 // file name. Null unless the premutate was incremental. Never a decision
 // condition: the accepted risk, written where whoever approves the merge reads.
@@ -219,15 +219,15 @@ export function carryLine(f) {
   const mutation = f.integrity?.mutation;
   const sampled = mutation && typeof mutation === "object" && Object.values(mutation).some((m) => m?.sampling);
   return (
-    `Prova de mutação incremental: ${c.remutated} linha(s) remutada(s), ${c.carried} carregada(s) da árvore ` +
-    `${c.baseTree.slice(0, 8)} — mutante carregado não foi re-provado contra mudanças fora das linhas remutadas` +
-    (sampled ? "; estimativa sobre amostra acumulada" : "")
+    `Incremental mutation proof: ${c.remutated} line(s) remutated, ${c.carried} carried from tree ` +
+    `${c.baseTree.slice(0, 8)} — a carried mutant was not re-proven against changes outside the remutated lines` +
+    (sampled ? "; estimate over an accumulated sample" : "")
   );
 }
 
-// Feature agent-split-token-cut AC-13: one `Plano de runs:` line per role with
+// Feature agent-split-token-cut AC-13: one `Run plan:` line per role with
 // a plan (`facts.lots`, from `wf.mjs lots`) — the number of runs and how they
-// ran: the parallel runs joined by ∥, then each `<id> após <id>`. Only ids that
+// ran: the parallel runs joined by ∥, then each `<id> after <id>`. Only ids that
 // pass the plan's id rule are printed; a role without a run has no line.
 const LOT_ROLE_ORDER = ["test-writer", "implementer"];
 const LOT_ID = /^[A-Za-z0-9-]{1,16}$/;
@@ -244,9 +244,9 @@ export function lotsLines(f) {
     );
     if (!runs.length) continue;
     const parallel = runs.filter((r) => r.mode === "parallel").map((r) => r.id);
-    const after = runs.filter((r) => r.mode !== "parallel").map((r) => `${r.id} após ${r.mode.slice(6)}`);
+    const after = runs.filter((r) => r.mode !== "parallel").map((r) => `${r.id} after ${r.mode.slice(6)}`);
     const modes = [...(parallel.length ? [parallel.join(" ∥ ")] : []), ...after].join(", ");
-    lines.push(`Plano de runs: ${role} ${runs.length} ${runs.length === 1 ? "run" : "runs"} — ${modes}`);
+    lines.push(`Run plan: ${role} ${runs.length} ${runs.length === 1 ? "run" : "runs"} — ${modes}`);
   }
   return lines;
 }
@@ -256,33 +256,33 @@ export function lotsLines(f) {
 // (`testLock.appends`) in one line; null when there is none.
 export function lockAppendsLine(f) {
   const files = (Array.isArray(f?.testLock?.appends) ? f.testLock.appends : []).filter((x) => typeof x === "string" && x);
-  return files.length ? `Acréscimo em teste travado: ${files.join(" · ")}` : null;
+  return files.length ? `Append to a locked test: ${files.join(" · ")}` : null;
 }
 
 // At most one line for the new test files the doc justifies in
-// `## Arquivos de teste novos`: the file and reason when there is one, a count
+// `## New test files`: the file and reason when there is one, a count
 // when there are several (the doc keeps the detail).
 export function justifiedFilesLine(f) {
   const valid = (Array.isArray(f?.justifiedFiles) ? f.justifiedFiles : []).filter((j) => j && typeof j.file === "string" && j.file);
   if (valid.length === 0) return [];
-  if (valid.length === 1) return [`Arquivo de teste novo justificado: ${valid[0].file} — ${valid[0].motivo ?? ""}`];
-  return [`Arquivos de teste novos justificados: ${valid.length} (arquivos e motivos em "Arquivos de teste novos" no doc)`];
+  if (valid.length === 1) return [`New test file justified: ${valid[0].file} — ${valid[0].reason ?? ""}`];
+  return [`New test files justified: ${valid.length} (files and reasons in "New test files" in the doc)`];
 }
 
-// retire-r1-prova-por-clean AC-3: information for whoever approves the merge, never a condition of
+// retire-r1-proof-by-clean AC-3: information for whoever approves the merge, never a condition of
 // decide(). One line per `R-n` of a retire whose check found no problem.
 export function retireRuleLines(f) {
   if (f?.type !== "retire" || (Array.isArray(f.retireProblems) && f.retireProblems.length)) return [];
   return (Array.isArray(f.acEvidence) ? f.acEvidence : [])
     .filter((a) => typeof a?.id === "string" && /^R-\d+$/.test(a.id))
-    .map((a) => `${a.id} provado por retire.mjs check`);
+    .map((a) => `${a.id} proven by retire.mjs check`);
 }
 
 // retire-lane-llm-speedup AC-22: what the new flow spent — subjects read, candidates, Stryker runs and
-// minutes (the token cost stays in the generated `## Custo em tokens`). `retire` is `facts.retire`.
+// minutes (the token cost stays in the generated `## Token cost`). `retire` is `facts.retire`.
 export function retireCostLine(retire) {
   const n = (x) => (Number.isFinite(x) ? x : 0);
-  return `Assuntos lidos: ${n(retire?.subjects)} · candidatos: ${n(retire?.approved)} · Stryker: ${n(retire?.strykerRuns)} corridas, ${n(retire?.strykerMinutes)} min`;
+  return `Subjects read: ${n(retire?.subjects)} · candidates: ${n(retire?.approved)} · Stryker: ${n(retire?.strykerRuns)} runs, ${n(retire?.strykerMinutes)} min`;
 }
 
 function findingsSection(f) {
@@ -309,19 +309,19 @@ function warnSection(f, title, applies, items) {
   return { html: section(title, body), cut: !!fitted?.cut };
 }
 
-// token-ledger AC-8: the cost section, painted after Achados e próximos passos, outside the three limits.
+// token-ledger AC-8: the cost section, painted after Findings and next steps, outside the three limits.
 // No facts.tokens (an old caller) paints nothing; the per-role table never reaches the page.
 const dots = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
 const usdText = (n) => (n === null || n === undefined ? "?" : n.toFixed(2).replace(".", ","));
 function tokensSection(t) {
   if (!t || typeof t !== "object") return "";
-  const title = "Custo em tokens";
-  if (t.unavailable !== undefined) return section(title, `<p class="muted">${esc(`custo em tokens indisponível — ${t.unavailable}`)}</p>`, "card tokens");
+  const title = "Token cost";
+  if (t.unavailable !== undefined) return section(title, `<p class="muted">${esc(`token cost unavailable — ${t.unavailable}`)}</p>`, "card tokens");
   const stages = Array.isArray(t.stages) ? t.stages : [];
   const sum = (k) => stages.reduce((n, s) => n + (s[k] ?? 0), 0);
-  const unpriced = Array.isArray(t.unpriced) && t.unpriced.length ? ` (sem preço: ${t.unpriced.join(", ")})` : "";
+  const unpriced = Array.isArray(t.unpriced) && t.unpriced.length ? ` (unpriced: ${t.unpriced.join(", ")})` : "";
   const totalLine =
-    `<p>Total: ${dots(t.total)} tokens · ${unpriced ? `≥ US$ ${usdText(t.usdMin ?? t.usd)}` : `US$ ${usdText(t.usd)}`}${unpriced} · corte ${esc(t.cut)} (${esc(t.cutLabel)})</p>`;
+    `<p>Total: ${dots(t.total)} tokens · ${unpriced ? `≥ US$ ${usdText(t.usdMin ?? t.usd)}` : `US$ ${usdText(t.usd)}`}${unpriced} · cut ${esc(t.cut)} (${esc(t.cutLabel)})</p>`;
   const row = (name, s, usd) =>
     `<tr><td>${esc(name)}</td>${["input", "cacheWrite5m", "cacheWrite1h", "cacheRead", "output"].map((k) => `<td>${dots(s[k] ?? 0)}</td>`).join("")}<td>${usdText(usd)}</td></tr>`;
   const totals = Object.fromEntries(["input", "cacheWrite5m", "cacheWrite1h", "cacheRead", "output"].map((k) => [k, sum(k)]));
@@ -329,7 +329,7 @@ function tokensSection(t) {
   // call) — never the sum of the stage rows, each already rounded to cents (R-2).
   const usdTotal = t.usd;
   const table =
-    "<table><thead><tr><th>estágio</th><th>entrada</th><th>escrita 5m</th><th>escrita 1h</th><th>leitura cache</th><th>saída</th><th>US$</th></tr></thead><tbody>" +
+    "<table><thead><tr><th>stage</th><th>input</th><th>write 5m</th><th>write 1h</th><th>cache read</th><th>output</th><th>US$</th></tr></thead><tbody>" +
     stages.map((s) => row(s.stage, s, s.usd)).join("") +
     row("total", totals, usdTotal) +
     "</tbody></table>";
@@ -345,9 +345,9 @@ function build(f, css) {
   const measure = (h) => chars(visibleText(h)).length;
   const tokens = tokensSection(f.tokens);
   const page = [
-    `<title>Resumo — ${esc(f.item ?? "item")}</title>`,
+    `<title>Summary — ${esc(f.item ?? "item")}</title>`,
     `<style>\n${css}\n</style>`,
-    '<div class="wrap" lang="pt-BR">',
+    '<div class="wrap" lang="en">',
     "<main>",
     html,
     findings,
@@ -374,7 +374,7 @@ export function renderPage(f, css = "") {
   return build(f, css).page;
 }
 
-// token-ledger AC-8: --out recalculates the item's section (cut = now, label página) before the facts are
+// token-ledger AC-8: --out recalculates the item's section (cut = now, label page) before the facts are
 // read. Soft: a failure here is only a section that stays as it was (or absent), never `missing` nor the
 // verdict. Returns false when no transcripts directory exists, so the page can say so.
 function runLedger(doc) {
@@ -409,9 +409,9 @@ if (runAsMain(mainArgv1, mainUrl)) {
   const out = flag("--out");
   const transcripts = out ? runLedger(flag("--doc")) : true;
   const facts = collectFacts({ docFlag: flag("--doc"), baseFlag: flag("--base") });
-  if (!transcripts && facts.tokens?.unavailable === "seção ausente") {
+  if (!transcripts && facts.tokens?.unavailable === "section missing") {
     // No transcripts directory: the page still paints the block, with the reason.
-    facts.tokens = { unavailable: "transcritos não encontrados" };
+    facts.tokens = { unavailable: "transcripts not found" };
   }
   const { page, truncated, ...lengths } = build(facts, stylesheet(facts.root));
   const html = page + "\n";

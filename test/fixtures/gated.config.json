@@ -46,13 +46,13 @@
         [
           "ingestion",
           {
-            "regex": "^src\\/chat\\/ingestion[^/]*$"
+            "regex": "^src\\/events\\/ingestion[^/]*$"
           }
         ],
         [
           "ingestion",
           {
-            "regex": "^src\\/chat\\/receipt[^/]*$"
+            "regex": "^src\\/events\\/receipt[^/]*$"
           }
         ]
       ],
@@ -193,9 +193,9 @@
       "companionTests": [
         {
           "when": {
-            "regex": "^src\\/usuario\\/.*\\.css$"
+            "regex": "^src\\/user\\/.*\\.css$"
           },
-          "test": "src/usuario-css-split.test.ts"
+          "test": "src/user-css-split.test.ts"
         }
       ]
     },
@@ -401,6 +401,9 @@
       "contentAxes": [],
       "specFilesAreTests": true,
       "id": "gateway-go",
+      "nestedModules": [
+        "gateway-lib"
+      ],
       "commands": {
         "lint": "node .claude/hooks/go-run.mjs vet",
         "build": "node .claude/hooks/go-run.mjs build",
@@ -506,13 +509,13 @@
       "money",
       [
         {
-          "regex": "(^|\\/)custos[^/]*\\/"
+          "regex": "(^|\\/)costs[^/]*\\/"
         },
         {
-          "regex": "(^|\\/)pix[^/]*\\/"
+          "regex": "(^|\\/)billing[^/]*\\/"
         },
         {
-          "regex": "(^|\\/)planos[^/]*\\/"
+          "regex": "(^|\\/)plans[^/]*\\/"
         }
       ]
     ],
@@ -524,13 +527,13 @@
       "ingestion",
       [
         {
-          "regex": "(^|\\/)evolution\\/"
+          "regex": "(^|\\/)relay\\/"
         },
         {
-          "regex": "(^|\\/)meta\\/[^/]*webhook[^/]*$"
+          "regex": "(^|\\/)vendor\\/[^/]*webhook[^/]*$"
         },
         {
-          "regex": "(^|\\/)canais\\/"
+          "regex": "(^|\\/)channels\\/"
         }
       ]
     ],
@@ -572,7 +575,18 @@
       "regex": "@Public\\("
     },
     {
-      "regex": "\\bcontaId\\b"
+      "regex": "\\baccountId\\b"
     }
-  ]
+  ],
+  "sessionClient": {
+    "dir": "mobile/src",
+    "client": "mobile/src/api/client.ts",
+    "sessionDirs": [
+      "mobile/src/api",
+      "mobile/src/session"
+    ],
+    "header": {
+      "regex": "x-acme-client"
+    }
+  }
 }

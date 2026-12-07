@@ -1,4 +1,4 @@
-// Item cascata-seguimento — AC-3 (cascade.lock atomic record), AC-10 (stillActive with
+// Item cascade-follow-up — AC-3 (cascade.lock atomic record), AC-10 (stillActive with
 // startToken), AC-11 (startToken written by `wf.mjs start`).
 // Run: unset NODE_TEST_CONTEXT; node --test .claude/hooks/cascade-state.test.mjs
 import { test, after } from 'node:test';
@@ -79,11 +79,11 @@ const recorded = (root) => {
 };
 const lockAbsent = (root) => !existsSync(join(root, LOCK));
 
-for (const row of specRows('cascata-seguimento', 'AC-3')) {
-  test(`AC-3.${row.ex}: ${row.chamadas}`, async () => {
-    const wantExit = Number.parseInt(row['esperado: exit'], 10);
-    const wantKeys = row['esperado: chaves gravadas'].startsWith('nenhuma') ? {} : expectedKeys(row['esperado: chaves gravadas']);
-    const lockBefore = row['trava antes'];
+for (const row of specRows('cascade-follow-up', 'AC-3')) {
+  test(`AC-3.${row.ex}: ${row.calls}`, async () => {
+    const wantExit = Number.parseInt(row['expected: exit'], 10);
+    const wantKeys = row['expected: keys written'].startsWith('none') ? {} : expectedKeys(row['expected: keys written']);
+    const lockBefore = row['lock before'];
 
     if (row.ex === 'g') {
       const root = retireRepo();
@@ -93,7 +93,7 @@ for (const row of specRows('cascata-seguimento', 'AC-3')) {
       const r = await wfAsync(root, ['cascade', 'witness', 'P-2', 'found']);
       assert.equal(r.status, wantExit, r.stderr);
       assert.deepEqual(recorded(root), wantKeys);
-      assert.equal(lockAbsent(root), row['esperado: trava depois'] === 'ausente');
+      assert.equal(lockAbsent(root), row['expected: lock after'] === 'absent');
       return;
     }
     if (row.ex === 'h') {
@@ -101,38 +101,38 @@ for (const row of specRows('cascata-seguimento', 'AC-3')) {
       temps.push(root);
       const r = await wfAsync(root, ['cascade', 'refute', 'R1', 'missing']);
       assert.equal(r.status, wantExit);
-      assert.ok(r.stderr.includes(row.chamadas.match(/stderr `([^`]+)`/)[1]), r.stderr);
-      assert.equal(lockAbsent(root), row['esperado: trava depois'] === 'ausente');
+      assert.ok(r.stderr.includes(row.calls.match(/stderr `([^`]+)`/)[1]), r.stderr);
+      assert.equal(lockAbsent(root), row['expected: lock after'] === 'absent');
       return;
     }
 
     const root = feature();
     const lockDir = join(root, LOCK);
     let holder = null;
-    if (lockBefore.includes('processo morto')) {
+    if (lockBefore.includes('dead process')) {
       const dead = spawn('node', ['-e', '0']);
       await new Promise((res) => dead.on('close', res));
       mkdirSync(lockDir, { recursive: true });
       writeFileSync(join(lockDir, 'owner.json'), JSON.stringify({ pid: dead.pid, pidStart: 1 }));
-    } else if (lockBefore.includes('pidStart') && lockBefore.includes('diferente')) {
+    } else if (lockBefore.includes('pidStart') && lockBefore.includes('different')) {
       mkdirSync(lockDir, { recursive: true });
       writeFileSync(join(lockDir, 'owner.json'), JSON.stringify({ pid: process.pid, pidStart: pidStartOf(process.pid) + 12345 }));
-    } else if (lockBefore.includes('ilegível')) {
+    } else if (lockBefore.includes('unreadable')) {
       mkdirSync(lockDir, { recursive: true });
       writeFileSync(join(lockDir, 'owner.json'), '{ garbage');
       const old = new Date(Date.now() - 11_000);
       utimesSync(lockDir, old, old);
-    } else if (lockBefore.includes('remove o mutex')) {
+    } else if (lockBefore.includes('removes the mutex')) {
       holder = spawn('node', ['-e', `setTimeout(()=>require('fs').rmSync(${JSON.stringify(lockDir)},{recursive:true,force:true}),2000);setTimeout(()=>{},20000)`]);
       mkdirSync(lockDir, { recursive: true });
       writeFileSync(join(lockDir, 'owner.json'), JSON.stringify({ pid: holder.pid, pidStart: pidStartOf(holder.pid) }));
     }
 
     const calls = [];
-    const many = row.chamadas.match(/n = 1…(\d+)/);
+    const many = row.calls.match(/n = 1…(\d+)/);
     if (many) {
       const n = Number(many[1]);
-      for (const m of row.chamadas.matchAll(/(\d+) × `(refute|fix) ([^`]*)`/g)) {
+      for (const m of row.calls.matchAll(/(\d+) × `(refute|fix) ([^`]*)`/g)) {
         for (let i = 1; i <= n; i++) calls.push(m[2] === 'refute' ? ['cascade', 'refute', `R${i}`, 'missing'] : ['cascade', 'fix', `S-${i}`, 'survivor', 'passed']);
       }
     } else {
@@ -150,50 +150,50 @@ for (const row of specRows('cascata-seguimento', 'AC-3')) {
     for (const r of results) assert.equal(r.status, wantExit, r.stderr);
     if (holder) assert.ok(Date.now() - t0 >= 1500, 'recorded only after the owner removed the mutex');
     assert.deepEqual(recorded(root), wantKeys);
-    assert.equal(lockAbsent(root), row['esperado: trava depois'] === 'ausente');
+    assert.equal(lockAbsent(root), row['expected: lock after'] === 'absent');
   });
 }
 
 // ---- AC-10 ------------------------------------------------------------------
 
-const TROCA = 'troca.test.mjs';
+const SWAP = 'swap.test.mjs';
 // The --test file: rewrites the state while it runs, then fails by assertion.
-function trocaSource(op) {
+function swapSource(op) {
   return (
     `import { test } from 'node:test';\nimport assert from 'node:assert/strict';\nimport { readFileSync, writeFileSync, rmSync } from 'node:fs';\n` +
-    `test('soma', () => {\n  const file = process.cwd() + '/${STATE}';\n  const op = ${JSON.stringify(op)};\n` +
+    `test('sum', () => {\n  const file = process.cwd() + '/${STATE}';\n  const op = ${JSON.stringify(op)};\n` +
     `  if (op.remove) rmSync(file);\n  else {\n    const s = JSON.parse(readFileSync(file, 'utf8'));\n    if (op.token === null) delete s.startToken; else if (op.token) s.startToken = op.token;\n` +
     `    writeFileSync(file, JSON.stringify(s, null, 2) + '\\n');\n  }\n  assert.equal(1, 2);\n});\n`
   );
 }
 // null = no startToken; undefined = unchanged; string = that token.
 const tokenOf = (text) => {
-  if (text.includes('sem `startToken`')) return null;
+  if (text.includes('no `startToken`')) return null;
   const m = text.match(/\b(t\d)\b/);
   return m ? m[1] : undefined;
 };
 
-for (const row of specRows('cascata-seguimento', 'AC-10')) {
-  test(`AC-10.${row.ex}: ${row['state no início']} -> ${row['state ao gravar']}`, () => {
+for (const row of specRows('cascade-follow-up', 'AC-10')) {
+  test(`AC-10.${row.ex}: ${row['state at start']} -> ${row['state when writing']}`, () => {
     const root = feature();
-    const start = tokenOf(row['state no início']);
+    const start = tokenOf(row['state at start']);
     patch(root, (s) => {
       s.item = 'demo';
       s.created = todayISO();
       if (start === null) delete s.startToken;
       else s.startToken = start;
     });
-    const later = row['state ao gravar'];
-    const op = later.includes('nenhum item') ? { remove: true } : { token: later.includes('o mesmo') ? undefined : tokenOf(later) };
-    write(root, TROCA, trocaSource(op));
-    const r = wf(root, ['cascade', 'refute', 'R1', 'stands', '--test', TROCA, '--name', 'soma'], strykerEnv(root));
-    assert.equal(r.status, Number(row['esperado: exit']), r.stderr);
-    assert.deepEqual(r.json, JSON.parse(unq(row['esperado: saída'])));
-    const wantStderr = row['esperado: stderr'] === 'vazio' ? '' : unq(row['esperado: stderr']);
+    const later = row['state when writing'];
+    const op = later.includes('no active item') ? { remove: true } : { token: later.includes('the same') ? undefined : tokenOf(later) };
+    write(root, SWAP, swapSource(op));
+    const r = wf(root, ['cascade', 'refute', 'R1', 'stands', '--test', SWAP, '--name', 'sum'], strykerEnv(root));
+    assert.equal(r.status, Number(row['expected: exit']), r.stderr);
+    assert.deepEqual(r.json, JSON.parse(unq(row['expected: output'])));
+    const wantStderr = row['expected: stderr'] === 'empty' ? '' : unq(row['expected: stderr']);
     if (wantStderr === '') assert.equal(r.stderr.trim(), '');
     else assert.ok(r.stderr.includes(wantStderr), r.stderr);
     const saved = existsSync(join(root, STATE)) && stateOf(root).cascade?.refute?.['1/R1'] !== undefined;
-    assert.equal(saved, unq(row['esperado: registro gravado']) === 'true');
+    assert.equal(saved, unq(row['expected: record written']) === 'true');
   });
 }
 
@@ -212,12 +212,12 @@ const archived = (root) => {
   return JSON.parse(read(root, `.claude/state/archive/${f[0]}`));
 };
 
-for (const row of specRows('cascata-seguimento', 'AC-11')) {
-  test(`AC-11.${row.ex}: ${row['sequência']} -> ${row['esperado: `startToken`']}`, () => {
+for (const row of specRows('cascade-follow-up', 'AC-11')) {
+  test(`AC-11.${row.ex}: ${row['sequence']} -> ${row['expected: `startToken`']}`, () => {
     const root = makeRepo({ 'server/package.json': '{}\n' });
     temps.push(root);
     const t1 = startItem(root);
-    assert.match(String(t1), HEX, row['esperado: `startToken`']);
+    assert.match(String(t1), HEX, row['expected: `startToken`']);
     if (row.ex === 'b') {
       assert.equal(wf(root, ['abandon']).status, 0);
       const t2 = startItem(root);

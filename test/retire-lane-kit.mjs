@@ -1,14 +1,14 @@
 // Shared fixture kit of retire-lane (feature retire-lane). Not a test file:
 // `node --test` only picks up `*.test.mjs`, and makeRepo copies it as a hook module.
 //
-// FORMAT of `## Escopo da aposentadoria` (what `parseScope` must read): only
-//   Alvo: `<target>`
+// FORMAT of `## Retirement scope` (what `parseScope` must read): only
+//   Target: `<target>`
 // An `- **L-n** …` line there is the old flow (batches) and a problem of its own.
 //
-// FORMAT of the `P-n` lines of the plan (inside `## Especificações`), the AC-7 form:
-//   - **P-1** — apagar · `<file>` › `<title>` · duplicado · coberto por `<file>` › `<title>` · indicado|achado · risco: sim|não
-//   - **P-2** — fundir G-1 · `<file>` › `<title>` · mesmo ramo, outro dado · coberto por G-1 · achado · risco: não
-//   - **P-4** — harness `<harness path>` · `<file>` · preparo repetido · achado · risco: não
+// FORMAT of the `P-n` lines of the plan (inside `## Specifications`), the AC-7 form:
+//   - **P-1** — delete · `<file>` › `<title>` · duplicate · covered by `<file>` › `<title>` · nominated|found · risk: yes|no
+//   - **P-2** — combine G-1 · `<file>` › `<title>` · same branch, other data · covered by G-1 · found · risk: no
+//   - **P-4** — harness `<harness path>` · `<file>` · repeated setup · found · risk: no
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -21,60 +21,60 @@ export const SCOPE_PAGE = 'https://claude.ai/public/artifacts/fixture-scope';
 export const PLAN_PAGE = 'https://claude.ai/public/artifacts/fixture-plan';
 export const DEMO_SPEC = 'server/src/demo/demo.service.spec.ts';
 export const DEMO_SRC = 'server/src/demo/demo.service.ts';
-export const DEMO_TITLE = 'DemoService soma dois valores';
+export const DEMO_TITLE = 'DemoService adds two values';
 
 export function scopeSection({ target = 'server/src/demo/**', batches = [{ id: 'L-1', pkg: 'server', minutes: 5, subjects: [DEMO_SPEC] }] } = {}) {
   return [
-    '## Escopo da aposentadoria',
+    '## Retirement scope',
     '',
-    `Alvo: \`${target}\``,
+    `Target: \`${target}\``,
     '',
     ...batches.map((b) => `- **${b.id}** — ${b.pkg} · ${b.minutes} min · ${b.subjects.map((s) => `\`${s}\``).join(' · ')}`),
     '',
   ].join('\n');
 }
 
-export const DEMO_COVER_TITLE = 'DemoService soma três valores';
+export const DEMO_COVER_TITLE = 'DemoService adds three values';
 
 // `proof` is accepted and ignored: the line has no proof any more (AC-9).
-export function planLine({ id = 'P-1', action = 'apagar', file = DEMO_SPEC, title = DEMO_TITLE, harness = null, origin = 'indicado', risk = 'não', reason = null, cover = null } = {}) {
-  if (action === 'harness') return `- **${id}** — harness \`${harness}\`${file ? ` · \`${file}\`` : ''} · ${reason ?? 'preparo repetido'} · ${origin} · risco: ${risk}`;
-  const group = action.match(/^fundir (G-\d+)$/)?.[1] ?? null;
+export function planLine({ id = 'P-1', action = 'delete', file = DEMO_SPEC, title = DEMO_TITLE, harness = null, origin = 'nominated', risk = 'no', reason = null, cover = null } = {}) {
+  if (action === 'harness') return `- **${id}** — harness \`${harness}\`${file ? ` · \`${file}\`` : ''} · ${reason ?? 'repeated setup'} · ${origin} · risk: ${risk}`;
+  const group = action.match(/^combine (G-\d+)$/)?.[1] ?? null;
   const covered = group ?? cover ?? `\`${file}\` › \`${title === DEMO_COVER_TITLE ? DEMO_TITLE : DEMO_COVER_TITLE}\``;
-  return `- **${id}** — ${action} · \`${file}\` › \`${title}\` · ${reason ?? (group ? 'mesmo ramo, outro dado' : 'duplicado')} · coberto por ${covered} · ${origin} · risco: ${risk}`;
+  return `- **${id}** — ${action} · \`${file}\` › \`${title}\` · ${reason ?? (group ? 'same branch, other data' : 'duplicate')} · covered by ${covered} · ${origin} · risk: ${risk}`;
 }
 
-// `scope: false` leaves out `## Escopo da aposentadoria` (the doc of the plan-by-picker flow has no L-n line).
+// `scope: false` leaves out `## Retirement scope` (the doc of the plan-by-picker flow has no L-n line).
 export function retireDoc({ target = 'server/src/demo/**', batches, plan = [planLine()], scopeLink = SCOPE_PAGE, planLink = PLAN_PAGE, scope = true } = {}) {
   return [
     '---',
     'type: Retire',
     '---',
-    '# Retire: limpa-demo',
+    '# Retire: cleanup-demo',
     '',
     ...(scope ? [scopeSection({ target, batches })] : []),
-    '## Escopo publicado',
+    '## Published scope',
     ...(scopeLink ? [`- ${scopeLink}`] : []),
     '',
-    '## Especificações',
+    '## Specifications',
     ...plan,
     '',
-    '## Plano publicado',
+    '## Published plan',
     ...(planLink ? [`- ${planLink}`] : []),
     '',
   ].join('\n');
 }
 
 export const today = () => new Date().toISOString().slice(0, 10);
-export const retireDocPath = (slug = 'limpa-demo') => `docs/retires/${today()}-${slug}.md`;
+export const retireDocPath = (slug = 'cleanup-demo') => `docs/retires/${today()}-${slug}.md`;
 
 // A repo with the demo tests/sources committed on `development`, ready for a retire.
 export function retireRepo(extra = {}) {
   return makeRepo({
-    [DEMO_SPEC]: "describe('DemoService', () => {\n  it('soma dois valores', () => {});\n  it('soma três valores', () => {});\n});\n",
-    [DEMO_SRC]: 'export const soma = (a: number, b: number) => a + b;\n',
-    'server/src/demo/outro.service.spec.ts': "describe('Outro', () => { it('faz', () => {}); });\n",
-    'server/src/demo/demo.db-spec.ts': "describe('DemoDb', () => { it('grava', () => {}); });\n",
+    [DEMO_SPEC]: "describe('DemoService', () => {\n  it('adds two values', () => {});\n  it('adds three values', () => {});\n});\n",
+    [DEMO_SRC]: 'export const sum = (a: number, b: number) => a + b;\n',
+    'server/src/demo/other.service.spec.ts': "describe('Other', () => { it('works', () => {}); });\n",
+    'server/src/demo/demo.db-spec.ts': "describe('DemoDb', () => { it('saves', () => {}); });\n",
     'server/package.json': '{}\n',
     '.claude/test-harness.json': '{}\n',
     'docs/knowledge/pipeline.md': '# pipeline\n',
@@ -82,14 +82,14 @@ export function retireRepo(extra = {}) {
   });
 }
 
-export function startRetire(root, target = 'server/src/demo/**', slug = 'limpa-demo') {
+export function startRetire(root, target = 'server/src/demo/**', slug = 'cleanup-demo') {
   return wf(root, ['start', slug, 'retire', target]);
 }
 
 function approveWith(root, sub, session = 's-1') {
   let q = wf(root, [sub]);
   // specs-ask-many-questions: a started retire is marked, and a fixture has no interview.
-  if (q.status !== 0 && /entrevista/.test(q.stderr ?? '')) q = wf(root, [sub, '--no-interview', 'fixture']);
+  if (q.status !== 0 && /interview/.test(q.stderr ?? '')) q = wf(root, [sub, '--no-interview', 'fixture']);
   assert.equal(q.status, 0, `wf ${sub}: ${q.stderr}`);
   assert.equal(typeof q.json?.question, 'string', `wf ${sub} prints a question`);
   hook(root, 'answer-gate.mjs', {
@@ -113,7 +113,7 @@ export function readAllSubjects(root) {
   try {
     for (const s of JSON.parse(listed.stdout).subjects) {
       const file = join(dir, 'picker.txt');
-      writeFileSync(file, `impressão: ${s.fingerprint}\n`);
+      writeFileSync(file, `fingerprint: ${s.fingerprint}\n`);
       const r = run(['plan', s.subject, file]);
       assert.equal(r.status, 0, `retire.mjs plan ${s.subject}: ${r.stderr}`);
     }
@@ -123,15 +123,15 @@ export function readAllSubjects(root) {
 }
 
 // Start a retire on `root` and walk it to `stage` ('specs'|'tests'|'validation'|'docs') with
-// approved scope and plan. `plan` overrides the P-n lines. The default plan is one `apagar` P-1
+// approved scope and plan. `plan` overrides the P-n lines. The default plan is one `delete` P-1
 // on the demo spec that is never applied; an empty plan would itself be a problem (AC-7.g, AC-8.i).
 // A candidate present with its base block and not in `kept` is accused (AC-4), so before
 // `stage validation` the walk adds to the evidence (created when absent) a `kept` entry for every
-// `apagar`/`fundir` line of the plan not kept yet (as a candidate the judge returned), so
+// `delete`/`combine` line of the plan not kept yet (as a candidate the judge returned), so
 // retireProblems = []; right after the stage the evidence is put back byte for byte (or removed).
 // Returns the doc path, relative to root.
 // `batches` (optional) overrides the scope section's L-n lines (see scopeSection).
-export function walkRetireTo(root, stage, { plan = [planLine()], target = 'server/src/demo/**', slug = 'limpa-demo', batches } = {}) {
+export function walkRetireTo(root, stage, { plan = [planLine()], target = 'server/src/demo/**', slug = 'cleanup-demo', batches } = {}) {
   const order = ['specs', 'tests', 'validation', 'docs'];
   assert.ok(order.includes(stage), `walkRetireTo: unknown stage ${stage}`);
   const s = startRetire(root, target, slug);
@@ -153,8 +153,8 @@ export function walkRetireTo(root, stage, { plan = [planLine()], target = 'serve
     if (!ev || typeof ev !== 'object' || ev.slug !== slug) ev = { slug, subjects: {}, verdicts: {}, kept: [] };
     const kept = Array.isArray(ev.kept) ? ev.kept : [];
     for (const l of plan) {
-      const id = l.match(/^- \*\*(P-\d+)\*\* — (?:apagar|fundir)\b/)?.[1];
-      if (id && !kept.some((k) => k?.id === id)) kept.push({ id, key: `${DEMO_SPEC} › ${id}`, reason: 'portão' });
+      const id = l.match(/^- \*\*(P-\d+)\*\* — (?:delete|combine)\b/)?.[1];
+      if (id && !kept.some((k) => k?.id === id)) kept.push({ id, key: `${DEMO_SPEC} › ${id}`, reason: 'gate' });
     }
     mkdirSync(dirname(evidence), { recursive: true });
     writeFileSync(evidence, JSON.stringify({ ...ev, verdicts: ev.verdicts ?? {}, kept }, null, 2));
@@ -206,8 +206,8 @@ export const CLOCK_PRELOAD = [
 
 export const FAKE_REPORT = JSON.stringify({
   schemaVersion: '1',
-  files: { 'src/demo/demo.service.ts': { language: 'typescript', source: 'export const soma = (a: number, b: number) => a + b;\n', mutants: [{ id: '1', mutatorName: 'ConditionalExpression', replacement: 'true', status: 'Killed', location: { start: { line: 1, column: 1 }, end: { line: 1, column: 5 } }, killedBy: ['0'], coveredBy: ['0'] }] } },
-  testFiles: { 'src/demo/demo.service.spec.ts': { tests: [{ id: '0', name: 'DemoService soma dois valores', location: { start: { line: 2, column: 1 } } }] } },
+  files: { 'src/demo/demo.service.ts': { language: 'typescript', source: 'export const sum = (a: number, b: number) => a + b;\n', mutants: [{ id: '1', mutatorName: 'ConditionalExpression', replacement: 'true', status: 'Killed', location: { start: { line: 1, column: 1 }, end: { line: 1, column: 5 } }, killedBy: ['0'], coveredBy: ['0'] }] } },
+  testFiles: { 'src/demo/demo.service.spec.ts': { tests: [{ id: '0', name: 'DemoService adds two values', location: { start: { line: 2, column: 1 } } }] } },
 });
 
 // retireRepo plus the fake Stryker of the server package, the package's base config and the clock

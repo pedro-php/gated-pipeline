@@ -40,14 +40,14 @@ test('AC-6.cwd-subdir: CLI run from e2e/ checks the tree root and reports gatewa
   }
 });
 
-// ====================================================== escape-transferir-e-fork-velho-e2e
-// AC-5 (CLI side): `--prepare --replace-stale` replaces a (desatualizado) copy; `--prepare` and
+// ====================================================== escape-transfer-and-old-fork-e2e
+// AC-5 (CLI side): `--prepare --replace-stale` replaces an (outdated) copy; `--prepare` and
 // `--replace-stale` alone never touch it.
 import { createRequire } from 'node:module';
 import { readdirSync, readFileSync, lstatSync } from 'node:fs';
 
 const { specRows } = createRequire(import.meta.url)('../../spec-rows/load.cjs');
-const S2 = 'escape-transferir-e-fork-velho-e2e';
+const S2 = 'escape-transfer-and-old-fork-e2e';
 
 const dump = (d, rel = '') => {
   const out = {};
@@ -59,8 +59,8 @@ const dump = (d, rel = '') => {
   return out;
 };
 
-for (const row of specRows('escape-transferir-e-fork-velho-e2e', 'AC-5').filter((r) => ['e', 'f', 'g', 'j'].includes(r.ex))) {
-  test(`${S2} AC-5.${row.ex}: ${row.comando} with ${row.ambiente} → ${row.esperado}`, () => {
+for (const row of specRows('escape-transfer-and-old-fork-e2e', 'AC-5').filter((r) => ['e', 'f', 'g', 'j'].includes(r.ex))) {
+  test(`${S2} AC-5.${row.ex}: ${row.command} with ${row.environment} → ${row.expected}`, () => {
     const dir = realpathSync(mkdtempSync(join(tmpdir(), 'wenvcli-')));
     try {
       const main = join(dir, 'main');
@@ -88,9 +88,9 @@ for (const row of specRows('escape-transferir-e-fork-velho-e2e', 'AC-5').filter(
       put(join(evo, '.worktree-gitlink'), `${'b'.repeat(40)}\n`);
       cpSync(HOOKS, join(tree, '.claude', 'hooks'), { recursive: true });
       const before = dump(evo);
-      const args = row.comando.match(/--[a-z-]+/g);
+      const args = row.command.match(/--[a-z-]+/g);
       const r = spawnSync(process.execPath, [join(tree, '.claude', 'hooks', 'worktree-env.mjs'), ...args], { cwd: tree, encoding: 'utf8', timeout: 90000 });
-      const detail = `${row.esperado} :: stdout=${r.stdout} stderr=${r.stderr}`;
+      const detail = `${row.expected} :: stdout=${r.stdout} stderr=${r.stderr}`;
       const out = JSON.parse(r.stdout);
       if (row.ex === 'e') {
         assert.equal(r.status, 0, detail);
@@ -99,7 +99,7 @@ for (const row of specRows('escape-transferir-e-fork-velho-e2e', 'AC-5').filter(
         assert.equal(readFileSync(join(evo, 'a.txt'), 'utf8'), 'a', detail);
       } else {
         assert.equal(r.status, 1, detail);
-        assert.ok(out.missing.includes('gateway-go (desatualizado)'), detail);
+        assert.ok(out.missing.includes('gateway-go (outdated)'), detail);
         assert.deepEqual(dump(evo), before, `copy intact :: ${detail}`);
       }
     } finally {

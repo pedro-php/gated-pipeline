@@ -36,42 +36,42 @@ const SINGLE = 'ran out of memory with a single mutated file';
 
 // The row's cells → what to build and what to expect.
 function plan(row) {
-  const limitCell = row['limite lembrado (`server`)'];
-  const tests = row['testes de guarda por arquivo mutado'];
-  const out = row['esperado: fatias rodadas'];
+  const limitCell = row['remembered limit (`server`)'];
+  const tests = row['guard tests per mutated file'];
+  const out = row['expected: chunks run'];
   const limit = /`(\d+)`/.exec(limitCell) ? Number(/`(\d+)`/.exec(limitCell)[1]) : null;
   const target = /--target/.test(tests);
   const exact = /--exact/.test(tests);
-  const socket = /`socket` com (\d+) testes/.exec(tests);
+  const socket = /`socket` with (\d+) tests/.exec(tests);
   const counts = {};
   let shared = 0;
   if (socket) {
     const n = Number(socket[1]);
     counts.socket = { a: Math.ceil(n / 2), b: Math.floor(n / 2) };
   } else {
-    const each = /(\d+) testes cada/.exec(tests);
-    const only = /só `(\w+)\.ts`, (\d+) testes/.exec(tests);
+    const each = /(\d+) tests each/.exec(tests);
+    const only = /only `(\w+)\.ts`, (\d+) tests/.exec(tests);
     if (each) for (const m of tests.matchAll(/`(\w+)\.ts`/g)) counts[m[1]] = Number(each[1]);
     else if (only) counts[only[1]] = Number(only[2]);
-    else if (/linhas aceitas só em `(\w+)\.ts`, (\d+) testes/.test(tests)) {
-      const m = /linhas aceitas só em `(\w+)\.ts`, (\d+) testes/.exec(tests);
+    else if (/accepted lines only in `(\w+)\.ts`, (\d+) tests/.test(tests)) {
+      const m = /accepted lines only in `(\w+)\.ts`, (\d+) tests/.exec(tests);
       counts[m[1]] = Number(m[2]);
     } else for (const m of tests.matchAll(/`(\w+)\.ts`\s+(\d+)/g)) counts[m[1]] = Number(m[2]);
-    const u = /união (\d+)/.exec(tests);
+    const u = /union (\d+)/.exec(tests);
     if (u) shared = Number(u[1]);
   }
-  assert.ok(socket || Object.keys(counts).length > 0, `"testes de guarda" understood: ${tests}`);
+  assert.ok(socket || Object.keys(counts).length > 0, `"guard tests" understood: ${tests}`);
   const whole = !/\{/.test(out);
-  const overflowSet = /`\{(\w+)\}`\s*`out-of-memory`/.exec(out)?.[1] ?? /a fatia `\{(\w+)\}` estoura/.exec(tests)?.[1] ?? null;
+  const overflowSet = /`\{(\w+)\}`\s*`out-of-memory`/.exec(out)?.[1] ?? /the `\{(\w+)\}` chunk overflows/.exec(tests)?.[1] ?? null;
   return { limit, target, exact, counts, shared, whole: whole && !overflowSet, overflowSet, socket: Boolean(socket), out };
 }
 
-// --target removed by pipeline-essencial AC-1.g: rows j–n ran `--target`/`--exact`, which no longer exist.
+// --target removed by pipeline-essentials AC-1.g: rows j–n ran `--target`/`--exact`, which no longer exist.
 const TARGET_ROWS = new Set(['j', 'k', 'l', 'm', 'n']);
 
 for (const row of specRows('gate-mutate-reuse-speedup', 'AC-14')) {
-  const skip = TARGET_ROWS.has(row.ex) ? '--target removed by pipeline-essencial AC-1.g' : false;
-  test(`AC-14.${row.ex}: limit ${row['limite lembrado (`server`)']}, ${row['testes de guarda por arquivo mutado']} — ${row['esperado: fatias rodadas']}, ${row['esperado: `split.reason`']}`, { skip }, () => {
+  const skip = TARGET_ROWS.has(row.ex) ? '--target removed by pipeline-essentials AC-1.g' : false;
+  test(`AC-14.${row.ex}: limit ${row['remembered limit (`server`)']}, ${row['guard tests per mutated file']} — ${row['expected: chunks run']}, ${row['expected: `split.reason`']}`, { skip }, () => {
     const p = plan(row);
     const pkg = p.socket ? 'socket' : PKG;
     const fileCounts = p.socket ? p.counts.socket : p.counts;
@@ -104,16 +104,16 @@ for (const row of specRows('gate-mutate-reuse-speedup', 'AC-14')) {
     const all = names.map(src);
 
     // The slices that ran.
-    const out = row['esperado: fatias rodadas'];
+    const out = row['expected: chunks run'];
     if (p.overflowSet) {
       assert.deepEqual(ranFiles[0], [src(p.overflowSet)], `the overflowing slice runs first: ${show(res)}`);
       assert.equal(first[0].oom, true, `slice {${p.overflowSet}} runs out of memory: ${show(res)}`);
     } else if (p.whole) {
       assert.deepEqual(ranFiles, [all], `the whole package, one run: ${show(res)}`);
     } else {
-      const sets = setsIn(out.replace(/\(de [^)]*\)/, ''));
+      const sets = setsIn(out.replace(/\(from [^)]*\)/, ''));
       const expected = sets.length ? sets : null;
-      assert.ok(expected, `"fatias rodadas" understood: ${out}`);
+      assert.ok(expected, `"chunks run" understood: ${out}`);
       assert.deepEqual(ranFiles, expected, `slices run, in order: ${show(res)}`);
       if (row.ex === 'j') {
         for (const c of first) {
@@ -134,7 +134,7 @@ for (const row of specRows('gate-mutate-reuse-speedup', 'AC-14')) {
     if (row.ex === 'l') assert.equal(JSON.stringify(memoryOf(root) ?? null), memoryBefore, '--target only reads the limit, never writes it');
 
     // split.reason.
-    const reasonCell = row['esperado: `split.reason`'];
+    const reasonCell = row['expected: `split.reason`'];
     const wantReason = /`"([a-z-]+)"`/.exec(reasonCell)?.[1] ?? null;
     const onTarget = p.target && !p.exact;
     const got = onTarget ? entriesOf(res.json?.target?.split) : entriesOf(res.json?.split).filter((s) => s?.pkg === pkg);

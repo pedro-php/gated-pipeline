@@ -1,4 +1,4 @@
-// Item cascata-seguimento (run guards) — AC-1, AC-2, AC-8, AC-9, AC-18: the guards of `wf.mjs cascade`.
+// Item cascade-follow-up (run guards) — AC-1, AC-2, AC-8, AC-9, AC-18: the guards of `wf.mjs cascade`.
 // Run: unset NODE_TEST_CONTEXT; node --test .claude/hooks/cascade-guards.test.mjs
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
@@ -13,7 +13,7 @@ import { refuteFirst } from './cascade.mjs';
 
 const { specRows } = createRequire(import.meta.url)('../../spec-rows/load.cjs');
 scrubEnv();
-const SLUG = 'cascata-seguimento';
+const SLUG = 'cascade-follow-up';
 const STATE = '.claude/state/current.json';
 const EVIDENCE = '.claude/state/retire-evidence.json';
 const SRC = 'server/src/plain.ts';
@@ -43,10 +43,10 @@ const parseMap = (cell) =>
   );
 function checkState(root, before, expected) {
   const after = stateOf(root).cascade ?? null;
-  if (expected === 'inalterado') assert.equal(JSON.stringify(after), before, 'state.cascade untouched');
+  if (expected === 'unchanged') assert.equal(JSON.stringify(after), before, 'state.cascade untouched');
   else assert.deepEqual(after?.[expected.split(':')[0]], parseMap(expected));
 }
-const stderrOf = (cell) => (cell === 'vazio' ? '' : span(cell));
+const stderrOf = (cell) => (cell === 'empty' ? '' : span(cell));
 
 // Feature/fix/hotfix item in validation with round `round` open.
 function item({ type = 'feature', round = 1, stage = 'validation' } = {}) {
@@ -75,11 +75,11 @@ function retire(stage, { round = 1 } = {}) {
 }
 
 // ---- AC-1 / AC-2: lane guards ----
-function laneSetup(estado) {
-  const round = Number(/rodada (\d)/.exec(estado)?.[1] ?? 1);
-  if (estado.startsWith('retire')) return retire('validation', { round });
-  const type = estado.startsWith('hotfix') ? 'hotfix' : estado.startsWith('fix') ? 'fix' : 'feature';
-  if (estado.includes('tests')) {
+function laneSetup(state) {
+  const round = Number(/round (\d)/.exec(state)?.[1] ?? 1);
+  if (state.startsWith('retire')) return retire('validation', { round });
+  const type = state.startsWith('hotfix') ? 'hotfix' : state.startsWith('fix') ? 'fix' : 'feature';
+  if (state.includes('tests')) {
     const root = makeRepo({ 'server/package.json': '{}\n' });
     temps.push(root);
     walkTo(root, 'tests', type);
@@ -88,99 +88,99 @@ function laneSetup(estado) {
   return item({ type, round });
 }
 function laneRow(row) {
-  const root = laneSetup(row.estado);
+  const root = laneSetup(row.state);
   const before = cascadeOf(root);
-  const r = wf(root, ['cascade', ...row.comando.trim().split(/\s+/)]);
-  assert.equal(r.status, Number(row['esperado: exit']), `exit: ${r.stderr}${r.stdout}`);
-  const expectedErr = stderrOf(row['esperado: stderr']);
+  const r = wf(root, ['cascade', ...row.command.trim().split(/\s+/)]);
+  assert.equal(r.status, Number(row['expected: exit']), `exit: ${r.stderr}${r.stdout}`);
+  const expectedErr = stderrOf(row['expected: stderr']);
   if (expectedErr === '') assert.equal(r.stderr.trim(), '', 'stderr empty');
   else assert.ok(r.stderr.includes(expectedErr), `stderr: ${r.stderr}`);
-  checkState(root, before, row['esperado: state.cascade']);
+  checkState(root, before, row['expected: state.cascade']);
 }
 
-for (const row of specRows('cascata-seguimento', 'AC-1')) {
-  test(`AC-1.${row.ex}: ${row.comando} (${row.estado})`, () => {
+for (const row of specRows('cascade-follow-up', 'AC-1')) {
+  test(`AC-1.${row.ex}: ${row.command} (${row.state})`, () => {
     if (row.ex === 'a') {
-      assert.equal(refuteFirst({ lane: 'hotfix', round: 2 }), span(row['esperado: exit']));
-      assert.equal(row['esperado: stderr'], 'vazio');
-      assert.equal(row['esperado: state.cascade'], 'inalterado');
+      assert.equal(refuteFirst({ lane: 'hotfix', round: 2 }), span(row['expected: exit']));
+      assert.equal(row['expected: stderr'], 'empty');
+      assert.equal(row['expected: state.cascade'], 'unchanged');
       return;
     }
     laneRow(row);
   });
 }
 
-for (const row of specRows('cascata-seguimento', 'AC-2')) {
-  test(`AC-2.${row.ex}: ${row.comando} (${row.estado})`, () => laneRow(row));
+for (const row of specRows('cascade-follow-up', 'AC-2')) {
+  test(`AC-2.${row.ex}: ${row.command} (${row.state})`, () => laneRow(row));
 }
 
 // ---- AC-8: the <P-n> rule ----
-for (const row of specRows('cascata-seguimento', 'AC-8')) {
+for (const row of specRows('cascade-follow-up', 'AC-8')) {
   test(`AC-8.${row.ex}: ${row['`<P-n>`']}`, () => {
     const root = retire('tests');
     const id = span(row['`<P-n>`']);
     const before = cascadeOf(root);
     const args = id === null ? ['cascade', 'witness', 'missing'] : ['cascade', 'witness', id, 'missing'];
     const r = wf(root, args);
-    assert.equal(r.status, Number(row['esperado: exit']), `exit: ${r.stderr}${r.stdout}`);
-    const out = row['esperado: saída'];
-    if (out === 'vazia') {
+    assert.equal(r.status, Number(row['expected: exit']), `exit: ${r.stderr}${r.stdout}`);
+    const out = row['expected: output'];
+    if (out === 'empty') {
       assert.equal(r.stdout.trim(), '', 'no stdout');
       assert.ok(r.stderr.includes('wf: usage: cascade witness <P-n> <found|none|missing>'), `usage: ${r.stderr}`);
     } else assert.deepEqual(JSON.parse(r.stdout), JSON.parse(span(out)));
-    checkState(root, before, row['esperado: state.cascade']);
+    checkState(root, before, row['expected: state.cascade']);
   });
 }
 
 // ---- AC-9: evidence slug ----
-for (const row of specRows('cascata-seguimento', 'AC-9')) {
-  const slugCell = row['`slug` da evidência'];
-  const verdict = span(row['veredito gravado de `P-2`']);
+for (const row of specRows('cascade-follow-up', 'AC-9')) {
+  const slugCell = row['evidence `slug`'];
+  const verdict = span(row['recorded verdict of `P-2`']);
   test(`AC-9.${row.ex}: ${slugCell} (verdict ${verdict ?? 'none'})`, () => {
     const root = retire('tests');
     const verdicts = verdict ? { 'P-2': { verdict, batch: 'L-1' } } : {};
     const base = { batches: {}, verdicts, kept: [], testLines: { before: 0, after: 0 } };
-    if (slugCell.startsWith('arquivo com JSON')) write(root, EVIDENCE, '{not json');
-    else if (slugCell !== 'sem arquivo') {
-      const ev = slugCell === 'campo ausente' ? base : { slug: JSON.parse(span(slugCell)), ...base };
+    if (slugCell.startsWith('file with invalid JSON')) write(root, EVIDENCE, '{not json');
+    else if (slugCell !== 'no file') {
+      const ev = slugCell === 'field absent' ? base : { slug: JSON.parse(span(slugCell)), ...base };
       write(root, EVIDENCE, JSON.stringify(ev));
     }
     const before = cascadeOf(root);
     const r = wf(root, ['cascade', 'witness', 'P-2', 'found']);
-    assert.equal(r.status, Number(row['esperado: exit']), `exit: ${r.stderr}${r.stdout}`);
-    const out = row['esperado: saída'];
-    if (out === 'vazia') assert.equal(r.stdout.trim(), '');
+    assert.equal(r.status, Number(row['expected: exit']), `exit: ${r.stderr}${r.stdout}`);
+    const out = row['expected: output'];
+    if (out === 'empty') assert.equal(r.stdout.trim(), '');
     else assert.deepEqual(JSON.parse(r.stdout), JSON.parse(span(out)));
-    checkState(root, before, row['esperado: state.cascade']);
+    checkState(root, before, row['expected: state.cascade']);
   });
 }
 
 // ---- AC-18: --test is a file inside the tree ----
-const TITLE = 'soma';
+const TITLE = 'sum';
 const FAILING = `import { test } from 'node:test';\nimport assert from 'node:assert/strict';\ntest('${TITLE}', () => {\n  assert.equal(1, 2);\n});\n`;
-const PATH_KEY = '`<caminho>`';
-for (const row of specRows('cascata-seguimento', 'AC-18')) {
+const PATH_KEY = '`<path>`';
+for (const row of specRows('cascade-follow-up', 'AC-18')) {
   test(`AC-18.${row.ex}: ${row[PATH_KEY]}`, () => {
     const root = item({});
     const cell = row[PATH_KEY];
     const outsideDir = mkdtempSync(join(tmpdir(), 'cascade-guards-out-'));
     temps.push(outsideDir);
-    const outsideFile = join(outsideDir, 'fora.test.mjs');
+    const outsideFile = join(outsideDir, 'outside.test.mjs');
     writeFileSync(outsideFile, FAILING);
-    const sibling = join(dirname(root), 'fora.test.mjs');
+    const sibling = join(dirname(root), 'outside.test.mjs');
     let given = span(cell);
     if (given === '""') given = '';
-    if (cell.startsWith('caminho absoluto de um arquivo fora')) given = outsideFile;
-    else if (cell.startsWith('caminho absoluto de')) given = join(root, given);
+    if (cell.startsWith('absolute path of a file outside')) given = outsideFile;
+    else if (cell.startsWith('absolute path of')) given = join(root, given);
     write(root, '..x/a.test.mjs', FAILING);
     write(root, '.claude/hooks/a.test.mjs', FAILING);
-    if (given.includes('fora.test.mjs') && given !== outsideFile) writeFileSync(sibling, FAILING);
+    if (given.includes('outside.test.mjs') && given !== outsideFile) writeFileSync(sibling, FAILING);
     try {
       const before = cascadeOf(root);
       const r = wf(root, ['cascade', 'refute', 'R1', 'stands', '--test', given, '--name', TITLE], strykerEnv(root));
-      assert.equal(r.status, Number(row['esperado: exit']), `exit: ${r.stderr}${r.stdout}`);
-      const out = row['esperado: saída'];
-      if (out === 'vazia') {
+      assert.equal(r.status, Number(row['expected: exit']), `exit: ${r.stderr}${r.stdout}`);
+      const out = row['expected: output'];
+      if (out === 'empty') {
         assert.equal(r.stdout.trim(), '', 'no stdout');
         assert.ok(r.stderr.includes(`wf: cascade refute: test file ${given} not found inside the tree`), `stderr: ${r.stderr}`);
         assert.equal(cascadeOf(root), before, 'nothing recorded');
@@ -192,7 +192,7 @@ for (const row of specRows('cascata-seguimento', 'AC-18')) {
 }
 
 // The lane is checked before the stage: a retire item that is also at the wrong stage gets the lane message.
-test('cascata-seguimento AC-2: an item in the wrong lane and at the wrong stage gets the lane message', () => {
+test('cascade-follow-up AC-2: an item in the wrong lane and at the wrong stage gets the lane message', () => {
   const root = retire('tests');
   const before = cascadeOf(root);
   const r = wf(root, ['cascade', 'fix', 'S-1', 'survivor', 'passed']);

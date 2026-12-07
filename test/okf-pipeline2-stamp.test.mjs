@@ -1,6 +1,6 @@
-// Feature pipeline-escreve-okf — "mudou no item" and the stamp: the stamp
+// Feature pipeline-writes-okf — "changed in the item" and the stamp: the stamp
 // rule of `okf-migrate --stamp` (AC-8), its command line (AC-9), the rule
-// description-mecanica (AC-10), changedSinceBase (AC-24) and the properties
+// description-mechanical (AC-10), changedSinceBase (AC-24) and the properties
 // R-1 (fixed point) and R-2 (the stamp only touches timestamp lines).
 // Git fixtures: branch `development` holds the base commit (committer date
 // 2026-03-01T10:00:00Z), the item works on branch `item`.
@@ -52,7 +52,7 @@ import {
 
 const A = 'knowledge/a.md';
 const B = 'knowledge/b.md';
-const appendBody = (root, rel, text = 'Parágrafo novo escrito no item.') => put(root, rel, `${get(root, rel)}\n${text}\n`);
+const appendBody = (root, rel, text = 'New paragraph written in the item.') => put(root, rel, `${get(root, rel)}\n${text}\n`);
 const tsOf = (root, rel) => readFm(get(root, rel) ?? '')?.data.timestamp;
 
 async function withFixture(opts, fn) {
@@ -66,47 +66,47 @@ async function withFixture(opts, fn) {
 
 // ------------------------------------------------------------------- AC-8
 
-const AC8 = specRows('pipeline-escreve-okf', 'AC-8');
-const AC8_COL = 'situação de `knowledge/a.md` (fixture padrão)';
+const AC8 = specRows('pipeline-writes-okf', 'AC-8');
+const AC8_COL = 'situation of `knowledge/a.md` (default fixture)';
 
 // The git fixture of an AC-8 situation; returns { fx, file } where `file` is
 // the path the row is about.
 async function ac8Fixture(cell) {
   const ts = /`timestamp: ([^`]+)`/.exec(cell)?.[1] ?? null;
-  const like = /^como a/.test(cell) ? AC8.find((r) => r.ex === 'a')[AC8_COL] : cell;
+  const like = /^as in a\b/.test(cell) ? AC8.find((r) => r.ex === 'a')[AC8_COL] : cell;
   const baseTs = /`timestamp: ([^`]+)`/.exec(like)?.[1] ?? ts;
-  const about = /sobre `([^`]+)`/.exec(cell)?.[1] ?? A;
+  const about = /about (?:a curated )?`([^`]+)`/.exec(cell)?.[1] ?? A;
   const docs = {};
   if (about === A) docs[A] = okDoc(A, { timestamp: baseTs });
-  if (/`knowledge\/index\.md` curado/.test(cell)) docs['knowledge/index.md'] = setField(curatedIndex('knowledge/', ['/knowledge/a.md', '/knowledge/b.md']), 'timestamp', ts);
+  if (/a curated `knowledge\/index\.md`/.test(cell)) docs['knowledge/index.md'] = setField(curatedIndex('knowledge/', ['/knowledge/a.md', '/knowledge/b.md']), 'timestamp', ts);
   const fx = await gitFixture({ docs });
   const { root, dir } = fx;
-  if (/apagado no item/.test(cell)) {
+  if (/deleted in the item/.test(cell)) {
     rmSync(join(root, A));
     appendBody(root, B);
-  } else if (/nunca commitado e sem frontmatter/.test(cell)) put(root, about, '# Novo\n\nTexto novo do item.\n');
-  else if (/corpo mudado no item/.test(cell)) appendBody(root, about, 'Linha nova do índice curado.');
-  else if (/corpo mudou/.test(like)) {
+  } else if (/never committed and without frontmatter/.test(cell)) put(root, about, '# New\n\nNew text of the item.\n');
+  else if (/with the body changed in the item/.test(cell)) appendBody(root, about, 'New line of the curated index.');
+  else if (/body changed/.test(like)) {
     appendBody(root, A);
-    if (/num commit/.test(like)) commitItem(dir);
-  } else if (!/não mudou desde a base/.test(cell)) assert.fail(`AC-8: no fixture for ${cell}`);
+    if (/in a commit/.test(like)) commitItem(dir);
+  } else if (!/unchanged since the base/.test(cell)) assert.fail(`AC-8: no fixture for ${cell}`);
   return { fx, file: about };
 }
 
 for (const row of AC8) {
   const cell = row[AC8_COL];
-  test(`AC-8.${row.ex}: ${cell} → ${row['esperado: timestamp']}`, async () => {
+  test(`AC-8.${row.ex}: ${cell} → ${row['expected: timestamp']}`, async () => {
     const { fx, file } = await ac8Fixture(cell);
     try {
-      const want = row['esperado: timestamp'];
-      if (/continua ausente/.test(want)) {
+      const want = row['expected: timestamp'];
+      if (/stays absent/.test(want)) {
         const r = cli(MIGRATE, ['--root', fx.root, '--stamp']);
         assert.equal(r.status, Number(/exit `(\d+)`/.exec(want)[1]), `exit; stderr ${r.stderr.slice(0, 300)}`);
         assert.equal(get(fx.root, code(want)), null, `${code(want)} stays absent`);
         return;
       }
       const { migrateBundle } = await okfMigrate();
-      migrateBundle({ root: fx.root, now: NOW, stamp: !/sem `--stamp`/.test(cell) });
+      migrateBundle({ root: fx.root, now: NOW, stamp: !/without `--stamp`/.test(cell) });
       assert.equal(tsOf(fx.root, file), code(want));
     } finally {
       rm(fx.dir);
@@ -116,54 +116,54 @@ for (const row of AC8) {
 
 // ------------------------------------------------------------------- AC-9
 
-const AC9 = specRows('pipeline-escreve-okf', 'AC-9');
+const AC9 = specRows('pipeline-writes-okf', 'AC-9');
 const AC8_A = AC8.find((r) => r.ex === 'a')[AC8_COL];
 
 for (const row of AC9) {
-  const estado = row.estado;
-  const saida = row['esperado: saída'];
-  test(`AC-9.${row.ex}: okf-migrate ${row.argumentos} with ${estado} → exit ${row['esperado: exit']}, ${saida}`, async () => {
+  const state = row.state;
+  const output = row['expected: output'];
+  test(`AC-9.${row.ex}: okf-migrate ${row.arguments} with ${state} → exit ${row['expected: exit']}, ${output}`, async () => {
     let dir = null;
     let root = null;
-    if (/fora de repositório git/.test(estado)) {
+    if (/outside a git repository/.test(state)) {
       const b = tmpBundle();
       dir = b.base;
       root = b.root;
       await writeBundle2(root);
-    } else if (/sem a branch `development`/.test(estado)) {
+    } else if (/without the `development` branch/.test(state)) {
       const fx = await gitFixture({ baseBranch: 'main', branch: null });
       ({ dir, root } = fx);
       appendBody(root, A);
     } else {
       const { fx } = await ac8Fixture(AC8_A);
       ({ dir, root } = fx);
-      if (/`knowledge\/b\.md` com `\\r`/.test(estado)) put(root, B, get(root, B).replaceAll('\n', '\r\n'));
+      if (/`knowledge\/b\.md` with `\\r`/.test(state)) put(root, B, get(root, B).replaceAll('\n', '\r\n'));
     }
     try {
-      const args = code(row.argumentos)
+      const args = code(row.arguments)
         .split(' ')
         .map((t) => (t === '<fixture>' ? root : t));
       const before = tree(root);
       const b0 = get(root, B);
       const r = cli(MIGRATE, args);
-      const exit = Number(code(row['esperado: exit']));
+      const exit = Number(code(row['expected: exit']));
       assert.equal(r.status, exit, `exit ${exit}; stdout ${r.stdout.slice(0, 300)}; stderr ${r.stderr.slice(0, 300)}`);
-      if (/stdout vazio/.test(saida)) assert.equal(r.stdout, '');
-      const cited = /stderr cita `([^`]+)`/.exec(saida)?.[1];
+      if (/empty stdout/.test(output)) assert.equal(r.stdout, '');
+      const cited = /stderr names `([^`]+)`/.exec(output)?.[1];
       if (cited) assert.ok(r.stderr.includes(cited), `stderr cites ${cited}: ${r.stderr}`);
-      const usage = /stderr começa por `([^`]+)`/.exec(saida)?.[1];
+      const usage = /stderr starts with `([^`]+)`/.exec(output)?.[1];
       if (usage) assert.ok(r.stderr.split('\n').some((l) => l.startsWith(usage)), `usage line: ${r.stderr}`);
       if (exit === 2) return;
       const out = report(r);
       assert.deepEqual(Object.keys(out), ['changed', 'files', 'broken', 'outside', 'invalid', 'anonymized', 'anonymizeSkipped'], 'no new key');
-      const has = /`files` contém `([^`]+)`/.exec(saida)?.[1];
+      const has = /`files` contains `([^`]+)`/.exec(output)?.[1];
       if (has) assert.ok(out.files.includes(has), `files has ${has}: ${JSON.stringify(out.files)}`);
-      if (/nenhum arquivo muda em disco/.test(saida)) assert.deepEqual(tree(root), before, 'nothing written');
-      if (/`knowledge\/a\.md` carimbado/.test(saida)) {
+      if (/no file changes on disk/.test(output)) assert.deepEqual(tree(root), before, 'nothing written');
+      if (/`knowledge\/a\.md` stamped/.test(output)) {
         const ts = tsOf(root, A);
         assert.ok(Date.parse(ts) > BASE_MS, `knowledge/a.md stamped after the base: ${ts}`);
       }
-      const invalid = /`invalid` cita `([^`]+)`/.exec(saida)?.[1];
+      const invalid = /`invalid` names `([^`]+)`/.exec(output)?.[1];
       if (invalid) {
         assert.ok(out.invalid.some((e) => e.file === invalid), `invalid has ${invalid}: ${JSON.stringify(out.invalid)}`);
         assert.equal(get(root, invalid), b0, `${invalid} untouched`);
@@ -176,15 +176,15 @@ for (const row of AC9) {
 
 // ------------------------------------------------------------------- AC-10
 
-const AC10_DESC = '`description` de `knowledge/a.md` (resto do bundle válido)';
+const AC10_DESC = '`description` of `knowledge/a.md` (rest of the bundle valid)';
 
-for (const row of specRows('pipeline-escreve-okf', 'AC-10')) {
-  const sit = row.situação;
-  test(`AC-10.${row.ex}: description ${row[AC10_DESC]} when ${sit} → ${row['esperado: erros']}`, async () => {
+for (const row of specRows('pipeline-writes-okf', 'AC-10')) {
+  const sit = row.situation;
+  test(`AC-10.${row.ex}: description ${row[AC10_DESC]} when ${sit} → ${row['expected: errors']}`, async () => {
     const desc = await descriptionOf(row[AC10_DESC]);
     const { checkBundle } = await okfCheck();
-    const want = sorted(triples(row['esperado: erros']));
-    if (/fora de git/.test(sit)) {
+    const want = sorted(triples(row['expected: errors']));
+    if (/outside git/.test(sit)) {
       const { base, root } = tmpBundle();
       try {
         await writeBundle2(root, { [A]: okDoc(A, { description: desc }) });
@@ -196,15 +196,15 @@ for (const row of specRows('pipeline-escreve-okf', 'AC-10')) {
     }
     let docs = { [A]: okDoc(A, { description: desc }) };
     let beforeCommit = null;
-    if (/arquivo novo/.test(sit)) docs = { [A]: null };
-    if (/só a `description`/.test(sit)) docs = { [A]: okDoc(A, { description: 'Explica um caso escrito à mão.' }) };
-    if (/alvo de link/.test(sit)) beforeCommit = (root) => put(root, A, okDoc(A, { description: desc, body: '# a\n\nVer [b](./b.md) aqui.\n' }));
+    if (/new file/.test(sit)) docs = { [A]: null };
+    if (/only the `description`/.test(sit)) docs = { [A]: okDoc(A, { description: 'Explains a case written by hand.' }) };
+    if (/link target/.test(sit)) beforeCommit = (root) => put(root, A, okDoc(A, { description: desc, body: '# a\n\nSee [b](./b.md) here.\n' }));
     await withFixture({ docs, beforeCommit }, async ({ root }) => {
-      if (/arquivo novo/.test(sit)) put(root, A, okDoc(A, { description: desc }));
-      else if (/corpo mudou/.test(sit)) appendBody(root, A);
-      else if (/só a `description`/.test(sit)) put(root, A, setField(get(root, A), 'description', JSON.stringify(desc)));
-      else if (/alvo de link/.test(sit)) put(root, A, setField(get(root, A).replace('](./b.md)', '](/knowledge/b.md)'), 'timestamp', NOW_ISO));
-      else if (!/não mudou/.test(sit)) assert.fail(`AC-10: no fixture for ${sit}`);
+      if (/new file/.test(sit)) put(root, A, okDoc(A, { description: desc }));
+      else if (/body changed/.test(sit)) appendBody(root, A);
+      else if (/only the `description`/.test(sit)) put(root, A, setField(get(root, A), 'description', JSON.stringify(desc)));
+      else if (/link target/.test(sit)) put(root, A, setField(get(root, A).replace('](./b.md)', '](/knowledge/b.md)'), 'timestamp', NOW_ISO));
+      else if (!/unchanged/.test(sit)) assert.fail(`AC-10: no fixture for ${sit}`);
       await migrateOnce(root);
       assert.deepEqual(sorted(asTriples(checkBundle(root).errors)), want);
     });
@@ -213,17 +213,17 @@ for (const row of specRows('pipeline-escreve-okf', 'AC-10')) {
 
 // ------------------------------------------------------------------- AC-24
 
-const AC24_COL = 'situação no fixture padrão (raiz do bundle = `docs/` do repositório)';
+const AC24_COL = "situation in the default fixture (bundle root = the repository's `docs/`)";
 
 const ac24 = {
   a: { change: (root, s) => put(root, s[0], okDoc(s[0])) },
   b: { change: (root, s, dir) => (appendBody(root, s[0]), commitItem(dir)) },
   c: { change: (root, s) => put(root, s[1], setField(get(root, s[1]), 'timestamp', '2026-03-20T00:00:00Z')) },
   d: {
-    beforeCommit: (root) => put(root, A, okDoc(A, { body: '# a\n\nVer [b](./b.md) aqui.\n' })),
+    beforeCommit: (root) => put(root, A, okDoc(A, { body: '# a\n\nSee [b](./b.md) here.\n' })),
     change: (root, s) => put(root, A, get(root, A).replace(`](${s[1]})`, `](${s[2]})`)),
   },
-  e: { change: (root, s) => put(root, s[1], setField(get(root, s[1]), 'description', JSON.stringify('Outra descrição escrita à mão.'))) },
+  e: { change: (root, s) => put(root, s[1], setField(get(root, s[1]), 'description', JSON.stringify('Another description written by hand.'))) },
   f: { change: (root, s) => rmSync(join(root, s[0])) },
   g: { change: (root, s, dir) => (git(dir, ['mv', `docs/${s[0]}`, `docs/${s[1]}`]), commitItem(dir)) },
   h: {
@@ -234,12 +234,12 @@ const ac24 = {
       git(dir, ['branch', '-D', 'development']);
     },
   },
-  i: { extra: { 'server/notas.md': '# Notas\n' }, change: (root, s, dir) => put(dir, s[0], '# Notas\n\nMudou no item.\n') },
+  i: { extra: { 'server/notes.md': '# Notes\n' }, change: (root, s, dir) => put(dir, s[0], '# Notes\n\nChanged in the item.\n') },
 };
 
-for (const row of specRows('pipeline-escreve-okf', 'AC-24')) {
+for (const row of specRows('pipeline-writes-okf', 'AC-24')) {
   const cell = row[AC24_COL];
-  const want = row['esperado'];
+  const want = row['expected'];
   test(`AC-24.${row.ex}: ${cell} → ${want}`, async () => {
     const m = await okfCheck();
     assert.equal(typeof m.changedSinceBase, 'function', 'okf-check.mjs exports changedSinceBase()');
@@ -255,11 +255,11 @@ for (const row of specRows('pipeline-escreve-okf', 'AC-24')) {
       assert.ok(res && res.paths, `changedSinceBase gives { paths, instant }: ${JSON.stringify(res)}`);
       const paths = new Set(res.paths);
       const w = spans(want);
-      if (/^`paths` contém/.test(want)) assert.ok(paths.has(w[1]), `paths has ${w[1]}: ${[...paths]}`);
-      if (/^`paths` sem/.test(want)) assert.ok(!paths.has(w[1]), `paths lacks ${w[1]}: ${[...paths]}`);
-      if (/e não `/.test(want)) assert.ok(!paths.has(w.at(-1)), `paths lacks ${w.at(-1)}: ${[...paths]}`);
-      if (/nenhum caminho fora/.test(want)) {
-        for (const p of paths) assert.ok(!p.startsWith('..') && !p.startsWith('/') && !p.startsWith('docs/') && !p.includes('notas.md'), `${p} is under the bundle root`);
+      if (/^`paths` contains/.test(want)) assert.ok(paths.has(w[1]), `paths has ${w[1]}: ${[...paths]}`);
+      if (/^`paths` without/.test(want)) assert.ok(!paths.has(w[1]), `paths lacks ${w[1]}: ${[...paths]}`);
+      if (/and not `/.test(want)) assert.ok(!paths.has(w.at(-1)), `paths lacks ${w.at(-1)}: ${[...paths]}`);
+      if (/no path outside/.test(want)) {
+        for (const p of paths) assert.ok(!p.startsWith('..') && !p.startsWith('/') && !p.startsWith('docs/') && !p.includes('notes.md'), `${p} is under the bundle root`);
         assert.ok(paths.size >= 0);
       }
     });
@@ -318,7 +318,7 @@ async function genRepo(rng) {
     const ts = TS[f.tsKind](rng);
     let text = f.isNew ? okDoc(f.rel, { timestamp: ts ?? '2026-01-01T00:00:00Z' }) : get(root, f.rel);
     text = setField(text, 'timestamp', ts);
-    if (f.changed && !f.isNew) text = `${text}\nParágrafo novo ${word(rng)}.\n`;
+    if (f.changed && !f.isNew) text = `${text}\nNew paragraph ${word(rng)}.\n`;
     put(root, f.rel, text);
   }
   if (files.some((f) => f.commit)) {

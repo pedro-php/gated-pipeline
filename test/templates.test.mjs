@@ -1,4 +1,4 @@
-// Feature: resumo-publicado-decisao — the templates and protocol the page is
+// Feature: published-summary-decision — the templates and protocol the page is
 // built from. A section the renderer reads but the template never asks for is
 // a gap on every page; a comment in the shell leaks onto every page.
 // Run: node --test .claude/hooks/templates.test.mjs
@@ -15,7 +15,7 @@ import { protocolText } from './protocol-slices.mjs';
 const REPO = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const read = (p) => readFileSync(join(REPO, p), 'utf8');
 
-const PROSE_SECTIONS = ['O que mudou', 'Prova visual', 'Pré-mortem', 'Reversão', 'Não testado', 'Decisões'];
+const PROSE_SECTIONS = ['What changed', 'Visual proof', 'Pre-mortem', 'Rollback', 'Not tested', 'Decisions'];
 
 for (const t of ['feature', 'fix', 'hotfix']) {
   test(`AC-20: ${t}.md asks for every prose section the page renders`, () => {
@@ -23,15 +23,15 @@ for (const t of ['feature', 'fix', 'hotfix']) {
     for (const s of PROSE_SECTIONS) {
       assert.match(md, new RegExp(`^## ${s}\\s*$`, 'm'), `${t}.md lacks ## ${s}`);
     }
-    assert.match(md, /\*\*Sinal:\*\*/);
-    assert.match(md, /\*\*Limiar:\*\*/);
+    assert.match(md, /\*\*Signal:\*\*/);
+    assert.match(md, /\*\*Threshold:\*\*/);
   });
 }
 
 for (const t of ['feature', 'fix']) {
   test(`AC-20: ${t}.md asks for the severity prefix in the gate rounds table`, () => {
     const md = read(`docs/templates/${t}.md`);
-    const table = md.slice(md.indexOf('### Rodadas do portão'));
+    const table = md.slice(md.indexOf('### Gate rounds'));
     assert.match(table, /\[blocker\]/);
     assert.match(table, /\[major\]/);
     assert.match(table, /\[minor\]/);
@@ -39,24 +39,20 @@ for (const t of ['feature', 'fix']) {
 }
 
 test('AC-3: the page shell carries no instruction comment', () => {
-  assert.ok(!read('docs/templates/artifact-pagina.html').includes('<!--'));
-});
-
-test('AC-15: e2e/evidencia/ is ignored by git', () => {
-  assert.match(read('.gitignore'), /^e2e\/evidencia\/$/m);
+  assert.ok(!read('docs/templates/artifact-page.html').includes('<!--'));
 });
 
 test('AC-20: the protocol describes the generated page and the asset upload', () => {
   // token-diet AC-9: the protocol's text moved word for word into the slices.
   const md = protocolText(REPO);
-  const pages = md.slice(md.indexOf('## Páginas publicadas'), md.indexOf('## Validation gate'));
+  const pages = md.slice(md.indexOf('## Published pages'), md.indexOf('## Validation gate'));
   assert.match(pages, /summary-page\.mjs/);
-  assert.match(pages, /e2e\/evidencia\//);
+  assert.match(pages, /e2e\/evidence\//);
   assert.match(pages, /assets/);
-  assert.match(pages, /MERGE COM CONDIÇÕES/);
+  assert.match(pages, /MERGE WITH CONDITIONS/);
 });
 
-// ------------------------------------------- pipeline-exemplos-autonomia
+// ------------------------------------------- pipeline-examples-autonomy
 // The spec templates teach the example table; the writer follows the template.
 
 // The text of a `## <title>` section, up to the next `## ` (a `###` stays in).
@@ -70,42 +66,42 @@ function section(md, title) {
 }
 
 for (const t of ['feature', 'fix']) {
-  test(`AC-5: ${t}.md carries an AC with an example table (ex, inputs, esperado) under ## Especificações`, () => {
+  test(`AC-5: ${t}.md carries an AC with an example table (ex, inputs, expected) under ## Specifications`, () => {
     const md = read(`docs/templates/${t}.md`);
-    const specs = section(md, 'Especificações');
-    assert.ok(/^- \[ \] \*\*AC-1\*\*/m.test(specs), 'the ACs sit under ## Especificações');
-    assert.ok(/^\s*\|\s*ex\s*\|.+\|\s*esperado[^|]*\|\s*$/m.test(specs), 'a table whose first column is ex and that has an esperado column');
+    const specs = section(md, 'Specifications');
+    assert.ok(/^- \[ \] \*\*AC-1\*\*/m.test(specs), 'the ACs sit under ## Specifications');
+    assert.ok(/^\s*\|\s*ex\s*\|.+\|\s*expected[^|]*\|\s*$/m.test(specs), 'a table whose first column is ex and that has an expected column');
     const parsed = parseExamples(md);
     const tables = (Array.isArray(parsed) ? parsed : Object.values(parsed)).filter((e) => e.rows.length > 0);
     assert.ok(tables.length >= 1, 'parseExamples reads the template table');
     const [first] = tables;
-    assert.ok(first.columns.some((c) => c.startsWith('esperado')), JSON.stringify(first.columns));
-    assert.ok(first.columns.some((c) => !c.startsWith('esperado')), 'at least one input column');
+    assert.ok(first.columns.some((c) => c.startsWith('expected')), JSON.stringify(first.columns));
+    assert.ok(first.columns.some((c) => !c.startsWith('expected')), 'at least one input column');
   });
 
-  test(`AC-5: ${t}.md shows the Sem tabela marker and asks for the four new sections`, () => {
+  test(`AC-5: ${t}.md shows the No table marker and asks for the four new sections`, () => {
     const md = read(`docs/templates/${t}.md`);
-    assert.ok(md.includes('**Sem tabela:**'), 'the marker is shown');
-    for (const s of ['Regras', 'Linhas contestadas', 'Testes enfraquecidos', 'Avisos do teto']) {
+    assert.ok(md.includes('**No table:**'), 'the marker is shown');
+    for (const s of ['Rules', 'Contested rows', 'Weakened tests', 'Cap warnings']) {
       assert.ok(new RegExp(`^## ${s}\\s*$`, 'm').test(md), `${t}.md lacks ## ${s}`);
     }
-    assert.ok(section(md, 'Especificações').includes('**Sem tabela:**'), 'the marker sits on an AC line');
-    assert.ok(/\*\*R-(n|\d+)\*\* —/.test(section(md, 'Regras')), 'a rule is written `- **R-n** — <fórmula>`');
-    assert.ok(/`AC-(n|\d+)\.[a-z]`\s+—/.test(section(md, 'Linhas contestadas')), 'a contested row is written `AC-n.x` — motivo');
+    assert.ok(section(md, 'Specifications').includes('**No table:**'), 'the marker sits on an AC line');
+    assert.ok(/\*\*R-(n|\d+)\*\* —/.test(section(md, 'Rules')), 'a rule is written `- **R-n** — <formula>`');
+    assert.ok(/`AC-(n|\d+)\.[a-z]`\s+—/.test(section(md, 'Contested rows')), 'a contested row is written `AC-n.x` — reason');
   });
 
   test(`AC-5: ${t}.md no longer mentions spec mutants`, () => {
     const md = read(`docs/templates/${t}.md`);
-    assert.ok(!/mutantes? de spec/i.test(md), `${t}.md still says "mutantes de spec"`);
+    assert.ok(!/spec mutants?|mutants? of (the )?spec/i.test(md), `${t}.md still says "spec mutants"`);
     assert.ok(!/spec-mutants?/i.test(md), `${t}.md still names spec-mutants`);
   });
 }
 
-test('AC-5: in fix.md no AC is left under ## Problema, so the spec extract carries them', () => {
+test('AC-5: in fix.md no AC is left under ## Problem, so the spec extract carries them', () => {
   const md = read('docs/templates/fix.md');
-  assert.ok(/\*\*AC-1\*\*/.test(section(md, 'Especificações')), 'AC-1 sits under ## Especificações');
-  const problema = md.includes('## Problema') ? section(md, 'Problema') : '';
-  assert.ok(!/\*\*AC-\d+\*\*/.test(problema), 'no AC under ## Problema');
+  assert.ok(/\*\*AC-1\*\*/.test(section(md, 'Specifications')), 'AC-1 sits under ## Specifications');
+  const problem = md.includes('## Problem') ? section(md, 'Problem') : '';
+  assert.ok(!/\*\*AC-\d+\*\*/.test(problem), 'no AC under ## Problem');
   assert.ok(/\*\*AC-1\*\*/.test(extractSpec(md)), 'what the agents receive has the ACs');
 });
 
@@ -127,11 +123,11 @@ test('AC-26: test-writer.md forbids copying row values into the test file', () =
   says(/\b(never|do not|don't)\b[^.]*\bcop(y|ies|ied|ying)\b/i, 'forbids copying row values');
 });
 
-test('AC-26: test-writer.md keeps a Sem tabela AC and an R-n as hand-written tests', () => {
-  says(/Sem tabela/, 'names the Sem tabela ACs');
+test('AC-26: test-writer.md keeps a No table AC and an R-n as hand-written tests', () => {
+  says(/No table/, 'names the No table ACs');
   says(/`R-n`/, 'names the rules');
   says(
-    /(Sem tabela|R-n)[^.]*\b(by hand|hand-?written)\b|\b(by hand|hand-?written)\b[^.]*(Sem tabela|R-n)/i,
-    'sends Sem tabela ACs and rules to hand-written tests',
+    /(No table|R-n)[^.]*\b(by hand|hand-?written)\b|\b(by hand|hand-?written)\b[^.]*(No table|R-n)/i,
+    'sends No table ACs and rules to hand-written tests',
   );
 });

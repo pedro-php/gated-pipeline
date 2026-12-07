@@ -52,7 +52,7 @@ function lastCandidate(entries) {
   return null;
 }
 
-// Valid = a MODEL: line, exactly one CHECKLIST: line equal to the prompt's, and a readable NOVAS.
+// Valid = a MODEL: line, exactly one CHECKLIST: line equal to the prompt's, and a readable NEW.
 function validReport(text, checklist) {
   if (typeof text !== 'string' || !text.trim()) return false;
   const lines = text.split(/\r?\n/).map((l) => l.replace(/^[\s*]+|[\s*]+$/g, ''));
@@ -100,7 +100,7 @@ async function record(input) {
   const agentId = typeof input.agent_id === 'string' ? input.agent_id.trim() : '';
   const run = {
     checklist: marks[0],
-    novas: final === null ? null : parseNovas(final),
+    newCount: final === null ? null : parseNovas(final),
     specWritten: specWritten(state, state.artifacts?.doc ?? '', root),
     at: new Date().toISOString(),
     ...(agentId ? { agent: agentId } : {}),
@@ -119,7 +119,7 @@ async function record(input) {
     const at = agentId ? runs.findIndex((r) => r?.agent === agentId) : -1;
     // Same agent fired again: update its run in place, unless the new one is null and the stored one is not.
     if (at < 0) runs.push(run);
-    else if (!(run.novas === null && runs[at].novas !== null && runs[at].novas !== undefined)) runs[at] = run;
+    else if (!(run.newCount === null && runs[at].newCount !== null && runs[at].newCount !== undefined)) runs[at] = run;
     const next = { slug: state.slug, startToken: state.startToken, runs };
     const tmp = `${file}.${process.pid}.tmp`;
     writeFileSync(tmp, JSON.stringify(next, null, 2) + '\n');

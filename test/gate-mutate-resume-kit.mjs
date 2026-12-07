@@ -1,4 +1,4 @@
-// premutate-server-rapido, run RES: harness of the resume tests (AC-12, AC-13, R-2). Not a test file
+// premutate-server-fast, run RES: harness of the resume tests (AC-12, AC-13, R-2). Not a test file
 // itself. Built on gate-mutate-static-kit.mjs (run P; not edited here).
 //
 // HOLD_STRYKER is the static kit's fake with two extras, both driven by FAKE_PLAN `pass`:

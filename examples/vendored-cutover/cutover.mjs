@@ -1,18 +1,21 @@
 #!/usr/bin/env node
-// The mechanical part of Acme's cut-over to the gated-pipeline plugin
-// (CUTOVER.md › "What the /fix changes"). Run from this plugin's checkout, at
-// the tag Acme pins, on an Acme worktree with no pipeline item open:
+// The mechanical part of moving a project that runs this pipeline vendored
+// (.claude/hooks, .claude/agents, the pipeline skills) to the plugin
+// (CUTOVER.md). Run from this plugin's checkout, at the tag the project will
+// pin, on a worktree of the project with no pipeline item open:
 //
-//   node examples/vendored-cutover/cutover.mjs <gated-root> [--dry-run] [--allow-untagged]
+//   node examples/vendored-cutover/cutover.mjs <project> [--plan <cutover.json>] [--dry-run] [--allow-untagged]
 //
-// It edits files and removes the vendored engine; it never commits. Every
-// step checks what it expects to find and stops, changing nothing more, when
-// the tree is not the one it was written for (Acme .claude at 30d0efec3).
-// The prose renames (CLAUDE.md, README.md, docs/knowledge) are not done here:
-// CUTOVER.md lists them.
+// The plan (cutover.example.json) holds what is the project's own: its
+// Stryker configs, the literal edits of files that name the vendored engine,
+// the scripts that inline runAsMain, the files that move into .claude/hooks
+// and the tests that stay there. It edits files and removes the vendored
+// engine; it never commits. Every step checks what it expects to find and
+// stops, changing nothing more, when the tree is not the one the plan was
+// written for. Prose renames in the project's docs are not done here.
 import { spawnSync } from "node:child_process";
 import { cpSync, existsSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
-import { dirname, join, resolve } from "node:path";
+import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { runAsMain } from "../../scripts/run-as-main.mjs";
 
@@ -37,7 +40,7 @@ export function strykerImport(names) {
   ].join("\n");
 }
 
-// The commit IMPORTED_FROM names: the Acme engine this plugin was imported from.
+// The commit IMPORTED_FROM names: the vendored engine this plugin was imported from.
 export function importedFrom(plugin = PLUGIN) {
   const sha = readFileSync(join(plugin, "IMPORTED_FROM"), "utf8").match(/\b[0-9a-f]{40}\b/)?.[0];
   if (!sha) throw new Error(`${join(plugin, "IMPORTED_FROM")} names no commit`);
@@ -77,27 +80,89 @@ export function releaseCommit(plugin = PLUGIN, { allowUntagged = false } = {}) {
   return head;
 }
 
-if (runAsMain(process.argv[1], import.meta.url)) main();
+// The plan of a project: `cutover.json`, every field optional.
+//   importedFrom     the commit the project's vendored engine must equal
+//                    (default: this plugin's IMPORTED_FROM)
+//   config           a gated.config.json to copy to the project root, relative
+//                    to the plan; without it the project must have one
+//   strykerConfigs   stryker.config.mjs files whose import of the vendored
+//                    stryker-gate-options.mjs loads it through GATED_ENGINE
+//   edits            [{ file, from, to }]: literal replacements, each `from`
+//                    found exactly once
+//   inlineRunAsMain  scripts that import the vendored run-as-main.mjs and also
+//                    run where the plugin is not (CI): the helper is inlined
+//   moveToHooks      files that use the engine's test kits by relative path:
+//                    moved into .claude/hooks, `'../../.claude/hooks/X'` → `'./X'`
+//   keptTests        .claude/hooks files that test the project's own content:
+//                    they stay and run through `gated hook-tests`
+//   templates        docs/templates files replaced by the plugin's, refused if
+//                    the project edited one since importedFrom
+//                    (default: feature.md, fix.md, hotfix.md, retire.md)
+export function readPlan(file) {
+  const plan = file ? JSON.parse(readFileSync(file, "utf8")) : {};
+  const list = (k) => {
+    const v = plan[k] ?? [];
+    if (!Array.isArray(v)) throw new Error(`plan: ${k} must be a list`);
+    return v;
+  };
+  for (const e of list("edits"))
+    if (typeof e?.file !== "string" || typeof e.from !== "string" || typeof e.to !== "string") throw new Error("plan: each edit needs file, from and to (texts)");
+  return {
+    dir: file ? dirname(resolve(file)) : null,
+    importedFrom: plan.importedFrom ?? null,
+    config: plan.config ?? null,
+    strykerConfigs: list("strykerConfigs"),
+    edits: list("edits"),
+    inlineRunAsMain: list("inlineRunAsMain"),
+    moveToHooks: list("moveToHooks"),
+    keptTests: list("keptTests"),
+    templates: plan.templates ?? ["feature.md", "fix.md", "hotfix.md", "retire.md"],
+  };
+}
+
+const RUN_AS_MAIN = [
+  "// True when this module is the one the process was started with (inlined from the",
+  "// gated-pipeline engine's run-as-main.mjs: this script also runs where the plugin is not).",
+  "import { realpathSync as realpathOfMain } from 'node:fs';",
+  "import { fileURLToPath as pathOfMainUrl } from 'node:url';",
+  "function runAsMain(argv1, url) {",
+  "  if (!argv1) return false;",
+  "  try {",
+  "    return realpathOfMain(argv1) === realpathOfMain(pathOfMainUrl(url));",
+  "  } catch {",
+  "    return false;",
+  "  }",
+  "}",
+].join("\n");
 
 function main() {
   const args = process.argv.slice(2);
   const DRY = args.includes("--dry-run");
   const ALLOW_UNTAGGED = args.includes("--allow-untagged");
-  const root = resolve(args.find((a) => !a.startsWith("--")) ?? "");
+  const at = args.indexOf("--plan");
+  const planFile = at === -1 ? null : args[at + 1];
+  const root = resolve(args.find((a, i) => !a.startsWith("--") && (at === -1 || i !== at + 1)) ?? "");
   const log = (m) => process.stdout.write(`${DRY ? "[dry] " : ""}${m}\n`);
   function die(m) {
     process.stderr.write(`cutover: ${m}\n`);
     process.exit(1);
   }
+  if (at !== -1 && !planFile) die("--plan needs a file");
   if (!existsSync(join(root, ".claude", "hooks", "wf.mjs"))) die(`${root} has no vendored pipeline (.claude/hooks/wf.mjs)`);
+  let plan;
+  try {
+    plan = readPlan(planFile);
+  } catch (e) {
+    die(e.message);
+  }
   // An item started on the vendored engine cannot continue on the plugin.
   const trees = spawnSync("git", ["worktree", "list", "--porcelain"], { cwd: root, encoding: "utf8" }).stdout.split("\n").filter((l) => l.startsWith("worktree ")).map((l) => l.slice(9));
   for (const d of trees.length ? trees : [root])
     if (existsSync(join(d, ".claude", "state", "current.json"))) die(`a pipeline item is open in ${d}: finish or bail it first`);
-  // The engine this plugin carries is Acme's at IMPORTED_FROM: a change made to the
-  // vendored copy since would be lost by the cut-over.
+  // A change made to the vendored copy since the import would be lost by the cut-over.
+  const imported = plan.importedFrom ?? importedFrom();
   {
-    const drift = engineDrift(root, importedFrom());
+    const drift = engineDrift(root, imported);
     if (drift) die(`the vendored pipeline is not the one this plugin imported: ${drift}. Port the change to the plugin first.`);
   }
   // The release this cut-over pins, checked before anything is written.
@@ -107,6 +172,7 @@ function main() {
   } catch (e) {
     die(e.message);
   }
+  if (!plan.config && !existsSync(join(root, "gated.config.json"))) die("the project has no gated.config.json and the plan names none (`gated config init` prints a starter)");
 
   const read = (rel) => readFileSync(join(root, rel), "utf8");
   const write = (rel, text) => {
@@ -120,23 +186,17 @@ function main() {
     for (const [from, to] of pairs) {
       const n = typeof from === "string" ? text.split(from).length - 1 : (text.match(new RegExp(from.source, from.flags.includes("g") ? from.flags : from.flags + "g")) ?? []).length;
       if (n !== 1) die(`${rel}: expected one ${from} and found ${n}`);
-      text = text.replace(from, to);
+      text = typeof to === "string" ? text.replace(from, () => to) : text.replace(from, to);
     }
     write(rel, text);
     log(`edited ${rel}`);
   }
 
-  // The tests of Acme's own content (test/not-run.txt of the plugin): they stay
-  // in .claude/hooks, unchanged, and run through `gated hook-tests`.
-  const kept = new Set();
-  for (const l of readFileSync(join(PLUGIN, "test", "not-run.txt"), "utf8").split("\n")) {
-    const t = l.replace(/^#.*/, "").trim();
-    if (t) kept.add(t.split(" :: ")[0]);
-  }
-
   // 1. gated.config.json.
-  if (!DRY) cpSync(join(HERE, "gated.config.json"), join(root, "gated.config.json"));
-  log("added gated.config.json");
+  if (plan.config) {
+    if (!DRY) cpSync(resolve(plan.dir, plan.config), join(root, "gated.config.json"));
+    log("added gated.config.json");
+  }
 
   // 2. .claude/settings.json: the plugin pinned, its hooks instead of the vendored ones.
   {
@@ -150,112 +210,56 @@ function main() {
     settings.enabledPlugins = { ...(settings.enabledPlugins ?? {}), ...snippet.enabledPlugins };
     const allow = (settings.permissions?.allow ?? []).filter((r) => !r.startsWith("Bash(node .claude/hooks/") && r !== "Bash(node --test .claude/hooks *)");
     settings.permissions = { ...(settings.permissions ?? {}), allow: [...allow, ...snippet.permissions.allow.filter((r) => !allow.includes(r))] };
-    // env (CLAUDE_AUTOCOMPACT_PCT_OVERRIDE) and the other permissions stay.
+    // env and the other permissions stay.
     write(rel, JSON.stringify(settings, null, 2) + "\n");
     log(`edited ${rel}: hooks removed, plugin pinned to ${sha}, ${settings.permissions.allow.length} allow rules`);
   }
 
-  // 3. The six stryker.config.mjs load the engine's options through GATED_ENGINE.
-  const STRYKER = ["server", "socket", "frontend", "mobile", "landing", "packages/contracts"];
-  for (const pkg of STRYKER) {
-    const rel = `${pkg}/stryker.config.mjs`;
-    edit(rel, [
-      [
-        /^import \{ ([\w, ]+) \} from '(?:\.\.\/)+\.claude\/hooks\/stryker-gate-options\.mjs';$/m,
-        (_, names) => strykerImport(names),
-      ],
-      [/\(\.claude\/hooks\/gate-mutate\.mjs\)/, "(`gated gate-mutate`)"],
-    ]);
-  }
-  // Comments naming the vendored path.
-  edit("frontend/vitest.stryker.config.mjs", [[".claude/hooks/gate-mutate.mjs", "`gated gate-mutate`"]]);
-  edit("landing/vitest.stryker.config.mjs", [[".claude/hooks/gate-mutate.mjs", "`gated gate-mutate`"]]);
-  edit("frontend/src/usuario/ConversaPanel.assinatura.test.ts", [["gate-mutate (.claude/hooks/gate-mutate.mjs)", "gate-mutate (`gated gate-mutate`)"]]);
-  edit("frontend/src/usuario/assinaturaPrevia.test.ts", [["gate-mutate (.claude/hooks/gate-mutate.mjs)", "gate-mutate (`gated gate-mutate`)"]]);
-  edit("packages/contracts/scripts/ensure-built.cjs", [["(`.claude/hooks/packages.mjs`)", "(`gated.config.json`)"]]);
-  // The item templates Acme keeps (they override the plugin's) are the ones the plugin
-  // imported, naming the tools by vendored path; the plugin's copies are the same text with
-  // the tools renamed. Taken only while Acme has not edited them since the import.
-  const TEMPLATES = ["feature.md", "fix.md", "hotfix.md", "retire.md"];
-  {
-    const sha = importedFrom();
-    for (const t of TEMPLATES) {
-      const rel = `docs/templates/${t}`;
-      const then = spawnSync("git", ["show", `${sha}:${rel}`], { cwd: root, encoding: "utf8" });
-      if (then.status !== 0 || then.stdout !== read(rel)) die(`${rel} changed since ${sha.slice(0, 7)}: rename its tool mentions by hand (CUTOVER.md step 7)`);
-    }
-    for (const t of TEMPLATES) {
-      if (!DRY) cpSync(join(PLUGIN, "templates", t), join(root, "docs", "templates", t));
-      log(`replaced docs/templates/${t} with the plugin's`);
-    }
-  }
-  // The deploy skill Acme keeps names the worktree preparation as a vendored path.
-  edit(".claude/skills/deploy-dev/SKILL.md", [["`node .claude/hooks/worktree-env.mjs --prepare`", "`gated worktree-env --prepare`"]]);
+  // 3. Each stryker.config.mjs loads the engine's options through GATED_ENGINE.
+  for (const rel of plan.strykerConfigs)
+    edit(rel, [[/^import \{ ([\w, ]+) \} from '(?:\.\.\/)+\.claude\/hooks\/stryker-gate-options\.mjs';$/m, (_, names) => strykerImport(names)]]);
 
-  // 4. Project scripts. runAsMain is inlined where the script also runs outside a
-  // Claude Code session (find-tested-ancestor runs in GitHub CI); run.mjs keeps
-  // the engine's heavy queue and worktree checks, through GATED_ENGINE.
-  const RUN_AS_MAIN = [
-    "// True when this module is the one the process was started with (inlined from the",
-    "// gated-pipeline engine's run-as-main.mjs: this script also runs where the plugin is not).",
-    "import { realpathSync as realpathOfMain } from 'node:fs';",
-    "import { fileURLToPath as pathOfMainUrl } from 'node:url';",
-    "function runAsMain(argv1, url) {",
-    "  if (!argv1) return false;",
-    "  try {",
-    "    return realpathOfMain(argv1) === realpathOfMain(pathOfMainUrl(url));",
-    "  } catch {",
-    "    return false;",
-    "  }",
-    "}",
-  ].join("\n");
-  for (const rel of ["scripts/ajuda/capturas.mjs", "scripts/ci/find-tested-ancestor.mjs"])
-    edit(rel, [["import { runAsMain } from '../../.claude/hooks/run-as-main.mjs';", RUN_AS_MAIN]]);
-  edit("scripts/e2e/run.mjs", [
-    [
-      'import { withHeavySlot } from "../../.claude/hooks/heavy-slot.mjs";',
-      [
-        "// The engine's heavy-step queue, worktree checks and state come from the gated-pipeline",
-        "// plugin: GATED_ENGINE is set for every command `gated` runs (gate-mechanic's e2e step) and",
-        "// by the plugin's SessionStart hook for the Bash tool; CI sets it from a checkout of the",
-        "// pinned tag (.github/workflows/development.yml).",
-        'import { pathToFileURL as engineUrl } from "node:url";',
-        "const ENGINE = process.env.GATED_ENGINE;",
-        "if (!ENGINE) {",
-        '  console.error("e2e: GATED_ENGINE is not set — run through `gated`, or set it to the plugin\'s scripts directory (`gated path`)");',
-        "  process.exit(2);",
-        "}",
-        "const engine = (m) => import(engineUrl(`${ENGINE}/${m}`).href);",
-        'const { withHeavySlot } = await engine("heavy-slot.mjs");',
-      ].join("\n"),
-    ],
-    ['import { checkEnv } from "../../.claude/hooks/worktree-env.mjs";', 'const { checkEnv } = await engine("worktree-env.mjs");'],
-    ['import { mainRoot } from "../../.claude/hooks/state.mjs";', 'const { mainRoot } = await engine("state.mjs");'],
-    ['"node .claude/hooks/worktree-env.mjs --prepare --replace-stale"', '"gated worktree-env --prepare --replace-stale"'],
-    ['"node .claude/hooks/worktree-env.mjs --prepare"', '"gated worktree-env --prepare"'],
-  ]);
+  // 4. The project's own literal edits, then the item templates: the ones the
+  // project keeps override the plugin's; taken only while unedited since the import.
+  for (const e of plan.edits) edit(e.file, [[e.from, e.to]]);
+  for (const t of plan.templates) {
+    const rel = `docs/templates/${t}`;
+    if (!existsSync(join(root, rel))) continue;
+    const then = spawnSync("git", ["show", `${imported}:${rel}`], { cwd: root, encoding: "utf8" });
+    if (then.status !== 0 || then.stdout !== read(rel)) die(`${rel} changed since ${imported.slice(0, 7)}: rename its tool mentions by hand`);
+  }
+  for (const t of plan.templates) {
+    if (!existsSync(join(root, "docs", "templates", t))) continue;
+    if (!DRY) cpSync(join(PLUGIN, "templates", t), join(root, "docs", "templates", t));
+    log(`replaced docs/templates/${t} with the plugin's`);
+  }
 
-  // 5. The e2e runner's queue tests use the engine's test kits: they join the
-  // project's pipeline tests in .claude/hooks (same depth: REPO is unchanged).
-  const E2E_TESTS = ["run-local-signal.test.mjs", "run-queue-env.test.mjs", "run-queue-preempt.test.mjs", "run-queue-same-worktree.test.mjs", "run-queue-signal.test.mjs", "run-queue.test.mjs", "run-signal-grace.test.mjs", "run-queue-kit.mjs"];
-  for (const f of E2E_TESTS) {
-    const from = `scripts/e2e/${f}`;
+  // 5. Scripts that also run where the plugin is not: runAsMain inlined.
+  for (const rel of plan.inlineRunAsMain) edit(rel, [[/^import \{ runAsMain \} from '(?:\.\.\/)+\.claude\/hooks\/run-as-main\.mjs';$/m, () => RUN_AS_MAIN]]);
+
+  // 6. Files that use the engine's test kits by relative path join the project's
+  // tests in .claude/hooks.
+  const moved = [];
+  for (const from of plan.moveToHooks) {
+    const name = basename(from);
     const text = read(from).replaceAll("'../../.claude/hooks/", "'./");
-    if (text.includes(".claude/hooks/") && !/join\(REPO, '\.claude', 'hooks'\)/.test(text)) die(`${from}: an engine path left after the rewrite`);
+    if (/'(?:\.\.\/)+\.claude\/hooks\//.test(text)) die(`${from}: an engine path left after the rewrite`);
     if (!DRY) {
-      writeFileSync(join(root, ".claude", "hooks", f), text);
+      writeFileSync(join(root, ".claude", "hooks", name), text);
       rmSync(join(root, from));
     }
-    log(`moved ${from} → .claude/hooks/${f}`);
+    moved.push(name);
+    log(`moved ${from} → .claude/hooks/${name}`);
   }
 
-  // 6. The vendored engine, its agents and its skills.
-  for (const f of readdirSync(join(root, ".claude", "hooks")))
-    if (!kept.has(f) && !E2E_TESTS.includes(f)) remove(`.claude/hooks/${f}`);
-  log(`.claude/hooks keeps ${[...kept].length} content tests and ${E2E_TESTS.length} e2e queue files`);
+  // 7. The vendored engine, its agents and its skills.
+  const keep = new Set([...plan.keptTests, ...moved]);
+  for (const f of readdirSync(join(root, ".claude", "hooks"))) if (!keep.has(f)) remove(`.claude/hooks/${f}`);
+  log(`.claude/hooks keeps ${keep.size} files: ${[...keep].join(", ") || "none"}`);
   for (const a of readdirSync(join(PLUGIN, "agents"))) remove(`.claude/agents/${a}`);
   for (const s of ["feature", "fix", "hotfix", "retire", "heavy-config", "_pipeline"]) remove(`.claude/skills/${s}`);
   remove("scripts/okf-migrate.mjs");
-  log("removed the vendored engine, the 12 pipeline agents, the 5 pipeline skills and _pipeline, scripts/okf-migrate.mjs");
-  log("kept .claude/tools, .claude/test-harness.json, .claude/skills/{deploy-dev,deploy-prod,rollback-prod}, docs/templates");
+  log("removed the vendored engine, the pipeline agents, the pipeline skills and _pipeline, scripts/okf-migrate.mjs");
 }
+
+if (runAsMain(process.argv[1], import.meta.url)) main();

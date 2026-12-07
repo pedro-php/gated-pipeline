@@ -58,8 +58,8 @@ async function freshRepo() {
 
 // ---------------------------------------------------------------- AC-1
 for (const row of specRows('specs-ask-many-questions', 'AC-1')) {
-  test(`AC-1.${row.ex}: ${row['comando']} -> interview ${row['esperado: `interview`']}, flow ${row['esperado: `flow`']}`, async () => {
-    const cmd = spans(row.comando)[0];
+  test(`AC-1.${row.ex}: ${row['command']} -> interview ${row['expected: `interview`']}, flow ${row['expected: `flow`']}`, async () => {
+    const cmd = spans(row.command)[0];
     let state;
     if (row.ex === 'e') {
       const root = makeRepo();
@@ -81,20 +81,20 @@ for (const row of specRows('specs-ask-many-questions', 'AC-1')) {
       assert.equal(r.status, 0, r.stderr);
       state = currentState(root);
     }
-    const wantInterview = spans(row['esperado: `interview`'])[0];
+    const wantInterview = spans(row['expected: `interview`'])[0];
     if (wantInterview === undefined) assert.equal('interview' in state, false, 'no interview field');
     else assert.equal(state.interview, Number(wantInterview));
-    assert.equal(state.flow, Number(spans(row['esperado: `flow`'])[0]));
+    assert.equal(state.flow, Number(spans(row['expected: `flow`'])[0]));
   });
 }
 
 // ---------------------------------------------------------------- AC-2
 for (const row of specRows('specs-ask-many-questions', 'AC-2')) {
-  test(`AC-2.${row.ex}: ${row['situação']} / ${row.comando}`, async () => {
+  test(`AC-2.${row.ex}: ${row['situation']} / ${row.command}`, async () => {
     const early = ['e', 'f'].includes(row.ex);
-    const wantQ = row['esperado: `questions.json`'];
-    const wantI = row['esperado: `interview.json`'];
-    assert.equal(early, /intacto/.test(wantQ) && /intacto/.test(wantI), 'rows e/f keep both files');
+    const wantQ = row['expected: `questions.json`'];
+    const wantI = row['expected: `interview.json`'];
+    assert.equal(early, /intact/.test(wantQ) && /intact/.test(wantI), 'rows e/f keep both files');
     let root;
     if (early) ({ root } = await specsRepo({ marked: true }));
     else {
@@ -103,7 +103,7 @@ for (const row of specRows('specs-ask-many-questions', 'AC-2')) {
       temps.push(root);
       walkTo(root, 'tests', 'feature');
     }
-    const sit = row['situação'];
+    const sit = row['situation'];
     if (early) {
       seedQuestions(root, [{}]);
       seedInterview(root, [run('interview-scope', 1)]);
@@ -118,8 +118,8 @@ for (const row of specRows('specs-ask-many-questions', 'AC-2')) {
       seedQuestions(root, [{}, {}, {}]);
       seedInterview(root, [run('interview-scope', 1)]);
     } else {
-      if (/os dois/.test(sit)) seedQuestions(root, [{}, {}, {}, {}], { slug: 'y' });
-      if (/os dois|só `interview.json`/.test(sit)) seedInterview(root, [run('interview-scope', 1)], { slug: 'y' });
+      if (/both files/.test(sit)) seedQuestions(root, [{}, {}, {}, {}], { slug: 'y' });
+      if (/both files|only `interview.json`/.test(sit)) seedInterview(root, [run('interview-scope', 1)], { slug: 'y' });
     }
     const b = runWf(root, ['bail', 'fixture']);
     assert.equal(b.status, 0, b.stderr);
@@ -129,19 +129,19 @@ for (const row of specRows('specs-ask-many-questions', 'AC-2')) {
     const s= runWf(root, ['start', 'x', 'feature']);
     assert.equal(s.status, 0, s.stderr);
     if (row.ex !== 'd') {
-      assert.ok(/ausente/.test(wantQ) && /ausente/.test(wantI), 'rows a-c expect both absent');
+      assert.ok(/absent/.test(wantQ) && /absent/.test(wantI), 'rows a-c expect both absent');
       assert.equal(readQuestions(root), null, 'questions.json absent');
       assert.equal(readInterview(root), null, 'interview.json absent');
       return;
     }
     const fresh = currentState(root);
     assert.notEqual(fresh.startToken, old.startToken, 'new startToken');
-    answer(root, ['Qual o limite?'], { 'Qual o limite?': '10' });
+    answer(root, ['What is the limit?'], { 'What is the limit?': '10' });
     const q = readQuestions(root);
     assert.ok(q, 'questions.json written');
     assert.equal(q.startToken, fresh.startToken);
     assert.deepEqual(q.questions.map((x) => x.id), ['Q-1']);
-    assert.ok(/Q-1/.test(wantQ) && /ausente/.test(wantI), 'row d expects only Q-1 and no interview.json');
+    assert.ok(/Q-1/.test(wantQ) && /absent/.test(wantI), 'row d expects only Q-1 and no interview.json');
     assert.equal(readInterview(root), null);
   });
 }
@@ -149,37 +149,37 @@ for (const row of specRows('specs-ask-many-questions', 'AC-2')) {
 // ---------------------------------------------------------------- AC-3
 const BIG = 'a'.repeat(600);
 for (const row of specRows('specs-ask-many-questions', 'AC-3')) {
-  test(`AC-3.${row.ex}: ${row['perguntas da chamada']} -> ${row['esperado: `questions.json`']}`, async () => {
-    const marked = !/sem marcador/.test(row.item);
+  test(`AC-3.${row.ex}: ${row['questions in the call']} -> ${row['expected: `questions.json`']}`, async () => {
+    const marked = !/without marker/.test(row.item);
     const { root } = await specsRepo({ marked });
     const none = row.ex === 'u';
     if (none) rmSync(join(root, '.claude/state/current.json'));
-    if (row.estágio === 'tests') putState(root, { stage: 'tests' });
+    if (row.stage === 'tests') putState(root, { stage: 'tests' });
     const oldToken = 'old-token';
-    if (/já com/.test(row.item)) seedQuestions(root, [{}, {}]);
+    if (/already with/.test(row.item)) seedQuestions(root, [{}, {}]);
     if (row.ex === 's') seedQuestions(root, [{}, {}, {}, {}], { slug: 'y' });
     if (row.ex === 't') seedQuestions(root, [{}, {}, {}, {}], { startToken: oldToken });
 
-    let questions = jsonSpans(row['perguntas da chamada']);
+    let questions = jsonSpans(row['questions in the call']);
     if (row.ex === 'z') questions = [questions[0], questions[0]];
     let answers;
     const extra = {};
     if (row.ex === 'o') answers = undefined;
     else {
-      const vals = row.ex === 'y' ? [BIG] : jsonSpans(row.respostas);
+      const vals = row.ex === 'y' ? [BIG] : jsonSpans(row.answers);
       answers = {};
       questions.forEach((q, i) => {
         if (i < vals.length) answers[q] = vals[i];
         else if (row.ex === 'z') answers[q] = vals[0];
       });
     }
-    if (row.ex === 'p') extra.agent_type = spans(row.respostas).find((s) => !/^["[]/.test(s));
+    if (row.ex === 'p') extra.agent_type = spans(row.answers).find((s) => !/^["[]/.test(s));
     const r = answer(root, questions, answers, extra);
     assert.equal(r.status, 0, 'exit 0');
 
     const got = readQuestions(root);
-    const exp = row['esperado: `questions.json`'];
-    if (/arquivo ausente/.test(exp)) {
+    const exp = row['expected: `questions.json`'];
+    if (/file absent/.test(exp)) {
       assert.equal(got, null, 'questions.json absent');
       return;
     }
@@ -192,7 +192,7 @@ for (const row of specRows('specs-ask-many-questions', 'AC-3')) {
     assert.deepEqual(got.questions.map((x) => x.id), Array.from({ length: n }, (_, i) => `Q-${i + 1}`));
     for (const q of got.questions) assert.equal(typeof q.at, 'string');
     if (row.ex === 'c') {
-      assert.deepEqual(got.questions.slice(0, 2).map((x) => x.question), ['Pergunta 1?', 'Pergunta 2?']);
+      assert.deepEqual(got.questions.slice(0, 2).map((x) => x.question), ['Question 1?', 'Question 2?']);
     }
     if (row.ex === 'y') {
       assert.equal(got.questions[0].answer, BIG.slice(0, 500));
@@ -215,7 +215,7 @@ test('specs-ask-many-questions R-2: concurrent answer-gate writers get contiguou
   const N = 12;
   const gate = join(root, '.claude', 'hooks', 'answer-gate.mjs');
   const runs = Array.from({ length: N }, (_, i) => {
-    const q = `Pergunta concorrente ${i}?`;
+    const q = `Concurrent question ${i}?`;
     return new Promise((resolve) => {
       const p = spawn('node', [gate], { cwd: root });
       p.on('close', resolve);
@@ -228,7 +228,7 @@ test('specs-ask-many-questions R-2: concurrent answer-gate writers get contiguou
   assert.deepEqual(got.questions.map((x) => x.id), Array.from({ length: N }, (_, i) => `Q-${i + 1}`));
   assert.deepEqual(
     got.questions.map((x) => x.question).sort(),
-    Array.from({ length: N }, (_, i) => `Pergunta concorrente ${i}?`).sort(),
+    Array.from({ length: N }, (_, i) => `Concurrent question ${i}?`).sort(),
   );
 });
 
@@ -245,26 +245,26 @@ test('specs-ask-many-questions R-2: ids follow the order of the answers across c
 test('specs-ask-many-questions R-2: no approval question is ever recorded, even next to a normal one', async () => {
   const { root } = await specsRepo({ marked: true });
   const approvals = [
-    'Aprovar a spec de x? (impressão a1b2c3d4)',
-    'Aprovar a spec de x sem entrevista (fixture)? (impressão a1b2c3d4)',
-    'Aprovar o escopo de aposentadoria de x? (impressão a1b2c3d4)',
-    'Aprovar o plano de aposentadoria de x? (impressão a1b2c3d4)',
-    'Mergear x @ a1b2c3d4 em development? Página: https://claude.ai/public/artifacts/fixture',
-    'Trabalhar o item x direto em development, sem worktree?',
-    'Definir slots = 2 na fila pesada desta máquina? (atual: 1)',
+    'Approve the spec of x? (fingerprint a1b2c3d4)',
+    'Approve the spec of x without interview (fixture)? (fingerprint a1b2c3d4)',
+    'Approve the retirement scope of x? (fingerprint a1b2c3d4)',
+    'Approve the retirement plan of x? (fingerprint a1b2c3d4)',
+    'Merge x @ a1b2c3d4 into development? Page: https://claude.ai/public/artifacts/fixture',
+    'Work item x directly on development, without a worktree?',
+    "Set slots = 2 in this machine's heavy queue? (current: 1)",
   ];
-  const all = [...approvals, 'Vale para grupos?'];
+  const all = [...approvals, 'Does it apply to teams?'];
   answer(root, all, Object.fromEntries(all.map((q) => [q, 'ok'])));
   const got = readQuestions(root);
   assert.ok(got, 'the normal question is recorded');
-  assert.deepEqual(got.questions.map((x) => [x.id, x.question]), [['Q-1', 'Vale para grupos?']]);
+  assert.deepEqual(got.questions.map((x) => [x.id, x.question]), [['Q-1', 'Does it apply to teams?']]);
 });
 
 // ---------------------------------------------------------------- R-3
 test('specs-ask-many-questions R-3: an item without `interview` — answer-gate writes neither file', async () => {
   const { root } = await specsRepo({ marked: false });
   assert.equal('interview' in currentState(root), false);
-  for (const q of ['Qual o limite?', 'Vale para grupos?', 'Aprovar a spec de x? (impressão a1b2c3d4)']) {
+  for (const q of ['What is the limit?', 'Does it apply to teams?', 'Approve the spec of x? (fingerprint a1b2c3d4)']) {
     answer(root, [q], { [q]: '10' });
   }
   assert.equal(readQuestions(root), null);
@@ -275,7 +275,7 @@ test('specs-ask-many-questions R-3: an item without `interview` — spec-questio
   const { root } = await specsRepo({ marked: false });
   const q = runWf(root, ['spec-question']);
   assert.equal(q.status, 0, q.stderr);
-  assert.match(q.json.question, /^Aprovar a spec de x\?/);
+  assert.match(q.json.question, /^Approve the spec of x\?/);
   runHook(root, 'answer-gate.mjs', payload(root, [q.json.question], { [q.json.question]: q.json.approve }));
   assert.ok(existsSync(join(root, '.claude/state/spec-approval.json')), 'approval recorded as before');
   assert.equal(readQuestions(root), null);
@@ -286,11 +286,11 @@ test('specs-ask-many-questions R-3: an item without `interview` ignores stray st
   const { root } = await specsRepo({ marked: false });
   seedQuestions(root, [{}]);
   const before = bothFiles(root);
-  answer(root, ['Qual o limite?'], { 'Qual o limite?': '10' });
+  answer(root, ['What is the limit?'], { 'What is the limit?': '10' });
   assert.deepEqual(bothFiles(root), before);
   const q = runWf(root, ['spec-question']);
   assert.equal(q.status, 0, q.stderr);
-  assert.doesNotMatch(q.stderr, /entrevista/);
+  assert.doesNotMatch(q.stderr, /interview/);
 });
 
 // ---------------------------------------------------------------- R-7

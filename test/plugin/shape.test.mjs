@@ -21,7 +21,7 @@ test('wf start refuses until the plugin SessionStart hook ran in the session, th
 
   const started = run(t, 'gated', ['wf', 'start', 'x', 'fix']);
   assert.equal(started.status, 0, started.stderr);
-  assert.equal(started.json.pluginVersion, '0.3.1');
+  assert.equal(started.json.pluginVersion, '0.4.0');
   assert.equal(started.json.root, t.project);
   assert.ok(existsSync(join(t.project, '.claude', 'state', 'current.json')));
   assert.ok(!existsSync(join(t.cache, '.claude')), 'nothing is written into the plugin cache');
@@ -34,10 +34,10 @@ test('wf stage refuses when the engine version changed under a running item', ()
   hook(t, 'session-marker', { hook_event_name: 'SessionStart' });
   assert.equal(run(t, 'gated', ['wf', 'start', 'x', 'fix']).status, 0);
   const manifest = join(t.cache, '.claude-plugin', 'plugin.json');
-  writeFileSync(manifest, JSON.stringify({ ...JSON.parse(readFileSync(manifest, 'utf8')), version: '0.4.0' }));
+  writeFileSync(manifest, JSON.stringify({ ...JSON.parse(readFileSync(manifest, 'utf8')), version: '0.5.0' }));
   const r = run(t, 'gated', ['wf', 'stage', 'tests']);
   assert.equal(r.status, 1);
-  assert.match(r.stderr, /started on gated-pipeline 0\.3\.1 and the engine now is 0\.4\.0/);
+  assert.match(r.stderr, /started on gated-pipeline 0\.4\.0 and the engine now is 0\.5\.0/);
 });
 
 test('wf protocol reads the slices shipped with the plugin', () => {
@@ -60,7 +60,7 @@ test('messages the engine shows the model name `gated <tool>`, never a .claude/h
   assert.doesNotMatch(r.stdout, /\.claude\/hooks/);
 });
 
-test('bin/gated runs only the public tools', () => {
+test('cli/gated runs only the public tools', () => {
   const t = install();
   for (const tool of ['interview-record', 'unlock-record', 'answer-gate', 'lock-restore', 'guard-stage']) {
     const r = run(t, 'gated', [tool]);
@@ -78,7 +78,7 @@ test('guard-engine denies edits and writing commands under the installed plugins
   assert.equal(edit(join(t.project, 'src', 'a.ts')), 'allow');
   assert.equal(bash(`sed -i s/deny/allow/ ${t.cache}/scripts/guard-stage.mjs`), 'deny');
   assert.equal(bash('echo x > ~/.claude/plugins/cache/p/x'), 'deny');
-  assert.equal(bash('cp evil.mjs "$HOME/.claude/plugins/cache/pedro-php-gated/gated-pipeline/0.3.1/scripts/wf.mjs"'), 'deny');
+  assert.equal(bash('cp evil.mjs "$HOME/.claude/plugins/cache/pedro-php-gated/gated-pipeline/0.4.0/scripts/wf.mjs"'), 'deny');
   assert.equal(bash(`cat ${t.cache}/protocol/pipeline.md`), 'allow');
   assert.equal(bash('gated interview-record'), 'deny');
   assert.equal(bash('cd x && gated wf get'), 'allow');
@@ -113,7 +113,7 @@ test('a locked test opens only to the plugin\'s test-owner agent, never a projec
 
 test('the registry comes from the project gated.config.json; a malformed file fails loud', () => {
   const t = install();
-  assert.match(run(t, 'gated', ['config', 'check']).stdout, /ausente.*valem os padrões/);
+  assert.match(run(t, 'gated', ['config', 'check']).stdout, /missing.*the defaults apply/);
   writeFileSync(join(t.project, 'gated.config.json'), readFileSync(FIXTURE_CONFIG, 'utf8'));
   assert.match(run(t, 'gated', ['config', 'check']).stdout, /gated\.config\.json: ok/);
   const r = run(t, 'node', ['--input-type=module', '-e', `import { hookRegistry } from ${JSON.stringify(join(t.cache, 'scripts', 'packages.mjs'))}; console.log(hookRegistry().map((e) => e.id).join(","))`]);
@@ -141,7 +141,7 @@ test('the OKF bundle checks run only when gated.config.json opts in, with the pl
     assert.equal(r.status, 0, r.stderr);
     return JSON.parse(r.stdout);
   };
-  assert.equal(status().skipped, 'docs/index.md ausente', 'a plain docs/index.md is not an OKF bundle');
+  assert.equal(status().skipped, 'docs/index.md missing', 'a plain docs/index.md is not an OKF bundle');
   writeFileSync(join(t.project, 'gated.config.json'), JSON.stringify({ okf: true }));
   const on = status();
   assert.equal(on.skipped, null);

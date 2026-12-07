@@ -1,11 +1,11 @@
 #!/usr/bin/env node
 // Interface check (feature pipeline-pl-1-33, PL-4). The spec's `## Interface`
-// names what the change adds (`- novo: \`X\``) and what it relies on
-// (`- existente: \`X\``). Tests are written against those names, so a name
+// names what the change adds (`- new: \`X\``) and what it relies on
+// (`- existing: \`X\``). Tests are written against those names, so a name
 // that is wrong here is a test that gets rewritten later. Checked against the
 // repo when the item leaves specs:
-//   - a "novo" name must not already exist (collision);
-//   - an "existente" name must exist (a hallucinated API).
+//   - a "new" name must not already exist (collision);
+//   - an "existing" name must exist (a hallucinated API).
 //
 //   node .claude/hooks/interface-check.mjs <doc>   → JSON { ok, entries, problems }
 
@@ -22,7 +22,7 @@ export function parseInterface(doc) {
   if (body === null) return null;
   const entries = [];
   for (const line of body.split("\n")) {
-    const m = line.match(/^\s*[-*]\s+(novo|existente):\s*`([^`]+)`/i);
+    const m = line.match(/^\s*[-*]\s+(new|existing):\s*`([^`]+)`/i);
     if (m) entries.push({ kind: m[1].toLowerCase(), name: m[2].trim() });
   }
   return entries;
@@ -30,25 +30,25 @@ export function parseInterface(doc) {
 
 // `search(name)` → whether the name occurs in the searched code.
 //
-// A dotted `existente` name (`Service.method`) is looked up by its last
+// A dotted `existing` name (`Service.method`) is looked up by its last
 // segment: that is the token that appears where it is defined.
-// A dotted `novo` name is NOT: a new `MotivoService.list` collides with
+// A dotted `new` name is NOT: a new `ReasonService.list` collides with
 // nothing just because some other class already has a `list` — that refused
 // every new method with a common name. It collides only when the whole
 // dotted name occurs (a real duplicate).
 export function checkInterface(entries, search) {
   const problems = [];
   for (const e of entries) {
-    // `.html` too (fix landing-no-registro): a static page is a file, and read
-    // as a dotted name `termos.html` was looked up by its token `html`.
+    // `.html` too (fix landing-in-registry): a static page is a file, and read
+    // as a dotted name `terms.html` was looked up by its token `html`.
     const isFile = /\.(m?[jt]sx?|cjs|json|md|sql|prisma|css|ya?ml|html)$/i.test(e.name);
     const dotted = e.name.includes(".") && !isFile;
-    const token = dotted && e.kind === "existente" ? e.name.split(".").pop() : e.name;
+    const token = dotted && e.kind === "existing" ? e.name.split(".").pop() : e.name;
     const found = search(token);
-    if (e.kind === "novo" && found)
-      problems.push({ ...e, reason: `"${e.name}" já existe no repositório — escolha outro nome ou marque como existente` });
-    if (e.kind === "existente" && !found)
-      problems.push({ ...e, reason: `"${e.name}" não existe no repositório — nome inventado ou errado` });
+    if (e.kind === "new" && found)
+      problems.push({ ...e, reason: `"${e.name}" already exists in the repository — pick another name or mark it as existing` });
+    if (e.kind === "existing" && !found)
+      problems.push({ ...e, reason: `"${e.name}" does not exist in the repository — made-up or wrong name` });
   }
   return { ok: problems.length === 0, problems };
 }
@@ -59,12 +59,12 @@ export function checkInterface(entries, search) {
 // the second holds whole copies of the repo.
 const SEARCH_DIRS = ["shared", "e2e", ".claude"];
 const SKIP = new Set(["node_modules", "state", "worktrees", "dist", "coverage", "reports", ".git"]);
-// Inside a package of packages/ (fix hooks-pacote-contracts): its build,
+// Inside a package of packages/ (fix hooks-package-contracts): its build,
 // install and mutation output, at any depth — and no symlink is followed out.
 const PACKAGE_SKIP = new Set(["node_modules", "dist", "coverage", "reports", ".stryker-tmp"]);
 const TEXT = /\.(m?[jt]sx?|cjs|json|md|prisma|sql|ya?ml|css|go)$/;
 // HTML is read only inside an entry whose searchDirs hold product pages
-// (packages.mjs › searchHtml, fix landing-no-registro). Anywhere else it is
+// (packages.mjs › searchHtml, fix landing-in-registry). Anywhere else it is
 // generated output — a Playwright report copies every test's text — and would
 // approve a name the code never had. Such an entry is walked like a package of
 // packages/: its output dirs skipped and no symlink followed, so no HTML from
@@ -112,7 +112,7 @@ if (runAsMain(mainArgv1, mainUrl)) {
   const root = findRoot(process.cwd());
   const doc = process.argv[2] ? readFileSync(process.argv[2], "utf8") : "";
   const entries = parseInterface(doc);
-  const res = entries === null ? { ok: false, entries: null, problems: [{ reason: "## Interface ausente" }] } : { entries, ...checkInterface(entries, repoSearch(root)) };
+  const res = entries === null ? { ok: false, entries: null, problems: [{ reason: "## Interface missing" }] } : { entries, ...checkInterface(entries, repoSearch(root)) };
   process.stdout.write(JSON.stringify(res, null, 2) + "\n");
   exitAfterFlush(res.ok ? 0 : 1);
 }

@@ -24,14 +24,14 @@ delete process.env.FULL_OUTPUT; // AC-10.j sets it on purpose, per test
 
 const first = (cell) => spans(cell)[0];
 
-// Rows of this older item that pipeline-essencial AC-5 supersedes: one hook
+// Rows of this older item that pipeline-essentials AC-5 supersedes: one hook
 // filters Bash output, and `bashOutputRewrite` now returns the
 // `testOutputRewrite` command itself for a test command (the old rows expected
 // no rewrite there, since a separate test filter did it). Those rows run the
 // AC-5 rule instead.
 const SUPERSEDED = new Set([
-  'AC-10.i', // pipeline-essencial AC-5: a test command gets the test-output rewrite
-  'AC-11.b', // pipeline-essencial AC-5: the hook prints the test-output rewrite
+  'AC-10.i', // pipeline-essentials AC-5: a test command gets the test-output rewrite
+  'AC-11.b', // pipeline-essentials AC-5: the hook prints the test-output rewrite
 ]);
 const testRewriteOf = (cmd, env = {}) => {
   const t = testOutputRewrite(cmd, env);
@@ -50,29 +50,29 @@ const logOf = (root, note) => {
 // ------------------------------------------------------------------ AC-10
 
 for (const row of specRows('token-cut-stage-session-slices-effort', 'AC-10')) {
-  test(`AC-10.${row.ex}: ${row.comando} (${row.quem}) → ${row['esperado: `kind`']}`, () => {
+  test(`AC-10.${row.ex}: ${row.command} (${row.who}) → ${row['expected: `kind`']}`, () => {
     const root = capRoot();
     put(root, 'server/package.json', '{}\n');
-    const cell = String(row.comando);
+    const cell = String(row.command);
     let cmd;
     if (/70000/.test(cell)) cmd = 'echo a;'.repeat(10000);
-    else if (/\(vazio\)/.test(cell)) cmd = '';
+    else if (/\(empty\)/.test(cell)) cmd = '';
     else cmd = first(cell).replaceAll('/w/t', root);
-    const who = spans(row.quem);
+    const who = spans(row.who);
     const background = /run_in_background: true/.test(cell) ? true : undefined;
     let cwd = root;
-    if (/sem o marcador/.test(cell)) cwd = capRoot({ marker: false });
+    if (/without the .*marker/.test(cell)) cwd = capRoot({ marker: false });
     else if (/^cd /.test(cmd)) cwd = plainDir(); // the marker is read from the `cd` dir, not from the cwd
-    const agentId = /subagente/.test(row.quem) ? who[1] : undefined;
-    const sessionId = /session_id/.test(row.quem) ? who[1] : 's-1';
+    const agentId = /subagent/.test(row.who) ? who[1] : undefined;
+    const sessionId = /session_id/.test(row.who) ? who[1] : 's-1';
     const v = bashOutputRewrite(cmd, hookInput(cmd, { root: cwd, sessionId, agentId, background }));
-    const want = String(row['esperado: `kind`']).trim();
+    const want = String(row['expected: `kind`']).trim();
     if (SUPERSEDED.has(`AC-10.${row.ex}`)) {
-      assert.equal(v.rewrite, true, `pipeline-essencial AC-5: ${cmd} is rewritten`);
+      assert.equal(v.rewrite, true, `pipeline-essentials AC-5: ${cmd} is rewritten`);
       assert.equal(v.command, testRewriteOf(cmd, process.env), 'exactly the test-output rewrite');
       return;
     }
-    if (want === 'nenhum') {
+    if (want === 'none') {
       assert.equal(v.rewrite, false, `not cut: ${cmd.slice(0, 80)}`);
       return;
     }
@@ -99,12 +99,12 @@ test('AC-10.j: FULL_OUTPUT=1 in the environment does not cut either', () => {
 // ------------------------------------------------------------------ AC-11
 
 for (const row of specRows('token-cut-stage-session-slices-effort', 'AC-11')) {
-  test(`AC-11.${row.ex}: ${row['entrada do hook']} → stdout ${row['esperado: stdout do hook']}, exit ${row['esperado: exit']}`, () => {
+  test(`AC-11.${row.ex}: ${row['hook input']} → stdout ${row['expected: hook stdout']}, exit ${row['expected: exit']}`, () => {
     const root = capRoot();
-    const cell = String(row['entrada do hook']);
+    const cell = String(row['hook input']);
     const sp = spans(cell);
     let stdin;
-    if (/^Bash sem/.test(cell)) stdin = JSON.stringify({ tool_name: 'Bash', tool_input: {}, cwd: root, session_id: 's-1' });
+    if (/^Bash without/.test(cell)) stdin = JSON.stringify({ tool_name: 'Bash', tool_input: {}, cwd: root, session_id: 's-1' });
     else if (/^Bash/.test(cell)) {
       const extra = {};
       if (/description/.test(cell)) {
@@ -113,19 +113,19 @@ for (const row of specRows('token-cut-stage-session-slices-effort', 'AC-11')) {
       }
       stdin = JSON.stringify(hookInput(sp[0], { root, extra }));
     } else if (/tool_name/.test(cell)) stdin = JSON.stringify({ ...hookInput('ls', { root }), tool_name: sp[1] });
-    else stdin = 'isto não é json {';
+    else stdin = 'this is not json {';
     const r = runFilter(root, stdin);
-    assert.equal(r.status, Number(row['esperado: exit']), r.stderr);
-    const want = String(row['esperado: stdout do hook']);
+    assert.equal(r.status, Number(row['expected: exit']), r.stderr);
+    const want = String(row['expected: hook stdout']);
     if (SUPERSEDED.has(`AC-11.${row.ex}`)) {
       assert.ok(r.json, `one JSON object: ${r.stdout}`);
       assert.deepEqual(Object.keys(r.json), ['hookSpecificOutput']);
       assert.equal(r.json.hookSpecificOutput.hookEventName, 'PreToolUse');
-      assert.equal(r.json.hookSpecificOutput.updatedInput.command, testRewriteOf(sp[0]), 'pipeline-essencial AC-5: the test-output rewrite');
+      assert.equal(r.json.hookSpecificOutput.updatedInput.command, testRewriteOf(sp[0]), 'pipeline-essentials AC-5: the test-output rewrite');
       assert.ok(!r.stdout.includes('permissionDecision'));
       return;
     }
-    if (/^vazio/.test(want)) {
+    if (/^empty/.test(want)) {
       assert.equal(r.stdout, '');
       return;
     }
@@ -168,23 +168,23 @@ function contentOf(ex, row) {
     case 'g':
       return 'x'.repeat(8001);
     case 'm':
-      return `postgresql://u:s3nha@h/db\n${lines(90)}`;
+      return `postgresql://u:s3cret@h/db\n${lines(90)}`;
     default:
-      return assert.fail(`content of ${ex} (${row['comando original']}) understood`);
+      return assert.fail(`content of ${ex} (${row['original command']}) understood`);
   }
 }
 
 for (const row of specRows('token-cut-stage-session-slices-effort', 'AC-12')) {
   const ex = row.ex;
-  const exit = Number(row['esperado: exit']);
-  const title = `AC-12.${ex}: ${row['comando original']} → ${row['esperado: saída visível']}, exit ${exit}`;
+  const exit = Number(row['expected: exit']);
+  const title = `AC-12.${ex}: ${row['original command']} → ${row['expected: visible output']}, exit ${exit}`;
 
   if (['a', 'h', 'i', 'j'].includes(ex)) {
     test(title, () => {
       const root = capRoot();
-      const r = runCap(root, '', { command: first(row['comando original']) });
+      const r = runCap(root, '', { command: first(row['original command']) });
       assert.equal(r.status, exit, r.stderr);
-      const want = String(row['esperado: saída visível']);
+      const want = String(row['expected: visible output']);
       if (ex === 'a') assert.equal(r.stdout, 'a\nb\n');
       else if (ex === 'h') assert.equal(r.stdout, '');
       else assert.equal(r.stdout.replace(/\n$/, ''), first(want));
@@ -202,8 +202,8 @@ for (const row of specRows('token-cut-stage-session-slices-effort', 'AC-12')) {
   } else if (['b', 'e'].includes(ex)) {
     test(title, () => {
       const root = capRoot();
-      const want = String(row['esperado: saída visível']);
-      const [head, tail] = [...want.matchAll(/linhas (\d+) a (\d+)/g)].map((m) => [Number(m[1]), Number(m[2])]);
+      const want = String(row['expected: visible output']);
+      const [head, tail] = [...want.matchAll(/lines (\d+) to (\d+)/g)].map((m) => [Number(m[1]), Number(m[2])]);
       const [headEnd, tailFrom, tailTo] = [head[1], tail[0], tail[1]];
       const note = first(want.slice(want.indexOf('`')));
       const r = runCap(root, contentOf(ex, row));
@@ -226,7 +226,7 @@ for (const row of specRows('token-cut-stage-session-slices-effort', 'AC-12')) {
       assert.equal(r.status, exit);
       const s = splitNote(r.stdout);
       assert.ok(s, 'a cut note');
-      assert.ok(s.note.includes(first(row['esperado: saída visível'])), s.note);
+      assert.ok(s.note.includes(first(row['expected: visible output'])), s.note);
     });
   } else if (ex === 'g') {
     test(title, () => {
@@ -261,11 +261,11 @@ for (const row of specRows('token-cut-stage-session-slices-effort', 'AC-12')) {
       const root = capRoot();
       const r = runCap(root, contentOf('m', row));
       assert.equal(r.status, exit);
-      assert.ok(!r.stdout.includes('s3nha'), 'masked on screen');
+      assert.ok(!r.stdout.includes('s3cret'), 'masked on screen');
       assert.ok(r.stdout.includes('***'));
       const s = splitNote(r.stdout);
       assert.ok(s, 'a cut note');
-      assert.ok(!readFileSync(logOf(root, s.note), 'utf8').includes('s3nha'), 'masked in the log');
+      assert.ok(!readFileSync(logOf(root, s.note), 'utf8').includes('s3cret'), 'masked in the log');
     });
   } else if (ex === 'n') {
     test(title, (t) => {
@@ -309,7 +309,7 @@ for (const row of specRows('token-cut-stage-session-slices-effort', 'AC-12')) {
       appendFileSync(join(root, '.claude', 'hooks', 'test-output.mjs'), '\n// bash-output-filter:cap\n');
       assert.equal(runCap(root, lines(200)).status, 0);
       assert.ok(existsSync(join(root, CAP_DIR)), 'the cut left a log dir');
-      ok(wfx(root, ['bail', 'fixture: encerrado'], env), 'wf bail');
+      ok(wfx(root, ['bail', 'fixture: ended'], env), 'wf bail');
       const doc = JSON.parse(readFileSync(join(root, '.claude', 'state', 'current.json'), 'utf8')).artifacts.doc;
       appendFileSync(join(root, doc), PAGE);
       const f = wfx(root, ['finish'], env);
@@ -352,29 +352,29 @@ test('AC-12: without the exit line the cap exits 1 and the output passes', () =>
 });
 
 const PAGE = `
-## Em resumo
-O run foi encerrado antes de terminar; nada deve ser mergeado.
+## In short
+The run was ended before it finished; nothing should be merged.
 
-## O que mudou
-- nada chegou a mudar para o usuário
+## What changed
+- nothing changed for the user
 
-## Pré-mortem
-- nenhum código novo entra → nenhum risco novo
+## Pre-mortem
+- no new code goes in → no new risk
 
-## Reversão
-- **Sinal:** não se aplica, nada foi mergeado
-- **Limiar:** não se aplica
+## Rollback
+- **Signal:** n/a, nothing was merged
+- **Threshold:** n/a
 
-## Achados e próximos passos
-- refazer a spec antes de tentar de novo
+## Findings and next steps
+- redo the spec before trying again
 
-## Avisos do teto
-- _(nenhum)_
+## Cap warnings
+- _(none)_
 
-## Testes enfraquecidos
-- _(nenhum)_
+## Weakened tests
+- _(none)_
 
-## Resumo publicado
+## Published summary
 - https://claude.ai/public/artifacts/fixture-summary
 `;
 
@@ -390,7 +390,7 @@ function randomBytes(r, size) {
     else if (k < 0.72) parts.push(Buffer.from('\r'));
     else if (k < 0.78) parts.push(Buffer.from([0]));
     else if (k < 0.9) parts.push(Buffer.from(Array.from({ length: 1 + Math.floor(r() * 4) }, () => 0x80 + Math.floor(r() * 128)))); // invalid UTF-8
-    else parts.push(Buffer.from(pick(r, ['é', '日本', '😀', 'ção'])));
+    else parts.push(Buffer.from(pick(r, ['ü', '日本', '😀', 'ñø'])));
   }
   return Buffer.concat(parts);
 }
@@ -489,9 +489,9 @@ test('R-6: any stdin → exit 0, at most one updatedInput, never permissionDecis
 
 // ------------------------------------------------------------------- R-7
 
-// R-7 ("never both filters") is superseded by pipeline-essencial AC-5: there is
+// R-7 ("never both filters") is superseded by pipeline-essentials AC-5: there is
 // one filter now, and for a test command it returns the test-output rewrite.
-test('R-7 (as pipeline-essencial AC-5): a command testOutputRewrite rewrites gets exactly that command from bashOutputRewrite, never the cap', () => {
+test('R-7 (as pipeline-essentials AC-5): a command testOutputRewrite rewrites gets exactly that command from bashOutputRewrite, never the cap', () => {
   const root = capRoot();
   const r = rng(707);
   const pieces = ['npm test', 'npm run test:db', 'npx vitest run', 'npx jest', 'npm --prefix server test', 'node --test x.test.mjs', 'ls', 'git status', 'npm run lint', 'echo hi'];

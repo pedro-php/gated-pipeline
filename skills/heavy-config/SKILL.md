@@ -39,9 +39,9 @@ With no arguments, stop here.
 2. Build the question with `gated heavy-slot config-question <key> <value>`.
    A refusal (exit 1) means an unknown key or a value out of range: report it and stop.
 3. Ask it with `AskUserQuestion`, using the printed `question` text **verbatim** and exactly the
-   two options `approve` and `reject` (`Definir`, `Manter`). Any other wording, or an answer typed
+   two options `approve` and `reject` (`Set`, `Keep`). Any other wording, or an answer typed
    as free text, changes nothing.
-4. Run `gated heavy-slot config` again and show the result. On `Definir` the key
+4. Run `gated heavy-slot config` again and show the result. On `Set` the key
    now has origin `file`; if it does not, the question no longer matched the current value — build
    it again from step 2.
 

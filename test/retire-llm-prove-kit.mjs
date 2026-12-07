@@ -8,9 +8,9 @@
 // arguments, and runs it under a frozen clock the wrapper moves by the minutes a fake run "took".
 //
 // WORLD (the descriptor every test passes to buildWorld):
-//   kind     'pix' (every candidate is a risk candidate by path) | 'demo' (risk only by tenancy title)
+//   kind     'billing' (every candidate is a risk candidate by path) | 'demo' (risk only by tenancy title)
 //   tests    [{ k, title, lines, file?: 'main'|'extra', body? }]  base tests; `lines` = lines of the source they cover
-//   plan     [{ id: 'P-1', key, action: 'apagar'|'fundir G-1', risk }]
+//   plan     [{ id: 'P-1', key, action: 'delete'|'combine G-1', risk }]
 //   removed  keys of the tests deleted from the tree
 //   fuse     { k, title, lines }   the fused test present in the tree (it.each)
 //   treeLines { key: lines }       tree coverage that differs from the base one (non determinism)
@@ -29,11 +29,11 @@ import { makeRepo, wf, write } from './test-kit.mjs';
 import { approvePlan, planLine, readAllSubjects, retireDoc, retireDocPath, writeSpent } from './retire-lane-kit.mjs';
 import { ROOMY_MEMINFO } from './heavy-kit.mjs';
 
-export const SLUG = 'limpa-demo';
+export const SLUG = 'cleanup-demo';
 export const COVERAGE_TIMEOUT = 1200000;
 
 export const KINDS = {
-  pix: { dir: 'pix', mod: 'pix.service', describe: 'PixService', subject: 'server/src/pix/pix' },
+  billing: { dir: 'billing', mod: 'billing.service', describe: 'BillingService', subject: 'server/src/billing/billing' },
   demo: { dir: 'demo', mod: 'demo.service', describe: 'DemoService', subject: 'server/src/demo/demo' },
 };
 
@@ -173,7 +173,7 @@ export function expectedMutate(w) {
   const linesOf = (k) => w.tests.find((t) => t.k === k)?.lines ?? [];
   const groups = new Map();
   for (const e of w.plan) {
-    const g = /^fundir (\S+)/.exec(e.action)?.[1] ?? `solo:${e.id}`;
+    const g = /^combine (\S+)/.exec(e.action)?.[1] ?? `solo:${e.id}`;
     groups.set(g, [...(groups.get(g) ?? []), e]);
   }
   const lines = new Set();
@@ -236,9 +236,9 @@ export function buildWorld(input) {
   const specRepo = (file) => (file === 'extra' ? extraSpec : mainSpec);
   const planLines = w.plan.map((e) => {
     const t = w.tests.find((x) => x.k === e.key);
-    return planLine({ id: e.id, action: e.action, file: specRepo(t.file ?? 'main'), title: nameOf(K, t), risk: e.risk ? 'sim' : 'não' });
+    return planLine({ id: e.id, action: e.action, file: specRepo(t.file ?? 'main'), title: nameOf(K, t), risk: e.risk ? 'yes' : 'no' });
   });
-  if (w.harness) planLines.push(planLine({ id: w.harness.id, action: 'harness', harness: w.harness.path, file: specRepo(w.harness.forFile), origin: 'achado', risk: w.harness.risk ? 'sim' : 'não', proof: 'o apoio some' }));
+  if (w.harness) planLines.push(planLine({ id: w.harness.id, action: 'harness', harness: w.harness.path, file: specRepo(w.harness.forFile), origin: 'found', risk: w.harness.risk ? 'yes' : 'no', proof: 'the support goes away' }));
   write(root, retireDocPath(SLUG), retireDoc({ target: `${dir}/**`, plan: planLines, scope: false }));
 
   // `prove` runs only in `tests` (AC-17.g): read every subject on the base tree, approve the plan

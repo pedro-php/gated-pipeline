@@ -27,9 +27,9 @@ const premutateOf = (root) => {
 const FAKE_GATE_MUTATE = (line) => `${line ? `process.stderr.write(${JSON.stringify(`${line}\n`)});\n` : ''}process.exit(75);\n`;
 
 for (const row of specRows('heavy-queue-hotfix-priority-preempt', 'AC-16')) {
-  test(`AC-16.${row.ex}: premutate before ${row['`gate.premutate` antes']}, gate-mutate ${row['saída do `gate-mutate`']}, mutate ticket made in the call: ${row['ticket `mutate` desta worktree criado na chamada']} → premutate after ${row['esperado: `gate.premutate` depois']}, wf exit ${row['esperado: exit do `wf`']}, then ${row['esperado: próximo passo']}`, async () => {
-    const before = row['`gate.premutate` antes'].trim();
-    const round1 = /com rodada 1 aberta/.test(before);
+  test(`AC-16.${row.ex}: premutate before ${row['`gate.premutate` before']}, gate-mutate ${row['`gate-mutate` output']}, mutate ticket made in the call: ${row['`mutate` ticket of this worktree created in the call']} → premutate after ${row['expected: `gate.premutate` after']}, wf exit ${row['expected: `wf` exit']}, then ${row['expected: next step']}`, async () => {
+    const before = row['`gate.premutate` before'].trim();
+    const round1 = /with round 1 open/.test(before);
     // Round 1 open on this very tree (validation), or the item in implementation.
     const repo = flowRepo(round1 ? 'mechanic' : 'mutate');
     const env = { HEAVY_SLOT_DIR: repo.dir, FAKE_REPORTS: repo.killed };
@@ -44,20 +44,20 @@ for (const row of specRows('heavy-queue-hotfix-priority-preempt', 'AC-16')) {
       assert.equal(rec?.round, round1 ? 1 : 0, `fixture: ${JSON.stringify(rec)}`);
       assert.equal(rec?.exit, 0);
       dropCarry(repo); // the next run on T calls Stryker again instead of carrying this one
-    } else assert.equal(before, 'ausente');
+    } else assert.equal(before, 'absent');
     const recordBefore = premutateOf(repo.root);
     const tree = stateOf(repo.root).gate?.premutate?.tree;
 
-    const out = row['saída do `gate-mutate`'].trim();
-    const ticketCell = row['ticket `mutate` desta worktree criado na chamada'].trim();
-    if (/^só um ticket `mutate` desta worktree de antes da chamada$/.test(ticketCell)) {
+    const out = row['`gate-mutate` output'].trim();
+    const ticketCell = row['`mutate` ticket of this worktree created in the call'].trim();
+    if (/^only a `mutate` ticket of this worktree from before the call$/.test(ticketCell)) {
       writeTicketsRaw(repo.dir, { tickets: [ticket({ worktree: repo.root, kind: 'mutate', seq: 3, expiresInMs: TTL_MS - 60_000 })] });
     }
     const callAt = Date.now();
     let status;
     let output = '';
     const gm = join(repo.root, '.claude', 'hooks', 'gate-mutate.mjs');
-    if (/^75, preemptado de verdade$/.test(out)) {
+    if (/^75, really preempted$/.test(out)) {
       const owner = startOwner(repo, 'premutate', { FAKE_STRYKER_ON_TERM: 'exit-clean', FAKE_BLOCK: '*' });
       try {
         await until(() => fakeLog(join(repo.root, 'fake.log')).some((l) => l.ev === 'instrumented'), { owners: [owner], timeout: 30000, what: 'Stryker running' });
@@ -69,7 +69,7 @@ for (const row of specRows('heavy-queue-hotfix-priority-preempt', 'AC-16')) {
       } finally {
         cleanup(repo);
       }
-    } else if (/^75 impresso por um `gate-mutate` falso/.test(out)) {
+    } else if (/^75 printed by a fake `gate-mutate`/.test(out)) {
       const line = ticks(out).find((t) => t.startsWith('heavy: preempted')) ?? null;
       const real = readFileSync(gm, 'utf8');
       writeFileSync(gm, FAKE_GATE_MUTATE(line));
@@ -80,11 +80,11 @@ for (const row of specRows('heavy-queue-hotfix-priority-preempt', 'AC-16')) {
       } finally {
         writeFileSync(gm, real);
       }
-    } else if (/^1 \(sobrevivente\)$/.test(out)) {
+    } else if (/^1 \(survivor\)$/.test(out)) {
       const r = wfRun(repo.root, ['round', 'premutate'], { ...env, FAKE_REPORTS: reportsFor(repo.pkgs, 'Survived') });
       status = r.status;
       output = r.stdout + r.stderr;
-    } else if (/^2 \(falha mecânica\)$/.test(out)) {
+    } else if (/^2 \(mechanic failure\)$/.test(out)) {
       const r = wfRun(repo.root, ['round', 'premutate'], { ...env, FAKE_EXIT: '1', FAKE_REPORTS: '{}' });
       status = r.status;
       output = r.stdout + r.stderr;
@@ -92,31 +92,31 @@ for (const row of specRows('heavy-queue-hotfix-priority-preempt', 'AC-16')) {
 
     // The mutate ticket of this worktree made during the call.
     const fresh = ticketList(repo.dir).filter((t) => t.worktree === repo.root && t.kind === 'mutate' && Date.parse(t.preemptedAt) >= callAt - 1000);
-    if (ticketCell === 'sim') assert.equal(fresh.length, 1, `a mutate ticket of this worktree from the call: ${JSON.stringify(ticketList(repo.dir))}`);
+    if (ticketCell === 'yes') assert.equal(fresh.length, 1, `a mutate ticket of this worktree from the call: ${JSON.stringify(ticketList(repo.dir))}`);
     else assert.deepEqual(fresh, [], 'no ticket made in the call');
 
-    assert.equal(status, Number(row['esperado: exit do `wf`']), `wf exit: ${output.slice(-1500)}`);
-    const after = row['esperado: `gate.premutate` depois'].trim();
+    assert.equal(status, Number(row['expected: `wf` exit']), `wf exit: ${output.slice(-1500)}`);
+    const after = row['expected: `gate.premutate` after'].trim();
     let m;
-    if (after === 'idêntico ao de antes') assert.equal(premutateOf(repo.root), recordBefore, 'gate.premutate byte for byte');
-    else if (after === 'ausente') assert.equal(premutateOf(repo.root), undefined, 'no gate.premutate');
-    else if ((m = /^`\{exit:(\d+), …\}` gravado$/.exec(after))) {
+    if (after === 'identical to the one before') assert.equal(premutateOf(repo.root), recordBefore, 'gate.premutate byte for byte');
+    else if (after === 'absent') assert.equal(premutateOf(repo.root), undefined, 'no gate.premutate');
+    else if ((m = /^`\{exit:(\d+), …\}` recorded$/.exec(after))) {
       const rec = stateOf(repo.root).gate?.premutate;
       assert.equal(rec?.exit, Number(m[1]), `recorded: ${JSON.stringify(rec)?.slice(0, 300)}`);
     } else throw new Error(`AC-16.${row.ex}: no check for "${after}"`);
 
-    const next = row['esperado: próximo passo'].trim();
-    if (next === 'como hoje') return;
-    if ((m = /^`stage validation` na árvore T entra$/.exec(next))) {
+    const next = row['expected: next step'].trim();
+    if (next === 'as today') return;
+    if ((m = /^`stage validation` on tree T goes in$/.exec(next))) {
       const r = wfRun(repo.root, ['stage', 'validation'], env);
       assert.equal(r.status, 0, `stage validation enters: ${r.stderr}${r.stdout}`);
       assert.equal(stateOf(repo.root).stage, 'validation');
       assert.equal(tree, stateOf(repo.root).gate?.premutate?.tree, 'on tree T');
-    } else if ((m = /^`stage validation` recusa(?: com `([^`]+)` e `([^`]+)`)?$/.exec(next))) {
+    } else if ((m = /^`stage validation` refuses(?: with `([^`]+)` and `([^`]+)`)?$/.exec(next))) {
       const r = wfRun(repo.root, ['stage', 'validation'], env);
       assert.notEqual(r.status, 0, `stage validation refuses: ${r.stdout}`);
       for (const text of [m[1], m[2]].filter(Boolean)) assert.ok((r.stderr + r.stdout).includes(text), `the refusal says "${text}": ${r.stderr}${r.stdout}`);
-    } else if (/^`round start` na árvore T abre a rodada 2$/.test(next)) {
+    } else if (/^`round start` on tree T opens round 2$/.test(next)) {
       const r = wfRun(repo.root, ['round', 'start'], env);
       assert.equal(r.status, 0, `round start opens: ${r.stderr}${r.stdout}`);
       assert.equal(stateOf(repo.root).gate?.round, 2, `round 2: ${JSON.stringify(stateOf(repo.root).gate?.round)}`);

@@ -1,6 +1,6 @@
-// Fix cascata-seguimento — AC-5 (failedNodeTests), AC-6 (nodeTestsTail),
+// Fix cascade-follow-up — AC-5 (failedNodeTests), AC-6 (nodeTestsTail),
 // AC-7 (nodeTestEnv) and R-1 (titles pass unmodified, error text never appears).
-// Rows come from the approved spec (spec-rows/cascata-seguimento.json); the TAP
+// Rows come from the approved spec (spec-rows/cascade-follow-up.json); the TAP
 // of each row is built here from its description cells, with synthetic data only.
 // Run: node --test .claude/hooks/gate-mechanic-node-tests.test.mjs
 import { test, after } from 'node:test';
@@ -46,14 +46,14 @@ const need = (name) => assert.equal(typeof gm[name], 'function', `gate-mechanic.
 // --------------------------------------------------------------------- AC-5
 
 function tapFor(row) {
-  const cell = row['saída TAP'];
+  const cell = row['TAP output'];
   const t = tokens(cell);
   const loc = quoted(cell).map(abs);
   switch (row.ex) {
     case 'a':
     case 'f':
     case 'g':
-      return tap(node({ title: 'soma', location: loc[0] }));
+      return tap(node({ title: 'sum', location: loc[0] }));
     case 'b':
       return tap(
         `# Subtest: ${t[0]}`,
@@ -67,20 +67,20 @@ function tapFor(row) {
         node({ title: t[0], location: abs(t[1]), failureType: 'hookFailed', type: 'suite' }),
       );
     case 'd':
-      return tap(node({ ok: true, title: 'soma' }), node({ ok: true, title: 'resto' }));
+      return tap(node({ ok: true, title: 'sum' }), node({ ok: true, title: 'rest' }));
     case 'e':
       return tap(node({ title: t[0].replace(/^not ok 1 - /, ''), location: loc[0], failureType: 'testCodeFailure' }));
     case 'h':
-      return tap(node({ title: 'soma' }));
+      return tap(node({ title: 'sum' }));
     case 'i':
-      return tap(node({ title: 'soma', location: loc[0], error: 'esperado 1, veio 2' }));
+      return tap(node({ title: 'sum', location: loc[0], error: 'expected 1, got 2' }));
     case 'j': {
       // Row j gives the location as a bare backtick token, not as `location: '…'`.
-      const n = node({ title: 'soma', location: abs(t.find((x) => x.startsWith('/R/'))) });
+      const n = node({ title: 'sum', location: abs(t.find((x) => x.startsWith('/R/'))) });
       return tap(n, n);
     }
     case 'k':
-      return tap(node({ title: 'soma', directive: ' # TODO' }));
+      return tap(node({ title: 'sum', directive: ' # TODO' }));
     case 'l':
       return 'Error: boom\n';
     default:
@@ -88,18 +88,18 @@ function tapFor(row) {
   }
 }
 
-for (const row of specRows('cascata-seguimento', 'AC-5')) {
-  test(`AC-5.${row.ex}: ${row['esperado']}`, () => {
+for (const row of specRows('cascade-follow-up', 'AC-5')) {
+  test(`AC-5.${row.ex}: ${row['expected']}`, () => {
     need('failedNodeTests');
     const out = gm.failedNodeTests(tapFor(row), ROOT);
-    assert.deepEqual(out, jsonCell(row['esperado']));
+    assert.deepEqual(out, jsonCell(row['expected']));
   });
 }
 
 // --------------------------------------------------------------------- AC-6
 
 function failuresFor(row) {
-  const cell = row['falhas nomeadas na saída'];
+  const cell = row['failures named in the output'];
   const n = Number.parseInt(cell, 10);
   const named = tokens(cell).filter((x) => x.includes('.test.mjs'));
   const items = [];
@@ -107,7 +107,7 @@ function failuresFor(row) {
   for (let i = 0; i < n; i++) {
     let file = '.claude/hooks/t.test.mjs';
     let line = i + 1;
-    let title = `caso ${i}`;
+    let title = `case ${i}`;
     if (named.length && i === n - 1) {
       const [loc, name] = named.at(-1).split(' › ');
       file = loc.split(':')[0];
@@ -115,17 +115,17 @@ function failuresFor(row) {
       title = name;
     }
     items.push(`${file}:${line} › ${title}`);
-    parts.push(node({ title, location: `${ROOT}/${file}:${line}:1`, error: /error:/.test(cell) ? 'esperado 1, veio 2' : undefined }));
+    parts.push(node({ title, location: `${ROOT}/${file}:${line}:1`, error: /error:/.test(cell) ? 'expected 1, got 2' : undefined }));
   }
   return { items, output: n ? tap(...parts) : 'Error: boom\n' };
 }
 
-for (const row of specRows('cascata-seguimento', 'AC-6')) {
-  test(`AC-6.${row.ex}: ${row.pkg} exit ${row.exit} → ${row['esperado: 1ª linha']}`, () => {
+for (const row of specRows('cascade-follow-up', 'AC-6')) {
+  test(`AC-6.${row.ex}: ${row.pkg} exit ${row.exit} → ${row['expected: 1st line']}`, () => {
     need('nodeTestsTail');
     const { items, output } = failuresFor(row);
     const res = gm.nodeTestsTail({ pkg: row.pkg, exit: Number(row.exit), output, root: ROOT });
-    const first = tokens(row['esperado: 1ª linha'])[0];
+    const first = tokens(row['expected: 1st line'])[0];
     if (first === 'null') {
       assert.equal(res, null);
       return;
@@ -134,29 +134,29 @@ for (const row of specRows('cascata-seguimento', 'AC-6')) {
     const lines = String(Array.isArray(res) ? res.join('\n') : res).split('\n');
     assert.equal(lines[0], first);
     const itemLines = lines.filter((l) => l.startsWith('  - '));
-    assert.equal(itemLines.length, Number(row['esperado: linhas de item']));
-    const lastCell = row['esperado: última linha'];
-    const last = /^o 20º item$/.test(lastCell) ? `- ${items[19]}` : tokens(lastCell)[0];
+    assert.equal(itemLines.length, Number(row['expected: item lines']));
+    const lastCell = row['expected: last line'];
+    const last = /^the 20th item$/.test(lastCell) ? `- ${items[19]}` : tokens(lastCell)[0];
     const want = /^[-+]/.test(last) ? `  ${last}` : last;
     assert.equal(lines.at(-1), want);
     assert.deepEqual(
       itemLines,
       items.slice(0, itemLines.length).map((i) => `  - ${i}`),
     );
-    assert.ok(!lines.join('\n').includes('esperado 1, veio 2'), 'error text never enters');
+    assert.ok(!lines.join('\n').includes('expected 1, got 2'), 'error text never enters');
   });
 }
 
 // --------------------------------------------------------------------- AC-7
 
-for (const row of specRows('cascata-seguimento', 'AC-7').filter((r) => 'abcdef'.includes(r.ex))) {
-  test(`AC-7.${row.ex}: ${row['`NODE_OPTIONS` do ambiente']} → ${row['esperado: `NODE_OPTIONS`']}`, () => {
+for (const row of specRows('cascade-follow-up', 'AC-7').filter((r) => 'abcdef'.includes(r.ex))) {
+  test(`AC-7.${row.ex}: ${row['environment `NODE_OPTIONS`']} → ${row['expected: `NODE_OPTIONS`']}`, () => {
     need('nodeTestEnv');
-    const cell = row['`NODE_OPTIONS` do ambiente'];
+    const cell = row['environment `NODE_OPTIONS`'];
     const t = tokens(cell)[0];
-    const env = /não definido/.test(cell) ? {} : { NODE_OPTIONS: t === '""' ? '' : t };
+    const env = /unset/.test(cell) ? {} : { NODE_OPTIONS: t === '""' ? '' : t };
     const out = gm.nodeTestEnv(env);
-    assert.equal(out.NODE_OPTIONS, tokens(row['esperado: `NODE_OPTIONS`'])[0]);
+    assert.equal(out.NODE_OPTIONS, tokens(row['expected: `NODE_OPTIONS`'])[0]);
   });
 }
 
@@ -179,8 +179,8 @@ const FIXTURES = {
   },
 };
 
-for (const row of specRows('cascata-seguimento', 'AC-7').filter((r) => 'gh'.includes(r.ex))) {
-  test(`AC-7.${row.ex}: ${row.entrada} → ${row['esperado: `NODE_OPTIONS`']}`, { timeout: 170000 }, () => {
+for (const row of specRows('cascade-follow-up', 'AC-7').filter((r) => 'gh'.includes(r.ex))) {
+  test(`AC-7.${row.ex}: ${row.input} → ${row['expected: `NODE_OPTIONS`']}`, { timeout: 170000 }, () => {
     need('nodeTestEnv');
     const fx = FIXTURES[row.ex];
     const root = mutationRepo({ 'README.md': 'x\n', ...fx.files });
@@ -198,7 +198,7 @@ for (const row of specRows('cascata-seguimento', 'AC-7').filter((r) => 'gh'.incl
     const probe = join(root, 'probe.json');
     assert.ok(existsSync(probe), 'the step ran and recorded the NODE_OPTIONS it saw');
     const seen = JSON.parse(readFileSync(probe, 'utf8'));
-    const cell = row['esperado: `NODE_OPTIONS`'];
+    const cell = row['expected: `NODE_OPTIONS`'];
     assert.equal(seen, tokens(cell).length ? tokens(cell)[0] : null);
   });
 }
@@ -207,11 +207,11 @@ for (const row of specRows('cascata-seguimento', 'AC-7').filter((r) => 'gh'.incl
 // planCommands plans the node-24 comparison right after every `hooks` node --test command, once.
 
 for (const row of specRows('interview-minors', 'AC-15')) {
-  test(`interview-minors AC-15.${row.ex}: ${row.escopo} · ${row['testes do item']}`, () => {
-    const scope = tokens(row.escopo)[0];
-    const tests = tokens(row['testes do item']);
-    const cell = row['esperado: comandos `hooks`, em ordem'];
-    const want = /^nenhum/.test(cell) ? [] : tokens(cell);
+  test(`interview-minors AC-15.${row.ex}: ${row.scope} · ${row['item tests']}`, () => {
+    const scope = tokens(row.scope)[0];
+    const tests = tokens(row['item tests']);
+    const cell = row['expected: `hooks` commands, in order'];
+    const want = /^none/.test(cell) ? [] : tokens(cell);
     const hooks = planCommands({ packages: [], scope, tests, files: [] }).filter((c) => c.pkg === 'hooks');
     assert.deepEqual(
       hooks.map((c) => c.cmd),
@@ -224,7 +224,7 @@ for (const row of specRows('interview-minors', 'AC-15')) {
 // ---------------------------------------------------------------------- R-1
 
 // Deterministic generator (no fast-check in the repo): pieces with ' › ', accents, emoji.
-const PIECES = ['soma', 'caso › filho', 'ação ñ', 'ünïcode', '🚀 launch', 'a › b › c', 'AC-3.b: é', '日本語', 'x(y)[z]', "it's fine"];
+const PIECES = ['sum', 'case › child', 'acción ñ', 'ünïcode', '🚀 launch', 'a › b › c', 'AC-3.b: é', '日本語', 'x(y)[z]', "it's fine"];
 function titles(count, seed) {
   let s = seed;
   const next = () => (s = (s * 1103515245 + 12345) % 2147483648);
@@ -239,7 +239,7 @@ test('R-1: titles pass unmodified through failedNodeTests and nodeTestsTail, err
   need('nodeTestsTail');
   for (let round = 0; round < 25; round++) {
     const ts = titles(6, round + 1);
-    const secrets = ts.map((_, i) => `SEGREDO-${round}-${i}@dados.example`);
+    const secrets = ts.map((_, i) => `SECRET-${round}-${i}@data.example`);
     const out = tap(...ts.map((t, i) => node({ title: t, location: `${ROOT}/scripts/r.test.mjs:${i + 1}:1`, error: secrets[i] })));
     const items = gm.failedNodeTests(out, ROOT);
     assert.deepEqual(

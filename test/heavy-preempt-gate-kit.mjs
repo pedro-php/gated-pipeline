@@ -60,7 +60,7 @@ const pkgJson = (name) =>
   });
 
 // The two apps the fixtures build, read from the registry — only packages.mjs
-// names the apps (pacote-docs R-1): the Jest app with a test:db (`*.spec.ts`,
+// names the apps (package-docs R-1): the Jest app with a test:db (`*.spec.ts`,
 // the default package of every flow) and the first Vitest app (`*.test.tsx`,
 // the second package of the two-package rows).
 const DECLARED = hookRegistry().filter((e) => e.kind === 'app');

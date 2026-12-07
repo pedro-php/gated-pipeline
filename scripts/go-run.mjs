@@ -1,4 +1,4 @@
-// Fix gate-roda-go-submodulo — runs the Go of the `gateway-go/` submodule in a
+// Runs the Go of the project's Go fork submodule (packages.mjs › goFork) in a
 // pinned, isolated container.
 //
 // Library (pure): goArgv(subcommand, args, options) → full docker argv;
@@ -16,12 +16,13 @@ import { copyFileSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSy
 import { homedir, tmpdir } from 'node:os';
 import { join, resolve, isAbsolute } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { goFork } from './packages.mjs';
 
 export const GREMLINS_VERSION = 'v0.6.0';
 
 const SUBCOMMANDS = new Set(['vet', 'build', 'test', 'test-json', 'mutate']);
-const OUT_OF_MODULE = 'pacote fora do módulo';
-const BAD_ARG = 'argumento recusado';
+const OUT_OF_MODULE = 'package outside the module';
+const BAD_ARG = 'argument refused';
 
 function normalizePackage(raw) {
   if (typeof raw !== 'string' || raw === '' || raw.startsWith('-') || !/^[A-Za-z0-9._/-]+$/.test(raw)) {
@@ -45,7 +46,7 @@ function commandOf(subcommand, args, options) {
   if (subcommand === 'mutate') {
     const base = args[0];
     if (args.length !== 1 || typeof base !== 'string' || !/^[0-9a-f]{7,40}$/i.test(base)) {
-      throw new Error(`base recusada: ${JSON.stringify(base)}`);
+      throw new Error(`base refused: ${JSON.stringify(base)}`);
     }
     const script =
       `go install github.com/go-gremlins/gremlins/cmd/gremlins@${GREMLINS_VERSION} && ` +
@@ -63,13 +64,13 @@ function dataMountOf(option, value, target) {
   if (value === undefined) return [];
   // eslint-disable-next-line no-control-regex
   if (typeof value !== 'string' || !isAbsolute(value) || resolve(value) !== value || /[:,\u0000-\u001f\u007f]/.test(value)) {
-    throw new Error(`caminho de montagem recusado: ${option}`);
+    throw new Error(`mount path refused: ${option}`);
   }
   return ['-v', `${value}:${target}:ro`];
 }
 
 export function goArgv(subcommand, args, options) {
-  if (!SUBCOMMANDS.has(subcommand)) throw new Error(`subcomando desconhecido: ${subcommand}`);
+  if (!SUBCOMMANDS.has(subcommand)) throw new Error(`unknown subcommand: ${subcommand}`);
   const { name, uid, gid, image, cacheDir, runDir, modulePath, parentGitPath, specRowsPath, sharedPath } = options;
   const dataVolumes = [
     ...dataMountOf('specRowsPath', specRowsPath, '/gated/spec-rows'),
@@ -111,12 +112,12 @@ export function goImage(dockerfileText) {
     if (!m) continue;
     const ref = m[1];
     if (!/^golang(?::|@|$)/.test(ref)) continue;
-    if (ref.includes('@')) throw new Error('imagem Go por digest não suportada');
+    if (ref.includes('@')) throw new Error('Go image by digest not supported');
     const tag = /^golang:(\d+\.\d+\.\d+)(?:-[A-Za-z][A-Za-z0-9._-]*)?$/.exec(ref);
-    if (!tag) throw new Error('versão Go sem patch no Dockerfile');
+    if (!tag) throw new Error('Go version without a patch in the Dockerfile');
     return `golang:${tag[1]}-trixie`;
   }
-  throw new Error('Dockerfile sem FROM golang');
+  throw new Error('Dockerfile without FROM golang');
 }
 
 // ---- CLI -------------------------------------------------------------------
@@ -129,7 +130,9 @@ function git(root, args) {
 }
 
 export async function runGo(subcommand, args, { root, timeoutMs = TIMEOUT_MS } = {}) {
-  const modulePath = resolve(root, 'gateway-go');
+  const fork = goFork(root);
+  if (!fork) throw new Error('go-run: gated.config.json declares no Go submodule package (kind "submodule", runner "go")');
+  const modulePath = resolve(root, fork.dir);
   const image = goImage(readFileSync(join(modulePath, 'Dockerfile'), 'utf8'));
   const cacheDir = join(process.env.XDG_CACHE_HOME || join(homedir(), '.cache'), 'gated-go');
   mkdirSync(join(cacheDir, 'go-build'), { recursive: true });
@@ -147,7 +150,7 @@ export async function runGo(subcommand, args, { root, timeoutMs = TIMEOUT_MS } =
   const dropRunDir = () => rmSync(runDir, { recursive: true, force: true });
   const { withHeavySlot, HEAVY_PREEMPTED_EXIT, HEAVY_MEM_KILLED_EXIT } = await import('./heavy-slot.mjs');
   // 75/76 out of go-run mean the queue (a hotfix preemption, a memory kill) and
-  // nothing else: its callers stop on them (fix gate-roda-go-submodulo round 2,
+  // nothing else: its callers stop on them (fix gate-runs-go-submodule round 2,
   // AC-6). A container that exits 75/76 by itself failed — that is a 1.
   const QUEUE = new Set([HEAVY_PREEMPTED_EXIT, HEAVY_MEM_KILLED_EXIT]);
   // Under an ancestor's slot (the mechanic's) a signal reaches this process.

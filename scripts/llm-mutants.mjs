@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// LLM mutants of the gate (hotfix stryker-um-por-linha-e-mutante-llm): on the
+// LLM mutants of the gate (hotfix stryker-one-per-line-and-llm-mutant): on the
 // risk-axis sources of the item's diff, a few mutants written by an agent that
 // read the guarding tests (`mutant-writer`) are run against those tests. With
 // Stryker capped to one mutant a line, these are the mutants that aim at what
@@ -18,7 +18,7 @@
 //
 // `run` exits 0 (ok, not-needed, off), 1 (a risk-axis file with no valid mutant,
 // or an unjustified survivor) or 2 (it could not run). A survivor is justified
-// by a line under `## Mutantes equivalentes` of the item doc that lists
+// by a line under `## Equivalent mutants` of the item doc that lists
 // `path:line` AND names the mutant's id (`llm:<8 hex>`): the path:line alone is
 // a Stryker justification. GATE_LLM_MUTANTS=off runs nothing and says so.
 //

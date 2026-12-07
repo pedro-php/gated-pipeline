@@ -34,6 +34,9 @@ export const DEFAULTS = Object.freeze({
   ],
   concurrency: [/@Cron\(/, /\bsetInterval\(/, /\bsetNx\(/, /FOR UPDATE/, /\$transaction\(/],
   permsContent: [],
+  moneyContent: [],
+  tenancyWords: [],
+  worktreePorts: null,
 });
 
 const isRecord = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
@@ -47,7 +50,7 @@ export function revive(value, path = "$", problems = []) {
     try {
       return new RegExp(value.regex, value.flags ?? "");
     } catch (e) {
-      problems.push(`${path}: regex inválida (${e.message})`);
+      problems.push(`${path}: invalid regex (${e.message})`);
       return /(?!)/;
     }
   }
@@ -70,44 +73,60 @@ const axisList = (v) => Array.isArray(v) && v.every((a) => Array.isArray(a) && a
 // Problems of a revived config, in file order. Empty = valid.
 export function checkConfig(cfg) {
   const p = [];
-  if (!isRecord(cfg)) return ["o arquivo não é um objeto JSON"];
+  if (!isRecord(cfg)) return ["the file is not a JSON object"];
   if (cfg.branches !== undefined) {
-    if (!isRecord(cfg.branches)) p.push("branches: esperado um objeto");
+    if (!isRecord(cfg.branches)) p.push("branches: expected an object");
     else {
-      if (cfg.branches.base !== undefined && typeof cfg.branches.base !== "string") p.push("branches.base: esperado texto");
+      if (cfg.branches.base !== undefined && typeof cfg.branches.base !== "string") p.push("branches.base: expected text");
       if (cfg.branches.mainline !== undefined && !(Array.isArray(cfg.branches.mainline) && cfg.branches.mainline.every((b) => typeof b === "string")))
-        p.push("branches.mainline: esperada lista de textos");
+        p.push("branches.mainline: expected a list of texts");
     }
   }
   if (cfg.packages !== undefined) {
-    if (!Array.isArray(cfg.packages)) p.push("packages: esperada uma lista");
+    if (!Array.isArray(cfg.packages)) p.push("packages: expected a list");
     else {
       const seen = new Set();
       cfg.packages.forEach((e, i) => {
         const at = `packages[${i}]`;
-        if (!isRecord(e)) return p.push(`${at}: esperado um objeto`);
-        if (typeof e.id !== "string" || !ID.test(e.id)) p.push(`${at}.id: esperado [a-z0-9-]+`);
-        else if (seen.has(e.id)) p.push(`${at}.id: '${e.id}' repetido`);
+        if (!isRecord(e)) return p.push(`${at}: expected an object`);
+        if (typeof e.id !== "string" || !ID.test(e.id)) p.push(`${at}.id: expected [a-z0-9-]+`);
+        else if (seen.has(e.id)) p.push(`${at}.id: '${e.id}' repeated`);
         else seen.add(e.id);
-        if (e.dir !== undefined && typeof e.dir !== "string") p.push(`${at}.dir: esperado texto`);
-        if (!isRecord(e.commands)) p.push(`${at}.commands: esperado um objeto`);
+        if (e.dir !== undefined && typeof e.dir !== "string") p.push(`${at}.dir: expected text`);
+        if (!isRecord(e.commands)) p.push(`${at}.commands: expected an object`);
         else for (const k of ["lint", "build", "typecheck", "test"])
-          if (e.commands[k] !== null && typeof e.commands[k] !== "string") p.push(`${at}.commands.${k}: esperado texto ou null`);
-        if (typeof e.runner !== "string") p.push(`${at}.runner: esperado texto`);
-        if (!isRegExp(e.testFile)) p.push(`${at}.testFile: esperado { "regex": … }`);
-        if (e.riskAxes !== undefined && !axisList(e.riskAxes)) p.push(`${at}.riskAxes: esperada lista de [eixo, { "regex": … }]`);
-        if (e.contentAxes !== undefined && !axisList(e.contentAxes)) p.push(`${at}.contentAxes: esperada lista de [eixo, { "regex": … }]`);
-        if (!Array.isArray(e.postMerge)) p.push(`${at}.postMerge: esperada uma lista`);
+          if (e.commands[k] !== null && typeof e.commands[k] !== "string") p.push(`${at}.commands.${k}: expected text or null`);
+        if (typeof e.runner !== "string") p.push(`${at}.runner: expected text`);
+        if (!isRegExp(e.testFile)) p.push(`${at}.testFile: expected { "regex": … }`);
+        if (e.riskAxes !== undefined && !axisList(e.riskAxes)) p.push(`${at}.riskAxes: expected a list of [axis, { "regex": … }]`);
+        if (e.contentAxes !== undefined && !axisList(e.contentAxes)) p.push(`${at}.contentAxes: expected a list of [axis, { "regex": … }]`);
+        if (!Array.isArray(e.postMerge)) p.push(`${at}.postMerge: expected a list`);
+        if (e.nestedModules !== undefined && !(Array.isArray(e.nestedModules) && e.nestedModules.every((d) => typeof d === "string")))
+          p.push(`${at}.nestedModules: expected a list of texts`);
       });
     }
   }
   if (cfg.riskAxes !== undefined) {
     if (!Array.isArray(cfg.riskAxes) || !cfg.riskAxes.every((a) => Array.isArray(a) && a.length === 2 && typeof a[0] === "string" && Array.isArray(a[1]) && a[1].every(isRegExp)))
-      p.push("riskAxes: esperada lista de [eixo, [{ \"regex\": … }, …]]");
+      p.push("riskAxes: expected a list of [axis, [{ \"regex\": … }, …]]");
   }
-  if (cfg.okf !== undefined && typeof cfg.okf !== "boolean") p.push("okf: esperado true ou false");
-  for (const k of ["concurrency", "permsContent"])
-    if (cfg[k] !== undefined && !(Array.isArray(cfg[k]) && cfg[k].every(isRegExp))) p.push(`${k}: esperada lista de { "regex": … }`);
+  if (cfg.okf !== undefined && typeof cfg.okf !== "boolean") p.push("okf: expected true or false");
+  for (const k of ["concurrency", "permsContent", "moneyContent"])
+    if (cfg[k] !== undefined && !(Array.isArray(cfg[k]) && cfg[k].every(isRegExp))) p.push(`${k}: expected a list of { "regex": … }`);
+  if (cfg.sessionClient !== undefined) {
+    const sc = cfg.sessionClient;
+    if (!isRecord(sc)) p.push("sessionClient: expected an object");
+    else {
+      for (const k of ["dir", "client"]) if (typeof sc[k] !== "string") p.push(`sessionClient.${k}: expected text`);
+      if (sc.sessionDirs !== undefined && !(Array.isArray(sc.sessionDirs) && sc.sessionDirs.every((d) => typeof d === "string")))
+        p.push("sessionClient.sessionDirs: expected a list of texts");
+      if (sc.header !== undefined && !isRegExp(sc.header)) p.push('sessionClient.header: expected { "regex": … }');
+    }
+  }
+  if (cfg.worktreePorts !== undefined && !(Array.isArray(cfg.worktreePorts) && cfg.worktreePorts.length > 0 && cfg.worktreePorts.every((k) => typeof k === "string" && /^[A-Z][A-Z0-9_]*$/.test(k))))
+    p.push("worktreePorts: expected a non-empty list of env keys");
+  if (cfg.tenancyWords !== undefined && !(Array.isArray(cfg.tenancyWords) && cfg.tenancyWords.every((w) => typeof w === "string" && /^[a-z0-9]+(?: [a-z0-9]+)*$/.test(w))))
+    p.push("tenancyWords: expected a list of lower-case words");
   return p;
 }
 
@@ -130,7 +149,7 @@ export function loadConfig(root) {
     try {
       json = JSON.parse(text);
     } catch (e) {
-      throw new Error(`${CONFIG_FILE}: JSON inválido (${e.message})`);
+      throw new Error(`${CONFIG_FILE}: invalid JSON (${e.message})`);
     }
     const problems = [];
     raw = revive(json, "$", problems);
@@ -199,12 +218,12 @@ if (runAsMain(process.argv[1], import.meta.url)) {
       const file = join(root, CONFIG_FILE);
       const text = JSON.stringify(starterConfig(root), null, 2) + "\n";
       if (process.argv.includes("--write")) {
-        if (existsSync(file)) throw new Error(`${file} já existe: edite-o, init não o sobrescreve`);
+        if (existsSync(file)) throw new Error(`${file} already exists: edit it, init does not overwrite it`);
         writeFileSync(file, text, { flag: "wx" });
         loadConfig(root);
-        process.stdout.write(`${file} escrito\n`);
+        process.stdout.write(`${file} written\n`);
       } else process.stdout.write(text);
-    } else if (cmd === "check" || cmd === undefined) process.stdout.write(cfg.file ? `${cfg.file}: ok\n` : `${CONFIG_FILE} ausente em ${root}: valem os padrões\n`);
+    } else if (cmd === "check" || cmd === undefined) process.stdout.write(cfg.file ? `${cfg.file}: ok\n` : `${CONFIG_FILE} missing in ${root}: the defaults apply\n`);
     else {
       process.stderr.write("usage: gated config [check|show|init [--write]]\n");
       process.exitCode = 64;

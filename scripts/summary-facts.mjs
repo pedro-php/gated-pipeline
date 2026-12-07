@@ -14,7 +14,7 @@
 // renders as a gap instead of filling in from recollection.
 //
 // The page itself is rendered by `summary-page.mjs` from `collectFacts()`, and
-// its verdict comes from `decide()` — never from the agent (resumo-publicado-decisao).
+// its verdict comes from `decide()` — never from the agent (summary-published-decision).
 //
 // It never writes state and never fails the pipeline: it prints facts, exit 0,
 // with `missing` telling the caller what could not be established.
@@ -41,6 +41,7 @@ import {
 import { isAridLine, SAMPLE_FILE, carryMode } from "./gate-mutate.mjs";
 import { weakenedHits, snapshotTree, windowFrom, forkBase, headNow } from "./gate-diff.mjs";
 import { riskAxes, fileReader } from "./risk-paths.mjs";
+import { loadConfig } from "./config.mjs";
 import * as specRows from "./spec-rows.mjs";
 import { entryOf, loadPackages, packagesTouched, registryProblems } from "./packages.mjs";
 import { okfStatus } from "./okf-check.mjs";
@@ -59,17 +60,17 @@ const AREAS = [
 const CODE = /\.(?:[cm]?[jt]sx?|go)$/;
 // `*.db-spec.ts` (Postgres-backed server specs) is a test too — the same set
 // gate-mechanic.mjs counts. Without it, an AC pinned only by a db-spec read as
-// "no test names it" and the page decided NÃO MERGEAR (feature db-indices).
-// `*_test.go`: the fork's own tests (gateway-go), reached through the
-// submodule expansion below (fix summary-facts-evidencia-go-each-submodulo).
+// "no test names it" and the page decided DO NOT MERGE (feature db-indices).
+// `*_test.go`: the Go fork's own tests, reached through the
+// submodule expansion below (fix summary-facts-evidence-go-each-submodule).
 export const isTest = (p) => /\.(spec|test|db-spec)\.[cm]?[jt]sx?$|^e2e\/|\.e2e-spec\.ts$|[^/]_test\.go$/.test(p);
 // The AC line of a criterion only the gate can prove: green before the change
 // exists, so no test can go RED for it (e.g. "every existing spec passes").
-export const GATE_PROOF_MARKER = "**Prova:** portão (suíte inteira)";
-// pipeline-exemplos-autonomia AC-37/39: the two warnings a flow 2 item must
+export const GATE_PROOF_MARKER = "**Proof:** gate (whole suite)";
+// pipeline-examples-autonomy AC-37/39: the two warnings a flow 2 item must
 // explain in its doc when they apply.
-export const CAP_SECTION = "Avisos do teto";
-export const WEAKENED_TESTS_SECTION = "Testes enfraquecidos";
+export const CAP_SECTION = "Cap warnings";
+export const WEAKENED_TESTS_SECTION = "Weakened tests";
 // git's empty tree: the "old" side of a submodule the item adds.
 const EMPTY_TREE = "4b825dc642cb6eb9a060e54bf8d69288fbee4904";
 // A test file whose text can be read: e2e/ also holds screenshots and stubs.
@@ -88,7 +89,7 @@ const isProductIn = (registry) => (p) => entryOf(p, registry) !== null;
  * `https://…`, or the Artifact asset store's own url: the store serves an
  * upload at a RELATIVE `/_blob/<32 lowercase hex>` on the page's origin and
  * says to use it verbatim — which is exactly what the pipeline tells the agent
- * to paste (fix prova-visual-asset-artifact). Nothing else relative: not any
+ * to paste (fix visual-proof-asset-artifact). Nothing else relative: not any
  * path, not `..`, not protocol-relative `//host`.
  */
 export const isProofImageUrl = (u) =>
@@ -102,11 +103,22 @@ const PATH_TAGS = [
   ["config", /(^|\/)\.env(\.[\w-]+)?$|(^|\/)docker-compose[^/]*\.ya?ml$|(^|\/)package\.json$/],
 ];
 const CONTENT_TAGS = [
-  ["perms", /\b(perms?|permiss\w*|tenant\w*|conta_id|guards?)\b/i],
-  ["money", /pix|pre[cç]o|valor|cobran[cç]|pagamento/i],
+  ["perms", /\b(perms?|permiss\w*|tenant\w*|account_?id|guards?)\b/i],
+  ["money", /\b(price|pricing|payment|billing|invoice|charge|refund)/i],
   ["concurrency", /\$transaction|SET NX|\block\b|FOR UPDATE/i],
   ["ingestion", /webhook|inbound|ingest/i],
 ];
+// CONTENT_TAGS plus the project's own words: gated.config.json `permsContent`
+// tags perms, `moneyContent` tags money.
+function contentTags(root) {
+  let cfg;
+  try {
+    cfg = loadConfig(root);
+  } catch {
+    return CONTENT_TAGS;
+  }
+  return [...CONTENT_TAGS, ...cfg.permsContent.map((re) => ["perms", re]), ...cfg.moneyContent.map((re) => ["money", re])];
+}
 // Statements a down-migration cannot undo without losing data or type values.
 const IRREVERSIBLE = [
   /ALTER\s+TYPE[\s\S]*\bADD\s+VALUE\b/i,
@@ -332,11 +344,11 @@ function expandSubmodules({ root, git, base, files, status, lines, missing }) {
 }
 
 // ------------------------------------------------------------------ collect
-// A "sem dados" section keeps its AC-11 reason after the "sem dados — " mark.
+// A "no data" section keeps its AC-11 reason after the "no data — " mark.
 function tokensOf(doc) {
   const t = parseSection(doc);
-  if (!t.unavailable || t.unavailable === "seção ausente" || t.unavailable === "seção ilegível") return t;
-  return { unavailable: `sem dados — ${t.unavailable}` };
+  if (!t.unavailable || t.unavailable === "section missing" || t.unavailable === "section unreadable") return t;
+  return { unavailable: `no data — ${t.unavailable}` };
 }
 
 export function collectFacts({ cwd = process.cwd(), docFlag = null, baseFlag = null, stateFlag = null } = {}) {
@@ -425,7 +437,7 @@ export function collectFacts({ cwd = process.cwd(), docFlag = null, baseFlag = n
     ...packagesTouched(paths, registry),
     ...AREAS.filter(([, re]) => paths.some((f) => re.test(f))).map(([name]) => name),
   ];
-  // A registry that does not close is a gap on the page (fix hooks-pacote-contracts).
+  // A registry that does not close is a gap on the page (fix hooks-package-contracts).
   missing.push(...registryProblems(root, paths));
   const testFiles = files.filter((f) => isTest(f.path)).map((f) => f.path);
   const sourceFiles = files.filter((f) => !isTest(f.path) && !/^docs\//.test(f.path)).map((f) => f.path);
@@ -442,10 +454,10 @@ export function collectFacts({ cwd = process.cwd(), docFlag = null, baseFlag = n
       .split("\n")
       .filter((l) => /^\s*[-*]\s+/.test(l))
       .map((l) => l.replace(/^\s*[-*]\s+/, "").trim())
-      .filter((l) => l && !/^_?\(nenhum\)_?$/i.test(l));
+      .filter((l) => l && !/^_?\(none\)_?$/i.test(l));
   }
 
-  // `**AC-7**`, `**AC-7b**` and the titled `**AC-7 — Título.** corpo` (F7).
+  // `**AC-7**`, `**AC-7b**` and the titled `**AC-7 — Title.** body` (F7).
   const acs = [];
   for (const m of doc.matchAll(/^\s*-\s*\[( |x|X)\]\s*\*\*(AC-\d+[a-z]?)\b([^*]*)\*\*\s*[—-]?\s*(.*)$/gm)) {
     const title = m[3].replace(/^\s*[—-]\s*/, "").trim();
@@ -459,8 +471,8 @@ export function collectFacts({ cwd = process.cwd(), docFlag = null, baseFlag = n
     });
   }
   if (!acs.length && state?.type === "feature") missing.push("no AC-n lines in the doc");
-  // `## Regras`: an invariant `R-n` is held like an AC — a test must name it.
-  const rules = [...(section("Regras") ?? "").matchAll(/^\s*[-*]\s*\*\*(R-\d+)\*\*\s*[—-]?\s*(.*)$/gm)].map((m) => ({
+  // `## Rules`: an invariant `R-n` is held like an AC — a test must name it.
+  const rules = [...(section("Rules") ?? "").matchAll(/^\s*[-*]\s*\*\*(R-\d+)\*\*\s*[—-]?\s*(.*)$/gm)].map((m) => ({
     id: m[1],
     text: m[2].trim(),
     proof: null,
@@ -488,7 +500,7 @@ export function collectFacts({ cwd = process.cwd(), docFlag = null, baseFlag = n
 
   const roundRows = [];
   for (const line of doc.split("\n")) {
-    // Table rows of `Rodadas do portão`: 6 columns, first one a round number.
+    // Table rows of `Gate rounds`: 6 columns, first one a round number.
     // Split on unescaped pipes only: `a \|\| b` inside a cell is one cell (F6).
     const cells = line.trim().startsWith("|")
       ? line
@@ -500,8 +512,8 @@ export function collectFacts({ cwd = process.cwd(), docFlag = null, baseFlag = n
     if (!cells || cells.length !== 6) continue;
     if (!/^\d+$/.test(cells[0])) continue;
     if (/^<.*>$/.test(cells[1])) continue; // untouched template placeholder
-    const [rodada, achado, lente, categoria, testeRed, resultado] = cells;
-    roundRows.push({ rodada: Number(rodada), achado, lente, categoria, testeRed, resultado });
+    const [round, finding, lens, category, redTest, result] = cells;
+    roundRows.push({ round: Number(round), finding, lens, category, redTest, result });
   }
 
   function firstMatch(re, label) {
@@ -510,73 +522,73 @@ export function collectFacts({ cwd = process.cwd(), docFlag = null, baseFlag = n
     if (label) missing.push(label);
     return null;
   }
-  const equivalent = bullets(section("Mutantes equivalentes"));
-  // Docs write `Resultado: **PASS** (validator)` far more often than the bare
+  const equivalent = bullets(section("Equivalent mutants"));
+  // Docs write `Result: **PASS** (validator)` far more often than the bare
   // form; the bold markup must not hide the verdict — the decision reads it.
   // The template's own `<PASS/FAIL>` is no verdict at all.
-  // Read from `## Validação` first: the spec above it quotes these labels in
+  // Read from `## Validation` first: the spec above it quotes these labels in
   // prose and examples, and the first match in the doc was that text (F1, F9).
-  const validation = section("Validação");
+  const validation = section("Validation");
   // When the section exists it is the only source: prose above it is never a
   // fallback for a label the section writes in another form (F11).
   const fromValidation = (re) =>
     validation !== null ? (validation.match(re)?.[1]?.trim() ?? null) : firstMatch(re);
-  // `Resultado: X` and the bold-label `**Resultado**: X` alike.
-  const verdictRaw = fromValidation(/Resultado\**:\s*\**\s*([^·*\n]+)/i);
+  // `Result: X` and the bold-label `**Result**: X` alike.
+  const verdictRaw = fromValidation(/Result\**:\s*\**\s*([^·*\n]+)/i);
   const verdict = verdictRaw && !/^<.*>$/.test(verdictRaw) ? verdictRaw : null;
   // retire-lane-llm-speedup AC-13: an empty plan jumped to docs and no gate ran: no verdict is owed.
-  if (!verdict && !(state?.type === "retire" && state.retireEmpty)) missing.push("gate verdict (`Resultado:`) not in the doc");
+  if (!verdict && !(state?.type === "retire" && state.retireEmpty)) missing.push("gate verdict (`Result:`) not in the doc");
   const rounds = state?.gate?.round ?? 0;
   const roundCap = capFor(state?.type);
   const gate = {
-    tier: fromValidation(/N[íi]vel do gate:\s*([^*·\n]+)/i),
-    scope: fromValidation(/Escopo:\s*\**\s*([^·*\n]+)/i),
+    tier: fromValidation(/Gate tier:\s*([^*·\n]+)/i),
+    scope: fromValidation(/Scope:\s*\**\s*([^·*\n]+)/i),
     verdict,
     rounds,
     roundCap,
     // The cap was reached: said by the verdict, or the last round did not pass.
     capReached: /^ROUND CAP/i.test(verdict ?? "") || (rounds > 0 && rounds >= roundCap && !/^PASS\b/i.test(verdict ?? "")),
-    // gate-convergencia-v2 AC-10/11/13: escapes the page must show.
+    // gate-convergence-v2 AC-10/11/13: escapes the page must show.
     retries: state?.gate?.retries ?? [],
     premutateWaivers: state?.gate?.premutateWaivers ?? [],
     preflightWaived: state?.gate?.preflightWaived ?? null,
-    // feature mutate-so-o-que-mudou AC-12: whether the last premutate proved
+    // feature mutate-only-what-changed AC-12: whether the last premutate proved
     // the whole window or carried part of it (the page's carry line).
     premutateCarry: premutateCarry(state?.gate?.premutate),
     // feature token-diet AC-20: the lenses the round-1 fold kept off the panel.
     folded: foldedLenses(state?.gate?.fold),
     rows: roundRows,
-    weakenedTests: bullets(section("Testes alterados entre rodadas")),
+    weakenedTests: bullets(section("Tests changed between rounds")),
     equivalentMutants: equivalent,
   };
 
   const outcomeText =
-    section("Resultado e próximos passos") || section("Prevenção e próximos passos") || section("Impacto");
-  const e2eLine = firstMatch(/\*\*Cobertura e2e:\*\*\s*(.+)$/m);
-  if (!e2eLine && state?.type === "feature") missing.push("no `**Cobertura e2e:**` line in the doc");
+    section("Outcome and next steps") || section("Prevention and next steps") || section("Impact");
+  const e2eLine = firstMatch(/\*\*E2E coverage:\*\*\s*(.+)$/m);
+  if (!e2eLine && state?.type === "feature") missing.push("no `**E2E coverage:**` line in the doc");
   const deferred = (() => {
-    const m = doc.match(/\*\*Trabalho adiado\*\*[^:]*:\s*(.+(?:\n\s*[-*]\s+.+)*)/);
+    const m = doc.match(/\*\*Deferred work\*\*[^:]*:\s*(.+(?:\n\s*[-*]\s+.+)*)/);
     if (m) return [m[1].split("\n")[0].trim(), ...bullets(m[1])].filter(Boolean);
-    return bullets(section("Adiado"));
+    return bullets(section("Deferred"));
   })();
 
   // The published pages themselves: `wf` refuses to leave specs (pause mode) or
   // to finish without these links, so the collector reports whether they are
   // already there — a re-run republishes to the same URL instead of orphaning it.
-  const publishedUrl = firstMatch(/^##\s+Resumo publicado[\s\S]*?(https:\/\/claude\.ai\/\S+)/m);
-  const specUrl = firstMatch(/^##\s+Spec publicada[\s\S]*?(https:\/\/claude\.ai\/\S+)/m);
+  const publishedUrl = firstMatch(/^##\s+Published summary[\s\S]*?(https:\/\/claude\.ai\/\S+)/m);
+  const specUrl = firstMatch(/^##\s+Published spec[\s\S]*?(https:\/\/claude\.ai\/\S+)/m);
 
   // What the specs-stage page shows. Kept in the same collector so the two pages
   // never disagree about the item: one parse, one set of facts, two renderings.
   const specs = {
-    objective: firstMatch(/\*\*Objetivo \/ valor para o usu[áa]rio:\*\*\s*(.+)$/m),
-    scope: firstMatch(/\*\*Escopo:\*\*\s*(.+)$/m),
+    objective: firstMatch(/\*\*Goal \/ user value:\*\*\s*(.+)$/m),
+    scope: firstMatch(/\*\*Scope:\*\*\s*(.+)$/m),
     openQuestions: bullets(
-      (doc.match(/\*\*Premissas e quest[õo]es em aberto\*\*[^\n]*\n([\s\S]*?)(?=\n\*\*|\n#{2,3}\s|$)/) ||
+      (doc.match(/\*\*Premises and open questions\*\*[^\n]*\n([\s\S]*?)(?=\n\*\*|\n#{2,3}\s|$)/) ||
         [])[1] ?? null
     ),
-    contradictions: firstMatch(/\*\*Contradi[çc][õo]es \/ desvios verificados:\*\*\s*(.+)$/m),
-    problem: firstMatch(/\*\*Observado:\*\*\s*(.+)$/m),
+    contradictions: firstMatch(/\*\*Contradictions \/ drift checked:\*\*\s*(.+)$/m),
+    problem: firstMatch(/\*\*Observed:\*\*\s*(.+)$/m),
     url: specUrl,
   };
 
@@ -674,16 +686,17 @@ export function collectFacts({ cwd = process.cwd(), docFlag = null, baseFlag = n
     }
   }
   const justifiedTokens = new Set(
-    [...(section("Mutantes equivalentes") ?? "").matchAll(/`([^`]+)`/g)].map((m) => m[1].trim())
+    [...(section("Equivalent mutants") ?? "").matchAll(/`([^`]+)`/g)].map((m) => m[1].trim())
   );
   let mutation = null;
-  // gate-convergencia-v2 AC-9: an arid survivor (log call, @Api* text) is
+  // gate-convergence-v2 AC-9: an arid survivor (log call, @Api* text) is
   // not a missing justification — the gate itself does not count it.
   const sourceText = new Map();
   // With the mutant's column, as gate-mutate calls it: one ruler (round 2).
-  // pipeline-exemplos-autonomia AC-42: a survivor weighs by its file's risk
+  // pipeline-examples-autonomy AC-42: a survivor weighs by its file's risk
   // axis, read from the content on disk — the rule gate-mutate applies.
   const readFile = fileReader(root);
+  const contentRes = contentTags(root);
   const onAxis = new Map();
   const riskAt = (path) => {
     if (!onAxis.has(path)) {
@@ -740,7 +753,7 @@ export function collectFacts({ cwd = process.cwd(), docFlag = null, baseFlag = n
         });
       }
     }
-    if (m.phantoms) missing.push(`${m.phantoms} mutante(s) fantasma (Survived sem teste rodado) em ${rel}`);
+    if (m.phantoms) missing.push(`${m.phantoms} phantom mutant(s) (Survived with no test run) in ${rel}`);
     const dead = m.killed + m.timeout;
     m.scoreCovered = dead + m.survived ? dead / (dead + m.survived) : null;
     m.scoreTotal = dead + m.survived + m.noCoverage ? dead / (dead + m.survived + m.noCoverage) : null;
@@ -812,7 +825,7 @@ export function collectFacts({ cwd = process.cwd(), docFlag = null, baseFlag = n
   };
 
   // --------------------------------------------------- prose of the page (AC-18)
-  const visualText = section("Prova visual");
+  const visualText = section("Visual proof");
   const visualBullets = proseBullets(visualText);
   const images = [];
   let declared = null;
@@ -826,12 +839,12 @@ export function collectFacts({ cwd = process.cwd(), docFlag = null, baseFlag = n
     }
     for (const m of imgs) {
       if (isProofImageUrl(m[2])) images.push({ caption: m[1].trim(), url: m[2] });
-      else missing.push(`image in ## Prova visual is not https nor an Artifact asset (/_blob/<id>): ${m[2]}`);
+      else missing.push(`image in ## Visual proof is not https nor an Artifact asset (/_blob/<id>): ${m[2]}`);
     }
   }
-  const reversal = section("Reversão");
+  const reversal = section("Rollback");
   // Bullets or paragraphs of a warning section; a placeholder is no answer,
-  // `_(nenhum)_` included.
+  // `_(none)_` included.
   const warnItems = (text) =>
     (text ?? "")
       .split("\n")
@@ -839,20 +852,20 @@ export function collectFacts({ cwd = process.cwd(), docFlag = null, baseFlag = n
       .filter((l) => !isPlaceholder(l));
   const prose = {
     summary: summaryText(doc),
-    changed: proseBullets(section("O que mudou")),
+    changed: proseBullets(section("What changed")),
     findings: proseBullets(section(FINDINGS_SECTION)),
     capWarnings: warnItems(section(CAP_SECTION)),
     weakenedTests: warnItems(section(WEAKENED_TESTS_SECTION)),
     visual: { images, declared },
-    premortem: proseBullets(section("Pré-mortem")).map((b) => {
+    premortem: proseBullets(section("Pre-mortem")).map((b) => {
       const i = b.indexOf("→");
       if (i === -1) return { cause: b, signal: null };
       const signal = b.slice(i + 1).trim();
       return { cause: b.slice(0, i).trim(), signal: isPlaceholder(signal) ? null : signal };
     }),
-    rollback: { signal: labeled(reversal, "Sinal"), threshold: labeled(reversal, "Limiar") },
-    notTested: proseBullets(section("Não testado")).filter((b) => !/^_?\(nenhum\)_?$/i.test(b)),
-    decisions: proseBullets(section("Decisões")).map((b) => {
+    rollback: { signal: labeled(reversal, "Signal"), threshold: labeled(reversal, "Threshold") },
+    notTested: proseBullets(section("Not tested")).filter((b) => !/^_?\(none\)_?$/i.test(b)),
+    decisions: proseBullets(section("Decisions")).map((b) => {
       const [decision, why = null, consequence = null] = b.split(/\s+—\s+/);
       return { decision, why, consequence };
     }),
@@ -864,9 +877,9 @@ export function collectFacts({ cwd = process.cwd(), docFlag = null, baseFlag = n
   }
 
   // -------------------------------------------------------- doubts (AC-9)
-  const notReproduced = roundRows.filter((r) => /n[ãa]o reproduz/i.test(r.resultado));
+  const notReproduced = roundRows.filter((r) => /not reproduced/i.test(r.result));
   const refuted = roundRows.filter(
-    (r) => !notReproduced.includes(r) && (/refutad/i.test(r.resultado) || r.categoria.trim() === "E")
+    (r) => !notReproduced.includes(r) && (/refuted/i.test(r.result) || r.category.trim() === "E")
   );
   const doubts = { refuted, notReproduced, notTested: prose.notTested };
 
@@ -876,7 +889,7 @@ export function collectFacts({ cwd = process.cwd(), docFlag = null, baseFlag = n
     const tags = new Set(PATH_TAGS.filter(([, re]) => re.test(p)).map(([t]) => t));
     if (isProduct(p) && !isTest(p)) {
       const added = diffOf(p).added.map((a) => a.text);
-      for (const [t, re] of CONTENT_TAGS) if (added.some((l) => re.test(l))) tags.add(t);
+      for (const [t, re] of contentRes) if (added.some((l) => re.test(l))) tags.add(t);
     }
     return tags;
   };
@@ -909,7 +922,7 @@ export function collectFacts({ cwd = process.cwd(), docFlag = null, baseFlag = n
     if (!isCode(f.path) || !live(f.path)) continue;
     for (const h of diffOf(f.path).hunks) {
       const tags = new Set(fileTags.get(f.path) ?? []);
-      if (isProduct(f.path)) for (const [t, re] of CONTENT_TAGS) if (h.text.some((l) => re.test(l))) tags.add(t);
+      if (isProduct(f.path)) for (const [t, re] of contentRes) if (h.text.some((l) => re.test(l))) tags.add(t);
       const score = [...tags].reduce((n, t) => n + (RISK_WEIGHT[t] ?? 0), 0);
       hunks.push({ file: f.path, line: h.line, tags: [...tags].sort(), added: h.added, removed: h.removed, score });
     }
@@ -924,12 +937,12 @@ export function collectFacts({ cwd = process.cwd(), docFlag = null, baseFlag = n
   const visual = {
     frontendTouched: files.some((f) => entryOf(f.path, registry)?.visualProof === true),
     candidates: state?.item
-      ? listFiles(root, `e2e/evidencia/${state.item}`).filter((p) => /\.png$/i.test(p))
+      ? listFiles(root, `e2e/evidence/${state.item}`).filter((p) => /\.png$/i.test(p))
       : [],
   };
 
-  // The optional prose sections: `_(nenhum)_` is an answer, a `<…>` placeholder
-  // or a missing heading is not. Prova visual only matters when frontend moved.
+  // The optional prose sections: `_(none)_` is an answer, a `<…>` placeholder
+  // or a missing heading is not. Visual proof only matters when frontend moved.
   const answered = (t) =>
     t !== null &&
     t
@@ -937,7 +950,7 @@ export function collectFacts({ cwd = process.cwd(), docFlag = null, baseFlag = n
       .filter((l) => /^\s*[-*]\s+/.test(l))
       .some((l) => !/^<[^]*>$/.test(l.replace(/^\s*[-*]\s+/, "").trim()));
   if (doc) {
-    for (const s of ["Não testado", "Decisões", ...(visual.frontendTouched ? ["Prova visual"] : [])]) {
+    for (const s of ["Not tested", "Decisions", ...(visual.frontendTouched ? ["Visual proof"] : [])]) {
       if (!answered(section(s))) missing.push(`## ${s} is empty in the doc`);
     }
   }
@@ -956,7 +969,7 @@ export function collectFacts({ cwd = process.cwd(), docFlag = null, baseFlag = n
   // "Merged" needs the item's work to be committed AND inside the base. A clean
   // or dirty HEAD sitting on the base tip has merged nothing — that is the
   // normal state of the docs stage (F3). A fast-forward merge also lands HEAD
-  // on the tip; it reads "não mergeado", the safe side of the error.
+  // on the tip; it reads "not merged", the safe side of the error.
   const dirty = (git.out(["status", "--porcelain"]) ?? "") !== "";
   const headFull = git.out(["rev-parse", "HEAD"]);
   const baseTip = baseGit ? git.out(["rev-parse", baseGit]) : null;
@@ -1024,7 +1037,7 @@ export function collectFacts({ cwd = process.cwd(), docFlag = null, baseFlag = n
     // only, never a condition of decide()).
     justifiedFiles: justifiedTestFiles(doc).filter((j) => testFiles.includes(j.file)),
     removedTests,
-    unprovenRisks: proseBullets(docSection(doc, "Riscos não provados")),
+    unprovenRisks: proseBullets(docSection(doc, "Unproven risks")),
     models: state?.models ?? {},
     // Fix agent-effort-reduce AC-5: the effort each role ran at, recorded by
     // `wf.mjs model`; anything but an object (absent, null, a list) is {}.
@@ -1033,10 +1046,10 @@ export function collectFacts({ cwd = process.cwd(), docFlag = null, baseFlag = n
     // Feature agent-split-token-cut AC-13: the run-split plan of each role
     // (`wf.mjs lots`), {} without one.
     lots: lotsOf(state?.lots),
-    // token-ledger AC-8: the doc's `## Custo em tokens`, or { unavailable }; never in `missing`.
+    // token-ledger AC-8: the doc's `## Token cost`, or { unavailable }; never in `missing`.
     tokens: tokensOf(doc),
     rewinds: state?.rewinds ?? [],
-    // Hotfix sync-development-no-portao: every `wf.mjs sync` of the item.
+    // Hotfix sync-development-at-gate: every `wf.mjs sync` of the item.
     syncs: Array.isArray(state?.syncs) ? state.syncs : [],
     redCheck: state?.redCheck || state?.redCheckWaived ? { ...(state?.redCheck ?? {}), waived: state?.redCheckWaived ?? null } : null,
     escapesPl: {
@@ -1046,7 +1059,7 @@ export function collectFacts({ cwd = process.cwd(), docFlag = null, baseFlag = n
       // specs-ask-many-questions AC-21: only while the recorded interview does not open the lock itself.
       interviewWaived: effectiveWaiver(state, root),
     },
-    // pipeline-escreve-okf AC-19: the full OKF state `wf finish` checks
+    // pipeline-writes-okf AC-19: the full OKF state `wf finish` checks
     // (every validator rule plus `okf-migrate --check --stamp`).
     okfBundle: okfStatus(root),
   };
@@ -1055,12 +1068,12 @@ export function collectFacts({ cwd = process.cwd(), docFlag = null, baseFlag = n
   if (state?.type === "retire") {
     facts.retire = retireFacts(root, state, doc);
     facts.retireEmpty = Boolean(state.retireEmpty);
-    // retire-r1-prova-por-clean AC-2: a failing check is a problem with a fixed text, never the error message.
+    // retire-r1-proof-by-clean AC-2: a failing check is a problem with a fixed text, never the error message.
     try {
       facts.retireProblems = retireProblems(root, state, retireDeps);
     } catch (e) {
-      process.stderr.write(`retire.mjs check falhou: ${e?.message ?? e}\n`);
-      facts.retireProblems = ["retire.mjs check falhou"];
+      process.stderr.write(`retire.mjs check failed: ${e?.message ?? e}\n`);
+      facts.retireProblems = ["retire.mjs check failed"];
     }
   }
   for (const title of requiredSections(facts)) missing.push(`## ${title} is empty in the doc`);
@@ -1182,24 +1195,24 @@ export function decide(f) {
   const conditions = [];
   // A run ended by `wf bail` never merges as it stands (AC-31).
   if (f.bail) {
-    reasons.push(`run encerrado em ${f.bail.stage}: ${f.bail.reason}`);
-    if (f.specDrift?.rows) reasons.push("a spec mudou depois da aprovação");
+    reasons.push(`run ended at ${f.bail.stage}: ${f.bail.reason}`);
+    if (f.specDrift?.rows) reasons.push("the spec changed after approval");
   }
   const baseRef = f.base?.ref ?? "development";
   const verdict = f.gate?.verdict ?? null;
   const rows = f.gate?.rows ?? [];
-  const open = (r) => /adiad|aberto/i.test(r.resultado ?? "");
-  const isBlocker = (r) => /^\s*\[blocker\]/i.test(r.achado ?? "");
+  const open = (r) => /deferred|open/i.test(r.result ?? "");
+  const isBlocker = (r) => /^\s*\[blocker\]/i.test(r.finding ?? "");
 
-  // Classified by the LEADING token: "PASS na rodada 3 (rodada 1 FAIL)" is a
+  // Classified by the LEADING token: "PASS in round 3 (round 1 FAIL)" is a
   // pass that tells its history (F2).
   const lead = (verdict ?? "").trim();
   const isCap = /^ROUND CAP/i.test(lead);
   if (!verdict) {
-    if (!f.retireEmpty) reasons.push("veredito do gate ausente no doc (`Resultado:`)");
-  } else if (/^FAIL\b/i.test(lead)) reasons.push(`gate reprovou: ${verdict}`);
+    if (!f.retireEmpty) reasons.push("gate verdict missing from the doc (`Result:`)");
+  } else if (/^FAIL\b/i.test(lead)) reasons.push(`gate failed: ${verdict}`);
   else if (!/^PASS\b/i.test(lead) && !isCap) {
-    reasons.push(`veredito do gate não é PASS nem ROUND CAP REACHED: ${verdict}`);
+    reasons.push(`gate verdict is neither PASS nor ROUND CAP REACHED: ${verdict}`);
   }
   // An AC marked GATE_PROOF_MARKER stands on the gate alone: a condition the
   // reader sees, and only when the gate passed having run the whole suite.
@@ -1208,28 +1221,28 @@ export function decide(f) {
   const gateProven = [];
   const retireTroubled = f.type === "retire" && (f.retireProblems ?? []).length > 0;
   for (const ac of f.acEvidence ?? []) {
-    // retire-r1-prova-por-clean AC-1: a retire's R-n stands on the check, not on a test naming it.
+    // retire-r1-proof-by-clean AC-1: a retire's R-n stands on the check, not on a test naming it.
     if (f.type === "retire" && /^R-\d+$/.test(ac.id)) {
-      if (retireTroubled) reasons.push(`${ac.id} não provado: retire com problema`);
+      if (retireTroubled) reasons.push(`${ac.id} not proven: retire has a problem`);
       continue;
     }
     if (ac.verified) continue;
-    if (ac.proof !== "gate") reasons.push(`${ac.id} não tem teste que o nomeie`);
+    if (ac.proof !== "gate") reasons.push(`${ac.id} has no test that names it`);
     else if (gateRanAll) gateProven.push(ac.id);
-    else reasons.push(`${ac.id} marcado **Prova:** portão sem PASS com Escopo all`);
+    else reasons.push(`${ac.id} marked **Proof:** gate without PASS with Scope all`);
   }
   for (const r of rows.filter((r) => open(r) && isBlocker(r))) {
-    reasons.push(`blocker em aberto (rodada ${r.rodada}): ${r.achado}`);
+    reasons.push(`open blocker (round ${r.round}): ${r.finding}`);
   }
   const focus = f.integrity?.focusSkips ?? [];
   for (const s of focus.filter((s) => s.kind === "only")) {
-    reasons.push(`\`.only\` adicionado em ${s.file}:${s.line} — a suíte roda só esse teste`);
+    reasons.push(`\`.only\` added in ${s.file}:${s.line} — the suite runs only that test`);
   }
   // retire-lane AC-20: a retire that touched code, left its plan or did not prove what it took out
   // never merges as it stands.
   const retireTrouble = f.retireProblems ?? [];
-  if (retireTrouble.length) reasons.push(`retire com problema: ${retireTrouble[0]}${retireTrouble.length > 1 ? ` (+${retireTrouble.length - 1})` : ""}`);
-  // pipeline-escreve-okf AC-19: a bundle `finish` would refuse never merges as
+  if (retireTrouble.length) reasons.push(`retire has a problem: ${retireTrouble[0]}${retireTrouble.length > 1 ? ` (+${retireTrouble.length - 1})` : ""}`);
+  // pipeline-writes-okf AC-19: a bundle `finish` would refuse never merges as
   // it stands — unless the finish skipped the check on the record (below).
   // Without a bundle nothing is said.
   const okf = f.okfBundle;
@@ -1237,31 +1250,31 @@ export function decide(f) {
   const hasBundle = Boolean(okf) && !okf.skipped;
   if (hasBundle && !okfWaived && !okf.ok) {
     const problems = okf.problems ?? [];
-    reasons.push(`bundle OKF inválido: ${problems.length} problema(s) — ${problems[0] ?? "?"}`);
+    reasons.push(`invalid OKF bundle: ${problems.length} problem(s) — ${problems[0] ?? "?"}`);
   }
 
-  if (isCap) conditions.push("teto de rodadas atingido (ROUND CAP REACHED)");
+  if (isCap) conditions.push("round cap reached (ROUND CAP REACHED)");
   // Fix branch-first-mainline AC-6: no item branch, so no merge approval
   // stood between the commits and the mainline.
-  if (f.mainlineWaived?.branch) conditions.push(`trabalho direto em ${f.mainlineWaived.branch}: dispensado pelo usuário`);
-  for (const id of gateProven) conditions.push(`${id} provado pelo portão, sem teste próprio`);
+  if (f.mainlineWaived?.branch) conditions.push(`work directly on ${f.mainlineWaived.branch}: waived by the user`);
+  for (const id of gateProven) conditions.push(`${id} proven by the gate, without its own test`);
   const deferredRows = rows.filter((r) => open(r) && !isBlocker(r));
   if (deferredRows.length) {
-    conditions.push(`${deferredRows.length} achado(s) do portão adiado(s) ou em aberto`);
+    conditions.push(`${deferredRows.length} gate finding(s) deferred or open`);
   }
   for (const m of f.risk?.migrations ?? []) {
-    conditions.push(`migração \`${m.path}\` tem de ser aplicada antes do deploy do server`);
-    if (m.irreversible) conditions.push(`migração \`${m.path}\` é irreversível: ${m.statements.join("; ")}`);
+    conditions.push(`migration \`${m.path}\` must be applied before the server deploy`);
+    if (m.irreversible) conditions.push(`migration \`${m.path}\` is irreversible: ${m.statements.join("; ")}`);
   }
-  if (f.type === "feature" && (!f.e2e || /^\s*N[ÃA]O\b/i.test(f.e2e))) {
-    conditions.push(`sem cobertura e2e: ${f.e2e ?? "linha \`Cobertura e2e\` ausente"}`);
+  if (f.type === "feature" && (!f.e2e || /^\s*NO\b/i.test(f.e2e))) {
+    conditions.push(`no e2e coverage: ${f.e2e ?? "line \`E2E coverage\` missing"}`);
   }
   for (const [pkg, m] of Object.entries(f.integrity?.mutation ?? {})) {
     const loose = (m.survivors ?? []).filter((s) => !s.justified && !s.arid);
     // AC-42: outside a risk axis a survivor is a warning, counted apart.
     const warned = loose.filter((s) => s.risk === false).length;
     if (loose.length > warned) {
-      conditions.push(`${loose.length - warned} mutante(s) sobrevivente(s) sem justificativa em ${pkg}`);
+      conditions.push(`${loose.length - warned} surviving mutant(s) without justification in ${pkg}`);
     }
     // AC-58: with a draw, the count is of the SAMPLE — say what total it stands for.
     const d = m.sampling;
@@ -1269,75 +1282,75 @@ export function decide(f) {
       const one = (n) => Number(n).toFixed(1);
       const estimate = Math.round((warned * d.population) / d.sampled);
       conditions.push(
-        `${warned} mutante(s) vivo(s) na amostra fora de caminho de risco — estimativa de ~${estimate} no total ` +
-          `(amostra de ${d.sampled} de ${d.population} linhas, nota ${one(d.score)}% ±${one(d.margin)}) em ${pkg}`
+        `${warned} live mutant(s) in the sample outside a risk path — estimate of ~${estimate} in total ` +
+          `(sample of ${d.sampled} of ${d.population} lines, score ${one(d.score)}% ±${one(d.margin)}) in ${pkg}`
       );
-    } else if (warned) conditions.push(`${warned} mutante(s) vivo(s) fora de caminho de risco (aviso) em ${pkg}`);
+    } else if (warned) conditions.push(`${warned} live mutant(s) outside a risk path (warning) in ${pkg}`);
   }
-  for (const r of f.contestedRows ?? []) conditions.push(`linha de exemplo contestada: ${r.row} — ${r.reason}`);
+  for (const r of f.contestedRows ?? []) conditions.push(`contested example row: ${r.row} — ${r.reason}`);
   const noTable = (f.noTableAcs ?? []).length;
-  if (noTable) conditions.push(`${noTable} AC(s) sem tabela de exemplos`);
-  if (f.specDrift?.interface) conditions.push("Interface mudou depois da aprovação da spec");
-  if (f.escapesPl?.interviewWaived) conditions.push(`entrevista pulada: ${f.escapesPl.interviewWaived}`);
+  if (noTable) conditions.push(`${noTable} AC(s) without an example table`);
+  if (f.specDrift?.interface) conditions.push("Interface changed after the spec approval");
+  if (f.escapesPl?.interviewWaived) conditions.push(`interview skipped: ${f.escapesPl.interviewWaived}`);
   if (f.integrity?.escapes?.specPageWaived) {
-    conditions.push(`página de spec pulada: ${f.integrity.escapes.specPageWaived}`);
+    conditions.push(`spec page skipped: ${f.integrity.escapes.specPageWaived}`);
   }
   for (const s of focus.filter((s) => s.kind !== "only")) {
-    conditions.push(`teste desligado (${s.kind}) em ${s.file}:${s.line}`);
+    conditions.push(`test disabled (${s.kind}) in ${s.file}:${s.line}`);
   }
   if (f.visual?.frontendTouched && !(f.prose?.visual?.images ?? []).length) {
-    conditions.push("frontend tocado sem prova visual");
+    conditions.push("frontend touched without visual proof");
   }
   // Feature pipeline-pl-1-33: tests the test owner unlocked, risks nobody
   // could reproduce, ACs the red check could not run, and escapes taken.
-  for (const u of f.testLock?.unlocks ?? []) conditions.push(`teste alterado pelo dono do teste: ${u.file}`);
+  for (const u of f.testLock?.unlocks ?? []) conditions.push(`test changed by the test owner: ${u.file}`);
   // Fix a1-a2-follow-ups (AC-4): a test the approved spec removed is a
   // condition, never a silent absence.
-  for (const r of f.removedTests ?? []) conditions.push(`teste removido pela spec: ${r.path} — ${r.reason}`);
+  for (const r of f.removedTests ?? []) conditions.push(`test removed by the spec: ${r.path} — ${r.reason}`);
   // A stage that went back skipped nothing on paper but re-ran on new ground.
-  for (const r of f.rewinds ?? []) conditions.push(`estágio voltou de ${r.from} para ${r.to}: ${r.reason}`);
-  // Hotfix sync-development-no-portao: a locked test both sides changed kept
+  for (const r of f.rewinds ?? []) conditions.push(`stage went back from ${r.from} to ${r.to}: ${r.reason}`);
+  // Hotfix sync-development-at-gate: a locked test both sides changed kept
   // the item's version — development's change waits for the test owner.
   for (const s of f.syncs ?? [])
     for (const file of s.kept ?? [])
-      conditions.push(`sync de development: teste travado mudado pelos dois lados ficou na versão do item, pendente do dono do teste: ${file}`);
-  for (const r of f.unprovenRisks ?? []) conditions.push(`risco não provado: ${r}`);
-  // gate-convergencia-v2 AC-11/13: a round re-run, survivors let through a
+      conditions.push(`development sync: a locked test changed on both sides kept the item's version, pending the test owner: ${file}`);
+  for (const r of f.unprovenRisks ?? []) conditions.push(`unproven risk: ${r}`);
+  // gate-convergence-v2 AC-11/13: a round re-run, survivors let through a
   // round's door, and a skipped preflight judge are the reader's to weigh.
-  for (const r of f.gate?.retries ?? []) conditions.push(`rodada ${r.round} re-executada por falha de infraestrutura: ${r.reason}`);
+  for (const r of f.gate?.retries ?? []) conditions.push(`round ${r.round} re-run after an infrastructure failure: ${r.reason}`);
   for (const w of f.gate?.premutateWaivers ?? []) {
-    conditions.push(`mutantes sobreviventes aceitos na abertura da rodada ${w.round + 1}: ${w.reason}`);
+    conditions.push(`surviving mutants accepted at the opening of round ${w.round + 1}: ${w.reason}`);
   }
-  if (f.gate?.preflightWaived) conditions.push(`preflight pulado: ${f.gate.preflightWaived}`);
+  if (f.gate?.preflightWaived) conditions.push(`preflight skipped: ${f.gate.preflightWaived}`);
   const rc = f.redCheck ?? {};
-  if ((rc.e2eOnly ?? []).length) conditions.push(`AC sem checagem RED (só e2e): ${rc.e2eOnly.join(", ")}`);
-  if ((rc.dbOnly ?? []).length) conditions.push(`AC sem checagem RED (só banco): ${rc.dbOnly.join(", ")}`);
-  if (rc.waived) conditions.push(`checagem RED pulada: ${rc.waived}`);
-  if (f.escapesPl?.interfaceWaived) conditions.push(`checagem da Interface pulada: ${f.escapesPl.interfaceWaived}`);
-  if (f.escapesPl?.laneForced) conditions.push(`faixa /hotfix forçada sobre caminho de risco: ${f.escapesPl.laneForced}`);
-  if (hasBundle && okfWaived) conditions.push(`checagem OKF pulada no finish: ${okfWaived}`);
+  if ((rc.e2eOnly ?? []).length) conditions.push(`AC without RED check (e2e only): ${rc.e2eOnly.join(", ")}`);
+  if ((rc.dbOnly ?? []).length) conditions.push(`AC without RED check (database only): ${rc.dbOnly.join(", ")}`);
+  if (rc.waived) conditions.push(`RED check skipped: ${rc.waived}`);
+  if (f.escapesPl?.interfaceWaived) conditions.push(`Interface check skipped: ${f.escapesPl.interfaceWaived}`);
+  if (f.escapesPl?.laneForced) conditions.push(`/hotfix lane forced over a risk path: ${f.escapesPl.laneForced}`);
+  if (hasBundle && okfWaived) conditions.push(`OKF check skipped at finish: ${okfWaived}`);
   const notTested = f.prose?.notTested ?? [];
-  if (notTested.length) conditions.push(`não testado: ${notTested.join("; ")}`);
+  if (notTested.length) conditions.push(`not tested: ${notTested.join("; ")}`);
   // retire-lane AC-20: the page of a retire is built from the plan and the evidence; an empty prose
   // section of a retire stays in `missing` but is not a condition of the verdict.
   const gaps = (f.missing ?? []).filter((m) => f.type !== "retire" || !/ is empty in the doc$/.test(m));
-  if (gaps.length) conditions.push(`${gaps.length} lacuna(s) nos fatos da página`);
+  if (gaps.length) conditions.push(`${gaps.length} gap(s) in the page facts`);
 
   let out;
   if (reasons.length) {
-    out = { verdict: "NÃO MERGEAR", action: `não mergear; resolver primeiro: ${reasons[0]}` };
+    out = { verdict: "DO NOT MERGE", action: `do not merge; resolve first: ${reasons[0]}` };
   } else if (conditions.length) {
     const mig = (f.risk?.migrations ?? [])[0];
     const action = mig
-      ? `aplicar \`${mig.path}\` antes do deploy do server; depois mergear em \`${baseRef}\``
+      ? `apply \`${mig.path}\` before the server deploy; then merge into \`${baseRef}\``
       : isCap
         ? deferredRows.length
-          ? `decidir os ${deferredRows.length} achados adiados do teto antes de mergear`
-          : "decidir o que ficou aberto no teto antes de mergear"
-        : `conferir antes de mergear: ${conditions[0]}`;
-    out = { verdict: "MERGE COM CONDIÇÕES", action };
+          ? `decide the ${deferredRows.length} deferred findings of the cap before merging`
+          : "decide what was left open at the cap before merging"
+        : `check before merging: ${conditions[0]}`;
+    out = { verdict: "MERGE WITH CONDITIONS", action };
   } else {
-    out = { verdict: "MERGE", action: `mergear em \`${baseRef}\`` };
+    out = { verdict: "MERGE", action: `merge into \`${baseRef}\`` };
   }
   return { ...out, reasons, conditions };
 }

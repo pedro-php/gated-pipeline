@@ -1,4 +1,4 @@
-// Fix gate-mutate-stdout-cortado, gate round 1 — what exitAfterFlush's ceiling
+// Fix gate-mutate-stdout-truncated, gate round 1 — what exitAfterFlush's ceiling
 // measures, and the first call winning while output is still on its way:
 //   - HOOK_FLUSH_TIMEOUT_MS is a window with no progress, not a deadline from
 //     the call: a reader that keeps reading, however slowly, gets every byte
@@ -291,10 +291,10 @@ function ac4Child(when) {
   return file;
 }
 
-for (const row of specRows('gate-mutate-stdout-cortado', 'AC-4')) {
-  const first = num(row['primeira chamada']);
-  const second = num(row['segunda chamada']);
-  const expected = num(row['esperado: código de saída']);
+for (const row of specRows('gate-mutate-stdout-truncated', 'AC-4')) {
+  const first = num(row['first call']);
+  const second = num(row['second call']);
+  const expected = num(row['expected: exit code']);
 
   test(`AC-4.${row.ex} (output still on its way, reader stalled): exitAfterFlush(${first}) then exitAfterFlush(${second}) → exit ${expected}, the second writes nothing`, { timeout: 60000 }, async () => {
     const reached = scratch('reached');

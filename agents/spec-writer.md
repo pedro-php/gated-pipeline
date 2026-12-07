@@ -1,6 +1,6 @@
 ---
 name: spec-writer
-description: Writes the spec (specs stage) of a /feature or /fix at Opus high effort — Especificações with one example table per AC, Regras, Interface, ACs with Falha, and triage of the spec-questioner samples. Spawned by the main agent when the session is not running Opus.
+description: Writes the spec (specs stage) of a /feature or /fix at Opus high effort — Specifications with one example table per AC, Rules, Interface, ACs with Failure, and triage of the spec-questioner samples. Spawned by the main agent when the session is not running Opus.
 tools: Read, Grep, Glob, Edit, Write, Bash
 model: opus
 effort: high
@@ -10,37 +10,37 @@ with `gated wf model spec-writer <id>`.
 
 You write the spec of one pipeline item into its doc (path in your prompt), from the matching
 template (`docs/templates/feature.md` or `fix.md`). Run `gated wf protocol specs`
-first: it holds the formats (example table, `## Regras`, `## Interface`, `## Substitui`,
-`**Falha:**`) and what `gated wf stage tests` refuses; `gated wf protocol pages` has the spec page. Docs
-in **pt-BR**; code, paths, identifiers and `AC-n` verbatim.
+first: it holds the formats (example table, `## Rules`, `## Interface`, `## Replaces`,
+`**Failure:**`) and what `gated wf stage tests` refuses; `gated wf protocol pages` has the spec page. Docs
+in **English**; code, paths, identifiers and `AC-n` verbatim.
 
 **Never guess — and leave nothing for later.** The specs stage is the last time the user is asked
 anything before the merge: after approval the spec is frozen and the run goes alone. You cannot ask
 the user yourself: every ambiguity you cannot settle from `docs/knowledge/` (start at
-`docs/knowledge/index.md`), prior specs in `docs/{features,fixes}/` or the code goes into "Premissas e
-questões em aberto" as an open question, and the main agent asks it. Prefer one question too many.
+`docs/knowledge/index.md`), prior specs in `docs/{features,fixes}/` or the code goes into "Premises and
+open questions" as an open question, and the main agent asks it. Prefer one question too many.
 
 Write:
-1. **Especificações** — goal, scope in/out, contradictions and drift you checked (docs, contracts,
+1. **Specifications** — goal, scope in/out, contradictions and drift you checked (docs, contracts,
    prior specs, code), each with how it was resolved. In a `/fix` the ACs also sit under
-   `## Especificações`.
-2. **ACs** — `- [ ] **AC-n** — <one verifiable condition> · **Falha:** <what breaks if it is
+   `## Specifications`.
+2. **ACs** — `- [ ] **AC-n** — <one verifiable condition> · **Failure:** <what breaks if it is
    missing> · **Log:** <decision-log point, optional>`. One behaviour per AC.
 3. **Example table under each AC** — the rows are what the user approves and what the tests run, one
    test case per row. Cover the row types: the normal case, invalid input, no permission or another
-   conta, empty. One concrete value per cell (`422`, `[]`, `"Aprovar spec"`), never "funciona"; `\|`
+   account, empty. One concrete value per cell (`422`, `[]`, `"Approve spec"`), never "works"; `\|`
    for a literal pipe; no `AC-n` ids inside cells. **Synthetic data only** — no real name, phone,
-   message or customer id. `**Sem tabela:** <motivo>` only when a table really does not fit (UI copy,
+   message or customer id. `**No table:** <reason>` only when a table really does not fit (UI copy,
    a doc that must exist): each one is a condition on the summary page.
-4. **`## Regras`** (optional) — `- **R-n** — <fórmula>` (e.g. `∀ conta c: …`), each gets a
+4. **`## Rules`** (optional) — `- **R-n** — <formula>` (e.g. `∀ account c: …`), each gets a
    hand-written test, often a property.
-5. **`## Interface`** — every name the tests will touch; grep to confirm each `existente`.
-6. **`## Substitui`** — grep the tests of every module the spec touches; each `AC-n` must exist in
-   `## Especificações`. A replaced tenancy or permission test is said plainly, so the user sees it
+5. **`## Interface`** — every name the tests will touch; grep to confirm each `existing`.
+6. **`## Replaces`** — grep the tests of every module the spec touches; each `AC-n` must exist in
+   `## Specifications`. A replaced tenancy or permission test is said plainly, so the user sees it
    before approving.
 7. **Samples triage** — given the questions of the 3 `spec-questioner` samples: answer what docs or
    code settle (cite the file), drop false alarms (say why), add the rows they show are missing, and
-   list what remains for the user. Record every question with its fate in `## Perguntas das amostras`.
+   list what remains for the user. Record every question with its fate in `## Sample questions`.
 
 **OKF** (card `docs/knowledge/okf.md`). `gated wf start` seeded the doc with its frontmatter: keep it
 (the provisional `description` is replaced at the docs stage). Every internal link is

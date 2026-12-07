@@ -1,4 +1,4 @@
-// Fix: gate-convergencia-v2 — the protocol text the agents follow must say
+// Fix: gate-convergence-v2 — the protocol text the agents follow must say
 // what the code now does (premutate, retry, arid, last-round deferral,
 // preflight, the frozen scope of round 2 and the fourth page section).
 // Run: node --test .claude/hooks/gate-conv-v2-protocol.test.mjs
@@ -29,8 +29,8 @@ test('gate-conv-v2 AC-12: in the full-panel exception of round 2, an out-of-diff
 });
 
 test('gate-conv-v2 AC-12: a category G finding that touches only docs/** is fixed inside the round and does not fail it', () => {
-  const line = gate.split('\n').find((l) => l.includes('G — corrigido na rodada'));
-  assert.ok(line, 'gate.md names the `G — corrigido na rodada` record');
+  const line = gate.split('\n').find((l) => l.includes('G — fixed in the round'));
+  assert.ok(line, 'gate.md names the `G — fixed in the round` record');
   assert.match(line, /docs\/\*\*/);
   assert.match(line, /main agent/i);
   assert.match(line, /drift/i);
@@ -45,7 +45,7 @@ test('gate-conv-v2 AC-13: validator-judge.md defines LENS: preflight — one Son
   const block = judge.slice(i, i + 1500);
   assert.match(block, /sonnet/i);
   assert.match(block, /stage validation/);
-  // pipeline-essencial AC-7 rewrapped the prompt: the phrase may break across lines and bold markers.
+  // pipeline-essentials AC-7 rewrapped the prompt: the phrase may break across lines and bold markers.
   assert.match(block, /(does\W+not|never)\W+vote|no vote/i);
   assert.match(block, /(combined|all)[^\n]*lenses|lenses[^\n]*combined/i);
   const format = judge.slice(judge.lastIndexOf('LENS: <'));
@@ -55,35 +55,15 @@ test('gate-conv-v2 AC-13: validator-judge.md defines LENS: preflight — one Son
 // ---------------------------------------------------------------------- AC-16
 
 for (const t of ['feature', 'fix', 'hotfix']) {
-  test(`gate-conv-v2 AC-16: ${t}.md has ## Achados e próximos passos with its budget comment`, () => {
+  test(`gate-conv-v2 AC-16: ${t}.md has ## Findings and next steps with its budget comment`, () => {
     const md = read(`docs/templates/${t}.md`);
-    const i = md.search(/^## Achados e próximos passos\s*$/m);
-    assert.ok(i !== -1, `${t}.md lacks ## Achados e próximos passos`);
+    const i = md.search(/^## Findings and next steps\s*$/m);
+    assert.ok(i !== -1, `${t}.md lacks ## Findings and next steps`);
     const next = md.indexOf('\n## ', i + 1);
     const body = md.slice(i, next === -1 ? undefined : next);
     assert.match(body, /<!--[^>]*\d{3,4}[^>]*-->/);
   });
 }
-
-// pipeline-exemplos-autonomia AC-36/AC-37: the budgets doubled and two more
-// sections may follow; what stays pinned here is that the section is named.
-test('gate-conv-v2 AC-16: CLAUDE.md and both pipeline cards name the Achados e próximos passos section', () => {
-  const claude = read('CLAUDE.md').split('\n').find((l) => l.startsWith('**Every item ends in a published page'));
-  assert.ok(claude);
-  assert.match(claude, /Achados e próximos passos/);
-
-  const pipeline = read('.claude/skills/_pipeline/pipeline.md');
-  const row = pipeline.split('\n').find((l) => l.startsWith('| **Resumo**'));
-  assert.ok(row, 'Resumo row');
-  assert.match(row, /Achados e próximos passos/);
-  assert.doesNotMatch(row, /só três seções/);
-
-  // pipeline-essencial AC-7 cut docs/knowledge/pipeline.md to a short map; the page-section rule
-  // now lives in the pages slice (rule inventory: "Achados ≤ 1000 caracteres ..." → stages/pages.md).
-  const pages = read('.claude/skills/_pipeline/stages/pages.md');
-  assert.match(pages, /^`## Achados e próximos passos`/m);
-  assert.match(pages, /Achados e próximos passos\*\* \(≤ 1000, `ACHADOS_TEXT_MAX`\)/);
-});
 
 test('gate-conv-v2 AC-16: gate.md describes round premutate, round retry, arid lines and preflight', () => {
   assert.match(gate, /wf\.mjs round premutate/);
@@ -96,7 +76,7 @@ test('gate-conv-v2 AC-16: gate.md describes round premutate, round retry, arid l
   assert.match(gate, /--no-preflight/);
   const mut = gate.split('\n').find((l) => l.startsWith('- Mutants:'));
   assert.ok(mut, 'FACTS shape carries the Mutants line');
-  // pipeline-essencial AC-7 shortened the FACTS shape to its field names; the arid rule itself
+  // pipeline-essentials AC-7 shortened the FACTS shape to its field names; the arid rule itself
   // (never counts, listed under `arid` in FACTS) is pinned on the vote table row.
   assert.match(mut, /· arid ·/);
   assert.match(mut, /reused premutate/);

@@ -55,8 +55,8 @@ function testEvents(pkg, name, pass) {
 }
 
 function scenario5(row) {
-  const res = row['resultado no `go test -json`'];
-  const filesCell = row['arquivos de teste do item no pacote'];
+  const res = row['result in `go test -json`'];
+  const filesCell = row['item test files in the package'];
   const seg = spans(res);
   const pkg = seg.includes('pkg/b') ? PKG_B : PKG_A;
   const named = seg.find((s) => /^Test\w*\//.test(s));
@@ -64,9 +64,9 @@ function scenario5(row) {
   const sub = seg.find((s) => s.startsWith('t.Run('))?.match(/t\.Run\("([^"]*)"\)/)?.[1] ?? null;
   const comment = seg.find((s) => /^\/\/ (s1 )?AC-\d+$/.test(s)) ?? null;
   const name = named ?? (sub ? `${test}/${sub.replaceAll(' ', '_')}` : test);
-  const noCompile = /não compila/.test(res);
-  const empty = /saída vazia/.test(res);
-  const pass = /passa/.test(res) && !/falha/.test(res);
+  const noCompile = /does not compile/.test(res);
+  const empty = /empty output/.test(res);
+  const pass = /passes/.test(res) && !/fails/.test(res);
 
   let ndjson = '';
   if (noCompile) {
@@ -76,7 +76,8 @@ function scenario5(row) {
     ]);
   } else if (!empty) ndjson = nd(testEvents(pkg, name, pass));
 
-  // Files: each `<x>_test.go` span opens a clause that runs to the next one.
+  // Files: each `<x>_test.go` span opens a clause that runs to the next one; the word right
+  // before the span ("new" / "existing") says whether the file is `existing`.
   const hits = [...filesCell.matchAll(/`(\w+_test\.go)`/g)];
   const files = hits.map((m, i) => {
     const clause = filesCell.slice(m.index, hits[i + 1]?.index ?? filesCell.length);
@@ -92,7 +93,7 @@ function scenario5(row) {
     mentions.forEach((mention, k) => blocks.push(`// ${mention}`, `func TestMention${k}(t *testing.T) {`, '}', ''));
     const dir = cs.find((s) => /^pkg\/\w+$/.test(s)) ?? 'pkg/a';
     const entry = { path: `gateway-go/${dir}/${m[1]}`, text: blocks.join('\n') };
-    if (/existente/.test(clause)) entry.existing = true;
+    if (/\bexisting\s*$/.test(filesCell.slice(0, m.index))) entry.existing = true;
     return { dir, entry };
   });
   const reader = {
@@ -100,13 +101,13 @@ function scenario5(row) {
     slug: 's1',
     testFilesOf: (p) => files.filter((f) => p === `${MOD}/${f.dir}` || p.endsWith(`/${f.dir}`)).map((f) => f.entry),
   };
-  const wanted = row['esperado: ids'];
-  const ids = /nenhum/.test(wanted) ? [] : spans(wanted).filter((s) => /^AC-\d+$/.test(s));
+  const wanted = row['expected: ids'];
+  const ids = /none/.test(wanted) ? [] : spans(wanted).filter((s) => /^AC-\d+$/.test(s));
   return { ndjson, reader, ids: [...ids].sort(), noCompile };
 }
 
 for (const row of specRows('gate-go-spec-rows', 'AC-5')) {
-  test(`AC-5.${row.ex}: ${row['resultado no `go test -json`']} · ${row['arquivos de teste do item no pacote']} → ${row['esperado: ids']}`, () => {
+  test(`AC-5.${row.ex}: ${row['result in `go test -json`']} · ${row['item test files in the package']} → ${row['expected: ids']}`, () => {
     const { ndjson, reader, ids, noCompile } = scenario5(row);
     const results = parseGoTestJson(ndjson, reader);
     assert.ok(Array.isArray(results));
@@ -145,10 +146,10 @@ const put = (dir, rel, text) => {
 };
 
 const TEST_REL = 'gateway-go/pkg/a/a_test.go';
-const DOC_AC2 = '# Fix: s1\n\n## Especificações\n- [ ] **AC-2** — dois\n\n## Validação\n- Escopo: all · Resultado: PASS\n';
+const DOC_AC2 = '# Fix: s1\n\n## Specifications\n- [ ] **AC-2** — two\n\n## Validation\n- Scope: all · Result: PASS\n';
 const BASE_TEXT = 'package a\n\nfunc TestOld(t *testing.T) {\n}\n';
 
-// The Go source the row's `conteúdo` describes, appended to the file the item changes.
+// The Go source the row's `content` describes, appended to the file the item changes.
 function goSource(content) {
   const cs = spans(content);
   const fn = cs.find((s) => /^func Test\w+\($/.test(s))?.slice(5, -1) ?? 'TestX';
@@ -175,9 +176,9 @@ function goRunStub(fn, run) {
 // (module with pkg/a; `a_test.go` in the base commit of the submodule when
 // `present`); the item (slug s1) writes `a_test.go` with the row's content.
 function itemRepo(row) {
-  const baseCell = Object.entries(row).find(([k]) => k.includes('na base do submódulo'))[1];
-  const present = /^presente/.test(baseCell);
-  const src = goSource(row['conteúdo']);
+  const baseCell = Object.entries(row).find(([k]) => k.includes("at the submodule's base"))[1];
+  const present = /^present/.test(baseCell);
+  const src = goSource(row['content']);
   const root = mkdtempSync(join(tmpdir(), 'go-red-credit-'));
   temps.push(root);
   mkdirSync(join(root, '.claude', 'hooks'), { recursive: true });
@@ -215,11 +216,11 @@ function itemRepo(row) {
 }
 
 for (const row of specRows('gate-go-spec-rows', 'AC-8')) {
-  test(`AC-8.${row.ex}: ${row['leitor']} · ${Object.entries(row).find(([k]) => k.includes('na base do submódulo'))[1]} · ${row['conteúdo']} → creditado ${row['esperado: AC creditado']}`, () => {
-    const credits = row['esperado: AC creditado'] === 'sim';
-    const leitor = row['leitor'].replaceAll('`', '');
+  test(`AC-8.${row.ex}: ${row['reader']} · ${Object.entries(row).find(([k]) => k.includes("at the submodule's base"))[1]} · ${row['content']} → credited ${row['expected: AC credited']}`, () => {
+    const credits = row['expected: AC credited'] === 'yes';
+    const readerName = row['reader'].replaceAll('`', '');
     const { root, doc } = itemRepo(row);
-    if (leitor === 'redCheck') {
+    if (readerName === 'redCheck') {
       const res = redCheck(root, doc);
       if (credits) assert.ok(res.okAcs.includes('AC-2'), `AC-2 credited by red-check: ${JSON.stringify(res)}`);
       else {
@@ -227,7 +228,7 @@ for (const row of specRows('gate-go-spec-rows', 'AC-8')) {
         assert.ok(res.missing.includes('AC-2'), JSON.stringify(res));
         assert.equal(res.ok, false);
       }
-    } else if (leitor === 'collectFacts') {
+    } else if (readerName === 'collectFacts') {
       const saved = process.env.NODE_TEST_CONTEXT;
       delete process.env.NODE_TEST_CONTEXT;
       let facts;
@@ -239,7 +240,7 @@ for (const row of specRows('gate-go-spec-rows', 'AC-8')) {
       const ev = facts.acEvidence.find((a) => a.id === 'AC-2');
       assert.equal(ev?.verified, credits, JSON.stringify(ev));
     } else {
-      assert.equal(leitor, 'conventionGreps');
+      assert.equal(readerName, 'conventionGreps');
       const g = conventionGreps({ root, files: [TEST_REL], doc, tests: [TEST_REL], added: [] });
       assert.ok(typeof g.acCoverage === 'object', JSON.stringify(g.acCoverage));
       if (credits) assert.ok(g.acCoverage.covered.includes('AC-2'), JSON.stringify(g.acCoverage));

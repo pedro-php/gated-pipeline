@@ -10,7 +10,7 @@
 //   AC-6  the protocol slices and the pipeline card say who fixes, at what effort
 //   R-1   every agent: effort in {low, medium, high, xhigh}; Sonnet ⇒ medium|high
 //
-// Superseded in part by pipeline-essencial (one role, one launch): the agent
+// Superseded in part by pipeline-essentials (one role, one launch): the agent
 // files of the merged roles are gone, `launchFor(root, role)` gives the launch
 // `{ agent, model, effort }`, and the pinned roles are recorded with an Opus id
 // and `--effort` (its AC-1, AC-3, AC-4). The rows below that pinned a removed
@@ -72,7 +72,7 @@ function body(md) {
 
 // auto-agents.test.mjs FORBIDDEN, copied exactly: whole word, case-insensitive,
 // letters with accents are word characters too.
-const FORBIDDEN = ['mutant', 'mutants', 'Stryker', 'judge', 'judges', 'juiz', 'juízes', 'gate', 'portão', 'round', 'rounds', 'rodada', 'rodadas'];
+const FORBIDDEN = ['mutant', 'mutants', 'Stryker', 'judge', 'judges', 'gate', 'round', 'rounds'];
 const wholeWord = (w) => new RegExp(`(?<![\\p{L}\\p{N}_])${w}(?![\\p{L}\\p{N}_])`, 'iu');
 
 const EFFORTS = ['low', 'medium', 'high', 'xhigh'];
@@ -84,20 +84,20 @@ const EFFORTS = ['low', 'medium', 'high', 'xhigh'];
 // the AC-14 table instead; every other check of those rows is kept.
 const AC14 = new Map(
   specRows('agent-split-token-cut', 'AC-14').map((r) => [
-    spans(r.agente)[0],
-    { model: spans(r['esperado: model'])[0], effort: spans(r['esperado: effort'])[0] },
+    spans(r.agent)[0],
+    { model: spans(r['expected: model'])[0], effort: spans(r['expected: effort'])[0] },
   ]),
 );
 
-// pipeline-essencial AC-1: the agent files that are gone (`.claude/agents/<x>.md` ausente).
+// pipeline-essentials AC-1: the agent files that are gone (`.claude/agents/<x>.md` absent).
 const REMOVED = new Set(
-  specRows('pipeline-essencial', 'AC-1')
-    .map((r) => String(r['esperado: arquivo']).match(/^`\.claude\/agents\/([\w-]+)\.md` ausente$/)?.[1])
+  specRows('pipeline-essentials', 'AC-1')
+    .map((r) => String(r['expected: file']).match(/^`\.claude\/agents\/([\w-]+)\.md` absent$/)?.[1])
     .filter(Boolean),
 );
-// pipeline-essencial AC-3: the launch of each role (`esperado: agente` null = no launch).
-const LAUNCH = new Map(specRows('pipeline-essencial', 'AC-3').map((r) => [spans(r.papel)[0], r]));
-// pipeline-essencial AC-4 / R-2: the pinned roles take an id with `opus` and
+// pipeline-essentials AC-3: the launch of each role (`expected: agent` null = no launch).
+const LAUNCH = new Map(specRows('pipeline-essentials', 'AC-3').map((r) => [spans(r.role)[0], r]));
+// pipeline-essentials AC-4 / R-2: the pinned roles take an id with `opus` and
 // `--effort` equal to their pinned effort; `max` is a valid effort.
 const PINNED = new Set(['implementer-deep', 'depth-recheck', 'spec-blind-recheck']);
 const LAUNCH_EFFORTS = ['low', 'medium', 'high', 'xhigh', 'max'];
@@ -107,28 +107,28 @@ const FIX_SLICE = '.claude/skills/_pipeline/stages/validation-fix.md';
 function supersede(ac, row) {
   const r = { ...row };
   if (ac === 'AC-1') {
-    const n = AC14.get(String(r.agente));
-    if (n) Object.assign(r, { 'esperado: model': n.model, 'esperado: effort': n.effort });
-  } else if (ac === 'AC-4' && String(r['frontmatter do agente']) === 'o do repo') {
-    const role = String(r.papel).match(/^(\S+)/)[1];
+    const n = AC14.get(String(r.agent));
+    if (n) Object.assign(r, { 'expected: model': n.model, 'expected: effort': n.effort });
+  } else if (ac === 'AC-4' && String(r['agent frontmatter']) === "the repo's") {
+    const role = String(r.role).match(/^(\S+)/)[1];
     const n = AC14.get(role);
-    if (n) r['esperado: efforts[papel]'] = n.effort;
+    if (n) r['expected: efforts[role]'] = n.effort;
   } else if (ac === 'AC-4') {
-    // pipeline-essencial AC-4 makes `max` a valid effort: an agent file that
+    // pipeline-essentials AC-4 makes `max` a valid effort: an agent file that
     // declares it is recorded at that effort, no longer as `unknown`.
-    const v = spans(r['frontmatter do agente'])[0]?.match(/^effort:\s*(\S+)$/)?.[1];
-    if (v && LAUNCH_EFFORTS.includes(v)) r['esperado: efforts[papel]'] = v;
+    const v = spans(r['agent frontmatter'])[0]?.match(/^effort:\s*(\S+)$/)?.[1];
+    if (v && LAUNCH_EFFORTS.includes(v)) r['expected: efforts[role]'] = v;
   } else if (ac === 'AC-6' && r.ex === 'a') {
-    // pipeline-essencial AC-3/AC-4: no agent of the role's name is spawned; the
+    // pipeline-essentials AC-3/AC-4: no agent of the role's name is spawned; the
     // slice launches implementer at the role's effort and records the role.
     const d = AC14.get('implementer-deep');
-    r.arquivo = `\`${FIX_SLICE}\``;
-    r['esperado'] =
-      `contém \`wf.mjs model implementer-deep <id> --effort ${d.effort}\`` +
-      ' e não contém `subagent_type: "implementer-deep"`; nenhuma linha reprovada pela regra acima';
+    r.file = `\`${FIX_SLICE}\``;
+    r.expected =
+      `contains \`wf.mjs model implementer-deep <id> --effort ${d.effort}\`` +
+      ' and does not contain `subagent_type: "implementer-deep"`; no line rejected by the rule above';
   } else if (ac === 'AC-6' && r.ex === 'b') {
     const i = AC14.get('implementer');
-    r['esperado'] = String(r['esperado']).replace('`(opus, high)`', `\`(${i.model}, ${i.effort})\``);
+    r.expected = String(r.expected).replace('`(opus, high)`', `\`(${i.model}, ${i.effort})\``);
   }
   return r;
 }
@@ -137,40 +137,40 @@ const rowsOf = (ac) => specRows('agent-effort-reduce', ac).map((row) => supersed
 // ---------------------------------------------------------------------- AC-1
 
 for (const row of rowsOf('AC-1')) {
-  const role = String(row.agente);
+  const role = String(row.agent);
   if (!REMOVED.has(role)) {
-    test(`AC-1.${row.ex}: ${row.agente} declares model ${row['esperado: model']} at effort ${row['esperado: effort']}`, () => {
-      const fm = frontmatter(agent(`${row.agente}.md`));
-      assert.equal(fm.name, row.agente, 'name: matches the file');
-      assert.equal(fm.model, row['esperado: model']);
-      assert.equal(fm.effort, row['esperado: effort']);
+    test(`AC-1.${row.ex}: ${row.agent} declares model ${row['expected: model']} at effort ${row['expected: effort']}`, () => {
+      const fm = frontmatter(agent(`${row.agent}.md`));
+      assert.equal(fm.name, row.agent, 'name: matches the file');
+      assert.equal(fm.model, row['expected: model']);
+      assert.equal(fm.effort, row['expected: effort']);
     });
     continue;
   }
   const l = LAUNCH.get(role);
-  const launchAgent = l ? spans(l['esperado: agente'])[0] : undefined;
+  const launchAgent = l ? spans(l['expected: agent'])[0] : undefined;
   if (!launchAgent) {
-    // pipeline-essencial AC-1/AC-3: the agent and its role are gone.
-    test(`AC-1.${row.ex}: ${row.agente} has no agent file and no launch (pipeline-essencial AC-1, AC-3)`, () => {
-      assert.ok(l, `pipeline-essencial AC-3 has a row for ${role}`);
-      assert.equal(String(l['esperado: agente']), 'null');
+    // pipeline-essentials AC-1/AC-3: the agent and its role are gone.
+    test(`AC-1.${row.ex}: ${row.agent} has no agent file and no launch (pipeline-essentials AC-1, AC-3)`, () => {
+      assert.ok(l, `pipeline-essentials AC-3 has a row for ${role}`);
+      assert.equal(String(l['expected: agent']), 'null');
       assert.ok(!existsSync(join(AGENTS, `${role}.md`)), `.claude/agents/${role}.md is gone`);
       assert.equal(launchFor(REPO, role), null, `launchFor(${role})`);
       assert.equal(effortOf(REPO, role), 'unknown', `effortOf(${role})`);
     });
     continue;
   }
-  // pipeline-essencial AC-3: the role is launched as another agent, with the
+  // pipeline-essentials AC-3: the role is launched as another agent, with the
   // model and effort this row pins.
-  test(`AC-1.${row.ex}: role ${row.agente} launches agent ${launchAgent} on model ${row['esperado: model']} at effort ${row['esperado: effort']}`, () => {
+  test(`AC-1.${row.ex}: role ${row.agent} launches agent ${launchAgent} on model ${row['expected: model']} at effort ${row['expected: effort']}`, () => {
     assert.ok(!existsSync(join(AGENTS, `${role}.md`)), `.claude/agents/${role}.md is gone`);
     assert.equal(frontmatter(agent(`${launchAgent}.md`)).name, launchAgent, 'the launched agent file exists');
     assert.deepEqual(launchFor(REPO, role), {
       agent: launchAgent,
-      model: row['esperado: model'],
-      effort: row['esperado: effort'],
+      model: row['expected: model'],
+      effort: row['expected: effort'],
     });
-    assert.equal(effortOf(REPO, role), row['esperado: effort'], `effortOf(${role})`);
+    assert.equal(effortOf(REPO, role), row['expected: effort'], `effortOf(${role})`);
   });
 }
 
@@ -187,31 +187,31 @@ function modelParagraph(md) {
 
 for (const row of rowsOf('AC-2')) {
   // a row of a removed agent file pins its launch instead (loop below)
-  if (REMOVED.has(String(row.arquivo).match(/^([\w-]+)\.md/)?.[1])) continue;
-  test(`AC-2.${row.ex}: ${row.arquivo} — ${row['esperado']}`, () => {
-    const arquivo = String(row.arquivo);
-    const esperado = String(row['esperado']);
-    assert.doesNotMatch(arquivo, / vs /, `AC-2: a pair row of agents that both exist: ${arquivo}`);
-    const file = arquivo.match(/^([\w-]+)\.md/)?.[1];
-    assert.ok(file, `AC-2: a file in the row: ${arquivo}`);
-    if (/corpo$/.test(arquivo)) {
+  if (REMOVED.has(String(row.file).match(/^([\w-]+)\.md/)?.[1])) continue;
+  test(`AC-2.${row.ex}: ${row.file} — ${row.expected}`, () => {
+    const fileCell = String(row.file);
+    const expected = String(row.expected);
+    assert.doesNotMatch(fileCell, / vs /, `AC-2: a pair row of agents that both exist: ${fileCell}`);
+    const file = fileCell.match(/^([\w-]+)\.md/)?.[1];
+    assert.ok(file, `AC-2: a file in the row: ${fileCell}`);
+    if (/body$/.test(fileCell)) {
       // d: no forbidden word in the body.
-      assert.match(esperado, /nenhuma palavra proibida/);
+      assert.match(expected, /no forbidden word/);
       const text = body(agent(`${file}.md`));
       const found = FORBIDDEN.filter((w) => wholeWord(w).test(text));
       assert.deepEqual(found, [], `forbidden words in ${file}.md: ${found.join(', ')}`);
       return;
     }
     // e/f: the `MODEL:` instruction records with the row's command.
-    const [marker, command] = spans(esperado);
+    const [marker, command] = spans(expected);
     assert.equal(marker, 'MODEL:');
-    assert.ok(command, `AC-2: a command in the row: ${esperado}`);
+    assert.ok(command, `AC-2: a command in the row: ${expected}`);
     const para = modelParagraph(agent(`${file}.md`));
     assert.ok(para.includes(command), `${file}.md: "${para}" names \`${command}\``);
   });
 }
 
-// pipeline-essencial AC-3 merged the role's own agent file into another one:
+// pipeline-essentials AC-3 merged the role's own agent file into another one:
 // the role launches that agent's file itself (same body, same tools), at its
 // own model and effort. Asserts the file is gone and returns the launch.
 function merged(role, into) {
@@ -223,27 +223,27 @@ function merged(role, into) {
 }
 
 for (const row of rowsOf('AC-2')) {
-  const arquivo = String(row.arquivo);
-  const esperado = String(row['esperado']);
-  const a = arquivo.match(/^([\w-]+)\.md/)?.[1];
+  const fileCell = String(row.file);
+  const expected = String(row.expected);
+  const a = fileCell.match(/^([\w-]+)\.md/)?.[1];
   if (!REMOVED.has(a)) continue; // a row of an agent that still exists runs above
-  const into = arquivo.match(/ vs ([\w-]+)\.md/)?.[1] ?? spans(LAUNCH.get(a)?.['esperado: agente'])[0];
-  const keys = spans(arquivo).map((k) => k.replace(/:$/, ''));
+  const into = fileCell.match(/ vs ([\w-]+)\.md/)?.[1] ?? spans(LAUNCH.get(a)?.['expected: agent'])[0];
+  const keys = spans(fileCell).map((k) => k.replace(/:$/, ''));
 
-  if (/ vs /.test(arquivo) && /corpo$/.test(arquivo)) {
+  if (/ vs /.test(fileCell) && /body$/.test(fileCell)) {
     // a: the body of the role's launch is the body of `into` — one file, no copy.
-    test(`AC-2.${row.ex}: role ${a} runs ${into}'s own body (${esperado})`, () => {
-      assert.match(esperado, /igual/);
+    test(`AC-2.${row.ex}: role ${a} runs ${into}'s own body (${expected})`, () => {
+      assert.match(expected, /identical/);
       merged(a, into);
     });
-  } else if (/ vs /.test(arquivo) && /^iguais$/.test(esperado)) {
+  } else if (/ vs /.test(fileCell) && /^identical$/.test(expected)) {
     // b: same file ⇒ same `tools:`.
     test(`AC-2.${row.ex}: role ${a} runs ${into}'s own file, so the same ${keys.filter((k) => k === 'tools').map((k) => `\`${k}:\``).join('')}`, () => {
       assert.ok(keys.includes('tools'), 'the row lists `tools:`');
       merged(a, into);
       assert.ok(frontmatter(agent(`${into}.md`)).tools, `${into}.md declares tools:`);
     });
-  } else if (/ vs /.test(arquivo) && /^diferem/.test(esperado)) {
+  } else if (/ vs /.test(fileCell) && /^differ/.test(expected)) {
     // c: model and effort differ — the role's launch against the agent's own frontmatter.
     const d = AC14.get(a);
     const i = AC14.get(into);
@@ -258,10 +258,10 @@ for (const row of rowsOf('AC-2')) {
       assert.notEqual(l.model, fb.model, 'model differs');
       assert.notEqual(l.effort, fb.effort, 'effort differs');
     });
-  } else if (/corpo$/.test(arquivo)) {
+  } else if (/body$/.test(fileCell)) {
     // d: the body the role runs has no forbidden word.
-    test(`AC-2.${row.ex}: role ${a} runs ${into}'s body — ${esperado}`, () => {
-      assert.match(esperado, /nenhuma palavra proibida/);
+    test(`AC-2.${row.ex}: role ${a} runs ${into}'s body — ${expected}`, () => {
+      assert.match(expected, /no forbidden word/);
       merged(a, into);
       const text = body(agent(`${into}.md`));
       const found = FORBIDDEN.filter((w) => wholeWord(w).test(text));
@@ -269,11 +269,11 @@ for (const row of rowsOf('AC-2')) {
     });
   } else {
     // e: the role is recorded with the row's command, now with its `--effort`,
-    // by the protocol slice that launches it (pipeline-essencial AC-4).
-    const [marker, command] = spans(esperado);
+    // by the protocol slice that launches it (pipeline-essentials AC-4).
+    const [marker, command] = spans(expected);
     test(`AC-2.${row.ex}: role ${a} — ${FIX_SLICE} records it with \`${command} --effort <e>\` at the role's effort`, () => {
       assert.equal(marker, 'MODEL:');
-      assert.ok(command, `AC-2: a command in the row: ${esperado}`);
+      assert.ok(command, `AC-2: a command in the row: ${expected}`);
       const l = merged(a, into);
       const text = readFileSync(join(REPO, FIX_SLICE), 'utf8').replace(/\s*\n\s*/g, ' ');
       const needle = `${command} --effort ${l.effort}`;
@@ -299,24 +299,24 @@ function roundStart(root, type) {
 }
 
 for (const row of specRows('agent-effort-reduce', 'AC-3')) {
-  test(`AC-3.${row.ex}: ${row.tipo}, ${row.comando} at round ${row.rodada} → fixerIfFail ${row['esperado: fixerIfFail']}`, () => {
+  test(`AC-3.${row.ex}: ${row.kind}, ${row.command} at round ${row.round} → fixerIfFail ${row['expected: fixerIfFail']}`, () => {
     const root = temp({ 'a.txt': 'one\n' });
-    walkTo(root, 'validation', row.tipo);
-    const n = Number(row.rodada);
-    assert.ok(Number.isInteger(n) && n >= 1, `round ${row.rodada}`);
+    walkTo(root, 'validation', row.kind);
+    const n = Number(row.round);
+    assert.ok(Number.isInteger(n) && n >= 1, `round ${row.round}`);
     let reply = null;
-    for (let i = 1; i <= n; i++) reply = roundStart(root, row.tipo);
+    for (let i = 1; i <= n; i++) reply = roundStart(root, row.kind);
     assert.equal(reply.json?.round, n);
-    const [cmd, sub] = String(row.comando).split(' ');
+    const [cmd, sub] = String(row.command).split(' ');
     assert.equal(cmd, 'round');
     if (sub === 'retry') {
-      reply = wf(root, ['round', 'retry', `timeout na rodada ${n}`]);
+      reply = wf(root, ['round', 'retry', `timeout in round ${n}`]);
       assert.equal(reply.status, 0, reply.stderr);
       assert.equal(reply.json?.retry, true);
     } else {
-      assert.equal(sub, 'start', `AC-3: unknown command ${row.comando}`);
+      assert.equal(sub, 'start', `AC-3: unknown command ${row.command}`);
     }
-    assert.equal(reply.json?.fixerIfFail, row['esperado: fixerIfFail']);
+    assert.equal(reply.json?.fixerIfFail, row['expected: fixerIfFail']);
     assert.equal(JSON.parse(read(root, STATE)).fixerIfFail, undefined, 'fixerIfFail is never stored');
     assert.equal(JSON.parse(read(root, STATE)).gate?.fixerIfFail, undefined, 'fixerIfFail is never stored');
   });
@@ -349,17 +349,17 @@ function syntheticAgent(role, effortLine) {
 }
 
 for (const row of rowsOf('AC-4')) {
-  test(`AC-4.${row.ex}: wf.mjs model ${row.papel} records efforts ${row['esperado: efforts[papel]']} and models ${row['esperado: models[papel]']}`, () => {
-    const papel = String(row.papel);
-    const twice = papel.match(/^(\S+) gravado duas vezes/);
-    const role = twice ? twice[1] : papel;
-    assert.match(role, /^[\w:-]+$/, `AC-4: a role in the row: ${papel}`);
+  test(`AC-4.${row.ex}: wf.mjs model ${row.role} records efforts ${row['expected: efforts[role]']} and models ${row['expected: models[role]']}`, () => {
+    const roleCell = String(row.role);
+    const twice = roleCell.match(/^(\S+) recorded twice/);
+    const role = twice ? twice[1] : roleCell;
+    assert.match(role, /^[\w:-]+$/, `AC-4: a role in the row: ${roleCell}`);
 
-    const fmCell = String(row['frontmatter do agente']);
+    const fmCell = String(row['agent frontmatter']);
     const files = repoAgents();
-    if (fmCell === 'o do repo' || fmCell === '—') {
+    if (fmCell === "the repo's" || fmCell === '—') {
       // the repo's agents as they are (a role without a file stays without one)
-    } else if (/sem linha/.test(fmCell)) {
+    } else if (/without an `effort:` line/.test(fmCell)) {
       assert.deepEqual(spans(fmCell), ['effort:']);
       files[`.claude/agents/${role}.md`] = syntheticAgent(role, null);
     } else {
@@ -371,37 +371,37 @@ for (const row of rowsOf('AC-4')) {
     const started = wf(root, ['start', 'x', 'fix', 'auto']);
     assert.equal(started.status, 0, started.stderr);
 
-    // pipeline-essencial AC-4: a pinned role is recorded only with an Opus id
+    // pipeline-essentials AC-4: a pinned role is recorded only with an Opus id
     // and `--effort` equal to its pinned effort (any other effort is refused).
     const pinned = PINNED.has(role);
     const ids = (twice ? ['fixture-model-1', 'fixture-model-2'] : ['fixture-model-1']).map((id) =>
       pinned ? id.replace('fixture-', 'fixture-opus-') : id,
     );
-    const flags = pinned ? ['--effort', String(row['esperado: efforts[papel]'])] : [];
+    const flags = pinned ? ['--effort', String(row['expected: efforts[role]'])] : [];
     for (const id of ids) {
       const r = wf(root, ['model', role, id, ...flags]);
       assert.equal(r.status, 0, `wf model ${role} ${id}: ${r.stderr}`);
     }
     const state = JSON.parse(read(root, STATE));
-    const expectedModel = { 'o id passado': ids[0], 'o segundo id': ids[1] }[row['esperado: models[papel]']];
-    assert.ok(expectedModel, `AC-4: unknown models cell ${row['esperado: models[papel]']}`);
+    const expectedModel = { 'the id passed': ids[0], 'the second id': ids[1] }[row['expected: models[role]']];
+    assert.ok(expectedModel, `AC-4: unknown models cell ${row['expected: models[role]']}`);
     assert.equal(state.models?.[role], expectedModel, 'models[role]');
-    assert.equal(state.efforts?.[role], row['esperado: efforts[papel]'], 'efforts[role]');
+    assert.equal(state.efforts?.[role], row['expected: efforts[role]'], 'efforts[role]');
     assert.deepEqual(Object.keys(state.efforts ?? {}), [role], 'one key, the exact role passed');
-    assert.equal(effortOf(root, role), row['esperado: efforts[papel]'], 'effortOf(root, role)');
+    assert.equal(effortOf(root, role), row['expected: efforts[role]'], 'effortOf(root, role)');
   });
 }
 
 // ---------------------------------------------------------------------- AC-5
 
-// The `estado` cell → the value of state.efforts (undefined = key absent).
+// The `state` cell → the value of state.efforts (undefined = key absent).
 function effortsOf(cell) {
   const c = String(cell);
-  if (/^sem `efforts`/.test(c)) return { absent: true };
+  if (/^no `efforts`/.test(c)) return { absent: true };
   const m = c.match(/^`efforts` = (.*)$/);
   assert.ok(m, `AC-5: an efforts cell: ${c}`);
   if (m[1] === 'null') return { value: null };
-  if (m[1] === 'lista') return { value: ['high', 'xhigh'] };
+  if (m[1] === 'list') return { value: ['high', 'xhigh'] };
   const obj = {};
   for (const pair of m[1].split(', ')) {
     const [k, v] = pair.split('→');
@@ -423,10 +423,10 @@ function holderOf(node, key) {
 }
 
 for (const row of specRows('agent-effort-reduce', 'AC-5')) {
-  test(`AC-5.${row.ex}: ${row.estado} → efforts ${row['esperado: efforts no JSON']}`, () => {
+  test(`AC-5.${row.ex}: ${row.state} → efforts ${row['expected: efforts in the JSON']}`, () => {
     const root = temp({ 'a.txt': 'one\n' });
     walkTo(root, 'tests', 'fix');
-    const seed = effortsOf(row.estado);
+    const seed = effortsOf(row.state);
     const state = JSON.parse(read(root, STATE));
     state.models = { implementer: 'fixture-model-1' };
     delete state.efforts;
@@ -443,8 +443,8 @@ for (const row of specRows('agent-effort-reduce', 'AC-5')) {
     const holder = holderOf(facts, 'models');
     assert.ok(holder, 'the facts expose models');
     assert.deepEqual(holder.models, state.models);
-    const cell = row['esperado: efforts no JSON'];
-    const expected = cell === 'o mesmo objeto' ? seed.value : JSON.parse(spans(cell)[0]);
+    const cell = row['expected: efforts in the JSON'];
+    const expected = cell === 'the same object' ? seed.value : JSON.parse(spans(cell)[0]);
     assert.ok(Object.hasOwn(holder, 'efforts'), 'efforts sits next to models');
     assert.deepEqual(holder.efforts, expected);
   });
@@ -460,28 +460,30 @@ function lineOk(line) {
   return line.includes('implementer-deep');
 }
 
-for (const row of rowsOf('AC-6')) {
-  test(`AC-6.${row.ex}: ${row.arquivo} — ${row['esperado']}`, () => {
-    const arquivo = String(row.arquivo);
-    const esperado = String(row['esperado']);
-    if (/^linha /.test(arquivo)) {
-      const [line] = spans(arquivo);
-      const verdict = { passa: true, reprovada: false }[esperado];
-      assert.ok(verdict !== undefined, `AC-6: unknown verdict ${esperado}`);
+// AC-6.c checked the source repository's own docs/knowledge/pipeline.md; it is
+// not a check of the engine.
+for (const row of rowsOf('AC-6').filter((r) => r.ex !== 'c')) {
+  test(`AC-6.${row.ex}: ${row.file} — ${row.expected}`, () => {
+    const fileCell = String(row.file);
+    const expected = String(row.expected);
+    if (/^line /.test(fileCell)) {
+      const [line] = spans(fileCell);
+      const verdict = { passes: true, rejected: false }[expected];
+      assert.ok(verdict !== undefined, `AC-6: unknown verdict ${expected}`);
       assert.equal(lineOk(line), verdict, line);
       return;
     }
-    const [rel] = spans(arquivo);
+    const [rel] = spans(fileCell);
     const abs = join(REPO, rel);
     assert.ok(existsSync(abs), `${rel} exists`);
     const text = readFileSync(abs, 'utf8');
-    const clauses = [...esperado.matchAll(/(não )?contém `([^`]+)`/g)];
-    assert.ok(clauses.length > 0, `AC-6: a contains clause in the row: ${esperado}`);
+    const clauses = [...expected.matchAll(/(does not )?contains? `([^`]+)`/g)];
+    assert.ok(clauses.length > 0, `AC-6: a contains clause in the row: ${expected}`);
     for (const [, not, needle] of clauses) {
       if (not) assert.ok(!text.includes(needle), `${rel} does not contain ${needle}`);
       else assert.ok(text.includes(needle), `${rel} contains ${needle}`);
     }
-    if (/nenhuma linha reprovada/.test(esperado)) {
+    if (/no line rejected/.test(expected)) {
       const bad = text.split('\n').filter((l) => !lineOk(l));
       assert.deepEqual(bad, [], `${rel}: lines that name implementer at xhigh`);
     }

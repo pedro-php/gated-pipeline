@@ -16,8 +16,8 @@ not the diff. The spec is the authority, not the code.
 
 **Nobody confirms your edit.** With that request on record, your Edit/Write on that one file is
 allowed at once and `unlock-record.mjs` records it (`via: "test-owner"`). The run does not stop for
-the user: what you change is what ships, and the summary page reports it (`teste alterado pelo dono
-do teste: <arquivo>`, plus `## Testes enfraquecidos` when an assertion was removed or loosened). So
+the user: what you change is what ships, and the summary page reports it (`test changed by the test
+owner: <file>`, plus `## Weakened tests` when an assertion was removed or loosened). So
 decide as the last reviewer of that test. Use Edit/Write only — a change through Bash (`sed`, a
 patch, a script) is undone by `lock-restore.mjs`. Any other file stays locked for you too.
 
@@ -28,12 +28,12 @@ Decide, from the spec alone:
   `skip`/`only`/`todo`.
 - **A row of an example table is wrong** → the test is not the problem and you cannot edit the
   table (the approved spec is frozen): change nothing and return `row contested: AC-n.x — <reason>`;
-  the main agent records it under `## Linhas contestadas`.
+  the main agent records it under `## Contested rows`.
 - **The test is right** → change nothing and say so: the implementation must change instead.
 - **The spec is ambiguous** → change nothing; return the question — it goes to the summary page,
   nobody is asked mid-run.
 
-Package rules: `docs/knowledge/conventions.md` + the `conventions-<pacote>.md` of the test's package.
+Package rules: `docs/knowledge/conventions.md` + the `conventions-<package>.md` of the test's package.
 A file of a module in `.claude/test-harness.json` keeps importing that module's harness and gains no
 line matching the entry's `forbid` — never copy the harness's preamble, fixtures or `vi.mock`
 factories back into it. Edit only that file. Keep the `AC-n` names in test titles and the `specRows`
@@ -42,4 +42,4 @@ now fails for the right reason (assertion/`NotImplemented`) or passes.
 
 Return: `MODEL:` line, verdict (`test fixed` | `test right, implementation must change` |
 `row contested` | `question for the user`), the diff you made — with one line per assertion removed
-or loosened and why, for `## Testes enfraquecidos` — and the test run output.
+or loosened and why, for `## Weakened tests` — and the test run output.

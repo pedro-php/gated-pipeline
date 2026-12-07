@@ -1,11 +1,11 @@
 ## Token discipline — docs first, code last
 1. Start from `docs/knowledge/index.md`; open the specific card/contract (big cards are folders: `index.md`, then one section file).
 2. Read or grep `src/` **only** when docs give no answer — then update the card in the docs stage.
-3. Subagents get the extract, not the doc: `gated spec-extract <doc>` prints Especificações (with the tables), Regras, Interface and Perguntas das amostras.
+3. Subagents get the extract, not the doc: `gated spec-extract <doc>` prints Specifications (with the tables), Rules, Interface and Sample questions.
 4. **Subagent briefs after `specs`** carry the `spec-extract.mjs` output — never the whole item doc nor
    `docs/knowledge/index.md`: the main agent names the cards the work needs. An agent that writes code
    or tests (`implementer`, `test-writer`, `test-owner`) also gets `docs/knowledge/conventions.md` + the
-   `conventions-<pacote>.md` of each package it touches; `spec-writer` and `spec-questioner` research
+   `conventions-<package>.md` of each package it touches; `spec-writer` and `spec-questioner` research
    the docs themselves.
 5. Scripted e2e runs go to subagent_type: "gated-pipeline:e2e-lane" (sonnet), never general-purpose; the main agent triages its report.
 6. **Models are pinned in each agent's frontmatter.** Opus for reasoning roles — `spec-writer`,

@@ -34,7 +34,7 @@ process.on('exit', () => {
   }
 });
 
-// Splits a command cell like `bail "cliente reclamou"` into argv.
+// Splits a command cell like `bail "user complained"` into argv.
 const argvOf = (cell) => [...cell.matchAll(/"([^"]*)"|(\S+)/g)].map((m) => m[1] ?? m[2]);
 const readLines = (file) => (existsSync(file) ? readFileSync(file, 'utf8').split('\n').filter(Boolean) : []);
 const field = (cell, name) => new RegExp(`${name}: ([\\w-]+)`).exec(cell)?.[1];
@@ -71,19 +71,19 @@ function setup(ex, env) {
     return root;
   }
   walkTo(root, ex === 'h' || ex === 'i' ? 'validation' : 'implementation', 'hotfix', env);
-  if (ex === 'f') assert.equal(wf(root, ['bail', 'preparo'], env).status, 0);
+  if (ex === 'f') assert.equal(wf(root, ['bail', 'setup'], env).status, 0);
   return root;
 }
 
 for (const row of specRows('token-ledger', 'AC-4')) {
-  const cmd = row['comando'];
-  const outcome = row['resultado do comando'];
-  const wantCell = row['esperado: linha no log'];
+  const cmd = row['command'];
+  const outcome = row['command result'];
+  const wantCell = row['expected: log line'];
   const skip = isRoot && row.ex === 'h' ? 'root ignores directory permissions' : false;
   test(`AC-4 ${row.ex}: ${cmd} (${outcome}) → ${wantCell}`, { skip }, () => {
     const sandbox = scratch();
     const setupDir = join(sandbox, 'setup-log');
-    const logDir = row.ex === 'h' ? join(sandbox, 'ro') : row.ex === 'i' ? join(sandbox, 'novo', 'log') : join(sandbox, 'log');
+    const logDir = row.ex === 'h' ? join(sandbox, 'ro') : row.ex === 'i' ? join(sandbox, 'new', 'log') : join(sandbox, 'log');
     const file = join(logDir, 'stage-events.jsonl');
     const inSetup = row.ex === 'h' || row.ex === 'i' ? setupDir : logDir;
     const root = setup(row.ex, { GATE_STATS_DIR: inSetup, TOKEN_LEDGER_NOW: NOW });
@@ -100,14 +100,14 @@ for (const row of specRows('token-ledger', 'AC-4')) {
     if (row.ex === 'e') assert.deepEqual(args, ['round', 'start']);
     const lines = readLines(file).slice(before);
 
-    if (/recusado/.test(outcome)) {
+    if (/refused/.test(outcome)) {
       assert.notEqual(r.status, 0, 'the command is refused');
       assert.equal(lines.length, 0, 'a refused command writes nothing');
       return;
     }
     assert.equal(r.status, 0, `accepted: ${r.stderr}`);
     if (row.ex === 'h') {
-      assert.match(r.stderr, /stage-events: não gravado \(EACCES\)/);
+      assert.match(r.stderr, /stage-events: not written \(EACCES\)/);
       assert.equal(lines.length, 0);
       return;
     }
@@ -130,7 +130,7 @@ test('AC-4 appendStageEvent: one 0600 line per call, directory created 0700, nev
   process.env.GATE_STATS_DIR = dir;
   process.env.TOKEN_LEDGER_NOW = NOW;
   try {
-    const event = { slug: 'alfa', startToken: 'tok-1', event: 'bail', stage: 'docs', round: null, at: NOW, reason: 'cliente reclamou' };
+    const event = { slug: 'alpha', startToken: 'tok-1', event: 'bail', stage: 'docs', round: null, at: NOW, reason: 'user complained' };
     appendStageEvent(sandbox, event);
     appendStageEvent(sandbox, { ...event, event: 'round', round: 2 });
     const file = join(dir, 'stage-events.jsonl');
@@ -140,7 +140,7 @@ test('AC-4 appendStageEvent: one 0600 line per call, directory created 0700, nev
     assert.deepEqual(Object.keys(first).sort(), ['at', 'event', 'round', 'slug', 'stage', 'startToken']);
     assert.equal(first.round, null);
     assert.equal(JSON.parse(lines[1]).round, 2);
-    assert.ok(!lines[0].includes('cliente'), 'the reason never reaches the log');
+    assert.ok(!lines[0].includes('complained'), 'the reason never reaches the log');
     assert.ok(lines.every((l) => Buffer.byteLength(l) < 4096));
     assert.equal(statSync(file).mode & 0o777, 0o600);
     assert.equal(statSync(dir).mode & 0o777, 0o700);

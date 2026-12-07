@@ -1,0 +1,837 @@
+{
+  "slug": "pipeline-essentials",
+  "fingerprint": "5f7d52d38f719a3d86160c430d8db02b1ce27e1ea1d1456ffffbadbd1f216da1",
+  "acs": {
+    "AC-1": {
+      "columns": [
+        "removed part",
+        "name searched",
+        "expected: file",
+        "expected: occurrences"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "removed part": "duplication ratchet",
+          "name searched": "`jscpd`",
+          "expected: file": "`.claude/hooks/jscpd-ratchet.mjs` absent",
+          "expected: occurrences": "0",
+          "contested": "same cause: the three files above still exist and cite the name; the other occurrences stay pinned by AC-2 and checked by the gate; reaches zero in the same `/retire`"
+        },
+        {
+          "ex": "b",
+          "removed part": "survivor-hunter agent",
+          "name searched": "`survivor-hunter`",
+          "expected: file": "`.claude/agents/survivor-hunter.md` absent",
+          "expected: occurrences": "0"
+        },
+        {
+          "ex": "c",
+          "removed part": "separate test-output filter",
+          "name searched": "`test-output-filter`",
+          "expected: file": "`.claude/hooks/test-output-filter.mjs` absent",
+          "expected: occurrences": "0"
+        },
+        {
+          "ex": "d",
+          "removed part": "deep implementer agent",
+          "name searched": "`implementer-deep.md`",
+          "expected: file": "`.claude/agents/implementer-deep.md` absent",
+          "expected: occurrences": "0"
+        },
+        {
+          "ex": "e",
+          "removed part": "recheck agent",
+          "name searched": "`validator-depth-recheck`",
+          "expected: file": "`.claude/agents/validator-depth-recheck.md` absent",
+          "expected: occurrences": "0"
+        },
+        {
+          "ex": "f",
+          "removed part": "ratchet-only tests",
+          "name searched": "`jscpd-crash.test.mjs`",
+          "expected: file": "absent (likewise `jscpd-ratchet.test.mjs`, `jscpd-slot-run.test.mjs`)",
+          "expected: occurrences": "0",
+          "contested": "impossible in this spec: the approved `## Rules` has no `- **Remove**` (`specApprovedRemovals` empty), so `lock-restore` recreates `.claude/hooks/jscpd-crash.test.mjs`, `jscpd-ratchet.test.mjs` and `jscpd-slot-run.test.mjs`; the `test-owner` rewrites them and removing the files is left to a `/retire` (the user's decision)"
+        },
+        {
+          "ex": "g",
+          "removed part": "targeted survivor hunt",
+          "name searched": "`--target` in `.claude/hooks/gate-mutate.mjs` and in `.claude/skills/**`",
+          "expected: file": "`gate-mutate.mjs` present",
+          "expected: occurrences": "0"
+        },
+        {
+          "ex": "h",
+          "removed part": "role name that stays",
+          "name searched": "`implementer-deep` without `.md`",
+          "expected: file": "—",
+          "expected: occurrences": "allowed (ledger, `fixerIfFail`, `wf.mjs model`)"
+        }
+      ]
+    },
+    "AC-2": {
+      "columns": [
+        "file",
+        "expected"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "file": "`.claude/hooks/gate-mechanic.mjs`",
+          "expected": "no `jscpd` in the text"
+        },
+        {
+          "ex": "b",
+          "file": "`.claude/tools/package.json`",
+          "expected": "no `jscpd` key in dependencies"
+        },
+        {
+          "ex": "c",
+          "file": "`.claude/tools/package-lock.json`",
+          "expected": "no package key containing `jscpd`"
+        },
+        {
+          "ex": "d",
+          "file": "`.claude/hooks/heavy-preempt-kit.mjs`",
+          "expected": "no `jscpd` in the text"
+        },
+        {
+          "ex": "e",
+          "file": "`.claude/hooks/backwards-proof.mjs`",
+          "expected": "no `jscpd` in the text"
+        }
+      ]
+    },
+    "AC-3": {
+      "columns": [
+        "role",
+        "expected: agent",
+        "expected: model",
+        "expected: effort",
+        "expected: effortOf"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "role": "`implementer`",
+          "expected: agent": "`implementer`",
+          "expected: model": "sonnet",
+          "expected: effort": "medium",
+          "expected: effortOf": "medium"
+        },
+        {
+          "ex": "b",
+          "role": "`implementer-deep`",
+          "expected: agent": "`implementer`",
+          "expected: model": "opus",
+          "expected: effort": "xhigh",
+          "expected: effortOf": "xhigh"
+        },
+        {
+          "ex": "c",
+          "role": "`depth`",
+          "expected: agent": "`validator-depth`",
+          "expected: model": "opus",
+          "expected: effort": "xhigh",
+          "expected: effortOf": "xhigh"
+        },
+        {
+          "ex": "d",
+          "role": "`spec-blind`",
+          "expected: agent": "`validator-depth`",
+          "expected: model": "opus",
+          "expected: effort": "xhigh",
+          "expected: effortOf": "xhigh"
+        },
+        {
+          "ex": "e",
+          "role": "`depth-recheck`",
+          "expected: agent": "`validator-depth`",
+          "expected: model": "opus",
+          "expected: effort": "high",
+          "expected: effortOf": "high"
+        },
+        {
+          "ex": "f",
+          "role": "`spec-blind-recheck`",
+          "expected: agent": "`validator-depth`",
+          "expected: model": "opus",
+          "expected: effort": "high",
+          "expected: effortOf": "high"
+        },
+        {
+          "ex": "g",
+          "role": "`lens:tenancy-perms`",
+          "expected: agent": "`validator-judge`",
+          "expected: model": "sonnet",
+          "expected: effort": "high",
+          "expected: effortOf": "high"
+        },
+        {
+          "ex": "h",
+          "role": "`lens:mobile-platform`",
+          "expected: agent": "`validator-judge`",
+          "expected: model": "sonnet",
+          "expected: effort": "high",
+          "expected: effortOf": "high"
+        },
+        {
+          "ex": "i",
+          "role": "`lens:does-not-exist`",
+          "expected: agent": "null",
+          "expected: model": "null",
+          "expected: effort": "null",
+          "expected: effortOf": "unknown"
+        },
+        {
+          "ex": "j",
+          "role": "`survivor-hunter`",
+          "expected: agent": "null",
+          "expected: model": "null",
+          "expected: effort": "null",
+          "expected: effortOf": "unknown"
+        },
+        {
+          "ex": "k",
+          "role": "`Implementer`",
+          "expected: agent": "null",
+          "expected: model": "null",
+          "expected: effort": "null",
+          "expected: effortOf": "unknown"
+        },
+        {
+          "ex": "l",
+          "role": "empty",
+          "expected: agent": "null",
+          "expected: model": "null",
+          "expected: effort": "null",
+          "expected: effortOf": "unknown"
+        }
+      ]
+    },
+    "AC-4": {
+      "columns": [
+        "role",
+        "model id",
+        "`--effort`",
+        "expected: result",
+        "expected: efforts[role]"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "role": "`implementer-deep`",
+          "model id": "`claude-opus-5-5`",
+          "`--effort`": "`xhigh`",
+          "expected: result": "accepted",
+          "expected: efforts[role]": "`xhigh`"
+        },
+        {
+          "ex": "b",
+          "role": "`implementer-deep`",
+          "model id": "`claude-sonnet-5-5`",
+          "`--effort`": "`xhigh`",
+          "expected: result": "refused — `not Opus`",
+          "expected: efforts[role]": "unchanged"
+        },
+        {
+          "ex": "c",
+          "role": "`implementer-deep`",
+          "model id": "`claude-sonnet-5-5`",
+          "`--effort`": "`high`",
+          "expected: result": "refused — `not Opus`",
+          "expected: efforts[role]": "unchanged"
+        },
+        {
+          "ex": "d",
+          "role": "`implementer-deep`",
+          "model id": "`claude-opus-5-5`",
+          "`--effort`": "`high`",
+          "expected: result": "refused — `effort must be xhigh`",
+          "expected: efforts[role]": "unchanged"
+        },
+        {
+          "ex": "e",
+          "role": "`implementer-deep`",
+          "model id": "`claude-opus-5-5`",
+          "`--effort`": "absent",
+          "expected: result": "refused — `--effort required`",
+          "expected: efforts[role]": "unchanged"
+        },
+        {
+          "ex": "f",
+          "role": "`implementer-deep`",
+          "model id": "`CLAUDE-OPUS-5-5`",
+          "`--effort`": "`xhigh`",
+          "expected: result": "accepted",
+          "expected: efforts[role]": "`xhigh`"
+        },
+        {
+          "ex": "g",
+          "role": "`depth-recheck`",
+          "model id": "`claude-opus-5-5`",
+          "`--effort`": "`high`",
+          "expected: result": "accepted",
+          "expected: efforts[role]": "`high`"
+        },
+        {
+          "ex": "h",
+          "role": "`spec-blind-recheck`",
+          "model id": "`claude-opus-5-5`",
+          "`--effort`": "`xhigh`",
+          "expected: result": "refused — `effort must be high`",
+          "expected: efforts[role]": "unchanged"
+        },
+        {
+          "ex": "i",
+          "role": "`implementer`",
+          "model id": "`claude-sonnet-5-5`",
+          "`--effort`": "absent",
+          "expected: result": "accepted",
+          "expected: efforts[role]": "`medium`"
+        },
+        {
+          "ex": "j",
+          "role": "`implementer`",
+          "model id": "`claude-sonnet-5-5`",
+          "`--effort`": "`high`",
+          "expected: result": "accepted",
+          "expected: efforts[role]": "`high`"
+        },
+        {
+          "ex": "k",
+          "role": "`implementer`",
+          "model id": "`claude-opus-5-5`",
+          "`--effort`": "absent",
+          "expected: result": "accepted",
+          "expected: efforts[role]": "`medium`"
+        },
+        {
+          "ex": "l",
+          "role": "`depth`",
+          "model id": "`claude-opus-5-5`",
+          "`--effort`": "absent",
+          "expected: result": "accepted",
+          "expected: efforts[role]": "`xhigh`"
+        },
+        {
+          "ex": "m",
+          "role": "`implementer`",
+          "model id": "`claude-sonnet-5-5`",
+          "`--effort`": "`turbo`",
+          "expected: result": "refused — `invalid effort`",
+          "expected: efforts[role]": "unchanged"
+        },
+        {
+          "ex": "n",
+          "role": "`implementer-deep`",
+          "model id": "`claude-opus-5-5`",
+          "`--effort`": "`\"\"` (empty)",
+          "expected: result": "refused — `invalid effort`",
+          "expected: efforts[role]": "unchanged"
+        },
+        {
+          "ex": "o",
+          "role": "`implementer-deep`",
+          "model id": "`claude-opus-5-5`",
+          "`--effort`": "flag with no value at the end",
+          "expected: result": "refused — `usage`",
+          "expected: efforts[role]": "unchanged"
+        },
+        {
+          "ex": "p",
+          "role": "`implementer-deep`",
+          "model id": "empty",
+          "`--effort`": "`xhigh`",
+          "expected: result": "refused — `usage`",
+          "expected: efforts[role]": "unchanged"
+        },
+        {
+          "ex": "q",
+          "role": "`implementer`",
+          "model id": "`claude-sonnet-5-5`",
+          "`--effort`": "absent, no active item",
+          "expected: result": "refused — `no active item`",
+          "expected: efforts[role]": "—"
+        }
+      ]
+    },
+    "AC-5": {
+      "columns": [
+        "command",
+        "cwd has the wrapper",
+        "env",
+        "expected: final command"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "command": "`npx jest x.spec.ts`",
+          "cwd has the wrapper": "yes",
+          "env": "—",
+          "expected: final command": "`node .claude/hooks/test-output.mjs run --b64 <base64 of the command>`"
+        },
+        {
+          "ex": "b",
+          "command": "`cd server && npx jest x.spec.ts`",
+          "cwd has the wrapper": "yes",
+          "env": "—",
+          "expected: final command": "same, with the base64 of the whole command"
+        },
+        {
+          "ex": "c",
+          "command": "`npm test`",
+          "cwd has the wrapper": "yes",
+          "env": "—",
+          "expected: final command": "same"
+        },
+        {
+          "ex": "d",
+          "command": "`npx jest x.spec.ts`",
+          "cwd has the wrapper": "no",
+          "env": "—",
+          "expected: final command": "no rewrite"
+        },
+        {
+          "ex": "e",
+          "command": "`FULL_OUTPUT=1 npx jest x.spec.ts`",
+          "cwd has the wrapper": "yes",
+          "env": "—",
+          "expected: final command": "no rewrite"
+        },
+        {
+          "ex": "f",
+          "command": "`env FULL_OUTPUT=1 npx jest x`",
+          "cwd has the wrapper": "yes",
+          "env": "—",
+          "expected: final command": "no rewrite"
+        },
+        {
+          "ex": "g",
+          "command": "`npx jest x.spec.ts`",
+          "cwd has the wrapper": "yes",
+          "env": "`FULL_OUTPUT=1`",
+          "expected: final command": "no rewrite"
+        },
+        {
+          "ex": "h",
+          "command": "`npx jest x.spec.ts | tee o`",
+          "cwd has the wrapper": "yes",
+          "env": "—",
+          "expected: final command": "no test rewrite"
+        },
+        {
+          "ex": "i",
+          "command": "`ls`",
+          "cwd has the wrapper": "yes",
+          "env": "—",
+          "expected: final command": "no rewrite"
+        },
+        {
+          "ex": "j",
+          "command": "empty",
+          "cwd has the wrapper": "yes",
+          "env": "—",
+          "expected: final command": "no rewrite"
+        }
+      ]
+    },
+    "AC-6": {
+      "columns": [
+        "command",
+        "expected"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "command": "`cat .claude/state/current.json`",
+          "expected": "allowed"
+        },
+        {
+          "ex": "b",
+          "command": "`jq .stage .claude/state/current.json`",
+          "expected": "allowed"
+        },
+        {
+          "ex": "c",
+          "command": "`sed -n 1,5p .claude/state/log.md`",
+          "expected": "allowed"
+        },
+        {
+          "ex": "d",
+          "command": "`find .claude/state -maxdepth 1 -name '*.json' -print`",
+          "expected": "allowed"
+        },
+        {
+          "ex": "e",
+          "command": "`grep -c x .claude/state/a.json | wc -l`",
+          "expected": "allowed"
+        },
+        {
+          "ex": "f",
+          "command": "`cat .claude/state/a.json 2>/dev/null && ls .claude/state`",
+          "expected": "allowed"
+        },
+        {
+          "ex": "g",
+          "command": "`cat .claude/state/a.json || cat .claude/state/b.json`",
+          "expected": "allowed"
+        },
+        {
+          "ex": "h",
+          "command": "`grep -e '|' .claude/state/a.json`",
+          "expected": "allowed (operator inside quotes)"
+        },
+        {
+          "ex": "i",
+          "command": "`head .claude/state/a.json >/dev/null 2>&1`",
+          "expected": "allowed"
+        },
+        {
+          "ex": "j",
+          "command": "`cat ./.claude/state/a.json`",
+          "expected": "allowed"
+        },
+        {
+          "ex": "k",
+          "command": "`cat /home/u/proj/.claude/worktrees/other/.claude/state/a.json`",
+          "expected": "allowed"
+        },
+        {
+          "ex": "l",
+          "command": "`cat .claude/st*/a.json`",
+          "expected": "allowed"
+        },
+        {
+          "ex": "m",
+          "command": "`grep -r x .claude/state`",
+          "expected": "allowed"
+        },
+        {
+          "ex": "n",
+          "command": "`sed -i s/a/b/ .claude/state/current.json`",
+          "expected": "blocked"
+        },
+        {
+          "ex": "o",
+          "command": "`sed -i s/a/b/ .claude/st*/current.json`",
+          "expected": "blocked"
+        },
+        {
+          "ex": "p",
+          "command": "`sed -n '1w out' .claude/state/a.json`",
+          "expected": "blocked"
+        },
+        {
+          "ex": "q",
+          "command": "`sed -n '1e date' .claude/state/a.json`",
+          "expected": "blocked"
+        },
+        {
+          "ex": "r",
+          "command": "`sed -n -f s.sed .claude/state/a.json`",
+          "expected": "blocked"
+        },
+        {
+          "ex": "s",
+          "command": "`sed 1p .claude/state/a.json`",
+          "expected": "blocked"
+        },
+        {
+          "ex": "t",
+          "command": "`jq . .claude/state/a.json > /tmp/x`",
+          "expected": "blocked"
+        },
+        {
+          "ex": "u",
+          "command": "`jq . .claude/state/a.json >> /tmp/x`",
+          "expected": "blocked"
+        },
+        {
+          "ex": "v",
+          "command": "`jq -f x.jq .claude/state/a.json`",
+          "expected": "blocked"
+        },
+        {
+          "ex": "w",
+          "command": "`cat .claude/state/a.json | tee .claude/state/b.json`",
+          "expected": "blocked"
+        },
+        {
+          "ex": "x",
+          "command": "`cat $(echo .claude/state/a.json)`",
+          "expected": "blocked"
+        },
+        {
+          "ex": "y",
+          "command": "``cat `echo .claude/state/a.json` ``",
+          "expected": "blocked"
+        },
+        {
+          "ex": "z",
+          "command": "`cat <(cat .claude/state/a.json)`",
+          "expected": "blocked"
+        },
+        {
+          "ex": "aa",
+          "command": "`ls $D/.claude/state`",
+          "expected": "blocked"
+        },
+        {
+          "ex": "ab",
+          "command": "`ls .claude/state | xargs cat`",
+          "expected": "blocked"
+        },
+        {
+          "ex": "ac",
+          "command": "`find .claude/state -delete`",
+          "expected": "blocked"
+        },
+        {
+          "ex": "ad",
+          "command": "`find .claude/state -exec rm {} ;`",
+          "expected": "blocked"
+        },
+        {
+          "ex": "ae",
+          "command": "`find .claude/state -fprint o`",
+          "expected": "blocked"
+        },
+        {
+          "ex": "af",
+          "command": "`cd .claude/state && cat a.json`",
+          "expected": "blocked",
+          "contested": "replaced by jscpd-tests-state-read AC-3.d: `cd .claude/state && cat a.json` becomes a strict read (Q-11)"
+        },
+        {
+          "ex": "ag",
+          "command": "`cat .claude/state/a.json; node x.mjs`",
+          "expected": "blocked"
+        },
+        {
+          "ex": "ah",
+          "command": "`FOO=1 cat .claude/state/a.json`",
+          "expected": "blocked"
+        },
+        {
+          "ex": "ai",
+          "command": "`/bin/cat .claude/state/a.json`",
+          "expected": "blocked"
+        },
+        {
+          "ex": "aj",
+          "command": "`cat .claude/state/a.json &`",
+          "expected": "blocked"
+        },
+        {
+          "ex": "ak",
+          "command": "`cat .claude/state/a.json ;;`",
+          "expected": "blocked"
+        },
+        {
+          "ex": "al",
+          "command": "`cat \".claude/state/a.json`",
+          "expected": "blocked (unbalanced quotes)"
+        },
+        {
+          "ex": "am",
+          "command": "`cat .claude/state/a.json 1>&2`",
+          "expected": "blocked"
+        }
+      ]
+    },
+    "AC-7": {
+      "columns": [
+        "measure",
+        "today",
+        "expected"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "measure": "words of slices + agents",
+          "today": "28,064",
+          "expected": "≤ 19,642"
+        },
+        {
+          "ex": "b",
+          "measure": "words of the card",
+          "today": "20,886",
+          "expected": "≤ 2,000"
+        },
+        {
+          "ex": "c",
+          "measure": "Mermaid blocks in the card",
+          "today": "—",
+          "expected": "≥ 1"
+        },
+        {
+          "ex": "d",
+          "measure": "internal links of the card with no file",
+          "today": "—",
+          "expected": "0"
+        },
+        {
+          "ex": "e",
+          "measure": "title with \"History\" in the card",
+          "today": "present",
+          "expected": "absent"
+        }
+      ]
+    },
+    "AC-8": {
+      "columns": [
+        "rule",
+        "file",
+        "expected: contains"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "rule": "scope per tenant",
+          "file": "`.claude/agents/implementer.md`",
+          "expected: contains": "`tenant key`"
+        },
+        {
+          "ex": "b",
+          "rule": "scope per tenant",
+          "file": "`.claude/agents/spec-questioner.md`",
+          "expected: contains": "`tenant key`"
+        },
+        {
+          "ex": "c",
+          "rule": "scope per tenant",
+          "file": "`.claude/agents/validator-judge.md`",
+          "expected: contains": "`tenant key`"
+        },
+        {
+          "ex": "d",
+          "rule": "scope per tenant",
+          "file": "`.claude/skills/_pipeline/stages/implementation.md`",
+          "expected: contains": "`tenant key`"
+        },
+        {
+          "ex": "e",
+          "rule": "permission bit on the server",
+          "file": "`.claude/agents/spec-questioner.md`",
+          "expected: contains": "`perm bit`"
+        },
+        {
+          "ex": "f",
+          "rule": "permission bit on the server",
+          "file": "`.claude/agents/validator-judge.md`",
+          "expected: contains": "`perm bit`"
+        },
+        {
+          "ex": "g",
+          "rule": "new-bit backfill",
+          "file": "`.claude/agents/spec-questioner.md`",
+          "expected: contains": "`backfill`"
+        },
+        {
+          "ex": "h",
+          "rule": "new-bit backfill",
+          "file": "`.claude/agents/validator-judge.md`",
+          "expected: contains": "`backfill`"
+        },
+        {
+          "ex": "i",
+          "rule": "log with ids only",
+          "file": "`.claude/agents/implementer.md`",
+          "expected: contains": "`ids only`"
+        },
+        {
+          "ex": "j",
+          "rule": "log with ids only",
+          "file": "`.claude/agents/spec-questioner.md`",
+          "expected: contains": "`ids only`"
+        },
+        {
+          "ex": "k",
+          "rule": "log with ids only",
+          "file": "`.claude/agents/validator-judge.md`",
+          "expected: contains": "`ids only`"
+        },
+        {
+          "ex": "l",
+          "rule": "log with ids only",
+          "file": "`.claude/skills/_pipeline/stages/implementation.md`",
+          "expected: contains": "`ids only`"
+        },
+        {
+          "ex": "m",
+          "rule": "\"another account\" row",
+          "file": "`docs/templates/feature.md`",
+          "expected: contains": "`another account`"
+        },
+        {
+          "ex": "n",
+          "rule": "\"another account\" row",
+          "file": "`docs/templates/fix.md`",
+          "expected: contains": "`another account`"
+        },
+        {
+          "ex": "o",
+          "rule": "\"no permission\" row",
+          "file": "`.claude/agents/spec-writer.md`",
+          "expected: contains": "`no permission`"
+        },
+        {
+          "ex": "p",
+          "rule": "\"no permission\" row",
+          "file": "`.claude/agents/spec-questioner.md`",
+          "expected: contains": "`no permission`"
+        },
+        {
+          "ex": "q",
+          "rule": "\"no permission\" row",
+          "file": "`.claude/agents/validator-depth.md`",
+          "expected: contains": "`no permission`"
+        },
+        {
+          "ex": "r",
+          "rule": "questioner's tenancy checklist",
+          "file": "`.claude/agents/spec-questioner.md`",
+          "expected: contains": "`## CHECKLIST: tenancy`"
+        },
+        {
+          "ex": "s",
+          "rule": "interview tenancy checklist",
+          "file": "`.claude/agents/spec-questioner.md`",
+          "expected: contains": "`## CHECKLIST: interview-tenancy`"
+        },
+        {
+          "ex": "t",
+          "rule": "tenancy lens",
+          "file": "`.claude/agents/validator-judge.md`",
+          "expected: contains": "`### LENS: tenancy-perms`"
+        },
+        {
+          "ex": "u",
+          "rule": "personal data out of the e2e report",
+          "file": "`.claude/agents/e2e-lane.md`",
+          "expected: contains": "`personal data`"
+        },
+        {
+          "ex": "v",
+          "rule": "personal data in the OKF",
+          "file": "`.claude/skills/_pipeline/stages/mechanic-conventions.md`",
+          "expected: contains": "`personal data`"
+        },
+        {
+          "ex": "w",
+          "rule": "merged agent",
+          "file": "`.claude/agents/implementer-deep.md`",
+          "expected: contains": "file absent"
+        },
+        {
+          "ex": "x",
+          "rule": "merged agent",
+          "file": "`.claude/agents/validator-depth-recheck.md`",
+          "expected: contains": "file absent"
+        }
+      ]
+    }
+  }
+}

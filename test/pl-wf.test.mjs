@@ -66,7 +66,7 @@ test('AC-2: wf tier computes the tier from the diff and stores it on the gate', 
 
 // --- AC-4 / AC-5 / AC-6: leaving specs --------------------------------------
 
-// pipeline-exemplos-autonomia: every doc here has its example marker and its
+// pipeline-examples-autonomy: every doc here has its example marker and its
 // published page, and the spec is approved — so each refusal below is about
 // the one thing its test removes.
 function specsRepo(doc) {
@@ -79,7 +79,7 @@ function specsRepo(doc) {
 
 test('AC-4: leaving specs needs an Interface section', () => {
   const root = specsRepo(
-    `## Especificações\n- [ ] **AC-1** — x · **Sem tabela:** fixture · **Falha:** y\n## Perguntas das amostras\n- _(nenhuma)_\n## Spec publicada\n- ${SPEC_PAGE}\n`,
+    `## Specifications\n- [ ] **AC-1** — x · **No table:** fixture · **Failure:** y\n## Sample questions\n- _(no entries)_\n## Published spec\n- ${SPEC_PAGE}\n`,
   );
   const r = wf(root, ['stage', 'tests']);
   assert.equal(r.status, 1);
@@ -87,8 +87,8 @@ test('AC-4: leaving specs needs an Interface section', () => {
   rmSync(root, { recursive: true, force: true });
 });
 
-test('AC-4: a "novo" name that already exists in the repo is refused; --no-interface is recorded', () => {
-  const root = specsRepo(featureDoc({ iface: '- novo: `realThing`\n- existente: `realThing`' }));
+test('AC-4: a "new" name that already exists in the repo is refused; --no-interface is recorded', () => {
+  const root = specsRepo(featureDoc({ iface: '- new: `realThing`\n- existing: `realThing`' }));
   const r = wf(root, ['stage', 'tests']);
   assert.equal(r.status, 1);
   assert.match(r.stderr, /realThing/);
@@ -98,33 +98,33 @@ test('AC-4: a "novo" name that already exists in the repo is refused; --no-inter
   rmSync(root, { recursive: true, force: true });
 });
 
-test('AC-4: an "existente" name absent from the repo is refused', () => {
-  const root = specsRepo(featureDoc({ iface: '- existente: `ghostThing`' }));
+test('AC-4: an "existing" name absent from the repo is refused', () => {
+  const root = specsRepo(featureDoc({ iface: '- existing: `ghostThing`' }));
   const r = wf(root, ['stage', 'tests']);
   assert.equal(r.status, 1);
   assert.match(r.stderr, /ghostThing/);
   rmSync(root, { recursive: true, force: true });
 });
 
-test('AC-5: an AC without **Falha:** blocks leaving specs', () => {
-  const root = specsRepo(featureDoc({ acs: ['- [ ] **AC-1** — x · **Sem tabela:** fixture · **Falha:** y', '- [ ] **AC-2** — z sem falha · **Sem tabela:** fixture'] }));
+test('AC-5: an AC without **Failure:** blocks leaving specs', () => {
+  const root = specsRepo(featureDoc({ acs: ['- [ ] **AC-1** — x · **No table:** fixture · **Failure:** y', '- [ ] **AC-2** — z without failure · **No table:** fixture'] }));
   const r = wf(root, ['stage', 'tests']);
   assert.equal(r.status, 1);
   assert.match(r.stderr, /AC-2/);
-  assert.match(r.stderr, /Falha/);
+  assert.match(r.stderr, /Failure/);
   rmSync(root, { recursive: true, force: true });
 });
 
 test('AC-6: the sample questions section must be answered before leaving specs', () => {
-  const root = specsRepo(featureDoc({ perguntas: '- <pergunta → resposta>' }));
+  const root = specsRepo(featureDoc({ perguntas: '- <question → answer>' }));
   const r = wf(root, ['stage', 'tests']);
   assert.equal(r.status, 1);
-  assert.match(r.stderr, /Perguntas das amostras/);
+  assert.match(r.stderr, /Sample questions/);
   rmSync(root, { recursive: true, force: true });
 });
 
 test('AC-4 AC-5 AC-6: a complete spec leaves specs', () => {
-  const root = specsRepo(featureDoc({ iface: '- novo: `brandNewName`\n- existente: `realThing`' }));
+  const root = specsRepo(featureDoc({ iface: '- new: `brandNewName`\n- existing: `realThing`' }));
   const r = wf(root, ['stage', 'tests']);
   assert.equal(r.status, 0, r.stderr);
   rmSync(root, { recursive: true, force: true });
@@ -160,7 +160,7 @@ test('AC-8: a test that fails because its module is missing is RED for the wrong
   const r = wf(root, ['stage', 'implementation']);
   assert.equal(r.status, 1);
   assert.match(r.stderr, /AC-1/);
-  assert.match(r.stderr, /wrong reason|motivo errado/i);
+  assert.match(r.stderr, /wrong reason/i);
   rmSync(root, { recursive: true, force: true });
 });
 
@@ -177,11 +177,11 @@ test('AC-15: entering implementation records every existing test file in the loc
   rmSync(root, { recursive: true, force: true });
 });
 
-// --- pipeline-exemplos-autonomia AC-19: no spec mutants ------------------------
+// --- pipeline-examples-autonomy AC-19: no spec mutants ------------------------
 
-test('AC-19: a /fix whose doc has no `**Mutantes de spec:**` line enters implementation when the red check passes', () => {
+test('AC-19: a /fix whose doc has no `**Spec mutants:**` line enters implementation when the red check passes', () => {
   const root = implRepo('fix');
-  assert.doesNotMatch(read(root, state(root).artifacts.doc), /Mutantes de spec/);
+  assert.doesNotMatch(read(root, state(root).artifacts.doc), /Spec mutants/);
   write(root, 'lib/calc.mjs', STUB);
   recordTestWriterLots(root);
   const r = wf(root, ['stage', 'implementation']);
@@ -212,7 +212,7 @@ test('AC-19: the red check is still what guards the door — a /feature whose te
   const root = implRepo('feature');
   const refused = wf(root, ['stage', 'implementation']);
   assert.equal(refused.status, 1, 'no module yet: wrong reason');
-  assert.doesNotMatch(refused.stderr, /spec mutants|mutantes de spec/i, 'the refusal is the red check, not the mutants');
+  assert.doesNotMatch(refused.stderr, /spec mutants/i, 'the refusal is the red check, not the mutants');
   assert.equal(state(root).stage, 'tests');
   write(root, 'lib/calc.mjs', STUB);
   recordTestWriterLots(root);
@@ -240,7 +240,7 @@ test('AC-19: the page facts carry no specMutantsWaived', () => {
   const facts = JSON.parse(r.stdout);
   assert.equal(facts.item, 'x', 'these are the facts of the item');
   assert.doesNotMatch(r.stdout, /specMutantsWaived/);
-  assert.doesNotMatch(JSON.stringify(facts.decision), /mutantes? de spec|spec mutants?/i, 'and the decision does not weigh them');
+  assert.doesNotMatch(JSON.stringify(facts.decision), /spec mutants?/i, 'and the decision does not weigh them');
   rmSync(root, { recursive: true, force: true });
 });
 
@@ -259,7 +259,7 @@ test('AC-24: wf model records the concrete model per role', () => {
 
 test('AC-25: rounds 1 and 2 have judges; round 3 is mechanic only', () => {
   const root = makeRepo();
-  // gate-convergencia-v2: preflight + premutate before validation (walkTo), and
+  // gate-convergence-v2: preflight + premutate before validation (walkTo), and
   // every round opens on a premutate of its tree.
   walkTo(root, 'validation');
   const judges = [];

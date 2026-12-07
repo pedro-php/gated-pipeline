@@ -14,18 +14,18 @@ const M = 1_000_000;
 const near = (a, b, msg) => assert.ok(Math.abs(a - b) < 1e-9, `${msg ?? ''} got ${a}, want ${b}`);
 const KEYS = ['input', 'cacheWrite5m', 'cacheWrite1h', 'cacheRead', 'output'];
 const vec = (p) => KEYS.map((k) => p[k]);
-const COUNTERS = 'contadores (input/5m/1h/leitura/saída)';
+const COUNTERS = 'counters (input/5m/1h/read/output)';
 
 // ---------- AC-1 rows ----------
 for (const row of specRows('token-ledger', 'AC-1')) {
-  test(`AC-1 ${row.ex}: ${row['esperado: US$']}`, () => {
+  test(`AC-1 ${row.ex}: ${row['expected: US$']}`, () => {
     const [input, cacheWrite5m, cacheWrite1h, cacheRead, output] = row[COUNTERS].split('/').map(Number);
     const speed = row.speed === 'fast' || row.speed === 'standard' ? row.speed : undefined;
-    const call = { model: row.modelo.replaceAll('`', ''), speed, input, cacheWrite5m, cacheWrite1h, cacheRead, output };
-    const want = row['esperado: US$'];
+    const call = { model: row.model.replaceAll('`', ''), speed, input, cacheWrite5m, cacheWrite1h, cacheRead, output };
+    const want = row['expected: US$'];
     if (/^[\d,]+$/.test(want)) {
       near(prices.callCost(call), Number(want.replace(',', '.')), `callCost ${row.ex}`);
-    } else if (/sem preço/.test(want)) {
+    } else if (/unpriced/.test(want)) {
       assert.equal(prices.priceFor(call.model, { prompt: input + cacheWrite5m + cacheWrite1h + cacheRead, speed }), null);
       assert.equal(prices.callCost(call), null);
     } else {
@@ -36,7 +36,7 @@ for (const row of specRows('token-ledger', 'AC-1')) {
 }
 
 // ---------- AC-1 prose ----------
-test('AC-1: PRICES holds the per-million table, entrada/escrita 5m/escrita 1h/leitura/saída', () => {
+test('AC-1: PRICES holds the per-million table, input/5m write/1h write/read/output', () => {
   for (const id of ['claude-opus-5-5', 'claude-sonnet-5-5', 'claude-haiku-5-5', 'claude-fable-5-2', 'claude-fable-5-1'])
     assert.ok(prices.PRICES[id], `PRICES has ${id}`);
   assert.ok(prices.PRICES['claude-haiku-5-5'].long, 'haiku has long prices');

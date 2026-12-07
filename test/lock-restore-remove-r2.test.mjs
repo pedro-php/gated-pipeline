@@ -36,24 +36,24 @@ const A = 'lib/a.test.mjs';
 const A_OLD = "test('a', () => {\n  assert.equal(1, 1);\n});\n";
 const DOC = 'docs/fixes/2026-10-05-x.md';
 const F = '```';
-const bullet = `- **Remove** \`${A}\` — motivo`;
+const bullet = `- **Remove** \`${A}\` — reason`;
 
-// A spec doc: `spec` at the end of `## Especificações`, `between` between it
-// and `## Regras`.
-function specDoc({ regras, spec = [], between = [] }) {
+// A spec doc: `spec` at the end of `## Specifications`, `between` between it
+// and `## Rules`.
+function specDoc({ rules, spec = [], between = [] }) {
   return [
     '# Fix: x',
     '',
-    '## Especificações',
-    '- [ ] **AC-1** — soma · **Sem tabela:** fixture · **Falha:** a conta sai errada',
+    '## Specifications',
+    '- [ ] **AC-1** — sum · **No table:** fixture · **Failure:** the sum comes out wrong',
     '',
     ...spec,
     ...between,
-    '## Regras',
-    ...regras,
+    '## Rules',
+    ...rules,
     '',
     '## Interface',
-    '- _(nenhum)_',
+    '- _(none)_',
     '',
   ].join('\n');
 }
@@ -95,36 +95,36 @@ const retiredA = { retired: [A], back: false };
 // ------------------------------------------------------ indented fence markers
 
 test('AC-3.k: a fence opened in a list item and a column-0 marker after it — the bullet is code, no removal', () => {
-  const doc = specDoc({ regras: ['- **R-1** — o formato de uma remoção:', '  ```md', '  - **Remove** `<path>` — <motivo>', F, bullet, F] });
+  const doc = specDoc({ rules: ['- **R-1** — the shape of a removal:', '  ```md', '  - **Remove** `<path>` — <reason>', F, bullet, F] });
   assert.deepEqual(paths(doc), []);
   assert.deepEqual(run(doc), restored);
-  const item = specDoc({ regras: ['- R-1: exemplo de remoção', '  ' + F, '  algo', F, bullet, F] });
+  const item = specDoc({ rules: ['- R-1: removal example', '  ' + F, '  something', F, bullet, F] });
   assert.deepEqual(paths(item), []);
   assert.deepEqual(run(item), restored);
 });
 
 test('AC-3.k: a 4-space or tab-indented ``` and a column-0 marker after it — the bullet is code, no removal', () => {
-  for (const regras of [
-    ['Texto da regra', '    ' + F, F, bullet, F],
+  for (const rules of [
+    ['Rule text', '    ' + F, F, bullet, F],
     ['', '    ' + F, F, bullet, F],
     ['\t' + F, F, bullet, F],
   ]) {
-    const doc = specDoc({ regras });
-    assert.deepEqual(paths(doc), [], JSON.stringify(regras));
-    assert.deepEqual(run(doc), restored, JSON.stringify(regras));
+    const doc = specDoc({ rules });
+    assert.deepEqual(paths(doc), [], JSON.stringify(rules));
+    assert.deepEqual(run(doc), restored, JSON.stringify(rules));
   }
 });
 
-test('AC-3: a list-item fence in Especificações puts the ## Regras title in code — no removal', () => {
+test('AC-3: a list-item fence in Specifications puts the ## Rules title in code — no removal', () => {
   const doc = [
     '# Fix: x',
     '',
-    '## Especificações',
-    '- [ ] **AC-1** — o formato · **Sem tabela:** x · **Falha:** y',
+    '## Specifications',
+    '- [ ] **AC-1** — the shape · **No table:** x · **Failure:** y',
     '  ' + F + 'md',
-    '  exemplo',
+    '  example',
     F,
-    '## Regras',
+    '## Rules',
     bullet,
     F,
     '',
@@ -137,15 +137,15 @@ test('AC-3: a list-item fence in Especificações puts the ## Regras title in co
 });
 
 test('AC-3: control — column-0 fences around a bullet still leave it shown', () => {
-  const doc = specDoc({ regras: [F, 'x', F, bullet] });
+  const doc = specDoc({ rules: [F, 'x', F, bullet] });
   assert.deepEqual(paths(doc), [A]);
   assert.deepEqual(run(doc), retiredA);
 });
 
 // ------------------------------------------------------------------ raw HTML
 
-test('AC-3: raw HTML blocks in Regras (hidden div, script, style, pre, textarea, PI, declaration, CDATA) — no removal', () => {
-  for (const regras of [
+test('AC-3: raw HTML blocks in Rules (hidden div, script, style, pre, textarea, PI, declaration, CDATA) — no removal', () => {
+  for (const rules of [
     ['<div hidden>', '', bullet, '', '</div>'],
     ['<div>', F, '</div>', '', F, bullet, F],
     ['<script>', bullet, '</script>'],
@@ -156,14 +156,14 @@ test('AC-3: raw HTML blocks in Regras (hidden div, script, style, pre, textarea,
     ['<!DOCTYPE x', bullet, '>'],
     ['<![CDATA[', bullet, ']]>'],
   ]) {
-    const doc = specDoc({ regras });
-    assert.deepEqual(paths(doc), [], JSON.stringify(regras));
-    assert.deepEqual(run(doc), restored, JSON.stringify(regras));
+    const doc = specDoc({ rules });
+    assert.deepEqual(paths(doc), [], JSON.stringify(rules));
+    assert.deepEqual(run(doc), restored, JSON.stringify(rules));
   }
 });
 
-test('AC-3: a raw HTML block in Especificações can hide ## Regras — no removal', () => {
-  const doc = specDoc({ spec: ['<div hidden>', ''], regras: [bullet] });
+test('AC-3: a raw HTML block in Specifications can hide ## Rules — no removal', () => {
+  const doc = specDoc({ spec: ['<div hidden>', ''], rules: [bullet] });
   assert.deepEqual(paths(doc), []);
   assert.deepEqual(run(doc), restored);
 });
@@ -171,7 +171,7 @@ test('AC-3: a raw HTML block in Especificações can hide ## Regras — no remov
 test('AC-3: raw HTML the comment-blanked reading hides in a comment, but the raw reading shows — no removal', () => {
   // Markdown: fence, `<!--` as code, fence closed, `<div hidden>` HTML block;
   // the browser hides everything after it. Blanking `<!--`…`-->` hides the div.
-  const doc = specDoc({ regras: [F, '<!--', F, '<div hidden>', '', F, '-->', F, bullet] });
+  const doc = specDoc({ rules: [F, '<!--', F, '<div hidden>', '', F, '-->', F, bullet] });
   assert.deepEqual(paths(doc), []);
   assert.deepEqual(run(doc), restored);
 });
@@ -179,54 +179,54 @@ test('AC-3: raw HTML the comment-blanked reading hides in a comment, but the raw
 test('AC-3: raw HTML the raw reading puts in a fence, but the comment-blanked reading shows — no removal', () => {
   // Markdown: comment block, `<div hidden>` HTML block (the next comment and
   // fence inside it), blank line, bullet — inside the hidden div.
-  const doc = specDoc({ regras: ['<!--', F, '-->', '<div hidden>', '<!--', F, '-->', '', bullet] });
+  const doc = specDoc({ rules: ['<!--', F, '-->', '<div hidden>', '<!--', F, '-->', '', bullet] });
   assert.deepEqual(paths(doc), []);
   assert.deepEqual(run(doc), restored);
 });
 
 test('AC-3: control — an autolink line, a `<` in text and a tag inside the reason are no raw HTML block', () => {
-  for (const regras of [['<https://exemplo.com>', '', bullet], ['< 3 é menor', '', bullet]]) {
-    const doc = specDoc({ regras });
-    assert.deepEqual(paths(doc), [A], JSON.stringify(regras));
-    assert.deepEqual(run(doc), retiredA, JSON.stringify(regras));
+  for (const rules of [['<https://example.com>', '', bullet], ['< 3 is less', '', bullet]]) {
+    const doc = specDoc({ rules });
+    assert.deepEqual(paths(doc), [A], JSON.stringify(rules));
+    assert.deepEqual(run(doc), retiredA, JSON.stringify(rules));
   }
-  assert.deepEqual(paths(specDoc({ regras: [`- **Remove** \`${A}\` — <img src=x> obsoleto`] })), [A]);
+  assert.deepEqual(paths(specDoc({ rules: [`- **Remove** \`${A}\` — <img src=x> obsolete`] })), [A]);
 });
 
 // ----------------------------------------------------- comment blocks are raw
 
 test('AC-3: a `<!--` in backticks after a comment block on its line is a real <!-- — the bullet is hidden, no removal', () => {
-  const doc = specDoc({ regras: ['<!-- a --> `<!--`', bullet, '<!-- b -->'] });
+  const doc = specDoc({ rules: ['<!-- a --> `<!--`', bullet, '<!-- b -->'] });
   assert.deepEqual(paths(doc), []);
   assert.deepEqual(run(doc), restored);
 });
 
 test('AC-3: the same on the last line of a comment block of several lines — no removal', () => {
-  const doc = specDoc({ regras: ['<!-- a', 'b --> `<!--`', bullet, '<!-- c -->'] });
+  const doc = specDoc({ rules: ['<!-- a', 'b --> `<!--`', bullet, '<!-- c -->'] });
   assert.deepEqual(paths(doc), []);
   assert.deepEqual(run(doc), restored);
 });
 
 test('AC-3: control — a bare <!-- after a comment block on its line hides the bullet, up to a comment block line', () => {
-  const doc = specDoc({ regras: ['<!-- a --> <!--', bullet, '<!-- b -->'] });
+  const doc = specDoc({ rules: ['<!-- a --> <!--', bullet, '<!-- b -->'] });
   assert.equal(visibleRegrasLines(doc)[1].trim(), '');
   assert.deepEqual(paths(doc), []);
   assert.deepEqual(run(doc), restored);
 });
 
 test('AC-3: control — a `<!--` in a code span of a markdown line is prose', () => {
-  const doc = specDoc({ regras: ['- R-1: um `<!--` é texto', bullet, '<!-- b -->'] });
+  const doc = specDoc({ rules: ['- R-1: a `<!--` is text', bullet, '<!-- b -->'] });
   assert.deepEqual(paths(doc), [A]);
 });
 
 test('AC-3: a <!-- after a comment block that only markdown text closes (printed as --&gt;) hides the rest — no removal', () => {
-  const doc = specDoc({ regras: ['<!-- a --> <!--', 'x -->', bullet] });
+  const doc = specDoc({ rules: ['<!-- a --> <!--', 'x -->', bullet] });
   assert.deepEqual(paths(doc), []);
   assert.deepEqual(run(doc), restored);
 });
 
 test('AC-3: a raw tag after a comment block on its line — no removal', () => {
-  const doc = specDoc({ regras: ['<!-- a --> <div hidden>', '', bullet] });
+  const doc = specDoc({ rules: ['<!-- a --> <div hidden>', '', bullet] });
   assert.deepEqual(paths(doc), []);
   assert.deepEqual(run(doc), restored);
 });
@@ -234,30 +234,30 @@ test('AC-3: a raw tag after a comment block on its line — no removal', () => {
 test('AC-3: a comment closed on a later line made of a bullet stays blanked to the line start (columns kept)', () => {
   // `- R-1 <!--` opens an inline comment that `x -->` closes; what follows it
   // on that line is paragraph text, never a list item.
-  const doc = specDoc({ regras: ['- R-1 <!--', `x -->${bullet}`] });
+  const doc = specDoc({ rules: ['- R-1 <!--', `x -->${bullet}`] });
   assert.deepEqual(paths(doc), []);
 });
 
 // ------------------------------------------- the decision at the approval
 
-// `## Notas` with a fence between the two sections: the approved page shows
-// `## Regras` and the bullet as code. Deleting it after the approval keeps the
+// `## Notes` with a fence between the two sections: the approved page shows
+// `## Rules` and the bullet as code. Deleting it after the approval keeps the
 // fingerprint and shows the bullet.
-const withNotas = specDoc({ between: ['## Notas', F], regras: [bullet, F] });
-const notasDeleted = specDoc({ regras: [bullet, F] });
+const withNotes = specDoc({ between: ['## Notes', F], rules: [bullet, F] });
+const notesDeleted = specDoc({ rules: [bullet, F] });
 
 test('AC-3: deleting unfingerprinted text after the approval never switches a removal on (recorded at the approval)', () => {
-  assert.equal(rowsFingerprint(notasDeleted), rowsFingerprint(withNotas), 'the edit is outside the fingerprint');
-  assert.deepEqual(paths(withNotas), [], 'at the approval the bullet is code');
-  assert.deepEqual(run(withNotas, { recorded: [] }), restored, 'control: the doc as approved');
-  assert.deepEqual(run(withNotas, { docNow: notasDeleted, recorded: [] }), restored);
+  assert.equal(rowsFingerprint(notesDeleted), rowsFingerprint(withNotes), 'the edit is outside the fingerprint');
+  assert.deepEqual(paths(withNotes), [], 'at the approval the bullet is code');
+  assert.deepEqual(run(withNotes, { recorded: [] }), restored, 'control: the doc as approved');
+  assert.deepEqual(run(withNotes, { docNow: notesDeleted, recorded: [] }), restored);
 });
 
 test('AC-3: a removal recorded at the approval and still shown counts; one no longer shown does not', () => {
-  const shown = specDoc({ regras: [bullet] });
+  const shown = specDoc({ rules: [bullet] });
   assert.deepEqual(run(shown, { recorded: [A] }), retiredA);
   // Shown at the approval, hidden now by text outside the fingerprint.
-  const hiddenNow = specDoc({ between: ['## Notas', F], regras: [bullet] });
+  const hiddenNow = specDoc({ between: ['## Notes', F], rules: [bullet] });
   assert.equal(rowsFingerprint(hiddenNow), rowsFingerprint(shown));
   assert.deepEqual(run(shown, { docNow: hiddenNow, recorded: [A] }), restored);
   // Recorded for another path only.
@@ -265,13 +265,13 @@ test('AC-3: a removal recorded at the approval and still shown counts; one no lo
 });
 
 test('AC-3: a state written before the record (no specApprovedRemovals) — the doc alone decides, as it did then', () => {
-  assert.deepEqual(run(specDoc({ regras: [bullet] }), { recorded: null }), retiredA);
+  assert.deepEqual(run(specDoc({ rules: [bullet] }), { recorded: null }), retiredA);
 });
 
 test('AC-3: gate-diff weakened — the deletion of a removal not read at the approval stays unjustified', () => {
   const root = makeRepo({ [A]: A_OLD, 'lib/a.mjs': 'export const a = 1;\n' });
   temps.push(root);
-  write(root, DOC, notasDeleted);
+  write(root, DOC, notesDeleted);
   const state = {
     item: 'x',
     slug: 'x',
@@ -282,7 +282,7 @@ test('AC-3: gate-diff weakened — the deletion of a removal not read at the app
     created: '2026-10-05',
     artifacts: { doc: DOC, tests: [] },
     testLock: { files: [A], snapshot: snapshotTree(root) },
-    specApproved: { fingerprint: rowsFingerprint(withNotas), interface: '0'.repeat(64) },
+    specApproved: { fingerprint: rowsFingerprint(withNotes), interface: '0'.repeat(64) },
     specApprovedRemovals: [],
   };
   unlinkSync(join(root, A));
@@ -300,33 +300,33 @@ test('AC-3: gate-diff weakened — the deletion of a removal not read at the app
 
 const LINK = 'https://claude.ai/public/artifacts/spec-123';
 
-// A /fix doc that passes every specs→tests check, with `regras` as its
-// `## Regras` and `between` between it and `## Especificações`.
-function itemDoc({ regras, between = [] }) {
+// A /fix doc that passes every specs→tests check, with `rules` as its
+// `## Rules` and `between` between it and `## Specifications`.
+function itemDoc({ rules, between = [] }) {
   return [
     '# Fix: x',
     '',
-    '## Especificações',
-    '**Critérios de aceitação**',
-    '- [ ] **AC-1** — soma dois números · **Falha:** a conta sai errada',
+    '## Specifications',
+    '**Acceptance criteria**',
+    '- [ ] **AC-1** — adds two numbers · **Failure:** the sum comes out wrong',
     '',
-    '  | ex | a | b | esperado |',
+    '  | ex | a | b | expected |',
     '  |---|---|---|---|',
     '  | a | 1 | 2 | 3 |',
     '',
-    '- [ ] **AC-2** — o botão diz Salvar · **Sem tabela:** texto de UI · **Falha:** o botão fica sem rótulo',
+    '- [ ] **AC-2** — the button says Save · **No table:** UI text · **Failure:** the button has no label',
     '',
     ...between,
-    '## Regras',
-    ...regras,
+    '## Rules',
+    ...rules,
     '',
     '## Interface',
-    '- _(nenhum)_',
+    '- _(none)_',
     '',
-    '## Perguntas das amostras',
-    '- _(nenhuma)_',
+    '## Sample questions',
+    '- _(no entries)_',
     '',
-    '## Spec publicada',
+    '## Published spec',
     `- ${LINK}`,
     '',
   ].join('\n');
@@ -343,7 +343,7 @@ function approvedItem(doc) {
   write(root, rel, doc);
   const q = wf(root, ['spec-question']);
   assert.equal(q.status, 0, q.stderr);
-  const questions = [{ question: q.json.question, header: 'Aprovação', multiSelect: false, options: [{ label: q.json.approve, description: '' }] }];
+  const questions = [{ question: q.json.question, header: 'Approval', multiSelect: false, options: [{ label: q.json.approve, description: '' }] }];
   const answered = hook(root, 'answer-gate.mjs', {
     hook_event_name: 'PostToolUse',
     tool_name: 'AskUserQuestion',
@@ -358,15 +358,15 @@ function approvedItem(doc) {
 }
 
 test('AC-3: wf stage tests records the removals the approved spec shows', () => {
-  const { state } = approvedItem(itemDoc({ regras: ['- R-1: x', bullet] }));
+  const { state } = approvedItem(itemDoc({ rules: ['- R-1: x', bullet] }));
   assert.deepEqual(state.specApprovedRemovals, [A]);
 });
 
 test('AC-3: wf stage tests records no removal for a bullet the approved page shows as code — deleting the text later keeps it off', () => {
-  const doc = itemDoc({ between: ['## Notas', F], regras: [bullet, F] });
+  const doc = itemDoc({ between: ['## Notes', F], rules: [bullet, F] });
   const { root, rel, state } = approvedItem(doc);
   assert.deepEqual(state.specApprovedRemovals, []);
-  const after = itemDoc({ regras: [bullet, F] });
+  const after = itemDoc({ rules: [bullet, F] });
   assert.equal(rowsFingerprint(after), rowsFingerprint(doc), 'the edit is outside the fingerprint');
   assert.deepEqual(paths(after), [A], 'the doc alone now shows the bullet');
   write(root, rel, after);

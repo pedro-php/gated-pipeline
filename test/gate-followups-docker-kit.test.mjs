@@ -1,12 +1,12 @@
 // Shared helpers of the gate-followups-testdb*.test.mjs files (fix
-// gate-followups, Defeito 1). It holds no test of its own; it is named
+// gate-followups, Defect 1). It holds no test of its own; it is named
 // *.test.mjs so it sits under the test lock with the files that use it.
 //
 // The mechanic runs for real (`gate-mechanic.mjs`, as the gate runs it) in a
 // throwaway repo whose `server/package.json` defines what `test:db` does: a
 // script that logs the DATABASE_URL_TEST it received, can echo it on stdout
 // and stderr, can hold until released, and exits FAKE_TESTDB_EXIT. Docker is
-// the executable in GATE_DOCKER_CMD (contract of Defeito 1): a fake that logs
+// the executable in GATE_DOCKER_CMD (contract of Defect 1): a fake that logs
 // every call (argv, POSTGRES_PASSWORD from its own environment, and — on `run`
 // and `rm` — the output of `heavy-slot.mjs status`), keeps its containers in a
 // JSON file and answers `run`, `port`, `exec … pg_isready`, `ps`, `inspect`
@@ -199,15 +199,15 @@ export const worktreeHash = (dir) => createHash('sha256').update(realpathSync(di
 // A fixture: an item at `implementation` whose branch changes `change` (a
 // function of root). `development` holds the server package, the compose file
 // and a repository.
-export function dbRepo(change = (root) => write(root, 'server/src/o/pedido.repository.ts', 'export const pedido = 2;\n'), files = {}) {
+export function dbRepo(change = (root) => write(root, 'server/src/o/order.repository.ts', 'export const order = 2;\n'), files = {}) {
   const root = makeRepo({
     '.gitignore': '.claude/state/\nnode_modules/\nreports/\n.stryker-tmp/\n',
     'docker-compose.yaml': COMPOSE,
     'mlog.mjs': MLOG,
     'testdb.mjs': TESTDB,
     'server/package.json': SERVER_PKG,
-    'server/src/o/pedido.repository.ts': 'export const pedido = 1;\n',
-    'server/src/o/pedido.service.ts': 'export const servico = 1;\n',
+    'server/src/o/order.repository.ts': 'export const order = 1;\n',
+    'server/src/o/order.service.ts': 'export const service = 1;\n',
     'frontend/package.json': JSON.stringify({ name: 'frontend', version: '0.0.1', private: true, scripts: { lint: step('fe-lint'), build: step('fe-build'), test: step('fe-test') } }),
     'frontend/src/a.tsx': 'export const a = 1;\n',
     ...files,

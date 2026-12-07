@@ -1,4 +1,4 @@
-// premutate-server-rapido, run RES: AC-13 — a resume over a tree that is not the recorded one (`--pending`
+// premutate-server-fast, run RES: AC-13 — a resume over a tree that is not the recorded one (`--pending`
 // only) follows today's carry rules per verdict. Each row stops the first command mid-pass-1 (fake Stryker of
 // gate-mutate-resume-kit.mjs, SIGTERM), changes the tree as the row says, and resumes with a plan whose mutants
 // sit where the new source puts them. Run: unset NODE_TEST_CONTEXT; node --test .claude/hooks/gate-mutate-progress-carry.test.mjs
@@ -32,13 +32,13 @@ after(() => {
   cleanupAll();
 });
 
-const rows = Object.fromEntries(specRows('premutate-server-rapido', 'AC-13').map((r) => [r.ex, r]));
+const rows = Object.fromEntries(specRows('premutate-server-fast', 'AC-13').map((r) => [r.ex, r]));
 const A = 'src/a.ts';
 const A_ABS = 'server/src/a.ts';
 const K = 300; // verdicts in the progress
 const REST = 186; // mutants still without a verdict
-const title = (ex) => `${SLUG} AC-13.${ex}: ${rows[ex]['mudança desde o progresso']} · ${rows[ex]['veredito gravado']} → ${rows[ex]['esperado']}`;
-const lineIn = (cell) => Number(/linha (\d+)/.exec(cell)[1]);
+const title = (ex) => `${SLUG} AC-13.${ex}: ${rows[ex]['change since the progress']} · ${rows[ex]['recorded verdict']} → ${rows[ex]['expected']}`;
+const lineIn = (cell) => Number(/line (\d+)/.exec(cell)[1]);
 
 const mutantsMap = (T, aLines, opts = {}) => ({ [A]: mutantsOf(aLines, { T, ...opts }) });
 
@@ -90,7 +90,7 @@ test(title('a'), async () => {
 
 test(title('b'), async () => {
   const row = rows.b;
-  const line = lineIn(row['mudança desde o progresso']);
+  const line = lineIn(row['change since the progress']);
   const s = await stopped();
   editLine(s.root, line);
   const { res, uni2, keyAt } = resume(s);
@@ -102,8 +102,8 @@ test(title('b'), async () => {
 
 test(title('c'), async () => {
   const row = rows.c;
-  const edited = lineIn(row['mudança desde o progresso']);
-  const kept = lineIn(row['veredito gravado']);
+  const edited = lineIn(row['change since the progress']);
+  const kept = lineIn(row['recorded verdict']);
   const s = await stopped();
   editLine(s.root, edited);
   const { res, uni2, keyAt } = resume(s);
@@ -117,8 +117,8 @@ test(title('c'), async () => {
 
 test(title('d'), async () => {
   const row = rows.d;
-  const edited = lineIn(row['mudança desde o progresso']);
-  const alive = lineIn(row['veredito gravado']);
+  const edited = lineIn(row['change since the progress']);
+  const alive = lineIn(row['recorded verdict']);
   const s = await stopped({ over1: { [alive]: { p1: survived(7) } } });
   editLine(s.root, edited);
   const { res, uni2, keyAt } = resume(s);
@@ -140,12 +140,12 @@ async function packageReset(change) {
 }
 
 test(title('e'), async () => {
-  assert.match(rows.e['mudança desde o progresso'], /`server\/jest\.config\.ts` editado/);
+  assert.match(rows.e['change since the progress'], /`server\/jest\.config\.ts` edited/);
   await packageReset((s) => write(s.root, 'server/jest.config.ts', 'export default { testTimeout: 30000 };\n'));
 });
 
 test(title('f'), async () => {
-  assert.match(rows.f['mudança desde o progresso'], /`server\/src\/b\.spec\.ts`.*apagado/);
+  assert.match(rows.f['change since the progress'], /`server\/src\/b\.spec\.ts`.*deleted/);
   await packageReset((s) => {
     assert.ok(existsSync(join(s.root, 'server/src/b.spec.ts')), 'fixture: the guard exists');
     rmSync(join(s.root, 'server/src/b.spec.ts'));
@@ -154,7 +154,7 @@ test(title('f'), async () => {
 
 test(title('g'), async () => {
   const row = rows.g;
-  const line = lineIn(row['veredito gravado']);
+  const line = lineIn(row['recorded verdict']);
   const s = await stopped();
   write(s.root, 'server/src/a.spec.ts', `${read(s.root, 'server/src/a.spec.ts')}it('new', () => {});\n`);
   const { res, uni2, keyAt } = resume(s);
@@ -168,7 +168,7 @@ test(title('g'), async () => {
 
 test(title('h'), async () => {
   const row = rows.h;
-  const line = lineIn(row['veredito gravado']);
+  const line = lineIn(row['recorded verdict']);
   const socketLines = Array.from({ length: 20 }, (_, i) => `export const s${i + 1} = ${i + 1};`).join('\n') + '\n';
   const s = await stopped({
     sceneOpts: {
@@ -176,7 +176,7 @@ test(title('h'), async () => {
       change: { 'socket/src/c.ts': socketLines },
     },
   });
-  const edit = lineIn(row['mudança desde o progresso']);
+  const edit = lineIn(row['change since the progress']);
   const text = read(s.root, 'socket/src/c.ts').split('\n');
   text[edit - 1] = `export const edited${edit} = 0;`;
   write(s.root, 'socket/src/c.ts', text.join('\n'));
@@ -207,7 +207,7 @@ async function moved({ at, insert = [], drop = null, lines }) {
 
 test(title('i'), async () => {
   const row = rows.i;
-  const [count, above] = [Number(/(\d+) linhas inseridas/.exec(row['mudança desde o progresso'])[1]), Number(/linha (\d+)/.exec(row['mudança desde o progresso'])[1])];
+  const [count, above] = [Number(/(\d+) lines inserted/.exec(row['change since the progress'])[1]), Number(/line (\d+)/.exec(row['change since the progress'])[1])];
   const { s, mapped } = await moved({
     at: above,
     insert: Array.from({ length: count }, (_, i) => `export const inserted${i} = ${i};`),
@@ -216,7 +216,7 @@ test(title('i'), async () => {
   const { res, uni2 } = resume(s, { lines: mapped });
   expectAsked(res.calls, uni2, 1, keysOf(uni2, K));
   expectNothingElse(res, uni2);
-  const killedAt = lineIn(row['veredito gravado']);
+  const killedAt = lineIn(row['recorded verdict']);
   assert.ok(uni2.some((m) => m.line === killedAt + count), 'fixture: the kept mutant sits on its new line');
   assert.equal(res.json.progress?.resumed, K, 'the kept verdicts move to the lines of now');
   expectFinal(s.root, uni2, { reused: new Set(keysOf(uni2, 0, K)) });
@@ -224,7 +224,7 @@ test(title('i'), async () => {
 
 test(title('j'), async () => {
   const row = rows.j;
-  const [from, to] = [...row['mudança desde o progresso'].matchAll(/linhas (\d+) a (\d+)/g)][0].slice(1).map(Number);
+  const [from, to] = [...row['change since the progress'].matchAll(/lines (\d+) to (\d+)/g)][0].slice(1).map(Number);
   const size = to - from + 1;
   const { s, mapped } = await moved({
     at: from,
@@ -242,7 +242,7 @@ test(title('j'), async () => {
 
 test(title('k'), async () => {
   const row = rows.k;
-  const gone = lineIn(row['mudança desde o progresso']);
+  const gone = lineIn(row['change since the progress']);
   const { s, mapped } = await moved({ drop: gone, lines: (l) => (l === gone ? null : l < gone ? l : l - 1) });
   const { res, uni2 } = resume(s, { lines: mapped });
   expectAsked(res.calls, uni2, 1, keysOf(uni2, K - 1));
@@ -254,7 +254,7 @@ test(title('k'), async () => {
 
 test(title('l'), async () => {
   const row = rows.l;
-  const line = lineIn(row['mudança desde o progresso']);
+  const line = lineIn(row['change since the progress']);
   const statics = [line - 1, line, line + 1];
   const s = await stopped({
     statics,

@@ -1,5 +1,5 @@
 // PostToolUse hook for Edit|Write|MultiEdit (fix unlock-by-permission-prompt,
-// as changed by pipeline-exemplos-autonomia AC-28). guard-stage allows a
+// as changed by pipeline-examples-autonomy AC-28). guard-stage allows a
 // locked test only to the test-owner, with an unlock request of this session,
 // in any permission mode. So a locked-test edit that RAN under those same
 // conditions is the test-owner's: record it as an unlock bound to this

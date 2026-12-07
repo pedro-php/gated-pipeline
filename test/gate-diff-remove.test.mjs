@@ -1,7 +1,7 @@
 // Fix a1-a2-follow-ups, gate round 1 — AC-3 × `gate-diff.mjs weakened`: the
 // deletion of a locked test the approved spec removes (the decision
 // `restoreLocked` leaves it deleted by, `removedBySpec` of state.mjs) comes
-// out `justified`, with justification `removido pela spec: <motivo>` — not an
+// out `justified`, with justification `removed by the spec: <reason>` — not an
 // unjustified `file-deleted` that FAILs the gate on the first real use of
 // `- **Remove**`. Everything else is judged as before: a spec changed since
 // the approval, a path not in `testLock.files`, or any other weakening of the
@@ -26,21 +26,21 @@ const A = 'lib/a.test.mjs';
 const A_OLD = "test('a', () => {\n  assert.equal(1, 1);\n});\n";
 const DOC = 'docs/fixes/2026-10-05-x.md';
 const STATE_FILE = '.claude/state/current.json';
-const REASON = 'o AC-9 foi aposentado pela spec';
+const REASON = 'AC-9 was retired by the spec';
 
-function specDoc({ regras = [`- **Remove** \`${A}\` — ${REASON}`], ac = 'soma' } = {}) {
+function specDoc({ rules = [`- **Remove** \`${A}\` — ${REASON}`], ac = 'adds' } = {}) {
   return [
     '# Fix: x',
     '',
-    '## Especificações',
-    `- [ ] **AC-1** — ${ac} · **Sem tabela:** fixture · **Falha:** a conta sai errada`,
+    '## Specifications',
+    `- [ ] **AC-1** — ${ac} · **No table:** fixture · **Failure:** the sum comes out wrong`,
     '',
-    '## Regras',
+    '## Rules',
     '- R-1: x',
-    ...regras,
+    ...rules,
     '',
     '## Interface',
-    '- _(nenhum)_',
+    '- _(none)_',
     '',
   ].join('\n');
 }
@@ -81,7 +81,7 @@ function weakened({ docNow = specDoc(), docAtApproval = docNow, locked = [A], ch
 const deleteA = (root) => unlinkSync(join(root, A));
 const fileDeleted = { path: A, kind: 'file-deleted', line: null, text: '' };
 
-test('AC-3: removido pela spec — the deletion lock-restore leaves in place is a justified weakening', () => {
+test('AC-3: removed by the spec — the deletion lock-restore leaves in place is a justified weakening', () => {
   const { status, out } = weakened({
     change(root, state) {
       deleteA(root);
@@ -91,19 +91,19 @@ test('AC-3: removido pela spec — the deletion lock-restore leaves in place is 
   });
   assert.deepEqual(out.hits, [fileDeleted]);
   assert.deepEqual(out.unjustified, []);
-  assert.deepEqual(out.justified, [{ ...fileDeleted, justification: `removido pela spec: ${REASON}`, newThisRound: false }]);
+  assert.deepEqual(out.justified, [{ ...fileDeleted, justification: `removed by the spec: ${REASON}`, newThisRound: false }]);
   assert.equal(status, 0);
 });
 
-test('AC-3: removido pela spec — a path listed twice is justified by its first reason', () => {
-  const docNow = specDoc({ regras: [`- **Remove** \`${A}\` — primeiro`, `- **Remove** \`${A}\` — segundo`] });
+test('AC-3: removed by the spec — a path listed twice is justified by its first reason', () => {
+  const docNow = specDoc({ rules: [`- **Remove** \`${A}\` — first`, `- **Remove** \`${A}\` — second`] });
   const { status, out } = weakened({ docNow, change: deleteA });
-  assert.deepEqual(out.justified.map((h) => h.justification), ['removido pela spec: primeiro']);
+  assert.deepEqual(out.justified.map((h) => h.justification), ['removed by the spec: first']);
   assert.equal(status, 0);
 });
 
 test('AC-3: spec changed after the approval — the deletion stays an unjustified weakening', () => {
-  const { status, out } = weakened({ docAtApproval: specDoc({ ac: 'subtrai' }), change: deleteA });
+  const { status, out } = weakened({ docAtApproval: specDoc({ ac: 'subtracts' }), change: deleteA });
   assert.deepEqual(out.justified, []);
   assert.deepEqual(out.unjustified, [fileDeleted]);
   assert.equal(status, 1);
@@ -129,7 +129,7 @@ test('AC-3: a listed locked test that was changed, not deleted — its weakening
 });
 
 test('AC-3: a deleted locked test the spec does not list stays an unjustified weakening', () => {
-  const { status, out } = weakened({ docNow: specDoc({ regras: [] }), change: deleteA });
+  const { status, out } = weakened({ docNow: specDoc({ rules: [] }), change: deleteA });
   assert.deepEqual(out.justified, []);
   assert.deepEqual(out.unjustified, [fileDeleted]);
   assert.equal(status, 1);

@@ -1,4 +1,4 @@
-// The one registry of packages (fix hooks-pacote-contracts). Every hook that
+// The one registry of packages (fix hooks-package-contracts). Every hook that
 // decides by package — the stage guard and the test lock (path class), the
 // gate mechanic, gate-mutate, the red check, the risk axes, the page facts,
 // the Interface search and the post-merge checks — reads it from here, so a
@@ -7,7 +7,7 @@
 //
 // The apps are DECLARED below — server, socket and frontend with the exact
 // commands the gate ran before this registry existed, the landing (fix
-// landing-no-registro) with the frontend's kit — the same even with no
+// landing-in-registry) with the frontend's kit — the same even with no
 // directory on disk.
 // Every `packages/<nome>/` that is a real directory holding a package.json is
 // DISCOVERED, with commands derived from its `scripts`.
@@ -36,8 +36,8 @@ const DEPENDENCY_FIELDS = ["dependencies", "devDependencies"];
 //   readsKnowledge    its specs read docs/knowledge cards: a card change runs
 //                     its whole suite even when no file of it changed
 //   emitsEvents       its src/ emits the socket events the AsyncAPI grep checks
-//   permsByContent    `@RequirePerm(`, `@Public(`, `contaId` in its src/ are
-//                     the perms axis (a shared type that carries `contaId` is
+//   permsByContent    `@RequirePerm(`, `@Public(`, `accountId` in its src/ are
+//                     the perms axis (a shared type that carries `accountId` is
 //                     the tenancy filter of every app using it)
 //   tenancySource     its files (relative) that call the tenancy-perms lens
 //                     even with no perms axis
@@ -77,11 +77,15 @@ const DEPENDENCY_FIELDS = ["dependencies", "devDependencies"];
 //                     and a `.spec` file is source
 //   prepareMerge      commands the pre-merge check runs on the temporary merge tree
 //                     after its `ci --ignore-scripts` and before its `postMerge`
-//                     (merge-approved-checa-antes AC-2), e.g. a code generator the
+//                     (merge-approved-checks-first AC-2), e.g. a code generator the
 //                     typecheck needs; [] = none
+//   nestedModules     a Go submodule package (`kind: "submodule"`, `runner:
+//                     "go"`) only: dirs under it holding a module of their own
+//                     that the fork vendors — never the fork's source or tests,
+//                     and a change there runs the whole module; [] = none
 //   companionTests    tests of its own that a change of some of its files needs
 //                     even when the item's tests do not name them (fix
-//                     usuario-css-gate-swal-teardown): `{ when, test }` — `when`
+//                     user-css-gate-swal-teardown): `{ when, test }` — `when`
 //                     a RegExp over the changed path relative to it, `test` the
 //                     file relative to it that the gate mechanic appends, last
 //                     and once, to its test command in `specific` scope; [] = none
@@ -215,17 +219,17 @@ function discover(root, problems) {
   for (const d of dirents.sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0))) {
     const dir = `${packagesDir(root)}/${d.name}`;
     if (d.isSymbolicLink()) {
-      problems.push(`não é diretório real: ${dir}`);
+      problems.push(`not a real directory: ${dir}`);
       continue;
     }
     if (!d.isDirectory() || !existsSync(join(root, dir, "package.json"))) continue;
     if (!NAME.test(d.name)) {
-      problems.push(`nome de pacote inválido: ${dir}`);
+      problems.push(`invalid package name: ${dir}`);
       continue;
     }
     const json = readPackageJson(join(root, dir, "package.json"));
     if (!json) {
-      problems.push(`package.json ilegível: ${dir}/package.json`);
+      problems.push(`unreadable package.json: ${dir}/package.json`);
       continue;
     }
     found.push({ entry: packageEntry(root, d.name, json), json });
@@ -286,7 +290,7 @@ function orderPackages(ids, edges, problems) {
   const comps = components(ids, edges);
   const compOf = new Map();
   comps.forEach((c, i) => c.forEach((id) => compOf.set(id, i)));
-  for (const c of comps) if (c.length > 1) problems.push(`ciclo de dependência file: ${c.join(", ")}`);
+  for (const c of comps) if (c.length > 1) problems.push(`file-dependency cycle: ${c.join(", ")}`);
   const placed = new Set();
   const order = [];
   const ready = (i) => comps[i].every((id) => (edges.get(id) ?? []).every((p) => compOf.get(p) === i || placed.has(compOf.get(p))));
@@ -309,7 +313,7 @@ export function loadPackages(root) {
     let json = null;
     if (existsSync(file)) {
       json = readPackageJson(file);
-      if (!json) problems.push(`package.json ilegível: ${a.id}/package.json`);
+      if (!json) problems.push(`unreadable package.json: ${a.id}/package.json`);
     }
     return { entry: { dir: a.id, consumers: [], ...a }, json };
   });
@@ -352,13 +356,26 @@ export function loadPackages(root) {
   return { entries, problems: problems.sort() };
 }
 
+// The Go fork: the declared package with `kind: "submodule"` and `runner:
+// "go"` — its `dir` (default its id) and `nestedModules`. null = the project
+// declares none, and no path is the fork's.
+export function goForkOf(apps) {
+  const e = apps.find((a) => a.kind === "submodule" && a.runner === "go");
+  return e ? { dir: e.dir ?? e.id, nested: e.nestedModules ?? [] } : null;
+}
+const forks = new Map();
+export function goFork(root) {
+  if (!forks.has(root)) forks.set(root, goForkOf(appsOf(root)));
+  return forks.get(root);
+}
+
 // The registry of the repo this hook lives in: the default of every planner
 // that takes an optional `registry`.
 export function hookRegistry() {
   return loadPackages(engineProject()).entries;
 }
 
-// Every problem of the registry, plus `pacote não registrado` for each
+// Every problem of the registry, plus `unregistered package` for each
 // packages/<x> with a file of the diff present on disk under its src/ and no
 // package.json — in code order.
 export function registryProblems(root, files) {
@@ -368,7 +385,7 @@ export function registryProblems(root, files) {
     const pd = packagesDir(root);
     if (parts[0] !== pd || !parts[1] || parts[2] !== "src" || parts.length < 4) continue;
     const dir = `${pd}/${parts[1]}`;
-    if (existsSync(join(root, f)) && !existsSync(join(root, dir, "package.json"))) out.add(`pacote não registrado: ${dir}`);
+    if (existsSync(join(root, f)) && !existsSync(join(root, dir, "package.json"))) out.add(`unregistered package: ${dir}`);
   }
   return [...out].sort();
 }
@@ -383,8 +400,8 @@ export function registryFact(root, files) {
 
 const TOKEN = /^[A-Za-z0-9._/:=@*+,-]+$/;
 const PROGRAMS = new Set(["npm", "node"]);
-export const COMMAND_REFUSED = "comando recusado";
-export const NPM_NOT_FOUND = "npm não encontrado pelo shell de login";
+export const COMMAND_REFUSED = "command refused";
+export const NPM_NOT_FOUND = "npm not found by the login shell";
 
 // The argv of a planned command: its tokens, split on one space. Anything a
 // shell would read differently — an empty token, a metacharacter, another
@@ -405,14 +422,17 @@ export function commandArgv(cmd) {
   return argv;
 }
 
-// The Go packages (dirs relative to gateway-go/, sorted, unique) of the
-// changed .go files of class src/test whose directory still holds a .go. A .go
-// under testdata/ counts as the directory above the testdata/.
+// The Go packages (dirs relative to the fork, sorted, unique) of the changed
+// .go files of class src/test whose directory still holds a .go. A .go under
+// testdata/ counts as the directory above the testdata/.
 export function goPackagesOf(files, { root }) {
   const out = new Set();
+  const fork = goFork(root);
+  if (!fork) return [];
   for (const f of files) {
-    const m = /^gateway-go\/((?:cmd|pkg)\/.*\.go)$/.exec(String(f));
-    if (!m || /^gateway-lib\//.test(m[1])) continue;
+    const inner = String(f).startsWith(`${fork.dir}/`) ? String(f).slice(fork.dir.length + 1) : null;
+    const m = inner === null ? null : /^((?:cmd|pkg)\/.*\.go)$/.exec(inner);
+    if (!m) continue;
     const parts = m[1].split("/");
     parts.pop();
     const t = parts.indexOf("testdata");
@@ -420,7 +440,7 @@ export function goPackagesOf(files, { root }) {
     if (!dirParts.length) continue;
     const dir = dirParts.join("/");
     try {
-      if (readdirSync(join(root, "gateway-go", dir)).some((n) => n.endsWith(".go"))) out.add(dir);
+      if (readdirSync(join(root, fork.dir, dir)).some((n) => n.endsWith(".go"))) out.add(dir);
     } catch {
       /* directory gone: not a package */
     }
@@ -444,7 +464,7 @@ export function resolveNpm() {
 
 // What runs for a planned command: `npm` → the login shell's npm, `node` →
 // the Node already running this hook. Throws `comando recusado` or
-// `npm não encontrado pelo shell de login`.
+// `npm not found by the login shell`.
 export function commandProgram(cmd) {
   const [first, ...args] = commandArgv(cmd);
   return { program: first === "npm" ? resolveNpm() : process.execPath, args };

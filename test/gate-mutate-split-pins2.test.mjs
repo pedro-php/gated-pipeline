@@ -81,7 +81,7 @@ test('AC-5: a chunk whose phantom retry failed is an error and brings no file to
 
 test('AC-5/AC-7: the plain run scores the sample over every chunk tally — an earlier chunk without risk axis before a risk-axis last chunk', () => {
   // a.ts and b.ts: 300 plain lines each, more than GATE_MUTATE_SAMPLE=400
-  // draws (2 mutants a line). c.ts carries a risk axis (contaId): its mutants
+  // draws (2 mutants a line). c.ts carries a risk axis (accountId): its mutants
   // never enter the score, so only chunk {a,b}'s tally can make the entry.
   const { root } = splitRepo([
     { rel: A, lines: 300, axis: false },

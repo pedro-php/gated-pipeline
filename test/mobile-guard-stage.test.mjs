@@ -1,4 +1,4 @@
-// Item mobile-expo-fundacao AC-4 — the stage guard applies the AC-3 class to mobile/.
+// Item mobile-expo-foundation AC-4 — the stage guard applies the AC-3 class to mobile/.
 // Observed like guard-stage.test.mjs: node guard-stage.mjs with the hook JSON payload;
 // the observable is the denial output.
 // Run: node --test .claude/hooks/mobile-guard-stage.test.mjs
@@ -18,18 +18,18 @@ after(() => {
 });
 
 const code = (s) => [...String(s).matchAll(/`([^`]*)`/g)][0]?.[1] ?? String(s).trim();
-const DECISION = { negado: 'deny', permitido: 'allow' };
+const DECISION = { denied: 'deny', allowed: 'allow' };
 const contentFor = (p) => (/\.(test|spec)\.[jt]sx?$/.test(p) ? "it('a', () => {});\n" : /\.json$/.test(p) ? '{}\n' : 'export const a = 1;\n');
 
-for (const row of specRows('mobile-expo-fundacao', 'AC-4')) {
-  test(`AC-4.${row.ex}: guard-stage in ${row['estágio']} — Write ${row['path escrito (Write)']} is ${row['esperado']}`, () => {
+for (const row of specRows('mobile-expo-foundation', 'AC-4')) {
+  test(`AC-4.${row.ex}: guard-stage in ${row['stage']} — Write ${row['path written (Write)']} is ${row['expected']}`, () => {
     const root = makeRepo();
     temps.push(root);
-    write(root, '.claude/state/current.json', JSON.stringify({ item: 'x', slug: 'x', type: 'fix', stage: code(row['estágio']), touched: new Date().toISOString() }, null, 2));
-    const target = code(row['path escrito (Write)']);
+    write(root, '.claude/state/current.json', JSON.stringify({ item: 'x', slug: 'x', type: 'fix', stage: code(row['stage']), touched: new Date().toISOString() }, null, 2));
+    const target = code(row['path written (Write)']);
     assert.equal(existsSync(join(root, target)), false, 'a Write in the rows is of a new file');
     const r = hook(root, 'guard-stage.mjs', { tool_name: 'Write', tool_input: { file_path: join(root, target), content: contentFor(target) } });
     assert.equal(r.status, 0, `the hook runs: ${r.stderr}`);
-    assert.equal(r.decision, DECISION[row['esperado'].trim()], `${row['esperado']} expected: ${r.reason}`);
+    assert.equal(r.decision, DECISION[row['expected'].trim()], `${row['expected']} expected: ${r.reason}`);
   });
 }

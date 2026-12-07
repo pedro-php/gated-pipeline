@@ -1,7 +1,7 @@
 // Fix heavy-step-queue — the auto-mode Stop gate while a heavy step runs in
 // the background: heavyStepRunning(root) and the per-episode ceiling that
 // guard-completion.mjs keeps in `heavyWait`.
-// Feature pipeline-exemplos-autonomia AC-32: the ceiling is 12 h by default
+// Feature pipeline-examples-autonomy AC-32: the ceiling is 12 h by default
 // and the only way out the Stop text offers is `wf.mjs bail`.
 // Run: node --test .claude/hooks/heavy-stop.test.mjs
 import { test, after } from 'node:test';
@@ -173,7 +173,7 @@ test('AC-43: auto, live item, heavy step running, under the ceiling — the stop
 });
 
 // --------------------------------------------------------------------- AC-44
-// pipeline-exemplos-autonomia AC-32: the ceiling went from 2 h to 12 h and the
+// pipeline-examples-autonomy AC-32: the ceiling went from 2 h to 12 h and the
 // way out is `wf.mjs bail`, never `wf.mjs await`.
 
 test('AC-32: a heavy wait of 3 h and of 11 h is under the default 12 h ceiling — the stop is still released, uncounted', async () => {
@@ -194,13 +194,13 @@ test('AC-32: a heavy wait of 3 h and of 11 h is under the default 12 h ceiling �
   }
 });
 
-test('AC-32: past the default 12 h ceiling in the same episode — the stop blocks, counts, and asks for `wf.mjs bail "fila pesada há <N>h"`; nothing is signalled', async () => {
+test('AC-32: past the default 12 h ceiling in the same episode — the stop blocks, counts, and asks for `wf.mjs bail "heavy queue for <N>h"`; nothing is signalled', async () => {
   const root = makeGitTree(live({ heavyWait: { stage: 'implementation', since: hoursAgo(13.2) } }));
   const s = await startStep(root, join(root, '.claude', 'hooks', 'gate-mutate.mjs'));
   try {
     const r = runStop(root, { cwd: root, session_id: SESSION });
     assert.equal(r.decision, 'block', r.stdout);
-    assert.ok(r.reason.includes('node .claude/hooks/wf.mjs bail "fila pesada há 13h"'), r.reason);
+    assert.ok(r.reason.includes('node .claude/hooks/wf.mjs bail "heavy queue for 13h"'), r.reason);
     assert.doesNotMatch(r.reason, /wf\.mjs await/);
     assert.doesNotMatch(r.reason, /mode pause/);
     assert.equal(rounds(readState(root)), 1, 'counted like any block');

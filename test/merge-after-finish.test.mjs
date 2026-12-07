@@ -1,4 +1,4 @@
-// Feature pipeline-exemplos-autonomia, round 1 addendum — AC-15.e / AC-15.f:
+// Feature pipeline-examples-autonomy, round 1 addendum — AC-15.e / AC-15.f:
 // the merge question is asked AFTER `wf.mjs finish`, when the item's state is
 // already archived. Its verdict must be the one of the published page: the
 // page decision is computed from the newest archived state, never from "no
@@ -22,51 +22,51 @@ const DOC = 'docs/fixes/2026-01-01-x.md';
 // A doc whose page decides plain MERGE: a test names AC-1 and the gate passed.
 const ITEM_DOC = `# Fix: x
 
-## Especificações
-- [x] **AC-1** — a página cita a base certa · **Sem tabela:** texto de página · **Falha:** base errada
+## Specifications
+- [x] **AC-1** — the page names the right base · **No table:** page text · **Failure:** wrong base
 
-## Validação
-- Escopo: specific · **Nível do gate: reduced** — só hook
-- Resultado: PASS
+## Validation
+- Scope: specific · **Gate tier: reduced** — hook only
+- Result: PASS
 
-### Rodadas do portão
+### Gate rounds
 
-| rodada | achado | lente | categoria | teste RED | resultado |
+| round | finding | lens | category | RED test | result |
 |---|---|---|---|---|---|
 
-## Testes alterados entre rodadas
-- _(nenhum)_
+## Tests changed between rounds
+- _(none)_
 
-## Mutantes equivalentes
-- _(nenhum)_
+## Equivalent mutants
+- _(none)_
 
-## Em resumo
-A página cita a base certa.
+## In short
+The page names the right base.
 
-## O que mudou
-- a base é a branch
+## What changed
+- the base is the branch
 
-## Achados e próximos passos
-- nenhum achado; próximo passo: publicar a página
+## Findings and next steps
+- no finding; next step: publish the page
 
-## Pré-mortem
-- tag velha → base errada
+## Pre-mortem
+- stale tag → wrong base
 
-## Reversão
-- **Sinal:** página com base errada
-- **Limiar:** uma ocorrência
+## Rollback
+- **Signal:** page with the wrong base
+- **Threshold:** one occurrence
 
-## Não testado
-- _(nenhum)_
+## Not tested
+- _(none)_
 
-## Decisões
-- ref por refs/heads — tag homônima — nenhuma
+## Decisions
+- ref via refs/heads — tag with the same name — none
 
-## Resultado e próximos passos
-- **Cobertura e2e:** NÃO ganhou — mudança de pipeline
+## Outcome and next steps
+- **E2E coverage:** NO — pipeline change
 
-## Resumo publicado
-- https://claude.ai/public/artifacts/fixture-resumo
+## Published summary
+- https://claude.ai/public/artifacts/fixture-summary
 `;
 
 // Main checkout on `development` plus the item's worktree on fix/b, with a
@@ -79,7 +79,7 @@ function itemRepo(stage) {
   git(root, ['worktree', 'add', '-q', '-b', BRANCH, wt]);
   write(wt, 'a.txt', 'item change\n');
   write(wt, DOC, ITEM_DOC);
-  write(wt, 'tools/a.test.mjs', "test('AC-1: cita a base', () => {});\n");
+  write(wt, 'tools/a.test.mjs', "test('AC-1: names the base', () => {});\n");
   commitAll(wt, 'item change');
   const state = { item: 'x', slug: 'x', type: 'fix', stage, created: '2026-01-01', touched: new Date().toISOString(), artifacts: { doc: DOC } };
   write(wt, '.claude/state/current.json', JSON.stringify(state, null, 2) + '\n');
@@ -98,14 +98,14 @@ function finish(wt) {
   assert.ok(!existsSync(join(wt, '.claude/state/current.json')), 'fixture: finish archived the state');
 }
 
-test('AC-15.e: merge-question after the `finish` of an item whose page decided MERGE says `Página: MERGE`', () => {
+test('AC-15.e: merge-question after the `finish` of an item whose page decided MERGE says `Page: MERGE`', () => {
   const { wt, sha } = itemRepo('docs');
   const before = ask(wt);
-  assert.equal(before.question, `Mergear ${BRANCH} @ ${sha.slice(0, 8)} em development? Página: MERGE`, 'fixture: the page decides MERGE while the item is live');
+  assert.equal(before.question, `Merge ${BRANCH} @ ${sha.slice(0, 8)} into development? Page: MERGE`, 'fixture: the page decides MERGE while the item is live');
   finish(wt);
   const q = ask(wt);
   assert.equal(q.question, before.question, 'the verdict after finish is the one of the published page');
-  assert.equal(q.approve, 'Mergear');
+  assert.equal(q.approve, 'Merge');
 });
 
 test('AC-15.e: the question asked after `finish` from the main checkout, by branch name, carries the same verdict', () => {
@@ -113,24 +113,24 @@ test('AC-15.e: the question asked after `finish` from the main checkout, by bran
   finish(wt);
   const q = wf(root, ['merge-question', BRANCH]);
   assert.equal(q.status, 0, q.stderr);
-  assert.equal(q.json.question, `Mergear ${BRANCH} @ ${sha.slice(0, 8)} em development? Página: MERGE`);
+  assert.equal(q.json.question, `Merge ${BRANCH} @ ${sha.slice(0, 8)} into development? Page: MERGE`);
 });
 
-test('AC-15.f: merge-question after `bail` + `finish` says `Página: NÃO MERGEAR` and offers `Mergear mesmo assim`', () => {
+test('AC-15.f: merge-question after `bail` + `finish` says `Page: DO NOT MERGE` and offers `Merge anyway`', () => {
   const { wt, sha } = itemRepo('implementation');
-  const bailed = wf(wt, ['bail', 'sem saída']);
+  const bailed = wf(wt, ['bail', 'no way out']);
   assert.equal(bailed.status, 0, `wf bail: ${bailed.stderr}`);
   const before = ask(wt);
-  assert.equal(before.question, `Mergear ${BRANCH} @ ${sha.slice(0, 8)} em development? Página: NÃO MERGEAR`, 'fixture: a bailed run decides NÃO MERGEAR while live');
+  assert.equal(before.question, `Merge ${BRANCH} @ ${sha.slice(0, 8)} into development? Page: DO NOT MERGE`, 'fixture: a bailed run decides DO NOT MERGE while live');
   finish(wt);
   const q = ask(wt);
   assert.equal(q.question, before.question, 'the bail survives the archive');
-  assert.equal(q.approve, 'Mergear mesmo assim');
+  assert.equal(q.approve, 'Merge anyway');
 });
 
-test('AC-15.f: after `bail` + `finish`, `Mergear` records nothing and `Mergear mesmo assim` records the override', () => {
+test('AC-15.f: after `bail` + `finish`, `Merge` records nothing and `Merge anyway` records the override', () => {
   const { root, wt, sha } = itemRepo('implementation');
-  assert.equal(wf(wt, ['bail', 'sem saída']).status, 0);
+  assert.equal(wf(wt, ['bail', 'no way out']).status, 0);
   finish(wt);
   const q = ask(wt);
   const answer = (label) =>
@@ -142,11 +142,11 @@ test('AC-15.f: after `bail` + `finish`, `Mergear` records nothing and `Mergear m
       tool_input: { questions: [{ question: q.question }] },
       tool_response: { answers: { [q.question]: label } },
     });
-  answer('Mergear');
-  assert.equal(readApproval(root, BRANCH), null, '`Mergear` is not the approve label of NÃO MERGEAR');
-  answer('Mergear mesmo assim');
+  answer('Merge');
+  assert.equal(readApproval(root, BRANCH), null, '`Merge` is not the approve label of DO NOT MERGE');
+  answer('Merge anyway');
   const a = readApproval(root, BRANCH);
   assert.equal(a?.sha, sha);
-  assert.equal(a?.decision, 'NÃO MERGEAR');
+  assert.equal(a?.decision, 'DO NOT MERGE');
   assert.ok(a?.override, 'the approval carries the override');
 });

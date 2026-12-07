@@ -47,7 +47,7 @@ test('gate-mutate gives every Stryker run GATED_ENGINE = its own engine director
     copyFileSync(join(HOOKS, f), join(root, '.claude', 'hooks', f));
   }
   put(root, '.gitignore', '.claude/state/\nreports/\n.stryker-tmp/\nfake-stryker.mjs\nfake.log\n');
-  put(root, 'server/src/a.ts', 'export const a = 1; // contaId\n');
+  put(root, 'server/src/a.ts', 'export const a = 1; // accountId\n');
   // The test that guards a.ts: without one the lines are NoTest and Stryker never runs.
   put(root, 'server/src/a.spec.ts', "import { a } from './a';\nit('a', () => expect(a).toBeTruthy());\n");
   put(root, 'fake-stryker.mjs', FAKE);
@@ -56,7 +56,7 @@ test('gate-mutate gives every Stryker run GATED_ENGINE = its own engine director
   git(root, 'commit', '-qm', 'base');
   git(root, 'checkout', '-qb', 'fix/x');
   // The change the round mutates.
-  put(root, 'server/src/a.ts', 'export const a = 2; // contaId\nexport const b = a > 1; // contaId\n');
+  put(root, 'server/src/a.ts', 'export const a = 2; // accountId\nexport const b = a > 1; // accountId\n');
   git(root, 'commit', '-qam', 'change');
   const env = {
     ...process.env,

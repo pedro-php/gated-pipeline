@@ -1,5 +1,5 @@
 // Fix unlock-by-permission-prompt, as changed by feature
-// pipeline-exemplos-autonomia (AC-28): a locked test is unlocked without a
+// pipeline-examples-autonomy (AC-28): a locked test is unlocked without a
 // prompt — `wf.mjs unlock-request` records why, the `test-owner` agent's
 // Edit/Write/MultiEdit is allowed in any permission mode, and the PostToolUse
 // hook `unlock-record.mjs` records the unlock (`via: "test-owner"`), scoped to
@@ -14,7 +14,6 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { makeRepo, hook, write, read, wf, walkTo, preValidation } from './test-kit.mjs';
 import { testLockFacts, decide } from './summary-facts.mjs';
-import { protocolText } from './protocol-slices.mjs';
 
 const REPO = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const readReal = (rel) => readFileSync(join(REPO, rel), 'utf8');
@@ -493,7 +492,7 @@ test('AC-12: a request made in implementation still holds in validation; stage d
   request(root, B, 'for b');
   // The test-owner used the request of B: that unlock is in the history.
   assert.equal(record(root, editTool(root, B)).status, 0);
-  // gate-convergencia-v2 AC-3/AC-13: preflight + premutate before validation.
+  // gate-convergence-v2 AC-3/AC-13: preflight + premutate before validation.
   const val = wf(root, preValidation((a) => wf(root, a)));
   assert.equal(val.status, 0, val.stderr);
   assert.deepEqual(json(root, REQ).map((q) => q.file), [A], 'the request survives implementation → validation');
@@ -521,7 +520,7 @@ const BASE_FACTS = {
   acEvidence: [],
   integrity: { focusSkips: [] },
   risk: { migrations: [] },
-  prose: { naoTestado: [] },
+  prose: { notTested: [] },
   missing: [],
 };
 
@@ -550,46 +549,14 @@ test('AC-13: testLockFacts returns file, at, via and reason (null when absent) f
   rm(root);
 });
 
-test('AC-13: an unlock by the test-owner keeps the page at MERGE COM CONDIÇÕES', () => {
+test('AC-13: an unlock by the test-owner keeps the page at MERGE WITH CONDITIONS', () => {
   const root = makeRepo();
   write(root, HISTORY, JSON.stringify({ file: A, at: 't1', session: SID, via: 'test-owner', reason: REASON_A }) + '\n');
   const facts = testLockFacts(root);
   assert.equal(facts.unlocks[0]?.via, 'test-owner');
   const d = decide({ ...BASE_FACTS, testLock: facts });
-  assert.equal(d.verdict, 'MERGE COM CONDIÇÕES');
+  assert.equal(d.verdict, 'MERGE WITH CONDITIONS');
   assert.ok(d.conditions.some((c) => c.includes(A)));
   assert.equal(decide({ ...BASE_FACTS, testLock: { blocked: 0, unlocks: [] } }).verdict, 'MERGE', 'control: no unlock, no condition');
   rm(root);
-});
-
-// --- AC-14: protocol and docs describe the new flow -------------------------------
-
-const FLOW_DOCS = [
-  '.claude/skills/_pipeline/pipeline.md',
-  '.claude/skills/_pipeline/gate.md',
-  '.claude/skills/feature/SKILL.md',
-  '.claude/skills/fix/SKILL.md',
-  '.claude/skills/hotfix/SKILL.md',
-  '.claude/agents/test-owner.md',
-  'docs/knowledge/pipeline.md',
-];
-
-// token-diet AC-9: the rule text of pipeline.md and gate.md moved word for word
-// into the protocol slices; both paths read the joined slices.
-const PROTOCOL_FILES = ['.claude/skills/_pipeline/pipeline.md', '.claude/skills/_pipeline/gate.md'];
-const readDoc = (rel) => (PROTOCOL_FILES.includes(rel) ? protocolText(REPO) : readReal(rel));
-
-test('AC-14: every protocol, skill, agent and card file describes wf.mjs unlock-request', () => {
-  for (const rel of FLOW_DOCS) assert.match(readDoc(rel), /unlock-request/, rel);
-  for (const rel of ['.claude/skills/_pipeline/pipeline.md', 'docs/knowledge/pipeline.md']) {
-    assert.match(readDoc(rel), /test-owner/, rel);
-  }
-});
-
-test('AC-28: the test-owner agent and the protocol no longer describe a permission prompt for a locked test', () => {
-  const stale = /permission prompt|prompt de permissão|user'?s Allow|clica em Allow/i;
-  for (const rel of ['.claude/agents/test-owner.md', '.claude/skills/_pipeline/pipeline.md', 'docs/knowledge/pipeline.md']) {
-    const line = readDoc(rel).split('\n').find((l) => stale.test(l));
-    assert.equal(line, undefined, `${rel}: "${line?.trim().slice(0, 140)}"`);
-  }
 });

@@ -1,4 +1,4 @@
-// Shared harness of the premutate-server-rapido tests (static mutants judged in 3 passes, progress
+// Shared harness of the premutate-server-fast tests (static mutants judged in 3 passes, progress
 // per mutant). Not a test file itself: `node --test` only picks up `*.test.mjs`. Built on
 // gate-mutate-split-kit.mjs (fixture repo, runner, report helpers); runs ENV, RES, OUT and LCK import
 // it and do not edit it — extra helpers go in their own `gate-mutate-<run>-kit.mjs`.
@@ -50,10 +50,10 @@ import { OOM_LINE, PKG, splitRepo, runSplit, show, mutationJson, cleanupAll, src
 
 export { OOM_LINE, PKG, splitRepo, show, mutationJson, cleanupAll, src, repoPath, specOf, stem, strykerCalls };
 export const { specRows } = createRequire(import.meta.url)('../../spec-rows/load.cjs');
-export const SLUG = 'premutate-server-rapido';
+export const SLUG = 'premutate-server-fast';
 export const STATIC_REASON = 'Static mutant (and "ignoreStatic" was enabled)';
 export const COMMENT_REASON = 'Ignored using a comment';
-export const RUNTIME_REASON = 'worker morto por memória/erro de runtime';
+export const RUNTIME_REASON = 'worker killed by memory/runtime error';
 export const PROGRESS_REL = '.claude/state/mutate-progress.json';
 export const LOCK_REL = '.claude/state/mutate-lock.json';
 

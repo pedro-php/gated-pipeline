@@ -12,25 +12,25 @@ import { fileURLToPath } from 'node:url';
 
 const HOOKS = dirname(fileURLToPath(import.meta.url));
 const LINK = 'https://claude.ai/public/artifacts/abc-123';
-// The prose the summary page is rendered from (resumo-publicado-decisao AC-19):
-// `finish` refuses a linked page whose doc has none of it (gate-convergencia-v2
-// AC-15: Achados e próximos passos included).
+// The prose the summary page is rendered from (summary-published-decision AC-19):
+// `finish` refuses a linked page whose doc has none of it (gate-convergence-v2
+// AC-15: Findings and next steps included).
 const PROSE = `
-## Em resumo
-O atendente passa a ver o valor do Pix antes de mandar a cobrança.
+## In short
+Users see the size of an export before they start the download.
 
-## O que mudou
-- o atendente vê o valor antes de mandar
+## What changed
+- users see the size before they start
 
-## Pré-mortem
-- valor errado → reclamação de cobrança
+## Pre-mortem
+- wrong size → support tickets about exports
 
-## Reversão
-- **Sinal:** 5xx em /pix
-- **Limiar:** 1% por 10 min
+## Rollback
+- **Signal:** 5xx on /export
+- **Threshold:** 1% for 10 min
 
-## Achados e próximos passos
-- medir a conversão do Pix depois do merge
+## Findings and next steps
+- measure export completion after the merge
 `;
 
 function makeTree() {
@@ -61,23 +61,23 @@ function wf(root, args) {
 function writeDoc(root, docPath, body = '') {
   const abs = join(root, docPath);
   mkdirSync(dirname(abs), { recursive: true });
-  // pipeline-pl-1-33: a spec that passes the specs→tests checks (Falha per AC,
+  // pipeline-pl-1-33: a spec that passes the specs→tests checks (Failure per AC,
   // Interface, answered sample questions), so these tests keep pinning pages.
   writeFileSync(
     abs,
-    `# Item\n\n## Especificações\n- [ ] **AC-1** — algo · **Falha:** nada acontece\n\n## Interface\n- _(nenhum)_\n\n## Perguntas das amostras\n- _(nenhuma)_\n${body}\n`,
+    `# Item\n\n## Specifications\n- [ ] **AC-1** — something · **Failure:** nothing happens\n\n## Interface\n- _(none)_\n\n## Sample questions\n- _(none)_\n${body}\n`,
   );
   return abs;
 }
 
-// pipeline-exemplos-autonomia: the spec page is no longer gated by a mode —
+// pipeline-examples-autonomy: the spec page is no longer gated by a mode —
 // it is always published and approved by a question. Those guards (AC-8 to
 // AC-11) are pinned in spec-approval.test.mjs; this file keeps the summary page.
 
 test('the URL shape the Artifact tool actually returns is accepted', () => {
   const root = makeTree();
   const { json } = wf(root, ['start', 'x', 'fix', 'auto']);
-  writeDoc(root, json.artifacts.doc, `${PROSE}\n## Resumo publicado\n- https://claude.ai/artifact/Fx7exampleLinkFixture0\n`);
+  writeDoc(root, json.artifacts.doc, `${PROSE}\n## Published summary\n- https://claude.ai/artifact/Fx7exampleLinkFixture0\n`);
   assert.equal(wf(root, ['finish']).status, 0);
 });
 
@@ -87,7 +87,7 @@ test('finish refuses while no summary page is linked', () => {
   writeDoc(root, json.artifacts.doc);
   const r = wf(root, ['finish']);
   assert.equal(r.status, 1);
-  assert.match(r.stderr, /Resumo publicado/);
+  assert.match(r.stderr, /Published summary/);
   // Refusing must not archive: `get` still finds the item to fix.
   assert.equal(wf(root, ['get']).json.item, 'x');
 });
@@ -95,7 +95,7 @@ test('finish refuses while no summary page is linked', () => {
 test('finish goes through once the summary link is in the doc', () => {
   const root = makeTree();
   const { json } = wf(root, ['start', 'x', 'fix', 'auto']);
-  writeDoc(root, json.artifacts.doc, `${PROSE}\n## Resumo publicado\n- ${LINK}\n`);
+  writeDoc(root, json.artifacts.doc, `${PROSE}\n## Published summary\n- ${LINK}\n`);
   const r = wf(root, ['finish']);
   assert.equal(r.status, 0);
   assert.equal(r.json.finished, 'x');
@@ -106,25 +106,25 @@ test('finish --no-summary needs a reason, and the waiver is archived with the it
   const { json } = wf(root, ['start', 'x', 'fix', 'auto']);
   writeDoc(root, json.artifacts.doc);
   assert.equal(wf(root, ['finish', '--no-summary']).status, 1);
-  const r = wf(root, ['finish', '--no-summary', 'sem rede']);
+  const r = wf(root, ['finish', '--no-summary', 'no network']);
   assert.equal(r.status, 0);
-  assert.equal(r.json.summaryWaived, 'sem rede');
+  assert.equal(r.json.summaryWaived, 'no network');
   const archived = readFileSync(
     join(root, '.claude', 'state', 'archive', `${json.created}-x.json`),
     'utf8'
   );
-  assert.match(archived, /sem rede/);
+  assert.match(archived, /no network/);
 });
 
 test('AC-19: finish refuses a linked page whose doc lacks the prose sections, naming each one', () => {
   const root = makeTree();
   const { json } = wf(root, ['start', 'x', 'feature', 'auto']);
-  writeDoc(root, json.artifacts.doc, `\n## Resumo publicado\n- ${LINK}\n`);
+  writeDoc(root, json.artifacts.doc, `\n## Published summary\n- ${LINK}\n`);
   const r = wf(root, ['finish']);
   assert.equal(r.status, 1);
-  assert.match(r.stderr, /O que mudou/);
-  assert.match(r.stderr, /Pré-mortem/);
-  assert.match(r.stderr, /Sinal/);
+  assert.match(r.stderr, /What changed/);
+  assert.match(r.stderr, /Pre-mortem/);
+  assert.match(r.stderr, /Signal/);
   assert.equal(wf(root, ['get']).json.item, 'x', 'refusing must not archive');
 });
 
@@ -132,39 +132,39 @@ test('AC-19: template placeholders do not count as prose', () => {
   const root = makeTree();
   const { json } = wf(root, ['start', 'x', 'feature', 'auto']);
   const placeholders = `
-## O que mudou
-<!-- 3–6 linhas em termos de produto -->
-- <mudança visível, em termos de produto>
+## What changed
+<!-- 3–6 lines in product terms -->
+- <visible change, in product terms>
 
-## Pré-mortem
-- <causa provável → sinal que a denuncia>
+## Pre-mortem
+- <likely cause → signal that gives it away>
 
-## Reversão
-- **Sinal:** <métrica ou log que manda reverter>
-- **Limiar:** <a partir de quanto>
+## Rollback
+- **Signal:** <metric, log or symptom that calls for a rollback>
+- **Threshold:** <from how much, for how long>
 `;
-  writeDoc(root, json.artifacts.doc, `${placeholders}\n## Resumo publicado\n- ${LINK}\n`);
+  writeDoc(root, json.artifacts.doc, `${placeholders}\n## Published summary\n- ${LINK}\n`);
   const r = wf(root, ['finish']);
   assert.equal(r.status, 1);
-  assert.match(r.stderr, /O que mudou/);
-  assert.match(r.stderr, /Pré-mortem/);
-  assert.match(r.stderr, /Sinal/);
+  assert.match(r.stderr, /What changed/);
+  assert.match(r.stderr, /Pre-mortem/);
+  assert.match(r.stderr, /Signal/);
 });
 
 test('AC-19: only the missing sections are named', () => {
   const root = makeTree();
   const { json } = wf(root, ['start', 'x', 'feature', 'auto']);
-  const noSignal = PROSE.replace('- **Sinal:** 5xx em /pix\n', '');
-  writeDoc(root, json.artifacts.doc, `${noSignal}\n## Resumo publicado\n- ${LINK}\n`);
+  const noSignal = PROSE.replace('- **Signal:** 5xx on /export\n', '');
+  writeDoc(root, json.artifacts.doc, `${noSignal}\n## Published summary\n- ${LINK}\n`);
   const r = wf(root, ['finish']);
   assert.equal(r.status, 1);
-  assert.match(r.stderr, /Sinal/);
-  assert.doesNotMatch(r.stderr, /O que mudou|Pré-mortem/);
+  assert.match(r.stderr, /Signal/);
+  assert.doesNotMatch(r.stderr, /What changed|Pre-mortem/);
 });
 
 test('AC-19: --no-summary still finishes without any prose', () => {
   const root = makeTree();
   const { json } = wf(root, ['start', 'x', 'feature', 'auto']);
   writeDoc(root, json.artifacts.doc);
-  assert.equal(wf(root, ['finish', '--no-summary', 'incidente']).status, 0);
+  assert.equal(wf(root, ['finish', '--no-summary', 'incident']).status, 0);
 });

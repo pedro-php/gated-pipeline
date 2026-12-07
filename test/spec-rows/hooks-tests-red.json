@@ -1,0 +1,174 @@
+{
+  "slug": "hooks-tests-red",
+  "fingerprint": "bacb0f4c332f4850eafae9f7a2659cd1784829b84837a1b1ba1edb30cceb8abd",
+  "acs": {
+    "AC-1": {
+      "columns": [
+        "source module and its imports",
+        "expected: copied into destination",
+        "expected: result"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "source module and its imports": "`go-run.mjs` copied as `go-run-real.mjs`; imports `./run-as-main.mjs` and, dynamically, `./heavy-slot.mjs`",
+          "expected: copied into destination": "`go-run-real.mjs`, `run-as-main.mjs`, `heavy-slot.mjs` and the relative imports of the latter",
+          "expected: result": "stub with `GO_STUB_EXIT=75` → `runItemTests` throws `QueueExit` with `exit` 75"
+        },
+        {
+          "ex": "b",
+          "source module and its imports": "the same, `GO_STUB_EXIT=76`",
+          "expected: copied into destination": "same as a",
+          "expected: result": "`QueueExit` with `exit` 76"
+        },
+        {
+          "ex": "c",
+          "source module and its imports": "`a.mjs` imports `./b.mjs`; `b.mjs` imports `./sub/c.mjs`",
+          "expected: copied into destination": "`a.mjs`, `b.mjs`, `sub/c.mjs`",
+          "expected: result": "all three load in the destination"
+        },
+        {
+          "ex": "d",
+          "source module and its imports": "`a.mjs` imports `./b.mjs`; `b.mjs` imports `./a.mjs`",
+          "expected: copied into destination": "`a.mjs`, `b.mjs`, each one once",
+          "expected: result": "ends without a loop"
+        },
+        {
+          "ex": "e",
+          "source module and its imports": "`a.mjs` imports `node:fs` and `package-x`",
+          "expected: copied into destination": "`a.mjs`",
+          "expected: result": "nothing besides `a.mjs`"
+        },
+        {
+          "ex": "f",
+          "source module and its imports": "`a.mjs` imports `./missing.mjs`, which does not exist",
+          "expected: copied into destination": "—",
+          "expected: result": "error whose message carries `./missing.mjs` and `a.mjs`"
+        },
+        {
+          "ex": "g",
+          "source module and its imports": "`a.mjs` with no import at all",
+          "expected: copied into destination": "`a.mjs`",
+          "expected: result": "—"
+        },
+        {
+          "ex": "h",
+          "source module and its imports": "`a.mjs` does `await import('./d.mjs')`",
+          "expected: copied into destination": "`a.mjs`, `d.mjs`",
+          "expected: result": "—"
+        },
+        {
+          "ex": "i",
+          "source module and its imports": "`a.mjs` does `export { x } from './e.mjs'` and `import './f.mjs'`",
+          "expected: copied into destination": "`a.mjs`, `e.mjs`, `f.mjs`",
+          "expected: result": "—"
+        },
+        {
+          "ex": "j",
+          "source module and its imports": "`a.mjs` imports `./b`, without extension; only `b.mjs` exists",
+          "expected: copied into destination": "—",
+          "expected: result": "error whose message carries `./b`"
+        },
+        {
+          "ex": "k",
+          "source module and its imports": "`source` points to a file that does not exist",
+          "expected: copied into destination": "—",
+          "expected: result": "error whose message carries the path of `source`"
+        },
+        {
+          "ex": "l",
+          "source module and its imports": "`sub/a.mjs` is the source and imports `../outside.mjs`",
+          "expected: copied into destination": "—",
+          "expected: result": "error whose message carries `../outside.mjs`; nothing written outside `destination`"
+        }
+      ]
+    },
+    "AC-2": {
+      "columns": [
+        "old plan (steps, in order)",
+        "expected: steps returned"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "old plan (steps, in order)": "hooks `node --test .claude/hooks/*.test.mjs`",
+          "expected: steps returned": "the same, then hooks `node .claude/hooks/node-options.mjs gate`"
+        },
+        {
+          "ex": "b",
+          "old plan (steps, in order)": "hooks `node --test .claude/hooks/*.test.mjs`, hooks `node .claude/hooks/node-options.mjs gate`",
+          "expected: steps returned": "same as the old one"
+        },
+        {
+          "ex": "c",
+          "old plan (steps, in order)": "empty (`[]`)",
+          "expected: steps returned": "empty"
+        },
+        {
+          "ex": "d",
+          "old plan (steps, in order)": "hooks `node --test .claude/hooks/a.test.mjs`, hooks `node --test .claude/hooks/b.test.mjs`",
+          "expected: steps returned": "both, then hooks `node .claude/hooks/node-options.mjs gate` once"
+        },
+        {
+          "ex": "e",
+          "old plan (steps, in order)": "hooks `node .claude/hooks/node-options.mjs gate` alone",
+          "expected: steps returned": "same as the old one"
+        },
+        {
+          "ex": "f",
+          "old plan (steps, in order)": "hooks `node .claude/hooks/node-options.mjs gate`, then hooks `node --test .claude/hooks/*.test.mjs`",
+          "expected: steps returned": "same as the old one"
+        },
+        {
+          "ex": "g",
+          "old plan (steps, in order)": "scripts `node --test scripts/*.test.mjs`, no hooks step",
+          "expected: steps returned": "same as the old one"
+        },
+        {
+          "ex": "h",
+          "old plan (steps, in order)": "hooks `node --test .claude/hooks/*.test.mjs`, scripts `node .claude/hooks/node-options.mjs gate`",
+          "expected: steps returned": "the old one, with hooks `node .claude/hooks/node-options.mjs gate` right after the hooks step"
+        }
+      ]
+    },
+    "AC-3": {
+      "columns": [
+        "file",
+        "expected: child arguments",
+        "expected: result"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "file": "`hooks-suite-env.test.mjs` (`runChild`)",
+          "expected: child arguments": "carry `--test-reporter=tap`",
+          "expected: result": "the file's 11 environment tests green"
+        },
+        {
+          "ex": "d",
+          "file": "`gate-mechanic-node-tests-yaml.test.mjs`",
+          "expected: child arguments": "already carry `--test-reporter=tap`",
+          "expected: result": "no change"
+        }
+      ]
+    },
+    "AC-4": {
+      "columns": [
+        "measure",
+        "expected"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "measure": "words of slices + agents, final tree of the item",
+          "expected": "≤ 19642 (pinned by the word test of `pipeline-essentials.test.mjs`)"
+        },
+        {
+          "ex": "b",
+          "measure": "ceiling in `spec-rows/pipeline-essentials.json`",
+          "expected": "19642 (pinned by a new test in `pipeline-essentials.test.mjs` that reads the JSON)"
+        }
+      ]
+    }
+  }
+}

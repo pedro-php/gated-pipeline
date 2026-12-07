@@ -1,4 +1,4 @@
-// Fix gate-mutate-stdout-cortado — the hooks that end from deep inside a guard
+// Fix gate-mutate-stdout-truncated — the hooks that end from deep inside a guard
 // or a CLI command. With process.exit the call never returned; with
 // exitAfterFlush it returns while the output is still on its way, so these
 // callers must stop by themselves: once the decision or the refusal is made,
@@ -95,7 +95,7 @@ test('AC-4: a wf refusal still on its way stops wf — one refusal, exit 1, the 
   const root = makeRepo();
   const started = wf(root, ['start', 'x', 'fix']);
   assert.equal(started.status, 0, `fixture: wf start: ${started.stderr}`);
-  // Every AC lacks its **Falha:** — the refusal lists them all: ~2 MB on stderr.
+  // Every AC lacks its **Failure:** — the refusal lists them all: ~2 MB on stderr.
   const N = 200_000;
   write(root, started.json.artifacts.doc, featureDoc({ acs: Array.from({ length: N }, (_, i) => `- [ ] **AC-${i + 1}** — x`) }));
   const r = await runNode([join(root, '.claude', 'hooks', 'wf.mjs'), 'stage', 'tests'], { cwd: root, env: childEnv() });
@@ -116,22 +116,22 @@ const TABLE_DOC = (contested = []) =>
   [
     '# Fix: x',
     '',
-    '## Especificações',
-    '**Critérios de aceitação**',
+    '## Specifications',
+    '**Acceptance criteria**',
     '',
-    '- [ ] **AC-1** — faz a coisa · **Falha:** a coisa não acontece',
+    '- [ ] **AC-1** — does the thing · **Failure:** the thing does not happen',
     '',
-    '  | ex | entrada | esperado |',
+    '  | ex | input | expected |',
     '  |---|---|---|',
     '  | a | 1 | 2 |',
     '',
     '## Interface',
-    '- _(nenhum)_',
+    '- _(none)_',
     '',
-    '## Perguntas das amostras',
-    '- _(nenhuma)_',
+    '## Sample questions',
+    '- _(no entries)_',
     '',
-    ...(contested.length ? ['## Linhas contestadas', ...contested, ''] : []),
+    ...(contested.length ? ['## Contested rows', ...contested, ''] : []),
   ].join('\n');
 
 test('AC-4 AC-8: spec-rows gen stops at its refusal, even one still on its way — exit 1, the reason on stderr, nothing on stdout, no rows file', async () => {
@@ -147,11 +147,11 @@ test('AC-4 AC-8: spec-rows gen stops at its refusal, even one still on its way �
   assert.equal(started.status, 0, `fixture: wf start: ${started.stderr}`);
   // Every contested row is unknown: the refusal names them all, ~2 MB on stderr.
   const UNKNOWN = 30_000;
-  write(root, started.json.artifacts.doc, TABLE_DOC(Array.from({ length: UNKNOWN }, (_, i) => `- \`AC-1.z${i}\` — linha que não existe`)));
+  write(root, started.json.artifacts.doc, TABLE_DOC(Array.from({ length: UNKNOWN }, (_, i) => `- \`AC-1.z${i}\` — a row that does not exist`)));
   const contested = await rows();
   assert.equal(contested.code, 1, `contested rows that do not exist: ${tail(contested.err)}`);
   assert.ok(contested.err.length > 1_000_000, `fixture: the refusal is bigger than a pipe takes at once (${contested.err.length} bytes)`);
-  assert.match(contested.err, /^spec-rows: ## Linhas contestadas cites AC-1\.z0, /);
+  assert.match(contested.err, /^spec-rows: ## Contested rows cites AC-1\.z0, /);
   assert.ok(contested.err.endsWith(`cites AC-1.z${UNKNOWN - 1}, a row that is not in the doc\n`), 'the whole refusal arrived');
   assert.equal(contested.out, '', 'a refusal prints nothing on stdout');
   assert.equal(existsSync(join(root, 'spec-rows', 'x.json')), false, 'a refusal writes nothing');

@@ -4,2744 +4,2744 @@
   "acs": {
     "AC-1": {
       "columns": [
-        "caminho no bundle",
-        "estado antes",
-        "esperado: type"
+        "path in the bundle",
+        "state before",
+        "expected: type"
       ],
       "rows": [
         {
           "ex": "a",
-          "caminho no bundle": "`features/2026-01-02-exemplo.md`",
-          "estado antes": "sem frontmatter",
-          "esperado: type": "`Feature`"
+          "path in the bundle": "`features/2026-01-02-example.md`",
+          "state before": "without frontmatter",
+          "expected: type": "`Feature`"
         },
         {
           "ex": "b",
-          "caminho no bundle": "`fixes/2026-01-02-exemplo.md`",
-          "estado antes": "sem frontmatter",
-          "esperado: type": "`Fix`"
+          "path in the bundle": "`fixes/2026-01-02-example.md`",
+          "state before": "without frontmatter",
+          "expected: type": "`Fix`"
         },
         {
           "ex": "c",
-          "caminho no bundle": "`hotfixes/2026-01-02-exemplo.md`",
-          "estado antes": "sem frontmatter",
-          "esperado: type": "`Hotfix`"
+          "path in the bundle": "`hotfixes/2026-01-02-example.md`",
+          "state before": "without frontmatter",
+          "expected: type": "`Hotfix`"
         },
         {
           "ex": "d",
-          "caminho no bundle": "`knowledge/modules/exemplo.md`",
-          "estado antes": "sem frontmatter",
-          "esperado: type": "`Module`"
+          "path in the bundle": "`knowledge/modules/example.md`",
+          "state before": "without frontmatter",
+          "expected: type": "`Module`"
         },
         {
           "ex": "e",
-          "caminho no bundle": "`knowledge/modules/chat/secao.md`",
-          "estado antes": "sem frontmatter",
-          "esperado: type": "`Module`"
+          "path in the bundle": "`knowledge/modules/chat/section.md`",
+          "state before": "without frontmatter",
+          "expected: type": "`Module`"
         },
         {
           "ex": "f",
-          "caminho no bundle": "`knowledge/contracts/rest-api/endpoints.md`",
-          "estado antes": "sem frontmatter",
-          "esperado: type": "`Contract`"
+          "path in the bundle": "`knowledge/contracts/rest-api/endpoints.md`",
+          "state before": "without frontmatter",
+          "expected: type": "`Contract`"
         },
         {
           "ex": "g",
-          "caminho no bundle": "`knowledge/conventions.md`",
-          "estado antes": "sem frontmatter",
-          "esperado: type": "`Convention`"
+          "path in the bundle": "`knowledge/conventions.md`",
+          "state before": "without frontmatter",
+          "expected: type": "`Convention`"
         },
         {
           "ex": "h",
-          "caminho no bundle": "`knowledge/conventions-server.md`",
-          "estado antes": "sem frontmatter",
-          "esperado: type": "`Convention`"
+          "path in the bundle": "`knowledge/conventions-server.md`",
+          "state before": "without frontmatter",
+          "expected: type": "`Convention`"
         },
         {
           "ex": "i",
-          "caminho no bundle": "`knowledge/architecture.md`",
-          "estado antes": "sem frontmatter",
-          "esperado: type": "`Guide`"
+          "path in the bundle": "`knowledge/architecture.md`",
+          "state before": "without frontmatter",
+          "expected: type": "`Guide`"
         },
         {
           "ex": "j",
-          "caminho no bundle": "`knowledge/modules/chat/index.md`",
-          "estado antes": "sem frontmatter",
-          "esperado: type": "`Index`"
+          "path in the bundle": "`knowledge/modules/chat/index.md`",
+          "state before": "without frontmatter",
+          "expected: type": "`Index`"
         },
         {
           "ex": "k",
-          "caminho no bundle": "`features/index.md`",
-          "estado antes": "gerado nesta execução",
-          "esperado: type": "`Index`"
+          "path in the bundle": "`features/index.md`",
+          "state before": "generated in this run",
+          "expected: type": "`Index`"
         },
         {
           "ex": "l",
-          "caminho no bundle": "`index.md` (raiz)",
-          "estado antes": "gerado nesta execução",
-          "esperado: type": "`Index`"
+          "path in the bundle": "`index.md` (root)",
+          "state before": "generated in this run",
+          "expected: type": "`Index`"
         },
         {
           "ex": "m",
-          "caminho no bundle": "`log.md` (raiz)",
-          "estado antes": "gerado nesta execução",
-          "esperado: type": "`Guide`"
+          "path in the bundle": "`log.md` (root)",
+          "state before": "generated in this run",
+          "expected: type": "`Guide`"
         },
         {
           "ex": "n",
-          "caminho no bundle": "`features/roadmap-exemplo.md` (sem data no nome)",
-          "estado antes": "sem frontmatter",
-          "esperado: type": "`Feature`"
+          "path in the bundle": "`features/roadmap-example.md` (no date in the name)",
+          "state before": "without frontmatter",
+          "expected: type": "`Feature`"
         },
         {
           "ex": "o",
-          "caminho no bundle": "`features/2026-01-02-exemplo.md`",
-          "estado antes": "frontmatter com `type: Guide`",
-          "esperado: type": "`Guide`"
+          "path in the bundle": "`features/2026-01-02-example.md`",
+          "state before": "frontmatter with `type: Guide`",
+          "expected: type": "`Guide`"
         },
         {
           "ex": "p",
-          "caminho no bundle": "`knowledge/contracts/index.md`",
-          "estado antes": "gerado nesta execução",
-          "esperado: type": "`Index`"
+          "path in the bundle": "`knowledge/contracts/index.md`",
+          "state before": "generated in this run",
+          "expected: type": "`Index`"
         },
         {
           "ex": "q",
-          "caminho no bundle": "`reports/relatorio.md`",
-          "estado antes": "sem frontmatter",
-          "esperado: type": "sem frontmatter (arquivo intocado)"
+          "path in the bundle": "`reports/report.md`",
+          "state before": "without frontmatter",
+          "expected: type": "without frontmatter (file untouched)"
         },
         {
           "ex": "r",
-          "caminho no bundle": "`knowledge/INDEX.md` renomeado nesta execução",
-          "estado antes": "frontmatter com `type: Guide`",
-          "esperado: type": "`Guide` (preservado; o validador reporta `index-type`)"
+          "path in the bundle": "`knowledge/INDEX.md` renamed in this run",
+          "state before": "frontmatter with `type: Guide`",
+          "expected: type": "`Guide` (kept; the validator reports `index-type`)"
         },
         {
           "ex": "s",
-          "caminho no bundle": "`knowledge/conventions/x.md`",
-          "estado antes": "sem frontmatter",
-          "esperado: type": "`Guide`"
+          "path in the bundle": "`knowledge/conventions/x.md`",
+          "state before": "without frontmatter",
+          "expected: type": "`Guide`"
         },
         {
           "ex": "t",
-          "caminho no bundle": "`features/log.md`",
-          "estado antes": "sem frontmatter",
-          "esperado: type": "`Feature`"
+          "path in the bundle": "`features/log.md`",
+          "state before": "without frontmatter",
+          "expected: type": "`Feature`"
         }
       ]
     },
     "AC-2": {
       "columns": [
-        "arquivo",
-        "conteúdo relevante",
-        "esperado: title"
+        "file",
+        "relevant content",
+        "expected: title"
       ],
       "rows": [
         {
           "ex": "a",
-          "arquivo": "`features/2026-01-02-exemplo.md`",
-          "conteúdo relevante": "`# Feature: Exemplo sintético`",
-          "esperado: title": "`Exemplo sintético`"
+          "file": "`features/2026-01-02-example.md`",
+          "relevant content": "`# Feature: Synthetic example`",
+          "expected: title": "`Synthetic example`"
         },
         {
           "ex": "b",
-          "arquivo": "`fixes/2026-01-02-exemplo.md`",
-          "conteúdo relevante": "`# Fix: Botão some no celular`",
-          "esperado: title": "`Botão some no celular`"
+          "file": "`fixes/2026-01-02-example.md`",
+          "relevant content": "`# Fix: Button vanishes on mobile`",
+          "expected: title": "`Button vanishes on mobile`"
         },
         {
           "ex": "c",
-          "arquivo": "`hotfixes/2026-01-02-exemplo.md`",
-          "conteúdo relevante": "`# Hotfix: Fila trava`",
-          "esperado: title": "`Fila trava`"
+          "file": "`hotfixes/2026-01-02-example.md`",
+          "relevant content": "`# Hotfix: Queue stalls`",
+          "expected: title": "`Queue stalls`"
         },
         {
           "ex": "d",
-          "arquivo": "`knowledge/marca-exemplo.md`",
-          "conteúdo relevante": "`# Manual da marca — Exemplo`",
-          "esperado: title": "`Manual da marca — Exemplo`"
+          "file": "`knowledge/brand-example.md`",
+          "relevant content": "`# Brand manual — Example`",
+          "expected: title": "`Brand manual — Example`"
         },
         {
           "ex": "e",
-          "arquivo": "`knowledge/modules/exemplo.md`",
-          "conteúdo relevante": "`# Módulo: exemplo`",
-          "esperado: title": "`Módulo: exemplo`"
+          "file": "`knowledge/modules/example.md`",
+          "relevant content": "`# Module: example`",
+          "expected: title": "`Module: example`"
         },
         {
           "ex": "f",
-          "arquivo": "`features/2026-01-02-exemplo.md`",
-          "conteúdo relevante": "linha `<!-- comentário -->` antes de `# Feature: Com comentário`",
-          "esperado: title": "`Com comentário`"
+          "file": "`features/2026-01-02-example.md`",
+          "relevant content": "line `<!-- comment -->` before `# Feature: With comment`",
+          "expected: title": "`With comment`"
         },
         {
           "ex": "g",
-          "arquivo": "`knowledge/exemplo-sem-titulo.md`",
-          "conteúdo relevante": "nenhum H1",
-          "esperado: title": "`exemplo-sem-titulo`"
+          "file": "`knowledge/example-untitled.md`",
+          "relevant content": "no H1",
+          "expected: title": "`example-untitled`"
         },
         {
           "ex": "h",
-          "arquivo": "`knowledge/exemplo.md`",
-          "conteúdo relevante": "`# Falso` só dentro de bloco cercado, nenhum H1 fora dele",
-          "esperado: title": "`exemplo`"
+          "file": "`knowledge/example.md`",
+          "relevant content": "`# Fake` only inside a fenced block, no H1 outside it",
+          "expected: title": "`example`"
         },
         {
           "ex": "i",
-          "arquivo": "`features/2026-01-02-exemplo.md`",
-          "conteúdo relevante": "`title: \"Título à mão\"` já no frontmatter e `# Feature: Outro`",
-          "esperado: title": "`Título à mão`"
+          "file": "`features/2026-01-02-example.md`",
+          "relevant content": "`title: \"Résumé by hand\"` already in the frontmatter and `# Feature: Other`",
+          "expected: title": "`Résumé by hand`"
         },
         {
           "ex": "j",
-          "arquivo": "`features/2026-01-02-exemplo.md`",
-          "conteúdo relevante": "`title: \"\"` no frontmatter e `# Feature: Preenche`",
-          "esperado: title": "`Preenche`"
+          "file": "`features/2026-01-02-example.md`",
+          "relevant content": "`title: \"\"` in the frontmatter and `# Feature: Fills`",
+          "expected: title": "`Fills`"
         },
         {
           "ex": "k",
-          "arquivo": "`features/2026-01-02-exemplo.md`",
-          "conteúdo relevante": "`# Feature:` sem texto",
-          "esperado: title": "`2026-01-02-exemplo`"
+          "file": "`features/2026-01-02-example.md`",
+          "relevant content": "`# Feature:` with no text",
+          "expected: title": "`2026-01-02-example`"
         },
         {
           "ex": "l",
-          "arquivo": "`fixes/2026-01-02-exemplo.md`",
-          "conteúdo relevante": "`# Fix: Fix: duplo`",
-          "esperado: title": "`Fix: duplo`"
+          "file": "`fixes/2026-01-02-example.md`",
+          "relevant content": "`# Fix: Fix: double`",
+          "expected: title": "`Fix: double`"
         },
         {
           "ex": "m",
-          "arquivo": "`features/2026-01-02-exemplo.md`",
-          "conteúdo relevante": "`# feature: minúsculo`",
-          "esperado: title": "`feature: minúsculo`"
+          "file": "`features/2026-01-02-example.md`",
+          "relevant content": "`# feature: lowercase`",
+          "expected: title": "`feature: lowercase`"
         },
         {
           "ex": "n",
-          "arquivo": "`knowledge/exemplo.md`",
-          "conteúdo relevante": "título setext `Setext` seguido de `===`, nenhum H1 `# `",
-          "esperado: title": "`exemplo`"
+          "file": "`knowledge/example.md`",
+          "relevant content": "setext title `Setext` followed by `===`, no `# ` H1",
+          "expected: title": "`example`"
         },
         {
           "ex": "o",
-          "arquivo": "`knowledge/exemplo.md`",
-          "conteúdo relevante": "`# Falso` dentro de um comentário HTML de várias linhas, depois `# Real`",
-          "esperado: title": "`Real`"
+          "file": "`knowledge/example.md`",
+          "relevant content": "`# Fake` inside a multi-line HTML comment, then `# Real`",
+          "expected: title": "`Real`"
         },
         {
           "ex": "p",
-          "arquivo": "`features/2026-01-02-exemplo.md`",
-          "conteúdo relevante": "`# Feature: Com **negrito** e barra \\`",
-          "esperado: title": "`Com **negrito** e barra \\`"
+          "file": "`features/2026-01-02-example.md`",
+          "relevant content": "`# Feature: With **bold** and backslash \\`",
+          "expected: title": "`With **bold** and backslash \\`"
         }
       ]
     },
     "AC-3": {
       "columns": [
-        "arquivo",
-        "conteúdo relevante",
-        "esperado: description"
+        "file",
+        "relevant content",
+        "expected: description"
       ],
       "rows": [
         {
           "ex": "a",
-          "arquivo": "`features/2026-01-02-exemplo.md`",
-          "conteúdo relevante": "`**Objetivo / valor para o usuário:** Permitir agendar envio.`",
-          "esperado: description": "`Permitir agendar envio.`"
+          "file": "`features/2026-01-02-example.md`",
+          "relevant content": "`**Goal / user value:** Allow scheduling a report.`",
+          "expected: description": "`Allow scheduling a report.`"
         },
         {
           "ex": "b",
-          "arquivo": "`fixes/2026-01-02-exemplo.md`",
-          "conteúdo relevante": "`**Observado:** some` antes e `**Objetivo:** O botão volta a aparecer.` depois",
-          "esperado: description": "`O botão volta a aparecer.`"
+          "file": "`fixes/2026-01-02-example.md`",
+          "relevant content": "`**Observed:** vanishes` before and `**Goal:** The button shows up again.` after",
+          "expected: description": "`The button shows up again.`"
         },
         {
           "ex": "c",
-          "arquivo": "`fixes/2026-01-02-exemplo.md`",
-          "conteúdo relevante": "sem Objetivo; 1º parágrafo `**Observado:** some · **Esperado:** aparece`",
-          "esperado: description": "`some · Esperado: aparece`"
+          "file": "`fixes/2026-01-02-example.md`",
+          "relevant content": "no Goal; 1st paragraph `**Observed:** vanishes · **Expected:** shows`",
+          "expected: description": "`vanishes · Expected: shows`"
         },
         {
           "ex": "d",
-          "arquivo": "`hotfixes/2026-01-02-exemplo.md`",
-          "conteúdo relevante": "`## O que quebrou` seguido de `Fila parou de consumir.`",
-          "esperado: description": "`Fila parou de consumir.`"
+          "file": "`hotfixes/2026-01-02-example.md`",
+          "relevant content": "`## What broke` followed by `Queue stopped consuming.`",
+          "expected: description": "`Queue stopped consuming.`"
         },
         {
           "ex": "e",
-          "arquivo": "`knowledge/exemplo.md`",
-          "conteúdo relevante": "`# Exemplo` seguido de `Explica o módulo de exemplo.`",
-          "esperado: description": "`Explica o módulo de exemplo.`"
+          "file": "`knowledge/example.md`",
+          "relevant content": "`# Example` followed by `Explains the example module.`",
+          "expected: description": "`Explains the example module.`"
         },
         {
           "ex": "f",
-          "arquivo": "`features/2026-01-02-exemplo.md`",
-          "conteúdo relevante": "Objetivo com 250 caracteres `a`",
-          "esperado: description": "199 caracteres `a` seguidos de `…` (200 no total)"
+          "file": "`features/2026-01-02-example.md`",
+          "relevant content": "Goal with 250 characters `a`",
+          "expected: description": "199 characters `a` followed by `…` (200 in total)"
         },
         {
           "ex": "g",
-          "arquivo": "`features/2026-01-02-exemplo.md`",
-          "conteúdo relevante": "Objetivo em duas linhas `Linha um` e `linha dois.`",
-          "esperado: description": "`Linha um linha dois.`"
+          "file": "`features/2026-01-02-example.md`",
+          "relevant content": "Goal on two lines `Line one` and `line two.`",
+          "expected: description": "`Line one line two.`"
         },
         {
           "ex": "h",
-          "arquivo": "`features/2026-01-02-exemplo.md`",
-          "conteúdo relevante": "Objetivo `Ver [perms](../knowledge/p.md) e **isto**.`",
-          "esperado: description": "`Ver perms e isto.`"
+          "file": "`features/2026-01-02-example.md`",
+          "relevant content": "Goal `See [perms](../knowledge/p.md) and **this**.`",
+          "expected: description": "`See perms and this.`"
         },
         {
           "ex": "i",
-          "arquivo": "`knowledge/exemplo.md`",
-          "conteúdo relevante": "só H1 `# Só título` e uma lista",
-          "esperado: description": "`Só título`"
+          "file": "`knowledge/example.md`",
+          "relevant content": "only H1 `# Title only` and a list",
+          "expected: description": "`Title only`"
         },
         {
           "ex": "j",
-          "arquivo": "`features/2026-01-02-exemplo.md`",
-          "conteúdo relevante": "`description: \"Escrita à mão\"` já no frontmatter",
-          "esperado: description": "`Escrita à mão`"
+          "file": "`features/2026-01-02-example.md`",
+          "relevant content": "`description: \"Hand-written résumé\"` already in the frontmatter",
+          "expected: description": "`Hand-written résumé`"
         },
         {
           "ex": "k",
-          "arquivo": "`knowledge/exemplo.md`",
-          "conteúdo relevante": "1º parágrafo `Diga \"oi\": já`",
-          "esperado: description": "`Diga \"oi\": já` (lido de volta igual por `parseFrontmatter`)"
+          "file": "`knowledge/example.md`",
+          "relevant content": "1st paragraph `Say \"hi\": café`",
+          "expected: description": "`Say \"hi\": café` (read back the same by `parseFrontmatter`)"
         },
         {
           "ex": "l",
-          "arquivo": "`features/2026-01-02-exemplo.md`",
-          "conteúdo relevante": "Objetivo com exatamente 200 caracteres `a`",
-          "esperado: description": "os mesmos 200 caracteres, sem `…`"
+          "file": "`features/2026-01-02-example.md`",
+          "relevant content": "Goal with exactly 200 characters `a`",
+          "expected: description": "the same 200 characters, without `…`"
         },
         {
           "ex": "m",
-          "arquivo": "`features/2026-01-02-exemplo.md`",
-          "conteúdo relevante": "Objetivo com 198 caracteres `a` seguidos de `😀😀😀`",
-          "esperado: description": "198 `a`, um `😀` e `…` (200 pontos de código)"
+          "file": "`features/2026-01-02-example.md`",
+          "relevant content": "Goal with 198 characters `a` followed by `😀😀😀`",
+          "expected: description": "198 `a`, one `😀` and `…` (200 code points)"
         },
         {
           "ex": "n",
-          "arquivo": "`features/2026-01-02-exemplo.md`",
-          "conteúdo relevante": "`**Objetivo:**` sem texto; 1º parágrafo depois do H1 `Texto do parágrafo.`",
-          "esperado: description": "`Texto do parágrafo.`"
+          "file": "`features/2026-01-02-example.md`",
+          "relevant content": "`**Goal:**` with no text; 1st paragraph after the H1 `Paragraph text.`",
+          "expected: description": "`Paragraph text.`"
         },
         {
           "ex": "o",
-          "arquivo": "`knowledge/exemplo.md`",
-          "conteúdo relevante": "1º parágrafo `![diagrama](./d.png) do fluxo`",
-          "esperado: description": "`diagrama do fluxo`"
+          "file": "`knowledge/example.md`",
+          "relevant content": "1st paragraph `![diagram](./d.png) of the flow`",
+          "expected: description": "`diagram of the flow`"
         },
         {
           "ex": "p",
-          "arquivo": "`knowledge/exemplo.md`",
-          "conteúdo relevante": "`> citação` antes do parágrafo `Prosa.`",
-          "esperado: description": "`Prosa.`"
+          "file": "`knowledge/example.md`",
+          "relevant content": "`> quote` before the paragraph `Prose.`",
+          "expected: description": "`Prose.`"
         },
         {
           "ex": "q",
-          "arquivo": "`features/2026-01-02-exemplo.md`",
-          "conteúdo relevante": "rótulo `**Objetivo:** Dentro.` só dentro de bloco cercado; 1º parágrafo `Fora.`",
-          "esperado: description": "`Fora.`"
+          "file": "`features/2026-01-02-example.md`",
+          "relevant content": "label `**Goal:** Inside.` only inside a fenced block; 1st paragraph `Outside.`",
+          "expected: description": "`Outside.`"
         }
       ]
     },
     "AC-4": {
       "columns": [
-        "arquivo",
-        "conteúdo relevante",
-        "esperado: tags"
+        "file",
+        "relevant content",
+        "expected: tags"
       ],
       "rows": [
         {
           "ex": "a",
-          "arquivo": "`features/2026-01-02-exemplo.md`",
-          "conteúdo relevante": "`Pacotes afetados: **server**, **frontend** · Contratos afetados: **rest-api**`",
-          "esperado: tags": "`[\"server\", \"frontend\"]`"
+          "file": "`features/2026-01-02-example.md`",
+          "relevant content": "`Affected packages: **server**, **frontend** · Affected contracts: **rest-api**`",
+          "expected: tags": "`[\"server\", \"frontend\"]`"
         },
         {
           "ex": "b",
-          "arquivo": "`fixes/2026-01-02-exemplo.md`",
-          "conteúdo relevante": "`Pacotes afetados: socket, server, socket`",
-          "esperado: tags": "`[\"socket\", \"server\"]`"
+          "file": "`fixes/2026-01-02-example.md`",
+          "relevant content": "`Affected packages: socket, server, socket`",
+          "expected: tags": "`[\"socket\", \"server\"]`"
         },
         {
           "ex": "c",
-          "arquivo": "`features/2026-01-02-exemplo.md`",
-          "conteúdo relevante": "`Pacotes afetados: <server | socket | frontend>`",
-          "esperado: tags": "chave ausente"
+          "file": "`features/2026-01-02-example.md`",
+          "relevant content": "`Affected packages: <server | socket | frontend>`",
+          "expected: tags": "key absent"
         },
         {
           "ex": "d",
-          "arquivo": "`features/2026-01-02-exemplo.md`",
-          "conteúdo relevante": "sem linha `Pacotes afetados:`",
-          "esperado: tags": "chave ausente"
+          "file": "`features/2026-01-02-example.md`",
+          "relevant content": "no `Affected packages:` line",
+          "expected: tags": "key absent"
         },
         {
           "ex": "e",
-          "arquivo": "`features/2026-01-02-exemplo.md`",
-          "conteúdo relevante": "`Pacotes afetados: **app** (+ seu Dockerfile)`",
-          "esperado: tags": "chave ausente"
+          "file": "`features/2026-01-02-example.md`",
+          "relevant content": "`Affected packages: **app** (+ its Dockerfile)`",
+          "expected: tags": "key absent"
         },
         {
           "ex": "f",
-          "arquivo": "`features/2026-01-02-exemplo.md`",
-          "conteúdo relevante": "`Pacotes afetados: gateway-go (fork Go) · Contratos: contracts`",
-          "esperado: tags": "`[\"gateway-go\"]`"
+          "file": "`features/2026-01-02-example.md`",
+          "relevant content": "`Affected packages: gateway-go (Go fork) · Contracts: contracts`",
+          "expected: tags": "`[\"gateway-go\"]`"
         },
         {
           "ex": "g",
-          "arquivo": "`knowledge/modules/chat/secao.md`",
-          "conteúdo relevante": "—",
-          "esperado: tags": "`[\"modules\", \"chat\"]`"
+          "file": "`knowledge/modules/chat/section.md`",
+          "relevant content": "—",
+          "expected: tags": "`[\"modules\", \"chat\"]`"
         },
         {
           "ex": "h",
-          "arquivo": "`knowledge/contracts/rest-api/endpoints.md`",
-          "conteúdo relevante": "—",
-          "esperado: tags": "`[\"contracts\", \"rest-api\"]`"
+          "file": "`knowledge/contracts/rest-api/endpoints.md`",
+          "relevant content": "—",
+          "expected: tags": "`[\"contracts\", \"rest-api\"]`"
         },
         {
           "ex": "i",
-          "arquivo": "`knowledge/modules/perms.md`",
-          "conteúdo relevante": "—",
-          "esperado: tags": "`[\"modules\"]`"
+          "file": "`knowledge/modules/perms.md`",
+          "relevant content": "—",
+          "expected: tags": "`[\"modules\"]`"
         },
         {
           "ex": "j",
-          "arquivo": "`knowledge/conventions.md`",
-          "conteúdo relevante": "—",
-          "esperado: tags": "chave ausente"
+          "file": "`knowledge/conventions.md`",
+          "relevant content": "—",
+          "expected: tags": "key absent"
         },
         {
           "ex": "k",
-          "arquivo": "`features/2026-01-02-exemplo.md`",
-          "conteúdo relevante": "`tags: [\"manual\"]` já no frontmatter e linha de pacotes com `server`",
-          "esperado: tags": "`[\"manual\"]`"
+          "file": "`features/2026-01-02-example.md`",
+          "relevant content": "`tags: [\"manual\"]` already in the frontmatter and a packages line with `server`",
+          "expected: tags": "`[\"manual\"]`"
         },
         {
           "ex": "l",
-          "arquivo": "`features/2026-01-02-exemplo.md`",
-          "conteúdo relevante": "`Pacotes afetados: server-side, Server, socket.io, frontend/src`",
-          "esperado: tags": "`[\"socket\", \"frontend\"]`"
+          "file": "`features/2026-01-02-example.md`",
+          "relevant content": "`Affected packages: server-side, Server, socket.io, frontend/src`",
+          "expected: tags": "`[\"socket\", \"frontend\"]`"
         },
         {
           "ex": "m",
-          "arquivo": "`features/2026-01-02-exemplo.md`",
-          "conteúdo relevante": "`- **Pacotes afetados:** landing` (sem `·`)",
-          "esperado: tags": "`[\"landing\"]`"
+          "file": "`features/2026-01-02-example.md`",
+          "relevant content": "`- **Affected packages:** landing` (no `·`)",
+          "expected: tags": "`[\"landing\"]`"
         },
         {
           "ex": "n",
-          "arquivo": "`knowledge/modules/chat/index.md`",
-          "conteúdo relevante": "—",
-          "esperado: tags": "`[\"modules\", \"chat\"]`"
+          "file": "`knowledge/modules/chat/index.md`",
+          "relevant content": "—",
+          "expected: tags": "`[\"modules\", \"chat\"]`"
         }
       ]
     },
     "AC-5": {
       "columns": [
-        "situação do arquivo",
-        "esperado: timestamp"
+        "file state",
+        "expected: timestamp"
       ],
       "rows": [
         {
           "ex": "a",
-          "situação do arquivo": "último commit que o tocou tem committer date `2026-03-04T10:20:30-03:00`",
-          "esperado: timestamp": "`2026-03-04T13:20:30Z`"
+          "file state": "last commit that touched it has committer date `2026-03-04T10:20:30-05:00`",
+          "expected: timestamp": "`2026-03-04T15:20:30Z`"
         },
         {
           "ex": "b",
-          "situação do arquivo": "nunca commitado, bullet `- **Date:** 2026-03-01`",
-          "esperado: timestamp": "`2026-03-01T00:00:00Z`"
+          "file state": "never committed, bullet `- **Date:** 2026-03-01`",
+          "expected: timestamp": "`2026-03-01T00:00:00Z`"
         },
         {
           "ex": "c",
-          "situação do arquivo": "raiz fora de repositório git, bullet `- **Date:** 2026-02-10`",
-          "esperado: timestamp": "`2026-02-10T00:00:00Z`"
+          "file state": "root outside a git repository, bullet `- **Date:** 2026-02-10`",
+          "expected: timestamp": "`2026-02-10T00:00:00Z`"
         },
         {
           "ex": "d",
-          "situação do arquivo": "nunca commitado, sem bullet Date, `now` = `2026-04-01T12:34:56.789Z`",
-          "esperado: timestamp": "`2026-04-01T12:34:56Z`"
+          "file state": "never committed, no Date bullet, `now` = `2026-04-01T12:34:56.789Z`",
+          "expected: timestamp": "`2026-04-01T12:34:56Z`"
         },
         {
           "ex": "e",
-          "situação do arquivo": "`timestamp: 2025-12-31T23:59:59Z` já presente e um commit mais novo depois",
-          "esperado: timestamp": "`2025-12-31T23:59:59Z`"
+          "file state": "`timestamp: 2025-12-31T23:59:59Z` already present and a newer commit after it",
+          "expected: timestamp": "`2025-12-31T23:59:59Z`"
         },
         {
           "ex": "f",
-          "situação do arquivo": "`knowledge/INDEX.md` renomeado nesta execução; último commit no nome antigo em `2026-01-05T08:00:00Z`",
-          "esperado: timestamp": "`2026-01-05T08:00:00Z`"
+          "file state": "`knowledge/INDEX.md` renamed in this run; last commit under the old name at `2026-01-05T08:00:00Z`",
+          "expected: timestamp": "`2026-01-05T08:00:00Z`"
         },
         {
           "ex": "g",
-          "situação do arquivo": "nunca commitado, bullet `- **Date:** 2026-13-45`, `now` = `2026-04-01T12:34:56.789Z`",
-          "esperado: timestamp": "`2026-04-01T12:34:56Z`"
+          "file state": "never committed, bullet `- **Date:** 2026-13-45`, `now` = `2026-04-01T12:34:56.789Z`",
+          "expected: timestamp": "`2026-04-01T12:34:56Z`"
         },
         {
           "ex": "h",
-          "situação do arquivo": "nunca commitado, bullet `- **Date:** 2024-02-29 (rascunho)`",
-          "esperado: timestamp": "`2024-02-29T00:00:00Z`"
+          "file state": "never committed, bullet `- **Date:** 2024-02-29 (draft)`",
+          "expected: timestamp": "`2024-02-29T00:00:00Z`"
         },
         {
           "ex": "i",
-          "situação do arquivo": "nunca commitado, bullet `- **Date:** 2025-02-29`, `now` = `2026-04-01T12:34:56.789Z`",
-          "esperado: timestamp": "`2026-04-01T12:34:56Z`"
+          "file state": "never committed, bullet `- **Date:** 2025-02-29`, `now` = `2026-04-01T12:34:56.789Z`",
+          "expected: timestamp": "`2026-04-01T12:34:56Z`"
         },
         {
           "ex": "j",
-          "situação do arquivo": "commitado em `2026-03-04T13:20:30Z` e modificado depois sem commit",
-          "esperado: timestamp": "`2026-03-04T13:20:30Z`"
+          "file state": "committed at `2026-03-04T13:20:30Z` and modified afterwards without a commit",
+          "expected: timestamp": "`2026-03-04T13:20:30Z`"
         },
         {
           "ex": "k",
-          "situação do arquivo": "dentro de repositório git, mas `git` fora do `PATH` da execução; bullet `- **Date:** 2026-03-01`",
-          "esperado: timestamp": "`2026-03-01T00:00:00Z`"
+          "file state": "inside a git repository, but `git` outside the run's `PATH`; bullet `- **Date:** 2026-03-01`",
+          "expected: timestamp": "`2026-03-01T00:00:00Z`"
         },
         {
           "ex": "l",
-          "situação do arquivo": "dois arquivos sem commit e sem Date na mesma execução",
-          "esperado: timestamp": "os dois com o mesmo valor"
+          "file state": "two files without a commit and without a Date in the same run",
+          "expected: timestamp": "both with the same value"
         },
         {
           "ex": "m",
-          "situação do arquivo": "commit feito por `Autor Sintético <autor@example.com>`",
-          "esperado: timestamp": "só a data é gravada; `autor@example.com` não aparece em nenhum arquivo do bundle nem no stdout"
+          "file state": "commit made by `Synthetic Author <author@example.com>`",
+          "expected: timestamp": "only the date is recorded; `author@example.com` appears in no file of the bundle nor in stdout"
         }
       ]
     },
     "AC-6": {
       "columns": [
-        "arquivo antes",
-        "esperado: depois"
+        "file before",
+        "expected: after"
       ],
       "rows": [
         {
           "ex": "a",
-          "arquivo antes": "sem frontmatter, linha 1 `<!-- comentário -->`",
-          "esperado: depois": "linha 1 `---`, chaves `type`, `title`, `description`, `tags`, `timestamp`, linha `---`, e na linha seguinte o `<!-- comentário -->` original"
+          "file before": "without frontmatter, line 1 `<!-- comment -->`",
+          "expected: after": "line 1 `---`, keys `type`, `title`, `description`, `tags`, `timestamp`, line `---`, and on the next line the original `<!-- comment -->`"
         },
         {
           "ex": "b",
-          "arquivo antes": "bloco completo e válido com as 4 obrigatórias",
-          "esperado: depois": "arquivo byte a byte igual"
+          "file before": "complete and valid block with the 4 required keys",
+          "expected: after": "file byte-for-byte identical"
         },
         {
           "ex": "c",
-          "arquivo antes": "bloco só com `title: \"A\"` e `owner: x`",
-          "esperado: depois": "linhas `title` e `owner` intactas; `type`, `description` e `timestamp` acrescentadas antes do `---` de fechamento"
+          "file before": "block with only `title: \"A\"` and `owner: x`",
+          "expected: after": "lines `title` and `owner` intact; `type`, `description` and `timestamp` added before the closing `---`"
         },
         {
           "ex": "d",
-          "arquivo antes": "bloco com `description: \"\"` e o resto válido",
-          "esperado: depois": "só a linha `description` muda, para a derivada"
+          "file before": "block with `description: \"\"` and the rest valid",
+          "expected: after": "only the `description` line changes, to the derived one"
         },
         {
           "ex": "e",
-          "arquivo antes": "H1 `# Feature: Diga \"oi\": já`",
-          "esperado: depois": "linha `title: \"Diga \\\"oi\\\": já\"`"
+          "file before": "H1 `# Feature: Say \"hi\": café`",
+          "expected: after": "line `title: \"Say \\\"hi\\\": café\"`"
         },
         {
           "ex": "f",
-          "arquivo antes": "arquivo vazio `knowledge/vazio.md`",
-          "esperado: depois": "só o bloco, com `title: \"vazio\"` e `description: \"vazio\"`, terminando em `---` e `\\n`"
+          "file before": "empty file `knowledge/empty.md`",
+          "expected: after": "only the block, with `title: \"empty\"` and `description: \"empty\"`, ending in `---` and `\\n`"
         },
         {
           "ex": "g",
-          "arquivo antes": "sem frontmatter, corpo com régua `---` no meio (estilo `marca.md`)",
-          "esperado: depois": "um bloco só, no topo; a régua do corpo intacta"
+          "file before": "without frontmatter, body with a horizontal rule `---` in the middle (`brand.md` style)",
+          "expected: after": "a single block, at the top; the body's horizontal rule intact"
         },
         {
           "ex": "h",
-          "arquivo antes": "linha 1 `---` sem `---` de fechamento",
-          "esperado: depois": "arquivo intocado; `invalid` = `[{ file, detail: \"linha 1\" }]`"
+          "file before": "line 1 `---` without a closing `---`",
+          "expected: after": "file untouched; `invalid` = `[{ file, detail: \"line 1\" }]`"
         },
         {
           "ex": "i",
-          "arquivo antes": "bloco com a linha 2 `title \"A\"` (sem dois-pontos)",
-          "esperado: depois": "arquivo intocado; `invalid` com `detail` `linha 2`"
+          "file before": "block with line 2 `title \"A\"` (no colon)",
+          "expected: after": "file untouched; `invalid` with `detail` `line 2`"
         },
         {
           "ex": "j",
-          "arquivo antes": "bloco válido com `tags:` em lista de bloco (`  - a`) e sem `timestamp`",
-          "esperado: depois": "linhas da lista intactas; só `timestamp` acrescentado antes do `---` de fechamento"
+          "file before": "valid block with `tags:` as a block list (`  - a`) and without `timestamp`",
+          "expected: after": "list lines intact; only `timestamp` added before the closing `---`"
         },
         {
           "ex": "k",
-          "arquivo antes": "bloco válido com `tags: []`",
-          "esperado: depois": "`tags: []` mantido"
+          "file before": "valid block with `tags: []`",
+          "expected: after": "`tags: []` kept"
         },
         {
           "ex": "l",
-          "arquivo antes": "arquivo com BOM no byte 0",
-          "esperado: depois": "arquivo intocado; `invalid` com `detail` `linha 1`"
+          "file before": "file with a BOM at byte 0",
+          "expected: after": "file untouched; `invalid` with `detail` `line 1`"
         },
         {
           "ex": "m",
-          "arquivo antes": "arquivo com fim de linha `\\r\\n`",
-          "esperado: depois": "arquivo intocado; `invalid` com `detail` `linha 1`"
+          "file before": "file with `\\r\\n` line endings",
+          "expected: after": "file untouched; `invalid` with `detail` `line 1`"
         },
         {
           "ex": "n",
-          "arquivo antes": "bloco com marcadores de conflito de merge (`<<<<<<< HEAD`) na linha 3",
-          "esperado: depois": "arquivo intocado; `invalid` com `detail` `linha 3`"
+          "file before": "block with merge conflict markers (`<<<<<<< HEAD`) on line 3",
+          "expected: after": "file untouched; `invalid` with `detail` `line 3`"
         },
         {
           "ex": "o",
-          "arquivo antes": "link que sai do bundle (AC-8) num arquivo sem frontmatter",
-          "esperado: depois": "`resource` escrito entre `tags` e `timestamp`"
+          "file before": "link that leaves the bundle (AC-8) in a file without frontmatter",
+          "expected: after": "`resource` written between `tags` and `timestamp`"
         }
       ]
     },
     "AC-7": {
       "columns": [
-        "arquivo",
-        "contexto",
-        "link antes",
-        "esperado: link depois"
+        "file",
+        "context",
+        "link before",
+        "expected: link after"
       ],
       "rows": [
         {
           "ex": "a",
-          "arquivo": "`fixes/2026-01-02-a.md`",
-          "contexto": "texto corrido",
-          "link antes": "`[x](../knowledge/modules/perms.md)`",
-          "esperado: link depois": "`[x](/knowledge/modules/perms.md)`"
+          "file": "`fixes/2026-01-02-a.md`",
+          "context": "running text",
+          "link before": "`[x](../knowledge/modules/perms.md)`",
+          "expected: link after": "`[x](/knowledge/modules/perms.md)`"
         },
         {
           "ex": "b",
-          "arquivo": "`fixes/2026-01-02-a.md`",
-          "contexto": "texto corrido",
-          "link antes": "`[x](./2026-01-01-b.md#secao-um)`",
-          "esperado: link depois": "`[x](/fixes/2026-01-01-b.md#secao-um)`"
+          "file": "`fixes/2026-01-02-a.md`",
+          "context": "running text",
+          "link before": "`[x](./2026-01-01-b.md#section-one)`",
+          "expected: link after": "`[x](/fixes/2026-01-01-b.md#section-one)`"
         },
         {
           "ex": "c",
-          "arquivo": "`fixes/2026-01-02-a.md`",
-          "contexto": "texto corrido",
-          "link antes": "`[x](2026-01-01-b.md)`",
-          "esperado: link depois": "`[x](/fixes/2026-01-01-b.md)`"
+          "file": "`fixes/2026-01-02-a.md`",
+          "context": "running text",
+          "link before": "`[x](2026-01-01-b.md)`",
+          "expected: link after": "`[x](/fixes/2026-01-01-b.md)`"
         },
         {
           "ex": "d",
-          "arquivo": "`fixes/2026-01-02-a.md`",
-          "contexto": "texto corrido",
-          "link antes": "`[x](../knowledge/modules/chat/README.md#topo)`",
-          "esperado: link depois": "`[x](/knowledge/modules/chat/index.md#topo)`"
+          "file": "`fixes/2026-01-02-a.md`",
+          "context": "running text",
+          "link before": "`[x](../knowledge/modules/chat/README.md#top)`",
+          "expected: link after": "`[x](/knowledge/modules/chat/index.md#top)`"
         },
         {
           "ex": "e",
-          "arquivo": "`knowledge/modules/perms.md`",
-          "contexto": "texto corrido",
-          "link antes": "`[x](../INDEX.md)`",
-          "esperado: link depois": "`[x](/knowledge/index.md)`"
+          "file": "`knowledge/modules/perms.md`",
+          "context": "running text",
+          "link before": "`[x](../INDEX.md)`",
+          "expected: link after": "`[x](/knowledge/index.md)`"
         },
         {
           "ex": "f",
-          "arquivo": "`fixes/2026-01-02-a.md`",
-          "contexto": "texto corrido",
-          "link antes": "`[x](../reports/r.md)` (não convertido, existe)",
-          "esperado: link depois": "`[x](/reports/r.md)`"
+          "file": "`fixes/2026-01-02-a.md`",
+          "context": "running text",
+          "link before": "`[x](../reports/r.md)` (not converted, exists)",
+          "expected: link after": "`[x](/reports/r.md)`"
         },
         {
           "ex": "g",
-          "arquivo": "`fixes/2026-01-02-a.md`",
-          "contexto": "texto corrido",
-          "link antes": "`[x](../features/)`",
-          "esperado: link depois": "`[x](/features/index.md)`"
+          "file": "`fixes/2026-01-02-a.md`",
+          "context": "running text",
+          "link before": "`[x](../features/)`",
+          "expected: link after": "`[x](/features/index.md)`"
         },
         {
           "ex": "h",
-          "arquivo": "`fixes/2026-01-02-a.md`",
-          "contexto": "texto corrido",
-          "link antes": "`![p](./img/p.png)` (existe `fixes/img/p.png`)",
-          "esperado: link depois": "`![p](/fixes/img/p.png)`"
+          "file": "`fixes/2026-01-02-a.md`",
+          "context": "running text",
+          "link before": "`![p](./img/p.png)` (`fixes/img/p.png` exists)",
+          "expected: link after": "`![p](/fixes/img/p.png)`"
         },
         {
           "ex": "i",
-          "arquivo": "`fixes/2026-01-02-a.md`",
-          "contexto": "texto corrido",
-          "link antes": "`[x](../features/A%20B.md)` (existe `features/A B.md`)",
-          "esperado: link depois": "`[x](/features/A%20B.md)`"
+          "file": "`fixes/2026-01-02-a.md`",
+          "context": "running text",
+          "link before": "`[x](../features/A%20B.md)` (`features/A B.md` exists)",
+          "expected: link after": "`[x](/features/A%20B.md)`"
         },
         {
           "ex": "j",
-          "arquivo": "`fixes/2026-01-02-a.md`",
-          "contexto": "texto do link quebrado em duas linhas",
-          "link antes": "`[a` / `b](./2026-01-01-b.md)`",
-          "esperado: link depois": "alvo `/fixes/2026-01-01-b.md`, quebra de linha do texto mantida"
+          "file": "`fixes/2026-01-02-a.md`",
+          "context": "link text broken over two lines",
+          "link before": "`[a` / `b](./2026-01-01-b.md)`",
+          "expected: link after": "target `/fixes/2026-01-01-b.md`, the text's line break kept"
         },
         {
           "ex": "k",
-          "arquivo": "`fixes/2026-01-02-a.md`",
-          "contexto": "texto corrido",
-          "link antes": "`[x](./2026-01-01-b.md \"dica\")`",
-          "esperado: link depois": "`[x](/fixes/2026-01-01-b.md \"dica\")`"
+          "file": "`fixes/2026-01-02-a.md`",
+          "context": "running text",
+          "link before": "`[x](./2026-01-01-b.md \"hint\")`",
+          "expected: link after": "`[x](/fixes/2026-01-01-b.md \"hint\")`"
         },
         {
           "ex": "l",
-          "arquivo": "`fixes/2026-01-02-a.md`",
-          "contexto": "texto corrido",
-          "link antes": "`[x](https://example.com/a.md)`",
-          "esperado: link depois": "igual"
+          "file": "`fixes/2026-01-02-a.md`",
+          "context": "running text",
+          "link before": "`[x](https://example.com/a.md)`",
+          "expected: link after": "unchanged"
         },
         {
           "ex": "m",
-          "arquivo": "`fixes/2026-01-02-a.md`",
-          "contexto": "texto corrido",
-          "link antes": "`[x](mailto:alguem@example.com)`",
-          "esperado: link depois": "igual"
+          "file": "`fixes/2026-01-02-a.md`",
+          "context": "running text",
+          "link before": "`[x](mailto:someone@example.com)`",
+          "expected: link after": "unchanged"
         },
         {
           "ex": "n",
-          "arquivo": "`fixes/2026-01-02-a.md`",
-          "contexto": "texto corrido",
-          "link antes": "`[x](#secao)`",
-          "esperado: link depois": "igual"
+          "file": "`fixes/2026-01-02-a.md`",
+          "context": "running text",
+          "link before": "`[x](#section)`",
+          "expected: link after": "unchanged"
         },
         {
           "ex": "o",
-          "arquivo": "`fixes/2026-01-02-a.md`",
-          "contexto": "texto corrido",
-          "link antes": "`![p](/_blob/0123abcd)`",
-          "esperado: link depois": "igual"
+          "file": "`fixes/2026-01-02-a.md`",
+          "context": "running text",
+          "link before": "`![p](/_blob/0123abcd)`",
+          "expected: link after": "unchanged"
         },
         {
           "ex": "p",
-          "arquivo": "`fixes/2026-01-02-a.md`",
-          "contexto": "texto corrido",
-          "link antes": "`[x](/knowledge/a.md)`",
-          "esperado: link depois": "igual"
+          "file": "`fixes/2026-01-02-a.md`",
+          "context": "running text",
+          "link before": "`[x](/knowledge/a.md)`",
+          "expected: link after": "unchanged"
         },
         {
           "ex": "q",
-          "arquivo": "`fixes/2026-01-02-a.md`",
-          "contexto": "dentro de código inline (crases)",
-          "link antes": "`[x](./2026-01-01-b.md)`",
-          "esperado: link depois": "igual"
+          "file": "`fixes/2026-01-02-a.md`",
+          "context": "inside inline code (backticks)",
+          "link before": "`[x](./2026-01-01-b.md)`",
+          "expected: link after": "unchanged"
         },
         {
           "ex": "r",
-          "arquivo": "`fixes/2026-01-02-a.md`",
-          "contexto": "dentro de bloco cercado",
-          "link antes": "`[x](./2026-01-01-b.md)`",
-          "esperado: link depois": "igual"
+          "file": "`fixes/2026-01-02-a.md`",
+          "context": "inside a fenced block",
+          "link before": "`[x](./2026-01-01-b.md)`",
+          "expected: link after": "unchanged"
         },
         {
           "ex": "s",
-          "arquivo": "`fixes/2026-01-02-a.md`",
-          "contexto": "dentro de bloco cercado por `~~~`",
-          "link antes": "`[x](./2026-01-01-b.md)`",
-          "esperado: link depois": "igual"
+          "file": "`fixes/2026-01-02-a.md`",
+          "context": "inside a block fenced by `~~~`",
+          "link before": "`[x](./2026-01-01-b.md)`",
+          "expected: link after": "unchanged"
         },
         {
           "ex": "t",
-          "arquivo": "`fixes/2026-01-02-a.md`",
-          "contexto": "dentro de comentário HTML",
-          "link antes": "`[x](./2026-01-01-b.md)`",
-          "esperado: link depois": "igual"
+          "file": "`fixes/2026-01-02-a.md`",
+          "context": "inside an HTML comment",
+          "link before": "`[x](./2026-01-01-b.md)`",
+          "expected: link after": "unchanged"
         },
         {
           "ex": "u",
-          "arquivo": "`fixes/2026-01-02-a.md`",
-          "contexto": "texto corrido",
-          "link antes": "`[x](../features)` (diretório, sem barra final)",
-          "esperado: link depois": "`[x](/features/index.md)`"
+          "file": "`fixes/2026-01-02-a.md`",
+          "context": "running text",
+          "link before": "`[x](../features)` (directory, no trailing slash)",
+          "expected: link after": "`[x](/features/index.md)`"
         },
         {
           "ex": "v",
-          "arquivo": "`fixes/2026-01-02-a.md`",
-          "contexto": "texto corrido",
-          "link antes": "`[x](./harness/)` (pasta só com `.html`, sem índice)",
-          "esperado: link depois": "igual; entra em `broken`"
+          "file": "`fixes/2026-01-02-a.md`",
+          "context": "running text",
+          "link before": "`[x](./harness/)` (folder with only `.html`, no index)",
+          "expected: link after": "unchanged; goes into `broken`"
         },
         {
           "ex": "w",
-          "arquivo": "`fixes/2026-01-02-a.md`",
-          "contexto": "texto corrido",
-          "link antes": "`[x](./2026-01-01-b.md?v=1#s)`",
-          "esperado: link depois": "`[x](/fixes/2026-01-01-b.md?v=1#s)`"
+          "file": "`fixes/2026-01-02-a.md`",
+          "context": "running text",
+          "link before": "`[x](./2026-01-01-b.md?v=1#s)`",
+          "expected: link after": "`[x](/fixes/2026-01-01-b.md?v=1#s)`"
         },
         {
           "ex": "x",
-          "arquivo": "`fixes/2026-01-02-a.md`",
-          "contexto": "texto corrido",
-          "link antes": "`[x](tel:0)`, `[y](//example.com/a)` e `[z]()`",
-          "esperado: link depois": "os três iguais"
+          "file": "`fixes/2026-01-02-a.md`",
+          "context": "running text",
+          "link before": "`[x](tel:0)`, `[y](//example.com/a)` and `[z]()`",
+          "expected: link after": "all three unchanged"
         },
         {
           "ex": "y",
-          "arquivo": "`fixes/2026-01-02-a.md`",
-          "contexto": "dois links na mesma linha",
-          "link antes": "`[a](./2026-01-01-b.md) e [c](../knowledge/c.md)`",
-          "esperado: link depois": "`[a](/fixes/2026-01-01-b.md) e [c](/knowledge/c.md)`"
+          "file": "`fixes/2026-01-02-a.md`",
+          "context": "two links on the same line",
+          "link before": "`[a](./2026-01-01-b.md) and [c](../knowledge/c.md)`",
+          "expected: link after": "`[a](/fixes/2026-01-01-b.md) and [c](/knowledge/c.md)`"
         },
         {
           "ex": "z",
-          "arquivo": "`fixes/2026-01-02-a.md`",
-          "contexto": "imagem dentro de link",
-          "link antes": "`[![i](./img/p.png)](./2026-01-01-b.md)`",
-          "esperado: link depois": "`[![i](/fixes/img/p.png)](/fixes/2026-01-01-b.md)`"
+          "file": "`fixes/2026-01-02-a.md`",
+          "context": "image inside a link",
+          "link before": "`[![i](./img/p.png)](./2026-01-01-b.md)`",
+          "expected: link after": "`[![i](/fixes/img/p.png)](/fixes/2026-01-01-b.md)`"
         }
       ]
     },
     "AC-8": {
       "columns": [
-        "arquivo",
-        "link antes",
-        "alvo",
-        "esperado: corpo",
-        "esperado: resource",
-        "esperado: relatório"
+        "file",
+        "link before",
+        "target",
+        "expected: body",
+        "expected: resource",
+        "expected: report"
       ],
       "rows": [
         {
           "ex": "a",
-          "arquivo": "`knowledge/architecture.md`",
-          "link antes": "`[deploy](../../deploy/README.md)`",
-          "alvo": "existe no repo, fora do bundle",
-          "esperado: corpo": "`` deploy (`deploy/README.md`) ``",
-          "esperado: resource": "`deploy/README.md`",
-          "esperado: relatório": "`outside` com o arquivo e o link"
+          "file": "`knowledge/architecture.md`",
+          "link before": "`[deploy](../../deploy/README.md)`",
+          "target": "exists in the repo, outside the bundle",
+          "expected: body": "`` deploy (`deploy/README.md`) ``",
+          "expected: resource": "`deploy/README.md`",
+          "expected: report": "`outside` with the file and the link"
         },
         {
           "ex": "b",
-          "arquivo": "`knowledge/frontend-design.md`",
-          "link antes": "`` [`templates/frontend/`](../../templates/frontend/) ``",
-          "alvo": "diretório existe no repo",
-          "esperado: corpo": "`` `templates/frontend/` ``",
-          "esperado: resource": "`templates/frontend/`",
-          "esperado: relatório": "`outside` com o arquivo e o link"
+          "file": "`knowledge/frontend-design.md`",
+          "link before": "`` [`templates/frontend/`](../../templates/frontend/) ``",
+          "target": "directory exists in the repo",
+          "expected: body": "`` `templates/frontend/` ``",
+          "expected: resource": "`templates/frontend/`",
+          "expected: report": "`outside` with the file and the link"
         },
         {
           "ex": "c",
-          "arquivo": "`features/2026-01-02-a.md` com `resource: \"server/src/x/\"`",
-          "link antes": "`[csv](../../server/src/y.ts)`",
-          "alvo": "existe no repo",
-          "esperado: corpo": "`` csv (`server/src/y.ts`) ``",
-          "esperado: resource": "`server/src/x/`",
-          "esperado: relatório": "`outside` com o arquivo e o link"
+          "file": "`features/2026-01-02-a.md` with `resource: \"server/src/x/\"`",
+          "link before": "`[csv](../../server/src/y.ts)`",
+          "target": "exists in the repo",
+          "expected: body": "`` csv (`server/src/y.ts`) ``",
+          "expected: resource": "`server/src/x/`",
+          "expected: report": "`outside` with the file and the link"
         },
         {
           "ex": "d",
-          "arquivo": "`features/2026-01-02-a.md` com dois links que saem",
-          "link antes": "`[a](../../a.md)` e depois `[b](../../b.md)`",
-          "alvo": "ambos existem no repo",
-          "esperado: corpo": "os dois viram texto",
-          "esperado: resource": "`a.md`",
-          "esperado: relatório": "`outside` com as duas entradas"
+          "file": "`features/2026-01-02-a.md` with two links that leave",
+          "link before": "`[a](../../a.md)` and then `[b](../../b.md)`",
+          "target": "both exist in the repo",
+          "expected: body": "both become text",
+          "expected: resource": "`a.md`",
+          "expected: report": "`outside` with both entries"
         },
         {
           "ex": "e",
-          "arquivo": "`features/2026-01-02-a.md`",
-          "link antes": "`[x](../../knowledge/modules/chat.md)`",
-          "alvo": "não existe",
-          "esperado: corpo": "igual",
-          "esperado: resource": "ausente",
-          "esperado: relatório": "`broken` com o arquivo e o link"
+          "file": "`features/2026-01-02-a.md`",
+          "link before": "`[x](../../knowledge/modules/chat.md)`",
+          "target": "does not exist",
+          "expected: body": "unchanged",
+          "expected: resource": "absent",
+          "expected: report": "`broken` with the file and the link"
         },
         {
           "ex": "f",
-          "arquivo": "`features/2026-01-02-a.md`",
-          "link antes": "`[x](./2026-01-01-nao-existe.md)`",
-          "alvo": "não existe",
-          "esperado: corpo": "igual",
-          "esperado: resource": "ausente",
-          "esperado: relatório": "`broken` com o arquivo e o link"
+          "file": "`features/2026-01-02-a.md`",
+          "link before": "`[x](./2026-01-01-does-not-exist.md)`",
+          "target": "does not exist",
+          "expected: body": "unchanged",
+          "expected: resource": "absent",
+          "expected: report": "`broken` with the file and the link"
         },
         {
           "ex": "g",
-          "arquivo": "`features/2026-01-02-a.md`",
-          "link antes": "nenhum link relativo",
-          "alvo": "—",
-          "esperado: corpo": "igual",
-          "esperado: resource": "ausente",
-          "esperado: relatório": "`outside` e `broken` vazios"
+          "file": "`features/2026-01-02-a.md`",
+          "link before": "no relative link",
+          "target": "—",
+          "expected: body": "unchanged",
+          "expected: resource": "absent",
+          "expected: report": "`outside` and `broken` empty"
         },
         {
           "ex": "h",
-          "arquivo": "`features/2026-01-02-a.md`",
-          "link antes": "`[cargos](../../templates/frontend/A%20B.html)`",
-          "alvo": "existe `templates/frontend/A B.html` no repo",
-          "esperado: corpo": "`` cargos (`templates/frontend/A B.html`) ``",
-          "esperado: resource": "`templates/frontend/A B.html`",
-          "esperado: relatório": "`outside` com o arquivo e o link"
+          "file": "`features/2026-01-02-a.md`",
+          "link before": "`[roles](../../templates/frontend/A%20B.html)`",
+          "target": "`templates/frontend/A B.html` exists in the repo",
+          "expected: body": "`` roles (`templates/frontend/A B.html`) ``",
+          "expected: resource": "`templates/frontend/A B.html`",
+          "expected: report": "`outside` with the file and the link"
         },
         {
           "ex": "i",
-          "arquivo": "`features/2026-01-02-a.md`",
-          "link antes": "`[x](../../../../../../fora.md)`",
-          "alvo": "resolve acima da raiz do repositório",
-          "esperado: corpo": "igual",
-          "esperado: resource": "ausente",
-          "esperado: relatório": "`broken` com o arquivo e o link"
+          "file": "`features/2026-01-02-a.md`",
+          "link before": "`[x](../../../../../../outside.md)`",
+          "target": "resolves above the repository root",
+          "expected: body": "unchanged",
+          "expected: resource": "absent",
+          "expected: report": "`broken` with the file and the link"
         },
         {
           "ex": "j",
-          "arquivo": "`features/2026-01-02-a.md`",
-          "link antes": "`[x](/knowledge/nao.md)`",
-          "alvo": "não existe",
-          "esperado: corpo": "igual",
-          "esperado: resource": "ausente",
-          "esperado: relatório": "`broken` com o arquivo e o link"
+          "file": "`features/2026-01-02-a.md`",
+          "link before": "`[x](/knowledge/none.md)`",
+          "target": "does not exist",
+          "expected: body": "unchanged",
+          "expected: resource": "absent",
+          "expected: report": "`broken` with the file and the link"
         },
         {
           "ex": "k",
-          "arquivo": "`features/2026-01-02-a.md` com `resource: \"\"`",
-          "link antes": "`[d](../../deploy/README.md)`",
-          "alvo": "existe no repo",
-          "esperado: corpo": "`` d (`deploy/README.md`) ``",
-          "esperado: resource": "`deploy/README.md`",
-          "esperado: relatório": "`outside` com o arquivo e o link"
+          "file": "`features/2026-01-02-a.md` with `resource: \"\"`",
+          "link before": "`[d](../../deploy/README.md)`",
+          "target": "exists in the repo",
+          "expected: body": "`` d (`deploy/README.md`) ``",
+          "expected: resource": "`deploy/README.md`",
+          "expected: report": "`outside` with the file and the link"
         },
         {
           "ex": "l",
-          "arquivo": "`features/2026-01-02-a.md`",
-          "link antes": "o mesmo `[d](../../deploy/README.md)` duas vezes",
-          "alvo": "existe no repo",
-          "esperado: corpo": "os dois viram texto",
-          "esperado: resource": "`deploy/README.md`",
-          "esperado: relatório": "`outside` com duas entradas"
+          "file": "`features/2026-01-02-a.md`",
+          "link before": "the same `[d](../../deploy/README.md)` twice",
+          "target": "exists in the repo",
+          "expected: body": "both become text",
+          "expected: resource": "`deploy/README.md`",
+          "expected: report": "`outside` with two entries"
         }
       ]
     },
     "AC-9": {
       "columns": [
-        "arquivos antes",
-        "esperado: depois"
+        "files before",
+        "expected: after"
       ],
       "rows": [
         {
           "ex": "a",
-          "arquivos antes": "`knowledge/INDEX.md`",
-          "esperado: depois": "`knowledge/index.md` com o corpo original (+ frontmatter); `knowledge/INDEX.md` não existe"
+          "files before": "`knowledge/INDEX.md`",
+          "expected: after": "`knowledge/index.md` with the original body (+ frontmatter); `knowledge/INDEX.md` does not exist"
         },
         {
           "ex": "b",
-          "arquivos antes": "`knowledge/modules/chat/README.md`",
-          "esperado: depois": "`knowledge/modules/chat/index.md`; `README.md` não existe"
+          "files before": "`knowledge/modules/chat/README.md`",
+          "expected: after": "`knowledge/modules/chat/index.md`; `README.md` does not exist"
         },
         {
           "ex": "c",
-          "arquivos antes": "`features/README.md`",
-          "esperado: depois": "`features/index.md` (curado)"
+          "files before": "`features/README.md`",
+          "expected: after": "`features/index.md` (curated)"
         },
         {
           "ex": "d",
-          "arquivos antes": "`knowledge/INDEX.md` e `knowledge/index.md`",
-          "esperado: depois": "exit `2`, stderr cita `knowledge/INDEX.md` e `knowledge/index.md`, nenhum arquivo do bundle alterado"
+          "files before": "`knowledge/INDEX.md` and `knowledge/index.md`",
+          "expected: after": "exit `2`, stderr names `knowledge/INDEX.md` and `knowledge/index.md`, no bundle file changed"
         },
         {
           "ex": "e",
-          "arquivos antes": "`reports/README.md`",
-          "esperado: depois": "intocado"
+          "files before": "`reports/README.md`",
+          "expected: after": "untouched"
         },
         {
           "ex": "f",
-          "arquivos antes": "só `knowledge/index.md`",
-          "esperado: depois": "nada renomeado"
+          "files before": "only `knowledge/index.md`",
+          "expected: after": "nothing renamed"
         },
         {
           "ex": "g",
-          "arquivos antes": "`knowledge/INDEX.md` e `knowledge/README.md`, sem `index.md`",
-          "esperado: depois": "exit `2`, stderr cita os dois, nada escrito"
+          "files before": "`knowledge/INDEX.md` and `knowledge/README.md`, without `index.md`",
+          "expected: after": "exit `2`, stderr names both, nothing written"
         },
         {
           "ex": "h",
-          "arquivos antes": "`features/Readme.md`",
-          "esperado: depois": "`features/index.md`"
+          "files before": "`features/Readme.md`",
+          "expected: after": "`features/index.md`"
         },
         {
           "ex": "i",
-          "arquivos antes": "`knowledge/a.md` sem frontmatter e colisão em `fixes/` (`fixes/INDEX.md` e `fixes/index.md`)",
-          "esperado: depois": "exit `2`; `knowledge/a.md` continua sem frontmatter"
+          "files before": "`knowledge/a.md` without frontmatter and a collision in `fixes/` (`fixes/INDEX.md` and `fixes/index.md`)",
+          "expected: after": "exit `2`; `knowledge/a.md` still without frontmatter"
         },
         {
           "ex": "j",
-          "arquivos antes": "`README.md` na raiz do bundle",
-          "esperado: depois": "`index.md` da raiz curado com o corpo do `README.md`"
+          "files before": "`README.md` at the bundle root",
+          "expected: after": "root `index.md` curated with the body of `README.md`"
         },
         {
           "ex": "k",
-          "arquivos antes": "`knowledge/INDEX.md`, com `--check`",
-          "esperado: depois": "exit `1`; `files` contém `knowledge/index.md` e não `knowledge/INDEX.md`; nada renomeado"
+          "files before": "`knowledge/INDEX.md`, with `--check`",
+          "expected: after": "exit `1`; `files` contains `knowledge/index.md` and not `knowledge/INDEX.md`; nothing renamed"
         }
       ]
     },
     "AC-10": {
       "columns": [
-        "pasta e conteúdo",
-        "esperado: `index.md` da pasta"
+        "folder and content",
+        "expected: the folder's `index.md`"
       ],
       "rows": [
         {
           "ex": "a",
-          "pasta e conteúdo": "`features/` com `2026-01-02-b.md` (title `B`, description `Desc B`) e `2026-01-01-a.md` (title `A`, description `Desc A`), sem índice",
-          "esperado: `index.md` da pasta": "criado; corpo começa por `<!-- okf:generated -->`; linhas `- [A](/features/2026-01-01-a.md) — Desc A` e depois `- [B](/features/2026-01-02-b.md) — Desc B`"
+          "folder and content": "`features/` with `2026-01-02-b.md` (title `B`, description `Desc B`) and `2026-01-01-a.md` (title `A`, description `Desc A`), no index",
+          "expected: the folder's `index.md`": "created; body starts with `<!-- okf:generated -->`; lines `- [A](/features/2026-01-01-a.md) — Desc A` and then `- [B](/features/2026-01-02-b.md) — Desc B`"
         },
         {
           "ex": "b",
-          "pasta e conteúdo": "`knowledge/contracts/` só com as subpastas `rest-api/` e `socket-events/`, cada uma com `index.md`",
-          "esperado: `index.md` da pasta": "criado com uma linha para `/knowledge/contracts/rest-api/index.md` e depois uma para `/knowledge/contracts/socket-events/index.md`"
+          "folder and content": "`knowledge/contracts/` with only the subfolders `rest-api/` and `socket-events/`, each with `index.md`",
+          "expected: the folder's `index.md`": "created with one line for `/knowledge/contracts/rest-api/index.md` and then one for `/knowledge/contracts/socket-events/index.md`"
         },
         {
           "ex": "c",
-          "pasta e conteúdo": "`knowledge/modules/` com `perms.md` e a subpasta `chat/`",
-          "esperado: `index.md` da pasta": "linha de `/knowledge/modules/chat/index.md` antes da de `/knowledge/modules/perms.md`"
+          "folder and content": "`knowledge/modules/` with `perms.md` and the subfolder `chat/`",
+          "expected: the folder's `index.md`": "line for `/knowledge/modules/chat/index.md` before the one for `/knowledge/modules/perms.md`"
         },
         {
           "ex": "d",
-          "pasta e conteúdo": "`features/index.md` gerado listando `2026-01-01-a.md`, que foi apagado",
-          "esperado: `index.md` da pasta": "a linha de `a` some na execução seguinte"
+          "folder and content": "generated `features/index.md` listing `2026-01-01-a.md`, which was deleted",
+          "expected: the folder's `index.md`": "the line for `a` is gone on the next run"
         },
         {
           "ex": "e",
-          "pasta e conteúdo": "arquivo com title `Lista [beta]`",
-          "esperado: `index.md` da pasta": "`- [Lista \\[beta\\]](/features/2026-01-03-c.md) — …`"
+          "folder and content": "file with title `List [beta]`",
+          "expected: the folder's `index.md`": "`- [List \\[beta\\]](/features/2026-01-03-c.md) — …`"
         },
         {
           "ex": "f",
-          "pasta e conteúdo": "`fixes/harness/` só com `x.html`",
-          "esperado: `index.md` da pasta": "nenhum `index.md` criado em `fixes/harness/`"
+          "folder and content": "`fixes/harness/` with only `x.html`",
+          "expected: the folder's `index.md`": "no `index.md` created in `fixes/harness/`"
         },
         {
           "ex": "g",
-          "pasta e conteúdo": "filhos com timestamps `2026-01-01T00:00:00Z` e `2026-02-01T00:00:00Z`",
-          "esperado: `index.md` da pasta": "`type: Index`, `title: \"Índice de /features/\"`, `timestamp: 2026-02-01T00:00:00Z`"
+          "folder and content": "children with timestamps `2026-01-01T00:00:00Z` and `2026-02-01T00:00:00Z`",
+          "expected: the folder's `index.md`": "`type: Index`, `title: \"Index of /features/\"`, `timestamp: 2026-02-01T00:00:00Z`"
         },
         {
           "ex": "h",
-          "pasta e conteúdo": "raiz com `features/`, `fixes/`, `hotfixes/`, `knowledge/`, `reports/` e `analise.md` não convertido",
-          "esperado: `index.md` da pasta": "`index.md` da raiz lista `/features/index.md`, `/fixes/index.md`, `/hotfixes/index.md`, `/knowledge/index.md`, `/log.md`, nessa ordem; nenhuma linha para `reports/` nem `analise.md`"
+          "folder and content": "root with `features/`, `fixes/`, `hotfixes/`, `knowledge/`, `reports/` and `analysis.md` not converted",
+          "expected: the folder's `index.md`": "root `index.md` lists `/features/index.md`, `/fixes/index.md`, `/hotfixes/index.md`, `/knowledge/index.md`, `/log.md`, in that order; no line for `reports/` nor `analysis.md`"
         },
         {
           "ex": "i",
-          "pasta e conteúdo": "pasta `qa/` (não convertida) com `.md`",
-          "esperado: `index.md` da pasta": "nenhum `index.md` criado em `qa/`"
+          "folder and content": "folder `qa/` (not converted) with `.md`",
+          "expected: the folder's `index.md`": "no `index.md` created in `qa/`"
         },
         {
           "ex": "j",
-          "pasta e conteúdo": "`knowledge/` com `a-b.md` (title `AB`) e `a.md` (title `A`)",
-          "esperado: `index.md` da pasta": "linha de `/knowledge/a-b.md` antes da de `/knowledge/a.md`"
+          "folder and content": "`knowledge/` with `a-b.md` (title `AB`) and `a.md` (title `A`)",
+          "expected: the folder's `index.md`": "line for `/knowledge/a-b.md` before the one for `/knowledge/a.md`"
         },
         {
           "ex": "k",
-          "pasta e conteúdo": "filho com title `fim\\` e description em duas linhas `um` / `dois`",
-          "esperado: `index.md` da pasta": "`- [fim\\\\](…) — um dois`"
+          "folder and content": "child with title `end\\` and description on two lines `one` / `two`",
+          "expected: the folder's `index.md`": "`- [end\\\\](…) — one two`"
         },
         {
           "ex": "l",
-          "pasta e conteúdo": "filho `features/2026-01-03-c (v2).md`",
-          "esperado: `index.md` da pasta": "link `/features/2026-01-03-c%20(v2).md`"
+          "folder and content": "child `features/2026-01-03-c (v2).md`",
+          "expected: the folder's `index.md`": "link `/features/2026-01-03-c%20(v2).md`"
         },
         {
           "ex": "m",
-          "pasta e conteúdo": "`features/index.md` gerado com `description` editada à mão para `Minha`",
-          "esperado: `index.md` da pasta": "`description` volta ao texto fixo"
+          "folder and content": "generated `features/index.md` with `description` edited by hand to `Mine`",
+          "expected: the folder's `index.md`": "`description` goes back to the fixed text"
         },
         {
           "ex": "n",
-          "pasta e conteúdo": "índice curado em que alguém colou `<!-- okf:generated -->` como 1ª linha do corpo",
-          "esperado: `index.md` da pasta": "tratado como gerado: corpo inteiro regenerado"
+          "folder and content": "curated index where someone pasted `<!-- okf:generated -->` as the body's 1st line",
+          "expected: the folder's `index.md`": "treated as generated: whole body regenerated"
         },
         {
           "ex": "o",
-          "pasta e conteúdo": "`features/` com só um arquivo, reportado em `invalid`",
-          "esperado: `index.md` da pasta": "índice sem linha para ele; `timestamp` = `now`"
+          "folder and content": "`features/` with a single file, reported in `invalid`",
+          "expected: the folder's `index.md`": "index without a line for it; `timestamp` = `now`"
         },
         {
           "ex": "p",
-          "pasta e conteúdo": "filhos com timestamps `2026-01-01T23:00:00-03:00` e `2026-01-02T01:00:00Z`",
-          "esperado: `index.md` da pasta": "`timestamp: 2026-01-02T02:00:00Z`"
+          "folder and content": "children with timestamps `2026-01-01T23:00:00-05:00` and `2026-01-02T01:00:00Z`",
+          "expected: the folder's `index.md`": "`timestamp: 2026-01-02T04:00:00Z`"
         },
         {
           "ex": "q",
-          "pasta e conteúdo": "subpasta `knowledge/modules/chat/` com índice curado de title `Chat` e description `Desc chat`",
-          "esperado: `index.md` da pasta": "linha `- [Chat](/knowledge/modules/chat/index.md) — Desc chat` no índice de `knowledge/modules/`"
+          "folder and content": "subfolder `knowledge/modules/chat/` with a curated index of title `Chat` and description `Desc chat`",
+          "expected: the folder's `index.md`": "line `- [Chat](/knowledge/modules/chat/index.md) — Desc chat` in the index of `knowledge/modules/`"
         }
       ]
     },
     "AC-11": {
       "columns": [
-        "`index.md` curado",
-        "irmãos convertidos",
-        "esperado"
+        "curated `index.md`",
+        "converted siblings",
+        "expected"
       ],
       "rows": [
         {
           "ex": "a",
-          "`index.md` curado": "linka `/knowledge/a.md` e `/knowledge/b.md#secao`",
-          "irmãos convertidos": "`a.md`, `b.md`",
-          "esperado": "corpo intocado; sem bloco `okf:index:start`"
+          "curated `index.md`": "links `/knowledge/a.md` and `/knowledge/b.md#section`",
+          "converted siblings": "`a.md`, `b.md`",
+          "expected": "body untouched; no `okf:index:start` block"
         },
         {
           "ex": "b",
-          "`index.md` curado": "linka só `/knowledge/a.md`",
-          "irmãos convertidos": "`a.md`, `c.md` (title `C`, description `Desc C`)",
-          "esperado": "bloco no fim do corpo com a linha `- [C](/knowledge/c.md) — Desc C`"
+          "curated `index.md`": "links only `/knowledge/a.md`",
+          "converted siblings": "`a.md`, `c.md` (title `C`, description `Desc C`)",
+          "expected": "block at the end of the body with the line `- [C](/knowledge/c.md) — Desc C`"
         },
         {
           "ex": "c",
-          "`index.md` curado": "parte curada passou a linkar `/knowledge/c.md`; bloco ainda lista `c.md`",
-          "irmãos convertidos": "`a.md`, `c.md`",
-          "esperado": "bloco removido"
+          "curated `index.md`": "the curated part now links `/knowledge/c.md`; the block still lists `c.md`",
+          "converted siblings": "`a.md`, `c.md`",
+          "expected": "block removed"
         },
         {
           "ex": "d",
-          "`index.md` curado": "linka `/knowledge/a.md`; não linka a subpasta `modules/`",
-          "irmãos convertidos": "`a.md` e subpasta `modules/`",
-          "esperado": "bloco com a linha de `/knowledge/modules/index.md`"
+          "curated `index.md`": "links `/knowledge/a.md`; does not link the subfolder `modules/`",
+          "converted siblings": "`a.md` and subfolder `modules/`",
+          "expected": "block with the line for `/knowledge/modules/index.md`"
         },
         {
           "ex": "e",
-          "`index.md` curado": "texto curado editado à mão entre duas execuções",
-          "irmãos convertidos": "`a.md`",
-          "esperado": "edição preservada"
+          "curated `index.md`": "curated text edited by hand between two runs",
+          "converted siblings": "`a.md`",
+          "expected": "edit kept"
         },
         {
           "ex": "f",
-          "`index.md` curado": "linka só `/knowledge/a.md`; corpo termina em `Fim.` + `\\n`",
-          "irmãos convertidos": "`a.md`, `c.md` (title `C`, description `Desc C`)",
-          "esperado": "corpo termina exatamente em `Fim.\\n\\n<!-- okf:index:start -->\\n- [C](/knowledge/c.md) — Desc C\\n<!-- okf:index:end -->\\n`"
+          "curated `index.md`": "links only `/knowledge/a.md`; body ends in `End.` + `\\n`",
+          "converted siblings": "`a.md`, `c.md` (title `C`, description `Desc C`)",
+          "expected": "body ends exactly in `End.\\n\\n<!-- okf:index:start -->\\n- [C](/knowledge/c.md) — Desc C\\n<!-- okf:index:end -->\\n`"
         },
         {
           "ex": "g",
-          "`index.md` curado": "cita `/knowledge/c.md` só dentro de código inline",
-          "irmãos convertidos": "`c.md`",
-          "esperado": "bloco com a linha de `c.md`"
+          "curated `index.md`": "names `/knowledge/c.md` only inside inline code",
+          "converted siblings": "`c.md`",
+          "expected": "block with the line for `c.md`"
         },
         {
           "ex": "h",
-          "`index.md` curado": "tem `<!-- okf:index:start -->` sem o `end`",
-          "irmãos convertidos": "`a.md`",
-          "esperado": "arquivo intocado; `invalid` com `detail` = `linha <n>` do marcador"
+          "curated `index.md`": "has `<!-- okf:index:start -->` without the `end`",
+          "converted siblings": "`a.md`",
+          "expected": "file untouched; `invalid` with `detail` = `line <n>` of the marker"
         },
         {
           "ex": "i",
-          "`index.md` curado": "tem dois blocos `okf:index:start…end`",
-          "irmãos convertidos": "`a.md`",
-          "esperado": "arquivo intocado; `invalid` com `detail` = `linha <n>` do 2º marcador de abertura"
+          "curated `index.md`": "has two `okf:index:start…end` blocks",
+          "converted siblings": "`a.md`",
+          "expected": "file untouched; `invalid` with `detail` = `line <n>` of the 2nd opening marker"
         },
         {
           "ex": "j",
-          "`index.md` curado": "linka `/knowledge/modules/` (diretório)",
-          "irmãos convertidos": "subpasta `modules/`",
-          "esperado": "link reescrito para `/knowledge/modules/index.md` (AC-7); sem bloco"
+          "curated `index.md`": "links `/knowledge/modules/` (directory)",
+          "converted siblings": "subfolder `modules/`",
+          "expected": "link rewritten to `/knowledge/modules/index.md` (AC-7); no block"
         }
       ]
     },
     "AC-12": {
       "columns": [
-        "docs de item no fixture",
-        "esperado: `log.md`"
+        "item docs in the fixture",
+        "expected: `log.md`"
       ],
       "rows": [
         {
           "ex": "a",
-          "docs de item no fixture": "`features/2026-01-01-a.md` (Date `2026-01-01`, title `A`), `hotfixes/2026-01-02-b.md` (Date `2026-01-02`, title `B`), `fixes/2026-01-03-c.md` (Date `2026-01-03`, title `C`)",
-          "esperado: `log.md`": "3 linhas: `- 2026-01-03 · Fix · [C](/fixes/2026-01-03-c.md)`, depois `- 2026-01-02 · Hotfix · [B](/hotfixes/2026-01-02-b.md)`, depois `- 2026-01-01 · Feature · [A](/features/2026-01-01-a.md)`"
+          "item docs in the fixture": "`features/2026-01-01-a.md` (Date `2026-01-01`, title `A`), `hotfixes/2026-01-02-b.md` (Date `2026-01-02`, title `B`), `fixes/2026-01-03-c.md` (Date `2026-01-03`, title `C`)",
+          "expected: `log.md`": "3 lines: `- 2026-01-03 · Fix · [C](/fixes/2026-01-03-c.md)`, then `- 2026-01-02 · Hotfix · [B](/hotfixes/2026-01-02-b.md)`, then `- 2026-01-01 · Feature · [A](/features/2026-01-01-a.md)`"
         },
         {
           "ex": "b",
-          "docs de item no fixture": "`fixes/2026-01-05-a.md` e `features/2026-01-05-z.md`, os dois com Date `2026-01-05`",
-          "esperado: `log.md`": "a linha de `/features/2026-01-05-z.md` antes da de `/fixes/2026-01-05-a.md`"
+          "item docs in the fixture": "`fixes/2026-01-05-a.md` and `features/2026-01-05-z.md`, both with Date `2026-01-05`",
+          "expected: `log.md`": "the line for `/features/2026-01-05-z.md` before the one for `/fixes/2026-01-05-a.md`"
         },
         {
           "ex": "c",
-          "docs de item no fixture": "`features/roadmap-x.md` sem bullet Date",
-          "esperado: `log.md`": "não aparece"
+          "item docs in the fixture": "`features/roadmap-x.md` without a Date bullet",
+          "expected: `log.md`": "does not appear"
         },
         {
           "ex": "d",
-          "docs de item no fixture": "`features/2026-01-09-x.md` com bullet `- **Date:** 2026-13-45`",
-          "esperado: `log.md`": "não aparece"
+          "item docs in the fixture": "`features/2026-01-09-x.md` with bullet `- **Date:** 2026-13-45`",
+          "expected: `log.md`": "does not appear"
         },
         {
           "ex": "e",
-          "docs de item no fixture": "205 docs de item com Dates distintas",
-          "esperado: `log.md`": "200 linhas, as dos 200 mais novos"
+          "item docs in the fixture": "205 item docs with distinct Dates",
+          "expected: `log.md`": "200 lines, those of the 200 newest"
         },
         {
           "ex": "f",
-          "docs de item no fixture": "doc de item com title `Lista [beta]`",
-          "esperado: `log.md`": "link com texto `Lista \\[beta\\]`"
+          "item docs in the fixture": "item doc with title `List [beta]`",
+          "expected: `log.md`": "link with text `List \\[beta\\]`"
         },
         {
           "ex": "g",
-          "docs de item no fixture": "só `knowledge/c.md`, nenhum doc de item",
-          "esperado: `log.md`": "corpo com a única linha `_(nenhum item)_`"
+          "item docs in the fixture": "only `knowledge/c.md`, no item doc",
+          "expected: `log.md`": "body with the single line `_(no items)_`"
         },
         {
           "ex": "h",
-          "docs de item no fixture": "o fixture do exemplo a mais `knowledge/c.md`",
-          "esperado: `log.md`": "o card não aparece; as mesmas 3 linhas"
+          "item docs in the fixture": "the fixture of example a plus `knowledge/c.md`",
+          "expected: `log.md`": "the card does not appear; the same 3 lines"
         },
         {
           "ex": "i",
-          "docs de item no fixture": "o fixture do exemplo a, docs com timestamps `2026-01-01T00:00:00Z`, `2026-01-02T00:00:00Z`, `2026-02-01T00:00:00Z`",
-          "esperado: `log.md`": "frontmatter `type: Guide`, `title: \"Histórico de mudanças\"`, `description: \"Os 200 itens mais recentes (features, fixes, hotfixes), do mais novo para o mais antigo.\"`, `timestamp: 2026-02-01T00:00:00Z`"
+          "item docs in the fixture": "the fixture of example a, docs with timestamps `2026-01-01T00:00:00Z`, `2026-01-02T00:00:00Z`, `2026-02-01T00:00:00Z`",
+          "expected: `log.md`": "frontmatter `type: Guide`, `title: \"Change history\"`, `description: \"The 200 most recent items (features, fixes, hotfixes), newest first.\"`, `timestamp: 2026-02-01T00:00:00Z`"
         },
         {
           "ex": "j",
-          "docs de item no fixture": "o fixture do exemplo a dentro de um repositório git com commits de datas quaisquer",
-          "esperado: `log.md`": "igual ao exemplo a (o git não influi)"
+          "item docs in the fixture": "the fixture of example a inside a git repository with commits of arbitrary dates",
+          "expected: `log.md`": "same as example a (git has no effect)"
         },
         {
           "ex": "k",
-          "docs de item no fixture": "201 docs; o 200º e o 201º com a mesma Date, caminhos `features/…-a.md` e `features/…-b.md`",
-          "esperado: `log.md`": "entra o de `…-a.md`, sai o de `…-b.md`"
+          "item docs in the fixture": "201 docs; the 200th and the 201st with the same Date, paths `features/…-a.md` and `features/…-b.md`",
+          "expected: `log.md`": "the one at `…-a.md` gets in, the one at `…-b.md` is left out"
         },
         {
           "ex": "l",
-          "docs de item no fixture": "doc em `features/` com `type: Guide` editado à mão no frontmatter",
-          "esperado: `log.md`": "linha com `· Guide ·`"
+          "item docs in the fixture": "doc in `features/` with `type: Guide` edited by hand in the frontmatter",
+          "expected: `log.md`": "line with `· Guide ·`"
         },
         {
           "ex": "m",
-          "docs de item no fixture": "`log.md` existente com corpo editado à mão",
-          "esperado: `log.md`": "corpo regenerado"
+          "item docs in the fixture": "existing `log.md` with a body edited by hand",
+          "expected: `log.md`": "body regenerated"
         }
       ]
     },
     "AC-13": {
       "columns": [
-        "comando",
-        "estado do bundle",
-        "esperado: exit",
-        "esperado: saída"
+        "command",
+        "bundle state",
+        "expected: exit",
+        "expected: output"
       ],
       "rows": [
         {
           "ex": "a",
-          "comando": "`--root <fixture>`",
-          "estado do bundle": "nunca migrado: `features/2026-01-01-a.md`, `features/2026-01-02-b.md`, `knowledge/c.md`, fora de git",
-          "esperado: exit": "`0`",
-          "esperado: saída": "`changed: 7`; `files` = os 3 arquivos, `features/index.md`, `index.md`, `knowledge/index.md`, `log.md`"
+          "command": "`--root <fixture>`",
+          "bundle state": "never migrated: `features/2026-01-01-a.md`, `features/2026-01-02-b.md`, `knowledge/c.md`, outside git",
+          "expected: exit": "`0`",
+          "expected: output": "`changed: 7`; `files` = the 3 files, `features/index.md`, `index.md`, `knowledge/index.md`, `log.md`"
         },
         {
           "ex": "b",
-          "comando": "`--root <fixture>` de novo",
-          "estado do bundle": "o resultado do exemplo a",
-          "esperado: exit": "`0`",
-          "esperado: saída": "`changed: 0`; árvore byte a byte igual"
+          "command": "`--root <fixture>` again",
+          "bundle state": "the result of example a",
+          "expected: exit": "`0`",
+          "expected: output": "`changed: 0`; tree byte-for-byte identical"
         },
         {
           "ex": "c",
-          "comando": "`--root <fixture> --check`",
-          "estado do bundle": "nunca migrado (o do exemplo a)",
-          "esperado: exit": "`1`",
-          "esperado: saída": "`changed: 7`; nenhum arquivo escrito"
+          "command": "`--root <fixture> --check`",
+          "bundle state": "never migrated (the one of example a)",
+          "expected: exit": "`1`",
+          "expected: output": "`changed: 7`; no file written"
         },
         {
           "ex": "d",
-          "comando": "`--root <fixture> --check`",
-          "estado do bundle": "o resultado do exemplo a",
-          "esperado: exit": "`0`",
-          "esperado: saída": "`changed: 0`"
+          "command": "`--root <fixture> --check`",
+          "bundle state": "the result of example a",
+          "expected: exit": "`0`",
+          "expected: output": "`changed: 0`"
         },
         {
           "ex": "e",
-          "comando": "`--root <fixture>`",
-          "estado do bundle": "o resultado do exemplo a com `description: \"Escrita à mão\"` editada em `knowledge/c.md`",
-          "esperado: exit": "`0`",
-          "esperado: saída": "`changed: 0`; a description continua `Escrita à mão`",
-          "contestada": "espera `changed: 0` após editar à mão a `description` de `knowledge/c.md`, mas pelo AC-10 o `knowledge/index.md` gerado repete a description de cada filho e é reescrito (`changed: 1`)."
+          "command": "`--root <fixture>`",
+          "bundle state": "the result of example a with `description: \"Hand-written résumé\"` edited in `knowledge/c.md`",
+          "expected: exit": "`0`",
+          "expected: output": "`changed: 0`; the description stays `Hand-written résumé`",
+          "contested": "expects `changed: 0` after editing by hand the `description` of `knowledge/c.md`, but per AC-10 the generated `knowledge/index.md` repeats the description of each child and is rewritten (`changed: 1`)."
         },
         {
           "ex": "f",
-          "comando": "`--root <fixture> --check`",
-          "estado do bundle": "o resultado do exemplo a mais um link `[x](./b.md)` em `knowledge/c.md`",
-          "esperado: exit": "`1`",
-          "esperado: saída": "`files` contém `knowledge/c.md`",
-          "contestada": "espera exit 1 e `knowledge/c.md` em `files` ao incluir `[x](./b.md)`, mas a fixture a não tem `knowledge/b.md`; pelo AC-8 e/f link para alvo inexistente fica como está e vai a `broken` (`changed: 0`, exit 0)."
+          "command": "`--root <fixture> --check`",
+          "bundle state": "the result of example a plus a link `[x](./b.md)` in `knowledge/c.md`",
+          "expected: exit": "`1`",
+          "expected: output": "`files` contains `knowledge/c.md`",
+          "contested": "expects exit 1 and `knowledge/c.md` in `files` when adding `[x](./b.md)`, but fixture a has no `knowledge/b.md`; per AC-8 e/f a link to a missing target stays as it is and goes to `broken` (`changed: 0`, exit 0)."
         },
         {
           "ex": "g",
-          "comando": "`--root <fixture>`",
-          "estado do bundle": "o resultado do exemplo a mais `features/2026-01-03-c.md` novo",
-          "esperado: exit": "`0`",
-          "esperado: saída": "`files` contém `features/2026-01-03-c.md` e `features/index.md`"
+          "command": "`--root <fixture>`",
+          "bundle state": "the result of example a plus a new `features/2026-01-03-c.md`",
+          "expected: exit": "`0`",
+          "expected: output": "`files` contains `features/2026-01-03-c.md` and `features/index.md`"
         },
         {
           "ex": "h",
-          "comando": "`--root <tmp>/nao-existe`",
-          "estado do bundle": "—",
-          "esperado: exit": "`2`",
-          "esperado: saída": "stderr cita a raiz; stdout vazio"
+          "command": "`--root <tmp>/does-not-exist`",
+          "bundle state": "—",
+          "expected: exit": "`2`",
+          "expected: output": "stderr names the root; stdout empty"
         },
         {
           "ex": "i",
-          "comando": "`--root <fixture> --desconhecida`",
-          "estado do bundle": "—",
-          "esperado: exit": "`2`",
-          "esperado: saída": "stderr com a linha de uso; nada escrito"
+          "command": "`--root <fixture> --unknown`",
+          "bundle state": "—",
+          "expected: exit": "`2`",
+          "expected: output": "stderr with the usage line; nothing written"
         },
         {
           "ex": "j",
-          "comando": "`--root <fixture>`",
-          "estado do bundle": "bundle vazio (só a pasta raiz)",
-          "esperado: exit": "`0`",
-          "esperado: saída": "stdout exatamente `{\"changed\":0,\"files\":[],\"broken\":[],\"outside\":[],\"invalid\":[],\"anonymized\":[],\"anonymizeSkipped\":[]}` + `\\n`; nenhum arquivo criado"
+          "command": "`--root <fixture>`",
+          "bundle state": "empty bundle (only the root folder)",
+          "expected: exit": "`0`",
+          "expected: output": "stdout exactly `{\"changed\":0,\"files\":[],\"broken\":[],\"outside\":[],\"invalid\":[],\"anonymized\":[],\"anonymizeSkipped\":[]}` + `\\n`; no file created"
         },
         {
           "ex": "k",
-          "comando": "`--root <fixture>`",
-          "estado do bundle": "o do exemplo a mais `knowledge/d.md` com bloco sem `---` de fechamento",
-          "esperado: exit": "`1`",
-          "esperado: saída": "`invalid` = `[{\"file\":\"knowledge/d.md\",\"detail\":\"linha 1\"}]`; os outros arquivos migrados"
+          "command": "`--root <fixture>`",
+          "bundle state": "the bundle of example a plus `knowledge/d.md` with a block without a closing `---`",
+          "expected: exit": "`1`",
+          "expected: output": "`invalid` = `[{\"file\":\"knowledge/d.md\",\"detail\":\"line 1\"}]`; the other files migrated"
         },
         {
           "ex": "l",
-          "comando": "`--root <fixture> --check`",
-          "estado do bundle": "o resultado do exemplo k (ainda com `knowledge/d.md` inválido)",
-          "esperado: exit": "`1`",
-          "esperado: saída": "`changed: 0`; `invalid` com `knowledge/d.md`"
+          "command": "`--root <fixture> --check`",
+          "bundle state": "the result of example k (still with `knowledge/d.md` invalid)",
+          "expected: exit": "`1`",
+          "expected: output": "`changed: 0`; `invalid` with `knowledge/d.md`"
         },
         {
           "ex": "m",
-          "comando": "`--root <arquivo-comum>`",
-          "estado do bundle": "—",
-          "esperado: exit": "`2`",
-          "esperado: saída": "stdout vazio"
+          "command": "`--root <regular-file>`",
+          "bundle state": "—",
+          "expected: exit": "`2`",
+          "expected: output": "stdout empty"
         },
         {
           "ex": "n",
-          "comando": "`--root <link-simbólico-para-o-fixture>`",
-          "estado do bundle": "—",
-          "esperado: exit": "`2`",
-          "esperado: saída": "stdout vazio; nada escrito"
+          "command": "`--root <symlink-to-the-fixture>`",
+          "bundle state": "—",
+          "expected: exit": "`2`",
+          "expected: output": "stdout empty; nothing written"
         },
         {
           "ex": "o",
-          "comando": "`--root <fixture> --root <fixture>`",
-          "estado do bundle": "—",
-          "esperado: exit": "`2`",
-          "esperado: saída": "stderr com a linha de uso"
+          "command": "`--root <fixture> --root <fixture>`",
+          "bundle state": "—",
+          "expected: exit": "`2`",
+          "expected: output": "stderr with the usage line"
         },
         {
           "ex": "p",
-          "comando": "`--root` sem valor",
-          "estado do bundle": "—",
-          "esperado: exit": "`2`",
-          "esperado: saída": "stderr com a linha de uso"
+          "command": "`--root` with no value",
+          "bundle state": "—",
+          "expected: exit": "`2`",
+          "expected: output": "stderr with the usage line"
         },
         {
           "ex": "q",
-          "comando": "`--help`",
-          "estado do bundle": "—",
-          "esperado: exit": "`2`",
-          "esperado: saída": "stderr com a linha de uso"
+          "command": "`--help`",
+          "bundle state": "—",
+          "expected: exit": "`2`",
+          "expected: output": "stderr with the usage line"
         },
         {
           "ex": "r",
-          "comando": "`--root <fixture>`",
-          "estado do bundle": "o do exemplo a",
-          "esperado: exit": "`0`",
-          "esperado: saída": "nenhum arquivo além dos de `files` existe a mais na árvore (sem sobra temporária)"
+          "command": "`--root <fixture>`",
+          "bundle state": "the bundle of example a",
+          "expected: exit": "`0`",
+          "expected: output": "no file besides those in `files` is left over in the tree (no temporary leftover)"
         }
       ]
     },
     "AC-14": {
       "columns": [
-        "início de `knowledge/a.md` (resto do bundle válido)",
-        "esperado: erros"
+        "start of `knowledge/a.md` (rest of the bundle valid)",
+        "expected: errors"
       ],
       "rows": [
         {
           "ex": "a",
-          "início de `knowledge/a.md` (resto do bundle válido)": "bloco válido com `type`, `title`, `description`, `timestamp`",
-          "esperado: erros": "`[]`"
+          "start of `knowledge/a.md` (rest of the bundle valid)": "valid block with `type`, `title`, `description`, `timestamp`",
+          "expected: errors": "`[]`"
         },
         {
           "ex": "b",
-          "início de `knowledge/a.md` (resto do bundle válido)": "sem bloco; linha 1 `# A`",
-          "esperado: erros": "`[\"frontmatter-missing\"]`"
+          "start of `knowledge/a.md` (rest of the bundle valid)": "no block; line 1 `# A`",
+          "expected: errors": "`[\"frontmatter-missing\"]`"
         },
         {
           "ex": "c",
-          "início de `knowledge/a.md` (resto do bundle válido)": "linha em branco e depois o bloco",
-          "esperado: erros": "`[\"frontmatter-missing\"]`"
+          "start of `knowledge/a.md` (rest of the bundle valid)": "blank line and then the block",
+          "expected: errors": "`[\"frontmatter-missing\"]`"
         },
         {
           "ex": "d",
-          "início de `knowledge/a.md` (resto do bundle válido)": "arquivo vazio",
-          "esperado: erros": "`[\"frontmatter-missing\"]`"
+          "start of `knowledge/a.md` (rest of the bundle valid)": "empty file",
+          "expected: errors": "`[\"frontmatter-missing\"]`"
         },
         {
           "ex": "e",
-          "início de `knowledge/a.md` (resto do bundle válido)": "linha 1 `---` sem `---` de fechamento",
-          "esperado: erros": "`[\"frontmatter-invalid\"]`"
+          "start of `knowledge/a.md` (rest of the bundle valid)": "line 1 `---` without a closing `---`",
+          "expected: errors": "`[\"frontmatter-invalid\"]`"
         },
         {
           "ex": "f",
-          "início de `knowledge/a.md` (resto do bundle válido)": "linha `title \"A\"` no bloco",
-          "esperado: erros": "`[\"frontmatter-invalid\"]`"
+          "start of `knowledge/a.md` (rest of the bundle valid)": "line `title \"A\"` in the block",
+          "expected: errors": "`[\"frontmatter-invalid\"]`"
         },
         {
           "ex": "g",
-          "início de `knowledge/a.md` (resto do bundle válido)": "`title` duas vezes no bloco",
-          "esperado: erros": "`[\"frontmatter-invalid\"]`"
+          "start of `knowledge/a.md` (rest of the bundle valid)": "`title` twice in the block",
+          "expected: errors": "`[\"frontmatter-invalid\"]`"
         },
         {
           "ex": "h",
-          "início de `knowledge/a.md` (resto do bundle válido)": "linha `# comentário` no bloco",
-          "esperado: erros": "`[\"frontmatter-invalid\"]`"
+          "start of `knowledge/a.md` (rest of the bundle valid)": "line `# comment` in the block",
+          "expected: errors": "`[\"frontmatter-invalid\"]`"
         },
         {
           "ex": "i",
-          "início de `knowledge/a.md` (resto do bundle válido)": "`title: \"abre` (aspas sem fechar)",
-          "esperado: erros": "`[\"frontmatter-invalid\"]`"
+          "start of `knowledge/a.md` (rest of the bundle valid)": "`title: \"opens` (unclosed quotes)",
+          "expected: errors": "`[\"frontmatter-invalid\"]`"
         },
         {
           "ex": "j",
-          "início de `knowledge/a.md` (resto do bundle válido)": "`title: A: B` (sem aspas)",
-          "esperado: erros": "`[\"frontmatter-invalid\"]`"
+          "start of `knowledge/a.md` (rest of the bundle valid)": "`title: A: B` (unquoted)",
+          "expected: errors": "`[\"frontmatter-invalid\"]`"
         },
         {
           "ex": "k",
-          "início de `knowledge/a.md` (resto do bundle válido)": "`title: 'It''s'`",
-          "esperado: erros": "`[]` e `title` lido como `It's`"
+          "start of `knowledge/a.md` (rest of the bundle valid)": "`title: 'It''s'`",
+          "expected: errors": "`[]` and `title` read as `It's`"
         },
         {
           "ex": "l",
-          "início de `knowledge/a.md` (resto do bundle válido)": "bloco válido e uma régua `---` mais abaixo no corpo",
-          "esperado: erros": "`[]`"
+          "start of `knowledge/a.md` (rest of the bundle valid)": "valid block and a horizontal rule `---` further down in the body",
+          "expected: errors": "`[]`"
         },
         {
           "ex": "m",
-          "início de `knowledge/a.md` (resto do bundle válido)": "`tags: [server, frontend]`",
-          "esperado: erros": "`[]`"
+          "start of `knowledge/a.md` (rest of the bundle valid)": "`tags: [server, frontend]`",
+          "expected: errors": "`[]`"
         },
         {
           "ex": "n",
-          "início de `knowledge/a.md` (resto do bundle válido)": "BOM no byte 0 e bloco válido em seguida",
-          "esperado: erros": "`[\"frontmatter-invalid\"]`"
+          "start of `knowledge/a.md` (rest of the bundle valid)": "BOM at byte 0 and a valid block right after",
+          "expected: errors": "`[\"frontmatter-invalid\"]`"
         },
         {
           "ex": "o",
-          "início de `knowledge/a.md` (resto do bundle válido)": "bloco válido com fim de linha `\\r\\n`",
-          "esperado: erros": "`[\"frontmatter-invalid\"]`"
+          "start of `knowledge/a.md` (rest of the bundle valid)": "valid block with `\\r\\n` line endings",
+          "expected: errors": "`[\"frontmatter-invalid\"]`"
         },
         {
           "ex": "p",
-          "início de `knowledge/a.md` (resto do bundle válido)": "linha de fechamento `--- ` (com espaço)",
-          "esperado: erros": "`[\"frontmatter-invalid\"]`"
+          "start of `knowledge/a.md` (rest of the bundle valid)": "closing line `--- ` (with a space)",
+          "expected: errors": "`[\"frontmatter-invalid\"]`"
         },
         {
           "ex": "q",
-          "início de `knowledge/a.md` (resto do bundle válido)": "item de lista em bloco indentado com tab",
-          "esperado: erros": "`[\"frontmatter-invalid\"]`"
+          "start of `knowledge/a.md` (rest of the bundle valid)": "block list item indented with a tab",
+          "expected: errors": "`[\"frontmatter-invalid\"]`"
         },
         {
           "ex": "r",
-          "início de `knowledge/a.md` (resto do bundle válido)": "`title: null`",
-          "esperado: erros": "`[]` e `title` lido como o texto `null`"
+          "start of `knowledge/a.md` (rest of the bundle valid)": "`title: null`",
+          "expected: errors": "`[]` and `title` read as the text `null`"
         },
         {
           "ex": "s",
-          "início de `knowledge/a.md` (resto do bundle válido)": "sem bloco e com link `[x](./b.md)` no corpo",
-          "esperado: erros": "`[\"frontmatter-missing\", \"link-relative\"]`"
+          "start of `knowledge/a.md` (rest of the bundle valid)": "no block and a link `[x](./b.md)` in the body",
+          "expected: errors": "`[\"frontmatter-missing\", \"link-relative\"]`"
         },
         {
           "ex": "t",
-          "início de `knowledge/a.md` (resto do bundle válido)": "`title: \"é\"`",
-          "esperado: erros": "`[]` e `title` lido como `é`"
+          "start of `knowledge/a.md` (rest of the bundle valid)": "`title: \"é\"`",
+          "expected: errors": "`[]` and `title` read as `é`"
         }
       ]
     },
     "AC-15": {
       "columns": [
-        "arquivo",
-        "`type` no bloco",
-        "esperado: erros"
+        "file",
+        "`type` in the block",
+        "expected: errors"
       ],
       "rows": [
         {
           "ex": "a",
-          "arquivo": "`features/2026-01-02-a.md`",
-          "`type` no bloco": "`Feature`",
-          "esperado: erros": "`[]`"
+          "file": "`features/2026-01-02-a.md`",
+          "`type` in the block": "`Feature`",
+          "expected: errors": "`[]`"
         },
         {
           "ex": "b",
-          "arquivo": "`features/2026-01-02-a.md`",
-          "`type` no bloco": "`\"Feature\"`",
-          "esperado: erros": "`[]`"
+          "file": "`features/2026-01-02-a.md`",
+          "`type` in the block": "`\"Feature\"`",
+          "expected: errors": "`[]`"
         },
         {
           "ex": "c",
-          "arquivo": "`features/2026-01-02-a.md`",
-          "`type` no bloco": "`feature`",
-          "esperado: erros": "`[\"type-unknown\"]`"
+          "file": "`features/2026-01-02-a.md`",
+          "`type` in the block": "`feature`",
+          "expected: errors": "`[\"type-unknown\"]`"
         },
         {
           "ex": "d",
-          "arquivo": "`knowledge/a.md`",
-          "`type` no bloco": "`Card`",
-          "esperado: erros": "`[\"type-unknown\"]`"
+          "file": "`knowledge/a.md`",
+          "`type` in the block": "`Card`",
+          "expected: errors": "`[\"type-unknown\"]`"
         },
         {
           "ex": "e",
-          "arquivo": "`knowledge/a.md`",
-          "`type` no bloco": "`Template`",
-          "esperado: erros": "`[]`"
+          "file": "`knowledge/a.md`",
+          "`type` in the block": "`Template`",
+          "expected: errors": "`[]`"
         },
         {
           "ex": "f",
-          "arquivo": "`knowledge/modules/index.md`",
-          "`type` no bloco": "`Guide`",
-          "esperado: erros": "`[\"index-type\"]`"
+          "file": "`knowledge/modules/index.md`",
+          "`type` in the block": "`Guide`",
+          "expected: errors": "`[\"index-type\"]`"
         },
         {
           "ex": "g",
-          "arquivo": "`log.md`",
-          "`type` no bloco": "`Index`",
-          "esperado: erros": "`[\"log-type\"]`"
+          "file": "`log.md`",
+          "`type` in the block": "`Index`",
+          "expected: errors": "`[\"log-type\"]`"
         },
         {
           "ex": "h",
-          "arquivo": "`knowledge/a.md`",
-          "`type` no bloco": "`[\"Guide\"]`",
-          "esperado: erros": "`[\"type-unknown\"]`"
+          "file": "`knowledge/a.md`",
+          "`type` in the block": "`[\"Guide\"]`",
+          "expected: errors": "`[\"type-unknown\"]`"
         },
         {
           "ex": "i",
-          "arquivo": "`knowledge/a.md`",
-          "`type` no bloco": "`Guide # comentário`",
-          "esperado: erros": "`[\"type-unknown\"]`"
+          "file": "`knowledge/a.md`",
+          "`type` in the block": "`Guide # comment`",
+          "expected: errors": "`[\"type-unknown\"]`"
         },
         {
           "ex": "j",
-          "arquivo": "`knowledge/a.md`",
-          "`type` no bloco": "`''`",
-          "esperado: erros": "`[\"field-missing\"]`"
+          "file": "`knowledge/a.md`",
+          "`type` in the block": "`''`",
+          "expected: errors": "`[\"field-missing\"]`"
         },
         {
           "ex": "k",
-          "arquivo": "`features/2026-01-02-a.md`",
-          "`type` no bloco": "`Fix` (pasta e tipo não batem)",
-          "esperado: erros": "`[]`"
+          "file": "`features/2026-01-02-a.md`",
+          "`type` in the block": "`Fix` (folder and type do not match)",
+          "expected: errors": "`[]`"
         },
         {
           "ex": "l",
-          "arquivo": "`knowledge/modules/index.md` sem frontmatter",
-          "`type` no bloco": "—",
-          "esperado: erros": "`[\"frontmatter-missing\"]`"
+          "file": "`knowledge/modules/index.md` without frontmatter",
+          "`type` in the block": "—",
+          "expected: errors": "`[\"frontmatter-missing\"]`"
         },
         {
           "ex": "m",
-          "arquivo": "`features/log.md`",
-          "`type` no bloco": "`Feature`",
-          "esperado: erros": "`[]`"
+          "file": "`features/log.md`",
+          "`type` in the block": "`Feature`",
+          "expected: errors": "`[]`"
         }
       ]
     },
     "AC-16": {
       "columns": [
-        "bloco de `knowledge/a.md`",
-        "esperado: erros (rule · detail)"
+        "block of `knowledge/a.md`",
+        "expected: errors (rule · detail)"
       ],
       "rows": [
         {
           "ex": "a",
-          "bloco de `knowledge/a.md`": "os 4 campos preenchidos",
-          "esperado: erros (rule · detail)": "`[]`"
+          "block of `knowledge/a.md`": "the 4 fields filled",
+          "expected: errors (rule · detail)": "`[]`"
         },
         {
           "ex": "b",
-          "bloco de `knowledge/a.md`": "sem `title`",
-          "esperado: erros (rule · detail)": "`field-missing · title`"
+          "block of `knowledge/a.md`": "without `title`",
+          "expected: errors (rule · detail)": "`field-missing · title`"
         },
         {
           "ex": "c",
-          "bloco de `knowledge/a.md`": "`description: \"\"`",
-          "esperado: erros (rule · detail)": "`field-missing · description`"
+          "block of `knowledge/a.md`": "`description: \"\"`",
+          "expected: errors (rule · detail)": "`field-missing · description`"
         },
         {
           "ex": "d",
-          "bloco de `knowledge/a.md`": "`description: \"   \"`",
-          "esperado: erros (rule · detail)": "`field-missing · description`"
+          "block of `knowledge/a.md`": "`description: \"   \"`",
+          "expected: errors (rule · detail)": "`field-missing · description`"
         },
         {
           "ex": "e",
-          "bloco de `knowledge/a.md`": "sem `timestamp`",
-          "esperado: erros (rule · detail)": "`field-missing · timestamp`"
+          "block of `knowledge/a.md`": "without `timestamp`",
+          "expected: errors (rule · detail)": "`field-missing · timestamp`"
         },
         {
           "ex": "f",
-          "bloco de `knowledge/a.md`": "sem `type`",
-          "esperado: erros (rule · detail)": "`field-missing · type`"
+          "block of `knowledge/a.md`": "without `type`",
+          "expected: errors (rule · detail)": "`field-missing · type`"
         },
         {
           "ex": "g",
-          "bloco de `knowledge/a.md`": "sem `title` e sem `description`",
-          "esperado: erros (rule · detail)": "`field-missing · description` e depois `field-missing · title`"
+          "block of `knowledge/a.md`": "without `title` and without `description`",
+          "expected: errors (rule · detail)": "`field-missing · description` and then `field-missing · title`"
         },
         {
           "ex": "h",
-          "bloco de `knowledge/a.md`": "`title:` sem valor e sem itens de lista",
-          "esperado: erros (rule · detail)": "`field-missing · title`"
+          "block of `knowledge/a.md`": "`title:` with no value and no list items",
+          "expected: errors (rule · detail)": "`field-missing · title`"
         }
       ]
     },
     "AC-17": {
       "columns": [
         "`timestamp`",
-        "esperado: erros"
+        "expected: errors"
       ],
       "rows": [
         {
           "ex": "a",
           "`timestamp`": "`2026-01-02T03:04:05Z`",
-          "esperado: erros": "`[]`"
+          "expected: errors": "`[]`"
         },
         {
           "ex": "b",
           "`timestamp`": "`2026-01-02T03:04:05.123Z`",
-          "esperado: erros": "`[]`"
+          "expected: errors": "`[]`"
         },
         {
           "ex": "c",
-          "`timestamp`": "`2026-01-02T03:04:05-03:00`",
-          "esperado: erros": "`[]`"
+          "`timestamp`": "`2026-01-02T03:04:05-05:00`",
+          "expected: errors": "`[]`"
         },
         {
           "ex": "d",
           "`timestamp`": "`\"2026-01-02T03:04:05Z\"`",
-          "esperado: erros": "`[]`"
+          "expected: errors": "`[]`"
         },
         {
           "ex": "e",
           "`timestamp`": "`2026-01-02`",
-          "esperado: erros": "`[\"timestamp-invalid\"]`"
+          "expected: errors": "`[\"timestamp-invalid\"]`"
         },
         {
           "ex": "f",
           "`timestamp`": "`2026-02-30T00:00:00Z`",
-          "esperado: erros": "`[\"timestamp-invalid\"]`"
+          "expected: errors": "`[\"timestamp-invalid\"]`"
         },
         {
           "ex": "g",
           "`timestamp`": "`2026-01-02 03:04:05Z`",
-          "esperado: erros": "`[\"timestamp-invalid\"]`"
+          "expected: errors": "`[\"timestamp-invalid\"]`"
         },
         {
           "ex": "h",
-          "`timestamp`": "`ontem`",
-          "esperado: erros": "`[\"timestamp-invalid\"]`"
+          "`timestamp`": "`yesterday`",
+          "expected: errors": "`[\"timestamp-invalid\"]`"
         },
         {
           "ex": "i",
-          "`timestamp`": "`2026-01-02T03:04:05` (sem fuso)",
-          "esperado: erros": "`[\"timestamp-invalid\"]`"
+          "`timestamp`": "`2026-01-02T03:04:05` (no time zone)",
+          "expected: errors": "`[\"timestamp-invalid\"]`"
         },
         {
           "ex": "j",
           "`timestamp`": "`2024-02-29T00:00:00Z`",
-          "esperado: erros": "`[]`"
+          "expected: errors": "`[]`"
         },
         {
           "ex": "k",
           "`timestamp`": "`2025-02-29T00:00:00Z`",
-          "esperado: erros": "`[\"timestamp-invalid\"]`"
+          "expected: errors": "`[\"timestamp-invalid\"]`"
         },
         {
           "ex": "l",
           "`timestamp`": "`2026-01-02T24:00:00Z`",
-          "esperado: erros": "`[\"timestamp-invalid\"]`"
+          "expected: errors": "`[\"timestamp-invalid\"]`"
         },
         {
           "ex": "m",
           "`timestamp`": "`2026-01-02T23:59:60Z`",
-          "esperado: erros": "`[\"timestamp-invalid\"]`"
+          "expected: errors": "`[\"timestamp-invalid\"]`"
         },
         {
           "ex": "n",
           "`timestamp`": "`2026-01-02T03:04:05+0300`",
-          "esperado: erros": "`[\"timestamp-invalid\"]`"
+          "expected: errors": "`[\"timestamp-invalid\"]`"
         },
         {
           "ex": "o",
           "`timestamp`": "`2026-01-02t03:04:05z`",
-          "esperado: erros": "`[\"timestamp-invalid\"]`"
+          "expected: errors": "`[\"timestamp-invalid\"]`"
         },
         {
           "ex": "p",
           "`timestamp`": "`2026-01-02T03:04:05+24:00`",
-          "esperado: erros": "`[\"timestamp-invalid\"]`"
+          "expected: errors": "`[\"timestamp-invalid\"]`"
         }
       ]
     },
     "AC-18": {
       "columns": [
-        "linha(s) no bloco de `knowledge/a.md`",
-        "esperado: erros"
+        "line(s) in the block of `knowledge/a.md`",
+        "expected: errors"
       ],
       "rows": [
         {
           "ex": "a",
-          "linha(s) no bloco de `knowledge/a.md`": "`tags: [\"server\", \"frontend\"]`",
-          "esperado: erros": "`[]`"
+          "line(s) in the block of `knowledge/a.md`": "`tags: [\"server\", \"frontend\"]`",
+          "expected: errors": "`[]`"
         },
         {
           "ex": "b",
-          "linha(s) no bloco de `knowledge/a.md`": "`tags:` seguida de `  - server` e `  - frontend`",
-          "esperado: erros": "`[]`"
+          "line(s) in the block of `knowledge/a.md`": "`tags:` followed by `  - server` and `  - frontend`",
+          "expected: errors": "`[]`"
         },
         {
           "ex": "c",
-          "linha(s) no bloco de `knowledge/a.md`": "`tags: []`",
-          "esperado: erros": "`[]`"
+          "line(s) in the block of `knowledge/a.md`": "`tags: []`",
+          "expected: errors": "`[]`"
         },
         {
           "ex": "d",
-          "linha(s) no bloco de `knowledge/a.md`": "`tags: server`",
-          "esperado: erros": "`[\"tags-invalid\"]`"
+          "line(s) in the block of `knowledge/a.md`": "`tags: server`",
+          "expected: errors": "`[\"tags-invalid\"]`"
         },
         {
           "ex": "e",
-          "linha(s) no bloco de `knowledge/a.md`": "`tags: [\"server\", \"\"]`",
-          "esperado: erros": "`[\"tags-invalid\"]`"
+          "line(s) in the block of `knowledge/a.md`": "`tags: [\"server\", \"\"]`",
+          "expected: errors": "`[\"tags-invalid\"]`"
         },
         {
           "ex": "f",
-          "linha(s) no bloco de `knowledge/a.md`": "`resource: server/src/chat/`",
-          "esperado: erros": "`[]`"
+          "line(s) in the block of `knowledge/a.md`": "`resource: server/src/chat/`",
+          "expected: errors": "`[]`"
         },
         {
           "ex": "g",
-          "linha(s) no bloco de `knowledge/a.md`": "`resource: \"\"`",
-          "esperado: erros": "`[\"resource-invalid\"]`"
+          "line(s) in the block of `knowledge/a.md`": "`resource: \"\"`",
+          "expected: errors": "`[\"resource-invalid\"]`"
         },
         {
           "ex": "h",
-          "linha(s) no bloco de `knowledge/a.md`": "`resource: [\"server/src/\"]`",
-          "esperado: erros": "`[\"resource-invalid\"]`"
+          "line(s) in the block of `knowledge/a.md`": "`resource: [\"server/src/\"]`",
+          "expected: errors": "`[\"resource-invalid\"]`"
         },
         {
           "ex": "i",
-          "linha(s) no bloco de `knowledge/a.md`": "`owner: alguem`",
-          "esperado: erros": "`[]`"
+          "line(s) in the block of `knowledge/a.md`": "`owner: someone`",
+          "expected: errors": "`[]`"
         },
         {
           "ex": "j",
-          "linha(s) no bloco de `knowledge/a.md`": "`tags:` sem valor e sem itens de lista",
-          "esperado: erros": "`[\"tags-invalid\"]`"
+          "line(s) in the block of `knowledge/a.md`": "`tags:` with no value and no list items",
+          "expected: errors": "`[\"tags-invalid\"]`"
         }
       ]
     },
     "AC-19": {
       "columns": [
-        "link em `features/2026-01-01-a.md` (existem `knowledge/a.md`, `knowledge/A B.md`, `reports/r.md`)",
-        "esperado: erros"
+        "link in `features/2026-01-01-a.md` (`knowledge/a.md`, `knowledge/A B.md`, `reports/r.md` exist)",
+        "expected: errors"
       ],
       "rows": [
         {
           "ex": "a",
-          "link em `features/2026-01-01-a.md` (existem `knowledge/a.md`, `knowledge/A B.md`, `reports/r.md`)": "`[x](/knowledge/a.md)`",
-          "esperado: erros": "`[]`"
+          "link in `features/2026-01-01-a.md` (`knowledge/a.md`, `knowledge/A B.md`, `reports/r.md` exist)": "`[x](/knowledge/a.md)`",
+          "expected: errors": "`[]`"
         },
         {
           "ex": "b",
-          "link em `features/2026-01-01-a.md` (existem `knowledge/a.md`, `knowledge/A B.md`, `reports/r.md`)": "`[x](./b.md)`",
-          "esperado: erros": "`[\"link-relative\"]`"
+          "link in `features/2026-01-01-a.md` (`knowledge/a.md`, `knowledge/A B.md`, `reports/r.md` exist)": "`[x](./b.md)`",
+          "expected: errors": "`[\"link-relative\"]`"
         },
         {
           "ex": "c",
-          "link em `features/2026-01-01-a.md` (existem `knowledge/a.md`, `knowledge/A B.md`, `reports/r.md`)": "`[x](/knowledge/nao.md)`",
-          "esperado: erros": "`[\"link-broken\"]`"
+          "link in `features/2026-01-01-a.md` (`knowledge/a.md`, `knowledge/A B.md`, `reports/r.md` exist)": "`[x](/knowledge/none.md)`",
+          "expected: errors": "`[\"link-broken\"]`"
         },
         {
           "ex": "d",
-          "link em `features/2026-01-01-a.md` (existem `knowledge/a.md`, `knowledge/A B.md`, `reports/r.md`)": "`![p](/_blob/0123abcd)`",
-          "esperado: erros": "`[]`"
+          "link in `features/2026-01-01-a.md` (`knowledge/a.md`, `knowledge/A B.md`, `reports/r.md` exist)": "`![p](/_blob/0123abcd)`",
+          "expected: errors": "`[]`"
         },
         {
           "ex": "e",
-          "link em `features/2026-01-01-a.md` (existem `knowledge/a.md`, `knowledge/A B.md`, `reports/r.md`)": "`[x](https://example.com/a)`",
-          "esperado: erros": "`[]`"
+          "link in `features/2026-01-01-a.md` (`knowledge/a.md`, `knowledge/A B.md`, `reports/r.md` exist)": "`[x](https://example.com/a)`",
+          "expected: errors": "`[]`"
         },
         {
           "ex": "f",
-          "link em `features/2026-01-01-a.md` (existem `knowledge/a.md`, `knowledge/A B.md`, `reports/r.md`)": "`[x](mailto:alguem@example.com)`",
-          "esperado: erros": "`[]`"
+          "link in `features/2026-01-01-a.md` (`knowledge/a.md`, `knowledge/A B.md`, `reports/r.md` exist)": "`[x](mailto:someone@example.com)`",
+          "expected: errors": "`[]`"
         },
         {
           "ex": "g",
-          "link em `features/2026-01-01-a.md` (existem `knowledge/a.md`, `knowledge/A B.md`, `reports/r.md`)": "`[x](#secao)`",
-          "esperado: erros": "`[]`"
+          "link in `features/2026-01-01-a.md` (`knowledge/a.md`, `knowledge/A B.md`, `reports/r.md` exist)": "`[x](#section)`",
+          "expected: errors": "`[]`"
         },
         {
           "ex": "h",
-          "link em `features/2026-01-01-a.md` (existem `knowledge/a.md`, `knowledge/A B.md`, `reports/r.md`)": "`[x](/knowledge/a.md#nao-existe)`",
-          "esperado: erros": "`[]`"
+          "link in `features/2026-01-01-a.md` (`knowledge/a.md`, `knowledge/A B.md`, `reports/r.md` exist)": "`[x](/knowledge/a.md#does-not-exist)`",
+          "expected: errors": "`[]`"
         },
         {
           "ex": "i",
-          "link em `features/2026-01-01-a.md` (existem `knowledge/a.md`, `knowledge/A B.md`, `reports/r.md`)": "`[x](./b.md)` dentro de código inline",
-          "esperado: erros": "`[]`"
+          "link in `features/2026-01-01-a.md` (`knowledge/a.md`, `knowledge/A B.md`, `reports/r.md` exist)": "`[x](./b.md)` inside inline code",
+          "expected: errors": "`[]`"
         },
         {
           "ex": "j",
-          "link em `features/2026-01-01-a.md` (existem `knowledge/a.md`, `knowledge/A B.md`, `reports/r.md`)": "`[x](./b.md)` dentro de bloco cercado",
-          "esperado: erros": "`[]`"
+          "link in `features/2026-01-01-a.md` (`knowledge/a.md`, `knowledge/A B.md`, `reports/r.md` exist)": "`[x](./b.md)` inside a fenced block",
+          "expected: errors": "`[]`"
         },
         {
           "ex": "k",
-          "link em `features/2026-01-01-a.md` (existem `knowledge/a.md`, `knowledge/A B.md`, `reports/r.md`)": "`[x](/reports/r.md)`",
-          "esperado: erros": "`[]`"
+          "link in `features/2026-01-01-a.md` (`knowledge/a.md`, `knowledge/A B.md`, `reports/r.md` exist)": "`[x](/reports/r.md)`",
+          "expected: errors": "`[]`"
         },
         {
           "ex": "l",
-          "link em `features/2026-01-01-a.md` (existem `knowledge/a.md`, `knowledge/A B.md`, `reports/r.md`)": "`[x](/knowledge/)` (diretório)",
-          "esperado: erros": "`[\"link-broken\"]`"
+          "link in `features/2026-01-01-a.md` (`knowledge/a.md`, `knowledge/A B.md`, `reports/r.md` exist)": "`[x](/knowledge/)` (directory)",
+          "expected: errors": "`[\"link-broken\"]`"
         },
         {
           "ex": "m",
-          "link em `features/2026-01-01-a.md` (existem `knowledge/a.md`, `knowledge/A B.md`, `reports/r.md`)": "`[x](../../server/x.ts)`",
-          "esperado: erros": "`[\"link-relative\"]`"
+          "link in `features/2026-01-01-a.md` (`knowledge/a.md`, `knowledge/A B.md`, `reports/r.md` exist)": "`[x](../../server/x.ts)`",
+          "expected: errors": "`[\"link-relative\"]`"
         },
         {
           "ex": "n",
-          "link em `features/2026-01-01-a.md` (existem `knowledge/a.md`, `knowledge/A B.md`, `reports/r.md`)": "`[x](/knowledge/A%20B.md)`",
-          "esperado: erros": "`[]`"
+          "link in `features/2026-01-01-a.md` (`knowledge/a.md`, `knowledge/A B.md`, `reports/r.md` exist)": "`[x](/knowledge/A%20B.md)`",
+          "expected: errors": "`[]`"
         },
         {
           "ex": "o",
-          "link em `features/2026-01-01-a.md` (existem `knowledge/a.md`, `knowledge/A B.md`, `reports/r.md`)": "`[x](/../server/x.ts)`",
-          "esperado: erros": "`[\"link-broken\"]`"
+          "link in `features/2026-01-01-a.md` (`knowledge/a.md`, `knowledge/A B.md`, `reports/r.md` exist)": "`[x](/../server/x.ts)`",
+          "expected: errors": "`[\"link-broken\"]`"
         },
         {
           "ex": "p",
-          "link em `features/2026-01-01-a.md` (existem `knowledge/a.md`, `knowledge/A B.md`, `reports/r.md`)": "texto do link em duas linhas apontando `./b.md`",
-          "esperado: erros": "`[\"link-relative\"]`"
+          "link in `features/2026-01-01-a.md` (`knowledge/a.md`, `knowledge/A B.md`, `reports/r.md` exist)": "link text on two lines pointing to `./b.md`",
+          "expected: errors": "`[\"link-relative\"]`"
         },
         {
           "ex": "q",
-          "link em `features/2026-01-01-a.md` (existem `knowledge/a.md`, `knowledge/A B.md`, `reports/r.md`)": "`[x](/Knowledge/a.md)`",
-          "esperado: erros": "`[\"link-broken\"]`"
+          "link in `features/2026-01-01-a.md` (`knowledge/a.md`, `knowledge/A B.md`, `reports/r.md` exist)": "`[x](/Knowledge/a.md)`",
+          "expected: errors": "`[\"link-broken\"]`"
         },
         {
           "ex": "r",
-          "link em `features/2026-01-01-a.md` (existem `knowledge/a.md`, `knowledge/A B.md`, `reports/r.md`)": "`[x](/knowledge/%zz.md)`",
-          "esperado: erros": "`[\"link-broken\"]`"
+          "link in `features/2026-01-01-a.md` (`knowledge/a.md`, `knowledge/A B.md`, `reports/r.md` exist)": "`[x](/knowledge/%zz.md)`",
+          "expected: errors": "`[\"link-broken\"]`"
         },
         {
           "ex": "s",
-          "link em `features/2026-01-01-a.md` (existem `knowledge/a.md`, `knowledge/A B.md`, `reports/r.md`)": "`[x](tel:0)`, `[y](//example.com/a)` e `[z]()`",
-          "esperado: erros": "`[]`"
+          "link in `features/2026-01-01-a.md` (`knowledge/a.md`, `knowledge/A B.md`, `reports/r.md` exist)": "`[x](tel:0)`, `[y](//example.com/a)` and `[z]()`",
+          "expected: errors": "`[]`"
         },
         {
           "ex": "t",
-          "link em `features/2026-01-01-a.md` (existem `knowledge/a.md`, `knowledge/A B.md`, `reports/r.md`)": "`<a href=\"./b.md\">x</a>` e `<img src=\"./i.png\">`",
-          "esperado: erros": "`[]`"
+          "link in `features/2026-01-01-a.md` (`knowledge/a.md`, `knowledge/A B.md`, `reports/r.md` exist)": "`<a href=\"./b.md\">x</a>` and `<img src=\"./i.png\">`",
+          "expected: errors": "`[]`"
         },
         {
           "ex": "u",
-          "link em `features/2026-01-01-a.md` (existem `knowledge/a.md`, `knowledge/A B.md`, `reports/r.md`)": "`[x](./b.md)` dentro de comentário HTML",
-          "esperado: erros": "`[]`"
+          "link in `features/2026-01-01-a.md` (`knowledge/a.md`, `knowledge/A B.md`, `reports/r.md` exist)": "`[x](./b.md)` inside an HTML comment",
+          "expected: errors": "`[]`"
         },
         {
           "ex": "v",
-          "link em `features/2026-01-01-a.md` (existem `knowledge/a.md`, `knowledge/A B.md`, `reports/r.md`)": "`[x](/knowledge/nao.md)` e `[y](/knowledge/nada.md)`",
-          "esperado: erros": "`[\"link-broken\", \"link-broken\"]`, `detail` `/knowledge/nada.md` antes de `/knowledge/nao.md`"
+          "link in `features/2026-01-01-a.md` (`knowledge/a.md`, `knowledge/A B.md`, `reports/r.md` exist)": "`[x](/knowledge/none.md)` and `[y](/knowledge/gone.md)`",
+          "expected: errors": "`[\"link-broken\", \"link-broken\"]`, `detail` `/knowledge/gone.md` before `/knowledge/none.md`"
         },
         {
           "ex": "w",
-          "link em `features/2026-01-01-a.md` (existem `knowledge/a.md`, `knowledge/A B.md`, `reports/r.md`)": "`[x](/knowledge/a.md?v=1)`",
-          "esperado: erros": "`[]`"
+          "link in `features/2026-01-01-a.md` (`knowledge/a.md`, `knowledge/A B.md`, `reports/r.md` exist)": "`[x](/knowledge/a.md?v=1)`",
+          "expected: errors": "`[]`"
         },
         {
           "ex": "x",
-          "link em `features/2026-01-01-a.md` (existem `knowledge/a.md`, `knowledge/A B.md`, `reports/r.md`)": "`[x](/)`",
-          "esperado: erros": "`[\"link-broken\"]`"
+          "link in `features/2026-01-01-a.md` (`knowledge/a.md`, `knowledge/A B.md`, `reports/r.md` exist)": "`[x](/)`",
+          "expected: errors": "`[\"link-broken\"]`"
         }
       ]
     },
     "AC-20": {
       "columns": [
-        "árvore do fixture (resto válido)",
-        "esperado: erros (rule · file)"
+        "fixture tree (rest valid)",
+        "expected: errors (rule · file)"
       ],
       "rows": [
         {
           "ex": "a",
-          "árvore do fixture (resto válido)": "`knowledge/` com `a.md` e `index.md`",
-          "esperado: erros (rule · file)": "`[]`"
+          "fixture tree (rest valid)": "`knowledge/` with `a.md` and `index.md`",
+          "expected: errors (rule · file)": "`[]`"
         },
         {
           "ex": "b",
-          "árvore do fixture (resto válido)": "`knowledge/` com `a.md` e sem `index.md`",
-          "esperado: erros (rule · file)": "`index-missing · knowledge/`"
+          "fixture tree (rest valid)": "`knowledge/` with `a.md` and without `index.md`",
+          "expected: errors (rule · file)": "`index-missing · knowledge/`"
         },
         {
           "ex": "c",
-          "árvore do fixture (resto válido)": "`knowledge/modules/chat/` com `index.md` e `README.md`",
-          "esperado: erros (rule · file)": "`index-legacy · knowledge/modules/chat/README.md`"
+          "fixture tree (rest valid)": "`knowledge/modules/chat/` with `index.md` and `README.md`",
+          "expected: errors (rule · file)": "`index-legacy · knowledge/modules/chat/README.md`"
         },
         {
           "ex": "d",
-          "árvore do fixture (resto válido)": "`knowledge/` com `a.md` e `INDEX.md`, sem `index.md`",
-          "esperado: erros (rule · file)": "`index-legacy · knowledge/INDEX.md` e `index-missing · knowledge/`"
+          "fixture tree (rest valid)": "`knowledge/` with `a.md` and `INDEX.md`, without `index.md`",
+          "expected: errors (rule · file)": "`index-legacy · knowledge/INDEX.md` and `index-missing · knowledge/`"
         },
         {
           "ex": "e",
-          "árvore do fixture (resto válido)": "`knowledge/contracts/` só com a subpasta `rest-api/` (que tem `index.md` e `a.md`)",
-          "esperado: erros (rule · file)": "`index-missing · knowledge/contracts/`"
+          "fixture tree (rest valid)": "`knowledge/contracts/` with only the subfolder `rest-api/` (which has `index.md` and `a.md`)",
+          "expected: errors (rule · file)": "`index-missing · knowledge/contracts/`"
         },
         {
           "ex": "f",
-          "árvore do fixture (resto válido)": "`fixes/harness/` só com `x.html`",
-          "esperado: erros (rule · file)": "`[]`"
+          "fixture tree (rest valid)": "`fixes/harness/` with only `x.html`",
+          "expected: errors (rule · file)": "`[]`"
         },
         {
           "ex": "g",
-          "árvore do fixture (resto válido)": "`reports/` com `README.md` e sem `index.md`",
-          "esperado: erros (rule · file)": "`[]`"
+          "fixture tree (rest valid)": "`reports/` with `README.md` and without `index.md`",
+          "expected: errors (rule · file)": "`[]`"
         },
         {
           "ex": "h",
-          "árvore do fixture (resto válido)": "`knowledge/` com `index.md` e `Readme.md`",
-          "esperado: erros (rule · file)": "`index-legacy · knowledge/Readme.md`"
+          "fixture tree (rest valid)": "`knowledge/` with `index.md` and `Readme.md`",
+          "expected: errors (rule · file)": "`index-legacy · knowledge/Readme.md`"
         },
         {
           "ex": "i",
-          "árvore do fixture (resto válido)": "`fixes/harness/` com `x.html` e `y.md`",
-          "esperado: erros (rule · file)": "`index-missing · fixes/harness/`"
+          "fixture tree (rest valid)": "`fixes/harness/` with `x.html` and `y.md`",
+          "expected: errors (rule · file)": "`index-missing · fixes/harness/`"
         },
         {
           "ex": "j",
-          "árvore do fixture (resto válido)": "`knowledge/.rascunhos/` com `a.md` e sem `index.md`",
-          "esperado: erros (rule · file)": "`[]`"
+          "fixture tree (rest valid)": "`knowledge/.drafts/` with `a.md` and without `index.md`",
+          "expected: errors (rule · file)": "`[]`"
         }
       ]
     },
     "AC-21": {
       "columns": [
-        "situação",
-        "esperado: erros (rule · detail)"
+        "situation",
+        "expected: errors (rule · detail)"
       ],
       "rows": [
         {
           "ex": "a",
-          "situação": "todos os índices linkam todos os irmãos e subpastas",
-          "esperado: erros (rule · detail)": "`[]`"
+          "situation": "every index links all its siblings and subfolders",
+          "expected: errors (rule · detail)": "`[]`"
         },
         {
           "ex": "b",
-          "situação": "`knowledge/index.md` não linka `/knowledge/c.md`",
-          "esperado: erros (rule · detail)": "`index-incomplete · knowledge/c.md`"
+          "situation": "`knowledge/index.md` does not link `/knowledge/c.md`",
+          "expected: errors (rule · detail)": "`index-incomplete · knowledge/c.md`"
         },
         {
           "ex": "c",
-          "situação": "`knowledge/index.md` não linka `/knowledge/modules/index.md`",
-          "esperado: erros (rule · detail)": "`index-incomplete · knowledge/modules/index.md`"
+          "situation": "`knowledge/index.md` does not link `/knowledge/modules/index.md`",
+          "expected: errors (rule · detail)": "`index-incomplete · knowledge/modules/index.md`"
         },
         {
           "ex": "d",
-          "situação": "`knowledge/index.md` linka `/knowledge/c.md#secao` em vez de `/knowledge/c.md`",
-          "esperado: erros (rule · detail)": "`[]`"
+          "situation": "`knowledge/index.md` links `/knowledge/c.md#section` instead of `/knowledge/c.md`",
+          "expected: errors (rule · detail)": "`[]`"
         },
         {
           "ex": "e",
-          "situação": "`index.md` da raiz não linka `/log.md`",
-          "esperado: erros (rule · detail)": "`index-incomplete · log.md`"
+          "situation": "root `index.md` does not link `/log.md`",
+          "expected: errors (rule · detail)": "`index-incomplete · log.md`"
         },
         {
           "ex": "f",
-          "situação": "`index.md` da raiz não linka `reports/` nem `analise.md` (não convertidos)",
-          "esperado: erros (rule · detail)": "`[]`"
+          "situation": "root `index.md` links neither `reports/` nor `analysis.md` (not converted)",
+          "expected: errors (rule · detail)": "`[]`"
         },
         {
           "ex": "g",
-          "situação": "`knowledge/c.md` listado só dentro do bloco `okf:index:start`",
-          "esperado: erros (rule · detail)": "`[]`"
+          "situation": "`knowledge/c.md` listed only inside the `okf:index:start` block",
+          "expected: errors (rule · detail)": "`[]`"
         },
         {
           "ex": "h",
-          "situação": "`knowledge/index.md` cita `/knowledge/c.md` só dentro de código inline",
-          "esperado: erros (rule · detail)": "`index-incomplete · knowledge/c.md`"
+          "situation": "`knowledge/index.md` names `/knowledge/c.md` only inside inline code",
+          "expected: errors (rule · detail)": "`index-incomplete · knowledge/c.md`"
         },
         {
           "ex": "i",
-          "situação": "`knowledge/index.md` linka `./c.md` (relativo)",
-          "esperado: erros (rule · detail)": "`link-relative · ./c.md`, sem `index-incomplete`"
+          "situation": "`knowledge/index.md` links `./c.md` (relative)",
+          "expected: errors (rule · detail)": "`link-relative · ./c.md`, no `index-incomplete`"
         },
         {
           "ex": "j",
-          "situação": "`knowledge/contracts/` sem `index.md` e `knowledge/index.md` sem link para ele",
-          "esperado: erros (rule · detail)": "`index-incomplete · knowledge/contracts/index.md` (além do `index-missing` de AC-20)"
+          "situation": "`knowledge/contracts/` without `index.md` and `knowledge/index.md` without a link to it",
+          "expected: errors (rule · detail)": "`index-incomplete · knowledge/contracts/index.md` (besides the `index-missing` of AC-20)"
         },
         {
           "ex": "k",
-          "situação": "`index.md` da raiz não linka `/features/index.md`",
-          "esperado: erros (rule · detail)": "`index-incomplete · features/index.md`"
+          "situation": "root `index.md` does not link `/features/index.md`",
+          "expected: errors (rule · detail)": "`index-incomplete · features/index.md`"
         }
       ]
     },
     "AC-22": {
       "columns": [
-        "arquivo não convertido",
-        "conteúdo",
-        "esperado: erros"
+        "file not converted",
+        "content",
+        "expected: errors"
       ],
       "rows": [
         {
           "ex": "a",
-          "arquivo não convertido": "`reports/r.md`",
-          "conteúdo": "sem frontmatter",
-          "esperado: erros": "`[]`"
+          "file not converted": "`reports/r.md`",
+          "content": "without frontmatter",
+          "expected: errors": "`[]`"
         },
         {
           "ex": "b",
-          "arquivo não convertido": "`reports/r.md`",
-          "conteúdo": "link `[x](./s.md)` para arquivo inexistente",
-          "esperado: erros": "`[]`"
+          "file not converted": "`reports/r.md`",
+          "content": "link `[x](./s.md)` to a missing file",
+          "expected: errors": "`[]`"
         },
         {
           "ex": "c",
-          "arquivo não convertido": "`templates/feature.md`",
-          "conteúdo": "sem frontmatter",
-          "esperado: erros": "`[]`"
+          "file not converted": "`templates/feature.md`",
+          "content": "without frontmatter",
+          "expected: errors": "`[]`"
         },
         {
           "ex": "d",
-          "arquivo não convertido": "`analise.md` (raiz)",
-          "conteúdo": "sem frontmatter",
-          "esperado: erros": "`[]`"
+          "file not converted": "`analysis.md` (root)",
+          "content": "without frontmatter",
+          "expected: errors": "`[]`"
         },
         {
           "ex": "e",
-          "arquivo não convertido": "`fixes/harness/x.html`",
-          "conteúdo": "qualquer",
-          "esperado: erros": "`[]`"
+          "file not converted": "`fixes/harness/x.html`",
+          "content": "any",
+          "expected: errors": "`[]`"
         },
         {
           "ex": "f",
-          "arquivo não convertido": "`features/notas.txt`",
-          "conteúdo": "qualquer",
-          "esperado: erros": "`[]`"
+          "file not converted": "`features/notes.txt`",
+          "content": "any",
+          "expected: errors": "`[]`"
         },
         {
           "ex": "g",
-          "arquivo não convertido": "`qa/q.md`",
-          "conteúdo": "frontmatter inválido",
-          "esperado: erros": "`[]`"
+          "file not converted": "`qa/q.md`",
+          "content": "invalid frontmatter",
+          "expected: errors": "`[]`"
         },
         {
           "ex": "h",
-          "arquivo não convertido": "`knowledge/x.MD` e `knowledge/x.markdown`",
-          "conteúdo": "sem frontmatter",
-          "esperado: erros": "`[]`"
+          "file not converted": "`knowledge/x.MD` and `knowledge/x.markdown`",
+          "content": "without frontmatter",
+          "expected: errors": "`[]`"
         },
         {
           "ex": "i",
-          "arquivo não convertido": "`knowledge/.oculto.md`",
-          "conteúdo": "sem frontmatter",
-          "esperado: erros": "`[]`"
+          "file not converted": "`knowledge/.hidden.md`",
+          "content": "without frontmatter",
+          "expected: errors": "`[]`"
         }
       ]
     },
     "AC-23": {
       "columns": [
-        "comando",
+        "command",
         "bundle",
-        "esperado: exit",
-        "esperado: stdout"
+        "expected: exit",
+        "expected: stdout"
       ],
       "rows": [
         {
           "ex": "a",
-          "comando": "`--root <fixture>`",
-          "bundle": "válido",
-          "esperado: exit": "`0`",
-          "esperado: stdout": "exatamente `{\"ok\":true,\"errors\":[]}` + `\\n`"
+          "command": "`--root <fixture>`",
+          "bundle": "valid",
+          "expected: exit": "`0`",
+          "expected: stdout": "exactly `{\"ok\":true,\"errors\":[]}` + `\\n`"
         },
         {
           "ex": "b",
-          "comando": "`--root <fixture>`",
-          "bundle": "`knowledge/b.md` com link `./c.md` e `features/2026-01-01-a.md` sem `title`",
-          "esperado: exit": "`1`",
-          "esperado: stdout": "exatamente `{\"ok\":false,\"errors\":[{\"file\":\"features/2026-01-01-a.md\",\"rule\":\"field-missing\",\"detail\":\"title\"},{\"file\":\"knowledge/b.md\",\"rule\":\"link-relative\",\"detail\":\"./c.md\"}]}` + `\\n`"
+          "command": "`--root <fixture>`",
+          "bundle": "`knowledge/b.md` with link `./c.md` and `features/2026-01-01-a.md` without `title`",
+          "expected: exit": "`1`",
+          "expected: stdout": "exactly `{\"ok\":false,\"errors\":[{\"file\":\"features/2026-01-01-a.md\",\"rule\":\"field-missing\",\"detail\":\"title\"},{\"file\":\"knowledge/b.md\",\"rule\":\"link-relative\",\"detail\":\"./c.md\"}]}` + `\\n`"
         },
         {
           "ex": "c",
-          "comando": "`--root <tmp>/nao-existe`",
+          "command": "`--root <tmp>/does-not-exist`",
           "bundle": "—",
-          "esperado: exit": "`2`",
-          "esperado: stdout": "vazio"
+          "expected: exit": "`2`",
+          "expected: stdout": "empty"
         },
         {
           "ex": "d",
-          "comando": "`--root <fixture> --desconhecida`",
-          "bundle": "válido",
-          "esperado: exit": "`2`",
-          "esperado: stdout": "vazio"
+          "command": "`--root <fixture> --unknown`",
+          "bundle": "valid",
+          "expected: exit": "`2`",
+          "expected: stdout": "empty"
         },
         {
           "ex": "e",
-          "comando": "`--root <fixture>`",
-          "bundle": "bundle vazio (só a pasta raiz)",
-          "esperado: exit": "`0`",
-          "esperado: stdout": "`{\"ok\":true,\"errors\":[]}`"
+          "command": "`--root <fixture>`",
+          "bundle": "empty bundle (only the root folder)",
+          "expected: exit": "`0`",
+          "expected: stdout": "`{\"ok\":true,\"errors\":[]}`"
         },
         {
           "ex": "f",
-          "comando": "`--root <fixture>` duas vezes",
-          "bundle": "inválido",
-          "esperado: exit": "`1` nas duas",
-          "esperado: stdout": "as duas saídas iguais; nenhum arquivo do fixture alterado"
+          "command": "`--root <fixture>` twice",
+          "bundle": "invalid",
+          "expected: exit": "`1` both times",
+          "expected: stdout": "both outputs identical; no fixture file changed"
         },
         {
           "ex": "g",
-          "comando": "`--root <fixture>`",
-          "bundle": "`knowledge/a.md` com a linha 2 do bloco `token \"tok_SINTETICO_123\"`",
-          "esperado: exit": "`1`",
-          "esperado: stdout": "erro `frontmatter-invalid` com `detail` `linha 2`; `tok_SINTETICO_123` não aparece no stdout nem no stderr"
+          "command": "`--root <fixture>`",
+          "bundle": "`knowledge/a.md` with line 2 of the block `token \"tok_SYNTHETIC_123\"`",
+          "expected: exit": "`1`",
+          "expected: stdout": "error `frontmatter-invalid` with `detail` `line 2`; `tok_SYNTHETIC_123` appears neither in stdout nor in stderr"
         },
         {
           "ex": "h",
-          "comando": "`--root <fixture>`",
-          "bundle": "`knowledge/` sem índice e com `a.md`",
-          "esperado: exit": "`1`",
-          "esperado: stdout": "erro `{\"file\":\"knowledge/\",\"rule\":\"index-missing\",\"detail\":\"\"}` antes de qualquer erro de `knowledge/a.md`"
+          "command": "`--root <fixture>`",
+          "bundle": "`knowledge/` without an index and with `a.md`",
+          "expected: exit": "`1`",
+          "expected: stdout": "error `{\"file\":\"knowledge/\",\"rule\":\"index-missing\",\"detail\":\"\"}` before any error of `knowledge/a.md`"
         },
         {
           "ex": "i",
-          "comando": "`--root <arquivo-comum>`",
+          "command": "`--root <regular-file>`",
           "bundle": "—",
-          "esperado: exit": "`2`",
-          "esperado: stdout": "vazio"
+          "expected: exit": "`2`",
+          "expected: stdout": "empty"
         },
         {
           "ex": "j",
-          "comando": "`--root <link-simbólico-para-o-fixture>`",
+          "command": "`--root <symlink-to-the-fixture>`",
           "bundle": "—",
-          "esperado: exit": "`2`",
-          "esperado: stdout": "vazio"
+          "expected: exit": "`2`",
+          "expected: stdout": "empty"
         },
         {
           "ex": "k",
-          "comando": "`--root <fixture>`",
-          "bundle": "`knowledge/a.md` sem permissão de leitura",
-          "esperado: exit": "`2`",
-          "esperado: stdout": "vazio; stderr cita `knowledge/a.md`"
+          "command": "`--root <fixture>`",
+          "bundle": "`knowledge/a.md` without read permission",
+          "expected: exit": "`2`",
+          "expected: stdout": "empty; stderr names `knowledge/a.md`"
         }
       ]
     },
     "AC-24": {
       "columns": [
-        "leitor",
-        "doc de fixture",
-        "esperado"
+        "reader",
+        "fixture doc",
+        "expected"
       ],
       "rows": [
         {
           "ex": "a",
-          "leitor": "`extractSpec`",
-          "doc de fixture": "`D` = `# Feature: Exemplo sintético` com `## Especificações` (2 ACs), `## Regras` e `## Interface`; `D'` = `D` com frontmatter no topo",
-          "esperado": "`extractSpec(D')` igual a `extractSpec(D)`"
+          "reader": "`extractSpec`",
+          "fixture doc": "`D` = `# Feature: Synthetic example` with `## Specifications` (2 ACs), `## Rules` and `## Interface`; `D'` = `D` with frontmatter at the top",
+          "expected": "`extractSpec(D')` equal to `extractSpec(D)`"
         },
         {
           "ex": "b",
-          "leitor": "`docSection(doc, \"Interface\")`",
-          "doc de fixture": "`D` e `D'` do exemplo a",
-          "esperado": "resultado de `D'` igual ao de `D`"
+          "reader": "`docSection(doc, \"Interface\")`",
+          "fixture doc": "`D` and `D'` of example a",
+          "expected": "result for `D'` equal to the one for `D`"
         },
         {
           "ex": "c",
-          "leitor": "`rowsFingerprint`",
-          "doc de fixture": "`D` e `D'` do exemplo a",
-          "esperado": "impressão de `D'` igual à de `D`"
+          "reader": "`rowsFingerprint`",
+          "fixture doc": "`D` and `D'` of example a",
+          "expected": "fingerprint of `D'` equal to the one of `D`"
         },
         {
           "ex": "d",
-          "leitor": "`specAcIds`",
-          "doc de fixture": "`D'` do exemplo a",
-          "esperado": "`[\"AC-1\", \"AC-2\"]`"
+          "reader": "`specAcIds`",
+          "fixture doc": "`D'` of example a",
+          "expected": "`[\"AC-1\", \"AC-2\"]`"
         },
         {
           "ex": "e",
-          "leitor": "`summary-facts.mjs --doc`, campo `title`",
-          "doc de fixture": "`D'` do exemplo a",
-          "esperado": "`Exemplo sintético`"
+          "reader": "`summary-facts.mjs --doc`, field `title`",
+          "fixture doc": "`D'` of example a",
+          "expected": "`Synthetic example`"
         },
         {
           "ex": "f",
-          "leitor": "`summary-facts.mjs --doc`, campo `title`",
-          "doc de fixture": "`D'` com `title: \"Outro título\"` no frontmatter",
-          "esperado": "`Exemplo sintético`"
+          "reader": "`summary-facts.mjs --doc`, field `title`",
+          "fixture doc": "`D'` with `title: \"Other title\"` in the frontmatter",
+          "expected": "`Synthetic example`"
         },
         {
           "ex": "g",
-          "leitor": "`docSection(doc, \"Interface\")`",
-          "doc de fixture": "`D'` sem a seção `## Interface`",
-          "esperado": "`null`"
+          "reader": "`docSection(doc, \"Interface\")`",
+          "fixture doc": "`D'` without the `## Interface` section",
+          "expected": "`null`"
         },
         {
           "ex": "h",
-          "leitor": "`specAcIds`",
-          "doc de fixture": "`D'` com `description: \"Cobre AC-9 e R-4\"` no frontmatter",
-          "esperado": "`[\"AC-1\", \"AC-2\"]`"
+          "reader": "`specAcIds`",
+          "fixture doc": "`D'` with `description: \"Covers AC-9 and R-4\"` in the frontmatter",
+          "expected": "`[\"AC-1\", \"AC-2\"]`"
         },
         {
           "ex": "i",
-          "leitor": "`extractSpec`",
-          "doc de fixture": "`D'` com `description: \"## Regras falsas\"` no frontmatter",
-          "esperado": "igual a `extractSpec(D)`"
+          "reader": "`extractSpec`",
+          "fixture doc": "`D'` with `description: \"## Rules, fake\"` in the frontmatter",
+          "expected": "equal to `extractSpec(D)`"
         }
       ]
     },
     "AC-25": {
       "columns": [
-        "arquivo",
-        "esperado: ocorrências de `INDEX.md`",
-        "esperado: ocorrências de `README.md`",
-        "esperado: cita"
+        "file",
+        "expected: occurrences of `INDEX.md`",
+        "expected: occurrences of `README.md`",
+        "expected: cites"
       ],
       "rows": [
         {
           "ex": "a",
-          "arquivo": "`CLAUDE.md`",
-          "esperado: ocorrências de `INDEX.md`": "`0`",
-          "esperado: ocorrências de `README.md`": "`0`",
-          "esperado: cita": "`docs/knowledge/index.md`"
+          "file": "`CLAUDE.md`",
+          "expected: occurrences of `INDEX.md`": "`0`",
+          "expected: occurrences of `README.md`": "`0`",
+          "expected: cites": "`docs/knowledge/index.md`"
         },
         {
           "ex": "b",
-          "arquivo": "`.claude/skills/_pipeline/pipeline.md`",
-          "esperado: ocorrências de `INDEX.md`": "`0`",
-          "esperado: ocorrências de `README.md`": "`0`",
-          "esperado: cita": "`docs/knowledge/index.md`"
+          "file": "`.claude/skills/_pipeline/pipeline.md`",
+          "expected: occurrences of `INDEX.md`": "`0`",
+          "expected: occurrences of `README.md`": "`0`",
+          "expected: cites": "`docs/knowledge/index.md`"
         },
         {
           "ex": "c",
-          "arquivo": "`.claude/skills/hotfix/SKILL.md`",
-          "esperado: ocorrências de `INDEX.md`": "`0`",
-          "esperado: ocorrências de `README.md`": "`0`",
-          "esperado: cita": "`docs/knowledge/index.md`"
+          "file": "`.claude/skills/hotfix/SKILL.md`",
+          "expected: occurrences of `INDEX.md`": "`0`",
+          "expected: occurrences of `README.md`": "`0`",
+          "expected: cites": "`docs/knowledge/index.md`"
         },
         {
           "ex": "d",
-          "arquivo": "`.claude/agents/implementer.md`",
-          "esperado: ocorrências de `INDEX.md`": "`0`",
-          "esperado: ocorrências de `README.md`": "`0`",
-          "esperado: cita": "`docs/knowledge/index.md`"
+          "file": "`.claude/agents/implementer.md`",
+          "expected: occurrences of `INDEX.md`": "`0`",
+          "expected: occurrences of `README.md`": "`0`",
+          "expected: cites": "`docs/knowledge/index.md`"
         },
         {
           "ex": "e",
-          "arquivo": "`.claude/agents/spec-writer.md`",
-          "esperado: ocorrências de `INDEX.md`": "`0`",
-          "esperado: ocorrências de `README.md`": "`0`",
-          "esperado: cita": "`index.md`"
+          "file": "`.claude/agents/spec-writer.md`",
+          "expected: occurrences of `INDEX.md`": "`0`",
+          "expected: occurrences of `README.md`": "`0`",
+          "expected: cites": "`index.md`"
         },
         {
           "ex": "f",
-          "arquivo": "`.claude/agents/spec-questioner.md`",
-          "esperado: ocorrências de `INDEX.md`": "`0`",
-          "esperado: ocorrências de `README.md`": "`0`",
-          "esperado: cita": "`index.md`"
+          "file": "`.claude/agents/spec-questioner.md`",
+          "expected: occurrences of `INDEX.md`": "`0`",
+          "expected: occurrences of `README.md`": "`0`",
+          "expected: cites": "`index.md`"
         },
         {
           "ex": "g",
-          "arquivo": "`.claude/agents/validator-judge.md`",
-          "esperado: ocorrências de `INDEX.md`": "`0`",
-          "esperado: ocorrências de `README.md`": "`0`",
-          "esperado: cita": "`docs/knowledge/index.md`"
+          "file": "`.claude/agents/validator-judge.md`",
+          "expected: occurrences of `INDEX.md`": "`0`",
+          "expected: occurrences of `README.md`": "`0`",
+          "expected: cites": "`docs/knowledge/index.md`"
         },
         {
           "ex": "h",
-          "arquivo": "`.claude/agents/validator-depth.md`",
-          "esperado: ocorrências de `INDEX.md`": "`0`",
-          "esperado: ocorrências de `README.md`": "`0`",
-          "esperado: cita": "`docs/knowledge/index.md`"
+          "file": "`.claude/agents/validator-depth.md`",
+          "expected: occurrences of `INDEX.md`": "`0`",
+          "expected: occurrences of `README.md`": "`0`",
+          "expected: cites": "`docs/knowledge/index.md`"
         }
       ]
     },
     "AC-26": {
       "columns": [
         "helper",
-        "argumento",
-        "esperado"
+        "argument",
+        "expected"
       ],
       "rows": [
         {
           "ex": "a",
-          "helper": "`readCard` do server",
-          "argumento": "`contracts/rest-api.md`",
-          "esperado": "texto começa pelo conteúdo de `docs/knowledge/contracts/rest-api/index.md`"
+          "helper": "the server's `readCard`",
+          "argument": "`contracts/rest-api.md`",
+          "expected": "text starts with the content of `docs/knowledge/contracts/rest-api/index.md`"
         },
         {
           "ex": "b",
-          "helper": "`readCard` do socket",
-          "argumento": "caminho de `docs/knowledge/contracts/socket-events.md`",
-          "esperado": "texto começa pelo conteúdo de `docs/knowledge/contracts/socket-events/index.md`"
+          "helper": "the socket's `readCard`",
+          "argument": "path of `docs/knowledge/contracts/socket-events.md`",
+          "expected": "text starts with the content of `docs/knowledge/contracts/socket-events/index.md`"
         },
         {
           "ex": "c",
-          "helper": "`readCard` do server",
-          "argumento": "`modules/perms.md` (arquivo)",
-          "esperado": "conteúdo de `docs/knowledge/modules/perms.md`"
+          "helper": "the server's `readCard`",
+          "argument": "`modules/perms.md` (file)",
+          "expected": "content of `docs/knowledge/modules/perms.md`"
         },
         {
           "ex": "d",
-          "helper": "`cardPath` do server",
-          "argumento": "`contracts/rest-api.md`",
-          "esperado": "caminho da pasta `docs/knowledge/contracts/rest-api`"
+          "helper": "the server's `cardPath`",
+          "argument": "`contracts/rest-api.md`",
+          "expected": "path of the folder `docs/knowledge/contracts/rest-api`"
         },
         {
           "ex": "e",
-          "helper": "`readCard` do socket",
-          "argumento": "caminho inexistente `docs/knowledge/nao-existe.md`",
-          "esperado": "texto vazio"
+          "helper": "the socket's `readCard`",
+          "argument": "missing path `docs/knowledge/does-not-exist.md`",
+          "expected": "empty text"
         },
         {
           "ex": "f",
-          "helper": "`readCard` do socket",
-          "argumento": "pasta temporária com `a.md` (`A`), `index.md` (`I`) e `z.md` (`Z`)",
-          "esperado": "texto `I`, `A`, `Z` nessa ordem, unidos por `\\n`"
+          "helper": "the socket's `readCard`",
+          "argument": "temporary folder with `a.md` (`A`), `index.md` (`I`) and `z.md` (`Z`)",
+          "expected": "text `I`, `A`, `Z` in that order, joined by `\\n`"
         },
         {
           "ex": "g",
-          "helper": "`readCard` do socket",
-          "argumento": "pasta temporária com `b.md` (`B`) e `a.md` (`A`), sem `index.md`",
-          "esperado": "texto `A` e depois `B`"
+          "helper": "the socket's `readCard`",
+          "argument": "temporary folder with `b.md` (`B`) and `a.md` (`A`), without `index.md`",
+          "expected": "text `A` and then `B`"
         }
       ]
     },
     "AC-29": {
       "columns": [
-        "arquivo",
-        "esperado: contém"
+        "file",
+        "expected: contains"
       ],
       "rows": [
         {
           "ex": "a",
-          "arquivo": "`docs/knowledge/okf.md`",
-          "esperado: contém": "frontmatter com `type: Guide`"
+          "file": "`docs/knowledge/okf.md`",
+          "expected: contains": "frontmatter with `type: Guide`"
         },
         {
           "ex": "b",
-          "arquivo": "`docs/knowledge/okf.md`",
-          "esperado: contém": "`--root`"
+          "file": "`docs/knowledge/okf.md`",
+          "expected: contains": "`--root`"
         },
         {
           "ex": "c",
-          "arquivo": "`docs/knowledge/okf.md`",
-          "esperado: contém": "`--check`"
+          "file": "`docs/knowledge/okf.md`",
+          "expected: contains": "`--check`"
         },
         {
           "ex": "d",
-          "arquivo": "`docs/knowledge/okf.md`",
-          "esperado: contém": "`okf:generated`"
+          "file": "`docs/knowledge/okf.md`",
+          "expected: contains": "`okf:generated`"
         },
         {
           "ex": "e",
-          "arquivo": "`docs/knowledge/okf.md`",
-          "esperado: contém": "`okf:index:start`"
+          "file": "`docs/knowledge/okf.md`",
+          "expected: contains": "`okf:index:start`"
         },
         {
           "ex": "f",
-          "arquivo": "`docs/knowledge/okf.md`",
-          "esperado: contém": "`log.md`"
+          "file": "`docs/knowledge/okf.md`",
+          "expected: contains": "`log.md`"
         },
         {
           "ex": "g",
-          "arquivo": "`docs/knowledge/okf.md`",
-          "esperado: contém": "`finish`"
+          "file": "`docs/knowledge/okf.md`",
+          "expected: contains": "`finish`"
         },
         {
           "ex": "h",
-          "arquivo": "`docs/knowledge/okf.md`",
-          "esperado: contém": "`bail`"
+          "file": "`docs/knowledge/okf.md`",
+          "expected: contains": "`bail`"
         },
         {
           "ex": "i",
-          "arquivo": "`docs/knowledge/okf.md`",
-          "esperado: contém": "`Template` (o vocabulário inteiro de `type`)"
+          "file": "`docs/knowledge/okf.md`",
+          "expected: contains": "`Template` (the whole `type` vocabulary)"
         },
         {
           "ex": "j",
-          "arquivo": "`docs/knowledge/index.md`",
-          "esperado: contém": "link `/knowledge/okf.md`"
+          "file": "`docs/knowledge/index.md`",
+          "expected: contains": "link `/knowledge/okf.md`"
         },
         {
           "ex": "k",
-          "arquivo": "`docs/knowledge/okf.md`",
-          "esperado: contém": "`só no repositório` (o bundle não é publicado fora do repositório)"
+          "file": "`docs/knowledge/okf.md`",
+          "expected: contains": "`repository only` (the bundle is not published outside the repository)"
         },
         {
           "ex": "l",
-          "arquivo": "`docs/knowledge/okf.md`",
-          "esperado: contém": "`testScope` (até o item 2, quem roda `all` re-roda o script antes da validação)"
+          "file": "`docs/knowledge/okf.md`",
+          "expected: contains": "`testScope` (until item 2, whoever runs `all` reruns the script before validation)"
         },
         {
           "ex": "m",
-          "arquivo": "`docs/knowledge/okf.md`",
-          "esperado: contém": "`--anonymize`"
+          "file": "`docs/knowledge/okf.md`",
+          "expected: contains": "`--anonymize`"
         },
         {
           "ex": "n",
-          "arquivo": "`docs/knowledge/okf.md`",
-          "esperado: contém": "`.okf-pii-allow.json`"
+          "file": "`docs/knowledge/okf.md`",
+          "expected: contains": "`.okf-pii-allow.json`"
         },
         {
           "ex": "o",
-          "arquivo": "`docs/knowledge/okf.md`",
-          "esperado: contém": "`pii-suspect`"
+          "file": "`docs/knowledge/okf.md`",
+          "expected: contains": "`pii-suspect`"
         }
       ]
     },
     "AC-31": {
       "columns": [
-        "texto",
-        "esperado"
+        "text",
+        "expected"
       ],
       "rows": [
         {
           "ex": "a",
-          "texto": "`ligue (21) 98888-1234 hoje`",
-          "esperado": "`[{ line: 1, kind: \"phone\" }]`"
+          "text": "`call (21) 98888-1234 today`",
+          "expected": "`[{ line: 1, kind: \"phone\" }]`"
         },
         {
           "ex": "b",
-          "texto": "`(21)8888-1234`",
-          "esperado": "`[{ line: 1, kind: \"phone\" }]`"
+          "text": "`(21)8888-1234`",
+          "expected": "`[{ line: 1, kind: \"phone\" }]`"
         },
         {
           "ex": "c",
-          "texto": "`+55 21 98888-1234`",
-          "esperado": "`[{ line: 1, kind: \"phone\" }]`"
+          "text": "`+55 21 98888-1234`",
+          "expected": "`[{ line: 1, kind: \"phone\" }]`"
         },
         {
           "ex": "d",
-          "texto": "`55 (21) 98888 1234`",
-          "esperado": "`[{ line: 1, kind: \"phone\" }]`"
+          "text": "`55 (21) 98888 1234`",
+          "expected": "`[{ line: 1, kind: \"phone\" }]`"
         },
         {
           "ex": "e",
-          "texto": "`5521988881234`",
-          "esperado": "`[{ line: 1, kind: \"phone\" }]`"
+          "text": "`5521988881234`",
+          "expected": "`[{ line: 1, kind: \"phone\" }]`"
         },
         {
           "ex": "f",
-          "texto": "`552188881234` (8 dígitos de assinante)",
-          "esperado": "`[{ line: 1, kind: \"phone\" }]`"
+          "text": "`552188881234` (8 subscriber digits)",
+          "expected": "`[{ line: 1, kind: \"phone\" }]`"
         },
         {
           "ex": "g",
-          "texto": "`+5521988881234@s.whatsapp.net`",
-          "esperado": "`[{ line: 1, kind: \"phone\" }]` (o domínio técnico não protege o número)"
+          "text": "`+5521988881234@c.us`",
+          "expected": "`[{ line: 1, kind: \"phone\" }]` (the technical domain does not protect the number)"
         },
         {
           "ex": "h",
-          "texto": "`(11) 99999-0000`, `5511999999999` e `551199990001`",
-          "esperado": "`[]`"
+          "text": "`(11) 99999-0000`, `5511999999999` and `551199990001`",
+          "expected": "`[]`"
         },
         {
           "ex": "i",
-          "texto": "`5500000000000` e `5510988881234` (DDD inválido)",
-          "esperado": "`[]`"
+          "text": "`5500000000000` and `5510988881234` (invalid area code)",
+          "expected": "`[]`"
         },
         {
           "ex": "j",
-          "texto": "`1759700000000` (timestamp em ms) e `porta 5432`",
-          "esperado": "`[]`"
+          "text": "`1759700000000` (timestamp in ms) and `port 5432`",
+          "expected": "`[]`"
         },
         {
           "ex": "k",
-          "texto": "`uuid 3f2a1b4c-0000-4000-8000-552198888123`",
-          "esperado": "`[]`"
+          "text": "`uuid 3f2a1b4c-0000-4000-8000-552198888123`",
+          "expected": "`[]`"
         },
         {
           "ex": "l",
-          "texto": "`id ABC5521988881234` e `55219888812345` (14 dígitos)",
-          "esperado": "`[]`"
+          "text": "`id ABC5521988881234` and `55219888812345` (14 digits)",
+          "expected": "`[]`"
         },
         {
           "ex": "m",
-          "texto": "`21988881234` (11 dígitos sem `55`)",
-          "esperado": "`[]`"
+          "text": "`21988881234` (11 digits without `55`)",
+          "expected": "`[]`"
         },
         {
           "ex": "n",
-          "texto": "`pn@s.whatsapp.net`, `grupo@g.us`, `alguem@example.com`, `user@1000.service`",
-          "esperado": "`[]`"
+          "text": "`pn@c.us`, `group@g.us`, `someone@example.com`, `user@1000.service`",
+          "expected": "`[]`"
         },
         {
           "ex": "o",
-          "texto": "`contato@empresa-ficticia.com.br`",
-          "esperado": "`[{ line: 1, kind: \"email\" }]`"
+          "text": "`contact@fictional-company.com`",
+          "expected": "`[{ line: 1, kind: \"email\" }]`"
         },
         {
           "ex": "p",
-          "texto": "`Pessoa@Dominio-Ficticio.COM`",
-          "esperado": "`[{ line: 1, kind: \"email\" }]`"
+          "text": "`Person@Fictional-Domain.COM`",
+          "expected": "`[{ line: 1, kind: \"email\" }]`"
         },
         {
           "ex": "q",
-          "texto": "linha 1 vazia, linha 2 com `5521988881234` e `x@empresa-ficticia.com`",
-          "esperado": "`[{ line: 2, kind: \"phone\" }, { line: 2, kind: \"email\" }]`"
+          "text": "line 1 empty, line 2 with `5521988881234` and `x@fictional-company.com`",
+          "expected": "`[{ line: 2, kind: \"phone\" }, { line: 2, kind: \"email\" }]`"
         },
         {
           "ex": "r",
-          "texto": "`123.456.789-01` e `Clínica Exemplo`",
-          "esperado": "`[]`"
+          "text": "`123.456.789-01` and `Café Example`",
+          "expected": "`[]`"
         },
         {
           "ex": "s",
-          "texto": "texto vazio",
-          "esperado": "`[]`"
+          "text": "empty text",
+          "expected": "`[]`"
         }
       ]
     },
     "AC-32": {
       "columns": [
-        "texto no arquivo antes",
-        "esperado: depois"
+        "text in the file before",
+        "expected: after"
       ],
       "rows": [
         {
           "ex": "a",
-          "texto no arquivo antes": "`(21) 98888-1234`",
-          "esperado: depois": "`(11) 99999-0001`"
+          "text in the file before": "`(21) 98888-1234`",
+          "expected: after": "`(11) 99999-0001`"
         },
         {
           "ex": "b",
-          "texto no arquivo antes": "`+55 21 98888-1234`",
-          "esperado: depois": "`+55 11 99999-0001`"
+          "text in the file before": "`+55 21 98888-1234`",
+          "expected: after": "`+55 11 99999-0001`"
         },
         {
           "ex": "c",
-          "texto no arquivo antes": "`5521988881234` e depois `552188881234` (mesmo número sem o 9)",
-          "esperado: depois": "`5511999990001` e `551199990001`"
+          "text in the file before": "`5521988881234` and then `552188881234` (same number without the 9)",
+          "expected: after": "`5511999990001` and `551199990001`"
         },
         {
           "ex": "d",
-          "texto no arquivo antes": "`5521988881234` e depois `5531977776543`",
-          "esperado: depois": "`5511999990001` e `5511999990002`"
+          "text in the file before": "`5521988881234` and then `5531977776543`",
+          "expected: after": "`5511999990001` and `5511999990002`"
         },
         {
           "ex": "e",
-          "texto no arquivo antes": "`(11) 99999-0001` já presente e depois `(21) 98888-1234`",
-          "esperado: depois": "`(11) 99999-0001` intacto e `(11) 99999-0002`"
+          "text in the file before": "`(11) 99999-0001` already present and then `(21) 98888-1234`",
+          "expected: after": "`(11) 99999-0001` intact and `(11) 99999-0002`"
         },
         {
           "ex": "f",
-          "texto no arquivo antes": "`+5521988881234@s.whatsapp.net`",
-          "esperado: depois": "`+5511999990001@s.whatsapp.net`"
+          "text in the file before": "`+5521988881234@c.us`",
+          "expected: after": "`+5511999990001@c.us`"
         },
         {
           "ex": "g",
-          "texto no arquivo antes": "`contato@empresa-ficticia.com.br`",
-          "esperado: depois": "`contato@exemplo.com`"
+          "text in the file before": "`contact@fictional-company.com`",
+          "expected: after": "`contact@example.com`"
         },
         {
           "ex": "h",
-          "texto no arquivo antes": "`pn@s.whatsapp.net`",
-          "esperado: depois": "igual"
+          "text in the file before": "`pn@c.us`",
+          "expected: after": "unchanged"
         },
         {
           "ex": "i",
-          "texto no arquivo antes": "`5521988881234` dentro de bloco cercado",
-          "esperado: depois": "`5511999990001`"
+          "text in the file before": "`5521988881234` inside a fenced block",
+          "expected: after": "`5511999990001`"
         },
         {
           "ex": "j",
-          "texto no arquivo antes": "`https://wa.me/5521988881234`",
-          "esperado: depois": "`https://wa.me/5511999990001`"
+          "text in the file before": "`https://example.com/call/5521988881234`",
+          "expected: after": "`https://example.com/call/5511999990001`"
         },
         {
           "ex": "k",
-          "texto no arquivo antes": "`description: \"Ligar para (21) 98888-1234\"` no frontmatter",
-          "esperado: depois": "`description: \"Ligar para (11) 99999-0001\"`"
+          "text in the file before": "`description: \"Call (21) 98888-1234\"` in the frontmatter",
+          "expected: after": "`description: \"Call (11) 99999-0001\"`"
         },
         {
           "ex": "l",
-          "texto no arquivo antes": "`123.456.789-01` e `Clínica Exemplo`",
-          "esperado: depois": "iguais"
+          "text in the file before": "`123.456.789-01` and `Café Example`",
+          "expected: after": "unchanged"
         },
         {
           "ex": "m",
-          "texto no arquivo antes": "sem telefone nem e-mail",
-          "esperado: depois": "arquivo byte a byte igual"
+          "text in the file before": "no phone nor e-mail",
+          "expected: after": "file byte-for-byte identical"
         }
       ]
     },
     "AC-33": {
       "columns": [
-        "comando",
-        "estado do bundle",
-        "esperado: exit",
-        "esperado: saída e disco"
+        "command",
+        "bundle state",
+        "expected: exit",
+        "expected: output and disk"
       ],
       "rows": [
         {
           "ex": "a",
-          "comando": "`--root <fixture> --anonymize`",
-          "estado do bundle": "`knowledge/a.md` com `(21) 98888-1234`, já migrado",
-          "esperado: exit": "`0`",
-          "esperado: saída e disco": "`anonymized` = `[\"knowledge/a.md\"]`; arquivo com `(11) 99999-0001`"
+          "command": "`--root <fixture> --anonymize`",
+          "bundle state": "`knowledge/a.md` with `(21) 98888-1234`, already migrated",
+          "expected: exit": "`0`",
+          "expected: output and disk": "`anonymized` = `[\"knowledge/a.md\"]`; file with `(11) 99999-0001`"
         },
         {
           "ex": "b",
-          "comando": "o mesmo comando de novo",
-          "estado do bundle": "o resultado do exemplo a",
-          "esperado: exit": "`0`",
-          "esperado: saída e disco": "`changed: 0`; `anonymized: []`"
+          "command": "the same command again",
+          "bundle state": "the result of example a",
+          "expected: exit": "`0`",
+          "expected: output and disk": "`changed: 0`; `anonymized: []`"
         },
         {
           "ex": "c",
-          "comando": "`--root <fixture> --anonymize --check`",
-          "estado do bundle": "o do exemplo a, antes",
-          "esperado: exit": "`1`",
-          "esperado: saída e disco": "`anonymized` = `[\"knowledge/a.md\"]`; nada escrito"
+          "command": "`--root <fixture> --anonymize --check`",
+          "bundle state": "the bundle of example a, before",
+          "expected: exit": "`1`",
+          "expected: output and disk": "`anonymized` = `[\"knowledge/a.md\"]`; nothing written"
         },
         {
           "ex": "d",
-          "comando": "`--root <fixture>` (sem a flag)",
-          "estado do bundle": "o do exemplo a, antes",
-          "esperado: exit": "`0`",
-          "esperado: saída e disco": "telefone intacto; `anonymized: []`; `anonymizeSkipped: []`"
+          "command": "`--root <fixture>` (without the flag)",
+          "bundle state": "the bundle of example a, before",
+          "expected: exit": "`0`",
+          "expected: output and disk": "phone intact; `anonymized: []`; `anonymizeSkipped: []`"
         },
         {
           "ex": "e",
-          "comando": "`--root <fixture> --anonymize`",
-          "estado do bundle": "o do exemplo a com `.okf-pii-allow.json` listando `knowledge/a.md`",
-          "esperado: exit": "`0`",
-          "esperado: saída e disco": "arquivo intocado; `anonymizeSkipped` = `[\"knowledge/a.md\"]`"
+          "command": "`--root <fixture> --anonymize`",
+          "bundle state": "the bundle of example a with `.okf-pii-allow.json` listing `knowledge/a.md`",
+          "expected: exit": "`0`",
+          "expected: output and disk": "file untouched; `anonymizeSkipped` = `[\"knowledge/a.md\"]`"
         },
         {
           "ex": "f",
-          "comando": "`--root <fixture> --anonymize`",
-          "estado do bundle": "`reports/r.md` (não convertido) com `(21) 98888-1234`",
-          "esperado: exit": "`0`",
-          "esperado: saída e disco": "`reports/r.md` intocado; `anonymized: []`"
+          "command": "`--root <fixture> --anonymize`",
+          "bundle state": "`reports/r.md` (not converted) with `(21) 98888-1234`",
+          "expected: exit": "`0`",
+          "expected: output and disk": "`reports/r.md` untouched; `anonymized: []`"
         },
         {
           "ex": "g",
-          "comando": "`--root <fixture> --anonymize`",
-          "estado do bundle": "`.okf-pii-allow.json` com conteúdo `{`",
-          "esperado: exit": "`2`",
-          "esperado: saída e disco": "stdout vazio; stderr cita `.okf-pii-allow.json`; nada escrito"
+          "command": "`--root <fixture> --anonymize`",
+          "bundle state": "`.okf-pii-allow.json` with content `{`",
+          "expected: exit": "`2`",
+          "expected: output and disk": "stdout empty; stderr names `.okf-pii-allow.json`; nothing written"
         },
         {
           "ex": "h",
-          "comando": "`--root <fixture> --anonymize`",
-          "estado do bundle": "`features/2026-01-01-a.md` nunca migrado, Objetivo com `(21) 98888-1234`",
-          "esperado: exit": "`0`",
-          "esperado: saída e disco": "frontmatter `description` e corpo com `(11) 99999-0001`; nenhum `(21) 98888-1234` no arquivo"
+          "command": "`--root <fixture> --anonymize`",
+          "bundle state": "`features/2026-01-01-a.md` never migrated, Goal with `(21) 98888-1234`",
+          "expected: exit": "`0`",
+          "expected: output and disk": "frontmatter `description` and body with `(11) 99999-0001`; no `(21) 98888-1234` in the file"
         },
         {
           "ex": "i",
-          "comando": "`--root <fixture> --anonymize`",
-          "estado do bundle": "lista de exceções com `knowledge/b.md`, que não tem ocorrência",
-          "esperado: exit": "`0`",
-          "esperado: saída e disco": "`anonymizeSkipped: []`"
+          "command": "`--root <fixture> --anonymize`",
+          "bundle state": "exception list with `knowledge/b.md`, which has no occurrence",
+          "expected: exit": "`0`",
+          "expected: output and disk": "`anonymizeSkipped: []`"
         }
       ]
     },
     "AC-34": {
       "columns": [
-        "arquivo e conteúdo (resto válido)",
-        "esperado: erros (rule · detail)"
+        "file and content (rest valid)",
+        "expected: errors (rule · detail)"
       ],
       "rows": [
         {
           "ex": "a",
-          "arquivo e conteúdo (resto válido)": "`knowledge/a.md` com `(21) 98888-1234` na linha 7",
-          "esperado: erros (rule · detail)": "`pii-suspect · linha 7`"
+          "file and content (rest valid)": "`knowledge/a.md` with `(21) 98888-1234` on line 7",
+          "expected: errors (rule · detail)": "`pii-suspect · line 7`"
         },
         {
           "ex": "b",
-          "arquivo e conteúdo (resto válido)": "`knowledge/a.md` com `5521988881234` e `x@empresa-ficticia.com` na mesma linha 7",
-          "esperado: erros (rule · detail)": "só `pii-suspect · linha 7`"
+          "file and content (rest valid)": "`knowledge/a.md` with `5521988881234` and `x@fictional-company.com` on the same line 7",
+          "expected: errors (rule · detail)": "only `pii-suspect · line 7`"
         },
         {
           "ex": "c",
-          "arquivo e conteúdo (resto válido)": "`knowledge/a.md` com `(11) 99999-0001` e `pn@s.whatsapp.net`",
-          "esperado: erros (rule · detail)": "`[]`"
+          "file and content (rest valid)": "`knowledge/a.md` with `(11) 99999-0001` and `pn@c.us`",
+          "expected: errors (rule · detail)": "`[]`"
         },
         {
           "ex": "d",
-          "arquivo e conteúdo (resto válido)": "o do exemplo a, com `knowledge/a.md` em `.okf-pii-allow.json`",
-          "esperado: erros (rule · detail)": "`[]`"
+          "file and content (rest valid)": "the bundle of example a, with `knowledge/a.md` in `.okf-pii-allow.json`",
+          "expected: errors (rule · detail)": "`[]`"
         },
         {
           "ex": "e",
-          "arquivo e conteúdo (resto válido)": "`reports/r.md` com `(21) 98888-1234`",
-          "esperado: erros (rule · detail)": "`[]`"
+          "file and content (rest valid)": "`reports/r.md` with `(21) 98888-1234`",
+          "expected: errors (rule · detail)": "`[]`"
         },
         {
           "ex": "f",
-          "arquivo e conteúdo (resto válido)": "o do exemplo a, conferindo a saída",
-          "esperado: erros (rule · detail)": "`98888` não aparece no stdout nem no stderr"
+          "file and content (rest valid)": "the bundle of example a, checking the output",
+          "expected: errors (rule · detail)": "`98888` appears neither in stdout nor in stderr"
         },
         {
           "ex": "g",
-          "arquivo e conteúdo (resto válido)": "`knowledge/a.md` com o telefone dentro de bloco cercado, na linha 9",
-          "esperado: erros (rule · detail)": "`pii-suspect · linha 9`"
+          "file and content (rest valid)": "`knowledge/a.md` with the phone inside a fenced block, on line 9",
+          "expected: errors (rule · detail)": "`pii-suspect · line 9`"
         },
         {
           "ex": "h",
-          "arquivo e conteúdo (resto válido)": "`knowledge/a.md` com `description: \"Ligar (21) 98888-1234\"` na linha 4 do frontmatter",
-          "esperado: erros (rule · detail)": "`pii-suspect · linha 4`"
+          "file and content (rest valid)": "`knowledge/a.md` with `description: \"Call (21) 98888-1234\"` on line 4 of the frontmatter",
+          "expected: errors (rule · detail)": "`pii-suspect · line 4`"
         }
       ]
     },
     "AC-35": {
       "columns": [
-        "conteúdo de `.okf-pii-allow.json`",
-        "esperado: erros (rule · detail)"
+        "content of `.okf-pii-allow.json`",
+        "expected: errors (rule · detail)"
       ],
       "rows": [
         {
           "ex": "a",
-          "conteúdo de `.okf-pii-allow.json`": "arquivo ausente",
-          "esperado: erros (rule · detail)": "`[]`"
+          "content of `.okf-pii-allow.json`": "file absent",
+          "expected: errors (rule · detail)": "`[]`"
         },
         {
           "ex": "b",
-          "conteúdo de `.okf-pii-allow.json`": "`[{\"file\":\"knowledge/a.md\",\"motivo\":\"o número é a evidência do bug\"}]` com `knowledge/a.md` existente",
-          "esperado: erros (rule · detail)": "`[]`"
+          "content of `.okf-pii-allow.json`": "`[{\"file\":\"knowledge/a.md\",\"reason\":\"the number is the evidence of the bug\"}]` with `knowledge/a.md` present",
+          "expected: errors (rule · detail)": "`[]`"
         },
         {
           "ex": "c",
-          "conteúdo de `.okf-pii-allow.json`": "`{`",
-          "esperado: erros (rule · detail)": "`pii-allow-invalid · json`"
+          "content of `.okf-pii-allow.json`": "`{`",
+          "expected: errors (rule · detail)": "`pii-allow-invalid · json`"
         },
         {
           "ex": "d",
-          "conteúdo de `.okf-pii-allow.json`": "`{\"file\":\"knowledge/a.md\"}` (objeto, não array)",
-          "esperado: erros (rule · detail)": "`pii-allow-invalid · json`"
+          "content of `.okf-pii-allow.json`": "`{\"file\":\"knowledge/a.md\"}` (object, not array)",
+          "expected: errors (rule · detail)": "`pii-allow-invalid · json`"
         },
         {
           "ex": "e",
-          "conteúdo de `.okf-pii-allow.json`": "`[{\"file\":\"knowledge/nao.md\",\"motivo\":\"x\"}]`",
-          "esperado: erros (rule · detail)": "`pii-allow-invalid · knowledge/nao.md`"
+          "content of `.okf-pii-allow.json`": "`[{\"file\":\"knowledge/none.md\",\"reason\":\"x\"}]`",
+          "expected: errors (rule · detail)": "`pii-allow-invalid · knowledge/none.md`"
         },
         {
           "ex": "f",
-          "conteúdo de `.okf-pii-allow.json`": "`[{\"file\":\"reports/r.md\",\"motivo\":\"x\"}]` (não convertido)",
-          "esperado: erros (rule · detail)": "`pii-allow-invalid · reports/r.md`"
+          "content of `.okf-pii-allow.json`": "`[{\"file\":\"reports/r.md\",\"reason\":\"x\"}]` (not converted)",
+          "expected: errors (rule · detail)": "`pii-allow-invalid · reports/r.md`"
         },
         {
           "ex": "g",
-          "conteúdo de `.okf-pii-allow.json`": "`[{\"file\":\"knowledge/a.md\",\"motivo\":\"\"}]`",
-          "esperado: erros (rule · detail)": "`pii-allow-invalid · knowledge/a.md`"
+          "content of `.okf-pii-allow.json`": "`[{\"file\":\"knowledge/a.md\",\"reason\":\"\"}]`",
+          "expected: errors (rule · detail)": "`pii-allow-invalid · knowledge/a.md`"
         },
         {
           "ex": "h",
-          "conteúdo de `.okf-pii-allow.json`": "a mesma entrada de b duas vezes",
-          "esperado: erros (rule · detail)": "`pii-allow-invalid · knowledge/a.md`"
+          "content of `.okf-pii-allow.json`": "the same entry as b twice",
+          "expected: errors (rule · detail)": "`pii-allow-invalid · knowledge/a.md`"
         },
         {
           "ex": "i",
-          "conteúdo de `.okf-pii-allow.json`": "`[]`",
-          "esperado: erros (rule · detail)": "`[]`"
+          "content of `.okf-pii-allow.json`": "`[]`",
+          "expected: errors (rule · detail)": "`[]`"
         }
       ]
     }

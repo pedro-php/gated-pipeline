@@ -1,4 +1,4 @@
-// Fix retire-stryker-sem-guarda-de-texto (AC-6): a Stryker that exits non-zero AND leaves a source
+// Fix retire-stryker-without-text-guard (AC-6): a Stryker that exits non-zero AND leaves a source
 // file mutated still leaves the tail of its output in the log beside the report, and the error names it.
 // Run: unset NODE_TEST_CONTEXT; node --test .claude/hooks/retire-lane-text-left.test.mjs
 import { test, after } from 'node:test';
@@ -16,7 +16,7 @@ after(() => {
 });
 
 const SRC = 'server/src/fx/fx.service.ts';
-const REPORT_REL = 'reports/mutation/dedupe/limpa-demo/L-1.json';
+const REPORT_REL = 'reports/mutation/dedupe/cleanup-demo/L-1.json';
 const LOG_REL = `server/${REPORT_REL.replace(/\.json$/, '')}.stryker.log`;
 const FAKE = [
   '#!/usr/bin/env node',
@@ -52,7 +52,7 @@ test('AC-6: a failed Stryker that left a source mutated still writes the log and
   const root = repo();
   write(root, LOG_REL, 'old log of another run\n');
   const got = await run(root, 1);
-  assert.equal(got.error, `o Stryker deixou 1 arquivo(s) de fonte mutado(s): restaurados (log: ${LOG_REL})`);
+  assert.equal(got.error, `Stryker left 1 mutated source file(s): restored (log: ${LOG_REL})`);
   assert.equal(readFileSync(join(root, SRC), 'utf8'), 'export const fx = 1;\n', 'the source is restored');
   assert.ok(existsSync(join(root, LOG_REL)), 'the log exists');
   const log = readFileSync(join(root, LOG_REL), 'utf8');
@@ -63,15 +63,15 @@ test('AC-6: a failed Stryker that left a source mutated still writes the log and
 test('AC-6: a Stryker that exits 0 but left a source mutated keeps the error without a log', async () => {
   const root = repo();
   const got = await run(root, 0);
-  assert.equal(got.error, 'o Stryker deixou 1 arquivo(s) de fonte mutado(s): restaurados');
+  assert.equal(got.error, 'Stryker left 1 mutated source file(s): restored');
   assert.equal(existsSync(join(root, LOG_REL)), false);
 });
 
-test('retire-stryker-sem-guarda-de-texto AC-6: a Stryker that exits 0 deletes the log of an earlier run even when it left a source mutated', async () => {
+test('retire-stryker-without-text-guard AC-6: a Stryker that exits 0 deletes the log of an earlier run even when it left a source mutated', async () => {
   const root = repo();
   write(root, LOG_REL, 'old log of an earlier failed run\n');
   const got = await run(root, 0);
-  assert.equal(got.error, 'o Stryker deixou 1 arquivo(s) de fonte mutado(s): restaurados');
+  assert.equal(got.error, 'Stryker left 1 mutated source file(s): restored');
   assert.equal(readFileSync(join(root, SRC), 'utf8'), 'export const fx = 1;\n', 'the source is restored');
   assert.equal(existsSync(join(root, LOG_REL)), false, 'the log of the earlier run is gone');
 });

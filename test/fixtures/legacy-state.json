@@ -12,7 +12,7 @@
     "tests": []
   },
   "touched": "2026-09-24T12:30:14.094Z",
-  "specPageWaived": "spec de uma linha",
+  "specPageWaived": "one-line spec",
   "redCheck": {
     "okAcs": [
       "AC-1"

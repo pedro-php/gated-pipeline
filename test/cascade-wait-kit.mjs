@@ -1,4 +1,4 @@
-// Shared harness of the cascata-seguimento wait tests (AC-14..16, AC-23): an
+// Shared harness of the cascade-follow-up wait tests (AC-14..16, AC-23): an
 // item at validation with a fake Stryker, a fake "other live gate-mutate run"
 // (a sleeper process plus its liveness mark) and async child runners.
 // Not a test file itself: `node --test` only picks up `*.test.mjs`.
@@ -87,11 +87,11 @@ export function spawnAsync(args, { cwd, env }) {
 export const gateMutateAsync = (root, args, extraEnv) => spawnAsync([join(root, '.claude', 'hooks', 'gate-mutate.mjs'), ...args], { cwd: root, env: envOf(extraEnv) });
 export const wfAsync = (root, args, extraEnv) => spawnAsync([join(root, '.claude', 'hooks', 'wf.mjs'), ...args], { cwd: root, env: envOf(extraEnv) });
 
-// 'termina 3 s depois' -> 3000, 'não termina' -> null, 'nenhuma' -> undefined.
+// 'ends 3 s later' -> 3000, 'never ends' -> null, 'none' -> undefined.
 export function liveOf(cell) {
-  const m = /termina (\d+) s depois/.exec(cell);
+  const m = /ends (\d+) s later/.exec(cell);
   if (m) return Number(m[1]) * 1000;
-  return /não termina/.test(cell) ? null : undefined;
+  return /never ends|does not end/.test(cell) ? null : undefined;
 }
 
 // 'refute: {1/R1: sonnet}, fix: {1/S-1: sonnet}' -> { refute: {...}, fix: {...} }

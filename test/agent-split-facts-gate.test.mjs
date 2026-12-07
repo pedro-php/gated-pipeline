@@ -1,6 +1,6 @@
 // Feature agent-split-token-cut — gate finding on the per-package diff files.
 //   AC-9  a secret inside a changed file's diff is masked in its
-//         `facts-round-<n>.diff-<pacote>.md` as in the FACTS: the
+//         `facts-round-<n>.diff-<package>.md` as in the FACTS: the
 //         DATABASE_URL_TEST password, a URL credential, a `Bearer` token and
 //         an api key's value
 // Fixture: a test-kit repo (base on `development`, work on `feature/x`) with a

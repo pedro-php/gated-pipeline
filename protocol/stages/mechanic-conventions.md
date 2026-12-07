@@ -14,8 +14,8 @@ Deterministic — no skip, no soften, no interpretation.
    must appear under `docs/knowledge/contracts/socket-events/` (the whole folder); report the missing.
 5. **Pinned versions** — changed `package.json`: `grep -nE '"[~^][0-9]' <file>`, every hit. Changed
    Dockerfiles/compose images must pin the full patch tag (no `latest`, no bare major).
-6. **Docs language** — changed `docs/**` markdown must be pt-BR (code/paths/identifiers/`AC-n`
-   verbatim); report English body prose.
+6. **Docs language** — changed `docs/**` markdown must be English (code/paths/identifiers/`AC-n`
+   verbatim); report Portuguese body prose.
 6a. **Web APIs in `mobile/`** — `webApis` (hook `gate-mechanic.mjs`): a line added to a `mobile/src`
    file (not a test, mock or setup) that, outside strings and comments, uses a web-only API (`window.`,
    `document.`, `navigator.` member access, `localStorage`, `sessionStorage`) or imports `react-dom`

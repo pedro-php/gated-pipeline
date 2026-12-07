@@ -1,7 +1,7 @@
 // Feature retire-lane — the lane itself: start (AC-1), the guard and the dirty-src refusal (AC-12),
 // and the rule R-1 (a retire item changes only tests, docs/ and .claude/test-harness.json). The row
 // runners of AC-2, AC-10 and AC-11 were replaced by retire-lane-llm-speedup AC-12
-// (docs/fixes/2026-11-23-retire-lane-llm-speedup.md › ## Substitui).
+// (docs/fixes/2026-11-23-retire-lane-llm-speedup.md › ## Replaces).
 // Every AC with an example table is a runner over the approved rows (spec-rows/retire-lane.json).
 // Setup the prose cannot give is keyed by the row's `ex`; every expected value is read from the
 // row's cells (`exit N`, `key` = `value` pairs, backtick fragments).
@@ -33,7 +33,7 @@ const repo = (extra) => {
   return r;
 };
 const NOW = '2026-11-03T18:00:00.000Z';
-const nightEnv = (dir) => ({ TZ: 'America/Sao_Paulo', NIGHT_RUN_NOW: NOW, NIGHT_QUEUE_DIR: dir });
+const nightEnv = (dir) => ({ TZ: 'Etc/GMT+3', NIGHT_RUN_NOW: NOW, NIGHT_QUEUE_DIR: dir });
 const said = (r) => r.stdout + r.stderr;
 
 // ---- cell parsing: `exit N`, `key` = `value`, and the remaining backtick fragments
@@ -71,14 +71,14 @@ const retireDocs = (root) => {
 // ------------------------------------------------------------------ AC-1
 
 // The rows were frozen with three target apps; AC-1 builds the refusal from the
-// registry (`<p>/src` joined by `, `, the last by ` ou `, registry order), and
-// mobile-expo-fundacao AC-1.p adds `mobile` after `landing` (retire takes it by
+// registry (`<p>/src` joined by `, `, the last by ` or `, registry order), and
+// mobile-expo-foundation AC-1.p adds `mobile` after `landing` (retire takes it by
 // the registry, no extra code). So the refusal row's list gains `mobile/src` as
 // its last element; everything else is the row.
-const withMobileTarget = (text) => text.replace(/^(alvo fora de .*?) ou (frontend\/src)$/, '$1, $2 ou mobile/src');
+const withMobileTarget = (text) => text.replace(/^(target outside .*?) or (frontend\/src)$/, '$1, $2 or mobile/src');
 
 for (const row of specRows('retire-lane', 'AC-1')) {
-  test(`AC-1.${row.ex}: ${row['comando']}`, () => {
+  test(`AC-1.${row.ex}: ${row['command']}`, () => {
     let files = {};
     if (row.ex === 'd') files = { '.claude/hooks/a.test.mjs': 'x\n', '.claude/hooks/b.test.mjs': 'x\n' };
     if (row.ex === 'e') {
@@ -92,19 +92,20 @@ for (const row of specRows('retire-lane', 'AC-1')) {
     } else {
       root = repo(files);
     }
-    const docRel = retireDocPath();
+    // The item's slug is the one of the row's command (`start <slug> retire …`).
+    const args = cellParts(row['command']).frags[0].split(/\s+/);
+    const docRel = retireDocPath(args[1]);
     let other = null;
     if (row.ex === 'j') other = walkTo(root, 'tests');
-    if (row.ex === 'l') write(root, docRel, 'existente\n');
-    const args = cellParts(row['comando']).frags[0].split(/\s+/);
+    if (row.ex === 'l') write(root, docRel, 'existing\n');
     const r = wf(root, args, nightEnv(tmp('q')));
-    const out = row['esperado: saída'];
+    const out = row['expected: output'];
     assertExit(out, r);
     assertFrags(out, r, (f) => f.startsWith('docs/') || f === 'type: Retire', withMobileTarget);
-    const state = row['esperado: estado'];
-    if (/nenhum item/.test(state)) {
+    const state = row['expected: state'];
+    if (/no item/.test(state)) {
       if (row.ex !== 'j') noItem(root);
-      if (row.ex === 'l') assert.equal(read(root, docRel), 'existente\n', 'existing doc intact');
+      if (row.ex === 'l') assert.equal(read(root, docRel), 'existing\n', 'existing doc intact');
       else if (row.ex !== 'j') assert.deepEqual(retireDocs(root), [], 'no doc written');
     }
     if (row.ex === 'j') {
@@ -123,7 +124,7 @@ for (const row of specRows('retire-lane', 'AC-1')) {
 
 const HARNESS = 'server/src/demo/test-utils/demo-harness.ts';
 const PLAN12 = [planLine(), planLine({ id: 'P-2', action: 'harness', harness: HARNESS })];
-const DOC_REL = `docs/retires/${today()}-limpa-demo.md`;
+const DOC_REL = `docs/retires/${today()}-cleanup-demo.md`;
 const edit = (root, tool, rel) => hook(root, 'guard-stage.mjs', { hook_event_name: 'PreToolUse', tool_name: tool, tool_input: { file_path: join(root, rel) } });
 
 function guardTarget(cellAction) {
@@ -133,14 +134,14 @@ function guardTarget(cellAction) {
 const AC12_GUARD = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j', 'k', 'l', 'm', 'n'];
 for (const row of specRows('retire-lane', 'AC-12')) {
   if (AC12_GUARD.includes(row.ex)) {
-    test(`AC-12.${row.ex}: ${row['estágio']} ${row['ação']}`, () => {
+    test(`AC-12.${row.ex}: ${row['stage']} ${row['action']}`, () => {
       const root = repo();
       if (row.ex === 'n') walkTo(root, 'implementation', 'feature');
-      else walkRetireTo(root, row['estágio'], { plan: PLAN12 });
-      const { tool, rel } = guardTarget(row['ação']);
+      else walkRetireTo(root, row['stage'], { plan: PLAN12 });
+      const { tool, rel } = guardTarget(row['action']);
       const r = edit(root, tool, rel);
-      const exp = row['esperado'];
-      if (/^permitido/.test(exp)) {
+      const exp = row['expected'];
+      if (/^allowed/.test(exp)) {
         assert.equal(r.decision, 'allow', r.reason);
       } else {
         assert.equal(r.decision, 'deny', 'denied');
@@ -149,21 +150,21 @@ for (const row of specRows('retire-lane', 'AC-12')) {
     });
     continue;
   }
-  test(`AC-12.${row.ex}: ${row['estágio']} ${row['ação']}`, () => {
+  test(`AC-12.${row.ex}: ${row['stage']} ${row['action']}`, () => {
     const root = repo();
     const stage = { o: 'tests', p: 'specs', q: 'validation', r: 'validation' }[row.ex];
     const step = { o: 'validation', p: 'tests', q: 'docs', r: 'docs' }[row.ex];
     walkRetireTo(root, stage);
-    if (row.ex === 'o') write(root, DEMO_SRC, 'export const soma = () => 0;\n');
-    if (row.ex === 'p') write(root, 'server/src/demo/novo.ts', 'export {};\n');
+    if (row.ex === 'o') write(root, DEMO_SRC, 'export const sum = () => 0;\n');
+    if (row.ex === 'p') write(root, 'server/src/demo/new.ts', 'export {};\n');
     if (row.ex === 'q') {
-      write(root, DEMO_SRC, 'export const soma = () => 1;\n');
+      write(root, DEMO_SRC, 'export const sum = () => 1;\n');
       commitAll(root, 'edit src');
     }
     const r = wf(root, ['stage', step], nightEnv(tmp('q')));
-    assertExit(row['esperado'], r);
-    assertFrags(row['esperado'], r);
-    if (cellParts(row['esperado']).exit === 0) assert.equal(wf(root, ['get']).json?.stage, step);
+    assertExit(row['expected'], r);
+    assertFrags(row['expected'], r);
+    if (cellParts(row['expected']).exit === 0) assert.equal(wf(root, ['get']).json?.stage, step);
   });
 }
 
@@ -195,13 +196,13 @@ test('R-1: a retire item can only change tests, docs/ and .claude/test-harness.j
   }
 });
 
-// retire-restore-completo AC-10 — step 1 of `## Run` › tests in the retire skill carries three rules.
-for (const row of specRows('retire-restore-completo', 'AC-10')) {
-  test(`retire-restore-completo AC-10.${row.ex}: step 1 of the tests bullet says it`, () => {
+// retire-restore-complete AC-10 — step 1 of `## Run` › tests in the retire skill carries three rules.
+for (const row of specRows('retire-restore-complete', 'AC-10')) {
+  test(`retire-restore-complete AC-10.${row.ex}: step 1 of the tests bullet says it`, () => {
     const skill = readFileSync(new URL('../skills/retire/SKILL.md', import.meta.url), 'utf8');
     const step1 = skill.match(/^ {2}1\. one `test-owner` per file[\s\S]*?(?=^ {2}2\. )/m);
     assert.ok(step1, 'step 1 of the tests bullet exists');
-    const phrase = row['esperado: o passo 1 diz'].match(/`([^`]+)`/)[1];
+    const phrase = row['expected: step 1 says'].match(/`([^`]+)`/)[1];
     assert.ok(step1[0].includes(phrase), `step 1 says: ${phrase}`);
   });
 }

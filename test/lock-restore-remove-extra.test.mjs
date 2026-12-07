@@ -1,7 +1,7 @@
 // Fix a1-a2-follow-ups — AC-3, the cases the example table leaves implicit:
-// several Remove bullets all count ("vários bullets valem"), only TOP-LEVEL
+// several Remove bullets all count ("several bullets count"), only TOP-LEVEL
 // bullets count, a bullet in an HTML comment (text the published spec page
-// never shows) or in a `~~~` fence does not, and `## Regras` spans what the
+// never shows) or in a `~~~` fence does not, and `## Rules` spans what the
 // rows fingerprint spans (a `###` sub-title stays inside it).
 // Run: unset NODE_TEST_CONTEXT; node --test .claude/hooks/lock-restore-remove-extra.test.mjs
 import { test, after } from 'node:test';
@@ -24,18 +24,18 @@ const A_OLD = "test('a', () => {});\n";
 const B_OLD = "test('b', () => {});\n";
 const DOC = 'docs/fixes/2026-10-05-x.md';
 
-function specDoc(regras) {
+function specDoc(rules) {
   return [
     '# Fix: x',
     '',
-    '## Especificações',
-    '- [ ] **AC-1** — soma · **Sem tabela:** fixture · **Falha:** a conta sai errada',
+    '## Specifications',
+    '- [ ] **AC-1** — sum · **No table:** fixture · **Failure:** the sum comes out wrong',
     '',
-    '## Regras',
-    ...regras,
+    '## Rules',
+    ...rules,
     '',
     '## Interface',
-    '- _(nenhum)_',
+    '- _(none)_',
     '',
   ].join('\n');
 }
@@ -43,37 +43,37 @@ function specDoc(regras) {
 const paths = (doc) => specRemovals(doc).map((r) => r.path);
 
 test('AC-3: several Remove bullets — each one is a removal, with its own reason', () => {
-  const doc = specDoc(['- R-1: x', `- **Remove** \`${A}\` — motivo a`, `- **Remove** \`${B}\` - motivo b`]);
+  const doc = specDoc(['- R-1: x', `- **Remove** \`${A}\` — reason a`, `- **Remove** \`${B}\` - reason b`]);
   assert.deepEqual(specRemovals(doc), [
-    { path: A, reason: 'motivo a' },
-    { path: B, reason: 'motivo b' },
+    { path: A, reason: 'reason a' },
+    { path: B, reason: 'reason b' },
   ]);
 });
 
-test('AC-3: only top-level bullets of ## Regras count — an indented one does not', () => {
-  assert.deepEqual(paths(specDoc(['- R-1: x', `  - **Remove** \`${A}\` — motivo`])), []);
+test('AC-3: only top-level bullets of ## Rules count — an indented one does not', () => {
+  assert.deepEqual(paths(specDoc(['- R-1: x', `  - **Remove** \`${A}\` — reason`])), []);
 });
 
 test('AC-3: a bullet inside an HTML comment is not a removal (the spec page never shows it)', () => {
-  assert.deepEqual(paths(specDoc(['- R-1: x', '<!--', `- **Remove** \`${A}\` — motivo`, '-->'])), []);
-  assert.deepEqual(paths(specDoc([`<!-- - **Remove** \`${A}\` — motivo -->`])), []);
+  assert.deepEqual(paths(specDoc(['- R-1: x', '<!--', `- **Remove** \`${A}\` — reason`, '-->'])), []);
+  assert.deepEqual(paths(specDoc([`<!-- - **Remove** \`${A}\` — reason -->`])), []);
 });
 
 test('AC-3: a bullet inside a ~~~ fence, or a fence an indented marker does not close, is not a removal', () => {
-  assert.deepEqual(paths(specDoc(['~~~', `- **Remove** \`${A}\` — motivo`, '~~~'])), []);
-  assert.deepEqual(paths(specDoc(['```', '    ```', `- **Remove** \`${A}\` — motivo`, '```'])), []);
+  assert.deepEqual(paths(specDoc(['~~~', `- **Remove** \`${A}\` — reason`, '~~~'])), []);
+  assert.deepEqual(paths(specDoc(['```', '    ```', `- **Remove** \`${A}\` — reason`, '```'])), []);
   // After the fence closes, a bullet counts again.
-  assert.deepEqual(paths(specDoc(['```', 'x', '```', `- **Remove** \`${A}\` — motivo`])), [A]);
+  assert.deepEqual(paths(specDoc(['```', 'x', '```', `- **Remove** \`${A}\` — reason`])), [A]);
 });
 
-test('AC-3: a ### sub-title inside ## Regras stays in it (the fingerprint covers it)', () => {
-  assert.deepEqual(paths(specDoc(['- R-1: x', '### Remoções', `- **Remove** \`${A}\` — motivo`])), [A]);
+test('AC-3: a ### sub-title inside ## Rules stays in it (the fingerprint covers it)', () => {
+  assert.deepEqual(paths(specDoc(['- R-1: x', '### Removals', `- **Remove** \`${A}\` — reason`])), [A]);
 });
 
 test('AC-3: two listed locked tests deleted under the approved spec both stay deleted', () => {
   const root = makeRepo({ [A]: A_OLD, [B]: B_OLD });
   temps.push(root);
-  const doc = specDoc(['- R-1: x', `- **Remove** \`${A}\` — motivo a`, `- **Remove** \`${B}\` — motivo b`]);
+  const doc = specDoc(['- R-1: x', `- **Remove** \`${A}\` — reason a`, `- **Remove** \`${B}\` — reason b`]);
   write(root, DOC, doc);
   const state = {
     item: 'x',

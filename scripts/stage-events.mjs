@@ -30,7 +30,7 @@ export function appendStageEvent(root, event) {
     return { written: file };
   } catch (e) {
     const code = e?.code ?? "UNKNOWN";
-    process.stderr.write(`stage-events: não gravado (${code})\n`);
+    process.stderr.write(`stage-events: not written (${code})\n`);
     return { error: code };
   }
 }

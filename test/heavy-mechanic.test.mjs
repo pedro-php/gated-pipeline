@@ -77,7 +77,7 @@ const KILLED = JSON.stringify({
 // package's mutation.json is rewritten after it, so the premutate is not
 // reused and the mechanic's own gate-mutate runs Stryker. server/src/a.ts carries a risk axis
 // (`setInterval` → concurrency): a survivor outside every risk axis is only a
-// warning (pipeline-exemplos-autonomia AC-41) and would leave the premutate clean.
+// warning (pipeline-examples-autonomy AC-41) and would leave the premutate clean.
 function mechRepo() {
   const root = mutationRepo({
     'fake-stryker.mjs': FAKE,
@@ -91,7 +91,7 @@ function mechRepo() {
   });
   const started = ok(w(root, ['start', 'x', 'fix', 'auto']), 'start');
   legacyItem(root);
-  write(root, started.json.artifacts.doc, featureDoc({ extra: '**Mutantes de spec:** não\n' }));
+  write(root, started.json.artifacts.doc, featureDoc({ extra: '**Spec mutants:** no\n' }));
   ok(w(root, ['stage', 'tests']), 'stage tests');
   ok(w(root, ['stage', 'implementation', '--no-red-check', 'fixture']), 'stage implementation');
   write(root, 'server/src/a.ts', 'export const a = 1;\nexport const z = 2;\nexport const tick = () => setInterval(() => {}, 1000);\n');
@@ -221,7 +221,7 @@ test('AC-24: with both slots taken, the mechanic finishes lint/build/typecheck, 
 
 // --------------------------------------------------------------------- AC-25
 
-// Scope `none` is gone (pipeline-exemplos-autonomia AC-33): what is left of
+// Scope `none` is gone (pipeline-examples-autonomy AC-33): what is left of
 // this AC is that the scopes that remain wait for a slot.
 test('AC-25: with both slots taken, scope specific waits in the queue and runs no test meanwhile', async () => {
   const root = mechRepo();
@@ -294,6 +294,6 @@ test('AC-30: the FACTS Mutants line shows the RuntimeError reason after the stat
   assert.ok(line, r.stdout + r.stderr);
   const at = line.indexOf('server/src/a.ts:2 — RuntimeError');
   assert.ok(at !== -1, line);
-  const reason = line.indexOf('worker morto por memória/erro de runtime', at);
+  const reason = line.indexOf('worker killed by memory/runtime error', at);
   assert.ok(reason > at, `reason after the status: ${line}`);
 });

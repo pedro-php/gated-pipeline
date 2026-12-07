@@ -49,26 +49,26 @@ function guard(command, { cwd, agentType }) {
 const strip = (s) => s.replace(/`/g, '');
 
 for (const row of specRows('e2e-stack-heavy-queue', 'AC-11')) {
-  test(`e2e-stack-heavy-queue AC-11.${row.ex}: ${strip(row.comando)} (${strip(row.quem)}, ${row.onde}) → ${row['esperado']}`, () => {
-    const command = strip(row.comando);
-    const agentType = strip(row.quem) === 'pipeline-stage' ? 'pipeline-stage' : undefined;
-    const cwd = row.onde === 'worktree' ? worktree : project;
+  test(`e2e-stack-heavy-queue AC-11.${row.ex}: ${strip(row.command)} (${strip(row.who)}, ${row.where}) → ${row['expected']}`, () => {
+    const command = strip(row.command);
+    const agentType = strip(row.who) === 'pipeline-stage' ? 'pipeline-stage' : undefined;
+    const cwd = row.where === 'worktree' ? worktree : project;
     const r = guard(command, { cwd, agentType });
     assert.equal(r.status, 0, `the guard itself must not crash: ${r.stderr}`);
-    const want = row['esperado'];
+    const want = row['expected'];
     if (row.ex === 'f') {
-      // esperado: não negado por esta regra
+      // expected: not denied by this rule
       assert.ok(!r.reason.includes('scripts/e2e/run.mjs'), `not the CI/e2e rule: ${r.reason}`);
-    } else if (want.startsWith('negado')) {
+    } else if (want.startsWith('denied')) {
       assert.equal(r.decision, 'deny', `${command} must be denied`);
       if (row.ex === 'a') {
         assert.ok(r.reason.includes('node scripts/e2e/run.mjs'), r.reason);
         assert.ok(!r.reason.includes('CI=1 node scripts/e2e/run.mjs'), 'the named command carries no CI');
       }
-    } else if (want.startsWith('permitido')) {
+    } else if (want.startsWith('allowed')) {
       assert.notEqual(r.decision, 'deny', `${command} must be allowed: ${r.reason}`);
     } else {
-      assert.fail(`unhandled esperado: ${want}`);
+      assert.fail(`unhandled expected: ${want}`);
     }
   });
 }

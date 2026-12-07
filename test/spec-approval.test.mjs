@@ -1,4 +1,4 @@
-// Feature pipeline-exemplos-autonomia — the spec page is always published and
+// Feature pipeline-examples-autonomy — the spec page is always published and
 // approved by a question in the chat: `wf.mjs spec-question` builds the
 // question (AC-8), the `answer-gate.mjs` PostToolUse hook records the answer
 // (AC-9), `wf.mjs stage tests` needs that approval (AC-10) and the approved
@@ -18,30 +18,30 @@ after(() => {
 const LINK = 'https://claude.ai/public/artifacts/spec-123';
 const APPROVAL = '.claude/state/spec-approval.json';
 const STATE = '.claude/state/current.json';
-const FROZEN = 'a spec mudou depois da aprovação';
+const FROZEN = 'the spec changed after approval';
 
 // A spec that passes every specs→tests check: AC-1 carries an example table,
-// AC-2 declares `Sem tabela`. `cell` is one example cell, `box` the checkbox
+// AC-2 declares `No table`. `cell` is one example cell, `box` the checkbox
 // of AC-1, `iface` the Interface body, `published` what sits under
-// `## Spec publicada` (null = no such section).
-function specDoc({ cell = '3', box = ' ', iface = '- _(nenhum)_', published = `- ${LINK}`, table = true } = {}) {
+// `## Published spec` (null = no such section).
+function specDoc({ cell = '3', box = ' ', iface = '- _(none)_', published = `- ${LINK}`, table = true } = {}) {
   return [
     '# Feature: x',
     '',
-    '## Especificações',
-    '**Critérios de aceitação**',
-    `- [${box}] **AC-1** — soma dois números · **Falha:** a conta sai errada`,
+    '## Specifications',
+    '**Acceptance criteria**',
+    `- [${box}] **AC-1** — adds two numbers · **Failure:** the sum comes out wrong`,
     '',
-    ...(table ? ['  | ex | a | b | esperado |', '  |---|---|---|---|', `  | a | 1 | 2 | ${cell} |`, '  | b | 2 | 2 | 4 |', ''] : []),
-    '- [ ] **AC-2** — o botão diz Salvar · **Sem tabela:** texto de UI · **Falha:** o botão fica sem rótulo',
+    ...(table ? ['  | ex | a | b | expected |', '  |---|---|---|---|', `  | a | 1 | 2 | ${cell} |`, '  | b | 2 | 2 | 4 |', ''] : []),
+    '- [ ] **AC-2** — the button says Save · **No table:** UI text · **Failure:** the button has no label',
     '',
     '## Interface',
     iface,
     '',
-    '## Perguntas das amostras',
-    '- _(nenhuma)_',
+    '## Sample questions',
+    '- _(no entries)_',
     '',
-    ...(published === null ? [] : ['## Spec publicada', published, '']),
+    ...(published === null ? [] : ['## Published spec', published, '']),
   ].join('\n');
 }
 
@@ -67,7 +67,7 @@ const approval = (root) => {
   const t = read(root, APPROVAL);
   return t === null ? null : JSON.parse(t);
 };
-const hex8 = (question) => question.match(/\(impressão ([0-9a-f]{8})\)$/)?.[1];
+const hex8 = (question) => question.match(/\(fingerprint ([0-9a-f]{8})\)$/)?.[1];
 
 // `wf.mjs spec-question`, checked: every test that needs the exact question
 // asks wf for it, as the agent does.
@@ -83,9 +83,9 @@ function question(root) {
 function answer(root, answers, extra = {}) {
   const questions = Object.keys(answers ?? {}).map((q) => ({
     question: q,
-    header: 'Aprovação',
+    header: 'Approval',
     multiSelect: false,
-    options: [{ label: 'Aprovar spec', description: 'segue para os testes' }, { label: 'Revisar spec', description: 'volta para a spec' }],
+    options: [{ label: 'Approve spec', description: 'goes on to the tests' }, { label: 'Revise spec', description: 'back to the spec' }],
   }));
   return hook(root, 'answer-gate.mjs', {
     hook_event_name: 'PostToolUse',
@@ -111,7 +111,7 @@ function approve(root) {
 function assertControlRecords(root) {
   const q = approve(root);
   const a = approval(root);
-  assert.ok(a, 'control: the exact question answered `Aprovar spec` records the approval');
+  assert.ok(a, 'control: the exact question answered `Approve spec` records the approval');
   assert.equal(a.fingerprint.slice(0, 8), hex8(q.question));
 }
 
@@ -123,16 +123,16 @@ test('AC-8: spec-question prints one JSON line { question, approve, reject } wit
   assert.equal(q.status, 0, q.stderr);
   assert.equal(q.stdout.trim().split('\n').length, 1, `one JSON line: ${q.stdout}`);
   assert.deepEqual(Object.keys(q.json).sort(), ['approve', 'question', 'reject']);
-  assert.match(q.json.question, /^Aprovar a spec de x\? \(impressão [0-9a-f]{8}\)$/);
-  assert.equal(q.json.approve, 'Aprovar spec');
-  assert.equal(q.json.reject, 'Revisar spec');
+  assert.match(q.json.question, /^Approve the spec of x\? \(fingerprint [0-9a-f]{8}\)$/);
+  assert.equal(q.json.approve, 'Approve spec');
+  assert.equal(q.json.reject, 'Revise spec');
 });
 
 test('AC-8: spec-question works for a /fix in specs too', () => {
   const { root } = item('fix');
   const q = wf(root, ['spec-question']);
   assert.equal(q.status, 0, q.stderr);
-  assert.match(q.json.question, /^Aprovar a spec de x\? \(impressão [0-9a-f]{8}\)$/);
+  assert.match(q.json.question, /^Approve the spec of x\? \(fingerprint [0-9a-f]{8}\)$/);
 });
 
 test('AC-8: the fingerprint in the question follows the example rows — a changed cell changes it, a ticked checkbox does not', () => {
@@ -153,8 +153,8 @@ test('AC-8: spec-question changes no state and writes no approval', () => {
 });
 
 for (const [label, published] of [
-  ['no `## Spec publicada` section', null],
-  ['a section without a claude.ai link', '- TODO publicar'],
+  ['no `## Published spec` section', null],
+  ['a section without a claude.ai link', '- TODO publish'],
   ['the template placeholder', '- <https://claude.ai/…>'],
 ]) {
   test(`AC-8: spec-question refuses before the page is published (${label})`, () => {
@@ -171,7 +171,7 @@ for (const [label, published] of [
   });
 }
 
-test('AC-8: spec-question refuses while checkExamples has a problem (AC without table and without `Sem tabela`)', () => {
+test('AC-8: spec-question refuses while checkExamples has a problem (AC without table and without `No table`)', () => {
   const { root, doc } = item('feature', { table: false });
   const r = wf(root, ['spec-question']);
   assert.equal(r.status, 1);
@@ -210,10 +210,10 @@ test('AC-8: spec-question is refused for a /hotfix (no spec stage)', () => {
 
 // --- AC-9 -------------------------------------------------------------------
 
-test('AC-9.a: the exact question answered `Aprovar spec` records { slug, fingerprint, interface, at, session }', () => {
+test('AC-9.a: the exact question answered `Approve spec` records { slug, fingerprint, interface, at, session }', () => {
   const { root } = item('feature');
   const q = question(root);
-  const r = answer(root, { [q.question]: 'Aprovar spec' });
+  const r = answer(root, { [q.question]: 'Approve spec' });
   assert.equal(r.status, 0, r.stderr);
   assert.equal(r.stdout.trim(), '', 'answer-gate prints nothing');
   const a = approval(root);
@@ -233,7 +233,7 @@ test('AC-9.a: the approval is recorded for a /fix as well, and `interface` follo
   approve(root);
   const first = approval(root);
   assert.ok(first, `${APPROVAL} must be written`);
-  write(root, doc, specDoc({ iface: '- novo: `outraCoisa`' }));
+  write(root, doc, specDoc({ iface: '- new: `otherThing`' }));
   approve(root);
   const second = approval(root);
   assert.equal(second.fingerprint, first.fingerprint, 'Interface is outside the rows fingerprint');
@@ -247,10 +247,10 @@ test('AC-9: `session` is recorded for the trail and never compared with the item
   assert.equal(approval(root)?.session, 'another-session');
 });
 
-test('AC-9.b: the answer `Revisar spec` records nothing', () => {
+test('AC-9.b: the answer `Revise spec` records nothing', () => {
   const { root } = item('feature');
   const q = question(root);
-  const r = answer(root, { [q.question]: 'Revisar spec' });
+  const r = answer(root, { [q.question]: 'Revise spec' });
   assert.equal(r.status, 0);
   assert.equal(approval(root), null);
   assertControlRecords(root);
@@ -260,7 +260,7 @@ test('AC-9.c: a question carrying another fingerprint than the doc has now recor
   const { root, doc } = item('feature');
   const stale = question(root);
   write(root, doc, specDoc({ cell: '99' }));
-  const r = answer(root, { [stale.question]: 'Aprovar spec' });
+  const r = answer(root, { [stale.question]: 'Approve spec' });
   assert.equal(r.status, 0);
   assert.equal(approval(root), null, 'the approved text is not the spec on disk');
   assertControlRecords(root);
@@ -269,7 +269,7 @@ test('AC-9.c: a question carrying another fingerprint than the doc has now recor
 test('AC-9.d: a payload with `agent_type` (a subagent asked) records nothing', () => {
   const { root } = item('feature');
   const q = question(root);
-  const r = answer(root, { [q.question]: 'Aprovar spec' }, { agent_type: 'implementer' });
+  const r = answer(root, { [q.question]: 'Approve spec' }, { agent_type: 'implementer' });
   assert.equal(r.status, 0);
   assert.equal(approval(root), null);
   assertControlRecords(root);
@@ -281,13 +281,13 @@ test('AC-9.e: a `tool_response` without `answers` (or in any other shape) record
   const shapes = [
     { tool_response: {} },
     { tool_response: null },
-    { tool_response: 'Aprovar spec' },
-    { tool_response: { answers: 'Aprovar spec' } },
-    { tool_response: { answers: [q.question, 'Aprovar spec'] } },
+    { tool_response: 'Approve spec' },
+    { tool_response: { answers: 'Approve spec' } },
+    { tool_response: { answers: [q.question, 'Approve spec'] } },
     { tool_response: { answers: null } },
   ];
   for (const extra of shapes) {
-    const r = answer(root, { [q.question]: 'Aprovar spec' }, extra);
+    const r = answer(root, { [q.question]: 'Approve spec' }, extra);
     assert.equal(r.status, 0, `${JSON.stringify(extra)}: ${r.stderr}`);
     assert.equal(approval(root), null, JSON.stringify(extra));
   }
@@ -301,18 +301,18 @@ test('AC-9.e: a `tool_response` without `answers` (or in any other shape) record
 test('AC-9.f: a question with text added or missing records nothing', () => {
   const { root } = item('feature');
   const q = question(root).question;
-  for (const text of [`${q} `, ` ${q}`, `${q} Responda já.`, `Atenção: ${q}`, q.slice(0, -1), q.replace('Aprovar a spec', 'Aprovar spec'), q.toLowerCase()]) {
-    const r = answer(root, { [text]: 'Aprovar spec' });
+  for (const text of [`${q} `, ` ${q}`, `${q} Answer now.`, `Attention: ${q}`, q.slice(0, -1), q.replace('Approve the spec', 'Approve spec'), q.toLowerCase()]) {
+    const r = answer(root, { [text]: 'Approve spec' });
     assert.equal(r.status, 0);
     assert.equal(approval(root), null, `question text: "${text}"`);
   }
   assertControlRecords(root);
 });
 
-test('AC-9.g: a free-text answer that contains `Aprovar spec` plus more words records nothing', () => {
+test('AC-9.g: a free-text answer that contains `Approve spec` plus more words records nothing', () => {
   const { root } = item('feature');
   const q = question(root).question;
-  for (const label of ['Aprovar spec, mas troque o AC-2', 'Sim: Aprovar spec', 'Aprovar spec ', 'aprovar spec', 'Aprovar spec\nRevisar spec']) {
+  for (const label of ['Approve spec, but change AC-2', 'Yes: Approve spec', 'Approve spec ', 'approve spec', 'Approve spec\nRevise spec']) {
     const r = answer(root, { [q]: label });
     assert.equal(r.status, 0);
     assert.equal(approval(root), null, `answer: "${label}"`);
@@ -320,20 +320,20 @@ test('AC-9.g: a free-text answer that contains `Aprovar spec` plus more words re
   assertControlRecords(root);
 });
 
-test('AC-9.h: a call with two questions records when only one is the exact one answered `Aprovar spec`', () => {
+test('AC-9.h: a call with two questions records when only one is the exact one answered `Approve spec`', () => {
   const { root } = item('feature');
   const q = question(root);
-  const r = answer(root, { 'Qual caixa de entrada usar?': 'A oficial', [q.question]: 'Aprovar spec' });
+  const r = answer(root, { 'Which color should the button use?': 'Blue', [q.question]: 'Approve spec' });
   assert.equal(r.status, 0);
   const a = approval(root);
   assert.ok(a, 'each question is judged on its own');
   assert.equal(a.fingerprint.slice(0, 8), hex8(q.question));
 });
 
-test('AC-9.h: in a call with two questions, the other question answered `Aprovar spec` does not approve', () => {
+test('AC-9.h: in a call with two questions, the other question answered `Approve spec` does not approve', () => {
   const { root } = item('feature');
   const q = question(root);
-  answer(root, { 'Aprovar a spec de y?': 'Aprovar spec', [q.question]: 'Revisar spec' });
+  answer(root, { 'Approve the spec of y?': 'Approve spec', [q.question]: 'Revise spec' });
   assert.equal(approval(root), null);
   assertControlRecords(root);
 });
@@ -355,18 +355,18 @@ test('AC-9: a refused answer leaves an approval already on disk untouched', () =
   const q = approve(root);
   const before = read(root, APPROVAL);
   assert.notEqual(before, null, 'precondition: the approval is recorded');
-  answer(root, { [q.question]: 'Revisar spec' });
-  answer(root, { [`${q.question} `]: 'Aprovar spec' });
+  answer(root, { [q.question]: 'Revise spec' });
+  answer(root, { [`${q.question} `]: 'Approve spec' });
   assert.equal(read(root, APPROVAL), before);
 });
 
 // --- AC-10 ------------------------------------------------------------------
 
 for (const [label, published] of [
-  ['no `## Spec publicada` section', null],
-  ['a section without a claude.ai link', '- TODO publicar'],
+  ['no `## Published spec` section', null],
+  ['a section without a claude.ai link', '- TODO publish'],
   ['the template placeholder', '- <https://claude.ai/…>'],
-  ['the link sitting under a later heading', `\n## Resumo publicado\n- ${LINK}`],
+  ['the link sitting under a later heading', `\n## Published summary\n- ${LINK}`],
 ]) {
   test(`AC-10: stage tests refuses a /feature without a published spec page (${label}), whatever the fourth start argument`, () => {
     for (const fourth of [['auto'], ['pause'], []]) {
@@ -377,7 +377,7 @@ for (const [label, published] of [
       write(root, s.json.artifacts.doc, specDoc({ published }));
       const r = wf(root, ['stage', 'tests']);
       assert.equal(r.status, 1, `start ${fourth}`);
-      assert.match(r.stderr, /Spec publicada/);
+      assert.match(r.stderr, /Published spec/);
       assert.equal(wf(root, ['get']).json.stage, 'specs', 'the state did not advance behind the refusal');
     }
   });
@@ -387,22 +387,22 @@ test('AC-10: stage tests refuses a /fix without a published spec page', () => {
   const { root } = item('fix', { published: null });
   const r = wf(root, ['stage', 'tests']);
   assert.equal(r.status, 1);
-  assert.match(r.stderr, /Spec publicada/);
+  assert.match(r.stderr, /Published spec/);
   assert.equal(wf(root, ['get']).json.stage, 'specs');
 });
 
-test('AC-10: `--no-spec-page "<motivo>"` no longer waives the page', () => {
+test('AC-10: `--no-spec-page "<reason>"` no longer waives the page', () => {
   const { root } = item('feature', { published: null });
-  const r = wf(root, ['stage', 'tests', '--no-spec-page', 'spec de uma linha']);
+  const r = wf(root, ['stage', 'tests', '--no-spec-page', 'one-line spec']);
   assert.equal(r.status, 1);
   const st = wf(root, ['get']).json;
   assert.equal(st.stage, 'specs');
   assert.equal(st.specPageWaived, undefined, 'no waiver is recorded');
 });
 
-test('AC-10: `--no-spec-page "<motivo>"` does not waive the approval either', () => {
+test('AC-10: `--no-spec-page "<reason>"` does not waive the approval either', () => {
   const { root } = item('feature');
-  const r = wf(root, ['stage', 'tests', '--no-spec-page', 'spec de uma linha']);
+  const r = wf(root, ['stage', 'tests', '--no-spec-page', 'one-line spec']);
   assert.equal(r.status, 1);
   assert.equal(wf(root, ['get']).json.stage, 'specs');
   approve(root);
@@ -415,7 +415,7 @@ for (const type of ['feature', 'fix']) {
     const { root } = item(type);
     const r = wf(root, ['stage', 'tests']);
     assert.equal(r.status, 1);
-    assert.match(r.stderr, /aprova/i, 'the refusal names the missing approval');
+    assert.match(r.stderr, /approv/i, 'the refusal names the missing approval');
     assert.equal(wf(root, ['get']).json.stage, 'specs');
     approve(root);
     const a = approval(root);
@@ -433,7 +433,7 @@ test('AC-10: stage tests refuses when the approval is of another fingerprint tha
   write(root, doc, specDoc({ cell: '99' }));
   const r = wf(root, ['stage', 'tests']);
   assert.equal(r.status, 1);
-  assert.match(r.stderr, /aprova/i);
+  assert.match(r.stderr, /approv/i);
   const st = wf(root, ['get']).json;
   assert.equal(st.stage, 'specs');
   assert.equal(st.specApproved, undefined);
@@ -451,7 +451,7 @@ test('AC-10: an approval of another slug does not open the stage', () => {
   assert.ok(a, 'precondition: the approval is recorded');
   // The file is rewritten here by the fixture (the guard is not in the way of
   // a test): same fingerprint, another item.
-  write(root, APPROVAL, JSON.stringify({ ...a, slug: 'outro-item' }));
+  write(root, APPROVAL, JSON.stringify({ ...a, slug: 'other-item' }));
   const r = wf(root, ['stage', 'tests']);
   assert.equal(r.status, 1);
   assert.equal(wf(root, ['get']).json.stage, 'specs');
@@ -507,7 +507,7 @@ test('AC-11: after a real approval, editing an example cell blocks the next stag
   const opened = wf(root, ['stage', 'tests']);
   assert.equal(opened.status, 0, `precondition — stage tests: ${opened.stderr}`);
 
-  write(root, doc, specDoc({ box: 'x', iface: '- novo: `outraCoisa`' }));
+  write(root, doc, specDoc({ box: 'x', iface: '- new: `otherThing`' }));
   const harmless = wf(root, ['stage', 'implementation', '--no-red-check', 'fixture']);
   assert.ok(!harmless.stderr.includes(FROZEN), `checkbox and Interface are outside the fingerprint: ${harmless.stderr}`);
 
@@ -532,7 +532,7 @@ test('AC-11: the freeze reads the approval from the state — deleting spec-appr
 
 test('AC-11: a run closed by `bail` is not held by the freeze — bail itself and the finish after it do not cite it', () => {
   const { root } = frozenItem('implementation');
-  const b = wf(root, ['bail', 'sem saída']);
+  const b = wf(root, ['bail', 'no way out']);
   assert.equal(b.status, 0, `wf bail must close the run even with the spec changed: ${b.stderr}`);
   assert.equal(wf(root, ['get']).json.stage, 'docs');
   const f = wf(root, ['finish']);

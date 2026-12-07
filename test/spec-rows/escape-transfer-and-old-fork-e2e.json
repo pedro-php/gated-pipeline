@@ -1,0 +1,1607 @@
+{
+  "slug": "escape-transfer-and-old-fork-e2e",
+  "fingerprint": "e054aaa89a095e102d95af856b64c78b933452626d400e3c389191e6c138dc4d",
+  "acs": {
+    "AC-1": {
+      "columns": [
+        "tree before",
+        "submodule in the main checkout",
+        "expected: tree after",
+        "expected: return"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "tree before": "`gateway-go/` empty, gitlink `A`",
+          "submodule in the main checkout": "HEAD `B ≠ A`; commit `A` present with `v.txt` = `\"café A\"`; `B` with `v.txt` = `\"café B\"`",
+          "expected: tree after": "`gateway-go/v.txt` = `\"café A\"`; `gateway-go/.worktree-gitlink` = `A`",
+          "expected: return": "`done` contains `gateway-go`; no `warnings` item cites `B`"
+        },
+        {
+          "ex": "b",
+          "tree before": "`gateway-go/` empty, gitlink = HEAD `B`",
+          "submodule in the main checkout": "`a.txt` committed as `\"a\"` and edited without a commit to `\"edited\"`",
+          "expected: tree after": "`gateway-go/a.txt` = `\"a\"`",
+          "expected: return": "`done` contains `gateway-go`"
+        },
+        {
+          "ex": "c",
+          "tree before": "`gateway-go/` empty, gitlink `A` whose tree points `gateway-lib` to `L1`",
+          "submodule in the main checkout": "`gateway-lib` with HEAD `L2 ≠ L1`; `L1` present with `lib.txt` = `\"lib L1\"`",
+          "expected: tree after": "`gateway-go/gateway-lib/lib.txt` = `\"lib L1\"`; `gateway-go/gateway-lib/.worktree-gitlink` = `L1`",
+          "expected: return": "`done` contains `gateway-go` and `gateway-go/gateway-lib`"
+        },
+        {
+          "ex": "d",
+          "tree before": "`gateway-go/` empty, gitlink `A`",
+          "submodule in the main checkout": "`A` has `run.sh` with mode `100755`",
+          "expected: tree after": "`gateway-go/run.sh` executable",
+          "expected: return": "`done` contains `gateway-go`"
+        },
+        {
+          "ex": "e",
+          "tree before": "`gateway-go/` empty, gitlink `A`",
+          "submodule in the main checkout": "`A` has symlink `docs/l` → `../README.md`",
+          "expected: tree after": "`gateway-go/docs/l` is a symlink to `../README.md`",
+          "expected: return": "`done` contains `gateway-go`"
+        },
+        {
+          "ex": "f",
+          "tree before": "`gateway-go/` empty, gitlink `A`",
+          "submodule in the main checkout": "`A` has `.gitattributes` with `docs export-ignore`",
+          "expected: tree after": "`gateway-go/docs/b.txt` present",
+          "expected: return": "`done` contains `gateway-go`"
+        },
+        {
+          "ex": "g",
+          "tree before": "`gateway-go/` empty, gitlink `A`",
+          "submodule in the main checkout": "`.env` ignored and `build/x.bin` untracked in the working tree",
+          "expected: tree after": "`gateway-go/.env` and `gateway-go/build` absent",
+          "expected: return": "`done` contains `gateway-go`"
+        },
+        {
+          "ex": "h",
+          "tree before": "`gateway-go/` full with an unreadable `.git` (`gitdir: elsewhere`), `gateway-lib/` empty",
+          "submodule in the main checkout": "the main checkout's `gateway-go` index points `gateway-lib` to `L1`; lib HEAD `L2`",
+          "expected: tree after": "`gateway-go/gateway-lib/lib.txt` = `\"lib L1\"`; rest of `gateway-go/` intact",
+          "expected: return": "`done` = `[\"gateway-go/gateway-lib\"]` (besides modules)"
+        },
+        {
+          "ex": "i",
+          "tree before": "`gateway-go/` empty, gitlink `A`",
+          "submodule in the main checkout": "empty `gateway-go/` folder in the main checkout (no repository)",
+          "expected: tree after": "`gateway-go/` stays empty",
+          "expected: return": "`missing` contains `gateway-go`; no `warnings` item starts with `gateway-go:`; no exception"
+        },
+        {
+          "ex": "j",
+          "tree before": "`gateway-go/` empty, gitlink `A`",
+          "submodule in the main checkout": "folder with `junk.txt` and no `.git` of its own",
+          "expected: tree after": "`gateway-go/` stays empty",
+          "expected: return": "`missing` contains `gateway-go`; `warnings` has an item that starts with `gateway-go: no git repository of its own in the main checkout`"
+        },
+        {
+          "ex": "k",
+          "tree before": "`gateway-go/` empty, gitlink `A`",
+          "submodule in the main checkout": "`A` has `folder with space/name \"quotes\".txt` and `façade/ç.txt`",
+          "expected: tree after": "both files present, with the content of `A`",
+          "expected: return": "`done` contains `gateway-go`"
+        },
+        {
+          "ex": "l",
+          "tree before": "`gateway-go/` empty, gitlink `A`",
+          "submodule in the main checkout": "`A` forged (`git hash-object -t tree --literally`) with entry `../outside.txt`",
+          "expected: tree after": "`gateway-go/` stays empty; no `outside.txt` created next to it",
+          "expected: return": "`missing` contains `gateway-go`; `warnings` has an item that starts with `gateway-go: unsafe path`"
+        },
+        {
+          "ex": "m",
+          "tree before": "`gateway-go/` empty, gitlink `A`",
+          "submodule in the main checkout": "`A` forged with symlink `s` → `/tmp/target-outside` and blob `s/f.txt`",
+          "expected: tree after": "`gateway-go/` stays empty; `/tmp/target-outside/f.txt` not created",
+          "expected: return": "`missing` contains `gateway-go`; `warnings` has an item that starts with `gateway-go: unsafe path`"
+        },
+        {
+          "ex": "n",
+          "tree before": "`gateway-go/` empty, gitlink `A`",
+          "submodule in the main checkout": "`A` forged with blob `sub/.GIT/hooks/post-checkout`",
+          "expected: tree after": "`gateway-go/` stays empty",
+          "expected: return": "`missing` contains `gateway-go`; `warnings` has an item that starts with `gateway-go: unsafe path`"
+        },
+        {
+          "ex": "o",
+          "tree before": "`gateway-go/` empty, gitlink `A`",
+          "submodule in the main checkout": "`A` present, blob of `v.txt` deleted from the object store; `origin` = repository with all of `A`",
+          "expected: tree after": "`gateway-go/` stays empty; no `.tmp-` folder next to it",
+          "expected: return": "`missing` contains `gateway-go`; `warnings` has the commit-unavailable warning of `gateway-go` with reason `incomplete object`"
+        },
+        {
+          "ex": "p",
+          "tree before": "`gateway-go/` empty; `.gitmodules` lists `gateway-go`, index without a `160000` entry",
+          "submodule in the main checkout": "HEAD `B`",
+          "expected: tree after": "`gateway-go/` = content of `B`; `.worktree-gitlink` = `B`",
+          "expected: return": "`done` contains `gateway-go`; `warnings` has an item that starts with `gateway-go: unknown gitlink`"
+        }
+      ]
+    },
+    "AC-2": {
+      "columns": [
+        "gitlink commit in the main checkout",
+        "`origin` remote of the main checkout's submodule",
+        "expected: tree after",
+        "expected: return",
+        "expected: main checkout"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "gitlink commit in the main checkout": "`A` absent",
+          "`origin` remote of the main checkout's submodule": "local repository with `A`",
+          "expected: tree after": "`gateway-go/` = content of `A`; `.worktree-gitlink` = `A`",
+          "expected: return": "`done` contains `gateway-go`",
+          "expected: main checkout": "submodule HEAD, index, refs, config and working tree unchanged; `A` now exists"
+        },
+        {
+          "ex": "b",
+          "gitlink commit in the main checkout": "`A` absent",
+          "`origin` remote of the main checkout's submodule": "local repository without `A`",
+          "expected: tree after": "`gateway-go/` stays empty",
+          "expected: return": "`missing` contains `gateway-go`; commit-unavailable warning of `gateway-go` with the short sha of `A` and reason `fetch failed`",
+          "expected: main checkout": "HEAD, index, refs, config and working tree unchanged"
+        },
+        {
+          "ex": "c",
+          "gitlink commit in the main checkout": "`A` absent",
+          "`origin` remote of the main checkout's submodule": "no `origin` remote",
+          "expected: tree after": "`gateway-go/` stays empty",
+          "expected: return": "`missing` contains `gateway-go`; commit-unavailable warning with reason `no origin remote`",
+          "expected: main checkout": "HEAD, index, refs, config and working tree unchanged"
+        },
+        {
+          "ex": "d",
+          "gitlink commit in the main checkout": "`A` absent",
+          "`origin` remote of the main checkout's submodule": "`file:///missing-path`",
+          "expected: tree after": "`gateway-go/` stays empty",
+          "expected: return": "`missing` contains `gateway-go`; warning with reason `fetch failed`; no exception",
+          "expected: main checkout": "HEAD, index, refs, config and working tree unchanged"
+        },
+        {
+          "ex": "e",
+          "gitlink commit in the main checkout": "`A` present",
+          "`origin` remote of the main checkout's submodule": "local repository with `A`",
+          "expected: tree after": "`gateway-go/` = content of `A`",
+          "expected: return": "`done` contains `gateway-go`",
+          "expected: main checkout": "`FETCH_HEAD` not created"
+        },
+        {
+          "ex": "f",
+          "gitlink commit in the main checkout": "`A` present; `L1` of `gateway-lib` absent",
+          "`origin` remote of the main checkout's submodule": "lib remote with `L1`",
+          "expected: tree after": "`gateway-go/gateway-lib/` = content of `L1`",
+          "expected: return": "`done` contains `gateway-go` and `gateway-go/gateway-lib`",
+          "expected: main checkout": "lib HEAD, index, refs, config and working tree unchanged"
+        },
+        {
+          "ex": "g",
+          "gitlink commit in the main checkout": "`A` absent",
+          "`origin` remote of the main checkout's submodule": "local repository without `A`",
+          "expected: tree after": "no `.tmp-` folder next to `gateway-go`",
+          "expected: return": "no item of `warnings` or `missing` contains an absolute path",
+          "expected: main checkout": "HEAD, index, refs, config and working tree unchanged"
+        },
+        {
+          "ex": "h",
+          "gitlink commit in the main checkout": "`A` absent; call with `fetchTimeoutMs: 200`",
+          "`origin` remote of the main checkout's submodule": "`https://127.0.0.1:<port>/x.git`, local TCP server that accepts and never answers",
+          "expected: tree after": "`gateway-go/` stays empty",
+          "expected: return": "`missing` contains `gateway-go`; warning with reason `fetch timed out`; the call ends in under 5 s",
+          "expected: main checkout": "HEAD, index, refs, config and working tree unchanged"
+        },
+        {
+          "ex": "i",
+          "gitlink commit in the main checkout": "`A` absent",
+          "`origin` remote of the main checkout's submodule": "`ext::sh -c touch% <tmp>/marker`",
+          "expected: tree after": "`gateway-go/` stays empty; `<tmp>/marker` does not exist",
+          "expected: return": "`missing` contains `gateway-go`; warning with reason `fetch failed`",
+          "expected: main checkout": "HEAD, index, refs, config and working tree unchanged"
+        },
+        {
+          "ex": "j",
+          "gitlink commit in the main checkout": "`A` absent",
+          "`origin` remote of the main checkout's submodule": "`https://username:fake-token@127.0.0.1:<closed port>/x.git`",
+          "expected: tree after": "`gateway-go/` stays empty",
+          "expected: return": "no item of `warnings` or `missing` contains `fake-token`, `username:` or `127.0.0.1`",
+          "expected: main checkout": "HEAD, index, refs, config and working tree unchanged"
+        },
+        {
+          "ex": "k",
+          "gitlink commit in the main checkout": "`A` absent",
+          "`origin` remote of the main checkout's submodule": "`ssh://example.invalid/x.git` with `core.sshCommand` = a script that logs each call and exits with 1",
+          "expected: tree after": "`gateway-go/` stays empty",
+          "expected: return": "warning with reason `fetch failed`; the log has 1 line",
+          "expected: main checkout": "HEAD, index, refs and working tree unchanged"
+        },
+        {
+          "ex": "l",
+          "gitlink commit in the main checkout": "`A` absent in `gateway-go` and `C` absent in `other-sub` (2 submodules)",
+          "`origin` remote of the main checkout's submodule": "both with the logging `core.sshCommand` of the row above",
+          "expected: tree after": "both folders stay empty",
+          "expected: return": "`missing` contains `gateway-go` and `other-sub`; one commit-unavailable warning for each; the log of each has 1 line",
+          "expected: main checkout": "HEAD, index, refs and working tree unchanged"
+        }
+      ]
+    },
+    "AC-3": {
+      "columns": [
+        "`gateway-go/` in the tree",
+        "recorded gitlink",
+        "scope",
+        "expected: `missing`",
+        "expected: `ok`"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "`gateway-go/` in the tree": "full, no `.git`, `.worktree-gitlink` = `A`",
+          "recorded gitlink": "`A`",
+          "scope": "—",
+          "expected: `missing`": "no item with `gateway-go`",
+          "expected: `ok`": "true"
+        },
+        {
+          "ex": "b",
+          "`gateway-go/` in the tree": "full, no `.git`, no `.worktree-gitlink`",
+          "recorded gitlink": "`A`",
+          "scope": "—",
+          "expected: `missing`": "contains `gateway-go (outdated)`",
+          "expected: `ok`": "false"
+        },
+        {
+          "ex": "c",
+          "`gateway-go/` in the tree": "full, no `.git`, `.worktree-gitlink` = `B`",
+          "recorded gitlink": "`A`",
+          "scope": "—",
+          "expected: `missing`": "contains `gateway-go (outdated)`",
+          "expected: `ok`": "false"
+        },
+        {
+          "ex": "d",
+          "`gateway-go/` in the tree": "full, no `.git`, `.worktree-gitlink` empty",
+          "recorded gitlink": "`A`",
+          "scope": "—",
+          "expected: `missing`": "contains `gateway-go (outdated)`",
+          "expected: `ok`": "false"
+        },
+        {
+          "ex": "e",
+          "`gateway-go/` in the tree": "full, no `.git`, `.worktree-gitlink` = `\"xyz\"`",
+          "recorded gitlink": "`A`",
+          "scope": "—",
+          "expected: `missing`": "contains `gateway-go (outdated)`",
+          "expected: `ok`": "false"
+        },
+        {
+          "ex": "f",
+          "`gateway-go/` in the tree": "full, with `.git` (real checkout) at HEAD `B`",
+          "recorded gitlink": "`A`",
+          "scope": "—",
+          "expected: `missing`": "no item with `gateway-go`",
+          "expected: `ok`": "true"
+        },
+        {
+          "ex": "g",
+          "`gateway-go/` in the tree": "full, no `.git`, no `.worktree-gitlink`",
+          "recorded gitlink": "none (no `160000` entry in the index)",
+          "scope": "—",
+          "expected: `missing`": "no item with `gateway-go`",
+          "expected: `ok`": "true"
+        },
+        {
+          "ex": "h",
+          "`gateway-go/` in the tree": "`.worktree-gitlink` = `A`; `gateway-lib/` full, no `.git`, `.worktree-gitlink` = `L2`, and `A` points the lib to `L1`",
+          "recorded gitlink": "`A`",
+          "scope": "—",
+          "expected: `missing`": "contains `gateway-go/gateway-lib (outdated)` and does not contain `gateway-go (outdated)`",
+          "expected: `ok`": "false"
+        },
+        {
+          "ex": "i",
+          "`gateway-go/` in the tree": "tree = main checkout; `gateway-go/` with HEAD `B`",
+          "recorded gitlink": "`A`",
+          "scope": "—",
+          "expected: `missing`": "no item ends in `(outdated)`",
+          "expected: `ok`": "true"
+        },
+        {
+          "ex": "j",
+          "`gateway-go/` in the tree": "empty",
+          "recorded gitlink": "`A`",
+          "scope": "—",
+          "expected: `missing`": "contains `gateway-go` (no suffix)",
+          "expected: `ok`": "false"
+        },
+        {
+          "ex": "k",
+          "`gateway-go/` in the tree": "full, no `.git`, `.worktree-gitlink` = `B`",
+          "recorded gitlink": "`A`",
+          "scope": "`e2e`",
+          "expected: `missing`": "contains `gateway-go (outdated)`",
+          "expected: `ok`": "false"
+        },
+        {
+          "ex": "l",
+          "`gateway-go/` in the tree": "full, no `.git`, `.worktree-gitlink` = `A` in upper case",
+          "recorded gitlink": "`A`",
+          "scope": "—",
+          "expected: `missing`": "contains `gateway-go (outdated)`",
+          "expected: `ok`": "false"
+        },
+        {
+          "ex": "m",
+          "`gateway-go/` in the tree": "full, no `.git`, `.worktree-gitlink` = first 7 hex of `A`",
+          "recorded gitlink": "`A`",
+          "scope": "—",
+          "expected: `missing`": "contains `gateway-go (outdated)`",
+          "expected: `ok`": "false"
+        },
+        {
+          "ex": "n",
+          "`gateway-go/` in the tree": "full, no `.git`, `.worktree-gitlink` = `A` + `\\r\\n`",
+          "recorded gitlink": "`A`",
+          "scope": "—",
+          "expected: `missing`": "contains `gateway-go (outdated)`",
+          "expected: `ok`": "false"
+        },
+        {
+          "ex": "o",
+          "`gateway-go/` in the tree": "full, no `.git`, `.worktree-gitlink` = `A` without a final `\\n`",
+          "recorded gitlink": "`A`",
+          "scope": "—",
+          "expected: `missing`": "no item with `gateway-go`",
+          "expected: `ok`": "true"
+        },
+        {
+          "ex": "p",
+          "`gateway-go/` in the tree": "full, `.git` file with `gitdir: elsewhere` (unreadable), no `.worktree-gitlink`",
+          "recorded gitlink": "`A`",
+          "scope": "—",
+          "expected: `missing`": "no item with `gateway-go`",
+          "expected: `ok`": "true"
+        },
+        {
+          "ex": "q",
+          "`gateway-go/` in the tree": "full, no `.git`, `.worktree-gitlink` = `B`; the main checkout's `gateway-go/` folder without a repository",
+          "recorded gitlink": "`A`",
+          "scope": "—",
+          "expected: `missing`": "contains `gateway-go (outdated)`",
+          "expected: `ok`": "false"
+        }
+      ]
+    },
+    "AC-4": {
+      "columns": [
+        "tree before",
+        "option",
+        "expected: tree after",
+        "expected: return"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "tree before": "copy with `.worktree-gitlink` = `B`, gitlink `A`, local file `x.txt`",
+          "option": "`replaceStale: true`",
+          "expected: tree after": "`gateway-go/` = content of `A`; `.worktree-gitlink` = `A`; `x.txt` absent",
+          "expected: return": "`done` contains `gateway-go`; `missing` without an item with `gateway-go`"
+        },
+        {
+          "ex": "b",
+          "tree before": "copy without `.worktree-gitlink`, gitlink `A`",
+          "option": "`replaceStale: true`",
+          "expected: tree after": "`gateway-go/` = content of `A`",
+          "expected: return": "`done` contains `gateway-go`"
+        },
+        {
+          "ex": "c",
+          "tree before": "copy with `.worktree-gitlink` = `B`, gitlink `A`, local file `x.txt`",
+          "option": "none",
+          "expected: tree after": "intact, `x.txt` present",
+          "expected: return": "`done` without `gateway-go`; `missing` contains `gateway-go (outdated)`"
+        },
+        {
+          "ex": "d",
+          "tree before": "copy with `.worktree-gitlink` = `B`, gitlink `A`; `A` absent in the main checkout and on the remote",
+          "option": "`replaceStale: true`",
+          "expected: tree after": "old copy intact; no `.tmp-` folder",
+          "expected: return": "`missing` contains `gateway-go (outdated)`; commit-unavailable warning of `gateway-go`"
+        },
+        {
+          "ex": "e",
+          "tree before": "real checkout with `.git`, HEAD `B`, gitlink `A`",
+          "option": "`replaceStale: true`",
+          "expected: tree after": "intact",
+          "expected: return": "`done` without `gateway-go`"
+        },
+        {
+          "ex": "f",
+          "tree before": "copy with `.worktree-gitlink` = `A`, gitlink `A`",
+          "option": "`replaceStale: true`",
+          "expected: tree after": "intact",
+          "expected: return": "`done` without `gateway-go`"
+        },
+        {
+          "ex": "g",
+          "tree before": "`gateway-go` up to date; `gateway-lib` with `.worktree-gitlink` = `L2` and `L1` wanted",
+          "option": "`replaceStale: true`",
+          "expected: tree after": "only `gateway-go/gateway-lib/` swapped, = content of `L1`",
+          "expected: return": "`done` = `[\"gateway-go/gateway-lib\"]` (besides modules)"
+        },
+        {
+          "ex": "h",
+          "tree before": "outdated copy and folder `.gateway-go.tmp-1-aa0000` left behind by another call",
+          "option": "`replaceStale: true`",
+          "expected: tree after": "`gateway-go/` = content of `A`; `.gateway-go.tmp-1-aa0000` intact; no other `.tmp-` folder",
+          "expected: return": "`done` contains `gateway-go`"
+        },
+        {
+          "ex": "i",
+          "tree before": "copy with `.worktree-gitlink` = `B`, gitlink `A`; local files `x.txt` and `.env` that `A` does not have",
+          "option": "`replaceStale: true`",
+          "expected: tree after": "`gateway-go/` = content of `A`",
+          "expected: return": "`warnings` contains `gateway-go: discarded in the swap: .env, x.txt`"
+        },
+        {
+          "ex": "j",
+          "tree before": "copy with `.worktree-gitlink` = `B`, gitlink `A`; 25 local files `f01.txt` to `f25.txt` that `A` does not have",
+          "option": "`replaceStale: true`",
+          "expected: tree after": "`gateway-go/` = content of `A`",
+          "expected: return": "a `warnings` item with `f01.txt` to `f20.txt`, without `f21.txt`, ending in `(+5)`"
+        },
+        {
+          "ex": "k",
+          "tree before": "copy with `.worktree-gitlink` = `B`, gitlink `A`",
+          "option": "`replaceStale: true`, `renameFn` that fails renaming `gateway-go` to `.tmp-old-`",
+          "expected: tree after": "old copy intact in `gateway-go/`; no `.tmp-` folder",
+          "expected: return": "`missing` contains `gateway-go (outdated)`; `warnings` contains `gateway-go: swap failed — old copy kept`"
+        },
+        {
+          "ex": "l",
+          "tree before": "copy with `.worktree-gitlink` = `B`, gitlink `A`",
+          "option": "`replaceStale: true`, `renameFn` that fails renaming the temporary folder to `gateway-go`",
+          "expected: tree after": "old copy intact in `gateway-go/`; no `.tmp-` folder",
+          "expected: return": "`missing` contains `gateway-go (outdated)`; `warnings` contains `gateway-go: swap failed — old copy kept`"
+        },
+        {
+          "ex": "m",
+          "tree before": "`gateway-go/` absent; sibling `.gateway-go.tmp-old-999-ab12cd` with a copy of `.worktree-gitlink` = `B`",
+          "option": "`replaceStale: true`",
+          "expected: tree after": "`gateway-go/` = content of `A`; no `.tmp-` folder",
+          "expected: return": "`done` contains `gateway-go`"
+        },
+        {
+          "ex": "n",
+          "tree before": "`gateway-go/` absent; sibling `.gateway-go.tmp-old-999-ab12cd` with a copy of `.worktree-gitlink` = `B`",
+          "option": "none",
+          "expected: tree after": "`gateway-go/` = the copy of `B`; no `.tmp-` folder",
+          "expected: return": "`missing` contains `gateway-go (outdated)`"
+        },
+        {
+          "ex": "o",
+          "tree before": "full, `.git` file with `gitdir: elsewhere`, gitlink `A`",
+          "option": "`replaceStale: true`",
+          "expected: tree after": "intact",
+          "expected: return": "`done` without `gateway-go`"
+        }
+      ]
+    },
+    "AC-5": {
+      "columns": [
+        "command",
+        "environment",
+        "expected"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "command": "`wf.mjs round start`",
+          "environment": "`gateway-go (outdated)`",
+          "expected": "exit 1; stderr cites `gateway-go (outdated)` and `worktree-env.mjs --prepare --replace-stale`; `gate.round` unchanged"
+        },
+        {
+          "ex": "b",
+          "command": "`wf.mjs round start`",
+          "environment": "`gateway-go/` empty",
+          "expected": "exit 1; stderr cites `worktree-env.mjs --prepare` and does not cite `--replace-stale`"
+        },
+        {
+          "ex": "c",
+          "command": "`wf.mjs stage validation`",
+          "environment": "`gateway-go/gateway-lib (outdated)`",
+          "expected": "refusal; stage stays `implementation`"
+        },
+        {
+          "ex": "d",
+          "command": "`node scripts/e2e/run.mjs` with a fake `docker` on the `PATH` that logs each call",
+          "environment": "`gateway-go (outdated)`",
+          "expected": "exit 2; stderr cites `gateway-go (outdated)` and `--prepare --replace-stale`; the fake `docker` log empty"
+        },
+        {
+          "ex": "e",
+          "command": "`node .claude/hooks/worktree-env.mjs --prepare --replace-stale`",
+          "environment": "`gateway-go (outdated)`",
+          "expected": "exit 0; JSON with `done` containing `gateway-go` and `missing` = `[]`"
+        },
+        {
+          "ex": "f",
+          "command": "`node .claude/hooks/worktree-env.mjs --prepare`",
+          "environment": "`gateway-go (outdated)`",
+          "expected": "exit 1; JSON with `missing` containing `gateway-go (outdated)`; copy intact"
+        },
+        {
+          "ex": "g",
+          "command": "`node .claude/hooks/worktree-env.mjs --replace-stale`",
+          "environment": "`gateway-go (outdated)`",
+          "expected": "exit 1; only checks; copy intact"
+        },
+        {
+          "ex": "h",
+          "command": "`wf.mjs start`",
+          "environment": "worktree with `gateway-go (outdated)`",
+          "expected": "`env.missing` without an item with `gateway-go`; `gateway-go/.worktree-gitlink` = gitlink"
+        },
+        {
+          "ex": "i",
+          "command": "`wf.mjs round start`",
+          "environment": "`gateway-go (outdated)` and `frontend/node_modules` absent",
+          "expected": "exit 1; stderr cites `gateway-go (outdated)`, `frontend/node_modules` and `--prepare --replace-stale`"
+        },
+        {
+          "ex": "j",
+          "command": "`node .claude/hooks/worktree-env.mjs --prepare --replace-stale`",
+          "environment": "`gateway-go (outdated)`; gitlink absent in the main checkout and on the remote",
+          "expected": "exit 1; JSON with `missing` containing `gateway-go (outdated)`; copy intact"
+        }
+      ]
+    },
+    "AC-6": {
+      "columns": [
+        "dialog",
+        "opened by",
+        "focus before",
+        "key",
+        "expected: dialog",
+        "expected: API call"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "dialog": "Reassign task",
+          "opened by": "⋮ \"Task options\" on `/home`",
+          "focus before": "the dialog's \"Close\" button",
+          "key": "Escape",
+          "expected: dialog": "closed",
+          "expected: API call": "no reassignment"
+        },
+        {
+          "ex": "b",
+          "dialog": "Complete task",
+          "opened by": "⋮ \"Task options\" on `/home`",
+          "focus before": "\"Note\" field",
+          "key": "Escape",
+          "expected: dialog": "closed",
+          "expected: API call": "no completion"
+        },
+        {
+          "ex": "c",
+          "dialog": "Run automation",
+          "opened by": "⋮ \"Task options\" in the board modal",
+          "focus before": "`body`",
+          "key": "Escape",
+          "expected: dialog": "closed",
+          "expected: API call": "no automation triggered"
+        },
+        {
+          "ex": "d",
+          "dialog": "Edit outcome",
+          "opened by": "⋮ \"Task options\" of a completed task",
+          "focus before": "\"Note\" field",
+          "key": "Escape",
+          "expected: dialog": "closed",
+          "expected: API call": "no outcome saved"
+        },
+        {
+          "ex": "e",
+          "dialog": "Complete project",
+          "opened by": "⋮ \"Project options\"",
+          "focus before": "first control of the dialog",
+          "key": "Escape",
+          "expected: dialog": "closed",
+          "expected: API call": "no completion"
+        },
+        {
+          "ex": "f",
+          "dialog": "Upload media",
+          "opened by": "\"Attach media\" › \"Photos and videos\", 1 image",
+          "focus before": "\"Caption (optional)\" field",
+          "key": "Escape",
+          "expected: dialog": "closed",
+          "expected: API call": "nothing sent"
+        },
+        {
+          "ex": "g",
+          "dialog": "Insert template (media)",
+          "opened by": "`/t` in the \"Write a comment\" field",
+          "focus before": "\"Caption\" field",
+          "key": "Escape",
+          "expected: dialog": "closed",
+          "expected: API call": "nothing sent"
+        },
+        {
+          "ex": "h",
+          "dialog": "Create poll",
+          "opened by": "`/t` in the \"Write a comment\" field",
+          "focus before": "`body`",
+          "key": "Escape",
+          "expected: dialog": "closed",
+          "expected: API call": "nothing sent"
+        },
+        {
+          "ex": "i",
+          "dialog": "Insert checklist",
+          "opened by": "`/t` in the \"Write a comment\" field",
+          "focus before": "`body`",
+          "key": "Escape",
+          "expected: dialog": "closed",
+          "expected: API call": "nothing sent"
+        },
+        {
+          "ex": "j",
+          "dialog": "Insert template (form)",
+          "opened by": "`/t` in the \"Write a comment\" field",
+          "focus before": "`body`",
+          "key": "Escape",
+          "expected: dialog": "closed",
+          "expected: API call": "nothing sent"
+        },
+        {
+          "ex": "k",
+          "dialog": "Add emoji",
+          "opened by": "\"Emoji\" › file chosen",
+          "focus before": "`body`",
+          "key": "Escape",
+          "expected: dialog": "closed",
+          "expected: API call": "nothing sent and no upload"
+        },
+        {
+          "ex": "l",
+          "dialog": "Attendees of `Test event`",
+          "opened by": "\"View attendees (2)\"",
+          "focus before": "`body`",
+          "key": "Escape",
+          "expected: dialog": "closed",
+          "expected: API call": "none"
+        },
+        {
+          "ex": "m",
+          "dialog": "Reassign task",
+          "opened by": "⋮ \"Task options\" on `/home`",
+          "focus before": "\"Search assignee\" field",
+          "key": "`a`",
+          "expected: dialog": "open",
+          "expected: API call": "no reassignment"
+        },
+        {
+          "ex": "n",
+          "dialog": "Upload media",
+          "opened by": "\"Attach media\" › \"Photos and videos\", 1 image",
+          "focus before": "`body`",
+          "key": "`Enter`",
+          "expected: dialog": "open",
+          "expected: API call": "nothing sent",
+          "contested": "declared a guard, but fails today: `Enter` with the focus on `body` and \"Upload media\" open sends the preview, a behaviour pinned by `frontend/src/user/HomePage.preview-enter.test.tsx`, which is not in `## Replaces`; meeting the row would break that test"
+        }
+      ]
+    },
+    "AC-7": {
+      "columns": [
+        "surface",
+        "dialog",
+        "sequence",
+        "expected: dialog",
+        "expected: board modal",
+        "expected: `keydown` listener in the `window` bubble phase"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "surface": "board modal",
+          "dialog": "Reassign task",
+          "sequence": "Escape with the reassignment pending",
+          "expected: dialog": "open",
+          "expected: board modal": "open",
+          "expected: `keydown` listener in the `window` bubble phase": "not called"
+        },
+        {
+          "ex": "b",
+          "surface": "board modal",
+          "dialog": "Complete task",
+          "sequence": "Escape with the completion pending",
+          "expected: dialog": "open",
+          "expected: board modal": "open",
+          "expected: `keydown` listener in the `window` bubble phase": "not called"
+        },
+        {
+          "ex": "c",
+          "surface": "board modal",
+          "dialog": "Run automation",
+          "sequence": "Escape with the trigger pending",
+          "expected: dialog": "open",
+          "expected: board modal": "open",
+          "expected: `keydown` listener in the `window` bubble phase": "not called"
+        },
+        {
+          "ex": "d",
+          "surface": "board modal",
+          "dialog": "Edit outcome",
+          "sequence": "Escape with the save pending",
+          "expected: dialog": "open",
+          "expected: board modal": "open",
+          "expected: `keydown` listener in the `window` bubble phase": "not called"
+        },
+        {
+          "ex": "e",
+          "surface": "`/home`",
+          "dialog": "Complete project",
+          "sequence": "Escape with the completion pending",
+          "expected: dialog": "open",
+          "expected: board modal": "—",
+          "expected: `keydown` listener in the `window` bubble phase": "not called"
+        },
+        {
+          "ex": "f",
+          "surface": "board modal",
+          "dialog": "Upload media",
+          "sequence": "Escape with the send pending",
+          "expected: dialog": "open",
+          "expected: board modal": "open",
+          "expected: `keydown` listener in the `window` bubble phase": "not called"
+        },
+        {
+          "ex": "g",
+          "surface": "`/home`",
+          "dialog": "Insert template (media)",
+          "sequence": "Escape with the send pending",
+          "expected: dialog": "open",
+          "expected: board modal": "—",
+          "expected: `keydown` listener in the `window` bubble phase": "not called"
+        },
+        {
+          "ex": "h",
+          "surface": "`/home`",
+          "dialog": "Create poll",
+          "sequence": "Escape with the send pending",
+          "expected: dialog": "open",
+          "expected: board modal": "—",
+          "expected: `keydown` listener in the `window` bubble phase": "not called"
+        },
+        {
+          "ex": "i",
+          "surface": "`/home`",
+          "dialog": "Insert checklist",
+          "sequence": "Escape with the send pending",
+          "expected: dialog": "open",
+          "expected: board modal": "—",
+          "expected: `keydown` listener in the `window` bubble phase": "not called"
+        },
+        {
+          "ex": "j",
+          "surface": "`/home`",
+          "dialog": "Insert template (form)",
+          "sequence": "Escape with the send pending",
+          "expected: dialog": "open",
+          "expected: board modal": "—",
+          "expected: `keydown` listener in the `window` bubble phase": "not called"
+        },
+        {
+          "ex": "k",
+          "surface": "board modal",
+          "dialog": "Add emoji",
+          "sequence": "Escape with the send pending",
+          "expected: dialog": "open",
+          "expected: board modal": "open",
+          "expected: `keydown` listener in the `window` bubble phase": "not called"
+        },
+        {
+          "ex": "l",
+          "surface": "`/home`",
+          "dialog": "Add emoji",
+          "sequence": "Escape with \"Save to library\" pending",
+          "expected: dialog": "open",
+          "expected: board modal": "—",
+          "expected: `keydown` listener in the `window` bubble phase": "not called"
+        },
+        {
+          "ex": "m",
+          "surface": "board modal",
+          "dialog": "Reassign task",
+          "sequence": "Escape with the reassignment pending; response `500`; Escape",
+          "expected: dialog": "closed",
+          "expected: board modal": "open",
+          "expected: `keydown` listener in the `window` bubble phase": "not called"
+        },
+        {
+          "ex": "n",
+          "surface": "board modal",
+          "dialog": "Reassign task",
+          "sequence": "Escape with the reassignment pending; response `403`; Escape",
+          "expected: dialog": "closed",
+          "expected: board modal": "open",
+          "expected: `keydown` listener in the `window` bubble phase": "not called"
+        },
+        {
+          "ex": "o",
+          "surface": "board modal",
+          "dialog": "Reassign task",
+          "sequence": "Escape with the reassignment pending; response `404`; Escape",
+          "expected: dialog": "closed",
+          "expected: board modal": "open",
+          "expected: `keydown` listener in the `window` bubble phase": "not called"
+        },
+        {
+          "ex": "p",
+          "surface": "board modal",
+          "dialog": "Reassign task",
+          "sequence": "Escape with the reassignment pending; response `200`",
+          "expected: dialog": "closed",
+          "expected: board modal": "open",
+          "expected: `keydown` listener in the `window` bubble phase": "not called"
+        }
+      ]
+    },
+    "AC-8": {
+      "columns": [
+        "dialog",
+        "typed before Escape",
+        "expected: confirmation",
+        "expected: `URL.revokeObjectURL`",
+        "expected: on reopening"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "dialog": "Reassign task",
+          "typed before Escape": "\"Search assignee\" = `\"Assignee B\"`",
+          "expected: confirmation": "none",
+          "expected: `URL.revokeObjectURL`": "—",
+          "expected: on reopening": "\"Search assignee\" field empty"
+        },
+        {
+          "ex": "b",
+          "dialog": "Complete task",
+          "typed before Escape": "\"Note\" = `\"no longer needed\"`",
+          "expected: confirmation": "none",
+          "expected: `URL.revokeObjectURL`": "—",
+          "expected: on reopening": "\"Note\" field empty"
+        },
+        {
+          "ex": "c",
+          "dialog": "Edit outcome",
+          "typed before Escape": "\"Note\" changed from `\"saved note\"` to `\"new note\"`",
+          "expected: confirmation": "none",
+          "expected: `URL.revokeObjectURL`": "—",
+          "expected: on reopening": "\"Note\" field = `\"saved note\"`"
+        },
+        {
+          "ex": "d",
+          "dialog": "Upload media",
+          "typed before Escape": "2 images and \"Caption (optional)\" = `\"photo of the café\"`",
+          "expected: confirmation": "none",
+          "expected: `URL.revokeObjectURL`": "called with the 2 preview URLs",
+          "expected: on reopening": "no pending media; dialog closed until a new choice"
+        },
+        {
+          "ex": "e",
+          "dialog": "Create poll",
+          "typed before Escape": "\"Question\" changed to `\"edited question\"`",
+          "expected: confirmation": "none",
+          "expected: `URL.revokeObjectURL`": "—",
+          "expected: on reopening": "\"Question\" = template body"
+        },
+        {
+          "ex": "f",
+          "dialog": "Insert template (form)",
+          "typed before Escape": "\"Description\" = `\"new text\"`",
+          "expected: confirmation": "none",
+          "expected: `URL.revokeObjectURL`": "—",
+          "expected: on reopening": "\"Description\" = template body"
+        },
+        {
+          "ex": "g",
+          "dialog": "Add emoji",
+          "typed before Escape": "emoji name = `\"my emoji\"`",
+          "expected: confirmation": "none",
+          "expected: `URL.revokeObjectURL`": "called with the preview URL",
+          "expected: on reopening": "no emoji preview"
+        },
+        {
+          "ex": "h",
+          "dialog": "Upload media",
+          "typed before Escape": "1 image `a.png`; after Escape, `a.png` chosen again in \"Photos and videos\"",
+          "expected: confirmation": "none",
+          "expected: `URL.revokeObjectURL`": "called with the preview URL",
+          "expected: on reopening": "dialog with 1 media item, `a.png`"
+        }
+      ]
+    },
+    "AC-9": {
+      "columns": [
+        "surface",
+        "dialog",
+        "opened by",
+        "expected: focus"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "surface": "`/home`",
+          "dialog": "Reassign task",
+          "opened by": "⋮",
+          "expected: focus": "\"Task options\" button"
+        },
+        {
+          "ex": "b",
+          "surface": "board modal",
+          "dialog": "Reassign task",
+          "opened by": "⋮",
+          "expected: focus": "\"Task options\" button"
+        },
+        {
+          "ex": "c",
+          "surface": "`/home`",
+          "dialog": "Complete task",
+          "opened by": "⋮",
+          "expected: focus": "\"Task options\" button"
+        },
+        {
+          "ex": "d",
+          "surface": "board modal",
+          "dialog": "Run automation",
+          "opened by": "⋮",
+          "expected: focus": "\"Task options\" button"
+        },
+        {
+          "ex": "e",
+          "surface": "board modal",
+          "dialog": "Edit outcome",
+          "opened by": "⋮ of a completed task",
+          "expected: focus": "\"Task options\" button"
+        },
+        {
+          "ex": "f",
+          "surface": "`/home`",
+          "dialog": "Complete project",
+          "opened by": "⋮ \"Project options\"",
+          "expected: focus": "\"Project options\" button"
+        },
+        {
+          "ex": "g",
+          "surface": "`/home`",
+          "dialog": "Upload media",
+          "opened by": "\"Attach media\" › \"Photos and videos\"",
+          "expected: focus": "\"Attach media\" button"
+        },
+        {
+          "ex": "h",
+          "surface": "`/home`",
+          "dialog": "Insert template (media)",
+          "opened by": "`/t` in the \"Write a comment\" field",
+          "expected: focus": "\"Write a comment\" field"
+        },
+        {
+          "ex": "i",
+          "surface": "`/home`",
+          "dialog": "Create poll",
+          "opened by": "`/t` in the \"Write a comment\" field",
+          "expected: focus": "\"Write a comment\" field"
+        },
+        {
+          "ex": "j",
+          "surface": "`/home`",
+          "dialog": "Insert checklist",
+          "opened by": "`/t` in the \"Write a comment\" field",
+          "expected: focus": "\"Write a comment\" field"
+        },
+        {
+          "ex": "k",
+          "surface": "`/home`",
+          "dialog": "Insert template (form)",
+          "opened by": "`/t` in the \"Write a comment\" field",
+          "expected: focus": "\"Write a comment\" field"
+        },
+        {
+          "ex": "l",
+          "surface": "`/home`",
+          "dialog": "Add emoji",
+          "opened by": "\"Emoji\" › file chosen",
+          "expected: focus": "\"Emoji\" button"
+        },
+        {
+          "ex": "m",
+          "surface": "`/home`",
+          "dialog": "Attendees of `Test event`",
+          "opened by": "\"View attendees (2)\"",
+          "expected: focus": "\"View attendees (2)\" button"
+        },
+        {
+          "ex": "n",
+          "surface": "board modal",
+          "dialog": "Complete task",
+          "opened by": "card dropped on the completion column (`pendingFinalize`)",
+          "expected: focus": "\"Task options\" button"
+        },
+        {
+          "ex": "o",
+          "surface": "`/home`",
+          "dialog": "Upload media",
+          "opened by": "image pasted (`paste` event) with the focus in the \"Write a comment\" field",
+          "expected: focus": "\"Write a comment\" field"
+        },
+        {
+          "ex": "p",
+          "surface": "`/home`",
+          "dialog": "Add emoji",
+          "opened by": "\"Save emoji\" in the \"Comment actions\" menu",
+          "expected: focus": "\"Write a comment\" field"
+        }
+      ]
+    },
+    "AC-10": {
+      "columns": [
+        "surface",
+        "open layers, bottom to top",
+        "expected: closes",
+        "expected: stays open"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "surface": "board modal",
+          "open layers, bottom to top": "Reassign task",
+          "expected: closes": "Reassign task",
+          "expected: stays open": "board modal"
+        },
+        {
+          "ex": "b",
+          "surface": "board modal",
+          "open layers, bottom to top": "Complete task opened by a dropped card",
+          "expected: closes": "Complete task",
+          "expected: stays open": "board modal"
+        },
+        {
+          "ex": "c",
+          "surface": "`/home`",
+          "open layers, bottom to top": "dropdown \"Set team\", Reassign task",
+          "expected: closes": "Reassign task",
+          "expected: stays open": "dropdown \"Set team\""
+        },
+        {
+          "ex": "d",
+          "surface": "board modal",
+          "open layers, bottom to top": "dropdown \"Set team\", Reassign task",
+          "expected: closes": "Reassign task",
+          "expected: stays open": "dropdown \"Set team\" and board modal"
+        },
+        {
+          "ex": "e",
+          "surface": "`/home`",
+          "open layers, bottom to top": "popover \"Emoji\", Reassign task",
+          "expected: closes": "Reassign task",
+          "expected: stays open": "popover \"Emoji\""
+        },
+        {
+          "ex": "f",
+          "surface": "board modal",
+          "open layers, bottom to top": "popover \"Signature\", Reassign task",
+          "expected: closes": "Reassign task",
+          "expected: stays open": "popover \"Signature\" and board modal"
+        },
+        {
+          "ex": "g",
+          "surface": "`/home`",
+          "open layers, bottom to top": "search \"Search comments\", Upload media",
+          "expected: closes": "Upload media",
+          "expected: stays open": "search \"Search comments\""
+        },
+        {
+          "ex": "h",
+          "surface": "board modal",
+          "open layers, bottom to top": "Create poll",
+          "expected: closes": "Create poll",
+          "expected: stays open": "board modal"
+        },
+        {
+          "ex": "i",
+          "surface": "board modal",
+          "open layers, bottom to top": "Attendees of `Test event`",
+          "expected: closes": "Attendees of `Test event`",
+          "expected: stays open": "board modal"
+        },
+        {
+          "ex": "j",
+          "surface": "`/home`",
+          "open layers, bottom to top": "popover \"Emoji\", confirmation \"Remove emoji?\"",
+          "expected: closes": "confirmation \"Remove emoji?\"",
+          "expected: stays open": "popover \"Emoji\""
+        },
+        {
+          "ex": "k",
+          "surface": "`/home`",
+          "open layers, bottom to top": "popover \"Emoji\" alone",
+          "expected: closes": "popover \"Emoji\"",
+          "expected: stays open": "—"
+        }
+      ]
+    },
+    "AC-11": {
+      "columns": [
+        "surface",
+        "dialog",
+        "focus before",
+        "expected: after the 1st Escape",
+        "expected: after the 2nd Escape"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "surface": "`/home`",
+          "dialog": "Reassign task",
+          "focus before": "inside the dialog",
+          "expected: after the 1st Escape": "dialog closed; focus on \"Task options\"",
+          "expected: after the 2nd Escape": "task stays open"
+        },
+        {
+          "ex": "b",
+          "surface": "board modal",
+          "dialog": "Reassign task",
+          "focus before": "inside the dialog",
+          "expected: after the 1st Escape": "dialog closed; board modal open; focus on \"Task options\"",
+          "expected: after the 2nd Escape": "board modal closed"
+        },
+        {
+          "ex": "c",
+          "surface": "`/home`",
+          "dialog": "Complete task with \"Note\" = `\"e2e test\"`",
+          "focus before": "\"Note\" field",
+          "expected: after the 1st Escape": "dialog closed; task not completed",
+          "expected: after the 2nd Escape": "task stays open"
+        },
+        {
+          "ex": "d",
+          "surface": "board modal",
+          "dialog": "Complete task",
+          "focus before": "`body`",
+          "expected: after the 1st Escape": "dialog closed; board modal open",
+          "expected: after the 2nd Escape": "board modal closed"
+        }
+      ]
+    },
+    "AC-12": {
+      "columns": [
+        "`opener`",
+        "`fallback`",
+        "expected: focus",
+        "expected: exception"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "`opener`": "button in the document, enabled",
+          "`fallback`": "another button in the document",
+          "expected: focus": "`opener`",
+          "expected: exception": "none"
+        },
+        {
+          "ex": "b",
+          "`opener`": "`null`",
+          "`fallback`": "button in the document",
+          "expected: focus": "`fallback`",
+          "expected: exception": "none"
+        },
+        {
+          "ex": "c",
+          "`opener`": "button removed from the document",
+          "`fallback`": "button in the document",
+          "expected: focus": "`fallback`",
+          "expected: exception": "none"
+        },
+        {
+          "ex": "d",
+          "`opener`": "`disabled` button in the document",
+          "`fallback`": "button in the document",
+          "expected: focus": "`fallback`",
+          "expected: exception": "none"
+        },
+        {
+          "ex": "e",
+          "`opener`": "`null`",
+          "`fallback`": "`null`",
+          "expected: focus": "unchanged",
+          "expected: exception": "none"
+        },
+        {
+          "ex": "f",
+          "`opener`": "button in the document, enabled",
+          "`fallback`": "`null`",
+          "expected: focus": "`opener`",
+          "expected: exception": "none"
+        },
+        {
+          "ex": "g",
+          "`opener`": "button removed from the document",
+          "`fallback`": "button removed from the document",
+          "expected: focus": "unchanged",
+          "expected: exception": "none"
+        },
+        {
+          "ex": "h",
+          "`opener`": "`div` without `tabindex` in the document",
+          "`fallback`": "button in the document",
+          "expected: focus": "`fallback`",
+          "expected: exception": "none"
+        },
+        {
+          "ex": "i",
+          "`opener`": "`div` without `tabindex` in the document",
+          "`fallback`": "`div` without `tabindex` in the document",
+          "expected: focus": "unchanged",
+          "expected: exception": "none"
+        }
+      ]
+    },
+    "AC-13": {
+      "columns": [
+        "surface",
+        "open menu",
+        "situation",
+        "expected: menus",
+        "expected: focus",
+        "expected: key reaches `window`",
+        "expected: `focusOpener` called"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "surface": "`/home`",
+          "open menu": "⋮",
+          "situation": "—",
+          "expected: menus": "closed",
+          "expected: focus": "\"Task options\"",
+          "expected: key reaches `window`": "no",
+          "expected: `focusOpener` called": "yes"
+        },
+        {
+          "ex": "b",
+          "surface": "`/home`",
+          "open menu": "dropdown \"Set team\"",
+          "situation": "—",
+          "expected: menus": "closed",
+          "expected: focus": "\"Set team\"",
+          "expected: key reaches `window`": "no",
+          "expected: `focusOpener` called": "yes"
+        },
+        {
+          "ex": "c",
+          "surface": "`/home`",
+          "open menu": "dropdown \"Set team\"",
+          "situation": "team choice pending (\"Set team\" disabled)",
+          "expected: menus": "closed",
+          "expected: focus": "\"Task options\"",
+          "expected: key reaches `window`": "no",
+          "expected: `focusOpener` called": "yes"
+        },
+        {
+          "ex": "d",
+          "surface": "board modal",
+          "open menu": "⋮",
+          "situation": "focus inside the board modal",
+          "expected: menus": "closed; board modal open",
+          "expected: focus": "\"Task options\"",
+          "expected: key reaches `window`": "no",
+          "expected: `focusOpener` called": "yes"
+        },
+        {
+          "ex": "e",
+          "surface": "`/home`",
+          "open menu": "none",
+          "situation": "focus in the \"Write a comment\" field",
+          "expected: menus": "closed",
+          "expected: focus": "\"Write a comment\" field",
+          "expected: key reaches `window`": "yes",
+          "expected: `focusOpener` called": "no"
+        },
+        {
+          "ex": "g",
+          "surface": "`/home`",
+          "open menu": "⋮",
+          "situation": "focus on the ⋮; task left the list (header unmounted)",
+          "expected: menus": "closed",
+          "expected: focus": "`body`, no exception",
+          "expected: key reaches `window`": "yes",
+          "expected: `focusOpener` called": "no"
+        },
+        {
+          "ex": "h",
+          "surface": "`/home`",
+          "open menu": "⋮",
+          "situation": "Escape right after the click that opened the ⋮, in the same `act`",
+          "expected: menus": "closed",
+          "expected: focus": "\"Task options\"",
+          "expected: key reaches `window`": "no",
+          "expected: `focusOpener` called": "yes"
+        },
+        {
+          "ex": "i",
+          "surface": "`/home`",
+          "open menu": "⋮",
+          "situation": "key `a` instead of Escape",
+          "expected: menus": "⋮ open",
+          "expected: focus": "unchanged",
+          "expected: key reaches `window`": "yes",
+          "expected: `focusOpener` called": "no"
+        }
+      ]
+    },
+    "AC-14": {
+      "columns": [
+        "surface",
+        "open layers, bottom to top",
+        "keys",
+        "expected: dialog or popover",
+        "expected: board modal",
+        "expected: `keydown` listener in the `window` bubble phase"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "surface": "board modal",
+          "open layers, bottom to top": "Reassign task",
+          "keys": "Escape with `repeat: true`",
+          "expected: dialog or popover": "open",
+          "expected: board modal": "open",
+          "expected: `keydown` listener in the `window` bubble phase": "not called"
+        },
+        {
+          "ex": "b",
+          "surface": "board modal",
+          "open layers, bottom to top": "Reassign task",
+          "keys": "Escape with `isComposing: true`",
+          "expected: dialog or popover": "open",
+          "expected: board modal": "open",
+          "expected: `keydown` listener in the `window` bubble phase": "not called"
+        },
+        {
+          "ex": "c",
+          "surface": "board modal",
+          "open layers, bottom to top": "none",
+          "keys": "Escape with `repeat: true`",
+          "expected: dialog or popover": "—",
+          "expected: board modal": "open",
+          "expected: `keydown` listener in the `window` bubble phase": "not called"
+        },
+        {
+          "ex": "d",
+          "surface": "board modal",
+          "open layers, bottom to top": "none",
+          "keys": "Escape with `isComposing: true`",
+          "expected: dialog or popover": "—",
+          "expected: board modal": "open",
+          "expected: `keydown` listener in the `window` bubble phase": "not called"
+        },
+        {
+          "ex": "e",
+          "surface": "`/home`",
+          "open layers, bottom to top": "Upload media",
+          "keys": "Escape with `repeat: true`",
+          "expected: dialog or popover": "open",
+          "expected: board modal": "—",
+          "expected: `keydown` listener in the `window` bubble phase": "not called"
+        },
+        {
+          "ex": "f",
+          "surface": "`/home`",
+          "open layers, bottom to top": "popover \"Emoji\"",
+          "keys": "Escape with `repeat: true`",
+          "expected: dialog or popover": "open",
+          "expected: board modal": "—",
+          "expected: `keydown` listener in the `window` bubble phase": "not called"
+        },
+        {
+          "ex": "g",
+          "surface": "board modal",
+          "open layers, bottom to top": "Reassign task",
+          "keys": "Escape with `repeat: true`, then Escape without `repeat`",
+          "expected: dialog or popover": "closed",
+          "expected: board modal": "open",
+          "expected: `keydown` listener in the `window` bubble phase": "not called"
+        },
+        {
+          "ex": "h",
+          "surface": "board modal",
+          "open layers, bottom to top": "⋮ \"Task options\"",
+          "keys": "Escape, then 3 Escape with `repeat: true`",
+          "expected: dialog or popover": "⋮ closed",
+          "expected: board modal": "open",
+          "expected: `keydown` listener in the `window` bubble phase": "not called"
+        }
+      ]
+    },
+    "AC-15": {
+      "columns": [
+        "surface",
+        "dialog",
+        "opened by",
+        "button clicked",
+        "expected: focus"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "surface": "`/home`",
+          "dialog": "Reassign task",
+          "opened by": "⋮",
+          "button clicked": "\"Close\"",
+          "expected: focus": "\"Task options\" button"
+        },
+        {
+          "ex": "b",
+          "surface": "board modal",
+          "dialog": "Complete task",
+          "opened by": "⋮",
+          "button clicked": "\"Cancel\"",
+          "expected: focus": "\"Task options\" button"
+        },
+        {
+          "ex": "c",
+          "surface": "board modal",
+          "dialog": "Run automation",
+          "opened by": "⋮",
+          "button clicked": "\"Close\"",
+          "expected: focus": "\"Task options\" button"
+        },
+        {
+          "ex": "d",
+          "surface": "board modal",
+          "dialog": "Edit outcome",
+          "opened by": "⋮ of a completed task",
+          "button clicked": "\"Cancel\"",
+          "expected: focus": "\"Task options\" button"
+        },
+        {
+          "ex": "e",
+          "surface": "`/home`",
+          "dialog": "Complete project",
+          "opened by": "⋮ \"Project options\"",
+          "button clicked": "\"Cancel\"",
+          "expected: focus": "\"Project options\" button"
+        },
+        {
+          "ex": "f",
+          "surface": "board modal",
+          "dialog": "Complete task",
+          "opened by": "card dropped on the completion column (`pendingFinalize`)",
+          "button clicked": "\"Close\"",
+          "expected: focus": "\"Task options\" button"
+        },
+        {
+          "ex": "g",
+          "surface": "`/home`",
+          "dialog": "Upload media",
+          "opened by": "\"Attach media\" › \"Photos and videos\"",
+          "button clicked": "\"Cancel media upload\"",
+          "expected: focus": "\"Attach media\" button"
+        },
+        {
+          "ex": "h",
+          "surface": "`/home`",
+          "dialog": "Insert template (media)",
+          "opened by": "`/t` in the \"Write a comment\" field",
+          "button clicked": "\"Cancel template insert\"",
+          "expected: focus": "\"Write a comment\" field"
+        },
+        {
+          "ex": "i",
+          "surface": "`/home`",
+          "dialog": "Create poll",
+          "opened by": "`/t` in the \"Write a comment\" field",
+          "button clicked": "\"Cancel poll\"",
+          "expected: focus": "\"Write a comment\" field"
+        },
+        {
+          "ex": "j",
+          "surface": "`/home`",
+          "dialog": "Insert checklist",
+          "opened by": "`/t` in the \"Write a comment\" field",
+          "button clicked": "\"Close\"",
+          "expected: focus": "\"Write a comment\" field"
+        },
+        {
+          "ex": "k",
+          "surface": "`/home`",
+          "dialog": "Insert template (form)",
+          "opened by": "`/t` in the \"Write a comment\" field",
+          "button clicked": "\"Cancel template insert\"",
+          "expected: focus": "\"Write a comment\" field"
+        },
+        {
+          "ex": "l",
+          "surface": "`/home`",
+          "dialog": "Add emoji",
+          "opened by": "\"Emoji\" › file chosen",
+          "button clicked": "\"Cancel emoji\"",
+          "expected: focus": "\"Emoji\" button"
+        },
+        {
+          "ex": "m",
+          "surface": "`/home`",
+          "dialog": "Attendees of `Test event`",
+          "opened by": "\"View attendees (2)\"",
+          "button clicked": "\"Close\"",
+          "expected: focus": "\"View attendees (2)\" button"
+        },
+        {
+          "ex": "n",
+          "surface": "`/home`",
+          "dialog": "Upload media",
+          "opened by": "image pasted (`paste` event) with the focus in the \"Write a comment\" field",
+          "button clicked": "\"Cancel media upload\"",
+          "expected: focus": "\"Write a comment\" field"
+        },
+        {
+          "ex": "o",
+          "surface": "`/home`",
+          "dialog": "Add emoji",
+          "opened by": "\"Save emoji\" in the \"Comment actions\" menu",
+          "button clicked": "\"Cancel emoji\"",
+          "expected: focus": "\"Write a comment\" field"
+        }
+      ]
+    },
+    "AC-16": {
+      "columns": [
+        "call",
+        "expected"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "call": "`fetchEnv({ PATH: \"/usr/bin\", SSH_AUTH_SOCK: \"/tmp/agent.sock\" })`",
+          "expected": "`{ PATH: \"/usr/bin\", SSH_AUTH_SOCK: \"/tmp/agent.sock\", GIT_TERMINAL_PROMPT: \"0\", GIT_ALLOW_PROTOCOL: \"https:ssh:file\" }`"
+        },
+        {
+          "ex": "b",
+          "call": "`fetchEnv({ PATH: \"/usr/bin\", GIT_DIR: \"/x\", GIT_INDEX_FILE: \"/y\" })`",
+          "expected": "`{ PATH: \"/usr/bin\", GIT_TERMINAL_PROMPT: \"0\", GIT_ALLOW_PROTOCOL: \"https:ssh:file\" }`"
+        },
+        {
+          "ex": "c",
+          "call": "`fetchEnv({ GIT_TERMINAL_PROMPT: \"1\", GIT_ALLOW_PROTOCOL: \"ext\" })`",
+          "expected": "`{ GIT_TERMINAL_PROMPT: \"0\", GIT_ALLOW_PROTOCOL: \"https:ssh:file\" }`"
+        },
+        {
+          "ex": "d",
+          "call": "`fetchEnv({})`",
+          "expected": "`{ GIT_TERMINAL_PROMPT: \"0\", GIT_ALLOW_PROTOCOL: \"https:ssh:file\" }`"
+        },
+        {
+          "ex": "e",
+          "call": "input object `{ GIT_DIR: \"/x\" }` after `fetchEnv`",
+          "expected": "`{ GIT_DIR: \"/x\" }`"
+        },
+        {
+          "ex": "f",
+          "call": "`FETCH_TIMEOUT_MS`",
+          "expected": "`120000`"
+        }
+      ]
+    }
+  }
+}

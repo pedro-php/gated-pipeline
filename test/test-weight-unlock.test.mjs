@@ -1,4 +1,4 @@
-// Hotfix conhecimento-pendentes — `test-weight.mjs check` and the test-owner.
+// Hotfix knowledge-pending (pending knowledge) — `test-weight.mjs check` and the test-owner.
 // A pilot test file the test-owner edited during the item (recorded in
 // `.claude/state/unlock-history.jsonl`, shown on the summary page) is a
 // justified change, not a refactor that lost what it pins: `check` must not
@@ -34,7 +34,7 @@ function check(root) {
 }
 
 const ENTRY = { files: 'src/mod/*.spec.ts', harness: 'src/mod/test-utils/harness.ts', forbid: [], strict: true };
-const spec = (count) => `import { total } from './test-utils/harness'\nit('conta as perms', () => { expect(total()).toBe(${count}) })\n`;
+const spec = (count) => `import { total } from './test-utils/harness'\nit('counts the perms', () => { expect(total()).toBe(${count}) })\n`;
 
 // `development` holds two pilot files; the branch changes the body of both.
 function repo() {
@@ -47,7 +47,7 @@ function repo() {
   put(root, '.claude/test-harness.json', JSON.stringify([ENTRY], null, 2));
   put(root, ENTRY.harness, 'export const total = () => 97\n');
   put(root, 'src/mod/a.spec.ts', spec(97));
-  put(root, 'src/mod/b.spec.ts', spec(97).replace('conta as perms', 'conta as ativas'));
+  put(root, 'src/mod/b.spec.ts', spec(97).replace('counts the perms', 'counts the active ones'));
   git(root, ['add', '-A']);
   git(root, ['commit', '-qm', 'base']);
   git(root, ['checkout', '-qb', 'feature/x']);
@@ -56,14 +56,14 @@ function repo() {
 }
 
 function unlocked(root, files) {
-  put(root, '.claude/state/unlock-history.jsonl', files.map((file) => JSON.stringify({ file, reason: 'perm nova' })).join('\n') + '\n');
+  put(root, '.claude/state/unlock-history.jsonl', files.map((file) => JSON.stringify({ file, reason: 'new perm' })).join('\n') + '\n');
 }
 
 test('without a test-owner record, a changed pilot body is reported', () => {
   const root = repo();
   const r = check(root);
   assert.equal(r.status, 1, r.out);
-  assert.match(r.out, /corpo mudou: /);
+  assert.match(r.out, /body changed: /);
 });
 
 test('a pilot file the test-owner edited (unlock-history.jsonl) is not reported', () => {
@@ -76,12 +76,12 @@ test('a pilot file the test-owner edited (unlock-history.jsonl) is not reported'
 
 test('the record excuses only its own file: another changed pilot file is still reported', () => {
   const root = repo();
-  put(root, 'src/mod/b.spec.ts', spec(98).replace('conta as perms', 'conta as ativas'));
+  put(root, 'src/mod/b.spec.ts', spec(98).replace('counts the perms', 'counts the active ones'));
   unlocked(root, ['src/mod/a.spec.ts']);
   const r = check(root);
   assert.equal(r.status, 1, r.out);
-  assert.match(r.out, /corpo mudou: .*conta as ativas/);
-  assert.doesNotMatch(r.out, /conta as perms/);
+  assert.match(r.out, /body changed: .*counts the active ones/);
+  assert.doesNotMatch(r.out, /counts the perms/);
 });
 
 test('a broken line in the record excuses nothing', () => {

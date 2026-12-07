@@ -1,11 +1,11 @@
 // Feature agent-split-token-cut — gate finding on the plan's revalidation.
 //   AC-7  `stage implementation` revalidates the recorded test-writer plan
 //         against the spec as it is now: a plan recorded while the doc had
-//         AC-1..AC-4 is refused once an AC-5 is added (`AC-5 sem run`), not
+//         AC-1..AC-4 is refused once an AC-5 is added (`AC-5 has no run`), not
 //         merely checked for being non-empty; a plan that covers AC-5 passes
 // Fixture: a test-kit repo, item `x` walked to `tests` with an AC-1..AC-4/R-1
 // doc. A spec edited after its approval is refused first by the freeze
-// (`a spec mudou depois da aprovação`); the test re-pins the recorded approval
+// (`the spec changed after approval`); the test re-pins the recorded approval
 // to the edited doc and regenerates its rows (`spec-rows.mjs gen`) — an
 // approval of the spec with AC-5 — so the move reaches the plan check, as the
 // AC-7 rows patch `state.lots`.
@@ -30,22 +30,22 @@ function docOf(acs) {
   return [
     '# Feature: x',
     '',
-    '## Especificações',
-    '**Objetivo / valor para o usuário:** fixture de divisão em runs',
+    '## Specifications',
+    '**Goal / user value:** fixture for the split into runs',
     '',
-    '**Critérios de aceitação**',
-    ...acs.map((id) => `- [ ] **${id}** — faz ${id} · **Sem tabela:** fixture sem exemplos · **Falha:** ${id} não acontece`),
+    '**Acceptance criteria**',
+    ...acs.map((id) => `- [ ] **${id}** — does ${id} · **No table:** fixture without examples · **Failure:** ${id} does not happen`),
     '',
-    '## Regras',
-    '- **R-1** — ∀ entrada: a propriedade R-1 vale',
+    '## Rules',
+    '- **R-1** — ∀ input: property R-1 holds',
     '',
     '## Interface',
-    '- _(nenhum)_',
+    '- _(none)_',
     '',
-    '## Perguntas das amostras',
-    '- _(nenhuma)_',
+    '## Sample questions',
+    '- _(no entries)_',
     '',
-    '## Spec publicada',
+    '## Published spec',
     `- ${SPEC_PAGE}`,
     '',
   ].join('\n');
@@ -62,7 +62,7 @@ function lots(root, role, plan) {
   return wf(root, ['lots', role, file]);
 }
 
-test('AC-7: a test-writer plan recorded for AC-1..AC-4, then AC-5 added to the item doc → stage implementation refuses with `AC-5 sem run`; a plan with AC-5 passes', () => {
+test('AC-7: a test-writer plan recorded for AC-1..AC-4, then AC-5 added to the item doc → stage implementation refuses with `AC-5 has no run`; a plan with AC-5 passes', () => {
   const root = makeRepo();
   temps.push(root);
   const started = wf(root, ['start', 'x', 'feature']);
@@ -80,7 +80,7 @@ test('AC-7: a test-writer plan recorded for AC-1..AC-4, then AC-5 added to the i
   write(root, doc, grown);
   const frozen = wf(root, ['stage', 'implementation', '--no-red-check', 'fixture without tests']);
   assert.notEqual(frozen.status, 0, 'fixture: an edited spec is refused by the freeze first');
-  assert.ok(frozen.stderr.includes('a spec mudou depois da aprovação'), `fixture: the freeze speaks: ${frozen.stderr}`);
+  assert.ok(frozen.stderr.includes('the spec changed after approval'), `fixture: the freeze speaks: ${frozen.stderr}`);
   const state = JSON.parse(readFileSync(join(root, STATE), 'utf8'));
   assert.ok(state.specApproved?.fingerprint, 'fixture: the approval is recorded');
   state.specApproved = { ...state.specApproved, fingerprint: rowsFingerprint(grown) };
@@ -90,7 +90,7 @@ test('AC-7: a test-writer plan recorded for AC-1..AC-4, then AC-5 added to the i
 
   const refused = wf(root, ['stage', 'implementation', '--no-red-check', 'fixture without tests']);
   assert.notEqual(refused.status, 0, `the stale plan is refused (stdout: ${refused.stdout})`);
-  assert.ok(refused.stderr.includes('AC-5 sem run'), `stderr names AC-5 sem run: ${refused.stderr}`);
+  assert.ok(refused.stderr.includes('AC-5 has no run'), `stderr names AC-5 has no run: ${refused.stderr}`);
 
   const fixed = lots(root, 'test-writer', [run('L1', ['AC-1', 'AC-2']), run('L2', ['AC-3', 'AC-4', 'AC-5'])]);
   assert.equal(fixed.status, 0, fixed.stderr);

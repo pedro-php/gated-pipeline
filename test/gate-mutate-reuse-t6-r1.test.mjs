@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import { rmSync } from 'node:fs';
 import { join } from 'node:path';
 import {
-  newItem, record, wfRun, gateMutate, patchState, cleanup, ok, fakeSpec, mutantsOf, reportOf, read, write,
+  newItem, record, wfRun, gateMutate, patchState, cleanup, ok, mutantsOf, reportOf, read, write,
   strykerCalls, clearCalls, mulberry32, int, FIXTURE_WAIVER, state,
 } from './mutate-incremental-kit.test.mjs';
 
@@ -19,7 +19,7 @@ const KILLED = new Set(['Killed', 'Timeout', 'CompileError']);
 const ALIVE = new Set(['Survived', 'NoCoverage']);
 
 // The (killed, alive) sets of what the run left on disk, as `file:line` lists.
-function conjunto(root) {
+function outcomeSets(root) {
   const rep = reportOf(root) ?? JSON.parse(read(root, 'server/reports/mutation/mutation.pre-run.json') ?? 'null');
   assert.ok(rep, 'the run left a mutation report');
   const mutants = mutantsOf(rep);
@@ -31,7 +31,8 @@ function conjunto(root) {
 function verdicts(rnd, n) {
   const lines = new Set();
   for (let i = 0; i < int(rnd, 1, 3); i++) lines.add(int(rnd, 1, n));
-  return fakeSpec(`\`Survived\` na ${[...lines].join(', ')} e \`Killed\` nas outras`);
+  // The shape fakeSpec builds from a cell: the listed lines survive, every other line is killed.
+  return { lines: Object.fromEntries([...lines].map((l) => [String(l), 'Survived'])), default: 'Killed' };
 }
 
 const wipe = (root) => {
@@ -71,7 +72,7 @@ for (let i = 0; i < 4; i++) {
       assert.ok(r.status === 0 || r.status === 1, `round run: ${r.stderr}${r.stdout}`);
       shortcut = r;
     } else if (kind === 'doc-only') {
-      write(root, ctx.doc, `${read(root, ctx.doc)}\nUma linha nova de prosa.\n`);
+      write(root, ctx.doc, `${read(root, ctx.doc)}\nA new line of prose.\n`);
       clearCalls(root);
       const r = run(['--pending']);
       assert.ok(r.status === 0 || r.status === 1, `second premutate: ${r.stderr}${r.stdout}`);
@@ -88,7 +89,7 @@ for (let i = 0; i < 4; i++) {
       mustSkipStryker = false;
       const lines = read(root, `server/${ctx.rel}`).split('\n');
       const from = int(rnd, 1, n - 3);
-      for (let k = from; k < from + 3; k++) lines[k - 1] = `export const w${k} = ${k} * 2; // contaId`;
+      for (let k = from; k < from + 3; k++) lines[k - 1] = `export const w${k} = ${k} * 2; // accountId`;
       write(root, `server/${ctx.rel}`, lines.join('\n'));
       clearCalls(root);
       const r = run(['--pending']);
@@ -96,7 +97,7 @@ for (let i = 0; i < 4; i++) {
       shortcut = r;
     }
     const calls = strykerCalls(root).length;
-    const got = conjunto(root);
+    const got = outcomeSets(root);
     if (mustSkipStryker) assert.equal(calls, 0, `${kind}: the shortcut does not call Stryker (${shortcut.stderr.slice(-300)})`);
 
     // The full run of the same tree: no premutate record, no mark, no report.
@@ -105,7 +106,7 @@ for (let i = 0; i < 4; i++) {
     const full = run(kind === 'reuse' || kind === 'repeat' ? [] : ['--pending']);
     assert.ok(full.status === 0 || full.status === 1, `full run: ${full.stderr}${full.stdout}`);
     assert.ok(strykerCalls(root).length > 0, 'the full run calls Stryker');
-    assert.deepEqual(got, conjunto(root), `${kind}: (killed, alive) of the shortcut = of the full run`);
+    assert.deepEqual(got, outcomeSets(root), `${kind}: (killed, alive) of the shortcut = of the full run`);
   });
 }
 
@@ -133,7 +134,7 @@ function shortcutVerdict(kind, i) {
     clearCalls(root);
     shortcut = run([]);
   } else if (kind === 'doc-only') {
-    write(root, ctx.doc, `${read(root, ctx.doc)}\nUma linha nova de prosa.\n`);
+    write(root, ctx.doc, `${read(root, ctx.doc)}\nA new line of prose.\n`);
     clearCalls(root);
     shortcut = run(['--pending']);
   } else {

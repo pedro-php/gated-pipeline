@@ -59,17 +59,17 @@ const item = (opts = {}) => newItem({ ...opts, extra: { 'fake-stryker.mjs': TIME
 
 // ------------------------------------------------------------- cell reading
 
-const TIMING_ABSENT = (cell) => /ausente/.test(String(cell));
+const TIMING_ABSENT = (cell) => /absent/.test(String(cell));
 
-// Reports of a "relatórios desta execução" cell: one report per Stryker call.
+// Reports of a "reports of this run" cell: one report per Stryker call.
 function reportsOf(cell) {
   const text = String(cell);
-  const todos = /\(todos `(\w+)`\)/.exec(text)?.[1];
-  const noMutator = /sem `mutatorName`/.test(text);
+  const all = /\(all `(\w+)`\)/.exec(text)?.[1];
+  const noMutator = /without `mutatorName`/.test(text);
   const repl = /`replacement` `("[^`]*")`/.exec(text);
   const mutant = (line, status, duration, mutatorName) => ({
     id: `${line}-${status}`,
-    ...(noMutator ? {} : { mutatorName: mutatorName ?? todos ?? 'ConditionalExpression' }),
+    ...(noMutator ? {} : { mutatorName: mutatorName ?? all ?? 'ConditionalExpression' }),
     replacement: repl ? JSON.parse(repl[1]) : 'true',
     status,
     ...(duration === undefined ? {} : { duration }),
@@ -77,7 +77,7 @@ function reportsOf(cell) {
   });
   const put = (files, path, m) => ((files[path] ??= { language: 'typescript', source: '', mutants: [] }).mutants.push(m), files);
 
-  const bulk = /(\d+) mutantes (\w+) de ([\d, e]+) ms em `([^:`]+):(\d+)` a `[^:`]+:(\d+)`, todos `(\w+)`/.exec(text);
+  const bulk = /(\d+) (\w+) mutants of ([\d, and]+) ms at `([^:`]+):(\d+)` to `[^:`]+:(\d+)`, all `(\w+)`/.exec(text);
   if (bulk) {
     const ms = bulk[3].match(/\d+/g).map(Number);
     assert.equal(ms.length, Number(bulk[1]), 'bulk cell: count matches the durations');
@@ -85,13 +85,13 @@ function reportsOf(cell) {
     ms.forEach((d, i) => put(files, bulk[4], mutant(Number(bulk[5]) + i, bulk[2], d, bulk[7])));
     return [{ files }];
   }
-  const slice = /^duas fatias:/.test(text);
-  const segs = text.replace(/^duas fatias:\s*/, '').split(';');
+  const slice = /^two chunks:/.test(text);
+  const segs = text.replace(/^two chunks:\s*/, '').split(';');
   const groups = slice ? segs.map((s) => [s]) : [segs];
   return groups.map((group) => {
     const files = {};
     for (const seg of group) {
-      const m = /`([^`:]+):(\d+)`\s+(\w+)\s+(?:`?(-?[\d.]+)`?\s*ms|sem `duration`)(?:\s+`(\w+)`)?/.exec(seg);
+      const m = /`([^`:]+):(\d+)`\s+(\w+)\s+(?:`?(-?[\d.]+)`?\s*ms|without `duration`)(?:\s+`(\w+)`)?/.exec(seg);
       assert.ok(m, `report segment understood: ${seg}`);
       put(files, m[1], mutant(Number(m[2]), m[3], m[4] === undefined ? undefined : Number(m[4]), m[5]));
     }
@@ -99,7 +99,7 @@ function reportsOf(cell) {
   });
 }
 
-// Logs of a "saída do Stryker" cell: one text per Stryker call.
+// Logs of a "Stryker output" cell: one text per Stryker call.
 function logsOf(cell) {
   const text = String(cell);
   const all = spans(text);
@@ -107,7 +107,7 @@ function logsOf(cell) {
   if (init.length) return init;
   const nets = all.filter((s) => s.startsWith('(net'));
   if (nets.length) return nets.map((s) => `Initial test run succeeded. Ran 3 tests in 1 second ${s}.`);
-  if (/falhou/.test(text)) return ['Error: the initial test run failed'];
+  if (/failed/.test(text)) return ['Error: the initial test run failed'];
   return [];
 }
 
@@ -115,18 +115,18 @@ function logsOf(cell) {
 
 for (const row of specRows('gate-mutate-reuse-speedup', 'AC-5')) {
   const pureRow = !['f', 'g', 'h', 'i', 'j'].includes(row.ex);
-  const label = `${SLUG} AC-5.${row.ex}: ${pureRow ? 'mutationTiming' : 'gate-mutate run'} — ${String(row['relatórios desta execução (pacote `server`)']).slice(0, 60)}`;
+  const label = `${SLUG} AC-5.${row.ex}: ${pureRow ? 'mutationTiming' : 'gate-mutate run'} — ${String(row['reports of this run (package `server`)']).slice(0, 60)}`;
   const want = {
-    mutants: row['esperado: `mutants`'],
-    ms: row['esperado: `mutantsMs`'],
-    slowest: row['esperado: `slowest`'],
+    mutants: row['expected: `mutants`'],
+    ms: row['expected: `mutantsMs`'],
+    slowest: row['expected: `slowest`'],
   };
   const expectTiming = (t, rowWhere) => {
     assert.ok(t && typeof t === 'object', `${rowWhere} carries the timing: ${JSON.stringify(t)}`);
     assert.equal(t.mutants, Number(code(want.mutants)), 'mutants');
     assert.equal(t.mutantsMs, Number(code(want.ms)), 'mutantsMs');
     assert.deepEqual(t.slowest, JSON.parse(spans(want.slowest)[0]), 'slowest');
-    for (const banned of /nenhum item contém `([^`]+)`/.exec(want.slowest)?.slice(1) ?? []) {
+    for (const banned of /no item contains `([^`]+)`/.exec(want.slowest)?.slice(1) ?? []) {
       assert.ok(!JSON.stringify(t.slowest).includes(banned), `slowest holds no ${banned}`);
     }
   };
@@ -134,7 +134,7 @@ for (const row of specRows('gate-mutate-reuse-speedup', 'AC-5')) {
   if (pureRow) {
     test(label, async () => {
       const mutationTiming = await fn(mutateLib, 'mutationTiming');
-      const out = call('mutationTiming', mutationTiming, { reports: reportsOf(row['relatórios desta execução (pacote `server`)']), logs: [] });
+      const out = call('mutationTiming', mutationTiming, { reports: reportsOf(row['reports of this run (package `server`)']), logs: [] });
       if (TIMING_ABSENT(want.mutants)) {
         assert.equal(out, null, 'a counted mutant without a valid duration leaves the timing out');
         return;
@@ -176,7 +176,7 @@ for (const row of specRows('gate-mutate-reuse-speedup', 'AC-5')) {
       // i: line 8 was proved by the premutate (500 ms); line 3 runs now (20 ms).
       const ctx = item();
       record(ctx, { default: 'Killed', dur: { 8: 500 } });
-      applyChange(ctx, 'linha 3 de `a.ts` reescrita');
+      applyChange(ctx, 'line 3 of `a.ts` rewritten');
       res = runPending(ctx, { default: 'Killed', dur: { 3: 20 } });
     }
     assert.ok(res.json, `the run prints JSON: ${res.stderr}${res.stdout}`);
@@ -191,11 +191,11 @@ for (const row of specRows('gate-mutate-reuse-speedup', 'AC-5')) {
 // ------------------------------------------------------------------- AC-6
 
 for (const row of specRows('gate-mutate-reuse-speedup', 'AC-6')) {
-  test(`${SLUG} AC-6.${row.ex}: dryRunMs from the Stryker output — ${String(row['saída do Stryker do pacote nesta execução']).slice(0, 60)}`, async () => {
+  test(`${SLUG} AC-6.${row.ex}: dryRunMs from the Stryker output — ${String(row["package's Stryker output in this run"]).slice(0, 60)}`, async () => {
     const mutationTiming = await fn(mutateLib, 'mutationTiming');
-    const out = call('mutationTiming', mutationTiming, { reports: [], logs: logsOf(row['saída do Stryker do pacote nesta execução']) });
+    const out = call('mutationTiming', mutationTiming, { reports: [], logs: logsOf(row["package's Stryker output in this run"]) });
     assert.ok(out && typeof out === 'object', `a run without mutants still has a timing: ${JSON.stringify(out)}`);
-    assert.equal(out.dryRunMs, Number(code(row['esperado: `dryRunMs`'])));
+    assert.equal(out.dryRunMs, Number(code(row['expected: `dryRunMs`'])));
   });
 }
 

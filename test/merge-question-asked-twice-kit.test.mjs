@@ -20,23 +20,23 @@ import { readApproval } from './merge-approved.mjs';
 import { migrateBundle } from '../../scripts/okf-migrate.mjs';
 
 export const BR = 'fix/b';
-export const OVERRIDE = 'aprovado na pergunta apesar de NÃO MERGEAR';
+export const OVERRIDE = 'approved in the question despite DO NOT MERGE';
 export const noChecks = () => ({ status: 0 });
 export const CARD = 'docs/knowledge/c.md';
 const IGNORE = '.claude/state/\n.claude/worktrees/\nnode_modules/\n';
 const MIGRATE_SRC = readFileSync(join(REPO, 'scripts', 'okf-migrate.mjs'), 'utf8');
 
 export const T0 = '2026-01-01T00:00:00Z';
-const BODY = '# C\n\nlinha um.\n\nlinha dois.\n\nlinha tres.\n\nlinha quatro.\n';
+const BODY = '# C\n\nline one.\n\nline two.\n\nline three.\n\nline four.\n';
 
 // ------------------------------------------------------------------ docs helpers
 
 export const cFile = ({ ts = T0, title = 'C', body = BODY } = {}) =>
-  `---\ntype: Guide\ndescription: "Descrição de c."\ntitle: "${title}"\ntimestamp: ${ts}\n---\n${body}`;
+  `---\ntype: Guide\ndescription: "Description of c."\ntitle: "${title}"\ntimestamp: ${ts}\n---\n${body}`;
 
-const rootIndex = (intro = 'Texto curado.') =>
-  block(['type: Index', 'title: "Índice"', 'description: "Índice curado."', `timestamp: ${T0}`]) +
-  `# Índice\n\n${intro}\n\n<!-- okf:index:start -->\n<!-- okf:index:end -->\n\nRodapé curado.\n`;
+const rootIndex = (intro = 'Curated text.') =>
+  block(['type: Index', 'title: "Index"', 'description: "Curated index."', `timestamp: ${T0}`]) +
+  `# Index\n\n${intro}\n\n<!-- okf:index:start -->\n<!-- okf:index:end -->\n\nCurated footer.\n`;
 
 export const regen = (root) => migrateBundle({ root: join(root, 'docs'), now: NOW });
 export const readDoc = (root, rel) => readFileSync(join(root, rel), 'utf8');
@@ -139,14 +139,14 @@ export function build(plan) {
   temps.push(root);
   if (plan.diff3) git(root, ['config', 'merge.conflictStyle', 'diff3']);
   writeBase(root);
-  commitAll(root, 'docs em development');
+  commitAll(root, 'docs on development');
   git(root, ['checkout', '-qb', BR]);
   plan.branch(root);
-  commitAll(root, 'mudança da branch');
+  commitAll(root, 'branch change');
   const sha = head(root, BR);
   git(root, ['checkout', '-q', 'development']);
   plan.dev(root);
-  commitAll(root, 'development anda');
+  commitAll(root, 'development moves');
   const c = conflictNames(root);
   assert.deepEqual(c.names, plan.conflicts, `fixture: git merge-tree conflicts in exactly the planned files (status ${c.status})`);
   assert.equal(c.status, plan.conflicts.length ? 1 : 0, 'fixture: merge-tree exit status');
@@ -174,11 +174,11 @@ export const stampPlan = (devTs, brTs, { diff3 = false, bodies = true } = {}) =>
   conflicts: [CARD],
   diff3,
   branch: (r) => {
-    if (bodies) setLine(r, CARD, 'linha um.', 'linha um, na branch.');
+    if (bodies) setLine(r, CARD, 'line one.', 'line one, on the branch.');
     setStamp(r, CARD, brTs);
   },
   dev: (r) => {
-    if (bodies) setLine(r, CARD, 'linha quatro.', 'linha quatro, em development.');
+    if (bodies) setLine(r, CARD, 'line four.', 'line four, on development.');
     setStamp(r, CARD, devTs);
   },
 });
@@ -187,8 +187,8 @@ export const stampPlan = (devTs, brTs, { diff3 = false, bodies = true } = {}) =>
 export const ac1 = {
   a: {
     conflicts: ['docs/fixes/index.md', 'docs/log.md'],
-    branch: (r) => addItem(r, 'fixes', '2026-01-02-br', 'Da branch'),
-    dev: (r) => addItem(r, 'fixes', '2026-01-03-dev', 'De development'),
+    branch: (r) => addItem(r, 'fixes', '2026-01-02-br', 'From the branch'),
+    dev: (r) => addItem(r, 'fixes', '2026-01-03-dev', 'From development'),
   },
   b: {
     conflicts: ['docs/index.md'],
@@ -207,13 +207,13 @@ export const ac1 = {
   d: stampPlan('2026-03-07T10:00:00Z', '2026-03-05T10:00:00Z', { diff3: true }),
   e: {
     conflicts: [],
-    branch: (r) => addItem(r, 'fixes', '2026-01-02-br', 'Da branch'),
+    branch: (r) => addItem(r, 'fixes', '2026-01-02-br', 'From the branch'),
     dev: (r) => write(r, 'server/src/x.ts', 'd\n'),
   },
   f: {
     conflicts: ['docs/log.md'],
-    branch: (r) => addItem(r, 'fixes', '2026-01-02-br', 'Da branch'),
-    dev: (r) => addItem(r, 'features', '2026-01-03-dev', 'De development'),
+    branch: (r) => addItem(r, 'fixes', '2026-01-02-br', 'From the branch'),
+    dev: (r) => addItem(r, 'features', '2026-01-03-dev', 'From development'),
   },
   g: stampPlan('2026-01-01T10:00:00Z', '2026-01-01T07:00:00-03:00', { bodies: false }),
 };
@@ -224,8 +224,8 @@ export const ac2 = {
   a: {
     conflicts: [CARD],
     unresolved: [CARD],
-    branch: (r) => setLine(r, CARD, 'linha um.', 'linha um, na branch.'),
-    dev: (r) => setLine(r, CARD, 'linha um.', 'linha um, em development.'),
+    branch: (r) => setLine(r, CARD, 'line one.', 'line one, on the branch.'),
+    dev: (r) => setLine(r, CARD, 'line one.', 'line one, on development.'),
   },
   b: {
     conflicts: ['server/src/x.ts'],
@@ -236,18 +236,18 @@ export const ac2 = {
   c: {
     conflicts: ['docs/index.md'],
     unresolved: ['docs/index.md'],
-    branch: (r) => setLine(r, 'docs/index.md', 'Texto curado.', 'Texto curado na branch.'),
-    dev: (r) => setLine(r, 'docs/index.md', 'Texto curado.', 'Texto curado em development.'),
+    branch: (r) => setLine(r, 'docs/index.md', 'Curated text.', 'Curated text on the branch.'),
+    dev: (r) => setLine(r, 'docs/index.md', 'Curated text.', 'Curated text on development.'),
   },
   d: {
     conflicts: [CARD],
     unresolved: [CARD],
     branch: (r) => {
-      setLine(r, CARD, 'linha um.', 'linha um, na branch.');
+      setLine(r, CARD, 'line one.', 'line one, on the branch.');
       setStamp(r, CARD, '2026-03-01T10:00:00Z');
     },
     dev: (r) => {
-      setLine(r, CARD, 'linha um.', 'linha um, em development.');
+      setLine(r, CARD, 'line one.', 'line one, on development.');
       setStamp(r, CARD, '2026-03-02T10:00:00Z');
     },
   },
@@ -255,45 +255,45 @@ export const ac2 = {
     conflicts: ['docs/log.md', 'server/src/x.ts'],
     unresolved: ['server/src/x.ts'],
     branch: (r) => {
-      addItem(r, 'fixes', '2026-01-02-br', 'Da branch');
+      addItem(r, 'fixes', '2026-01-02-br', 'From the branch');
       write(r, 'server/src/x.ts', 'b\n');
     },
     dev: (r) => {
-      addItem(r, 'features', '2026-01-03-dev', 'De development');
+      addItem(r, 'features', '2026-01-03-dev', 'From development');
       write(r, 'server/src/x.ts', 'd\n');
     },
   },
   f: {
     conflicts: [CARD],
     unresolved: [CARD],
-    branch: (r) => setLine(r, CARD, 'linha um.', 'linha um, na branch.'),
+    branch: (r) => setLine(r, CARD, 'line one.', 'line one, on the branch.'),
     dev: (r) => rmSync(join(r, CARD)),
   },
   g: {
     conflicts: [CARD],
     unresolved: [CARD],
     branch: (r) => setStamp(r, CARD, '2026-03-01T10:00:00Z'),
-    dev: (r) => setStamp(r, CARD, 'ontem'),
+    dev: (r) => setStamp(r, CARD, 'yesterday'),
   },
   h: {
     conflicts: [CARD],
     unresolved: [CARD],
     branch: (r) => setStamp(r, CARD, '2026-03-01T10:00:00Z'),
     dev: (r) => {
-      setLine(r, CARD, 'title: "C"', 'title: "C em development"');
+      setLine(r, CARD, 'title: "C"', 'title: "C on development"');
       setStamp(r, CARD, '2026-03-02T10:00:00Z');
     },
   },
   i: {
     conflicts: ['docs/log.md'],
     unresolved: ['docs/log.md'],
-    branch: (r) => addItem(r, 'fixes', '2026-01-02-br', 'Da branch'),
+    branch: (r) => addItem(r, 'fixes', '2026-01-02-br', 'From the branch'),
     dev: (r) => rmSync(join(r, 'docs', 'log.md')),
   },
   j: {
     conflicts: [CARD],
     unresolved: [CARD],
-    branch: (r) => setLine(r, CARD, 'linha um.', 'linha um, na branch.'),
-    dev: (r) => setLine(r, CARD, 'linha um.', 'linha um, em development.'),
+    branch: (r) => setLine(r, CARD, 'line one.', 'line one, on the branch.'),
+    dev: (r) => setLine(r, CARD, 'line one.', 'line one, on development.'),
   },
 };

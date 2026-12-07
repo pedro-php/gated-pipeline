@@ -1,6 +1,6 @@
-// premutate-server-rapido, run OUT: AC-18 (`partialKilledBy` in the final mutation.json of the gate,
+// premutate-server-fast, run OUT: AC-18 (`partialKilledBy` in the final mutation.json of the gate,
 // end to end with the 3-pass fake Stryker, plus a resume that reads the mark from the progress) and
-// AC-19 (uniqueKills / uniqueKillLine do not let a partial kill make a test `útil`).
+// AC-19 (uniqueKills / uniqueKillLine do not let a partial kill make a test `useful`).
 // Run: unset NODE_TEST_CONTEXT; node --test .claude/hooks/gate-mutate-static-partial.test.mjs
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
@@ -34,17 +34,17 @@ const SCENARIO = {
   },
 };
 
-for (const row of specRows('premutate-server-rapido', 'AC-18')) {
+for (const row of specRows('premutate-server-fast', 'AC-18')) {
   const sc = SCENARIO[row.ex];
-  const want = row['esperado: `partialKilledBy`'];
-  test(`${SLUG} AC-18.${row.ex}: ${row.mutante} / ${row['onde morreu']} / ${row['testes daquela execução × guarda completa']} → ${want}`, () => {
+  const want = row['expected: `partialKilledBy`'];
+  test(`${SLUG} AC-18.${row.ex}: ${row.mutant} / ${row['where it died']} / ${row['tests of that run × full guard']} → ${want}`, () => {
     const { root } = outRepo(sc.files ?? [{ rel: 'src/a.ts', lines: 6 }, { rel: 'src/b.ts' }]);
     const list = [sc.mutant(), ...(sc.more ? sc.more() : [])];
     const res = runStatic(root, plan({ mutants: { 'src/a.ts': list }, tests: sc.tests ?? TESTS }));
     assert.ok(res.json, show(res));
     const all = reportMutants(root);
     assert.ok(all.length >= 1, `report written: ${show(res)}`);
-    if (/ausente em todos/.test(want)) {
+    if (/absent in all/.test(want)) {
       assert.ok(all.every((m) => !hasMark(m)), JSON.stringify(all.map((m) => m.partialKilledBy)));
       return;
     }
@@ -85,18 +85,18 @@ const OLD_FILE = 'old.test.js';
 const NEW_FILE = 'new.test.js';
 const PERMS = 'server/src/perms.ts';
 const PLAIN = 'server/src/plain.ts';
-const ids = (cell) => (/^nenhum/.test(String(cell).trim()) ? [] : String(cell).match(/m\d/g) ?? []);
-const permsFile = (cell, id) => new RegExp(`\`${id}\` num arquivo que lê`).test(cell);
+const ids = (cell) => (/^none/.test(String(cell).trim()) ? [] : String(cell).match(/m\d/g) ?? []);
+const permsFile = (cell, id) => new RegExp(`\`${id}\` in a file that reads`).test(cell);
 
 function scenario(row) {
-  const npCell = row['mutantes não parciais que o teste novo mata'];
-  const pCell = row['mutantes parciais que o teste novo mata'];
+  const npCell = row['non-partial mutants the new test kills'];
+  const pCell = row['partial mutants the new test kills'];
   const np = ids(npCell);
   const part = ids(pCell);
-  const old = ids(row['mortos pelos testes antigos']);
-  const criterion = /título que nomeia um critério/.test(npCell);
-  const dynamic = /título `soma \$\{n\}`/.test(npCell);
-  const name = criterion ? 'exemplo-item C2.a: soma zero' : dynamic ? 'soma ${n}' : 'soma zero';
+  const old = ids(row['killed by the old tests']);
+  const criterion = /a title that names a criterion/.test(npCell);
+  const dynamic = /title `sum \$\{n\}`/.test(npCell);
+  const name = criterion ? 'example-item C2.a: sum zero' : dynamic ? 'sum ${n}' : 'sum zero';
   const fileOf = (id) => (permsFile(npCell, id) || permsFile(pCell, id) ? PERMS : PLAIN);
   const mutants = {};
   let line = 1;
@@ -118,22 +118,22 @@ function scenario(row) {
     schemaVersion: '2',
     thresholds: { high: 80, low: 60 },
     files: mutants,
-    testFiles: { [OLD_FILE]: { tests: [{ id: 't0', name: 'velho' }] }, [NEW_FILE]: { tests: [{ id: 't1', name }] } },
+    testFiles: { [OLD_FILE]: { tests: [{ id: 't0', name: 'old' }] }, [NEW_FILE]: { tests: [{ id: 't1', name }] } },
   };
-  return { report, name, opts: { baseNames: ['velho'], slug: 'exemplo-item', existing: criterion ? [OLD_FILE, NEW_FILE] : [OLD_FILE] } };
+  return { report, name, opts: { baseNames: ['old'], slug: 'example-item', existing: criterion ? [OLD_FILE, NEW_FILE] : [OLD_FILE] } };
 }
-const readFile = (rel) => (rel === PERMS ? 'const contaId = 1;\n' : 'export const x = 1;\n');
+const readFile = (rel) => (rel === PERMS ? 'const accountId = 1;\n' : 'export const x = 1;\n');
 
-for (const row of specRows('premutate-server-rapido', 'AC-19')) {
-  test(`${SLUG} AC-19.${row.ex}: ${row['mutantes não parciais que o teste novo mata']} / parciais ${row['mutantes parciais que o teste novo mata']} → ${row['esperado: classe']}`, () => {
+for (const row of specRows('premutate-server-fast', 'AC-19')) {
+  test(`${SLUG} AC-19.${row.ex}: ${row['non-partial mutants the new test kills']} / partial ${row['partial mutants the new test kills']} → ${row['expected: class']}`, () => {
     const { report, name, opts } = scenario(row);
     const out = uniqueKills(report, opts);
     const entry = out.find((e) => e.name === name);
     assert.ok(entry, `an entry for ${name}: ${JSON.stringify(out)}`);
-    assert.equal(entry.classe, row['esperado: classe'].replace(/`/g, ''));
-    const wantLine = row['esperado: linha FACTS'];
+    assert.equal(entry.class, row['expected: class'].replace(/`/g, ''));
+    const wantLine = row['expected: FACTS line'];
     const line = uniqueKillLine(entry, readFile);
-    if (wantLine === 'nenhuma') assert.ok(!line, `no line, got ${line}`);
+    if (wantLine === 'none') assert.ok(!line, `no line, got ${line}`);
     else assert.equal(line, wantLine.replace(/`/g, ''));
   });
 }

@@ -1,4 +1,4 @@
-// premutate-server-rapido AC-11: the `gate-progress` Stryker reporter. With GATE_MUTATE_PROGRESS set it
+// premutate-server-fast AC-11: the `gate-progress` Stryker reporter. With GATE_MUTATE_PROGRESS set it
 // records the plan (`onMutationTestingPlanReady`) and every judged mutant (`onMutantTested`) in that file
 // (format 1: the header gate-mutate wrote, `plan`, `mutants`, `entries`), the file always whole (see below).
 //

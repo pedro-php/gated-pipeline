@@ -8,13 +8,13 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { makeRepo, wf, write, read, hook, git, approveSpec, walkTo, preValidation, recordLots, featureDoc } from './test-kit.mjs';
 
-// gate-convergencia-v2 AC-3/AC-13: a fix enters validation with the preflight
+// gate-convergence-v2 AC-3/AC-13: a fix enters validation with the preflight
 // judge recorded and a premutate of the current tree.
 const toValidationArgs = (root) => preValidation((a) => wf(root, a));
 
 // ---- R2-1 (blocker, conformance + adversarial): an unlock must survive
 // `wf test-lock` and `stage docs`, so the page can still show it (AC-17).
-// pipeline-exemplos-autonomia AC-28: the unlock is the test-owner's edit after
+// pipeline-examples-autonomy AC-28: the unlock is the test-owner's edit after
 // `wf unlock-request` — there is no /unlock any more.
 test('AC-17: an unlock recorded for the test-owner is still visible to the page after test-lock and stage docs', async () => {
   const root = makeRepo({ 'lib/a.test.mjs': 'old\n' });
@@ -61,7 +61,7 @@ test('AC-27: merge-approved refuses when the page decision is unavailable and th
   const { mergeApproved } = await import(join(root, '.claude/hooks/merge-approved.mjs'));
   const r = mergeApproved({ root, branch: 'feature/x', decision: null, runCheck: () => ({ status: 0 }) });
   assert.equal(r.ok, false);
-  assert.match(r.reason, /indispon|unavailable/i);
+  assert.match(r.reason, /unavailable/i);
   rmSync(root, { recursive: true, force: true });
 });
 
@@ -164,7 +164,7 @@ test('AC-15: no tool may write .claude/state/current.json', () => {
   rmSync(root, { recursive: true, force: true });
 });
 
-// R6 (major): write paths the Bash scanner missed. pipeline-exemplos-autonomia:
+// R6 (major): write paths the Bash scanner missed. pipeline-examples-autonomy:
 // the test lock no longer denies Bash (a PostToolUse hook restores the file);
 // the user-only state files stay out of reach.
 test('AC-16: a link over a user-only state file is denied', () => {
@@ -185,13 +185,13 @@ test('AC-27: a plain git merge needs a page decision that allows it, or an overr
   const approve = (a) =>
     write(root, '.claude/state/approvals/feature__x.json', JSON.stringify({ branch: 'feature/x', sha, ...a }));
   const merge = () => gd(root, { tool_name: 'Bash', tool_input: { command: 'git merge --no-ff feature/x' } });
-  approve({ decision: 'NÃO MERGEAR', override: null });
+  approve({ decision: 'DO NOT MERGE', override: null });
   assert.equal(merge(), 'deny');
   approve({ decision: null, override: null });
   assert.equal(merge(), 'deny', 'no decision → fail closed');
-  approve({ decision: 'NÃO MERGEAR', override: 'decisão do usuário' });
+  approve({ decision: 'DO NOT MERGE', override: 'user decision' });
   assert.equal(merge(), 'allow');
-  approve({ decision: 'MERGE COM CONDIÇÕES', override: null });
+  approve({ decision: 'MERGE WITH CONDITIONS', override: null });
   assert.equal(merge(), 'allow');
   rmSync(root, { recursive: true, force: true });
 });
@@ -225,14 +225,14 @@ test('AC-8: a describe("AC-n …") with a failing assertion inside is RED for th
 test('AC-4: a new Class.method is not refused because the method name is common', async () => {
   const { checkInterface } = await import('./interface-check.mjs');
   const search = (t) => t === 'list';
-  assert.equal(checkInterface([{ kind: 'novo', name: 'MotivoService.list' }], search).ok, true);
+  assert.equal(checkInterface([{ kind: 'new', name: 'ReasonService.list' }], search).ok, true);
 });
 
 // Q4 (major): permission decorators and tenancy filters are a perms risk wherever they live.
-test('AC-2: @RequirePerm / contaId edits in server code put the diff in the perms axis', async () => {
+test('AC-2: @RequirePerm / accountId edits in server code put the diff in the perms axis', async () => {
   const { riskAxes } = await import('./risk-paths.mjs');
-  assert.ok(riskAxes(['server/src/rodizio/rodizio.controller.ts'], () => "@RequirePerm('rodizio.edit')").includes('perms'));
-  assert.ok(riskAxes(['server/src/a/a.repository.ts'], () => 'where: { contaId }').includes('perms'));
+  assert.ok(riskAxes(['server/src/roster/roster.controller.ts'], () => "@RequirePerm('roster.edit')").includes('perms'));
+  assert.ok(riskAxes(['server/src/a/a.repository.ts'], () => 'where: { accountId }').includes('perms'));
 });
 
 // Q5 (major): hook tests are part of the mechanic's run.

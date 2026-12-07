@@ -1,4 +1,4 @@
-// Feature pipeline-escreve-okf — seedItemDoc of `.claude/hooks/okf-seed.mjs`:
+// Feature pipeline-writes-okf — seedItemDoc of `.claude/hooks/okf-seed.mjs`:
 // the item doc wf.mjs start writes from a template (AC-12) and the property
 // R-4 over the repository's own templates.
 // Run: node --test .claude/hooks/okf-pipeline2-seed.test.mjs
@@ -31,7 +31,7 @@ function swaps({ type, slug, date, hotfixKind }) {
     { at: (l) => l.startsWith('# '), from: '<name>', to: titleOf(slug), firstOnly: true },
     { at: (l) => l.startsWith('- **Slug:**'), from: '<slug>', to: slug },
     { at: (l) => l.startsWith('- **Date:**'), from: '<YYYY-MM-DD>', to: date },
-    ...(type === 'hotfix' ? [{ at: (l) => l.startsWith('- **Tipo:**'), from: '<incident | small>', to: hotfixKind }] : []),
+    ...(type === 'hotfix' ? [{ at: (l) => l.startsWith('- **Kind:**'), from: '<incident | small>', to: hotfixKind }] : []),
   ];
 }
 function forward(body, input) {
@@ -57,13 +57,13 @@ function undo(seeded, template, input) {
 
 // ------------------------------------------------------------------- AC-12
 
-const TEMPLATE_FM = block(['type: Template', 'title: "Template de doc de item"', 'description: "Modelo do doc de item."', 'timestamp: 2026-01-01T00:00:00Z']);
+const TEMPLATE_FM = block(['type: Template', 'title: "Item doc template"', 'description: "Model of the item doc."', 'timestamp: 2026-01-01T00:00:00Z']);
 
 // A template of `type` shaped as the cell describes.
 function templateFor(type, cell) {
-  const comment = '<!-- Regras OKF: o frontmatter é gerado por wf.mjs start. -->';
+  const comment = '<!-- OKF rules: wf.mjs start generates the frontmatter. -->';
   let body;
-  if (/sem H1 e sem nenhuma linha `## `/.test(cell)) body = [comment, '', '- **Slug:** <slug>', '- **Date:** <YYYY-MM-DD>', '', 'Texto livre do template, sem seções.', ''].join('\n');
+  if (/no H1 and no `## ` line/.test(cell)) body = [comment, '', '- **Slug:** <slug>', '- **Date:** <YYYY-MM-DD>', '', 'Free template text, without sections.', ''].join('\n');
   else
     body = [
       comment,
@@ -72,16 +72,16 @@ function templateFor(type, cell) {
       '',
       '- **Slug:** <slug>',
       '- **Date:** <YYYY-MM-DD>',
-      ...(type === 'hotfix' ? ['- **Tipo:** <incident | small>'] : []),
+      ...(type === 'hotfix' ? ['- **Kind:** <incident | small>'] : []),
       '- **Status:** specs | tests | implementation | validation | docs | done',
       '',
-      '## Especificações',
-      '**Objetivo / valor para o usuário:** <o que e por quê>',
-      ...(/`<slug>` também numa linha sob `## Especificações`/.test(cell) ? ['O doc do item <slug> cita o slug aqui também.'] : []),
+      '## Specifications',
+      '**Goal / user value:** <what and why>',
+      ...(/`<slug>` also on a line under `## Specifications`/.test(cell) ? ['The item doc <slug> names the slug here too.'] : []),
       '',
     ].join('\n');
-  if (/sem frontmatter/.test(cell)) return { text: body, body };
-  if (/sem fechamento/.test(cell)) return { text: `---\ntype: Template\ntitle: "Template"\n${body}`, body };
+  if (/no frontmatter/.test(cell)) return { text: body, body };
+  if (/never closed/.test(cell)) return { text: `---\ntype: Template\ntitle: "Template"\n${body}`, body };
   return { text: TEMPLATE_FM + body, body };
 }
 
@@ -97,13 +97,13 @@ function inputOf(cell, templateText) {
   };
 }
 
-for (const row of specRows('pipeline-escreve-okf', 'AC-12')) {
-  const want = row['esperado'];
-  test(`AC-12.${row.ex}: seedItemDoc(${row['tipo e slug']}) over a template ${row.template} → ${want}`, async () => {
+for (const row of specRows('pipeline-writes-okf', 'AC-12')) {
+  const want = row['expected'];
+  test(`AC-12.${row.ex}: seedItemDoc(${row['type and slug']}) over a template ${row.template} → ${want}`, async () => {
     const seedItemDoc = await seedFn();
-    const type = spans(row['tipo e slug'])[0];
+    const type = spans(row['type and slug'])[0];
     const tpl = templateFor(type, row.template);
-    const input = inputOf(row['tipo e slug'], tpl.text);
+    const input = inputOf(row['type and slug'], tpl.text);
     const res = seedItemDoc(input);
     if (/error: "template-invalid"/.test(want)) {
       assert.deepEqual(res, { error: 'template-invalid' });
@@ -114,36 +114,36 @@ for (const row of specRows('pipeline-escreve-okf', 'AC-12')) {
     assert.ok(fm, `the seeded doc opens with a frontmatter:\n${res.text.slice(0, 300)}`);
     const bodyLines = fm.body.split('\n');
     const w = spans(want);
-    if (/^frontmatter com/.test(want)) {
+    if (/^frontmatter with/.test(want)) {
       for (const line of w.filter((x) => /^(type|title): /.test(x))) assert.ok(fm.block.includes(line), `frontmatter line ${line}:\n${fm.block.join('\n')}`);
     }
-    if (/linha `- \*\*Tipo:\*\*/.test(want)) assert.ok(bodyLines.includes(w.find((x) => x.startsWith('- **Tipo:**'))), `body has the Tipo line:\n${fm.body}`);
-    if (/`description` = o texto provisório/.test(want)) assert.equal(fm.data.description, await provisional());
+    if (/line `- \*\*Kind:\*\*/.test(want)) assert.ok(bodyLines.includes(w.find((x) => x.startsWith('- **Kind:**'))), `body has the Kind line:\n${fm.body}`);
+    if (/`description` = the provisional text/.test(want)) assert.equal(fm.data.description, await provisional());
     for (const line of w.filter((x) => x.startsWith('timestamp: '))) assert.ok(fm.block.includes(line), `frontmatter line ${line}:\n${fm.block.join('\n')}`);
-    if (/nenhuma chave `tags`/.test(want)) assert.ok(!fm.keys.includes('tags'), 'no tags key');
-    if (/^linhas /.test(want)) {
+    if (/no `tags` key/.test(want)) assert.ok(!fm.keys.includes('tags'), 'no tags key');
+    if (/^lines /.test(want)) {
       const lines = w.filter((x) => /^(# |- \*\*)/.test(x));
       for (const line of lines) assert.ok(bodyLines.includes(line), `line ${line}:\n${fm.body}`);
     }
-    const forbidden = /nenhuma linha `([^`]+)`/.exec(want)?.[1];
+    const forbidden = /no `([^`]+)` line/.exec(want)?.[1];
     if (forbidden) assert.ok(!res.text.split('\n').includes(forbidden), `no line ${forbidden}`);
-    if (/essa linha fica igual à do template/.test(want)) {
+    if (/that line stays equal to the template's/.test(want)) {
       const line = tpl.body.split('\n').find((l) => l.includes('<slug>') && !l.startsWith('- **Slug:**'));
-      assert.ok(bodyLines.includes(line), `the line under ## Especificações stays as in the template: ${line}`);
+      assert.ok(bodyLines.includes(line), `the line under ## Specifications stays as in the template: ${line}`);
     }
-    if (/corpo = o template inteiro, com as trocas do cabeçalho|só as linhas `- \*\*Slug:\*\*` e `- \*\*Date:\*\*` trocadas/.test(want)) assert.equal(fm.body, forward(tpl.body, input));
+    if (/body = the whole template, with the header swaps|only the `- \*\*Slug:\*\*` and `- \*\*Date:\*\*` lines swapped/.test(want)) assert.equal(fm.body, forward(tpl.body, input));
   });
 }
 
 test('AC-12: the seeded frontmatter has exactly type, title, description and timestamp, in that order and in the script line format', async () => {
   const seedItemDoc = await seedFn();
-  const tpl = templateFor('feature', 'com frontmatter `type: Template`');
-  const res = seedItemDoc({ templateText: tpl.text, type: 'feature', slug: 'fila-de-envio', date: NOW.toISOString().slice(0, 10), now: NOW, hotfixKind: undefined });
+  const tpl = templateFor('feature', 'with frontmatter `type: Template`');
+  const res = seedItemDoc({ templateText: tpl.text, type: 'feature', slug: 'send-queue', date: NOW.toISOString().slice(0, 10), now: NOW, hotfixKind: undefined });
   const fm = readFm(res?.text);
   assert.ok(fm, 'has a frontmatter');
   assert.deepEqual(fm.keys, ['type', 'title', 'description', 'timestamp']);
   assert.equal(fm.block[0], 'type: Feature');
-  assert.equal(fm.block[1], `title: ${JSON.stringify(titleOf('fila-de-envio'))}`);
+  assert.equal(fm.block[1], `title: ${JSON.stringify(titleOf('send-queue'))}`);
   assert.equal(fm.block[2], `description: ${JSON.stringify(await provisional())}`);
   assert.equal(fm.block[3], `timestamp: ${NOW.toISOString().replace(/\.\d{3}Z$/, 'Z')}`);
 });

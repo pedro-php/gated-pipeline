@@ -45,13 +45,13 @@ after(async () => {
 // The requester column → [{ name, how: 'kit'|'cli', state, branch, sameWorktree }].
 function requestersOf(cell) {
   const t = cell.trim();
-  if (/^S hotfix `small` e N normal esperando, kit; S chegou depois de N$/.test(t)) {
+  if (/^S hotfix `small` and N normal waiting, kit; S arrived after N$/.test(t)) {
     return [
       { name: 'N', how: 'kit', state: FIX_STATE },
       { name: 'S', how: 'kit', state: HOTFIX_SMALL },
     ];
   }
-  const m = /^([A-Z]) (hotfix `small`|hotfix|normal)(?: \(`([^`]+)`\))?(?:,? via `heavy-slot\.mjs run --`|, kit)(, worktree W)?(?: \(par da linha \w\))?$/.exec(t);
+  const m = /^([A-Z]) (hotfix `small`|hotfix|normal)(?: \(`([^`]+)`\))?(?:,? via `heavy-slot\.mjs run --`|, kit)(, worktree W)?(?: \(pair of row \w\))?$/.exec(t);
   if (!m) throw new Error(`AC-8: no setup for requester "${cell}"`);
   const state = m[2] === 'normal' ? FIX_STATE : m[2] === 'hotfix' ? HOTFIX_INCIDENT : HOTFIX_SMALL;
   return [{ name: m[1], how: /via `heavy-slot\.mjs run --`/.test(t) ? 'cli' : 'kit', state, branch: m[3] ?? 'fix/hot-a', sameWorktree: Boolean(m[4]) }];
@@ -62,7 +62,7 @@ function graceOf(cell) {
   const t = cell.trim();
   let m;
   if ((m = /^`preemptGraceMs` (\d+)$/.exec(t))) return { opts: Number(m[1]) };
-  if (/^sem config/.test(t)) return {};
+  if (/^no config/.test(t)) return {};
   const tk = ticks(t);
   if (tk.length === 1) return { config: JSON.parse(tk[0]) };
   throw new Error(`AC-8: no setup for grace "${cell}"`);
@@ -71,11 +71,11 @@ function graceOf(cell) {
 // The running column → { victims: [{ name, state }], fixture, slots, sameWorktree }.
 function runningOf(cell) {
   const t = cell.trim();
-  if (/^X fixture sem `lane`, dono vivo$/.test(t)) return { victims: [], fixture: true, slots: 1 };
-  if (/^V1 normal iniciado antes · V2 normal iniciado depois \(slots 2\)$/.test(t)) {
+  if (/^X fixture with no `lane`, owner alive$/.test(t)) return { victims: [], fixture: true, slots: 1 };
+  if (/^V1 normal started earlier · V2 normal started later \(slots 2\)$/.test(t)) {
     return { victims: [{ name: 'V1', state: FIX_STATE }, { name: 'V2', state: FIX_STATE }], slots: 2 };
   }
-  const m = /^(V|H0) (normal|hotfix), kit(, `sleep 300`)?(, mesma worktree W)?(; slots (\d+))?$/.exec(t);
+  const m = /^(V|H0) (normal|hotfix), kit(, `sleep 300`)?(, same worktree W)?(; slots (\d+))?$/.exec(t);
   if (!m) throw new Error(`AC-8: no setup for running "${cell}"`);
   return {
     victims: [{ name: m[1], state: m[2] === 'normal' ? FIX_STATE : HOTFIX_INCIDENT }],
@@ -87,19 +87,19 @@ function runningOf(cell) {
 // The action column → { rewriteMs, observe, endVictim }.
 function actionOf(cell) {
   const t = cell.trim();
-  const out = { observe: /observa 2 s/.test(t), endVictim: /o teste encerra V/.test(t), rewriteMs: null };
-  const m = /`enqueuedAt`(?: de H)? reescrito para (\d+ (?:s|min|h)) atrás/.exec(t);
+  const out = { observe: /watches 2 s/.test(t), endVictim: /the test ends V/.test(t), rewriteMs: null };
+  const m = /`enqueuedAt` rewritten to (\d+ (?:s|min|h)) ago/.exec(t);
   if (m) out.rewriteMs = durationMs(m[1]);
   if (!out.observe && !out.endVictim && out.rewriteMs === null && t !== '—') throw new Error(`AC-8: no setup for action "${cell}"`);
   return out;
 }
 
 for (const row of specRows('heavy-queue-hotfix-priority-preempt', 'AC-8')) {
-  test(`AC-8.${row.ex}: requester ${row.requerente}, grace ${row['graça']}, running ${row.rodando}, action ${row['ação do teste']} → victim ${row['esperado: vítima']}, preemptRequestedAt ${row['esperado: `preemptRequestedAt` do requerente']}`, async () => {
-    const reqs = requestersOf(row.requerente);
-    const grace = graceOf(row['graça']);
-    const run = runningOf(row.rodando);
-    const action = actionOf(row['ação do teste']);
+  test(`AC-8.${row.ex}: requester ${row.requester}, grace ${row.grace}, running ${row.running}, action ${row['test action']} → victim ${row['expected: victim']}, preemptRequestedAt ${row["expected: requester's `preemptRequestedAt`"]}`, async () => {
+    const reqs = requestersOf(row.requester);
+    const grace = graceOf(row.grace);
+    const run = runningOf(row.running);
+    const action = actionOf(row['test action']);
     const dir = tmp('heavy-rq8-');
     const ctl = tmp('heavy-rq8-ctl-');
     if (grace.config) writeConfig(dir, grace.config);
@@ -174,7 +174,7 @@ for (const row of specRows('heavy-queue-hotfix-priority-preempt', 'AC-8')) {
       return marked || ticketList(dir).length || watch.seen.length ? { marked, tickets: ticketList(dir) } : null;
     };
 
-    const expected = row['esperado: vítima'].trim();
+    const expected = row['expected: victim'].trim();
     const want = /^(V2|V)\b/.exec(expected);
     try {
       if (want) {
@@ -186,27 +186,27 @@ for (const row of specRows('heavy-queue-hotfix-priority-preempt', 'AC-8')) {
         assert.equal(t.worktree, victim.root, `the ticket is ${victim.name}'s: ${JSON.stringify(ticketList(dir))}`);
         await until(() => victim.o.done, { timeout: 5000, what: `${victim.name} leaves` });
         assert.equal(victim.o.code, 75, `${victim.name} exits 75: ${victim.o.stderr()}`);
-        if (/V1 rodando/.test(expected)) {
+        if (/V1 running/.test(expected)) {
           const v1 = victims.find((v) => v.name === 'V1');
           assert.equal(v1.o.done, false, 'V1 keeps its slot');
           assert.ok(alivePid(v1.pid), 'V1 still running');
         }
       } else {
-        assert.match(expected, /^nenhuma/, `AC-8.${row.ex}: no check for "${expected}"`);
+        assert.match(expected, /^none/, `AC-8.${row.ex}: no check for "${expected}"`);
         const hit = await observe(anyRequest);
         assert.equal(hit, null, `no request during 50+ polls: ${JSON.stringify(hit)}`);
         for (const v of victims) {
           assert.equal(v.o.done, false, `${v.name} still holds its slot`);
           assert.ok(alivePid(v.pid), `${v.name} still running`);
         }
-        if (/nenhum `preemptBy` em V/.test(expected)) {
+        if (/no `preemptBy` on V/.test(expected)) {
           assert.ok(!(readQueueFile(dir)?.entries ?? []).some((e) => e.preemptBy), 'no preemptBy on V');
         }
         if (action.endVictim) {
           const v = victims[0];
           v.o.child.kill('SIGTERM');
           const first = await until(() => requesters.find((r) => r.o.ev('start')), { timeout: 8000, what: 'a waiter starts once V ends' });
-          const order = /^nenhuma; (\w) começa antes de (\w)$/.exec(expected);
+          const order = /^none; (\w) starts before (\w)$/.exec(expected);
           assert.ok(order, `AC-8.${row.ex}: no check for "${expected}"`);
           assert.equal(first.name, order[1], `${order[1]} starts before ${order[2]}`);
           await sleep(300);
@@ -214,13 +214,13 @@ for (const row of specRows('heavy-queue-hotfix-priority-preempt', 'AC-8')) {
           assert.equal(other.o.ev('start'), undefined, `${order[2]} still waits (slots 1)`);
         }
       }
-      const pra = row['esperado: `preemptRequestedAt` do requerente'].trim();
-      if (pra === 'gravado') {
+      const pra = row["expected: requester's `preemptRequestedAt`"].trim();
+      if (pra === 'recorded') {
         assert.ok(watch.seen.length, 'the requester recorded preemptRequestedAt');
         assert.ok(!Number.isNaN(Date.parse(watch.seen[0].preemptRequestedAt)), `an ISO time: ${watch.seen[0].preemptRequestedAt}`);
         assert.equal(watch.seen[0].id, main.id);
       } else {
-        assert.equal(pra, 'ausente', `AC-8.${row.ex}: no check for "${pra}"`);
+        assert.equal(pra, 'absent', `AC-8.${row.ex}: no check for "${pra}"`);
         assert.deepEqual(watch.seen, [], 'no requester recorded preemptRequestedAt');
       }
     } finally {

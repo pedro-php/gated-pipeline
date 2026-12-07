@@ -1,4 +1,4 @@
-// Fix gate-roda-go-submodulo — pure argv builder (`goArgv`) and image reader
+// Fix gate-runs-go-submodule — pure argv builder (`goArgv`) and image reader
 // (`goImage`) of the Go container run. Rows come from the approved spec.
 // Run: node --test .claude/hooks/go-run.test.mjs
 import { test } from 'node:test';
@@ -26,24 +26,24 @@ const OPTS = {
 const FIXED_ENV = ['CGO_ENABLED', 'GOPROXY', 'GOFLAGS', 'GOCACHE', 'GOMODCACHE', 'GOBIN', 'HOME'];
 
 const ticks = (cell) => [...cell.matchAll(/`([^`]*)`/g)].map((m) => m[1]);
-const refusal = (cell) => (cell.startsWith('recusa:') ? ticks(cell)[0] : null);
-const dockerfileOf = (cell) => (cell === 'texto vazio' ? '' : ticks(cell).join('\n'));
+const refusal = (cell) => (cell.startsWith('refusal:') ? ticks(cell)[0] : null);
+const dockerfileOf = (cell) => (cell === 'empty text' ? '' : ticks(cell).join('\n'));
 const after = (argv, flag) => argv.flatMap((a, k) => (argv[k - 1] === flag ? [a] : []));
 const argsOf = (cell) => {
-  if (cell === 'nenhum') return [];
-  if (cell === 'texto vazio') return [''];
+  if (cell === 'none') return [];
+  if (cell === 'empty text') return [''];
   const t = ticks(cell);
   return t.length ? t[0].split(' ') : [];
 };
 
-// The rows of gate-roda-go-submodulo AC-3 (the Go command at the end of the argv and
+// The rows of gate-runs-go-submodule AC-3 (the Go command at the end of the argv and
 // its refusals), titled with that slug: they are not ids of this item's own AC-3.
 // GOFLAGS carries -tags=specrows since gate-go-spec-rows AC-1.
-for (const row of specRows('gate-roda-go-submodulo', 'AC-3')) {
-  const expected = row['esperado: comando Go no fim do argv'];
-  test(`gate-roda-go-submodulo AC-3.${row.ex}: ${row.subcomando} ${row.argumentos}`, () => {
-    const sub = ticks(row.subcomando)[0];
-    const args = argsOf(row.argumentos);
+for (const row of specRows('gate-runs-go-submodule', 'AC-3')) {
+  const expected = row['expected: Go command at the end of argv'];
+  test(`gate-runs-go-submodule AC-3.${row.ex}: ${row.subcommand} ${row.arguments}`, () => {
+    const sub = ticks(row.subcommand)[0];
+    const args = argsOf(row.arguments);
     const msg = refusal(expected);
     if (msg) {
       assert.throws(
@@ -89,20 +89,20 @@ for (const row of specRows('gate-roda-go-submodulo', 'AC-3')) {
   });
 }
 
-test('gate-roda-go-submodulo AC-3: a package argument starting with `-` is refused as `argumento recusado` even when every character passes the charset (never read as a Go flag)', () => {
+test('gate-runs-go-submodule AC-3: a package argument starting with `-` is refused as `argument refused` even when every character passes the charset (never read as a Go flag)', () => {
   for (const sub of ['vet', 'build', 'test', 'test-json']) {
     for (const args of [['-x'], ['-race'], ['-json'], ['-v'], ['--'], ['-pkg/a'], ['pkg/a', '-race']]) {
       assert.throws(
         () => goArgv(sub, args, OPTS),
-        (e) => e instanceof Error && e.message.startsWith('argumento recusado: '),
+        (e) => e instanceof Error && e.message.startsWith('argument refused: '),
         `${sub} ${args.join(' ')}`,
       );
     }
   }
 });
 
-for (const row of specRows('gate-roda-go-submodulo', 'AC-4')) {
-  const expected = row['esperado: imagem'];
+for (const row of specRows('gate-runs-go-submodule', 'AC-4')) {
+  const expected = row['expected: image'];
   test(`AC-4.${row.ex}: ${row.Dockerfile}`, () => {
     const text = dockerfileOf(row.Dockerfile);
     const msg = refusal(expected);
@@ -164,7 +164,7 @@ test('R-3: every argv is isolated: --rm --init, cap-drop ALL, no-new-privileges,
   }
 });
 
-test('gate-roda-go-submodulo AC-3: go-run runs the container as its heavy slot command — a hotfix incident preempts it: exit 75 and `docker kill` of its container', async (t) => {
+test('gate-runs-go-submodule AC-3: go-run runs the container as its heavy slot command — a hotfix incident preempts it: exit 75 and `docker kill` of its container', async (t) => {
   const { spawn } = await import('node:child_process');
   const { mkdirSync, writeFileSync, chmodSync, existsSync } = await import('node:fs');
   const { scrubEnv, childEnv, tmp, entriesOf, killAll } = await import('./heavy-kit.mjs');
@@ -220,7 +220,7 @@ test('gate-roda-go-submodulo AC-3: go-run runs the container as its heavy slot c
   assert.match(readFileSync(join(ctl, 'killed'), 'utf8'), /^gate-go-\d+-[0-9a-z]+$/m, 'the named container is killed');
 });
 
-test('gate-roda-go-submodulo AC-3: a container that exits 75 or 76 by itself is a failed Go step — go-run exits 1, its 75/76 mean the heavy queue only', async (t) => {
+test('gate-runs-go-submodule AC-3: a container that exits 75 or 76 by itself is a failed Go step — go-run exits 1, its 75/76 mean the heavy queue only', async (t) => {
   const { spawnSync } = await import('node:child_process');
   const { mkdirSync, writeFileSync, chmodSync } = await import('node:fs');
   const { scrubEnv, childEnv, tmp, killAll } = await import('./heavy-kit.mjs');

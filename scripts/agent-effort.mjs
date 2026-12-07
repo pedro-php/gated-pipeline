@@ -1,4 +1,4 @@
-// One way to launch a pipeline role (pipeline-essencial AC-3), read from the
+// One way to launch a pipeline role (pipeline-essentials AC-3), read from the
 // frontmatter of the agent files under `<root>/.claude/agents/` at the moment
 // of the call (never cached, never taken from the model id).
 //

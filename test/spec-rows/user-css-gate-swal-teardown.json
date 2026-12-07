@@ -1,0 +1,226 @@
+{
+  "slug": "user-css-gate-swal-teardown",
+  "fingerprint": "7e181194dc835fe98ded6ac2cff81c99de3c3a5afde56ec740d073b65cfbc2ac",
+  "acs": {
+    "AC-1": {
+      "columns": [
+        "scope",
+        "files",
+        "item tests",
+        "expected: frontend test command"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "scope": "specific",
+          "files": "`user/LabelsModal.css`",
+          "item tests": "`user/LabelsModal.test.tsx`",
+          "expected: frontend test command": "`-- src/user/LabelsModal.test.tsx src/user-css-split.test.ts`"
+        },
+        {
+          "ex": "b",
+          "scope": "specific",
+          "files": "`user/knowledge/Toolbar.css`",
+          "item tests": "`user/knowledge/Toolbar.test.tsx`",
+          "expected: frontend test command": "the item's test, then the split last"
+        },
+        {
+          "ex": "c",
+          "scope": "specific",
+          "files": "`user/LabelsModal.css`",
+          "item tests": "none",
+          "expected: frontend test command": "`-- src/user-css-split.test.ts`"
+        },
+        {
+          "ex": "d",
+          "scope": "specific",
+          "files": "`user/LabelsModal.css`",
+          "item tests": "`frontend/src/user-css-split.test.ts` + `user/LabelsModal.test.tsx`",
+          "expected: frontend test command": "the split only once, in the position the item already had it"
+        },
+        {
+          "ex": "e",
+          "scope": "specific",
+          "files": "`user/Old.css` (deleted)",
+          "item tests": "none",
+          "expected: frontend test command": "`-- src/user-css-split.test.ts`"
+        },
+        {
+          "ex": "f",
+          "scope": "specific",
+          "files": "`user/x.module.css`",
+          "item tests": "none",
+          "expected: frontend test command": "`-- src/user-css-split.test.ts`"
+        },
+        {
+          "ex": "g",
+          "scope": "specific",
+          "files": "`frontend/src/ui/alerts.css`",
+          "item tests": "`frontend/src/ui/alerts.test.ts`",
+          "expected: frontend test command": "only `-- src/ui/alerts.test.ts`"
+        },
+        {
+          "ex": "h",
+          "scope": "specific",
+          "files": "`frontend/src/user-old/a.css`",
+          "item tests": "none",
+          "expected: frontend test command": "no frontend test command"
+        },
+        {
+          "ex": "i",
+          "scope": "specific",
+          "files": "`frontend/src/user.css`",
+          "item tests": "none",
+          "expected: frontend test command": "no frontend test command"
+        },
+        {
+          "ex": "j",
+          "scope": "specific",
+          "files": "`user/A.CSS`",
+          "item tests": "none",
+          "expected: frontend test command": "no frontend test command"
+        },
+        {
+          "ex": "k",
+          "scope": "specific",
+          "files": "`user/a.css.map`",
+          "item tests": "none",
+          "expected: frontend test command": "no frontend test command"
+        },
+        {
+          "ex": "l",
+          "scope": "specific",
+          "files": "`user/LabelsModal.tsx`",
+          "item tests": "`user/LabelsModal.test.tsx`",
+          "expected: frontend test command": "only the item's test"
+        },
+        {
+          "ex": "m",
+          "scope": "all",
+          "files": "`user/LabelsModal.css`",
+          "item tests": "any",
+          "expected: frontend test command": "whole suite, as today"
+        },
+        {
+          "ex": "n",
+          "scope": "specific",
+          "files": "`packages/contracts/src/x.ts` + `user/LabelsModal.css`",
+          "item tests": "none",
+          "expected: frontend test command": "whole suite (consumer), no list — the whole suite already contains the split"
+        },
+        {
+          "ex": "o",
+          "scope": "specific",
+          "files": "`server/src/x.ts`",
+          "item tests": "`server/src/x.spec.ts`",
+          "expected: frontend test command": "no frontend test command"
+        }
+      ]
+    },
+    "AC-2": {
+      "columns": [
+        "state before",
+        "expected: after `await settleSwal()`"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "state before": "toast open (`notifySuccess`, 3200 ms running)",
+          "expected: after `await settleSwal()`": "no `.swal2-container`; no `focus` in the next 3400 ms"
+        },
+        {
+          "ex": "b",
+          "state before": "`confirmAction` closed by `dismissAlert()` just before",
+          "expected: after `await settleSwal()`": "no `focus` in the next 200 ms"
+        },
+        {
+          "ex": "c",
+          "state before": "`confirmAction` open, no answer",
+          "expected: after `await settleSwal()`": "the promise resolves `false`; no container; no `focus` afterwards"
+        },
+        {
+          "ex": "d",
+          "state before": "library never loaded",
+          "expected: after `await settleSwal()`": "resolves in < 100 ms; `loadedSwal()` stays `null`"
+        },
+        {
+          "ex": "e",
+          "state before": "load in progress",
+          "expected: after `await settleSwal()`": "resolves after it; `loadedSwal()` non-null"
+        },
+        {
+          "ex": "f",
+          "state before": "loaded, nothing open",
+          "expected: after `await settleSwal()`": "no error, between 150 ms and 3 s"
+        },
+        {
+          "ex": "g",
+          "state before": "control: toast closed by `dismissAlert()`, no settle, waits 200 ms",
+          "expected: after `await settleSwal()`": "`focus` is called (the timer exists)",
+          "contested": "the control cannot be built as written: in the installed `sweetalert2`, `removePopupAndResetState` skips `restoreActiveElement` when `isToast()`, so a toast closed by `dismissAlert()` does not schedule the 100 ms timer and never calls `focus`; the timer the row wants to prove only exists for a modal (`confirmAction`), already covered by AC-2.b/c."
+        },
+        {
+          "ex": "h",
+          "state before": "loaded (mock) with a `close` that throws",
+          "expected: after `await settleSwal()`": "resolves without error"
+        }
+      ]
+    },
+    "AC-3": {
+      "columns": [
+        "situation",
+        "expected"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "situation": "`setupFiles` of the imported config",
+          "expected": "`./src/setupTests.ts`, `./src/test-utils/swalTeardown.setup.ts`, in that order"
+        },
+        {
+          "ex": "b",
+          "situation": "fake timers on before the toast",
+          "expected": "resolves in < 1 s; no container; no `focus` in the next 200 ms"
+        },
+        {
+          "ex": "c",
+          "situation": "library never loaded",
+          "expected": "resolves; `loadedSwal()` `null`"
+        },
+        {
+          "ex": "d",
+          "situation": "`node` environment (no `document`)",
+          "expected": "resolves without error"
+        },
+        {
+          "ex": "e",
+          "situation": "`sweetalert2` mocked without `close` or `stopTimer`, loaded",
+          "expected": "resolves without error"
+        }
+      ]
+    },
+    "AC-4": {
+      "columns": [
+        "child's `setupFiles`",
+        "expected: exit",
+        "expected: output"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "child's `setupFiles`": "the app's (with the teardown)",
+          "expected: exit": "0",
+          "expected: output": "no `Unhandled` and no `HTMLElement is not defined`",
+          "contested": "the AC-4 command cannot be built on the installed Vitest 4.1.9: `--poolOptions.forks.singleFork` is refused (`Unknown option`); with the equivalent (`--maxWorkers=1 --no-isolate`, in `forks` or `threads`, order forced by a sequencer) Vitest runs the `jsdom` file and the `node` file in separate workers (measured: `threadId` 1 and 2) and the first one's 100 ms timer never fires in the second; this row's exit 0 passes today without the teardown and proves nothing."
+        },
+        {
+          "ex": "b",
+          "child's `setupFiles`": "control: only `./src/setupTests.ts`",
+          "expected: exit": "1",
+          "expected: output": "contains `HTMLElement is not defined`",
+          "contested": "same reason as `AC-4.a`: the control without teardown exits 0, without `HTMLElement is not defined`; the deploy symptom does not reproduce with two fixtures in different environments. Reproducing the original error needs another design (a new spec), outside this item."
+        }
+      ]
+    }
+  }
+}

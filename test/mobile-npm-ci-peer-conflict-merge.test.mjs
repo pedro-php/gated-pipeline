@@ -1,7 +1,7 @@
-// Fix mobile-npm-ci-peer-conflict AC-4, replaced by merge-approved-checa-antes AC-2/AC-3 —
+// Fix mobile-npm-ci-peer-conflict AC-4, replaced by merge-approved-checks-first AC-2/AC-3 —
 // mergeApproved plans the checks BEFORE the commit as the union of the development registry
 // and the registry of the MERGED tree (mergedRegistry, read in a separate node process); a
-// merged registry that does not load is the plan line `não rodou: registro do merge — <error>`
+// merged registry that does not load is the plan line `did not run: merge registry — <error>`
 // and refuses (exit 1) with development not moved.
 // Run: unset NODE_TEST_CONTEXT; node --test .claude/hooks/mobile-npm-ci-peer-conflict-merge.test.mjs
 import { test, after } from 'node:test';
@@ -20,7 +20,7 @@ after(() => {
 
 const PKG = '.claude/hooks/packages.mjs';
 const SERVER_POST = ['npm --prefix server run typecheck'];
-const REGISTRY_LINE = 'não rodou: registro do merge — registro do merge inválido';
+const REGISTRY_LINE = 'did not run: merge registry — merge registry invalid';
 
 function approve(root, sha) {
   write(root, '.claude/state/approvals/fix__b.json', JSON.stringify({ branch: 'fix/b', sha, override: null, decision: 'MERGE', at: new Date().toISOString() }));
@@ -43,14 +43,14 @@ const entryOf = (config, id) => {
   return e;
 };
 
-// A registry entry for the app `novo`, mirrored from the real `landing` one, first in the registry.
-const addNovo = (root, postMerge) =>
+// A registry entry for the app `newapp`, mirrored from the real `landing` one, first in the registry.
+const addNewApp = (root, postMerge) =>
   editConfig(root, (config) => {
     const landing = entryOf(config, 'landing');
     config.packages.unshift({
       ...landing,
-      id: 'novo',
-      commands: { lint: 'npm --prefix novo run lint', build: 'npm --prefix novo run build', typecheck: null, test: 'npm --prefix novo test' },
+      id: 'newapp',
+      commands: { lint: 'npm --prefix newapp run lint', build: 'npm --prefix newapp run build', typecheck: null, test: 'npm --prefix newapp test' },
       runner: 'vitest',
       testFile: { regex: '\\.test\\.tsx?$' },
       riskAxes: [],
@@ -104,7 +104,7 @@ const row = (ex) => specRows('mobile-npm-ci-peer-conflict', 'AC-4').find((r) => 
 const pre = (res) => res.checks.filter((c) => c.phase !== 'post').map((c) => c.cmd);
 
 // A merged registry that does not load (missing, broken, or entries of another shape) is the
-// plan line `não rodou: registro do merge — registro do merge inválido` (AC-2.g, AC-3): the
+// plan line `did not run: merge registry — merge registry invalid` (AC-2.g, AC-3): the
 // merge is refused with exit 1, development does not move, the rest of the plan comes from
 // the development registry and runs — nothing throws.
 function refused(fx, res) {
@@ -114,24 +114,24 @@ function refused(fx, res) {
   assert.equal(git(fx.root, ['branch', '--show-current']), 'development');
   const reason = String(res.reason ?? '');
   assert.ok(reason.includes(REGISTRY_LINE), reason);
-  assert.ok(!reason.includes('registro pós-merge'), reason);
+  assert.ok(!reason.includes('post-merge registry'), reason);
 }
 
-test(`mobile-npm-ci-peer-conflict AC-4.${row('a').ex} (merge-approved-checa-antes AC-2): a new app of the merged registry is planned pre-merge — ci --ignore-scripts, then its postMerge`, async () => {
+test(`mobile-npm-ci-peer-conflict AC-4.${row('a').ex} (merge-approved-checks-first AC-2): a new app of the merged registry is planned pre-merge — ci --ignore-scripts, then its postMerge`, async () => {
   const { root, mod } = await scenario({
     nodeModules: [],
     change: (r) => {
-      write(r, 'novo/package.json', '{"name":"novo","private":true}');
-      addNovo(r, ['npm --prefix novo run build']);
+      write(r, 'newapp/package.json', '{"name":"newapp","private":true}');
+      addNewApp(r, ['npm --prefix newapp run build']);
     },
   });
   const { ran, runCheck } = recorder();
   const res = run(root, mod, runCheck);
-  assert.deepEqual(pre(res), ['npm --prefix novo ci --ignore-scripts', 'npm --prefix novo run build']);
-  assert.deepEqual(ran, ['npm --prefix novo ci --ignore-scripts', 'npm --prefix novo run build']);
+  assert.deepEqual(pre(res), ['npm --prefix newapp ci --ignore-scripts', 'npm --prefix newapp run build']);
+  assert.deepEqual(ran, ['npm --prefix newapp ci --ignore-scripts', 'npm --prefix newapp run build']);
 });
 
-test(`mobile-npm-ci-peer-conflict AC-4.${row('b').ex} (merge-approved-checa-antes AC-2.a): a server change plans server ci, prepareMerge, then typecheck`, async () => {
+test(`mobile-npm-ci-peer-conflict AC-4.${row('b').ex} (merge-approved-checks-first AC-2.a): a server change plans server ci, prepareMerge, then typecheck`, async () => {
   const fx = await scenario({ change: touchServer });
   const { ran, runCheck } = recorder();
   const res = run(fx.root, fx.mod, runCheck);
@@ -142,7 +142,7 @@ test(`mobile-npm-ci-peer-conflict AC-4.${row('b').ex} (merge-approved-checa-ante
   assert.equal(fx.mod.mergeExitCode(res), 0);
 });
 
-test(`mobile-npm-ci-peer-conflict AC-4.${row('c').ex} (merge-approved-checa-antes AC-2.g): a branch that deletes packages.mjs is refused with \`${REGISTRY_LINE}\`; the development registry still plans server`, async () => {
+test(`mobile-npm-ci-peer-conflict AC-4.${row('c').ex} (merge-approved-checks-first AC-2.g): a branch that deletes packages.mjs is refused with \`${REGISTRY_LINE}\`; the development registry still plans server`, async () => {
   const fx = await scenario({
     change: (r) => {
       git(r, ['rm', '-q', PKG]);
@@ -155,10 +155,10 @@ test(`mobile-npm-ci-peer-conflict AC-4.${row('c').ex} (merge-approved-checa-ante
   assert.deepEqual(ran, fx.serverPre);
 });
 
-test(`mobile-npm-ci-peer-conflict AC-4.${row('d').ex} (merge-approved-checa-antes AC-2.g): a packages.mjs that does not parse is refused the same way, without excerpting the code`, async () => {
+test(`mobile-npm-ci-peer-conflict AC-4.${row('d').ex} (merge-approved-checks-first AC-2.g): a packages.mjs that does not parse is refused the same way, without excerpting the code`, async () => {
   const fx = await scenario({
     change: (r) => {
-      write(r, PKG, 'const CODIGO_SECRETO_DO_BRANCH = ;\nexport const x = 1;\n');
+      write(r, PKG, 'const BRANCH_SECRET_CODE = ;\nexport const x = 1;\n');
       touchServer(r);
     },
   });
@@ -166,10 +166,10 @@ test(`mobile-npm-ci-peer-conflict AC-4.${row('d').ex} (merge-approved-checa-ante
   const res = fx.mod.mergeApproved({ root: fx.root, branch: 'fix/b', decision: 'MERGE', runCheck });
   refused(fx, res);
   assert.deepEqual(ran, fx.serverPre);
-  assert.ok(!JSON.stringify(res).includes('CODIGO_SECRETO_DO_BRANCH'), 'reason must not excerpt the code');
+  assert.ok(!JSON.stringify(res).includes('BRANCH_SECRET_CODE'), 'reason must not excerpt the code');
 });
 
-test(`mobile-npm-ci-peer-conflict AC-4.${row('e').ex} (merge-approved-checa-antes AC-2.d/e): a merged registry that swaps typecheck for build plans the union, development first`, async () => {
+test(`mobile-npm-ci-peer-conflict AC-4.${row('e').ex} (merge-approved-checks-first AC-2.d/e): a merged registry that swaps typecheck for build plans the union, development first`, async () => {
   const fx = await scenario({
     change: (r) => {
       editConfig(r, (config) => {
@@ -184,18 +184,18 @@ test(`mobile-npm-ci-peer-conflict AC-4.${row('e').ex} (merge-approved-checa-ante
   assert.deepEqual(pre(res), [...fx.serverPre, 'npm --prefix server run build']);
 });
 
-test(`mobile-npm-ci-peer-conflict AC-4.${row('f').ex} (merge-approved-checa-antes AC-3.c): a merged-registry command that commandProgram refuses runs nothing and refuses the merge`, async () => {
+test(`mobile-npm-ci-peer-conflict AC-4.${row('f').ex} (merge-approved-checks-first AC-3.c): a merged-registry command that commandProgram refuses runs nothing and refuses the merge`, async () => {
   const fx = await scenario({
-    nodeModules: ['server', 'novo'],
+    nodeModules: ['server', 'newapp'],
     change: (r) => {
-      write(r, 'novo/package.json', '{"name":"novo","private":true}');
-      addNovo(r, ['curl http://exemplo.invalid']);
+      write(r, 'newapp/package.json', '{"name":"newapp","private":true}');
+      addNewApp(r, ['curl http://example.invalid']);
     },
   });
   const calls = [];
   const spawnSpy = (program, args) => (calls.push([program, ...args]), { status: 0, stdout: '', stderr: '' });
   const res = fx.mod.mergeApproved({ root: fx.root, branch: 'fix/b', decision: 'MERGE', runCheck: fx.mod.defaultRunCheck(fx.root, spawnSpy) });
-  const c = res.checks.find((x) => x.cmd === 'curl http://exemplo.invalid');
+  const c = res.checks.find((x) => x.cmd === 'curl http://example.invalid');
   assert.ok(c, JSON.stringify(res.checks));
   assert.notEqual(c.status, 0);
   assert.ok(!JSON.stringify(calls).includes('curl'), JSON.stringify(calls));
@@ -204,7 +204,7 @@ test(`mobile-npm-ci-peer-conflict AC-4.${row('f').ex} (merge-approved-checa-ante
   assert.equal(res.ok, false, JSON.stringify(res));
   assert.equal(fx.mod.mergeExitCode(res), 1);
   assert.equal(git(fx.root, ['rev-parse', 'refs/heads/development']), fx.devBefore, 'development must not move');
-  assert.ok(String(res.reason).includes('não rodou: curl http://exemplo.invalid — comando recusado'), res.reason);
+  assert.ok(String(res.reason).includes('did not run: curl http://example.invalid — command refused'), res.reason);
 });
 
 test('mobile-npm-ci-peer-conflict AC-4: mergedRegistry returns { entries } for a loadable file and { error } for a missing one', () => {
@@ -223,7 +223,7 @@ test('mobile-npm-ci-peer-conflict AC-4: mergedRegistry returns { entries } for a
   });
 });
 
-test('mobile-npm-ci-peer-conflict AC-4 (merge-approved-checa-antes AC-2.g): a merged entry without postMerge is refused with the registry line; the development registry plans server', async () => {
+test('mobile-npm-ci-peer-conflict AC-4 (merge-approved-checks-first AC-2.g): a merged entry without postMerge is refused with the registry line; the development registry plans server', async () => {
   const fx = await scenario({
     change: (r) => {
       editConfig(r, (config) => {
@@ -240,7 +240,7 @@ test('mobile-npm-ci-peer-conflict AC-4 (merge-approved-checa-antes AC-2.g): a me
   assert.deepEqual(ran, fx.serverPre);
 });
 
-test('mobile-npm-ci-peer-conflict AC-4 (merge-approved-checa-antes AC-2.g): a merged entry whose consumers is not an array is refused with the registry line; the development registry plans the rest', async () => {
+test('mobile-npm-ci-peer-conflict AC-4 (merge-approved-checks-first AC-2.g): a merged entry whose consumers is not an array is refused with the registry line; the development registry plans the rest', async () => {
   const CONSUMERS = 'p.consumers = entries.filter((e) => reach.has(e.id)).map((e) => e.id);';
   const fx = await scenario({
     change: (r) => {
@@ -260,7 +260,7 @@ test('mobile-npm-ci-peer-conflict AC-4 (merge-approved-checa-antes AC-2.g): a me
   assert.deepEqual(ran, fx.serverPre);
 });
 
-test('mobile-npm-ci-peer-conflict AC-4 (merge-approved-checa-antes AC-2): mergedRegistry returns { error } with a fixed reason for every entry of another shape, { entries } with prepareMerge projected for a well-formed one', async () => {
+test('mobile-npm-ci-peer-conflict AC-4 (merge-approved-checks-first AC-2): mergedRegistry returns { error } with a fixed reason for every entry of another shape, { entries } with prepareMerge projected for a well-formed one', async () => {
   const { mergedRegistry } = await import('./merge-approved.mjs');
   const good = { id: 'server', dir: 'server', kind: 'app', consumers: [], postMerge: ['npm --prefix server run typecheck'] };
   const stub = (entries) => {
@@ -278,18 +278,18 @@ test('mobile-npm-ci-peer-conflict AC-4 (merge-approved-checa-antes AC-2): merged
     'dir missing': drop('dir'),
     'dir empty': { ...good, dir: '' },
     'consumers missing': drop('consumers'),
-    'consumers a string': { ...good, consumers: 'SEGREDO_CONSUMIDOR' },
+    'consumers a string': { ...good, consumers: 'SECRET_CONSUMER' },
     'consumers with a number': { ...good, consumers: [1] },
     'postMerge missing': drop('postMerge'),
-    'postMerge a string': { ...good, postMerge: 'npm --prefix SEGREDO_POS run build' },
+    'postMerge a string': { ...good, postMerge: 'npm --prefix SECRET_POST run build' },
     'postMerge with null': { ...good, postMerge: ['npm --prefix server run typecheck', null] },
-    'prepareMerge a string': { ...good, prepareMerge: 'npm --prefix SEGREDO_PREP exec -- gen' },
+    'prepareMerge a string': { ...good, prepareMerge: 'npm --prefix SECRET_PREP exec -- gen' },
   };
   for (const [name, entry] of Object.entries(bad)) {
     const res = mergedRegistry(stub([good, entry]));
     assert.equal(res.entries, undefined, name);
     assert.equal(typeof res.error, 'string', name);
     assert.ok(res.error.length > 0, name);
-    assert.ok(!res.error.includes('SEGREDO'), `${name}: ${res.error}`);
+    assert.ok(!res.error.includes('SECRET'), `${name}: ${res.error}`);
   }
 });

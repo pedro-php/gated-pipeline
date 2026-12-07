@@ -27,14 +27,14 @@ import * as pageMod from './summary-page.mjs';
 const { specRows } = createRequire(import.meta.url)('../../spec-rows/load.cjs');
 const { renderPage, visibleText } = pageMod;
 const REPO = join(HOOKS, '..', '..');
-const SLUG_ITEM = 'exemplo-item';
+const SLUG_ITEM = 'example-item';
 
-const NONE = /^\((nenhum|nenhuma|vazio)\)$/;
+const NONE = /^\((none|empty)\)$/;
 const isNone = (cell) => NONE.test(String(cell).trim());
 const list = (cell) => (isNone(cell) ? [] : String(cell).split(' · '));
 const yes = (cell) => {
-  assert.ok(cell === 'sim' || cell === 'não', `a yes/no cell: ${cell}`);
-  return cell === 'sim';
+  assert.ok(cell === 'yes' || cell === 'no', `a yes/no cell: ${cell}`);
+  return cell === 'yes';
 };
 const unq = (cell) => String(cell).replace(/^`(.*)`$/, '$1');
 const done = (root) => rmSync(root, { recursive: true, force: true });
@@ -59,15 +59,15 @@ const cleanFacts = (greps) => ({
 
 // ------------------------------------------------------------------- AC-11
 
-const CHAT = 'server/src/chat';
-const FORK = `${CHAT}/send.service.fork.spec.ts`;
+const MOD = 'server/src/orders';
+const FORK = `${MOD}/order.service.fork.spec.ts`;
 
-// A repo whose `development` holds send.service.ts + send.service.spec.ts and
+// A repo whose `development` holds order.service.ts + order.service.spec.ts and
 // whose branch added `added` (lines in the `added` list conventionGreps reads).
 function foldRepo(addedFiles) {
   const root = makeRepo({
-    [`${CHAT}/send.service.ts`]: 'export const s = 1;\n',
-    [`${CHAT}/send.service.spec.ts`]: "it('a', () => {})\n",
+    [`${MOD}/order.service.ts`]: 'export const s = 1;\n',
+    [`${MOD}/order.service.spec.ts`]: "it('a', () => {})\n",
   });
   const added = [];
   for (const f of addedFiles) {
@@ -79,11 +79,11 @@ function foldRepo(addedFiles) {
 }
 
 for (const row of specRows('test-redundancy-reduce', 'AC-11')) {
-  test(`AC-11.${row.ex}: greps.fold ${row['greps.fold']}, justificados ${row['arquivos justificados']} → mechanicFailed ${row['esperado: mechanicFailed']}`, () => {
-    const fails = yes(row['esperado: mechanicFailed']);
-    const wantFacts = isNone(row['esperado: FATOS contém']) ? null : row['esperado: FATOS contém'];
+  test(`AC-11.${row.ex}: greps.fold ${row['greps.fold']}, justified ${row['justified files']} → mechanicFailed ${row['expected: mechanicFailed']}`, () => {
+    const fails = yes(row['expected: mechanicFailed']);
+    const wantFacts = isNone(row['expected: FACTS contains']) ? null : row['expected: FACTS contains'];
     const hasHit = !isNone(row['greps.fold']);
-    const justified = !isNone(row['arquivos justificados']);
+    const justified = !isNone(row['justified files']);
 
     // (1) the facts as the rows give them: `greps.fold` is a list of hit strings.
     const { root: r0, added: a0 } = foldRepo([]);
@@ -91,24 +91,24 @@ for (const row of specRows('test-redundancy-reduce', 'AC-11')) {
     done(r0);
     const direct = { ...base, fold: hasHit ? [row['greps.fold']] : [] };
     assert.equal(mechanicFailed(cleanFacts(direct)), fails, 'mechanicFailed over greps.fold');
-    if (hasHit) assert.ok(renderFacts(cleanFacts(direct)).includes(wantFacts), 'FATOS show the fold hit');
+    if (hasHit) assert.ok(renderFacts(cleanFacts(direct)).includes(wantFacts), 'FACTS show the fold hit');
 
     // (2) the same case through conventionGreps on a real tree.
     const { root, added } = foldRepo(hasHit || justified ? [FORK] : []);
-    const doc = justified ? `## Arquivos de teste novos\n- \`${FORK}\` — suíte lenta isolada\n` : '';
+    const doc = justified ? `## New test files\n- \`${FORK}\` — slow suite isolated\n` : '';
     const greps = conventionGreps({ root, files: [], doc, tests: [], added });
     assert.ok(Array.isArray(greps.fold), `conventionGreps().fold is a list: ${JSON.stringify(greps.fold)}`);
     assert.equal(greps.fold.length, hasHit ? 1 : 0, JSON.stringify(greps.fold));
     if (hasHit)
       assert.equal(
         greps.fold[0],
-        `arquivo de teste novo em módulo com testes: ${FORK} → ${CHAT}/send.service (1 existentes)`,
+        `new test file in a module with tests: ${FORK} → ${MOD}/order.service (1 existing)`,
       );
     assert.equal(mechanicFailed(cleanFacts(greps)), fails, 'mechanicFailed over conventionGreps');
     const text = renderFacts(cleanFacts(greps));
-    if (hasHit) assert.ok(text.includes('arquivo de teste novo em módulo com testes'), text);
-    if (justified) assert.ok(text.includes(`fold justificado: ${FORK}`), text);
-    else assert.ok(!text.includes('fold justificado:'), text);
+    if (hasHit) assert.ok(text.includes('new test file in a module with tests'), text);
+    if (justified) assert.ok(text.includes(`fold justified: ${FORK}`), text);
+    else assert.ok(!text.includes('fold justified:'), text);
     done(root);
   });
 }
@@ -116,11 +116,11 @@ for (const row of specRows('test-redundancy-reduce', 'AC-11')) {
 // ------------------------------------------------------------------- AC-12
 
 for (const row of specRows('test-redundancy-reduce', 'AC-12')) {
-  test(`AC-12.${row.ex}: mutantNameHits(${row.adicionado}) → ${row['esperado: acerto']}`, () => {
-    const hits = mutantNameHits([row.adicionado]);
-    if (yes(row['esperado: acerto'])) {
+  test(`AC-12.${row.ex}: mutantNameHits(${row.added}) → ${row['expected: hit']}`, () => {
+    const hits = mutantNameHits([row.added]);
+    if (yes(row['expected: hit'])) {
       assert.equal(hits.length, 1, JSON.stringify(hits));
-      assert.ok(hits[0].includes(row.adicionado), hits[0]);
+      assert.ok(hits[0].includes(row.added), hits[0]);
     } else assert.deepEqual(hits, []);
   });
 }
@@ -133,14 +133,14 @@ for (const row of specRows('test-redundancy-reduce', 'AC-12')) {
 const ac = (title) => unq(title).replace(/\bC(\d+)/g, 'AC-$1');
 const ASSERT_IMPORT = "import { test } from 'node:test';\nimport assert from 'node:assert/strict';\n";
 const failing = (title) => `test('${title}', () => {\n  assert.equal(1, 2);\n});\n`;
-const DOC_AC2 = '# Fix: exemplo item\n\n## Especificações\n- [ ] **AC-2** — dois\n\n## Validação\n- Escopo: all · Resultado: PASS\n';
+const DOC_AC2 = '# Fix: example item\n\n## Specifications\n- [ ] **AC-2** — two\n\n## Validation\n- Scope: all · Result: PASS\n';
 
 // A repo with the item started (so the state names the slug and the doc). The
 // base holds `lib/e.test.mjs` when it existed there; the item touches it or
 // adds it. Returns { root, rel, doc, slug }.
 function itemRepo(row, { submodule = false } = {}) {
-  const title = ac(row['título do teste']);
-  const existed = row['arquivo existia na base'] === 'sim';
+  const title = ac(row['test title']);
+  const existed = row['file existed at the base'] === 'yes';
   const rel = 'lib/e.test.mjs';
   const root = makeRepo(existed ? { [rel]: `${ASSERT_IMPORT}test('base', () => {});\n${/^AC-/.test(title) ? failing(title) : ''}` } : { 'README.md': 'x\n' });
   const started = wf(root, ['start', SLUG_ITEM, 'fix', 'auto']);
@@ -155,12 +155,12 @@ function itemRepo(row, { submodule = false } = {}) {
   return { root, rel, docRel, slug };
 }
 
-const credits = (row) => yes(row['esperado: critério 2 creditado']);
+const credits = (row) => yes(row['expected: criterion 2 credited']);
 
 for (const row of specRows('test-redundancy-reduce', 'AC-14')) {
-  test(`AC-14.${row.ex}: ${row['leitor']}, ${row['arquivo existia na base']}, ${row['título do teste']} → creditado ${row['esperado: critério 2 creditado']}`, () => {
-    const reader = row['leitor'];
-    if (row['arquivo existia na base'].startsWith('não, expandido')) return submoduleCase(row);
+  test(`AC-14.${row.ex}: ${row['reader']}, ${row['file existed at the base']}, ${row['test title']} → credited ${row['expected: criterion 2 credited']}`, () => {
+    const reader = row['reader'];
+    if (row['file existed at the base'].startsWith('no, expanded')) return submoduleCase(row);
     const { root, rel, docRel } = itemRepo(row);
     const doc = readFileSync(join(root, docRel), 'utf8');
     if (reader === 'red-check') {
@@ -211,7 +211,7 @@ function submoduleCase(row) {
     mkdirSync(dirname(join(root, path)), { recursive: true });
     writeFileSync(join(root, path), text);
   };
-  const title = ac(row['título do teste']);
+  const title = ac(row['test title']);
   const src = mkdtempSync(join(tmpdir(), 'wt-wiring-src-'));
   sh(src, 'init', '-q', '-b', 'main');
   ident(src);
@@ -250,49 +250,43 @@ function submoduleCase(row) {
 
 // ------------------------------------------------------------------- AC-15
 
-// Rows superseded by pipeline-essencial (its `## Substitui` lists this runner,
+// Rows superseded by pipeline-essentials (its `## Substitui` lists this runner,
 // replaced by AC-7), each re-pinned by the tests right below:
-//   f, g — the deep implementer's own agent file is gone (pipeline-essencial
+//   f, g — the deep implementer's own agent file is gone (pipeline-essentials
 //          AC-1.d, AC-3: the role launches as `implementer`); f is row h, g is
 //          re-pinned on implementer.md.
-//   i, j — the card was cut to a short summary (pipeline-essencial AC-7); the
+//   i, j — the card was cut to a short summary (pipeline-essentials AC-7); the
 //          new-test-file rule lives in validation-fix.md (row b), test-writer.md
-//          (row e) and implementer.md; jscpd is gone (AC-2) and nothing living
-//          cites it (AC-1), so the card must not name it.
-const SUPERSEDED_15 = new Set(['f', 'g', 'i', 'j']);
+//          (row e) and implementer.md.
+// Rows k and l checked the source repository's own convention docs.
+const SUPERSEDED_15 = new Set(['f', 'g', 'i', 'j', 'k', 'l']);
 // Prose is wrapped at a line width: compare with runs of whitespace as one space.
 const flat = (s) => String(s).replace(/\s+/g, ' ');
 
 for (const row of specRows('test-redundancy-reduce', 'AC-15').filter((r) => !SUPERSEDED_15.has(r.ex))) {
-  test(`AC-15.${row.ex}: ${row.arquivo} contém ${row['esperado: contém']}, não contém ${row['esperado: não contém']}`, () => {
-    const text = flat(readFileSync(join(REPO, row.arquivo), 'utf8'));
-    const has = unq(row['esperado: contém']);
-    assert.ok(text.includes(has), `${row.arquivo} must contain: ${has}`);
-    if (!isNone(row['esperado: não contém'])) {
-      const not = unq(row['esperado: não contém']);
-      assert.ok(!text.includes(not), `${row.arquivo} must not contain: ${not}`);
+  test(`AC-15.${row.ex}: ${row.file} contains ${row['expected: contains']}, does not contain ${row['expected: does not contain']}`, () => {
+    const text = flat(readFileSync(join(REPO, row.file), 'utf8'));
+    const has = unq(row['expected: contains']);
+    assert.ok(text.includes(has), `${row.file} must contain: ${has}`);
+    if (!isNone(row['expected: does not contain'])) {
+      const not = unq(row['expected: does not contain']);
+      assert.ok(!text.includes(not), `${row.file} must not contain: ${not}`);
     }
   });
 }
 
-test('pipeline-essencial AC-7 (replaces AC-15.f/g): implementer.md carries the deep fixer rules — existing test file, append-only to a locked file, new file only under ## Arquivos de teste novos', () => {
+test('pipeline-essentials AC-7 (replaces AC-15.f/g): implementer.md carries the deep fixer rules — existing test file, append-only to a locked file, new file only under ## New test files', () => {
   const text = flat(readFileSync(join(REPO, '.claude/agents/implementer.md'), 'utf8'));
   assert.ok(text.includes('existing test file'), 'existing test file first');
   assert.ok(text.includes('append'), 'a locked test file accepts an append');
-  assert.ok(text.includes('## Arquivos de teste novos'), 'a new test file only justified in the item doc');
+  assert.ok(text.includes('## New test files'), 'a new test file only justified in the item doc');
   assert.ok(!/<module>\.<slug>\.gate\./.test(text), 'no gate-only test file naming');
-});
-
-test('pipeline-essencial AC-7 / AC-2 (replaces AC-15.i/j): the cut card cites neither jscpd nor the gate-only test file naming', () => {
-  const text = readFileSync(join(REPO, 'docs/knowledge/pipeline.md'), 'utf8');
-  assert.ok(!text.includes('jscpd'), 'the card must not cite jscpd');
-  assert.ok(!text.includes('<module>.<slug>.gate.'), 'the card must not name <module>.<slug>.gate.* files');
 });
 
 // ------------------------------------------------- AC-17 / AC-18 / R-1 fixture
 
-const SPEC = 'server/src/chat/send.service.spec.ts';
-const HARNESS = 'server/src/chat/test-utils/send-harness.ts';
+const SPEC = 'server/src/orders/order.service.spec.ts';
+const HARNESS = 'server/src/orders/test-utils/order-harness.ts';
 const SESSION = 's-1';
 const IMPORT = "import { helper } from './helper';";
 const blockOf = (name, n) => `it('${name}', () => {\n  expect(${n}).toBe(${n});\n});`;
@@ -374,20 +368,20 @@ function lockRestore(root, command = 'true') {
 // ------------------------------------------------------------------- AC-17
 
 const CHANGES = {
-  'acréscimo puro de um teste': () => ({ tool: 'Edit', edits: [EDIT_B] }),
-  'acréscimo puro em dois pontos': () => ({
+  'pure append of a test': () => ({ tool: 'Edit', edits: [EDIT_B] }),
+  'pure append at two points': () => ({
     tool: 'MultiEdit',
     edits: [{ old_string: IMPORT, new_string: `${IMPORT}\nimport { other } from './other';` }, EDIT_B],
   }),
-  'arquivo inteiro igual à referência mais um teste': () => ({ tool: 'Write', content: `${REF}\n${B}\n` }),
-  'troca de uma linha existente': () => ({ tool: 'Edit', edits: [{ old_string: 'toBe(1)', new_string: 'toBe(2)' }] }),
-  'acréscimo de uma linha dentro de um teste existente': () => ({
+  'whole file equal to the reference plus a test': () => ({ tool: 'Write', content: `${REF}\n${B}\n` }),
+  'swap of an existing line': () => ({ tool: 'Edit', edits: [{ old_string: 'toBe(1)', new_string: 'toBe(2)' }] }),
+  'a line added inside an existing test': () => ({
     tool: 'Edit',
     edits: [{ old_string: '  expect(helper()).toBe(1);', new_string: '  expect(helper()).toBe(1);\n  expect(2).toBe(2);' }],
   }),
-  'acréscimo puro, referência ilegível': () => ({ tool: 'Edit', edits: [EDIT_B], snapshot: 'deadbeef' }),
-  '`old_string` que não está no arquivo': () => ({ tool: 'Edit', edits: [{ old_string: 'isto não está no arquivo', new_string: 'x' }] }),
-  'linha nova dentro de um auxiliar do harness travado': () => ({
+  'pure append, unreadable reference': () => ({ tool: 'Edit', edits: [EDIT_B], snapshot: 'deadbeef' }),
+  '`old_string` that is not in the file': () => ({ tool: 'Edit', edits: [{ old_string: 'this is not in the file', new_string: 'x' }] }),
+  'new line inside a helper of the locked harness': () => ({
     tool: 'Edit',
     file: HARNESS,
     edits: [{ old_string: HARNESS_LINE, new_string: `  const copy = [...rows];\n${HARNESS_LINE}` }],
@@ -398,18 +392,18 @@ const AGENTS = {
   implementer: 'implementer',
   'test-writer': 'test-writer',
   'validator-depth': 'validator-depth',
-  '(agente principal, sem agent_type)': null,
-  'test-owner com pedido desta sessão': 'test-owner',
+  '(main agent, no agent_type)': null,
+  'test-owner with a request of this session': 'test-owner',
 };
 
 for (const row of specRows('test-redundancy-reduce', 'AC-17')) {
-  test(`AC-17.${row.ex}: ${row.agente} ${row.ferramenta} (${row['mudança']}) → ${row['esperado: decisão']}`, () => {
-    const make = CHANGES[row['mudança']];
-    assert.ok(make, `a change this fixture can build: ${row['mudança']}`);
-    assert.ok(row.agente in AGENTS, `an agent this fixture knows: ${row.agente}`);
+  test(`AC-17.${row.ex}: ${row.agent} ${row.tool} (${row['change']}) → ${row['expected: decision']}`, () => {
+    const make = CHANGES[row['change']];
+    assert.ok(make, `a change this fixture can build: ${row['change']}`);
+    assert.ok(row.agent in AGENTS, `an agent this fixture knows: ${row.agent}`);
     const change = make();
-    assert.equal(change.tool, row.ferramenta);
-    const agent = AGENTS[row.agente];
+    assert.equal(change.tool, row.tool);
+    const agent = AGENTS[row.agent];
     const root = lockedRepo({ snapshot: change.snapshot });
     if (agent === 'test-owner') {
       const req = wf(root, ['unlock-request', SPEC, 'the spec renamed the field'], { CLAUDE_CODE_SESSION_ID: SESSION });
@@ -417,10 +411,10 @@ for (const row of specRows('test-redundancy-reduce', 'AC-17')) {
     }
     const r = guard(root, payload(root, { agent, ...change }));
     assert.equal(r.status, 0, r.stderr);
-    assert.equal(r.decision, row['esperado: decisão'], r.reason);
+    assert.equal(r.decision, row['expected: decision'], r.reason);
     const recorded = appendsOf(root);
-    if (row['esperado: decisão'] === 'deny') {
-      assert.ok(r.reason.includes(row['esperado: motivo contém']), `reason "${r.reason}" cites ${row['esperado: motivo contém']}`);
+    if (row['expected: decision'] === 'deny') {
+      assert.ok(r.reason.includes(row['expected: reason contains']), `reason "${r.reason}" cites ${row['expected: reason contains']}`);
       assert.deepEqual(recorded, [], 'a denied edit records no append');
     } else if (agent === 'test-owner') {
       assert.deepEqual(recorded, [], 'the test-owner edit is an unlock, not an append');
@@ -452,37 +446,37 @@ const withB = REF.replace(A, `${A}\n\n${B}`);
 const withBC = withB.replace(B, `${B}\n\n${C}`);
 
 const SEQUENCES = {
-  'Edit permitido acrescenta o teste b; depois um Bash que não toca o arquivo': (root) => {
+  'allowed Edit appends test b; then a Bash that does not touch the file': (root) => {
     permit(root, [EDIT_B]);
     lockRestore(root);
   },
-  'Edit permitido acrescenta o teste b; depois um Bash que reescreve a linha 1': (root) => {
+  'allowed Edit appends test b; then a Bash that rewrites line 1': (root) => {
     const next = permit(root, [EDIT_B]);
     writeFileSync(join(root, SPEC), next.replace(IMPORT, '// rewritten by a command'));
     lockRestore(root, `sed -i '1s/.*/\\/\\/ rewritten/' ${SPEC}`);
   },
-  'Bash acrescenta o teste b com `>>`, sem Edit': (root) => {
+  'Bash appends test b with `>>`, no Edit': (root) => {
     writeFileSync(join(root, SPEC), `${REF}\n${B}\n`);
     lockRestore(root, `cat >> ${SPEC}`);
   },
-  'Edit negado (troca de linha); depois um Bash qualquer': (root) => {
+  'denied Edit (line swap); then any Bash': (root) => {
     const g = guard(root, payload(root, { agent: 'implementer-deep', tool: 'Edit', edits: [{ old_string: 'toBe(1)', new_string: 'toBe(2)' }] }));
     assert.equal(g.decision, 'deny');
     lockRestore(root);
   },
-  'dois Edits permitidos seguidos, testes b e c': (root) => {
+  'two allowed Edits in a row, tests b and c': (root) => {
     permit(root, [EDIT_B]);
     permit(root, [EDIT_C]);
     lockRestore(root);
   },
-  'Edit permitido; a versão protegida gravada fica ilegível; depois um Bash': (root) => {
+  'allowed Edit; the recorded protected version becomes unreadable; then a Bash': (root) => {
     permit(root, [EDIT_B]);
     const file = join(root, '.claude/state/protected-tests.json');
     const entries = existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : [];
     writeFileSync(file, JSON.stringify(entries.map((e) => ({ ...e, content: 123 })), null, 2));
     lockRestore(root);
   },
-  'Edit permitido; outro processo muda o arquivo antes do PostToolUse': (root) => {
+  'allowed Edit; another process changes the file before the PostToolUse': (root) => {
     const p = payload(root, { agent: 'implementer-deep', tool: 'Edit', edits: [EDIT_B] });
     assert.equal(guard(root, p).decision, 'allow');
     writeFileSync(join(root, SPEC), `${REF}// written by another process\n`);
@@ -491,23 +485,23 @@ const SEQUENCES = {
   },
 };
 const FINALS = {
-  'referência mais o teste b': () => withB,
-  'referência mais o teste b, linha 1 original': () => withB,
-  referência: () => REF,
-  'referência mais os testes b e c': () => withBC,
+  'reference plus test b': () => withB,
+  'reference plus test b, original line 1': () => withB,
+  reference: () => REF,
+  'reference plus tests b and c': () => withBC,
 };
 
 for (const row of specRows('test-redundancy-reduce', 'AC-18')) {
-  test(`AC-18.${row.ex}: ${row['sequência']} → versão protegida ${row['esperado: versão protegida']}`, () => {
-    const run = SEQUENCES[row['sequência']];
-    assert.ok(run, `a sequence this fixture can play: ${row['sequência']}`);
-    const finalOf = FINALS[row['esperado: conteúdo no fim']];
-    assert.ok(finalOf, `a final content this fixture knows: ${row['esperado: conteúdo no fim']}`);
+  test(`AC-18.${row.ex}: ${row['sequence']} → protected version ${row['expected: protected version']}`, () => {
+    const run = SEQUENCES[row['sequence']];
+    assert.ok(run, `a sequence this fixture can play: ${row['sequence']}`);
+    const finalOf = FINALS[row['expected: content at the end']];
+    assert.ok(finalOf, `a final content this fixture knows: ${row['expected: content at the end']}`);
     const root = lockedRepo();
     run(root);
     assert.equal(read(root, SPEC), finalOf(), 'content at the end');
     const version = protectedVersions(root).get(SPEC);
-    if (row['esperado: versão protegida'] === 'append') {
+    if (row['expected: protected version'] === 'append') {
       assert.equal(version?.via, 'append', JSON.stringify(version));
       assert.equal(Buffer.from(version.content, 'base64').toString('utf8'), finalOf());
     } else assert.equal(version, undefined, `no readable protected version: ${JSON.stringify(version)}`);
@@ -521,7 +515,7 @@ for (const row of specRows('test-redundancy-reduce', 'AC-18')) {
 // guard and recorded as an append.
 
 test('R-1: guard-stage allows any untitled-before test inserted between lines of a locked test, and records it', () => {
-  const REF_D = `${IMPORT}\n\ndescribe('send', () => {\n  it('a', () => {\n    expect(helper()).toBe(1);\n  });\n});\n`;
+  const REF_D = `${IMPORT}\n\ndescribe('order', () => {\n  it('a', () => {\n    expect(helper()).toBe(1);\n  });\n});\n`;
   const root = makeRepo({ [SPEC]: REF_D, [HARNESS]: HARNESS_REF });
   write(
     root,
@@ -534,7 +528,7 @@ test('R-1: guard-stage allows any untitled-before test inserted between lines of
     return seed % n;
   };
   for (let i = 0; i < 8; i++) {
-    const title = `novo ${i} ${Array.from({ length: 1 + rnd(5) }, () => 'abcdefgh'[rnd(8)]).join('')}`;
+    const title = `new ${i} ${Array.from({ length: 1 + rnd(5) }, () => 'abcdefgh'[rnd(8)]).join('')}`;
     const n = 10 + rnd(90);
     const t = `it('${title}', () => {\n  expect(${n}).toBe(${n});\n});`;
     const inside = rnd(2) === 0;
@@ -552,26 +546,26 @@ test('R-1: guard-stage allows any untitled-before test inserted between lines of
 // ------------------------------------------------------------------- AC-19
 
 for (const row of specRows('test-redundancy-reduce', 'AC-19')) {
-  test(`AC-19.${row.ex}: ${row['registros na trava']} → appends ${row['esperado: appends']}`, () => {
+  test(`AC-19.${row.ex}: ${row['lock records']} → appends ${row['expected: appends']}`, () => {
     const root = mkdtempSync(join(tmpdir(), 'wt-wiring-lock-'));
-    const cell = row['registros na trava'];
+    const cell = row['lock records'];
     const file = /(\S+\.spec\.ts)/.exec(cell)?.[1];
     const dir = join(root, '.claude', 'state');
     mkdirSync(dir, { recursive: true });
     const append = JSON.stringify({ file, agent: 'implementer-deep', sha: 'abc123', at: new Date().toISOString() });
     const appendLines = [];
-    if (/JSON inválido/.test(cell)) appendLines.push('{ not json');
-    if (/acréscimo/.test(cell)) appendLines.push(append);
-    if (/^dois acréscimos/.test(cell)) appendLines.push(append);
+    if (/invalid JSON/.test(cell)) appendLines.push('{ not json');
+    if (/\bappend/.test(cell)) appendLines.push(append);
+    if (/^two appends/.test(cell)) appendLines.push(append);
     if (appendLines.length) writeFileSync(join(dir, 'lock-appends.jsonl'), appendLines.join('\n') + '\n');
-    if (/desbloqueio do test-owner/.test(cell))
+    if (/unlock by the test-owner/.test(cell))
       writeFileSync(
         join(dir, 'unlock-history.jsonl'),
         JSON.stringify({ file, at: new Date().toISOString(), session: SESSION, via: 'test-owner', reason: 'x' }) + '\n',
       );
     const facts = testLockFacts(root);
-    assert.deepEqual(facts.appends, list(row['esperado: appends']));
-    if (/desbloqueio/.test(cell)) assert.deepEqual(facts.unlocks.map((u) => u.file), [file], 'the unlock stays apart');
+    assert.deepEqual(facts.appends, list(row['expected: appends']));
+    if (/\bunlock/.test(cell)) assert.deepEqual(facts.unlocks.map((u) => u.file), [file], 'the unlock stays apart');
     else assert.deepEqual(facts.unlocks, []);
     done(root);
   });
@@ -590,17 +584,17 @@ const baseDecide = () => ({
 const asLines = (v) => (Array.isArray(v) ? v : v ? String(v).split('\n') : []);
 
 for (const row of specRows('test-redundancy-reduce', 'AC-29')) {
-  test(`AC-29.${row.ex}: appends ${row.appends}, justificados ${row.justificados} → linhas na página`, () => {
+  test(`AC-29.${row.ex}: appends ${row.appends}, justified ${row.justified} → page lines`, () => {
     const appends = list(row.appends);
-    const justified = list(row.justificados).map((c) => {
-      const [file, motivo] = c.split(' — ');
-      return { file, motivo };
+    const justified = list(row.justified).map((c) => {
+      const [file, reason] = c.split(' — ');
+      return { file, reason };
     });
     assert.equal(typeof pageMod.lockAppendsLine, 'function');
     assert.equal(typeof pageMod.justifiedFilesLine, 'function');
     const { lockAppendsLine, justifiedFilesLine } = pageMod;
     const f = { ...baseDecide(), testLock: { blocked: 0, unlocks: [], appends }, justifiedFiles: justified };
-    const wantLines = isNone(row['esperado: linhas na página']) ? [] : [row['esperado: linhas na página']];
+    const wantLines = isNone(row['expected: page lines']) ? [] : [row['expected: page lines']];
     const got = [...asLines(lockAppendsLine(f)), ...asLines(justifiedFilesLine(f))];
     assert.deepEqual(got, wantLines);
 
@@ -610,7 +604,7 @@ for (const row of specRows('test-redundancy-reduce', 'AC-29')) {
     assert.deepEqual(withThem.reasons, plain.reasons);
     assert.deepEqual(withThem.conditions, plain.conditions);
     const fromThem = withThem.conditions.filter((c) => !plain.conditions.includes(c));
-    assert.deepEqual(fromThem, list(row['esperado: condições de decide vindas deles']), 'conditions decide gets from them');
+    assert.deepEqual(fromThem, list(row['expected: decide conditions from them']), 'conditions decide gets from them');
     assert.equal(withThem.verdict, plain.verdict);
 
     // And the page shows them.
@@ -621,7 +615,7 @@ for (const row of specRows('test-redundancy-reduce', 'AC-29')) {
           item: 'x',
           flow: 2,
           decision: withThem,
-          prose: { summary: 'resumo', changed: ['mudou'], findings: [] },
+          prose: { summary: 'summary', changed: ['changed'], findings: [] },
           integrity: {},
         },
         '',

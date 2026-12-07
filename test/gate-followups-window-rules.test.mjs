@@ -1,4 +1,4 @@
-// Fix gate-followups — Defeito 4, the base rule as properties (R-1..R-3).
+// Fix gate-followups — Defect 4, the base rule as properties (R-1..R-3).
 // A window goes from photograph `from` (base Bf) to `to` (base Bt); `X:p` is
 // the content of path p in tree X (absent counts as a value).
 //   R-1  Bf = Bt, or Bf/Bt null or absent ⇒ `weakened`, `lines`, gate-mutate
@@ -95,7 +95,7 @@ function build() {
   commitAll(root, 'item');
   git(root, ['checkout', '-q', 'development']);
   for (const c of cs) put(root, c.path, c.bt);
-  write(root, 'docs/nota-de-development.md', '# nota\n');
+  write(root, 'docs/development-note.md', '# note\n');
   commitAll(root, 'development anda');
   git(root, ['checkout', '-q', BRANCH]);
   git(root, ['merge', '-q', '-s', 'ours', '--no-edit', 'development']);
@@ -189,7 +189,7 @@ for (const [name, bases] of [
 }
 
 test('R-1: gate-mutate --pending with no base for its photograph — the plan of the plain from → tree diff', { timeout: 600000 }, () => {
-  const path = 'server/src/o/outro.service.ts';
+  const path = 'server/src/o/other.service.ts';
   const { root } = newItem({ [path]: sourceBody(12) });
   toValidation(root);
   openRound(root);
@@ -216,7 +216,7 @@ test('R-1: gate-mutate --pending with no base for its photograph — the plan of
 });
 
 test('R-1: integrity.weakening with no testLock.base — the plain lock photograph → tree comparison', { timeout: 600000 }, () => {
-  const merged = 'server/src/o/outro.spec.ts';
+  const merged = 'server/src/o/other.spec.ts';
   const { root } = newItem({ [merged]: SPEC_BASE });
   patchState(root, (s) => delete s.testLock.base);
   commitAll(root, 'item');

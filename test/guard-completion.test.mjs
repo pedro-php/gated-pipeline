@@ -65,7 +65,7 @@ const live = (over = {}) => ({
   ...over,
 });
 
-// --- pipeline-exemplos-autonomia AC-13: no modes — every live item past specs
+// --- pipeline-examples-autonomy AC-13: no modes — every live item past specs
 // holds the turn; an old state with `mode: "pause"` is still let go. ---------
 
 // A state written by the new flow: no `mode` at all.
@@ -218,7 +218,7 @@ test('AC-3: the block advertises escapes that wf actually implements', () => {
   const res = runStop(root, { cwd: root, session_id: SESSION });
   const wf = readFileSync(join(HOOKS, 'wf.mjs'), 'utf8');
 
-  // pipeline-exemplos-autonomia: the modes are gone (AC-12) and `await` only
+  // pipeline-examples-autonomy: the modes are gone (AC-12) and `await` only
   // exists in specs, where the gate never blocks — the block must not send
   // the agent to either. Assert the FULL command strings: matching only the
   // first word would let /mode/ be satisfied by ordinary prose.

@@ -39,7 +39,7 @@ mutants.
 
 ```json
 {
-  "mutants": [{ "file": "server/src/x/x.service.ts", "function": "podeEditar", "original": "conta.id === alvo.contaId", "replacement": "conta.id !== undefined", "why": "Every test edits as the owner account; none tries another account." }],
+  "mutants": [{ "file": "server/src/x/x.service.ts", "function": "canEdit", "original": "account.id === target.accountId", "replacement": "account.id !== undefined", "why": "Every test edits as the owner account; none tries another account." }],
   "skip": [{ "file": "server/src/x/x.types.ts", "reason": "Only type declarations changed." }]
 }
 ```

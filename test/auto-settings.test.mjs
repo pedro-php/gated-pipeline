@@ -1,10 +1,10 @@
-// Feature pipeline-exemplos-autonomia — what `.claude/settings.json` lets the
-// run do without a permission prompt (AC-35), and the rule that no hook module
-// is left behind unused (AC-55).
+// Feature pipeline-examples-autonomy — what `.claude/settings.json` lets the
+// run do without a permission prompt (AC-35), and the hook modules it removed
+// (AC-55).
 // Run: node --test .claude/hooks/auto-settings.test.mjs
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, existsSync, readdirSync, statSync } from 'node:fs';
+import { readFileSync, existsSync, readdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -37,7 +37,7 @@ const ALLOWED = [
   // Feature night-run AC-15: the session agent runs `status` without a
   // permission prompt.
   'node .claude/hooks/night-run.mjs',
-  // Fix stage-runner-sem-espera-longa AC-4.b: the token report runs without a
+  // Fix stage-runner-no-long-wait AC-4.b: the token report runs without a
   // permission prompt.
   'node .claude/hooks/token-report.mjs',
   'node --test .claude/hooks',
@@ -50,12 +50,12 @@ const ALLOWED = [
   'npm --prefix socket run build',
   'npm --prefix frontend run lint',
   'npm --prefix frontend run build',
-  // Fix hooks-pacote-contracts AC-24 (user decision): the package's lint,
+  // Fix hooks-package-contracts AC-24 (user decision): the package's lint,
   // typecheck and build, in the apps' format (no `test` entry, like the apps).
   'npm --prefix packages/contracts run lint',
   'npm --prefix packages/contracts run typecheck',
   'npm --prefix packages/contracts run build',
-  // Feature mobile-expo-fundacao AC-16.a: the mobile app's lint, typecheck and
+  // Feature mobile-expo-foundation AC-16.a: the mobile app's lint, typecheck and
   // build, at the frontend's level (no `test` entry).
   'npm --prefix mobile run lint',
   'npm --prefix mobile run typecheck',
@@ -98,42 +98,14 @@ test('AC-35: no allow entry names git, answer-gate, lock-restore, unlock-record,
 
 // ---------------------------------------------------------------------- AC-55
 
-// A hook module is every `.claude/hooks/*.mjs` that is not a test nor a test
-// kit (`*-kit.mjs` are shared test fixtures: only tests import them).
 const isTest = (f) => f.endsWith('.test.mjs');
-const isKit = (f) => f.endsWith('-kit.mjs');
 const hookFiles = () => readdirSync(HOOKS).filter((f) => f.endsWith('.mjs'));
-const modules = () => hookFiles().filter((f) => !isTest(f) && !isKit(f));
-
-function walkMd(rel, out = []) {
-  const abs = join(REPO, rel);
-  if (!existsSync(abs)) return out;
-  if (statSync(abs).isDirectory()) for (const f of readdirSync(abs)) walkMd(join(rel, f), out);
-  else if (rel.endsWith('.md')) out.push(rel);
-  return out;
-}
 
 test('AC-55: prompt-gate.mjs and spec-mutants.mjs are gone', () => {
   for (const f of ['prompt-gate.mjs', 'spec-mutants.mjs']) {
     assert.equal(existsSync(join(HOOKS, f)), false, `.claude/hooks/${f} still exists`);
   }
   assert.doesNotMatch(read('.claude/settings.json'), /prompt-gate|spec-mutants/);
-});
-
-test('AC-55: every hook module is registered in settings.json, imported by another hook, or named in a skill, an agent or CLAUDE.md', () => {
-  const settingsText = read('.claude/settings.json');
-  const docs = [...walkMd('.claude/skills'), ...walkMd('.claude/agents'), 'CLAUDE.md'].map((rel) => read(rel)).join('\n');
-  const sources = Object.fromEntries(modules().map((f) => [f, readFileSync(join(HOOKS, f), 'utf8')]));
-  const unused = [];
-  for (const f of modules()) {
-    const registered = settingsText.includes(`.claude/hooks/${f}`);
-    const imported = Object.entries(sources).some(([other, text]) => other !== f && text.includes(f));
-    const named = docs.includes(f);
-    if (!registered && !imported && !named) unused.push(f);
-  }
-  assert.deepEqual(unused, [], `unused hook modules: ${unused.join(', ')}`);
-  // The two modules this item removes must not be what keeps the list clean.
-  for (const gone of ['prompt-gate.mjs', 'spec-mutants.mjs']) assert.ok(!modules().includes(gone), `${gone} is still a hook module`);
 });
 
 // The ways a test imports a hook module: a static import of a sibling, a

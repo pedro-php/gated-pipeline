@@ -59,28 +59,28 @@ const start = (root) => {
   return r;
 };
 
-// pipeline-exemplos-autonomia: leaving specs needs the spec page published and
+// pipeline-examples-autonomy: leaving specs needs the spec page published and
 // approved by the user's answer (AC-10). This is an item in a real repo whose
 // spec carries an example table, the published link and that approval — so
 // the tests below keep pinning what `stage tests` does to the state.
 const APPROVED_DOC = [
   '# Feature: x',
   '',
-  '## Especificações',
-  '**Critérios de aceitação**',
-  '- [ ] **AC-1** — soma dois números · **Falha:** a conta sai errada',
+  '## Specifications',
+  '**Acceptance criteria**',
+  '- [ ] **AC-1** — adds two numbers · **Failure:** the sum comes out wrong',
   '',
-  '  | ex | a | b | esperado |',
+  '  | ex | a | b | expected |',
   '  |---|---|---|---|',
   '  | a | 1 | 2 | 3 |',
   '',
   '## Interface',
-  '- _(nenhum)_',
+  '- _(none)_',
   '',
-  '## Perguntas das amostras',
-  '- _(nenhuma)_',
+  '## Sample questions',
+  '- _(none)_',
   '',
-  '## Spec publicada',
+  '## Published spec',
   '- https://claude.ai/public/artifacts/spec-123',
   '',
 ].join('\n');
@@ -104,7 +104,7 @@ function startApproved() {
   return root;
 }
 
-// --- pipeline-exemplos-autonomia AC-12: the pause/auto modes are gone ---------
+// --- pipeline-examples-autonomy AC-12: the pause/auto modes are gone ---------
 
 for (const type of ['feature', 'fix']) {
   test(`AC-12: start <slug> ${type} works without a fourth argument, and the new state has no mode`, () => {

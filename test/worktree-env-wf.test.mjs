@@ -22,7 +22,7 @@ const STATE = join('.claude', 'state', 'current.json');
 const rawState = (root) => read(root, STATE);
 const stateOf = (root) => JSON.parse(rawState(root) ?? 'null');
 
-// Principal = a git repo with a real submodule `gateway-go` (which lists a nested
+// Main checkout = a git repo with a real submodule `gateway-go` (which lists a nested
 // `gateway-lib` in its own .gitmodules); tree = a real `git worktree` of it, whose
 // submodule dir starts empty. No fixture module has a registry `worktreeLocal` that
 // would run npm: only `server` has a package.json, and its node_modules is copied.
@@ -92,7 +92,7 @@ function openRound(root, main) {
 // ---------------------------------------------------------------------- AC-4
 
 for (const row of specRows('gateway-go-worktree-precondition', 'AC-4')) {
-  test(`AC-4.${row.ex}: wf start prepares the environment — ${row['esperado']}`, () => {
+  test(`AC-4.${row.ex}: wf start prepares the environment — ${row['expected']}`, () => {
     const { main, tree } = build();
     // Every AC-4 row starts from a tree whose submodule dir is empty.
     emptyDir(join(tree, 'gateway-go'));
@@ -114,7 +114,7 @@ for (const row of specRows('gateway-go-worktree-precondition', 'AC-4')) {
         break;
       }
       case 'c': {
-        const r = run(tree, main, ['start', 'Slug Inválido!', 'fix']);
+        const r = run(tree, main, ['start', 'Invalid Slug!', 'fix']);
         assert.equal(r.status, 1, r.stdout);
         assert.match(r.stderr, /^wf: /);
         assert.equal(rawState(tree), null, 'no item');
@@ -126,7 +126,9 @@ for (const row of specRows('gateway-go-worktree-precondition', 'AC-4')) {
         writeFileSync(
           join(tree, '.claude', 'hooks', 'worktree-env.mjs'),
           'export function checkEnv() { return { ok: true, missing: [] }; }\n' +
-            "export function prepareEnv() { throw new Error('boom-prepare-env'); }\n"
+            "export function prepareEnv() { throw new Error('boom-prepare-env'); }\n" +
+            // wf.mjs also imports the stale-copy suffix.
+            "export const STALE = '(outdated)';\n"
         );
         const r = run(tree, main, ['start', 'x', 'fix']);
         assert.equal(r.status, 0, r.stderr);
@@ -152,7 +154,7 @@ const refusal = (r, before, root) => {
 };
 
 for (const row of specRows('gateway-go-worktree-precondition', 'AC-5')) {
-  test(`AC-5.${row.ex}: ${row.comando} with ${row['ambiente']} → ${row['esperado']}`, () => {
+  test(`AC-5.${row.ex}: ${row.command} with ${row['environment']} → ${row['expected']}`, () => {
     const { main, tree } = build();
     switch (row.ex) {
       case 'a': {
@@ -206,7 +208,7 @@ for (const row of specRows('gateway-go-worktree-precondition', 'AC-5')) {
         const before = rawState(tree);
         const r = run(tree, main, ['round', 'retry', 'x']);
         refusal(r, before, tree);
-        assert.match(r.stderr, /server\/node_modules \(compartilhado\)/);
+        assert.match(r.stderr, /server\/node_modules \(shared\)/);
         assert.equal(stateOf(tree).gate.retries, undefined);
         break;
       }
@@ -249,14 +251,14 @@ for (const row of specRows('gateway-go-worktree-precondition', 'AC-5')) {
   });
 }
 
-// ====================================================== escape-transferir-e-fork-velho-e2e
-// AC-5 (wf side): the guards name `--prepare --replace-stale` for a (desatualizado) copy; `wf start` replaces it.
-const S2 = 'escape-transferir-e-fork-velho-e2e';
+// ====================================================== escape-transfer-and-old-fork-e2e
+// AC-5 (wf side): the guards name `--prepare --replace-stale` for an (outdated) copy; `wf start` replaces it.
+const S2 = 'escape-transfer-and-old-fork-e2e';
 const B40 = 'b'.repeat(40);
 const C40 = 'c'.repeat(40);
 
-// Like build(), but the submodule tracks a real nested `gateway-lib` repo (gitlink L1), the principal
-// has it checked out, and the tree copy carries the `.worktree-gitlink` markers of a current copy.
+// Like build(), but the submodule tracks a real nested `gateway-lib` repo (gitlink L1), the main
+// checkout has it checked out, and the tree copy carries the `.worktree-gitlink` markers of a current copy.
 function buildS2() {
   const dir = mkdtempSync(join(tmpdir(), 'wenvwf2-'));
   temps.push(dir);
@@ -299,10 +301,10 @@ function buildS2() {
 }
 const markStale = (tree, lib = false) => write(tree, join('gateway-go', ...(lib ? ['gateway-lib'] : []), '.worktree-gitlink'), `${lib ? C40 : B40}\n`);
 
-for (const row of specRows('escape-transferir-e-fork-velho-e2e', 'AC-5').filter((r) => ['a', 'b', 'c', 'h', 'i'].includes(r.ex))) {
-  test(`${S2} AC-5.${row.ex}: ${row.comando} with ${row.ambiente} → ${row.esperado}`, () => {
+for (const row of specRows('escape-transfer-and-old-fork-e2e', 'AC-5').filter((r) => ['a', 'b', 'c', 'h', 'i'].includes(r.ex))) {
+  test(`${S2} AC-5.${row.ex}: ${row.command} with ${row.environment} → ${row.expected}`, () => {
     const { main, tree, A } = buildS2();
-    const why = `${row.comando} | ${row.ambiente} | ${row.esperado}`;
+    const why = `${row.command} | ${row.environment} | ${row.expected}`;
     switch (row.ex) {
       case 'a': {
         walk(tree, main, 'validation');
@@ -310,7 +312,7 @@ for (const row of specRows('escape-transferir-e-fork-velho-e2e', 'AC-5').filter(
         const before = rawState(tree);
         const r = run(tree, main, ['round', 'start']);
         refusal(r, before, tree);
-        assert.match(r.stderr, /gateway-go \(desatualizado\)/, why);
+        assert.match(r.stderr, /gateway-go \(outdated\)/, why);
         assert.match(r.stderr, /worktree-env\.mjs --prepare --replace-stale/, why);
         assert.ok(!stateOf(tree).gate?.round, 'gate.round unchanged');
         break;
@@ -333,7 +335,7 @@ for (const row of specRows('escape-transferir-e-fork-velho-e2e', 'AC-5').filter(
         const before = rawState(tree);
         const r = run(tree, main, ['stage', 'validation']);
         refusal(r, before, tree);
-        assert.match(r.stderr, /gateway-go\/gateway-lib \(desatualizado\)/, why);
+        assert.match(r.stderr, /gateway-go\/gateway-lib \(outdated\)/, why);
         assert.equal(stateOf(tree).stage, 'implementation');
         break;
       }
@@ -353,7 +355,7 @@ for (const row of specRows('escape-transferir-e-fork-velho-e2e', 'AC-5').filter(
         const before = rawState(tree);
         const r = run(tree, main, ['round', 'start']);
         refusal(r, before, tree);
-        assert.match(r.stderr, /gateway-go \(desatualizado\)/, why);
+        assert.match(r.stderr, /gateway-go \(outdated\)/, why);
         assert.match(r.stderr, /server\/node_modules/, why);
         assert.match(r.stderr, /--prepare --replace-stale/, why);
         break;

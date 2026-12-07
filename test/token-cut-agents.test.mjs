@@ -42,9 +42,9 @@ const bodyOf = (md) => (md ?? '').replace(/^---\r?\n[\s\S]*?\r?\n---/, '');
 
 // ------------------------------------------------------------------- AC-1
 for (const row of specRows('token-cut-stage-session-slices-effort', 'AC-1')) {
-  test(`AC-1.${row.ex}: ${row.chave} -> ${row['esperado']}`, () => {
-    const key = bare(row.chave);
-    const want = bare(row['esperado']);
+  test(`AC-1.${row.ex}: ${row.key} -> ${row.expected}`, () => {
+    const key = bare(row.key);
+    const want = bare(row.expected);
     const effort = /^effortOf\(REPO, "([^"]+)"\)$/.exec(key);
     if (effort) {
       const got = effortOf(REPO, effort[1]);
@@ -54,31 +54,31 @@ for (const row of specRows('token-cut-stage-session-slices-effort', 'AC-1')) {
     const md = text(AGENT);
     assert.notEqual(md, null, '.claude/agents/pipeline-stage.md exists');
     const fm = frontmatter(md);
-    if (want === 'ausente') assert.ok(!(key in fm), `${key} must be absent`);
+    if (want === 'absent') assert.ok(!(key in fm), `${key} must be absent`);
     else assert.equal(fm[key], want);
   });
 }
 
 // ------------------------------------------------------------------- AC-2
 for (const row of specRows('token-cut-stage-session-slices-effort', 'AC-2')) {
-  test(`AC-2.${row.ex}: the body contains ${row['o corpo contém']}`, () => {
+  test(`AC-2.${row.ex}: the body contains ${row['the body contains']}`, () => {
     const md = text(AGENT);
     assert.notEqual(md, null, '.claude/agents/pipeline-stage.md exists');
-    assert.equal(row['esperado'], 'presente');
-    assert.ok(bodyOf(md).includes(bare(row['o corpo contém'])), `body has ${bare(row['o corpo contém'])}`);
+    assert.equal(row.expected, 'present');
+    assert.ok(bodyOf(md).includes(bare(row['the body contains'])), `body has ${bare(row['the body contains'])}`);
   });
 }
 
 // ------------------------------------------------------------------- AC-3
 for (const row of specRows('token-cut-stage-session-slices-effort', 'AC-3')) {
-  test(`AC-3.${row.ex}: ${bare(row.arquivo)} ${row['esperado: contém']}`, () => {
-    const md = text(join(REPO, bare(row.arquivo)));
-    assert.notEqual(md, null, `${bare(row.arquivo)} exists`);
-    const cell = String(row['esperado: contém']).trim();
-    const neg = /^sem /.test(cell);
+  test(`AC-3.${row.ex}: ${bare(row.file)} ${row['expected: contains']}`, () => {
+    const md = text(join(REPO, bare(row.file)));
+    assert.notEqual(md, null, `${bare(row.file)} exists`);
+    const cell = String(row['expected: contains']).trim();
+    const neg = /^not /.test(cell);
     const needle = bare(neg ? cell.slice(4) : cell);
-    if (neg) assert.ok(!md.includes(needle), `${bare(row.arquivo)} must not mention ${needle}`);
-    else assert.ok(md.includes(needle), `${bare(row.arquivo)} mentions ${needle}`);
+    if (neg) assert.ok(!md.includes(needle), `${bare(row.file)} must not mention ${needle}`);
+    else assert.ok(md.includes(needle), `${bare(row.file)} mentions ${needle}`);
   });
 }
 
@@ -113,13 +113,13 @@ function heavy(command, { cwd, agentType }) {
 }
 
 for (const row of specRows('token-cut-stage-session-slices-effort', 'AC-7')) {
-  test(`AC-7.${row.ex}: ${row.quem} in ${row['árvore']} runs ${row.comando} -> ${row['esperado']}`, () => {
-    const quem = bare(row.quem);
-    const agentType = quem.startsWith('principal') ? null : quem;
-    const cwd = row['árvore'] === 'worktree' ? worktree : project;
-    const r = heavy(bare(row.comando), { cwd, agentType });
+  test(`AC-7.${row.ex}: ${row.who} in ${row.tree} runs ${row.command} -> ${row.expected}`, () => {
+    const who = bare(row.who);
+    const agentType = who.startsWith('main') ? null : who;
+    const cwd = row.tree === 'worktree' ? worktree : project;
+    const r = heavy(bare(row.command), { cwd, agentType });
     assert.equal(r.status, 0);
-    assert.equal(r.decision, row['esperado'] === 'negado' ? 'deny' : 'allow', r.reason);
+    assert.equal(r.decision, row.expected === 'denied' ? 'deny' : 'allow', r.reason);
   });
 }
 
@@ -145,9 +145,9 @@ function lockedRepo() {
 }
 
 for (const row of specRows('token-cut-stage-session-slices-effort', 'AC-18')) {
-  test(`AC-18.${row.ex}: ${row.quem} edits ${row.arquivo} -> ${row['esperado']}`, () => {
+  test(`AC-18.${row.ex}: ${row.who} edits ${row.file} -> ${row.expected}`, () => {
     const root = lockedRepo();
-    const owner = bare(row.quem).startsWith('test-owner');
+    const owner = bare(row.who).startsWith('test-owner');
     if (owner) write(root, join(...STATE, 'unlock-requests.json'), JSON.stringify([{ file: LOCKED, reason: 'why', session: 's-1', at: 't0' }]));
     const r = hook(root, 'guard-stage.mjs', {
       session_id: 's-1',
@@ -157,7 +157,7 @@ for (const row of specRows('token-cut-stage-session-slices-effort', 'AC-18')) {
       tool_name: 'Edit',
       tool_input: { file_path: join(root, LOCKED), old_string: 'old', new_string: 'new' },
     });
-    assert.equal(r.decision, row['esperado'] === 'negado' ? 'deny' : 'allow', r.reason);
+    assert.equal(r.decision, row.expected === 'denied' ? 'deny' : 'allow', r.reason);
   });
 }
 

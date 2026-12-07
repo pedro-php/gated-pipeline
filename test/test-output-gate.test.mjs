@@ -194,7 +194,7 @@ test('AC-5: once a wait handed out a run, a launch that never reached the wrappe
 
   const tagged = waitSync(root, ['--tag', 'L1'], { TEST_OUTPUT_SECOND_MS: '100' });
   assert.equal(tagged.status, 2, `no run of L1 newer than the one handed out (stdout: ${tagged.stdout})`);
-  assert.match(tagged.stderr, /test-output: nenhuma execução nova/);
+  assert.match(tagged.stderr, /test-output: no new run/);
   assert.equal(tagged.stdout, '', 'the older green run is not handed out again');
 
   const untagged = waitSync(root, [], { TEST_OUTPUT_SECOND_MS: '100' });
@@ -284,7 +284,7 @@ test('AC-2: jest --verbose — passing suites’ console blocks after a first `�
   assert.ok(got.includes('    Received: "late"'), 'the late failure’s block');
   assert.ok(got.includes('FAIL /repo/jestverb/src/z.test.js'), 'the FAIL suite line of the late failure');
   assert.ok(!got.some((l) => /debug decision|console\.log|Object\.log/.test(l)), 'no passing-suite console line');
-  assert.ok(!got.some((l) => /linhas omitidas/.test(l)), 'under the cap');
+  assert.ok(!got.some((l) => /lines omitted/.test(l)), 'under the cap');
   assert.deepEqual(got.slice(-4), ['Test Suites: 2 failed, 300 passed, 302 total', 'Tests:       2 failed, 300 passed, 302 total', 'Snapshots:   0 total', 'Time:        2.931 s']);
 });
 
@@ -326,7 +326,7 @@ test('AC-2: vitest 4 error blocks count toward the 200-line cap; the summary com
   const summary = [' Test Files  30 failed (30)', '      Tests  30 failed (30)'];
   const got = filterTestOutput([...blocks, ...summary].join('\n'));
   assert.equal(got.length, 200 + 1 + summary.length);
-  assert.match(got[200], /^test-output: .* (\d+) linhas omitidas$/);
+  assert.match(got[200], /^test-output: .* (\d+) lines omitted$/);
   assert.deepEqual(got.slice(-2), summary);
 });
 
@@ -347,7 +347,7 @@ test('AC-2.k: run --b64 refuses a piped pair of runners with exit 2 and runs not
     timeout: 60_000,
   });
   assert.equal(r.status, 2, r.stderr);
-  assert.match(r.stderr, /test-output: comando não é de teste/);
+  assert.match(r.stderr, /test-output: command is not a test command/);
   assert.deepEqual(logsIn(root), [], 'nothing ran');
   assert.deepEqual(exitsIn(root), []);
 });
@@ -360,7 +360,7 @@ const SR_UNIT = 200; // ms per wait second (TEST_OUTPUT_SECOND_MS)
 const SR_RUN_EXIT = 3;
 let srBudgetMemo;
 
-// `--max N` out of the prose cell: "nenhum" → [], "`--max 900`" → ['--max', '900'].
+// `--max N` out of the prose cell: "none" → [], "`--max 900`" → ['--max', '900'].
 function srMaxArgs(cell) {
   const m = /--max (\d+)/.exec(cell);
   return m ? ['--max', m[1]] : [];
@@ -371,7 +371,7 @@ function srMaxArgs(cell) {
 function srBudget(ex) {
   const row = specRows('stage-wait-under-180s', 'AC-1').find((r) => r.ex === ex);
   assert.ok(row, `row ${ex} exists`);
-  return { seconds: Number(/^(\d+) s$/.exec(row['esperado: volta em'])[1]), args: srMaxArgs(row.argumentos) };
+  return { seconds: Number(/^(\d+) s$/.exec(row['expected: returns after'])[1]), args: srMaxArgs(row.arguments) };
 }
 
 const SR_CASES = [
@@ -412,18 +412,18 @@ for (const c of SR_CASES) {
     const got = (await srBudgetBatch())[c.id];
     assert.equal(got.status, c.gaveUp ? 124 : SR_RUN_EXIT, `ms ${got.ms}, stdout: ${got.stdout}, stderr: ${got.stderr}`);
     // Giving up on the default budget or on the cap prints the same line.
-    if (c.gaveUp) assert.equal(linesOf(got.stdout).at(-1), `test-output: ainda rodando — ${got.log}`);
+    if (c.gaveUp) assert.equal(linesOf(got.stdout).at(-1), `test-output: still running — ${got.log}`);
   });
 }
 
-test('stage-runner-sem-espera-longa R-13: wait that gives up still prints `test-output: ainda rodando — <log>` and exits 124', async () => {
+test('stage-runner-no-long-wait R-13: wait that gives up still prints `test-output: still running — <log>` and exits 124', async () => {
   const root = temp();
   const bg = runBg(root, 'TEST_TAG=srlong node fake/jest.js', { ...PASSING, sleepMs: 6000 });
   await until(() => logsIn(root).length === 1, 'the run to register');
   const log = join(outDir(root), logsIn(root)[0]);
   const w = await waitAsync(root, ['--tag', 'srlong', '--max', '1'], { TEST_OUTPUT_SECOND_MS: '20' });
   assert.equal(w.status, 124, w.stderr);
-  assert.equal(linesOf(w.stdout).at(-1), `test-output: ainda rodando — ${log}`);
+  assert.equal(linesOf(w.stdout).at(-1), `test-output: still running — ${log}`);
   await bg.done;
 });
 
@@ -439,10 +439,10 @@ function swAc1Batch() {
     const rows = specRows('stage-wait-under-180s', 'AC-1');
     const results = await Promise.all(
       rows.map(async (row) => {
-        const args = srMaxArgs(row.argumentos);
+        const args = srMaxArgs(row.arguments);
         const env = { TEST_OUTPUT_SECOND_MS: String(SW_UNIT) };
         const killMs = 400 * SW_UNIT;
-        if (row.comando.includes('wait-agent')) {
+        if (row.command.includes('wait-agent')) {
           const root = temp();
           const file = write(root, 'agent.jsonl', JSON.stringify({ type: 'assistant', message: { stop_reason: 'tool_use', content: [{ type: 'tool_use', name: 'Bash', input: { command: 'ls' } }] } }) + '\n');
           const child = spawn('node', [CLI(root), 'wait-agent', file, ...args], { cwd: root, env: cleanEnv(env), stdio: ['ignore', 'pipe', 'pipe'] });
@@ -471,16 +471,16 @@ function swAc1Batch() {
 }
 
 for (const row of specRows('stage-wait-under-180s', 'AC-1')) {
-  test(`stage-wait-under-180s AC-1.${row.ex}: ${row.comando} ${row.argumentos} → exit ${row['esperado: exit']}, back in ${row['esperado: volta em']}`, async () => {
+  test(`stage-wait-under-180s AC-1.${row.ex}: ${row.command} ${row.arguments} → exit ${row['expected: exit']}, back in ${row['expected: returns after']}`, async () => {
     const got = (await swAc1Batch())[row.ex];
-    assert.equal(got.status, Number(row['esperado: exit']), `ms ${got.ms}, stdout: ${got.stdout}, stderr: ${got.stderr}`);
-    const budget = /^(\d+) s$/.exec(row['esperado: volta em']);
+    assert.equal(got.status, Number(row['expected: exit']), `ms ${got.ms}, stdout: ${got.stdout}, stderr: ${got.stderr}`);
+    const budget = /^(\d+) s$/.exec(row['expected: returns after']);
     if (budget) {
       const ms = Number(budget[1]) * SW_UNIT;
       assert.ok(got.ms >= ms, `back after ${got.ms} ms, before ${ms} ms`);
       assert.ok(got.ms < ms + SW_SLACK_MS, `back after ${got.ms} ms, budget ${ms} ms`);
     } else {
-      assert.ok(got.ms < 10 * SW_UNIT * 10, `"${row['esperado: volta em']}": back after ${got.ms} ms`);
+      assert.ok(got.ms < 10 * SW_UNIT * 10, `"${row['expected: returns after']}": back after ${got.ms} ms`);
     }
   });
 }
@@ -491,7 +491,7 @@ test('stage-wait-under-180s AC-1: WAIT_DEFAULT_S and WAIT_CAP_S are the budgets 
   const secondsOf = (ex) => {
     const row = rows.find((r) => r.ex === ex);
     assert.ok(row, `row ${ex} exists`);
-    const m = /^(\d+) s$/.exec(row['esperado: volta em']);
+    const m = /^(\d+) s$/.exec(row['expected: returns after']);
     assert.ok(m, `row ${ex} has a seconds budget`);
     return Number(m[1]);
   };

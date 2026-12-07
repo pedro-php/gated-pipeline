@@ -4,1763 +4,1763 @@
   "acs": {
     "AC-1": {
       "columns": [
-        "pacote",
+        "package",
         "runner",
-        "esperado: `package.json`",
-        "esperado: `package-lock.json`"
+        "expected: `package.json`",
+        "expected: `package-lock.json`"
       ],
       "rows": [
         {
           "ex": "a",
-          "pacote": "`server`",
+          "package": "`server`",
           "runner": "`@stryker-mutator/jest-runner`",
-          "esperado: `package.json`": "core e runner `\"10.1.1\"`",
-          "esperado: `package-lock.json`": "`node_modules/@stryker-mutator/core` e runner com `version` `\"10.1.1\"`"
+          "expected: `package.json`": "core and runner `\"10.1.1\"`",
+          "expected: `package-lock.json`": "`node_modules/@stryker-mutator/core` and runner with `version` `\"10.1.1\"`"
         },
         {
           "ex": "b",
-          "pacote": "`socket`",
+          "package": "`socket`",
           "runner": "`@stryker-mutator/jest-runner`",
-          "esperado: `package.json`": "core e runner `\"10.1.1\"`",
-          "esperado: `package-lock.json`": "core e runner `\"10.1.1\"`"
+          "expected: `package.json`": "core and runner `\"10.1.1\"`",
+          "expected: `package-lock.json`": "core and runner `\"10.1.1\"`"
         },
         {
           "ex": "c",
-          "pacote": "`frontend`",
+          "package": "`frontend`",
           "runner": "`@stryker-mutator/vitest-runner`",
-          "esperado: `package.json`": "core e runner `\"10.1.1\"`",
-          "esperado: `package-lock.json`": "core e runner `\"10.1.1\"`"
+          "expected: `package.json`": "core and runner `\"10.1.1\"`",
+          "expected: `package-lock.json`": "core and runner `\"10.1.1\"`"
         },
         {
           "ex": "d",
-          "pacote": "`mobile`",
+          "package": "`mobile`",
           "runner": "`@stryker-mutator/jest-runner`",
-          "esperado: `package.json`": "core e runner `\"10.1.1\"`",
-          "esperado: `package-lock.json`": "core e runner `\"10.1.1\"`"
+          "expected: `package.json`": "core and runner `\"10.1.1\"`",
+          "expected: `package-lock.json`": "core and runner `\"10.1.1\"`"
         },
         {
           "ex": "e",
-          "pacote": "`landing`",
+          "package": "`landing`",
           "runner": "`@stryker-mutator/vitest-runner`",
-          "esperado: `package.json`": "core e runner `\"10.1.1\"`",
-          "esperado: `package-lock.json`": "core e runner `\"10.1.1\"`"
+          "expected: `package.json`": "core and runner `\"10.1.1\"`",
+          "expected: `package-lock.json`": "core and runner `\"10.1.1\"`"
         },
         {
           "ex": "f",
-          "pacote": "`packages/contracts`",
+          "package": "`packages/contracts`",
           "runner": "`@stryker-mutator/jest-runner`",
-          "esperado: `package.json`": "core e runner `\"10.1.1\"`",
-          "esperado: `package-lock.json`": "core e runner `\"10.1.1\"`"
+          "expected: `package.json`": "core and runner `\"10.1.1\"`",
+          "expected: `package-lock.json`": "core and runner `\"10.1.1\"`"
         },
         {
           "ex": "g",
-          "pacote": "qualquer dos seis",
-          "runner": "o runner do pacote",
-          "esperado: `package.json`": "nenhum `^` ou `~` na versão",
-          "esperado: `package-lock.json`": "todo `node_modules/@stryker-mutator/*` do lockfile (`api`, `instrumenter`, `util` incluídos) com `version` `\"10.1.1\"`"
+          "package": "any of the six",
+          "runner": "the package's runner",
+          "expected: `package.json`": "no `^` or `~` in the version",
+          "expected: `package-lock.json`": "every `node_modules/@stryker-mutator/*` in the lockfile (`api`, `instrumenter`, `util` included) with `version` `\"10.1.1\"`"
         }
       ]
     },
     "AC-2": {
       "columns": [
         "`<pkg>/node_modules/@stryker-mutator/core/package.json`",
-        "esperado"
+        "expected"
       ],
       "rows": [
         {
           "ex": "a",
           "`<pkg>/node_modules/@stryker-mutator/core/package.json`": "`{\"name\":\"@stryker-mutator/core\",\"version\":\"10.1.1\"}`",
-          "esperado": "`\"10.1.1\"`"
+          "expected": "`\"10.1.1\"`"
         },
         {
           "ex": "b",
           "`<pkg>/node_modules/@stryker-mutator/core/package.json`": "`{\"version\":\"10.0.0\"}`",
-          "esperado": "`\"10.0.0\"`"
+          "expected": "`\"10.0.0\"`"
         },
         {
           "ex": "c",
-          "`<pkg>/node_modules/@stryker-mutator/core/package.json`": "arquivo ausente",
-          "esperado": "`null`"
+          "`<pkg>/node_modules/@stryker-mutator/core/package.json`": "file absent",
+          "expected": "`null`"
         },
         {
           "ex": "d",
-          "`<pkg>/node_modules/@stryker-mutator/core/package.json`": "`{\"version\":` (JSON quebrado)",
-          "esperado": "`null`"
+          "`<pkg>/node_modules/@stryker-mutator/core/package.json`": "`{\"version\":` (broken JSON)",
+          "expected": "`null`"
         },
         {
           "ex": "e",
           "`<pkg>/node_modules/@stryker-mutator/core/package.json`": "`{\"version\":10}`",
-          "esperado": "`null`"
+          "expected": "`null`"
         },
         {
           "ex": "f",
-          "`<pkg>/node_modules/@stryker-mutator/core/package.json`": "arquivo vazio",
-          "esperado": "`null`"
+          "`<pkg>/node_modules/@stryker-mutator/core/package.json`": "empty file",
+          "expected": "`null`"
         },
         {
           "ex": "g",
           "`<pkg>/node_modules/@stryker-mutator/core/package.json`": "`{\"name\":\"@stryker-mutator/core\"}`",
-          "esperado": "`null`"
+          "expected": "`null`"
         },
         {
           "ex": "h",
           "`<pkg>/node_modules/@stryker-mutator/core/package.json`": "`{\"version\":\"\"}`",
-          "esperado": "`null`"
+          "expected": "`null`"
         },
         {
           "ex": "i",
           "`<pkg>/node_modules/@stryker-mutator/core/package.json`": "`{\"version\":\" 10.1.1\"}`",
-          "esperado": "`null`"
+          "expected": "`null`"
         },
         {
           "ex": "j",
           "`<pkg>/node_modules/@stryker-mutator/core/package.json`": "`{\"version\":\"10.2.0-beta.1\"}`",
-          "esperado": "`\"10.2.0-beta.1\"`"
+          "expected": "`\"10.2.0-beta.1\"`"
         }
       ]
     },
     "AC-3": {
       "columns": [
-        "execução",
-        "versão instalada",
-        "esperado: marca de `server`",
-        "esperado: `strykerVersions`"
+        "run",
+        "installed version",
+        "expected: `server` mark",
+        "expected: `strykerVersions`"
       ],
       "rows": [
         {
           "ex": "a",
-          "execução": "`--pending` cheia, exit 0",
-          "versão instalada": "`\"10.1.1\"`",
-          "esperado: marca de `server`": "`strykerVersion` `\"10.1.1\"`",
-          "esperado: `strykerVersions`": "`{\"server\":\"10.1.1\"}`"
+          "run": "full `--pending`, exit 0",
+          "installed version": "`\"10.1.1\"`",
+          "expected: `server` mark": "`strykerVersion` `\"10.1.1\"`",
+          "expected: `strykerVersions`": "`{\"server\":\"10.1.1\"}`"
         },
         {
           "ex": "b",
-          "execução": "`--pending` cheia, exit 0",
-          "versão instalada": "ausente",
-          "esperado: marca de `server`": "`strykerVersion` `null`",
-          "esperado: `strykerVersions`": "`{\"server\":null}`"
+          "run": "full `--pending`, exit 0",
+          "installed version": "absent",
+          "expected: `server` mark": "`strykerVersion` `null`",
+          "expected: `strykerVersions`": "`{\"server\":null}`"
         },
         {
           "ex": "c",
-          "execução": "execução da rodada, exit 1",
-          "versão instalada": "`\"10.1.1\"`",
-          "esperado: marca de `server`": "`strykerVersion` `\"10.1.1\"`",
-          "esperado: `strykerVersions`": "`{\"server\":\"10.1.1\"}`"
+          "run": "round run, exit 1",
+          "installed version": "`\"10.1.1\"`",
+          "expected: `server` mark": "`strykerVersion` `\"10.1.1\"`",
+          "expected: `strykerVersions`": "`{\"server\":\"10.1.1\"}`"
         },
         {
           "ex": "d",
-          "execução": "`--pending` com `server` e `socket`, só `server` remutado",
-          "versão instalada": "`\"10.1.1\"` nos dois",
-          "esperado: marca de `server`": "as duas marcas com `\"10.1.1\"`",
-          "esperado: `strykerVersions`": "`{\"server\":\"10.1.1\",\"socket\":\"10.1.1\"}`"
+          "run": "`--pending` with `server` and `socket`, only `server` re-mutated",
+          "installed version": "`\"10.1.1\"` in both",
+          "expected: `server` mark": "both marks with `\"10.1.1\"`",
+          "expected: `strykerVersions`": "`{\"server\":\"10.1.1\",\"socket\":\"10.1.1\"}`"
         },
         {
           "ex": "e",
-          "execução": "`--pending`, exit 2",
-          "versão instalada": "`\"10.1.1\"`",
-          "esperado: marca de `server`": "marca de antes, mesmos bytes",
-          "esperado: `strykerVersions`": "resultado não gravado"
+          "run": "`--pending`, exit 2",
+          "installed version": "`\"10.1.1\"`",
+          "expected: `server` mark": "the mark from before, same bytes",
+          "expected: `strykerVersions`": "result not written"
         },
         {
           "ex": "f",
-          "execução": "`--pending --dry-run`",
-          "versão instalada": "`\"10.1.1\"`",
-          "esperado: marca de `server`": "marca de antes, mesmos bytes",
-          "esperado: `strykerVersions`": "ausente da saída"
+          "run": "`--pending --dry-run`",
+          "installed version": "`\"10.1.1\"`",
+          "expected: `server` mark": "the mark from before, same bytes",
+          "expected: `strykerVersions`": "absent from the output"
         },
         {
           "ex": "g",
-          "execução": "`--pending` com `server` e o módulo Go `gateway-go`",
-          "versão instalada": "`\"10.1.1\"` em `server`",
-          "esperado: marca de `server`": "`strykerVersion` `\"10.1.1\"`",
-          "esperado: `strykerVersions`": "`{\"server\":\"10.1.1\"}` (sem `gateway-go`)"
+          "run": "`--pending` with `server` and the Go module `gateway-go`",
+          "installed version": "`\"10.1.1\"` in `server`",
+          "expected: `server` mark": "`strykerVersion` `\"10.1.1\"`",
+          "expected: `strykerVersions`": "`{\"server\":\"10.1.1\"}` (no `gateway-go`)"
         }
       ]
     },
     "AC-4": {
       "columns": [
-        "marca (texto)",
-        "versão instalada",
-        "mudanças do pacote",
-        "esperado"
+        "mark (text)",
+        "installed version",
+        "package changes",
+        "expected"
       ],
       "rows": [
         {
           "ex": "a",
-          "marca (texto)": "marca válida com `\"strykerVersion\":\"10.1.1\"`",
-          "versão instalada": "`\"10.1.1\"`",
-          "mudanças do pacote": "`[]`",
-          "esperado": "`null`"
+          "mark (text)": "valid mark with `\"strykerVersion\":\"10.1.1\"`",
+          "installed version": "`\"10.1.1\"`",
+          "package changes": "`[]`",
+          "expected": "`null`"
         },
         {
           "ex": "b",
-          "marca (texto)": "marca válida sem `strykerVersion`",
-          "versão instalada": "`\"10.1.1\"`",
-          "mudanças do pacote": "`[]`",
-          "esperado": "`\"stryker-version\"`"
+          "mark (text)": "valid mark without `strykerVersion`",
+          "installed version": "`\"10.1.1\"`",
+          "package changes": "`[]`",
+          "expected": "`\"stryker-version\"`"
         },
         {
           "ex": "c",
-          "marca (texto)": "marca válida com `\"strykerVersion\":\"10.0.0\"`",
-          "versão instalada": "`\"10.1.1\"`",
-          "mudanças do pacote": "`[]`",
-          "esperado": "`\"stryker-version\"`"
+          "mark (text)": "valid mark with `\"strykerVersion\":\"10.0.0\"`",
+          "installed version": "`\"10.1.1\"`",
+          "package changes": "`[]`",
+          "expected": "`\"stryker-version\"`"
         },
         {
           "ex": "d",
-          "marca (texto)": "marca válida com `\"strykerVersion\":null`",
-          "versão instalada": "`null`",
-          "mudanças do pacote": "`[]`",
-          "esperado": "`null`"
+          "mark (text)": "valid mark with `\"strykerVersion\":null`",
+          "installed version": "`null`",
+          "package changes": "`[]`",
+          "expected": "`null`"
         },
         {
           "ex": "e",
-          "marca (texto)": "marca válida com `\"strykerVersion\":\"10.1.1\"`",
-          "versão instalada": "`null`",
-          "mudanças do pacote": "`[]`",
-          "esperado": "`\"stryker-version\"`"
+          "mark (text)": "valid mark with `\"strykerVersion\":\"10.1.1\"`",
+          "installed version": "`null`",
+          "package changes": "`[]`",
+          "expected": "`\"stryker-version\"`"
         },
         {
           "ex": "f",
-          "marca (texto)": "marca válida com `\"strykerVersion\":10`",
-          "versão instalada": "`\"10.1.1\"`",
-          "mudanças do pacote": "`[]`",
-          "esperado": "`\"stryker-version\"`"
+          "mark (text)": "valid mark with `\"strykerVersion\":10`",
+          "installed version": "`\"10.1.1\"`",
+          "package changes": "`[]`",
+          "expected": "`\"stryker-version\"`"
         },
         {
           "ex": "g",
-          "marca (texto)": "marca válida sem `strykerVersion`",
-          "versão instalada": "`\"10.1.1\"`",
-          "mudanças do pacote": "`[{\"path\":\"server/package.json\",\"class\":\"other\",\"status\":\"modified\"}]`",
-          "esperado": "`\"config-changed\"`"
+          "mark (text)": "valid mark without `strykerVersion`",
+          "installed version": "`\"10.1.1\"`",
+          "package changes": "`[{\"path\":\"server/package.json\",\"class\":\"other\",\"status\":\"modified\"}]`",
+          "expected": "`\"config-changed\"`"
         },
         {
           "ex": "h",
-          "marca (texto)": "`{\"tree\":`",
-          "versão instalada": "`\"10.1.1\"`",
-          "mudanças do pacote": "`[]`",
-          "esperado": "`\"mark-corrupt\"`"
+          "mark (text)": "`{\"tree\":`",
+          "installed version": "`\"10.1.1\"`",
+          "package changes": "`[]`",
+          "expected": "`\"mark-corrupt\"`"
         },
         {
           "ex": "i",
-          "marca (texto)": "marca válida sem `strykerVersion` e com `\"tree\":\"eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee\"`",
-          "versão instalada": "`\"10.1.1\"`",
-          "mudanças do pacote": "`[]`",
-          "esperado": "`\"mark-stale\"`"
+          "mark (text)": "valid mark without `strykerVersion` and with `\"tree\":\"eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee\"`",
+          "installed version": "`\"10.1.1\"`",
+          "package changes": "`[]`",
+          "expected": "`\"mark-stale\"`"
         },
         {
           "ex": "j",
-          "marca (texto)": "marca válida com `\"strykerVersion\":\"10.1.1\"`",
-          "versão instalada": "`\"10.1.1\"`",
-          "mudanças do pacote": "`[{\"path\":\"server/src/a.spec.ts\",\"class\":\"test\",\"status\":\"modified\"}]`",
-          "esperado": "`null`"
+          "mark (text)": "valid mark with `\"strykerVersion\":\"10.1.1\"`",
+          "installed version": "`\"10.1.1\"`",
+          "package changes": "`[{\"path\":\"server/src/a.spec.ts\",\"class\":\"test\",\"status\":\"modified\"}]`",
+          "expected": "`null`"
         },
         {
           "ex": "k",
-          "marca (texto)": "`null`",
-          "versão instalada": "`\"10.1.1\"`",
-          "mudanças do pacote": "`[]`",
-          "esperado": "`\"no-mark\"`"
+          "mark (text)": "`null`",
+          "installed version": "`\"10.1.1\"`",
+          "package changes": "`[]`",
+          "expected": "`\"no-mark\"`"
         }
       ]
     },
     "AC-5": {
       "columns": [
-        "relatórios desta execução (pacote `server`)",
-        "esperado: `mutants`",
-        "esperado: `mutantsMs`",
-        "esperado: `slowest`"
+        "reports of this run (package `server`)",
+        "expected: `mutants`",
+        "expected: `mutantsMs`",
+        "expected: `slowest`"
       ],
       "rows": [
         {
           "ex": "a",
-          "relatórios desta execução (pacote `server`)": "`src/a.ts:3` Killed 120 ms `ConditionalExpression`; `src/a.ts:5` Survived 80 ms `BooleanLiteral`",
-          "esperado: `mutants`": "`2`",
-          "esperado: `mutantsMs`": "`200`",
-          "esperado: `slowest`": "`[\"src/a.ts:3 ConditionalExpression 120\",\"src/a.ts:5 BooleanLiteral 80\"]`"
+          "reports of this run (package `server`)": "`src/a.ts:3` Killed 120 ms `ConditionalExpression`; `src/a.ts:5` Survived 80 ms `BooleanLiteral`",
+          "expected: `mutants`": "`2`",
+          "expected: `mutantsMs`": "`200`",
+          "expected: `slowest`": "`[\"src/a.ts:3 ConditionalExpression 120\",\"src/a.ts:5 BooleanLiteral 80\"]`"
         },
         {
           "ex": "b",
-          "relatórios desta execução (pacote `server`)": "`src/a.ts:3` Timeout 900 ms `BlockStatement`; `src/a.ts:4` NoCoverage 0 ms `StringLiteral`; `src/a.ts:6` CompileError 10 ms `ArithmeticOperator`",
-          "esperado: `mutants`": "`1`",
-          "esperado: `mutantsMs`": "`900`",
-          "esperado: `slowest`": "`[\"src/a.ts:3 BlockStatement 900\"]`"
+          "reports of this run (package `server`)": "`src/a.ts:3` Timeout 900 ms `BlockStatement`; `src/a.ts:4` NoCoverage 0 ms `StringLiteral`; `src/a.ts:6` CompileError 10 ms `ArithmeticOperator`",
+          "expected: `mutants`": "`1`",
+          "expected: `mutantsMs`": "`900`",
+          "expected: `slowest`": "`[\"src/a.ts:3 BlockStatement 900\"]`"
         },
         {
           "ex": "c",
-          "relatórios desta execução (pacote `server`)": "duas fatias: `src/a.ts:1` Killed 50 ms `EqualityOperator`; `src/b.ts:2` Killed 70 ms `EqualityOperator`",
-          "esperado: `mutants`": "`2`",
-          "esperado: `mutantsMs`": "`120`",
-          "esperado: `slowest`": "`[\"src/b.ts:2 EqualityOperator 70\",\"src/a.ts:1 EqualityOperator 50\"]`"
+          "reports of this run (package `server`)": "two chunks: `src/a.ts:1` Killed 50 ms `EqualityOperator`; `src/b.ts:2` Killed 70 ms `EqualityOperator`",
+          "expected: `mutants`": "`2`",
+          "expected: `mutantsMs`": "`120`",
+          "expected: `slowest`": "`[\"src/b.ts:2 EqualityOperator 70\",\"src/a.ts:1 EqualityOperator 50\"]`"
         },
         {
           "ex": "d",
-          "relatórios desta execução (pacote `server`)": "`src/b.ts:9` Killed 40 ms; `src/a.ts:7` Killed 40 ms; `src/a.ts:2` Killed 40 ms (todos `UpdateOperator`)",
-          "esperado: `mutants`": "`3`",
-          "esperado: `mutantsMs`": "`120`",
-          "esperado: `slowest`": "`[\"src/a.ts:2 UpdateOperator 40\",\"src/a.ts:7 UpdateOperator 40\",\"src/b.ts:9 UpdateOperator 40\"]`"
+          "reports of this run (package `server`)": "`src/b.ts:9` Killed 40 ms; `src/a.ts:7` Killed 40 ms; `src/a.ts:2` Killed 40 ms (all `UpdateOperator`)",
+          "expected: `mutants`": "`3`",
+          "expected: `mutantsMs`": "`120`",
+          "expected: `slowest`": "`[\"src/a.ts:2 UpdateOperator 40\",\"src/a.ts:7 UpdateOperator 40\",\"src/b.ts:9 UpdateOperator 40\"]`"
         },
         {
           "ex": "e",
-          "relatórios desta execução (pacote `server`)": "7 mutantes Killed de 10, 20, 30, 40, 50, 60 e 70 ms em `src/a.ts:1` a `src/a.ts:7`, todos `ConditionalExpression`",
-          "esperado: `mutants`": "`7`",
-          "esperado: `mutantsMs`": "`280`",
-          "esperado: `slowest`": "`[\"src/a.ts:7 ConditionalExpression 70\",\"src/a.ts:6 ConditionalExpression 60\",\"src/a.ts:5 ConditionalExpression 50\",\"src/a.ts:4 ConditionalExpression 40\",\"src/a.ts:3 ConditionalExpression 30\"]`"
+          "reports of this run (package `server`)": "7 Killed mutants of 10, 20, 30, 40, 50, 60 and 70 ms at `src/a.ts:1` to `src/a.ts:7`, all `ConditionalExpression`",
+          "expected: `mutants`": "`7`",
+          "expected: `mutantsMs`": "`280`",
+          "expected: `slowest`": "`[\"src/a.ts:7 ConditionalExpression 70\",\"src/a.ts:6 ConditionalExpression 60\",\"src/a.ts:5 ConditionalExpression 50\",\"src/a.ts:4 ConditionalExpression 40\",\"src/a.ts:3 ConditionalExpression 30\"]`"
         },
         {
           "ex": "f",
-          "relatórios desta execução (pacote `server`)": "pacote só carregado (nenhum mutante rodou)",
-          "esperado: `mutants`": "`0`",
-          "esperado: `mutantsMs`": "`0`",
-          "esperado: `slowest`": "`[]`"
+          "reports of this run (package `server`)": "package only loaded (no mutant ran)",
+          "expected: `mutants`": "`0`",
+          "expected: `mutantsMs`": "`0`",
+          "expected: `slowest`": "`[]`"
         },
         {
           "ex": "g",
-          "relatórios desta execução (pacote `server`)": "dry run falhou (exit 2 do pacote)",
-          "esperado: `mutants`": "`0`",
-          "esperado: `mutantsMs`": "`0`",
-          "esperado: `slowest`": "`[]`"
+          "reports of this run (package `server`)": "dry run failed (package exit 2)",
+          "expected: `mutants`": "`0`",
+          "expected: `mutantsMs`": "`0`",
+          "expected: `slowest`": "`[]`"
         },
         {
           "ex": "h",
-          "relatórios desta execução (pacote `server`)": "relatório do Stryker `10.0.0`, mutantes sem `duration`",
-          "esperado: `mutants`": "`timing.server` ausente",
-          "esperado: `mutantsMs`": "`timing.server` ausente",
-          "esperado: `slowest`": "`timing.server` ausente"
+          "reports of this run (package `server`)": "Stryker `10.0.0` report, mutants without `duration`",
+          "expected: `mutants`": "`timing.server` absent",
+          "expected: `mutantsMs`": "`timing.server` absent",
+          "expected: `slowest`": "`timing.server` absent"
         },
         {
           "ex": "i",
-          "relatórios desta execução (pacote `server`)": "mutante carregado `src/a.ts:8` Killed 500 ms (do relatório anterior) mais `src/a.ts:3` Killed 20 ms rodado agora",
-          "esperado: `mutants`": "`1`",
-          "esperado: `mutantsMs`": "`20`",
-          "esperado: `slowest`": "`[\"src/a.ts:3 ConditionalExpression 20\"]`"
+          "reports of this run (package `server`)": "loaded mutant `src/a.ts:8` Killed 500 ms (from the previous report) plus `src/a.ts:3` Killed 20 ms run now",
+          "expected: `mutants`": "`1`",
+          "expected: `mutantsMs`": "`20`",
+          "expected: `slowest`": "`[\"src/a.ts:3 ConditionalExpression 20\"]`"
         },
         {
           "ex": "j",
-          "relatórios desta execução (pacote `server`)": "módulo Go `gateway-go` (gremlins)",
-          "esperado: `mutants`": "`timing.gateway-go` ausente",
-          "esperado: `mutantsMs`": "`timing.gateway-go` ausente",
-          "esperado: `slowest`": "`timing.gateway-go` ausente"
+          "reports of this run (package `server`)": "Go module `gateway-go` (gremlins)",
+          "expected: `mutants`": "`timing.gateway-go` absent",
+          "expected: `mutantsMs`": "`timing.gateway-go` absent",
+          "expected: `slowest`": "`timing.gateway-go` absent"
         },
         {
           "ex": "k",
-          "relatórios desta execução (pacote `server`)": "`src/a.ts:3` Killed 120 ms `StringLiteral` com `replacement` `\"segredo-sintetico\"`",
-          "esperado: `mutants`": "`1`",
-          "esperado: `mutantsMs`": "`120`",
-          "esperado: `slowest`": "`[\"src/a.ts:3 StringLiteral 120\"]` (nenhum item contém `segredo-sintetico`)"
+          "reports of this run (package `server`)": "`src/a.ts:3` Killed 120 ms `StringLiteral` with `replacement` `\"synthetic-secret\"`",
+          "expected: `mutants`": "`1`",
+          "expected: `mutantsMs`": "`120`",
+          "expected: `slowest`": "`[\"src/a.ts:3 StringLiteral 120\"]` (no item contains `synthetic-secret`)"
         },
         {
           "ex": "l",
-          "relatórios desta execução (pacote `server`)": "`src/a.ts:3` Killed 0 ms `BooleanLiteral`",
-          "esperado: `mutants`": "`1`",
-          "esperado: `mutantsMs`": "`0`",
-          "esperado: `slowest`": "`[\"src/a.ts:3 BooleanLiteral 0\"]`"
+          "reports of this run (package `server`)": "`src/a.ts:3` Killed 0 ms `BooleanLiteral`",
+          "expected: `mutants`": "`1`",
+          "expected: `mutantsMs`": "`0`",
+          "expected: `slowest`": "`[\"src/a.ts:3 BooleanLiteral 0\"]`"
         },
         {
           "ex": "m",
-          "relatórios desta execução (pacote `server`)": "`src/a.ts:3` Killed 10 ms; `src/a.ts:4` Killed sem `duration`",
-          "esperado: `mutants`": "`timing.server` ausente",
-          "esperado: `mutantsMs`": "`timing.server` ausente",
-          "esperado: `slowest`": "`timing.server` ausente"
+          "reports of this run (package `server`)": "`src/a.ts:3` Killed 10 ms; `src/a.ts:4` Killed without `duration`",
+          "expected: `mutants`": "`timing.server` absent",
+          "expected: `mutantsMs`": "`timing.server` absent",
+          "expected: `slowest`": "`timing.server` absent"
         },
         {
           "ex": "n",
-          "relatórios desta execução (pacote `server`)": "`src/a.ts:3` Killed `-5` ms",
-          "esperado: `mutants`": "`timing.server` ausente",
-          "esperado: `mutantsMs`": "`timing.server` ausente",
-          "esperado: `slowest`": "`timing.server` ausente"
+          "reports of this run (package `server`)": "`src/a.ts:3` Killed `-5` ms",
+          "expected: `mutants`": "`timing.server` absent",
+          "expected: `mutantsMs`": "`timing.server` absent",
+          "expected: `slowest`": "`timing.server` absent"
         },
         {
           "ex": "o",
-          "relatórios desta execução (pacote `server`)": "`src/a.ts:3` Killed 12.6 ms `EqualityOperator`",
-          "esperado: `mutants`": "`1`",
-          "esperado: `mutantsMs`": "`13`",
-          "esperado: `slowest`": "`[\"src/a.ts:3 EqualityOperator 13\"]`"
+          "reports of this run (package `server`)": "`src/a.ts:3` Killed 12.6 ms `EqualityOperator`",
+          "expected: `mutants`": "`1`",
+          "expected: `mutantsMs`": "`13`",
+          "expected: `slowest`": "`[\"src/a.ts:3 EqualityOperator 13\"]`"
         },
         {
           "ex": "p",
-          "relatórios desta execução (pacote `server`)": "`src/a.ts:3` Killed 30 ms sem `mutatorName`",
-          "esperado: `mutants`": "`1`",
-          "esperado: `mutantsMs`": "`30`",
-          "esperado: `slowest`": "`[\"src/a.ts:3 ? 30\"]`"
+          "reports of this run (package `server`)": "`src/a.ts:3` Killed 30 ms without `mutatorName`",
+          "expected: `mutants`": "`1`",
+          "expected: `mutantsMs`": "`30`",
+          "expected: `slowest`": "`[\"src/a.ts:3 ? 30\"]`"
         }
       ]
     },
     "AC-6": {
       "columns": [
-        "saída do Stryker do pacote nesta execução",
-        "esperado: `dryRunMs`"
+        "package's Stryker output in this run",
+        "expected: `dryRunMs`"
       ],
       "rows": [
         {
           "ex": "a",
-          "saída do Stryker do pacote nesta execução": "`Initial test run succeeded. Ran 2689 tests in 29 seconds (net 5409 ms, overhead 21695 ms).`",
-          "esperado: `dryRunMs`": "`27104`"
+          "package's Stryker output in this run": "`Initial test run succeeded. Ran 2689 tests in 29 seconds (net 5409 ms, overhead 21695 ms).`",
+          "expected: `dryRunMs`": "`27104`"
         },
         {
           "ex": "b",
-          "saída do Stryker do pacote nesta execução": "duas fatias: `(net 1000 ms, overhead 2000 ms)` e `(net 1500 ms, overhead 2500 ms)`",
-          "esperado: `dryRunMs`": "`7000`"
+          "package's Stryker output in this run": "two chunks: `(net 1000 ms, overhead 2000 ms)` and `(net 1500 ms, overhead 2500 ms)`",
+          "expected: `dryRunMs`": "`7000`"
         },
         {
           "ex": "c",
-          "saída do Stryker do pacote nesta execução": "fatia mais retentativa de fantasma: `(net 100 ms, overhead 200 ms)` e `(net 50 ms, overhead 60 ms)`",
-          "esperado: `dryRunMs`": "`410`"
+          "package's Stryker output in this run": "chunk plus a ghost retry: `(net 100 ms, overhead 200 ms)` and `(net 50 ms, overhead 60 ms)`",
+          "expected: `dryRunMs`": "`410`"
         },
         {
           "ex": "d",
-          "saída do Stryker do pacote nesta execução": "dry run falhou, nenhuma linha `Initial test run succeeded`",
-          "esperado: `dryRunMs`": "`0`"
+          "package's Stryker output in this run": "dry run failed, no `Initial test run succeeded` line",
+          "expected: `dryRunMs`": "`0`"
         },
         {
           "ex": "e",
-          "saída do Stryker do pacote nesta execução": "pacote só carregado, Stryker não rodou",
-          "esperado: `dryRunMs`": "`0`"
+          "package's Stryker output in this run": "package only loaded, Stryker did not run",
+          "expected: `dryRunMs`": "`0`"
         },
         {
           "ex": "f",
-          "saída do Stryker do pacote nesta execução": "linha sem `net`: `Initial test run succeeded. Ran 3 tests in 1 second.`",
-          "esperado: `dryRunMs`": "`0`"
+          "package's Stryker output in this run": "line without `net`: `Initial test run succeeded. Ran 3 tests in 1 second.`",
+          "expected: `dryRunMs`": "`0`"
         },
         {
           "ex": "g",
-          "saída do Stryker do pacote nesta execução": "`Initial test run succeeded. Ran 3 tests in 1 second (net 5409 ms).` (sem `overhead`)",
-          "esperado: `dryRunMs`": "`0`"
+          "package's Stryker output in this run": "`Initial test run succeeded. Ran 3 tests in 1 second (net 5409 ms).` (no `overhead`)",
+          "expected: `dryRunMs`": "`0`"
         },
         {
           "ex": "h",
-          "saída do Stryker do pacote nesta execução": "`Initial test run succeeded. Ran 3 tests in 1 second (net 5,409 ms, overhead 21 ms).`",
-          "esperado: `dryRunMs`": "`0`"
+          "package's Stryker output in this run": "`Initial test run succeeded. Ran 3 tests in 1 second (net 5,409 ms, overhead 21 ms).`",
+          "expected: `dryRunMs`": "`0`"
         },
         {
           "ex": "i",
-          "saída do Stryker do pacote nesta execução": "linha cortada: `Initial test run succeeded. Ran 3 tests in 1 second (net 54`",
-          "esperado: `dryRunMs`": "`0`"
+          "package's Stryker output in this run": "cut-off line: `Initial test run succeeded. Ran 3 tests in 1 second (net 54`",
+          "expected: `dryRunMs`": "`0`"
         }
       ]
     },
     "AC-7": {
       "columns": [
-        "registro do premutate",
-        "diferença para a rodada",
-        "esperado: chamadas ao Stryker",
-        "esperado: saída"
+        "premutate record",
+        "difference at the round",
+        "expected: Stryker calls",
+        "expected: output"
       ],
       "rows": [
         {
           "ex": "a",
-          "registro do premutate": "exit 0, árvore `T1`",
-          "diferença para a rodada": "nenhuma",
-          "esperado: chamadas ao Stryker": "`0`",
-          "esperado: saída": "`reused: \"premutate\"`, exit 0"
+          "premutate record": "exit 0, tree `T1`",
+          "difference at the round": "none",
+          "expected: Stryker calls": "`0`",
+          "expected: output": "`reused: \"premutate\"`, exit 0"
         },
         {
           "ex": "b",
-          "registro do premutate": "exit 1, sobrevivente sem justificativa `server/src/a.ts:2` (arquivo com `contaId`)",
-          "diferença para a rodada": "nenhuma",
-          "esperado: chamadas ao Stryker": "`0`",
-          "esperado: saída": "`reused: \"premutate\"`, exit 1, `unjustified` = `server/src/a.ts:2`"
+          "premutate record": "exit 1, unjustified survivor `server/src/a.ts:2` (file with `accountId`)",
+          "difference at the round": "none",
+          "expected: Stryker calls": "`0`",
+          "expected: output": "`reused: \"premutate\"`, exit 1, `unjustified` = `server/src/a.ts:2`"
         },
         {
           "ex": "c",
-          "registro do premutate": "exit 2",
-          "diferença para a rodada": "nenhuma",
-          "esperado: chamadas ao Stryker": "`1`",
-          "esperado: saída": "sem `reused`, `fullRun.reason` = `\"previous-exit-2\"`"
+          "premutate record": "exit 2",
+          "difference at the round": "none",
+          "expected: Stryker calls": "`1`",
+          "expected: output": "no `reused`, `fullRun.reason` = `\"previous-exit-2\"`"
         },
         {
           "ex": "d",
-          "registro do premutate": "exit 76",
-          "diferença para a rodada": "nenhuma",
-          "esperado: chamadas ao Stryker": "`1`",
-          "esperado: saída": "sem `reused`, `fullRun.reason` = `\"previous-unreadable\"`"
+          "premutate record": "exit 76",
+          "difference at the round": "none",
+          "expected: Stryker calls": "`1`",
+          "expected: output": "no `reused`, `fullRun.reason` = `\"previous-unreadable\"`"
         },
         {
           "ex": "e",
-          "registro do premutate": "exit 0, `mutateSample` 1000",
-          "diferença para a rodada": "`mutateSample` agora 500",
-          "esperado: chamadas ao Stryker": "`1`",
-          "esperado: saída": "sem `reused`, `incremental.reset.server` = `\"sample-changed\"`"
+          "premutate record": "exit 0, `mutateSample` 1000",
+          "difference at the round": "`mutateSample` now 500",
+          "expected: Stryker calls": "`1`",
+          "expected: output": "no `reused`, `incremental.reset.server` = `\"sample-changed\"`"
         },
         {
           "ex": "f",
-          "registro do premutate": "exit 0, `testScope` `specific`",
-          "diferença para a rodada": "`testScope` agora `all`",
-          "esperado: chamadas ao Stryker": "`0`",
-          "esperado: saída": "sem `reused`, `incremental.remutated` `0`"
+          "premutate record": "exit 0, `testScope` `specific`",
+          "difference at the round": "`testScope` now `all`",
+          "expected: Stryker calls": "`0`",
+          "expected: output": "no `reused`, `incremental.remutated` `0`"
         },
         {
           "ex": "g",
-          "registro do premutate": "exit 0, sem `strykerVersions` (gravado antes deste item)",
-          "diferença para a rodada": "nenhuma",
-          "esperado: chamadas ao Stryker": "`1`",
-          "esperado: saída": "sem `reused`, `incremental.reset.server` = `\"stryker-version\"`"
+          "premutate record": "exit 0, no `strykerVersions` (written before this item)",
+          "difference at the round": "none",
+          "expected: Stryker calls": "`1`",
+          "expected: output": "no `reused`, `incremental.reset.server` = `\"stryker-version\"`"
         },
         {
           "ex": "h",
-          "registro do premutate": "exit 0, `strykerVersions` `{\"server\":\"10.0.0\"}`",
-          "diferença para a rodada": "instalada `\"10.1.1\"`",
-          "esperado: chamadas ao Stryker": "`1`",
-          "esperado: saída": "sem `reused`, `incremental.reset.server` = `\"stryker-version\"`"
+          "premutate record": "exit 0, `strykerVersions` `{\"server\":\"10.0.0\"}`",
+          "difference at the round": "installed `\"10.1.1\"`",
+          "expected: Stryker calls": "`1`",
+          "expected: output": "no `reused`, `incremental.reset.server` = `\"stryker-version\"`"
         },
         {
           "ex": "i",
-          "registro do premutate": "exit 0, `rewinds` 0",
-          "diferença para a rodada": "`rewinds` agora 1",
-          "esperado: chamadas ao Stryker": "`1`",
-          "esperado: saída": "sem `reused`, `fullRun.reason` = `\"rewind\"`"
+          "premutate record": "exit 0, `rewinds` 0",
+          "difference at the round": "`rewinds` now 1",
+          "expected: Stryker calls": "`1`",
+          "expected: output": "no `reused`, `fullRun.reason` = `\"rewind\"`"
         },
         {
           "ex": "j",
-          "registro do premutate": "exit 1, `result.survivors` ausente",
-          "diferença para a rodada": "nenhuma",
-          "esperado: chamadas ao Stryker": "`1`",
-          "esperado: saída": "sem `reused`, `fullRun.reason` = `\"previous-unreadable\"`"
+          "premutate record": "exit 1, `result.survivors` absent",
+          "difference at the round": "none",
+          "expected: Stryker calls": "`1`",
+          "expected: output": "no `reused`, `fullRun.reason` = `\"previous-unreadable\"`"
         },
         {
           "ex": "k",
-          "registro do premutate": "exit 0",
-          "diferença para a rodada": "`--target server/src/a.ts`",
-          "esperado: chamadas ao Stryker": "só o Stryker do alvo",
-          "esperado: saída": "sem `reused`",
-          "contestada": "`--target`/`--exact` removidos em development por pipeline-essencial AC-1.g; decisão do usuário no merge."
+          "premutate record": "exit 0",
+          "difference at the round": "`--target server/src/a.ts`",
+          "expected: Stryker calls": "only the target's Stryker",
+          "expected: output": "no `reused`",
+          "contested": "`--target`/`--exact` removed in development by pipeline-essentials AC-1.g; user's decision at merge."
         },
         {
           "ex": "l",
-          "registro do premutate": "exit 0",
-          "diferença para a rodada": "`--dry-run`",
-          "esperado: chamadas ao Stryker": "`0`",
-          "esperado: saída": "sem `reused`, `dryRun: true`"
+          "premutate record": "exit 0",
+          "difference at the round": "`--dry-run`",
+          "expected: Stryker calls": "`0`",
+          "expected: output": "no `reused`, `dryRun: true`"
         },
         {
           "ex": "m",
-          "registro do premutate": "exit 0, árvore `T1`",
-          "diferença para a rodada": "fotografia `T2` difere de `T1` só no doc do item",
-          "esperado: chamadas ao Stryker": "`0`",
-          "esperado: saída": "`reused: \"premutate\"`, exit 0"
+          "premutate record": "exit 0, tree `T1`",
+          "difference at the round": "snapshot `T2` differs from `T1` only in the item's doc",
+          "expected: Stryker calls": "`0`",
+          "expected: output": "`reused: \"premutate\"`, exit 0"
         },
         {
           "ex": "n",
-          "registro do premutate": "exit 0, árvore `T1`, sem sobrevivente",
-          "diferença para a rodada": "fotografia `T2` difere em `docs/knowledge/contracts/socket-events.md`, citado por `socket/src/x.spec.ts`",
-          "esperado: chamadas ao Stryker": "`0`",
-          "esperado: saída": "sem `reused`, `incremental.base` = `\"premutate\"`, `incremental.remutated` `0`"
+          "premutate record": "exit 0, tree `T1`, no survivor",
+          "difference at the round": "snapshot `T2` differs in `docs/knowledge/contracts/socket-events.md`, cited by `socket/src/x.spec.ts`",
+          "expected: Stryker calls": "`0`",
+          "expected: output": "no `reused`, `incremental.base` = `\"premutate\"`, `incremental.remutated` `0`"
         },
         {
           "ex": "o",
-          "registro do premutate": "exit 0 de outra janela (`round` igual à rodada aberta)",
-          "diferença para a rodada": "nenhuma",
-          "esperado: chamadas ao Stryker": "`1`",
-          "esperado: saída": "sem `reused`, `fullRun.reason` = `\"other-round\"`"
+          "premutate record": "exit 0 from another window (`round` equal to the open round)",
+          "difference at the round": "none",
+          "expected: Stryker calls": "`1`",
+          "expected: output": "no `reused`, `fullRun.reason` = `\"other-round\"`"
         },
         {
           "ex": "p",
-          "registro do premutate": "nenhum (`/hotfix`)",
-          "diferença para a rodada": "nenhuma",
-          "esperado: chamadas ao Stryker": "`1`",
-          "esperado: saída": "sem `reused`, `fullRun.reason` = `\"no-record\"`"
+          "premutate record": "none (`/hotfix`)",
+          "difference at the round": "none",
+          "expected: Stryker calls": "`1`",
+          "expected: output": "no `reused`, `fullRun.reason` = `\"no-record\"`"
         },
         {
           "ex": "q",
-          "registro do premutate": "exit 0 com `strykerVersions` `{\"server\":\"10.1.1\"}` e marca com `strykerVersion` `\"10.1.1\"`, sem `configHash`",
-          "diferença para a rodada": "nenhuma",
-          "esperado: chamadas ao Stryker": "`0`",
-          "esperado: saída": "sem `reused`, `incremental.remutated` `0`"
+          "premutate record": "exit 0 with `strykerVersions` `{\"server\":\"10.1.1\"}` and a mark with `strykerVersion` `\"10.1.1\"`, no `configHash`",
+          "difference at the round": "none",
+          "expected: Stryker calls": "`0`",
+          "expected: output": "no `reused`, `incremental.remutated` `0`"
         },
         {
           "ex": "r",
-          "registro do premutate": "exit 0, `strykerVersions` `{\"server\":\"10.1.1\",\"socket\":\"10.1.1\"}`",
-          "diferença para a rodada": "`socket` instalada agora `\"10.0.0\"`",
-          "esperado: chamadas ao Stryker": "`1`",
-          "esperado: saída": "sem `reused`, `incremental.reset.socket` = `\"stryker-version\"`"
+          "premutate record": "exit 0, `strykerVersions` `{\"server\":\"10.1.1\",\"socket\":\"10.1.1\"}`",
+          "difference at the round": "`socket` installed is now `\"10.0.0\"`",
+          "expected: Stryker calls": "`1`",
+          "expected: output": "no `reused`, `incremental.reset.socket` = `\"stryker-version\"`"
         },
         {
           "ex": "s",
-          "registro do premutate": "exit 0, árvore `T1`",
-          "diferença para a rodada": "`server/reports/mutation/mutation.json` reescrito depois do premutate",
-          "esperado: chamadas ao Stryker": "`1`",
-          "esperado: saída": "sem `reused`, `incremental.reset.server` = `\"report-mismatch\"`"
+          "premutate record": "exit 0, tree `T1`",
+          "difference at the round": "`server/reports/mutation/mutation.json` rewritten after the premutate",
+          "expected: Stryker calls": "`1`",
+          "expected: output": "no `reused`, `incremental.reset.server` = `\"report-mismatch\"`"
         },
         {
           "ex": "t",
-          "registro do premutate": "exit 0, árvore `T1`",
-          "diferença para a rodada": "marca de `server` apagada depois do premutate",
-          "esperado: chamadas ao Stryker": "`1`",
-          "esperado: saída": "sem `reused`, `incremental.reset.server` = `\"no-mark\"`"
+          "premutate record": "exit 0, tree `T1`",
+          "difference at the round": "`server` mark deleted after the premutate",
+          "expected: Stryker calls": "`1`",
+          "expected: output": "no `reused`, `incremental.reset.server` = `\"no-mark\"`"
         },
         {
           "ex": "u",
-          "registro do premutate": "exit 0 em `T1`; `gate.roundMutate` da mesma rodada exit 0 em `T1`",
-          "diferença para a rodada": "nenhuma",
-          "esperado: chamadas ao Stryker": "`0`",
-          "esperado: saída": "`reused: \"premutate\"`, exit 0"
+          "premutate record": "exit 0 on `T1`; `gate.roundMutate` of the same round exit 0 on `T1`",
+          "difference at the round": "none",
+          "expected: Stryker calls": "`0`",
+          "expected: output": "`reused: \"premutate\"`, exit 0"
         },
         {
           "ex": "v",
-          "registro do premutate": "exit 0, `result` com `incremental` e `timing` do premutate",
-          "diferença para a rodada": "nenhuma",
-          "esperado: chamadas ao Stryker": "`0`",
-          "esperado: saída": "`reused: \"premutate\"`, o `incremental` do premutate mantido (regra de hoje), sem `timing`"
+          "premutate record": "exit 0, `result` with the premutate's `incremental` and `timing`",
+          "difference at the round": "none",
+          "expected: Stryker calls": "`0`",
+          "expected: output": "`reused: \"premutate\"`, the premutate's `incremental` kept (today's rule), no `timing`"
         }
       ]
     },
     "AC-8": {
       "columns": [
-        "sobrevivente no registro",
-        "`## Mutantes equivalentes` agora",
-        "arquivo com eixo de risco",
-        "esperado: lista da saída",
-        "esperado: exit"
+        "survivor in the record",
+        "`## Equivalent mutants` now",
+        "file with a risk axis",
+        "expected: output list",
+        "expected: exit"
       ],
       "rows": [
         {
           "ex": "a",
-          "sobrevivente no registro": "`server/src/a.ts:2` gravado em `unjustified`",
-          "`## Mutantes equivalentes` agora": "`- _(nenhum)_`",
-          "arquivo com eixo de risco": "sim",
-          "esperado: lista da saída": "`unjustified`",
-          "esperado: exit": "`1`"
+          "survivor in the record": "`server/src/a.ts:2` written to `unjustified`",
+          "`## Equivalent mutants` now": "`- _(none)_`",
+          "file with a risk axis": "yes",
+          "expected: output list": "`unjustified`",
+          "expected: exit": "`1`"
         },
         {
           "ex": "b",
-          "sobrevivente no registro": "`server/src/a.ts:2` gravado em `unjustified`",
-          "`## Mutantes equivalentes` agora": "`` - `server/src/a.ts:2` — equivalente sintético ``",
-          "arquivo com eixo de risco": "sim",
-          "esperado: lista da saída": "`justified`",
-          "esperado: exit": "`0`"
+          "survivor in the record": "`server/src/a.ts:2` written to `unjustified`",
+          "`## Equivalent mutants` now": "`` - `server/src/a.ts:2` — synthetic equivalent ``",
+          "file with a risk axis": "yes",
+          "expected: output list": "`justified`",
+          "expected: exit": "`0`"
         },
         {
           "ex": "c",
-          "sobrevivente no registro": "`server/src/a.ts:2` gravado em `justified`",
-          "`## Mutantes equivalentes` agora": "`- _(nenhum)_`",
-          "arquivo com eixo de risco": "sim",
-          "esperado: lista da saída": "`unjustified`",
-          "esperado: exit": "`1`"
+          "survivor in the record": "`server/src/a.ts:2` written to `justified`",
+          "`## Equivalent mutants` now": "`- _(none)_`",
+          "file with a risk axis": "yes",
+          "expected: output list": "`unjustified`",
+          "expected: exit": "`1`"
         },
         {
           "ex": "d",
-          "sobrevivente no registro": "`server/src/b.ts:4` gravado em `warnings`",
-          "`## Mutantes equivalentes` agora": "`- _(nenhum)_`",
-          "arquivo com eixo de risco": "não",
-          "esperado: lista da saída": "`warnings`",
-          "esperado: exit": "`0`"
+          "survivor in the record": "`server/src/b.ts:4` written to `warnings`",
+          "`## Equivalent mutants` now": "`- _(none)_`",
+          "file with a risk axis": "no",
+          "expected: output list": "`warnings`",
+          "expected: exit": "`0`"
         },
         {
           "ex": "e",
-          "sobrevivente no registro": "`server/src/c.ts:1` `NoTest`",
-          "`## Mutantes equivalentes` agora": "`- _(nenhum)_`",
-          "arquivo com eixo de risco": "não",
-          "esperado: lista da saída": "`unjustified`",
-          "esperado: exit": "`1`"
+          "survivor in the record": "`server/src/c.ts:1` `NoTest`",
+          "`## Equivalent mutants` now": "`- _(none)_`",
+          "file with a risk axis": "no",
+          "expected: output list": "`unjustified`",
+          "expected: exit": "`1`"
         },
         {
           "ex": "f",
-          "sobrevivente no registro": "`server/src/a.ts:9` em `this.logger.log(`",
-          "`## Mutantes equivalentes` agora": "`- _(nenhum)_`",
-          "arquivo com eixo de risco": "sim",
-          "esperado: lista da saída": "`arid`",
-          "esperado: exit": "`0`"
+          "survivor in the record": "`server/src/a.ts:9` in `this.logger.log(`",
+          "`## Equivalent mutants` now": "`- _(none)_`",
+          "file with a risk axis": "yes",
+          "expected: output list": "`arid`",
+          "expected: exit": "`0`"
         },
         {
           "ex": "g",
-          "sobrevivente no registro": "`server/src/a.ts:2` e `server/src/a.ts:5`, só `:2` justificado agora",
-          "`## Mutantes equivalentes` agora": "`` - `server/src/a.ts:2` — equivalente sintético ``",
-          "arquivo com eixo de risco": "sim",
-          "esperado: lista da saída": "`:2` em `justified`, `:5` em `unjustified`",
-          "esperado: exit": "`1`"
+          "survivor in the record": "`server/src/a.ts:2` and `server/src/a.ts:5`, only `:2` justified now",
+          "`## Equivalent mutants` now": "`` - `server/src/a.ts:2` — synthetic equivalent ``",
+          "file with a risk axis": "yes",
+          "expected: output list": "`:2` in `justified`, `:5` in `unjustified`",
+          "expected: exit": "`1`"
         },
         {
           "ex": "h",
-          "sobrevivente no registro": "nenhum (registro exit 0)",
-          "`## Mutantes equivalentes` agora": "`- _(nenhum)_`",
-          "arquivo com eixo de risco": "sim",
-          "esperado: lista da saída": "`survivors` `[]`",
-          "esperado: exit": "`0`"
+          "survivor in the record": "none (record exit 0)",
+          "`## Equivalent mutants` now": "`- _(none)_`",
+          "file with a risk axis": "yes",
+          "expected: output list": "`survivors` `[]`",
+          "expected: exit": "`0`"
         },
         {
           "ex": "i",
-          "sobrevivente no registro": "`server/src/a.ts:2` gravado em `justified`",
-          "`## Mutantes equivalentes` agora": "doc do item sem a seção `## Mutantes equivalentes`",
-          "arquivo com eixo de risco": "sim",
-          "esperado: lista da saída": "`unjustified`",
-          "esperado: exit": "`1`"
+          "survivor in the record": "`server/src/a.ts:2` written to `justified`",
+          "`## Equivalent mutants` now": "item doc without the `## Equivalent mutants` section",
+          "file with a risk axis": "yes",
+          "expected: output list": "`unjustified`",
+          "expected: exit": "`1`"
         },
         {
           "ex": "j",
-          "sobrevivente no registro": "`server/src/a.ts:2` gravado em `justified`",
-          "`## Mutantes equivalentes` agora": "doc do item ausente do disco",
-          "arquivo com eixo de risco": "sim",
-          "esperado: lista da saída": "`unjustified`",
-          "esperado: exit": "`1`"
+          "survivor in the record": "`server/src/a.ts:2` written to `justified`",
+          "`## Equivalent mutants` now": "item doc absent from disk",
+          "file with a risk axis": "yes",
+          "expected: output list": "`unjustified`",
+          "expected: exit": "`1`"
         }
       ]
     },
     "AC-9": {
       "columns": [
-        "comando",
+        "command",
         "premutate",
-        "esperado: status",
-        "esperado: stderr"
+        "expected: status",
+        "expected: stderr"
       ],
       "rows": [
         {
           "ex": "a",
-          "comando": "`round start`",
-          "premutate": "exit 1, sem waiver",
-          "esperado: status": "diferente de 0",
-          "esperado: stderr": "contém `--survivors` e `(the round reuses this premutate and still fails on the survivor)`, não contém `re-runs Stryker`"
+          "command": "`round start`",
+          "premutate": "exit 1, no waiver",
+          "expected: status": "non-zero",
+          "expected: stderr": "contains `--survivors` and `(the round reuses this premutate and still fails on the survivor)`, does not contain `re-runs Stryker`"
         },
         {
           "ex": "b",
-          "comando": "`stage validation`",
-          "premutate": "exit 1, sem waiver",
-          "esperado: status": "diferente de 0",
-          "esperado: stderr": "contém `--survivors` e `(the round reuses this premutate and still fails on the survivor)`, não contém `re-runs Stryker`"
+          "command": "`stage validation`",
+          "premutate": "exit 1, no waiver",
+          "expected: status": "non-zero",
+          "expected: stderr": "contains `--survivors` and `(the round reuses this premutate and still fails on the survivor)`, does not contain `re-runs Stryker`"
         },
         {
           "ex": "c",
-          "comando": "`round start --survivors \"aceito na abertura\"`",
+          "command": "`round start --survivors \"accepted at opening\"`",
           "premutate": "exit 1",
-          "esperado: status": "`0`",
-          "esperado: stderr": "`premutateWaivers` ganha `{round, tree, reason: \"aceito na abertura\"}`"
+          "expected: status": "`0`",
+          "expected: stderr": "`premutateWaivers` gains `{round, tree, reason: \"accepted at opening\"}`"
         },
         {
           "ex": "d",
-          "comando": "`round start`",
-          "premutate": "exit 1, waiver da mesma janela e árvore",
-          "esperado: status": "`0`",
-          "esperado: stderr": "vazio"
+          "command": "`round start`",
+          "premutate": "exit 1, waiver of the same window and tree",
+          "expected: status": "`0`",
+          "expected: stderr": "empty"
         },
         {
           "ex": "e",
-          "comando": "`round start`",
+          "command": "`round start`",
           "premutate": "exit 0",
-          "esperado: status": "`0`",
-          "esperado: stderr": "vazio, sem waiver novo"
+          "expected: status": "`0`",
+          "expected: stderr": "empty, no new waiver"
         },
         {
           "ex": "f",
-          "comando": "`round start --survivors \"x\"`",
+          "command": "`round start --survivors \"x\"`",
           "premutate": "exit 2",
-          "esperado: status": "diferente de 0",
-          "esperado: stderr": "contém `failed mechanically`"
+          "expected: status": "non-zero",
+          "expected: stderr": "contains `failed mechanically`"
         },
         {
           "ex": "g",
-          "comando": "`round start --survivors \"\"`",
+          "command": "`round start --survivors \"\"`",
           "premutate": "exit 1",
-          "esperado: status": "diferente de 0",
-          "esperado: stderr": "contém `--survivors needs a reason`"
+          "expected: status": "non-zero",
+          "expected: stderr": "contains `--survivors needs a reason`"
         }
       ]
     },
     "AC-10": {
       "columns": [
-        "registros (mais novo por último)",
-        "o que mudou desde a base",
-        "esperado: saída",
-        "esperado: Stryker"
+        "records (newest last)",
+        "what changed since the base",
+        "expected: output",
+        "expected: Stryker"
       ],
       "rows": [
         {
           "ex": "a",
-          "registros (mais novo por último)": "premutate exit 0 em `T1`; `round retry` fotografou `T2`",
-          "o que mudou desde a base": "`server/package.json`",
-          "esperado: saída": "`incremental.base` = `\"premutate\"`, `incremental.reset.server` = `\"config-changed\"`",
-          "esperado: Stryker": "janela inteira de `server`"
+          "records (newest last)": "premutate exit 0 on `T1`; `round retry` snapshotted `T2`",
+          "what changed since the base": "`server/package.json`",
+          "expected: output": "`incremental.base` = `\"premutate\"`, `incremental.reset.server` = `\"config-changed\"`",
+          "expected: Stryker": "whole `server` window"
         },
         {
           "ex": "b",
-          "registros (mais novo por último)": "premutate exit 0 em `T1` com `server` e `socket`; `round retry` fotografou `T2`",
-          "o que mudou desde a base": "`socket/package.json`",
-          "esperado: saída": "`incremental.base` = `\"premutate\"`, `incremental.reset.socket` = `\"config-changed\"`",
-          "esperado: Stryker": "só `socket`"
+          "records (newest last)": "premutate exit 0 on `T1` with `server` and `socket`; `round retry` snapshotted `T2`",
+          "what changed since the base": "`socket/package.json`",
+          "expected: output": "`incremental.base` = `\"premutate\"`, `incremental.reset.socket` = `\"config-changed\"`",
+          "expected: Stryker": "only `socket`"
         },
         {
           "ex": "c",
-          "registros (mais novo por último)": "premutate exit 0 em `T1`; rodada 1 exit 0 em `T2`",
-          "o que mudou desde a base": "nada (mecânico repetido em `T2`)",
-          "esperado: saída": "`incremental.base` = `\"round-1\"`, `incremental.remutated` `0`",
-          "esperado: Stryker": "nenhuma chamada"
+          "records (newest last)": "premutate exit 0 on `T1`; round 1 exit 0 on `T2`",
+          "what changed since the base": "nothing (mechanic repeated on `T2`)",
+          "expected: output": "`incremental.base` = `\"round-1\"`, `incremental.remutated` `0`",
+          "expected: Stryker": "no call"
         },
         {
           "ex": "d",
-          "registros (mais novo por último)": "premutate exit 1 em `T1`; rodada 1 exit 1 em `T2`",
-          "o que mudou desde a base": "nada",
-          "esperado: saída": "`incremental.base` = `\"round-1\"`, sobreviventes reclassificados",
-          "esperado: Stryker": "nenhuma chamada"
+          "records (newest last)": "premutate exit 1 on `T1`; round 1 exit 1 on `T2`",
+          "what changed since the base": "nothing",
+          "expected: output": "`incremental.base` = `\"round-1\"`, survivors reclassified",
+          "expected: Stryker": "no call"
         },
         {
           "ex": "e",
-          "registros (mais novo por último)": "premutate exit 0 em `T1`; rodada 1 morreu com exit 2 em `T2`",
-          "o que mudou desde a base": "`server/package.json` (de `T1` para `T2`)",
-          "esperado: saída": "`incremental.base` = `\"premutate\"`",
-          "esperado: Stryker": "janela inteira de `server`"
+          "records (newest last)": "premutate exit 0 on `T1`; round 1 died with exit 2 on `T2`",
+          "what changed since the base": "`server/package.json` (from `T1` to `T2`)",
+          "expected: output": "`incremental.base` = `\"premutate\"`",
+          "expected: Stryker": "whole `server` window"
         },
         {
           "ex": "f",
-          "registros (mais novo por último)": "premutate exit 0 em `T1`",
-          "o que mudou desde a base": "`server/src/a.ts:2` reescrita (estado montado à mão)",
-          "esperado: saída": "`incremental.base` = `\"premutate\"`, `server/src/a.ts:2` remutada",
-          "esperado: Stryker": "só os mutantes da linha 2 e os sobreviventes"
+          "records (newest last)": "premutate exit 0 on `T1`",
+          "what changed since the base": "`server/src/a.ts:2` rewritten (state built by hand)",
+          "expected: output": "`incremental.base` = `\"premutate\"`, `server/src/a.ts:2` re-mutated",
+          "expected: Stryker": "only the mutants of line 2 and the survivors"
         },
         {
           "ex": "g",
-          "registros (mais novo por último)": "`gate.roundMutate` da rodada 1 em `T2`; premutate da janela 1 exit 0 em `T3`; `round retry` da rodada 2 fotografou `T4`",
-          "o que mudou desde a base": "`server/package.json` (de `T3` para `T4`)",
-          "esperado: saída": "`incremental.base` = `\"premutate\"` (a rodada 1 é de outra janela)",
-          "esperado: Stryker": "janela inteira de `server`"
+          "records (newest last)": "`gate.roundMutate` of round 1 on `T2`; premutate of window 1 exit 0 on `T3`; `round retry` of round 2 snapshotted `T4`",
+          "what changed since the base": "`server/package.json` (from `T3` to `T4`)",
+          "expected: output": "`incremental.base` = `\"premutate\"` (round 1 is from another window)",
+          "expected: Stryker": "whole `server` window"
         },
         {
           "ex": "h",
-          "registros (mais novo por último)": "nenhum registro",
-          "o que mudou desde a base": "—",
-          "esperado: saída": "`fullRun.reason` = `\"no-record\"`",
-          "esperado: Stryker": "janela inteira"
+          "records (newest last)": "no record",
+          "what changed since the base": "—",
+          "expected: output": "`fullRun.reason` = `\"no-record\"`",
+          "expected: Stryker": "whole window"
         },
         {
           "ex": "i",
-          "registros (mais novo por último)": "premutate exit 0 em `T1`",
-          "o que mudou desde a base": "`--target server/src/a.ts`",
-          "esperado: saída": "nem `incremental` nem `fullRun`",
-          "esperado: Stryker": "só o alvo",
-          "contestada": "`--target`/`--exact` removidos em development por pipeline-essencial AC-1.g; decisão do usuário no merge."
+          "records (newest last)": "premutate exit 0 on `T1`",
+          "what changed since the base": "`--target server/src/a.ts`",
+          "expected: output": "neither `incremental` nor `fullRun`",
+          "expected: Stryker": "only the target",
+          "contested": "`--target`/`--exact` removed in development by pipeline-essentials AC-1.g; user's decision at merge."
         }
       ]
     },
     "AC-11": {
       "columns": [
-        "execução da rodada",
-        "`gate.roundMutate` antes",
-        "esperado: `gate.roundMutate`"
+        "round run",
+        "`gate.roundMutate` before",
+        "expected: `gate.roundMutate`"
       ],
       "rows": [
         {
           "ex": "a",
-          "execução da rodada": "rodada 1 em `T2`, exit 0",
-          "`gate.roundMutate` antes": "ausente",
-          "esperado: `gate.roundMutate`": "`round` 1, `tree` `T2`, `exit` 0"
+          "round run": "round 1 on `T2`, exit 0",
+          "`gate.roundMutate` before": "absent",
+          "expected: `gate.roundMutate`": "`round` 1, `tree` `T2`, `exit` 0"
         },
         {
           "ex": "b",
-          "execução da rodada": "rodada 1 em `T2`, exit 1",
-          "`gate.roundMutate` antes": "ausente",
-          "esperado: `gate.roundMutate`": "`round` 1, `tree` `T2`, `exit` 1"
+          "round run": "round 1 on `T2`, exit 1",
+          "`gate.roundMutate` before": "absent",
+          "expected: `gate.roundMutate`": "`round` 1, `tree` `T2`, `exit` 1"
         },
         {
           "ex": "c",
-          "execução da rodada": "rodada 1 em `T3`, exit 0",
-          "`gate.roundMutate` antes": "rodada 1 em `T2`",
-          "esperado: `gate.roundMutate`": "`tree` `T3`"
+          "round run": "round 1 on `T3`, exit 0",
+          "`gate.roundMutate` before": "round 1 on `T2`",
+          "expected: `gate.roundMutate`": "`tree` `T3`"
         },
         {
           "ex": "d",
-          "execução da rodada": "rodada 1, exit 2",
-          "`gate.roundMutate` antes": "rodada 1 em `T2`",
-          "esperado: `gate.roundMutate`": "inalterado"
+          "round run": "round 1, exit 2",
+          "`gate.roundMutate` before": "round 1 on `T2`",
+          "expected: `gate.roundMutate`": "unchanged"
         },
         {
           "ex": "e",
-          "execução da rodada": "rodada 1, exit 75 (preempção)",
-          "`gate.roundMutate` antes": "rodada 1 em `T2`",
-          "esperado: `gate.roundMutate`": "inalterado"
+          "round run": "round 1, exit 75 (preemption)",
+          "`gate.roundMutate` before": "round 1 on `T2`",
+          "expected: `gate.roundMutate`": "unchanged"
         },
         {
           "ex": "f",
-          "execução da rodada": "rodada 1, morta por memória (exit 76)",
-          "`gate.roundMutate` antes": "rodada 1 em `T2`",
-          "esperado: `gate.roundMutate`": "inalterado"
+          "round run": "round 1, killed for memory (exit 76)",
+          "`gate.roundMutate` before": "round 1 on `T2`",
+          "expected: `gate.roundMutate`": "unchanged"
         },
         {
           "ex": "g",
-          "execução da rodada": "`reused: \"premutate\"`",
-          "`gate.roundMutate` antes": "ausente",
-          "esperado: `gate.roundMutate`": "ausente"
+          "round run": "`reused: \"premutate\"`",
+          "`gate.roundMutate` before": "absent",
+          "expected: `gate.roundMutate`": "absent"
         },
         {
           "ex": "h",
-          "execução da rodada": "`--dry-run`",
-          "`gate.roundMutate` antes": "ausente",
-          "esperado: `gate.roundMutate`": "ausente"
+          "round run": "`--dry-run`",
+          "`gate.roundMutate` before": "absent",
+          "expected: `gate.roundMutate`": "absent"
         },
         {
           "ex": "i",
-          "execução da rodada": "`--target server/src/a.ts`",
-          "`gate.roundMutate` antes": "ausente",
-          "esperado: `gate.roundMutate`": "ausente",
-          "contestada": "`--target`/`--exact` removidos em development por pipeline-essencial AC-1.g; decisão do usuário no merge."
+          "round run": "`--target server/src/a.ts`",
+          "`gate.roundMutate` before": "absent",
+          "expected: `gate.roundMutate`": "absent",
+          "contested": "`--target`/`--exact` removed in development by pipeline-essentials AC-1.g; user's decision at merge."
         },
         {
           "ex": "j",
-          "execução da rodada": "`--pending` (premutate)",
-          "`gate.roundMutate` antes": "rodada 1 em `T2`",
-          "esperado: `gate.roundMutate`": "inalterado (o premutate grava `gate.premutate`)"
+          "round run": "`--pending` (premutate)",
+          "`gate.roundMutate` before": "round 1 on `T2`",
+          "expected: `gate.roundMutate`": "unchanged (the premutate writes `gate.premutate`)"
         },
         {
           "ex": "k",
-          "execução da rodada": "rodada 1 em `T2`, exit 0; `wf.mjs` grava `gate.round` enquanto o Stryker roda",
-          "`gate.roundMutate` antes": "ausente",
-          "esperado: `gate.roundMutate`": "`round` 1, `tree` `T2`, e o `gate.round` novo preservado"
+          "round run": "round 1 on `T2`, exit 0; `wf.mjs` writes `gate.round` while Stryker runs",
+          "`gate.roundMutate` before": "absent",
+          "expected: `gate.roundMutate`": "`round` 1, `tree` `T2`, and the new `gate.round` preserved"
         }
       ]
     },
     "AC-12": {
       "columns": [
-        "execução",
-        "base antes",
-        "esperado: `mutation.json` e marca",
-        "esperado: execução seguinte"
+        "run",
+        "base before",
+        "expected: `mutation.json` and mark",
+        "expected: next run"
       ],
       "rows": [
         {
           "ex": "a",
-          "execução": "`--pending`, fake sai com 1 em `socket` (exit 2)",
-          "base antes": "marcas válidas em `server` e `socket`",
-          "esperado: `mutation.json` e marca": "os de antes, mesmos bytes, nos dois",
-          "esperado: execução seguinte": "`incremental`, sem reset `no-mark`"
+          "run": "`--pending`, the fake exits with 1 in `socket` (exit 2)",
+          "base before": "valid marks in `server` and `socket`",
+          "expected: `mutation.json` and mark": "the ones from before, same bytes, in both",
+          "expected: next run": "`incremental`, no `no-mark` reset"
         },
         {
           "ex": "b",
-          "execução": "rodada, Stryker com erro (exit 2)",
-          "base antes": "marca válida em `server`",
-          "esperado: `mutation.json` e marca": "os de antes, mesmos bytes",
-          "esperado: execução seguinte": "`incremental.base` = `\"premutate\"`"
+          "run": "round, Stryker errored (exit 2)",
+          "base before": "valid mark in `server`",
+          "expected: `mutation.json` and mark": "the ones from before, same bytes",
+          "expected: next run": "`incremental.base` = `\"premutate\"`"
         },
         {
           "ex": "c",
-          "execução": "`--pending` preemptado por hotfix (exit 75)",
-          "base antes": "marca válida em `server`",
-          "esperado: `mutation.json` e marca": "os de antes, mesmos bytes, no mais tardar no começo da execução seguinte",
-          "esperado: execução seguinte": "`incremental`"
+          "run": "`--pending` preempted by a hotfix (exit 75)",
+          "base before": "valid mark in `server`",
+          "expected: `mutation.json` and mark": "the ones from before, same bytes, at the latest at the start of the next run",
+          "expected: next run": "`incremental`"
         },
         {
           "ex": "d",
-          "execução": "`--pending` morto por memória (exit 76) no meio do `server`, fonte já restaurado",
-          "base antes": "marca válida em `server`",
-          "esperado: `mutation.json` e marca": "marca ausente até a próxima execução",
-          "esperado: execução seguinte": "a próxima começa repondo os de antes e sai `incremental`"
+          "run": "`--pending` killed for memory (exit 76) in the middle of `server`, source already restored",
+          "base before": "valid mark in `server`",
+          "expected: `mutation.json` and mark": "mark absent until the next run",
+          "expected: next run": "the next one starts by restoring the ones from before and exits `incremental`"
         },
         {
           "ex": "e",
-          "execução": "`--pending`, exit 2",
-          "base antes": "registro exit 0, nenhuma marca",
-          "esperado: `mutation.json` e marca": "nenhuma marca",
-          "esperado: execução seguinte": "`incremental.reset.server` = `\"no-mark\"`"
+          "run": "`--pending`, exit 2",
+          "base before": "record exit 0, no mark",
+          "expected: `mutation.json` and mark": "no mark",
+          "expected: next run": "`incremental.reset.server` = `\"no-mark\"`"
         },
         {
           "ex": "f",
-          "execução": "`--pending`, exit 0",
-          "base antes": "marca válida",
-          "esperado: `mutation.json` e marca": "marca e relatório novos, sem `mutation.pre-run.json` nem `gate-carry.pre-run.json`",
-          "esperado: execução seguinte": "—"
+          "run": "`--pending`, exit 0",
+          "base before": "valid mark",
+          "expected: `mutation.json` and mark": "new mark and report, no `mutation.pre-run.json` nor `gate-carry.pre-run.json`",
+          "expected: next run": "—"
         },
         {
           "ex": "g",
-          "execução": "`--pending` morto (exit 76) com o fonte ainda instrumentado",
-          "base antes": "marca válida em `server`",
-          "esperado: `mutation.json` e marca": "a próxima repõe `mutation.json` e marca e sai exit 2 com `previous gate-mutate run died mid-Stryker` (regra de hoje)",
-          "esperado: execução seguinte": "a seguinte a essa sai `incremental`"
+          "run": "`--pending` killed (exit 76) with the source still instrumented",
+          "base before": "valid mark in `server`",
+          "expected: `mutation.json` and mark": "the next one restores `mutation.json` and the mark and exits 2 with `previous gate-mutate run died mid-Stryker` (today's rule)",
+          "expected: next run": "the one after that exits `incremental`"
         },
         {
           "ex": "h",
-          "execução": "`--pending` morto (exit 76); `gate-carry.pre-run.json` com `{\"tree\":` (bytes quebrados)",
-          "base antes": "marca válida em `server`",
-          "esperado: `mutation.json` e marca": "marca reposta com os bytes quebrados, sem lançar",
-          "esperado: execução seguinte": "`incremental.reset.server` = `\"mark-corrupt\"`"
+          "run": "`--pending` killed (exit 76); `gate-carry.pre-run.json` with `{\"tree\":` (broken bytes)",
+          "base before": "valid mark in `server`",
+          "expected: `mutation.json` and mark": "mark restored with the broken bytes, without throwing",
+          "expected: next run": "`incremental.reset.server` = `\"mark-corrupt\"`"
         },
         {
           "ex": "i",
-          "execução": "`--pending` morto (exit 76); `mutation.pre-run.json` apagado à mão",
-          "base antes": "marca válida em `server`",
-          "esperado: `mutation.json` e marca": "marca reposta, `mutation.json` ausente",
-          "esperado: execução seguinte": "`incremental.reset.server` = `\"report-mismatch\"`"
+          "run": "`--pending` killed (exit 76); `mutation.pre-run.json` deleted by hand",
+          "base before": "valid mark in `server`",
+          "expected: `mutation.json` and mark": "mark restored, `mutation.json` absent",
+          "expected: next run": "`incremental.reset.server` = `\"report-mismatch\"`"
         },
         {
           "ex": "j",
-          "execução": "`gate-mutate.mjs` com outra execução viva no worktree",
-          "base antes": "marca válida em `server`",
-          "esperado: `mutation.json` e marca": "os de antes, mesmos bytes (recusa de hoje: `a gate-mutate run is live in this worktree`, exit 2)",
-          "esperado: execução seguinte": "—"
+          "run": "`gate-mutate.mjs` with another run alive in the worktree",
+          "base before": "valid mark in `server`",
+          "expected: `mutation.json` and mark": "the ones from before, same bytes (today's refusal: `a gate-mutate run is live in this worktree`, exit 2)",
+          "expected: next run": "—"
         }
       ]
     },
     "AC-13": {
       "columns": [
         "`previous`",
-        "`split` desta execução",
-        "esperado"
+        "`split` of this run",
+        "expected"
       ],
       "rows": [
         {
           "ex": "a",
           "`previous`": "`null`",
-          "`split` desta execução": "`reason` `out-of-memory`; fatias de 44 e 44 testes, `ok`",
-          "esperado": "`44`"
+          "`split` of this run": "`reason` `out-of-memory`; chunks of 44 and 44 tests, `ok`",
+          "expected": "`44`"
         },
         {
           "ex": "b",
           "`previous`": "`null`",
-          "`split` desta execução": "`reason` `out-of-memory`; 44 `out-of-memory`, 22 `ok`, 22 `ok`, 44 `ok`",
-          "esperado": "`44`"
+          "`split` of this run": "`reason` `out-of-memory`; 44 `out-of-memory`, 22 `ok`, 22 `ok`, 44 `ok`",
+          "expected": "`44`"
         },
         {
           "ex": "c",
           "`previous`": "`30`",
-          "`split` desta execução": "`reason` `out-of-memory`; 44 `ok`, 44 `ok`",
-          "esperado": "`30`"
+          "`split` of this run": "`reason` `out-of-memory`; 44 `ok`, 44 `ok`",
+          "expected": "`30`"
         },
         {
           "ex": "d",
           "`previous`": "`50`",
-          "`split` desta execução": "`reason` `out-of-memory`; 20 `ok`, 20 `ok`, 10 `ok`",
-          "esperado": "`20`"
+          "`split` of this run": "`reason` `out-of-memory`; 20 `ok`, 20 `ok`, 10 `ok`",
+          "expected": "`20`"
         },
         {
           "ex": "e",
           "`previous`": "`null`",
-          "`split` desta execução": "`null` (sem estouro, sem divisão)",
-          "esperado": "`null`"
+          "`split` of this run": "`null` (no overflow, no split)",
+          "expected": "`null`"
         },
         {
           "ex": "f",
           "`previous`": "`44`",
-          "`split` desta execução": "`reason` `out-of-memory`; uma fatia de 1 arquivo e 9 testes `out-of-memory` (erro de arquivo único)",
-          "esperado": "`44`"
+          "`split` of this run": "`reason` `out-of-memory`; one chunk of 1 file and 9 tests `out-of-memory` (single-file error)",
+          "expected": "`44`"
         },
         {
           "ex": "g",
           "`previous`": "`null`",
-          "`split` desta execução": "`reason` `out-of-memory`; 0 testes `no-tests`, 12 `ok`",
-          "esperado": "`12`"
+          "`split` of this run": "`reason` `out-of-memory`; 0 tests `no-tests`, 12 `ok`",
+          "expected": "`12`"
         },
         {
           "ex": "h",
           "`previous`": "`44`",
-          "`split` desta execução": "`reason` `remembered`; 20 `ok`, 20 `ok`",
-          "esperado": "`44`"
+          "`split` of this run": "`reason` `remembered`; 20 `ok`, 20 `ok`",
+          "expected": "`44`"
         },
         {
           "ex": "i",
           "`previous`": "`44`",
-          "`split` desta execução": "`reason` `remembered`; 44 `out-of-memory`, 22 `ok`, 22 `ok`",
-          "esperado": "`22`"
+          "`split` of this run": "`reason` `remembered`; 44 `out-of-memory`, 22 `ok`, 22 `ok`",
+          "expected": "`22`"
         },
         {
           "ex": "j",
           "`previous`": "`null`",
-          "`split` desta execução": "`reason` `out-of-memory`; 1 teste `ok`",
-          "esperado": "`1`"
+          "`split` of this run": "`reason` `out-of-memory`; 1 test `ok`",
+          "expected": "`1`"
         },
         {
           "ex": "k",
           "`previous`": "`5`",
-          "`split` desta execução": "`reason` `out-of-memory`; 3 `error`, 4 `ok`",
-          "esperado": "`4`"
+          "`split` of this run": "`reason` `out-of-memory`; 3 `error`, 4 `ok`",
+          "expected": "`4`"
         },
         {
           "ex": "l",
-          "`previous`": "`\"x\"` (estado ilegível)",
-          "`split` desta execução": "`reason` `out-of-memory`; 44 `ok`",
-          "esperado": "`44`"
+          "`previous`": "`\"x\"` (unreadable state)",
+          "`split` of this run": "`reason` `out-of-memory`; 44 `ok`",
+          "expected": "`44`"
         },
         {
           "ex": "m",
-          "`previous`": "`0` (estado ilegível)",
-          "`split` desta execução": "`null`",
-          "esperado": "`null`"
+          "`previous`": "`0` (unreadable state)",
+          "`split` of this run": "`null`",
+          "expected": "`null`"
         },
         {
           "ex": "n",
           "`previous`": "`-1`",
-          "`split` desta execução": "`reason` `out-of-memory`; 30 `ok`",
-          "esperado": "`30`"
+          "`split` of this run": "`reason` `out-of-memory`; 30 `ok`",
+          "expected": "`30`"
         },
         {
           "ex": "o",
           "`previous`": "`1.5`",
-          "`split` desta execução": "`reason` `out-of-memory`; 30 `ok`",
-          "esperado": "`30`"
+          "`split` of this run": "`reason` `out-of-memory`; 30 `ok`",
+          "expected": "`30`"
         },
         {
           "ex": "p",
           "`previous`": "`30`",
-          "`split` desta execução": "`reason` `out-of-memory`; 44 `out-of-memory`, 22 `out-of-memory`, 22 `out-of-memory` e só fatias de 1 arquivo `out-of-memory`",
-          "esperado": "`30`"
+          "`split` of this run": "`reason` `out-of-memory`; 44 `out-of-memory`, 22 `out-of-memory`, 22 `out-of-memory` and only 1-file chunks `out-of-memory`",
+          "expected": "`30`"
         },
         {
           "ex": "q",
           "`previous`": "`null`",
-          "`split` desta execução": "`reason` `out-of-memory`; 20 `ok`, 25 `error`",
-          "esperado": "`20`"
+          "`split` of this run": "`reason` `out-of-memory`; 20 `ok`, 25 `error`",
+          "expected": "`20`"
         }
       ]
     },
     "AC-14": {
       "columns": [
-        "limite lembrado (`server`)",
-        "testes de guarda por arquivo mutado",
-        "esperado: fatias rodadas",
-        "esperado: `split.reason`"
+        "remembered limit (`server`)",
+        "guard tests per mutated file",
+        "expected: chunks run",
+        "expected: `split.reason`"
       ],
       "rows": [
         {
           "ex": "a",
-          "limite lembrado (`server`)": "`44`",
-          "testes de guarda por arquivo mutado": "`a.ts` 30, `b.ts` 30, `c.ts` 30 (disjuntos)",
-          "esperado: fatias rodadas": "`{a}`, `{b}`, `{c}`",
-          "esperado: `split.reason`": "`\"remembered\"`"
+          "remembered limit (`server`)": "`44`",
+          "guard tests per mutated file": "`a.ts` 30, `b.ts` 30, `c.ts` 30 (disjoint)",
+          "expected: chunks run": "`{a}`, `{b}`, `{c}`",
+          "expected: `split.reason`": "`\"remembered\"`"
         },
         {
           "ex": "b",
-          "limite lembrado (`server`)": "`44`",
-          "testes de guarda por arquivo mutado": "`a.ts` 20, `b.ts` 20",
-          "esperado: fatias rodadas": "pacote inteiro",
-          "esperado: `split.reason`": "sem `split`"
+          "remembered limit (`server`)": "`44`",
+          "guard tests per mutated file": "`a.ts` 20, `b.ts` 20",
+          "expected: chunks run": "whole package",
+          "expected: `split.reason`": "no `split`"
         },
         {
           "ex": "c",
-          "limite lembrado (`server`)": "nenhum",
-          "testes de guarda por arquivo mutado": "`a.ts` 60, `b.ts` 60",
-          "esperado: fatias rodadas": "pacote inteiro primeiro",
-          "esperado: `split.reason`": "sem `split` (sem estouro)"
+          "remembered limit (`server`)": "none",
+          "guard tests per mutated file": "`a.ts` 60, `b.ts` 60",
+          "expected: chunks run": "whole package first",
+          "expected: `split.reason`": "no `split` (no overflow)"
         },
         {
           "ex": "d",
-          "limite lembrado (`server`)": "`10`",
-          "testes de guarda por arquivo mutado": "só `a.ts`, 25 testes",
-          "esperado: fatias rodadas": "pacote inteiro (um arquivo não se divide)",
-          "esperado: `split.reason`": "sem `split`"
+          "remembered limit (`server`)": "`10`",
+          "guard tests per mutated file": "only `a.ts`, 25 tests",
+          "expected: chunks run": "whole package (one file does not split)",
+          "expected: `split.reason`": "no `split`"
         },
         {
           "ex": "e",
-          "limite lembrado (`server`)": "`44`",
-          "testes de guarda por arquivo mutado": "`a.ts` 30, `b.ts` 30; a fatia `{a}` estoura",
-          "esperado: fatias rodadas": "`{a}` `out-of-memory` e erro `ran out of memory with a single mutated file`, exit 2",
-          "esperado: `split.reason`": "`\"remembered\"`"
+          "remembered limit (`server`)": "`44`",
+          "guard tests per mutated file": "`a.ts` 30, `b.ts` 30; the `{a}` chunk overflows",
+          "expected: chunks run": "`{a}` `out-of-memory` and error `ran out of memory with a single mutated file`, exit 2",
+          "expected: `split.reason`": "`\"remembered\"`"
         },
         {
           "ex": "f",
-          "limite lembrado (`server`)": "`44`",
-          "testes de guarda por arquivo mutado": "`a.ts` 30, `b.ts` 10, `c.ts` 30 (disjuntos)",
-          "esperado: fatias rodadas": "`{a,b}` (40), `{c}`",
-          "esperado: `split.reason`": "`\"remembered\"`"
+          "remembered limit (`server`)": "`44`",
+          "guard tests per mutated file": "`a.ts` 30, `b.ts` 10, `c.ts` 30 (disjoint)",
+          "expected: chunks run": "`{a,b}` (40), `{c}`",
+          "expected: `split.reason`": "`\"remembered\"`"
         },
         {
           "ex": "g",
-          "limite lembrado (`server`)": "`44` só em `server`",
-          "testes de guarda por arquivo mutado": "`socket` com 90 testes",
-          "esperado: fatias rodadas": "`socket` inteiro primeiro",
-          "esperado: `split.reason`": "sem `split` de `socket`"
+          "remembered limit (`server`)": "`44` only in `server`",
+          "guard tests per mutated file": "`socket` with 90 tests",
+          "expected: chunks run": "whole `socket` first",
+          "expected: `split.reason`": "no `split` of `socket`"
         },
         {
           "ex": "h",
-          "limite lembrado (`server`)": "`44`",
-          "testes de guarda por arquivo mutado": "`a.ts` 30, `b.ts` 30, testes compartilhados (união 30)",
-          "esperado: fatias rodadas": "pacote inteiro",
-          "esperado: `split.reason`": "sem `split`"
+          "remembered limit (`server`)": "`44`",
+          "guard tests per mutated file": "`a.ts` 30, `b.ts` 30, shared tests (union 30)",
+          "expected: chunks run": "whole package",
+          "expected: `split.reason`": "no `split`"
         },
         {
           "ex": "i",
-          "limite lembrado (`server`)": "`44`",
-          "testes de guarda por arquivo mutado": "`a.ts` 30, `b.ts` 30, `c.ts` 30, `d.ts` 30 (disjuntos)",
-          "esperado: fatias rodadas": "`{a}`, `{b}`, `{c}`, `{d}` (de `{a,b}` e `{c,d}`)",
-          "esperado: `split.reason`": "`\"remembered\"`"
+          "remembered limit (`server`)": "`44`",
+          "guard tests per mutated file": "`a.ts` 30, `b.ts` 30, `c.ts` 30, `d.ts` 30 (disjoint)",
+          "expected: chunks run": "`{a}`, `{b}`, `{c}`, `{d}` (from `{a,b}` and `{c,d}`)",
+          "expected: `split.reason`": "`\"remembered\"`"
         },
         {
           "ex": "j",
-          "limite lembrado (`server`)": "`44`",
-          "testes de guarda por arquivo mutado": "`--target` com linhas aceitas em `a.ts`, `b.ts` e `c.ts`, 30 testes cada (disjuntos)",
-          "esperado: fatias rodadas": "`{a}`, `{b}`, `{c}`, cada uma com os próprios testes",
-          "esperado: `split.reason`": "`target.split.reason` = `\"remembered\"`",
-          "contestada": "`--target`/`--exact` removidos em development por pipeline-essencial AC-1.g; decisão do usuário no merge."
+          "remembered limit (`server`)": "`44`",
+          "guard tests per mutated file": "`--target` with accepted lines in `a.ts`, `b.ts` and `c.ts`, 30 tests each (disjoint)",
+          "expected: chunks run": "`{a}`, `{b}`, `{c}`, each with its own tests",
+          "expected: `split.reason`": "`target.split.reason` = `\"remembered\"`",
+          "contested": "`--target`/`--exact` removed in development by pipeline-essentials AC-1.g; user's decision at merge."
         },
         {
           "ex": "k",
-          "limite lembrado (`server`)": "`44`",
-          "testes de guarda por arquivo mutado": "`--target` com linhas aceitas só em `a.ts`, 30 testes",
-          "esperado: fatias rodadas": "o alvo inteiro, como hoje",
-          "esperado: `split.reason`": "sem `target.split`",
-          "contestada": "`--target`/`--exact` removidos em development por pipeline-essencial AC-1.g; decisão do usuário no merge."
+          "remembered limit (`server`)": "`44`",
+          "guard tests per mutated file": "`--target` with accepted lines only in `a.ts`, 30 tests",
+          "expected: chunks run": "the whole target, as today",
+          "expected: `split.reason`": "no `target.split`",
+          "contested": "`--target`/`--exact` removed in development by pipeline-essentials AC-1.g; user's decision at merge."
         },
         {
           "ex": "l",
-          "limite lembrado (`server`)": "`44`",
-          "testes de guarda por arquivo mutado": "`--target` com `a.ts` 30, `b.ts` 30; a fatia `{a}` estoura",
-          "esperado: fatias rodadas": "`{a}` `out-of-memory`, erro `ran out of memory with a single mutated file`, exit 2, `gate.mutateChunks` inalterado",
-          "esperado: `split.reason`": "`target.split.reason` = `\"remembered\"`",
-          "contestada": "`--target`/`--exact` removidos em development por pipeline-essencial AC-1.g; decisão do usuário no merge."
+          "remembered limit (`server`)": "`44`",
+          "guard tests per mutated file": "`--target` with `a.ts` 30, `b.ts` 30; the `{a}` chunk overflows",
+          "expected: chunks run": "`{a}` `out-of-memory`, error `ran out of memory with a single mutated file`, exit 2, `gate.mutateChunks` unchanged",
+          "expected: `split.reason`": "`target.split.reason` = `\"remembered\"`",
+          "contested": "`--target`/`--exact` removed in development by pipeline-essentials AC-1.g; user's decision at merge."
         },
         {
           "ex": "m",
-          "limite lembrado (`server`)": "nenhum",
-          "testes de guarda por arquivo mutado": "`--target` com `a.ts` 60, `b.ts` 60",
-          "esperado: fatias rodadas": "o alvo inteiro, como hoje",
-          "esperado: `split.reason`": "sem `target.split`",
-          "contestada": "`--target`/`--exact` removidos em development por pipeline-essencial AC-1.g; decisão do usuário no merge."
+          "remembered limit (`server`)": "none",
+          "guard tests per mutated file": "`--target` with `a.ts` 60, `b.ts` 60",
+          "expected: chunks run": "the whole target, as today",
+          "expected: `split.reason`": "no `target.split`",
+          "contested": "`--target`/`--exact` removed in development by pipeline-essentials AC-1.g; user's decision at merge."
         },
         {
           "ex": "n",
-          "limite lembrado (`server`)": "`44`",
-          "testes de guarda por arquivo mutado": "`--target --exact` com linhas em `a.ts` 60, `b.ts` 60",
-          "esperado: fatias rodadas": "como hoje, sem divisão",
-          "esperado: `split.reason`": "sem `split`",
-          "contestada": "`--target`/`--exact` removidos em development por pipeline-essencial AC-1.g; decisão do usuário no merge."
+          "remembered limit (`server`)": "`44`",
+          "guard tests per mutated file": "`--target --exact` with lines in `a.ts` 60, `b.ts` 60",
+          "expected: chunks run": "as today, no split",
+          "expected: `split.reason`": "no `split`",
+          "contested": "`--target`/`--exact` removed in development by pipeline-essentials AC-1.g; user's decision at merge."
         }
       ]
     },
     "AC-15": {
       "columns": [
-        "evento depois de gravado `{\"server\":44}`",
-        "esperado: `gate.mutateChunks`"
+        "event after `{\"server\":44}` is written",
+        "expected: `gate.mutateChunks`"
       ],
       "rows": [
         {
           "ex": "a",
-          "evento depois de gravado `{\"server\":44}`": "`wf.mjs resume`",
-          "esperado: `gate.mutateChunks`": "`{\"server\":44}`"
+          "event after `{\"server\":44}` is written": "`wf.mjs resume`",
+          "expected: `gate.mutateChunks`": "`{\"server\":44}`"
         },
         {
           "ex": "b",
-          "evento depois de gravado `{\"server\":44}`": "`wf.mjs round start` da rodada seguinte",
-          "esperado: `gate.mutateChunks`": "`{\"server\":44}`"
+          "event after `{\"server\":44}` is written": "`wf.mjs round start` of the next round",
+          "expected: `gate.mutateChunks`": "`{\"server\":44}`"
         },
         {
           "ex": "c",
-          "evento depois de gravado `{\"server\":44}`": "`wf.mjs stage implementation --rewind \"x\"`",
-          "esperado: `gate.mutateChunks`": "`{\"server\":44}`"
+          "event after `{\"server\":44}` is written": "`wf.mjs stage implementation --rewind \"x\"`",
+          "expected: `gate.mutateChunks`": "`{\"server\":44}`"
         },
         {
           "ex": "d",
-          "evento depois de gravado `{\"server\":44}`": "`wf.mjs finish` e `wf.mjs start` de outro item",
-          "esperado: `gate.mutateChunks`": "ausente"
+          "event after `{\"server\":44}` is written": "`wf.mjs finish` and `wf.mjs start` of another item",
+          "expected: `gate.mutateChunks`": "absent"
         },
         {
           "ex": "e",
-          "evento depois de gravado `{\"server\":44}`": "`wf.mjs abandon` e `wf.mjs start` de outro item",
-          "esperado: `gate.mutateChunks`": "ausente"
+          "event after `{\"server\":44}` is written": "`wf.mjs abandon` and `wf.mjs start` of another item",
+          "expected: `gate.mutateChunks`": "absent"
         },
         {
           "ex": "f",
-          "evento depois de gravado `{\"server\":44}`": "`wf.mjs` grava `gate.round` enquanto o `gate-mutate.mjs` roda; o `gate-mutate.mjs` grava `{\"server\":22}` no fim",
-          "esperado: `gate.mutateChunks`": "`{\"server\":22}` e o `gate.round` novo preservado"
+          "event after `{\"server\":44}` is written": "`wf.mjs` writes `gate.round` while `gate-mutate.mjs` runs; `gate-mutate.mjs` writes `{\"server\":22}` at the end",
+          "expected: `gate.mutateChunks`": "`{\"server\":22}` and the new `gate.round` preserved"
         },
         {
           "ex": "g",
-          "evento depois de gravado `{\"server\":44}`": "outro worktree do mesmo repositório",
-          "esperado: `gate.mutateChunks`": "ausente lá"
+          "event after `{\"server\":44}` is written": "another worktree of the same repository",
+          "expected: `gate.mutateChunks`": "absent there"
         },
         {
           "ex": "h",
-          "evento depois de gravado `{\"server\":44}`": "`wf.mjs bail \"x\"`",
-          "esperado: `gate.mutateChunks`": "`{\"server\":44}`"
+          "event after `{\"server\":44}` is written": "`wf.mjs bail \"x\"`",
+          "expected: `gate.mutateChunks`": "`{\"server\":44}`"
         },
         {
           "ex": "i",
-          "evento depois de gravado `{\"server\":44}`": "outro processo grava `{\"server\":30}` enquanto o `gate-mutate.mjs` roda; este termina com fatia `ok` de 40 depois de um estouro",
-          "esperado: `gate.mutateChunks`": "`{\"server\":30}`"
+          "event after `{\"server\":44}` is written": "another process writes `{\"server\":30}` while `gate-mutate.mjs` runs; this one ends with an `ok` chunk of 40 after an overflow",
+          "expected: `gate.mutateChunks`": "`{\"server\":30}`"
         },
         {
           "ex": "j",
-          "evento depois de gravado `{\"server\":44}`": "`server` estoura e termina com fatias `ok` de 22; depois `socket` morre (exit 76)",
-          "esperado: `gate.mutateChunks`": "`{\"server\":22}`"
+          "event after `{\"server\":44}` is written": "`server` overflows and ends with `ok` chunks of 22; then `socket` dies (exit 76)",
+          "expected: `gate.mutateChunks`": "`{\"server\":22}`"
         },
         {
           "ex": "k",
-          "evento depois de gravado `{\"server\":44}`": "estado com `{\"server\":44,\"pacote-sintetico\":3}` e uma execução de `server` sem estouro",
-          "esperado: `gate.mutateChunks`": "`{\"server\":44,\"pacote-sintetico\":3}`"
+          "event after `{\"server\":44}` is written": "state with `{\"server\":44,\"synthetic-package\":3}` and a `server` run without overflow",
+          "expected: `gate.mutateChunks`": "`{\"server\":44,\"synthetic-package\":3}`"
         }
       ]
     },
     "AC-16": {
       "columns": [
-        "doc alterado",
-        "o que um arquivo de pacote contém",
-        "esperado: `code`",
-        "esperado: `failClosed`"
+        "changed doc",
+        "what a package file contains",
+        "expected: `code`",
+        "expected: `failClosed`"
       ],
       "rows": [
         {
           "ex": "a",
-          "doc alterado": "`docs/knowledge/contracts/socket-events.md`",
-          "o que um arquivo de pacote contém": "`socket/src/x.spec.ts` na árvore depois: `'docs/knowledge/contracts/socket-events.md'`",
-          "esperado: `code`": "`[\"docs/knowledge/contracts/socket-events.md\"]`",
-          "esperado: `failClosed`": "`null`"
+          "changed doc": "`docs/knowledge/contracts/socket-events.md`",
+          "what a package file contains": "`socket/src/x.spec.ts` in the after tree: `'docs/knowledge/contracts/socket-events.md'`",
+          "expected: `code`": "`[\"docs/knowledge/contracts/socket-events.md\"]`",
+          "expected: `failClosed`": "`null`"
         },
         {
           "ex": "b",
-          "doc alterado": "doc do item",
-          "o que um arquivo de pacote contém": "nenhum cita",
-          "esperado: `code`": "`[]`",
-          "esperado: `failClosed`": "`null`"
+          "changed doc": "item doc",
+          "what a package file contains": "none cites it",
+          "expected: `code`": "`[]`",
+          "expected: `failClosed`": "`null`"
         },
         {
           "ex": "c",
-          "doc alterado": "`docs/guia/pt/inicio.md`",
-          "o que um arquivo de pacote contém": "`server/src/g.ts`: `'docs/guia/'`",
-          "esperado: `code`": "`[\"docs/guia/pt/inicio.md\"]`",
-          "esperado: `failClosed`": "`null`"
+          "changed doc": "`docs/guide/en/start.md`",
+          "what a package file contains": "`server/src/g.ts`: `'docs/guide/'`",
+          "expected: `code`": "`[\"docs/guide/en/start.md\"]`",
+          "expected: `failClosed`": "`null`"
         },
         {
           "ex": "d",
-          "doc alterado": "`docs/guia/pt/inicio.md`",
-          "o que um arquivo de pacote contém": "`server/src/g.ts`: `// ver docs/guia`",
-          "esperado: `code`": "`[\"docs/guia/pt/inicio.md\"]`",
-          "esperado: `failClosed`": "`null`"
+          "changed doc": "`docs/guide/en/start.md`",
+          "what a package file contains": "`server/src/g.ts`: `// see docs/guide`",
+          "expected: `code`": "`[\"docs/guide/en/start.md\"]`",
+          "expected: `failClosed`": "`null`"
         },
         {
           "ex": "e",
-          "doc alterado": "`docs/knowledge/a.md`",
-          "o que um arquivo de pacote contém": "só na árvore antes, `server/src/a.spec.ts`: `'docs/knowledge/a.md'`",
-          "esperado: `code`": "`[\"docs/knowledge/a.md\"]`",
-          "esperado: `failClosed`": "`null`"
+          "changed doc": "`docs/knowledge/a.md`",
+          "what a package file contains": "only in the before tree, `server/src/a.spec.ts`: `'docs/knowledge/a.md'`",
+          "expected: `code`": "`[\"docs/knowledge/a.md\"]`",
+          "expected: `failClosed`": "`null`"
         },
         {
           "ex": "f",
-          "doc alterado": "`docs/knowledge/a.md`",
-          "o que um arquivo de pacote contém": "só `scripts/x.mjs` (fora de pacote) cita",
-          "esperado: `code`": "`[]`",
-          "esperado: `failClosed`": "`null`"
+          "changed doc": "`docs/knowledge/a.md`",
+          "what a package file contains": "only `scripts/x.mjs` (outside any package) cites it",
+          "expected: `code`": "`[]`",
+          "expected: `failClosed`": "`null`"
         },
         {
           "ex": "g",
-          "doc alterado": "`docs/knowledge/a.md`",
-          "o que um arquivo de pacote contém": "`server/src/g.ts`: `` `docs/${nome}` ``",
-          "esperado: `code`": "`[\"docs/knowledge/a.md\"]`",
-          "esperado: `failClosed`": "`\"template\"`"
+          "changed doc": "`docs/knowledge/a.md`",
+          "what a package file contains": "`server/src/g.ts`: `` `docs/${name}` ``",
+          "expected: `code`": "`[\"docs/knowledge/a.md\"]`",
+          "expected: `failClosed`": "`\"template\"`"
         },
         {
           "ex": "h",
-          "doc alterado": "`docs/guia/pt/a.md`",
-          "o que um arquivo de pacote contém": "`server/src/g.ts`: `` `docs/guia/${lingua}/a.md` ``",
-          "esperado: `code`": "`[\"docs/guia/pt/a.md\"]`",
-          "esperado: `failClosed`": "`null`"
+          "changed doc": "`docs/guide/en/a.md`",
+          "what a package file contains": "`server/src/g.ts`: `` `docs/guide/${lang}/a.md` ``",
+          "expected: `code`": "`[\"docs/guide/en/a.md\"]`",
+          "expected: `failClosed`": "`null`"
         },
         {
           "ex": "i",
-          "doc alterado": "`docs/knowledge/a.md`",
-          "o que um arquivo de pacote contém": "`server/src/a.spec.ts`: `join(root, 'docs', 'knowledge', 'a.md')`",
-          "esperado: `code`": "`[\"docs/knowledge/a.md\"]`",
-          "esperado: `failClosed`": "`null`"
+          "changed doc": "`docs/knowledge/a.md`",
+          "what a package file contains": "`server/src/a.spec.ts`: `join(root, 'docs', 'knowledge', 'a.md')`",
+          "expected: `code`": "`[\"docs/knowledge/a.md\"]`",
+          "expected: `failClosed`": "`null`"
         },
         {
           "ex": "j",
-          "doc alterado": "`docs/knowledge/a.md`",
-          "o que um arquivo de pacote contém": "o blob de `server/src/b.ts` da árvore depois falta no repositório (`git cat-file` falha)",
-          "esperado: `code`": "`[\"docs/knowledge/a.md\"]`",
-          "esperado: `failClosed`": "`\"unreadable: server/src/b.ts\"`"
+          "changed doc": "`docs/knowledge/a.md`",
+          "what a package file contains": "the blob of `server/src/b.ts` in the after tree is missing from the repository (`git cat-file` fails)",
+          "expected: `code`": "`[\"docs/knowledge/a.md\"]`",
+          "expected: `failClosed`": "`\"unreadable: server/src/b.ts\"`"
         },
         {
           "ex": "k",
-          "doc alterado": "`docs/knowledge/a.md`",
-          "o que um arquivo de pacote contém": "`frontend/src/fonte.woff2` binário, sem token",
-          "esperado: `code`": "`[]`",
-          "esperado: `failClosed`": "`null`"
+          "changed doc": "`docs/knowledge/a.md`",
+          "what a package file contains": "binary `frontend/src/font.woff2`, no token",
+          "expected: `code`": "`[]`",
+          "expected: `failClosed`": "`null`"
         },
         {
           "ex": "l",
-          "doc alterado": "`docs/knowledge/a.md`",
-          "o que um arquivo de pacote contém": "`landing/src/x.test.tsx`: `it('lê docs/', …)` (só `docs/`)",
-          "esperado: `code`": "`[]`",
-          "esperado: `failClosed`": "`null`"
+          "changed doc": "`docs/knowledge/a.md`",
+          "what a package file contains": "`landing/src/x.test.tsx`: `it('reads docs/', …)` (only `docs/`)",
+          "expected: `code`": "`[]`",
+          "expected: `failClosed`": "`null`"
         },
         {
           "ex": "m",
-          "doc alterado": "`docs/knowledge/a.md`",
-          "o que um arquivo de pacote contém": "`server/src/a.spec.ts`: `// conferir docs/knowledge/a.md.`",
-          "esperado: `code`": "`[\"docs/knowledge/a.md\"]`",
-          "esperado: `failClosed`": "`null`"
+          "changed doc": "`docs/knowledge/a.md`",
+          "what a package file contains": "`server/src/a.spec.ts`: `// check docs/knowledge/a.md.`",
+          "expected: `code`": "`[\"docs/knowledge/a.md\"]`",
+          "expected: `failClosed`": "`null`"
         },
         {
           "ex": "n",
-          "doc alterado": "`docs/knowledge/ab.md`",
-          "o que um arquivo de pacote contém": "`server/src/a.spec.ts`: `'docs/knowledge/a'`",
-          "esperado: `code`": "`[]`",
-          "esperado: `failClosed`": "`null`"
+          "changed doc": "`docs/knowledge/ab.md`",
+          "what a package file contains": "`server/src/a.spec.ts`: `'docs/knowledge/a'`",
+          "expected: `code`": "`[]`",
+          "expected: `failClosed`": "`null`"
         },
         {
           "ex": "o",
-          "doc alterado": "nenhum (`paths` = `[]`)",
-          "o que um arquivo de pacote contém": "—",
-          "esperado: `code`": "`[]`",
-          "esperado: `failClosed`": "`null`"
+          "changed doc": "none (`paths` = `[]`)",
+          "what a package file contains": "—",
+          "expected: `code`": "`[]`",
+          "expected: `failClosed`": "`null`"
         },
         {
           "ex": "p",
-          "doc alterado": "`server/src/a.ts` (fora de `docs/`)",
-          "o que um arquivo de pacote contém": "—",
-          "esperado: `code`": "`[]`",
-          "esperado: `failClosed`": "`null`"
+          "changed doc": "`server/src/a.ts` (outside `docs/`)",
+          "what a package file contains": "—",
+          "expected: `code`": "`[]`",
+          "expected: `failClosed`": "`null`"
         },
         {
           "ex": "q",
-          "doc alterado": "`docs/knowledge/a.md` e doc do item",
-          "o que um arquivo de pacote contém": "`server/src/a.spec.ts` cita só `docs/knowledge/a.md`",
-          "esperado: `code`": "`[\"docs/knowledge/a.md\"]`",
-          "esperado: `failClosed`": "`null`"
+          "changed doc": "`docs/knowledge/a.md` and item doc",
+          "what a package file contains": "`server/src/a.spec.ts` cites only `docs/knowledge/a.md`",
+          "expected: `code`": "`[\"docs/knowledge/a.md\"]`",
+          "expected: `failClosed`": "`null`"
         },
         {
           "ex": "r",
-          "doc alterado": "`docs/knowledge/a.md`",
-          "o que um arquivo de pacote contém": "`trees[0]` é `aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa`, que o repositório não tem",
-          "esperado: `code`": "`[\"docs/knowledge/a.md\"]`",
-          "esperado: `failClosed`": "`\"unreadable: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"`"
+          "changed doc": "`docs/knowledge/a.md`",
+          "what a package file contains": "`trees[0]` is `aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa`, which the repository lacks",
+          "expected: `code`": "`[\"docs/knowledge/a.md\"]`",
+          "expected: `failClosed`": "`\"unreadable: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"`"
         },
         {
           "ex": "s",
-          "doc alterado": "`docs/knowledge/a.md`",
-          "o que um arquivo de pacote contém": "`trees` com um só sha",
-          "esperado: `code`": "`[\"docs/knowledge/a.md\"]`",
-          "esperado: `failClosed`": "`\"bad-trees\"`"
+          "changed doc": "`docs/knowledge/a.md`",
+          "what a package file contains": "`trees` with a single sha",
+          "expected: `code`": "`[\"docs/knowledge/a.md\"]`",
+          "expected: `failClosed`": "`\"bad-trees\"`"
         },
         {
           "ex": "t",
-          "doc alterado": "`docs/knowledge/a.md`",
-          "o que um arquivo de pacote contém": "`trees` = `[\"x\", \"y\"]`",
-          "esperado: `code`": "`[\"docs/knowledge/a.md\"]`",
-          "esperado: `failClosed`": "`\"bad-trees\"`"
+          "changed doc": "`docs/knowledge/a.md`",
+          "what a package file contains": "`trees` = `[\"x\", \"y\"]`",
+          "expected: `code`": "`[\"docs/knowledge/a.md\"]`",
+          "expected: `failClosed`": "`\"bad-trees\"`"
         },
         {
           "ex": "u",
-          "doc alterado": "`docs/guia/pt/início rápido.md`",
-          "o que um arquivo de pacote contém": "`server/src/g.ts`: `'docs/guia/pt/início rápido.md'`",
-          "esperado: `code`": "`[\"docs/guia/pt/início rápido.md\"]`",
-          "esperado: `failClosed`": "`null`"
+          "changed doc": "`docs/guide/en/résumé tips.md`",
+          "what a package file contains": "`server/src/g.ts`: `'docs/guide/en/résumé tips.md'`",
+          "expected: `code`": "`[\"docs/guide/en/résumé tips.md\"]`",
+          "expected: `failClosed`": "`null`"
         },
         {
           "ex": "v",
-          "doc alterado": "`docs/knowledge/a.md`",
-          "o que um arquivo de pacote contém": "`server/jest.config.ts`: `'docs/knowledge/a.md'`",
-          "esperado: `code`": "`[\"docs/knowledge/a.md\"]`",
-          "esperado: `failClosed`": "`null`"
+          "changed doc": "`docs/knowledge/a.md`",
+          "what a package file contains": "`server/jest.config.ts`: `'docs/knowledge/a.md'`",
+          "expected: `code`": "`[\"docs/knowledge/a.md\"]`",
+          "expected: `failClosed`": "`null`"
         },
         {
           "ex": "w",
-          "doc alterado": "`docs/knowledge/a.md`",
-          "o que um arquivo de pacote contém": "`server/src/a.spec.ts`: `'Docs/knowledge/a.md'`",
-          "esperado: `code`": "`[]`",
-          "esperado: `failClosed`": "`null`"
+          "changed doc": "`docs/knowledge/a.md`",
+          "what a package file contains": "`server/src/a.spec.ts`: `'Docs/knowledge/a.md'`",
+          "expected: `code`": "`[]`",
+          "expected: `failClosed`": "`null`"
         },
         {
           "ex": "x",
-          "doc alterado": "`docs/knowledge/a.md` duas vezes em `paths`",
-          "o que um arquivo de pacote contém": "`server/src/a.spec.ts`: `'docs/knowledge/a.md'`",
-          "esperado: `code`": "`[\"docs/knowledge/a.md\"]`",
-          "esperado: `failClosed`": "`null`"
+          "changed doc": "`docs/knowledge/a.md` twice in `paths`",
+          "what a package file contains": "`server/src/a.spec.ts`: `'docs/knowledge/a.md'`",
+          "expected: `code`": "`[\"docs/knowledge/a.md\"]`",
+          "expected: `failClosed`": "`null`"
         },
         {
           "ex": "y",
-          "doc alterado": "`docs/../server/src/a.ts`",
-          "o que um arquivo de pacote contém": "—",
-          "esperado: `code`": "`[\"docs/../server/src/a.ts\"]`",
-          "esperado: `failClosed`": "`null`"
+          "changed doc": "`docs/../server/src/a.ts`",
+          "what a package file contains": "—",
+          "expected: `code`": "`[\"docs/../server/src/a.ts\"]`",
+          "expected: `failClosed`": "`null`"
         },
         {
           "ex": "z",
-          "doc alterado": "`docs/knowledge/a.md`",
-          "o que um arquivo de pacote contém": "`server/src/big.json` de 5 MB que cita `docs/knowledge/a.md` no fim",
-          "esperado: `code`": "`[\"docs/knowledge/a.md\"]`",
-          "esperado: `failClosed`": "`null`"
+          "changed doc": "`docs/knowledge/a.md`",
+          "what a package file contains": "5 MB `server/src/big.json` that cites `docs/knowledge/a.md` at the end",
+          "expected: `code`": "`[\"docs/knowledge/a.md\"]`",
+          "expected: `failClosed`": "`null`"
         }
       ]
     },
     "AC-17": {
       "columns": [
-        "mudança depois do `round start`",
-        "esperado: `driftSince`",
-        "esperado: `gate-mutate.mjs` da rodada"
+        "change after `round start`",
+        "expected: `driftSince`",
+        "expected: the round's `gate-mutate.mjs`"
       ],
       "rows": [
         {
           "ex": "a",
-          "mudança depois do `round start`": "doc do item (tabela de rodadas)",
-          "esperado: `driftSince`": "`[]`",
-          "esperado: `gate-mutate.mjs` da rodada": "segue"
+          "change after `round start`": "item doc (rounds table)",
+          "expected: `driftSince`": "`[]`",
+          "expected: the round's `gate-mutate.mjs`": "proceeds"
         },
         {
           "ex": "b",
-          "mudança depois do `round start`": "doc do item, citado por `server/src/a.spec.ts`",
-          "esperado: `driftSince`": "`[]`",
-          "esperado: `gate-mutate.mjs` da rodada": "segue"
+          "change after `round start`": "item doc, cited by `server/src/a.spec.ts`",
+          "expected: `driftSince`": "`[]`",
+          "expected: the round's `gate-mutate.mjs`": "proceeds"
         },
         {
           "ex": "c",
-          "mudança depois do `round start`": "`docs/knowledge/contracts/socket-events.md`, citado por `socket/src/x.spec.ts`",
-          "esperado: `driftSince`": "`[\"docs/knowledge/contracts/socket-events.md\"]`",
-          "esperado: `gate-mutate.mjs` da rodada": "exit 2, `the tree changed after round start`"
+          "change after `round start`": "`docs/knowledge/contracts/socket-events.md`, cited by `socket/src/x.spec.ts`",
+          "expected: `driftSince`": "`[\"docs/knowledge/contracts/socket-events.md\"]`",
+          "expected: the round's `gate-mutate.mjs`": "exit 2, `the tree changed after round start`"
         },
         {
           "ex": "d",
-          "mudança depois do `round start`": "`docs/knowledge/x.md`, citado por ninguém",
-          "esperado: `driftSince`": "`[]`",
-          "esperado: `gate-mutate.mjs` da rodada": "segue"
+          "change after `round start`": "`docs/knowledge/x.md`, cited by no one",
+          "expected: `driftSince`": "`[]`",
+          "expected: the round's `gate-mutate.mjs`": "proceeds"
         },
         {
           "ex": "e",
-          "mudança depois do `round start`": "`server/src/a.ts`",
-          "esperado: `driftSince`": "`[\"server/src/a.ts\"]`",
-          "esperado: `gate-mutate.mjs` da rodada": "exit 2"
+          "change after `round start`": "`server/src/a.ts`",
+          "expected: `driftSince`": "`[\"server/src/a.ts\"]`",
+          "expected: the round's `gate-mutate.mjs`": "exit 2"
         },
         {
           "ex": "f",
-          "mudança depois do `round start`": "nada",
-          "esperado: `driftSince`": "`[]`",
-          "esperado: `gate-mutate.mjs` da rodada": "segue"
+          "change after `round start`": "nothing",
+          "expected: `driftSince`": "`[]`",
+          "expected: the round's `gate-mutate.mjs`": "proceeds"
         },
         {
           "ex": "g",
-          "mudança depois do `round start`": "`docs/knowledge/a.md` com o blob de `server/src/b.ts` faltando no repositório",
-          "esperado: `driftSince`": "`[\"docs/knowledge/a.md\"]`",
-          "esperado: `gate-mutate.mjs` da rodada": "exit 2, erro termina em `docs counted as code: unreadable: server/src/b.ts`"
+          "change after `round start`": "`docs/knowledge/a.md` with the blob of `server/src/b.ts` missing from the repository",
+          "expected: `driftSince`": "`[\"docs/knowledge/a.md\"]`",
+          "expected: the round's `gate-mutate.mjs`": "exit 2, error ends in `docs counted as code: unreadable: server/src/b.ts`"
         },
         {
           "ex": "h",
-          "mudança depois do `round start`": "`docs/knowledge/x.md`, citado por ninguém, e `server/src/a.ts`",
-          "esperado: `driftSince`": "`[\"server/src/a.ts\"]`",
-          "esperado: `gate-mutate.mjs` da rodada": "exit 2, erro sem `(outside docs/)`"
+          "change after `round start`": "`docs/knowledge/x.md`, cited by no one, and `server/src/a.ts`",
+          "expected: `driftSince`": "`[\"server/src/a.ts\"]`",
+          "expected: the round's `gate-mutate.mjs`": "exit 2, error without `(outside docs/)`"
         }
       ]
     },
     "AC-18": {
       "columns": [
-        "comando",
-        "diferença entre a árvore do premutate e a de agora",
-        "esperado: status",
-        "esperado: stderr"
+        "command",
+        "difference between the premutate tree and the current one",
+        "expected: status",
+        "expected: stderr"
       ],
       "rows": [
         {
           "ex": "a",
-          "comando": "`round start`",
-          "diferença entre a árvore do premutate e a de agora": "só o doc do item",
-          "esperado: status": "`0`",
-          "esperado: stderr": "vazio"
+          "command": "`round start`",
+          "difference between the premutate tree and the current one": "only the item doc",
+          "expected: status": "`0`",
+          "expected: stderr": "empty"
         },
         {
           "ex": "b",
-          "comando": "`round start`",
-          "diferença entre a árvore do premutate e a de agora": "`docs/knowledge/contracts/socket-events.md`, citado por `socket/src/x.spec.ts`",
-          "esperado: status": "diferente de 0",
-          "esperado: stderr": "contém `the tree changed since`"
+          "command": "`round start`",
+          "difference between the premutate tree and the current one": "`docs/knowledge/contracts/socket-events.md`, cited by `socket/src/x.spec.ts`",
+          "expected: status": "non-zero",
+          "expected: stderr": "contains `the tree changed since`"
         },
         {
           "ex": "c",
-          "comando": "`stage validation`",
-          "diferença entre a árvore do premutate e a de agora": "só o doc do item",
-          "esperado: status": "`0`",
-          "esperado: stderr": "vazio"
+          "command": "`stage validation`",
+          "difference between the premutate tree and the current one": "only the item doc",
+          "expected: status": "`0`",
+          "expected: stderr": "empty"
         },
         {
           "ex": "d",
-          "comando": "`stage validation`",
-          "diferença entre a árvore do premutate e a de agora": "`server/src/a.ts`",
-          "esperado: status": "diferente de 0",
-          "esperado: stderr": "contém `the tree changed since`"
+          "command": "`stage validation`",
+          "difference between the premutate tree and the current one": "`server/src/a.ts`",
+          "expected: status": "non-zero",
+          "expected: stderr": "contains `the tree changed since`"
         },
         {
           "ex": "e",
-          "comando": "`round start`",
-          "diferença entre a árvore do premutate e a de agora": "nenhuma",
-          "esperado: status": "`0`",
-          "esperado: stderr": "vazio"
+          "command": "`round start`",
+          "difference between the premutate tree and the current one": "none",
+          "expected: status": "`0`",
+          "expected: stderr": "empty"
         },
         {
           "ex": "f",
-          "comando": "`round start` com premutate exit 1, waiver na árvore do premutate",
-          "diferença entre a árvore do premutate e a de agora": "só o doc do item",
-          "esperado: status": "`0`",
-          "esperado: stderr": "vazio"
+          "command": "`round start` with premutate exit 1, waiver on the premutate's tree",
+          "difference between the premutate tree and the current one": "only the item doc",
+          "expected: status": "`0`",
+          "expected: stderr": "empty"
         },
         {
           "ex": "g",
-          "comando": "`round start`",
-          "diferença entre a árvore do premutate e a de agora": "`docs/knowledge/x.md`, com o blob de `server/src/b.ts` faltando no repositório (falha fechada)",
-          "esperado: status": "diferente de 0",
-          "esperado: stderr": "contém `the tree changed since` e `docs counted as code: unreadable: server/src/b.ts`"
+          "command": "`round start`",
+          "difference between the premutate tree and the current one": "`docs/knowledge/x.md`, with the blob of `server/src/b.ts` missing from the repository (fail closed)",
+          "expected: status": "non-zero",
+          "expected: stderr": "contains `the tree changed since` and `docs counted as code: unreadable: server/src/b.ts`"
         },
         {
           "ex": "h",
-          "comando": "`round start` com premutate exit 1, sem waiver",
-          "diferença entre a árvore do premutate e a de agora": "só o doc do item",
-          "esperado: status": "diferente de 0",
-          "esperado: stderr": "contém `--survivors`"
+          "command": "`round start` with premutate exit 1, no waiver",
+          "difference between the premutate tree and the current one": "only the item doc",
+          "expected: status": "non-zero",
+          "expected: stderr": "contains `--survivors`"
         }
       ]
     },
     "AC-19": {
       "columns": [
-        "mudança desde a base",
-        "registro",
-        "esperado: Stryker",
-        "esperado: saída"
+        "change since the base",
+        "record",
+        "expected: Stryker",
+        "expected: output"
       ],
       "rows": [
         {
           "ex": "a",
-          "mudança desde a base": "só o doc do item",
-          "registro": "exit 0",
-          "esperado: Stryker": "nenhuma chamada",
-          "esperado: saída": "`incremental.remutated` `0`, exit 0"
+          "change since the base": "only the item doc",
+          "record": "exit 0",
+          "expected: Stryker": "no call",
+          "expected: output": "`incremental.remutated` `0`, exit 0"
         },
         {
           "ex": "b",
-          "mudança desde a base": "só o doc do item, que agora lista `server/src/a.ts:2` em `## Mutantes equivalentes`",
-          "registro": "exit 1 com `server/src/a.ts:2`",
-          "esperado: Stryker": "nenhuma chamada",
-          "esperado: saída": "`justified` = `server/src/a.ts:2`, exit 0"
+          "change since the base": "only the item doc, which now lists `server/src/a.ts:2` under `## Equivalent mutants`",
+          "record": "exit 1 with `server/src/a.ts:2`",
+          "expected: Stryker": "no call",
+          "expected: output": "`justified` = `server/src/a.ts:2`, exit 0"
         },
         {
           "ex": "c",
-          "mudança desde a base": "`docs/knowledge/contracts/socket-events.md`, citado por `socket/src/x.spec.ts`",
-          "registro": "exit 1 com sobrevivente `socket/src/s.ts:3`",
-          "esperado: Stryker": "`socket`, só o sobrevivente",
-          "esperado: saída": "`incremental`, sem reset"
+          "change since the base": "`docs/knowledge/contracts/socket-events.md`, cited by `socket/src/x.spec.ts`",
+          "record": "exit 1 with survivor `socket/src/s.ts:3`",
+          "expected: Stryker": "`socket`, only the survivor",
+          "expected: output": "`incremental`, no reset"
         },
         {
           "ex": "d",
-          "mudança desde a base": "`docs/knowledge/contracts/socket-events.md`, citado por `socket/src/x.spec.ts`",
-          "registro": "exit 0 sem sobrevivente",
-          "esperado: Stryker": "nenhuma chamada",
-          "esperado: saída": "`incremental.remutated` `0`"
+          "change since the base": "`docs/knowledge/contracts/socket-events.md`, cited by `socket/src/x.spec.ts`",
+          "record": "exit 0 with no survivor",
+          "expected: Stryker": "no call",
+          "expected: output": "`incremental.remutated` `0`"
         },
         {
           "ex": "e",
-          "mudança desde a base": "`docs/knowledge/a.md` com o blob de `server/src/b.ts` faltando no repositório (falha fechada)",
-          "registro": "exit 0",
-          "esperado: Stryker": "`server`, conforme teste modificado",
-          "esperado: saída": "`incremental`"
+          "change since the base": "`docs/knowledge/a.md` with the blob of `server/src/b.ts` missing from the repository (fail closed)",
+          "record": "exit 0",
+          "expected: Stryker": "`server`, according to the modified test",
+          "expected: output": "`incremental`"
         },
         {
           "ex": "f",
-          "mudança desde a base": "só o doc do item",
-          "registro": "exit 2",
-          "esperado: Stryker": "janela inteira",
-          "esperado: saída": "`fullRun.reason` = `\"previous-exit-2\"`"
+          "change since the base": "only the item doc",
+          "record": "exit 2",
+          "expected: Stryker": "whole window",
+          "expected: output": "`fullRun.reason` = `\"previous-exit-2\"`"
         }
       ]
     },
     "AC-20": {
       "columns": [
-        "atalho",
-        "esperado"
+        "shortcut",
+        "expected"
       ],
       "rows": [
         {
           "ex": "a",
-          "atalho": "rodada que reaproveita premutate exit 1",
-          "esperado": "mesmo conjunto morto/vivo da execução cheia"
+          "shortcut": "round that reuses a premutate exit 1",
+          "expected": "same killed/survived set as the full run"
         },
         {
           "ex": "b",
-          "atalho": "rodada que carrega do premutate depois de mudar 1 de 2 arquivos-fonte",
-          "esperado": "mesmo conjunto morto/vivo da execução cheia"
+          "shortcut": "round that carries from the premutate after changing 1 of 2 source files",
+          "expected": "same killed/survived set as the full run"
         },
         {
           "ex": "c",
-          "atalho": "segunda execução da rodada na mesma árvore, base `round-1`",
-          "esperado": "mesmo conjunto morto/vivo da execução cheia, sem chamada ao Stryker"
+          "shortcut": "second run of the round on the same tree, base `round-1`",
+          "expected": "same killed/survived set as the full run, with no Stryker call"
         },
         {
           "ex": "d",
-          "atalho": "premutate depois de mudar só o doc do item",
-          "esperado": "mesmo conjunto morto/vivo da execução cheia, sem chamada ao Stryker"
+          "shortcut": "premutate after changing only the item doc",
+          "expected": "same killed/survived set as the full run, with no Stryker call"
         },
         {
           "ex": "e",
-          "atalho": "execução dividida de antemão (`split.reason` `\"remembered\"`, limite `1`)",
-          "esperado": "mesmo conjunto morto/vivo da execução inteira"
+          "shortcut": "run split up front (`split.reason` `\"remembered\"`, limit `1`)",
+          "expected": "same killed/survived set as the whole run"
         },
         {
           "ex": "f",
-          "atalho": "`realStrykerFrom` sobre um diretório sem `node_modules/@stryker-mutator/core`",
-          "esperado": "lança `Stryker 10.1.1 not found in <diretório>` (o teste fica vermelho)"
+          "shortcut": "`realStrykerFrom` over a directory without `node_modules/@stryker-mutator/core`",
+          "expected": "throws `Stryker 10.1.1 not found in <directory>` (the test goes red)"
         },
         {
           "ex": "g",
-          "atalho": "qualquer caso, depois de terminar",
-          "esperado": "diretório do fixture ausente do disco"
+          "shortcut": "any case, after finishing",
+          "expected": "fixture directory absent from disk"
         }
       ]
     },
     "AC-21": {
       "columns": [
-        "arquivo",
-        "esperado: não contém",
-        "esperado: contém"
+        "file",
+        "expected: does not contain",
+        "expected: contains"
       ],
       "rows": [
         {
           "ex": "a",
-          "arquivo": "`.claude/skills/_pipeline/stages/implementation.md`",
-          "esperado: não contém": "`the round re-runs Stryker`",
-          "esperado: contém": "`reuses` e `codeDocs`"
+          "file": "`.claude/skills/_pipeline/stages/implementation.md`",
+          "expected: does not contain": "`the round re-runs Stryker`",
+          "expected: contains": "`reuses` and `codeDocs`"
         },
         {
           "ex": "b",
-          "arquivo": "`.claude/skills/_pipeline/stages/validation.md`",
-          "esperado: não contém": "`` changes outside `docs/` after it ``",
-          "esperado: contém": "`codeDocs`"
+          "file": "`.claude/skills/_pipeline/stages/validation.md`",
+          "expected: does not contain": "`` changes outside `docs/` after it ``",
+          "expected: contains": "`codeDocs`"
         },
         {
           "ex": "c",
-          "arquivo": "`.claude/skills/_pipeline/stages/mechanic-integrity.md`",
-          "esperado: não contém": "`` the clean `--pending` run ``",
-          "esperado: contém": "`reused premutate` e `round-N`"
+          "file": "`.claude/skills/_pipeline/stages/mechanic-integrity.md`",
+          "expected: does not contain": "`` the clean `--pending` run ``",
+          "expected: contains": "`reused premutate` and `round-N`"
         },
         {
           "ex": "d",
-          "arquivo": "`.claude/skills/_pipeline/stages/validation-vote.md`",
-          "esperado: não contém": "`docs sit outside the drift guard`",
-          "esperado: contém": "`codeDocs`"
+          "file": "`.claude/skills/_pipeline/stages/validation-vote.md`",
+          "expected: does not contain": "`docs sit outside the drift guard`",
+          "expected: contains": "`codeDocs`"
         },
         {
           "ex": "e",
-          "arquivo": "`docs/knowledge/pipeline.md`",
-          "esperado: não contém": "`rodada re-muta`",
-          "esperado: contém": "`remembered` e `timing`"
+          "file": "`docs/knowledge/pipeline.md`",
+          "expected: does not contain": "`round re-mutates`",
+          "expected: contains": "`remembered` and `timing`"
         }
       ]
     },
     "AC-22": {
       "columns": [
-        "saída do `gate-mutate.mjs` da rodada",
-        "esperado: fim da linha `Mutants:`"
+        "output of the round's `gate-mutate.mjs`",
+        "expected: end of the `Mutants:` line"
       ],
       "rows": [
         {
           "ex": "a",
-          "saída do `gate-mutate.mjs` da rodada": "`incremental` com `remutated` 3, `carried` 7, `baseTree` `T1`, `base` `\"premutate\"`",
-          "esperado: fim da linha `Mutants:`": "`incremental: 3 remutated, 7 carried, base <8 primeiros de T1>`"
+          "output of the round's `gate-mutate.mjs`": "`incremental` with `remutated` 3, `carried` 7, `baseTree` `T1`, `base` `\"premutate\"`",
+          "expected: end of the `Mutants:` line": "`incremental: 3 remutated, 7 carried, base <first 8 of T1>`"
         },
         {
           "ex": "b",
-          "saída do `gate-mutate.mjs` da rodada": "`fullRun.reason` `\"no-record\"`",
-          "esperado: fim da linha `Mutants:`": "`full run: no-record`"
+          "output of the round's `gate-mutate.mjs`": "`fullRun.reason` `\"no-record\"`",
+          "expected: end of the `Mutants:` line": "`full run: no-record`"
         },
         {
           "ex": "c",
-          "saída do `gate-mutate.mjs` da rodada": "`reused: \"premutate\"` com exit 1 e `unjustified` `server/src/a.ts:2`",
-          "esperado: fim da linha `Mutants:`": "`reused premutate` e o sobrevivente listado antes"
+          "output of the round's `gate-mutate.mjs`": "`reused: \"premutate\"` with exit 1 and `unjustified` `server/src/a.ts:2`",
+          "expected: end of the `Mutants:` line": "`reused premutate` and the survivor listed before"
         },
         {
           "ex": "d",
-          "saída do `gate-mutate.mjs` da rodada": "`incremental` e `timing.server` `{ dryRunMs: 27104, mutantsMs: 200, mutants: 2, slowest: [] }`",
-          "esperado: fim da linha `Mutants:`": "sem `timing`, `dryRunMs` nem `mutantsMs`"
+          "output of the round's `gate-mutate.mjs`": "`incremental` and `timing.server` `{ dryRunMs: 27104, mutantsMs: 200, mutants: 2, slowest: [] }`",
+          "expected: end of the `Mutants:` line": "no `timing`, `dryRunMs` nor `mutantsMs`"
         },
         {
           "ex": "e",
-          "saída do `gate-mutate.mjs` da rodada": "exit 2 com `incremental`",
-          "esperado: fim da linha `Mutants:`": "só `exit 2 …` (sem segmento de carry)"
+          "output of the round's `gate-mutate.mjs`": "exit 2 with `incremental`",
+          "expected: end of the `Mutants:` line": "only `exit 2 …` (no carry segment)"
         },
         {
           "ex": "f",
-          "saída do `gate-mutate.mjs` da rodada": "`reused: \"premutate\"` com exit 0, sem sobrevivente, sem `sampling`, sem `incremental`",
-          "esperado: fim da linha `Mutants:`": "a linha inteira é `reused premutate` (regra de hoje, sem segmento de carry)"
+          "output of the round's `gate-mutate.mjs`": "`reused: \"premutate\"` with exit 0, no survivor, no `sampling`, no `incremental`",
+          "expected: end of the `Mutants:` line": "the whole line is `reused premutate` (today's rule, no carry segment)"
         },
         {
           "ex": "g",
-          "saída do `gate-mutate.mjs` da rodada": "`incremental` com `remutated` 0, `carried` 4, `baseTree` `T2`, `base` `\"round-1\"`",
-          "esperado: fim da linha `Mutants:`": "`incremental: 0 remutated, 4 carried, base <8 primeiros de T2>`"
+          "output of the round's `gate-mutate.mjs`": "`incremental` with `remutated` 0, `carried` 4, `baseTree` `T2`, `base` `\"round-1\"`",
+          "expected: end of the `Mutants:` line": "`incremental: 0 remutated, 4 carried, base <first 8 of T2>`"
         }
       ]
     }

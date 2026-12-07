@@ -1,4 +1,4 @@
-// premutate-server-rapido, run P: AC-5 — the final verdict of a restricted static after pass 2 (own
+// premutate-server-fast, run P: AC-5 — the final verdict of a restricted static after pass 2 (own
 // guards) and pass 3 (full guard). Spawns gate-mutate with the 3-pass fake Stryker of
 // gate-mutate-static-kit.mjs; the fake's mutant carries the verdicts of each pass the row writes.
 // Run: unset NODE_TEST_CONTEXT; node --test .claude/hooks/gate-mutate-static-verdict.test.mjs
@@ -22,18 +22,18 @@ function verdictOf(cell) {
   return out;
 }
 
-for (const row of specRows('premutate-server-rapido', 'AC-5')) {
-  const own = row['guardas próprias × guarda completa'];
-  const smaller = /^menores/.test(own);
-  const noOwnTest = /sem teste do arquivo/.test(own);
-  const p2 = verdictOf(row['resultado na passada 2']);
-  const p3Cell = row['resultado na passada 3'];
-  const p3Runs = !/^não roda/.test(p3Cell);
-  const retryCell = /retry de fantasma.*?(`Killed`.*)$/.exec(p3Cell)?.[1] ?? null;
-  const finalCell = row['esperado: veredito final'];
-  const wantKilled = row['esperado: `killedBy`'] === '`[]`' ? [] : [nameIn(row['esperado: `killedBy`'])];
+for (const row of specRows('premutate-server-fast', 'AC-5')) {
+  const own = row['own guards × full guard'];
+  const smaller = /^fewer/.test(own);
+  const noOwnTest = /without a test of the file/.test(own);
+  const p2 = verdictOf(row['result in pass 2']);
+  const p3Cell = row['result in pass 3'];
+  const p3Runs = !/^does not run/.test(p3Cell);
+  const retryCell = /phantom retry.*?(`Killed`.*)$/.exec(p3Cell)?.[1] ?? null;
+  const finalCell = row['expected: final verdict'];
+  const wantKilled = row['expected: `killedBy`'] === '`[]`' ? [] : [nameIn(row['expected: `killedBy`'])];
 
-  test(`${SLUG} AC-5.${row.ex}: ${row['resultado na passada 2']} → ${finalCell}`, () => {
+  test(`${SLUG} AC-5.${row.ex}: ${row['result in pass 2']} → ${finalCell}`, () => {
     const files = [{ rel: 'src/a.ts', spec: !noOwnTest }];
     const tests = { 'src/a.spec.ts': ['tag'] };
     if (smaller) {
@@ -67,13 +67,13 @@ for (const row of specRows('premutate-server-rapido', 'AC-5')) {
     }
     const final = reportMutants(root).find((x) => x.file === 'src/a.ts' && x.location.start.line === 3);
     assert.ok(final, `the mutant is in the report: ${show(res)}`);
-    const wantStatus = /worker morto/.test(finalCell) ? 'RuntimeError' : ticks(finalCell)[0];
+    const wantStatus = /worker killed/.test(finalCell) ? 'RuntimeError' : ticks(finalCell)[0];
     assert.equal(final.status, wantStatus, show(res));
     assert.deepEqual([...final.killers].sort(), wantKilled, 'killedBy of the final verdict');
     const dead = ['Killed', 'Timeout'].includes(wantStatus);
     const listed = (res.json?.survivors ?? []).some((s) => `${s.path}:${s.line}` === 'server/src/a.ts:3' && s.status === wantStatus);
     assert.equal(listed, !dead, `survivors: ${show(res)}`);
-    if (/worker morto/.test(finalCell)) {
+    if (/worker killed/.test(finalCell)) {
       const u = (res.json?.unjustified ?? []).find((x) => `${x.path}:${x.line}` === 'server/src/a.ts:3');
       assert.equal(u?.reason, ticks(finalCell)[0], show(res));
     }

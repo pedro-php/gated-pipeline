@@ -95,35 +95,35 @@ function dispatch(sc) {
   const r = spawnSync('node', [SCRIPT, 'dispatch'], {
     cwd: mainRepo(),
     encoding: 'utf8',
-    env: { PATH: process.env.PATH, HOME: sc.home, TZ: 'America/Sao_Paulo', NIGHT_RUN_NOW: NOW_ISO, NIGHT_QUEUE_DIR: sc.qdir, NIGHT_RUN_CLAUDE: join(sc.fake, 'claude'), HEAVY_SLOT_DIR: sc.heavy },
+    env: { PATH: process.env.PATH, HOME: sc.home, TZ: 'America/Argentina/Buenos_Aires', NIGHT_RUN_NOW: NOW_ISO, NIGHT_QUEUE_DIR: sc.qdir, NIGHT_RUN_CLAUDE: join(sc.fake, 'claude'), HEAVY_SLOT_DIR: sc.heavy },
   });
   return { code: r.status, err: r.stderr ?? '' };
 }
-const base = (status, root, over = {}) => ({ slug: 'alfa', root, at: new Date('2026-10-29T02:00:00-03:00').toISOString(), status, nudges: 0, ...over });
+const base = (status, root, over = {}) => ({ slug: 'alpha', root, at: new Date('2026-10-29T02:00:00-03:00').toISOString(), status, nudges: 0, ...over });
 
 // ---------------------------------------------------------------------- AC-5
 
 for (const row of specRows('night-run-minors-e2e-teardown', 'AC-5')) {
-  test(`${SLUG} AC-5.${row.ex}: ${clean(row['situação'])} / ${clean(row['sessões na lista'])} -> ${clean(row['esperado'])}`, () => {
-    const launch = /lançamento/.test(row['situação']);
-    const cell = clean(row['sessões na lista']);
-    const exp = clean(row['esperado']);
-    const root = makeWt('alfa');
+  test(`${SLUG} AC-5.${row.ex}: ${clean(row.situation)} / ${clean(row['sessions in the list'])} -> ${clean(row.expected)}`, () => {
+    const launch = /^launch:/.test(row.situation);
+    const cell = clean(row['sessions in the list']);
+    const exp = clean(row.expected);
+    const root = makeWt('alpha');
     const other = makeWt('omega');
 
     let agentsRaw;
-    const mk = (id, startedAt, over = {}) => ({ id, sessionId: `sess-${id}`, name: 'gated-alfa', cwd: root, state: 'working', startedAt: agoMs(startedAt), ...over });
+    const mk = (id, startedAt, over = {}) => ({ id, sessionId: `sess-${id}`, name: 'gated-alpha', cwd: root, state: 'working', startedAt: agoMs(startedAt), ...over });
     let sessions = [];
-    if (/^nenhuma/.test(cell)) sessions = [];
-    else if (/ilegível/.test(cell)) agentsRaw = 'not json {{{';
-    else if (/^duas/.test(cell)) sessions = [mk('d00d0001', 40 * MIN), mk('d00d0002', 35 * MIN)];
+    if (/^none/.test(cell)) sessions = [];
+    else if (/unreadable/.test(cell)) agentsRaw = 'not json {{{';
+    else if (/^two/.test(cell)) sessions = [mk('d00d0001', 40 * MIN), mk('d00d0002', 35 * MIN)];
     else {
-      const age = /há 2 dias/.test(cell) ? 2 * 24 * 60 * MIN : /há 40 min/.test(cell) ? 40 * MIN : 0;
+      const age = /2 days ago/.test(cell) ? 2 * 24 * 60 * MIN : /40 min ago/.test(cell) ? 40 * MIN : 0;
       const over = {};
-      if (/outro worktree/.test(cell)) over.cwd = other;
-      if (/name. diferente/.test(cell) || /name diferente/.test(cell)) over.name = 'gated-other';
-      let s = mk(/outro id/.test(cell) ? 'f00f0001' : 'd00d0001', age, over);
-      if (/sem sessionId/.test(cell)) delete s.sessionId;
+      if (/another worktree/.test(cell)) over.cwd = other;
+      if (/different name/.test(cell)) over.name = 'gated-other';
+      let s = mk(/another id/.test(cell) ? 'f00f0001' : 'd00d0001', age, over);
+      if (/no sessionId/.test(cell)) delete s.sessionId;
       sessions = [s];
     }
     const sc = newScenario({ noId: launch, agents: sessions, ...(agentsRaw !== undefined ? { agentsRaw } : {}) });
@@ -131,7 +131,7 @@ for (const row of specRows('night-run-minors-e2e-teardown', 'AC-5')) {
     let before;
     if (launch) {
       before = base('queued', root);
-    } else if (/bgId\W+abcd0001/.test(row['situação'])) {
+    } else if (/bgId\W+abcd0001/.test(row.situation)) {
       before = base('running', root, { bgId: 'abcd0001', sessionId: null, launchedAt: ago(MIN) });
     } else {
       before = base('running', root, { bgId: null, sessionId: null, launchedAt: ago(40 * MIN) });
@@ -142,35 +142,35 @@ for (const row of specRows('night-run-minors-e2e-teardown', 'AC-5')) {
     const e = readQ(sc)[0];
     const acts = actionCalls(sc);
 
-    // esperado
+    // expected
     if (/running/.test(exp)) {
       assert.equal(e.status, 'running', 'running');
-      if (/bgId. e .sessionId/.test(row['esperado']) || /bgId e sessionId/.test(exp)) {
+      if (/bgId and sessionId/.test(exp)) {
         const s = sessions[sessions.length - 1];
-        const want = /^duas/.test(cell) ? sessions[1] : s;
+        const want = /^two/.test(cell) ? sessions[1] : s;
         assert.equal(e.bgId, want.id, 'bgId adopted');
         assert.equal(e.sessionId, want.sessionId, 'sessionId adopted');
       }
       for (const k of ['startedAt', 'name', 'state', 'cwd']) assert.ok(!(k in e), `list field ${k} must not reach the queue`);
-      if (/sem cutucão/.test(exp)) assert.equal(acts.length, 0, 'no nudge');
+      if (/no nudge/.test(exp)) assert.equal(acts.length, 0, 'no nudge');
     } else if (/failed/.test(exp)) {
       assert.equal(e.status, 'failed');
       assert.equal(e.reason, exp.match(/reason: (.+)$/)[1].trim());
-    } else if (/adota a de 35 min/.test(exp)) {
+    } else if (/adopts the 35-min one/.test(exp)) {
       assert.equal(e.bgId, 'd00d0002');
       assert.equal(e.sessionId, 'sess-d00d0002');
-    } else if (/bgId fica abcd0001/.test(exp)) {
+    } else if (/bgId stays abcd0001/.test(exp)) {
       assert.equal(e.bgId, 'abcd0001');
       assert.equal(e.status, 'running');
-    } else if (/nada muda/.test(exp)) {
+    } else if (/nothing changes/.test(exp)) {
       assert.deepEqual(e, before);
     } else {
-      assert.fail(`unmapped esperado: ${exp}`);
+      assert.fail(`unmapped expected: ${exp}`);
     }
-    if (/^adota a de 35/.test(exp) === false && !launch && /working/.test(cell) && /running/.test(exp) && /sem cutucão/.test(exp)) {
+    if (/^adopts the 35/.test(exp) === false && !launch && /working/.test(cell) && /running/.test(exp) && /no nudge/.test(exp)) {
       assert.equal(calls(sc).filter((c) => c.argv[0] === 'agents').length, 1, 'one agents call per tick');
     }
-    if (/^adota a de 35/.test(exp)) {
+    if (/^adopts the 35/.test(exp)) {
       assert.equal(calls(sc).filter((c) => c.argv[0] === 'agents').length, 1, 'one agents call per tick');
       for (const k of ['startedAt', 'name', 'state', 'cwd']) assert.ok(!(k in e), `list field ${k} must not reach the queue`);
     }
@@ -179,17 +179,17 @@ for (const row of specRows('night-run-minors-e2e-teardown', 'AC-5')) {
 
 // AC-5 prose no row covers: bounds, ties, real paths, incomplete sessions, call order.
 const LAUNCHED = 40 * MIN;
-const runAdopt = (sessions, { root = makeWt('alfa'), entryRoot = root } = {}) => {
+const runAdopt = (sessions, { root = makeWt('alpha'), entryRoot = root } = {}) => {
   const sc = newScenario({ agents: sessions });
   writeQ(sc, [base('running', entryRoot, { bgId: null, sessionId: null, launchedAt: ago(LAUNCHED) })]);
   const r = dispatch(sc);
   assert.equal(r.code, 0, r.err);
   return { sc, e: readQ(sc)[0], root };
 };
-const sess = (root, id, startedAt, over = {}) => ({ id, sessionId: `sess-${id}`, name: 'gated-alfa', cwd: root, state: 'working', startedAt, ...over });
+const sess = (root, id, startedAt, over = {}) => ({ id, sessionId: `sess-${id}`, name: 'gated-alpha', cwd: root, state: 'working', startedAt, ...over });
 
 test(`${SLUG} AC-5 startedAt exactly launchedAt - 120 s is adopted (inclusive)`, () => {
-  const root = makeWt('alfa');
+  const root = makeWt('alpha');
   const { e } = runAdopt([sess(root, 'b0b00001', agoMs(LAUNCHED) - 120e3)], { root });
   assert.equal(e.status, 'running');
   assert.equal(e.bgId, 'b0b00001');
@@ -197,14 +197,14 @@ test(`${SLUG} AC-5 startedAt exactly launchedAt - 120 s is adopted (inclusive)`,
 });
 
 test(`${SLUG} AC-5 startedAt 1 ms before launchedAt - 120 s is not adopted`, () => {
-  const root = makeWt('alfa');
+  const root = makeWt('alpha');
   const { e } = runAdopt([sess(root, 'b0b00001', agoMs(LAUNCHED) - 120e3 - 1)], { root });
   assert.equal(e.status, 'failed');
-  assert.equal(e.reason, 'sessão não encontrada');
+  assert.equal(e.reason, 'session not found');
 });
 
 test(`${SLUG} AC-5 tie on the largest startedAt adopts the first in list order`, () => {
-  const root = makeWt('alfa');
+  const root = makeWt('alpha');
   const t = agoMs(35 * MIN);
   const { e } = runAdopt([sess(root, 'c0c00001', t), sess(root, 'c0c00002', t)], { root });
   assert.equal(e.status, 'running');
@@ -213,7 +213,7 @@ test(`${SLUG} AC-5 tie on the largest startedAt adopts the first in list order`,
 });
 
 test(`${SLUG} AC-5 entry root via symlink, session cwd the real path, is adopted`, () => {
-  const root = makeWt('alfa');
+  const root = makeWt('alpha');
   const link = join(tmp('lnk'), 'link');
   symlinkSync(root, link);
   const { e } = runAdopt([sess(root, 'd1d00001', agoMs(35 * MIN))], { root, entryRoot: link });
@@ -222,7 +222,7 @@ test(`${SLUG} AC-5 entry root via symlink, session cwd the real path, is adopted
 });
 
 test(`${SLUG} AC-5 entry root real, session cwd via symlink, is adopted`, () => {
-  const root = makeWt('alfa');
+  const root = makeWt('alpha');
   const link = join(tmp('lnk'), 'link');
   symlinkSync(root, link);
   const { e } = runAdopt([sess(link, 'd2d00001', agoMs(35 * MIN))], { root });
@@ -231,7 +231,7 @@ test(`${SLUG} AC-5 entry root real, session cwd via symlink, is adopted`, () => 
 });
 
 test(`${SLUG} AC-5 a session whose cwd does not resolve is ignored and the tick continues`, () => {
-  const root = makeWt('alfa');
+  const root = makeWt('alpha');
   const { e } = runAdopt(
     [sess(join(tmp('gone'), 'missing', 'dir'), 'e0e00001', agoMs(30 * MIN)), sess(root, 'e0e00002', agoMs(35 * MIN))],
     { root },
@@ -241,30 +241,30 @@ test(`${SLUG} AC-5 a session whose cwd does not resolve is ignored and the tick 
 });
 
 test(`${SLUG} AC-5 a session whose only match has an unresolvable cwd leaves today's rule (failed)`, () => {
-  const root = makeWt('alfa');
+  const root = makeWt('alpha');
   const { e } = runAdopt([sess(join(tmp('gone'), 'missing'), 'e0e00003', agoMs(30 * MIN))], { root });
   assert.equal(e.status, 'failed');
-  assert.equal(e.reason, 'sessão não encontrada');
+  assert.equal(e.reason, 'session not found');
 });
 
 test(`${SLUG} AC-5 a session missing id is ignored`, () => {
-  const root = makeWt('alfa');
+  const root = makeWt('alpha');
   const s = sess(root, 'f0f00001', agoMs(30 * MIN));
   delete s.id;
   const { e } = runAdopt([s], { root });
   assert.equal(e.status, 'failed');
-  assert.equal(e.reason, 'sessão não encontrada');
+  assert.equal(e.reason, 'session not found');
 });
 
 test(`${SLUG} AC-5 a session with non-numeric startedAt is ignored`, () => {
-  const root = makeWt('alfa');
+  const root = makeWt('alpha');
   const { e } = runAdopt([sess(root, 'f0f00002', new Date(agoMs(30 * MIN)).toISOString())], { root });
   assert.equal(e.status, 'failed');
-  assert.equal(e.reason, 'sessão não encontrada');
+  assert.equal(e.reason, 'session not found');
 });
 
 test(`${SLUG} AC-5 on launch, the adopting agents call comes right after the --bg call`, () => {
-  const root = makeWt('alfa');
+  const root = makeWt('alpha');
   const sc = newScenario({ noId: true, agents: [sess(root, 'a1a00001', agoMs(0))] });
   writeQ(sc, [base('queued', root)]);
   const r = dispatch(sc);
@@ -277,7 +277,7 @@ test(`${SLUG} AC-5 on launch, the adopting agents call comes right after the --b
 });
 
 test(`${SLUG} AC-5 two running entries without bgId share a single agents call`, () => {
-  const rootA = makeWt('alfa');
+  const rootA = makeWt('alpha');
   const rootB = makeWt('beta');
   const sc = newScenario({
     agents: [sess(rootA, 'a2a00001', agoMs(35 * MIN)), sess(rootB, 'a2a00002', agoMs(35 * MIN), { name: 'gated-beta' })],
@@ -297,18 +297,18 @@ test(`${SLUG} AC-5 two running entries without bgId share a single agents call`,
 // ---------------------------------------------------------------------- AC-8
 
 for (const row of specRows('night-run-minors-e2e-teardown', 'AC-8')) {
-  test(`${SLUG} AC-8.${row.ex}: ${clean(row['estado do worktree'])} -> ${clean(row['esperado: entrada'])} / ${clean(row['esperado: `stop`/`--resume`'])}`, () => {
-    const state = row['estado do worktree'];
-    const activeItem = state.match(/item ativo `(\w+)`/)?.[1] ?? null;
-    const root = makeWt('alfa', activeItem);
-    const stopped = /parada há 40 min/.test(state);
-    const agents = stopped ? [{ id: 'aa110001', sessionId: 'sess-alfa', name: 'gated-alfa', cwd: root, state: 'blocked', startedAt: agoMs(40 * MIN) }] : [];
+  test(`${SLUG} AC-8.${row.ex}: ${clean(row['worktree state'])} -> ${clean(row['expected: entry'])} / ${clean(row['expected: `stop`/`--resume`'])}`, () => {
+    const state = row['worktree state'];
+    const activeItem = state.match(/active item `(\w+)`/)?.[1] ?? null;
+    const root = makeWt('alpha', activeItem);
+    const stopped = /idle for 40 min/.test(state);
+    const agents = stopped ? [{ id: 'aa110001', sessionId: 'sess-alpha', name: 'gated-alpha', cwd: root, state: 'blocked', startedAt: agoMs(40 * MIN) }] : [];
     const sc = newScenario({ agents });
-    writeQ(sc, [base('running', root, { bgId: 'aa110001', sessionId: 'sess-alfa', launchedAt: ago(40 * MIN) })]);
+    writeQ(sc, [base('running', root, { bgId: 'aa110001', sessionId: 'sess-alpha', launchedAt: ago(40 * MIN) })]);
     if (stopped) {
       const dir = join(sc.home, '.claude', 'projects', root.replace(/[^A-Za-z0-9]/g, '-'));
       mkdirSync(dir, { recursive: true });
-      const f = join(dir, 'sess-alfa.jsonl');
+      const f = join(dir, 'sess-alpha.jsonl');
       writeFileSync(f, '{"x":1}\n');
       const t = new Date(NOW.getTime() - 40 * MIN);
       utimesSync(f, t, t);
@@ -318,16 +318,16 @@ for (const row of specRows('night-run-minors-e2e-teardown', 'AC-8')) {
     const e = readQ(sc)[0];
     const acts = actionCalls(sc);
 
-    const expEntrada = clean(row['esperado: entrada']);
-    if (/^done/.test(expEntrada)) {
+    const expEntry = clean(row['expected: entry']);
+    if (/^done/.test(expEntry)) {
       assert.equal(e.status, 'done');
       assert.equal(e.finishedAt, NOW_ISO, 'finishedAt = now');
     } else {
       assert.equal(e.status, 'running');
       assert.equal(e.nudges, 1, 'nudged');
     }
-    const expAct = clean(row['esperado: `stop`/`--resume`']);
-    if (expAct === 'nenhum') {
+    const expAct = clean(row['expected: `stop`/`--resume`']);
+    if (expAct === 'none') {
       assert.equal(acts.length, 0, 'no stop / --resume');
     } else {
       assert.ok(acts.some((c) => c.argv[0] === 'stop'), 'stop');
@@ -342,7 +342,7 @@ for (const row of specRows('night-run-minors-e2e-teardown', 'AC-8')) {
 // is the same real-path match adoption uses, so a symlink on either side does not skip the stop.
 for (const via of ['session cwd', 'entry root']) {
   test(`${SLUG} AC-5 an adopted blocked session reached via a symlinked ${via} is stopped before --resume`, () => {
-    const root = makeWt('alfa');
+    const root = makeWt('alpha');
     const link = join(tmp('lnk'), 'link');
     symlinkSync(root, link);
     const cwd = via === 'session cwd' ? link : root;

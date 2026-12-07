@@ -13,7 +13,7 @@ import { existsSync, rmSync } from 'node:fs';
 
 const { specRows } = createRequire(import.meta.url)('../../spec-rows/load.cjs');
 
-const CARD = 'docs/knowledge/custo-tokens.md';
+const CARD = 'docs/knowledge/token-cost.md';
 const docOf = (name, lane = 'features') => `docs/${lane}/${name}.md`;
 const item = (id, day, slug, input = 1000, hhmm = '12:00') =>
   callLine({ id, ts: iso(day, hhmm), branch: `worktree-${slug}`, usage: { input_tokens: input } });
@@ -22,53 +22,53 @@ const totalLine = (md) => md.split('\n').find((l) => l.startsWith('- **Total:**'
 const merged = (when) => when;
 
 for (const row of specRows('token-ledger', 'AC-11')) {
-  const expected = strip(row['esperado']);
+  const expected = strip(row['expected']);
   const name = row['doc'];
   const slug = name.replace(/^\d{4}-\d{2}-\d{2}-/, '');
   const path = docOf(name);
 
-  test(`AC-11 ${row.ex}: ${name} / ${row['transcritos']} / seção ${row['seção atual']} -> ${expected}`, () => {
+  test(`AC-11 ${row.ex}: ${name} / ${row['transcripts']} / section ${row['current section']} -> ${expected}`, () => {
     if (row.ex === 'a') {
       withWorld({ docs: { [path]: docText() }, merges: { [slug]: merged('2026-10-21T12:00:00Z') } }, (w) => {
         w.transcripts([item('a1', '2026-10-20', slug)]);
         const r = w.run(['backfill', '--write']);
         assert.equal(r.status, 0, r.stderr);
         const line = totalLine(w.read(path));
-        assert.match(line, /^- \*\*Total:\*\* 1\.000 tokens · US\$ 0,00 · corte 2026-10-21T12:00:00(?:\.000)?Z \(merge\)$/);
+        assert.match(line, /^- \*\*Total:\*\* 1\.000 tokens · US\$ 0,00 · cut 2026-10-21T12:00:00(?:\.000)?Z \(merge\)$/);
       });
     } else if (row.ex === 'b' || row.ex === 'c') {
       withWorld({ docs: { [path]: docText() } }, (w) => {
         w.transcripts([stranger('s1', '2026-10-13')]);
         const r = w.run(['backfill', '--write']);
         assert.equal(r.status, 0, r.stderr);
-        assert.equal(totalLine(w.read(path)), expected.replace(/^sem dados/, '- **Total:** sem dados'));
+        assert.equal(totalLine(w.read(path)), expected.replace(/^no data/, '- **Total:** no data'));
       });
     } else if (row.ex === 'd') {
       const closed = docText({ section: sectionMd({ label: 'merge', usd: '9,99' }) });
-      withWorld({ docs: { [path]: closed, [docOf('2026-10-21-outro')]: docText() }, merges: { [slug]: merged('2026-10-21T12:00:00Z') } }, (w) => {
-        w.transcripts([item('a1', '2026-10-20', slug), item('o1', '2026-10-21', 'outro')]);
+      withWorld({ docs: { [path]: closed, [docOf('2026-10-21-other')]: docText() }, merges: { [slug]: merged('2026-10-21T12:00:00Z') } }, (w) => {
+        w.transcripts([item('a1', '2026-10-20', slug), item('o1', '2026-10-21', 'other')]);
         const r = w.run(['backfill', '--write']);
         assert.equal(r.status, 0, r.stderr);
         assert.equal(w.read(path), closed, 'closed (merge) doc intact byte for byte');
-        assert.ok(totalLine(w.read(docOf('2026-10-21-outro'))), 'the run did fill the other doc');
+        assert.ok(totalLine(w.read(docOf('2026-10-21-other'))), 'the run did fill the other doc');
       });
     } else if (row.ex === 'e') {
-      const stale = docText({ section: sectionMd({ label: 'página', usd: '9,99', cut: '2026-11-05T09:00:00.000Z' }) });
+      const stale = docText({ section: sectionMd({ label: 'page', usd: '9,99', cut: '2026-11-05T09:00:00.000Z' }) });
       withWorld({ docs: { [path]: stale } }, (w) => {
         w.transcripts([item('a1', '2026-11-02', slug)]);
         const r = w.run(['backfill', '--write']);
         assert.equal(r.status, 0, r.stderr);
         const out = w.read(path);
         assert.ok(!out.includes('2026-11-05T09:00:00'), 'previous cut replaced');
-        assert.match(totalLine(out), new RegExp(`corte ${esc(NOW_PREFIX)}(?:\\.\\d+)?Z \\(página\\)$`));
-        assert.ok(out.endsWith(stale.slice(stale.indexOf('## Spec publicada'))), 'rest of the doc intact');
+        assert.match(totalLine(out), new RegExp(`cut ${esc(NOW_PREFIX)}(?:\\.\\d+)?Z \\(page\\)$`));
+        assert.ok(out.endsWith(stale.slice(stale.indexOf('## Published spec'))), 'rest of the doc intact');
       });
     } else {
       withWorld({ docs: { [path]: docText() }, merges: { [slug]: merged('2026-10-14T12:00:00Z') } }, (w) => {
         w.transcripts([item('a1', '2026-10-13', slug)]);
         const r = w.run(['backfill', '--write']);
         assert.equal(r.status, 0, r.stderr);
-        assert.match(totalLine(w.read(path)), /corte 2026-10-14T12:00:00(?:\.000)?Z \(merge, parcial\)$/);
+        assert.match(totalLine(w.read(path)), /cut 2026-10-14T12:00:00(?:\.000)?Z \(merge, partial\)$/);
       });
     }
   });
@@ -77,14 +77,14 @@ for (const row of specRows('token-ledger', 'AC-11')) {
 function twoDocWorld() {
   return {
     docs: {
-      [docOf('2026-10-20-alfa')]: docText(),
+      [docOf('2026-10-20-alpha')]: docText(),
       [docOf('2026-10-22-beta')]: docText(),
-      [docOf('2026-09-01-velho', 'fixes')]: docText(),
+      [docOf('2026-09-01-old', 'fixes')]: docText(),
     },
-    merges: { alfa: '2026-10-21T12:00:00Z' },
+    merges: { alpha: '2026-10-21T12:00:00Z' },
   };
 }
-const twoDocCalls = (w) => w.transcripts([item('a1', '2026-10-20', 'alfa'), item('b1', '2026-10-22', 'beta')]);
+const twoDocCalls = (w) => w.transcripts([item('a1', '2026-10-20', 'alpha'), item('b1', '2026-10-22', 'beta')]);
 
 test('AC-11 backfill writes the card last: it exists after the run and is not older than any doc', () => {
   withWorld(twoDocWorld(), (w) => {
@@ -92,8 +92,8 @@ test('AC-11 backfill writes the card last: it exists after the run and is not ol
     const r = w.run(['backfill', '--write']);
     assert.equal(r.status, 0, r.stderr);
     const card = w.mtime(CARD);
-    for (const p of [docOf('2026-10-20-alfa'), docOf('2026-10-22-beta'), docOf('2026-09-01-velho', 'fixes')]) assert.ok(w.mtime(p) <= card, p);
-    assert.ok(w.read(CARD).includes('## Por item'));
+    for (const p of [docOf('2026-10-20-alpha'), docOf('2026-10-22-beta'), docOf('2026-09-01-old', 'fixes')]) assert.ok(w.mtime(p) <= card, p);
+    assert.ok(w.read(CARD).includes('## By item'));
   });
 });
 
@@ -102,8 +102,8 @@ test('AC-11 backfill leaves no temp file behind (temp + rename)', () => {
     twoDocCalls(w);
     assert.equal(w.run(['backfill', '--write']).status, 0);
     const names = (d) => readdirSync(`${w.repo}/${d}`);
-    assert.deepEqual(names('docs/features').sort(), ['2026-10-20-alfa.md', '2026-10-22-beta.md']);
-    assert.deepEqual(names('docs/knowledge').sort(), ['.keep', 'custo-tokens.md']);
+    assert.deepEqual(names('docs/features').sort(), ['2026-10-20-alpha.md', '2026-10-22-beta.md']);
+    assert.deepEqual(names('docs/knowledge').sort(), ['.keep', 'token-cost.md']);
   });
 });
 
@@ -114,7 +114,7 @@ test('AC-11 repeating after a failure in the middle gives the same bytes', () =>
     assert.equal(w.run(['backfill', '--write']).status, 0);
     const complete = w.snap();
     // simulate a run that died after the first doc: restore the others and the card
-    for (const p of [docOf('2026-10-22-beta'), docOf('2026-09-01-velho', 'fixes')]) w.write(p, pristine[p]);
+    for (const p of [docOf('2026-10-22-beta'), docOf('2026-09-01-old', 'fixes')]) w.write(p, pristine[p]);
     w.write(CARD, '');
     assert.equal(w.run(['backfill', '--write']).status, 0);
     assert.deepEqual(w.snap(), complete);
@@ -127,14 +127,14 @@ test('AC-11 backfill without --write prints and touches no file', () => {
     const before = w.snap();
     const r = w.run(['backfill']);
     assert.equal(r.status, 0, r.stderr);
-    assert.ok(r.stdout.includes('## Custo em tokens') || r.stdout.includes('alfa'));
+    assert.ok(r.stdout.includes('## Token cost') || r.stdout.includes('alpha'));
     assert.deepEqual(w.snap(), before);
     assert.deepEqual(snapshot(w.repo), before);
   });
 });
 
 test('token-ledger AC-11 backfill --write keeps an edit made to a doc while its merge cut is looked up', async () => {
-  const path = docOf('2026-11-01-gama');
+  const path = docOf('2026-11-01-gamma');
   const w = makeWorld({ docs: { [path]: docText() } });
   let child = null;
   try {
@@ -166,7 +166,7 @@ test('token-ledger AC-11 backfill --write keeps an edit made to a doc while its 
     child = null;
     const out = w.read(path);
     assert.match(out, /EDIT DURING LOOKUP/, 'the edit made during the run is kept');
-    assert.equal(totalLine(out), '- **Total:** sem dados — nenhum transcrito do item');
+    assert.equal(totalLine(out), '- **Total:** no data — no transcript of the item');
   } finally {
     child?.kill();
     w.cleanup();
@@ -174,13 +174,13 @@ test('token-ledger AC-11 backfill --write keeps an edit made to a doc while its 
 });
 
 test('token-ledger AC-11 backfill --write with an unreadable card row exits 1 and writes no doc', () => {
-  const card = ['## Fora de item', '', '| dia | entrada | escrita 5m | escrita 1h | leitura cache | saída | US$ |', '|---|---|---|---|---|---|---|', '| 2026-10-01 | 1 | 0 | 0 | 0 | 0 | abc |', ''].join('\n');
-  withWorld({ docs: { [docOf('2026-10-20-alfa')]: docText() }, card }, (w) => {
-    w.transcripts([item('a1', '2026-10-20', 'alfa')]);
+  const card = ['## Outside items', '', '| day | input | write 5m | write 1h | cache read | output | US$ |', '|---|---|---|---|---|---|---|', '| 2026-10-01 | 1 | 0 | 0 | 0 | 0 | abc |', ''].join('\n');
+  withWorld({ docs: { [docOf('2026-10-20-alpha')]: docText() }, card }, (w) => {
+    w.transcripts([item('a1', '2026-10-20', 'alpha')]);
     const before = w.snap();
     const r = w.run(['backfill', '--write']);
     assert.equal(r.status, 1);
-    assert.ok(r.stderr.includes('custo-tokens.md: linha 5 ilegível'), r.stderr);
+    assert.ok(r.stderr.includes('token-cost.md: line 5 unreadable'), r.stderr);
     assert.deepEqual(w.snap(), before, 'no doc written, card intact');
   });
 });
@@ -218,7 +218,7 @@ async function backfillHeldAtLookup(w, during) {
 }
 
 test('token-ledger AC-11 backfill --write does not recreate a doc removed while its merge cut is looked up', async () => {
-  const path = docOf('2026-11-01-gama');
+  const path = docOf('2026-11-01-gamma');
   const w = makeWorld({ docs: { [path]: docText() } });
   try {
     assert.equal(await backfillHeldAtLookup(w, () => rmSync(join(w.repo, path))), 0);

@@ -22,7 +22,7 @@ const require = createRequire(import.meta.url);
 const { specRows } = require('../../spec-rows/load.cjs');
 
 const FILE = 'server/src/x/x.module.ts';
-const LINE_COL = 'linha em `server/src/x/x.module.ts`';
+const LINE_COL = 'line in `server/src/x/x.module.ts`';
 const temps = [];
 after(() => {
   for (const d of temps) rmSync(d, { recursive: true, force: true });
@@ -69,7 +69,7 @@ function codes(cell) {
 function moduleFile(cell) {
   const [line] = codes(cell);
   assert.ok(line, `AC-2: cell without a code span: ${cell}`);
-  const head = /várias linhas/.test(cell) ? ['import {', '  PrismaModule,'] : [];
+  const head = /multi-line import/.test(cell) ? ['import {', '  PrismaModule,'] : [];
   return { content: [...head, line, ''].join('\n'), lineNo: head.length + 1 };
 }
 
@@ -85,14 +85,14 @@ function repositoriesHits(content) {
 
 for (const row of specRows('a1-a2-follow-ups', 'AC-2')) {
   const cell = row[LINE_COL];
-  test(`AC-2.${row.ex}: ${cell} → acusada: ${row['esperado: acusada']}`, () => {
+  test(`AC-2.${row.ex}: ${cell} → flagged: ${row['expected: flagged']}`, () => {
     const { content, lineNo } = moduleFile(cell);
     const hits = repositoriesHits(content);
     const ofFile = hits.filter((h) => String(h).startsWith(`${FILE}:`));
-    if (row['esperado: acusada'] === 'sim') {
+    if (row['expected: flagged'] === 'yes') {
       assert.ok(ofFile.includes(`${FILE}:${lineNo}`), `the line is flagged: ${JSON.stringify(hits)}`);
     } else {
-      assert.equal(row['esperado: acusada'], 'não', `AC-2: unknown expectation ${row['esperado: acusada']}`);
+      assert.equal(row['expected: flagged'], 'no', `AC-2: unknown expectation ${row['expected: flagged']}`);
       assert.deepEqual(ofFile, [], `nothing in the file is flagged: ${JSON.stringify(hits)}`);
     }
   });

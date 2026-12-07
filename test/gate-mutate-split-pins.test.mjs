@@ -113,7 +113,7 @@ test('AC-5: phantomRetry of a split package is the union of every chunk retry â€
 });
 
 test('AC-5/AC-7: the plain (non --pending) run of a split package keeps one sampling entry for the package, scored over the chunksâ€™ tally', () => {
-  // a.ts carries a risk axis (contaId) and is never sampled; b.ts has 300
+  // a.ts carries a risk axis (accountId) and is never sampled; b.ts has 300
   // plain lines, more than GATE_MUTATE_SAMPLE=400 draws (2 mutants per line).
   const { root } = splitRepo([
     { rel: A, lines: 3, axis: true },

@@ -1,5 +1,5 @@
-// Item premutate-server-rapido — AC-14: progress that is not valid is discarded with a
-// warning and the run starts from zero. Rows: spec-rows/premutate-server-rapido.json.
+// Item premutate-server-fast — AC-14: progress that is not valid is discarded with a
+// warning and the run starts from zero. Rows: spec-rows/premutate-server-fast.json.
 // The decision goes through readProgress(root) + progressPlan({ progress, current })
 // (`current` = the header fields of the progress file for the run of now, with `plan`);
 // rows whose file does not depend on the run of now also go through the CLI (the
@@ -55,7 +55,7 @@ const entry = (pkg, i, extra = {}) => ({
 });
 const NOW = {
   root: '/tmp/fixture-root',
-  item: 'item-atual',
+  item: 'current-item',
   window: { round: 1, from: 'from1', rewinds: 0, toBase: 'base1', mode: '--pending' },
   tree: 'tree1',
   configHash: 'cfg-all',
@@ -78,9 +78,9 @@ const cases = {
   d: () => decide(saved(), { ...NOW, window: win({ toBase: 'base2' }) }),
   g: () => decide(saved({ strykerVersions: { server: '10.1.0', socket: '10.1.1' } })),
   h: () => decide(saved(), { ...NOW, configHash: 'cfg-specific' }),
-  i: () => decide(saved({ root: '/tmp/fixture-outro-worktree' })),
+  i: () => decide(saved({ root: '/tmp/fixture-other-worktree' })),
   k: () => decide(saved({}, 0)),
-  n: () => decide(saved({ item: 'item-anterior' }), NOW),
+  n: () => decide(saved({ item: 'previous-item' }), NOW),
   o: () => decide(saved({ window: win({ round: 1, mode: 'round 1' }) }, 0), { ...NOW, window: win({ round: 2, mode: 'round 2' }) }),
   p: () => {
     const progress = saved({}, 200);
@@ -101,9 +101,9 @@ const fileCases = {
 
 const cellObject = (text) => (/`(\{.*\})`/.exec(text) ? JSON.parse(/`(\{.*\})`/.exec(text)[1]) : undefined);
 
-for (const row of specRows('premutate-server-rapido', 'AC-14')) {
-  const want = cellObject(row['esperado: `progress`']);
-  const title = `AC-14.${row.ex}: ${row['progresso gravado']} / ${row['execução de agora']} — ${row['esperado: `progress`']}`;
+for (const row of specRows('premutate-server-fast', 'AC-14')) {
+  const want = cellObject(row['expected: `progress`']);
+  const title = `AC-14.${row.ex}: ${row['recorded progress']} / ${row['current run']} — ${row['expected: `progress`']}`;
 
   test(`${title} [decision]`, () => {
     if (row.ex in fileCases) {
@@ -137,7 +137,7 @@ for (const row of specRows('premutate-server-rapido', 'AC-14')) {
       if (want) assert.deepEqual(res.json.progress, want);
       else assert.equal('progress' in res.json, false, 'field absent');
       const first = res.calls.filter((c) => !c.retry && c.cwd.endsWith('/server'));
-      assert.match(row['esperado: Stryker'], /janela inteira/, 'CLI cases are the whole-window rows');
+      assert.match(row['expected: Stryker'], /whole window/, 'CLI cases are the whole-window rows');
       assert.deepEqual(first[0].files, [src('a'), src('b')], 'the whole window goes to Stryker');
     });
   }

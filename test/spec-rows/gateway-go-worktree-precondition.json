@@ -4,443 +4,443 @@
   "acs": {
     "AC-1": {
       "columns": [
-        "árvore",
-        "principal",
-        "esperado: missing"
+        "tree",
+        "main checkout",
+        "expected: missing"
       ],
       "rows": [
         {
           "ex": "a",
-          "árvore": "`gateway-go/` vazio",
-          "principal": "cheio",
-          "esperado: missing": "`gateway-go` presente; `gateway-go/gateway-lib` ausente"
+          "tree": "`gateway-go/` empty",
+          "main checkout": "full",
+          "expected: missing": "`gateway-go` present; `gateway-go/gateway-lib` absent"
         },
         {
           "ex": "b",
-          "árvore": "`gateway-go` cheio, `gateway-lib` vazio",
-          "principal": "cheio",
-          "esperado: missing": "contém `gateway-go/gateway-lib`, não contém `gateway-go`"
+          "tree": "`gateway-go` full, `gateway-lib` empty",
+          "main checkout": "full",
+          "expected: missing": "contains `gateway-go/gateway-lib`, does not contain `gateway-go`"
         },
         {
           "ex": "c",
-          "árvore": "tudo cheio, `node_modules` real com todas as entradas do principal em todo dir de módulos",
-          "principal": "cheio",
-          "esperado: missing": "`[]` (ok true)"
+          "tree": "everything full, real `node_modules` with every entry of the main checkout in every module dir",
+          "main checkout": "full",
+          "expected: missing": "`[]` (ok true)"
         },
         {
           "ex": "d",
-          "árvore": "dir de módulos `socket` sem `node_modules`",
-          "principal": "principal tem `socket/node_modules`",
-          "esperado: missing": "contém `socket/node_modules`"
+          "tree": "module dir `socket` without `node_modules`",
+          "main checkout": "main checkout has `socket/node_modules`",
+          "expected: missing": "contains `socket/node_modules`"
         },
         {
           "ex": "e",
-          "árvore": "`landing` sem `node_modules`",
-          "principal": "principal também sem `landing/node_modules`",
-          "esperado: missing": "não contém nada de `landing`"
+          "tree": "`landing` without `node_modules`",
+          "main checkout": "main checkout also without `landing/node_modules`",
+          "expected: missing": "contains nothing of `landing`"
         },
         {
           "ex": "f",
-          "árvore": "`server/node_modules` é symlink (para o principal, para outro lugar ou quebrado)",
-          "principal": "—",
-          "esperado: missing": "contém `server/node_modules (compartilhado)`"
+          "tree": "`server/node_modules` is a symlink (to the main checkout, elsewhere, or broken)",
+          "main checkout": "—",
+          "expected: missing": "contains `server/node_modules (shared)`"
         },
         {
           "ex": "g",
-          "árvore": "`server/node_modules` real, `.prisma` é symlink",
-          "principal": "—",
-          "esperado: missing": "contém `server/node_modules/.prisma (compartilhado)`"
+          "tree": "`server/node_modules` real, `.prisma` is a symlink",
+          "main checkout": "—",
+          "expected: missing": "contains `server/node_modules/.prisma (shared)`"
         },
         {
           "ex": "h",
-          "árvore": "`socket/node_modules` real, sem a entrada `x` que o principal tem (ou vazio)",
-          "principal": "principal com `x`",
-          "esperado: missing": "contém `socket/node_modules (incompleto)`"
+          "tree": "`socket/node_modules` real, without the entry `x` the main checkout has (or empty)",
+          "main checkout": "main checkout with `x`",
+          "expected: missing": "contains `socket/node_modules (incomplete)`"
         },
         {
           "ex": "i",
-          "árvore": "`server/node_modules` real com tudo, principal sem `.prisma`",
-          "principal": "sem `.prisma`",
-          "esperado: missing": "não contém `.prisma`"
+          "tree": "`server/node_modules` real with everything, main checkout without `.prisma`",
+          "main checkout": "without `.prisma`",
+          "expected: missing": "does not contain `.prisma`"
         },
         {
           "ex": "j",
-          "árvore": "árvore = principal, tudo cheio",
-          "principal": "—",
-          "esperado: missing": "`[]`"
+          "tree": "tree = main checkout, everything full",
+          "main checkout": "—",
+          "expected: missing": "`[]`"
         },
         {
           "ex": "k",
-          "árvore": "árvore = principal, `gateway-go/` vazio",
-          "principal": "—",
-          "esperado: missing": "contém `gateway-go`"
+          "tree": "tree = main checkout, `gateway-go/` empty",
+          "main checkout": "—",
+          "expected: missing": "contains `gateway-go`"
         },
         {
           "ex": "l",
-          "árvore": "árvore = principal, `server/node_modules` é symlink",
-          "principal": "—",
-          "esperado: missing": "não contém `(compartilhado)`"
+          "tree": "tree = main checkout, `server/node_modules` is a symlink",
+          "main checkout": "—",
+          "expected: missing": "does not contain `(shared)`"
         },
         {
           "ex": "m",
-          "árvore": "`scope: \"e2e\"`, `server/node_modules` ausente, `e2e/node_modules` ausente, submódulos cheios",
-          "principal": "principal tem os dois",
-          "esperado: missing": "`[\"e2e/node_modules\"]`"
+          "tree": "`scope: \"e2e\"`, `server/node_modules` absent, `e2e/node_modules` absent, submodules full",
+          "main checkout": "main checkout has both",
+          "expected: missing": "`[\"e2e/node_modules\"]`"
         }
       ]
     },
     "AC-2": {
       "columns": [
-        "árvore",
-        "principal",
-        "esperado: árvore depois",
-        "esperado: retorno"
+        "tree",
+        "main checkout",
+        "expected: tree after",
+        "expected: return"
       ],
       "rows": [
         {
           "ex": "a",
-          "árvore": "`gateway-go/` vazio",
-          "principal": "cheio, com `.git` em `gateway-go/` e em `gateway-lib/`",
-          "esperado: árvore depois": "arquivos rastreados de `gateway-go/` e de `gateway-go/gateway-lib/` presentes; nenhum `.git` sob `gateway-go/`",
-          "esperado: retorno": "`done` contém `gateway-go` e `gateway-go/gateway-lib`; `missing` sem nenhum dos dois"
+          "tree": "`gateway-go/` empty",
+          "main checkout": "full, with `.git` in `gateway-go/` and in `gateway-lib/`",
+          "expected: tree after": "tracked files of `gateway-go/` and of `gateway-go/gateway-lib/` present; no `.git` under `gateway-go/`",
+          "expected: return": "`done` contains `gateway-go` and `gateway-go/gateway-lib`; `missing` has neither"
         },
         {
           "ex": "b",
-          "árvore": "`gateway-go/` com arquivo `marcador.txt`",
-          "principal": "cheio",
-          "esperado: árvore depois": "`marcador.txt` intacto; nada copiado para `gateway-go/`",
-          "esperado: retorno": "`done` sem `gateway-go`"
+          "tree": "`gateway-go/` with a file `marker.txt`",
+          "main checkout": "full",
+          "expected: tree after": "`marker.txt` intact; nothing copied into `gateway-go/`",
+          "expected: return": "`done` without `gateway-go`"
         },
         {
           "ex": "c",
-          "árvore": "`gateway-go` cheio, `gateway-lib` vazio",
-          "principal": "cheio",
-          "esperado: árvore depois": "só `gateway-lib/` preenchido; demais arquivos da árvore intactos",
-          "esperado: retorno": "`done` = `[\"gateway-go/gateway-lib\"]` (além de módulos)"
+          "tree": "`gateway-go` full, `gateway-lib` empty",
+          "main checkout": "full",
+          "expected: tree after": "only `gateway-lib/` filled; the other files of the tree intact",
+          "expected: return": "`done` = `[\"gateway-go/gateway-lib\"]` (besides modules)"
         },
         {
           "ex": "d",
-          "árvore": "`gateway-go/` vazio",
-          "principal": "também vazio",
-          "esperado: árvore depois": "nada criado",
-          "esperado: retorno": "`missing` contém `gateway-go`; nenhuma exceção"
+          "tree": "`gateway-go/` empty",
+          "main checkout": "also empty",
+          "expected: tree after": "nothing created",
+          "expected: return": "`missing` contains `gateway-go`; no exception"
         },
         {
           "ex": "e",
-          "árvore": "`gateway-go/` vazio, gitlink `A`",
-          "principal": "cheio, HEAD do submódulo `B ≠ A`",
-          "esperado: árvore depois": "copiado",
-          "esperado: retorno": "`warnings` contém um item com `A` e `B`"
+          "tree": "`gateway-go/` empty, gitlink `A`",
+          "main checkout": "full, submodule HEAD `B ≠ A`",
+          "expected: tree after": "copied",
+          "expected: return": "`warnings` contains an item with `A` and `B`"
         },
         {
           "ex": "f",
-          "árvore": "`gateway-go` cheio",
-          "principal": "cheio",
-          "esperado: árvore depois": "nada muda",
-          "esperado: retorno": "`done` sem `gateway-go`"
+          "tree": "`gateway-go` cheio",
+          "main checkout": "full",
+          "expected: tree after": "nothing changes",
+          "expected: return": "`done` without `gateway-go`"
         },
         {
           "ex": "g",
-          "árvore": "`gateway-go/` vazio",
-          "principal": "cheio, com `.env` ignorado e `build/x.bin` não rastreado",
-          "esperado: árvore depois": "`.env` e `build/x.bin` ausentes na árvore",
-          "esperado: retorno": "—"
+          "tree": "`gateway-go/` empty",
+          "main checkout": "full, with an ignored `.env` and an untracked `build/x.bin`",
+          "expected: tree after": "`.env` and `build/x.bin` absent in the tree",
+          "expected: return": "—"
         },
         {
           "ex": "h",
-          "árvore": "`gateway-go/` vazio",
-          "principal": "cheio, com symlink rastreado `docs/l` → `../README.md`",
-          "esperado: árvore depois": "`docs/l` é symlink com o mesmo alvo",
-          "esperado: retorno": "—"
+          "tree": "`gateway-go/` empty",
+          "main checkout": "full, with a tracked symlink `docs/l` → `../README.md`",
+          "expected: tree after": "`docs/l` is a symlink with the same target",
+          "expected: return": "—"
         },
         {
           "ex": "i",
-          "árvore": "`gateway-go/` vazio, `run`/cópia interrompida (pasta temporária largada por uma chamada anterior)",
-          "principal": "cheio",
-          "esperado: árvore depois": "a pasta temporária anterior não conta como cheio; o submódulo final é preenchido",
-          "esperado: retorno": "`done` contém `gateway-go`"
+          "tree": "`gateway-go/` empty, interrupted `run`/copy (temporary folder left by an earlier call)",
+          "main checkout": "full",
+          "expected: tree after": "the earlier temporary folder does not count as full; the final submodule is filled",
+          "expected: return": "`done` contains `gateway-go`"
         }
       ]
     },
     "AC-3": {
       "columns": [
-        "árvore `<dir>/node_modules`",
-        "principal `<dir>/node_modules`",
-        "esperado: árvore depois"
+        "tree `<dir>/node_modules`",
+        "main checkout `<dir>/node_modules`",
+        "expected: tree after"
       ],
       "rows": [
         {
           "ex": "a",
-          "árvore `<dir>/node_modules`": "ausente",
-          "principal `<dir>/node_modules`": "entradas `x`, `.bin`",
-          "esperado: árvore depois": "diretório real; `x` e `.bin` são links absolutos para `<principal>/<dir>/node_modules/x` e `.bin`"
+          "tree `<dir>/node_modules`": "absent",
+          "main checkout `<dir>/node_modules`": "entries `x`, `.bin`",
+          "expected: tree after": "real directory; `x` and `.bin` are absolute links to `<main>/<dir>/node_modules/x` and `.bin`"
         },
         {
           "ex": "b",
-          "árvore `<dir>/node_modules`": "ausente",
-          "principal `<dir>/node_modules`": "`@escopo/pkg` → `../../../packages/pkg` (relativo, resolve dentro do principal e fora do `node_modules`) e `@escopo/outro` real",
-          "esperado: árvore depois": "`@escopo` diretório real; `@escopo/pkg` link com o **mesmo** alvo relativo (resolve dentro da árvore); `@escopo/outro` link absoluto para o principal"
+          "tree `<dir>/node_modules`": "absent",
+          "main checkout `<dir>/node_modules`": "`@scope/pkg` → `../../../packages/pkg` (relative, resolves inside the main checkout and outside `node_modules`) and a real `@scope/other`",
+          "expected: tree after": "`@scope` real directory; `@scope/pkg` link with the **same** relative target (resolves inside the tree); `@scope/other` absolute link to the main checkout"
         },
         {
           "ex": "c",
-          "árvore `<dir>/node_modules`": "ausente",
-          "principal `<dir>/node_modules`": "`y` → `/opt/fora` (absoluto)",
-          "esperado: árvore depois": "`y` link absoluto para `<principal>/<dir>/node_modules/y` (não para `/opt/fora`)"
+          "tree `<dir>/node_modules`": "absent",
+          "main checkout `<dir>/node_modules`": "`y` → `/opt/outside` (absolute)",
+          "expected: tree after": "`y` absolute link to `<main>/<dir>/node_modules/y` (not to `/opt/outside`)"
         },
         {
           "ex": "d",
-          "árvore `<dir>/node_modules`": "symlink (para o principal ou quebrado)",
-          "principal `<dir>/node_modules`": "entradas `x`",
-          "esperado: árvore depois": "symlink removido; diretório real com `x` linkado; o `node_modules` do principal intacto"
+          "tree `<dir>/node_modules`": "symlink (to the main checkout or broken)",
+          "main checkout `<dir>/node_modules`": "entries `x`",
+          "expected: tree after": "symlink removed; real directory with `x` linked; the main checkout's `node_modules` intact"
         },
         {
           "ex": "e",
-          "árvore `<dir>/node_modules`": "diretório real com `z`, sem `x`",
-          "principal `<dir>/node_modules`": "entradas `x`",
-          "esperado: árvore depois": "`z` intacto; `x` criado como link"
+          "tree `<dir>/node_modules`": "real directory with `z`, without `x`",
+          "main checkout `<dir>/node_modules`": "entries `x`",
+          "expected: tree after": "`z` intact; `x` created as a link"
         },
         {
           "ex": "f",
-          "árvore `<dir>/node_modules`": "ausente, dir com local do pacote",
-          "principal `<dir>/node_modules`": "`.prisma/`, `@prisma/client/`, `@prisma/engines/`",
-          "esperado: árvore depois": "`.prisma` e `@prisma/client` cópias reais; `@prisma` diretório real; `@prisma/engines` link; `run` chamado uma vez com `[\"npm\",\"--prefix\",\"server\",\"run\",\"prisma:generate\"]` e cwd = árvore"
+          "tree `<dir>/node_modules`": "absent, dir with a package local",
+          "main checkout `<dir>/node_modules`": "`.prisma/`, `@prisma/client/`, `@prisma/engines/`",
+          "expected: tree after": "`.prisma` and `@prisma/client` real copies; `@prisma` real directory; `@prisma/engines` link; `run` called once with `[\"npm\",\"--prefix\",\"server\",\"run\",\"prisma:generate\"]` and cwd = tree"
         },
         {
           "ex": "g",
-          "árvore `<dir>/node_modules`": "ausente, dir com local do pacote, `run` devolve status 1 (ou null, ou lança)",
-          "principal `<dir>/node_modules`": "idem f",
-          "esperado: árvore depois": "cópias feitas; `warnings` contém `npm --prefix server run prisma:generate falhou (exit 1)` (`exit null` / `exit ?`), sem saída do comando; prepare não lança"
+          "tree `<dir>/node_modules`": "absent, dir with a package local, `run` returns status 1 (or null, or throws)",
+          "main checkout `<dir>/node_modules`": "same as f",
+          "expected: tree after": "copies made; `warnings` contains `npm --prefix server run prisma:generate failed (exit 1)` (`exit null` / `exit ?`), without the command's output; prepare does not throw"
         },
         {
           "ex": "h",
-          "árvore `<dir>/node_modules`": "árvore = principal",
-          "principal `<dir>/node_modules`": "—",
-          "esperado: árvore depois": "nada muda; `run` não chamado"
+          "tree `<dir>/node_modules`": "tree = main checkout",
+          "main checkout `<dir>/node_modules`": "—",
+          "expected: tree after": "nothing changes; `run` not called"
         },
         {
           "ex": "i",
-          "árvore `<dir>/node_modules`": "ausente",
-          "principal `<dir>/node_modules`": "`w` → `../../../../fora` (relativo que sai do principal)",
-          "esperado: árvore depois": "`w` link absoluto para `<principal>/<dir>/node_modules/w`"
+          "tree `<dir>/node_modules`": "absent",
+          "main checkout `<dir>/node_modules`": "`w` → `../../../../outside` (relative, leaves the main checkout)",
+          "expected: tree after": "`w` absolute link to `<main>/<dir>/node_modules/w`"
         },
         {
           "ex": "j",
-          "árvore `<dir>/node_modules`": "real com tudo, `.prisma` symlink, dir com local do pacote",
-          "principal `<dir>/node_modules`": "`.prisma/`",
-          "esperado: árvore depois": "symlink `.prisma` trocado por cópia real; `run` chamado uma vez"
+          "tree `<dir>/node_modules`": "real with everything, `.prisma` symlink, dir with a package local",
+          "main checkout `<dir>/node_modules`": "`.prisma/`",
+          "expected: tree after": "symlink `.prisma` replaced by a real copy; `run` called once"
         },
         {
           "ex": "k",
-          "árvore `<dir>/node_modules`": "real com tudo, local do pacote já cópia real",
-          "principal `<dir>/node_modules`": "idem",
-          "esperado: árvore depois": "nada muda; `run` não chamado"
+          "tree `<dir>/node_modules`": "real with everything, package local already a real copy",
+          "main checkout `<dir>/node_modules`": "same",
+          "expected: tree after": "nothing changes; `run` not called"
         },
         {
           "ex": "l",
-          "árvore `<dir>/node_modules`": "ausente, dir com local do pacote",
-          "principal `<dir>/node_modules`": "sem `.prisma`",
-          "esperado: árvore depois": "`.prisma` não criado; `@prisma/client` copiado; `run` chamado"
+          "tree `<dir>/node_modules`": "absent, dir with a package local",
+          "main checkout `<dir>/node_modules`": "without `.prisma`",
+          "expected: tree after": "`.prisma` not created; `@prisma/client` copied; `run` called"
         }
       ]
     },
     "AC-4": {
       "columns": [
-        "árvore",
-        "principal",
-        "esperado"
+        "tree",
+        "main checkout",
+        "expected"
       ],
       "rows": [
         {
           "ex": "a",
-          "árvore": "worktree com `gateway-go/` vazio",
-          "principal": "cheio",
-          "esperado": "item criado; `env.done` contém `gateway-go`; `env.missing` sem `gateway-go`"
+          "tree": "worktree with `gateway-go/` empty",
+          "main checkout": "full",
+          "expected": "item created; `env.done` contains `gateway-go`; `env.missing` without `gateway-go`"
         },
         {
           "ex": "b",
-          "árvore": "worktree com `gateway-go/` vazio",
-          "principal": "vazio",
-          "esperado": "item criado (exit 0); `env.missing` contém `gateway-go`"
+          "tree": "worktree with `gateway-go/` empty",
+          "main checkout": "empty",
+          "expected": "item created (exit 0); `env.missing` contains `gateway-go`"
         },
         {
           "ex": "c",
-          "árvore": "`start` recusado (slug inválido)",
-          "principal": "cheio",
-          "esperado": "nada preparado (`gateway-go/` continua vazio)"
+          "tree": "`start` refused (invalid slug)",
+          "main checkout": "full",
+          "expected": "nothing prepared (`gateway-go/` stays empty)"
         },
         {
           "ex": "d",
-          "árvore": "`prepareEnv` lança erro inesperado",
-          "principal": "—",
-          "esperado": "item criado (exit 0); `env.warnings` contém a mensagem do erro"
+          "tree": "`prepareEnv` throws an unexpected error",
+          "main checkout": "—",
+          "expected": "item created (exit 0); `env.warnings` contains the error message"
         }
       ]
     },
     "AC-5": {
       "columns": [
-        "comando",
-        "ambiente",
-        "esperado"
+        "command",
+        "environment",
+        "expected"
       ],
       "rows": [
         {
           "ex": "a",
-          "comando": "`round start`",
-          "ambiente": "`gateway-go/` vazio",
-          "esperado": "exit 1; stderr cita `gateway-go` e `worktree-env.mjs --prepare`; `gate.round` inalterado; nenhum snapshot novo"
+          "command": "`round start`",
+          "environment": "`gateway-go/` empty",
+          "expected": "exit 1; stderr cites `gateway-go` and `worktree-env.mjs --prepare`; `gate.round` unchanged; no new snapshot"
         },
         {
           "ex": "b",
-          "comando": "`round start`",
-          "ambiente": "ok",
-          "esperado": "abre a rodada como hoje (`gate.round` +1)"
+          "command": "`round start`",
+          "environment": "ok",
+          "expected": "opens the round as today (`gate.round` +1)"
         },
         {
           "ex": "c",
-          "comando": "`round premutate`",
-          "ambiente": "`server/node_modules` ausente",
-          "esperado": "exit 1; stderr cita `server/node_modules`; `gate-mutate.mjs` não roda; `gate.premutate` inalterado"
+          "command": "`round premutate`",
+          "environment": "`server/node_modules` absent",
+          "expected": "exit 1; stderr cites `server/node_modules`; `gate-mutate.mjs` does not run; `gate.premutate` unchanged"
         },
         {
           "ex": "d",
-          "comando": "`stage validation`",
-          "ambiente": "`gateway-go/gateway-lib` vazio",
-          "esperado": "recusa; estágio continua `implementation`"
+          "command": "`stage validation`",
+          "environment": "`gateway-go/gateway-lib` empty",
+          "expected": "refusal; stage stays `implementation`"
         },
         {
           "ex": "e",
-          "comando": "`round retry \"x\"`",
-          "ambiente": "`server/node_modules (compartilhado)`",
-          "esperado": "recusa; `gate.retries` inalterado"
+          "command": "`round retry \"x\"`",
+          "environment": "`server/node_modules (shared)`",
+          "expected": "refusal; `gate.retries` unchanged"
         },
         {
           "ex": "f",
-          "comando": "`round get`",
-          "ambiente": "`gateway-go/` vazio",
-          "esperado": "responde como hoje (não é guardado)"
+          "command": "`round get`",
+          "environment": "`gateway-go/` empty",
+          "expected": "answers as today (not guarded)"
         },
         {
           "ex": "g",
-          "comando": "`round start` com teto atingido",
-          "ambiente": "`gateway-go/` vazio",
-          "esperado": "recusa com `ROUND CAP REACHED` (a checagem existente vem antes)"
+          "command": "`round start` with the cap reached",
+          "environment": "`gateway-go/` empty",
+          "expected": "refusal with `ROUND CAP REACHED` (the existing check comes first)"
         },
         {
           "ex": "h",
-          "comando": "`round start`, árvore = principal",
-          "ambiente": "`gateway-go/` vazio",
-          "esperado": "exit 1; stderr cita `git submodule update --init --recursive`, não cita `--prepare`"
+          "command": "`round start`, tree = main checkout",
+          "environment": "`gateway-go/` empty",
+          "expected": "exit 1; stderr cites `git submodule update --init --recursive`, does not cite `--prepare`"
         }
       ]
     },
     "AC-6": {
       "columns": [
         "argv",
-        "ambiente",
-        "esperado: stdout",
-        "esperado: exit"
+        "environment",
+        "expected: stdout",
+        "expected: exit"
       ],
       "rows": [
         {
           "ex": "a",
-          "argv": "_(nenhum)_",
-          "ambiente": "ok",
-          "esperado: stdout": "JSON com `ok: true`, `missing: []`",
-          "esperado: exit": "0"
+          "argv": "_(none)_",
+          "environment": "ok",
+          "expected: stdout": "JSON with `ok: true`, `missing: []`",
+          "expected: exit": "0"
         },
         {
           "ex": "b",
-          "argv": "_(nenhum)_",
-          "ambiente": "`gateway-go/` vazio",
-          "esperado: stdout": "JSON com `missing` contendo `gateway-go`; nada criado",
-          "esperado: exit": "1"
+          "argv": "_(none)_",
+          "environment": "`gateway-go/` empty",
+          "expected: stdout": "JSON with `missing` containing `gateway-go`; nothing created",
+          "expected: exit": "1"
         },
         {
           "ex": "c",
           "argv": "`--prepare`",
-          "ambiente": "`gateway-go/` vazio, principal cheio",
-          "esperado: stdout": "JSON com `done` contendo `gateway-go`",
-          "esperado: exit": "0"
+          "environment": "`gateway-go/` empty, main checkout full",
+          "expected: stdout": "JSON with `done` containing `gateway-go`",
+          "expected: exit": "0"
         },
         {
           "ex": "d",
           "argv": "`--prepare`",
-          "ambiente": "`gateway-go/` vazio, principal vazio",
-          "esperado: stdout": "JSON com `missing` contendo `gateway-go`",
-          "esperado: exit": "1"
+          "environment": "`gateway-go/` empty, main checkout empty",
+          "expected: stdout": "JSON with `missing` containing `gateway-go`",
+          "expected: exit": "1"
         }
       ]
     },
     "AC-7": {
       "columns": [
         "flags",
-        "ambiente",
-        "esperado"
+        "environment",
+        "expected"
       ],
       "rows": [
         {
           "ex": "a",
-          "flags": "_(nenhuma)_",
-          "ambiente": "`gateway-go/gateway-lib` vazio",
-          "esperado": "exit 2; stderr cita `gateway-go/gateway-lib` e `worktree-env.mjs --prepare`; nenhum `docker` executado"
+          "flags": "_(no entries)_",
+          "environment": "`gateway-go/gateway-lib` empty",
+          "expected": "exit 2; stderr cites `gateway-go/gateway-lib` and `worktree-env.mjs --prepare`; no `docker` run"
         },
         {
           "ex": "b",
-          "flags": "_(nenhuma)_",
-          "ambiente": "`e2e/node_modules` ausente (principal tem)",
-          "esperado": "exit 2; stderr cita `e2e/node_modules`"
+          "flags": "_(no entries)_",
+          "environment": "`e2e/node_modules` absent (main checkout has it)",
+          "expected": "exit 2; stderr cites `e2e/node_modules`"
         },
         {
           "ex": "c",
           "flags": "`--dry-run`",
-          "ambiente": "`gateway-go/` vazio",
-          "esperado": "exit 0; stdout tem linha começando por `env:` que cita `gateway-go`"
+          "environment": "`gateway-go/` empty",
+          "expected": "exit 0; stdout has a line starting with `env:` that cites `gateway-go`"
         },
         {
           "ex": "d",
-          "flags": "`--image-tag sha-abc` (registro definido) `--dry-run`",
-          "ambiente": "`gateway-go/` e `gateway-lib` vazios, resto ok",
-          "esperado": "linha `env:` sem `gateway-go`"
+          "flags": "`--image-tag sha-abc` (registry set) `--dry-run`",
+          "environment": "`gateway-go/` and `gateway-lib` empty, rest ok",
+          "expected": "`env:` line without `gateway-go`"
         },
         {
           "ex": "e",
-          "flags": "`--image-tag sha-abc` (registro definido)",
-          "ambiente": "`e2e/node_modules` ausente",
-          "esperado": "exit 2; stderr cita `e2e/node_modules`"
+          "flags": "`--image-tag sha-abc` (registry set)",
+          "environment": "`e2e/node_modules` absent",
+          "expected": "exit 2; stderr cites `e2e/node_modules`"
         },
         {
           "ex": "f",
-          "flags": "`--image-tag` sem valor",
-          "ambiente": "`gateway-go/` vazio",
-          "esperado": "recusa existente da flag (exit 2, mensagem de `--image-tag`), antes da conferência"
+          "flags": "`--image-tag` without a value",
+          "environment": "`gateway-go/` empty",
+          "expected": "the flag's existing refusal (exit 2, `--image-tag` message), before the check"
         }
       ]
     },
     "AC-8": {
       "columns": [
-        "entrada",
-        "esperado: worktreeLocal"
+        "input",
+        "expected: worktreeLocal"
       ],
       "rows": [
         {
           "ex": "a",
-          "entrada": "`server`",
-          "esperado: worktreeLocal": "`{ copy: [\".prisma\", \"@prisma/client\"], after: \"npm --prefix server run prisma:generate\" }`"
+          "input": "`server`",
+          "expected: worktreeLocal": "`{ copy: [\".prisma\", \"@prisma/client\"], after: \"npm --prefix server run prisma:generate\" }`"
         },
         {
           "ex": "b",
-          "entrada": "`socket`",
-          "esperado: worktreeLocal": "`null`"
+          "input": "`socket`",
+          "expected: worktreeLocal": "`null`"
         },
         {
           "ex": "c",
-          "entrada": "`frontend`",
-          "esperado: worktreeLocal": "`null`"
+          "input": "`frontend`",
+          "expected: worktreeLocal": "`null`"
         },
         {
           "ex": "d",
-          "entrada": "pacote descoberto de `packages/`",
-          "esperado: worktreeLocal": "`null`"
+          "input": "package discovered from `packages/`",
+          "expected: worktreeLocal": "`null`"
         }
       ]
     }

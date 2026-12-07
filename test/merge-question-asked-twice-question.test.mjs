@@ -43,24 +43,24 @@ const snap = (root) => {
 const ticks = (cell) => [...cell.matchAll(/`([^`]+)`/g)].map((m) => m[1]);
 
 for (const row of specRows('merge-question-asked-twice', 'AC-3')) {
-  test(`AC-3.${row.ex}: ${row['merge da branch em development']}`, () => {
+  test(`AC-3.${row.ex}: ${row['merge of the branch into development']}`, () => {
     const { root, sha } = scenario[row.ex]();
     const r = wf(root, ['merge-question', BR]);
-    const exit = row['esperado: saída'];
+    const exit = row['expected: exit'];
     if (exit === '0') assert.equal(r.status, 0, r.stderr);
     else {
       assert.ok(exit.startsWith('≠'), exit);
       assert.notEqual(r.status, 0);
     }
-    const out = row['esperado: stdout'];
-    if (out === 'vazio') assert.equal(r.stdout.trim(), '', 'a refusal prints no question');
+    const out = row['expected: stdout'];
+    if (out === 'empty') assert.equal(r.stdout.trim(), '', 'a refusal prints no question');
     else {
       assert.equal(r.stdout.trim().split('\n').length, 1, `one JSON line: ${r.stdout}`);
-      assert.match(r.json.question, new RegExp(`^Mergear ${BR} @ ${sha.slice(0, 8)} em development\\? Página: \\S`));
+      assert.match(r.json.question, new RegExp(`^Merge ${BR} @ ${sha.slice(0, 8)} into development\\? Page: \\S`));
     }
-    const cites = row['esperado: mensagem cita'];
+    const cites = row['expected: message cites'];
     if (cites !== '—') {
-      const [pos, neg = ''] = cites.split(' e não ');
+      const [pos, neg = ''] = cites.split(' and not ');
       for (const t of ticks(pos)) assert.ok(r.stderr.includes(t), `stderr names ${t}: ${r.stderr}`);
       for (const t of ticks(neg)) assert.ok(!r.stderr.includes(t), `stderr does not name ${t}: ${r.stderr}`);
       assert.notEqual(r.stderr.trim(), '');

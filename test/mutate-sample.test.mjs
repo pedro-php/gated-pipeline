@@ -1,4 +1,4 @@
-// Feature pipeline-exemplos-autonomia, part M — mutant sampling outside risk
+// Feature pipeline-examples-autonomy, part M — mutant sampling outside risk
 // paths: the `mutateSample` key of the heavy-queue config (AC-56), the sampled
 // mutation plan (AC-57), the estimate on FACTS and on the page and the
 // highlighted survivors line (AC-58). Plus two round-1 addendum rows that live
@@ -120,9 +120,9 @@ test('AC-56: `config-question` accepts mutateSample inside 0–20000 and refuses
   const ok = ask('2400');
   assert.equal(ok.status, 0, ok.stderr);
   assert.deepEqual(JSON.parse(ok.stdout), {
-    question: 'Definir mutateSample = 2400 na fila pesada desta máquina? (atual: 1000)',
-    approve: 'Definir',
-    reject: 'Manter',
+    question: "Set mutateSample = 2400 in this machine's heavy queue? (current: 1000)",
+    approve: 'Set',
+    reject: 'Keep',
   });
   assert.equal(ask('0').status, 0, 'turning sampling off is the user\'s call');
   assert.equal(ask('20000').status, 0);
@@ -231,7 +231,7 @@ const body = (n, tail = '') => Array.from({ length: n }, (_, i) => `export const
 function mutateRepo(files) {
   const root = mutationRepo({
     [PLAIN]: 'export {};\n',
-    [RISK]: '// contaId: scoped by conta\n',
+    [RISK]: '// accountId: scoped by account\n',
     'server/src/plain.spec.ts': "it('plain', () => {});\n",
     'server/src/risk.spec.ts': "it('risk', () => {});\n",
   });
@@ -294,7 +294,7 @@ test('AC-57.b: gate-mutate hands Stryker 500 of 2000 changed lines of a file wit
 });
 
 test('AC-57.d: gate-mutate mutates the risk-axis file whole and samples only the file without an axis', () => {
-  const root = mutateRepo({ [PLAIN]: body(2000), [RISK]: '// contaId: scoped by conta\n' + body(99) });
+  const root = mutateRepo({ [PLAIN]: body(2000), [RISK]: '// accountId: scoped by account\n' + body(99) });
   const res = gateMutate(root, ['--pending'], { env: { FAKE_REPORTS: report(killed(4)) } });
   assert.equal(res.status, 0, res.stdout + res.stderr);
   const lines = mutated(root);
@@ -400,57 +400,57 @@ test('AC-58: FACTS — `summarizeMutants` writes `sample <pkg>: <sampled>/<popul
 const DOC = 'docs/fixes/2026-01-01-x.md';
 const ITEM_DOC = `# Fix: x
 
-## Especificações
-- [x] **AC-1** — a amostra aparece na página · **Sem tabela:** texto de página · **Falha:** some
+## Specifications
+- [x] **AC-1** — the sample shows on the page · **No table:** page text · **Failure:** it disappears
 
-## Validação
-- Escopo: specific · **Nível do gate: reduced** — só hook
-- Resultado: PASS
+## Validation
+- Scope: specific · **Gate tier: reduced** — hook only
+- Result: PASS
 
-### Rodadas do portão
+### Gate rounds
 
-| rodada | achado | lente | categoria | teste RED | resultado |
+| round | finding | lens | category | RED test | result |
 |---|---|---|---|---|---|
 
-## Mutantes equivalentes
-- _(nenhum)_
+## Equivalent mutants
+- _(none)_
 
-## Em resumo
-A amostra aparece na página.
+## In short
+The sample shows on the page.
 
-## O que mudou
-- a página mostra a estimativa
+## What changed
+- the page shows the estimate
 
-## Achados e próximos passos
+## Findings and next steps
 - BULLETS
 
-## Pré-mortem
-- amostra pequena → margem larga
+## Pre-mortem
+- small sample → wide margin
 
-## Reversão
-- **Sinal:** estimativa errada
-- **Limiar:** uma ocorrência
+## Rollback
+- **Signal:** wrong estimate
+- **Threshold:** one occurrence
 
-## Não testado
-- _(nenhum)_
+## Not tested
+- _(none)_
 
-## Decisões
-- amostra por linha — Stryker não conta antes — nenhuma
+## Decisions
+- sample by line — Stryker does not count beforehand — none
 
-## Resultado e próximos passos
-- **Cobertura e2e:** NÃO ganhou — mudança de pipeline
+## Outcome and next steps
+- **E2E coverage:** NO — pipeline change
 `;
 
 // A finished-looking item whose server report holds survivors at `lines` of a
 // file without a risk axis; `sample` / `target` are what gate-mutate records
 // beside the report.
-function pageItem({ lines, sample = null, bullets = 'nenhum achado; próximo passo: publicar' }) {
+function pageItem({ lines, sample = null, bullets = 'no finding; next step: publish' }) {
   const root = mutationRepo({ [PLAIN]: 'export {};\n' });
   temps.push(root);
   mkdirSync(join(root, 'docs', 'templates'), { recursive: true });
-  copyFileSync(join(REPO, 'docs', 'templates', 'artifact-pagina.html'), join(root, 'docs', 'templates', 'artifact-pagina.html'));
+  copyFileSync(join(REPO, 'docs', 'templates', 'artifact-page.html'), join(root, 'docs', 'templates', 'artifact-page.html'));
   write(root, PLAIN, body(40));
-  write(root, 'tools/a.test.mjs', "test('AC-1: amostra', () => {});\n");
+  write(root, 'tools/a.test.mjs', "test('AC-1: sample', () => {});\n");
   write(root, DOC, ITEM_DOC.replace('- BULLETS', bullets.split('\n').map((b) => `- ${b}`).join('\n')));
   write(root, '.claude/state/current.json', JSON.stringify({ item: 'x', slug: 'x', type: 'fix', stage: 'docs', created: '2026-01-01', artifacts: { doc: DOC } }));
   const mutants = lines.map((l, i) => mutantAt(l, 'Survived', 'ArithmeticOperator', `s${i}`));
@@ -458,9 +458,9 @@ function pageItem({ lines, sample = null, bullets = 'nenhum achado; próximo pas
   if (sample) write(root, `server/${SAMPLE_FILE}`, JSON.stringify({ tree: 't1', pkg: 'server', lines: [], ...sample }));
   const facts = collectFacts({ cwd: root });
   const html = renderPage(facts);
-  const m = html.match(/<section[^>]*><h2>Achados e próximos passos<\/h2>[\s\S]*?<\/section>/);
+  const m = html.match(/<section[^>]*><h2>Findings and next steps<\/h2>[\s\S]*?<\/section>/);
   assert.ok(m, 'the page has the findings section');
-  return { facts, html, achados: visibleText(m[0]), conditions: facts.decision.conditions };
+  return { facts, html, findings: visibleText(m[0]), conditions: facts.decision.conditions };
 }
 const SAMPLE = { population: 2000, sampled: 500, mutants: 1000, killed: 880, score: 88, margin: 2 };
 const at = (n) => `${PLAIN}:${n}`;
@@ -469,55 +469,55 @@ test('AC-58.e: 5 survivors in a sample of 500 of 2000 lines — the condition es
   const p = pageItem({ lines: [1, 2, 3, 4, 5], sample: SAMPLE });
   assert.ok(
     p.conditions.includes(
-      '5 mutante(s) vivo(s) na amostra fora de caminho de risco — estimativa de ~20 no total (amostra de 500 de 2000 linhas, nota 88.0% ±2.0) em server'
+      '5 live mutant(s) in the sample outside a risk path — estimate of ~20 in total (sample of 500 of 2000 lines, score 88.0% ±2.0) in server'
     ),
     JSON.stringify(p.conditions)
   );
-  assert.ok(!p.conditions.some((c) => c.includes('(aviso) em server')), 'the plain count is replaced by the estimate');
-  assert.ok(p.achados.includes(`Mutantes vivos (aviso): ${[1, 2, 3, 4, 5].map(at).join(', ')}`), p.achados);
-  assert.ok(!p.achados.includes('(+'), p.achados);
+  assert.ok(!p.conditions.some((c) => c.includes('(warning) in server')), 'the plain count is replaced by the estimate');
+  assert.ok(p.findings.includes(`Live mutants (warning): ${[1, 2, 3, 4, 5].map(at).join(', ')}`), p.findings);
+  assert.ok(!p.findings.includes('(+'), p.findings);
 });
 
 test('AC-58.f: 8 survivors in the sample — ~32, and the line lists 5 paths and `(+3)`', () => {
   const p = pageItem({ lines: [1, 2, 3, 4, 5, 6, 7, 8], sample: SAMPLE });
-  assert.ok(p.conditions.some((c) => c.startsWith('8 mutante(s) vivo(s) na amostra') && c.includes('estimativa de ~32 no total')), JSON.stringify(p.conditions));
-  assert.ok(p.achados.includes(`Mutantes vivos (aviso): ${[1, 2, 3, 4, 5].map(at).join(', ')} (+3)`), p.achados);
-  assert.ok(!p.achados.includes(at(6)), p.achados);
+  assert.ok(p.conditions.some((c) => c.startsWith('8 live mutant(s) in the sample') && c.includes('estimate of ~32 in total')), JSON.stringify(p.conditions));
+  assert.ok(p.findings.includes(`Live mutants (warning): ${[1, 2, 3, 4, 5].map(at).join(', ')} (+3)`), p.findings);
+  assert.ok(!p.findings.includes(at(6)), p.findings);
 });
 
 test('AC-58.g: 3 survivors with no draw — the AC-42 condition without an estimate, and the 3 paths highlighted', () => {
   const p = pageItem({ lines: [1, 2, 3] });
-  assert.ok(p.conditions.includes('3 mutante(s) vivo(s) fora de caminho de risco (aviso) em server'), JSON.stringify(p.conditions));
-  assert.ok(!p.conditions.some((c) => /estimativa|amostra/.test(c)), JSON.stringify(p.conditions));
-  assert.ok(p.achados.includes(`Mutantes vivos (aviso): ${[1, 2, 3].map(at).join(', ')}`), p.achados);
+  assert.ok(p.conditions.includes('3 live mutant(s) outside a risk path (warning) in server'), JSON.stringify(p.conditions));
+  assert.ok(!p.conditions.some((c) => /estimate|sample/.test(c)), JSON.stringify(p.conditions));
+  assert.ok(p.findings.includes(`Live mutants (warning): ${[1, 2, 3].map(at).join(', ')}`), p.findings);
 });
 
 test('AC-58.h: no survivor in the sample — no condition and no highlighted line', () => {
   const p = pageItem({ lines: [], sample: SAMPLE });
-  assert.ok(!p.conditions.some((c) => /mutante/.test(c)), JSON.stringify(p.conditions));
-  assert.ok(!p.html.includes('Mutantes vivos'), 'no line');
+  assert.ok(!p.conditions.some((c) => /mutant/.test(c)), JSON.stringify(p.conditions));
+  assert.ok(!p.html.includes('Live mutants'), 'no line');
 });
 
 test('AC-58: the highlighted line comes right after the gate line, is never cut, and counts in the section limit', () => {
-  const long = Array.from({ length: 12 }, (_, i) => `achado ${i} ${'texto longo do achado '.repeat(6).trim()}`).join('\n');
+  const long = Array.from({ length: 12 }, (_, i) => `finding ${i} ${'long text of the finding '.repeat(6).trim()}`).join('\n');
   const p = pageItem({ lines: [1, 2, 3, 4, 5, 6, 7, 8], sample: SAMPLE, bullets: long });
-  const line = `Mutantes vivos (aviso): ${[1, 2, 3, 4, 5].map(at).join(', ')} (+3)`;
+  const line = `Live mutants (warning): ${[1, 2, 3, 4, 5].map(at).join(', ')} (+3)`;
   const gate = gateLine(p.facts);
-  assert.ok(p.achados.includes(`${gate} ${line} achado 0`), p.achados);
-  assert.ok(p.achados.endsWith('…'), 'the agent bullets are what gets cut');
-  assert.ok(Array.from(p.achados).length <= ACHADOS_TEXT_MAX, `the section stays within ${ACHADOS_TEXT_MAX}: ${Array.from(p.achados).length}`);
+  assert.ok(p.findings.includes(`${gate} ${line} finding 0`), p.findings);
+  assert.ok(p.findings.endsWith('…'), 'the agent bullets are what gets cut');
+  assert.ok(Array.from(p.findings).length <= ACHADOS_TEXT_MAX, `the section stays within ${ACHADOS_TEXT_MAX}: ${Array.from(p.findings).length}`);
   const short = pageItem({ lines: [1], sample: SAMPLE, bullets: long });
-  assert.ok(Array.from(short.achados).length <= ACHADOS_TEXT_MAX);
-  assert.ok(short.achados.includes(`Mutantes vivos (aviso): ${at(1)} achado 0`), short.achados);
+  assert.ok(Array.from(short.findings).length <= ACHADOS_TEXT_MAX);
+  assert.ok(short.findings.includes(`Live mutants (warning): ${at(1)} finding 0`), short.findings);
 });
 
 test('AC-58: a survivor in a risk-axis file, a justified one and an arid one are not in the highlighted line', () => {
-  const root = mutationRepo({ [PLAIN]: 'export {};\n', [RISK]: '// contaId\n' });
+  const root = mutationRepo({ [PLAIN]: 'export {};\n', [RISK]: '// accountId\n' });
   temps.push(root);
   write(root, PLAIN, 'export const a = 1;\nexport const b = 2;\nconsole.log(a + b);\nexport const c = 3;\n');
-  write(root, RISK, '// contaId\nexport const r = 1;\n');
-  write(root, 'tools/a.test.mjs', "test('AC-1: amostra', () => {});\n");
-  write(root, DOC, ITEM_DOC.replace('- BULLETS', '- nenhum').replace('## Mutantes equivalentes\n- _(nenhum)_', `## Mutantes equivalentes\n- \`${at(2)}\` — equivalente: constante não lida`));
+  write(root, RISK, '// accountId\nexport const r = 1;\n');
+  write(root, 'tools/a.test.mjs', "test('AC-1: sample', () => {});\n");
+  write(root, DOC, ITEM_DOC.replace('- BULLETS', '- none').replace('## Equivalent mutants\n- _(none)_', `## Equivalent mutants\n- \`${at(2)}\` — equivalent: constant never read`));
   write(root, '.claude/state/current.json', JSON.stringify({ item: 'x', slug: 'x', type: 'fix', stage: 'docs', created: '2026-01-01', artifacts: { doc: DOC } }));
   const arid = { ...mutantAt(3, 'Survived'), location: { start: { line: 3, column: 13 }, end: { line: 3, column: 18 } } };
   write(
@@ -526,7 +526,7 @@ test('AC-58: a survivor in a risk-axis file, a justified one and an arid one are
     JSON.stringify({ files: { 'src/plain.ts': { mutants: [mutantAt(1, 'Survived'), mutantAt(2, 'Survived'), arid, mutantAt(4, 'Survived')] }, 'src/risk.ts': { mutants: [mutantAt(2, 'Survived')] } } })
   );
   const text = visibleText(renderPage(collectFacts({ cwd: root })));
-  assert.ok(text.includes(`Mutantes vivos (aviso): ${at(1)}, ${at(4)}`), text);
+  assert.ok(text.includes(`Live mutants (warning): ${at(1)}, ${at(4)}`), text);
   assert.ok(!text.includes(`${at(2)},`) && !text.includes(at(3)) && !text.includes(`${RISK}:2`), text);
 });
 
@@ -537,7 +537,7 @@ test('AC-58: end to end — the sample gate-mutate records is what the page esti
   assert.equal(res.status, 0, res.stderr);
   const conditions = collectFacts({ cwd: root }).decision.conditions;
   assert.ok(
-    conditions.includes('2 mutante(s) vivo(s) na amostra fora de caminho de risco — estimativa de ~8 no total (amostra de 500 de 2000 linhas, nota 80.0% ±24.8) em server'),
+    conditions.includes('2 live mutant(s) in the sample outside a risk path — estimate of ~8 in total (sample of 500 of 2000 lines, score 80.0% ±24.8) in server'),
     JSON.stringify(conditions)
   );
 });

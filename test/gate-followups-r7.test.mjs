@@ -1,4 +1,4 @@
-// Fix gate-followups — Defeito 2, R-7: no hook test reads the user's home.
+// Fix gate-followups — Defect 2, R-7: no hook test reads the user's home.
 // ∀ file `.claude/hooks/*.test.mjs` except this one (the file that holds the
 // test of this rule) and `agent-turn-pool-regate.test.mjs` (whose AC-1 only asserts that
 // pl-docs.test.mjs does NOT call homedir()): it neither calls `homedir()` nor cites `.claude/projects/`.

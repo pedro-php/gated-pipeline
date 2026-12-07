@@ -39,10 +39,10 @@ function answer(root, q, label, session) {
 
 test('AC-5: after the waived item is archived, merge-question on the mainline still refuses with nothing to merge', () => {
   const root = onDevelopment();
-  const q = wfAs(root, ['mainline-question', 'meu-item']);
+  const q = wfAs(root, ['mainline-question', 'my-item']);
   assert.equal(q.status, 0, q.stderr);
   answer(root, q.json, q.json.approve, 's1');
-  const s = wfAs(root, ['start', 'meu-item', 'fix']);
+  const s = wfAs(root, ['start', 'my-item', 'fix']);
   assert.equal(s.status, 0, s.stderr);
   // `finish` and `abandon` both archive the state into archive/.last-current.json.
   const gone = wfAs(root, ['abandon']);
@@ -57,7 +57,7 @@ test('AC-5: after the waived item is archived, merge-question on the mainline st
 test('AC-5: an archived item that was not waived keeps the refusal of today on the mainline', () => {
   const root = makeRepo({ 'a.txt': 'a\n' }, { branch: 'worktree-x' });
   temps.push(root);
-  const s = wfAs(root, ['start', 'meu-item', 'fix']);
+  const s = wfAs(root, ['start', 'my-item', 'fix']);
   assert.equal(s.status, 0, s.stderr);
   assert.equal(wfAs(root, ['abandon']).status, 0);
   git(root, ['checkout', '-q', 'development']);
@@ -87,7 +87,7 @@ test('AC-3: no tool may write the mainline waiver — Write and Bash naming it a
 
 test('AC-3: an approval that carries no session records nothing (R-3: it could never be used)', () => {
   const root = onDevelopment();
-  const q = wfAs(root, ['mainline-question', 'meu-item']);
+  const q = wfAs(root, ['mainline-question', 'my-item']);
   assert.equal(q.status, 0, q.stderr);
   answer(root, q.json, q.json.approve, undefined);
   assert.equal(existsSync(join(root, WAIVER)), false, 'nothing recorded without a session');

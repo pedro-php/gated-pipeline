@@ -67,8 +67,8 @@ export function classifyFailure(message) {
   return "wrong";
 }
 
-// Ids a test title can name: an `AC-n`, or a rule `R-n` of `## Regras`
-// (pipeline-exemplos-autonomia AC-4). Only ids the spec lists are ever matched.
+// Ids a test title can name: an `AC-n`, or a rule `R-n` of `## Rules`
+// (pipeline-examples-autonomy AC-4). Only ids the spec lists are ever matched.
 const acIdsIn = (text) => [...new Set([...String(text).matchAll(/\b(AC|R)-(\d+)\b/g)].map((m) => `${m[1]}-${m[2]}`))];
 const ruleIdsIn = (text) => [...new Set([...String(text).matchAll(/\*\*(R-\d+)\*\*/g)].map((m) => m[1]))];
 
@@ -193,7 +193,7 @@ export function parseJestJson(json, fileAcs, titleAcs = null) {
   return results;
 }
 
-// The results of `runItemTests` a test name designates (cascata-modelo-barato-primeiro AC-6,
+// The results of `runItemTests` a test name designates (cascade-cheap-model-first AC-6,
 // `wf.mjs cascade refute --name`), whatever runner reported them: the result's full name as
 // reported here (node:test joins the describe titles with " › ", Jest and Vitest with a space), or
 // its own title, alone or after some or all of its describe titles joined by " › " (how node:test
@@ -269,7 +269,7 @@ export function withNodeOptions(env, flags) {
   return { ...env, NODE_OPTIONS: [current, ...missing].filter(Boolean).join(" ") };
 }
 
-// Fix cascata-seguimento: `env` with no `--test-reporter` nor
+// Fix cascade-follow-up: `env` with no `--test-reporter` nor
 // `--test-reporter-destination` option (`=` or space form) in NODE_OPTIONS,
 // which is dropped when nothing else is left. The gate runs the hooks and
 // scripts steps with `--test-reporter=tap` there (gate-mechanic.mjs ›
@@ -360,7 +360,7 @@ export function runItemTests(root, files, registry = loadPackages(root).entries,
   return results;
 }
 
-// ------------------------------------------------------------------ Go (fix gate-roda-go-submodulo)
+// ------------------------------------------------------------------ Go (fix gate-runs-go-submodule)
 
 const GO_COMPILE = [
   /\[(setup|build) failed\]/,
@@ -525,7 +525,7 @@ export function parseGoTestJson(ndjson, reader) {
  * QueueExit: go-run.mjs ended in the heavy queue — preempted by a hotfix (75)
  * or killed for memory (76). The Go tests did not fail, they did not run: no
  * verdict is read from it. `exit` is that code; the message holds the queue's
- * lines (fix gate-roda-go-submodulo round 2, AC-3).
+ * lines (fix gate-runs-go-submodule round 2, AC-3).
  */
 export class QueueExit extends Error {
   constructor(exit, lines) {
@@ -579,10 +579,10 @@ function runGoTests(root, dir, files, ctx = null) {
 }
 
 // Ids the item's tests must prove RED: the ACs of the spec section, then the
-// rules declared as `- **R-n** — …` under `## Regras`.
+// rules declared as `- **R-n** — …` under `## Rules`.
 export function specAcIds(doc) {
-  const acs = acIdsIn(docSection(doc, "Especificações") ?? doc ?? "").filter((id) => id.startsWith("AC-"));
-  return [...acs, ...ruleIdsIn(docSection(doc, "Regras") ?? "")];
+  const acs = acIdsIn(docSection(doc, "Specifications") ?? doc ?? "").filter((id) => id.startsWith("AC-"));
+  return [...acs, ...ruleIdsIn(docSection(doc, "Rules") ?? "")];
 }
 
 // The item's test files: test-class files the item changed.
@@ -599,8 +599,8 @@ export function redCheck(root, doc) {
   if (acs.length) return { files, ...evaluateRed(acs, results) };
   // A hotfix has no ACs: its regression test(s) stand in for them — at least
   // one must fail for the right reason, and none for a wrong one.
-  const tagged = results.map((r) => ({ ...r, acs: ["regressão"] }));
-  const r = evaluateRed(["regressão"], tagged);
+  const tagged = results.map((r) => ({ ...r, acs: ["regression"] }));
+  const r = evaluateRed(["regression"], tagged);
   return { files, ...r };
 }
 

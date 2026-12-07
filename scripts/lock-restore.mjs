@@ -1,4 +1,4 @@
-// PostToolUse hook of Bash (feature pipeline-exemplos-autonomia, AC-44).
+// PostToolUse hook of Bash (feature pipeline-examples-autonomy, AC-44).
 // guard-stage no longer denies a Bash command because of the test lock: a list
 // of "commands that write a test" is never complete. Instead, after the
 // command, every locked test it changed or deleted goes back to its protected

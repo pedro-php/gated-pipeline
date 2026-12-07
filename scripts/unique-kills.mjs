@@ -18,8 +18,8 @@ const mutantFileOf = (mutantKey) => {
 };
 
 // ------------------------------------------------------------ test titles
-// The names Jest and Stryker report are expanded: `it.each(rows)('rejeita %s')`
-// is "rejeita a", `it(\`AC-3.${row.ex}: soma\`)` is "AC-3.a: soma". The titles
+// The names Jest and Stryker report are expanded: `it.each(rows)('rejects %s')`
+// is "rejects a", `it(\`AC-3.${row.ex}: sum\`)` is "AC-3.a: sum". The titles
 // of a source are read as statics (exact) and templates (a RegExp each, the
 // interpolations and the `.each` placeholders as wildcards).
 
@@ -138,7 +138,7 @@ function literalText(parts, each) {
 // `source` report, read from its token tree — each test's whole path (the
 // describe titles around it and its own, joined by a space, as Jest and Stryker
 // join them): { statics: Set<string>, templates: RegExp[] }. A level that is no
-// literal title (`it(c.nome, …)`, a title made only of placeholders) stands for
+// literal title (`it(c.name, …)`, a title made only of placeholders) stands for
 // one of the strings of the file; with none, its paths name nothing. A source
 // the tree cannot read falls back to its titles (`testTitles`), matched as a
 // chain (`chain: true`).
@@ -195,17 +195,17 @@ export function titleChain(name, { statics = new Set(), templates = [] } = {}) {
   return from(0);
 }
 
-// report: mutation-testing-elements JSON. Returns [{ file, name, classe, mutantFiles }]
+// report: mutation-testing-elements JSON. Returns [{ file, name, class, mutantFiles }]
 // for each new test; `mutantFiles` are the report paths of the mutants it kills
 // (prefixed with opts.dir when given, to be repo-relative). `dynamicNames`: the
 // new names that only a template title (or no title at all) produces — their
-// title is dynamic, so they are "não comparável".
+// title is dynamic, so they are "not comparable".
 export function uniqueKills(report, { baseNames = [], slug = "", existing = [], dir = "", dynamicNames = [] } = {}) {
   const base = new Set(baseNames);
   const existed = new Set(existing);
   const dynamic = new Set(dynamicNames);
   const prefix = dir ? `${dir.replace(/\/$/, "")}/` : "";
-  const entryOf = (file, name, classe, mutantFiles = [], partial = false) => ({ file, name, classe, mutantFiles, ...(partial ? { partial: true } : {}) });
+  const entryOf = (file, name, cls, mutantFiles = [], partial = false) => ({ file, name, class: cls, mutantFiles, ...(partial ? { partial: true } : {}) });
 
   let sets;
   try {
@@ -216,13 +216,13 @@ export function uniqueKills(report, { baseNames = [], slug = "", existing = [], 
     for (const [file, data] of Object.entries(report?.testFiles ?? {})) {
       for (const t of data?.tests ?? []) {
         const name = typeof t?.name === "string" ? t.name : String(t?.id ?? "?");
-        if (!base.has(name)) out.push(entryOf(file, name, "não comparável"));
+        if (!base.has(name)) out.push(entryOf(file, name, "not comparable"));
       }
     }
     return out;
   }
-  // premutate-server-rapido AC-19: a mutant killed by a run with fewer tests than the full guard
-  // (`partialKilledBy`) has an incomplete `killedBy`: it never makes a new test `útil`.
+  // premutate-server-fast AC-19: a mutant killed by a run with fewer tests than the full guard
+  // (`partialKilledBy`) has an incomplete `killedBy`: it never makes a new test `useful`.
   const partialKeys = new Set();
   for (const [file, data] of Object.entries(report?.files ?? {})) {
     for (const m of Array.isArray(data?.mutants) ? data.mutants : []) {
@@ -244,17 +244,17 @@ export function uniqueKills(report, { baseNames = [], slug = "", existing = [], 
     const name = nameOfKey(key);
     const killed = sets.kills[key];
     const mutantFiles = [...new Set(killed.map(mutantFileOf))].map((f) => prefix + f);
-    let classe;
+    let cls;
     let partial = false;
-    if (name.includes("${") || dynamic.has(name)) classe = "não comparável";
-    else if (!killed.length) classe = "sem dados";
-    else if (killed.some((m) => !partialKeys.has(m) && !oldUnion.has(m))) classe = "útil";
-    else if (itemIdsIn(name, { slug, existing: existed.has(file) }).length) classe = "nomeia critério";
+    if (name.includes("${") || dynamic.has(name)) cls = "not comparable";
+    else if (!killed.length) cls = "no data";
+    else if (killed.some((m) => !partialKeys.has(m) && !oldUnion.has(m))) cls = "useful";
+    else if (itemIdsIn(name, { slug, existing: existed.has(file) }).length) cls = "names a criterion";
     else if (killed.some((m) => partialKeys.has(m))) {
-      classe = "não comparável";
+      cls = "not comparable";
       partial = true;
-    } else classe = "redundante";
-    out.push(entryOf(file, name, classe, mutantFiles, partial));
+    } else cls = "redundant";
+    out.push(entryOf(file, name, cls, mutantFiles, partial));
   }
   return out;
 }
@@ -262,23 +262,23 @@ export function uniqueKills(report, { baseNames = [], slug = "", existing = [], 
 // One FACTS line for an entry, or "" when the test needs no mention. A null
 // entry is a missing report. readFile(rel) feeds riskAxes (perms by content).
 // `capped`: the report was cut by the line cap (one mutant a line) — the mutant only this test
-// kills may be one the cap dropped, so "redundante" cannot be told: a note, never a FAIL.
+// kills may be one the cap dropped, so "redundant" cannot be told: a note, never a FAIL.
 export function uniqueKillLine(entry, readFile = () => null, { capped = false } = {}) {
-  if (!entry) return "morte única: sem relatório";
-  if (entry.classe === "redundante" && capped) return `morte única: não comparável (line cap) — ${entry.name}`;
-  if (entry.classe === "redundante") {
+  if (!entry) return "unique kill: no report";
+  if (entry.class === "redundant" && capped) return `unique kill: not comparable (line cap) — ${entry.name}`;
+  if (entry.class === "redundant") {
     const axes = riskAxes((entry.mutantFiles ?? []).filter(Boolean), readFile);
     return axes.length
-      ? `teste redundante — FAIL (${axes.join(", ")}): ${entry.name}`
-      : `teste redundante (aviso): ${entry.name}`;
+      ? `redundant test — FAIL (${axes.join(", ")}): ${entry.name}`
+      : `redundant test (warning): ${entry.name}`;
   }
-  if (entry.classe === "não comparável" && entry.partial) {
+  if (entry.class === "not comparable" && entry.partial) {
     // A partial kill hides what the full guard would say: show the risk axes of the files it kills.
     const axes = riskAxes((entry.mutantFiles ?? []).filter(Boolean), readFile);
-    return `morte única: não comparável${axes.length ? ` (${axes.join(", ")})` : ""} — ${entry.name}`;
+    return `unique kill: not comparable${axes.length ? ` (${axes.join(", ")})` : ""} — ${entry.name}`;
   }
-  if (entry.classe === "sem dados" || entry.classe === "não comparável") {
-    return `morte única: ${entry.classe} — ${entry.name}`;
+  if (entry.class === "no data" || entry.class === "not comparable") {
+    return `unique kill: ${entry.class} — ${entry.name}`;
   }
   return "";
 }

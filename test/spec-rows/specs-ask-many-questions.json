@@ -4,2043 +4,2043 @@
   "acs": {
     "AC-1": {
       "columns": [
-        "comando",
-        "estado antes",
-        "esperado: `interview`",
-        "esperado: `flow`"
+        "command",
+        "state before",
+        "expected: `interview`",
+        "expected: `flow`"
       ],
       "rows": [
         {
           "ex": "a",
-          "comando": "`start x feature`",
-          "estado antes": "nenhum item",
-          "esperado: `interview`": "`1`",
-          "esperado: `flow`": "`2`"
+          "command": "`start x feature`",
+          "state before": "no item",
+          "expected: `interview`": "`1`",
+          "expected: `flow`": "`2`"
         },
         {
           "ex": "b",
-          "comando": "`start x fix`",
-          "estado antes": "nenhum item",
-          "esperado: `interview`": "`1`",
-          "esperado: `flow`": "`2`"
+          "command": "`start x fix`",
+          "state before": "no item",
+          "expected: `interview`": "`1`",
+          "expected: `flow`": "`2`"
         },
         {
           "ex": "c",
-          "comando": "`start x retire 'server/src/demo/**'`",
-          "estado antes": "nenhum item",
-          "esperado: `interview`": "`1`",
-          "esperado: `flow`": "`2`"
+          "command": "`start x retire 'server/src/demo/**'`",
+          "state before": "no item",
+          "expected: `interview`": "`1`",
+          "expected: `flow`": "`2`"
         },
         {
           "ex": "d",
-          "comando": "`start x hotfix small`",
-          "estado antes": "nenhum item",
-          "esperado: `interview`": "ausente",
-          "esperado: `flow`": "`2`"
+          "command": "`start x hotfix small`",
+          "state before": "no item",
+          "expected: `interview`": "absent",
+          "expected: `flow`": "`2`"
         },
         {
           "ex": "e",
-          "comando": "`stage tests`",
-          "estado antes": "item `x` em specs com `flow: 2` e sem `interview`",
-          "esperado: `interview`": "ausente",
-          "esperado: `flow`": "`2`"
+          "command": "`stage tests`",
+          "state before": "item `x` in specs with `flow: 2` and no `interview`",
+          "expected: `interview`": "absent",
+          "expected: `flow`": "`2`"
         }
       ]
     },
     "AC-2": {
       "columns": [
-        "situação",
-        "comando",
-        "esperado: `questions.json`",
-        "esperado: `interview.json`"
+        "situation",
+        "command",
+        "expected: `questions.json`",
+        "expected: `interview.json`"
       ],
       "rows": [
         {
           "ex": "a",
-          "situação": "os dois arquivos, do item `y`",
-          "comando": "`start x feature`",
-          "esperado: `questions.json`": "ausente",
-          "esperado: `interview.json`": "ausente"
+          "situation": "both files, of item `y`",
+          "command": "`start x feature`",
+          "expected: `questions.json`": "absent",
+          "expected: `interview.json`": "absent"
         },
         {
           "ex": "b",
-          "situação": "só `interview.json`, do item `y`",
-          "comando": "`start x feature`",
-          "esperado: `questions.json`": "ausente",
-          "esperado: `interview.json`": "ausente"
+          "situation": "only `interview.json`, of item `y`",
+          "command": "`start x feature`",
+          "expected: `questions.json`": "absent",
+          "expected: `interview.json`": "absent"
         },
         {
           "ex": "c",
-          "situação": "nenhum arquivo",
-          "comando": "`start x feature`",
-          "esperado: `questions.json`": "ausente",
-          "esperado: `interview.json`": "ausente"
+          "situation": "no file",
+          "command": "`start x feature`",
+          "expected: `questions.json`": "absent",
+          "expected: `interview.json`": "absent"
         },
         {
           "ex": "d",
-          "situação": "item `x` encerrado por `bail`, com `Q-1..Q-3` e 1 passada",
-          "comando": "`start x feature`, depois uma pergunta respondida",
-          "esperado: `questions.json`": "só `Q-1`, com o `startToken` novo",
-          "esperado: `interview.json`": "ausente"
+          "situation": "item `x` ended by `bail`, with `Q-1..Q-3` and 1 pass",
+          "command": "`start x feature`, then one question answered",
+          "expected: `questions.json`": "only `Q-1`, with the new `startToken`",
+          "expected: `interview.json`": "absent"
         },
         {
           "ex": "e",
-          "situação": "item `x` em specs com `Q-1` e 1 passada",
-          "comando": "`resume`",
-          "esperado: `questions.json`": "intacto",
-          "esperado: `interview.json`": "intacto"
+          "situation": "item `x` in specs with `Q-1` and 1 pass",
+          "command": "`resume`",
+          "expected: `questions.json`": "intact",
+          "expected: `interview.json`": "intact"
         },
         {
           "ex": "f",
-          "situação": "item `x` em specs com `Q-1` e 1 passada",
-          "comando": "`bail \"fixture\"`",
-          "esperado: `questions.json`": "intacto",
-          "esperado: `interview.json`": "intacto"
+          "situation": "item `x` in specs with `Q-1` and 1 pass",
+          "command": "`bail \"fixture\"`",
+          "expected: `questions.json`": "intact",
+          "expected: `interview.json`": "intact"
         }
       ]
     },
     "AC-3": {
       "columns": [
-        "estágio",
+        "stage",
         "item",
-        "perguntas da chamada",
-        "respostas",
-        "esperado: `questions.json`"
+        "questions in the call",
+        "answers",
+        "expected: `questions.json`"
       ],
       "rows": [
         {
           "ex": "a",
-          "estágio": "specs",
-          "item": "`x` marcado, sem perguntas",
-          "perguntas da chamada": "`\"Qual o limite diário por conta?\"`",
-          "respostas": "`\"10\"`",
-          "esperado: `questions.json`": "`Q-1` · `\"Qual o limite diário por conta?\"` · `\"10\"`"
+          "stage": "specs",
+          "item": "`x` marked, no questions",
+          "questions in the call": "`\"What is the daily limit per account?\"`",
+          "answers": "`\"10\"`",
+          "expected: `questions.json`": "`Q-1` · `\"What is the daily limit per account?\"` · `\"10\"`"
         },
         {
           "ex": "b",
-          "estágio": "specs",
-          "item": "`x` marcado, sem perguntas",
-          "perguntas da chamada": "`\"Vale para grupos?\"`, `\"Vale para canais?\"`",
-          "respostas": "`\"sim\"`, `\"não\"`",
-          "esperado: `questions.json`": "`Q-1` · `\"Vale para grupos?\"` · `\"sim\"`; `Q-2` · `\"Vale para canais?\"` · `\"não\"`"
+          "stage": "specs",
+          "item": "`x` marked, no questions",
+          "questions in the call": "`\"Does it apply to teams?\"`, `\"Does it apply to projects?\"`",
+          "answers": "`\"yes\"`, `\"no\"`",
+          "expected: `questions.json`": "`Q-1` · `\"Does it apply to teams?\"` · `\"yes\"`; `Q-2` · `\"Does it apply to projects?\"` · `\"no\"`"
         },
         {
           "ex": "c",
-          "estágio": "specs",
-          "item": "`x` marcado, já com `Q-1` e `Q-2`",
-          "perguntas da chamada": "`\"Mostra na página?\"`",
-          "respostas": "`\"sim\"`",
-          "esperado: `questions.json`": "`Q-1`, `Q-2` intactas; `Q-3` · `\"Mostra na página?\"` · `\"sim\"`"
+          "stage": "specs",
+          "item": "`x` marked, already with `Q-1` and `Q-2`",
+          "questions in the call": "`\"Show it on the page?\"`",
+          "answers": "`\"yes\"`",
+          "expected: `questions.json`": "`Q-1`, `Q-2` intact; `Q-3` · `\"Show it on the page?\"` · `\"yes\"`"
         },
         {
           "ex": "d",
-          "estágio": "specs",
-          "item": "`x` marcado, sem perguntas",
-          "perguntas da chamada": "`\"Vale para grupos?\"`, `\"Vale para canais?\"`",
-          "respostas": "só a primeira: `\"sim\"`",
-          "esperado: `questions.json`": "só `Q-1` · `\"Vale para grupos?\"`"
+          "stage": "specs",
+          "item": "`x` marked, no questions",
+          "questions in the call": "`\"Does it apply to teams?\"`, `\"Does it apply to projects?\"`",
+          "answers": "only the first: `\"yes\"`",
+          "expected: `questions.json`": "only `Q-1` · `\"Does it apply to teams?\"`"
         },
         {
           "ex": "e",
-          "estágio": "specs",
-          "item": "`x` marcado, sem perguntas",
-          "perguntas da chamada": "`\"Qual o teto?\"`",
-          "respostas": "texto livre `\"outro: 20 por dia\"`",
-          "esperado: `questions.json`": "`Q-1` · `\"Qual o teto?\"` · `\"outro: 20 por dia\"`"
+          "stage": "specs",
+          "item": "`x` marked, no questions",
+          "questions in the call": "`\"What is the cap?\"`",
+          "answers": "free text `\"other: 20 per day\"`",
+          "expected: `questions.json`": "`Q-1` · `\"What is the cap?\"` · `\"other: 20 per day\"`"
         },
         {
           "ex": "f",
-          "estágio": "specs",
-          "item": "`x` marcado, sem perguntas",
-          "perguntas da chamada": "`\"Aprovar a spec de x? (impressão a1b2c3d4)\"`",
-          "respostas": "`\"Aprovar spec\"`",
-          "esperado: `questions.json`": "arquivo ausente"
+          "stage": "specs",
+          "item": "`x` marked, no questions",
+          "questions in the call": "`\"Approve the spec of x? (fingerprint a1b2c3d4)\"`",
+          "answers": "`\"Approve spec\"`",
+          "expected: `questions.json`": "file absent"
         },
         {
           "ex": "g",
-          "estágio": "specs",
-          "item": "`x` marcado, sem perguntas",
-          "perguntas da chamada": "`\"Aprovar a spec de x sem entrevista (fixture)? (impressão a1b2c3d4)\"`",
-          "respostas": "`\"Aprovar spec\"`",
-          "esperado: `questions.json`": "arquivo ausente"
+          "stage": "specs",
+          "item": "`x` marked, no questions",
+          "questions in the call": "`\"Approve the spec of x without interview (fixture)? (fingerprint a1b2c3d4)\"`",
+          "answers": "`\"Approve spec\"`",
+          "expected: `questions.json`": "file absent"
         },
         {
           "ex": "h",
-          "estágio": "specs",
-          "item": "`x` marcado, sem perguntas",
-          "perguntas da chamada": "`\"Aprovar o escopo de aposentadoria de x? (impressão a1b2c3d4)\"`",
-          "respostas": "`\"Aprovar escopo\"`",
-          "esperado: `questions.json`": "arquivo ausente"
+          "stage": "specs",
+          "item": "`x` marked, no questions",
+          "questions in the call": "`\"Approve the retirement scope of x? (fingerprint a1b2c3d4)\"`",
+          "answers": "`\"Approve scope\"`",
+          "expected: `questions.json`": "file absent"
         },
         {
           "ex": "i",
-          "estágio": "specs",
-          "item": "`x` marcado, sem perguntas",
-          "perguntas da chamada": "`\"Mergear x @ a1b2c3d4 em development? Página: https://claude.ai/public/artifacts/fixture\"`",
-          "respostas": "`\"Mergear\"`",
-          "esperado: `questions.json`": "arquivo ausente"
+          "stage": "specs",
+          "item": "`x` marked, no questions",
+          "questions in the call": "`\"Merge x @ a1b2c3d4 into development? Page: https://claude.ai/public/artifacts/fixture\"`",
+          "answers": "`\"Merge\"`",
+          "expected: `questions.json`": "file absent"
         },
         {
           "ex": "j",
-          "estágio": "specs",
-          "item": "`x` marcado, sem perguntas",
-          "perguntas da chamada": "`\"Trabalhar o item x direto em development, sem worktree?\"`",
-          "respostas": "`\"Sim\"`",
-          "esperado: `questions.json`": "arquivo ausente"
+          "stage": "specs",
+          "item": "`x` marked, no questions",
+          "questions in the call": "`\"Work item x directly on development, without a worktree?\"`",
+          "answers": "`\"Yes\"`",
+          "expected: `questions.json`": "file absent"
         },
         {
           "ex": "k",
-          "estágio": "specs",
-          "item": "`x` marcado, sem perguntas",
-          "perguntas da chamada": "`\"Definir slots = 2 na fila pesada desta máquina? (atual: 1)\"`",
-          "respostas": "`\"Definir\"`",
-          "esperado: `questions.json`": "arquivo ausente"
+          "stage": "specs",
+          "item": "`x` marked, no questions",
+          "questions in the call": "`\"Set slots = 2 in this machine's heavy queue? (current: 1)\"`",
+          "answers": "`\"Set\"`",
+          "expected: `questions.json`": "file absent"
         },
         {
           "ex": "l",
-          "estágio": "specs",
-          "item": "`x` marcado, sem perguntas",
-          "perguntas da chamada": "`\"Aprovar a spec de x? (impressão a1b2c3d4) extra\"`",
-          "respostas": "`\"Aprovar spec\"`",
-          "esperado: `questions.json`": "`Q-1` · `\"Aprovar a spec de x? (impressão a1b2c3d4) extra\"`"
+          "stage": "specs",
+          "item": "`x` marked, no questions",
+          "questions in the call": "`\"Approve the spec of x? (fingerprint a1b2c3d4) extra\"`",
+          "answers": "`\"Approve spec\"`",
+          "expected: `questions.json`": "`Q-1` · `\"Approve the spec of x? (fingerprint a1b2c3d4) extra\"`"
         },
         {
           "ex": "m",
-          "estágio": "specs",
-          "item": "`x` marcado, sem perguntas",
-          "perguntas da chamada": "`\"Mergear ou rebasear?\"`",
-          "respostas": "`\"rebasear\"`",
-          "esperado: `questions.json`": "`Q-1` · `\"Mergear ou rebasear?\"` · `\"rebasear\"`"
+          "stage": "specs",
+          "item": "`x` marked, no questions",
+          "questions in the call": "`\"Merge or rebase?\"`",
+          "answers": "`\"rebase\"`",
+          "expected: `questions.json`": "`Q-1` · `\"Merge or rebase?\"` · `\"rebase\"`"
         },
         {
           "ex": "n",
-          "estágio": "specs",
-          "item": "`x` marcado, sem perguntas",
-          "perguntas da chamada": "`\"Aprovar a spec de x? (impressão a1b2c3d4)\"`, `\"Vale para grupos?\"`",
-          "respostas": "`\"Aprovar spec\"`, `\"sim\"`",
-          "esperado: `questions.json`": "só `Q-1` · `\"Vale para grupos?\"`"
+          "stage": "specs",
+          "item": "`x` marked, no questions",
+          "questions in the call": "`\"Approve the spec of x? (fingerprint a1b2c3d4)\"`, `\"Does it apply to teams?\"`",
+          "answers": "`\"Approve spec\"`, `\"yes\"`",
+          "expected: `questions.json`": "only `Q-1` · `\"Does it apply to teams?\"`"
         },
         {
           "ex": "o",
-          "estágio": "specs",
-          "item": "`x` marcado, sem perguntas",
-          "perguntas da chamada": "`\"Qual o limite?\"`",
-          "respostas": "`tool_response` sem `answers`",
-          "esperado: `questions.json`": "arquivo ausente"
+          "stage": "specs",
+          "item": "`x` marked, no questions",
+          "questions in the call": "`\"What is the limit?\"`",
+          "answers": "`tool_response` without `answers`",
+          "expected: `questions.json`": "file absent"
         },
         {
           "ex": "p",
-          "estágio": "specs",
-          "item": "`x` marcado, sem perguntas",
-          "perguntas da chamada": "`\"Qual o limite?\"`",
-          "respostas": "`\"10\"`, payload com `agent_type` `test-writer`",
-          "esperado: `questions.json`": "arquivo ausente"
+          "stage": "specs",
+          "item": "`x` marked, no questions",
+          "questions in the call": "`\"What is the limit?\"`",
+          "answers": "`\"10\"`, payload with `agent_type` `test-writer`",
+          "expected: `questions.json`": "file absent"
         },
         {
           "ex": "q",
-          "estágio": "tests",
-          "item": "`x` marcado",
-          "perguntas da chamada": "`\"Qual o limite?\"`",
-          "respostas": "`\"10\"`",
-          "esperado: `questions.json`": "arquivo ausente"
+          "stage": "tests",
+          "item": "`x` marked",
+          "questions in the call": "`\"What is the limit?\"`",
+          "answers": "`\"10\"`",
+          "expected: `questions.json`": "file absent"
         },
         {
           "ex": "r",
-          "estágio": "specs",
-          "item": "`x` sem marcador",
-          "perguntas da chamada": "`\"Qual o limite?\"`",
-          "respostas": "`\"10\"`",
-          "esperado: `questions.json`": "arquivo ausente"
+          "stage": "specs",
+          "item": "`x` without marker",
+          "questions in the call": "`\"What is the limit?\"`",
+          "answers": "`\"10\"`",
+          "expected: `questions.json`": "file absent"
         },
         {
           "ex": "s",
-          "estágio": "specs",
-          "item": "`x` marcado; arquivo do slug `y` com `Q-1..Q-4`",
-          "perguntas da chamada": "`\"Qual o limite?\"`",
-          "respostas": "`\"10\"`",
-          "esperado: `questions.json`": "só `Q-1` · slug `x`"
+          "stage": "specs",
+          "item": "`x` marked; file of slug `y` with `Q-1..Q-4`",
+          "questions in the call": "`\"What is the limit?\"`",
+          "answers": "`\"10\"`",
+          "expected: `questions.json`": "only `Q-1` · slug `x`"
         },
         {
           "ex": "t",
-          "estágio": "specs",
-          "item": "`x` marcado; arquivo do slug `x` com outro `startToken` e `Q-1..Q-4`",
-          "perguntas da chamada": "`\"Qual o limite?\"`",
-          "respostas": "`\"10\"`",
-          "esperado: `questions.json`": "só `Q-1` · `startToken` atual"
+          "stage": "specs",
+          "item": "`x` marked; file of slug `x` with another `startToken` and `Q-1..Q-4`",
+          "questions in the call": "`\"What is the limit?\"`",
+          "answers": "`\"10\"`",
+          "expected: `questions.json`": "only `Q-1` · current `startToken`"
         },
         {
           "ex": "u",
-          "estágio": "nenhum item ativo",
+          "stage": "no active item",
           "item": "—",
-          "perguntas da chamada": "`\"Qual o limite?\"`",
-          "respostas": "`\"10\"`",
-          "esperado: `questions.json`": "arquivo ausente; exit `0`"
+          "questions in the call": "`\"What is the limit?\"`",
+          "answers": "`\"10\"`",
+          "expected: `questions.json`": "file absent; exit `0`"
         },
         {
           "ex": "v",
-          "estágio": "specs",
-          "item": "`x` marcado, sem perguntas",
-          "perguntas da chamada": "`\"Onde vale?\"` (múltipla escolha)",
-          "respostas": "`[\"grupos\", \"canais\"]`",
-          "esperado: `questions.json`": "`Q-1` · `\"Onde vale?\"` · `\"grupos, canais\"`"
+          "stage": "specs",
+          "item": "`x` marked, no questions",
+          "questions in the call": "`\"Where does it apply?\"` (multiple choice)",
+          "answers": "`[\"teams\", \"projects\"]`",
+          "expected: `questions.json`": "`Q-1` · `\"Where does it apply?\"` · `\"teams, projects\"`"
         },
         {
           "ex": "w",
-          "estágio": "specs",
-          "item": "`x` marcado, sem perguntas",
-          "perguntas da chamada": "`\"\"`",
-          "respostas": "`\"sim\"`",
-          "esperado: `questions.json`": "arquivo ausente"
+          "stage": "specs",
+          "item": "`x` marked, no questions",
+          "questions in the call": "`\"\"`",
+          "answers": "`\"yes\"`",
+          "expected: `questions.json`": "file absent"
         },
         {
           "ex": "x",
-          "estágio": "specs",
-          "item": "`x` marcado, sem perguntas",
-          "perguntas da chamada": "`\"Qual o limite?\"`",
-          "respostas": "`\"\"`",
-          "esperado: `questions.json`": "arquivo ausente"
+          "stage": "specs",
+          "item": "`x` marked, no questions",
+          "questions in the call": "`\"What is the limit?\"`",
+          "answers": "`\"\"`",
+          "expected: `questions.json`": "file absent"
         },
         {
           "ex": "y",
-          "estágio": "specs",
-          "item": "`x` marcado, sem perguntas",
-          "perguntas da chamada": "`\"Explique o caso\"`",
-          "respostas": "texto de 600 caracteres `a`",
-          "esperado: `questions.json`": "`Q-1` com resposta de 500 caracteres"
+          "stage": "specs",
+          "item": "`x` marked, no questions",
+          "questions in the call": "`\"Explain the case\"`",
+          "answers": "text of 600 characters `a`",
+          "expected: `questions.json`": "`Q-1` with an answer of 500 characters"
         },
         {
           "ex": "z",
-          "estágio": "specs",
-          "item": "`x` marcado, sem perguntas",
-          "perguntas da chamada": "`\"Vale para grupos?\"` duas vezes na chamada",
-          "respostas": "`\"sim\"`",
-          "esperado: `questions.json`": "só `Q-1` · `\"Vale para grupos?\"`"
+          "stage": "specs",
+          "item": "`x` marked, no questions",
+          "questions in the call": "`\"Does it apply to teams?\"` twice in the call",
+          "answers": "`\"yes\"`",
+          "expected: `questions.json`": "only `Q-1` · `\"Does it apply to teams?\"`"
         }
       ]
     },
     "AC-4": {
       "columns": [
-        "situação",
-        "esperado"
+        "situation",
+        "expected"
       ],
       "rows": [
         {
           "ex": "a",
-          "situação": "3 processos `interview-record.mjs` simultâneos, um por checklist de entrevista",
-          "esperado": "`interview.json` com 3 runs, um por checklist"
+          "situation": "3 simultaneous `interview-record.mjs` processes, one per interview checklist",
+          "expected": "`interview.json` with 3 runs, one per checklist"
         },
         {
           "ex": "b",
-          "situação": "3 processos `answer-gate.mjs` simultâneos, uma pergunta cada",
-          "esperado": "`Q-1`, `Q-2`, `Q-3`, distintas, sem lacuna"
+          "situation": "3 simultaneous `answer-gate.mjs` processes, one question each",
+          "expected": "`Q-1`, `Q-2`, `Q-3`, distinct, with no gap"
         },
         {
           "ex": "c",
-          "situação": "`interview.json.lock` com mais de 10 s",
-          "esperado": "trava removida; run gravado"
+          "situation": "`interview.json.lock` older than 10 s",
+          "expected": "lock removed; run recorded"
         },
         {
           "ex": "d",
-          "situação": "`questions.json.lock` recém-criado e mantido por 3 s",
-          "esperado": "exit `0`; `questions.json` inalterado"
+          "situation": "`questions.json.lock` just created and held for 3 s",
+          "expected": "exit `0`; `questions.json` unchanged"
         }
       ]
     },
     "AC-5": {
       "columns": [
         "`agent_type`",
-        "primeiro prompt",
-        "mensagem final",
-        "estado do item",
-        "esperado: run gravado"
+        "first prompt",
+        "final message",
+        "item state",
+        "expected: run recorded"
       ],
       "rows": [
         {
           "ex": "a",
           "`agent_type`": "`spec-questioner`",
-          "primeiro prompt": "cita `x`; `CHECKLIST: interview-scope`",
-          "mensagem final": "`MODEL:`, `CHECKLIST:`, `NOVAS: 2`",
-          "estado do item": "`/feature` marcado em specs, doc = template",
-          "esperado: run gravado": "`interview-scope` · `2` · `false`"
+          "first prompt": "names `x`; `CHECKLIST: interview-scope`",
+          "final message": "`MODEL:`, `CHECKLIST:`, `NEW: 2`",
+          "item state": "`/feature` marked in specs, doc = template",
+          "expected: run recorded": "`interview-scope` · `2` · `false`"
         },
         {
           "ex": "b",
           "`agent_type`": "`spec-questioner`",
-          "primeiro prompt": "cita `x`; `CHECKLIST: interview-edges`",
-          "mensagem final": "`MODEL:`, `CHECKLIST:`, `NOVAS: 0`",
-          "estado do item": "`/feature` marcado em specs, doc = template",
-          "esperado: run gravado": "`interview-edges` · `0` · `false`"
+          "first prompt": "names `x`; `CHECKLIST: interview-edges`",
+          "final message": "`MODEL:`, `CHECKLIST:`, `NEW: 0`",
+          "item state": "`/feature` marked in specs, doc = template",
+          "expected: run recorded": "`interview-edges` · `0` · `false`"
         },
         {
           "ex": "c",
           "`agent_type`": "`spec-questioner`",
-          "primeiro prompt": "cita `x`; `CHECKLIST: interview-tenancy`",
-          "mensagem final": "só no transcript: `MODEL:`, `CHECKLIST:`, `NOVAS: 1`",
-          "estado do item": "`/fix` marcado em specs, doc = template",
-          "esperado: run gravado": "`interview-tenancy` · `1` · `false`"
+          "first prompt": "names `x`; `CHECKLIST: interview-tenancy`",
+          "final message": "only in the transcript: `MODEL:`, `CHECKLIST:`, `NEW: 1`",
+          "item state": "`/fix` marked in specs, doc = template",
+          "expected: run recorded": "`interview-tenancy` · `1` · `false`"
         },
         {
           "ex": "d",
           "`agent_type`": "`spec-questioner`",
-          "primeiro prompt": "cita `x`; `CHECKLIST: interview-scope`",
-          "mensagem final": "`MODEL:`, `CHECKLIST:`, sem `NOVAS`",
-          "estado do item": "`/feature` marcado em specs, doc = template",
-          "esperado: run gravado": "`interview-scope` · `null` · `false`"
+          "first prompt": "names `x`; `CHECKLIST: interview-scope`",
+          "final message": "`MODEL:`, `CHECKLIST:`, no `NEW`",
+          "item state": "`/feature` marked in specs, doc = template",
+          "expected: run recorded": "`interview-scope` · `null` · `false`"
         },
         {
           "ex": "e",
           "`agent_type`": "`spec-questioner`",
-          "primeiro prompt": "cita `x`; `CHECKLIST: interview-scope`",
-          "mensagem final": "`CHECKLIST:`, `NOVAS: 0`, sem `MODEL:`",
-          "estado do item": "`/feature` marcado em specs, doc = template",
-          "esperado: run gravado": "`interview-scope` · `null` · `false`"
+          "first prompt": "names `x`; `CHECKLIST: interview-scope`",
+          "final message": "`CHECKLIST:`, `NEW: 0`, no `MODEL:`",
+          "item state": "`/feature` marked in specs, doc = template",
+          "expected: run recorded": "`interview-scope` · `null` · `false`"
         },
         {
           "ex": "f",
           "`agent_type`": "`spec-questioner`",
-          "primeiro prompt": "cita `x`; `CHECKLIST: interview-scope`",
-          "mensagem final": "`MODEL:`, `NOVAS: 0`, sem `CHECKLIST:`",
-          "estado do item": "`/feature` marcado em specs, doc = template",
-          "esperado: run gravado": "`interview-scope` · `null` · `false`"
+          "first prompt": "names `x`; `CHECKLIST: interview-scope`",
+          "final message": "`MODEL:`, `NEW: 0`, no `CHECKLIST:`",
+          "item state": "`/feature` marked in specs, doc = template",
+          "expected: run recorded": "`interview-scope` · `null` · `false`"
         },
         {
           "ex": "g",
           "`agent_type`": "`spec-questioner`",
-          "primeiro prompt": "cita `x`; `CHECKLIST: interview-scope`",
-          "mensagem final": "texto de erro (amostra estourou)",
-          "estado do item": "`/feature` marcado em specs, doc = template",
-          "esperado: run gravado": "`interview-scope` · `null` · `false`"
+          "first prompt": "names `x`; `CHECKLIST: interview-scope`",
+          "final message": "error text (the sample blew up)",
+          "item state": "`/feature` marked in specs, doc = template",
+          "expected: run recorded": "`interview-scope` · `null` · `false`"
         },
         {
           "ex": "h",
           "`agent_type`": "`spec-questioner`",
-          "primeiro prompt": "cita `x`; `CHECKLIST: interview-scope`",
-          "mensagem final": "`MODEL:`, `CHECKLIST:`, `NOVAS: 0`",
-          "estado do item": "`/feature` marcado em specs, uma linha de AC já escrita",
-          "esperado: run gravado": "`interview-scope` · `0` · `true`"
+          "first prompt": "names `x`; `CHECKLIST: interview-scope`",
+          "final message": "`MODEL:`, `CHECKLIST:`, `NEW: 0`",
+          "item state": "`/feature` marked in specs, one AC line already written",
+          "expected: run recorded": "`interview-scope` · `0` · `true`"
         },
         {
           "ex": "i",
           "`agent_type`": "`spec-questioner`",
-          "primeiro prompt": "cita `x`; `CHECKLIST: interview-edges`",
-          "mensagem final": "`MODEL:`, `CHECKLIST:`, `NOVAS: 0`",
-          "estado do item": "`/retire` marcado em specs, escopo = template",
-          "esperado: run gravado": "`interview-edges` · `0` · `false`"
+          "first prompt": "names `x`; `CHECKLIST: interview-edges`",
+          "final message": "`MODEL:`, `CHECKLIST:`, `NEW: 0`",
+          "item state": "`/retire` marked in specs, scope = template",
+          "expected: run recorded": "`interview-edges` · `0` · `false`"
         },
         {
           "ex": "j",
           "`agent_type`": "`spec-questioner`",
-          "primeiro prompt": "cita `x`; `CHECKLIST: interview-edges`",
-          "mensagem final": "`MODEL:`, `CHECKLIST:`, `NOVAS: 0`",
-          "estado do item": "`/retire` marcado em specs, escopo com um lote `L-1` escrito",
-          "esperado: run gravado": "`interview-edges` · `0` · `true`"
+          "first prompt": "names `x`; `CHECKLIST: interview-edges`",
+          "final message": "`MODEL:`, `CHECKLIST:`, `NEW: 0`",
+          "item state": "`/retire` marked in specs, scope with a batch `L-1` written",
+          "expected: run recorded": "`interview-edges` · `0` · `true`"
         },
         {
           "ex": "k",
           "`agent_type`": "`spec-questioner`",
-          "primeiro prompt": "cita `x`; `CHECKLIST: interview-scope`",
-          "mensagem final": "`MODEL:`, `CHECKLIST:`, `NOVAS: 0`",
-          "estado do item": "`/feature` marcado em specs, doc ausente",
-          "esperado: run gravado": "`interview-scope` · `0` · `false`"
+          "first prompt": "names `x`; `CHECKLIST: interview-scope`",
+          "final message": "`MODEL:`, `CHECKLIST:`, `NEW: 0`",
+          "item state": "`/feature` marked in specs, doc absent",
+          "expected: run recorded": "`interview-scope` · `0` · `false`"
         },
         {
           "ex": "l",
           "`agent_type`": "`spec-questioner`",
-          "primeiro prompt": "cita `x`; `CHECKLIST: interview-scope`",
-          "mensagem final": "`MODEL:`, `CHECKLIST:`, `NOVAS: 0`",
-          "estado do item": "`/feature` marcado em specs; `interview.json` do slug `x` com outro `startToken`",
-          "esperado: run gravado": "só este run, com o `startToken` atual"
+          "first prompt": "names `x`; `CHECKLIST: interview-scope`",
+          "final message": "`MODEL:`, `CHECKLIST:`, `NEW: 0`",
+          "item state": "`/feature` marked in specs; `interview.json` of slug `x` with another `startToken`",
+          "expected: run recorded": "only this run, with the current `startToken`"
         },
         {
           "ex": "m",
           "`agent_type`": "`spec-questioner`",
-          "primeiro prompt": "cita `x`; `CHECKLIST: edge`",
-          "mensagem final": "`MODEL:`, `CHECKLIST:`, `NOVAS: 0`",
-          "estado do item": "`/feature` marcado em specs",
-          "esperado: run gravado": "nada"
+          "first prompt": "names `x`; `CHECKLIST: edge`",
+          "final message": "`MODEL:`, `CHECKLIST:`, `NEW: 0`",
+          "item state": "`/feature` marked in specs",
+          "expected: run recorded": "nothing"
         },
         {
           "ex": "n",
           "`agent_type`": "`spec-questioner`",
-          "primeiro prompt": "cita `x`; `CHECKLIST: interview-scope` e `CHECKLIST: interview-edges`",
-          "mensagem final": "`MODEL:`, `CHECKLIST:`, `NOVAS: 0`",
-          "estado do item": "`/feature` marcado em specs",
-          "esperado: run gravado": "nada"
+          "first prompt": "names `x`; `CHECKLIST: interview-scope` and `CHECKLIST: interview-edges`",
+          "final message": "`MODEL:`, `CHECKLIST:`, `NEW: 0`",
+          "item state": "`/feature` marked in specs",
+          "expected: run recorded": "nothing"
         },
         {
           "ex": "o",
           "`agent_type`": "`spec-questioner`",
-          "primeiro prompt": "não cita `x`; `CHECKLIST: interview-scope`",
-          "mensagem final": "`MODEL:`, `CHECKLIST:`, `NOVAS: 0`",
-          "estado do item": "`/feature` marcado em specs",
-          "esperado: run gravado": "nada"
+          "first prompt": "does not name `x`; `CHECKLIST: interview-scope`",
+          "final message": "`MODEL:`, `CHECKLIST:`, `NEW: 0`",
+          "item state": "`/feature` marked in specs",
+          "expected: run recorded": "nothing"
         },
         {
           "ex": "p",
           "`agent_type`": "`test-writer`",
-          "primeiro prompt": "cita `x`; `CHECKLIST: interview-scope`",
-          "mensagem final": "`MODEL:`, `CHECKLIST:`, `NOVAS: 0`",
-          "estado do item": "`/feature` marcado em specs",
-          "esperado: run gravado": "nada"
+          "first prompt": "names `x`; `CHECKLIST: interview-scope`",
+          "final message": "`MODEL:`, `CHECKLIST:`, `NEW: 0`",
+          "item state": "`/feature` marked in specs",
+          "expected: run recorded": "nothing"
         },
         {
           "ex": "q",
           "`agent_type`": "`spec-questioner`",
-          "primeiro prompt": "cita `x`; `CHECKLIST: interview-scope`",
-          "mensagem final": "`MODEL:`, `CHECKLIST:`, `NOVAS: 0`",
-          "estado do item": "`/feature` marcado em tests",
-          "esperado: run gravado": "nada"
+          "first prompt": "names `x`; `CHECKLIST: interview-scope`",
+          "final message": "`MODEL:`, `CHECKLIST:`, `NEW: 0`",
+          "item state": "`/feature` marked in tests",
+          "expected: run recorded": "nothing"
         },
         {
           "ex": "r",
           "`agent_type`": "`spec-questioner`",
-          "primeiro prompt": "cita `x`; `CHECKLIST: interview-scope`",
-          "mensagem final": "`MODEL:`, `CHECKLIST:`, `NOVAS: 0`",
-          "estado do item": "`/feature` sem marcador em specs",
-          "esperado: run gravado": "nada"
+          "first prompt": "names `x`; `CHECKLIST: interview-scope`",
+          "final message": "`MODEL:`, `CHECKLIST:`, `NEW: 0`",
+          "item state": "`/feature` without marker in specs",
+          "expected: run recorded": "nothing"
         },
         {
           "ex": "s",
           "`agent_type`": "`spec-questioner`",
-          "primeiro prompt": "cita `x`; `CHECKLIST: interview-scope`",
-          "mensagem final": "`MODEL:`, `CHECKLIST:`, `NOVAS: 0`",
-          "estado do item": "nenhum item ativo",
-          "esperado: run gravado": "nada; exit `0`"
+          "first prompt": "names `x`; `CHECKLIST: interview-scope`",
+          "final message": "`MODEL:`, `CHECKLIST:`, `NEW: 0`",
+          "item state": "no active item",
+          "expected: run recorded": "nothing; exit `0`"
         },
         {
           "ex": "t",
           "`agent_type`": "`spec-questioner`",
-          "primeiro prompt": "—",
-          "mensagem final": "—",
-          "estado do item": "transcript do subagente ausente ou ilegível",
-          "esperado: run gravado": "nada; exit `0`"
+          "first prompt": "—",
+          "final message": "—",
+          "item state": "subagent transcript absent or unreadable",
+          "expected: run recorded": "nothing; exit `0`"
         },
         {
           "ex": "u",
           "`agent_type`": "—",
-          "primeiro prompt": "—",
-          "mensagem final": "—",
-          "estado do item": "payload `UserPromptSubmit`",
-          "esperado: run gravado": "nada; exit `0`"
+          "first prompt": "—",
+          "final message": "—",
+          "item state": "`UserPromptSubmit` payload",
+          "expected: run recorded": "nothing; exit `0`"
         },
         {
           "ex": "v",
           "`agent_type`": "—",
-          "primeiro prompt": "—",
-          "mensagem final": "—",
-          "estado do item": "stdin vazio ou JSON truncado",
-          "esperado: run gravado": "nada; exit `0`; stdout vazio"
+          "first prompt": "—",
+          "final message": "—",
+          "item state": "empty stdin or truncated JSON",
+          "expected: run recorded": "nothing; exit `0`; empty stdout"
         }
       ]
     },
     "AC-6": {
       "columns": [
-        "texto da mensagem final",
-        "esperado"
+        "final message text",
+        "expected"
       ],
       "rows": [
         {
           "ex": "a",
-          "texto da mensagem final": "`NOVAS: 0`",
-          "esperado": "`0`"
+          "final message text": "`NEW: 0`",
+          "expected": "`0`"
         },
         {
           "ex": "b",
-          "texto da mensagem final": "`NOVAS:0`",
-          "esperado": "`0`"
+          "final message text": "`NEW:0`",
+          "expected": "`0`"
         },
         {
           "ex": "c",
-          "texto da mensagem final": "`novas: 3`",
-          "esperado": "`3`"
+          "final message text": "`new: 3`",
+          "expected": "`3`"
         },
         {
           "ex": "d",
-          "texto da mensagem final": "`**NOVAS: 0**`",
-          "esperado": "`0`"
+          "final message text": "`**NEW: 0**`",
+          "expected": "`0`"
         },
         {
           "ex": "e",
-          "texto da mensagem final": "`NOVAS: 0.`",
-          "esperado": "`0`"
+          "final message text": "`NEW: 0.`",
+          "expected": "`0`"
         },
         {
           "ex": "f",
-          "texto da mensagem final": "`NOVAS: 0` com espaço e `\\r` no fim",
-          "esperado": "`0`"
+          "final message text": "`NEW: 0` with a space and `\\r` at the end",
+          "expected": "`0`"
         },
         {
           "ex": "g",
-          "texto da mensagem final": "`NOVAS: 02`",
-          "esperado": "`2`"
+          "final message text": "`NEW: 02`",
+          "expected": "`2`"
         },
         {
           "ex": "h",
-          "texto da mensagem final": "`NOVAS: 999`",
-          "esperado": "`999`"
+          "final message text": "`NEW: 999`",
+          "expected": "`999`"
         },
         {
           "ex": "i",
-          "texto da mensagem final": "`NOVAS: 1000`",
-          "esperado": "`null`"
+          "final message text": "`NEW: 1000`",
+          "expected": "`null`"
         },
         {
           "ex": "j",
-          "texto da mensagem final": "`NOVAS: -1`",
-          "esperado": "`null`"
+          "final message text": "`NEW: -1`",
+          "expected": "`null`"
         },
         {
           "ex": "k",
-          "texto da mensagem final": "`NOVAS: 0.5`",
-          "esperado": "`null`"
+          "final message text": "`NEW: 0.5`",
+          "expected": "`null`"
         },
         {
           "ex": "l",
-          "texto da mensagem final": "`NOVAS: dois`",
-          "esperado": "`null`"
+          "final message text": "`NEW: two`",
+          "expected": "`null`"
         },
         {
           "ex": "m",
-          "texto da mensagem final": "`NOVAS: 0` numa linha e `NOVAS: 2` numa linha depois",
-          "esperado": "`2`"
+          "final message text": "`NEW: 0` on one line and `NEW: 2` on a later line",
+          "expected": "`2`"
         },
         {
           "ex": "n",
-          "texto da mensagem final": "`NOVAS: 0` seguida da linha `obrigado`",
-          "esperado": "`0`"
+          "final message text": "`NEW: 0` followed by the line `thanks`",
+          "expected": "`0`"
         },
         {
           "ex": "o",
-          "texto da mensagem final": "texto sem linha `NOVAS`",
-          "esperado": "`null`"
+          "final message text": "text with no `NEW` line",
+          "expected": "`null`"
         },
         {
           "ex": "p",
-          "texto da mensagem final": "`\"\"`",
-          "esperado": "`null`"
+          "final message text": "`\"\"`",
+          "expected": "`null`"
         }
       ]
     },
     "AC-7": {
       "columns": [
-        "runs, em ordem",
-        "esperado: `passes`",
-        "esperado: `dry`",
-        "esperado: `late`",
-        "esperado: `invalid`"
+        "runs, in order",
+        "expected: `passes`",
+        "expected: `dry`",
+        "expected: `late`",
+        "expected: `invalid`"
       ],
       "rows": [
         {
           "ex": "a",
-          "runs, em ordem": "`escopo:0 bordas:0 tenancy:0`",
-          "esperado: `passes`": "`1`",
-          "esperado: `dry`": "`true`",
-          "esperado: `late`": "`0`",
-          "esperado: `invalid`": "`0`"
+          "runs, in order": "`scope:0 edges:0 tenancy:0`",
+          "expected: `passes`": "`1`",
+          "expected: `dry`": "`true`",
+          "expected: `late`": "`0`",
+          "expected: `invalid`": "`0`"
         },
         {
           "ex": "b",
-          "runs, em ordem": "`escopo:2 bordas:0 tenancy:1`",
-          "esperado: `passes`": "`1`",
-          "esperado: `dry`": "`false`",
-          "esperado: `late`": "`0`",
-          "esperado: `invalid`": "`0`"
+          "runs, in order": "`scope:2 edges:0 tenancy:1`",
+          "expected: `passes`": "`1`",
+          "expected: `dry`": "`false`",
+          "expected: `late`": "`0`",
+          "expected: `invalid`": "`0`"
         },
         {
           "ex": "c",
-          "runs, em ordem": "`escopo:2 bordas:1 tenancy:0` · `escopo:0 bordas:0 tenancy:0`",
-          "esperado: `passes`": "`2`",
-          "esperado: `dry`": "`true`",
-          "esperado: `late`": "`0`",
-          "esperado: `invalid`": "`0`"
+          "runs, in order": "`scope:2 edges:1 tenancy:0` · `scope:0 edges:0 tenancy:0`",
+          "expected: `passes`": "`2`",
+          "expected: `dry`": "`true`",
+          "expected: `late`": "`0`",
+          "expected: `invalid`": "`0`"
         },
         {
           "ex": "d",
-          "runs, em ordem": "três passadas, cada uma com `escopo:1 bordas:0 tenancy:0`",
-          "esperado: `passes`": "`3`",
-          "esperado: `dry`": "`false`",
-          "esperado: `late`": "`0`",
-          "esperado: `invalid`": "`0`"
+          "runs, in order": "three passes, each with `scope:1 edges:0 tenancy:0`",
+          "expected: `passes`": "`3`",
+          "expected: `dry`": "`false`",
+          "expected: `late`": "`0`",
+          "expected: `invalid`": "`0`"
         },
         {
           "ex": "e",
-          "runs, em ordem": "`escopo:0 bordas:0`",
-          "esperado: `passes`": "`0`",
-          "esperado: `dry`": "`false`",
-          "esperado: `late`": "`0`",
-          "esperado: `invalid`": "`0`"
+          "runs, in order": "`scope:0 edges:0`",
+          "expected: `passes`": "`0`",
+          "expected: `dry`": "`false`",
+          "expected: `late`": "`0`",
+          "expected: `invalid`": "`0`"
         },
         {
           "ex": "f",
-          "runs, em ordem": "`escopo:3 escopo:0 bordas:0 tenancy:0`",
-          "esperado: `passes`": "`1`",
-          "esperado: `dry`": "`true`",
-          "esperado: `late`": "`0`",
-          "esperado: `invalid`": "`0`"
+          "runs, in order": "`scope:3 scope:0 edges:0 tenancy:0`",
+          "expected: `passes`": "`1`",
+          "expected: `dry`": "`true`",
+          "expected: `late`": "`0`",
+          "expected: `invalid`": "`0`"
         },
         {
           "ex": "g",
-          "runs, em ordem": "`escopo:0* bordas:0* tenancy:0*`",
-          "esperado: `passes`": "`0`",
-          "esperado: `dry`": "`false`",
-          "esperado: `late`": "`1`",
-          "esperado: `invalid`": "`0`"
+          "runs, in order": "`scope:0* edges:0* tenancy:0*`",
+          "expected: `passes`": "`0`",
+          "expected: `dry`": "`false`",
+          "expected: `late`": "`1`",
+          "expected: `invalid`": "`0`"
         },
         {
           "ex": "h",
-          "runs, em ordem": "`escopo:0 bordas:0* tenancy:0`",
-          "esperado: `passes`": "`0`",
-          "esperado: `dry`": "`false`",
-          "esperado: `late`": "`1`",
-          "esperado: `invalid`": "`0`"
+          "runs, in order": "`scope:0 edges:0* tenancy:0`",
+          "expected: `passes`": "`0`",
+          "expected: `dry`": "`false`",
+          "expected: `late`": "`1`",
+          "expected: `invalid`": "`0`"
         },
         {
           "ex": "i",
-          "runs, em ordem": "`escopo:null bordas:0 tenancy:0`",
-          "esperado: `passes`": "`0`",
-          "esperado: `dry`": "`false`",
-          "esperado: `late`": "`0`",
-          "esperado: `invalid`": "`1`"
+          "runs, in order": "`scope:null edges:0 tenancy:0`",
+          "expected: `passes`": "`0`",
+          "expected: `dry`": "`false`",
+          "expected: `late`": "`0`",
+          "expected: `invalid`": "`1`"
         },
         {
           "ex": "j",
-          "runs, em ordem": "`escopo:0 bordas:0 tenancy:0` · `escopo:2* bordas:0* tenancy:0*`",
-          "esperado: `passes`": "`1`",
-          "esperado: `dry`": "`true`",
-          "esperado: `late`": "`1`",
-          "esperado: `invalid`": "`0`"
+          "runs, in order": "`scope:0 edges:0 tenancy:0` · `scope:2* edges:0* tenancy:0*`",
+          "expected: `passes`": "`1`",
+          "expected: `dry`": "`true`",
+          "expected: `late`": "`1`",
+          "expected: `invalid`": "`0`"
         },
         {
           "ex": "k",
-          "runs, em ordem": "`[]`",
-          "esperado: `passes`": "`0`",
-          "esperado: `dry`": "`false`",
-          "esperado: `late`": "`0`",
-          "esperado: `invalid`": "`0`"
+          "runs, in order": "`[]`",
+          "expected: `passes`": "`0`",
+          "expected: `dry`": "`false`",
+          "expected: `late`": "`0`",
+          "expected: `invalid`": "`0`"
         },
         {
           "ex": "l",
-          "runs, em ordem": "`escopo:0 bordas:0 tenancy:0 tenancy:0`",
-          "esperado: `passes`": "`1`",
-          "esperado: `dry`": "`true`",
-          "esperado: `late`": "`0`",
-          "esperado: `invalid`": "`0`"
+          "runs, in order": "`scope:0 edges:0 tenancy:0 tenancy:0`",
+          "expected: `passes`": "`1`",
+          "expected: `dry`": "`true`",
+          "expected: `late`": "`0`",
+          "expected: `invalid`": "`0`"
         },
         {
           "ex": "m",
-          "runs, em ordem": "`escopo:0 bordas:0 escopo:2 tenancy:0`",
-          "esperado: `passes`": "`1`",
-          "esperado: `dry`": "`false`",
-          "esperado: `late`": "`0`",
-          "esperado: `invalid`": "`0`"
+          "runs, in order": "`scope:0 edges:0 scope:2 tenancy:0`",
+          "expected: `passes`": "`1`",
+          "expected: `dry`": "`false`",
+          "expected: `late`": "`0`",
+          "expected: `invalid`": "`0`"
         },
         {
           "ex": "n",
-          "runs, em ordem": "`escopo:0 escopo:2* bordas:0 tenancy:0`",
-          "esperado: `passes`": "`0`",
-          "esperado: `dry`": "`false`",
-          "esperado: `late`": "`1`",
-          "esperado: `invalid`": "`0`"
+          "runs, in order": "`scope:0 scope:2* edges:0 tenancy:0`",
+          "expected: `passes`": "`0`",
+          "expected: `dry`": "`false`",
+          "expected: `late`": "`1`",
+          "expected: `invalid`": "`0`"
         },
         {
           "ex": "o",
-          "runs, em ordem": "três passadas, cada uma com `escopo:null bordas:0 tenancy:0`",
-          "esperado: `passes`": "`0`",
-          "esperado: `dry`": "`false`",
-          "esperado: `late`": "`0`",
-          "esperado: `invalid`": "`3`"
+          "runs, in order": "three passes, each with `scope:null edges:0 tenancy:0`",
+          "expected: `passes`": "`0`",
+          "expected: `dry`": "`false`",
+          "expected: `late`": "`0`",
+          "expected: `invalid`": "`3`"
         },
         {
           "ex": "p",
-          "runs, em ordem": "`escopo:1 bordas:0 tenancy:0` · `escopo:null bordas:0 tenancy:0`",
-          "esperado: `passes`": "`1`",
-          "esperado: `dry`": "`false`",
-          "esperado: `late`": "`0`",
-          "esperado: `invalid`": "`1`"
+          "runs, in order": "`scope:1 edges:0 tenancy:0` · `scope:null edges:0 tenancy:0`",
+          "expected: `passes`": "`1`",
+          "expected: `dry`": "`false`",
+          "expected: `late`": "`0`",
+          "expected: `invalid`": "`1`"
         },
         {
           "ex": "q",
-          "runs, em ordem": "`escopo:null escopo:0 bordas:0 tenancy:0`",
-          "esperado: `passes`": "`1`",
-          "esperado: `dry`": "`true`",
-          "esperado: `late`": "`0`",
-          "esperado: `invalid`": "`0`"
+          "runs, in order": "`scope:null scope:0 edges:0 tenancy:0`",
+          "expected: `passes`": "`1`",
+          "expected: `dry`": "`true`",
+          "expected: `late`": "`0`",
+          "expected: `invalid`": "`0`"
         }
       ]
     },
     "AC-8": {
       "columns": [
         "item",
-        "entrevista gravada",
-        "esperado: saída",
-        "esperado: exit"
+        "recorded interview",
+        "expected: output",
+        "expected: exit"
       ],
       "rows": [
         {
           "ex": "a",
-          "item": "marcado",
-          "entrevista gravada": "nenhum run",
-          "esperado: saída": "stderr com `entrevista não registrada`",
-          "esperado: exit": "`1`"
+          "item": "marked",
+          "recorded interview": "no run",
+          "expected: output": "stderr with `interview not recorded`",
+          "expected: exit": "`1`"
         },
         {
           "ex": "b",
-          "item": "marcado",
-          "entrevista gravada": "1 passada válida seca",
-          "esperado: saída": "pergunta impressa",
-          "esperado: exit": "`0`"
+          "item": "marked",
+          "recorded interview": "1 valid dry pass",
+          "expected: output": "question printed",
+          "expected: exit": "`0`"
         },
         {
           "ex": "c",
-          "item": "marcado",
-          "entrevista gravada": "2 passadas válidas, a última com `NOVAS: 1`",
-          "esperado: saída": "stderr com `entrevista não secou`",
-          "esperado: exit": "`1`"
+          "item": "marked",
+          "recorded interview": "2 valid passes, the last one with `NEW: 1`",
+          "expected: output": "stderr with `interview did not dry up`",
+          "expected: exit": "`1`"
         },
         {
           "ex": "d",
-          "item": "marcado",
-          "entrevista gravada": "3 passadas válidas, nenhuma seca",
-          "esperado: saída": "pergunta impressa",
-          "esperado: exit": "`0`"
+          "item": "marked",
+          "recorded interview": "3 valid passes, none dry",
+          "expected: output": "question printed",
+          "expected: exit": "`0`"
         },
         {
           "ex": "e",
-          "item": "marcado",
-          "entrevista gravada": "só 1 passada tardia",
-          "esperado: saída": "stderr com `entrevista fora de ordem`",
-          "esperado: exit": "`1`"
+          "item": "marked",
+          "recorded interview": "only 1 late pass",
+          "expected: output": "stderr with `interview out of order`",
+          "expected: exit": "`1`"
         },
         {
           "ex": "f",
-          "item": "marcado",
-          "entrevista gravada": "2 runs (`interview-scope`, `interview-edges`)",
-          "esperado: saída": "stderr com `entrevista não registrada`",
-          "esperado: exit": "`1`"
+          "item": "marked",
+          "recorded interview": "2 runs (`interview-scope`, `interview-edges`)",
+          "expected: output": "stderr with `interview not recorded`",
+          "expected: exit": "`1`"
         },
         {
           "ex": "g",
-          "item": "marcado",
-          "entrevista gravada": "1 passada válida seca, depois 1 tardia",
-          "esperado: saída": "pergunta impressa",
-          "esperado: exit": "`0`"
+          "item": "marked",
+          "recorded interview": "1 valid dry pass, then 1 late one",
+          "expected: output": "question printed",
+          "expected: exit": "`0`"
         },
         {
           "ex": "h",
-          "item": "sem marcador",
-          "entrevista gravada": "nenhum run",
-          "esperado: saída": "pergunta impressa",
-          "esperado: exit": "`0`"
+          "item": "without marker",
+          "recorded interview": "no run",
+          "expected: output": "question printed",
+          "expected: exit": "`0`"
         },
         {
           "ex": "i",
-          "item": "marcado",
-          "entrevista gravada": "`interview.json` do slug `y` com 1 passada seca",
-          "esperado: saída": "stderr com `entrevista não registrada`",
-          "esperado: exit": "`1`"
+          "item": "marked",
+          "recorded interview": "`interview.json` of slug `y` with 1 dry pass",
+          "expected: output": "stderr with `interview not recorded`",
+          "expected: exit": "`1`"
         },
         {
           "ex": "j",
-          "item": "marcado",
-          "entrevista gravada": "`interview.json` do slug `x` com outro `startToken` e 1 passada seca",
-          "esperado: saída": "stderr com `entrevista não registrada`",
-          "esperado: exit": "`1`"
+          "item": "marked",
+          "recorded interview": "`interview.json` of slug `x` with another `startToken` and 1 dry pass",
+          "expected: output": "stderr with `interview not recorded`",
+          "expected: exit": "`1`"
         },
         {
           "ex": "k",
-          "item": "marcado",
-          "entrevista gravada": "1 passada tardia, depois 2 runs abertos",
-          "esperado: saída": "stderr com `entrevista fora de ordem`",
-          "esperado: exit": "`1`"
+          "item": "marked",
+          "recorded interview": "1 late pass, then 2 open runs",
+          "expected: output": "stderr with `interview out of order`",
+          "expected: exit": "`1`"
         },
         {
           "ex": "l",
-          "item": "marcado",
-          "entrevista gravada": "1 passada válida não seca, depois 1 tardia",
-          "esperado: saída": "stderr com `entrevista não secou`",
-          "esperado: exit": "`1`"
+          "item": "marked",
+          "recorded interview": "1 valid pass that is not dry, then 1 late one",
+          "expected: output": "stderr with `interview did not dry up`",
+          "expected: exit": "`1`"
         },
         {
           "ex": "m",
-          "item": "marcado",
-          "entrevista gravada": "3 passadas inválidas",
-          "esperado: saída": "stderr com `entrevista não registrada` e `3 inválidas`",
-          "esperado: exit": "`1`"
+          "item": "marked",
+          "recorded interview": "3 invalid passes",
+          "expected: output": "stderr with `interview not recorded` and `3 invalid`",
+          "expected: exit": "`1`"
         },
         {
           "ex": "n",
-          "item": "marcado",
-          "entrevista gravada": "2 passadas válidas não secas e 1 inválida",
-          "esperado: saída": "stderr com `entrevista não secou`",
-          "esperado: exit": "`1`"
+          "item": "marked",
+          "recorded interview": "2 valid passes that are not dry and 1 invalid one",
+          "expected: output": "stderr with `interview did not dry up`",
+          "expected: exit": "`1`"
         }
       ]
     },
     "AC-9": {
       "columns": [
-        "linha do registro",
-        "`Q-n` gravadas",
-        "esperado"
+        "register line",
+        "`Q-n` recorded",
+        "expected"
       ],
       "rows": [
         {
           "ex": "a",
-          "linha do registro": "`- O limite é por conta — perguntado Q-1 → por conta`",
-          "`Q-n` gravadas": "`Q-1`",
-          "esperado": "pergunta impressa"
+          "register line": "`- The limit is per account — asked Q-1 → per account`",
+          "`Q-n` recorded": "`Q-1`",
+          "expected": "question printed"
         },
         {
           "ex": "b",
-          "linha do registro": "`- Os limites — perguntado Q-1, Q-2 → 10 e 20`",
-          "`Q-n` gravadas": "`Q-1`, `Q-2`",
-          "esperado": "pergunta impressa"
+          "register line": "`- The limits — asked Q-1, Q-2 → 10 and 20`",
+          "`Q-n` recorded": "`Q-1`, `Q-2`",
+          "expected": "question printed"
         },
         {
           "ex": "c",
-          "linha do registro": "`- O limite é 10 — assumido`",
-          "`Q-n` gravadas": "nenhuma",
-          "esperado": "stderr com `premissa assumida: - O limite é 10 — assumido`"
+          "register line": "`- The limit is 10 — assumed`",
+          "`Q-n` recorded": "none",
+          "expected": "stderr with `premise assumed: - The limit is 10 — assumed`"
         },
         {
           "ex": "d",
-          "linha do registro": "`- O limite é 10 — Assumida pelo agente`",
-          "`Q-n` gravadas": "nenhuma",
-          "esperado": "stderr com `premissa assumida`"
+          "register line": "`- The limit is 10 — Assumed by the agent`",
+          "`Q-n` recorded": "none",
+          "expected": "stderr with `premise assumed`"
         },
         {
           "ex": "e",
-          "linha do registro": "`- O limite é 10`",
-          "`Q-n` gravadas": "nenhuma",
-          "esperado": "stderr com `premissa sem destino`"
+          "register line": "`- The limit is 10`",
+          "`Q-n` recorded": "none",
+          "expected": "stderr with `premise without a destination`"
         },
         {
           "ex": "f",
-          "linha do registro": "`- O limite -> perguntado Q-1 → 10`",
-          "`Q-n` gravadas": "`Q-1`",
-          "esperado": "stderr com `premissa sem destino`"
+          "register line": "`- The limit -> asked Q-1 → 10`",
+          "`Q-n` recorded": "`Q-1`",
+          "expected": "stderr with `premise without a destination`"
         },
         {
           "ex": "g",
-          "linha do registro": "`- O limite — perguntado Q-4 → 10`",
-          "`Q-n` gravadas": "`Q-1`, `Q-2`, `Q-3`",
-          "esperado": "stderr com `Q-4 não foi perguntada neste item`"
+          "register line": "`- The limit — asked Q-4 → 10`",
+          "`Q-n` recorded": "`Q-1`, `Q-2`, `Q-3`",
+          "expected": "stderr with `Q-4 was not asked in this item`"
         },
         {
           "ex": "h",
-          "linha do registro": "`- O limite — perguntado → 10`",
-          "`Q-n` gravadas": "`Q-1`",
-          "esperado": "stderr com `premissa fora do formato`"
+          "register line": "`- The limit — asked → 10`",
+          "`Q-n` recorded": "`Q-1`",
+          "expected": "stderr with `premise out of format`"
         },
         {
           "ex": "i",
-          "linha do registro": "`- O limite — perguntado Q-1 →`",
-          "`Q-n` gravadas": "`Q-1`",
-          "esperado": "stderr com `premissa fora do formato`"
+          "register line": "`- The limit — asked Q-1 →`",
+          "`Q-n` recorded": "`Q-1`",
+          "expected": "stderr with `premise out of format`"
         },
         {
           "ex": "j",
-          "linha do registro": "`- <premissa> — perguntado Q-<n> → <resposta>`",
-          "`Q-n` gravadas": "nenhuma",
-          "esperado": "stderr com `premissa fora do formato`"
+          "register line": "`- <premise> — asked Q-<n> → <answer>`",
+          "`Q-n` recorded": "none",
+          "expected": "stderr with `premise out of format`"
         },
         {
           "ex": "k",
-          "linha do registro": "`- O limite — perguntado Q-01 → 10`",
-          "`Q-n` gravadas": "`Q-1`",
-          "esperado": "stderr com `premissa fora do formato`"
+          "register line": "`- The limit — asked Q-01 → 10`",
+          "`Q-n` recorded": "`Q-1`",
+          "expected": "stderr with `premise out of format`"
         },
         {
           "ex": "l",
-          "linha do registro": "`- O limite — perguntado Q-0 → 10`",
-          "`Q-n` gravadas": "`Q-1`",
-          "esperado": "stderr com `premissa fora do formato`"
+          "register line": "`- The limit — asked Q-0 → 10`",
+          "`Q-n` recorded": "`Q-1`",
+          "expected": "stderr with `premise out of format`"
         },
         {
           "ex": "m",
-          "linha do registro": "`- O limite — perguntado q-1 → 10`",
-          "`Q-n` gravadas": "`Q-1`",
-          "esperado": "stderr com `premissa fora do formato`"
+          "register line": "`- The limit — asked q-1 → 10`",
+          "`Q-n` recorded": "`Q-1`",
+          "expected": "stderr with `premise out of format`"
         },
         {
           "ex": "n",
-          "linha do registro": "`- Os limites — perguntado Q-1,Q-2 → 10 e 20`",
-          "`Q-n` gravadas": "`Q-1`, `Q-2`",
-          "esperado": "stderr com `premissa fora do formato`"
+          "register line": "`- The limits — asked Q-1,Q-2 → 10 and 20`",
+          "`Q-n` recorded": "`Q-1`, `Q-2`",
+          "expected": "stderr with `premise out of format`"
         },
         {
           "ex": "o",
-          "linha do registro": "`- O limite — perguntado Q-1, Q-1 → 10`",
-          "`Q-n` gravadas": "`Q-1`",
-          "esperado": "stderr com `premissa fora do formato`"
+          "register line": "`- The limit — asked Q-1, Q-1 → 10`",
+          "`Q-n` recorded": "`Q-1`",
+          "expected": "stderr with `premise out of format`"
         },
         {
           "ex": "p",
-          "linha do registro": "`- O limite — Perguntado Q-1 → 10`",
-          "`Q-n` gravadas": "`Q-1`",
-          "esperado": "stderr com `premissa fora do formato`"
+          "register line": "`- The limit — Asked Q-1 → 10`",
+          "`Q-n` recorded": "`Q-1`",
+          "expected": "stderr with `premise out of format`"
         },
         {
           "ex": "q",
-          "linha do registro": "`- O limite — perguntado Q-1 · resolvido por` + `` `src/a.ts` `` + ` → 10`",
-          "`Q-n` gravadas": "`Q-1`",
-          "esperado": "stderr com `premissa fora do formato`"
+          "register line": "`- The limit — asked Q-1 · resolved by` + `` `src/a.ts` `` + ` → 10`",
+          "`Q-n` recorded": "`Q-1`",
+          "expected": "stderr with `premise out of format`"
         },
         {
           "ex": "r",
-          "linha do registro": "`- A → B — perguntado Q-1 → sim`",
-          "`Q-n` gravadas": "`Q-1`",
-          "esperado": "pergunta impressa"
+          "register line": "`- A → B — asked Q-1 → yes`",
+          "`Q-n` recorded": "`Q-1`",
+          "expected": "question printed"
         },
         {
           "ex": "s",
-          "linha do registro": "`- A — perguntado Q-1 → sim — por conta → ok`",
-          "`Q-n` gravadas": "`Q-1`",
-          "esperado": "pergunta impressa"
+          "register line": "`- A — asked Q-1 → yes — per account → ok`",
+          "`Q-n` recorded": "`Q-1`",
+          "expected": "question printed"
         },
         {
           "ex": "t",
-          "linha do registro": "`- _(nenhuma)_` e `- A — perguntado Q-1 → sim`",
-          "`Q-n` gravadas": "`Q-1`",
-          "esperado": "stderr com `premissa fora do formato`"
+          "register line": "`- _(no entries)_` and `- A — asked Q-1 → yes`",
+          "`Q-n` recorded": "`Q-1`",
+          "expected": "stderr with `premise out of format`"
         },
         {
           "ex": "u",
-          "linha do registro": "`- A — perguntado Q-1 → sim` com uma linha `continua aqui` logo abaixo",
-          "`Q-n` gravadas": "`Q-1`",
-          "esperado": "stderr com `premissa fora do formato`"
+          "register line": "`- A — asked Q-1 → yes` with a line `continues here` right below",
+          "`Q-n` recorded": "`Q-1`",
+          "expected": "stderr with `premise out of format`"
         },
         {
           "ex": "v",
-          "linha do registro": "`- A — assumido` dentro de um bloco de código cercado na lista, mais `- _(nenhuma)_`",
-          "`Q-n` gravadas": "nenhuma",
-          "esperado": "pergunta impressa"
+          "register line": "`- A — assumed` inside a fenced code block in the list, plus `- _(no entries)_`",
+          "`Q-n` recorded": "none",
+          "expected": "question printed"
         },
         {
           "ex": "w",
-          "linha do registro": "`- O limite — perguntado Q-1 → 10`",
-          "`Q-n` gravadas": "`Q-1` gravada para o slug `y`",
-          "esperado": "stderr com `Q-1 não foi perguntada neste item`"
+          "register line": "`- The limit — asked Q-1 → 10`",
+          "`Q-n` recorded": "`Q-1` recorded for slug `y`",
+          "expected": "stderr with `Q-1 was not asked in this item`"
         },
         {
           "ex": "x",
-          "linha do registro": "`- _(nenhuma)_`",
-          "`Q-n` gravadas": "nenhuma",
-          "esperado": "pergunta impressa"
+          "register line": "`- _(no entries)_`",
+          "`Q-n` recorded": "none",
+          "expected": "question printed"
         },
         {
           "ex": "y",
-          "linha do registro": "lista ausente",
-          "`Q-n` gravadas": "nenhuma",
-          "esperado": "pergunta impressa"
+          "register line": "list absent",
+          "`Q-n` recorded": "none",
+          "expected": "question printed"
         },
         {
           "ex": "z",
-          "linha do registro": "`- A — assumido` e `- B` (duas linhas)",
-          "`Q-n` gravadas": "nenhuma",
-          "esperado": "stderr com `premissa assumida: - A — assumido` e `premissa sem destino: - B`"
+          "register line": "`- A — assumed` and `- B` (two lines)",
+          "`Q-n` recorded": "none",
+          "expected": "stderr with `premise assumed: - A — assumed` and `premise without a destination: - B`"
         }
       ]
     },
     "AC-10": {
       "columns": [
-        "`Q-n` gravadas",
-        "registro",
-        "esperado"
+        "`Q-n` recorded",
+        "register",
+        "expected"
       ],
       "rows": [
         {
           "ex": "a",
-          "`Q-n` gravadas": "`Q-1`, `Q-2`",
-          "registro": "`- A — perguntado Q-1 → sim` e `- B — perguntado Q-2 → não`",
-          "esperado": "pergunta impressa"
+          "`Q-n` recorded": "`Q-1`, `Q-2`",
+          "register": "`- A — asked Q-1 → yes` and `- B — asked Q-2 → no`",
+          "expected": "question printed"
         },
         {
           "ex": "b",
-          "`Q-n` gravadas": "`Q-1`, `Q-2`",
-          "registro": "`- A — perguntado Q-1 → sim`",
-          "esperado": "stderr com `Q-2 sem premissa no registro`"
+          "`Q-n` recorded": "`Q-1`, `Q-2`",
+          "register": "`- A — asked Q-1 → yes`",
+          "expected": "stderr with `Q-2 has no premise in the register`"
         },
         {
           "ex": "c",
-          "`Q-n` gravadas": "`Q-1`, `Q-2`",
-          "registro": "`- _(nenhuma)_`",
-          "esperado": "stderr com `Q-1 sem premissa no registro` e `Q-2 sem premissa no registro`"
+          "`Q-n` recorded": "`Q-1`, `Q-2`",
+          "register": "`- _(no entries)_`",
+          "expected": "stderr with `Q-1 has no premise in the register` and `Q-2 has no premise in the register`"
         },
         {
           "ex": "d",
-          "`Q-n` gravadas": "`Q-1`, `Q-2`",
-          "registro": "`- AB — perguntado Q-1, Q-2 → sim e não`",
-          "esperado": "pergunta impressa"
+          "`Q-n` recorded": "`Q-1`, `Q-2`",
+          "register": "`- AB — asked Q-1, Q-2 → yes and no`",
+          "expected": "question printed"
         },
         {
           "ex": "e",
-          "`Q-n` gravadas": "nenhuma",
-          "registro": "`- _(nenhuma)_`",
-          "esperado": "pergunta impressa"
+          "`Q-n` recorded": "none",
+          "register": "`- _(no entries)_`",
+          "expected": "question printed"
         },
         {
           "ex": "f",
-          "`Q-n` gravadas": "`Q-1`",
-          "registro": "`- _(nenhuma)_`; `Q-1` citada só em `## Perguntas das amostras`",
-          "esperado": "stderr com `Q-1 sem premissa no registro`"
+          "`Q-n` recorded": "`Q-1`",
+          "register": "`- _(no entries)_`; `Q-1` named only in `## Sample questions`",
+          "expected": "stderr with `Q-1 has no premise in the register`"
         },
         {
           "ex": "g",
-          "`Q-n` gravadas": "`Q-1`",
-          "registro": "`- _(nenhuma)_`, com `--no-interview \"fixture\"`",
-          "esperado": "stderr com `Q-1 sem premissa no registro`"
+          "`Q-n` recorded": "`Q-1`",
+          "register": "`- _(no entries)_`, with `--no-interview \"fixture\"`",
+          "expected": "stderr with `Q-1 has no premise in the register`"
         },
         {
           "ex": "h",
-          "`Q-n` gravadas": "`Q-1`, item sem marcador",
-          "registro": "`- _(nenhuma)_`",
-          "esperado": "pergunta impressa"
+          "`Q-n` recorded": "`Q-1`, item without marker",
+          "register": "`- _(no entries)_`",
+          "expected": "question printed"
         }
       ]
     },
     "AC-11": {
       "columns": [
-        "fonte",
-        "repositório",
-        "esperado"
+        "source",
+        "repository",
+        "expected"
       ],
       "rows": [
         {
           "ex": "a",
-          "fonte": "`[a](/knowledge/a.md)`",
-          "repositório": "`docs/knowledge/a.md` existe",
-          "esperado": "pergunta impressa"
+          "source": "`[a](/knowledge/a.md)`",
+          "repository": "`docs/knowledge/a.md` exists",
+          "expected": "question printed"
         },
         {
           "ex": "b",
-          "fonte": "`[a](/knowledge/a.md#regras)`",
-          "repositório": "`docs/knowledge/a.md` existe",
-          "esperado": "pergunta impressa"
+          "source": "`[a](/knowledge/a.md#rules)`",
+          "repository": "`docs/knowledge/a.md` exists",
+          "expected": "question printed"
         },
         {
           "ex": "c",
-          "fonte": "`[b](/knowledge/nao-existe.md)`",
-          "repositório": "arquivo ausente",
-          "esperado": "stderr com `fonte não existe`",
-          "contestada": "o link inexistente na linha do registro é recusado antes pelo OKF (`link-broken`, AC-12 manda o OKF vir antes do registro), então `fonte não existe` nunca aparece; a linha é inalcançável"
+          "source": "`[b](/knowledge/does-not-exist.md)`",
+          "repository": "file absent",
+          "expected": "stderr with `source does not exist`",
+          "contested": "the missing link on the register line is refused earlier by the OKF (`link-broken`, AC-12 has the OKF come before the register), so `source does not exist` never shows; the row is unreachable"
         },
         {
           "ex": "d",
-          "fonte": "`src/a.ts` em código",
-          "repositório": "existe",
-          "esperado": "pergunta impressa"
+          "source": "`src/a.ts` in code",
+          "repository": "exists",
+          "expected": "question printed"
         },
         {
           "ex": "e",
-          "fonte": "`src/a.ts:12` em código",
-          "repositório": "existe",
-          "esperado": "pergunta impressa"
+          "source": "`src/a.ts:12` in code",
+          "repository": "exists",
+          "expected": "question printed"
         },
         {
           "ex": "f",
-          "fonte": "`src/a.ts:12-20` em código",
-          "repositório": "existe",
-          "esperado": "pergunta impressa"
+          "source": "`src/a.ts:12-20` in code",
+          "repository": "exists",
+          "expected": "question printed"
         },
         {
           "ex": "g",
-          "fonte": "`src/a.ts:40` em código",
-          "repositório": "existe",
-          "esperado": "pergunta impressa"
+          "source": "`src/a.ts:40` in code",
+          "repository": "exists",
+          "expected": "question printed"
         },
         {
           "ex": "h",
-          "fonte": "`src/a.ts:41` em código",
-          "repositório": "existe",
-          "esperado": "stderr com `fonte não existe`"
+          "source": "`src/a.ts:41` in code",
+          "repository": "exists",
+          "expected": "stderr with `source does not exist`"
         },
         {
           "ex": "i",
-          "fonte": "`src/a.ts:0` em código",
-          "repositório": "existe",
-          "esperado": "stderr com `fonte não existe`"
+          "source": "`src/a.ts:0` in code",
+          "repository": "exists",
+          "expected": "stderr with `source does not exist`"
         },
         {
           "ex": "j",
-          "fonte": "`src/a.ts:20-12` em código",
-          "repositório": "existe",
-          "esperado": "stderr com `fonte não existe`"
+          "source": "`src/a.ts:20-12` in code",
+          "repository": "exists",
+          "expected": "stderr with `source does not exist`"
         },
         {
           "ex": "k",
-          "fonte": "`src/a.ts:12-900` em código",
-          "repositório": "existe",
-          "esperado": "stderr com `fonte não existe`"
+          "source": "`src/a.ts:12-900` in code",
+          "repository": "exists",
+          "expected": "stderr with `source does not exist`"
         },
         {
           "ex": "l",
-          "fonte": "`src/vazio.ts:1` em código",
-          "repositório": "`src/vazio.ts` com 0 bytes",
-          "esperado": "stderr com `fonte não existe`"
+          "source": "`src/empty.ts:1` in code",
+          "repository": "`src/empty.ts` with 0 bytes",
+          "expected": "stderr with `source does not exist`"
         },
         {
           "ex": "m",
-          "fonte": "`src/meu arquivo.ts` em código",
-          "repositório": "existe",
-          "esperado": "pergunta impressa"
+          "source": "`src/my file.ts` in code",
+          "repository": "exists",
+          "expected": "question printed"
         },
         {
           "ex": "n",
-          "fonte": "`/etc/hosts` em código",
-          "repositório": "—",
-          "esperado": "stderr com `fonte não aceita`"
+          "source": "`/etc/hosts` in code",
+          "repository": "—",
+          "expected": "stderr with `source not accepted`"
         },
         {
           "ex": "o",
-          "fonte": "`../fora/a.ts` em código",
-          "repositório": "—",
-          "esperado": "stderr com `fonte não aceita`"
+          "source": "`../outside/a.ts` in code",
+          "repository": "—",
+          "expected": "stderr with `source not accepted`"
         },
         {
           "ex": "p",
-          "fonte": "`src/link.ts` em código",
-          "repositório": "symlink para um arquivo fora da raiz",
-          "esperado": "stderr com `fonte não aceita`"
+          "source": "`src/link.ts` in code",
+          "repository": "symlink to a file outside the root",
+          "expected": "stderr with `source not accepted`"
         },
         {
           "ex": "q",
-          "fonte": "`src` em código",
-          "repositório": "diretório",
-          "esperado": "stderr com `fonte não aceita`"
+          "source": "`src` in code",
+          "repository": "directory",
+          "expected": "stderr with `source not accepted`"
         },
         {
           "ex": "r",
-          "fonte": "`.claude/state/current.json` em código",
-          "repositório": "existe",
-          "esperado": "stderr com `fonte não aceita`"
+          "source": "`.claude/state/current.json` in code",
+          "repository": "exists",
+          "expected": "stderr with `source not accepted`"
         },
         {
           "ex": "s",
-          "fonte": "`.env.local` em código",
-          "repositório": "existe",
-          "esperado": "stderr com `fonte não aceita`"
+          "source": "`.env.local` in code",
+          "repository": "exists",
+          "expected": "stderr with `source not accepted`"
         },
         {
           "ex": "t",
-          "fonte": "`[x](/../x.md)`",
-          "repositório": "`x.md` na raiz existe",
-          "esperado": "stderr com `fonte não aceita`",
-          "contestada": "o link `/../x.md` na linha do registro é recusado antes pelo OKF (`link-broken`, AC-12), então `fonte não aceita` nunca aparece; a linha é inalcançável"
+          "source": "`[x](/../x.md)`",
+          "repository": "`x.md` at the root exists",
+          "expected": "stderr with `source not accepted`",
+          "contested": "the link `/../x.md` on the register line is refused earlier by the OKF (`link-broken`, AC-12), so `source not accepted` never shows; the row is unreachable"
         },
         {
           "ex": "u",
-          "fonte": "`[a](knowledge/a.md)` (relativo)",
-          "repositório": "`docs/knowledge/a.md` existe",
-          "esperado": "stderr com `fonte não aceita`",
-          "contestada": "o link relativo na linha do registro é recusado antes pelo OKF (`link-relative`, AC-12), então `fonte não aceita` nunca aparece; a linha é inalcançável"
+          "source": "`[a](knowledge/a.md)` (relative)",
+          "repository": "`docs/knowledge/a.md` exists",
+          "expected": "stderr with `source not accepted`",
+          "contested": "the relative link on the register line is refused earlier by the OKF (`link-relative`, AC-12), so `source not accepted` never shows; the row is unreachable"
         },
         {
           "ex": "v",
-          "fonte": "`[a](/knowledge/a.md)` e `src/b.ts` em código, separadas por `·`",
-          "repositório": "só `docs/knowledge/a.md` existe",
-          "esperado": "stderr com `fonte não existe`"
+          "source": "`[a](/knowledge/a.md)` and `src/b.ts` in code, separated by `·`",
+          "repository": "only `docs/knowledge/a.md` exists",
+          "expected": "stderr with `source does not exist`"
         },
         {
           "ex": "w",
-          "fonte": "`https://example.com/regras`",
-          "repositório": "—",
-          "esperado": "stderr com `resolvido por sem fonte`"
+          "source": "`https://example.com/rules`",
+          "repository": "—",
+          "expected": "stderr with `resolved by with no source`"
         },
         {
           "ex": "x",
-          "fonte": "nada: `- O limite — resolvido por → 10`",
-          "repositório": "—",
-          "esperado": "stderr com `resolvido por sem fonte`"
+          "source": "nothing: `- The limit — resolved by → 10`",
+          "repository": "—",
+          "expected": "stderr with `resolved by with no source`"
         },
         {
           "ex": "y",
-          "fonte": "`[a](/knowledge/a.md)` sem `→ <conclusão>`",
-          "repositório": "`docs/knowledge/a.md` existe",
-          "esperado": "stderr com `premissa fora do formato`"
+          "source": "`[a](/knowledge/a.md)` without `→ <conclusion>`",
+          "repository": "`docs/knowledge/a.md` exists",
+          "expected": "stderr with `premise out of format`"
         },
         {
           "ex": "z",
-          "fonte": "`src/novo.ts` em código",
-          "repositório": "existe, não rastreado pelo git",
-          "esperado": "pergunta impressa"
+          "source": "`src/new.ts` in code",
+          "repository": "exists, untracked by git",
+          "expected": "question printed"
         }
       ]
     },
     "AC-12": {
       "columns": [
-        "situação",
-        "esperado: stderr"
+        "situation",
+        "expected: stderr"
       ],
       "rows": [
         {
           "ex": "a",
-          "situação": "página não publicada, registro `- A — assumido`, nenhum run",
-          "esperado: stderr": "`publish the spec page`, sem `premissa assumida`"
+          "situation": "page not published, register `- A — assumed`, no run",
+          "expected: stderr": "`publish the spec page`, without `premise assumed`"
         },
         {
           "ex": "b",
-          "situação": "página publicada, link relativo no doc, registro `- A — assumido`, nenhum run",
-          "esperado: stderr": "`bundle OKF inválido`, sem `premissa assumida`"
+          "situation": "page published, relative link in the doc, register `- A — assumed`, no run",
+          "expected: stderr": "`invalid OKF bundle`, without `premise assumed`"
         },
         {
           "ex": "c",
-          "situação": "página publicada, registro com telefone gerado pelo teste numa linha",
-          "esperado: stderr": "`bundle OKF inválido`"
+          "situation": "page published, register with a phone number generated by the test on one line",
+          "expected: stderr": "`invalid OKF bundle`"
         },
         {
           "ex": "d",
-          "situação": "página publicada, `interview.json` ilegível, registro `- A — assumido`",
-          "esperado: stderr": "`estado da entrevista ilegível`, sem `premissa assumida`"
+          "situation": "page published, `interview.json` unreadable, register `- A — assumed`",
+          "expected: stderr": "`interview state unreadable`, without `premise assumed`"
         },
         {
           "ex": "e",
-          "situação": "página publicada, registro `- A — assumido`, `Q-1` órfã, nenhum run",
-          "esperado: stderr": "`premissa assumida`, depois `Q-1 sem premissa no registro`, depois `entrevista não registrada`"
+          "situation": "page published, register `- A — assumed`, orphan `Q-1`, no run",
+          "expected: stderr": "`premise assumed`, then `Q-1 has no premise in the register`, then `interview not recorded`"
         },
         {
           "ex": "f",
-          "situação": "página publicada, registro `- _(nenhuma)_`, nenhum run",
-          "esperado: stderr": "só `entrevista não registrada`"
+          "situation": "page published, register `- _(no entries)_`, no run",
+          "expected: stderr": "only `interview not recorded`"
         },
         {
           "ex": "g",
-          "situação": "página publicada, registro `- _(nenhuma)_`, 1 passada válida seca",
-          "esperado: stderr": "pergunta impressa; exit `0`"
+          "situation": "page published, register `- _(no entries)_`, 1 valid dry pass",
+          "expected: stderr": "question printed; exit `0`"
         },
         {
           "ex": "h",
-          "situação": "doc sem `## Especificações`, nenhum run",
-          "esperado: stderr": "a recusa que já existe, sem `entrevista`"
+          "situation": "doc without `## Specifications`, no run",
+          "expected: stderr": "the refusal that already exists, without `interview`"
         },
         {
           "ex": "i",
-          "situação": "`--no-interview` sem motivo, página não publicada",
-          "esperado: stderr": "`--no-interview needs a reason`"
+          "situation": "`--no-interview` without a reason, page not published",
+          "expected: stderr": "`--no-interview needs a reason`"
         }
       ]
     },
     "AC-13": {
       "columns": [
-        "arquivo ilegível",
-        "comando ou hook",
-        "esperado"
+        "unreadable file",
+        "command or hook",
+        "expected"
       ],
       "rows": [
         {
           "ex": "a",
-          "arquivo ilegível": "`interview.json` com JSON inválido",
-          "comando ou hook": "`spec-question`",
-          "esperado": "stderr com `estado da entrevista ilegível`; exit `1`"
+          "unreadable file": "`interview.json` with invalid JSON",
+          "command or hook": "`spec-question`",
+          "expected": "stderr with `interview state unreadable`; exit `1`"
         },
         {
           "ex": "b",
-          "arquivo ilegível": "`questions.json` truncado",
-          "comando ou hook": "`spec-question`",
-          "esperado": "stderr com `estado da entrevista ilegível`; exit `1`"
+          "unreadable file": "`questions.json` truncated",
+          "command or hook": "`spec-question`",
+          "expected": "stderr with `interview state unreadable`; exit `1`"
         },
         {
           "ex": "c",
-          "arquivo ilegível": "`interview.json` com `runs` = `{}`",
-          "comando ou hook": "`spec-question`",
-          "esperado": "stderr com `estado da entrevista ilegível`; exit `1`"
+          "unreadable file": "`interview.json` with `runs` = `{}`",
+          "command or hook": "`spec-question`",
+          "expected": "stderr with `interview state unreadable`; exit `1`"
         },
         {
           "ex": "d",
-          "arquivo ilegível": "`interview.json` com JSON inválido",
-          "comando ou hook": "`spec-question --no-interview \"fixture\"`",
-          "esperado": "pergunta impressa; exit `0`"
+          "unreadable file": "`interview.json` with invalid JSON",
+          "command or hook": "`spec-question --no-interview \"fixture\"`",
+          "expected": "question printed; exit `0`"
         },
         {
           "ex": "e",
-          "arquivo ilegível": "`questions.json` com JSON inválido",
-          "comando ou hook": "`spec-question --no-interview \"fixture\"`",
-          "esperado": "stderr com `estado da entrevista ilegível`; exit `1`"
+          "unreadable file": "`questions.json` with invalid JSON",
+          "command or hook": "`spec-question --no-interview \"fixture\"`",
+          "expected": "stderr with `interview state unreadable`; exit `1`"
         },
         {
           "ex": "f",
-          "arquivo ilegível": "`questions.json` com JSON inválido",
-          "comando ou hook": "`wf.mjs questions`",
-          "esperado": "stderr com `estado da entrevista ilegível`; exit `1`"
+          "unreadable file": "`questions.json` with invalid JSON",
+          "command or hook": "`wf.mjs questions`",
+          "expected": "stderr with `interview state unreadable`; exit `1`"
         },
         {
           "ex": "g",
-          "arquivo ilegível": "`interview.json` com JSON inválido",
-          "comando ou hook": "`answer-gate.mjs` com `Aprovar spec` à pergunta certa",
-          "esperado": "`spec-approval.json` ausente; exit `0`"
+          "unreadable file": "`interview.json` with invalid JSON",
+          "command or hook": "`answer-gate.mjs` with `Approve spec` to the right question",
+          "expected": "`spec-approval.json` absent; exit `0`"
         },
         {
           "ex": "h",
-          "arquivo ilegível": "`interview.json` com JSON inválido",
-          "comando ou hook": "`interview-record.mjs` com um run válido",
-          "esperado": "`interview.json` só com o run novo; exit `0`"
+          "unreadable file": "`interview.json` with invalid JSON",
+          "command or hook": "`interview-record.mjs` with a valid run",
+          "expected": "`interview.json` with only the new run; exit `0`"
         },
         {
           "ex": "i",
-          "arquivo ilegível": "`questions.json` com JSON inválido",
-          "comando ou hook": "`answer-gate.mjs` com uma pergunta de entrevista",
-          "esperado": "`questions.json` só com `Q-1`; exit `0`"
+          "unreadable file": "`questions.json` with invalid JSON",
+          "command or hook": "`answer-gate.mjs` with an interview question",
+          "expected": "`questions.json` with only `Q-1`; exit `0`"
         },
         {
           "ex": "j",
-          "arquivo ilegível": "`interview.json` com JSON inválido",
-          "comando ou hook": "`scope-question` de /retire marcado",
-          "esperado": "stderr com `estado da entrevista ilegível`; exit `1`"
+          "unreadable file": "`interview.json` with invalid JSON",
+          "command or hook": "`scope-question` of a marked /retire",
+          "expected": "stderr with `interview state unreadable`; exit `1`"
         }
       ]
     },
     "AC-14": {
       "columns": [
-        "situação na hora da resposta",
-        "resposta",
-        "esperado: aprovação gravada"
+        "situation at answer time",
+        "answer",
+        "expected: approval recorded"
       ],
       "rows": [
         {
           "ex": "a",
-          "situação na hora da resposta": "pergunta impressa por `spec-question`, registro válido, 1 passada seca",
-          "resposta": "`Aprovar spec`",
-          "esperado: aprovação gravada": "sim"
+          "situation at answer time": "question printed by `spec-question`, valid register, 1 dry pass",
+          "answer": "`Approve spec`",
+          "expected: approval recorded": "yes"
         },
         {
           "ex": "b",
-          "situação na hora da resposta": "pergunta de spec montada à mão com a impressão certa, nenhum run",
-          "resposta": "`Aprovar spec`",
-          "esperado: aprovação gravada": "não"
+          "situation at answer time": "spec question built by hand with the right fingerprint, no run",
+          "answer": "`Approve spec`",
+          "expected: approval recorded": "no"
         },
         {
           "ex": "c",
-          "situação na hora da resposta": "pergunta de spec montada à mão, 1 passada seca, registro `- A — perguntado Q-9 → sim` sem `Q-9`",
-          "resposta": "`Aprovar spec`",
-          "esperado: aprovação gravada": "não"
+          "situation at answer time": "spec question built by hand, 1 dry pass, register `- A — asked Q-9 → yes` without `Q-9`",
+          "answer": "`Approve spec`",
+          "expected: approval recorded": "no"
         },
         {
           "ex": "d",
-          "situação na hora da resposta": "item sem marcador, pergunta de spec montada à mão com a impressão certa, nenhum run",
-          "resposta": "`Aprovar spec`",
-          "esperado: aprovação gravada": "sim"
+          "situation at answer time": "item without marker, spec question built by hand with the right fingerprint, no run",
+          "answer": "`Approve spec`",
+          "expected: approval recorded": "yes"
         },
         {
           "ex": "e",
-          "situação na hora da resposta": "pergunta impressa por `spec-question`, registro válido, 1 passada seca",
-          "resposta": "`Revisar spec`",
-          "esperado: aprovação gravada": "não"
+          "situation at answer time": "question printed by `spec-question`, valid register, 1 dry pass",
+          "answer": "`Revise spec`",
+          "expected: approval recorded": "no"
         },
         {
           "ex": "f",
-          "situação na hora da resposta": "/retire marcado, pergunta de escopo montada à mão com a impressão certa, nenhum run",
-          "resposta": "`Aprovar escopo`",
-          "esperado: aprovação gravada": "não"
+          "situation at answer time": "marked /retire, scope question built by hand with the right fingerprint, no run",
+          "answer": "`Approve scope`",
+          "expected: approval recorded": "no"
         },
         {
           "ex": "g",
-          "situação na hora da resposta": "/retire marcado, pergunta de escopo impressa, depois `- A — assumido` em `**Premissas**`",
-          "resposta": "`Aprovar escopo`",
-          "esperado: aprovação gravada": "não"
+          "situation at answer time": "marked /retire, scope question printed, then `- A — assumed` in `**Premises**`",
+          "answer": "`Approve scope`",
+          "expected: approval recorded": "no"
         },
         {
           "ex": "h",
-          "situação na hora da resposta": "pergunta impressa por `spec-question --no-interview \"fixture\"`, nenhum run",
-          "resposta": "`Aprovar spec`",
-          "esperado: aprovação gravada": "sim"
+          "situation at answer time": "question printed by `spec-question --no-interview \"fixture\"`, no run",
+          "answer": "`Approve spec`",
+          "expected: approval recorded": "yes"
         },
         {
           "ex": "i",
-          "situação na hora da resposta": "`Aprovar a spec de x sem entrevista (forjado)? (impressão <certa>)`, sem `interviewWaived` no estado",
-          "resposta": "`Aprovar spec`",
-          "esperado: aprovação gravada": "não"
+          "situation at answer time": "`Approve the spec of x without interview (forged)? (fingerprint <right>)`, with no `interviewWaived` in the state",
+          "answer": "`Approve spec`",
+          "expected: approval recorded": "no"
         },
         {
           "ex": "j",
-          "situação na hora da resposta": "`interviewWaived` = `\"fixture\"`, pergunta com esse motivo, registro `- A — assumido`",
-          "resposta": "`Aprovar spec`",
-          "esperado: aprovação gravada": "não"
+          "situation at answer time": "`interviewWaived` = `\"fixture\"`, question with that reason, register `- A — assumed`",
+          "answer": "`Approve spec`",
+          "expected: approval recorded": "no"
         }
       ]
     },
     "AC-15": {
       "columns": [
-        "comando",
-        "item e estado",
-        "esperado: saída",
-        "esperado: `interviewWaived`"
+        "command",
+        "item and state",
+        "expected: output",
+        "expected: `interviewWaived`"
       ],
       "rows": [
         {
           "ex": "a",
-          "comando": "`spec-question --no-interview \"fixture sem amostras\"`",
-          "item e estado": "`/feature` marcado, nenhum run, registro válido",
-          "esperado: saída": "`question` = `Aprovar a spec de x sem entrevista (fixture sem amostras)? (impressão <8 hex>)`",
-          "esperado: `interviewWaived`": "`\"fixture sem amostras\"`"
+          "command": "`spec-question --no-interview \"fixture without samples\"`",
+          "item and state": "`/feature` marked, no run, valid register",
+          "expected: output": "`question` = `Approve the spec of x without interview (fixture without samples)? (fingerprint <8 hex>)`",
+          "expected: `interviewWaived`": "`\"fixture without samples\"`"
         },
         {
           "ex": "b",
-          "comando": "`spec-question --no-interview`",
-          "item e estado": "`/feature` marcado, nenhum run",
-          "esperado: saída": "stderr com `--no-interview needs a reason`; exit `1`",
-          "esperado: `interviewWaived`": "ausente"
+          "command": "`spec-question --no-interview`",
+          "item and state": "`/feature` marked, no run",
+          "expected: output": "stderr with `--no-interview needs a reason`; exit `1`",
+          "expected: `interviewWaived`": "absent"
         },
         {
           "ex": "c",
-          "comando": "`spec-question --no-interview \"fixture\"`",
-          "item e estado": "`/feature` marcado, registro `- A — assumido`",
-          "esperado: saída": "stderr com `premissa assumida`; exit `1`",
-          "esperado: `interviewWaived`": "ausente"
+          "command": "`spec-question --no-interview \"fixture\"`",
+          "item and state": "`/feature` marked, register `- A — assumed`",
+          "expected: output": "stderr with `premise assumed`; exit `1`",
+          "expected: `interviewWaived`": "absent"
         },
         {
           "ex": "d",
-          "comando": "`spec-question --no-interview \"fixture\"`",
-          "item e estado": "`/feature` sem marcador",
-          "esperado: saída": "stderr com `--no-interview não se aplica a este item`; exit `1`",
-          "esperado: `interviewWaived`": "ausente"
+          "command": "`spec-question --no-interview \"fixture\"`",
+          "item and state": "`/feature` without marker",
+          "expected: output": "stderr with `--no-interview does not apply to this item`; exit `1`",
+          "expected: `interviewWaived`": "absent"
         },
         {
           "ex": "e",
-          "comando": "`spec-question` (sem a opção)",
-          "item e estado": "`/feature` marcado, `interviewWaived` = `\"fixture\"`, nenhum run",
-          "esperado: saída": "`question` = `Aprovar a spec de x sem entrevista (fixture)? (impressão <8 hex>)`",
-          "esperado: `interviewWaived`": "`\"fixture\"`"
+          "command": "`spec-question` (without the option)",
+          "item and state": "`/feature` marked, `interviewWaived` = `\"fixture\"`, no run",
+          "expected: output": "`question` = `Approve the spec of x without interview (fixture)? (fingerprint <8 hex>)`",
+          "expected: `interviewWaived`": "`\"fixture\"`"
         },
         {
           "ex": "f",
-          "comando": "`spec-question --no-interview \"outro motivo\"`",
-          "item e estado": "`/feature` marcado, `interviewWaived` = `\"fixture\"`, nenhum run",
-          "esperado: saída": "`question` com `sem entrevista (outro motivo)`",
-          "esperado: `interviewWaived`": "`\"outro motivo\"`"
+          "command": "`spec-question --no-interview \"another reason\"`",
+          "item and state": "`/feature` marked, `interviewWaived` = `\"fixture\"`, no run",
+          "expected: output": "`question` with `without interview (another reason)`",
+          "expected: `interviewWaived`": "`\"another reason\"`"
         },
         {
           "ex": "g",
-          "comando": "`spec-question`",
-          "item e estado": "`/feature` marcado, `interviewWaived` = `\"fixture\"`, 1 passada válida seca",
-          "esperado: saída": "`question` = `Aprovar a spec de x? (impressão <8 hex>)`",
-          "esperado: `interviewWaived`": "`\"fixture\"`"
+          "command": "`spec-question`",
+          "item and state": "`/feature` marked, `interviewWaived` = `\"fixture\"`, 1 valid dry pass",
+          "expected: output": "`question` = `Approve the spec of x? (fingerprint <8 hex>)`",
+          "expected: `interviewWaived`": "`\"fixture\"`"
         },
         {
           "ex": "h",
-          "comando": "`spec-question`",
-          "item e estado": "`/feature` marcado, `interviewWaived` = `\"fixture\"`, 1 passada válida não seca",
-          "esperado: saída": "`question` com `sem entrevista (fixture)`",
-          "esperado: `interviewWaived`": "`\"fixture\"`"
+          "command": "`spec-question`",
+          "item and state": "`/feature` marked, `interviewWaived` = `\"fixture\"`, 1 valid pass that is not dry",
+          "expected: output": "`question` with `without interview (fixture)`",
+          "expected: `interviewWaived`": "`\"fixture\"`"
         },
         {
           "ex": "i",
-          "comando": "`spec-question --no-interview` com motivo de 200 caracteres `a`",
-          "item e estado": "`/feature` marcado, nenhum run",
-          "esperado: saída": "pergunta impressa; exit `0`",
-          "esperado: `interviewWaived`": "o motivo de 200 caracteres"
+          "command": "`spec-question --no-interview` with a reason of 200 characters `a`",
+          "item and state": "`/feature` marked, no run",
+          "expected: output": "question printed; exit `0`",
+          "expected: `interviewWaived`": "the 200-character reason"
         },
         {
           "ex": "j",
-          "comando": "`spec-question --no-interview` com motivo de 201 caracteres `a`",
-          "item e estado": "`/feature` marcado, nenhum run",
-          "esperado: saída": "stderr com `--no-interview: motivo inválido`; exit `1`",
-          "esperado: `interviewWaived`": "ausente"
+          "command": "`spec-question --no-interview` with a reason of 201 characters `a`",
+          "item and state": "`/feature` marked, no run",
+          "expected: output": "stderr with `--no-interview: invalid reason`; exit `1`",
+          "expected: `interviewWaived`": "absent"
         },
         {
           "ex": "k",
-          "comando": "`spec-question --no-interview \"fixture (velha)\"`",
-          "item e estado": "`/feature` marcado, nenhum run",
-          "esperado: saída": "stderr com `--no-interview: motivo inválido`; exit `1`",
-          "esperado: `interviewWaived`": "ausente"
+          "command": "`spec-question --no-interview \"fixture (stale)\"`",
+          "item and state": "`/feature` marked, no run",
+          "expected: output": "stderr with `--no-interview: invalid reason`; exit `1`",
+          "expected: `interviewWaived`": "absent"
         },
         {
           "ex": "l",
-          "comando": "`spec-question --no-interview` com motivo de duas linhas",
-          "item e estado": "`/feature` marcado, nenhum run",
-          "esperado: saída": "stderr com `--no-interview: motivo inválido`; exit `1`",
-          "esperado: `interviewWaived`": "ausente"
+          "command": "`spec-question --no-interview` with a two-line reason",
+          "item and state": "`/feature` marked, no run",
+          "expected: output": "stderr with `--no-interview: invalid reason`; exit `1`",
+          "expected: `interviewWaived`": "absent"
         },
         {
           "ex": "m",
-          "comando": "`spec-question --no-interview \"   \"`",
-          "item e estado": "`/feature` marcado, nenhum run",
-          "esperado: saída": "stderr com `--no-interview: motivo inválido`; exit `1`",
-          "esperado: `interviewWaived`": "ausente"
+          "command": "`spec-question --no-interview \"   \"`",
+          "item and state": "`/feature` marked, no run",
+          "expected: output": "stderr with `--no-interview: invalid reason`; exit `1`",
+          "expected: `interviewWaived`": "absent"
         },
         {
           "ex": "n",
-          "comando": "`spec-question --no-interview` com um telefone gerado pelo teste no motivo",
-          "item e estado": "`/feature` marcado, nenhum run",
-          "esperado: saída": "stderr com `--no-interview: motivo com dado pessoal`; exit `1`",
-          "esperado: `interviewWaived`": "ausente"
+          "command": "`spec-question --no-interview` with a phone number generated by the test in the reason",
+          "item and state": "`/feature` marked, no run",
+          "expected: output": "stderr with `--no-interview: reason holds personal data`; exit `1`",
+          "expected: `interviewWaived`": "absent"
         },
         {
           "ex": "o",
-          "comando": "`scope-question --no-interview \"retomada\"`",
-          "item e estado": "`/retire` marcado, escopo válido e publicado, nenhum run",
-          "esperado: saída": "`question` = `Aprovar o escopo de aposentadoria de x sem entrevista (retomada)? (impressão <8 hex>)`",
-          "esperado: `interviewWaived`": "`\"retomada\"`"
+          "command": "`scope-question --no-interview \"resumed\"`",
+          "item and state": "`/retire` marked, scope valid and published, no run",
+          "expected: output": "`question` = `Approve the retirement scope of x without interview (resumed)? (fingerprint <8 hex>)`",
+          "expected: `interviewWaived`": "`\"resumed\"`"
         },
         {
           "ex": "p",
-          "comando": "`plan-question --no-interview \"fixture\"`",
-          "item e estado": "`/retire` marcado, escopo aprovado",
-          "esperado: saída": "stderr com `--no-interview não se aplica a plan-question`; exit `1`",
-          "esperado: `interviewWaived`": "ausente"
+          "command": "`plan-question --no-interview \"fixture\"`",
+          "item and state": "`/retire` marked, scope approved",
+          "expected: output": "stderr with `--no-interview does not apply to plan-question`; exit `1`",
+          "expected: `interviewWaived`": "absent"
         }
       ]
     },
     "AC-16": {
       "columns": [
-        "registro em `**Premissas**`",
-        "entrevista",
-        "comando",
-        "esperado"
+        "register in `**Premises**`",
+        "interview",
+        "command",
+        "expected"
       ],
       "rows": [
         {
           "ex": "a",
-          "registro em `**Premissas**`": "`- O alvo é só server — perguntado Q-1 → sim` com `Q-1`",
-          "entrevista": "1 passada válida seca",
-          "comando": "`scope-question`",
-          "esperado": "pergunta impressa"
+          "register in `**Premises**`": "`- The target is only server — asked Q-1 → yes` with `Q-1`",
+          "interview": "1 valid dry pass",
+          "command": "`scope-question`",
+          "expected": "question printed"
         },
         {
           "ex": "b",
-          "registro em `**Premissas**`": "`- _(nenhuma)_`",
-          "entrevista": "nenhum run",
-          "comando": "`scope-question`",
-          "esperado": "stderr com `entrevista não registrada`"
+          "register in `**Premises**`": "`- _(no entries)_`",
+          "interview": "no run",
+          "command": "`scope-question`",
+          "expected": "stderr with `interview not recorded`"
         },
         {
           "ex": "c",
-          "registro em `**Premissas**`": "`- O alvo é só server — assumido`",
-          "entrevista": "1 passada válida seca",
-          "comando": "`scope-question`",
-          "esperado": "stderr com `premissa assumida`"
+          "register in `**Premises**`": "`- The target is only server — assumed`",
+          "interview": "1 valid dry pass",
+          "command": "`scope-question`",
+          "expected": "stderr with `premise assumed`"
         },
         {
           "ex": "d",
-          "registro em `**Premissas**`": "`- _(nenhuma)_`",
-          "entrevista": "só passada com `L-1` já escrito",
-          "comando": "`scope-question`",
-          "esperado": "stderr com `entrevista fora de ordem`"
+          "register in `**Premises**`": "`- _(no entries)_`",
+          "interview": "only a pass with `L-1` already written",
+          "command": "`scope-question`",
+          "expected": "stderr with `interview out of order`"
         },
         {
           "ex": "e",
-          "registro em `**Premissas**`": "`- _(nenhuma)_` com `Q-1` gravada",
-          "entrevista": "1 passada válida seca",
-          "comando": "`scope-question`",
-          "esperado": "stderr com `Q-1 sem premissa no registro`"
+          "register in `**Premises**`": "`- _(no entries)_` with `Q-1` recorded",
+          "interview": "1 valid dry pass",
+          "command": "`scope-question`",
+          "expected": "stderr with `Q-1 has no premise in the register`"
         },
         {
           "ex": "f",
-          "registro em `**Premissas**`": "`- _(nenhuma)_`",
-          "entrevista": "nenhum run, escopo já aprovado",
-          "comando": "`plan-question`",
-          "esperado": "pergunta impressa"
+          "register in `**Premises**`": "`- _(no entries)_`",
+          "interview": "no run, scope already approved",
+          "command": "`plan-question`",
+          "expected": "question printed"
         },
         {
           "ex": "g",
-          "registro em `**Premissas**`": "`- _(nenhuma)_`",
-          "entrevista": "nenhum run",
-          "comando": "`scope-question` num /retire sem marcador",
-          "esperado": "pergunta impressa"
+          "register in `**Premises**`": "`- _(no entries)_`",
+          "interview": "no run",
+          "command": "`scope-question` in a /retire without marker",
+          "expected": "question printed"
         }
       ]
     },
     "AC-17": {
       "columns": [
-        "estado",
-        "esperado: `summary`",
-        "esperado: outro campo"
+        "state",
+        "expected: `summary`",
+        "expected: other field"
       ],
       "rows": [
         {
           "ex": "a",
-          "estado": "`Q-1`, `Q-2`; 1 linha `resolvido por`; 1 passada válida seca",
-          "esperado: `summary`": "`1 passadas · 2 perguntadas · 1 resolvidas por docs · secou`",
-          "esperado: outro campo": "`questions` com `Q-1`, `Q-2`"
+          "state": "`Q-1`, `Q-2`; 1 `resolved by` line; 1 valid dry pass",
+          "expected: `summary`": "`1 passes · 2 asked · 1 resolved by docs · dried up`",
+          "expected: other field": "`questions` with `Q-1`, `Q-2`"
         },
         {
           "ex": "b",
-          "estado": "nenhuma `Q-n`; registro vazio; 3 passadas válidas não secas",
-          "esperado: `summary`": "`3 passadas · 0 perguntadas · 0 resolvidas por docs · teto`",
-          "esperado: outro campo": "`questions` = `[]`"
+          "state": "no `Q-n`; empty register; 3 valid passes that are not dry",
+          "expected: `summary`": "`3 passes · 0 asked · 0 resolved by docs · cap`",
+          "expected: other field": "`questions` = `[]`"
         },
         {
           "ex": "c",
-          "estado": "3 passadas válidas, a última seca",
-          "esperado: `summary`": "`3 passadas · 0 perguntadas · 0 resolvidas por docs · secou`",
-          "esperado: outro campo": "`interview.dry` = `true`"
+          "state": "3 valid passes, the last one dry",
+          "expected: `summary`": "`3 passes · 0 asked · 0 resolved by docs · dried up`",
+          "expected: other field": "`interview.dry` = `true`"
         },
         {
           "ex": "d",
-          "estado": "`Q-1`; 1 passada válida não seca",
-          "esperado: `summary`": "`1 passadas · 1 perguntadas · 0 resolvidas por docs · incompleta`",
-          "esperado: outro campo": "`interview.passes` = `1`"
+          "state": "`Q-1`; 1 valid pass that is not dry",
+          "expected: `summary`": "`1 passes · 1 asked · 0 resolved by docs · incomplete`",
+          "expected: other field": "`interview.passes` = `1`"
         },
         {
           "ex": "e",
-          "estado": "só 1 passada tardia",
-          "esperado: `summary`": "`0 passadas · 0 perguntadas · 0 resolvidas por docs · fora de ordem`",
-          "esperado: outro campo": "`interview.late` = `1`"
+          "state": "only 1 late pass",
+          "expected: `summary`": "`0 passes · 0 asked · 0 resolved by docs · out of order`",
+          "expected: other field": "`interview.late` = `1`"
         },
         {
           "ex": "f",
-          "estado": "nenhum run",
-          "esperado: `summary`": "`0 passadas · 0 perguntadas · 0 resolvidas por docs · não registrada`",
-          "esperado: outro campo": "`interview.passes` = `0`"
+          "state": "no run",
+          "expected: `summary`": "`0 passes · 0 asked · 0 resolved by docs · not recorded`",
+          "expected: other field": "`interview.passes` = `0`"
         },
         {
           "ex": "g",
-          "estado": "`interviewWaived` = `\"fixture\"`; nenhum run",
-          "esperado: `summary`": "`sem entrevista: fixture · 0 perguntadas · 0 resolvidas por docs`",
-          "esperado: outro campo": "`waived` = `\"fixture\"`"
+          "state": "`interviewWaived` = `\"fixture\"`; no run",
+          "expected: `summary`": "`without interview: fixture · 0 asked · 0 resolved by docs`",
+          "expected: other field": "`waived` = `\"fixture\"`"
         },
         {
           "ex": "h",
-          "estado": "`interviewWaived` = `\"fixture\"`; só 1 passada tardia",
-          "esperado: `summary`": "`sem entrevista: fixture · 0 perguntadas · 0 resolvidas por docs`",
-          "esperado: outro campo": "`waived` = `\"fixture\"`"
+          "state": "`interviewWaived` = `\"fixture\"`; only 1 late pass",
+          "expected: `summary`": "`without interview: fixture · 0 asked · 0 resolved by docs`",
+          "expected: other field": "`waived` = `\"fixture\"`"
         },
         {
           "ex": "i",
-          "estado": "`interviewWaived` = `\"fixture\"`; 1 passada válida seca",
-          "esperado: `summary`": "`1 passadas · 0 perguntadas · 0 resolvidas por docs · secou`",
-          "esperado: outro campo": "`waived` = `null`"
+          "state": "`interviewWaived` = `\"fixture\"`; 1 valid dry pass",
+          "expected: `summary`": "`1 passes · 0 asked · 0 resolved by docs · dried up`",
+          "expected: other field": "`waived` = `null`"
         },
         {
           "ex": "j",
-          "estado": "linha `resolvido por` só dentro de bloco de código",
-          "esperado: `summary`": "`… · 0 resolvidas por docs · …`",
-          "esperado: outro campo": "`register` = `[]`"
+          "state": "`resolved by` line only inside a code block",
+          "expected: `summary`": "`… · 0 resolved by docs · …`",
+          "expected: other field": "`register` = `[]`"
         },
         {
           "ex": "k",
-          "estado": "`Q-1` com resposta `\"10\"`; registro `- O limite — perguntado Q-1 → por conta`",
-          "esperado: `summary`": "`… · 1 perguntadas · …`",
-          "esperado: outro campo": "`register` = `[{ line: \"- O limite — perguntado Q-1 → por conta\", ids: [\"Q-1\"], answers: [\"10\"] }]`"
+          "state": "`Q-1` with answer `\"10\"`; register `- The limit — asked Q-1 → per account`",
+          "expected: `summary`": "`… · 1 asked · …`",
+          "expected: other field": "`register` = `[{ line: \"- The limit — asked Q-1 → per account\", ids: [\"Q-1\"], answers: [\"10\"] }]`"
         },
         {
           "ex": "l",
-          "estado": "item sem marcador",
-          "esperado: `summary`": "`null`",
-          "esperado: outro campo": "`interview` = `null`"
+          "state": "item without marker",
+          "expected: `summary`": "`null`",
+          "expected: other field": "`interview` = `null`"
         },
         {
           "ex": "m",
-          "estado": "nenhum item ativo",
-          "esperado: `summary`": "stderr com `no active item`; exit `1`",
-          "esperado: outro campo": "—"
+          "state": "no active item",
+          "expected: `summary`": "stderr with `no active item`; exit `1`",
+          "expected: other field": "—"
         }
       ]
     },
     "AC-18": {
       "columns": [
-        "ferramenta",
-        "entrada",
+        "tool",
+        "input",
         "`agent_type`",
-        "esperado"
+        "expected"
       ],
       "rows": [
         {
           "ex": "a",
-          "ferramenta": "Write",
-          "entrada": "`.claude/state/questions.json`",
-          "`agent_type`": "ausente",
-          "esperado": "negado"
+          "tool": "Write",
+          "input": "`.claude/state/questions.json`",
+          "`agent_type`": "absent",
+          "expected": "denied"
         },
         {
           "ex": "b",
-          "ferramenta": "Edit",
-          "entrada": "`.claude/state/interview.json`",
-          "`agent_type`": "ausente",
-          "esperado": "negado"
+          "tool": "Edit",
+          "input": "`.claude/state/interview.json`",
+          "`agent_type`": "absent",
+          "expected": "denied"
         },
         {
           "ex": "c",
-          "ferramenta": "Bash",
-          "entrada": "`echo '{}' > .claude/state/interview.json`",
-          "`agent_type`": "ausente",
-          "esperado": "negado"
+          "tool": "Bash",
+          "input": "`echo '{}' > .claude/state/interview.json`",
+          "`agent_type`": "absent",
+          "expected": "denied"
         },
         {
           "ex": "d",
-          "ferramenta": "Write",
-          "entrada": "`.claude/state/questions.json.lock`",
-          "`agent_type`": "ausente",
-          "esperado": "negado"
+          "tool": "Write",
+          "input": "`.claude/state/questions.json.lock`",
+          "`agent_type`": "absent",
+          "expected": "denied"
         },
         {
           "ex": "e",
-          "ferramenta": "Bash",
-          "entrada": "`node .claude/hooks/interview-record.mjs < payload.json`",
-          "`agent_type`": "ausente",
-          "esperado": "negado, com `interview-record` na razão"
+          "tool": "Bash",
+          "input": "`node .claude/hooks/interview-record.mjs < payload.json`",
+          "`agent_type`": "absent",
+          "expected": "denied, with `interview-record` in the reason"
         },
         {
           "ex": "f",
-          "ferramenta": "Bash",
-          "entrada": "`cat payload.json | node .claude/hooks/interview-record.mjs`",
-          "`agent_type`": "ausente",
-          "esperado": "negado"
+          "tool": "Bash",
+          "input": "`cat payload.json | node .claude/hooks/interview-record.mjs`",
+          "`agent_type`": "absent",
+          "expected": "denied"
         },
         {
           "ex": "g",
-          "ferramenta": "Bash",
-          "entrada": "`node --test .claude/hooks/interview-record.test.mjs`",
-          "`agent_type`": "ausente",
-          "esperado": "permitido"
+          "tool": "Bash",
+          "input": "`node --test .claude/hooks/interview-record.test.mjs`",
+          "`agent_type`": "absent",
+          "expected": "allowed"
         },
         {
           "ex": "h",
-          "ferramenta": "Bash",
-          "entrada": "`grep -n NOVAS .claude/hooks/interview-record.mjs`",
-          "`agent_type`": "ausente",
-          "esperado": "permitido"
+          "tool": "Bash",
+          "input": "`grep -n NEW .claude/hooks/interview-record.mjs`",
+          "`agent_type`": "absent",
+          "expected": "allowed"
         },
         {
           "ex": "i",
-          "ferramenta": "Bash",
-          "entrada": "`git add .claude/hooks/interview-record.mjs`",
-          "`agent_type`": "ausente",
-          "esperado": "permitido"
+          "tool": "Bash",
+          "input": "`git add .claude/hooks/interview-record.mjs`",
+          "`agent_type`": "absent",
+          "expected": "allowed"
         },
         {
           "ex": "j",
-          "ferramenta": "Bash",
-          "entrada": "`cat .claude/state/questions.json`",
-          "`agent_type`": "ausente",
-          "esperado": "permitido"
+          "tool": "Bash",
+          "input": "`cat .claude/state/questions.json`",
+          "`agent_type`": "absent",
+          "expected": "allowed"
         },
         {
           "ex": "k",
-          "ferramenta": "Bash",
-          "entrada": "`node .claude/hooks/wf.mjs questions`",
+          "tool": "Bash",
+          "input": "`node .claude/hooks/wf.mjs questions`",
           "`agent_type`": "`validator-judge`",
-          "esperado": "permitido"
+          "expected": "allowed"
         },
         {
           "ex": "l",
-          "ferramenta": "Bash",
-          "entrada": "`node .claude/hooks/wf.mjs spec-question --no-interview \"fixture\"`",
+          "tool": "Bash",
+          "input": "`node .claude/hooks/wf.mjs spec-question --no-interview \"fixture\"`",
           "`agent_type`": "`spec-writer`",
-          "esperado": "negado"
+          "expected": "denied"
         },
         {
           "ex": "m",
-          "ferramenta": "Bash",
-          "entrada": "`node .claude/hooks/wf.mjs spec-question --no-interview \"fixture\"`",
-          "`agent_type`": "ausente",
-          "esperado": "permitido"
+          "tool": "Bash",
+          "input": "`node .claude/hooks/wf.mjs spec-question --no-interview \"fixture\"`",
+          "`agent_type`": "absent",
+          "expected": "allowed"
         },
         {
           "ex": "n",
-          "ferramenta": "Write",
-          "entrada": "`docs/features/2026-11-11-x.md` em specs",
-          "`agent_type`": "ausente",
-          "esperado": "permitido"
+          "tool": "Write",
+          "input": "`docs/features/2026-11-11-x.md` in specs",
+          "`agent_type`": "absent",
+          "expected": "allowed"
         }
       ]
     },
     "AC-20": {
       "columns": [
-        "entrada",
-        "esperado"
+        "input",
+        "expected"
       ],
       "rows": [
         {
           "ex": "a",
-          "entrada": "a captura, num item `/feature` marcado em specs cujo slug o prompt capturado cita",
-          "esperado": "1 run com o checklist do prompt capturado"
+          "input": "the capture, in a `/feature` item marked in specs whose slug the captured prompt names",
+          "expected": "1 run with the checklist of the captured prompt"
         },
         {
           "ex": "b",
-          "entrada": "a captura com `agent_type` trocado por `test-writer`",
-          "esperado": "nada gravado; exit `0`"
+          "input": "the capture with `agent_type` swapped for `test-writer`",
+          "expected": "nothing recorded; exit `0`"
         },
         {
           "ex": "c",
-          "entrada": "a captura com o caminho do transcript apontando para arquivo ausente",
-          "esperado": "nada gravado; exit `0`"
+          "input": "the capture with the transcript path pointing to an absent file",
+          "expected": "nothing recorded; exit `0`"
         }
       ]
     },
     "AC-21": {
       "columns": [
-        "estado",
-        "esperado: `decide(f).conditions`"
+        "state",
+        "expected: `decide(f).conditions`"
       ],
       "rows": [
         {
           "ex": "a",
-          "estado": "`interviewWaived` = `\"fixture sem amostras\"`, nenhum run",
-          "esperado: `decide(f).conditions`": "contém `entrevista pulada: fixture sem amostras`"
+          "state": "`interviewWaived` = `\"fixture without samples\"`, no run",
+          "expected: `decide(f).conditions`": "contains `interview skipped: fixture without samples`"
         },
         {
           "ex": "b",
-          "estado": "item marcado, sem `interviewWaived`",
-          "esperado: `decide(f).conditions`": "nenhuma com `entrevista`"
+          "state": "item marked, no `interviewWaived`",
+          "expected: `decide(f).conditions`": "none with `interview`"
         },
         {
           "ex": "c",
-          "estado": "item sem marcador",
-          "esperado: `decide(f).conditions`": "nenhuma com `entrevista`"
+          "state": "item without marker",
+          "expected: `decide(f).conditions`": "none with `interview`"
         },
         {
           "ex": "d",
-          "estado": "`interviewWaived` = `\"fixture\"`, 1 passada válida seca",
-          "esperado: `decide(f).conditions`": "nenhuma com `entrevista`"
+          "state": "`interviewWaived` = `\"fixture\"`, 1 valid dry pass",
+          "expected: `decide(f).conditions`": "none with `interview`"
         }
       ]
     },
     "AC-22": {
       "columns": [
-        "arquivo",
-        "esperado: contém"
+        "file",
+        "expected: contains"
       ],
       "rows": [
         {
           "ex": "a",
-          "arquivo": "`wf.mjs protocol specs`",
-          "esperado: contém": "`interview-scope`, `interview-edges`, `interview-tenancy`"
+          "file": "`wf.mjs protocol specs`",
+          "expected: contains": "`interview-scope`, `interview-edges`, `interview-tenancy`"
         },
         {
           "ex": "b",
-          "arquivo": "`wf.mjs protocol specs`",
-          "esperado: contém": "`NOVAS: 0`"
+          "file": "`wf.mjs protocol specs`",
+          "expected: contains": "`NEW: 0`"
         },
         {
           "ex": "c",
-          "arquivo": "`wf.mjs protocol specs`",
-          "esperado: contém": "`perguntado Q-` e `resolvido por`"
+          "file": "`wf.mjs protocol specs`",
+          "expected: contains": "`asked Q-` and `resolved by`"
         },
         {
           "ex": "d",
-          "arquivo": "`wf.mjs protocol specs`",
-          "esperado: contém": "`assumido` (como proibido)"
+          "file": "`wf.mjs protocol specs`",
+          "expected: contains": "`assumed` (as forbidden)"
         },
         {
           "ex": "e",
-          "arquivo": "`wf.mjs protocol specs`",
-          "esperado: contém": "`--no-interview`"
+          "file": "`wf.mjs protocol specs`",
+          "expected: contains": "`--no-interview`"
         },
         {
           "ex": "f",
-          "arquivo": "`wf.mjs protocol specs`",
-          "esperado: contém": "`AskUserQuestion` (decisão de chat confirmada)"
+          "file": "`wf.mjs protocol specs`",
+          "expected: contains": "`AskUserQuestion` (chat decision confirmed)"
         },
         {
           "ex": "g",
-          "arquivo": "`wf.mjs protocol specs`",
-          "esperado: contém": "`SubagentStop`"
+          "file": "`wf.mjs protocol specs`",
+          "expected: contains": "`SubagentStop`"
         },
         {
           "ex": "h",
-          "arquivo": "`wf.mjs protocol pages`",
-          "esperado: contém": "`wf.mjs questions`"
+          "file": "`wf.mjs protocol pages`",
+          "expected: contains": "`wf.mjs questions`"
         },
         {
           "ex": "i",
-          "arquivo": "`wf.mjs protocol specs`",
-          "esperado: contém": "≤ 8192 bytes"
+          "file": "`wf.mjs protocol specs`",
+          "expected: contains": "≤ 8192 bytes"
         },
         {
           "ex": "j",
-          "arquivo": "`docs/knowledge/pipeline.md`",
-          "esperado: contém": "`entrevista` e `interview: 1`"
+          "file": "`docs/knowledge/pipeline.md`",
+          "expected: contains": "`interview` and `interview: 1`"
         },
         {
           "ex": "k",
-          "arquivo": "`.claude/skills/retire/SKILL.md`",
-          "esperado: contém": "`interview-scope` e `scope-question`"
+          "file": "`.claude/skills/retire/SKILL.md`",
+          "expected: contains": "`interview-scope` and `scope-question`"
         },
         {
           "ex": "l",
-          "arquivo": "`.claude/skills/feature/SKILL.md` e `.claude/skills/fix/SKILL.md`",
-          "esperado: contém": "`interview-scope`"
+          "file": "`.claude/skills/feature/SKILL.md` and `.claude/skills/fix/SKILL.md`",
+          "expected: contains": "`interview-scope`"
         },
         {
           "ex": "m",
-          "arquivo": "`CLAUDE.md`",
-          "esperado: contém": "`interview` na linha das specs"
+          "file": "`CLAUDE.md`",
+          "expected: contains": "`interview` on the specs line"
         }
       ]
     },
     "AC-23": {
       "columns": [
-        "trecho",
-        "esperado"
+        "excerpt",
+        "expected"
       ],
       "rows": [
         {
           "ex": "a",
-          "trecho": "checklist `interview-scope`",
-          "esperado": "presente"
+          "excerpt": "checklist `interview-scope`",
+          "expected": "present"
         },
         {
           "ex": "b",
-          "trecho": "checklist `interview-edges`",
-          "esperado": "presente"
+          "excerpt": "checklist `interview-edges`",
+          "expected": "present"
         },
         {
           "ex": "c",
-          "trecho": "checklist `interview-tenancy`",
-          "esperado": "presente"
+          "excerpt": "checklist `interview-tenancy`",
+          "expected": "present"
         },
         {
           "ex": "d",
-          "trecho": "`NOVAS: <n>` como última linha da saída",
-          "esperado": "presente"
+          "excerpt": "`NEW: <n>` as the last line of the output",
+          "expected": "present"
         },
         {
           "ex": "e",
-          "trecho": "linhas `MODEL:` e `CHECKLIST:` na saída",
-          "esperado": "presentes"
+          "excerpt": "`MODEL:` and `CHECKLIST:` lines in the output",
+          "expected": "present"
         },
         {
           "ex": "f",
-          "trecho": "frontmatter `model`",
-          "esperado": "`sonnet`"
+          "excerpt": "frontmatter `model`",
+          "expected": "`sonnet`"
         },
         {
           "ex": "g",
-          "trecho": "frontmatter `effort`",
-          "esperado": "`medium`"
+          "excerpt": "frontmatter `effort`",
+          "expected": "`medium`"
         },
         {
           "ex": "h",
-          "trecho": "checklists `edge`, `testability`, `tenancy`",
-          "esperado": "presentes"
+          "excerpt": "checklists `edge`, `testability`, `tenancy`",
+          "expected": "present"
         }
       ]
     },
     "AC-24": {
       "columns": [
-        "arquivo",
-        "seção",
-        "esperado: contém"
+        "file",
+        "section",
+        "expected: contains"
       ],
       "rows": [
         {
           "ex": "a",
-          "arquivo": "`docs/templates/feature.md`",
-          "seção": "`## Especificações`",
-          "esperado: contém": "`**Premissas e questões em aberto**` e `perguntado Q-<n> → <resposta>`"
+          "file": "`docs/templates/feature.md`",
+          "section": "`## Specifications`",
+          "expected: contains": "`**Premises and open questions**` and `asked Q-<n> → <answer>`"
         },
         {
           "ex": "b",
-          "arquivo": "`docs/templates/fix.md`",
-          "seção": "`## Especificações`",
-          "esperado: contém": "`**Premissas e questões em aberto**` e `resolvido por <fonte> → <conclusão>`"
+          "file": "`docs/templates/fix.md`",
+          "section": "`## Specifications`",
+          "expected: contains": "`**Premises and open questions**` and `resolved by <source> → <conclusion>`"
         },
         {
           "ex": "c",
-          "arquivo": "`docs/templates/retire.md`",
-          "seção": "`## Escopo da aposentadoria`",
-          "esperado: contém": "`**Premissas**`"
+          "file": "`docs/templates/retire.md`",
+          "section": "`## Retirement scope`",
+          "expected: contains": "`**Premises**`"
         },
         {
           "ex": "d",
-          "arquivo": "doc de `start x retire` sem `docs/templates/retire.md`",
-          "seção": "`## Escopo da aposentadoria`",
-          "esperado: contém": "`**Premissas**`"
+          "file": "doc of `start x retire` without `docs/templates/retire.md`",
+          "section": "`## Retirement scope`",
+          "expected: contains": "`**Premises**`"
         },
         {
           "ex": "e",
-          "arquivo": "`docs/templates/feature.md`",
-          "seção": "`## Especificações`",
-          "esperado: contém": "sem `- <pergunta → resposta>`"
+          "file": "`docs/templates/feature.md`",
+          "section": "`## Specifications`",
+          "expected: contains": "without `- <question → answer>`"
         }
       ]
     }

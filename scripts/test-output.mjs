@@ -19,14 +19,13 @@
 //     Blocks until the newest run of the worktree (with `--tag`, the newest
 //     that carried `TEST_TAG=<tag>`) ends, then prints its filtered output and
 //     exits with its exit. `--max`: default 170, capped at 175 (under the hook limit of 178 s). Out of time →
-//     `test-output: ainda rodando — <log>`, exit 124; wrapper dead without a
+//     `test-output: still running — <log>`, exit 124; wrapper dead without a
 //     `.exit` → exit 125; no run → exit 2.
 //     Which run, exactly:
 //     - A run is handed out once: the run a `wait` reported (its exit, or 125)
 //       gets a `.waited` sidecar, and a later `wait` of the selection takes
-//       only a newer run — none within WAIT_GRACE_S → exit 2, `nenhuma
-//       execução nova`. No run at all within the grace → exit 2, `nenhuma
-//       execução`.
+//       only a newer run — none within WAIT_GRACE_S → exit 2, `no new
+//       run`. No run at all within the grace → exit 2, `no run`.
 //     - A run still running is taken at once. A run that already ended (or
 //       died) and was never handed out is taken only when no newer run of the
 //       selection registers within WAIT_GRACE_S: a launch issued in the same
@@ -57,14 +56,14 @@
 //     up to deadline + WAIT_SETTLE_S, so a file that keeps growing cannot extend
 //     the wait: at most 177 s, under the hook limit of 178 s. Then prints the
 //     report (the message of the last SubagentHandback, else the text of the
-//     final message) whole and exits 0; with none, `test-output: worker terminou
-//     sem relatório — <file>`. Out of time → one line `test-output: worker ainda
-//     rodando — idle <n> min — <file>`, exit 124 (idle: whole minutes since the
+//     final message) whole and exits 0; with none, `test-output: worker ended
+//     without a report — <file>`. Out of time → one line `test-output: worker still
+//     running — idle <n> min — <file>`, exit 124 (idle: whole minutes since the
 //     file's mtime on the real clock, never negative). A worker that stopped
-//     without a report → one line `test-output: worker parado — <motivo> — <file>`,
-//     exit 3: `interrompido` (last line a user text block that is exactly `[Request
-//     interrupted by user]` or `… for tool use]`), `erro da API` (last line an
-//     assistant of model `<synthetic>`), `sem fim no transcript` (`finished: true`
+//     without a report → one line `test-output: worker stopped — <reason> — <file>`,
+//     exit 3: `interrupted` (last line a user text block that is exactly `[Request
+//     interrupted by user]` or `… for tool use]`), `API error` (last line an
+//     assistant of model `<synthetic>`), `no end in the transcript` (`finished: true`
 //     in the .meta.json beside the file <file> resolves to — the Agent tool hands
 //     out a symlink, `tasks/<id>.output` — and the file unchanged for
 //     WAIT_STOPPED_GRACE_S = 600 on the real clock). An end_turn with no handback
@@ -78,7 +77,7 @@
 //     successfully` with `agentId: X`. A notice: a `user` line or a `queued_command`
 //     attachment of origin task-notification, each `<task-id>` in it clearing that
 //     exact id; only its ids are read. A missing, unreadable or vanished file, or a
-//     directory → stderr `test-output: worker sem arquivo — <file>`, exit 2.
+//     directory → stderr `test-output: worker without a file — <file>`, exit 2.
 //
 //   node .claude/hooks/test-output.mjs cap        (bash-output-filter:cap)
 //     Reads the output of a Bash command wrapped by bash-output-filter.mjs
@@ -381,7 +380,7 @@ function toLines(text) {
 // included) up to the closing `⎯` separator, the next `FAIL` or the summary,
 // the error block after a `×` up to a blank line, node `not ok` and its
 // indented YAML block, any line starting with `heavy:` — the first 200 of
-// them, a `test-output: … <n> linhas omitidas` line past the cap, then every
+// them, a `test-output: … <n> lines omitted` line past the cap, then every
 // summary line, uncut. No failure line recognised — a heavy-slot notice alone
 // is none — and no summary, or a summary with an `exit` other than 0 (a jest
 // coverage threshold, any exit 1 with every test green) → the last 60 lines,
@@ -482,7 +481,7 @@ export function filterTestOutput(text, exit = 0) {
     return [...lines.slice(from).filter((_, k) => !summaryAt.has(from + k)), ...summary];
   }
   const shown = fail.slice(0, FAILURE_CAP);
-  if (fail.length > FAILURE_CAP) shown.push(`test-output: teto de falhas atingido — ${fail.length - FAILURE_CAP} linhas omitidas`);
+  if (fail.length > FAILURE_CAP) shown.push(`test-output: failure cap reached — ${fail.length - FAILURE_CAP} lines omitted`);
   return [...shown, ...summary];
 }
 
@@ -564,12 +563,12 @@ async function runCommand(args, step = false) {
   }
   const command = decodeB64(args[1]);
   if (command === null) {
-    process.stderr.write("test-output: base64 inválido\n");
+    process.stderr.write("test-output: invalid base64\n");
     return 2;
   }
   const assigns = testOutputRewrite(command, {}).rewrite ? parseTestCommand(command) : null;
   if (!assigns) {
-    process.stderr.write("test-output: comando não é de teste\n");
+    process.stderr.write("test-output: command is not a test command\n");
     return 2;
   }
   return execCommand(command, assigns, false);
@@ -721,7 +720,7 @@ async function waitCommand(args) {
     else if (args[i] === "--max") {
       const v = args[++i];
       if (typeof v !== "string" || !/^\d+$/.test(v) || Number(v) <= 0) {
-        process.stderr.write("test-output: --max inválido\n");
+        process.stderr.write("test-output: invalid --max\n");
         return 2;
       }
       max = Math.min(Number(v), WAIT_CAP_S);
@@ -741,16 +740,16 @@ async function waitCommand(args) {
     const others = await rivals(dir, candidate);
     if (!others.length) return false;
     process.stderr.write(
-      `test-output: ${others.length + 1} execuções nesta worktree sem entrega, ao menos uma em andamento — a mais nova pode ser de outro agente; ` +
-        "rode o teste com TEST_TAG=<tag> (nova a cada lançamento) e espere com wait --tag <tag>\n"
+      `test-output: ${others.length + 1} runs in this worktree not handed out, at least one in progress — the newest may belong to another agent; ` +
+        "run the test with TEST_TAG=<tag> (a new one for every launch) and wait with wait --tag <tag>\n"
     );
     return true;
   };
   if (await ambiguous(pickRun(dir, tag).run)) return 2;
   const { run, reported } = await pickAfterGrace(dir, tag, graceEnd);
   if (!run) {
-    if (reported) process.stderr.write(`test-output: nenhuma execução nova — a última já foi entregue: ${join(dir, `${reported.base}.log`)}\n`);
-    else process.stderr.write("test-output: nenhuma execução\n");
+    if (reported) process.stderr.write(`test-output: no new run — the last one was already handed out: ${join(dir, `${reported.base}.log`)}\n`);
+    else process.stderr.write("test-output: no run\n");
     return 2;
   }
   if (await ambiguous(run)) return 2;
@@ -777,13 +776,13 @@ async function waitCommand(args) {
     if (!(await runAlive(dir, run))) {
       const late = readJson(exitPath);
       if (late) return ended(late);
-      process.stdout.write(`test-output: execução morreu sem exit — ${logPath}\n`);
+      process.stdout.write(`test-output: run died without an exit — ${logPath}\n`);
       handOut();
       return 125;
     }
     const left = deadline - Date.now();
     if (left <= 0) {
-      process.stdout.write(`test-output: ainda rodando — ${logPath}\n`);
+      process.stdout.write(`test-output: still running — ${logPath}\n`);
       return 124;
     }
     await pause(Math.min(POLL_MS, left));
@@ -875,13 +874,13 @@ function agentEnd(text, lapsed) {
   if (turnClosed && !handback && pending.size > 0) return null;
   let stopped = null;
   let done = false;
-  if (synthetic) stopped = "erro da API";
+  if (synthetic) stopped = "API error";
   else if (settle) done = turnClosed && !onlyThinking(msg?.content);
   else {
     done = last?.toolEndsTurn === true;
-    if (!done && Array.isArray(msg?.content) && msg.content.some((b) => b && b.type === "text" && INTERRUPTS.has(b.text))) stopped = "interrompido";
+    if (!done && Array.isArray(msg?.content) && msg.content.some((b) => b && b.type === "text" && INTERRUPTS.has(b.text))) stopped = "interrupted";
   }
-  if (!done && !stopped && lapsed) stopped = "sem fim no transcript";
+  if (!done && !stopped && lapsed) stopped = "no end in the transcript";
   if (!done && !stopped) return null;
   if (handback) return { report: handback, settle };
   if (stopped) return { stopped, settle };
@@ -922,7 +921,7 @@ async function waitAgentCommand(args) {
     return 2;
   }
   if (badMax) {
-    process.stderr.write("test-output: --max inválido\n");
+    process.stderr.write("test-output: invalid --max\n");
     return 2;
   }
   const unit = secondMs();
@@ -944,7 +943,7 @@ async function waitAgentCommand(args) {
       shape = `${st.size}:${st.mtimeMs}`;
       text = readFileSync(file, "utf8");
     } catch {
-      process.stderr.write(`test-output: worker sem arquivo — ${file}\n`);
+      process.stderr.write(`test-output: worker without a file — ${file}\n`);
       return 2;
     }
     const now = Date.now();
@@ -955,17 +954,17 @@ async function waitAgentCommand(args) {
     const end = agentEnd(text, now - mtimeMs >= WAIT_STOPPED_GRACE_S * 1000 && workerFinished(file));
     if (end && (!end.settle || now - changedAt >= settleMs)) {
       if (end.stopped) {
-        process.stdout.write(`test-output: worker parado — ${end.stopped} — ${file}\n`);
+        process.stdout.write(`test-output: worker stopped — ${end.stopped} — ${file}\n`);
         return 3;
       }
-      process.stdout.write(end.report ? `${end.report}\n` : `test-output: worker terminou sem relatório — ${file}\n`);
+      process.stdout.write(end.report ? `${end.report}\n` : `test-output: worker ended without a report — ${file}\n`);
       return 0;
     }
     // Only an end still settling may pass the deadline, and only by the settle.
     const left = (end ? deadline + settleMs : deadline) - now;
     if (left <= 0) {
       const idle = Math.max(0, Math.floor((now - mtimeMs) / 60000));
-      process.stdout.write(`test-output: worker ainda rodando — idle ${idle} min — ${file}\n`);
+      process.stdout.write(`test-output: worker still running — idle ${idle} min — ${file}\n`);
       return 124;
     }
     await pause(Math.min(POLL_MS, left));

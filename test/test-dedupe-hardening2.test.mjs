@@ -135,8 +135,8 @@ test('AC-21: two verifies of different packages sharing one --evidence both keep
   assert.deepEqual(
     recorded.skipped.map((s) => [s.pkg, s.reason]).sort(),
     [
-      ['server', 'verificação falhou: pretest saiu 1'],
-      ['socket', 'verificação falhou: pretest saiu 1'],
+      ['server', 'verification failed: pretest exited 1'],
+      ['socket', 'verification failed: pretest exited 1'],
     ],
   );
   assert.ok(!existsSync(`${ev}.lock`), 'the evidence mutex is released');
@@ -144,7 +144,7 @@ test('AC-21: two verifies of different packages sharing one --evidence both keep
 
 test('AC-21: a mutex left on the evidence by a dead verify is cleared, and the batch is recorded', () => {
   const root = repo(['server']);
-  writeFileSync(measureFile(root, 'server'), JSON.stringify(measurement('server', { skipped: 'sem arquivo mutado' })));
+  writeFileSync(measureFile(root, 'server'), JSON.stringify(measurement('server', { skipped: 'no mutated file' })));
   const ev = join(root, 'ev.json');
   mkdirSync(`${ev}.lock`);
   writeFileSync(join(`${ev}.lock`, 'owner.json'), JSON.stringify({ pid: 2147483646, pidStart: 1 }));
@@ -155,7 +155,7 @@ test('AC-21: a mutex left on the evidence by a dead verify is cleared, and the b
     timeout: 60000,
   });
   assert.equal(r.status, 0, r.stderr);
-  assert.deepEqual(readJson(ev).skipped, [{ pkg: 'server', subject: SUBJECT, reason: 'sem arquivo mutado' }]);
+  assert.deepEqual(readJson(ev).skipped, [{ pkg: 'server', subject: SUBJECT, reason: 'no mutated file' }]);
   assert.ok(!existsSync(`${ev}.lock`), 'the dead mutex is gone');
 });
 

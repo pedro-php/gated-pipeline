@@ -75,14 +75,14 @@ const OOM = { oom: 'stdout' };
 function gate(change, plan) {
   const { root } = splitRepo(FILES, { base: BASE, change });
   // Uncapped on purpose: the redundancy verdict only exists on a full report;
-  // a line-capped run marks the report "não comparável (line cap)" instead.
+  // a line-capped run marks the report "not comparable (line cap)" instead.
   const res = runSplit(root, plan, { env: { GATE_MUTATE_PER_LINE: 'off' } });
   const lines = uniqueKillFacts(root, [...CHANGED, ...Object.keys(change)], 'x');
   return { root, res, lines };
 }
 
 // Scenario 1: b.spec.ts gains `b new`, which kills only what `b old` kills, on
-// a perms file (the kit's sources read contaId): AC-28's FAIL (perms) line.
+// a perms file (the kit's sources read accountId): AC-28's FAIL (perms) line.
 const change1 = {
   'server/src/a.spec.ts': "it('a old', () => {});\nit('a new', () => {});\n",
   'server/src/b.spec.ts': "it('b old', () => {});\nit('b new', () => {});\n",
@@ -95,7 +95,7 @@ const whole1 = strykerReport({ ...A1, ...B1 }, [
   ['src/a.spec.ts', ['a old', 'a new']],
   ['src/b.spec.ts', ['b old', 'b new']],
 ]);
-const RED_B = /teste redundante — FAIL \(perms\): b new/;
+const RED_B = /redundant test — FAIL \(perms\): b new/;
 
 test('test-redundancy-reduce AC-27 (control): the unsplit run flags the redundant `b new` on a perms file', () => {
   const { res, lines } = gate(change1, { by: { 'src/a.ts,src/b.ts': { raw: JSON.stringify(whole1) } } });

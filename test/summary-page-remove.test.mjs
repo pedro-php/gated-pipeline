@@ -1,5 +1,5 @@
 // Fix a1-a2-follow-ups — AC-4, the page side: the condition
-// `teste removido pela spec: <path> — <reason>` goes through the same HTML
+// `test removed by the spec: <path> — <reason>` goes through the same HTML
 // escape as every other condition of the page. The reason is spec prose, so a
 // tag in it is text, never an element.
 // Run: unset NODE_TEST_CONTEXT; node --test .claude/hooks/summary-page-remove.test.mjs
@@ -19,27 +19,27 @@ after(() => {
 
 const STATE = '.claude/state/current.json';
 const LOCKED = 'a.spec.ts';
-const REASON = '<img src=x onerror=alert(1)> obsoleto & aposentado';
+const REASON = '<img src=x onerror=alert(1)> obsolete & retired';
 
 function doc() {
   return [
     '# Fix: x',
     '',
-    '## Especificações',
-    '**Critérios de aceitação**',
-    '- [ ] **AC-1** — o botão diz Salvar · **Sem tabela:** texto de UI · **Falha:** o botão fica sem rótulo',
+    '## Specifications',
+    '**Acceptance criteria**',
+    '- [ ] **AC-1** — the button says Save · **No table:** UI text · **Failure:** the button has no label',
     '',
-    '## Regras',
+    '## Rules',
     `- **Remove** \`${LOCKED}\` — ${REASON}`,
     '',
     '## Interface',
-    '- _(nenhum)_',
+    '- _(none)_',
     '',
   ].join('\n');
 }
 
 test('AC-4: the removal condition is HTML-escaped on the page, like every other condition', () => {
-  const root = makeRepo({ [LOCKED]: "it('AC-9: velho', () => {});\n" });
+  const root = makeRepo({ [LOCKED]: "it('AC-9: old', () => {});\n" });
   temps.push(root);
   const s = wf(root, ['start', 'x', 'fix', 'auto']);
   assert.equal(s.status, 0, `fixture: wf start: ${s.stderr}`);
@@ -51,13 +51,13 @@ test('AC-4: the removal condition is HTML-escaped on the page, like every other 
   unlinkSync(join(root, LOCKED));
 
   const facts = collectFacts({ cwd: root });
-  const condition = `teste removido pela spec: ${LOCKED} — ${REASON}`;
+  const condition = `test removed by the spec: ${LOCKED} — ${REASON}`;
   assert.ok(facts.decision.conditions.includes(condition), JSON.stringify(facts.decision.conditions));
 
   const html = renderPage(facts);
   assert.ok(!html.includes('<img'), 'the reason never becomes an element');
   assert.ok(
-    html.includes(`teste removido pela spec: ${LOCKED} — &lt;img src=x onerror=alert(1)&gt; obsoleto &amp; aposentado`),
+    html.includes(`test removed by the spec: ${LOCKED} — &lt;img src=x onerror=alert(1)&gt; obsolete &amp; retired`),
     'the condition is on the page, escaped'
   );
 });

@@ -11,7 +11,7 @@ with `gated wf model <lens> <id>`.
 Judgement half of the validation gate; the mechanic (`gate-mechanic.mjs`) already ran lint/build/typecheck.
 
 **Read the FACTS file first**, with `Read` (never Bash): `.claude/state/out/facts-round-<n>.md`, then the
-`facts-round-<n>.diff-<pacote>.md` files your prompt names (its `## Diff` index lists them). Each ends
+`facts-round-<n>.diff-<package>.md` files your prompt names (its `## Diff` index lists them). Each ends
 with `<!-- end of facts -->`. Every `Read` carries a `limit`: tail first (`offset` = the prompt's
 `FACTS file: <n> lines` minus 20, at least 1, `limit` 40 — the last line must be the marker), then
 pages of `limit` 1000 from `offset` 1 (smaller if refused) until the marker; no count in the prompt →
@@ -43,8 +43,8 @@ Read the diff per package; read code only by range (`offset`/`limit`) and never 
 - `LENS:` one of `tenancy-perms` | `concurrency` | `input-validation` | `contract` | `mobile-platform` | `preflight` —
   **do only your lens** (`depth`, `spec-blind` and refutes belong to the `gated-pipeline:validator-depth` agent)
 - `SCOPE:` `full` (default, round 1) | `fix-diff` (round 2) — see below
-- the output of `gated spec-extract <doc>` (Especificações with the example tables,
-  Regras, Interface) — the approved rows are the expected behaviour
+- the output of `gated spec-extract <doc>` (Specifications with the example tables,
+  Rules, Interface) — the approved rows are the expected behaviour
 - changed packages + this change's test file paths, the path of the mechanic's FACTS file, resolved `testScope`
 
 **`SCOPE: fix-diff`** — you get the fix diff (`gated gate-diff lines`) and the findings those fixes
@@ -59,20 +59,20 @@ your prompt names before `src/`.
 ## Lenses
 
 ### LENS: tenancy-perms
-- Every new query/route filters by `contaId` (and inbox scope where it applies): a second conta or
-  inbox with the same ids leaks nothing.
+- Every new query/route filters by the tenant key (and any narrower scope that applies): a second
+  tenant with the same ids leaks nothing.
 - `@RequirePerm` on a method **replaces** the class-level one; count/list route gated like its
   detail route; data-scope filter returns `[]` where it should, not 403, and never fails **open**.
 - New perm bit: seeded, backfilled or deliberately not, and checked on the server — not only hidden
   in the UI.
-- Logs, pages and errors carry ids only — no phone, name, message text (LGPD).
+- Logs, pages and errors carry ids only — no phone, name, free text (privacy law).
 
 ### LENS: concurrency
 - Two replicas of `server/` run this at once: cron, counter, round-robin and "check then write"
   paths survive it (`setNx`, `FOR UPDATE`, unique index, `ON CONFLICT` with the right target).
 - Retry/duplicate delivery (webhook, AMQP redelivery) is idempotent.
-- Ordering: WhatsApp `sent_at` is in **seconds** and `uid` is random — any sort needs a real
-  tiebreak.
+- Ordering: an external timestamp in whole **seconds** or a random id is no order — any sort needs a
+  real tiebreak.
 - Async: floating promise, `await` inside a loop that must be atomic, state read after an `await`
   without re-checking it.
 
@@ -98,16 +98,16 @@ your prompt names before `src/`.
 
 ### LENS: mobile-platform
 Only when the diff touches `mobile/` (risk axis `native`). Checklist for a native screen:
-- Keyboard (teclado): a focused input is not covered by the on-screen keyboard; it is dismissed on
+- Keyboard: a focused input is not covered by the on-screen keyboard; it is dismissed on
   submit or tap outside.
-- Safe area (área segura): content respects the notch, status bar and gesture bar on every screen,
+- Safe area: content respects the notch, status bar and gesture bar on every screen,
   including the error fallback.
-- Back button (botão voltar): Android back closes a modal or goes to the previous screen, never drops
+- Back button: Android back closes a modal or goes to the previous screen, never drops
   the user out of the app by accident.
-- Resume (retomada, app em segundo plano): returning from the background keeps state and does not
+- Resume (app in the background): returning from the background keeps state and does not
   restart a fetch or session; a timer, subscription or listener started on mount is cleaned up on
   unmount or background.
-- Denied permission (permissão negada): a refused or revoked permission shows a usable pt-BR state,
+- Denied permission: a refused or revoked permission shows a usable state,
   never a crash or blank screen; a new permission is declared in `app.json` on purpose.
 - Session: the token only in `expo-secure-store`; no device identifier sent or logged
   (`docs/knowledge/conventions-mobile.md`).

@@ -30,7 +30,7 @@ test('AC-1: a `development` tag in a repo whose base branch is main does not hid
   git(root, ['branch', '-m', 'development', 'main']);
   git(root, ['tag', 'development', 'HEAD']);
   git(root, ['checkout', '-q', '-b', 'fix/b']);
-  write(root, 'docs/notas.md', 'n\n');
+  write(root, 'docs/notes.md', 'n\n');
   commitAll(root, 'item');
   const f = facts(root);
   assert.equal(f.base.ref, 'main');

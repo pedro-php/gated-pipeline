@@ -25,15 +25,15 @@ function ok(r, what) {
 }
 
 // A survivor in a file with a risk axis: no test guards it (`NoTest`), so the premutate exits 1.
-const NO_TEST = { 'server/src/a.ts': 'export const a = 1; // contaId\n', 'notes.txt': 'one\n' };
+const NO_TEST = { 'server/src/a.ts': 'export const a = 1; // accountId\n', 'notes.txt': 'one\n' };
 // A guarded file: the fake Stryker report decides.
 const GUARDED = { ...NO_TEST, 'server/src/a.spec.ts': "it('a', () => {});\n", 'server/package.json': '{}\n' };
-const A2 = 'export const a = 1; // contaId\nexport const z = 2;\n';
+const A2 = 'export const a = 1; // accountId\nexport const z = 2;\n';
 const KILLED_A2 = JSON.stringify({ server: { files: { 'src/a.ts': { mutants: [mutantAt(2, 'Killed')] } } } });
 
 const WAIVER_PHRASE = '(the round reuses this premutate and still fails on the survivor)';
 
-// "comando" cell → the argv of wf.
+// "command" cell → the argv of wf.
 function planCommand(cell) {
   const t = /^`([^`]*)`$/.exec(String(cell).trim())?.[1];
   assert.ok(t, `command cell understood: ${cell}`);
@@ -45,7 +45,7 @@ function planCommand(cell) {
 // "premutate" cell → { exit, waived }.
 function planPremutate(cell) {
   const t = String(cell).trim();
-  const m = /^exit (\d+)(?:, (sem waiver|waiver da mesma janela e árvore))?$/.exec(t);
+  const m = /^exit (\d+)(?:, (no waiver|waiver of the same window and tree))?$/.exec(t);
   assert.ok(m, `premutate cell understood: ${cell}`);
   return { exit: Number(m[1]), waived: m[2] !== undefined && m[2].startsWith('waiver') };
 }
@@ -72,36 +72,36 @@ function arrange({ exit, waived }, { stage }) {
   const env = exit === 2 ? { FAKE_REPORTS: KILLED_A2, FAKE_EXIT: '1' } : {};
   const pre = w(root, ['round', 'premutate'], env);
   assert.equal(pre.status, exit, `fixture: round premutate exited ${exit}: ${pre.stderr}${pre.stdout}`);
-  if (waived) ok(w(root, ['stage', 'validation', '--survivors', 'dispensa da abertura']), 'stage validation --survivors');
+  if (waived) ok(w(root, ['stage', 'validation', '--survivors', 'waived at opening']), 'stage validation --survivors');
   return root;
 }
 
 for (const row of specRows('gate-mutate-reuse-speedup', 'AC-9')) {
-  test(`AC-9.${row.ex}: ${row.comando} · ${row.premutate} → ${row['esperado: status']}`, () => {
-    const cmd = planCommand(row.comando);
+  test(`AC-9.${row.ex}: ${row.command} · ${row.premutate} → ${row['expected: status']}`, () => {
+    const cmd = planCommand(row.command);
     const pre = planPremutate(row.premutate);
     const root = arrange(pre, cmd);
     const before = state(root)?.gate?.premutateWaivers ?? [];
     const r = w(root, cmd.argv);
 
-    const wantStatus = String(row['esperado: status']).trim();
-    if (wantStatus === 'diferente de 0') assert.notEqual(r.status, 0, `refused: ${r.stdout}`);
+    const wantStatus = String(row['expected: status']).trim();
+    if (wantStatus === 'non-zero') assert.notEqual(r.status, 0, `refused: ${r.stdout}`);
     else {
       assert.match(wantStatus, /^`0`$/, `status cell understood: ${wantStatus}`);
       assert.equal(r.status, 0, `${r.stderr}${r.stdout}`);
     }
 
-    const want = String(row['esperado: stderr']);
+    const want = String(row['expected: stderr']);
     let n = 0;
-    if (/^vazio/.test(want.trim())) {
+    if (/^empty/.test(want.trim())) {
       assert.equal(r.stderr.trim(), '', 'stderr is empty');
       n++;
     }
-    if (/sem waiver novo/.test(want)) {
+    if (/no new waiver/.test(want)) {
       assert.deepEqual(state(root)?.gate?.premutateWaivers ?? [], before, 'no waiver recorded');
       n++;
     }
-    const waiver = /`premutateWaivers` ganha `\{round, tree, reason: "([^"]*)"\}`/.exec(want);
+    const waiver = /`premutateWaivers` gains `\{round, tree, reason: "([^"]*)"\}`/.exec(want);
     if (waiver) {
       const p = state(root)?.gate?.premutate;
       assert.deepEqual(
@@ -111,18 +111,18 @@ for (const row of specRows('gate-mutate-reuse-speedup', 'AC-9')) {
       );
       n++;
     }
-    const contains = /contém (.+?)(?:, não contém|$)/.exec(want);
+    const contains = /contains (.+?)(?:, does not contain|$)/.exec(want);
     if (contains) {
       for (const m of contains[1].matchAll(/`([^`]+)`/g)) {
         assert.ok(r.stderr.includes(m[1]), `stderr contains ${m[1]}: ${r.stderr}`);
         n++;
       }
     }
-    for (const m of (/não contém (.+)$/.exec(want)?.[1] ?? '').matchAll(/`([^`]+)`/g)) {
+    for (const m of (/does not contain (.+)$/.exec(want)?.[1] ?? '').matchAll(/`([^`]+)`/g)) {
       assert.ok(!r.stderr.includes(m[1]), `stderr does not contain ${m[1]}: ${r.stderr}`);
       n++;
     }
-    assert.ok(n > 0, `"esperado: stderr" understood: ${want}`);
+    assert.ok(n > 0, `"expected: stderr" understood: ${want}`);
   });
 }
 
@@ -133,12 +133,12 @@ const tree = (name) => createHash('sha1').update(`tree:${name}`).digest('hex');
 const EMPTY = { unjustified: [], justified: [], arid: [], warnings: [], notMutated: [], errors: [], phantomRetry: [] };
 const survivor = (path, line) => ({ path, line, column: 1, status: 'Survived', mutator: 'ConditionalExpression', replacement: 'true' });
 
-// "saída do gate-mutate.mjs da rodada" cell → { exit, json }.
+// "output of the round's gate-mutate.mjs" cell → { exit, json }.
 function planOutput(cell) {
   const t = String(cell);
   const res = { exit: 0, json: structuredClone(EMPTY) };
   let n = 0;
-  const inc = /`incremental` com `remutated` (\d+), `carried` (\d+), `baseTree` `(T\d)`, `base` `"([^"]+)"`/.exec(t);
+  const inc = /`incremental` with `remutated` (\d+), `carried` (\d+), `baseTree` `(T\d)`, `base` `"([^"]+)"`/.exec(t);
   if (inc) {
     res.json.incremental = { baseTree: tree(inc[3]), remutated: Number(inc[1]), carried: Number(inc[2]), base: inc[4] };
     n++;
@@ -152,7 +152,7 @@ function planOutput(cell) {
     res.json.reused = 'premutate';
     n++;
   }
-  const exit = /com exit (\d)/.exec(t);
+  const exit = /with exit (\d)/.exec(t);
   if (exit) res.exit = Number(exit[1]);
   const un = /`unjustified` `([^`:]+):(\d+)`/.exec(t);
   if (un) res.json.unjustified = [survivor(un[1], Number(un[2]))];
@@ -162,26 +162,26 @@ function planOutput(cell) {
     res.json.timing = { server: { dryRunMs: Number(timing[1]), mutantsMs: Number(timing[2]), mutants: Number(timing[3]), slowest: [] } };
     n++;
   }
-  if (/^exit 2 com `incremental`$/.test(t.trim())) {
+  if (/^exit 2 with `incremental`$/.test(t.trim())) {
     res.exit = 2;
     res.json.errors = [{ reason: 'stryker exited 1' }];
     res.json.incremental = { baseTree: tree('T1'), remutated: 1, carried: 2, base: 'premutate' };
     n++;
   }
-  assert.ok(n > 0, `"saída do gate-mutate.mjs da rodada" understood: ${cell}`);
+  assert.ok(n > 0, `"output of the round's gate-mutate.mjs" understood: ${cell}`);
   return res;
 }
 
 for (const row of specRows('gate-mutate-reuse-speedup', 'AC-22')) {
-  test(`AC-22.${row.ex}: ${row['saída do `gate-mutate.mjs` da rodada']} → ${row['esperado: fim da linha `Mutants:`']}`, async () => {
+  test(`AC-22.${row.ex}: ${row["output of the round's `gate-mutate.mjs`"]} → ${row['expected: end of the `Mutants:` line']}`, async () => {
     const { summarizeMutants } = await mechanicLib();
     assert.equal(typeof summarizeMutants, 'function', 'summarizeMutants is exported');
-    const res = planOutput(row['saída do `gate-mutate.mjs` da rodada']);
+    const res = planOutput(row["output of the round's `gate-mutate.mjs`"]);
     const line = summarizeMutants(res);
     assert.equal(typeof line, 'string', 'summarizeMutants gives a line');
-    const want = String(row['esperado: fim da linha `Mutants:`']).trim();
+    const want = String(row['expected: end of the `Mutants:` line']).trim();
     let n = 0;
-    const carry = /^`incremental: (\d+) remutated, (\d+) carried, base <8 primeiros de (T\d)>`$/.exec(want);
+    const carry = /^`incremental: (\d+) remutated, (\d+) carried, base <first 8 of (T\d)>`$/.exec(want);
     if (carry) {
       assert.ok(line.endsWith(`incremental: ${carry[1]} remutated, ${carry[2]} carried, base ${tree(carry[3]).slice(0, 8)}`), line);
       n++;
@@ -191,25 +191,25 @@ for (const row of specRows('gate-mutate-reuse-speedup', 'AC-22')) {
       assert.ok(line.endsWith(`full run: ${full[1]}`), line);
       n++;
     }
-    if (/^`reused premutate` e o sobrevivente listado antes$/.test(want)) {
+    if (/^`reused premutate` and the survivor listed before$/.test(want)) {
       const at = line.indexOf('server/src/a.ts:2');
       assert.ok(at !== -1 && at < line.indexOf('reused premutate'), line);
       n++;
     }
-    if (/^sem `timing`, `dryRunMs` nem `mutantsMs`$/.test(want)) {
+    if (/^no `timing`, `dryRunMs` nor `mutantsMs`$/.test(want)) {
       for (const word of ['timing', 'dryRunMs', 'mutantsMs']) assert.ok(!line.includes(word), `${word} not in: ${line}`);
       assert.ok(/incremental: \d+ remutated, \d+ carried, base [0-9a-f]{8}/.test(line), `the carry segment stays: ${line}`);
       n++;
     }
-    if (/^só `exit 2 …` \(sem segmento de carry\)$/.test(want)) {
+    if (/^only `exit 2 …` \(no carry segment\)$/.test(want)) {
       assert.ok(line.startsWith('exit 2'), line);
       assert.ok(!/incremental:|full run:/.test(line), line);
       n++;
     }
-    if (/^a linha inteira é `reused premutate`/.test(want)) {
+    if (/^the whole line is `reused premutate`/.test(want)) {
       assert.equal(line, 'reused premutate');
       n++;
     }
-    assert.ok(n > 0, `"esperado: fim da linha" understood: ${want}`);
+    assert.ok(n > 0, `"expected: end of the line" understood: ${want}`);
   });
 }

@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Spec — &lt;item&gt;</title>
+    <style>
+      :root {
+        --bg: #f7f7f5;
+        --surface: #fff;
+        --border: #e3e2dd;
+        --text: #1d1c1a;
+        --muted: #6b6963;
+        --accent: #b25a2b;
+        --ok: #2f7a4d;
+        --warn: #9a6b00;
+        --bad: #b3261e;
+        --radius: 10px;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root:not([data-theme="light"]) {
+          --bg: #171614;
+          --surface: #201e1b;
+          --border: #34312c;
+          --text: #f2efe9;
+          --muted: #a29d94;
+          --accent: #e0885a;
+          --ok: #6dbb8a;
+          --warn: #d9a441;
+          --bad: #e8756b;
+        }
+      }
+      :root[data-theme="dark"] {
+        --bg: #171614;
+        --surface: #201e1b;
+        --border: #34312c;
+        --text: #f2efe9;
+        --muted: #a29d94;
+        --accent: #e0885a;
+        --ok: #6dbb8a;
+        --warn: #d9a441;
+        --bad: #e8756b;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        padding: 32px 16px 64px;
+        background: var(--bg);
+        color: var(--text);
+        font: 15px/1.55 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      }
+      .wrap { max-width: 860px; margin: 0 auto; }
+      header { border-bottom: 1px solid var(--border); padding-bottom: 16px; margin-bottom: 24px; }
+      h1 { font-size: 24px; margin: 0 0 6px; letter-spacing: -0.01em; }
+      .meta { color: var(--muted); font-size: 13px; display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: center; }
+      section { margin: 28px 0; }
+      h2 { font-size: 13px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin: 0 0 10px; }
+      h3 { font-size: 14px; margin: 14px 0 6px; }
+      .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; overflow-x: auto; }
+      ul, ol { margin: 0; padding-left: 18px; }
+      li + li { margin-top: 6px; }
+      p { margin: 0 0 8px; }
+      code, .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; overflow-wrap: anywhere; }
+      table { width: 100%; border-collapse: collapse; font-size: 13px; }
+      th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--border); vertical-align: top; }
+      th { color: var(--muted); font-weight: 600; }
+      .pill { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 12px; font-weight: 600; border: 1px solid currentColor; }
+      .pill.ok { color: var(--ok); }
+      .pill.warn { color: var(--warn); }
+      .pill.bad { color: var(--bad); }
+      .ok-text { color: var(--ok); font-weight: 600; }
+      .warn-text { color: var(--warn); font-weight: 600; }
+      .bad-text { color: var(--bad); font-weight: 600; }
+      .muted { color: var(--muted); }
+      .gaps { border-left: 3px solid var(--warn); }
+      .decision { border-left: 4px solid var(--muted); }
+      .decision.ok { border-left-color: var(--ok); }
+      .decision.warn { border-left-color: var(--warn); }
+      .decision.bad { border-left-color: var(--bad); }
+      .verdict { font-size: 20px; font-weight: 700; margin: 0 0 4px; }
+      .action { font-size: 15px; margin: 0 0 10px; }
+      figure { margin: 0 0 14px; }
+      figure img { display: block; max-width: 100%; height: auto; border: 1px solid var(--border); border-radius: 6px; }
+      figcaption { color: var(--muted); font-size: 13px; margin-top: 4px; }
+      details { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 10px 16px; margin: 10px 0; }
+      summary { cursor: pointer; font-weight: 600; }
+      details[open] summary { margin-bottom: 10px; }
+      footer { color: var(--muted); font-size: 12px; border-top: 1px solid var(--border); padding-top: 12px; margin-top: 32px; }
+      @media (max-width: 560px) { h1 { font-size: 20px; } .verdict { font-size: 18px; } }
+      @media print { details { display: block; } details > * { display: block; } }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header>
+        <h1>Spec — &lt;item&gt;</h1>
+        <div class="meta">
+          <span class="mono">&lt;feature|fix&gt;</span>
+          <span>&lt;date&gt;</span>
+          <span class="pill warn">awaiting approval</span>
+        </div>
+      </header>
+
+      <main></main>
+
+      <section class="gaps card">
+        <h2>Gaps</h2>
+        <ul></ul>
+      </section>
+
+      <footer>Item doc: <code>&lt;docs/…/&lt;date&gt;-&lt;slug&gt;.md&gt;</code></footer>
+    </div>
+  </body>
+</html>

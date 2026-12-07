@@ -15,7 +15,7 @@ fixes changed**, not the whole change again: a full re-review re-samples judges,
 (`risk-paths.mjs` and `gated.config.json`) and stores it in `state.gate.tier`; `gate-mechanic.mjs` uses it.
 Write the tier and axes into the item doc before spawning anyone. The same list bars the light
 `/hotfix` lane (`gated wf stage validation` refuses a hotfix whose diff touches a risk path; escape
-`--force-lane "<motivo>"`, recorded).
+`--force-lane "<reason>"`, recorded).
 
 Axes: schema, perms, money, socket, ingestion, concurrency (a changed file with `@Cron`,
 `setInterval`, `setNx`, `FOR UPDATE` or `$transaction`), pipeline (`.claude/**`, `gated.config.json`), native — the
@@ -49,7 +49,7 @@ line, no confirmed finding without a lens — where the lens ran ≥ 10 times an
 confirmed by it alone. Rounds 2–3 and `round retry` reuse it. The mechanic only reads it: `Lenses:`
 drops the lens and `Folded:` says why; a diff that gained a risk axis since brings it back. Every
 routed lens folded → `Lenses: none`: no Sonnet judge runs, the vote stands on the mechanic, the
-mutation and the refutes. Record each fold under the doc's `## Decisões`.
+mutation and the refutes. Record each fold under the doc's `## Decisions`.
 
 ## Rounds
 
@@ -62,12 +62,12 @@ counted), and `gate-diff`/`gate-mutate` exit 2 if the tree changes after it outs
 (`codeDocs`) — open the
 round only after the fixes and the RED regression tests are written, and do not edit code while it
 runs. Every `round start` also needs a `round premutate` of the window it closes (round N needs
-`premutate.round === N-1`) on the **same tree** it photographs; exit 1 needs `--survivors "<motivo>"`
+`premutate.round === N-1`) on the **same tree** it photographs; exit 1 needs `--survivors "<reason>"`
 (or a waiver given on that same window and tree), exit 2 never opens. With the proof on that tree
 clean, the round's `gate-mutate` reuses it (`reused: "premutate"`) instead of paying Stryker twice.
 
 **0b. Infrastructure failure** — a round lost to the environment (Stryker dry-run timeout, registry
-401, a missing env var) is re-run in place with `gated wf round retry "<motivo>"`: same round number,
+401, a missing env var) is re-run in place with `gated wf round retry "<reason>"`: same round number,
 same `fixerIfFail`/`judges`, the photograph replaced. **Once per round**, only in `validation` with a
 round open. Only config or environment may change since the photograph (`package.json`/lockfile,
 `stryker`/`jest`/`vitest` configs, `.env*`, compose files, `Dockerfile`); anything else outside `docs/`

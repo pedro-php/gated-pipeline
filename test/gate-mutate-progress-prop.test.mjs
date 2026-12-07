@@ -1,4 +1,4 @@
-// premutate-server-rapido, run RES: R-2 — for any run of N mutants and any stop point k in [0, N], the verdicts
+// premutate-server-fast, run RES: R-2 — for any run of N mutants and any stop point k in [0, N], the verdicts
 // after "stop at k + resume" equal the verdicts of the uninterrupted run, and the resume asks Stryker for at
 // most N - k mutants plus the one in flight. No fast-check in the hooks package: a seeded generator.
 // Run: unset NODE_TEST_CONTEXT; node --test .claude/hooks/gate-mutate-progress-prop.test.mjs

@@ -12,7 +12,7 @@
   "hook_event_name": "SubagentStop",
   "stop_hook_active": false,
   "agent_transcript_path": "subagent-stop-spec-questioner.transcript.jsonl",
-  "last_assistant_message": "MODEL: claude-haiku-5-5\nCHECKLIST: interview-scope\nNOVAS: 0",
+  "last_assistant_message": "MODEL: claude-haiku-5-5\nCHECKLIST: interview-scope\nNEW: 0",
   "background_tasks": [
     {
       "id": "adef2dc3bc69c893a",

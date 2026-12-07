@@ -92,24 +92,24 @@ test('AC-3: on development with a tag `development`, the guard denies an unappro
 
 test('AC-4: an approved plain git merge is allowed without a same-named tag, and denied (pointing to merge-approved.mjs) when a tag one commit behind exists', () => {
   const { root, head } = branchRepo();
-  approve(root, 'fix/b', head, 'MERGE COM CONDIÇÕES');
+  approve(root, 'fix/b', head, 'MERGE WITH CONDITIONS');
   assert.equal(guard(root, 'git merge --no-ff fix/b').decision, 'allow', 'no ambiguity: approved merge passes');
   git(root, ['tag', 'fix/b', 'refs/heads/fix/b~1']);
   const g = guard(root, 'git merge --no-ff fix/b');
   assert.equal(g.decision, 'deny', 'git would merge the tag');
   assert.match(g.reason, /merge-approved\.mjs fix\/b/);
   // The branch did not move: the refusal is about the ambiguous name, not a stale approval.
-  assert.doesNotMatch(g.reason, /moved|mudou/i);
+  assert.doesNotMatch(g.reason, /moved/i);
 });
 
 test('AC-4: with a same-named tag one commit behind, a plain approved git merge is denied and the reason names merge-approved.mjs <branch>', () => {
   const { root, head } = branchRepo({ tagBehind: true });
-  approve(root, 'fix/b', head, 'MERGE COM CONDIÇÕES');
+  approve(root, 'fix/b', head, 'MERGE WITH CONDITIONS');
   const g = guard(root, 'git merge fix/b');
   assert.equal(g.decision, 'deny');
   assert.match(g.reason, /merge-approved\.mjs fix\/b/);
   // The branch did not move: the refusal is about the ambiguous name, not a stale approval.
-  assert.doesNotMatch(g.reason, /moved|mudou/i);
+  assert.doesNotMatch(g.reason, /moved/i);
 });
 
 // --- AC-5 ---------------------------------------------------------------------

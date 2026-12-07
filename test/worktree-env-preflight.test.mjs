@@ -1,4 +1,4 @@
-// Preflight regressions of escape-transferir-e-fork-velho-e2e: AC-4 R-3 (nested checkout survives a swap)
+// Preflight regressions of escape-transfer-and-old-fork-e2e: AC-4 R-3 (nested checkout survives a swap)
 // and AC-1 R-9 (a `.worktree-gitlink` entry in the commit is an unsafe path).
 // Run: node --test .claude/hooks/worktree-env-preflight.test.mjs
 import { test } from 'node:test';
@@ -62,7 +62,7 @@ test('AC-4 R-3: a stale swap keeps the old copy whole when a nested submodule fo
   assert.equal(readFileSync(join(w.evo, 'a.txt'), 'utf8'), 'old');
   assert.equal(readFileSync(join(w.evo, '.worktree-gitlink'), 'utf8').trim(), 'b'.repeat(40));
   assert.ok(!res.done.includes('gateway-go'), JSON.stringify(res));
-  assert.ok(res.warnings.includes('gateway-go: troca falhou — cópia antiga mantida'), JSON.stringify(res.warnings));
+  assert.ok(res.warnings.includes('gateway-go: swap failed — old copy kept'), JSON.stringify(res.warnings));
   assert.deepEqual(readdirSync(w.tree).filter((n) => n.includes('.tmp-')), []);
 });
 
@@ -79,7 +79,7 @@ test('AC-1 R-9: an entry named .worktree-gitlink in the commit refuses the submo
   git(w.tree, 'update-index', '--add', '--cacheinfo', `160000,${h},gateway-go`);
   const res = prepareEnv(w.tree, { main: w.main, run });
   assert.equal(readFileSync(victim, 'utf8'), 'precious');
-  assert.ok(res.warnings.includes(`gateway-go: caminho inseguro no commit ${h.slice(0, 7)} — nada materializado`), JSON.stringify(res.warnings));
+  assert.ok(res.warnings.includes(`gateway-go: unsafe path in commit ${h.slice(0, 7)} — nothing materialized`), JSON.stringify(res.warnings));
   assert.ok(!res.done.includes('gateway-go'));
   assert.ok(!existsSync(join(w.evo, 'a.txt')), 'nothing materialized');
   rmSync(w.base, { recursive: true, force: true });

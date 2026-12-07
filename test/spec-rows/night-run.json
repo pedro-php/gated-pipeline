@@ -5,421 +5,421 @@
     "AC-1": {
       "columns": [
         "`--at`",
-        "agora",
-        "esperado"
+        "now",
+        "expected"
       ],
       "rows": [
         {
           "ex": "a",
           "`--at`": "`02:30`",
-          "agora": "`2026-10-28 15:00`",
-          "esperado": "`2026-10-29 02:30`"
+          "now": "`2026-10-28 15:00`",
+          "expected": "`2026-10-29 02:30`"
         },
         {
           "ex": "b",
           "`--at`": "`23:10`",
-          "agora": "`2026-10-28 15:00`",
-          "esperado": "`2026-10-28 23:10`"
+          "now": "`2026-10-28 15:00`",
+          "expected": "`2026-10-28 23:10`"
         },
         {
           "ex": "c",
           "`--at`": "`15:00`",
-          "agora": "`2026-10-28 15:00`",
-          "esperado": "`2026-10-29 15:00` (igual a agora conta como passado)"
+          "now": "`2026-10-28 15:00`",
+          "expected": "`2026-10-29 15:00` (equal to now counts as past)"
         },
         {
           "ex": "d",
           "`--at`": "`2026-10-30 03:00`",
-          "agora": "`2026-10-28 15:00`",
-          "esperado": "`2026-10-30 03:00`"
+          "now": "`2026-10-28 15:00`",
+          "expected": "`2026-10-30 03:00`"
         },
         {
           "ex": "e",
           "`--at`": "`2026-10-27 03:00`",
-          "agora": "`2026-10-28 15:00`",
-          "esperado": "recusa `já passou`, exit 1, fila intacta"
+          "now": "`2026-10-28 15:00`",
+          "expected": "refusal `already past`, exit 1, queue intact"
         },
         {
           "ex": "f",
           "`--at`": "`now`",
-          "agora": "`2026-10-28 15:00`",
-          "esperado": "`2026-10-28 15:00`"
+          "now": "`2026-10-28 15:00`",
+          "expected": "`2026-10-28 15:00`"
         },
         {
           "ex": "g",
           "`--at`": "`25:00`",
-          "agora": "`2026-10-28 15:00`",
-          "esperado": "recusa `hora inválida`, exit 1"
+          "now": "`2026-10-28 15:00`",
+          "expected": "refusal `invalid time`, exit 1"
         },
         {
           "ex": "h",
-          "`--at`": "`amanhã`",
-          "agora": "`2026-10-28 15:00`",
-          "esperado": "recusa `hora inválida`, exit 1"
+          "`--at`": "`tomorrow`",
+          "now": "`2026-10-28 15:00`",
+          "expected": "refusal `invalid time`, exit 1"
         },
         {
           "ex": "i",
-          "`--at`": "(sem `--at`)",
-          "agora": "`2026-10-28 15:00`",
-          "esperado": "recusa com o uso `defer --at <HH:MM | \"YYYY-MM-DD HH:MM\" | now>`, exit 1"
+          "`--at`": "(no `--at`)",
+          "now": "`2026-10-28 15:00`",
+          "expected": "refusal with the usage `defer --at <HH:MM | \"YYYY-MM-DD HH:MM\" | now>`, exit 1"
         },
         {
           "ex": "j",
           "`--at`": "`2:30`",
-          "agora": "`2026-10-28 15:00`",
-          "esperado": "recusa `hora inválida`, exit 1"
+          "now": "`2026-10-28 15:00`",
+          "expected": "refusal `invalid time`, exit 1"
         },
         {
           "ex": "k",
           "`--at`": "`02:30:15`",
-          "agora": "`2026-10-28 15:00`",
-          "esperado": "recusa `hora inválida`, exit 1"
+          "now": "`2026-10-28 15:00`",
+          "expected": "refusal `invalid time`, exit 1"
         },
         {
           "ex": "l",
           "`--at`": "`2026-02-30 03:00`",
-          "agora": "`2026-01-10 15:00`",
-          "esperado": "recusa `hora inválida`, exit 1"
+          "now": "`2026-01-10 15:00`",
+          "expected": "refusal `invalid time`, exit 1"
         },
         {
           "ex": "m",
           "`--at`": "`02:30 abc`",
-          "agora": "`2026-10-28 15:00`",
-          "esperado": "recusa `hora inválida`, exit 1"
+          "now": "`2026-10-28 15:00`",
+          "expected": "refusal `invalid time`, exit 1"
         }
       ]
     },
     "AC-2": {
       "columns": [
-        "tipo",
-        "estágio",
-        "aprovação",
-        "esperado"
+        "kind",
+        "stage",
+        "approval",
+        "expected"
       ],
       "rows": [
         {
           "ex": "a",
-          "tipo": "feature",
-          "estágio": "specs",
-          "aprovação": "gravada e vale",
-          "esperado": "aceito: item na fila"
+          "kind": "feature",
+          "stage": "specs",
+          "approval": "recorded and valid",
+          "expected": "accepted: item in the queue"
         },
         {
           "ex": "b",
-          "tipo": "fix",
-          "estágio": "specs",
-          "aprovação": "gravada e vale",
-          "esperado": "aceito: item na fila"
+          "kind": "fix",
+          "stage": "specs",
+          "approval": "recorded and valid",
+          "expected": "accepted: item in the queue"
         },
         {
           "ex": "c",
-          "tipo": "feature",
-          "estágio": "specs",
-          "aprovação": "nenhuma",
-          "esperado": "recusa `aprove a spec antes de adiar`, exit 1"
+          "kind": "feature",
+          "stage": "specs",
+          "approval": "none",
+          "expected": "refusal `approve the spec before deferring`, exit 1"
         },
         {
           "ex": "d",
-          "tipo": "feature",
-          "estágio": "specs",
-          "aprovação": "de outra impressão (doc mudou depois)",
-          "esperado": "recusa `aprove a spec antes de adiar`, exit 1"
+          "kind": "feature",
+          "stage": "specs",
+          "approval": "of another fingerprint (doc changed afterwards)",
+          "expected": "refusal `approve the spec before deferring`, exit 1"
         },
         {
           "ex": "e",
-          "tipo": "feature",
-          "estágio": "tests",
-          "aprovação": "—",
-          "esperado": "recusa `defer só em specs, depois da aprovação`, exit 1"
+          "kind": "feature",
+          "stage": "tests",
+          "approval": "—",
+          "expected": "refusal `defer only in specs, after the approval`, exit 1"
         },
         {
           "ex": "f",
-          "tipo": "hotfix",
-          "estágio": "implementation",
-          "aprovação": "—",
-          "esperado": "recusa `defer só em specs, depois da aprovação`, exit 1"
+          "kind": "hotfix",
+          "stage": "implementation",
+          "approval": "—",
+          "expected": "refusal `defer only in specs, after the approval`, exit 1"
         },
         {
           "ex": "g",
-          "tipo": "feature (fluxo antigo, sem `flow`)",
-          "estágio": "specs",
-          "aprovação": "—",
-          "esperado": "recusa `item do fluxo antigo`, exit 1"
+          "kind": "feature (old flow, no `flow`)",
+          "stage": "specs",
+          "approval": "—",
+          "expected": "refusal `item of the old flow`, exit 1"
         },
         {
           "ex": "h",
-          "tipo": "(nenhum item ativo)",
-          "estágio": "—",
-          "aprovação": "—",
-          "esperado": "recusa `no active item`, exit 1"
+          "kind": "(no active item)",
+          "stage": "—",
+          "approval": "—",
+          "expected": "refusal `no active item`, exit 1"
         }
       ]
     },
     "AC-3": {
       "columns": [
-        "fila antes",
-        "comando",
-        "esperado: fila depois",
-        "esperado: resposta"
+        "queue before",
+        "command",
+        "expected: queue after",
+        "expected: response"
       ],
       "rows": [
         {
           "ex": "a",
-          "fila antes": "vazia",
-          "comando": "`defer --at 02:30` em `alfa`",
-          "esperado: fila depois": "`[alfa queued 2026-10-29 02:30]`",
-          "esperado: resposta": "`position: 1`"
+          "queue before": "empty",
+          "command": "`defer --at 02:30` on `alpha`",
+          "expected: queue after": "`[alpha queued 2026-10-29 02:30]`",
+          "expected: response": "`position: 1`"
         },
         {
           "ex": "b",
-          "fila antes": "`[beta queued, gama queued]`",
-          "comando": "`defer --at 02:30` em `alfa`",
-          "esperado: fila depois": "`[beta, gama, alfa]`",
-          "esperado: resposta": "`position: 3`"
+          "queue before": "`[beta queued, gamma queued]`",
+          "command": "`defer --at 02:30` on `alpha`",
+          "expected: queue after": "`[beta, gamma, alpha]`",
+          "expected: response": "`position: 3`"
         },
         {
           "ex": "c",
-          "fila antes": "`[alfa queued 02:30, beta queued]`",
-          "comando": "`defer --at 04:00` em `alfa`",
-          "esperado: fila depois": "`[alfa queued 2026-10-29 04:00, beta]`",
-          "esperado: resposta": "`position: 1`"
+          "queue before": "`[alpha queued 02:30, beta queued]`",
+          "command": "`defer --at 04:00` on `alpha`",
+          "expected: queue after": "`[alpha queued 2026-10-29 04:00, beta]`",
+          "expected: response": "`position: 1`"
         },
         {
           "ex": "d",
-          "fila antes": "`[alfa running]`",
-          "comando": "`defer --at 04:00` em `alfa`",
-          "esperado: fila depois": "inalterada",
-          "esperado: resposta": "recusa `o run noturno já começou`, exit 1"
+          "queue before": "`[alpha running]`",
+          "command": "`defer --at 04:00` on `alpha`",
+          "expected: queue after": "unchanged",
+          "expected: response": "refusal `the night run already started`, exit 1"
         },
         {
           "ex": "e",
-          "fila antes": "arquivo da fila não é JSON",
-          "comando": "`defer --at 02:30` em `alfa`",
-          "esperado: fila depois": "inalterado",
-          "esperado: resposta": "recusa `fila ilegível: <caminho>`, exit 1"
+          "queue before": "queue file is not JSON",
+          "command": "`defer --at 02:30` on `alpha`",
+          "expected: queue after": "unchanged",
+          "expected: response": "refusal `unreadable queue: <path>`, exit 1"
         },
         {
           "ex": "f",
-          "fila antes": "`[alfa failed, beta queued]`",
-          "comando": "`defer --at 02:30` em `alfa`",
-          "esperado: fila depois": "`[beta queued, alfa queued 2026-10-29 02:30]` (`nudges: 0`)",
-          "esperado: resposta": "`position: 2`"
+          "queue before": "`[alpha failed, beta queued]`",
+          "command": "`defer --at 02:30` on `alpha`",
+          "expected: queue after": "`[beta queued, alpha queued 2026-10-29 02:30]` (`nudges: 0`)",
+          "expected: response": "`position: 2`"
         },
         {
           "ex": "g",
-          "fila antes": "arquivo `[]` (lista, sem `entries`)",
-          "comando": "`defer --at 02:30` em `alfa`",
-          "esperado: fila depois": "inalterado",
-          "esperado: resposta": "recusa `fila ilegível: <caminho>`, exit 1"
+          "queue before": "file `[]` (a list, no `entries`)",
+          "command": "`defer --at 02:30` on `alpha`",
+          "expected: queue after": "unchanged",
+          "expected: response": "refusal `unreadable queue: <path>`, exit 1"
         },
         {
           "ex": "h",
-          "fila antes": "sem arquivo",
-          "comando": "`defer --at 02:30` em `alfa`",
-          "esperado: fila depois": "criado com `[alfa queued]`; diretório modo 0700, arquivo 0600",
-          "esperado: resposta": "`position: 1`"
+          "queue before": "no file",
+          "command": "`defer --at 02:30` on `alpha`",
+          "expected: queue after": "created with `[alpha queued]`; directory mode 0700, file 0600",
+          "expected: response": "`position: 1`"
         }
       ]
     },
     "AC-4": {
       "columns": [
-        "`deferred` no estado",
-        "entrada na fila",
-        "comando",
-        "esperado"
+        "`deferred` in the state",
+        "queue entry",
+        "command",
+        "expected"
       ],
       "rows": [
         {
           "ex": "a",
-          "`deferred` no estado": "sim",
-          "entrada na fila": "`queued` para `2026-10-29 02:30`",
-          "comando": "`stage tests`",
-          "esperado": "recusa `item adiado para 2026-10-29 02:30 — wf.mjs defer --cancel para rodar agora`, exit 1, estágio `specs`"
+          "`deferred` in the state": "yes",
+          "queue entry": "`queued` for `2026-10-29 02:30`",
+          "command": "`stage tests`",
+          "expected": "refusal `item deferred to 2026-10-29 02:30 — wf.mjs defer --cancel to run now`, exit 1, stage `specs`"
         },
         {
           "ex": "b",
-          "`deferred` no estado": "sim",
-          "entrada na fila": "`queued`",
-          "comando": "`defer --cancel` e depois `stage tests`",
-          "esperado": "entrada removida, `deferred` removido; estágio `tests`"
+          "`deferred` in the state": "yes",
+          "queue entry": "`queued`",
+          "command": "`defer --cancel` and then `stage tests`",
+          "expected": "entry removed, `deferred` removed; stage `tests`"
         },
         {
           "ex": "c",
-          "`deferred` no estado": "sim",
-          "entrada na fila": "`running`",
-          "comando": "`stage tests`",
-          "esperado": "estágio `tests`"
+          "`deferred` in the state": "yes",
+          "queue entry": "`running`",
+          "command": "`stage tests`",
+          "expected": "stage `tests`"
         },
         {
           "ex": "d",
-          "`deferred` no estado": "não",
-          "entrada na fila": "nenhuma",
-          "comando": "`defer --cancel`",
-          "esperado": "recusa `item não está na fila`, exit 1"
+          "`deferred` in the state": "no",
+          "queue entry": "none",
+          "command": "`defer --cancel`",
+          "expected": "refusal `item is not in the queue`, exit 1"
         },
         {
           "ex": "e",
-          "`deferred` no estado": "sim",
-          "entrada na fila": "`running`",
-          "comando": "`defer --cancel`",
-          "esperado": "recusa `o run noturno já começou`, exit 1"
+          "`deferred` in the state": "yes",
+          "queue entry": "`running`",
+          "command": "`defer --cancel`",
+          "expected": "refusal `the night run already started`, exit 1"
         },
         {
           "ex": "f",
-          "`deferred` no estado": "não",
-          "entrada na fila": "nenhuma",
-          "comando": "`stage tests`",
-          "esperado": "estágio `tests` (comportamento de hoje)"
+          "`deferred` in the state": "no",
+          "queue entry": "none",
+          "command": "`stage tests`",
+          "expected": "stage `tests` (current behaviour)"
         },
         {
           "ex": "g",
-          "`deferred` no estado": "sim",
-          "entrada na fila": "nenhuma (tirada por `queue cancel`)",
-          "comando": "`stage tests`",
-          "esperado": "estágio `tests`"
+          "`deferred` in the state": "yes",
+          "queue entry": "none (taken out by `queue cancel`)",
+          "command": "`stage tests`",
+          "expected": "stage `tests`"
         },
         {
           "ex": "h",
-          "`deferred` no estado": "sim",
-          "entrada na fila": "arquivo da fila não é JSON",
-          "comando": "`stage tests`",
-          "esperado": "recusa `fila ilegível: <caminho>`, exit 1"
+          "`deferred` in the state": "yes",
+          "queue entry": "queue file is not JSON",
+          "command": "`stage tests`",
+          "expected": "refusal `unreadable queue: <path>`, exit 1"
         },
         {
           "ex": "i",
-          "`deferred` no estado": "não",
-          "entrada na fila": "arquivo da fila não é JSON",
-          "comando": "`stage tests`",
-          "esperado": "estágio `tests`"
+          "`deferred` in the state": "no",
+          "queue entry": "queue file is not JSON",
+          "command": "`stage tests`",
+          "expected": "stage `tests`"
         },
         {
           "ex": "j",
-          "`deferred` no estado": "sim",
-          "entrada na fila": "nenhuma",
-          "comando": "`defer --cancel`",
-          "esperado": "`deferred` removido, exit 0"
+          "`deferred` in the state": "yes",
+          "queue entry": "none",
+          "command": "`defer --cancel`",
+          "expected": "`deferred` removed, exit 0"
         }
       ]
     },
     "AC-5": {
       "columns": [
         "`parallel`",
-        "fila (agora `2026-10-29 02:30`)",
-        "esperado: lançadas",
-        "esperado: depois"
+        "queue (now `2026-10-29 02:30`)",
+        "expected: launched",
+        "expected: after"
       ],
       "rows": [
         {
           "ex": "a",
           "`parallel`": "3",
-          "fila (agora `2026-10-29 02:30`)": "`alfa queued 02:30`",
-          "esperado: lançadas": "`alfa`",
-          "esperado: depois": "`alfa running`"
+          "queue (now `2026-10-29 02:30`)": "`alpha queued 02:30`",
+          "expected: launched": "`alpha`",
+          "expected: after": "`alpha running`"
         },
         {
           "ex": "b",
           "`parallel`": "3",
-          "fila (agora `2026-10-29 02:30`)": "`alfa queued 04:00`",
-          "esperado: lançadas": "nenhuma",
-          "esperado: depois": "`alfa queued`"
+          "queue (now `2026-10-29 02:30`)": "`alpha queued 04:00`",
+          "expected: launched": "none",
+          "expected: after": "`alpha queued`"
         },
         {
           "ex": "c",
           "`parallel`": "3",
-          "fila (agora `2026-10-29 02:30`)": "`alfa q 02:00, beta q 02:30, gama q 02:10, delta q 02:20`",
-          "esperado: lançadas": "`alfa, beta, gama` (ordem da fila)",
-          "esperado: depois": "`delta queued`"
+          "queue (now `2026-10-29 02:30`)": "`alpha q 02:00, beta q 02:30, gamma q 02:10, delta q 02:20`",
+          "expected: launched": "`alpha, beta, gamma` (queue order)",
+          "expected: after": "`delta queued`"
         },
         {
           "ex": "d",
           "`parallel`": "3",
-          "fila (agora `2026-10-29 02:30`)": "`alfa running, beta running, gama running, delta q 02:00`",
-          "esperado: lançadas": "nenhuma",
-          "esperado: depois": "`delta queued`"
+          "queue (now `2026-10-29 02:30`)": "`alpha running, beta running, gamma running, delta q 02:00`",
+          "expected: launched": "none",
+          "expected: after": "`delta queued`"
         },
         {
           "ex": "e",
           "`parallel`": "2",
-          "fila (agora `2026-10-29 02:30`)": "`alfa running, beta q 02:00, gama q 02:00`",
-          "esperado: lançadas": "`beta`",
-          "esperado: depois": "`gama queued`"
+          "queue (now `2026-10-29 02:30`)": "`alpha running, beta q 02:00, gamma q 02:00`",
+          "expected: launched": "`beta`",
+          "expected: after": "`gamma queued`"
         },
         {
           "ex": "f",
           "`parallel`": "3",
-          "fila (agora `2026-10-29 02:30`)": "`alfa done, beta failed, gama q 02:00`",
-          "esperado: lançadas": "`gama`",
-          "esperado: depois": "`done`/`failed` não contam vaga"
+          "queue (now `2026-10-29 02:30`)": "`alpha done, beta failed, gamma q 02:00`",
+          "expected: launched": "`gamma`",
+          "expected: after": "`done`/`failed` do not take a slot"
         },
         {
           "ex": "g",
           "`parallel`": "3",
-          "fila (agora `2026-10-29 02:30`)": "vazia",
-          "esperado: lançadas": "nenhuma",
-          "esperado: depois": "nenhum arquivo criado"
+          "queue (now `2026-10-29 02:30`)": "empty",
+          "expected: launched": "none",
+          "expected: after": "no file created"
         },
         {
           "ex": "h",
           "`parallel`": "3",
-          "fila (agora `2026-10-29 02:30`)": "`alfa q 02:00`, `claude --bg` sai ≠ 0",
-          "esperado: lançadas": "nenhuma",
-          "esperado: depois": "`alfa failed`, `reason: falha ao lançar`"
+          "queue (now `2026-10-29 02:30`)": "`alpha q 02:00`, `claude --bg` exits ≠ 0",
+          "expected: launched": "none",
+          "expected: after": "`alpha failed`, `reason: launch failed`"
         },
         {
           "ex": "i",
           "`parallel`": "3",
-          "fila (agora `2026-10-29 02:30`)": "`alfa q 02:00`, worktree removido",
-          "esperado: lançadas": "nenhuma",
-          "esperado: depois": "`alfa failed`, `reason: worktree sumiu`"
+          "queue (now `2026-10-29 02:30`)": "`alpha q 02:00`, worktree removed",
+          "expected: launched": "none",
+          "expected: after": "`alpha failed`, `reason: worktree gone`"
         },
         {
           "ex": "j",
           "`parallel`": "3",
-          "fila (agora `2026-10-29 02:30`)": "`alfa q 02:00`, `root` fora de `git worktree list`",
-          "esperado: lançadas": "nenhuma",
-          "esperado: depois": "`alfa failed`, `reason: worktree não confere`"
+          "queue (now `2026-10-29 02:30`)": "`alpha q 02:00`, `root` not in `git worktree list`",
+          "expected: launched": "none",
+          "expected: after": "`alpha failed`, `reason: worktree does not match`"
         },
         {
           "ex": "k",
           "`parallel`": "3",
-          "fila (agora `2026-10-29 02:30`)": "`alfa q 02:00`, item ativo do `root` é `beta`",
-          "esperado: lançadas": "nenhuma",
-          "esperado: depois": "`alfa failed`, `reason: worktree não confere`"
+          "queue (now `2026-10-29 02:30`)": "`alpha q 02:00`, the active item of `root` is `beta`",
+          "expected: launched": "none",
+          "expected: after": "`alpha failed`, `reason: worktree does not match`"
         },
         {
           "ex": "l",
           "`parallel`": "3",
-          "fila (agora `2026-10-29 02:30`)": "`alfa q 02:00`, `claude --bg` sai 0 sem id na saída",
-          "esperado: lançadas": "nenhuma",
-          "esperado: depois": "`alfa failed`, `reason: falha ao lançar`"
+          "queue (now `2026-10-29 02:30`)": "`alpha q 02:00`, `claude --bg` exits 0 with no id in the output",
+          "expected: launched": "none",
+          "expected: after": "`alpha failed`, `reason: launch failed`"
         },
         {
           "ex": "m",
           "`parallel`": "3",
-          "fila (agora `2026-10-29 02:30`)": "`alfa q 02:00`, `dispatch.lock` de um processo vivo",
-          "esperado: lançadas": "nenhuma",
-          "esperado: depois": "`alfa queued`; exit 0, `tique em andamento` no stderr"
+          "queue (now `2026-10-29 02:30`)": "`alpha q 02:00`, `dispatch.lock` of a live process",
+          "expected: launched": "none",
+          "expected: after": "`alpha queued`; exit 0, `tick in progress` on stderr"
         },
         {
           "ex": "n",
           "`parallel`": "3",
-          "fila (agora `2026-10-29 02:30`)": "`alfa q 02:00`, `dispatch.lock` de um pid morto",
-          "esperado: lançadas": "`alfa`",
-          "esperado: depois": "trava tomada de volta; `alfa running`"
+          "queue (now `2026-10-29 02:30`)": "`alpha q 02:00`, `dispatch.lock` of a dead pid",
+          "expected: launched": "`alpha`",
+          "expected: after": "lock taken back; `alpha running`"
         },
         {
           "ex": "o",
           "`parallel`": "3",
-          "fila (agora `2026-10-29 02:30`)": "arquivo da fila não é JSON",
-          "esperado: lançadas": "nenhuma",
-          "esperado: depois": "arquivo intacto; exit 1, `fila ilegível: <caminho>` no stderr"
+          "queue (now `2026-10-29 02:30`)": "queue file is not JSON",
+          "expected: launched": "none",
+          "expected: after": "file intact; exit 1, `unreadable queue: <path>` on stderr"
         },
         {
           "ex": "p",
           "`parallel`": "3",
-          "fila (agora `2026-10-29 02:30`)": "`alfa q 02:00`, `agents --json --all` sem o id",
-          "esperado: lançadas": "`alfa`",
-          "esperado: depois": "`alfa running`, `sessionId: null` (o próximo tique procura de novo)"
+          "queue (now `2026-10-29 02:30`)": "`alpha q 02:00`, `agents --json --all` without the id",
+          "expected: launched": "`alpha`",
+          "expected: after": "`alpha running`, `sessionId: null` (the next tick looks again)"
         }
       ]
     },
@@ -427,401 +427,401 @@
       "columns": [
         "slug",
         "root",
-        "esperado: argv",
-        "esperado: cwd"
+        "expected: argv",
+        "expected: cwd"
       ],
       "rows": [
         {
           "ex": "a",
-          "slug": "`alfa`",
-          "root": "`/tmp/wt/alfa`",
-          "esperado: argv": "`--bg -n gated-alfa --remote-control gated-alfa --permission-mode auto <prompt>`",
-          "esperado: cwd": "`/tmp/wt/alfa`"
+          "slug": "`alpha`",
+          "root": "`/tmp/wt/alpha`",
+          "expected: argv": "`--bg -n gated-alpha --remote-control gated-alpha --permission-mode auto <prompt>`",
+          "expected: cwd": "`/tmp/wt/alpha`"
         },
         {
           "ex": "b",
           "slug": "`beta-2`",
           "root": "`/tmp/wt/beta-2`",
-          "esperado: argv": "`--bg -n gated-beta-2 --remote-control gated-beta-2 --permission-mode auto <prompt>`",
-          "esperado: cwd": "`/tmp/wt/beta-2`"
+          "expected: argv": "`--bg -n gated-beta-2 --remote-control gated-beta-2 --permission-mode auto <prompt>`",
+          "expected: cwd": "`/tmp/wt/beta-2`"
         }
       ]
     },
     "AC-8": {
       "columns": [
         "worktree",
-        "estado do item",
-        "esperado"
+        "item state",
+        "expected"
       ],
       "rows": [
         {
           "ex": "a",
-          "worktree": "existe",
-          "estado do item": "sem item ativo",
-          "esperado": "`done`, `finishedAt` gravado"
+          "worktree": "exists",
+          "item state": "no active item",
+          "expected": "`done`, `finishedAt` recorded"
         },
         {
           "ex": "b",
-          "worktree": "existe",
-          "estado do item": "estágio `done`",
-          "esperado": "`done`"
+          "worktree": "exists",
+          "item state": "stage `done`",
+          "expected": "`done`"
         },
         {
           "ex": "c",
-          "worktree": "existe",
-          "estado do item": "estágio `validation`",
-          "esperado": "segue `running` (vai para a regra do cutucão)"
+          "worktree": "exists",
+          "item state": "stage `validation`",
+          "expected": "stays `running` (goes to the nudge rule)"
         },
         {
           "ex": "d",
-          "worktree": "removido",
-          "estado do item": "—",
-          "esperado": "`failed`, `reason: worktree sumiu`"
+          "worktree": "removed",
+          "item state": "—",
+          "expected": "`failed`, `reason: worktree gone`"
         }
       ]
     },
     "AC-9": {
       "columns": [
-        "sessão",
-        "passo pesado vivo",
-        "transcript sem escrita há",
-        "último cutucão/lançamento há",
-        "cutucões",
-        "esperado"
+        "session",
+        "live heavy step",
+        "transcript unwritten for",
+        "last nudge/launch ago",
+        "nudges",
+        "expected"
       ],
       "rows": [
         {
           "ex": "a",
-          "sessão": "`blocked`",
-          "passo pesado vivo": "não",
-          "transcript sem escrita há": "31 min",
-          "último cutucão/lançamento há": "31 min",
-          "cutucões": "0",
-          "esperado": "cutuca; `nudges: 1`"
+          "session": "`blocked`",
+          "live heavy step": "no",
+          "transcript unwritten for": "31 min",
+          "last nudge/launch ago": "31 min",
+          "nudges": "0",
+          "expected": "nudge; `nudges: 1`"
         },
         {
           "ex": "b",
-          "sessão": "`blocked`",
-          "passo pesado vivo": "sim",
-          "transcript sem escrita há": "120 min",
-          "último cutucão/lançamento há": "120 min",
-          "cutucões": "0",
-          "esperado": "nada"
+          "session": "`blocked`",
+          "live heavy step": "yes",
+          "transcript unwritten for": "120 min",
+          "last nudge/launch ago": "120 min",
+          "nudges": "0",
+          "expected": "nothing"
         },
         {
           "ex": "c",
-          "sessão": "`blocked`",
-          "passo pesado vivo": "não",
-          "transcript sem escrita há": "10 min",
-          "último cutucão/lançamento há": "31 min",
-          "cutucões": "0",
-          "esperado": "nada"
+          "session": "`blocked`",
+          "live heavy step": "no",
+          "transcript unwritten for": "10 min",
+          "last nudge/launch ago": "31 min",
+          "nudges": "0",
+          "expected": "nothing"
         },
         {
           "ex": "d",
-          "sessão": "`blocked`",
-          "passo pesado vivo": "não",
-          "transcript sem escrita há": "31 min",
-          "último cutucão/lançamento há": "10 min",
-          "cutucões": "2",
-          "esperado": "nada"
+          "session": "`blocked`",
+          "live heavy step": "no",
+          "transcript unwritten for": "31 min",
+          "last nudge/launch ago": "10 min",
+          "nudges": "2",
+          "expected": "nothing"
         },
         {
           "ex": "e",
-          "sessão": "ausente",
-          "passo pesado vivo": "não",
-          "transcript sem escrita há": "31 min",
-          "último cutucão/lançamento há": "31 min",
-          "cutucões": "3",
-          "esperado": "cutuca; `nudges: 4`"
+          "session": "absent",
+          "live heavy step": "no",
+          "transcript unwritten for": "31 min",
+          "last nudge/launch ago": "31 min",
+          "nudges": "3",
+          "expected": "nudge; `nudges: 4`"
         },
         {
           "ex": "f",
-          "sessão": "`done`",
-          "passo pesado vivo": "não",
-          "transcript sem escrita há": "45 min",
-          "último cutucão/lançamento há": "45 min",
-          "cutucões": "0",
-          "esperado": "cutuca"
+          "session": "`done`",
+          "live heavy step": "no",
+          "transcript unwritten for": "45 min",
+          "last nudge/launch ago": "45 min",
+          "nudges": "0",
+          "expected": "nudge"
         },
         {
           "ex": "g",
-          "sessão": "`working`",
-          "passo pesado vivo": "não",
-          "transcript sem escrita há": "60 min",
-          "último cutucão/lançamento há": "60 min",
-          "cutucões": "0",
-          "esperado": "nada"
+          "session": "`working`",
+          "live heavy step": "no",
+          "transcript unwritten for": "60 min",
+          "last nudge/launch ago": "60 min",
+          "nudges": "0",
+          "expected": "nothing"
         },
         {
           "ex": "h",
-          "sessão": "`blocked`",
-          "passo pesado vivo": "não",
-          "transcript sem escrita há": "31 min",
-          "último cutucão/lançamento há": "31 min",
-          "cutucões": "6",
-          "esperado": "`failed`, `reason: parada após 6 cutucões`, sem `claude stop`"
+          "session": "`blocked`",
+          "live heavy step": "no",
+          "transcript unwritten for": "31 min",
+          "last nudge/launch ago": "31 min",
+          "nudges": "6",
+          "expected": "`failed`, `reason: stopped after 6 nudges`, no `claude stop`"
         },
         {
           "ex": "i",
-          "sessão": "`blocked`",
-          "passo pesado vivo": "não",
-          "transcript sem escrita há": "transcript inexistente",
-          "último cutucão/lançamento há": "31 min",
-          "cutucões": "0",
-          "esperado": "cutuca (sem transcript conta como silêncio desde o lançamento)"
+          "session": "`blocked`",
+          "live heavy step": "no",
+          "transcript unwritten for": "transcript missing",
+          "last nudge/launch ago": "31 min",
+          "nudges": "0",
+          "expected": "nudge (no transcript counts as silence since the launch)"
         },
         {
           "ex": "j",
-          "sessão": "`blocked`",
-          "passo pesado vivo": "não",
-          "transcript sem escrita há": "30 min exatos",
-          "último cutucão/lançamento há": "30 min exatos",
-          "cutucões": "0",
-          "esperado": "cutuca"
+          "session": "`blocked`",
+          "live heavy step": "no",
+          "transcript unwritten for": "exactly 30 min",
+          "last nudge/launch ago": "exactly 30 min",
+          "nudges": "0",
+          "expected": "nudge"
         },
         {
           "ex": "k",
-          "sessão": "`blocked`",
-          "passo pesado vivo": "não",
-          "transcript sem escrita há": "29 min 59 s",
-          "último cutucão/lançamento há": "31 min",
-          "cutucões": "0",
-          "esperado": "nada"
+          "session": "`blocked`",
+          "live heavy step": "no",
+          "transcript unwritten for": "29 min 59 s",
+          "last nudge/launch ago": "31 min",
+          "nudges": "0",
+          "expected": "nothing"
         },
         {
           "ex": "l",
-          "sessão": "`blocked`",
-          "passo pesado vivo": "não",
-          "transcript sem escrita há": "31 min",
-          "último cutucão/lançamento há": "31 min",
-          "cutucões": "5",
-          "esperado": "cutuca; `nudges: 6`"
+          "session": "`blocked`",
+          "live heavy step": "no",
+          "transcript unwritten for": "31 min",
+          "last nudge/launch ago": "31 min",
+          "nudges": "5",
+          "expected": "nudge; `nudges: 6`"
         },
         {
           "ex": "m",
-          "sessão": "`blocked`",
-          "passo pesado vivo": "sim",
-          "transcript sem escrita há": "31 min",
-          "último cutucão/lançamento há": "31 min",
-          "cutucões": "6",
-          "esperado": "nada"
+          "session": "`blocked`",
+          "live heavy step": "yes",
+          "transcript unwritten for": "31 min",
+          "last nudge/launch ago": "31 min",
+          "nudges": "6",
+          "expected": "nothing"
         },
         {
           "ex": "n",
-          "sessão": "`blocked`",
-          "passo pesado vivo": "não",
-          "transcript sem escrita há": "`mtime` 10 min no futuro",
-          "último cutucão/lançamento há": "31 min",
-          "cutucões": "0",
-          "esperado": "nada"
+          "session": "`blocked`",
+          "live heavy step": "no",
+          "transcript unwritten for": "`mtime` 10 min in the future",
+          "last nudge/launch ago": "31 min",
+          "nudges": "0",
+          "expected": "nothing"
         },
         {
           "ex": "o",
-          "sessão": "`blocked`, `sessionId` nulo",
-          "passo pesado vivo": "não",
-          "transcript sem escrita há": "transcript inexistente",
-          "último cutucão/lançamento há": "31 min",
-          "cutucões": "0",
-          "esperado": "`failed`, `reason: sessão não encontrada`"
+          "session": "`blocked`, `sessionId` null",
+          "live heavy step": "no",
+          "transcript unwritten for": "transcript missing",
+          "last nudge/launch ago": "31 min",
+          "nudges": "0",
+          "expected": "`failed`, `reason: session not found`"
         },
         {
           "ex": "p",
-          "sessão": "`blocked`",
-          "passo pesado vivo": "não",
-          "transcript sem escrita há": "transcript ilegível (modo 000), `mtime` há 31 min",
-          "último cutucão/lançamento há": "31 min",
-          "cutucões": "0",
-          "esperado": "cutuca (o `stat` basta)"
+          "session": "`blocked`",
+          "live heavy step": "no",
+          "transcript unwritten for": "transcript unreadable (mode 000), `mtime` 31 min ago",
+          "last nudge/launch ago": "31 min",
+          "nudges": "0",
+          "expected": "nudge (the `stat` is enough)"
         }
       ]
     },
     "AC-10": {
       "columns": [
-        "sessão na lista",
-        "esperado: comandos, em ordem",
-        "esperado: entrada"
+        "session in the list",
+        "expected: commands, in order",
+        "expected: entry"
       ],
       "rows": [
         {
           "ex": "a",
-          "sessão na lista": "sim, `bgId` `aa11`",
-          "esperado: comandos, em ordem": "`stop aa11`; `--bg --resume <sessionId> --remote-control gated-<slug> --permission-mode auto <prompt>`",
-          "esperado: entrada": "`nudges +1`, `bgId` do novo `--bg`"
+          "session in the list": "yes, `bgId` `aa11`",
+          "expected: commands, in order": "`stop aa11`; `--bg --resume <sessionId> --remote-control gated-<slug> --permission-mode auto <prompt>`",
+          "expected: entry": "`nudges +1`, `bgId` of the new `--bg`"
         },
         {
           "ex": "b",
-          "sessão na lista": "não",
-          "esperado: comandos, em ordem": "só o `--bg --resume …`",
-          "esperado: entrada": "`nudges +1`"
+          "session in the list": "no",
+          "expected: commands, in order": "only the `--bg --resume …`",
+          "expected: entry": "`nudges +1`"
         },
         {
           "ex": "c",
-          "sessão na lista": "sim; `--bg --resume` sai ≠ 0",
-          "esperado: comandos, em ordem": "`stop`, `--bg --resume`",
-          "esperado: entrada": "`nudges +1`, `lastNudgeAt` gravado, `bgId` antigo mantido (o próximo tique tenta de novo depois de 30 min)"
+          "session in the list": "yes; `--bg --resume` exits ≠ 0",
+          "expected: commands, in order": "`stop`, `--bg --resume`",
+          "expected: entry": "`nudges +1`, `lastNudgeAt` recorded, old `bgId` kept (the next tick tries again after 30 min)"
         },
         {
           "ex": "d",
-          "sessão na lista": "sim, mas com `cwd` de outro diretório",
-          "esperado: comandos, em ordem": "só o `--bg --resume …` (nenhum `stop`)",
-          "esperado: entrada": "`nudges +1`"
+          "session in the list": "yes, but with the `cwd` of another directory",
+          "expected: commands, in order": "only the `--bg --resume …` (no `stop`)",
+          "expected: entry": "`nudges +1`"
         }
       ]
     },
     "AC-11": {
       "columns": [
-        "fila",
-        "comando",
-        "esperado"
+        "queue",
+        "command",
+        "expected"
       ],
       "rows": [
         {
           "ex": "a",
-          "fila": "`[alfa q, beta q, gama q]`",
-          "comando": "`move gama 1`",
-          "esperado": "`[gama, alfa, beta]`"
+          "queue": "`[alpha q, beta q, gamma q]`",
+          "command": "`move gamma 1`",
+          "expected": "`[gamma, alpha, beta]`"
         },
         {
           "ex": "b",
-          "fila": "`[alfa q, beta q]`",
-          "comando": "`move alfa 9`",
-          "esperado": "`[beta, alfa]`"
+          "queue": "`[alpha q, beta q]`",
+          "command": "`move alpha 9`",
+          "expected": "`[beta, alpha]`"
         },
         {
           "ex": "c",
-          "fila": "`[alfa q]`",
-          "comando": "`move alfa 0`",
-          "esperado": "recusa `posição inválida`, exit 1"
+          "queue": "`[alpha q]`",
+          "command": "`move alpha 0`",
+          "expected": "refusal `invalid position`, exit 1"
         },
         {
           "ex": "d",
-          "fila": "`[alfa q 02:30]`",
-          "comando": "`at alfa 04:00` (agora 15:00)",
-          "esperado": "`alfa q 2026-10-29 04:00`"
+          "queue": "`[alpha q 02:30]`",
+          "command": "`at alpha 04:00` (now 15:00)",
+          "expected": "`alpha q 2026-10-29 04:00`"
         },
         {
           "ex": "e",
-          "fila": "`[alfa running]`",
-          "comando": "`cancel alfa`",
-          "esperado": "recusa `o run noturno já começou`, exit 1"
+          "queue": "`[alpha running]`",
+          "command": "`cancel alpha`",
+          "expected": "refusal `the night run already started`, exit 1"
         },
         {
           "ex": "f",
-          "fila": "`[alfa q]`",
-          "comando": "`cancel alfa`",
-          "esperado": "`[]`; `stage tests` no worktree de `alfa` anda (a trava do AC-4 lê a fila, não o `deferred` do estado)"
+          "queue": "`[alpha q]`",
+          "command": "`cancel alpha`",
+          "expected": "`[]`; `stage tests` in the worktree of `alpha` moves on (the AC-4 lock reads the queue, not the state's `deferred`)"
         },
         {
           "ex": "g",
-          "fila": "`[]`",
-          "comando": "`cancel zeta`",
-          "esperado": "recusa `zeta não está na fila`, exit 1"
+          "queue": "`[]`",
+          "command": "`cancel zeta`",
+          "expected": "refusal `zeta is not in the queue`, exit 1"
         },
         {
           "ex": "h",
-          "fila": "`[alfa q (root A), alfa q (root B)]`",
-          "comando": "`cancel alfa`",
-          "esperado": "recusa `slug ambíguo: alfa — use o caminho do worktree`, exit 1"
+          "queue": "`[alpha q (root A), alpha q (root B)]`",
+          "command": "`cancel alpha`",
+          "expected": "refusal `ambiguous slug: alpha — use the worktree path`, exit 1"
         },
         {
           "ex": "i",
-          "fila": "`[alfa q (root A), alfa q (root B)]`",
-          "comando": "`cancel <root B>`",
-          "esperado": "`[alfa q (root A)]`"
+          "queue": "`[alpha q (root A), alpha q (root B)]`",
+          "command": "`cancel <root B>`",
+          "expected": "`[alpha q (root A)]`"
         }
       ]
     },
     "AC-12": {
       "columns": [
-        "entrada",
-        "doc do item",
-        "esperado: `page`"
+        "entry",
+        "item doc",
+        "expected: `page`"
       ],
       "rows": [
         {
           "ex": "a",
-          "entrada": "`alfa done`",
-          "doc do item": "`## Resumo publicado` com `https://claude.ai/artifact/X1`",
-          "esperado: `page`": "`https://claude.ai/artifact/X1`"
+          "entry": "`alpha done`",
+          "item doc": "`## Published summary` with `https://claude.ai/artifact/X1`",
+          "expected: `page`": "`https://claude.ai/artifact/X1`"
         },
         {
           "ex": "b",
-          "entrada": "`beta running`",
-          "doc do item": "seção com o placeholder",
-          "esperado: `page`": "`null`"
+          "entry": "`beta running`",
+          "item doc": "section with the placeholder",
+          "expected: `page`": "`null`"
         },
         {
           "ex": "c",
-          "entrada": "`gama failed`, worktree removido",
-          "doc do item": "—",
-          "esperado: `page`": "`null`, `reason: worktree sumiu`"
+          "entry": "`gamma failed`, worktree removed",
+          "item doc": "—",
+          "expected: `page`": "`null`, `reason: worktree gone`"
         }
       ]
     },
     "AC-13": {
       "columns": [
-        "comando",
-        "esperado"
+        "command",
+        "expected"
       ],
       "rows": [
         {
           "ex": "a",
-          "comando": "(nenhum; sem `config.json`)",
-          "esperado": "`parallel` 3"
+          "command": "(none; no `config.json`)",
+          "expected": "`parallel` 3"
         },
         {
           "ex": "b",
-          "comando": "`config parallel 5`",
-          "esperado": "`parallel` 5"
+          "command": "`config parallel 5`",
+          "expected": "`parallel` 5"
         },
         {
           "ex": "c",
-          "comando": "`config parallel 0`",
-          "esperado": "recusa `parallel é inteiro de 1 a 6`, exit 1"
+          "command": "`config parallel 0`",
+          "expected": "refusal `parallel is an integer from 1 to 6`, exit 1"
         },
         {
           "ex": "d",
-          "comando": "`config parallel 7`",
-          "esperado": "recusa `parallel é inteiro de 1 a 6`, exit 1"
+          "command": "`config parallel 7`",
+          "expected": "refusal `parallel is an integer from 1 to 6`, exit 1"
         },
         {
           "ex": "e",
-          "comando": "`config parallel dois`",
-          "esperado": "recusa `parallel é inteiro de 1 a 6`, exit 1"
+          "command": "`config parallel two`",
+          "expected": "refusal `parallel is an integer from 1 to 6`, exit 1"
         }
       ]
     },
     "AC-14": {
       "columns": [
-        "comando",
-        "esperado: arquivos",
-        "esperado: systemctl"
+        "command",
+        "expected: files",
+        "expected: systemctl"
       ],
       "rows": [
         {
           "ex": "a",
-          "comando": "`install`",
-          "esperado: arquivos": "`.service` e `.timer` com as linhas acima",
-          "esperado: systemctl": "`--user daemon-reload`; `--user enable --now gated-night.timer`"
+          "command": "`install`",
+          "expected: files": "`.service` and `.timer` with the lines above",
+          "expected: systemctl": "`--user daemon-reload`; `--user enable --now gated-night.timer`"
         },
         {
           "ex": "b",
-          "comando": "`install` de novo",
-          "esperado: arquivos": "arquivos reescritos iguais",
-          "esperado: systemctl": "as mesmas duas chamadas"
+          "command": "`install` again",
+          "expected: files": "files rewritten identical",
+          "expected: systemctl": "the same two calls"
         },
         {
           "ex": "c",
-          "comando": "`uninstall`",
-          "esperado: arquivos": "os dois apagados",
-          "esperado: systemctl": "`--user disable --now gated-night.timer`; `--user daemon-reload`"
+          "command": "`uninstall`",
+          "expected: files": "both deleted",
+          "expected: systemctl": "`--user disable --now gated-night.timer`; `--user daemon-reload`"
         },
         {
           "ex": "d",
-          "comando": "`install` com `systemctl` saindo ≠ 0",
-          "esperado: arquivos": "arquivos escritos",
-          "esperado: systemctl": "exit 1 com a saída do `systemctl`"
+          "command": "`install` with `systemctl` exiting ≠ 0",
+          "expected: files": "files written",
+          "expected: systemctl": "exit 1 with the `systemctl` output"
         }
       ]
     }

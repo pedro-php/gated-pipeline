@@ -1,4 +1,4 @@
-// Feature mutate-so-o-que-mudou — R-3 and AC-4 under sampling: when an
+// Feature mutate-only-what-changed — R-3 and AC-4 under sampling: when an
 // incremental run's `remutate` is larger than mutateSample / 2 lines, the draw
 // may only leave out lines with no history. A previous survivor's line, and
 // the whole span of a dead mutant the change touched, are handed to Stryker
@@ -48,8 +48,8 @@ test('R-3 · AC-4: a sampled incremental run hands every previous survivor line 
   assert.ok(survivors.length > 0, `fixture: the first run has survivors: ${JSON.stringify(first.json?.warnings)}`);
   // 30 rewritten lines + a new test: `remutate` (30 lines with no history plus
   // the survivors outside them) is larger than the draw of 10.
-  applyChange(ctx, 'linhas 61-90 de `a.ts` reescritas');
-  applyChange(ctx, '`server/src/a.extra.spec.ts` novo');
+  applyChange(ctx, 'lines 61-90 of `a.ts` rewritten');
+  applyChange(ctx, 'new `server/src/a.extra.spec.ts`');
   const kept = survivors.filter((n) => n < 61 || n > 90);
   assert.ok(kept.length > 0, `fixture: a survivor outside the rewritten lines: ${survivors}`);
 

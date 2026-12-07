@@ -1,4 +1,4 @@
-// Item stage-runner-sem-espera-longa — `token-report.mjs` (per-agent-type token and cost report).
+// Item stage-runner-no-long-wait — `token-report.mjs` (per-agent-type token and cost report).
 // Run: node --test .claude/hooks/token-report.test.mjs
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -32,7 +32,7 @@ const u = ({ input = 0, w5 = 0, w1h = 0, read = 0, out = 0 } = {}) => ({
   cache_read_input_tokens: read,
   output_tokens: out,
 });
-const aline = ({ id, model = 'claude-opus-5-5', ts = at(0), usage, text = 'texto-da-mensagem', sess = 'sessao-1' }) =>
+const aline = ({ id, model = 'claude-opus-5-5', ts = at(0), usage, text = 'message-text', sess = 'session-1' }) =>
   JSON.stringify({
     type: 'assistant',
     timestamp: ts,
@@ -43,10 +43,10 @@ const put = (path, text) => {
   mkdirSync(dirname(path), { recursive: true });
   writeFileSync(path, text);
 };
-const main = (root, lines, { dir = 'proj-a', sess = 'sessao-1' } = {}) =>
+const main = (root, lines, { dir = 'proj-a', sess = 'session-1' } = {}) =>
   put(join(root, dir, `${sess}.jsonl`), `${lines.join('\n')}\n`);
 // meta: undefined = valid default, null = no .meta.json, string = raw content
-const sub = (root, lines, { type = 'pipeline-stage', meta, dir = 'proj-a', sess = 'sessao-1', name = 'agent-ab12' } = {}) => {
+const sub = (root, lines, { type = 'pipeline-stage', meta, dir = 'proj-a', sess = 'session-1', name = 'agent-ab12' } = {}) => {
   const base = join(root, dir, sess, 'subagents', name);
   put(`${base}.jsonl`, `${lines.join('\n')}\n`);
   if (meta !== null) put(`${base}.meta.json`, meta ?? JSON.stringify({ agentType: type }));
@@ -96,7 +96,7 @@ const SETUP = {
   c: (root) => main(root, [aline({ id: 'm1', usage: u({ read: M, out: M }) })]),
   d: (root) => main(root, [aline({ id: 'm1', model: 'claude-sonnet-5-5', usage: u({ w5: M, read: M, out: M }) })]),
   e: (root) => main(root, [aline({ id: 'm1', model: 'claude-fable-5-1', usage: u({ w1h: M, out: M }) })]),
-  f: (root) => main(root, [aline({ id: 'm1', model: 'claude-desconhecido-9', usage: u({ out: M }) })]),
+  f: (root) => main(root, [aline({ id: 'm1', model: 'claude-unknown-9', usage: u({ out: M }) })]),
   g: (root) => main(root, [aline({ id: 'm1', usage: u({ out: 10 }) }), aline({ id: 'm1', usage: u({ out: 10 }) })]),
   h: (root) => sub(root, [aline({ id: 'm1', usage: u({ out: 5 }) })], { meta: null }),
   i: (root) => main(root, [aline({ id: 'm1', ts: at(0), usage: u({ input: 1 }) }), aline({ id: 'm2', ts: at(301), usage: u({ w5: 100 }) })]),
@@ -120,7 +120,7 @@ const SETUP = {
   u: (root) =>
     main(root, [
       aline({ id: 'm1', usage: u({ out: M }) }),
-      aline({ id: 'm2', model: 'claude-desconhecido-9', ts: at(10), usage: u({ out: M }) }),
+      aline({ id: 'm2', model: 'claude-unknown-9', ts: at(10), usage: u({ out: M }) }),
     ]),
   v: (root) => SETUP.f(root),
   w: (root) =>
@@ -139,7 +139,7 @@ const SETUP = {
   ai: (root) =>
     main(root, [
       aline({ id: 'm1', usage: u({ out: 5 }) }),
-      '{"type":"assistant","message":{"content":[{"type":"text","text":"SEGREDO',
+      '{"type":"assistant","message":{"content":[{"type":"text","text":"SECRET',
       aline({ id: 'm2', ts: at(5), usage: u({ out: 7 }) }),
     ]),
 };
@@ -147,7 +147,7 @@ const SETUP = {
 function rowArgs(row) {
   if (row.ex === 'p') return ['--to', '2026-11-03'];
   if (row.ex === 'o' || row.ex === 'ae') return EMPTY_PERIOD;
-  const t = ticks(row.argumentos).find((x) => x.startsWith('--from'));
+  const t = ticks(row.arguments).find((x) => x.startsWith('--from'));
   if (!t) return PERIOD;
   const parts = t.split(' ');
   return parts.includes('--to') ? parts : [...parts, '--to', '2026-11-03'];
@@ -168,23 +168,23 @@ const PRIMARY = {
 };
 
 // token-ledger AC-1 corrects the Sonnet 5.5 cache read price from 0.20 to 0.10 US$/M; the frozen
-// stage-runner-sem-espera-longa row d (2.5 + 0.2 + 10 = 12,70) becomes 2.5 + 0.1 + 10 = 12,60.
+// stage-runner-no-long-wait row d (2.5 + 0.2 + 10 = 12,70) becomes 2.5 + 0.1 + 10 = 12,60.
 const PRICE_FIX = { d: 12.6 };
 
-for (const row of specRows('stage-runner-sem-espera-longa', 'AC-7')) {
-  test(`AC-7.${row.ex}: ${row['esperado']}`, () =>
+for (const row of specRows('stage-runner-no-long-wait', 'AC-7')) {
+  test(`AC-7.${row.ex}: ${row['expected']}`, () =>
     withTmp((home) => {
       const root = join(home, 'root');
       mkdirSync(root);
-      const cell = row['esperado'];
+      const cell = row['expected'];
       const status = Number(/exit (\d)/.exec(cell)?.[1] ?? 0);
       let extra = ['--root', root];
       if (row.ex === 'aj') {
         const projects = join(home, '.claude', 'projects');
         main(projects, [aline({ id: 'm1', usage: u({ out: 5 }) })], { dir: mainPrefix(), sess: 's1' });
-        main(projects, [aline({ id: 'mX', usage: u({ out: 900 }) })], { dir: '-outro-projeto-alheio', sess: 's2' });
+        main(projects, [aline({ id: 'mX', usage: u({ out: 900 }) })], { dir: '-another-foreign-project', sess: 's2' });
         extra = [];
-      } else if (row.ex === 'ah') extra = ['--root', join(home, 'inexistente')];
+      } else if (row.ex === 'ah') extra = ['--root', join(home, 'missing')];
       else SETUP[row.ex]?.(root);
       const args = [...rowArgs(row), ...extra];
 
@@ -192,7 +192,7 @@ for (const row of specRows('stage-runner-sem-espera-longa', 'AC-7')) {
       assert.equal(t.status, status, 'exit status');
       if (status === 2) {
         assert.match(t.stderr, /token-report/);
-        if (row.ex === 'ah') assert.ok(t.stderr.includes('token-report: --root inexistente'));
+        if (row.ex === 'ah') assert.ok(t.stderr.includes('token-report: --root does not exist'));
         else assert.match(t.stderr, /--from/);
         return;
       }
@@ -200,7 +200,7 @@ for (const row of specRows('stage-runner-sem-espera-longa', 'AC-7')) {
       const data = parse(j);
       assert.ok(Array.isArray(data));
 
-      if (row.ex === 'o' || row.ex === 'k') assert.match(t.stdout, /sem dados no período/);
+      if (row.ex === 'o' || row.ex === 'k') assert.match(t.stdout, /no data in the period/);
       if (['o', 'ae', 'k'].includes(row.ex)) {
         assert.deepEqual(data, []);
         return;
@@ -213,7 +213,7 @@ for (const row of specRows('stage-runner-sem-espera-longa', 'AC-7')) {
         return;
       }
       if (row.ex === 'ai') {
-        for (const out of [t.stdout, t.stderr, j.stdout, j.stderr]) assert.ok(!out.includes('SEGREDO'));
+        for (const out of [t.stdout, t.stderr, j.stdout, j.stderr]) assert.ok(!out.includes('SECRET'));
         assert.equal(sum('calls'), 2);
         return;
       }
@@ -227,13 +227,13 @@ for (const row of specRows('stage-runner-sem-espera-longa', 'AC-7')) {
         assert.ok(textLine(t.stdout, 'unknown'));
       }
       const named = ticks(cell).find((x) => x !== '?');
-      if (named && /linha/.test(cell)) assert.ok(data.some((o) => o.agentType === named));
+      if (named && /line/.test(cell)) assert.ok(data.some((o) => o.agentType === named));
       if (PRIMARY[row.ex]) assert.equal(sum(PRIMARY[row.ex][0]), PRIMARY[row.ex][1]);
 
-      const cm = /custo (\d+,\d+)/.exec(cell);
+      const cm = /cost (\d+,\d+)/.exec(cell);
       const expectedCost = ticks(cell).includes('?') ? null : cm ? (PRICE_FIX[row.ex] ?? Number(cm[1].replace(',', '.'))) : undefined;
       if (expectedCost !== undefined) {
-        const g = named && /linha/.test(cell) ? data.find((o) => o.agentType === named) : data[0];
+        const g = named && /line/.test(cell) ? data.find((o) => o.agentType === named) : data[0];
         if (expectedCost === null) assert.equal(g.cost, null);
         else assert.ok(Math.abs(g.cost - expectedCost) < 1e-6, 'json cost');
         const line = textLine(t.stdout, g.agentType);
@@ -241,7 +241,7 @@ for (const row of specRows('stage-runner-sem-espera-longa', 'AC-7')) {
         assert.equal(line[line.length - 1], fmt(expectedCost));
       }
       if (['g', 'y', 'z', 'l'].includes(row.ex)) assert.equal(sum('calls'), 1);
-      if (row.ex === 'z') assert.equal(sum('output'), Number(/saída = (\d+)/.exec(cell)[1]));
+      if (row.ex === 'z') assert.equal(sum('output'), Number(/output = (\d+)/.exec(cell)[1]));
       if (['i', 'j', 'aa', 'ab'].includes(row.ex)) assert.equal(sum('postPauseWrite'), Number(/= (\d+)/.exec(cell)[1]));
       if (['m', 'n'].includes(row.ex)) {
         assert.equal(sum('calls'), 2);
@@ -258,16 +258,16 @@ for (const row of specRows('stage-runner-sem-espera-longa', 'AC-7')) {
 test('R-3: report output carries no message text, path nor session id of a transcript', () =>
   withTmp((home) => {
     const root = join(home, 'root');
-    const lines = [aline({ id: 'm1', text: 'SEGREDO-MSG', sess: 'SEGREDO-SESS', usage: u({ out: 5 }) }), '{"corte SEGREDO-CORTE'];
-    main(root, lines, { dir: 'SEGREDO-DIR', sess: 'SEGREDO-SESS' });
-    sub(root, lines, { dir: 'SEGREDO-DIR', sess: 'SEGREDO-SESS', name: 'agent-SEGREDO-AG' });
+    const lines = [aline({ id: 'm1', text: 'SECRET-MSG', sess: 'SECRET-SESS', usage: u({ out: 5 }) }), '{"cut SECRET-CUT'];
+    main(root, lines, { dir: 'SECRET-DIR', sess: 'SECRET-SESS' });
+    sub(root, lines, { dir: 'SECRET-DIR', sess: 'SECRET-SESS', name: 'agent-SECRET-AG' });
     const args = [...PERIOD, '--root', root];
     const t = report(args, home);
     const j = report([...args, '--json'], home);
     assert.equal(t.status, 0, 'text exit');
     assert.ok(parse(j).length > 0);
     for (const out of [t.stdout, t.stderr, j.stdout, j.stderr]) {
-      assert.ok(!out.includes('SEGREDO'));
+      assert.ok(!out.includes('SECRET'));
       assert.ok(!out.includes(root));
     }
   }));
@@ -276,7 +276,7 @@ test('R-3: report output carries no message text, path nor session id of a trans
 test('R-4: running the report creates and alters no file in the tree it reads', () =>
   withTmp((home) => {
     const root = join(home, 'root');
-    main(root, [aline({ id: 'm1', usage: u({ out: 5 }) }), 'lixo{'], { sess: 's1' });
+    main(root, [aline({ id: 'm1', usage: u({ out: 5 }) }), 'junk{'], { sess: 's1' });
     sub(root, [aline({ id: 'm2', usage: u({ out: 7 }) })]);
     const before = snapshot(home);
     const args = [...PERIOD, '--root', root];
@@ -389,7 +389,7 @@ test(`R-12: without --root reads $HOME/${join('.claude', 'projects')}/<prefix>* 
     const projects = join(home, '.claude', 'projects');
     main(projects, [aline({ id: 'm1', usage: u({ out: 5 }) })], { dir: prefix, sess: 's1' });
     main(projects, [aline({ id: 'm2', usage: u({ out: 7 }) })], { dir: `${prefix}--claude-worktrees-x`, sess: 's2' });
-    main(projects, [aline({ id: 'm3', usage: u({ out: 900 }) })], { dir: '-outro', sess: 's3' });
+    main(projects, [aline({ id: 'm3', usage: u({ out: 900 }) })], { dir: '-other', sess: 's3' });
     const data = parse(report([...PERIOD, '--json'], home));
     assert.equal(data.reduce((s, o) => s + o.output, 0), 12);
   }));
@@ -418,7 +418,7 @@ test('R-12: text has one line per type, columns in key order, cost with comma, o
 
 // ---------- stage-wait-under-180s AC-4 ----------
 const SYN = '<synthetic>';
-const UNPRICED = 'claude-desconhecido-9';
+const UNPRICED = 'claude-unknown-9';
 const OPUS = 'claude-opus-5-5';
 const AC4_CALLS = {
   a: [[OPUS, { out: M }], [SYN, {}]],
@@ -431,7 +431,7 @@ const AC4_CALLS = {
 };
 
 for (const row of specRows('stage-wait-under-180s', 'AC-4')) {
-  test(`stage-wait-under-180s AC-4.${row.ex}: custo ${row['esperado: custo']}, calls ${row['esperado: calls']}`, () =>
+  test(`stage-wait-under-180s AC-4.${row.ex}: cost ${row['expected: cost']}, calls ${row['expected: calls']}`, () =>
     withTmp((home) => {
       const root = join(home, 'root');
       main(
@@ -444,9 +444,9 @@ for (const row of specRows('stage-wait-under-180s', 'AC-4')) {
       const data = parse(report([...args, '--json'], home));
       const g = data.find((o) => o.agentType === 'main');
       const line = textLine(t.stdout, 'main');
-      const cost = row['esperado: custo'];
-      const calls = row['esperado: calls'];
-      if (/sem linha/.test(cost)) {
+      const cost = row['expected: cost'];
+      const calls = row['expected: calls'];
+      if (/no `main` row/.test(cost)) {
         assert.equal(g, undefined, 'no main group');
         assert.equal(line, undefined, 'no main line');
       } else {
@@ -457,12 +457,12 @@ for (const row of specRows('stage-wait-under-180s', 'AC-4')) {
         if (want === '?') assert.equal(g.cost, null);
         else assert.ok(Math.abs(g.cost - Number(want.replace(',', '.'))) < 1e-6, 'json cost');
       }
-      if (/sem linha/.test(calls)) assert.equal(g, undefined);
+      if (/no `main` row/.test(calls)) assert.equal(g, undefined);
       else assert.equal(g?.calls, Number(calls), 'calls');
     }));
 }
 
-test('stage-runner-sem-espera-longa AC-7: an agentType of 64 characters is kept, one of 65 is unknown', () =>
+test('stage-runner-no-long-wait AC-7: an agentType of 64 characters is kept, one of 65 is unknown', () =>
   withTmp((home) => {
     const root = join(home, 'root');
     const kept = 'k'.repeat(64);
@@ -472,11 +472,11 @@ test('stage-runner-sem-espera-longa AC-7: an agentType of 64 characters is kept,
     assert.deepEqual(data.map((o) => o.agentType).sort(), [kept, 'unknown'].sort());
   }));
 
-test('stage-runner-sem-espera-longa AC-7: an unpriced call first and a priced call after, in one group, keep the cost null', () =>
+test('stage-runner-no-long-wait AC-7: an unpriced call first and a priced call after, in one group, keep the cost null', () =>
   withTmp((home) => {
     const root = join(home, 'root');
     main(root, [
-      aline({ id: 'm1', model: 'claude-desconhecido-9', ts: at(0), usage: u({ out: M }) }),
+      aline({ id: 'm1', model: 'claude-unknown-9', ts: at(0), usage: u({ out: M }) }),
       aline({ id: 'm2', ts: at(10), usage: u({ out: M }) }),
     ]);
     const args = [...PERIOD, '--root', root];
@@ -487,7 +487,7 @@ test('stage-runner-sem-espera-longa AC-7: an unpriced call first and a priced ca
     assert.equal(textLine(report(args, home).stdout, 'main').at(-1), '?');
   }));
 
-test('stage-runner-sem-espera-longa AC-7: only agent-*.jsonl of subagents/ is read', () =>
+test('stage-runner-no-long-wait AC-7: only agent-*.jsonl of subagents/ is read', () =>
   withTmp((home) => {
     const root = join(home, 'root');
     sub(root, [aline({ id: 'm1', usage: u({ out: 5 }) })], { name: 'agent-1' });
@@ -497,7 +497,7 @@ test('stage-runner-sem-espera-longa AC-7: only agent-*.jsonl of subagents/ is re
     assert.deepEqual(data.map((o) => [o.agentType, o.spawns, o.calls, o.output]), [['pipeline-stage', 1, 1, 5]]);
   }));
 
-test('stage-runner-sem-espera-longa AC-7: a date that does not exist is refused even when the range it rolls into is in order', () =>
+test('stage-runner-no-long-wait AC-7: a date that does not exist is refused even when the range it rolls into is in order', () =>
   withTmp((home) => {
     const root = join(home, 'root');
     mkdirSync(root);
@@ -509,7 +509,7 @@ test('stage-runner-sem-espera-longa AC-7: a date that does not exist is refused 
     }
   }));
 
-test('stage-runner-sem-espera-longa AC-7: each price of the R-9 table sits in its own column, per model', () =>
+test('stage-runner-no-long-wait AC-7: each price of the R-9 table sits in its own column, per model', () =>
   withTmp((home) => {
     const table = {
       'claude-opus-5-5': { input: 4, w5: 5, w1h: 8, read: 0.2, out: 20 },
@@ -538,7 +538,7 @@ test('stage-runner-sem-espera-longa AC-7: each price of the R-9 table sits in it
 test('token-ledger AC-13 token-report prices a fast-mode call like token-ledger does (2x), same PRICES table', () => {
   const proj = join(mkdtempSync(join(tmpdir(), 'rep-fast-')), 'proj');
   mkdirSync(proj, { recursive: true });
-  const line = { type: 'assistant', timestamp: '2026-11-11T12:00:00.000Z', gitBranch: 'worktree-alfa',
+  const line = { type: 'assistant', timestamp: '2026-11-11T12:00:00.000Z', gitBranch: 'worktree-alpha',
     message: { id: 'm1', model: 'claude-opus-5-5', usage: { input_tokens: 1000000, output_tokens: 0, speed: 'fast' } } };
   writeFileSync(join(proj, 's.jsonl'), JSON.stringify(line) + '\n');
   const rows = buildReport([proj], Date.parse('2026-11-11T00:00:00Z'), Date.parse('2026-11-12T00:00:00Z'));

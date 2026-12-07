@@ -1,4 +1,4 @@
-// Feature pipeline-exemplos-autonomia, part L — the heavy-queue configuration:
+// Feature pipeline-examples-autonomy, part L — the heavy-queue configuration:
 // `heavy-slot.mjs config` (AC-51), its consumers (AC-52), `config-question`
 // and the answer that writes the file (AC-53), and the user-only skill (AC-54).
 //
@@ -461,7 +461,7 @@ test('AC-52: the Stop hook reads waitCeilingHours — with 1 h configured, a hea
     const r = runStop(t.root, queueDir({ waitCeilingHours: 1 }));
     assert.equal(r.status, 0, r.stderr);
     assert.equal(r.decision, 'block', `past the configured ceiling: ${r.stdout}`);
-    assert.match(r.reason, /fila pesada há 1h/);
+    assert.match(r.reason, /heavy queue for 1h/);
     await sleep(100);
     assert.ok(alive(t.step.pid), 'the heavy step is never killed');
   } finally {
@@ -480,7 +480,7 @@ test('AC-52: with waitCeilingHours 30 a heavy wait of 20 h — past the default 
     writeConfig(dir, { waitCeilingHours: 10 });
     const next = runStop(t.root, dir);
     assert.equal(next.decision, 'block', `the new ceiling applies at once: ${next.stdout}`);
-    assert.match(next.reason, /fila pesada há 20h/);
+    assert.match(next.reason, /heavy queue for 20h/);
   } finally {
     await t.stop();
   }
@@ -488,7 +488,7 @@ test('AC-52: with waitCeilingHours 30 a heavy wait of 20 h — past the default 
 
 // ----------------------------------------------------------------- AC-53
 
-const question = (key, value, current) => `Definir ${key} = ${value} na fila pesada desta máquina? (atual: ${current})`;
+const question = (key, value, current) => `Set ${key} = ${value} in this machine's heavy queue? (current: ${current})`;
 
 function configQuestion(dir, key, value) {
   const before = existsSync(join(dir, 'config.json')) ? readFileSync(join(dir, 'config.json'), 'utf8') : null;
@@ -503,7 +503,7 @@ function printed(dir, key, value, current) {
   assert.equal(r.status, 0, `config-question ${key} ${value}: ${r.stderr}`);
   const lines = r.stdout.trim().split('\n');
   assert.equal(lines.length, 1, `one JSON line on stdout: ${r.stdout}`);
-  assert.deepEqual(JSON.parse(lines[0]), { question: question(key, value, current), approve: 'Definir', reject: 'Manter' });
+  assert.deepEqual(JSON.parse(lines[0]), { question: question(key, value, current), approve: 'Set', reject: 'Keep' });
 }
 
 // A refusal: exit 1, a message on stderr, no question on stdout, no file
@@ -583,7 +583,7 @@ test('AC-53: memHigh above the current memMax is refused too, and a missing key 
   }
 });
 
-test('AC-53: `(atual: …)` is the value in force now — the one of the file, or the environment\'s tightening', () => {
+test('AC-53: `(current: …)` is the value in force now — the one of the file, or the environment\'s tightening', () => {
   printed(queueDir({ slots: 5, memHigh: '20G', memMax: '24G' }), 'slots', '6', '5');
   printed(queueDir({ slots: 5, memHigh: '20G', memMax: '24G' }), 'memMax', '22G', '24G');
   printed(queueDir({ warnMinutes: 45 }), 'warnMinutes', '60', '45');
@@ -600,7 +600,7 @@ function answer(root, dir, answers, extra = {}) {
     cwd: root,
     tool_name: 'AskUserQuestion',
     tool_input: {
-      questions: Object.keys(answers).map((q) => ({ question: q, header: 'Fila pesada', multiSelect: false, options: [{ label: 'Definir' }, { label: 'Manter' }] })),
+      questions: Object.keys(answers).map((q) => ({ question: q, header: 'Heavy queue', multiSelect: false, options: [{ label: 'Set' }, { label: 'Keep' }] })),
     },
     tool_response: { answers },
     ...extra,
@@ -628,10 +628,10 @@ function ask(dir, key, value) {
 
 const rawConfig = (dir) => (existsSync(join(dir, 'config.json')) ? readFileSync(join(dir, 'config.json'), 'utf8') : null);
 
-test('AC-53: answering `Definir` to the exact question writes the key to config.json, and `config` then shows it from the file', () => {
+test('AC-53: answering `Set` to the exact question writes the key to config.json, and `config` then shows it from the file', () => {
   const root = makeRepo();
   const dir = queueDir();
-  answer(root, dir, { [question('slots', '3', '2')]: 'Definir' });
+  answer(root, dir, { [question('slots', '3', '2')]: 'Set' });
   assert.deepEqual(readConfig(dir), { slots: 3 }, 'the file holds only the key asked for, as a number');
   assert.deepEqual(readdirSync(dir), ['config.json'], 'written through a temporary + rename: nothing else is left behind');
   const c = config(dir);
@@ -639,7 +639,7 @@ test('AC-53: answering `Definir` to the exact question writes the key to config.
   assert.equal(c.origin.slots, 'file');
 
   const mem = queueDir();
-  answer(root, mem, { [question('memMax', '16G', '13G')]: 'Definir' });
+  answer(root, mem, { [question('memMax', '16G', '13G')]: 'Set' });
   assert.deepEqual(readConfig(mem), { memMax: '16G' }, 'a memory value is kept as `<n>G`');
   rmSync(root, { recursive: true, force: true });
 });
@@ -649,7 +649,7 @@ test('AC-53: the question `config-question` prints is the one the hook accepts',
   const dir = queueDir({ warnMinutes: 45 });
   const q = ask(dir, 'warnMinutes', '60');
   assert.equal(q, question('warnMinutes', '60', '45'));
-  answer(root, dir, { [q]: 'Definir' });
+  answer(root, dir, { [q]: 'Set' });
   assert.deepEqual(readConfig(dir), { warnMinutes: 60 });
   rmSync(root, { recursive: true, force: true });
 });
@@ -658,9 +658,9 @@ test('AC-53: only the key asked for changes — the other valid keys of the file
   const root = makeRepo();
   const before = { slots: 2, memHigh: '8G', memMax: '12G', warnMinutes: 30 };
   const dir = queueDir(before);
-  answer(root, dir, { [question('slots', '4', '2')]: 'Definir' });
+  answer(root, dir, { [question('slots', '4', '2')]: 'Set' });
   assert.deepEqual(readConfig(dir), { ...before, slots: 4 });
-  answer(root, dir, { [question('waitCeilingHours', '24', '12')]: 'Definir' });
+  answer(root, dir, { [question('waitCeilingHours', '24', '12')]: 'Set' });
   assert.deepEqual(readConfig(dir), { ...before, slots: 4, waitCeilingHours: 24 });
   assert.deepEqual(readdirSync(dir), ['config.json']);
   rmSync(root, { recursive: true, force: true });
@@ -670,7 +670,7 @@ test('AC-53: a broken config.json is replaced by a file with only the key asked 
   const root = makeRepo();
   const dir = queueDir('{ "slots": 3, "warnMinutes": ');
   // With the file unreadable everything is at the default: the current value is 2.
-  answer(root, dir, { [question('slots', '5', '2')]: 'Definir' });
+  answer(root, dir, { [question('slots', '5', '2')]: 'Set' });
   let parsed;
   try {
     parsed = JSON.parse(rawConfig(dir));
@@ -682,29 +682,29 @@ test('AC-53: a broken config.json is replaced by a file with only the key asked 
   rmSync(root, { recursive: true, force: true });
 });
 
-test('AC-53: several questions in one call — the exact config question answered `Definir` is written, the others are ignored', () => {
+test('AC-53: several questions in one call — the exact config question answered `Set` is written, the others are ignored', () => {
   const root = makeRepo();
   const dir = queueDir();
-  answer(root, dir, { 'Qual caixa usar?': 'Mia', [question('warnMinutes', '30', '20')]: 'Definir' });
+  answer(root, dir, { 'Which branch to use?': 'main', [question('warnMinutes', '30', '20')]: 'Set' });
   assert.deepEqual(readConfig(dir), { warnMinutes: 30 });
   rmSync(root, { recursive: true, force: true });
 });
 
-test('AC-53: nothing is written for `Manter`, a free-text answer, a question with more or less text, a stale current value, a value out of range, an unknown key or a subagent', () => {
+test('AC-53: nothing is written for `Keep`, a free-text answer, a question with more or less text, a stale current value, a value out of range, an unknown key or a subagent', () => {
   const root = makeRepo();
   const exact = question('slots', '3', '2');
   const cases = [
-    ['Manter', { [exact]: 'Manter' }],
-    ['free text containing the label', { [exact]: 'Definir, mas só amanhã' }],
-    ['label in another case', { [exact]: 'definir' }],
-    ['question with text after', { [`${exact} Confirma?`]: 'Definir' }],
-    ['question with text before', { [`Atenção: ${exact}`]: 'Definir' }],
-    ['question without the current value', { 'Definir slots = 3 na fila pesada desta máquina?': 'Definir' }],
-    ['stale current value', { [question('slots', '3', '4')]: 'Definir' }],
-    ['value out of range', { [question('slots', '9', '2')]: 'Definir' }],
-    ['value that is not an integer', { [question('slots', '1.5', '2')]: 'Definir' }],
-    ['memMax below memHigh', { [question('memMax', '8G', '13G')]: 'Definir' }],
-    ['unknown key', { [question('cores', '4', '2')]: 'Definir' }],
+    ['Keep', { [exact]: 'Keep' }],
+    ['free text containing the label', { [exact]: 'Set, but only tomorrow' }],
+    ['label in another case', { [exact]: 'set' }],
+    ['question with text after', { [`${exact} Confirm?`]: 'Set' }],
+    ['question with text before', { [`Note: ${exact}`]: 'Set' }],
+    ['question without the current value', { "Set slots = 3 in this machine's heavy queue?": 'Set' }],
+    ['stale current value', { [question('slots', '3', '4')]: 'Set' }],
+    ['value out of range', { [question('slots', '9', '2')]: 'Set' }],
+    ['value that is not an integer', { [question('slots', '1.5', '2')]: 'Set' }],
+    ['memMax below memHigh', { [question('memMax', '8G', '13G')]: 'Set' }],
+    ['unknown key', { [question('cores', '4', '2')]: 'Set' }],
   ];
   for (const [what, answers] of cases) {
     const dir = queueDir();
@@ -714,7 +714,7 @@ test('AC-53: nothing is written for `Manter`, a free-text answer, a question wit
   }
   // A subagent's payload is ignored even with the exact question and answer.
   const sub = queueDir();
-  answer(root, sub, { [exact]: 'Definir' }, { agent_id: 'agent-3', agent_type: 'implementer' });
+  answer(root, sub, { [exact]: 'Set' }, { agent_id: 'agent-3', agent_type: 'implementer' });
   assert.equal(rawConfig(sub), null, 'payload with agent_type: no file is written');
   // No answers at all: nothing, and still exit 0 (asserted in answer()).
   const none = queueDir();
@@ -728,12 +728,12 @@ test('AC-53: a refused answer leaves an existing file byte for byte; the current
   const content = JSON.stringify({ slots: 4, warnMinutes: 30 }, null, 2) + '\n';
   const dir = queueDir(content);
   // The question was built when slots was 2; the file says 4 now.
-  answer(root, dir, { [question('slots', '3', '2')]: 'Definir' });
+  answer(root, dir, { [question('slots', '3', '2')]: 'Set' });
   assert.equal(rawConfig(dir), content, 'stale question: untouched');
-  answer(root, dir, { [question('slots', '3', '4')]: 'Manter' });
-  assert.equal(rawConfig(dir), content, 'Manter: untouched');
-  // Control: the same question, exact for the file as it is now, answered `Definir`.
-  answer(root, dir, { [question('slots', '3', '4')]: 'Definir' });
+  answer(root, dir, { [question('slots', '3', '4')]: 'Keep' });
+  assert.equal(rawConfig(dir), content, 'Keep: untouched');
+  // Control: the same question, exact for the file as it is now, answered `Set`.
+  answer(root, dir, { [question('slots', '3', '4')]: 'Set' });
   assert.deepEqual(readConfig(dir), { slots: 3, warnMinutes: 30 });
   rmSync(root, { recursive: true, force: true });
 });

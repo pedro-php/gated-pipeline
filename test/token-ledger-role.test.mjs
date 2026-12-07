@@ -6,12 +6,12 @@ import { createRequire } from 'node:module';
 import { roleOf } from './token-ledger.mjs';
 
 const { specRows } = createRequire(import.meta.url)('../../spec-rows/load.cjs');
-const dash = (v) => (v === '—' || /^\(sem /.test(v) ? undefined : v);
+const dash = (v) => (v === '—' || /^\(no /.test(v) ? undefined : v);
 
 for (const row of specRows('token-ledger', 'AC-6')) {
-  test(`AC-6 ${row.ex}: ${row['arquivo']} ${row.agentType} / ${row.description}`, () => {
-    const input = { main: row['arquivo'] === 'principal', agentType: dash(row.agentType), description: dash(row.description) };
-    assert.equal(roleOf(input), row['esperado: papel']);
+  test(`AC-6 ${row.ex}: ${row['file']} ${row.agentType} / ${row.description}`, () => {
+    const input = { main: row['file'] === 'main', agentType: dash(row.agentType), description: dash(row.description) };
+    assert.equal(roleOf(input), row['expected: role']);
   });
 }
 
@@ -35,7 +35,7 @@ test('AC-6 other agent types never take a lens suffix', () => {
   assert.equal(roleOf({ main: false, agentType: 'test-writer', description: 'preflight lens' }), 'test-writer');
 });
 
-// pipeline-essencial AC-3: the depth recheck is launched as `validator-depth` (merged agent),
+// pipeline-essentials AC-3: the depth recheck is launched as `validator-depth` (merged agent),
 // so the ledger labels it by that agent type plus the lens named in the description.
 test('AC-6 a depth recheck launched as validator-depth takes the lens suffix', () => {
   assert.equal(roleOf({ main: false, agentType: 'validator-depth', description: 'depth recheck' }), 'validator-depth · depth');

@@ -1,5 +1,5 @@
 // Shared helpers of the okf-pipeline2-*.test.mjs and wf-okf-*.test.mjs files
-// (feature pipeline-escreve-okf). It holds no test of its own; it is named
+// (feature pipeline-writes-okf). It holds no test of its own; it is named
 // *.test.mjs so it sits under the test lock with the files that use it.
 // Fixtures live in os.tmpdir(). A git fixture is `<dir>` with the bundle at
 // `<dir>/docs`: branch `development` holds the base commit (committer date
@@ -16,9 +16,9 @@ import { HOOKS, REPO, MIGRATE, CHECK, NOW, NOW_ISO, block, get, git, gitCommit, 
 export { HOOKS, REPO, MIGRATE, CHECK, NOW, NOW_ISO, block, get, git, gitCommit, put, readFm, spans, code, tree, cli, report };
 export { mulberry32, int, pick, word, drop, tmpBundle, genBundle, writeBundle, specRows } from './okf-kit.test.mjs';
 
-export const SLUG = 'pipeline-escreve-okf';
+export const SLUG = 'pipeline-writes-okf';
 
-// Convenções comuns: the base commit's committer date.
+// Common conventions: the base commit's committer date.
 export const BASE_DATE = '2026-03-01T10:00:00Z';
 export const BASE_MS = Date.parse(BASE_DATE);
 export const SEED = 20261006;
@@ -93,32 +93,32 @@ export function typeFor(rel) {
 }
 
 // A converted file that passes every field rule.
-export function okDoc(rel, { title = posix.basename(rel, '.md'), description = `Descrição de ${title}.`, timestamp = '2026-01-01T00:00:00Z', body = null, extra = [] } = {}) {
+export function okDoc(rel, { title = posix.basename(rel, '.md'), description = `Description of ${title}.`, timestamp = '2026-01-01T00:00:00Z', body = null, extra = [] } = {}) {
   const fields = [`type: ${typeFor(rel)}`, `title: ${JSON.stringify(title)}`, `description: ${JSON.stringify(description)}`];
   if (timestamp !== null) fields.push(`timestamp: ${timestamp}`);
-  return block([...fields, ...extra]) + (body ?? `# ${title}\n\nTexto de ${title}.\n`);
+  return block([...fields, ...extra]) + (body ?? `# ${title}\n\nText of ${title}.\n`);
 }
 
 // A valid converted file of `rel` where line n holds texts[n]. Lines 1–4 are
 // `---`, type, title, description; a target that falls inside the block is an
-// extra key `notaN: "<text>"`; the timestamp and the closing `---` come after
-// them; body lines are `Texto.` unless targeted.
+// extra key `noteN: "<text>"`; the timestamp and the closing `---` come after
+// them; body lines are `Text.` unless targeted.
 export function docWithLines(rel, texts) {
   const want = new Map(Object.entries(texts).map(([n, t]) => [Number(n), t]));
   const last = Math.max(8, ...want.keys());
-  const out = ['---', `type: ${typeFor(rel)}`, 'title: "T"', 'description: "Descrição do doc."'];
+  const out = ['---', `type: ${typeFor(rel)}`, 'title: "T"', 'description: "Description of the doc."'];
   let ts = false;
   let closed = false;
   while (out.length < last) {
     const n = out.length + 1;
-    if (!closed && want.has(n)) out.push(`nota${n}: ${JSON.stringify(want.get(n))}`);
+    if (!closed && want.has(n)) out.push(`note${n}: ${JSON.stringify(want.get(n))}`);
     else if (!ts) {
       out.push('timestamp: 2026-01-01T00:00:00Z');
       ts = true;
     } else if (!closed) {
       out.push('---');
       closed = true;
-    } else out.push(want.has(n) ? want.get(n) : 'Texto.');
+    } else out.push(want.has(n) ? want.get(n) : 'Text.');
   }
   if (!closed) out.push(...(ts ? [] : ['timestamp: 2026-01-01T00:00:00Z']), '---');
   return `${out.join('\n')}\n`;
@@ -129,15 +129,15 @@ export function plainWithLines(texts) {
   const want = new Map(Object.entries(texts).map(([n, t]) => [Number(n), t]));
   const last = Math.max(3, ...want.keys());
   const out = [];
-  for (let n = 1; n <= last; n++) out.push(want.has(n) ? want.get(n) : n === 1 ? '# Sem frontmatter' : 'Texto.');
+  for (let n = 1; n <= last; n++) out.push(want.has(n) ? want.get(n) : n === 1 ? '# Without frontmatter' : 'Text.');
   return `${out.join('\n')}\n`;
 }
 
 // A curated index of `folder` linking `targets`.
 export function curatedIndex(folder, targets) {
   return (
-    block(['type: Index', `title: ${JSON.stringify(`Índice ${folder || '/'}`)}`, 'description: "Índice curado à mão."', 'timestamp: 2026-01-01T00:00:00Z']) +
-    `# Índice\n\n${targets.map((t) => `- [${t}](${t})`).join('\n')}\n`
+    block(['type: Index', `title: ${JSON.stringify(`Index ${folder || '/'}`)}`, 'description: "Index curated by hand."', 'timestamp: 2026-01-01T00:00:00Z']) +
+    `# Index\n\n${targets.map((t) => `- [${t}](${t})`).join('\n')}\n`
   );
 }
 
@@ -157,22 +157,22 @@ export const stripFm = (text) => readFm(text)?.body ?? text;
 
 // ------------------------------------------------------------------ PII parts
 
-// A phone from the parts a row gives (forma, DDD, assinante).
-export function phoneOf(forma, ddd, sub) {
-  const f = String(forma).replaceAll('`', '');
+// A phone from the parts a row gives (form, DDD, subscriber).
+export function phoneOf(form, ddd, sub) {
+  const f = String(form).replaceAll('`', '');
   if (/^\(DD\)/.test(f)) return `(${ddd}) ${sub}`;
   if (/^\+55 DD/.test(f)) return `+55 ${ddd} ${sub}`;
-  if (/^55/.test(f) || /sem separador/.test(f)) return `55${ddd}${sub.replace(/\D/g, '')}`;
-  return assert.fail(`no phone form for ${forma}`);
+  if (/^55/.test(f) || /no separator/.test(f)) return `55${ddd}${sub.replace(/\D/g, '')}`;
+  return assert.fail(`no phone form for ${form}`);
 }
 
-// The phone a prose cell describes: "forma `(DD) assinante`, DDD `21`, assinante `98888-1234`".
+// The phone a prose cell describes: "form `(DD) subscriber`, DDD `21`, subscriber `98888-1234`".
 export function phoneInCell(cell) {
-  const forma = /forma (`[^`]+`(?: \+ DD \+ dígitos)?)/.exec(cell)?.[1] ?? '';
+  const form = /form (`[^`]+`(?: \+ DD \+ digits)?)/.exec(cell)?.[1] ?? '';
   const ddd = /DDD `(\d+)`/.exec(cell)?.[1];
-  const sub = /assinante `([^`]+)`/.exec(cell)?.[1];
-  assert.ok(forma && ddd && sub, `cell describes a phone: ${cell}`);
-  return phoneOf(code(forma) + forma.replace(/`[^`]+`/, ''), ddd, sub);
+  const sub = /subscriber `([^`]+)`/.exec(cell)?.[1];
+  assert.ok(form && ddd && sub, `cell describes a phone: ${cell}`);
+  return phoneOf(code(form) + form.replace(/`[^`]+`/, ''), ddd, sub);
 }
 
 const cpfDv = (digits) => {
@@ -206,13 +206,13 @@ export const cnpjDigits = (base, right = true) => base + (right ? cnpjDv(base) :
 export const fmtCpf = (d) => `${d.slice(0, 3)}.${d.slice(3, 6)}.${d.slice(6, 9)}-${d.slice(9)}`;
 export const fmtCnpj = (d) => `${d.slice(0, 2)}.${d.slice(2, 5)}.${d.slice(5, 8)}/${d.slice(8, 12)}-${d.slice(12)}`;
 
-// The document a row describes by form (`CPF formatado`, `CNPJ corrido`, …) and base digits.
-export function docNumber(forma, base, right = true) {
-  const cnpj = /CNPJ/.test(forma);
+// The document a row describes by form (`formatted CPF`, `unformatted CNPJ`, …) and base digits.
+export function docNumber(form, base, right = true) {
+  const cnpj = /CNPJ/.test(form);
   const digits = cnpj ? cnpjDigits(base, right) : cpfDigits(base, right);
-  const formatted = /formatado/.test(forma);
+  const formatted = /\bformatted\b/.test(form);
   const text = formatted ? (cnpj ? fmtCnpj(digits) : fmtCpf(digits)) : digits;
-  const glued = /com `([^`]+)` colado antes/.exec(forma)?.[1] ?? '';
+  const glued = /with `([^`]+)` glued before it/.exec(form)?.[1] ?? '';
   return glued + text;
 }
 
@@ -221,10 +221,10 @@ export const piiList = (cell) => [...String(cell).matchAll(/line: (\d+), kind: "
 
 // The description a cell describes (AC-10, AC-25).
 export async function descriptionOf(cell) {
-  if (/texto provisório/.test(cell)) return provisional();
-  const rep = /(\d+) caracteres `([^`]+)`(?: seguidos de `([^`]+)`)?/.exec(cell);
+  if (/the provisional text/.test(cell)) return provisional();
+  const rep = /(\d+) characters `([^`]+)`(?: followed by `([^`]+)`)?/.exec(cell);
   if (rep) return rep[2].repeat(Number(rep[1])) + (rep[3] ?? '');
-  if (/seguida de dois espaços/.test(cell)) return `${code(cell)}  `;
+  if (/followed by two spaces/.test(cell)) return `${code(cell)}  `;
   return code(cell);
 }
 
@@ -350,48 +350,48 @@ export function archived(dir) {
   return files.length ? JSON.parse(readFileSync(join(abs, files.at(-1)), 'utf8')) : null;
 }
 
-export const LINK = 'https://claude.ai/public/artifacts/fixture-resumo';
+export const LINK = 'https://claude.ai/public/artifacts/fixture-summary';
 
 // The prose `finish` asks of the summary page.
 export const PROSE = [
-  '## Em resumo',
-  'O envio agendado passa a escolher o horário certo.',
+  '## In short',
+  'The scheduled send now picks the right time.',
   '',
-  '## O que mudou',
-  '- o horário do envio agendado',
+  '## What changed',
+  '- the time of the scheduled send',
   '',
-  '## Pré-mortem',
-  '- horário errado → reclamação',
+  '## Pre-mortem',
+  '- wrong time → complaint',
   '',
-  '## Reversão',
-  '- **Sinal:** envios fora do horário',
-  '- **Limiar:** um caso',
+  '## Rollback',
+  '- **Signal:** sends outside the time',
+  '- **Threshold:** one case',
   '',
-  '## Achados e próximos passos',
-  '- nenhum achado',
+  '## Findings and next steps',
+  '- no finding',
   '',
 ].join('\n');
 
 // An item doc with a valid frontmatter; `published` adds the summary link.
-export function itemDoc(rel, { description = 'Faz o envio agendado escolher o horário certo.', published = true, frontmatter = true, spec = '' } = {}) {
+export function itemDoc(rel, { description = 'Makes the scheduled send pick the right time.', published = true, frontmatter = true, spec = '' } = {}) {
   const body = [
     '# Feature: x',
     '',
-    '## Especificações',
-    '- [ ] **AC-1** — faz X · **Sem tabela:** fixture sem exemplos · **Falha:** X não acontece',
+    '## Specifications',
+    '- [ ] **AC-1** — does X · **No table:** fixture without examples · **Failure:** X does not happen',
     spec,
     '',
     '## Interface',
-    '- _(nenhum)_',
+    '- _(none)_',
     '',
-    '## Perguntas das amostras',
-    '- _(nenhuma)_',
+    '## Sample questions',
+    '- _(no entries)_',
     '',
-    '## Spec publicada',
+    '## Published spec',
     '- https://claude.ai/public/artifacts/fixture-spec',
     '',
     PROSE,
-    ...(published ? ['## Resumo publicado', `- ${LINK}`, ''] : []),
+    ...(published ? ['## Published summary', `- ${LINK}`, ''] : []),
   ].join('\n');
   if (!frontmatter) return body;
   return okDoc(rel, { title: 'x', description, body });

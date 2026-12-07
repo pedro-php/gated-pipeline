@@ -82,34 +82,34 @@ test(`${SLUG} AC-4 round 2: an untracked new source left with stryMutAct_ and no
 test(`${SLUG} AC-4 round 2: untracked sources in new directories of two packages → 2, both named`, () => {
   const w = world();
   put(w.root, 'server/src/feature/deep/b.tsx', MUT('b'));
-  put(w.root, 'socket/src/novo/c.mjs', MUT('c'));
+  put(w.root, 'socket/src/fresh/c.mjs', MUT('c'));
   put(w.root, 'server/src/feature/deep/plain.ts', 'export const p = 1;\n');
-  assertRefused(w, waitMem(w), ['server/src/feature/deep/b.tsx', 'socket/src/novo/c.mjs']);
+  assertRefused(w, waitMem(w), ['server/src/feature/deep/b.tsx', 'socket/src/fresh/c.mjs']);
 });
 
-test(`${SLUG} AC-4 round 2: a tracked non-ASCII source (server/src/ação.ts) with stryMutAct_ → 2, named unquoted`, () => {
-  const w = world({ 'server/src/ação.ts': T });
-  assert.ok(tracked(w.root, 'server/src/ação.ts'), 'fixture: ação.ts is committed');
-  put(w.root, 'server/src/ação.ts', MUT('a'));
+test(`${SLUG} AC-4 round 2: a tracked non-ASCII source (server/src/naïve.ts) with stryMutAct_ → 2, named unquoted`, () => {
+  const w = world({ 'server/src/naïve.ts': T });
+  assert.ok(tracked(w.root, 'server/src/naïve.ts'), 'fixture: naïve.ts is committed');
+  put(w.root, 'server/src/naïve.ts', MUT('a'));
   const r = waitMem(w);
-  assertRefused(w, r, ['server/src/ação.ts']);
+  assertRefused(w, r, ['server/src/naïve.ts']);
   assert.doesNotMatch(r.stderr, /\\303|"server/, 'the path is not C-quoted');
 });
 
-test(`${SLUG} AC-4 round 2: an untracked non-ASCII source (server/src/configuração.ts) with stryMutAct_ → 2, named unquoted`, () => {
+test(`${SLUG} AC-4 round 2: an untracked non-ASCII source (server/src/über.ts) with stryMutAct_ → 2, named unquoted`, () => {
   const w = world();
-  put(w.root, 'server/src/configuração.ts', MUT('b'));
+  put(w.root, 'server/src/über.ts', MUT('b'));
   const r = waitMem(w);
-  assertRefused(w, r, ['server/src/configuração.ts']);
+  assertRefused(w, r, ['server/src/über.ts']);
   assert.doesNotMatch(r.stderr, /\\303|"server/, 'the path is not C-quoted');
 });
 
 test(`${SLUG} AC-4 round 2: a path git quotes even with core.quotePath off (a double quote) → 2, named as written`, () => {
-  const name = 'server/src/aspas"x.ts';
+  const name = 'server/src/quote"x.ts';
   const w = world({ [name]: T });
   put(w.root, name, MUT('a'));
-  put(w.root, 'socket/src/barra\\y.ts', MUT('b'));
-  assertRefused(w, waitMem(w), [name, 'socket/src/barra\\y.ts']);
+  put(w.root, 'socket/src/backslash\\y.ts', MUT('b'));
+  assertRefused(w, waitMem(w), [name, 'socket/src/backslash\\y.ts']);
 });
 
 // AC-4 j: what the scan never reads, untracked and changed alike.

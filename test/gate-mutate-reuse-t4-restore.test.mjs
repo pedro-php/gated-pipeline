@@ -80,13 +80,13 @@ const pending = (ctx, spec, opts = {}) => gateMutate(ctx.root, ['--pending'], { 
 const SCENARIOS = {
   // --pending, the fake of socket exits 1 → exit 2; both packages are given back.
   async a(row) {
-    assert.match(row['execução'], /^`--pending`, fake sai com 1 em `socket` \(exit 2\)$/);
-    assert.equal(row['base antes'], 'marcas válidas em `server` e `socket`');
+    assert.match(row['run'], /^`--pending`, the fake exits with 1 in `socket` \(exit 2\)$/);
+    assert.equal(row['base before'], 'valid marks in `server` and `socket`');
     const s = pendingScene({ both: true });
     s.change();
     const died = pending(s.ctx, { server: { default: 'Killed' }, socket: { default: 'Killed', exit: 1 } });
     assert.equal(died.status, 2, `the run dies with exit 2: ${died.stderr}${died.stdout}`);
-    assert.match(row['esperado: `mutation.json` e marca'], /^os de antes, mesmos bytes, nos dois$/);
+    assert.match(row['expected: `mutation.json` and mark'], /^the ones from before, same bytes, in both$/);
     sameBytes(s.ctx, s.before, s.pkgs, 'exit 2');
     noCopies(s.ctx, s.pkgs, 'exit 2');
     const next = pending(s.ctx, killedAll(s.ctx));
@@ -94,7 +94,7 @@ const SCENARIOS = {
   },
   // the round run, Stryker fails → exit 2
   async b(row) {
-    assert.match(row['execução'], /^rodada, Stryker com erro \(exit 2\)$/);
+    assert.match(row['run'], /^round, Stryker errored \(exit 2\)$/);
     const ctx = scene({});
     const pkgs = ['server'];
     const before = snap(ctx, pkgs);
@@ -102,14 +102,14 @@ const SCENARIOS = {
     retryWith(ctx, () => configChange(ctx, 'server'));
     const died = roundRun(ctx, { server: { default: 'Killed', exit: 1 } });
     assert.equal(died.status, 2, `the round dies with exit 2: ${died.stderr}${died.stdout}`);
-    assert.match(row['esperado: `mutation.json` e marca'], /^os de antes, mesmos bytes$/);
+    assert.match(row['expected: `mutation.json` and mark'], /^the ones from before, same bytes$/);
     sameBytes(ctx, before, pkgs, 'exit 2');
     noCopies(ctx, pkgs, 'exit 2');
     return { ctx, next: roundRun(ctx, killedAll(ctx)) };
   },
   // preempted by a hotfix → 75; at the latest the next run gives the base back
   async c(row) {
-    assert.match(row['execução'], /^`--pending` preemptado por hotfix \(exit 75\)$/);
+    assert.match(row['run'], /^`--pending` preempted by a hotfix \(exit 75\)$/);
     const s = pendingScene();
     s.change();
     const held = await parked(s.ctx.root, ['--pending'], { spec: { server: { default: 'Killed' } } });
@@ -119,7 +119,7 @@ const SCENARIOS = {
     assert.equal(ended.code, 75, `the preempted run exits 75: ${held.run.err()}`);
     s.revert();
     const next = pending(s.ctx, { server: { default: 'Killed' } });
-    assert.match(row['esperado: `mutation.json` e marca'], /^os de antes, mesmos bytes, no mais tardar no começo da execução seguinte$/);
+    assert.match(row['expected: `mutation.json` and mark'], /^the ones from before, same bytes, at the latest at the start of the next run$/);
     assert.ok(next.json, `the next run prints JSON: ${next.stderr}${next.stdout}`);
     sameBytes(s.ctx, s.before, s.pkgs, 'after the next run started');
     noCopies(s.ctx, s.pkgs, 'next run');
@@ -127,12 +127,12 @@ const SCENARIOS = {
   },
   // killed by memory (76), source already restored: no mark until the next run
   async d(row) {
-    assert.match(row['execução'], /^`--pending` morto por memória \(exit 76\) no meio do `server`, fonte já restaurado$/);
+    assert.match(row['run'], /^`--pending` killed for memory \(exit 76\) in the middle of `server`, source already restored$/);
     const s = pendingScene();
     s.change();
     const died = pending(s.ctx, { server: { default: 'Killed' } }, { env: { FAKE_SIGKILL: '1' } });
     assert.equal(died.status, 76, `the run is killed by memory: ${died.stderr}${died.stdout}`);
-    assert.match(row['esperado: `mutation.json` e marca'], /^marca ausente até a próxima execução$/);
+    assert.match(row['expected: `mutation.json` and mark'], /^mark absent until the next run$/);
     assert.equal(read(s.ctx.root, `server/${MARK}`), null, 'the mark is absent until the next run');
     s.revert();
     const next = pending(s.ctx, { server: { default: 'Killed' } });
@@ -142,21 +142,21 @@ const SCENARIOS = {
   },
   // a record with exit 0 and no mark: nothing to give back, and `no-mark` decides
   async e(row) {
-    assert.match(row['execução'], /^`--pending`, exit 2$/);
-    assert.equal(row['base antes'], 'registro exit 0, nenhuma marca');
+    assert.match(row['run'], /^`--pending`, exit 2$/);
+    assert.equal(row['base before'], 'record exit 0, no mark');
     const s = pendingScene();
     rmSync(join(s.ctx.root, 'server', MARK), { force: true });
     s.change();
     const died = pending(s.ctx, { server: { default: 'Killed', exit: 1 } });
     assert.equal(died.status, 2, `the run dies with exit 2: ${died.stderr}${died.stdout}`);
-    assert.equal(row['esperado: `mutation.json` e marca'], 'nenhuma marca');
+    assert.equal(row['expected: `mutation.json` and mark'], 'no mark');
     assert.equal(read(s.ctx.root, `server/${MARK}`), null, 'no mark');
     noCopies(s.ctx, s.pkgs, 'exit 2');
     return { ctx: s.ctx, next: pending(s.ctx, { server: { default: 'Killed' } }) };
   },
   // exit 0: new mark and report, and no copies left
   async f(row) {
-    assert.match(row['execução'], /^`--pending`, exit 0$/);
+    assert.match(row['run'], /^`--pending`, exit 0$/);
     const s = pendingScene();
     s.change();
     const held = await parked(s.ctx.root, ['--pending'], { spec: { server: { default: 'Killed' } } });
@@ -165,17 +165,17 @@ const SCENARIOS = {
     held.release();
     const ended = await held.run.exited;
     assert.ok(ended.code === 0 || ended.code === 1, `the run ends: ${held.run.err()}${held.run.outText()}`);
-    assert.match(row['esperado: `mutation.json` e marca'], /^marca e relatório novos, sem `mutation\.pre-run\.json` nem `gate-carry\.pre-run\.json`$/);
+    assert.match(row['expected: `mutation.json` and mark'], /^new mark and report, no `mutation\.pre-run\.json` nor `gate-carry\.pre-run\.json`$/);
     noCopies(s.ctx, s.pkgs, 'exit 0');
     const now = snap(s.ctx, s.pkgs);
     assert.ok(now.server.mark !== null && now.server.mark !== s.before.server.mark, 'the mark is the new one');
     assert.ok(now.server.report !== null, 'the report is the new one');
-    assert.equal(row['esperado: execução seguinte'], '—');
+    assert.equal(row['expected: next run'], '—');
     return { ctx: s.ctx, next: null };
   },
   // killed with the source still instrumented: the next run says it and puts the base back (exit 2)
   async g(row) {
-    assert.match(row['execução'], /^`--pending` morto \(exit 76\) com o fonte ainda instrumentado$/);
+    assert.match(row['run'], /^`--pending` killed \(exit 76\) with the source still instrumented$/);
     const s = pendingScene();
     s.change();
     const held = await parked(s.ctx.root, ['--pending'], { spec: { server: { default: 'Killed' } }, env: { FAKE_INSTRUMENT: '1' } });
@@ -186,14 +186,14 @@ const SCENARIOS = {
     const second = pending(s.ctx, { server: { default: 'Killed' } });
     assert.equal(second.status, 2, `the next run is today's died-mid-Stryker exit 2: ${second.stderr}${second.stdout}`);
     assert.match(JSON.stringify(second.json?.errors), /previous gate-mutate run died mid-Stryker/);
-    assert.match(row['esperado: `mutation.json` e marca'], /a próxima repõe `mutation\.json` e marca e sai exit 2 com `previous gate-mutate run died mid-Stryker`/);
+    assert.match(row['expected: `mutation.json` and mark'], /the next one restores `mutation\.json` and the mark and exits 2 with `previous gate-mutate run died mid-Stryker`/);
     sameBytes(s.ctx, s.before, s.pkgs, 'the next run');
     const third = pending(s.ctx, { server: { default: 'Killed' } });
     return { ctx: s.ctx, next: third };
   },
   // a copy of the mark with broken bytes: put back as it is, `mark-corrupt` decides
   async h(row) {
-    assert.match(row['execução'], /^`--pending` morto \(exit 76\); `gate-carry\.pre-run\.json` com `\{"tree":` \(bytes quebrados\)$/);
+    assert.match(row['run'], /^`--pending` killed \(exit 76\); `gate-carry\.pre-run\.json` with `\{"tree":` \(broken bytes\)$/);
     const s = pendingScene();
     s.change();
     const died = pending(s.ctx, { server: { default: 'Killed' } }, { env: { FAKE_SIGKILL: '1' } });
@@ -201,14 +201,14 @@ const SCENARIOS = {
     write(s.ctx.root, `server/${PRE_MARK}`, '{"tree":');
     s.revert();
     const next = pending(s.ctx, { server: { default: 'Killed' } });
-    assert.match(row['esperado: `mutation.json` e marca'], /^marca reposta com os bytes quebrados, sem lançar$/);
+    assert.match(row['expected: `mutation.json` and mark'], /^mark restored with the broken bytes, without throwing$/);
     assert.ok(next.json, `the next run does not throw, and prints JSON: ${next.stderr}${next.stdout}`);
     assert.ok(!/TypeError|SyntaxError|at .*\.mjs:\d+/.test(next.stderr), `no exception reaches stderr: ${next.stderr}`);
     return { ctx: s.ctx, next };
   },
   // the copy of the report is gone: `report-mismatch` decides
   async i(row) {
-    assert.match(row['execução'], /^`--pending` morto \(exit 76\); `mutation\.pre-run\.json` apagado à mão$/);
+    assert.match(row['run'], /^`--pending` killed \(exit 76\); `mutation\.pre-run\.json` deleted by hand$/);
     const s = pendingScene();
     s.change();
     const died = pending(s.ctx, { server: { default: 'Killed' } }, { env: { FAKE_SIGKILL: '1' } });
@@ -217,13 +217,13 @@ const SCENARIOS = {
     rmSync(join(s.ctx.root, 'server', PRE_REPORT), { force: true });
     s.revert();
     const next = pending(s.ctx, { server: { default: 'Killed' } });
-    assert.match(row['esperado: `mutation.json` e marca'], /^marca reposta, `mutation\.json` ausente$/);
+    assert.match(row['expected: `mutation.json` and mark'], /^mark restored, `mutation\.json` absent$/);
     assert.ok(next.json, `the next run does not throw: ${next.stderr}${next.stdout}`);
     return { ctx: s.ctx, next };
   },
   // another run is live: refused, nothing touched
   async j(row) {
-    assert.match(row['execução'], /^`gate-mutate\.mjs` com outra execução viva no worktree$/);
+    assert.match(row['run'], /^`gate-mutate\.mjs` with another run alive in the worktree$/);
     const s = pendingScene();
     s.change();
     const held = await parked(s.ctx.root, ['--pending'], { spec: { server: { default: 'Killed' } } });
@@ -239,17 +239,17 @@ const SCENARIOS = {
     assert.equal(read(s.ctx.root, `server/${PRE_MARK}`), copies.mark, 'the second run leaves the live run copy of the mark');
     held.release();
     await held.run.exited;
-    assert.equal(row['esperado: execução seguinte'], '—');
+    assert.equal(row['expected: next run'], '—');
     return { ctx: s.ctx, next: null };
   },
 };
 
 for (const row of specRows('gate-mutate-reuse-speedup', 'AC-12')) {
-  test(`AC-12.${row.ex}: ${row['execução']} · base ${row['base antes']} → ${row['esperado: `mutation.json` e marca']} · seguinte ${row['esperado: execução seguinte']}`, async () => {
+  test(`AC-12.${row.ex}: ${row['run']} · base ${row['base before']} → ${row['expected: `mutation.json` and mark']} · next ${row['expected: next run']}`, async () => {
     const scenario = SCENARIOS[row.ex];
     assert.equal(typeof scenario, 'function', `a scenario for the row ${row.ex}`);
     const { ctx, next } = await scenario(row);
-    const cell = row['esperado: execução seguinte'];
+    const cell = row['expected: next run'];
     if (next) expectOut(ctx, cell, next);
   });
 }

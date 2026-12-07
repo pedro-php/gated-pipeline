@@ -1,0 +1,1559 @@
+{
+  "slug": "pipeline-writes-okf",
+  "fingerprint": "15f1a3de74dfa95d79b0d101159dcfc21aabc5a3e056f1769b9f727fb5d5e06f",
+  "acs": {
+    "AC-1": {
+      "columns": [
+        "path in the bundle",
+        "state before",
+        "expected: type"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "path in the bundle": "`reports/e2e-report.md`",
+          "state before": "no frontmatter",
+          "expected: type": "`Report`"
+        },
+        {
+          "ex": "b",
+          "path in the bundle": "`reports/prompt-regression.md`",
+          "state before": "no frontmatter",
+          "expected: type": "`Prompt`"
+        },
+        {
+          "ex": "c",
+          "path in the bundle": "`qa/demo-script.md`",
+          "state before": "no frontmatter",
+          "expected: type": "`Prompt`"
+        },
+        {
+          "ex": "d",
+          "path in the bundle": "`reunions/Minutes_Example.md`",
+          "state before": "no frontmatter",
+          "expected: type": "`Minutes`"
+        },
+        {
+          "ex": "e",
+          "path in the bundle": "`templates/feature.md`",
+          "state before": "no frontmatter",
+          "expected: type": "`Template`"
+        },
+        {
+          "ex": "f",
+          "path in the bundle": "`example-analysis.md` (root)",
+          "state before": "no frontmatter",
+          "expected: type": "`Analysis`"
+        },
+        {
+          "ex": "g",
+          "path in the bundle": "`other/note.md`",
+          "state before": "no frontmatter",
+          "expected: type": "`Guide`"
+        },
+        {
+          "ex": "h",
+          "path in the bundle": "`templates/artifact-page.html`",
+          "state before": "any content",
+          "expected: type": "no frontmatter (file untouched)"
+        },
+        {
+          "ex": "i",
+          "path in the bundle": "`reports/2026/prompt-x.md`",
+          "state before": "no frontmatter",
+          "expected: type": "`Prompt`"
+        },
+        {
+          "ex": "j",
+          "path in the bundle": "`reports/log.md`",
+          "state before": "no frontmatter",
+          "expected: type": "`Report`"
+        },
+        {
+          "ex": "k",
+          "path in the bundle": "`.drafts/x.md` and a symbolic link `reports/shortcut.md`",
+          "state before": "no frontmatter",
+          "expected: type": "no frontmatter (ignored, untouched)"
+        }
+      ]
+    },
+    "AC-2": {
+      "columns": [
+        "file and content (rest of the bundle valid)",
+        "expected: errors (file · rule · detail)"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "file and content (rest of the bundle valid)": "`reports/r.md` without frontmatter",
+          "expected: errors (file · rule · detail)": "`reports/r.md · frontmatter-missing · \"\"`"
+        },
+        {
+          "ex": "b",
+          "file and content (rest of the bundle valid)": "`qa/q.md` valid, but with `type: Summary`",
+          "expected: errors (file · rule · detail)": "`qa/q.md · type-unknown · type`"
+        },
+        {
+          "ex": "c",
+          "file and content (rest of the bundle valid)": "folder `reunions/` with a valid `a.md` and no `index.md`; the root `index.md` links `/reunions/a.md`",
+          "expected: errors (file · rule · detail)": "`index.md · index-incomplete · reunions/index.md`; `reunions/ · index-missing · \"\"`"
+        },
+        {
+          "ex": "d",
+          "file and content (rest of the bundle valid)": "`reports/r.md` valid and `reports/index.md` valid, but the root `index.md` has no link to `/reports/index.md`",
+          "expected: errors (file · rule · detail)": "`index.md · index-incomplete · reports/index.md`"
+        },
+        {
+          "ex": "e",
+          "file and content (rest of the bundle valid)": "`templates/artifact-page.html` with any content",
+          "expected: errors (file · rule · detail)": "`[]`"
+        },
+        {
+          "ex": "f",
+          "file and content (rest of the bundle valid)": "`reports/r.md` valid with a phone number on line 6, form `(DD) subscriber`, DDD `21`, subscriber `98888-1234`",
+          "expected: errors (file · rule · detail)": "`reports/r.md · pii-suspect · line 6`"
+        }
+      ]
+    },
+    "AC-3": {
+      "columns": [
+        "bundle (besides a valid `knowledge/a.md`)",
+        "expected"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "bundle (besides a valid `knowledge/a.md`)": "`reports/r.md` with `# Report R`",
+          "expected": "`reports/index.md` generated, with one line that links `/reports/r.md`"
+        },
+        {
+          "ex": "b",
+          "bundle (besides a valid `knowledge/a.md`)": "`templates/feature.md` and `templates/artifact-page.html`",
+          "expected": "`templates/index.md` generated, linking only `/templates/feature.md`"
+        },
+        {
+          "ex": "c",
+          "bundle (besides a valid `knowledge/a.md`)": "`analysis.md` at the root and `qa/q.md`",
+          "expected": "the root `index.md` links `/analysis.md`, `/qa/index.md`, `/knowledge/index.md` and `/log.md`"
+        },
+        {
+          "ex": "d",
+          "bundle (besides a valid `knowledge/a.md`)": "`reports/README.md`, with no `index.md` in the folder",
+          "expected": "renamed to `reports/index.md`, curated (body without `<!-- okf:generated -->`)"
+        },
+        {
+          "ex": "e",
+          "bundle (besides a valid `knowledge/a.md`)": "`reports/r.md` with the bullet `- **Date:** 2026-01-02`",
+          "expected": "`log.md` with no line for `reports/r.md`"
+        }
+      ]
+    },
+    "AC-4": {
+      "columns": [
+        "form",
+        "DDD",
+        "subscriber",
+        "expected"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "form": "`(DD) subscriber`",
+          "DDD": "`21`",
+          "subscriber": "`98765-4321`",
+          "expected": "`[]`"
+        },
+        {
+          "ex": "b",
+          "form": "`+55 DD subscriber`",
+          "DDD": "`31`",
+          "subscriber": "`91234-5678`",
+          "expected": "`[]`"
+        },
+        {
+          "ex": "c",
+          "form": "`55` + DD + subscriber digits, no separator",
+          "DDD": "`47`",
+          "subscriber": "`900000003`",
+          "expected": "`[]`"
+        },
+        {
+          "ex": "d",
+          "form": "`(DD) subscriber`",
+          "DDD": "`21`",
+          "subscriber": "`8765-4321`",
+          "expected": "`[]`"
+        },
+        {
+          "ex": "e",
+          "form": "`(DD) subscriber`",
+          "DDD": "`11`",
+          "subscriber": "`99999-0001`",
+          "expected": "`[]`"
+        },
+        {
+          "ex": "f",
+          "form": "`(DD) subscriber`",
+          "DDD": "`21`",
+          "subscriber": "`98888-1234`",
+          "expected": "`[{ line: 1, kind: \"phone\" }]`"
+        },
+        {
+          "ex": "g",
+          "form": "`+55 DD subscriber`",
+          "DDD": "`31`",
+          "subscriber": "`91234-5679`",
+          "expected": "`[{ line: 1, kind: \"phone\" }]`"
+        },
+        {
+          "ex": "h",
+          "form": "`55` + DD + subscriber digits, no separator",
+          "DDD": "`47`",
+          "subscriber": "`900000013`",
+          "expected": "`[{ line: 1, kind: \"phone\" }]`"
+        },
+        {
+          "ex": "i",
+          "form": "`(DD) subscriber`",
+          "DDD": "`21`",
+          "subscriber": "`12345-6780`",
+          "expected": "`[{ line: 1, kind: \"phone\" }]`",
+          "contested": "expects a 9-digit subscriber that does not start with 9 to be flagged as a phone number; the `findPii` of item 1 (AC-31) only recognizes a 9-digit subscriber that starts with 9, and AC-4 only describes new exemptions — flagging the form would require widening the detection, which the AC does not declare."
+        },
+        {
+          "ex": "j",
+          "form": "`(DD) subscriber`",
+          "DDD": "`21`",
+          "subscriber": "`0000-0000`",
+          "expected": "`[]`"
+        }
+      ]
+    },
+    "AC-5": {
+      "columns": [
+        "local part",
+        "domain",
+        "expected"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "local part": "`abc`",
+          "domain": "`exemplo.test`",
+          "expected": "`[]`"
+        },
+        {
+          "ex": "b",
+          "local part": "`x`",
+          "domain": "`example.com.br`",
+          "expected": "`[]`"
+        },
+        {
+          "ex": "c",
+          "local part": "`x`",
+          "domain": "`exemplo.com.br`",
+          "expected": "`[]`"
+        },
+        {
+          "ex": "d",
+          "local part": "`x`",
+          "domain": "`mail.Exemplo.org`",
+          "expected": "`[]`"
+        },
+        {
+          "ex": "e",
+          "local part": "`x`",
+          "domain": "`exemploshop.com`",
+          "expected": "`[{ line: 1, kind: \"email\" }]`"
+        },
+        {
+          "ex": "f",
+          "local part": "`x`",
+          "domain": "`myexemplo.com.br`",
+          "expected": "`[{ line: 1, kind: \"email\" }]`"
+        },
+        {
+          "ex": "g",
+          "local part": "`x`",
+          "domain": "`company.exemplo`",
+          "expected": "`[{ line: 1, kind: \"email\" }]`"
+        },
+        {
+          "ex": "h",
+          "local part": "`x`",
+          "domain": "`fictional-company.com`",
+          "expected": "`[{ line: 1, kind: \"email\" }]`"
+        },
+        {
+          "ex": "i",
+          "local part": "`x`",
+          "domain": "`exemplo` (a single label, no dot)",
+          "expected": "`[]`"
+        },
+        {
+          "ex": "j",
+          "local part": "`nobody`",
+          "domain": "`exemplo.gmail.com`",
+          "expected": "`[]`"
+        }
+      ]
+    },
+    "AC-6": {
+      "columns": [
+        "entry of `docs/.okf-pii-allow.json`",
+        "expected: in the list",
+        "expected: `max`"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "entry of `docs/.okf-pii-allow.json`": "`features/2026-09-30-self-signup-subscription.md`",
+          "expected: in the list": "no",
+          "expected: `max`": "—"
+        },
+        {
+          "ex": "b",
+          "entry of `docs/.okf-pii-allow.json`": "`features/2026-07-16-automation-condition-block.md`",
+          "expected: in the list": "no",
+          "expected: `max`": "—"
+        },
+        {
+          "ex": "c",
+          "entry of `docs/.okf-pii-allow.json`": "`features/2026-10-05-docs-open-knowledge-format.md`",
+          "expected: in the list": "yes",
+          "expected: `max`": "equal to the `findPii` count in the doc"
+        },
+        {
+          "ex": "d",
+          "entry of `docs/.okf-pii-allow.json`": "`knowledge/modules/landing.md`",
+          "expected: in the list": "yes",
+          "expected: `max`": "equal to the `findPii` count in the doc"
+        },
+        {
+          "ex": "e",
+          "entry of `docs/.okf-pii-allow.json`": "`fixes/2026-08-13-report-rules-timezone-name.md`",
+          "expected: in the list": "yes",
+          "expected: `max`": "equal to the `findPii` count in the doc"
+        },
+        {
+          "ex": "f",
+          "entry of `docs/.okf-pii-allow.json`": "`competitor-analysis-acme.md`",
+          "expected: in the list": "yes (the user's decision)",
+          "expected: `max`": "equal to the `findPii` count in the doc"
+        },
+        {
+          "ex": "g",
+          "entry of `docs/.okf-pii-allow.json`": "`features/2026-10-05-pipeline-writes-okf.md`",
+          "expected: in the list": "no",
+          "expected: `max`": "—"
+        }
+      ]
+    },
+    "AC-7": {
+      "columns": [
+        "file",
+        "expected: type",
+        "expected: description"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "file": "`docs/reports/e2e-report-debounce-2026-08-24.md`",
+          "expected: type": "`Report`",
+          "expected: description": "`descriptionProblems` = `[]`"
+        },
+        {
+          "ex": "b",
+          "file": "`docs/reports/prompt-e2e-chrome-agent.md`",
+          "expected: type": "`Prompt`",
+          "expected: description": "`descriptionProblems` = `[]`"
+        },
+        {
+          "ex": "c",
+          "file": "`docs/qa/prompt-claude-chrome-agents-demo.md`",
+          "expected: type": "`Prompt`",
+          "expected: description": "`descriptionProblems` = `[]`"
+        },
+        {
+          "ex": "d",
+          "file": "`docs/reunions/Minutes_Strategic_Planning_Meeting.md`",
+          "expected: type": "`Minutes`",
+          "expected: description": "`descriptionProblems` = `[]`"
+        },
+        {
+          "ex": "e",
+          "file": "`docs/competitor-analysis-acme.md`",
+          "expected: type": "`Analysis`",
+          "expected: description": "`descriptionProblems` = `[]`"
+        },
+        {
+          "ex": "f",
+          "file": "`docs/templates/feature.md`",
+          "expected: type": "`Template`",
+          "expected: description": "`descriptionProblems` = `[]`"
+        },
+        {
+          "ex": "g",
+          "file": "`docs/templates/index.md`",
+          "expected: type": "`Index`",
+          "expected: description": "`Generated index: one file of /templates/ per line.`"
+        }
+      ]
+    },
+    "AC-8": {
+      "columns": [
+        "situation of `knowledge/a.md` (default fixture)",
+        "expected: timestamp"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "situation of `knowledge/a.md` (default fixture)": "body changed in a commit of the branch; `timestamp: 2026-02-01T00:00:00Z`",
+          "expected: timestamp": "`2026-04-01T12:00:00Z`"
+        },
+        {
+          "ex": "b",
+          "situation of `knowledge/a.md` (default fixture)": "body changed without a commit; `timestamp: 2026-02-01T00:00:00Z`",
+          "expected: timestamp": "`2026-04-01T12:00:00Z`"
+        },
+        {
+          "ex": "c",
+          "situation of `knowledge/a.md` (default fixture)": "body changed; `timestamp: 2026-03-01T10:00:00Z` (equal to the base instant)",
+          "expected: timestamp": "`2026-04-01T12:00:00Z`"
+        },
+        {
+          "ex": "d",
+          "situation of `knowledge/a.md` (default fixture)": "body changed; `timestamp: 2026-03-15T09:00:00Z` (after the base)",
+          "expected: timestamp": "`2026-03-15T09:00:00Z`"
+        },
+        {
+          "ex": "e",
+          "situation of `knowledge/a.md` (default fixture)": "unchanged since the base; `timestamp: 2026-02-01T00:00:00Z`",
+          "expected: timestamp": "`2026-02-01T00:00:00Z`"
+        },
+        {
+          "ex": "f",
+          "situation of `knowledge/a.md` (default fixture)": "body changed; `timestamp: yesterday` (invalid)",
+          "expected: timestamp": "`2026-04-01T12:00:00Z`"
+        },
+        {
+          "ex": "g",
+          "situation of `knowledge/a.md` (default fixture)": "as in a, but the run is without `--stamp`",
+          "expected: timestamp": "`2026-02-01T00:00:00Z`"
+        },
+        {
+          "ex": "h",
+          "situation of `knowledge/a.md` (default fixture)": "does not exist; the row is about `knowledge/new.md`, never committed and without frontmatter",
+          "expected: timestamp": "`2026-04-01T12:00:00Z`"
+        },
+        {
+          "ex": "i",
+          "situation of `knowledge/a.md` (default fixture)": "body changed; `timestamp: 2027-01-01T00:00:00Z` (after `now`)",
+          "expected: timestamp": "`2027-01-01T00:00:00Z`"
+        },
+        {
+          "ex": "j",
+          "situation of `knowledge/a.md` (default fixture)": "does not exist; the row is about a curated `knowledge/index.md`, with the body changed in the item and `timestamp: 2026-02-01T00:00:00Z`",
+          "expected: timestamp": "`2026-04-01T12:00:00Z`"
+        },
+        {
+          "ex": "k",
+          "situation of `knowledge/a.md` (default fixture)": "deleted in the item (and `knowledge/b.md` changed, so there is something to stamp)",
+          "expected: timestamp": "`knowledge/a.md` stays absent; exit `0`"
+        }
+      ]
+    },
+    "AC-9": {
+      "columns": [
+        "arguments",
+        "state",
+        "expected: exit",
+        "expected: output"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "arguments": "`--root <fixture> --stamp`",
+          "state": "`knowledge/a.md` as in AC-8 a",
+          "expected: exit": "`0`",
+          "expected: output": "`files` contains `knowledge/a.md`"
+        },
+        {
+          "ex": "b",
+          "arguments": "`--root <fixture> --check --stamp`",
+          "state": "the same, before row a",
+          "expected: exit": "`1`",
+          "expected: output": "`files` contains `knowledge/a.md`; no file changes on disk"
+        },
+        {
+          "ex": "c",
+          "arguments": "`--root <fixture> --stamp`",
+          "state": "root outside a git repository",
+          "expected: exit": "`2`",
+          "expected: output": "empty stdout; stderr names `--stamp`"
+        },
+        {
+          "ex": "d",
+          "arguments": "`--root <fixture> --stamp`",
+          "state": "repository without the `development` branch",
+          "expected: exit": "`2`",
+          "expected: output": "empty stdout; stderr names `development`"
+        },
+        {
+          "ex": "e",
+          "arguments": "`--root <fixture> --timestamp`",
+          "state": "any",
+          "expected: exit": "`2`",
+          "expected: output": "stderr starts with `usage: okf-migrate.mjs [--root <dir>] [--check] [--anonymize] [--stamp]`"
+        },
+        {
+          "ex": "f",
+          "arguments": "`--root <fixture> --stamp`",
+          "state": "`knowledge/a.md` as in AC-8 a and `knowledge/b.md` with `\\r` (invalid)",
+          "expected: exit": "`1`",
+          "expected: output": "`knowledge/a.md` stamped; `invalid` names `knowledge/b.md`, untouched"
+        }
+      ]
+    },
+    "AC-10": {
+      "columns": [
+        "`description` of `knowledge/a.md` (rest of the bundle valid)",
+        "situation",
+        "expected: errors"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "`description` of `knowledge/a.md` (rest of the bundle valid)": "`Explains how the scheduled send picks the time.`",
+          "situation": "body changed in the item",
+          "expected: errors": "`[]`"
+        },
+        {
+          "ex": "b",
+          "`description` of `knowledge/a.md` (rest of the bundle valid)": "199 characters `a` followed by `…`",
+          "situation": "body changed in the item",
+          "expected: errors": "`knowledge/a.md · description-mechanical · description`"
+        },
+        {
+          "ex": "c",
+          "`description` of `knowledge/a.md` (rest of the bundle valid)": "the provisional text",
+          "situation": "new file, never committed",
+          "expected: errors": "`knowledge/a.md · description-mechanical · description`"
+        },
+        {
+          "ex": "d",
+          "`description` of `knowledge/a.md` (rest of the bundle valid)": "199 characters `a` followed by `…`",
+          "situation": "unchanged since the base",
+          "expected: errors": "`[]`"
+        },
+        {
+          "ex": "e",
+          "`description` of `knowledge/a.md` (rest of the bundle valid)": "199 characters `a` followed by `…`",
+          "situation": "root outside git",
+          "expected: errors": "`[]`"
+        },
+        {
+          "ex": "f",
+          "`description` of `knowledge/a.md` (rest of the bundle valid)": "199 characters `a` followed by `…`",
+          "situation": "only a relative link target became root-absolute and the `timestamp` was stamped",
+          "expected: errors": "`[]`"
+        },
+        {
+          "ex": "g",
+          "`description` of `knowledge/a.md` (rest of the bundle valid)": "199 characters `a` followed by `…`",
+          "situation": "only the `description` was edited in the item (same body)",
+          "expected: errors": "`knowledge/a.md · description-mechanical · description`"
+        }
+      ]
+    },
+    "AC-11": {
+      "columns": [
+        "command",
+        "repository state",
+        "expected: file",
+        "expected: `docSeed`"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "command": "`start scheduled-send feature`",
+          "repository state": "templates present",
+          "expected: file": "`docs/features/<today>-scheduled-send.md` created",
+          "expected: `docSeed`": "`created`"
+        },
+        {
+          "ex": "b",
+          "command": "`start queue-stuck hotfix incident`",
+          "repository state": "templates present",
+          "expected: file": "`docs/hotfixes/<today>-queue-stuck.md` created",
+          "expected: `docSeed`": "`created`"
+        },
+        {
+          "ex": "c",
+          "command": "`start scheduled-send feature`",
+          "repository state": "the doc already exists with `# Draft`",
+          "expected: file": "bytes equal to the ones before",
+          "expected: `docSeed`": "`exists`"
+        },
+        {
+          "ex": "d",
+          "command": "`start scheduled-send feature`",
+          "repository state": "no `docs/templates/feature.md`",
+          "expected: file": "no file created; exit `0`",
+          "expected: `docSeed`": "`no-template`"
+        },
+        {
+          "ex": "e",
+          "command": "`start scheduled-send feature`",
+          "repository state": "`docs/templates/feature.md` with `---` never closed",
+          "expected: file": "no file created; exit `0`",
+          "expected: `docSeed`": "`template-invalid`"
+        },
+        {
+          "ex": "f",
+          "command": "`start other-item feature`",
+          "repository state": "another item active",
+          "expected: file": "no file created; exit `1`",
+          "expected: `docSeed`": "absent"
+        },
+        {
+          "ex": "g",
+          "command": "`start scheduled-send feature`",
+          "repository state": "templates present and no `docs/features/` folder",
+          "expected: file": "folder created and `docs/features/<today>-scheduled-send.md` created",
+          "expected: `docSeed`": "`created`"
+        }
+      ]
+    },
+    "AC-12": {
+      "columns": [
+        "type and slug",
+        "template",
+        "expected"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "type and slug": "`feature`, `scheduled-send`",
+          "template": "with frontmatter `type: Template`",
+          "expected": "frontmatter with `type: Feature` and `title: \"Scheduled send\"`"
+        },
+        {
+          "ex": "b",
+          "type and slug": "`hotfix`, `queue-stuck`, kind `small`",
+          "template": "with frontmatter `type: Template`",
+          "expected": "frontmatter with `type: Hotfix`; line `- **Kind:** small`"
+        },
+        {
+          "ex": "c",
+          "type and slug": "`feature`, `scheduled-send`, `now` = `2026-04-01T12:34:56.789Z`",
+          "template": "with frontmatter `type: Template`",
+          "expected": "`description` = the provisional text; `timestamp: 2026-04-01T12:34:56Z`; no `tags` key"
+        },
+        {
+          "ex": "d",
+          "type and slug": "`feature`, `scheduled-send`, `date` = `2026-04-01`",
+          "template": "with frontmatter `type: Template`",
+          "expected": "lines `# Feature: Scheduled send`, `- **Slug:** scheduled-send` and `- **Date:** 2026-04-01`; no `type: Template` line"
+        },
+        {
+          "ex": "e",
+          "type and slug": "`feature`, `scheduled-send`",
+          "template": "with `<slug>` also on a line under `## Specifications`",
+          "expected": "that line stays equal to the template's"
+        },
+        {
+          "ex": "f",
+          "type and slug": "`feature`, `scheduled-send`",
+          "template": "no frontmatter (old template)",
+          "expected": "body = the whole template, with the header swaps"
+        },
+        {
+          "ex": "g",
+          "type and slug": "`feature`, `scheduled-send`",
+          "template": "frontmatter with `---` never closed",
+          "expected": "`{ error: \"template-invalid\" }`"
+        },
+        {
+          "ex": "h",
+          "type and slug": "`fix`, `2026-queue`",
+          "template": "with frontmatter `type: Template`",
+          "expected": "frontmatter with `type: Fix` and `title: \"2026 queue\"`"
+        },
+        {
+          "ex": "i",
+          "type and slug": "`feature`, `scheduled-send`",
+          "template": "no H1 and no `## ` line at all",
+          "expected": "only the `- **Slug:**` and `- **Date:**` lines swapped; the rest equal"
+        }
+      ]
+    },
+    "AC-13": {
+      "columns": [
+        "state (rest of the bundle valid)",
+        "mode",
+        "expected: errors (file · rule · detail)"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "state (rest of the bundle valid)": "`knowledge/a.md` without frontmatter",
+          "mode": "structure",
+          "expected: errors (file · rule · detail)": "`knowledge/a.md · frontmatter-missing · \"\"`"
+        },
+        {
+          "ex": "b",
+          "state (rest of the bundle valid)": "curated `knowledge/index.md` with no link to `knowledge/a.md`",
+          "mode": "structure",
+          "expected: errors (file · rule · detail)": "`[]`"
+        },
+        {
+          "ex": "c",
+          "state (rest of the bundle valid)": "the same as row b",
+          "mode": "full",
+          "expected: errors (file · rule · detail)": "`knowledge/index.md · index-incomplete · knowledge/a.md`"
+        },
+        {
+          "ex": "d",
+          "state (rest of the bundle valid)": "`knowledge/a.md` changed in the item, with `description` = the provisional text",
+          "mode": "structure",
+          "expected: errors (file · rule · detail)": "`[]`"
+        },
+        {
+          "ex": "e",
+          "state (rest of the bundle valid)": "folder `reports/` with a valid `r.md` and no `index.md`; the root `index.md` links `/reports/r.md`",
+          "mode": "structure",
+          "expected: errors (file · rule · detail)": "`[]`"
+        },
+        {
+          "ex": "f",
+          "state (rest of the bundle valid)": "`knowledge/a.md` with the link `[x](./b.md)`",
+          "mode": "structure",
+          "expected: errors (file · rule · detail)": "`knowledge/a.md · link-relative · ./b.md`"
+        },
+        {
+          "ex": "g",
+          "state (rest of the bundle valid)": "`knowledge/a.md` with a phone number on line 6, form `(DD) subscriber`, DDD `21`, subscriber `98888-1234`",
+          "mode": "structure",
+          "expected: errors (file · rule · detail)": "`knowledge/a.md · pii-suspect · line 6`"
+        },
+        {
+          "ex": "h",
+          "state (rest of the bundle valid)": "CLI with `--root <fixture> --struct`",
+          "mode": "—",
+          "expected: errors (file · rule · detail)": "exit `2`; stderr starts with `usage: okf-check.mjs [--root <dir>] [--structure]`"
+        },
+        {
+          "ex": "i",
+          "state (rest of the bundle valid)": "`knowledge/a.md` with, on line 7, a relative link whose target is `./` + a phone number in the form `55` + DD + digits, DDD `21`, subscriber `988881234`, + `.md`",
+          "mode": "structure",
+          "expected: errors (file · rule · detail)": "`knowledge/a.md · link-relative · line 7`; `knowledge/a.md · pii-suspect · line 7`"
+        }
+      ]
+    },
+    "AC-14": {
+      "columns": [
+        "item doc",
+        "rest of the bundle",
+        "expected"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "item doc": "`description` = the provisional text; the `features/` index does not list the doc yet",
+          "rest of the bundle": "valid",
+          "expected": "question printed; exit `0`"
+        },
+        {
+          "ex": "b",
+          "item doc": "link `[x](../knowledge/a.md)` in `## Specifications`",
+          "rest of the bundle": "valid",
+          "expected": "exit `1`; stderr with `invalid OKF bundle` and `link-relative`"
+        },
+        {
+          "ex": "c",
+          "item doc": "no frontmatter",
+          "rest of the bundle": "valid",
+          "expected": "exit `1`; stderr with `frontmatter-missing`"
+        },
+        {
+          "ex": "d",
+          "item doc": "link `[x](/knowledge/does-not-exist.md)` in `## Rules`",
+          "rest of the bundle": "valid",
+          "expected": "exit `1`; stderr with `link-broken`"
+        },
+        {
+          "ex": "e",
+          "item doc": "phone number in a table, form `(DD) subscriber`, DDD `21`, subscriber `98888-1234`",
+          "rest of the bundle": "valid",
+          "expected": "exit `1`; stderr with `pii-suspect`"
+        },
+        {
+          "ex": "f",
+          "item doc": "valid",
+          "rest of the bundle": "`knowledge/a.md` without frontmatter",
+          "expected": "question printed; exit `0`"
+        },
+        {
+          "ex": "g",
+          "item doc": "link `[x](../knowledge/a.md)` in `## Specifications`",
+          "rest of the bundle": "repository without `docs/index.md`",
+          "expected": "question printed; exit `0`"
+        },
+        {
+          "ex": "h",
+          "item doc": "frontmatter with a line ending in `\\r`",
+          "rest of the bundle": "valid",
+          "expected": "exit `1`; stderr with `frontmatter-invalid`"
+        },
+        {
+          "ex": "i",
+          "item doc": "link `[x](../knowledge/a.md)` and an example table with no `expected` column",
+          "rest of the bundle": "valid",
+          "expected": "exit `1`; stderr with the tables refusal and without `invalid OKF bundle`"
+        }
+      ]
+    },
+    "AC-15": {
+      "columns": [
+        "state of the bundle or of the facts",
+        "expected: OKF line of FACTS",
+        "expected: `mechanicFailed`"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "state of the bundle or of the facts": "valid",
+          "expected: OKF line of FACTS": "`- OKF (structure): clean`",
+          "expected: `mechanicFailed`": "`false`"
+        },
+        {
+          "ex": "b",
+          "state of the bundle or of the facts": "`knowledge/a.md` without frontmatter",
+          "expected: OKF line of FACTS": "starts with `- OKF (structure): fail — ` and contains `knowledge/a.md frontmatter-missing`",
+          "expected: `mechanicFailed`": "`true`"
+        },
+        {
+          "ex": "c",
+          "state of the bundle or of the facts": "`description` of `knowledge/a.md` changed without re-running the script (stale generated index)",
+          "expected: OKF line of FACTS": "`- OKF (structure): clean`",
+          "expected: `mechanicFailed`": "`false`"
+        },
+        {
+          "ex": "d",
+          "state of the bundle or of the facts": "body of `knowledge/a.md` changed in the item and the `timestamp` is before the base",
+          "expected: OKF line of FACTS": "`- OKF (structure): clean`",
+          "expected: `mechanicFailed`": "`false`"
+        },
+        {
+          "ex": "e",
+          "state of the bundle or of the facts": "item doc with `description` = the provisional text and missing from the `features/` index",
+          "expected: OKF line of FACTS": "`- OKF (structure): clean`",
+          "expected: `mechanicFailed`": "`false`"
+        },
+        {
+          "ex": "f",
+          "state of the bundle or of the facts": "no `docs/index.md`",
+          "expected: OKF line of FACTS": "`- OKF (structure): skipped (docs/index.md missing)`",
+          "expected: `mechanicFailed`": "`false`"
+        },
+        {
+          "ex": "g",
+          "state of the bundle or of the facts": "facts without the `okfBundle` key",
+          "expected: OKF line of FACTS": "no line that starts with `- OKF`",
+          "expected: `mechanicFailed`": "`false`"
+        },
+        {
+          "ex": "h",
+          "state of the bundle or of the facts": "`okfFact` of a state with the 12 problems `p1` to `p12`",
+          "expected: OKF line of FACTS": "`- OKF (structure): fail — p1 · p2 · p3 · p4 · p5 · p6 · p7 · p8 · p9 · p10 · +2`",
+          "expected: `mechanicFailed`": "`true`"
+        },
+        {
+          "ex": "i",
+          "state of the bundle or of the facts": "`okfFact` of a state with the 10 problems `p1` to `p10`",
+          "expected: OKF line of FACTS": "`- OKF (structure): fail — p1 · p2 · p3 · p4 · p5 · p6 · p7 · p8 · p9 · p10`",
+          "expected: `mechanicFailed`": "`true`"
+        },
+        {
+          "ex": "j",
+          "state of the bundle or of the facts": "`okfFact` of a state with the 11 problems `p1` to `p11`",
+          "expected: OKF line of FACTS": "`- OKF (structure): fail — p1 · p2 · p3 · p4 · p5 · p6 · p7 · p8 · p9 · p10 · +1`",
+          "expected: `mechanicFailed`": "`true`"
+        },
+        {
+          "ex": "k",
+          "state of the bundle or of the facts": "the bundle of AC-13 i",
+          "expected: OKF line of FACTS": "contains `knowledge/a.md link-relative line 7` and no digit of the phone number",
+          "expected: `mechanicFailed`": "`true`"
+        }
+      ]
+    },
+    "AC-16": {
+      "columns": [
+        "state on entering `docs`",
+        "expected: `okfStamp`",
+        "expected: disk"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "state on entering `docs`": "body of `knowledge/a.md` changed in the item; `timestamp` before the base",
+          "expected: `okfStamp`": "`files` contains `knowledge/a.md`; `next` contains `commit`",
+          "expected: disk": "`timestamp` of `knowledge/a.md` after the base instant"
+        },
+        {
+          "ex": "b",
+          "state on entering `docs`": "`knowledge/b.md` with `\\r` (invalid)",
+          "expected: `okfStamp`": "`exit` `1`; `invalid` names `knowledge/b.md`; stage moves to `docs`",
+          "expected: disk": "`knowledge/b.md` untouched"
+        },
+        {
+          "ex": "c",
+          "state on entering `docs`": "bundle already regenerated and stamped",
+          "expected: `okfStamp`": "`changed` `0`; `next` `null`",
+          "expected: disk": "no file changes"
+        },
+        {
+          "ex": "d",
+          "state on entering `docs`": "no `docs/index.md`",
+          "expected: `okfStamp`": "`null`",
+          "expected: disk": "no file changes"
+        },
+        {
+          "ex": "e",
+          "state on entering `docs`": "hotfix item in `validation`, `knowledge/a.md` as in row a",
+          "expected: `okfStamp`": "`files` contains `knowledge/a.md`",
+          "expected: disk": "`knowledge/a.md` stamped"
+        },
+        {
+          "ex": "f",
+          "state on entering `docs`": "repository without the `development` branch (the script exits `2`)",
+          "expected: `okfStamp`": "`{ exit: 2, changed: 0, files: [], invalid: [] , next: null }`; stage moves to `docs`",
+          "expected: disk": "no file changes"
+        }
+      ]
+    },
+    "AC-17": {
+      "columns": [
+        "item",
+        "bundle state (rest of `finish` in order)",
+        "expected"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "item": "feature",
+          "bundle state (rest of `finish` in order)": "valid, regenerated and stamped",
+          "expected": "`finish` completes; exit `0`"
+        },
+        {
+          "ex": "b",
+          "item": "feature",
+          "bundle state (rest of `finish` in order)": "`knowledge/a.md` with the link `[x](./b.md)`",
+          "expected": "exit `1`; stderr with `knowledge/a.md link-relative ./b.md`"
+        },
+        {
+          "ex": "c",
+          "item": "feature",
+          "bundle state (rest of `finish` in order)": "`description` of `knowledge/a.md` changed without re-running the script",
+          "expected": "exit `1`; stderr with `knowledge/index.md to regenerate` and `node scripts/okf-migrate.mjs --stamp`"
+        },
+        {
+          "ex": "d",
+          "item": "fix",
+          "bundle state (rest of `finish` in order)": "item doc with `description` = the provisional text",
+          "expected": "exit `1`; stderr with `description-mechanical`"
+        },
+        {
+          "ex": "e",
+          "item": "hotfix",
+          "bundle state (rest of `finish` in order)": "body of `knowledge/a.md` changed in the item; `timestamp` before the base",
+          "expected": "exit `1`; stderr with `knowledge/a.md to regenerate`"
+        },
+        {
+          "ex": "f",
+          "item": "feature",
+          "bundle state (rest of `finish` in order)": "no `docs/index.md`",
+          "expected": "`finish` completes; exit `0`"
+        },
+        {
+          "ex": "g",
+          "item": "hotfix",
+          "bundle state (rest of `finish` in order)": "as in row b, with `finish --no-summary \"incident\"`",
+          "expected": "exit `1`; stderr with `invalid OKF bundle`"
+        },
+        {
+          "ex": "h",
+          "item": "feature",
+          "bundle state (rest of `finish` in order)": "as in row b, and no link in `## Published summary`",
+          "expected": "exit `1`; stderr with the summary refusal and without `invalid OKF bundle`"
+        }
+      ]
+    },
+    "AC-18": {
+      "columns": [
+        "command",
+        "state",
+        "expected"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "command": "`finish --no-okf \"bundle broken by another item\"`",
+          "state": "`knowledge/a.md` without frontmatter; summary published",
+          "expected": "completes; exit `0`; archived state with `okfWaived` = `bundle broken by another item`"
+        },
+        {
+          "ex": "b",
+          "command": "`finish --no-okf`",
+          "state": "the same as row a",
+          "expected": "exit `1`; stderr with `--no-okf needs a reason`; item stays in `docs`"
+        },
+        {
+          "ex": "c",
+          "command": "`finish --no-summary \"incident\" --no-okf \"queue stalled\"` (hotfix)",
+          "state": "the same as row a, with no summary published",
+          "expected": "completes; `summaryWaived` = `incident` and `okfWaived` = `queue stalled`"
+        },
+        {
+          "ex": "d",
+          "command": "`finish --no-okf \"x\"`",
+          "state": "valid bundle; no link in `## Published summary`",
+          "expected": "exit `1`; the summary refusal remains; state without `okfWaived`"
+        },
+        {
+          "ex": "e",
+          "command": "`finish --no-okf \"queue stalled\" --no-summary \"incident\"` (hotfix)",
+          "state": "the same as row c",
+          "expected": "completes; `summaryWaived` = `incident` and `okfWaived` = `queue stalled`"
+        },
+        {
+          "ex": "f",
+          "command": "`finish --no-okf \"\"`",
+          "state": "the same as row a",
+          "expected": "exit `1`; stderr with `--no-okf needs a reason`"
+        },
+        {
+          "ex": "g",
+          "command": "`finish --no-okf --no-summary \"incident\"`",
+          "state": "the same as row a",
+          "expected": "exit `1`; stderr with `--no-okf needs a reason`; state without `okfWaived`"
+        },
+        {
+          "ex": "h",
+          "command": "`finish --no-okf \"x\"`",
+          "state": "`knowledge/a.md` without frontmatter and with a phone number on line 6, form `(DD) subscriber`, DDD `21`, subscriber `98888-1234`; summary published",
+          "expected": "exit `1`; stderr with `knowledge/a.md pii-suspect line 6` and without `frontmatter-missing`; state without `okfWaived`"
+        },
+        {
+          "ex": "i",
+          "command": "`bail \"stuck\"` in `implementation`, then `finish --no-okf \"x\"`",
+          "state": "the same as row h",
+          "expected": "exit `1`; stderr with `pii-suspect`; state without `okfWaived`"
+        }
+      ]
+    },
+    "AC-19": {
+      "columns": [
+        "state",
+        "expected: `okfBundle`",
+        "expected: decision"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "state": "valid, regenerated and stamped; no `okfWaived`",
+          "expected: `okfBundle`": "`{ skipped: null, ok: true, problems: [] }`",
+          "expected: decision": "no reason or condition about OKF"
+        },
+        {
+          "ex": "b",
+          "state": "`knowledge/a.md` without frontmatter; no `okfWaived`",
+          "expected: `okfBundle`": "`ok: false`; `problems` contains `knowledge/a.md frontmatter-missing`",
+          "expected: decision": "`DO NOT MERGE`, with a reason that starts with `invalid OKF bundle: `"
+        },
+        {
+          "ex": "c",
+          "state": "only the `description` of `knowledge/a.md` changed without re-running the script",
+          "expected: `okfBundle`": "`problems` contains `knowledge/index.md to regenerate`",
+          "expected: decision": "`DO NOT MERGE`"
+        },
+        {
+          "ex": "d",
+          "state": "no `docs/index.md`",
+          "expected: `okfBundle`": "`{ skipped: \"docs/index.md missing\", ok: true, problems: [] }`",
+          "expected: decision": "nothing about OKF in `reasons`, `conditions` or `missing`"
+        },
+        {
+          "ex": "e",
+          "state": "`knowledge/a.md` without frontmatter; `okfWaived` = `incident`",
+          "expected: `okfBundle`": "`ok: false`",
+          "expected: decision": "condition `OKF check skipped at finish: incident`; no reason that starts with `invalid OKF bundle`"
+        },
+        {
+          "ex": "f",
+          "state": "archived state with `okfWaived` = `incident`, gate PASS and the rest of the page with no reason or condition",
+          "expected: `okfBundle`": "—",
+          "expected: decision": "the branch's `pageDecision` returns `MERGE WITH CONDITIONS`"
+        },
+        {
+          "ex": "g",
+          "state": "with a bundle, but without `scripts/okf-migrate.mjs`",
+          "expected: `okfBundle`": "`problems` contains `okf-migrate exit 1`",
+          "expected: decision": "`DO NOT MERGE`"
+        }
+      ]
+    },
+    "AC-21": {
+      "columns": [
+        "file",
+        "expected: contains"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "file": "`docs/templates/feature.md`",
+          "expected: contains": "frontmatter with `type: Template`"
+        },
+        {
+          "ex": "b",
+          "file": "`docs/templates/fix.md`",
+          "expected: contains": "`okf-migrate.mjs --stamp`"
+        },
+        {
+          "ex": "c",
+          "file": "`docs/templates/hotfix.md`",
+          "expected: contains": "`one English sentence`"
+        },
+        {
+          "ex": "d",
+          "file": "`.claude/skills/_pipeline/pipeline.md`",
+          "expected: contains": "`okf-migrate.mjs --stamp`"
+        },
+        {
+          "ex": "e",
+          "file": "`.claude/skills/_pipeline/pipeline.md`",
+          "expected: contains": "`--no-okf`"
+        },
+        {
+          "ex": "f",
+          "file": "`.claude/skills/_pipeline/gate.md`",
+          "expected: contains": "`- OKF (structure):`"
+        },
+        {
+          "ex": "g",
+          "file": "`.claude/skills/hotfix/SKILL.md`",
+          "expected: contains": "`description`"
+        }
+      ]
+    },
+    "AC-22": {
+      "columns": [
+        "file",
+        "expected: contains"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "file": "`.claude/agents/spec-writer.md`",
+          "expected: contains": "`root-absolute`"
+        },
+        {
+          "ex": "b",
+          "file": "`.claude/agents/validator-judge.md`",
+          "expected: contains": "`OKF (structure)`"
+        },
+        {
+          "ex": "c",
+          "file": "`.claude/agents/validator-depth.md`",
+          "expected: contains": "`OKF (structure)`"
+        }
+      ]
+    },
+    "AC-23": {
+      "columns": [
+        "file",
+        "expected"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "file": "`docs/knowledge/okf.md`",
+          "expected": "does not contain `Until item 2`"
+        },
+        {
+          "ex": "b",
+          "file": "`docs/knowledge/okf.md`",
+          "expected": "contains `--stamp`"
+        },
+        {
+          "ex": "c",
+          "file": "`docs/knowledge/okf.md`",
+          "expected": "contains `--structure`"
+        },
+        {
+          "ex": "d",
+          "file": "`docs/knowledge/okf.md`",
+          "expected": "contains `--no-okf`"
+        },
+        {
+          "ex": "e",
+          "file": "`docs/knowledge/okf.md`",
+          "expected": "contains `testScope`"
+        },
+        {
+          "ex": "f",
+          "file": "`docs/knowledge/pipeline.md`",
+          "expected": "a `mermaid` block that contains `okf-migrate`"
+        },
+        {
+          "ex": "g",
+          "file": "`CLAUDE.md`",
+          "expected": "contains `docs/knowledge/okf.md`"
+        },
+        {
+          "ex": "h",
+          "file": "`CLAUDE.md`",
+          "expected": "at most 6144 bytes"
+        }
+      ]
+    },
+    "AC-24": {
+      "columns": [
+        "situation in the default fixture (bundle root = the repository's `docs/`)",
+        "expected"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "situation in the default fixture (bundle root = the repository's `docs/`)": "`knowledge/new.md` untracked",
+          "expected": "`paths` contains `knowledge/new.md`"
+        },
+        {
+          "ex": "b",
+          "situation in the default fixture (bundle root = the repository's `docs/`)": "body of `knowledge/a.md` changed in a commit of the branch",
+          "expected": "`paths` contains `knowledge/a.md`"
+        },
+        {
+          "ex": "c",
+          "situation in the default fixture (bundle root = the repository's `docs/`)": "only the `timestamp:` line of `knowledge/a.md` changed",
+          "expected": "`paths` without `knowledge/a.md`"
+        },
+        {
+          "ex": "d",
+          "situation in the default fixture (bundle root = the repository's `docs/`)": "only the target of a link of `knowledge/a.md` changed, from `./b.md` to `/knowledge/b.md`",
+          "expected": "`paths` without `knowledge/a.md`"
+        },
+        {
+          "ex": "e",
+          "situation in the default fixture (bundle root = the repository's `docs/`)": "only the `description` of `knowledge/a.md` changed",
+          "expected": "`paths` contains `knowledge/a.md`"
+        },
+        {
+          "ex": "f",
+          "situation in the default fixture (bundle root = the repository's `docs/`)": "`knowledge/a.md` deleted",
+          "expected": "`paths` without `knowledge/a.md`"
+        },
+        {
+          "ex": "g",
+          "situation in the default fixture (bundle root = the repository's `docs/`)": "`knowledge/a.md` renamed to `knowledge/c.md`",
+          "expected": "`paths` contains `knowledge/c.md` and not `knowledge/a.md`"
+        },
+        {
+          "ex": "h",
+          "situation in the default fixture (bundle root = the repository's `docs/`)": "the repository only has `origin/development`, without the local ref",
+          "expected": "`null`"
+        },
+        {
+          "ex": "i",
+          "situation in the default fixture (bundle root = the repository's `docs/`)": "`server/notes.md`, outside `docs/`, changed in the item",
+          "expected": "no path outside the bundle root in `paths`"
+        }
+      ]
+    },
+    "AC-25": {
+      "columns": [
+        "description",
+        "expected"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "description": "`Explains how the scheduled send picks the time.`",
+          "expected": "`[]`"
+        },
+        {
+          "ex": "b",
+          "description": "199 characters `a` followed by `…`",
+          "expected": "`[\"ellipsis\"]`"
+        },
+        {
+          "ex": "c",
+          "description": "`Cut-off sentence…` followed by two spaces",
+          "expected": "`[\"ellipsis\"]`"
+        },
+        {
+          "ex": "d",
+          "description": "`Describe <what and why>`",
+          "expected": "`[\"placeholder\"]`"
+        },
+        {
+          "ex": "e",
+          "description": "`Compares a < b and c > d`",
+          "expected": "`[\"placeholder\"]`"
+        },
+        {
+          "ex": "f",
+          "description": "201 characters `a`",
+          "expected": "`[\"too-long\"]`"
+        },
+        {
+          "ex": "g",
+          "description": "199 characters `a` followed by `😀` (200 code points)",
+          "expected": "`[]`"
+        },
+        {
+          "ex": "h",
+          "description": "the provisional text",
+          "expected": "`[\"provisional\"]`"
+        }
+      ]
+    },
+    "AC-26": {
+      "columns": [
+        "command",
+        "expected"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "command": "`start Scheduled-Send feature`",
+          "expected": "exit `1`; stderr names `kebab-case`; no state or file"
+        },
+        {
+          "ex": "b",
+          "command": "`start ../outside feature`",
+          "expected": "exit `1`; no state or file"
+        },
+        {
+          "ex": "c",
+          "command": "`start scheduled--send feature`",
+          "expected": "exit `1`; no state or file"
+        },
+        {
+          "ex": "d",
+          "command": "`start queue-stuck hotfix urgent`",
+          "expected": "exit `1`; stderr names `incident`; no state or file"
+        },
+        {
+          "ex": "e",
+          "command": "`start 2026-queue fix`",
+          "expected": "accepted; `docs/fixes/<today>-2026-queue.md` created"
+        }
+      ]
+    },
+    "AC-27": {
+      "columns": [
+        "entry of `knowledge/a.md` in the list",
+        "occurrences in `knowledge/a.md` (phone numbers built as in AC-4 f)",
+        "expected: errors (file · rule · detail)"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "entry of `knowledge/a.md` in the list": "`max: 2`",
+          "occurrences in `knowledge/a.md` (phone numbers built as in AC-4 f)": "2, on lines 5 and 6",
+          "expected: errors (file · rule · detail)": "`[]`"
+        },
+        {
+          "ex": "b",
+          "entry of `knowledge/a.md` in the list": "`max: 2`",
+          "occurrences in `knowledge/a.md` (phone numbers built as in AC-4 f)": "3, on lines 5, 6 and 9",
+          "expected: errors (file · rule · detail)": "`knowledge/a.md · pii-suspect · line 9`"
+        },
+        {
+          "ex": "c",
+          "entry of `knowledge/a.md` in the list": "`max: 2`",
+          "occurrences in `knowledge/a.md` (phone numbers built as in AC-4 f)": "1, on line 5",
+          "expected: errors (file · rule · detail)": "`.okf-pii-allow.json · pii-allow-invalid · knowledge/a.md`"
+        },
+        {
+          "ex": "d",
+          "entry of `knowledge/a.md` in the list": "no `max`",
+          "occurrences in `knowledge/a.md` (phone numbers built as in AC-4 f)": "2, on lines 5 and 6",
+          "expected: errors (file · rule · detail)": "`.okf-pii-allow.json · pii-allow-invalid · knowledge/a.md`; `knowledge/a.md · pii-suspect · line 5`; `knowledge/a.md · pii-suspect · line 6`"
+        },
+        {
+          "ex": "e",
+          "entry of `knowledge/a.md` in the list": "`max: 0`",
+          "occurrences in `knowledge/a.md` (phone numbers built as in AC-4 f)": "none",
+          "expected: errors (file · rule · detail)": "`.okf-pii-allow.json · pii-allow-invalid · knowledge/a.md`"
+        },
+        {
+          "ex": "f",
+          "entry of `knowledge/a.md` in the list": "`max: \"2\"` (text)",
+          "occurrences in `knowledge/a.md` (phone numbers built as in AC-4 f)": "2, on lines 5 and 6",
+          "expected: errors (file · rule · detail)": "`.okf-pii-allow.json · pii-allow-invalid · knowledge/a.md`; `knowledge/a.md · pii-suspect · line 5`; `knowledge/a.md · pii-suspect · line 6`"
+        },
+        {
+          "ex": "g",
+          "entry of `knowledge/a.md` in the list": "`max: 3`",
+          "occurrences in `knowledge/a.md` (phone numbers built as in AC-4 f)": "1 phone number, 1 e-mail (built as in AC-5 h) and 1 CNPJ (built as in AC-29 f), on different lines",
+          "expected: errors (file · rule · detail)": "`[]`"
+        }
+      ]
+    },
+    "AC-28": {
+      "columns": [
+        "list and doc `knowledge/a.md`",
+        "expected: exit",
+        "expected: disk and output"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "list and doc `knowledge/a.md`": "`max: 2` and 2 phone numbers",
+          "expected: exit": "`0`",
+          "expected: disk and output": "`knowledge/a.md` untouched; `anonymizeSkipped` contains `knowledge/a.md`"
+        },
+        {
+          "ex": "b",
+          "list and doc `knowledge/a.md`": "`max: 2` and 3 phone numbers",
+          "expected: exit": "`0`",
+          "expected: disk and output": "`knowledge/a.md` untouched; `anonymizeSkipped` contains `knowledge/a.md`"
+        },
+        {
+          "ex": "c",
+          "list and doc `knowledge/a.md`": "`max: 2` and 1 phone number",
+          "expected: exit": "`0`",
+          "expected: disk and output": "`knowledge/a.md` untouched"
+        },
+        {
+          "ex": "d",
+          "list and doc `knowledge/a.md`": "entry without `max`",
+          "expected: exit": "`2`",
+          "expected: disk and output": "empty stdout; stderr names `.okf-pii-allow.json`; nothing written"
+        }
+      ]
+    },
+    "AC-29": {
+      "columns": [
+        "form",
+        "base digits (without the check digits)",
+        "check digits",
+        "expected"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "form": "formatted CPF",
+          "base digits (without the check digits)": "`529982247`",
+          "check digits": "right",
+          "expected": "`[{ line: 1, kind: \"cpf\" }]`"
+        },
+        {
+          "ex": "b",
+          "form": "unformatted CPF",
+          "base digits (without the check digits)": "`529982247`",
+          "check digits": "right",
+          "expected": "`[{ line: 1, kind: \"cpf\" }]`"
+        },
+        {
+          "ex": "c",
+          "form": "formatted CPF",
+          "base digits (without the check digits)": "`529982247`",
+          "check digits": "wrong",
+          "expected": "`[]`"
+        },
+        {
+          "ex": "d",
+          "form": "unformatted CPF, with `id` glued before it",
+          "base digits (without the check digits)": "`529982247`",
+          "check digits": "right",
+          "expected": "`[]`"
+        },
+        {
+          "ex": "e",
+          "form": "formatted CPF",
+          "base digits (without the check digits)": "`123456789`",
+          "check digits": "right",
+          "expected": "`[]`"
+        },
+        {
+          "ex": "f",
+          "form": "formatted CNPJ",
+          "base digits (without the check digits)": "`112223330001`",
+          "check digits": "right",
+          "expected": "`[{ line: 1, kind: \"cnpj\" }]`"
+        },
+        {
+          "ex": "g",
+          "form": "unformatted CNPJ",
+          "base digits (without the check digits)": "`112223330001`",
+          "check digits": "right",
+          "expected": "`[{ line: 1, kind: \"cnpj\" }]`"
+        },
+        {
+          "ex": "h",
+          "form": "formatted CNPJ",
+          "base digits (without the check digits)": "`123456780001`",
+          "check digits": "right",
+          "expected": "`[]`"
+        },
+        {
+          "ex": "i",
+          "form": "formatted CPF",
+          "base digits (without the check digits)": "`111111111`",
+          "check digits": "right",
+          "expected": "`[]`"
+        },
+        {
+          "ex": "j",
+          "form": "unformatted CPF",
+          "base digits (without the check digits)": "`999999001`",
+          "check digits": "right",
+          "expected": "`[]`"
+        }
+      ]
+    },
+    "AC-30": {
+      "columns": [
+        "text in the file before (built from the parts of AC-29)",
+        "expected: after"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "text in the file before (built from the parts of AC-29)": "formatted CPF with base `529982247`",
+          "expected: after": "`999.999.001-00`"
+        },
+        {
+          "ex": "b",
+          "text in the file before (built from the parts of AC-29)": "the same CPF unformatted",
+          "expected: after": "`99999900100`"
+        },
+        {
+          "ex": "c",
+          "text in the file before (built from the parts of AC-29)": "the CPF of row a and then a formatted CPF with base `390533447`",
+          "expected: after": "`999.999.001-00` and `999.999.002-91`"
+        },
+        {
+          "ex": "d",
+          "text in the file before (built from the parts of AC-29)": "the CPF of row a formatted and then unformatted",
+          "expected: after": "`999.999.001-00` and `99999900100`"
+        },
+        {
+          "ex": "e",
+          "text in the file before (built from the parts of AC-29)": "formatted CNPJ with base `112223330001`",
+          "expected: after": "`99.999.999/0001-91`"
+        },
+        {
+          "ex": "f",
+          "text in the file before (built from the parts of AC-29)": "formatted CPF with base `123456789` (example)",
+          "expected: after": "unchanged"
+        }
+      ]
+    }
+  }
+}

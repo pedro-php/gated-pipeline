@@ -4,7 +4,7 @@
 // before a spec and tests exist. When no work item is active, edits are free.
 // Bash is gated too, so the stage order cannot be bypassed with shell
 // redirects (`>`/`>>`), `tee`, `sed -i`, `mv`/`cp`, or `touch`.
-// The TEST LOCK gates Edit/Write only (pipeline-exemplos-autonomia AC-43): a
+// The TEST LOCK gates Edit/Write only (pipeline-examples-autonomy AC-43): a
 // list of "commands that write a test" is never complete, so Bash is not
 // denied for it — lock-restore.mjs puts a locked test back after the command.
 //
@@ -389,7 +389,7 @@ function denyUserOnly(p) {
 // recorded by unlock-record.mjs), and only for the test-owner: it lets the
 // owner edit the file again without a new request. An entry of another
 // session, or with none, opens nothing — and no unlock opens a locked test to
-// any other agent (AC-44 "Versão protegida").
+// any other agent (AC-44 "Protected version").
 const session = typeof input.session_id === "string" ? input.session_id : "";
 function readUnlocks(root) {
   if (!session) return [];
@@ -495,7 +495,7 @@ function guardTestLock(p) {
     const next = contentAfter(abs);
     const problems =
       next === null
-        ? ["não analisável: a edição não se aplica ao conteúdo do arquivo"]
+        ? ["not parseable: the edit does not apply to the file's content"]
         : appendOnlyProblems(referenceOf(root, state, rel), next, rel);
     if (!problems.length) {
       appendEdit = { root, rel, content: next, agent: bareAgent(input.agent_type) };
@@ -939,8 +939,8 @@ function guardParse({ dir, sub, rest }, elsewhere) {
       if (!allows.ok)
         deny(
           `Blocked: the summary page ${allows.why === "unavailable" ? "decision was unavailable when" : `decided ${approval.decision} when`} ` +
-            `the user approved "${branch}". Merging needs a decision of MERGE / MERGE COM CONDIÇÕES, or ` +
-            'the answer "Mergear mesmo assim" to the merge question.'
+            `the user approved "${branch}". Merging needs a decision of MERGE / MERGE WITH CONDITIONS, or ` +
+            'the answer "Merge anyway" to the merge question.'
         );
     }
   }
@@ -1000,9 +1000,9 @@ const guidance = {
 // line's support file — is cited; a path quoted anywhere else on the line is not.
 function retireDenial(root, state, abs, cls, via) {
   const rel = relative(root, abs).split(sep).join("/");
-  if (cls === "src") return "um /retire não muda código: nenhum arquivo de classe `src`, em nenhum estágio";
+  if (cls === "src") return "a /retire does not change code: no file of class `src`, at any stage";
   if (cls === "other" && rel !== ".claude/test-harness.json" && !via)
-    return "um /retire não muda código: de classe `other` só `.claude/test-harness.json` se escreve";
+    return "a /retire does not change code: of class `other` only `.claude/test-harness.json` is written";
   if (cls !== "test" || state.stage !== "tests" || via) return null;
   let doc = "";
   try {
@@ -1012,7 +1012,7 @@ function retireDenial(root, state, abs, cls, via) {
   }
   const approved = state.specApproved?.fingerprint;
   if (!approved || rowsFingerprint(doc) !== approved)
-    return `${rel} fora do plano aprovado: o plano mudou depois da aprovação ('## Especificações' / '## Regras' não são os aprovados) — ponha de volta as linhas aprovadas`;
+    return `${rel} outside the approved plan: the plan changed after approval ('## Specifications' / '## Rules' are not the approved ones) — put the approved lines back`;
   const cited = new Set();
   const harnesses = new Set();
   for (const e of parsePlan(doc).entries) {
@@ -1022,8 +1022,8 @@ function retireDenial(root, state, abs, cls, via) {
       harnesses.add(e.harness);
     }
   }
-  if (existsSync(abs)) return cited.has(rel) ? null : `${rel} fora do plano aprovado: o plano do /retire não cita esse arquivo de teste`;
-  return harnesses.has(rel) ? null : `${rel} fora do plano aprovado: um arquivo novo só é o harness de uma linha \`harness\` do plano`;
+  if (existsSync(abs)) return cited.has(rel) ? null : `${rel} outside the approved plan: the /retire plan does not cite this test file`;
+  return harnesses.has(rel) ? null : `${rel} outside the approved plan: a new file is only allowed as the harness of a \`harness\` line of the plan`;
 }
 
 // Absolute form of a target path, resolved against the session cwd when relative.
@@ -1629,7 +1629,7 @@ if (input.tool_name === "Bash") {
   // A `cd` into a directory that does not exist yet (a package not created
   // yet, `mkdir -p d && cd d`) leaves `dir` where it was: the shell then stops
   // (`&&`) or writes where it stands (`;`). A relative write target is judged
-  // in both places — fail closed (fix hooks-pacote-contracts).
+  // in both places — fail closed (fix hooks-package-contracts).
   const at = (t) => (isAbsolute(t) || dir === base ? t : resolve(dir, t));
   const write = (t) => {
     targets.add(at(t));
@@ -1675,7 +1675,7 @@ if (input.tool_name === "Bash") {
   const bound = [];
   let readsInput = false;
 
-  // pipeline-essencial AC-6: a command that names the pipeline state directory is
+  // pipeline-essentials AC-6: a command that names the pipeline state directory is
   // allowed only as a strict read (a list of verbs and options, `state-read.mjs`).
   const stateRead = stateReadVerdict(cmd, base, process.env);
   const denyStateRead = () =>
@@ -1870,7 +1870,7 @@ if (input.tool_name === "Bash") {
   // a shell; any command not known to only read text. Gate round 2: readers,
   // `git`, printers (not `fed`), `sed`/`awk` reading files and `node --test`
   // reach nothing — searching for the flag passes. A script that calls wf.mjs
-  // itself is indirection (`## Riscos não provados`).
+  // itself is indirection (`## Unproven risks`).
   function waiverRun(words, argv, name, rest, found, fed) {
     const named = () => cmd.includes("no-interview") || heard.some((w) => w.includes("no-interview"));
     if (!words.some((w) => w.includes(WAIVER)) && !((found.appends === true || argv.some(shellBuilt)) && named())) return;
@@ -1888,7 +1888,7 @@ if (input.tool_name === "Bash") {
           "a subagent (agent_type set) does not skip the interview. The guard sees only the literal form: the option written whole " +
           "on the line (also in a variable, between quotes, in a substitution or through `xargs`) handed to a command that can reach " +
           "`wf.mjs` (node running it or code, a shell, any command not known to only read text). An option the shell assembles from " +
-          "pieces is not blocked (see `## Riscos não provados`). Searching for it (`grep`, `rg`, `git grep`, `sed -n`) and `node --test` pass."
+          "pieces is not blocked (see `## Unproven risks`). Searching for it (`grep`, `rg`, `git grep`, `sed -n`) and `node --test` pass."
       );
   }
 

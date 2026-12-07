@@ -1,4 +1,4 @@
-// Fix: gate-mutate-survivor-zero-testes — a Stryker mutant reported as
+// Fix: gate-mutate-survivor-zero-tests — a Stryker mutant reported as
 // `Survived` with `testsCompleted: 0` ran against no test at all: it is a
 // runner failure (exit 2, named in `errors[]` and `phantoms`), never a survivor.
 // Run: node --test .claude/hooks/gate-mutate-phantom.test.mjs
@@ -63,14 +63,14 @@ function ok(r, what) {
 }
 
 // start → specs → tests → implementation, with a doc that passes the checks.
-// pipeline-exemplos-autonomia: the fixture only needs to reach a later stage,
+// pipeline-examples-autonomy: the fixture only needs to reach a later stage,
 // so the item is one from before flow 2 (no published and approved spec asked).
 function toImplementation(root, docExtra = '') {
   const started = ok(w(root, ['start', 'x', 'fix', 'auto']), 'start');
   legacyItem(root);
   const doc = started.json?.artifacts?.doc;
   assert.ok(doc, 'wf start names the item doc');
-  write(root, doc, featureDoc({ extra: `**Mutantes de spec:** não\n\n${docExtra}` }));
+  write(root, doc, featureDoc({ extra: `**Spec mutants:** no\n\n${docExtra}` }));
   ok(w(root, ['stage', 'tests']), 'stage tests');
   ok(w(root, ['stage', 'implementation', '--no-red-check', 'fixture', '--no-spec-mutants', 'fixture']), 'stage implementation');
   return doc;
@@ -94,9 +94,9 @@ function openRoundWith(root, env = {}) {
 
 // A repo at `implementation` whose fix window holds lines 1–8 of server/src/a.ts.
 const A_BASE = { 'server/src/a.ts': 'export const a = 1;\n', 'server/src/a.spec.ts': "it('a', () => {});\n" };
-// pipeline-exemplos-autonomia AC-41: a survivor only fails the run in a file
-// with a risk axis, so line 1 names `contaId` (axis `perms`).
-const A_CHANGED = Array.from({ length: 8 }, (_, i) => `export const v${i + 1} = ${i + 1};${i === 0 ? ' // contaId' : ''}`).join('\n') + '\n';
+// pipeline-examples-autonomy AC-41: a survivor only fails the run in a file
+// with a risk axis, so line 1 names `accountId` (axis `perms`).
+const A_CHANGED = Array.from({ length: 8 }, (_, i) => `export const v${i + 1} = ${i + 1};${i === 0 ? ' // accountId' : ''}`).join('\n') + '\n';
 function pendingRepo(docExtra = '') {
   const root = mutationRepo(A_BASE);
   const doc = toImplementation(root, docExtra);
@@ -309,11 +309,11 @@ test('AC-4: phantom + real survivor → exit 2, the real one stays in survivors/
 
 // ---------------------------------------------------------------------- AC-5
 
-test('AC-5: a phantom listed under ## Mutantes equivalentes still exits 2 and is not justified', () => {
+test('AC-5: a phantom listed under ## Equivalent mutants still exits 2 and is not justified', () => {
   const equivalents = [
-    '## Mutantes equivalentes',
-    '- `server/src/a.ts:2` — `v2` nunca é lido; trocar o valor não muda nada observável',
-    '- `server/src/a.ts:3` — `v3` nunca é lido; trocar o valor não muda nada observável',
+    '## Equivalent mutants',
+    '- `server/src/a.ts:2` — `v2` is never read; changing the value changes nothing observable',
+    '- `server/src/a.ts:3` — `v3` is never read; changing the value changes nothing observable',
     '',
   ].join('\n');
   const { root } = pendingRepo(equivalents);
@@ -390,7 +390,7 @@ test('AC-8: at the cap round a phantom in a file without risk axis still exits 2
     FAKE_REPORTS: reports({ frontend: { files: { 'src/b.tsx': { mutants: [mutantAt(3, 'Survived')] } } } }),
   });
   assert.equal(state(root)?.gate?.round, capFor('fix'), 'at the cap round');
-  // pipeline-exemplos-autonomia AC-41: that survivor sits in a file without risk
+  // pipeline-examples-autonomy AC-41: that survivor sits in a file without risk
   // axis, so it is only a warning and the premutate is clean — reusable. A
   // premutate taken mid-round proves another window (gate-conv-v2 AC-5), so the
   // cap round's own run still calls Stryker.

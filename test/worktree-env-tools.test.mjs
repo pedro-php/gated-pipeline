@@ -53,7 +53,7 @@ function fillModules(root) {
   }
 }
 
-// Principal (a real git repo) plus a real `git worktree` of it; only `.claude/tools` varies by row.
+// Main checkout (a real git repo) plus a real `git worktree` of it; only `.claude/tools` varies by row.
 function build({ treePkg, mainModules }) {
   const dir = realpathSync(mkdtempSync(join(tmpdir(), 'wenv-tools-')));
   const main = join(dir, 'main');
@@ -84,29 +84,29 @@ function build({ treePkg, mainModules }) {
   return { dir, main, tree };
 }
 
-const yes = (v) => v === 'sim';
+const yes = (v) => v === 'yes';
 
 for (const row of specRows('hooks-tests-red-development', 'AC-2')) {
-  test(`AC-2.${row.ex}: prepareEnv tools node_modules — ${row['esperado: `done` contém `.claude/tools/node_modules`']}`, (t) => {
-    const hasPkg = yes(row['`package.json` de tools na árvore']);
-    const hasMain = yes(row['`node_modules` de tools no principal']);
-    const before = row['`node_modules` de tools na árvore antes'];
+  test(`AC-2.${row.ex}: prepareEnv tools node_modules — ${row['expected: `done` contains `.claude/tools/node_modules`']}`, (t) => {
+    const hasPkg = yes(row['tools `package.json` in the tree']);
+    const hasMain = yes(row['tools `node_modules` in the main checkout']);
+    const before = row['tools `node_modules` in the tree before'];
     const { dir, main, tree } = build({ treePkg: hasPkg, mainModules: hasMain });
     t.after(() => rmSync(dir, { recursive: true, force: true }));
     if (/^link/.test(before)) {
       mkdirSync(join(tree, TOOLS), { recursive: true });
       symlinkSync(join(main, NM), join(tree, NM));
     }
-    if (/^já preparado/.test(before)) prepareEnv(tree, { main, run: noRun });
+    if (/^already prepared/.test(before)) prepareEnv(tree, { main, run: noRun });
     const mainBefore = hasMain ? snap(join(main, NM)) : null;
 
     const res = prepareEnv(tree, { main, run: noRun });
 
-    // esperado: `done` contém `.claude/tools/node_modules`
-    assert.equal(res.done.includes(NM), yes(row['esperado: `done` contém `.claude/tools/node_modules`']), JSON.stringify(res));
-    // esperado: `jscpd/package.json` e `.bin/jscpd` resolvem na árvore
+    // expected: `done` contains `.claude/tools/node_modules`
+    assert.equal(res.done.includes(NM), yes(row['expected: `done` contains `.claude/tools/node_modules`']), JSON.stringify(res));
+    // expected: `jscpd/package.json` and `.bin/jscpd` resolve in the tree
     const resolves = existsSync(join(tree, NM, 'jscpd', 'package.json')) && existsSync(join(tree, NM, '.bin', 'jscpd'));
-    assert.equal(resolves, yes(row['esperado: `jscpd/package.json` e `.bin/jscpd` resolvem na árvore']), JSON.stringify(res));
+    assert.equal(resolves, yes(row['expected: `jscpd/package.json` and `.bin/jscpd` resolve in the tree']), JSON.stringify(res));
     if (resolves) {
       const st = lstatSync(join(tree, NM));
       assert.ok(st.isDirectory() && !st.isSymbolicLink(), 'tree tools node_modules is a real directory');
@@ -114,8 +114,8 @@ for (const row of specRows('hooks-tests-red-development', 'AC-2')) {
         assert.equal(realpathSync(join(tree, NM, e)), realpathSync(join(main, NM, e)), e);
       }
     }
-    // esperado: principal intacto
-    if (yes(row['esperado: principal intacto'])) {
+    // expected: main checkout intact
+    if (yes(row['expected: main checkout intact'])) {
       hasMain && assert.deepEqual(snap(join(main, NM)), mainBefore);
       hasMain || assert.equal(existsSync(join(main, NM)), false);
     }
@@ -123,25 +123,25 @@ for (const row of specRows('hooks-tests-red-development', 'AC-2')) {
 }
 
 for (const row of specRows('hooks-tests-red-development', 'AC-3')) {
-  test(`AC-3.${row.ex}: checkEnv tools node_modules — ${row['esperado: rótulo em `missing`']}`, (t) => {
-    const hasMain = yes(row['`node_modules` de tools no principal']);
-    const treeState = row['`node_modules` de tools na árvore'];
+  test(`AC-3.${row.ex}: checkEnv tools node_modules — ${row['expected: label in `missing`']}`, (t) => {
+    const hasMain = yes(row['tools `node_modules` in the main checkout']);
+    const treeState = row['tools `node_modules` in the tree'];
     // The cell is markdown code (`e2e`); the scope value is the text inside the backticks.
     const scopeCol = row.scope.replace(/^`([^`]+)`$/, '$1');
     const { dir, main, tree } = build({ treePkg: true, mainModules: hasMain });
     t.after(() => rmSync(dir, { recursive: true, force: true }));
     if (/^link/.test(treeState)) symlinkSync(join(main, NM), join(tree, NM));
-    if (/^preparado/.test(treeState)) prepareEnv(tree, { main, run: noRun });
+    if (/^prepared/.test(treeState)) prepareEnv(tree, { main, run: noRun });
 
     const res = checkEnv(tree, { main, ...(scopeCol === '—' ? {} : { scope: scopeCol }) });
 
-    const label = row['esperado: rótulo em `missing`'];
+    const label = row['expected: label in `missing`'];
     if (label === '—') {
       assert.ok(!res.missing.some((x) => x.includes(NM)), JSON.stringify(res.missing));
     } else {
       const exact = label.match(/`([^`]+)`/)[1];
       assert.ok(res.missing.includes(exact), JSON.stringify(res.missing));
     }
-    assert.equal(res.ok, row['esperado: `ok`'] === 'true', JSON.stringify(res));
+    assert.equal(res.ok, row['expected: `ok`'] === 'true', JSON.stringify(res));
   });
 }

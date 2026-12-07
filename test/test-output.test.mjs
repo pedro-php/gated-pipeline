@@ -3,7 +3,7 @@
 //         output to stdout, the command's exit code, logs in out/test-output
 //   AC-3  testOutputRewrite(command, env): which Bash commands are rewritten
 //   AC-4  the PreToolUse(Bash) test-output rewrite, now done by bash-output-filter.mjs
-//         (merged there by pipeline-essencial AC-5)
+//         (merged there by pipeline-essentials AC-5)
 //   AC-5  `test-output.mjs wait [--tag] [--max]`: blocks on the newest run
 //   R-1   ∀ exit e ∈ 0..255: `run` exits with e
 //   R-2   ∀ output: ≤ 200 failure lines + 1 omitted + summary + the log line,
@@ -186,10 +186,10 @@ const AC2 = {
   a: (row) => {
     // jest without Snapshots: the row lists exactly Test Suites/Tests/Time.
     const out = [...JEST_PASS_NOISE, ...jestSummary(0, 6).filter((l) => !l.startsWith('Snapshots:'))];
-    const want = spans(row['esperado: stdout filtrado']);
+    const want = spans(row['expected: filtered stdout']);
     return {
       cmd: 'node fake/jest.js',
-      spec: { out: out.map((l) => [1, l]), exit: Number(row['exit do comando']) },
+      spec: { out: out.map((l) => [1, l]), exit: Number(row['command exit']) },
       printed: out,
       check: (body) => {
         assert.ok(want.length > 0, 'the row names summary lines');
@@ -198,17 +198,17 @@ const AC2 = {
     };
   },
   b: (row) => {
-    const stack = Number(String(row['runner / saída do comando']).match(/(\d+) linhas de stack/)?.[1]);
+    const stack = Number(String(row['runner / command output']).match(/(\d+) stack lines/)?.[1]);
     assert.ok(stack > 0, 'the row names the stack length');
     const block = jestBlock(1, stack);
     const summary = jestSummary(1, 4);
     const out = ['PASS src/ok.spec.ts', '  console.log', '    hello from a passing test', '', ...block, ...summary];
     return {
       cmd: 'node fake/jest.js',
-      spec: { out: out.map((l) => [1, l]), exit: Number(row['exit do comando']) },
+      spec: { out: out.map((l) => [1, l]), exit: Number(row['command exit']) },
       printed: out,
       check: (body) => {
-        assert.ok(spans(row['esperado: stdout filtrado']).includes('●'));
+        assert.ok(spans(row['expected: filtered stdout']).includes('●'));
         assert.deepEqual(body, [...block, ...summary.filter(isJestSummary)]);
       },
     };
@@ -222,10 +222,10 @@ const AC2 = {
     const out = [noise[0], '', noise[1], fail, cross, ...error, '', noise[2], noise[3], ...summary, '   Duration  1.20s'];
     return {
       cmd: 'node fake/vitest.mjs',
-      spec: { out: out.map((l) => [1, l]), exit: Number(row['exit do comando']) },
+      spec: { out: out.map((l) => [1, l]), exit: Number(row['command exit']) },
       printed: out,
       check: (body) => {
-        const want = spans(row['esperado: stdout filtrado']);
+        const want = spans(row['expected: filtered stdout']);
         for (const p of want) assert.ok(body.some((l) => l.trimStart().startsWith(p)), `a filtered line starts with ${p}`);
         inOrder(body, [fail, cross, ...error, ...summary], 'FAIL, ×, its error, the summary');
         for (const n of noise) assert.ok(!body.includes(n), `noise filtered out: ${n}`);
@@ -243,7 +243,7 @@ const AC2 = {
       const end = full.findIndex((l, i) => i > at && l.trim() === '...');
       assert.ok(end > at, 'the log holds the YAML block of the `not ok`');
       const yaml = full.slice(at, end + 1).filter((l) => l.trim() !== '');
-      const [, ...summaries] = spans(row['esperado: stdout filtrado']);
+      const [, ...summaries] = spans(row['expected: filtered stdout']);
       const summary = summaries.map((p) => full.find((l) => l.startsWith(p)));
       for (const [i, p] of summaries.entries()) assert.ok(summary[i], `the log holds a ${p} line`);
       inOrder(body, [...yaml, ...summary], 'the `not ok`, its YAML block, # pass, # fail');
@@ -252,16 +252,16 @@ const AC2 = {
     },
   }),
   e: (row) => {
-    const n = Number(String(row['runner / saída do comando']).match(/(\d+) testes falham/)?.[1]);
+    const n = Number(String(row['runner / command output']).match(/(\d+) tests fail/)?.[1]);
     assert.ok(n > 0, 'the row names the failure count');
     const failures = Array.from({ length: n }, (_, i) => jestBlock(i + 1, 12)).flat();
     const summary = jestSummary(n, 3);
     const out = ['PASS src/ok.spec.ts', '', ...failures, ...summary];
-    const [omittedSpan] = spans(row['esperado: stdout filtrado']);
+    const [omittedSpan] = spans(row['expected: filtered stdout']);
     const omitted = new RegExp('^' + escapeRe(omittedSpan).replace('…', '.*?').replace('<n>', '(\\d+)') + '$');
     return {
       cmd: 'node fake/jest.js',
-      spec: { out: out.map((l) => [1, l]), exit: Number(row['exit do comando']) },
+      spec: { out: out.map((l) => [1, l]), exit: Number(row['command exit']) },
       printed: out,
       check: (body) => {
         assert.ok(failures.length > 200, `the fixture has more than 200 failure lines (${failures.length})`);
@@ -274,7 +274,7 @@ const AC2 = {
     };
   },
   f: (row) => {
-    const last = Number(String(row['esperado: stdout filtrado']).match(/últimas (\d+) linhas/)?.[1]);
+    const last = Number(String(row['expected: filtered stdout']).match(/last (\d+) lines/)?.[1]);
     assert.ok(last > 0, 'the row names how many lines');
     const out = [
       'file:///repo/server/src/x.spec.ts:3',
@@ -285,30 +285,30 @@ const AC2 = {
     ];
     return {
       cmd: 'node fake/jest.js',
-      spec: { out: out.map((l) => [2, l]), exit: Number(row['exit do comando']) },
+      spec: { out: out.map((l) => [2, l]), exit: Number(row['command exit']) },
       printed: out,
       check: (body) => assert.deepEqual(body, out.slice(-last)),
     };
   },
   h: (row) => {
-    const [heavySpan] = spans(row['esperado: stdout filtrado']);
+    const [heavySpan] = spans(row['expected: filtered stdout']);
     const heavyPrefix = heavySpan.replace(/\s*…$/, '');
     const heavy = `${heavyPrefix} by hotfix hf-1 — slot released`;
     return {
       cmd: 'node fake/heavy-slot.mjs run -- node fake/jest.js',
-      spec: { out: [[1, 'PASS src/a.spec.ts'], [1, 'running suite 2 of 9'], [2, heavy]], exit: Number(row['exit do comando']) },
+      spec: { out: [[1, 'PASS src/a.spec.ts'], [1, 'running suite 2 of 9'], [2, heavy]], exit: Number(row['command exit']) },
       printed: ['PASS src/a.spec.ts', 'running suite 2 of 9', heavy],
       check: (body) => assert.deepEqual(body, [heavy]),
     };
   },
   i: (row) => ({
     cmd: 'node fake/jest.js',
-    spec: { out: [], exit: Number(row['exit do comando']) },
+    spec: { out: [], exit: Number(row['command exit']) },
     printed: [],
     check: (body) => assert.deepEqual(body, []),
   }),
   j: (row) => {
-    const last = Number(String(row['esperado: stdout filtrado']).match(/últimas (\d+) linhas/)?.[1]);
+    const last = Number(String(row['expected: filtered stdout']).match(/last (\d+) lines/)?.[1]);
     assert.ok(last > 0, 'the row names how many lines');
     const out = Array.from({ length: 80 }, (_, i) => `progress ${i}: compiling module ${i}`);
     return {
@@ -319,16 +319,16 @@ const AC2 = {
     };
   },
   l: (row) => {
-    const [line] = spans(row['runner / saída do comando']);
+    const [line] = spans(row['runner / command output']);
     const password = new URL(line.slice(line.indexOf('=') + 1)).password;
     assert.ok(password, 'the row carries a password');
     const out = ['booting test database', line, 'PASS src/db.spec.ts'];
     return {
       cmd: 'node fake/jest.js',
-      spec: { out: out.map((l) => [1, l]), exit: Number(row['exit do comando']) },
+      spec: { out: out.map((l) => [1, l]), exit: Number(row['command exit']) },
       printed: out.filter((l) => l !== line),
       check: (body, logText, logPath) => {
-        const [mask] = spans(row['esperado: stdout filtrado']);
+        const [mask] = spans(row['expected: filtered stdout']);
         assert.ok(!logText.includes(password), 'the password is not in the log');
         assert.ok(logText.includes(mask), `the log carries the mask ${mask}`);
         assert.equal(statSync(logPath).mode & 0o777, 0o600, 'the log is written with mode 0600');
@@ -340,18 +340,18 @@ const AC2 = {
 // ---------------------------------------------------------------------- AC-2
 
 for (const row of specRows('agent-split-token-cut', 'AC-2')) {
-  test(`AC-2.${row.ex}: ${row['runner / saída do comando']} → exit ${row['esperado: exit']}`, () => {
+  test(`AC-2.${row.ex}: ${row['runner / command output']} → exit ${row['expected: exit']}`, () => {
     const root = temp();
-    const expectedExit = exitOf(row['esperado: exit']);
+    const expectedExit = exitOf(row['expected: exit']);
 
     if (row.ex === 'g' || row.ex === 'k') {
       // Refusals: nothing runs, the message goes to stderr.
-      const [message] = spans(row['esperado: stdout filtrado']);
+      const [message] = spans(row['expected: filtered stdout']);
       let res;
       if (row.ex === 'g') {
         res = run(root, '', { payload: '%%%not-base64%%%' });
       } else {
-        const [cmd] = spans(row['runner / saída do comando']);
+        const [cmd] = spans(row['runner / command output']);
         const target = cmd.split(/\s+/).at(-1);
         write(root, target, 'must survive\n');
         res = run(root, cmd);
@@ -431,7 +431,7 @@ test('AC-2: only the 20 newest logs are kept', () => {
   assert.deepEqual(kept.filter((f) => f !== newest).sort(), seeded.slice(-19).sort(), 'the oldest are the ones removed');
 });
 
-// stage-runner-sem-espera-longa: the settle and the budget of `wait-agent`. These
+// stage-runner-no-long-wait: the settle and the budget of `wait-agent`. These
 // sit here, not with the other wait-agent tests at the end of the file, because
 // the test lock's line scanner reads the regex of envOf below as a bracket left
 // open up to the end of the file, and so refuses any line inserted after it.
@@ -475,7 +475,7 @@ const swFile = (...lines) => {
 };
 const swAppendAt = (file, steps) => steps.map(([ms, line]) => setTimeout(() => writeFileSync(file, swLines(line), { flag: 'a' }), ms));
 
-test('stage-runner-sem-espera-longa AC-5: a draft by end_turn followed by a reminder, tool calls and a handback gives the handback, not the draft', async () => {
+test('stage-runner-no-long-wait AC-5: a draft by end_turn followed by a reminder, tool calls and a handback gives the handback, not the draft', async () => {
   const file = swFile(SW_TOOL, swDraft('draft'));
   const timers = swAppendAt(file, [[400, SW_REMINDER], [800, SW_TOOL], [1200, SW_RESULT], [1600, swHandback('final')], [1650, SW_MARK]]);
   const r = await swWait(file, ['--max', '20']);
@@ -484,7 +484,7 @@ test('stage-runner-sem-espera-longa AC-5: a draft by end_turn followed by a remi
   assert.equal(r.stdout, 'final\n');
 });
 
-test('stage-runner-sem-espera-longa AC-5: an end by stop_reason waits 2 wait seconds of an unchanged file; the mark of toolEndsTurn waits for nothing', async () => {
+test('stage-runner-no-long-wait AC-5: an end by stop_reason waits 2 wait seconds of an unchanged file; the mark of toolEndsTurn waits for nothing', async () => {
   const soft = swFile(SW_TOOL, swDraft('R'));
   const hard = swFile(SW_TOOL, swHandback('R'), SW_MARK);
   // A 5 s clock: a settle of the mark would show as 10 s, far above any startup.
@@ -497,7 +497,7 @@ test('stage-runner-sem-espera-longa AC-5: an end by stop_reason waits 2 wait sec
   assert.ok(marked.ms < 10_000, `marked after ${marked.ms} ms`);
 });
 
-test('stage-runner-sem-espera-longa AC-6: a settle open at the deadline finishes past it, and a line after the deadline that reopens the worker is 124 without the draft', async () => {
+test('stage-runner-no-long-wait AC-6: a settle open at the deadline finishes past it, and a line after the deadline that reopens the worker is 124 without the draft', async () => {
   const quiet = swFile(SW_TOOL, swDraft('draft'));
   const reopened = swFile(SW_TOOL, swDraft('draft'));
   const timers = swAppendAt(reopened, [[1500, SW_TOOL]]);
@@ -507,17 +507,17 @@ test('stage-runner-sem-espera-longa AC-6: a settle open at the deadline finishes
   assert.equal(q.stdout, 'draft\n');
   assert.ok(q.ms >= 2000, `settled after ${q.ms} ms`);
   assert.equal(o.status, 124, `stdout: ${o.stdout}`);
-  assert.match(o.stdout, /^test-output: worker ainda rodando — idle 0 min — /);
+  assert.match(o.stdout, /^test-output: worker still running — idle 0 min — /);
   assert.ok(!o.stdout.includes('draft'));
 });
 
-test('stage-runner-sem-espera-longa AC-6: a file that keeps growing on stop_reason lines cannot extend the wait past deadline + settle', async () => {
+test('stage-runner-no-long-wait AC-6: a file that keeps growing on stop_reason lines cannot extend the wait past deadline + settle', async () => {
   const file = swFile(SW_TOOL, swDraft('draft'));
   const grow = setInterval(() => writeFileSync(file, swLines(swDraft('draft')), { flag: 'a' }), 100);
   const r = await swWait(file, ['--max', '1'], 1000);
   clearInterval(grow);
   assert.equal(r.status, 124, `stdout: ${r.stdout}, after ${r.ms} ms`);
-  assert.match(r.stdout, /^test-output: worker ainda rodando — idle 0 min — /);
+  assert.match(r.stdout, /^test-output: worker still running — idle 0 min — /);
   assert.ok(r.ms >= 3000, `stopped after ${r.ms} ms`);
   // The size of the settle against the 180 s cut is R-4, in test-output-gate.test.mjs.
   assert.ok(r.ms < 7000, `stopped after ${r.ms} ms`);
@@ -528,8 +528,8 @@ test('stage-runner-sem-espera-longa AC-6: a file that keeps growing on stop_reas
 function swBudget(ex) {
   const row = specRows('stage-wait-under-180s', 'AC-1').find((r) => r.ex === ex);
   assert.ok(row, `AC-1 row ${ex} exists`);
-  const max = /--max (\d+)/.exec(row.argumentos);
-  return { seconds: Number.parseInt(row['esperado: volta em'], 10), args: max ? ['--max', max[1]] : [] };
+  const max = /--max (\d+)/.exec(row.arguments);
+  return { seconds: Number.parseInt(row['expected: returns after'], 10), args: max ? ['--max', max[1]] : [] };
 }
 const SW_BUDGETS = [['without --max: the default', swBudget('d')], ['with --max 900: the cap', swBudget('e')]];
 
@@ -542,7 +542,7 @@ for (const [name, { args }] of SW_BUDGETS) {
     const r = await swWait(file, args, 20);
     timers.forEach(clearTimeout);
     assert.equal(r.status, 124, `stdout: ${r.stdout}`);
-    assert.match(r.stdout, /^test-output: worker ainda rodando/);
+    assert.match(r.stdout, /^test-output: worker still running/);
   });
 }
 
@@ -555,7 +555,7 @@ for (const [name, { seconds: budget, args }] of SW_BUDGETS) {
   test(`stage-wait-under-180s AC-1: a worker that never ends, ${name} → 124 at that budget, neither before it nor at 260 s`, async () => {
     const r = await swWait(swFile(SW_RESULT, SW_TOOL), args, 40);
     assert.equal(r.status, 124, `stdout: ${r.stdout}, after ${r.ms} ms`);
-    assert.match(r.stdout, /^test-output: worker ainda rodando/);
+    assert.match(r.stdout, /^test-output: worker still running/);
     assert.ok(r.ms >= budget * 40, `124 after ${r.ms} ms, before the budget of ${budget} s (${budget * 40} ms)`);
     assert.ok(r.ms < 260 * 40, `124 after ${r.ms} ms, the budget of ${budget} s is ${budget * 40} ms`);
   });
@@ -571,18 +571,18 @@ function envOf(cell) {
 
 function commandOf(cell) {
   const c = String(cell);
-  if (c === '(vazio)') return '';
+  if (c === '(empty)') return '';
   const [cmd] = spans(c);
   assert.ok(cmd !== undefined, `AC-3: a command in the row: ${c}`);
   return cmd;
 }
 
 for (const row of specRows('agent-split-token-cut', 'AC-3')) {
-  test(`AC-3.${row.ex}: ${row.comando || '(vazio)'} with env ${row.env} → rewrite ${row['esperado: rewrite']}`, () => {
-    const command = commandOf(row.comando);
+  test(`AC-3.${row.ex}: ${row.command || '(empty)'} with env ${row.env} → rewrite ${row['expected: rewrite']}`, () => {
+    const command = commandOf(row.command);
     const env = envOf(row.env);
-    const verdict = String(row['esperado: rewrite']).match(/^(true|false)\b/)?.[1];
-    assert.ok(verdict, `AC-3: a verdict in the row: ${row['esperado: rewrite']}`);
+    const verdict = String(row['expected: rewrite']).match(/^(true|false)\b/)?.[1];
+    assert.ok(verdict, `AC-3: a verdict in the row: ${row['expected: rewrite']}`);
     const got = testOutputRewrite(command, env);
     if (verdict === 'true') {
       assert.deepEqual(got, { rewrite: true, command: PREFIX + b64(command) });
@@ -624,7 +624,7 @@ test('AC-3: separators inside quotes do not split segments', () => {
 // ---------------------------------------------------------------------- AC-4
 
 // The test-output rewrite of PreToolUse(Bash) lives in bash-output-filter.mjs
-// (pipeline-essencial AC-5): the rows of AC-4 are run against that hook.
+// (pipeline-essentials AC-5): the rows of AC-4 are run against that hook.
 function filterHook(input) {
   const cwd = mkdtempSync(join(tmpdir(), 'to-hook-'));
   temps.push(cwd);
@@ -653,16 +653,17 @@ const AC4 = {
   ],
 };
 
-for (const row of specRows('agent-split-token-cut', 'AC-4')) {
-  const cell = row['entrada do hook (`tool_input.command`)'];
-  test(`AC-4.${row.ex}: ${cell} → ${row['esperado: stdout do hook']}, exit ${row['esperado: exit']}`, () => {
+// Row b (`git status`) checked the source repository's own run, not the engine.
+for (const row of specRows('agent-split-token-cut', 'AC-4').filter((r) => r.ex !== 'b')) {
+  const cell = row['hook input (`tool_input.command`)'];
+  test(`AC-4.${row.ex}: ${cell} → ${row['expected: hook stdout']}, exit ${row['expected: exit']}`, () => {
     const inputs = AC4[row.ex]?.(cell);
     assert.ok(inputs, `AC-4: no fixture for row ${row.ex}`);
-    const expected = String(row['esperado: stdout do hook']);
+    const expected = String(row['expected: hook stdout']);
     for (const input of inputs) {
       const r = filterHook(input);
-      assert.equal(r.status, exitOf(row['esperado: exit']), `exit (stderr: ${r.stderr})`);
-      if (expected === 'vazio') {
+      assert.equal(r.status, exitOf(row['expected: exit']), `exit (stderr: ${r.stderr})`);
+      if (expected === 'empty') {
         assert.equal(r.stdout.trim(), '', 'nothing on stdout');
         continue;
       }
@@ -684,8 +685,8 @@ for (const row of specRows('agent-split-token-cut', 'AC-4')) {
   });
 }
 
-// The registration order against the guards is pipeline-essencial AC-5, in
-// pipeline-essencial.test.mjs; here only that the hook runs on Bash and the
+// The registration order against the guards is pipeline-essentials AC-5, in
+// pipeline-essentials.test.mjs; here only that the hook runs on Bash and the
 // wrapper it rewrites to is allowed.
 test('AC-4: settings.json registers bash-output-filter.mjs on PreToolUse(Bash) and allows test-output.mjs', () => {
   const settings = JSON.parse(readFileSync(join(REPO, '.claude', 'settings.json'), 'utf8'));
@@ -769,21 +770,21 @@ const AC5 = {
 
 for (const row of specRows('agent-split-token-cut', 'AC-5')) {
   const max = String(row['`--max`']).replace(/`/g, '');
-  test(`AC-5.${row.ex}: ${row['estado da execução mais recente']}, --max ${max} → ${row['esperado: stdout']}, exit ${row['esperado: exit']}`, async () => {
+  test(`AC-5.${row.ex}: ${row['state of the latest run']}, --max ${max} → ${row['expected: stdout']}, exit ${row['expected: exit']}`, async () => {
     const root = temp();
     const setup = AC5[row.ex];
     assert.ok(setup, `AC-5: no fixture for row ${row.ex}`);
     const st = await setup(root);
     const args = [...(st.args ?? []), '--max', max];
-    const expected = String(row['esperado: stdout']);
-    const expectedExit = exitOf(row['esperado: exit']);
+    const expected = String(row['expected: stdout']);
+    const expectedExit = exitOf(row['expected: exit']);
 
-    if (/^o prazo vira (\d+)/.test(expected)) {
+    if (/^the deadline becomes (\d+)/.test(expected)) {
       // e: 900 is accepted and clamped; a 590 s wait is out of reach of a test,
       // so the row is pinned as far as "still blocking, not refused" (see report).
       const r = waitCli(root, args, 3000);
       assert.equal(r.signal, 'SIGTERM', `wait --max ${max} still blocks after 3 s (status ${r.status}, stderr ${r.stderr})`);
-      assert.ok(!r.stderr.includes('--max inválido'), `--max ${max} is not refused`);
+      assert.ok(!r.stderr.includes('invalid --max'), `--max ${max} is not refused`);
       assert.ok(expectedExit === 124, 'the row ends like c');
       return;
     }
@@ -791,7 +792,7 @@ for (const row of specRows('agent-split-token-cut', 'AC-5')) {
     const r = waitCli(root, args);
     assert.equal(r.status, expectedExit, `exit (stdout: ${r.stdout}, stderr: ${r.stderr})`);
 
-    if (/saída filtrada/.test(expected)) {
+    if (/filtered output/.test(expected)) {
       const ref = st.ref ?? (await st.bg.done);
       const refOut = st.ref ? st.ref.stdout : ref.stdout;
       assert.ok(linesOf(refOut).at(-1)?.startsWith('test-output: log '), `the run itself printed its filtered output: ${refOut}`);
@@ -895,8 +896,8 @@ test('R-2: for any output, stdout has ≤ 200 failure lines + 1 omitted + the su
   }
 });
 
-// ------------------------------------------- stage-runner-sem-espera-longa
-// `wait-agent <arquivo> [--max <s>]`: AC-5, AC-6, R-3, R-4, R-6, R-7, R-8.
+// ------------------------------------------- stage-runner-no-long-wait
+// `wait-agent <file> [--max <s>]`: AC-5, AC-6, R-3, R-4, R-6, R-7, R-8.
 // Black box: the CLI is spawned over transcript fixtures in OS temp dirs.
 
 const { appendFileSync, chmodSync } = await import('node:fs');
@@ -954,8 +955,8 @@ const WA_SYSTEM = JSON.stringify({ type: 'system', subtype: 'x' });
 const WA_BIG = 'x'.repeat(24_999) + '\n' + 'y'.repeat(25_000); // 50000 chars, with a line break
 
 const waFile = (dir, lines, tail = '\n') => writeFileSync(join(dir, WA_REL), lines.length ? lines.join('\n') + tail : '');
-const waRunning = (rel = WA_REL) => `test-output: worker ainda rodando — idle 0 min — ${rel}`;
-const waNoReport = (rel = WA_REL) => `test-output: worker terminou sem relatório — ${rel}`;
+const waRunning = (rel = WA_REL) => `test-output: worker still running — idle 0 min — ${rel}`;
+const waNoReport = (rel = WA_REL) => `test-output: worker ended without a report — ${rel}`;
 
 // AC-5: the end of the transcript, keyed by `ex` (the table cell is prose).
 const WA_AC5 = {
@@ -977,28 +978,28 @@ const WA_AC5 = {
   p: { lines: [WA_TOOL, waEnd(['A', 'B'])] },
   q: { lines: [WA_TOOL, waEnd([], 'max_tokens')] },
   r: { lines: [WA_TOOL, waEnd(['R']), WA_SYSTEM] },
-  s: { lines: [WA_TOOL, waHandback('relatório ✓ 日本語'), WA_MARK] },
+  s: { lines: [WA_TOOL, waHandback('report ✓ 日本語'), WA_MARK] },
 };
 
-// "`R`" → R; "`… — <arquivo>`" → with the path as passed; the two prose
+// "`R`" → R; "`… — <file>`" → with the path as passed; the two prose
 // cells (two blocks, the whole message) come from the fixture.
 function waExpectedText(cell, rel, fx) {
-  if (cell.includes('quebra de linha')) return 'A\nB';
-  if (cell.includes('mensagem inteira')) return fx.msg;
+  if (cell.includes('line break')) return 'A\nB';
+  if (cell.includes('whole message')) return fx.msg;
   const m = /`([^`]*)`/.exec(cell);
-  return (m ? m[1] : cell).replaceAll('<arquivo>', rel);
+  return (m ? m[1] : cell).replaceAll('<file>', rel);
 }
 
-for (const row of specRows('stage-runner-sem-espera-longa', 'AC-5')) {
-  test(`stage-runner-sem-espera-longa AC-5.${row.ex}: ${row['fim do transcript']} → exit ${row['esperado: exit']}`, () => {
+for (const row of specRows('stage-runner-no-long-wait', 'AC-5')) {
+  test(`stage-runner-no-long-wait AC-5.${row.ex}: ${row['end of the transcript']} → exit ${row['expected: exit']}`, () => {
     const fx = WA_AC5[row.ex];
     assert.ok(fx, `fixture for row ${row.ex}`);
     const dir = waDir();
     if (fx.cut) writeFileSync(join(dir, WA_REL), fx.lines.join('\n') + fx.tail);
     else waFile(dir, fx.lines);
     const r = waSync(dir, [WA_REL, '--max', '1']);
-    assert.equal(r.status, Number(row['esperado: exit']), `stdout: ${r.stdout}, stderr: ${r.stderr}`);
-    assert.equal(r.stdout, waExpectedText(row['esperado: saída'], WA_REL, fx) + '\n');
+    assert.equal(r.status, Number(row['expected: exit']), `stdout: ${r.stdout}, stderr: ${r.stderr}`);
+    assert.equal(r.stdout, waExpectedText(row['expected: output'], WA_REL, fx) + '\n');
   });
 }
 
@@ -1061,9 +1062,9 @@ for (const [ex, name] of [['inside-default', 'without --max, inside the default 
   });
 }
 
-for (const row of specRows('stage-runner-sem-espera-longa', 'AC-6').filter((r) => !WA_AC6_REPLACED.has(r.ex))) {
-  test(`stage-runner-sem-espera-longa AC-6.${row.ex}: ${row['estado do arquivo']}, ${row['argumentos']} → exit ${row['esperado: exit']}`, async () => {
-    const cell = row['esperado: saída'];
+for (const row of specRows('stage-runner-no-long-wait', 'AC-6').filter((r) => !WA_AC6_REPLACED.has(r.ex))) {
+  test(`stage-runner-no-long-wait AC-6.${row.ex}: ${row['file state']}, ${row['arguments']} → exit ${row['expected: exit']}`, async () => {
+    const cell = row['expected: output'];
     let r;
     if (WA_AC6_LONG[row.ex]) {
       r = (await waLongBatch())[row.ex];
@@ -1074,12 +1075,12 @@ for (const row of specRows('stage-runner-sem-espera-longa', 'AC-6').filter((r) =
       fx.prep(dir);
       r = waSync(dir, fx.args);
     }
-    assert.equal(r.status, Number(row['esperado: exit']), `stdout: ${r.stdout}, stderr: ${r.stderr}`);
+    assert.equal(r.status, Number(row['expected: exit']), `stdout: ${r.stdout}, stderr: ${r.stderr}`);
     if (cell.startsWith('stderr')) {
-      if (cell.includes('uso do comando')) assert.match(r.stderr, /wait-agent/);
+      if (cell.includes("command's usage")) assert.match(r.stderr, /wait-agent/);
       else assert.ok(r.stderr.includes(waExpectedText(cell, WA_F, {})), `stderr: ${r.stderr}`);
       assert.equal(r.stdout, '');
-    } else if (cell.includes('relatório')) {
+    } else if (cell.includes('the report')) {
       assert.equal(r.stdout, 'R\n');
     } else {
       assert.ok(r.stdout.includes(waExpectedText(cell, WA_F, {})), `stdout: ${r.stdout}`);
@@ -1088,8 +1089,8 @@ for (const row of specRows('stage-runner-sem-espera-longa', 'AC-6').filter((r) =
 }
 
 // R-3: while running, exactly one line, no transcript text, the path as passed.
-test('stage-runner-sem-espera-longa R-3: a running transcript prints one line without any of its text, with the path as passed', () => {
-  const SECRET = 'SEGREDO-do-cliente-';
+test('stage-runner-no-long-wait R-3: a running transcript prints one line without any of its text, with the path as passed', () => {
+  const SECRET = 'SECRET-of-the-user-';
   const variants = [
     [waEnd([SECRET + 1], 'max_tokens')],
     [WA_TOOL.replace('ls', SECRET + 2)],
@@ -1133,7 +1134,7 @@ function waSnapshot(root) {
   return out;
 }
 
-test('stage-runner-sem-espera-longa R-4: wait-agent leaves the tree it reads identical (list and bytes), ended, running or failing', () => {
+test('stage-runner-no-long-wait R-4: wait-agent leaves the tree it reads identical (list and bytes), ended, running or failing', () => {
   const cases = [
     { exit: 0, lines: [WA_TOOL, waHandback('R'), WA_MARK], args: [WA_REL, '--max', '1'] },
     { exit: 124, lines: [WA_TOOL], args: [WA_REL, '--max', '1'] },
@@ -1194,7 +1195,7 @@ function waOracle(events) {
   return { ended: true, text: null, skip: events.some((e) => e.kind === 'end') };
 }
 
-test('stage-runner-sem-espera-longa R-6: ∀ transcript, the last complete assistant/user line decides and the last handback (else the final text) is the report; noise and a cut last line are ignored', () => {
+test('stage-runner-no-long-wait R-6: ∀ transcript, the last complete assistant/user line decides and the last handback (else the final text) is the report; noise and a cut last line are ignored', () => {
   const rand = waPrng(0x5eed);
   for (let n = 0; n < 40; n++) {
     const events = waGenerate(rand, n);
@@ -1218,7 +1219,7 @@ test('stage-runner-sem-espera-longa R-6: ∀ transcript, the last complete assis
 
 // R-7: idle = whole minutes, floored, between the real clock and the mtime;
 // never negative; always `min`; TEST_OUTPUT_SECOND_MS only counts the deadline.
-test('stage-runner-sem-espera-longa R-7: idle is floor(real minutes since mtime), never negative, always in `min`, whatever the TEST_OUTPUT_SECOND_MS unit', () => {
+test('stage-runner-no-long-wait R-7: idle is floor(real minutes since mtime), never negative, always in `min`, whatever the TEST_OUTPUT_SECOND_MS unit', () => {
   const cases = [
     [5, 0],
     [61, 1],
@@ -1236,25 +1237,25 @@ test('stage-runner-sem-espera-longa R-7: idle is floor(real minutes since mtime)
       utimesSync(join(dir, WA_REL), waAgo(ago), waAgo(ago));
       const r = waSync(dir, [WA_REL, '--max', '1'], unit);
       assert.equal(r.status, 124, `${ago}s unit ${unit}: ${r.stderr}`);
-      assert.equal(r.stdout, `test-output: worker ainda rodando — idle ${mins} min — ${WA_REL}\n`, `${ago}s unit ${unit}`);
+      assert.equal(r.stdout, `test-output: worker still running — idle ${mins} min — ${WA_REL}\n`, `${ago}s unit ${unit}`);
     }
   }
 });
 
 // R-8: --max takes only a positive integer in digits; above the cap it is
 // cut silently; a missing, unreadable or vanishing file is exit 2.
-test('stage-runner-sem-espera-longa R-8: --max other than a positive integer in ASCII digits is exit 2 `--max inválido`, nothing on stdout', () => {
+test('stage-runner-no-long-wait R-8: --max other than a positive integer in ASCII digits is exit 2 `invalid --max`, nothing on stdout', () => {
   for (const bad of ['0', 'abc', '1.5', '-5', '+5', '1e3', ' 5', '5 ', '0x10', '٥', '']) {
     const dir = waDir();
     waFile(dir, WA_RUN_LINES);
     const r = waSync(dir, [WA_REL, '--max', bad]);
     assert.equal(r.status, 2, `--max '${bad}': ${r.stdout}`);
-    assert.ok(r.stderr.includes('test-output: --max inválido'), `--max '${bad}': ${r.stderr}`);
+    assert.ok(r.stderr.includes('test-output: invalid --max'), `--max '${bad}': ${r.stderr}`);
     assert.equal(r.stdout, '', `--max '${bad}'`);
   }
 });
 
-test('stage-runner-sem-espera-longa R-8: a valid --max is accepted, and one above the cap is reduced in silence (still 124 at the cap, empty stderr)', () => {
+test('stage-runner-no-long-wait R-8: a valid --max is accepted, and one above the cap is reduced in silence (still 124 at the cap, empty stderr)', () => {
   const dir = waDir();
   waFile(dir, WA_RUN_LINES);
   for (const ok of ['1', '2']) {
@@ -1268,22 +1269,22 @@ test('stage-runner-sem-espera-longa R-8: a valid --max is accepted, and one abov
   assert.equal(big.stdout, waRunning() + '\n');
 });
 
-test('stage-runner-sem-espera-longa R-8: a file that vanishes during the wait is exit 2 with `worker sem arquivo — <arquivo>`', async () => {
+test('stage-runner-no-long-wait R-8: a file that vanishes during the wait is exit 2 with `worker without a file — <file>`', async () => {
   const dir = waDir();
   waFile(dir, WA_RUN_LINES);
   setTimeout(() => rmSync(join(dir, WA_REL), { force: true }), 200);
   const r = await waAsync(dir, [WA_REL, '--max', '30'], 100, 30_000);
   assert.equal(r.status, 2, `stdout: ${r.stdout}, stderr: ${r.stderr}`);
-  assert.ok(r.stderr.includes(`test-output: worker sem arquivo — ${WA_REL}`), r.stderr);
+  assert.ok(r.stderr.includes(`test-output: worker without a file — ${WA_REL}`), r.stderr);
 });
 
-test('stage-runner-sem-espera-longa R-8: an unreadable file is exit 2 with `worker sem arquivo — <arquivo>`', { skip: typeof process.getuid === 'function' && process.getuid() === 0 }, () => {
+test('stage-runner-no-long-wait R-8: an unreadable file is exit 2 with `worker without a file — <file>`', { skip: typeof process.getuid === 'function' && process.getuid() === 0 }, () => {
   const dir = waDir();
   waFile(dir, WA_RUN_LINES);
   chmodSync(join(dir, WA_REL), 0o000);
   const r = waSync(dir, [WA_REL, '--max', '1']);
   assert.equal(r.status, 2, `stdout: ${r.stdout}, stderr: ${r.stderr}`);
-  assert.ok(r.stderr.includes(`test-output: worker sem arquivo — ${WA_REL}`), r.stderr);
+  assert.ok(r.stderr.includes(`test-output: worker without a file — ${WA_REL}`), r.stderr);
 });
 
 // ------------------------------------------------ stage-wait-under-180s
@@ -1296,7 +1297,7 @@ const sweReal = (stop, text) => JSON.stringify({ type: 'assistant', message: { m
 const sweResult = (content, id = 'x') => JSON.stringify({ type: 'user', message: { content: [{ type: 'tool_result', tool_use_id: id, content }] } });
 const SWE_I1 = '[Request interrupted by user]';
 const SWE_I2 = '[Request interrupted by user for tool use]';
-const SWE_VAL = { R: 'R', D: 'RASCUNHO-D', E: 'ERRO-SINTETICO-E' };
+const SWE_VAL = { R: 'R', D: 'DRAFT-D', E: 'SYNTHETIC-ERROR-E' };
 
 // Write transcript + .meta.json (meta: undefined = none) and age the mtime on the real clock.
 function sweMake(dir, lines, meta, ageS, tail = '\n') {
@@ -1307,9 +1308,9 @@ function sweMake(dir, lines, meta, ageS, tail = '\n') {
 }
 
 const sweMetaOf = (cell) => {
-  if (cell.includes('não existe')) return undefined;
-  if (cell.includes('inválido')) return '{not json';
-  if (cell.includes('texto')) return '{"finished":"true"}';
+  if (cell.includes('does not exist')) return undefined;
+  if (cell.includes('invalid')) return '{not json';
+  if (cell.startsWith('text ')) return '{"finished":"true"}';
   if (cell.includes('`true`')) return '{"finished":true}';
   return '{}';
 };
@@ -1331,25 +1332,25 @@ const SWE_AC5 = {
   n: [WA_TOOL, sweReal('stop_sequence', 'R')],
   o: [WA_TOOL, WA_RESULT],
   p: [WA_TOOL, sweUserText(SWE_I1), WA_TOOL],
-  q: [WA_TOOL, sweUserText(`ele disse ${SWE_I1} e saiu`)],
+  q: [WA_TOOL, sweUserText(`he said ${SWE_I1} and left`)],
   r: [WA_TOOL, sweSynth('end_turn', SWE_VAL.E)],
   s: [],
 };
 
 for (const row of specRows('stage-wait-under-180s', 'AC-5')) {
-  test(`stage-wait-under-180s AC-5.${row.ex}: ${row['fim do transcript']} → exit ${row['esperado: exit']}`, () => {
+  test(`stage-wait-under-180s AC-5.${row.ex}: ${row['transcript end']} → exit ${row['expected: exit']}`, () => {
     const lines = SWE_AC5[row.ex];
     assert.ok(lines, `fixture for row ${row.ex}`);
     const dir = waDir();
-    const age = Number.parseInt(row['arquivo sem mudar há'], 10);
-    sweMake(dir, lines, sweMetaOf(row['`finished` no `.meta.json`']), age);
+    const age = Number.parseInt(row['file unchanged for'], 10);
+    sweMake(dir, lines, sweMetaOf(row['`finished` in `.meta.json`']), age);
     const r = waSync(dir, [WA_REL, '--max', '1']);
-    const cell = row['esperado: saída'];
-    assert.equal(r.status, Number(row['esperado: exit']), `stdout: ${r.stdout}, stderr: ${r.stderr}`);
-    const motivo = /motivo `([^`]*)`/.exec(cell);
-    if (motivo) {
-      assert.equal(r.stdout, `test-output: worker parado — ${motivo[1]} — ${WA_REL}\n`);
-      if (cell.includes('sem `E`')) assert.ok(!(r.stdout + r.stderr).includes(SWE_VAL.E), 'synthetic text absent');
+    const cell = row['expected: output'];
+    assert.equal(r.status, Number(row['expected: exit']), `stdout: ${r.stdout}, stderr: ${r.stderr}`);
+    const reason = /reason `([^`]*)`/.exec(cell);
+    if (reason) {
+      assert.equal(r.stdout, `test-output: worker stopped — ${reason[1]} — ${WA_REL}\n`);
+      if (cell.includes('without `E`')) assert.ok(!(r.stdout + r.stderr).includes(SWE_VAL.E), 'synthetic text absent');
     } else {
       const want = /`([^`]*)`/.exec(cell)[1];
       if (r.status === 124) assert.ok(r.stdout.includes(want), r.stdout);
@@ -1408,14 +1409,14 @@ const SWE_AC6 = {
 };
 
 for (const row of specRows('stage-wait-under-180s', 'AC-6')) {
-  test(`stage-wait-under-180s AC-6.${row.ex}: ${row['antes do `end_turn` com texto `D`']} → exit ${row['esperado: exit']}`, () => {
+  test(`stage-wait-under-180s AC-6.${row.ex}: ${row['before the `end_turn` with text `D`']} → exit ${row['expected: exit']}`, () => {
     const lines = SWE_AC6[row.ex];
     assert.ok(lines, `fixture for row ${row.ex}`);
     const dir = waDir();
     sweMake(dir, lines, undefined, 0);
     const r = waSync(dir, [WA_REL, '--max', '1']);
-    assert.equal(r.status, Number(row['esperado: exit']), `stdout: ${r.stdout}, stderr: ${r.stderr}`);
-    const want = /`([^`]*)`/.exec(row['esperado: saída'])[1];
+    assert.equal(r.status, Number(row['expected: exit']), `stdout: ${r.stdout}, stderr: ${r.stderr}`);
+    const want = /`([^`]*)`/.exec(row['expected: output'])[1];
     if (r.status === 124) {
       assert.ok(r.stdout.includes(want), r.stdout);
       assert.ok(!r.stdout.includes(SWE_VAL.D), 'draft not shown while paused');
@@ -1454,7 +1455,7 @@ test('stage-wait-under-180s R-1: ∀ generated transcript without mark, syntheti
       } else {
         stopped++;
         assert.equal(r2.status, 3, `case ${n} finished: ${r2.stdout} ${r2.stderr}`);
-        assert.match(r2.stdout, /^test-output: worker parado — /);
+        assert.match(r2.stdout, /^test-output: worker stopped — /);
       }
     }
   }
@@ -1522,10 +1523,10 @@ test('stage-wait-under-180s R-5: the grace is on the real clock: a fast test clo
   };
   const below = mk(590);
   assert.equal(below.status, 124, `${below.stdout} ${below.stderr}`);
-  assert.ok(below.stdout.includes('worker ainda rodando'));
+  assert.ok(below.stdout.includes('worker still running'));
   const over = mk(601);
   assert.equal(over.status, 3, `${over.stdout} ${over.stderr}`);
-  assert.equal(over.stdout, `test-output: worker parado — sem fim no transcript — ${WA_REL}\n`);
+  assert.equal(over.stdout, `test-output: worker stopped — no end in the transcript — ${WA_REL}\n`);
   const slow = (() => {
     const dir = waDir();
     sweMake(dir, [WA_TOOL, WA_RESULT], '{"finished":true}', 601);
@@ -1536,10 +1537,10 @@ test('stage-wait-under-180s R-5: the grace is on the real clock: a fast test clo
 
 // R-6
 test('stage-wait-under-180s R-6: stdout never shows tool_result content, user text or <synthetic> text', () => {
-  const S = 'SEGREDO-sk-live-12345';
+  const S = 'SECRET-sk-live-12345';
   const cases = [
     { lines: [WA_TOOL, sweResult(`token ${S}`)], meta: '{"finished":true}', age: 700 },
-    { lines: [WA_TOOL, sweUserText(`senha ${S}`)], meta: '{"finished":true}', age: 700 },
+    { lines: [WA_TOOL, sweUserText(`password ${S}`)], meta: '{"finished":true}', age: 700 },
     { lines: [WA_TOOL, sweSynth('stop_sequence', `API error ${S}`)], meta: '{}', age: 0 },
     { lines: [WA_TOOL, sweResult(`token ${S}`), sweUserText(SWE_I1)], meta: '{}', age: 0 },
   ];
@@ -1548,13 +1549,13 @@ test('stage-wait-under-180s R-6: stdout never shows tool_result content, user te
     sweMake(dir, c.lines, c.meta, c.age);
     const r = waSync(dir, [WA_REL, '--max', '1']);
     assert.equal(r.status, 3, `case ${i}: ${r.stdout} ${r.stderr}`);
-    assert.match(r.stdout, /^test-output: worker parado — /, `case ${i}`);
+    assert.match(r.stdout, /^test-output: worker stopped — /, `case ${i}`);
     assert.ok(!(r.stdout + r.stderr).includes(S), `case ${i}: secret leaked`);
   }
   const dir = waDir();
-  sweMake(dir, [WA_TOOL, sweResult(`token ${S}`), waHandback('relatório'), sweSynth('stop_sequence', S)], '{"finished":true}', 0);
+  sweMake(dir, [WA_TOOL, sweResult(`token ${S}`), waHandback('report'), sweSynth('stop_sequence', S)], '{"finished":true}', 0);
   const r = waSync(dir, [WA_REL, '--max', '1']);
-  assert.equal(r.stdout, 'relatório\n');
+  assert.equal(r.stdout, 'report\n');
 });
 
 // R-7
@@ -1567,7 +1568,7 @@ test('stage-wait-under-180s R-7: the mark counts only on the last complete line 
   const cutLine = '{"type":"user","message":{"content":[{"type":"te';
   const last = run([WA_TOOL, sweUserText(SWE_I1)], '\n' + cutLine);
   assert.equal(last.status, 3, `${last.stdout} ${last.stderr}`);
-  assert.equal(last.stdout, `test-output: worker parado — interrompido — ${WA_REL}\n`);
+  assert.equal(last.stdout, `test-output: worker stopped — interrupted — ${WA_REL}\n`);
   for (const [i, lines] of [
     [WA_TOOL, sweUserText(SWE_I1), WA_RESULT],
     [WA_TOOL, sweUserText(`${SWE_I1} extra`)],
@@ -1588,10 +1589,10 @@ test('stage-wait-under-180s R-7: <synthetic> is decided by the model field only'
   assert.equal(real.status, 0, `${real.stdout} ${real.stderr}`);
   assert.equal(real.stdout, '<synthetic>\n');
   const d2 = waDir();
-  sweMake(d2, [WA_TOOL, sweSynth('stop_sequence', 'texto comum')], undefined, 3);
+  sweMake(d2, [WA_TOOL, sweSynth('stop_sequence', 'plain text')], undefined, 3);
   const syn = waSync(d2, [WA_REL, '--max', '1']);
   assert.equal(syn.status, 3, `${syn.stdout} ${syn.stderr}`);
-  assert.equal(syn.stdout, `test-output: worker parado — erro da API — ${WA_REL}\n`);
+  assert.equal(syn.stdout, `test-output: worker stopped — API error — ${WA_REL}\n`);
 });
 
 test('stage-wait-under-180s R-7: a pending task matches by the exact id', () => {
@@ -1615,14 +1616,14 @@ test('stage-wait-under-180s R-7: .meta.json and the transcript are re-read durin
   setTimeout(() => writeFileSync(join(dir, SWE_META), '{"finished":true}'), 400);
   const a = await waAsync(dir, [WA_REL, '--max', '60'], 100, 30_000);
   assert.equal(a.status, 3, `meta: ${a.stdout} ${a.stderr}`);
-  assert.equal(a.stdout, `test-output: worker parado — sem fim no transcript — ${WA_REL}\n`);
+  assert.equal(a.stdout, `test-output: worker stopped — no end in the transcript — ${WA_REL}\n`);
 
   const d2 = waDir();
   sweMake(d2, [WA_TOOL, WA_RESULT], undefined, 0);
   setTimeout(() => appendFileSync(join(d2, WA_REL), sweUserText(SWE_I1) + '\n'), 400);
   const b = await waAsync(d2, [WA_REL, '--max', '60'], 100, 30_000);
   assert.equal(b.status, 3, `transcript: ${b.stdout} ${b.stderr}`);
-  assert.equal(b.stdout, `test-output: worker parado — interrompido — ${WA_REL}\n`);
+  assert.equal(b.stdout, `test-output: worker stopped — interrupted — ${WA_REL}\n`);
 });
 
 // What the harness really writes: the whole launch sentences, the output file as a
@@ -1649,7 +1650,7 @@ const sweRun = (lines, meta, age = 0) => {
 };
 const swePaused = (r, what) => {
   assert.equal(r.status, 124, `${what}: ${r.stdout} ${r.stderr}`);
-  assert.ok(r.stdout.includes('worker ainda rodando'), `${what}: ${r.stdout}`);
+  assert.ok(r.stdout.includes('worker still running'), `${what}: ${r.stdout}`);
   assert.ok(!r.stdout.includes(SWE_VAL.D), `${what}: draft not shown`);
 };
 const sweDelivered = (r, what) => {
@@ -1658,7 +1659,7 @@ const sweDelivered = (r, what) => {
 };
 const sweStopped = (r, reason, shown = WA_REL) => {
   assert.equal(r.status, 3, `${r.stdout} ${r.stderr}`);
-  assert.equal(r.stdout, `test-output: worker parado — ${reason} — ${shown}\n`);
+  assert.equal(r.stdout, `test-output: worker stopped — ${reason} — ${shown}\n`);
 };
 
 test('stage-wait-under-180s AC-6: the id of a real launch sentence stops before its closing dot, so the notice of that id clears the task', () => {
@@ -1681,11 +1682,11 @@ test('stage-wait-under-180s AC-5: through the symlink the Agent tool hands out, 
   for (const [ex, lines, age] of [['f', [WA_TOOL, WA_RESULT], 601], ['g', [WA_TOOL], 601], ['o', [WA_TOOL, WA_RESULT], 600]]) {
     const dir = viaLink(lines, FIN, age);
     const before = waSnapshot(dir);
-    sweStopped(waSync(dir, [LINK, '--max', '1']), 'sem fim no transcript', LINK);
+    sweStopped(waSync(dir, [LINK, '--max', '1']), 'no end in the transcript', LINK);
     assert.deepEqual(waSnapshot(dir), before, `row ${ex}: tree unchanged`);
     assert.ok(lstatSync(join(dir, LINK)).isSymbolicLink(), `row ${ex}: still a link`);
   }
-  sweStopped(waSync(viaLink([WA_TOOL, WA_RESULT], FIN, 601, () => '../sub/agent-x.jsonl'), [LINK, '--max', '1']), 'sem fim no transcript', LINK);
+  sweStopped(waSync(viaLink([WA_TOOL, WA_RESULT], FIN, 601, () => '../sub/agent-x.jsonl'), [LINK, '--max', '1']), 'no end in the transcript', LINK);
   for (const [what, meta, age] of [['no meta', undefined, 7200], ['not finished', '{}', 7200], ['inside the grace', FIN, 590]]) {
     const r = waSync(viaLink([WA_TOOL, WA_RESULT], meta, age), [LINK, '--max', '1']);
     assert.equal(r.status, 124, `${what}: ${r.stdout} ${r.stderr}`);
@@ -1698,10 +1699,10 @@ test('stage-wait-under-180s AC-5: through the symlink the Agent tool hands out, 
   symlinkSync(join(dangling, 'sub/none.jsonl'), join(dangling, LINK));
   const gone = waSync(dangling, [LINK, '--max', '1']);
   assert.equal(gone.status, 2, gone.stderr);
-  assert.ok(gone.stderr.includes(`test-output: worker sem arquivo — ${LINK}`), gone.stderr);
+  assert.ok(gone.stderr.includes(`test-output: worker without a file — ${LINK}`), gone.stderr);
 });
 
-test('stage-wait-under-180s AC-6: a paused worker stays 124 with finished true past the grace, as the harness sets it while the worker is paused (Escopo)', () => {
+test('stage-wait-under-180s AC-6: a paused worker stays 124 with finished true past the grace, as the harness sets it while the worker is paused (Scope)', () => {
   const FIN = '{"finished":true}';
   swePaused(sweRun([...sweBash(SWE_REAL_RUNNING(SWE_X)), sweDraft()], FIN, 601), 'text end_turn');
   swePaused(sweRun([...sweBash(SWE_REAL_RUNNING(SWE_X)), sweDraft()], FIN, 86400), 'a day idle');
@@ -1709,13 +1710,13 @@ test('stage-wait-under-180s AC-6: a paused worker stays 124 with finished true p
   const hb = sweRun([...sweBash(SWE_REAL_RUNNING(SWE_X)), waHandback('R'), sweDraft()], FIN, 601);
   assert.equal(hb.status, 0, hb.stdout);
   assert.equal(hb.stdout, 'R\n', 'a handback is no pause');
-  sweStopped(sweRun([...sweBash(SWE_REAL_RUNNING(SWE_X)), WA_TOOL, WA_RESULT], FIN, 601), 'sem fim no transcript');
+  sweStopped(sweRun([...sweBash(SWE_REAL_RUNNING(SWE_X)), WA_TOOL, WA_RESULT], FIN, 601), 'no end in the transcript');
   const synth = sweRun([...sweBash(SWE_REAL_RUNNING(SWE_X)), sweSynth('end_turn', SWE_VAL.E)], undefined, 3);
-  sweStopped(synth, 'erro da API');
+  sweStopped(synth, 'API error');
 });
 
 test('stage-wait-under-180s AC-6: a queued_command attachment of a task notice clears the task, stays out of the last line and of the output (R-6)', () => {
-  const SECRET = 'SEGREDO-do-anexo';
+  const SECRET = 'SECRET-of-the-attachment';
   const launch = sweBash(SWE_REAL_RUNNING(SWE_X));
   sweDelivered(sweRun([...launch, sweAttNotice([SWE_X], SECRET), sweDraft()]), 'notice before the end');
   const after = sweRun([...launch, sweDraft(), sweAttNotice([SWE_X], SECRET)]);
@@ -1732,7 +1733,7 @@ test('stage-wait-under-180s AC-6: a queued_command attachment of a task notice c
   const running = sweRun([WA_TOOL, WA_RESULT, notice]);
   assert.equal(running.status, 124, 'an attachment is no end');
   assert.ok(!running.stdout.includes(SECRET));
-  sweStopped(sweRun([WA_TOOL, sweUserText(SWE_I1), notice]), 'interrompido');
+  sweStopped(sweRun([WA_TOOL, sweUserText(SWE_I1), notice]), 'interrupted');
 });
 
 test('stage-wait-under-180s AC-6: the launch sentence counts on the last line of a Bash result, in every form, after stdout and above the cwd note; anywhere else it is quoted output', () => {
@@ -1761,7 +1762,7 @@ test('stage-wait-under-180s AC-6: one notice line clears every task-id it holds'
 
 test('stage-wait-under-180s AC-5: an assistant line holding only thinking is no end, whatever its stop_reason; an end_turn with no content is', () => {
   const line = (stop, content) => JSON.stringify({ type: 'assistant', message: { model: 'claude-real', stop_reason: stop, content } });
-  const THINK = { type: 'thinking', thinking: 'SEGREDO-pensado' };
+  const THINK = { type: 'thinking', thinking: 'SECRET-thought' };
   const onlyThink = [
     ['end_turn', [THINK]],
     ['stop_sequence', [THINK]],
@@ -1771,10 +1772,10 @@ test('stage-wait-under-180s AC-5: an assistant line holding only thinking is no 
   for (const [stop, content] of onlyThink) {
     const r = sweRun([WA_TOOL, WA_RESULT, line(stop, content)]);
     assert.equal(r.status, 124, `${stop}: ${r.stdout}`);
-    assert.ok(r.stdout.includes('worker ainda rodando'), r.stdout);
+    assert.ok(r.stdout.includes('worker still running'), r.stdout);
   }
   const FIN = '{"finished":true}';
-  sweStopped(sweRun([WA_TOOL, WA_RESULT, line('end_turn', [THINK])], FIN, 601), 'sem fim no transcript');
+  sweStopped(sweRun([WA_TOOL, WA_RESULT, line('end_turn', [THINK])], FIN, 601), 'no end in the transcript');
   const hb = sweRun([WA_TOOL, waHandback('R'), line('end_turn', [THINK])], FIN, 601);
   assert.equal(hb.stdout, 'R\n', 'R-2 once the grace lapsed');
   swePaused(sweRun([...sweBash(SWE_REAL_RUNNING(SWE_X)), line('end_turn', [THINK])], FIN, 601), 'a pause closed by thinking');

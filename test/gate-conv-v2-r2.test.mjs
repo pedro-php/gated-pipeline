@@ -1,6 +1,6 @@
-// Fix: gate-convergencia-v2 — regression tests for the findings CONFIRMED in
-// gate round 2 (docs/fixes/2026-09-24-gate-convergencia-v2.md › Rodadas do
-// portão). Each test is a judge's or refuter's RED repro, named by the AC it
+// Fix: gate-convergence-v2 — regression tests for the findings CONFIRMED in
+// gate round 2 (docs/fixes/2026-09-24-gate-convergence-v2.md › Gate
+// rounds). Each test is a judge's or refuter's RED repro, named by the AC it
 // defends.
 // Run: node --test .claude/hooks/gate-conv-v2-r2.test.mjs
 import { test } from 'node:test';
@@ -13,7 +13,7 @@ import { legacyItem } from './heavy-kit.mjs';
 import { isAridLine } from './gate-mutate.mjs';
 
 const { makeRepo, mutationRepo, strykerEnv, wf, write, read, featureDoc, FAKE_STRYKER } = kit;
-const SPEC_MUTANTS = '**Mutantes de spec:** não';
+const SPEC_MUTANTS = '**Spec mutants:** no';
 const NL = '\n';
 const w = (root, args, env = {}) => wf(root, args, strykerEnv(root, env));
 const ok = (r, what) => {
@@ -22,7 +22,7 @@ const ok = (r, what) => {
 };
 const childEnv = (extra = {}) => ({ ...process.env, CLAUDE_CODE_SESSION_ID: 's-1', CLAUDE_CODE_CHILD_SESSION: '', ...extra });
 
-// pipeline-exemplos-autonomia: these fixtures only need to reach a later stage,
+// pipeline-examples-autonomy: these fixtures only need to reach a later stage,
 // so the item is one from before flow 2 (no published and approved spec asked).
 function toImplementation(root) {
   const doc = ok(w(root, ['start', 'x', 'fix', 'auto']), 'start').json.artifacts.doc;
@@ -40,13 +40,13 @@ test('gate-conv-v2 AC-6: unpaired parens inside regex literals do not make unrel
     'class X {',
     '  run(row) {',
     '    this.logger.warn(msg, /\\(/);',
-    '    chargeCustomer(row);',
+    '    processRow(row);',
     '    const RE = /\\)/;',
     '  }',
     '}',
   ].join(NL);
   assert.equal(isAridLine(src, 3), true);
-  assert.equal(isAridLine(src, 4), false, 'chargeCustomer(row) is not inside any logger/console/@Api call');
+  assert.equal(isAridLine(src, 4), false, 'processRow(row) is not inside any logger/console/@Api call');
 });
 
 test('gate-conv-v2 AC-6: a paren inside a regex literal in a log call does not make the next statement arid', () => {
@@ -77,10 +77,10 @@ test('gate-conv-v2 AC-6: a double slash inside a regex literal in a log call doe
 });
 
 test('gate-conv-v2 AC-6: division is not a regex — the call still closes where it did', () => {
-  const src = ['function g(a, b) {', '  this.logger.debug((a) / 2, b / 3);', '  charge(a);', '}'].join(NL);
+  const src = ['function g(a, b) {', '  this.logger.debug((a) / 2, b / 3);', '  apply(a);', '}'].join(NL);
   assert.equal(isAridLine(src, 2), true);
   assert.equal(isAridLine(src, 3), false);
-  const spanning = ['function g(a, b) {', '  this.logger.debug(a / 2,', '    b / 3);', '  charge(a);', '}'].join(NL);
+  const spanning = ['function g(a, b) {', '  this.logger.debug(a / 2,', '    b / 3);', '  apply(a);', '}'].join(NL);
   assert.equal(isAridLine(spanning, 3), true, 'the second argument line is still inside the call');
   assert.equal(isAridLine(spanning, 4), false);
 });
@@ -88,10 +88,10 @@ test('gate-conv-v2 AC-6: division is not a regex — the call still closes where
 test('gate-conv-v2 AC-6: a live survivor sharing a line with an arid one still fails the proof', () => {
   const B = 'server/src/b.ts';
   const line = "    if (user == null) this.logger.warn('no user');";
-  // pipeline-exemplos-autonomia AC-41: a survivor only fails the run in a file
-  // with a risk axis, so the fixture source names `contaId` (axis `perms`).
-  const src1 = ['export class B { // contaId', '  run(user: unknown) {', line, '  }', '}', ''].join(NL);
-  const root = mutationRepo({ [B]: 'export class B { // contaId\n  run(user: unknown) {\n  }\n}\n', 'server/src/b.spec.ts': 'it(1)\n' });
+  // pipeline-examples-autonomy AC-41: a survivor only fails the run in a file
+  // with a risk axis, so the fixture source names `accountId` (axis `perms`).
+  const src1 = ['export class B { // accountId', '  run(user: unknown) {', line, '  }', '}', ''].join(NL);
+  const root = mutationRepo({ [B]: 'export class B { // accountId\n  run(user: unknown) {\n  }\n}\n', 'server/src/b.spec.ts': 'it(1)\n' });
   toImplementation(root);
   write(root, B, src1);
   const mk = (column, mutatorName, replacement) => ({
@@ -149,7 +149,7 @@ for (const [rel, text] of [
     const root = mutationRepo({ 'server/src/a.ts': 'export const a = 1;\n', 'notes.txt': 'one\n' });
     toRound1(root);
     write(root, rel, text);
-    const r = w(root, ['round', 'retry', 'timeout do Stryker']);
+    const r = w(root, ['round', 'retry', 'Stryker timeout']);
     rmSync(root, { recursive: true, force: true });
     assert.notEqual(r.status, 0, `${rel} accepted as config: ${r.stdout}`);
   });
@@ -173,7 +173,7 @@ test('gate-conv-v2 AC-10: retry still accepts real config and environment files'
   const root = mutationRepo({ 'server/src/a.ts': 'export const a = 1;\n', 'notes.txt': 'one\n' });
   toRound1(root);
   for (const rel of files) write(root, rel, `# ${rel}\n`);
-  const r = w(root, ['round', 'retry', 'timeout do Stryker']);
+  const r = w(root, ['round', 'retry', 'Stryker timeout']);
   rmSync(root, { recursive: true, force: true });
   assert.equal(r.status, 0, `config refused: ${r.stderr}${r.stdout}`);
 });
@@ -207,7 +207,7 @@ test('gate-conv-v2 AC-2: premutate does not resurrect an item abandoned while St
 
 // ---------------------------------------------------------------------- AC-9
 
-test('gate-conv-v2 AC-9: a survivor the gate calls arid by column is not "sem justificativa" on the page', () => {
+test('gate-conv-v2 AC-9: a survivor the gate calls arid by column is not "without justification" on the page', () => {
   const LINE = "    if (a == null) this.logger.warn('no user: ' + a);";
   const svc = ['export class S {', '  constructor(private readonly logger: any) {}', '  run(a: any) {', LINE, '    return a;', '  }', '}', ''].join(NL);
   const col = LINE.indexOf("'no user") + 1;
@@ -220,7 +220,7 @@ test('gate-conv-v2 AC-9: a survivor the gate calls arid by column is not "sem ju
   });
   assert.equal(started.status, 0, started.stderr);
   const doc = JSON.parse(started.stdout).artifacts.doc;
-  write(root, doc, `# Fix: x${NL}${NL}## Validação${NL}- Resultado: PASS${NL}${NL}## Em resumo${NL}x${NL}`);
+  write(root, doc, `# Fix: x${NL}${NL}## Validation${NL}- Result: PASS${NL}${NL}## In short${NL}x${NL}`);
   write(root, 'server/src/s.ts', svc);
   const mu = {
     id: '1',
@@ -234,5 +234,5 @@ test('gate-conv-v2 AC-9: a survivor the gate calls arid by column is not "sem ju
   rmSync(root, { recursive: true, force: true });
   assert.equal(f.status, 0, f.stderr);
   const decision = JSON.parse(f.stdout).decision;
-  assert.equal(decision.conditions.filter((c) => c.includes('sem justificativa')).length, 0, JSON.stringify(decision));
+  assert.equal(decision.conditions.filter((c) => c.includes('without justification')).length, 0, JSON.stringify(decision));
 });

@@ -3,7 +3,7 @@
 //   AC-1  the rows (cwd / leading `cd` decide; cap only)
 //   R-1   worktree = consecutive segments .claude, worktrees, <name>; by segment, no symlink
 //   R-2   the check lives in `cap` only (step and recipient do not consult it)
-//   R-3   <raiz> is a real tmp dir with the markers; no FULL_OUTPUT in the environment
+//   R-3   <root> is a real tmp dir with the markers; no FULL_OUTPUT in the environment
 // Run: unset NODE_TEST_CONTEXT; node --test .claude/hooks/bash-output-filter-worktree.test.mjs
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
@@ -32,56 +32,56 @@ function markRoot(dir) {
   ]) appendFileSync(join(hooks, file), `\n// ${mark}\n`);
 }
 
-// <raiz> with the worktrees of the rows; each worktree is a root of its own.
+// <root> with the worktrees of the rows; each worktree is a root of its own.
 function fixture() {
-  const raiz = makeRepo();
-  made.push(raiz);
-  markRoot(raiz);
-  for (const rel of ['.claude/worktrees/wt-a', '.claude/worktrees-velhos/wt-a', '.claude/worktrees/wt-a/.claude/worktrees/wt-b']) {
-    const dir = join(raiz, rel);
+  const rootDir = makeRepo();
+  made.push(rootDir);
+  markRoot(rootDir);
+  for (const rel of ['.claude/worktrees/wt-a', '.claude/worktrees-old/wt-a', '.claude/worktrees/wt-a/.claude/worktrees/wt-b']) {
+    const dir = join(rootDir, rel);
     mkdirSync(dir, { recursive: true });
-    cpSync(join(raiz, '.claude', 'hooks'), join(dir, '.claude', 'hooks'), { recursive: true });
+    cpSync(join(rootDir, '.claude', 'hooks'), join(dir, '.claude', 'hooks'), { recursive: true });
   }
   // a subfolder of a worktree: the markers are read from the cwd, so it carries them too
-  const sub = join(raiz, '.claude', 'worktrees', 'wt-a', 'frontend');
+  const sub = join(rootDir, '.claude', 'worktrees', 'wt-a', 'frontend');
   mkdirSync(sub, { recursive: true });
-  cpSync(join(raiz, '.claude', 'hooks'), join(sub, '.claude', 'hooks'), { recursive: true });
-  return raiz;
+  cpSync(join(rootDir, '.claude', 'hooks'), join(sub, '.claude', 'hooks'), { recursive: true });
+  return rootDir;
 }
 
 const cell = (text) => String(text).replace(/^`|`$/g, '');
 const run = (command, cwd) => bashOutputRewrite(command, { cwd, session_id: 's-1', hook_event_name: 'PreToolUse', tool_name: 'Bash', tool_input: { command } });
 
 for (const row of specRows('bash-filter-worktree-guard', 'AC-1')) {
-  test(`bash-filter-worktree-guard AC-1.${row.ex}: ${row.comando} in ${row.cwd} → rewrite ${row['esperado: rewrite']}`, () => {
+  test(`bash-filter-worktree-guard AC-1.${row.ex}: ${row.command} in ${row.cwd} → rewrite ${row['expected: rewrite']}`, () => {
     assert.equal(process.env.FULL_OUTPUT, undefined, 'no FULL_OUTPUT in the environment');
-    const raiz = fixture();
-    const cwd = cell(row.cwd).replaceAll('<raiz>', raiz);
-    const command = cell(row.comando).replaceAll('<raiz>', raiz);
+    const rootDir = fixture();
+    const cwd = cell(row.cwd).replaceAll('<root>', rootDir);
+    const command = cell(row.command).replaceAll('<root>', rootDir);
     const v = run(command, cwd);
-    if (row['esperado: rewrite'] === 'false') {
+    if (row['expected: rewrite'] === 'false') {
       assert.deepEqual(v, { rewrite: false });
       return;
     }
     assert.equal(v.rewrite, true);
-    assert.equal(v.kind, row['esperado: kind']);
+    assert.equal(v.kind, row['expected: kind']);
   });
 }
 
 test(`bash-filter-worktree-guard R-1: worktree by segment — .claude/worktrees itself (no name) and a symlink to a worktree are not worktrees`, () => {
-  const raiz = fixture();
-  const bare = join(raiz, '.claude', 'worktrees');
-  cpSync(join(raiz, '.claude', 'hooks'), join(bare, '.claude', 'hooks'), { recursive: true });
+  const rootDir = fixture();
+  const bare = join(rootDir, '.claude', 'worktrees');
+  cpSync(join(rootDir, '.claude', 'hooks'), join(bare, '.claude', 'hooks'), { recursive: true });
   assert.equal(run('ls', bare).rewrite, true, 'worktrees/ without a name');
-  const link = join(raiz, 'link-to-wt');
-  symlinkSync(join(raiz, '.claude', 'worktrees', 'wt-a'), link);
+  const link = join(rootDir, 'link-to-wt');
+  symlinkSync(join(rootDir, '.claude', 'worktrees', 'wt-a'), link);
   assert.equal(run('ls', link).rewrite, true, 'a symlink is not followed');
-  assert.equal(run('ls', join(raiz, '.claude', 'worktrees', 'wt-a')).rewrite, false, 'the real path is a worktree');
+  assert.equal(run('ls', join(rootDir, '.claude', 'worktrees', 'wt-a')).rewrite, false, 'the real path is a worktree');
 });
 
 test(`bash-filter-worktree-guard R-2: step and recipient do not consult the worktree check — also inside a nested worktree`, () => {
-  const raiz = fixture();
-  for (const cwd of [join(raiz, '.claude', 'worktrees', 'wt-a'), join(raiz, '.claude', 'worktrees', 'wt-a', '.claude', 'worktrees', 'wt-b')]) {
+  const rootDir = fixture();
+  for (const cwd of [join(rootDir, '.claude', 'worktrees', 'wt-a'), join(rootDir, '.claude', 'worktrees', 'wt-a', '.claude', 'worktrees', 'wt-b')]) {
     assert.equal(run('node .claude/hooks/wf.mjs get', cwd).kind, 'recipient');
     const step = run('TEST_TAG=t-1 node .claude/hooks/gate-mechanic.mjs', cwd);
     assert.equal(step.rewrite, true);

@@ -1,4 +1,4 @@
-// Fix: gate-rodadas-convergencia — gate-diff gives rounds ≥2 the fix diff (what
+// Fix: gate-rounds-convergence — gate-diff gives rounds ≥2 the fix diff (what
 // the previous round's fixes changed) and flags tests weakened between rounds.
 // Run: node --test .claude/hooks/gate-diff.test.mjs
 import { test } from 'node:test';
@@ -35,7 +35,7 @@ function makeRepo(files) {
   }
   put(root, '.gitignore', '.claude/state/\n');
   for (const [rel, text] of Object.entries(files)) put(root, rel, text);
-  // gate-convergencia-v2: the round-0 premutate diffs from the fork point with
+  // gate-convergence-v2: the round-0 premutate diffs from the fork point with
   // `development`, so the fixture has one, like a real worktree.
   git(root, 'init', '-q', '-b', 'development');
   git(root, 'add', '-A');
@@ -44,7 +44,7 @@ function makeRepo(files) {
   return root;
 }
 
-// gate-convergencia-v2 AC-4: every round opens on a premutate of its tree
+// gate-convergence-v2 AC-4: every round opens on a premutate of its tree
 // (a fix without a guarding test is a NoTest survivor, waived with --survivors).
 const nextRound = (root) => openRound((args) => run(root, 'wf.mjs', args));
 
@@ -73,7 +73,7 @@ function toValidation(root) {
 const lib = () => import(join(HOOKS, 'gate-diff.mjs'));
 const ten = Array.from({ length: 10 }, (_, i) => `line ${i + 1}`).join('\n') + '\n';
 
-test('gate-rodadas AC-6: diffLines gives per-file status, class and new-line ranges', async () => {
+test('gate-rounds AC-6: diffLines gives per-file status, class and new-line ranges', async () => {
   const { snapshotTree, diffLines } = await lib();
   const root = makeRepo({
     'server/src/x.ts': ten,
@@ -108,7 +108,7 @@ test('gate-rodadas AC-6: diffLines gives per-file status, class and new-line ran
   rmSync(root, { recursive: true, force: true });
 });
 
-test('gate-rodadas AC-6: `lines` is empty on round 1 and the fix diff on round 2', async () => {
+test('gate-rounds AC-6: `lines` is empty on round 1 and the fix diff on round 2', async () => {
   const { diffLines } = await lib();
   const root = makeRepo({ 'server/src/x.ts': ten });
   toValidation(root);
@@ -188,7 +188,7 @@ it('extra', () => {
   rmSync(join(root, 'frontend/src/y.test.tsx'));
 }
 
-test('gate-rodadas AC-7: weakenedHits flags removed/loosened assertions, removed tests, skips, deleted files', async () => {
+test('gate-rounds AC-7: weakenedHits flags removed/loosened assertions, removed tests, skips, deleted files', async () => {
   const { snapshotTree, weakenedHits } = await lib();
   const root = weakenScenario();
   const from = snapshotTree(root);
@@ -210,7 +210,7 @@ test('gate-rodadas AC-7: weakenedHits flags removed/loosened assertions, removed
   rmSync(root, { recursive: true, force: true });
 });
 
-test('gate-rodadas AC-7: each skip/focus spelling is caught', async () => {
+test('gate-rounds AC-7: each skip/focus spelling is caught', async () => {
   const { snapshotTree, weakenedHits } = await lib();
   const spellings = [
     "it.only('a', () => {});",
@@ -248,7 +248,7 @@ describe('perm guard', () => {
 });
 `;
 
-test('gate-rodadas AC-7: loosening a line inside a wrapped assertion is caught', async () => {
+test('gate-rounds AC-7: loosening a line inside a wrapped assertion is caught', async () => {
   const { snapshotTree, weakenedHits } = await lib();
   const cases = [
     ['  ).toEqual({', '  ).toBeDefined();\n  ({'],
@@ -265,7 +265,7 @@ test('gate-rodadas AC-7: loosening a line inside a wrapped assertion is caught',
   }
 });
 
-test('gate-rodadas AC-7: skipIf / runIf and test-config exclusions are caught', async () => {
+test('gate-rounds AC-7: skipIf / runIf and test-config exclusions are caught', async () => {
   const { snapshotTree, weakenedHits } = await lib();
   for (const [from, to] of [
     ["describe('perm guard', () => {", "describe.skipIf(true)('perm guard', () => {"],
@@ -301,7 +301,7 @@ test('gate-rodadas AC-7: skipIf / runIf and test-config exclusions are caught', 
 
 // Gate round 2 (dogfood on this item's own fix diff): test DATA and comments
 // that mention a skip or an assertion flagged honest work.
-test('gate-rodadas AC-7: skip/assert text inside strings or comments is not a test change', async () => {
+test('gate-rounds AC-7: skip/assert text inside strings or comments is not a test change', async () => {
   const { snapshotTree, weakenedHits } = await lib();
   const root = makeRepo({
     'server/src/s.spec.ts': "it('z', () => {\n  const s = 'expect(a).toBe(1)';\n  run(s);\n});\n",
@@ -316,9 +316,9 @@ test('gate-rodadas AC-7: skip/assert text inside strings or comments is not a te
   rmSync(root, { recursive: true, force: true });
 });
 
-// --- fix gate-adiados -------------------------------------------------------
+// --- fix gate-deferred -------------------------------------------------------
 
-test('gate-adiados AC-2: multi-line template fixtures, regex literals and block comments are not test code', async () => {
+test('gate-deferred AC-2: multi-line template fixtures, regex literals and block comments are not test code', async () => {
   const { snapshotTree, weakenedHits } = await lib();
   const cases = [
     [
@@ -349,7 +349,7 @@ test('gate-adiados AC-2: multi-line template fixtures, regex literals and block 
 // Gate round 1 (conformance + adversarial, reproduced): in *.test.tsx the `/`
 // of a JSX closing tag (`</b>`, `/>`) opened a "regex" that swallowed the rest
 // of the line — or a template literal's backtick, hiding every later line.
-test('gate-adiados AC-2: JSX closing tags are not regex literals', async () => {
+test('gate-deferred AC-2: JSX closing tags are not regex literals', async () => {
   const { snapshotTree, weakenedHits } = await lib();
   // Honest edit after a JSX assertion: nothing to flag.
   const badge = "it('badge', () => {\n  expect(renderToString(<Badge n={3} />)).toContain('3');\n  const a = 1;\n  run(a);\n});\n";
@@ -371,7 +371,7 @@ test('gate-adiados AC-2: JSX closing tags are not regex literals', async () => {
 
 // Gate round 2 (adversarial, survived refute): the `/>` rule added for
 // self-closing JSX also swallowed regex literals that start with `>`.
-test('gate-adiados AC-2: a regex literal starting with > is still a regex', async () => {
+test('gate-deferred AC-2: a regex literal starting with > is still a regex', async () => {
   const { snapshotTree, weakenedHits } = await lib();
   const split = "it('s', () => {\n  expect(html.split(/>/)).toHaveLength(3);\n  const b = 1;\n  run(b);\n});\n";
   let root = makeRepo({ 'server/src/r.spec.ts': split });
@@ -391,7 +391,7 @@ test('gate-adiados AC-2: a regex literal starting with > is still a regex', asyn
 
 // Gate round 2 fix, keyword branch (flagged unpinned by the fresh fixer):
 // after `return`, `/>` starts a regex even though the tail ends in a word.
-test('gate-adiados AC-2: return />/ is a regex, not a JSX self-close', async () => {
+test('gate-deferred AC-2: return />/ is a regex, not a JSX self-close', async () => {
   const { snapshotTree, weakenedHits } = await lib();
   const src = "it('x', () => {\n  const re = (() => { return />/; })(); expect(re).toBeTruthy();\n});\n";
   const root = makeRepo({ 'server/src/k.spec.ts': src });
@@ -402,11 +402,11 @@ test('gate-adiados AC-2: return />/ is a regex, not a JSX self-close', async () 
   rmSync(root, { recursive: true, force: true });
 });
 
-test('gate-adiados AC-3: package.json test config is compared as JSON, not by line', async () => {
+test('gate-deferred AC-3: package.json test config is compared as JSON, not by line', async () => {
   const { snapshotTree, weakenedHits } = await lib();
   const cases = [
-    ['scripts.test narrowed', '{\n  "scripts": {\n    "test": "jest"\n  }\n}\n', '{\n  "scripts": {\n    "test": "jest --testPathIgnorePatterns funil"\n  }\n}\n', true],
-    ['jest.rootDir narrowed', '{\n  "jest": {\n    "rootDir": "src"\n  }\n}\n', '{\n  "jest": {\n    "rootDir": "src/agenda"\n  }\n}\n', true],
+    ['scripts.test narrowed', '{\n  "scripts": {\n    "test": "jest"\n  }\n}\n', '{\n  "scripts": {\n    "test": "jest --testPathIgnorePatterns legacy"\n  }\n}\n', true],
+    ['jest.rootDir narrowed', '{\n  "jest": {\n    "rootDir": "src"\n  }\n}\n', '{\n  "jest": {\n    "rootDir": "src/core"\n  }\n}\n', true],
     [
       'jest.setupFiles element added',
       '{\n  "jest": {\n    "setupFiles": [\n      "a.ts"\n    ]\n  }\n}\n',
@@ -426,7 +426,7 @@ test('gate-adiados AC-3: package.json test config is compared as JSON, not by li
   }
 });
 
-test('gate-adiados AC-4: a same-second, same-size edit is photographed even when the photo is taken later', async () => {
+test('gate-deferred AC-4: a same-second, same-size edit is photographed even when the photo is taken later', async () => {
   const { snapshotTree } = await lib();
   // Git here compares index stat in whole seconds. The entry for a.txt is
   // "racily clean" (its mtime second equals the index file's), so git must
@@ -458,10 +458,10 @@ test('gate-adiados AC-4: a same-second, same-size edit is photographed even when
   }
 });
 
-test('gate-adiados AC-5: justified hits carry their doc line and whether it is new this round', () => {
-  const line = '- `frontend/src/y.test.tsx` — tela removida por decisão do usuário';
-  const other = '- `server/src/x.spec.ts` — usuário mudou o AC-3';
-  const text = `## Testes alterados entre rodadas\n${line}\n${other}\n`;
+test('gate-deferred AC-5: justified hits carry their doc line and whether it is new this round', () => {
+  const line = '- `frontend/src/y.test.tsx` — screen removed by user decision';
+  const other = '- `server/src/x.spec.ts` — the user changed AC-3';
+  const text = `## Tests changed between rounds\n${line}\n${other}\n`;
   for (const early of [true, false]) {
     const root = weakenScenario();
     const doc = toValidation(root);
@@ -482,26 +482,26 @@ test('gate-adiados AC-5: justified hits carry their doc line and whether it is n
 
 // Gate round 1 (adversarial, survived refute): only the first doc line per
 // path counted, so a line appended under an already-approved file stayed "old".
-test('gate-adiados AC-5: a line appended under an approved file makes the justification new', () => {
-  const user = '- `server/src/x.spec.ts` — usuário mudou o AC-3 (rodada 1)';
-  const fixer = '- `server/src/x.spec.ts` — afrouxado pelo fixer';
-  const other = '- `frontend/src/y.test.tsx` — tela removida por decisão do usuário';
+test('gate-deferred AC-5: a line appended under an approved file makes the justification new', () => {
+  const user = '- `server/src/x.spec.ts` — the user changed AC-3 (round 1)';
+  const fixer = '- `server/src/x.spec.ts` — loosened by the fixer';
+  const other = '- `frontend/src/y.test.tsx` — screen removed by user decision';
   const root = weakenScenario();
   const doc = toValidation(root);
-  put(root, doc, `## Testes alterados entre rodadas\n${user}\n${other}\n`);
+  put(root, doc, `## Tests changed between rounds\n${user}\n${other}\n`);
   nextRound(root);
   weaken(root);
   nextRound(root);
-  put(root, doc, `## Testes alterados entre rodadas\n${user}\n${fixer}\n${other}\n`);
+  put(root, doc, `## Tests changed between rounds\n${user}\n${fixer}\n${other}\n`);
   const res = run(root, 'gate-diff.mjs', ['weakened']);
   const x = res.json.justified.find((h) => h.path === 'server/src/x.spec.ts');
   assert.equal(x.newThisRound, true);
-  assert.match(x.justification, /afrouxado pelo fixer/);
-  assert.match(x.justification, /usuário mudou o AC-3/);
+  assert.match(x.justification, /loosened by the fixer/);
+  assert.match(x.justification, /the user changed AC-3/);
   rmSync(root, { recursive: true, force: true });
 });
 
-test('gate-adiados AC-7: a tree that changed after round start (outside docs) is refused', () => {
+test('gate-deferred AC-7: a tree that changed after round start (outside docs) is refused', () => {
   const root = makeRepo({ 'server/src/x.ts': ten });
   const doc = toValidation(root);
   nextRound(root);
@@ -751,7 +751,7 @@ test('gate-minors AC-3: the index copy stats the real index before copying and s
   ]);
 });
 
-test('gate-rodadas AC-7: a package.json change outside test config is not flagged', async () => {
+test('gate-rounds AC-7: a package.json change outside test config is not flagged', async () => {
   const { snapshotTree, weakenedHits } = await lib();
   const pkg = '{\n  "dependencies": {\n    "a": "1.0.0"\n  }\n}\n';
   const root = makeRepo({ 'server/package.json': pkg });
@@ -761,7 +761,7 @@ test('gate-rodadas AC-7: a package.json change outside test config is not flagge
   rmSync(root, { recursive: true, force: true });
 });
 
-test('gate-rodadas AC-7: a skip that only moved was already there — not a new skip', async () => {
+test('gate-rounds AC-7: a skip that only moved was already there — not a new skip', async () => {
   const { snapshotTree, weakenedHits } = await lib();
   const root = makeRepo({
     'socket/src/z.spec.ts': "it.skip('old', () => {});\nit('z', () => {\n  expect(1).toBe(1);\n});\n",
@@ -772,7 +772,7 @@ test('gate-rodadas AC-7: a skip that only moved was already there — not a new 
   rmSync(root, { recursive: true, force: true });
 });
 
-test('gate-rodadas AC-8: only the "Testes alterados entre rodadas" section justifies a hit', async () => {
+test('gate-rounds AC-8: only the "Tests changed between rounds" section justifies a hit', async () => {
   const root = weakenScenario();
   const doc = toValidation(root);
   const r1 = run(root, 'gate-diff.mjs', ['weakened']);
@@ -792,10 +792,10 @@ test('gate-rodadas AC-8: only the "Testes alterados entre rodadas" section justi
     `# Fix
 ## Fix
 - \`frontend/src/y.test.tsx\` was deleted
-## Testes alterados entre rodadas
-- \`server/src/x.spec.ts\` — usuário mudou o AC-3 (decisão 2026-09-14)
-## Prevenção
-- \`frontend/src/y.test.tsx\` deixa de existir
+## Tests changed between rounds
+- \`server/src/x.spec.ts\` — the user changed AC-3 (decision 2026-09-14)
+## Prevention
+- \`frontend/src/y.test.tsx\` no longer exists
 `
   );
   const partial = run(root, 'gate-diff.mjs', ['weakened']);
@@ -810,9 +810,9 @@ test('gate-rodadas AC-8: only the "Testes alterados entre rodadas" section justi
   put(
     root,
     doc,
-    `## Testes alterados entre rodadas
-- \`server/src/x.spec.ts\` — usuário mudou o AC-3
-- \`frontend/src/y.test.tsx\` — tela removida por decisão do usuário
+    `## Tests changed between rounds
+- \`server/src/x.spec.ts\` — the user changed AC-3
+- \`frontend/src/y.test.tsx\` — screen removed by user decision
 `
   );
   const full = run(root, 'gate-diff.mjs', ['weakened']);
@@ -821,7 +821,7 @@ test('gate-rodadas AC-8: only the "Testes alterados entre rodadas" section justi
   rmSync(root, { recursive: true, force: true });
 });
 
-// --- feature pipeline-exemplos-autonomia ---------------------------------------
+// --- feature pipeline-examples-autonomy ---------------------------------------
 
 // The test-owner's unlock, recorded the way the pipeline records it: the
 // request through wf, the owner's edit landing on disk (`edit`), then the
@@ -842,11 +842,11 @@ function unlockAsTestOwner(root, rel, reason, edit = () => {}) {
   assert.equal(rec.status, 0, `unlock-record ${rel}: ${rec.stderr}`);
 }
 
-const X_REASON = 'AC-3 mudou: o campo passou a se chamar total';
-const Y_REASON = 'a tela foi removida pela spec';
+const X_REASON = 'AC-3 changed: the field is now called total';
+const Y_REASON = 'the screen was removed by the spec';
 
 // An item from before `flow: 2`: the unlock history alone justifies a file,
-// whatever its content (Adendo da rodada 2 — items without `flow` keep it).
+// whatever its content (round 2 addendum — items without `flow` keep it).
 function asLegacyItem(root) {
   const file = join(root, '.claude', 'state', 'current.json');
   const { flow, ...state } = JSON.parse(readFileSync(file, 'utf8'));
@@ -856,19 +856,19 @@ function asLegacyItem(root) {
 
 // flow 2 (AC-29.c): the weakening of x.spec.ts is the test-owner's own edit,
 // so the version it recorded is what the compared tree holds.
-test('AC-29: every weakening in a file of the unlock history is justified as `destravado: <motivo do pedido>`; a file never unlocked stays unjustified', () => {
+test('AC-29: every weakening in a file of the unlock history is justified as `unlocked: <request reason>`; a file never unlocked stays unjustified', () => {
   const root = weakenScenario();
   toValidation(root);
   nextRound(root);
   unlockAsTestOwner(root, 'server/src/x.spec.ts', X_REASON, () => weaken(root));
   nextRound(root);
-  // No `## Testes alterados entre rodadas` line anywhere: the history is the justification.
+  // No `## Tests changed between rounds` line anywhere: the history is the justification.
   const res = run(root, 'gate-diff.mjs', ['weakened']);
   assert.equal(res.status, 1, `y.test.tsx was deleted and never unlocked: ${res.stdout}${res.stderr}`);
   assert.equal(res.json.justified.length, 4, 'the four weakenings of x.spec.ts');
   for (const h of res.json.justified) {
     assert.equal(h.path, 'server/src/x.spec.ts');
-    assert.equal(h.justification, `destravado: ${X_REASON}`);
+    assert.equal(h.justification, `unlocked: ${X_REASON}`);
   }
   assert.deepEqual(
     res.json.unjustified.map((h) => h.path),
@@ -892,8 +892,8 @@ test('AC-29: with every weakened file in the unlock history the check passes, ea
   assert.equal(res.status, 0, res.stdout + res.stderr);
   assert.deepEqual(res.json.unjustified, []);
   const byPath = (path) => res.json.justified.filter((h) => h.path === path).map((h) => h.justification);
-  assert.deepEqual(byPath('server/src/x.spec.ts'), Array(4).fill(`destravado: ${X_REASON}`));
-  assert.deepEqual(byPath('frontend/src/y.test.tsx'), [`destravado: ${Y_REASON}`]);
+  assert.deepEqual(byPath('server/src/x.spec.ts'), Array(4).fill(`unlocked: ${X_REASON}`));
+  assert.deepEqual(byPath('frontend/src/y.test.tsx'), [`unlocked: ${Y_REASON}`]);
   rmSync(root, { recursive: true, force: true });
 });
 
@@ -914,7 +914,7 @@ test('AC-29: an unlock request that was never used (no edit recorded) justifies 
   assert.deepEqual([...new Set(res.json.unjustified.map((h) => h.path))], ['server/src/x.spec.ts'], 'only the history counts, not a pending request');
   assert.deepEqual(
     res.json.justified.map((h) => [h.path, h.justification]),
-    [['frontend/src/y.test.tsx', `destravado: ${Y_REASON}`]],
+    [['frontend/src/y.test.tsx', `unlocked: ${Y_REASON}`]],
   );
   rmSync(root, { recursive: true, force: true });
 });
@@ -926,29 +926,29 @@ import { createRequire } from 'node:module';
 
 const { specRows } = createRequire(import.meta.url)('../../spec-rows/load.cjs');
 const DB_IDIOM = 'const suite = dbTestsEnabled() ? describe : describe.skip;';
-// A table cell keeps its backticks; `""` in `linha adicionada` is a truly empty line.
+// A table cell keeps its backticks; `""` in `added line` is a truly empty line.
 const cell = (v) => v.replace(/^`([\s\S]*)`$/, '$1');
 const addedLine = (v) => (cell(v) === '""' ? '' : cell(v));
 
 for (const row of specRows('agent-turn-pool-regate', 'AC-2')) {
-  test(`AC-2.${row.ex}: ${row['arquivo antes']} ${cell(row['arquivo'])} + ${cell(row['linha adicionada'])}`, async () => {
+  test(`AC-2.${row.ex}: ${row['file before']} ${cell(row['file'])} + ${cell(row['added line'])}`, async () => {
     const { snapshotTree, weakenedHits } = await lib();
-    const file = cell(row['arquivo']);
-    const line = addedLine(row['linha adicionada']);
-    const before = row['arquivo antes'];
+    const file = cell(row['file']);
+    const line = addedLine(row['added line']);
+    const before = row['file before'];
     const priorByKind = {
-      ausente: null,
-      existente: "it('z', () => {});\n",
-      idioma: `it('z', () => {});\n${DB_IDIOM}\n`,
+      absent: null,
+      existing: "it('z', () => {});\n",
+      idiom: `it('z', () => {});\n${DB_IDIOM}\n`,
     };
-    assert.ok(Object.hasOwn(priorByKind, before), `unknown 'arquivo antes': ${before}`);
+    assert.ok(Object.hasOwn(priorByKind, before), `unknown 'file before': ${before}`);
     const prior = priorByKind[before];
     const root = makeRepo(prior === null ? {} : { [file]: prior });
     try {
       const from = snapshotTree(root);
       put(root, file, `${prior ?? ''}${line}\n`);
       const kinds = weakenedHits(root, from, snapshotTree(root)).map((h) => h.kind);
-      assert.deepEqual(kinds, JSON.parse(cell(row['esperado: tipos'])));
+      assert.deepEqual(kinds, JSON.parse(cell(row['expected: kinds'])));
     } finally {
       rmSync(root, { recursive: true, force: true });
     }

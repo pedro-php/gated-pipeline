@@ -4,1824 +4,1824 @@
   "acs": {
     "AC-1": {
       "columns": [
-        "`current.json` da worktree",
-        "chamado de",
-        "ambiente",
-        "esperado: `lane`",
-        "esperado: `hotfixKind`"
+        "worktree `current.json`",
+        "called from",
+        "environment",
+        "expected: `lane`",
+        "expected: `hotfixKind`"
       ],
       "rows": [
         {
           "ex": "a",
-          "`current.json` da worktree": "`{\"type\":\"hotfix\",\"hotfixKind\":\"incident\",\"stage\":\"validation\"}`",
-          "chamado de": "raiz da worktree",
-          "ambiente": "—",
-          "esperado: `lane`": "`\"hotfix\"`",
-          "esperado: `hotfixKind`": "`\"incident\"`"
+          "worktree `current.json`": "`{\"type\":\"hotfix\",\"hotfixKind\":\"incident\",\"stage\":\"validation\"}`",
+          "called from": "worktree root",
+          "environment": "—",
+          "expected: `lane`": "`\"hotfix\"`",
+          "expected: `hotfixKind`": "`\"incident\"`"
         },
         {
           "ex": "b",
-          "`current.json` da worktree": "`{\"type\":\"hotfix\",\"hotfixKind\":\"incident\",\"stage\":\"tests\"}`",
-          "chamado de": "subpasta `sub/deep` da worktree",
-          "ambiente": "—",
-          "esperado: `lane`": "`\"hotfix\"`",
-          "esperado: `hotfixKind`": "`\"incident\"`"
+          "worktree `current.json`": "`{\"type\":\"hotfix\",\"hotfixKind\":\"incident\",\"stage\":\"tests\"}`",
+          "called from": "subfolder `sub/deep` of the worktree",
+          "environment": "—",
+          "expected: `lane`": "`\"hotfix\"`",
+          "expected: `hotfixKind`": "`\"incident\"`"
         },
         {
           "ex": "c",
-          "`current.json` da worktree": "`{\"type\":\"hotfix\",\"hotfixKind\":\"small\",\"stage\":\"implementation\"}`",
-          "chamado de": "raiz da worktree",
-          "ambiente": "—",
-          "esperado: `lane`": "`\"hotfix\"`",
-          "esperado: `hotfixKind`": "`\"small\"`"
+          "worktree `current.json`": "`{\"type\":\"hotfix\",\"hotfixKind\":\"small\",\"stage\":\"implementation\"}`",
+          "called from": "worktree root",
+          "environment": "—",
+          "expected: `lane`": "`\"hotfix\"`",
+          "expected: `hotfixKind`": "`\"small\"`"
         },
         {
           "ex": "d",
-          "`current.json` da worktree": "`{\"type\":\"hotfix\",\"stage\":\"validation\"}` (sem `hotfixKind`)",
-          "chamado de": "raiz da worktree",
-          "ambiente": "—",
-          "esperado: `lane`": "`\"hotfix\"`",
-          "esperado: `hotfixKind`": "`\"small\"`"
+          "worktree `current.json`": "`{\"type\":\"hotfix\",\"stage\":\"validation\"}` (no `hotfixKind`)",
+          "called from": "worktree root",
+          "environment": "—",
+          "expected: `lane`": "`\"hotfix\"`",
+          "expected: `hotfixKind`": "`\"small\"`"
         },
         {
           "ex": "e",
-          "`current.json` da worktree": "`{\"type\":\"hotfix\",\"hotfixKind\":\"INCIDENT\",\"stage\":\"tests\"}`",
-          "chamado de": "raiz da worktree",
-          "ambiente": "—",
-          "esperado: `lane`": "`\"hotfix\"`",
-          "esperado: `hotfixKind`": "`\"small\"`"
+          "worktree `current.json`": "`{\"type\":\"hotfix\",\"hotfixKind\":\"INCIDENT\",\"stage\":\"tests\"}`",
+          "called from": "worktree root",
+          "environment": "—",
+          "expected: `lane`": "`\"hotfix\"`",
+          "expected: `hotfixKind`": "`\"small\"`"
         },
         {
           "ex": "f",
-          "`current.json` da worktree": "`{\"type\":\"fix\",\"stage\":\"validation\"}`",
-          "chamado de": "raiz da worktree",
-          "ambiente": "—",
-          "esperado: `lane`": "`\"normal\"`",
-          "esperado: `hotfixKind`": "`null`"
+          "worktree `current.json`": "`{\"type\":\"fix\",\"stage\":\"validation\"}`",
+          "called from": "worktree root",
+          "environment": "—",
+          "expected: `lane`": "`\"normal\"`",
+          "expected: `hotfixKind`": "`null`"
         },
         {
           "ex": "g",
-          "`current.json` da worktree": "`{\"type\":\"feature\",\"stage\":\"implementation\"}`",
-          "chamado de": "raiz da worktree",
-          "ambiente": "—",
-          "esperado: `lane`": "`\"normal\"`",
-          "esperado: `hotfixKind`": "`null`"
+          "worktree `current.json`": "`{\"type\":\"feature\",\"stage\":\"implementation\"}`",
+          "called from": "worktree root",
+          "environment": "—",
+          "expected: `lane`": "`\"normal\"`",
+          "expected: `hotfixKind`": "`null`"
         },
         {
           "ex": "h",
-          "`current.json` da worktree": "`{\"type\":\"fix\",\"hotfixKind\":\"incident\",\"stage\":\"tests\"}`",
-          "chamado de": "raiz da worktree",
-          "ambiente": "—",
-          "esperado: `lane`": "`\"normal\"`",
-          "esperado: `hotfixKind`": "`null`"
+          "worktree `current.json`": "`{\"type\":\"fix\",\"hotfixKind\":\"incident\",\"stage\":\"tests\"}`",
+          "called from": "worktree root",
+          "environment": "—",
+          "expected: `lane`": "`\"normal\"`",
+          "expected: `hotfixKind`": "`null`"
         },
         {
           "ex": "i",
-          "`current.json` da worktree": "arquivo ausente",
-          "chamado de": "raiz da worktree",
-          "ambiente": "—",
-          "esperado: `lane`": "`\"normal\"`",
-          "esperado: `hotfixKind`": "`null`"
+          "worktree `current.json`": "file absent",
+          "called from": "worktree root",
+          "environment": "—",
+          "expected: `lane`": "`\"normal\"`",
+          "expected: `hotfixKind`": "`null`"
         },
         {
           "ex": "j",
-          "`current.json` da worktree": "`{not json`",
-          "chamado de": "raiz da worktree",
-          "ambiente": "—",
-          "esperado: `lane`": "`\"normal\"`",
-          "esperado: `hotfixKind`": "`null`"
+          "worktree `current.json`": "`{not json`",
+          "called from": "worktree root",
+          "environment": "—",
+          "expected: `lane`": "`\"normal\"`",
+          "expected: `hotfixKind`": "`null`"
         },
         {
           "ex": "k",
-          "`current.json` da worktree": "`[]`",
-          "chamado de": "raiz da worktree",
-          "ambiente": "—",
-          "esperado: `lane`": "`\"normal\"`",
-          "esperado: `hotfixKind`": "`null`"
+          "worktree `current.json`": "`[]`",
+          "called from": "worktree root",
+          "environment": "—",
+          "expected: `lane`": "`\"normal\"`",
+          "expected: `hotfixKind`": "`null`"
         },
         {
           "ex": "l",
-          "`current.json` da worktree": "`{\"type\":\"hotfix\",\"hotfixKind\":\"incident\",\"stage\":\"done\"}`",
-          "chamado de": "raiz da worktree",
-          "ambiente": "—",
-          "esperado: `lane`": "`\"normal\"`",
-          "esperado: `hotfixKind`": "`null`"
+          "worktree `current.json`": "`{\"type\":\"hotfix\",\"hotfixKind\":\"incident\",\"stage\":\"done\"}`",
+          "called from": "worktree root",
+          "environment": "—",
+          "expected: `lane`": "`\"normal\"`",
+          "expected: `hotfixKind`": "`null`"
         },
         {
           "ex": "m",
-          "`current.json` da worktree": "`{\"type\":\"hotfix\",\"hotfixKind\":\"incident\",\"stage\":\"docs\"}`",
-          "chamado de": "raiz da worktree",
-          "ambiente": "—",
-          "esperado: `lane`": "`\"normal\"`",
-          "esperado: `hotfixKind`": "`null`"
+          "worktree `current.json`": "`{\"type\":\"hotfix\",\"hotfixKind\":\"incident\",\"stage\":\"docs\"}`",
+          "called from": "worktree root",
+          "environment": "—",
+          "expected: `lane`": "`\"normal\"`",
+          "expected: `hotfixKind`": "`null`"
         },
         {
           "ex": "n",
-          "`current.json` da worktree": "`{\"type\":\"hotfix\",\"hotfixKind\":\"incident\",\"stage\":\"docs\",\"bail\":{\"stage\":\"validation\",\"reason\":\"x\"}}`",
-          "chamado de": "raiz da worktree",
-          "ambiente": "—",
-          "esperado: `lane`": "`\"normal\"`",
-          "esperado: `hotfixKind`": "`null`"
+          "worktree `current.json`": "`{\"type\":\"hotfix\",\"hotfixKind\":\"incident\",\"stage\":\"docs\",\"bail\":{\"stage\":\"validation\",\"reason\":\"x\"}}`",
+          "called from": "worktree root",
+          "environment": "—",
+          "expected: `lane`": "`\"normal\"`",
+          "expected: `hotfixKind`": "`null`"
         },
         {
           "ex": "o",
-          "`current.json` da worktree": "`{\"type\":\"HOTFIX\",\"hotfixKind\":\"incident\",\"stage\":\"tests\"}`",
-          "chamado de": "raiz da worktree",
-          "ambiente": "—",
-          "esperado: `lane`": "`\"normal\"`",
-          "esperado: `hotfixKind`": "`null`"
+          "worktree `current.json`": "`{\"type\":\"HOTFIX\",\"hotfixKind\":\"incident\",\"stage\":\"tests\"}`",
+          "called from": "worktree root",
+          "environment": "—",
+          "expected: `lane`": "`\"normal\"`",
+          "expected: `hotfixKind`": "`null`"
         },
         {
           "ex": "p",
-          "`current.json` da worktree": "`{\"type\":\"fix\",\"stage\":\"tests\"}` na worktree ligada; `{\"type\":\"hotfix\",\"hotfixKind\":\"incident\",\"stage\":\"tests\"}` no checkout principal",
-          "chamado de": "raiz da worktree ligada",
-          "ambiente": "—",
-          "esperado: `lane`": "`\"normal\"`",
-          "esperado: `hotfixKind`": "`null`"
+          "worktree `current.json`": "`{\"type\":\"fix\",\"stage\":\"tests\"}` in the linked worktree; `{\"type\":\"hotfix\",\"hotfixKind\":\"incident\",\"stage\":\"tests\"}` in the main checkout",
+          "called from": "root of the linked worktree",
+          "environment": "—",
+          "expected: `lane`": "`\"normal\"`",
+          "expected: `hotfixKind`": "`null`"
         },
         {
           "ex": "q",
-          "`current.json` da worktree": "`{\"type\":\"fix\",\"stage\":\"validation\"}`",
-          "chamado de": "raiz da worktree",
-          "ambiente": "`HEAVY_LANE=hotfix`",
-          "esperado: `lane`": "`\"normal\"`",
-          "esperado: `hotfixKind`": "`null`"
+          "worktree `current.json`": "`{\"type\":\"fix\",\"stage\":\"validation\"}`",
+          "called from": "worktree root",
+          "environment": "`HEAVY_LANE=hotfix`",
+          "expected: `lane`": "`\"normal\"`",
+          "expected: `hotfixKind`": "`null`"
         },
         {
           "ex": "r",
-          "`current.json` da worktree": "`{\"type\":\"hotfix\",\"hotfixKind\":\"small\",\"stage\":\"tests\"}`",
-          "chamado de": "raiz da worktree",
-          "ambiente": "`HEAVY_HOTFIX_KIND=incident`",
-          "esperado: `lane`": "`\"hotfix\"`",
-          "esperado: `hotfixKind`": "`\"small\"`"
+          "worktree `current.json`": "`{\"type\":\"hotfix\",\"hotfixKind\":\"small\",\"stage\":\"tests\"}`",
+          "called from": "worktree root",
+          "environment": "`HEAVY_HOTFIX_KIND=incident`",
+          "expected: `lane`": "`\"hotfix\"`",
+          "expected: `hotfixKind`": "`\"small\"`"
         },
         {
           "ex": "s",
-          "`current.json` da worktree": "arquivo ausente",
-          "chamado de": "pasta fora de repositório git",
-          "ambiente": "—",
-          "esperado: `lane`": "`\"normal\"`",
-          "esperado: `hotfixKind`": "`null`"
+          "worktree `current.json`": "file absent",
+          "called from": "folder outside a git repository",
+          "environment": "—",
+          "expected: `lane`": "`\"normal\"`",
+          "expected: `hotfixKind`": "`null`"
         }
       ]
     },
     "AC-2": {
       "columns": [
-        "estado da worktree do dono",
-        "como entra",
-        "esperado: `lane` da entrada",
-        "esperado: `hotfixKind` da entrada"
+        "state of the owner's worktree",
+        "how it enters",
+        "expected: entry `lane`",
+        "expected: entry `hotfixKind`"
       ],
       "rows": [
         {
           "ex": "a",
-          "estado da worktree do dono": "`{\"type\":\"hotfix\",\"hotfixKind\":\"incident\",\"stage\":\"validation\"}`",
-          "como entra": "`withHeavySlot('mechanic')`",
-          "esperado: `lane` da entrada": "`\"hotfix\"`",
-          "esperado: `hotfixKind` da entrada": "`\"incident\"`"
+          "state of the owner's worktree": "`{\"type\":\"hotfix\",\"hotfixKind\":\"incident\",\"stage\":\"validation\"}`",
+          "how it enters": "`withHeavySlot('mechanic')`",
+          "expected: entry `lane`": "`\"hotfix\"`",
+          "expected: entry `hotfixKind`": "`\"incident\"`"
         },
         {
           "ex": "b",
-          "estado da worktree do dono": "`{\"type\":\"fix\",\"stage\":\"validation\"}`",
-          "como entra": "`withHeavySlot('mutate')`",
-          "esperado: `lane` da entrada": "`\"normal\"`",
-          "esperado: `hotfixKind` da entrada": "`null`"
+          "state of the owner's worktree": "`{\"type\":\"fix\",\"stage\":\"validation\"}`",
+          "how it enters": "`withHeavySlot('mutate')`",
+          "expected: entry `lane`": "`\"normal\"`",
+          "expected: entry `hotfixKind`": "`null`"
         },
         {
           "ex": "c",
-          "estado da worktree do dono": "ausente",
-          "como entra": "`heavy-slot.mjs run -- true`",
-          "esperado: `lane` da entrada": "`\"normal\"`",
-          "esperado: `hotfixKind` da entrada": "`null`"
+          "state of the owner's worktree": "absent",
+          "how it enters": "`heavy-slot.mjs run -- true`",
+          "expected: entry `lane`": "`\"normal\"`",
+          "expected: entry `hotfixKind`": "`null`"
         },
         {
           "ex": "d",
-          "estado da worktree do dono": "`{\"type\":\"hotfix\",\"hotfixKind\":\"small\",\"stage\":\"tests\"}`",
-          "como entra": "`heavy-slot.mjs run -- true`",
-          "esperado: `lane` da entrada": "`\"hotfix\"`",
-          "esperado: `hotfixKind` da entrada": "`\"small\"`"
+          "state of the owner's worktree": "`{\"type\":\"hotfix\",\"hotfixKind\":\"small\",\"stage\":\"tests\"}`",
+          "how it enters": "`heavy-slot.mjs run -- true`",
+          "expected: entry `lane`": "`\"hotfix\"`",
+          "expected: entry `hotfixKind`": "`\"small\"`"
         },
         {
           "ex": "e",
-          "estado da worktree do dono": "`{\"type\":\"fix\",\"stage\":\"tests\"}`, trocado pelo teste para `{\"type\":\"hotfix\",\"hotfixKind\":\"incident\",\"stage\":\"tests\"}` com a entrada já esperando (slots cheios por fixture)",
-          "como entra": "`withHeavySlot('run')` real",
-          "esperado: `lane` da entrada": "`\"normal\"`",
-          "esperado: `hotfixKind` da entrada": "`null`"
+          "state of the owner's worktree": "`{\"type\":\"fix\",\"stage\":\"tests\"}`, swapped by the test for `{\"type\":\"hotfix\",\"hotfixKind\":\"incident\",\"stage\":\"tests\"}` with the entry already waiting (slots filled by a fixture)",
+          "how it enters": "real `withHeavySlot('run')`",
+          "expected: entry `lane`": "`\"normal\"`",
+          "expected: entry `hotfixKind`": "`null`"
         },
         {
           "ex": "f",
-          "estado da worktree do dono": "`{\"type\":\"hotfix\",\"hotfixKind\":\"incident\",\"stage\":\"validation\"}` e um ticket `run` válido da worktree",
-          "como entra": "reentrante (`HEAVY_SLOT_ID` de um dono ancestral)",
-          "esperado: `lane` da entrada": "nenhuma entrada nova; `tickets.json` inalterado",
-          "esperado: `hotfixKind` da entrada": "—"
+          "state of the owner's worktree": "`{\"type\":\"hotfix\",\"hotfixKind\":\"incident\",\"stage\":\"validation\"}` and a valid `run` ticket of the worktree",
+          "how it enters": "reentrant (`HEAVY_SLOT_ID` of an ancestor owner)",
+          "expected: entry `lane`": "no new entry; `tickets.json` unchanged",
+          "expected: entry `hotfixKind`": "—"
         }
       ]
     },
     "AC-3": {
       "columns": [
-        "entradas (id: estado, `lane`/`hotfixKind`, `seq`)",
-        "esperado"
+        "entries (id: state, `lane`/`hotfixKind`, `seq`)",
+        "expected"
       ],
       "rows": [
         {
           "ex": "a",
-          "entradas (id: estado, `lane`/`hotfixKind`, `seq`)": "N3: waiting, normal, 3 · H5: waiting, hotfix/incident, 5",
-          "esperado": "`[\"H5\",\"N3\"]`"
+          "entries (id: state, `lane`/`hotfixKind`, `seq`)": "N3: waiting, normal, 3 · H5: waiting, hotfix/incident, 5",
+          "expected": "`[\"H5\",\"N3\"]`"
         },
         {
           "ex": "b",
-          "entradas (id: estado, `lane`/`hotfixKind`, `seq`)": "N3: waiting, normal, 3 · N4: waiting, normal, 4",
-          "esperado": "`[\"N3\",\"N4\"]`"
+          "entries (id: state, `lane`/`hotfixKind`, `seq`)": "N3: waiting, normal, 3 · N4: waiting, normal, 4",
+          "expected": "`[\"N3\",\"N4\"]`"
         },
         {
           "ex": "c",
-          "entradas (id: estado, `lane`/`hotfixKind`, `seq`)": "H6: waiting, hotfix/incident, 6 · H5: waiting, hotfix/incident, 5",
-          "esperado": "`[\"H5\",\"H6\"]`"
+          "entries (id: state, `lane`/`hotfixKind`, `seq`)": "H6: waiting, hotfix/incident, 6 · H5: waiting, hotfix/incident, 5",
+          "expected": "`[\"H5\",\"H6\"]`"
         },
         {
           "ex": "d",
-          "entradas (id: estado, `lane`/`hotfixKind`, `seq`)": "N2: waiting, normal, 2 (retomada de ticket) · N4: waiting, normal, 4 · H7: waiting, hotfix/incident, 7",
-          "esperado": "`[\"H7\",\"N2\",\"N4\"]`"
+          "entries (id: state, `lane`/`hotfixKind`, `seq`)": "N2: waiting, normal, 2 (resumed from a ticket) · N4: waiting, normal, 4 · H7: waiting, hotfix/incident, 7",
+          "expected": "`[\"H7\",\"N2\",\"N4\"]`"
         },
         {
           "ex": "e",
-          "entradas (id: estado, `lane`/`hotfixKind`, `seq`)": "X1: waiting, sem `lane`, 1 · H2: waiting, hotfix/incident, 2",
-          "esperado": "`[\"H2\",\"X1\"]`"
+          "entries (id: state, `lane`/`hotfixKind`, `seq`)": "X1: waiting, no `lane`, 1 · H2: waiting, hotfix/incident, 2",
+          "expected": "`[\"H2\",\"X1\"]`"
         },
         {
           "ex": "f",
-          "entradas (id: estado, `lane`/`hotfixKind`, `seq`)": "R1: running, normal, 1 · H2: waiting, hotfix/incident, 2",
-          "esperado": "`[\"H2\"]`"
+          "entries (id: state, `lane`/`hotfixKind`, `seq`)": "R1: running, normal, 1 · H2: waiting, hotfix/incident, 2",
+          "expected": "`[\"H2\"]`"
         },
         {
           "ex": "g",
-          "entradas (id: estado, `lane`/`hotfixKind`, `seq`)": "R1: running, hotfix/incident, 1",
-          "esperado": "`[]`"
+          "entries (id: state, `lane`/`hotfixKind`, `seq`)": "R1: running, hotfix/incident, 1",
+          "expected": "`[]`"
         },
         {
           "ex": "h",
-          "entradas (id: estado, `lane`/`hotfixKind`, `seq`)": "nenhuma",
-          "esperado": "`[]`"
+          "entries (id: state, `lane`/`hotfixKind`, `seq`)": "none",
+          "expected": "`[]`"
         },
         {
           "ex": "i",
-          "entradas (id: estado, `lane`/`hotfixKind`, `seq`)": "N3: waiting, normal, 3 · S5: waiting, hotfix/small, 5",
-          "esperado": "`[\"S5\",\"N3\"]`"
+          "entries (id: state, `lane`/`hotfixKind`, `seq`)": "N3: waiting, normal, 3 · S5: waiting, hotfix/small, 5",
+          "expected": "`[\"S5\",\"N3\"]`"
         },
         {
           "ex": "j",
-          "entradas (id: estado, `lane`/`hotfixKind`, `seq`)": "S4: waiting, hotfix/small, 4 · I6: waiting, hotfix/incident, 6 · N2: waiting, normal, 2",
-          "esperado": "`[\"S4\",\"I6\",\"N2\"]`"
+          "entries (id: state, `lane`/`hotfixKind`, `seq`)": "S4: waiting, hotfix/small, 4 · I6: waiting, hotfix/incident, 6 · N2: waiting, normal, 2",
+          "expected": "`[\"S4\",\"I6\",\"N2\"]`"
         }
       ]
     },
     "AC-4": {
       "columns": [
         "slots",
-        "rodando",
-        "chegam nesta ordem",
-        "evento",
-        "esperado: começa primeiro"
+        "running",
+        "arrive in this order",
+        "event",
+        "expected: starts first"
       ],
       "rows": [
         {
           "ex": "a",
           "slots": "1",
-          "rodando": "1 fixture normal",
-          "chegam nesta ordem": "N1 normal, depois H1 hotfix `incident`",
-          "evento": "a fixture termina",
-          "esperado: começa primeiro": "H1"
+          "running": "1 normal fixture",
+          "arrive in this order": "N1 normal, then H1 hotfix `incident`",
+          "event": "the fixture ends",
+          "expected: starts first": "H1"
         },
         {
           "ex": "b",
           "slots": "1",
-          "rodando": "1 fixture normal",
-          "chegam nesta ordem": "N1 normal, depois N2 normal",
-          "evento": "a fixture termina",
-          "esperado: começa primeiro": "N1"
+          "running": "1 normal fixture",
+          "arrive in this order": "N1 normal, then N2 normal",
+          "event": "the fixture ends",
+          "expected: starts first": "N1"
         },
         {
           "ex": "c",
           "slots": "2",
-          "rodando": "2 fixtures normais",
-          "chegam nesta ordem": "N1 normal, H1 hotfix `incident`, H2 hotfix `incident`",
-          "evento": "uma fixture termina",
-          "esperado: começa primeiro": "H1"
+          "running": "2 normal fixtures",
+          "arrive in this order": "N1 normal, H1 hotfix `incident`, H2 hotfix `incident`",
+          "event": "one fixture ends",
+          "expected: starts first": "H1"
         },
         {
           "ex": "d",
           "slots": "1",
-          "rodando": "1 fixture normal",
-          "chegam nesta ordem": "N1 normal, depois D1 de worktree `{\"type\":\"hotfix\",\"hotfixKind\":\"incident\",\"stage\":\"done\"}`",
-          "evento": "a fixture termina",
-          "esperado: começa primeiro": "N1"
+          "running": "1 normal fixture",
+          "arrive in this order": "N1 normal, then D1 from worktree `{\"type\":\"hotfix\",\"hotfixKind\":\"incident\",\"stage\":\"done\"}`",
+          "event": "the fixture ends",
+          "expected: starts first": "N1"
         },
         {
           "ex": "e",
           "slots": "1",
-          "rodando": "1 fixture normal",
-          "chegam nesta ordem": "N1 normal, depois F1 de worktree `fix` com `HEAVY_LANE=hotfix`",
-          "evento": "a fixture termina",
-          "esperado: começa primeiro": "N1"
+          "running": "1 normal fixture",
+          "arrive in this order": "N1 normal, then F1 from a `fix` worktree with `HEAVY_LANE=hotfix`",
+          "event": "the fixture ends",
+          "expected: starts first": "N1"
         },
         {
           "ex": "f",
           "slots": "2",
-          "rodando": "1 fixture normal",
-          "chegam nesta ordem": "H1 hotfix `incident`",
-          "evento": "nenhum (há vaga)",
-          "esperado: começa primeiro": "H1, na hora"
+          "running": "1 normal fixture",
+          "arrive in this order": "H1 hotfix `incident`",
+          "event": "none (there is a free slot)",
+          "expected: starts first": "H1, right away"
         },
         {
           "ex": "g",
           "slots": "1",
-          "rodando": "1 fixture normal",
-          "chegam nesta ordem": "N1 normal, depois S1 hotfix `small`",
-          "evento": "a fixture termina",
-          "esperado: começa primeiro": "S1"
+          "running": "1 normal fixture",
+          "arrive in this order": "N1 normal, then S1 hotfix `small`",
+          "event": "the fixture ends",
+          "expected: starts first": "S1"
         }
       ]
     },
     "AC-5": {
       "columns": [
         "`config.json`",
-        "ambiente",
-        "esperado: valor",
-        "esperado: origem",
-        "esperado: `invalid` cita `preemptGraceMinutes`"
+        "environment",
+        "expected: value",
+        "expected: source",
+        "expected: `invalid` names `preemptGraceMinutes`"
       ],
       "rows": [
         {
           "ex": "a",
-          "`config.json`": "ausente",
-          "ambiente": "—",
-          "esperado: valor": "5",
-          "esperado: origem": "`default`",
-          "esperado: `invalid` cita `preemptGraceMinutes`": "não"
+          "`config.json`": "absent",
+          "environment": "—",
+          "expected: value": "5",
+          "expected: source": "`default`",
+          "expected: `invalid` names `preemptGraceMinutes`": "no"
         },
         {
           "ex": "b",
           "`config.json`": "`{\"preemptGraceMinutes\":10}`",
-          "ambiente": "—",
-          "esperado: valor": "10",
-          "esperado: origem": "`file`",
-          "esperado: `invalid` cita `preemptGraceMinutes`": "não"
+          "environment": "—",
+          "expected: value": "10",
+          "expected: source": "`file`",
+          "expected: `invalid` names `preemptGraceMinutes`": "no"
         },
         {
           "ex": "c",
           "`config.json`": "`{\"preemptGraceMinutes\":0}`",
-          "ambiente": "—",
-          "esperado: valor": "0",
-          "esperado: origem": "`file`",
-          "esperado: `invalid` cita `preemptGraceMinutes`": "não"
+          "environment": "—",
+          "expected: value": "0",
+          "expected: source": "`file`",
+          "expected: `invalid` names `preemptGraceMinutes`": "no"
         },
         {
           "ex": "d",
           "`config.json`": "`{\"preemptGraceMinutes\":120}`",
-          "ambiente": "—",
-          "esperado: valor": "120",
-          "esperado: origem": "`file`",
-          "esperado: `invalid` cita `preemptGraceMinutes`": "não"
+          "environment": "—",
+          "expected: value": "120",
+          "expected: source": "`file`",
+          "expected: `invalid` names `preemptGraceMinutes`": "no"
         },
         {
           "ex": "e",
           "`config.json`": "`{\"preemptGraceMinutes\":121}`",
-          "ambiente": "—",
-          "esperado: valor": "5",
-          "esperado: origem": "`default`",
-          "esperado: `invalid` cita `preemptGraceMinutes`": "sim"
+          "environment": "—",
+          "expected: value": "5",
+          "expected: source": "`default`",
+          "expected: `invalid` names `preemptGraceMinutes`": "yes"
         },
         {
           "ex": "f",
           "`config.json`": "`{\"preemptGraceMinutes\":-1}`",
-          "ambiente": "—",
-          "esperado: valor": "5",
-          "esperado: origem": "`default`",
-          "esperado: `invalid` cita `preemptGraceMinutes`": "sim"
+          "environment": "—",
+          "expected: value": "5",
+          "expected: source": "`default`",
+          "expected: `invalid` names `preemptGraceMinutes`": "yes"
         },
         {
           "ex": "g",
           "`config.json`": "`{\"preemptGraceMinutes\":\"5\"}`",
-          "ambiente": "—",
-          "esperado: valor": "5",
-          "esperado: origem": "`default`",
-          "esperado: `invalid` cita `preemptGraceMinutes`": "sim"
+          "environment": "—",
+          "expected: value": "5",
+          "expected: source": "`default`",
+          "expected: `invalid` names `preemptGraceMinutes`": "yes"
         },
         {
           "ex": "h",
           "`config.json`": "`{\"preemptGraceMinutes\":2.5}`",
-          "ambiente": "—",
-          "esperado: valor": "5",
-          "esperado: origem": "`default`",
-          "esperado: `invalid` cita `preemptGraceMinutes`": "sim"
+          "environment": "—",
+          "expected: value": "5",
+          "expected: source": "`default`",
+          "expected: `invalid` names `preemptGraceMinutes`": "yes"
         },
         {
           "ex": "i",
           "`config.json`": "`{\"preemptGraceMinutes\":10}`",
-          "ambiente": "`HEAVY_PREEMPT_GRACE_MINUTES=1`",
-          "esperado: valor": "10",
-          "esperado: origem": "`file`",
-          "esperado: `invalid` cita `preemptGraceMinutes`": "não"
+          "environment": "`HEAVY_PREEMPT_GRACE_MINUTES=1`",
+          "expected: value": "10",
+          "expected: source": "`file`",
+          "expected: `invalid` names `preemptGraceMinutes`": "no"
         },
         {
           "ex": "j",
           "`config.json`": "`{not json`",
-          "ambiente": "—",
-          "esperado: valor": "5",
-          "esperado: origem": "`default`",
-          "esperado: `invalid` cita `preemptGraceMinutes`": "não"
+          "environment": "—",
+          "expected: value": "5",
+          "expected: source": "`default`",
+          "expected: `invalid` names `preemptGraceMinutes`": "no"
         }
       ]
     },
     "AC-6": {
       "columns": [
-        "comando ou resposta",
-        "`config.json` antes",
-        "esperado: saída",
-        "esperado: exit",
-        "esperado: `config.json` depois"
+        "command or answer",
+        "`config.json` before",
+        "expected: output",
+        "expected: exit",
+        "expected: `config.json` after"
       ],
       "rows": [
         {
           "ex": "a",
-          "comando ou resposta": "`heavy-slot.mjs config-question preemptGraceMinutes 10`",
-          "`config.json` antes": "ausente",
-          "esperado: saída": "`Definir preemptGraceMinutes = 10 na fila pesada desta máquina? (atual: 5)`",
-          "esperado: exit": "0",
-          "esperado: `config.json` depois": "ausente"
+          "command or answer": "`heavy-slot.mjs config-question preemptGraceMinutes 10`",
+          "`config.json` before": "absent",
+          "expected: output": "`Set preemptGraceMinutes = 10 in this machine's heavy queue? (current: 5)`",
+          "expected: exit": "0",
+          "expected: `config.json` after": "absent"
         },
         {
           "ex": "b",
-          "comando ou resposta": "`heavy-slot.mjs config-question preemptGraceMinutes 0`",
-          "`config.json` antes": "`{\"slots\":3}`",
-          "esperado: saída": "`Definir preemptGraceMinutes = 0 na fila pesada desta máquina? (atual: 5)`",
-          "esperado: exit": "0",
-          "esperado: `config.json` depois": "`{\"slots\":3}`"
+          "command or answer": "`heavy-slot.mjs config-question preemptGraceMinutes 0`",
+          "`config.json` before": "`{\"slots\":3}`",
+          "expected: output": "`Set preemptGraceMinutes = 0 in this machine's heavy queue? (current: 5)`",
+          "expected: exit": "0",
+          "expected: `config.json` after": "`{\"slots\":3}`"
         },
         {
           "ex": "c",
-          "comando ou resposta": "`heavy-slot.mjs config-question preemptGraceMinutes 121`",
-          "`config.json` antes": "ausente",
-          "esperado: saída": "`heavy: preemptGraceMinutes = 121 is refused — an integer 0–120`",
-          "esperado: exit": "1",
-          "esperado: `config.json` depois": "ausente"
+          "command or answer": "`heavy-slot.mjs config-question preemptGraceMinutes 121`",
+          "`config.json` before": "absent",
+          "expected: output": "`heavy: preemptGraceMinutes = 121 is refused — an integer 0–120`",
+          "expected: exit": "1",
+          "expected: `config.json` after": "absent"
         },
         {
           "ex": "d",
-          "comando ou resposta": "`heavy-slot.mjs config-question preemptGraceMinutes abc`",
-          "`config.json` antes": "ausente",
-          "esperado: saída": "`heavy: preemptGraceMinutes = abc is refused — an integer 0–120`",
-          "esperado: exit": "1",
-          "esperado: `config.json` depois": "ausente"
+          "command or answer": "`heavy-slot.mjs config-question preemptGraceMinutes abc`",
+          "`config.json` before": "absent",
+          "expected: output": "`heavy: preemptGraceMinutes = abc is refused — an integer 0–120`",
+          "expected: exit": "1",
+          "expected: `config.json` after": "absent"
         },
         {
           "ex": "e",
-          "comando ou resposta": "resposta `Definir` à pergunta da linha a",
-          "`config.json` antes": "`{\"slots\":3}`",
-          "esperado: saída": "—",
-          "esperado: exit": "0",
-          "esperado: `config.json` depois": "`{\"slots\":3,\"preemptGraceMinutes\":10}`"
+          "command or answer": "answer `Set` to the question of row a",
+          "`config.json` before": "`{\"slots\":3}`",
+          "expected: output": "—",
+          "expected: exit": "0",
+          "expected: `config.json` after": "`{\"slots\":3,\"preemptGraceMinutes\":10}`"
         },
         {
           "ex": "f",
-          "comando ou resposta": "resposta `Manter` à pergunta da linha a",
-          "`config.json` antes": "`{\"slots\":3}`",
-          "esperado: saída": "—",
-          "esperado: exit": "0",
-          "esperado: `config.json` depois": "`{\"slots\":3}`"
+          "command or answer": "answer `Keep` to the question of row a",
+          "`config.json` before": "`{\"slots\":3}`",
+          "expected: output": "—",
+          "expected: exit": "0",
+          "expected: `config.json` after": "`{\"slots\":3}`"
         }
       ]
     },
     "AC-7": {
       "columns": [
-        "requerente H",
-        "graça",
+        "requester H",
+        "grace",
         "slots",
-        "rodando (id: `lane`, `kind`, iniciado há, marcas)",
-        "esperado"
+        "running (id: `lane`, `kind`, started ago, marks)",
+        "expected"
       ],
       "rows": [
         {
           "ex": "a",
-          "requerente H": "hotfix, esperando há 6 min",
-          "graça": "5 min",
+          "requester H": "hotfix, waiting for 6 min",
+          "grace": "5 min",
           "slots": "2",
-          "rodando (id: `lane`, `kind`, iniciado há, marcas)": "A: normal, mechanic, 30 min · B: normal, mutate, 2 min",
-          "esperado": "`\"B\"`"
+          "running (id: `lane`, `kind`, started ago, marks)": "A: normal, mechanic, 30 min · B: normal, mutate, 2 min",
+          "expected": "`\"B\"`"
         },
         {
           "ex": "b",
-          "requerente H": "hotfix, esperando há 4 min",
-          "graça": "5 min",
+          "requester H": "hotfix, waiting for 4 min",
+          "grace": "5 min",
           "slots": "2",
-          "rodando (id: `lane`, `kind`, iniciado há, marcas)": "A: normal, mechanic, 30 min · B: normal, mutate, 2 min",
-          "esperado": "`null`"
+          "running (id: `lane`, `kind`, started ago, marks)": "A: normal, mechanic, 30 min · B: normal, mutate, 2 min",
+          "expected": "`null`"
         },
         {
           "ex": "c",
-          "requerente H": "hotfix, esperando há 6 h",
-          "graça": "0",
+          "requester H": "hotfix, waiting for 6 h",
+          "grace": "0",
           "slots": "2",
-          "rodando (id: `lane`, `kind`, iniciado há, marcas)": "A: normal, mechanic, 30 min · B: normal, mutate, 2 min",
-          "esperado": "`null`"
+          "running (id: `lane`, `kind`, started ago, marks)": "A: normal, mechanic, 30 min · B: normal, mutate, 2 min",
+          "expected": "`null`"
         },
         {
           "ex": "d",
-          "requerente H": "hotfix, esperando há 6 min",
-          "graça": "5 min",
+          "requester H": "hotfix, waiting for 6 min",
+          "grace": "5 min",
           "slots": "3",
-          "rodando (id: `lane`, `kind`, iniciado há, marcas)": "A: normal, mechanic, 30 min · B: normal, mutate, 2 min",
-          "esperado": "`null`"
+          "running (id: `lane`, `kind`, started ago, marks)": "A: normal, mechanic, 30 min · B: normal, mutate, 2 min",
+          "expected": "`null`"
         },
         {
           "ex": "e",
-          "requerente H": "hotfix, esperando há 6 min",
-          "graça": "5 min",
+          "requester H": "hotfix, waiting for 6 min",
+          "grace": "5 min",
           "slots": "2",
-          "rodando (id: `lane`, `kind`, iniciado há, marcas)": "A: hotfix, run, 2 min · B: normal, mechanic, 30 min",
-          "esperado": "`\"B\"`"
+          "running (id: `lane`, `kind`, started ago, marks)": "A: hotfix, run, 2 min · B: normal, mechanic, 30 min",
+          "expected": "`\"B\"`"
         },
         {
           "ex": "f",
-          "requerente H": "hotfix, esperando há 6 min",
-          "graça": "5 min",
+          "requester H": "hotfix, waiting for 6 min",
+          "grace": "5 min",
           "slots": "2",
-          "rodando (id: `lane`, `kind`, iniciado há, marcas)": "A: hotfix, run, 30 min · B: hotfix, mutate, 2 min",
-          "esperado": "`null`"
+          "running (id: `lane`, `kind`, started ago, marks)": "A: hotfix, run, 30 min · B: hotfix, mutate, 2 min",
+          "expected": "`null`"
         },
         {
           "ex": "g",
-          "requerente H": "hotfix, esperando há 6 min",
-          "graça": "5 min",
+          "requester H": "hotfix, waiting for 6 min",
+          "grace": "5 min",
           "slots": "2",
-          "rodando (id: `lane`, `kind`, iniciado há, marcas)": "A: normal, run, 30 min · B: normal, run, 2 min, com `preemptBy` de outro hotfix",
-          "esperado": "`\"A\"`"
+          "running (id: `lane`, `kind`, started ago, marks)": "A: normal, run, 30 min · B: normal, run, 2 min, with `preemptBy` from another hotfix",
+          "expected": "`\"A\"`"
         },
         {
           "ex": "h",
-          "requerente H": "hotfix, esperando há 6 min",
-          "graça": "5 min",
+          "requester H": "hotfix, waiting for 6 min",
+          "grace": "5 min",
           "slots": "2",
-          "rodando (id: `lane`, `kind`, iniciado há, marcas)": "A: normal, run, 30 min · B: normal, mutate, 2 min, com `preemptedAt` (retomada)",
-          "esperado": "`\"A\"`"
+          "running (id: `lane`, `kind`, started ago, marks)": "A: normal, run, 30 min · B: normal, mutate, 2 min, with `preemptedAt` (resumed)",
+          "expected": "`\"A\"`"
         },
         {
           "ex": "i",
-          "requerente H": "hotfix, esperando há 6 min",
-          "graça": "5 min",
+          "requester H": "hotfix, waiting for 6 min",
+          "grace": "5 min",
           "slots": "2",
-          "rodando (id: `lane`, `kind`, iniciado há, marcas)": "A: sem `lane`, run, 30 min · B: sem `lane`, run, 2 min",
-          "esperado": "`null`"
+          "running (id: `lane`, `kind`, started ago, marks)": "A: no `lane`, run, 30 min · B: no `lane`, run, 2 min",
+          "expected": "`null`"
         },
         {
           "ex": "j",
-          "requerente H": "hotfix, esperando há 6 min",
-          "graça": "5 min",
+          "requester H": "hotfix, waiting for 6 min",
+          "grace": "5 min",
           "slots": "2",
-          "rodando (id: `lane`, `kind`, iniciado há, marcas)": "A: normal, run, 30 min · B: normal, mutate, 2 min, `alive` falso",
-          "esperado": "`\"A\"`"
+          "running (id: `lane`, `kind`, started ago, marks)": "A: normal, run, 30 min · B: normal, mutate, 2 min, `alive` false",
+          "expected": "`\"A\"`"
         },
         {
           "ex": "k",
-          "requerente H": "hotfix, esperando há 6 min, com pedido pendente em A",
-          "graça": "5 min",
+          "requester H": "hotfix, waiting for 6 min, with a pending request on A",
+          "grace": "5 min",
           "slots": "2",
-          "rodando (id: `lane`, `kind`, iniciado há, marcas)": "A: normal, run, 30 min, `preemptBy` = H · B: normal, mutate, 2 min",
-          "esperado": "`null`"
+          "running (id: `lane`, `kind`, started ago, marks)": "A: normal, run, 30 min, `preemptBy` = H · B: normal, mutate, 2 min",
+          "expected": "`null`"
         },
         {
           "ex": "l",
-          "requerente H": "hotfix, esperando há 9 min, `preemptRequestedAt` há 2 min, nenhum pedido pendente",
-          "graça": "5 min",
+          "requester H": "hotfix, waiting for 9 min, `preemptRequestedAt` 2 min ago, no pending request",
+          "grace": "5 min",
           "slots": "2",
-          "rodando (id: `lane`, `kind`, iniciado há, marcas)": "A: normal, run, 30 min · B: normal, mutate, 2 min",
-          "esperado": "`null`"
+          "running (id: `lane`, `kind`, started ago, marks)": "A: normal, run, 30 min · B: normal, mutate, 2 min",
+          "expected": "`null`"
         },
         {
           "ex": "m",
-          "requerente H": "hotfix, esperando há 9 min, `preemptRequestedAt` há 6 min, pedido sobre A de dono morto",
-          "graça": "5 min",
+          "requester H": "hotfix, waiting for 9 min, `preemptRequestedAt` 6 min ago, request on A from a dead owner",
+          "grace": "5 min",
           "slots": "2",
-          "rodando (id: `lane`, `kind`, iniciado há, marcas)": "A: normal, run, 30 min, `preemptBy` = H, `alive` falso · B: normal, mutate, 2 min",
-          "esperado": "`\"B\"`"
+          "running (id: `lane`, `kind`, started ago, marks)": "A: normal, run, 30 min, `preemptBy` = H, `alive` false · B: normal, mutate, 2 min",
+          "expected": "`\"B\"`"
         },
         {
           "ex": "n",
-          "requerente H": "normal, esperando há 60 min",
-          "graça": "5 min",
+          "requester H": "normal, waiting for 60 min",
+          "grace": "5 min",
           "slots": "2",
-          "rodando (id: `lane`, `kind`, iniciado há, marcas)": "A: normal, run, 30 min · B: normal, mutate, 2 min",
-          "esperado": "`null`"
+          "running (id: `lane`, `kind`, started ago, marks)": "A: normal, run, 30 min · B: normal, mutate, 2 min",
+          "expected": "`null`"
         },
         {
           "ex": "o",
-          "requerente H": "hotfix, esperando há 6 min",
-          "graça": "5 min",
+          "requester H": "hotfix, waiting for 6 min",
+          "grace": "5 min",
           "slots": "2",
-          "rodando (id: `lane`, `kind`, iniciado há, marcas)": "A: normal, run, iniciado 10:00:00, `seq` 4 · B: normal, mutate, iniciado 10:00:00, `seq` 7",
-          "esperado": "`\"B\"`"
+          "running (id: `lane`, `kind`, started ago, marks)": "A: normal, run, started 10:00:00, `seq` 4 · B: normal, mutate, started 10:00:00, `seq` 7",
+          "expected": "`\"B\"`"
         },
         {
           "ex": "p",
-          "requerente H": "hotfix, esperando há 6 min",
-          "graça": "5 min",
+          "requester H": "hotfix, waiting for 6 min",
+          "grace": "5 min",
           "slots": "1",
-          "rodando (id: `lane`, `kind`, iniciado há, marcas)": "nenhum",
-          "esperado": "`null`"
+          "running (id: `lane`, `kind`, started ago, marks)": "none",
+          "expected": "`null`"
         },
         {
           "ex": "q",
-          "requerente H": "id que não está na fila",
-          "graça": "5 min",
+          "requester H": "id that is not in the queue",
+          "grace": "5 min",
           "slots": "2",
-          "rodando (id: `lane`, `kind`, iniciado há, marcas)": "A: normal, run, 30 min · B: normal, mutate, 2 min",
-          "esperado": "`null`"
+          "running (id: `lane`, `kind`, started ago, marks)": "A: normal, run, 30 min · B: normal, mutate, 2 min",
+          "expected": "`null`"
         },
         {
           "ex": "r",
-          "requerente H": "hotfix H2, esperando há 6 min",
-          "graça": "5 min",
+          "requester H": "hotfix H2, waiting for 6 min",
+          "grace": "5 min",
           "slots": "2",
-          "rodando (id: `lane`, `kind`, iniciado há, marcas)": "A: normal, run, 30 min, `preemptBy` = H1 · B: hotfix, run, 2 min",
-          "esperado": "`null`"
+          "running (id: `lane`, `kind`, started ago, marks)": "A: normal, run, 30 min, `preemptBy` = H1 · B: hotfix, run, 2 min",
+          "expected": "`null`"
         },
         {
           "ex": "s",
-          "requerente H": "hotfix, esperando há 6 min",
-          "graça": "5 min",
+          "requester H": "hotfix, waiting for 6 min",
+          "grace": "5 min",
           "slots": "1",
-          "rodando (id: `lane`, `kind`, iniciado há, marcas)": "A: normal, run, 30 min · B: normal, mutate, 2 min (slots reduzido de 3 para 1)",
-          "esperado": "`\"B\"`"
+          "running (id: `lane`, `kind`, started ago, marks)": "A: normal, run, 30 min · B: normal, mutate, 2 min (slots lowered from 3 to 1)",
+          "expected": "`\"B\"`"
         },
         {
           "ex": "t",
-          "requerente H": "hotfix na worktree W, esperando há 6 min",
-          "graça": "5 min",
+          "requester H": "hotfix in worktree W, waiting for 6 min",
+          "grace": "5 min",
           "slots": "2",
-          "rodando (id: `lane`, `kind`, iniciado há, marcas)": "A: normal, run, 30 min, worktree V · B: normal, mutate, 2 min, worktree W",
-          "esperado": "`\"A\"`"
+          "running (id: `lane`, `kind`, started ago, marks)": "A: normal, run, 30 min, worktree V · B: normal, mutate, 2 min, worktree W",
+          "expected": "`\"A\"`"
         },
         {
           "ex": "u",
-          "requerente H": "hotfix, `enqueuedAt` 1 min **depois** de `now` (relógio adiantado)",
-          "graça": "5 min",
+          "requester H": "hotfix, `enqueuedAt` 1 min **after** `now` (clock ahead)",
+          "grace": "5 min",
           "slots": "2",
-          "rodando (id: `lane`, `kind`, iniciado há, marcas)": "A: normal, run, 30 min · B: normal, mutate, 2 min",
-          "esperado": "`null`"
+          "running (id: `lane`, `kind`, started ago, marks)": "A: normal, run, 30 min · B: normal, mutate, 2 min",
+          "expected": "`null`"
         },
         {
           "ex": "v",
-          "requerente H": "hotfix `small`, esperando há 6 h",
-          "graça": "5 min",
+          "requester H": "hotfix `small`, waiting for 6 h",
+          "grace": "5 min",
           "slots": "2",
-          "rodando (id: `lane`, `kind`, iniciado há, marcas)": "A: normal, mechanic, 30 min · B: normal, mutate, 2 min",
-          "esperado": "`null`"
+          "running (id: `lane`, `kind`, started ago, marks)": "A: normal, mechanic, 30 min · B: normal, mutate, 2 min",
+          "expected": "`null`"
         },
         {
           "ex": "w",
-          "requerente H": "hotfix sem `hotfixKind` na entrada, esperando há 6 min",
-          "graça": "5 min",
+          "requester H": "hotfix with no `hotfixKind` in the entry, waiting for 6 min",
+          "grace": "5 min",
           "slots": "2",
-          "rodando (id: `lane`, `kind`, iniciado há, marcas)": "A: normal, mechanic, 30 min · B: normal, mutate, 2 min",
-          "esperado": "`null`"
+          "running (id: `lane`, `kind`, started ago, marks)": "A: normal, mechanic, 30 min · B: normal, mutate, 2 min",
+          "expected": "`null`"
         },
         {
           "ex": "x",
-          "requerente H": "hotfix `incident`, esperando há 6 min",
-          "graça": "5 min",
+          "requester H": "hotfix `incident`, waiting for 6 min",
+          "grace": "5 min",
           "slots": "2",
-          "rodando (id: `lane`, `kind`, iniciado há, marcas)": "A: normal, run, 30 min · B: hotfix `small`, mutate, 2 min",
-          "esperado": "`\"A\"`"
+          "running (id: `lane`, `kind`, started ago, marks)": "A: normal, run, 30 min · B: hotfix `small`, mutate, 2 min",
+          "expected": "`\"A\"`"
         }
       ]
     },
     "AC-8": {
       "columns": [
-        "requerente",
-        "graça",
-        "rodando",
-        "ação do teste",
-        "esperado: vítima",
-        "esperado: `preemptRequestedAt` do requerente"
+        "requester",
+        "grace",
+        "running",
+        "test action",
+        "expected: victim",
+        "expected: requester's `preemptRequestedAt`"
       ],
       "rows": [
         {
           "ex": "a",
-          "requerente": "H hotfix (`fix/hot-a`), kit",
-          "graça": "`preemptGraceMs` 200",
-          "rodando": "V normal, kit, `sleep 300`",
-          "ação do teste": "—",
-          "esperado: vítima": "V",
-          "esperado: `preemptRequestedAt` do requerente": "gravado"
+          "requester": "H hotfix (`fix/hot-a`), kit",
+          "grace": "`preemptGraceMs` 200",
+          "running": "V normal, kit, `sleep 300`",
+          "test action": "—",
+          "expected: victim": "V",
+          "expected: requester's `preemptRequestedAt`": "recorded"
         },
         {
           "ex": "b",
-          "requerente": "H hotfix, kit (par da linha a)",
-          "graça": "`preemptGraceMs` 60000",
-          "rodando": "V normal, kit, `sleep 300`",
-          "ação do teste": "observa 2 s",
-          "esperado: vítima": "nenhuma; V rodando",
-          "esperado: `preemptRequestedAt` do requerente": "ausente"
+          "requester": "H hotfix, kit (pair of row a)",
+          "grace": "`preemptGraceMs` 60000",
+          "running": "V normal, kit, `sleep 300`",
+          "test action": "watches 2 s",
+          "expected: victim": "none; V running",
+          "expected: requester's `preemptRequestedAt`": "absent"
         },
         {
           "ex": "c",
-          "requerente": "H hotfix, kit (par da linha a)",
-          "graça": "`preemptGraceMs` 0",
-          "rodando": "V normal, kit",
-          "ação do teste": "observa 2 s",
-          "esperado: vítima": "nenhuma",
-          "esperado: `preemptRequestedAt` do requerente": "ausente"
+          "requester": "H hotfix, kit (pair of row a)",
+          "grace": "`preemptGraceMs` 0",
+          "running": "V normal, kit",
+          "test action": "watches 2 s",
+          "expected: victim": "none",
+          "expected: requester's `preemptRequestedAt`": "absent"
         },
         {
           "ex": "d",
-          "requerente": "H hotfix, kit (par da linha a)",
-          "graça": "`preemptGraceMs` 200",
-          "rodando": "H0 hotfix, kit",
-          "ação do teste": "observa 2 s",
-          "esperado: vítima": "nenhuma; H0 rodando",
-          "esperado: `preemptRequestedAt` do requerente": "ausente"
+          "requester": "H hotfix, kit (pair of row a)",
+          "grace": "`preemptGraceMs` 200",
+          "running": "H0 hotfix, kit",
+          "test action": "watches 2 s",
+          "expected: victim": "none; H0 running",
+          "expected: requester's `preemptRequestedAt`": "absent"
         },
         {
           "ex": "e",
-          "requerente": "H hotfix, kit (par da linha a)",
-          "graça": "`preemptGraceMs` 200",
-          "rodando": "X fixture sem `lane`, dono vivo",
-          "ação do teste": "observa 2 s",
-          "esperado: vítima": "nenhuma",
-          "esperado: `preemptRequestedAt` do requerente": "ausente"
+          "requester": "H hotfix, kit (pair of row a)",
+          "grace": "`preemptGraceMs` 200",
+          "running": "X fixture with no `lane`, owner alive",
+          "test action": "watches 2 s",
+          "expected: victim": "none",
+          "expected: requester's `preemptRequestedAt`": "absent"
         },
         {
           "ex": "f",
-          "requerente": "H hotfix, kit",
-          "graça": "`preemptGraceMs` 200",
-          "rodando": "V1 normal iniciado antes · V2 normal iniciado depois (slots 2)",
-          "ação do teste": "—",
-          "esperado: vítima": "V2; V1 rodando",
-          "esperado: `preemptRequestedAt` do requerente": "gravado"
+          "requester": "H hotfix, kit",
+          "grace": "`preemptGraceMs` 200",
+          "running": "V1 normal started earlier · V2 normal started later (slots 2)",
+          "test action": "—",
+          "expected: victim": "V2; V1 running",
+          "expected: requester's `preemptRequestedAt`": "recorded"
         },
         {
           "ex": "g",
-          "requerente": "N normal, kit (par da linha a)",
-          "graça": "`preemptGraceMs` 200",
-          "rodando": "V normal, kit",
-          "ação do teste": "observa 2 s",
-          "esperado: vítima": "nenhuma",
-          "esperado: `preemptRequestedAt` do requerente": "ausente"
+          "requester": "N normal, kit (pair of row a)",
+          "grace": "`preemptGraceMs` 200",
+          "running": "V normal, kit",
+          "test action": "watches 2 s",
+          "expected: victim": "none",
+          "expected: requester's `preemptRequestedAt`": "absent"
         },
         {
           "ex": "h",
-          "requerente": "H hotfix via `heavy-slot.mjs run --`",
-          "graça": "`{\"preemptGraceMinutes\":1}`",
-          "rodando": "V normal, kit",
-          "ação do teste": "`enqueuedAt` de H reescrito para 70 s atrás",
-          "esperado: vítima": "V",
-          "esperado: `preemptRequestedAt` do requerente": "gravado"
+          "requester": "H hotfix via `heavy-slot.mjs run --`",
+          "grace": "`{\"preemptGraceMinutes\":1}`",
+          "running": "V normal, kit",
+          "test action": "H's `enqueuedAt` rewritten to 70 s ago",
+          "expected: victim": "V",
+          "expected: requester's `preemptRequestedAt`": "recorded"
         },
         {
           "ex": "i",
-          "requerente": "H hotfix via `heavy-slot.mjs run --` (par da linha h)",
-          "graça": "`{\"preemptGraceMinutes\":1}`",
-          "rodando": "V normal, kit",
-          "ação do teste": "`enqueuedAt` reescrito para 50 s atrás; observa 2 s",
-          "esperado: vítima": "nenhuma",
-          "esperado: `preemptRequestedAt` do requerente": "ausente"
+          "requester": "H hotfix via `heavy-slot.mjs run --` (pair of row h)",
+          "grace": "`{\"preemptGraceMinutes\":1}`",
+          "running": "V normal, kit",
+          "test action": "`enqueuedAt` rewritten to 50 s ago; watches 2 s",
+          "expected: victim": "none",
+          "expected: requester's `preemptRequestedAt`": "absent"
         },
         {
           "ex": "j",
-          "requerente": "H hotfix via `heavy-slot.mjs run --`",
-          "graça": "sem config (padrão 5 min)",
-          "rodando": "V normal, kit",
-          "ação do teste": "`enqueuedAt` reescrito para 6 min atrás",
-          "esperado: vítima": "V",
-          "esperado: `preemptRequestedAt` do requerente": "gravado"
+          "requester": "H hotfix via `heavy-slot.mjs run --`",
+          "grace": "no config (default 5 min)",
+          "running": "V normal, kit",
+          "test action": "`enqueuedAt` rewritten to 6 min ago",
+          "expected: victim": "V",
+          "expected: requester's `preemptRequestedAt`": "recorded"
         },
         {
           "ex": "k",
-          "requerente": "H hotfix via `heavy-slot.mjs run --` (par da linha j)",
-          "graça": "sem config",
-          "rodando": "V normal, kit",
-          "ação do teste": "`enqueuedAt` reescrito para 4 min atrás; observa 2 s",
-          "esperado: vítima": "nenhuma",
-          "esperado: `preemptRequestedAt` do requerente": "ausente"
+          "requester": "H hotfix via `heavy-slot.mjs run --` (pair of row j)",
+          "grace": "no config",
+          "running": "V normal, kit",
+          "test action": "`enqueuedAt` rewritten to 4 min ago; watches 2 s",
+          "expected: victim": "none",
+          "expected: requester's `preemptRequestedAt`": "absent"
         },
         {
           "ex": "l",
-          "requerente": "H hotfix via `heavy-slot.mjs run --` (par da linha j)",
-          "graça": "`{\"preemptGraceMinutes\":0}`",
-          "rodando": "V normal, kit",
-          "ação do teste": "`enqueuedAt` reescrito para 6 h atrás; observa 2 s",
-          "esperado: vítima": "nenhuma",
-          "esperado: `preemptRequestedAt` do requerente": "ausente"
+          "requester": "H hotfix via `heavy-slot.mjs run --` (pair of row j)",
+          "grace": "`{\"preemptGraceMinutes\":0}`",
+          "running": "V normal, kit",
+          "test action": "`enqueuedAt` rewritten to 6 h ago; watches 2 s",
+          "expected: victim": "none",
+          "expected: requester's `preemptRequestedAt`": "absent"
         },
         {
           "ex": "m",
-          "requerente": "H hotfix, kit, worktree W (par da linha a)",
-          "graça": "`preemptGraceMs` 200",
-          "rodando": "V normal, kit, mesma worktree W",
-          "ação do teste": "observa 2 s",
-          "esperado: vítima": "nenhuma",
-          "esperado: `preemptRequestedAt` do requerente": "ausente"
+          "requester": "H hotfix, kit, worktree W (pair of row a)",
+          "grace": "`preemptGraceMs` 200",
+          "running": "V normal, kit, same worktree W",
+          "test action": "watches 2 s",
+          "expected: victim": "none",
+          "expected: requester's `preemptRequestedAt`": "absent"
         },
         {
           "ex": "n",
-          "requerente": "S hotfix `small`, kit (par da linha a)",
-          "graça": "`preemptGraceMs` 200",
-          "rodando": "V normal, kit, `sleep 300`",
-          "ação do teste": "observa 2 s",
-          "esperado: vítima": "nenhuma; V rodando; nenhum `preemptBy` em V",
-          "esperado: `preemptRequestedAt` do requerente": "ausente"
+          "requester": "S hotfix `small`, kit (pair of row a)",
+          "grace": "`preemptGraceMs` 200",
+          "running": "V normal, kit, `sleep 300`",
+          "test action": "watches 2 s",
+          "expected: victim": "none; V running; no `preemptBy` on V",
+          "expected: requester's `preemptRequestedAt`": "absent"
         },
         {
           "ex": "o",
-          "requerente": "S hotfix `small` via `heavy-slot.mjs run --` (par da linha j)",
-          "graça": "sem config (padrão 5 min)",
-          "rodando": "V normal, kit",
-          "ação do teste": "`enqueuedAt` reescrito para 6 h atrás; observa 2 s",
-          "esperado: vítima": "nenhuma",
-          "esperado: `preemptRequestedAt` do requerente": "ausente"
+          "requester": "S hotfix `small` via `heavy-slot.mjs run --` (pair of row j)",
+          "grace": "no config (default 5 min)",
+          "running": "V normal, kit",
+          "test action": "`enqueuedAt` rewritten to 6 h ago; watches 2 s",
+          "expected: victim": "none",
+          "expected: requester's `preemptRequestedAt`": "absent"
         },
         {
           "ex": "p",
-          "requerente": "S hotfix `small` e N normal esperando, kit; S chegou depois de N",
-          "graça": "`preemptGraceMs` 200",
-          "rodando": "V normal, kit, `sleep 300`; slots 1",
-          "ação do teste": "o teste encerra V",
-          "esperado: vítima": "nenhuma; S começa antes de N",
-          "esperado: `preemptRequestedAt` do requerente": "ausente"
+          "requester": "S hotfix `small` and N normal waiting, kit; S arrived after N",
+          "grace": "`preemptGraceMs` 200",
+          "running": "V normal, kit, `sleep 300`; slots 1",
+          "test action": "the test ends V",
+          "expected: victim": "none; S starts before N",
+          "expected: requester's `preemptRequestedAt`": "absent"
         }
       ]
     },
     "AC-9": {
       "columns": [
-        "dono da vítima",
-        "quando o pedido é visto",
-        "requerente",
-        "esperado: exit",
-        "esperado: stderr",
-        "esperado: depois"
+        "victim's owner",
+        "when the request is seen",
+        "requester",
+        "expected: exit",
+        "expected: stderr",
+        "expected: after"
       ],
       "rows": [
         {
           "ex": "a",
-          "dono da vítima": "`withHeavySlot('run')` do kit com 2 comandos",
-          "quando o pedido é visto": "durante o 1º comando, `sleep 300`",
-          "requerente": "H vivo esperando, `branch` `fix/hot-a`",
-          "esperado: exit": "75",
-          "esperado: stderr": "`heavy: preempted by hotfix fix/hot-a, requeued`",
-          "esperado: depois": "`sleep` morto; 2º comando não começa; log do dono sem `done` nem `error`"
+          "victim's owner": "the kit's `withHeavySlot('run')` with 2 commands",
+          "when the request is seen": "during the 1st command, `sleep 300`",
+          "requester": "H alive and waiting, `branch` `fix/hot-a`",
+          "expected: exit": "75",
+          "expected: stderr": "`heavy: preempted by hotfix fix/hot-a, requeued`",
+          "expected: after": "`sleep` killed; 2nd command does not start; owner's log with no `done` or `error`"
         },
         {
           "ex": "b",
-          "dono da vítima": "`heavy-slot.mjs run -- sleep 300`",
-          "quando o pedido é visto": "durante o comando",
-          "requerente": "H vivo esperando, `branch` `fix/hot-a`",
-          "esperado: exit": "75",
-          "esperado: stderr": "`heavy: preempted by hotfix fix/hot-a, requeued`",
-          "esperado: depois": "`sleep` morto"
+          "victim's owner": "`heavy-slot.mjs run -- sleep 300`",
+          "when the request is seen": "during the command",
+          "requester": "H alive and waiting, `branch` `fix/hot-a`",
+          "expected: exit": "75",
+          "expected: stderr": "`heavy: preempted by hotfix fix/hot-a, requeued`",
+          "expected: after": "`sleep` killed"
         },
         {
           "ex": "c",
-          "dono da vítima": "`withHeavySlot('mechanic')` do kit, fn em JS por 2 s e depois um 2º comando",
-          "quando o pedido é visto": "entre os comandos",
-          "requerente": "H vivo esperando, `branch` `fix/hot-a`",
-          "esperado: exit": "75",
-          "esperado: stderr": "`heavy: preempted by hotfix fix/hot-a, requeued`",
-          "esperado: depois": "o 2º comando não começa"
+          "victim's owner": "the kit's `withHeavySlot('mechanic')`, fn in JS for 2 s and then a 2nd command",
+          "when the request is seen": "between the commands",
+          "requester": "H alive and waiting, `branch` `fix/hot-a`",
+          "expected: exit": "75",
+          "expected: stderr": "`heavy: preempted by hotfix fix/hot-a, requeued`",
+          "expected: after": "the 2nd command does not start"
         },
         {
           "ex": "d",
-          "dono da vítima": "`withHeavySlot('mutate')` do kit, `HEAVY_SLOT_KILL_GRACE_MS` 300",
-          "quando o pedido é visto": "durante um comando que ignora SIGTERM",
-          "requerente": "H vivo esperando, `branch` `fix/hot-a`",
-          "esperado: exit": "75",
-          "esperado: stderr": "`heavy: preempted by hotfix fix/hot-a, requeued`",
-          "esperado: depois": "comando morto entre 300 ms e 3,3 s depois do pedido"
+          "victim's owner": "the kit's `withHeavySlot('mutate')`, `HEAVY_SLOT_KILL_GRACE_MS` 300",
+          "when the request is seen": "during a command that ignores SIGTERM",
+          "requester": "H alive and waiting, `branch` `fix/hot-a`",
+          "expected: exit": "75",
+          "expected: stderr": "`heavy: preempted by hotfix fix/hot-a, requeued`",
+          "expected: after": "command killed between 300 ms and 3.3 s after the request"
         },
         {
           "ex": "e",
-          "dono da vítima": "`withHeavySlot('run')` do kit",
-          "quando o pedido é visto": "durante `sleep 300`",
-          "requerente": "H vivo esperando, HEAD destacado, worktree `wt-hot`",
-          "esperado: exit": "75",
-          "esperado: stderr": "`heavy: preempted by hotfix wt-hot, requeued`",
-          "esperado: depois": "`sleep` morto"
+          "victim's owner": "the kit's `withHeavySlot('run')`",
+          "when the request is seen": "during `sleep 300`",
+          "requester": "H alive and waiting, detached HEAD, worktree `wt-hot`",
+          "expected: exit": "75",
+          "expected: stderr": "`heavy: preempted by hotfix wt-hot, requeued`",
+          "expected: after": "`sleep` killed"
         },
         {
           "ex": "f",
-          "dono da vítima": "`withHeavySlot('run')` do kit, fn com `finally` que grava um arquivo marcador",
-          "quando o pedido é visto": "durante `sleep 300`",
-          "requerente": "H vivo esperando, `branch` `fix/hot-a`",
-          "esperado: exit": "75",
-          "esperado: stderr": "`heavy: preempted by hotfix fix/hot-a, requeued`",
-          "esperado: depois": "marcador gravado antes do exit"
+          "victim's owner": "the kit's `withHeavySlot('run')`, fn with a `finally` that writes a marker file",
+          "when the request is seen": "during `sleep 300`",
+          "requester": "H alive and waiting, `branch` `fix/hot-a`",
+          "expected: exit": "75",
+          "expected: stderr": "`heavy: preempted by hotfix fix/hot-a, requeued`",
+          "expected: after": "marker written before the exit"
         },
         {
           "ex": "g",
-          "dono da vítima": "`withHeavySlot('run')` do kit, comando `sleep 2`",
-          "quando o pedido é visto": "durante o comando (escrito pelo `editQueue`)",
-          "requerente": "id que não está na fila",
-          "esperado: exit": "0",
-          "esperado: stderr": "sem `heavy: preempted`",
-          "esperado: depois": "`preemptBy` removido em até 1 s; nenhum ticket"
+          "victim's owner": "the kit's `withHeavySlot('run')`, command `sleep 2`",
+          "when the request is seen": "during the command (written by `editQueue`)",
+          "requester": "id that is not in the queue",
+          "expected: exit": "0",
+          "expected: stderr": "no `heavy: preempted`",
+          "expected: after": "`preemptBy` removed within 1 s; no ticket"
         },
         {
           "ex": "h",
-          "dono da vítima": "`withHeavySlot('run')` do kit, comando `sleep 2`",
-          "quando o pedido é visto": "durante o comando (escrito pelo `editQueue`)",
-          "requerente": "id de uma entrada `running`",
-          "esperado: exit": "0",
-          "esperado: stderr": "sem `heavy: preempted`",
-          "esperado: depois": "`preemptBy` removido em até 1 s; nenhum ticket"
+          "victim's owner": "the kit's `withHeavySlot('run')`, command `sleep 2`",
+          "when the request is seen": "during the command (written by `editQueue`)",
+          "requester": "id of a `running` entry",
+          "expected: exit": "0",
+          "expected: stderr": "no `heavy: preempted`",
+          "expected: after": "`preemptBy` removed within 1 s; no ticket"
         },
         {
           "ex": "i",
-          "dono da vítima": "`withHeavySlot('run')` do kit, 1 comando, fn segura em `OWNER_HOLD` depois dele",
-          "quando o pedido é visto": "depois do último `slot.run` (escrito pelo `editQueue`)",
-          "requerente": "H vivo esperando, `branch` `fix/hot-a`",
-          "esperado: exit": "0",
-          "esperado: stderr": "sem `heavy: preempted`",
-          "esperado: depois": "nenhum ticket; entrada removida na liberação"
+          "victim's owner": "the kit's `withHeavySlot('run')`, 1 command, fn holds on `OWNER_HOLD` after it",
+          "when the request is seen": "after the last `slot.run` (written by `editQueue`)",
+          "requester": "H alive and waiting, `branch` `fix/hot-a`",
+          "expected: exit": "0",
+          "expected: stderr": "no `heavy: preempted`",
+          "expected: after": "no ticket; entry removed on release"
         },
         {
           "ex": "j",
-          "dono da vítima": "`heavy-slot.mjs run -- sh -c \"exit 75\"`",
-          "quando o pedido é visto": "nenhum pedido",
-          "requerente": "nenhum",
-          "esperado: exit": "75",
-          "esperado: stderr": "sem `heavy: preempted`",
-          "esperado: depois": "nenhum ticket"
+          "victim's owner": "`heavy-slot.mjs run -- sh -c \"exit 75\"`",
+          "when the request is seen": "no request",
+          "requester": "none",
+          "expected: exit": "75",
+          "expected: stderr": "no `heavy: preempted`",
+          "expected: after": "no ticket"
         },
         {
           "ex": "k",
-          "dono da vítima": "`withHeavySlot('run')` do kit",
-          "quando o pedido é visto": "durante `sleep 300`, com `{\"preemptGraceMinutes\":0}` gravado depois do pedido",
-          "requerente": "H vivo esperando, `branch` `fix/hot-a`",
-          "esperado: exit": "75",
-          "esperado: stderr": "`heavy: preempted by hotfix fix/hot-a, requeued`",
-          "esperado: depois": "`sleep` morto"
+          "victim's owner": "the kit's `withHeavySlot('run')`",
+          "when the request is seen": "during `sleep 300`, with `{\"preemptGraceMinutes\":0}` written after the request",
+          "requester": "H alive and waiting, `branch` `fix/hot-a`",
+          "expected: exit": "75",
+          "expected: stderr": "`heavy: preempted by hotfix fix/hot-a, requeued`",
+          "expected: after": "`sleep` killed"
         },
         {
           "ex": "l",
-          "dono da vítima": "`withHeavySlot('run')` do kit",
-          "quando o pedido é visto": "durante `sleep 300`",
-          "requerente": "H vivo esperando, HEAD destacado, pasta com quebra de linha entre `wt` e `hot`",
-          "esperado: exit": "75",
-          "esperado: stderr": "`heavy: preempted by hotfix wt?hot, requeued`",
-          "esperado: depois": "uma só linha"
+          "victim's owner": "the kit's `withHeavySlot('run')`",
+          "when the request is seen": "during `sleep 300`",
+          "requester": "H alive and waiting, detached HEAD, folder with a line break between `wt` and `hot`",
+          "expected: exit": "75",
+          "expected: stderr": "`heavy: preempted by hotfix wt?hot, requeued`",
+          "expected: after": "a single line"
         },
         {
           "ex": "m",
-          "dono da vítima": "`withHeavySlot('run')` do kit",
-          "quando o pedido é visto": "durante `sleep 300`",
-          "requerente": "H vivo esperando, `branch` `fix/` seguido de 120 letras `a`",
-          "esperado: exit": "75",
-          "esperado: stderr": "`heavy: preempted by hotfix fix/` + 75 letras `a` + `…, requeued`",
-          "esperado: depois": "uma só linha"
+          "victim's owner": "the kit's `withHeavySlot('run')`",
+          "when the request is seen": "during `sleep 300`",
+          "requester": "H alive and waiting, `branch` `fix/` followed by 120 letters `a`",
+          "expected: exit": "75",
+          "expected: stderr": "`heavy: preempted by hotfix fix/` + 75 letters `a` + `…, requeued`",
+          "expected: after": "a single line"
         }
       ]
     },
     "AC-10": {
       "columns": [
-        "vítima (`worktree`, `kind`, `seq`)",
-        "tickets antes",
-        "esperado: tickets depois",
-        "esperado: entrada da vítima"
+        "victim (`worktree`, `kind`, `seq`)",
+        "tickets before",
+        "expected: tickets after",
+        "expected: victim's entry"
       ],
       "rows": [
         {
           "ex": "a",
-          "vítima (`worktree`, `kind`, `seq`)": "`/x/wt-a`, `run`, 12",
-          "tickets antes": "nenhum",
-          "esperado: tickets depois": "um: `/x/wt-a`, `run`, 12, `by` = id do requerente, expira 30 min depois de `preemptedAt`",
-          "esperado: entrada da vítima": "removida"
+          "victim (`worktree`, `kind`, `seq`)": "`/x/wt-a`, `run`, 12",
+          "tickets before": "none",
+          "expected: tickets after": "one: `/x/wt-a`, `run`, 12, `by` = the requester's id, expires 30 min after `preemptedAt`",
+          "expected: victim's entry": "removed"
         },
         {
           "ex": "b",
-          "vítima (`worktree`, `kind`, `seq`)": "`/x/wt-a`, `mutate`, 4",
-          "tickets antes": "nenhum",
-          "esperado: tickets depois": "um: `/x/wt-a`, `mutate`, 4",
-          "esperado: entrada da vítima": "removida"
+          "victim (`worktree`, `kind`, `seq`)": "`/x/wt-a`, `mutate`, 4",
+          "tickets before": "none",
+          "expected: tickets after": "one: `/x/wt-a`, `mutate`, 4",
+          "expected: victim's entry": "removed"
         },
         {
           "ex": "c",
-          "vítima (`worktree`, `kind`, `seq`)": "`/x/wt-a`, `mechanic`, 9",
-          "tickets antes": "`/x/wt-a`, `run`, 12, válido",
-          "esperado: tickets depois": "dois: `run` 12 e `mechanic` 9",
-          "esperado: entrada da vítima": "removida"
+          "victim (`worktree`, `kind`, `seq`)": "`/x/wt-a`, `mechanic`, 9",
+          "tickets before": "`/x/wt-a`, `run`, 12, valid",
+          "expected: tickets after": "two: `run` 12 and `mechanic` 9",
+          "expected: victim's entry": "removed"
         },
         {
           "ex": "d",
-          "vítima (`worktree`, `kind`, `seq`)": "`/x/wt-a`, `run`, 20",
-          "tickets antes": "`/x/wt-a`, `run`, 12, válido",
-          "esperado: tickets depois": "um: `/x/wt-a`, `run`, 12, com o `expiresAt` da nova preempção",
-          "esperado: entrada da vítima": "removida"
+          "victim (`worktree`, `kind`, `seq`)": "`/x/wt-a`, `run`, 20",
+          "tickets before": "`/x/wt-a`, `run`, 12, valid",
+          "expected: tickets after": "one: `/x/wt-a`, `run`, 12, with the `expiresAt` of the new preemption",
+          "expected: victim's entry": "removed"
         },
         {
           "ex": "e",
-          "vítima (`worktree`, `kind`, `seq`)": "`/x/wt-a`, `run`, 20",
-          "tickets antes": "`/x/wt-a`, `run`, 12, expirado",
-          "esperado: tickets depois": "um: `/x/wt-a`, `run`, 20",
-          "esperado: entrada da vítima": "removida"
+          "victim (`worktree`, `kind`, `seq`)": "`/x/wt-a`, `run`, 20",
+          "tickets before": "`/x/wt-a`, `run`, 12, expired",
+          "expected: tickets after": "one: `/x/wt-a`, `run`, 20",
+          "expected: victim's entry": "removed"
         }
       ]
     },
     "AC-11": {
       "columns": [
         "ticket",
-        "nova entrada (`worktree`, `kind`)",
-        "esperando na fila",
-        "esperado: `seq` da nova entrada",
-        "esperado: ticket",
-        "esperado: ordem de admissão"
+        "new entry (`worktree`, `kind`)",
+        "waiting in the queue",
+        "expected: `seq` of the new entry",
+        "expected: ticket",
+        "expected: admission order"
       ],
       "rows": [
         {
           "ex": "a",
-          "ticket": "`/x/wt-a`, `run`, 12, expira em 20 min",
-          "nova entrada (`worktree`, `kind`)": "`/x/wt-a`, `run`",
-          "esperando na fila": "N normal, `seq` 15",
-          "esperado: `seq` da nova entrada": "12",
-          "esperado: ticket": "removido",
-          "esperado: ordem de admissão": "nova, N"
+          "ticket": "`/x/wt-a`, `run`, 12, expires in 20 min",
+          "new entry (`worktree`, `kind`)": "`/x/wt-a`, `run`",
+          "waiting in the queue": "N normal, `seq` 15",
+          "expected: `seq` of the new entry": "12",
+          "expected: ticket": "removed",
+          "expected: admission order": "new, N"
         },
         {
           "ex": "b",
-          "ticket": "`/x/wt-a`, `run`, 12, expira em 20 min",
-          "nova entrada (`worktree`, `kind`)": "`/x/wt-a`, `mechanic`",
-          "esperando na fila": "nenhuma",
-          "esperado: `seq` da nova entrada": "`seq` do topo + 1",
-          "esperado: ticket": "mantido",
-          "esperado: ordem de admissão": "nova"
+          "ticket": "`/x/wt-a`, `run`, 12, expires in 20 min",
+          "new entry (`worktree`, `kind`)": "`/x/wt-a`, `mechanic`",
+          "waiting in the queue": "none",
+          "expected: `seq` of the new entry": "top `seq` + 1",
+          "expected: ticket": "kept",
+          "expected: admission order": "new"
         },
         {
           "ex": "c",
-          "ticket": "`/x/wt-a`, `run`, 12, expira em 20 min",
-          "nova entrada (`worktree`, `kind`)": "`/x/wt-b`, `run`",
-          "esperando na fila": "nenhuma",
-          "esperado: `seq` da nova entrada": "`seq` do topo + 1",
-          "esperado: ticket": "mantido",
-          "esperado: ordem de admissão": "nova"
+          "ticket": "`/x/wt-a`, `run`, 12, expires in 20 min",
+          "new entry (`worktree`, `kind`)": "`/x/wt-b`, `run`",
+          "waiting in the queue": "none",
+          "expected: `seq` of the new entry": "top `seq` + 1",
+          "expected: ticket": "kept",
+          "expected: admission order": "new"
         },
         {
           "ex": "d",
-          "ticket": "`/x/wt-a`, `run`, 12, expirou há 1 min",
-          "nova entrada (`worktree`, `kind`)": "`/x/wt-a`, `run`",
-          "esperando na fila": "nenhuma",
-          "esperado: `seq` da nova entrada": "`seq` do topo + 1",
-          "esperado: ticket": "removido",
-          "esperado: ordem de admissão": "nova"
+          "ticket": "`/x/wt-a`, `run`, 12, expired 1 min ago",
+          "new entry (`worktree`, `kind`)": "`/x/wt-a`, `run`",
+          "waiting in the queue": "none",
+          "expected: `seq` of the new entry": "top `seq` + 1",
+          "expected: ticket": "removed",
+          "expected: admission order": "new"
         },
         {
           "ex": "e",
-          "ticket": "`/x/wt-a`, `run`, 12, expira em 20 min",
-          "nova entrada (`worktree`, `kind`)": "`/x/wt-a`, `run`",
-          "esperando na fila": "H hotfix, `seq` 20",
-          "esperado: `seq` da nova entrada": "12",
-          "esperado: ticket": "removido",
-          "esperado: ordem de admissão": "H, nova"
+          "ticket": "`/x/wt-a`, `run`, 12, expires in 20 min",
+          "new entry (`worktree`, `kind`)": "`/x/wt-a`, `run`",
+          "waiting in the queue": "H hotfix, `seq` 20",
+          "expected: `seq` of the new entry": "12",
+          "expected: ticket": "removed",
+          "expected: admission order": "H, new"
         },
         {
           "ex": "f",
-          "ticket": "nenhum",
-          "nova entrada (`worktree`, `kind`)": "`/x/wt-a`, `run`",
-          "esperando na fila": "nenhuma",
-          "esperado: `seq` da nova entrada": "`seq` do topo + 1",
-          "esperado: ticket": "—",
-          "esperado: ordem de admissão": "nova"
+          "ticket": "none",
+          "new entry (`worktree`, `kind`)": "`/x/wt-a`, `run`",
+          "waiting in the queue": "none",
+          "expected: `seq` of the new entry": "top `seq` + 1",
+          "expected: ticket": "—",
+          "expected: admission order": "new"
         },
         {
           "ex": "g",
-          "ticket": "`/x/wt-a`, `run`, 12, expira em 20 min",
-          "nova entrada (`worktree`, `kind`)": "duas entradas `/x/wt-a`, `run` entrando juntas",
-          "esperando na fila": "nenhuma",
-          "esperado: `seq` da nova entrada": "uma com 12, a outra com `seq` do topo + 1",
-          "esperado: ticket": "removido",
-          "esperado: ordem de admissão": "a de 12, a outra"
+          "ticket": "`/x/wt-a`, `run`, 12, expires in 20 min",
+          "new entry (`worktree`, `kind`)": "two `/x/wt-a`, `run` entries coming in together",
+          "waiting in the queue": "none",
+          "expected: `seq` of the new entry": "one with 12, the other with top `seq` + 1",
+          "expected: ticket": "removed",
+          "expected: admission order": "the one with 12, the other"
         }
       ]
     },
     "AC-12": {
       "columns": [
-        "`tickets.json` antes",
-        "ação",
-        "esperado: `tickets.json` depois (valor lido)"
+        "`tickets.json` before",
+        "action",
+        "expected: `tickets.json` after (value read)"
       ],
       "rows": [
         {
           "ex": "a",
-          "`tickets.json` antes": "`/x/wt-a`, `run`, 12, expirou há 1 s",
-          "ação": "`heavy-slot.mjs status` de outra worktree",
-          "esperado: `tickets.json` depois (valor lido)": "`{\"tickets\":[]}`"
+          "`tickets.json` before": "`/x/wt-a`, `run`, 12, expired 1 s ago",
+          "action": "`heavy-slot.mjs status` from another worktree",
+          "expected: `tickets.json` after (value read)": "`{\"tickets\":[]}`"
         },
         {
           "ex": "b",
-          "`tickets.json` antes": "`/x/wt-a`, `run`, 12, expira em 10 min",
-          "ação": "`heavy-slot.mjs status`",
-          "esperado: `tickets.json` depois (valor lido)": "o mesmo ticket"
+          "`tickets.json` before": "`/x/wt-a`, `run`, 12, expires in 10 min",
+          "action": "`heavy-slot.mjs status`",
+          "expected: `tickets.json` after (value read)": "the same ticket"
         },
         {
           "ex": "c",
-          "`tickets.json` antes": "`/x/wt-a`, `run`, 12 e `/x/wt-b`, `mutate`, 3, ambos válidos",
-          "ação": "`stopWorktreeSteps` em `/x/wt-a`",
-          "esperado: `tickets.json` depois (valor lido)": "só `/x/wt-b`, `mutate`, 3"
+          "`tickets.json` before": "`/x/wt-a`, `run`, 12 and `/x/wt-b`, `mutate`, 3, both valid",
+          "action": "`stopWorktreeSteps` on `/x/wt-a`",
+          "expected: `tickets.json` after (value read)": "only `/x/wt-b`, `mutate`, 3"
         },
         {
           "ex": "d",
-          "`tickets.json` antes": "`{not json`",
-          "ação": "entrada nova de `/x/wt-a`, `run`",
-          "esperado: `tickets.json` depois (valor lido)": "`{\"tickets\":[]}`; a entrada recebe `seq` do topo + 1"
+          "`tickets.json` before": "`{not json`",
+          "action": "new entry from `/x/wt-a`, `run`",
+          "expected: `tickets.json` after (value read)": "`{\"tickets\":[]}`; the entry gets top `seq` + 1"
         },
         {
           "ex": "e",
-          "`tickets.json` antes": "`[]`",
-          "ação": "`heavy-slot.mjs status`",
-          "esperado: `tickets.json` depois (valor lido)": "`{\"tickets\":[]}`"
+          "`tickets.json` before": "`[]`",
+          "action": "`heavy-slot.mjs status`",
+          "expected: `tickets.json` after (value read)": "`{\"tickets\":[]}`"
         },
         {
           "ex": "f",
-          "`tickets.json` antes": "`{\"tickets\":\"x\"}`",
-          "ação": "`heavy-slot.mjs status`",
-          "esperado: `tickets.json` depois (valor lido)": "`{\"tickets\":[]}`"
+          "`tickets.json` before": "`{\"tickets\":\"x\"}`",
+          "action": "`heavy-slot.mjs status`",
+          "expected: `tickets.json` after (value read)": "`{\"tickets\":[]}`"
         },
         {
           "ex": "g",
-          "`tickets.json` antes": "um ticket válido e um sem `seq`",
-          "ação": "`heavy-slot.mjs status`",
-          "esperado: `tickets.json` depois (valor lido)": "só o válido"
+          "`tickets.json` before": "one valid ticket and one without `seq`",
+          "action": "`heavy-slot.mjs status`",
+          "expected: `tickets.json` after (value read)": "only the valid one"
         }
       ]
     },
     "AC-13": {
       "columns": [
-        "fila e tickets",
-        "esperado: linha(s)"
+        "queue and tickets",
+        "expected: line(s)"
       ],
       "rows": [
         {
           "ex": "a",
-          "fila e tickets": "rodando: normal `mechanic` em `/x/wt-run` há 90 s",
-          "esperado: linha(s)": "`#1 running /x/wt-run mechanic pid <pid> 1m30s`"
+          "queue and tickets": "running: normal `mechanic` in `/x/wt-run` for 90 s",
+          "expected: line(s)": "`#1 running /x/wt-run mechanic pid <pid> 1m30s`"
         },
         {
           "ex": "b",
-          "fila e tickets": "esperando: hotfix `run` em `/x/wt-hot` há 30 s",
-          "esperado: linha(s)": "`#1 waiting /x/wt-hot run pid <pid> 0m30s hotfix`"
+          "queue and tickets": "waiting: hotfix `run` in `/x/wt-hot` for 30 s",
+          "expected: line(s)": "`#1 waiting /x/wt-hot run pid <pid> 0m30s hotfix`"
         },
         {
           "ex": "c",
-          "fila e tickets": "esperando: normal `seq` 3 em `/x/wt-n` · hotfix `seq` 5 em `/x/wt-hot`",
-          "esperado: linha(s)": "`#1 waiting /x/wt-hot …` antes de `#2 waiting /x/wt-n …`"
+          "queue and tickets": "waiting: normal `seq` 3 in `/x/wt-n` · hotfix `seq` 5 in `/x/wt-hot`",
+          "expected: line(s)": "`#1 waiting /x/wt-hot …` before `#2 waiting /x/wt-n …`"
         },
         {
           "ex": "d",
-          "fila e tickets": "rodando: V normal com `preemptBy` de H (`branch` `fix/hot-a`) · esperando: H hotfix",
-          "esperado: linha(s)": "linha de V termina em ` preempt requested by fix/hot-a`; linha de H termina em ` hotfix preempting <id de V>`"
+          "queue and tickets": "running: V normal with `preemptBy` from H (`branch` `fix/hot-a`) · waiting: H hotfix",
+          "expected: line(s)": "V's line ends in ` preempt requested by fix/hot-a`; H's line ends in ` hotfix preempting <V's id>`"
         },
         {
           "ex": "e",
-          "fila e tickets": "rodando: hotfix há 25 min, `warnMinutes` 20",
-          "esperado: linha(s)": "a linha termina em ` held >20m hotfix`"
+          "queue and tickets": "running: hotfix for 25 min, `warnMinutes` 20",
+          "expected: line(s)": "the line ends in ` held >20m hotfix`"
         },
         {
           "ex": "f",
-          "fila e tickets": "nenhuma entrada · ticket `/x/wt-a`, `run`, 12, expira em 29 min 50 s",
-          "esperado: linha(s)": "`ticket /x/wt-a run seq 12 expires in 29m50s`, depois do cabeçalho"
+          "queue and tickets": "no entry · ticket `/x/wt-a`, `run`, 12, expires in 29 min 50 s",
+          "expected: line(s)": "`ticket /x/wt-a run seq 12 expires in 29m50s`, after the header"
         },
         {
           "ex": "g",
-          "fila e tickets": "nenhuma entrada e nenhum ticket",
-          "esperado: linha(s)": "só `heavy slots: 2 · used: 0 · waiting: 0`"
+          "queue and tickets": "no entry and no ticket",
+          "expected: line(s)": "only `heavy slots: 2 · used: 0 · waiting: 0`"
         },
         {
           "ex": "h",
-          "fila e tickets": "rodando: entrada sem `lane` (formato antigo) em `/x/wt-old` há 90 s",
-          "esperado: linha(s)": "`#1 running /x/wt-old mechanic pid <pid> 1m30s`"
+          "queue and tickets": "running: entry with no `lane` (old format) in `/x/wt-old` for 90 s",
+          "expected: line(s)": "`#1 running /x/wt-old mechanic pid <pid> 1m30s`"
         },
         {
           "ex": "i",
-          "fila e tickets": "rodando: V normal com `preemptBy` cujo `branch` tem um caractere de tabulação no meio de `fix/hot`",
-          "esperado: linha(s)": "linha de V termina em ` preempt requested by fix/?hot`"
+          "queue and tickets": "running: V normal with a `preemptBy` whose `branch` has a tab character in the middle of `fix/hot`",
+          "expected: line(s)": "V's line ends in ` preempt requested by fix/?hot`"
         }
       ]
     },
     "AC-14": {
       "columns": [
-        "dono do slot",
+        "slot owner",
         "`FAKE_STRYKER_ON_TERM`",
-        "esperado: arquivo-alvo",
-        "esperado: `gate-backup.json` e `stryker-setup-<n>.js`",
-        "esperado: exit"
+        "expected: target file",
+        "expected: `gate-backup.json` and `stryker-setup-<n>.js`",
+        "expected: exit"
       ],
       "rows": [
         {
           "ex": "a",
-          "dono do slot": "`gate-mutate.mjs --pending` (via `wf.mjs round premutate`)",
-          "`FAKE_STRYKER_ON_TERM`": "`exit-clean` (desfaz a instrumentação e sai)",
-          "esperado: arquivo-alvo": "bytes de antes",
-          "esperado: `gate-backup.json` e `stryker-setup-<n>.js`": "ausentes",
-          "esperado: exit": "75"
+          "slot owner": "`gate-mutate.mjs --pending` (via `wf.mjs round premutate`)",
+          "`FAKE_STRYKER_ON_TERM`": "`exit-clean` (undoes the instrumentation and exits)",
+          "expected: target file": "bytes from before",
+          "expected: `gate-backup.json` and `stryker-setup-<n>.js`": "absent",
+          "expected: exit": "75"
         },
         {
           "ex": "b",
-          "dono do slot": "`gate-mutate.mjs --pending` (via `wf.mjs round premutate`)",
-          "`FAKE_STRYKER_ON_TERM`": "`ignore-mutated` (ignora; SIGKILL o deixa com `stryMutAct_` no alvo)",
-          "esperado: arquivo-alvo": "bytes de antes",
-          "esperado: `gate-backup.json` e `stryker-setup-<n>.js`": "ausentes",
-          "esperado: exit": "75"
+          "slot owner": "`gate-mutate.mjs --pending` (via `wf.mjs round premutate`)",
+          "`FAKE_STRYKER_ON_TERM`": "`ignore-mutated` (ignores; SIGKILL leaves it with `stryMutAct_` in the target)",
+          "expected: target file": "bytes from before",
+          "expected: `gate-backup.json` and `stryker-setup-<n>.js`": "absent",
+          "expected: exit": "75"
         },
         {
           "ex": "c",
-          "dono do slot": "`gate-mechanic.mjs` (o `gate-mutate` reentrante é o comando)",
+          "slot owner": "`gate-mechanic.mjs` (the reentrant `gate-mutate` is the command)",
           "`FAKE_STRYKER_ON_TERM`": "`ignore-mutated`",
-          "esperado: arquivo-alvo": "bytes de antes",
-          "esperado: `gate-backup.json` e `stryker-setup-<n>.js`": "ausentes",
-          "esperado: exit": "75"
+          "expected: target file": "bytes from before",
+          "expected: `gate-backup.json` and `stryker-setup-<n>.js`": "absent",
+          "expected: exit": "75"
         },
         {
           "ex": "d",
-          "dono do slot": "`gate-mechanic.mjs`",
-          "`FAKE_STRYKER_ON_TERM`": "`ignore-nocheck` (ignora; SIGKILL o deixa só com `// @ts-nocheck` na 1ª linha do alvo)",
-          "esperado: arquivo-alvo": "bytes de antes",
-          "esperado: `gate-backup.json` e `stryker-setup-<n>.js`": "ausentes",
-          "esperado: exit": "75"
+          "slot owner": "`gate-mechanic.mjs`",
+          "`FAKE_STRYKER_ON_TERM`": "`ignore-nocheck` (ignores; SIGKILL leaves it with only `// @ts-nocheck` on the 1st line of the target)",
+          "expected: target file": "bytes from before",
+          "expected: `gate-backup.json` and `stryker-setup-<n>.js`": "absent",
+          "expected: exit": "75"
         },
         {
           "ex": "e",
-          "dono do slot": "`heavy-slot.mjs run -- node .claude/hooks/gate-mutate.mjs --target <arquivo>`",
+          "slot owner": "`heavy-slot.mjs run -- node .claude/hooks/gate-mutate.mjs --target <file>`",
           "`FAKE_STRYKER_ON_TERM`": "`ignore-mutated`",
-          "esperado: arquivo-alvo": "bytes de antes",
-          "esperado: `gate-backup.json` e `stryker-setup-<n>.js`": "ausentes",
-          "esperado: exit": "75"
+          "expected: target file": "bytes from before",
+          "expected: `gate-backup.json` and `stryker-setup-<n>.js`": "absent",
+          "expected: exit": "75"
         },
         {
           "ex": "f",
-          "dono do slot": "`gate-mutate.mjs --pending` com dois pacotes, pedido visto entre o 1º e o 2º Stryker",
+          "slot owner": "`gate-mutate.mjs --pending` with two packages, request seen between the 1st and the 2nd Stryker",
           "`FAKE_STRYKER_ON_TERM`": "`exit-clean`",
-          "esperado: arquivo-alvo": "bytes de antes",
-          "esperado: `gate-backup.json` e `stryker-setup-<n>.js`": "ausentes",
-          "esperado: exit": "75"
+          "expected: target file": "bytes from before",
+          "expected: `gate-backup.json` and `stryker-setup-<n>.js`": "absent",
+          "expected: exit": "75"
         },
         {
           "ex": "g",
-          "dono do slot": "`gate-mechanic.mjs` preemptado na fase de testes, antes do `gate-mutate`",
-          "`FAKE_STRYKER_ON_TERM`": "não roda",
-          "esperado: arquivo-alvo": "bytes de antes",
-          "esperado: `gate-backup.json` e `stryker-setup-<n>.js`": "ausentes",
-          "esperado: exit": "75"
+          "slot owner": "`gate-mechanic.mjs` preempted in the test phase, before `gate-mutate`",
+          "`FAKE_STRYKER_ON_TERM`": "does not run",
+          "expected: target file": "bytes from before",
+          "expected: `gate-backup.json` and `stryker-setup-<n>.js`": "absent",
+          "expected: exit": "75"
         }
       ]
     },
     "AC-15": {
       "columns": [
-        "estado deixado pela preempção",
-        "reexecução",
-        "esperado: mensagens de restauração",
-        "esperado: exit"
+        "state left by the preemption",
+        "rerun",
+        "expected: restore messages",
+        "expected: exit"
       ],
       "rows": [
         {
           "ex": "a",
-          "estado deixado pela preempção": "`gate-mutate --pending` preemptado com o Stryker morto por SIGKILL e `stryMutAct_` no alvo",
-          "reexecução": "`wf.mjs round premutate`",
-          "esperado: mensagens de restauração": "nenhuma",
-          "esperado: exit": "0"
+          "state left by the preemption": "`gate-mutate --pending` preempted with Stryker killed by SIGKILL and `stryMutAct_` in the target",
+          "rerun": "`wf.mjs round premutate`",
+          "expected: restore messages": "none",
+          "expected: exit": "0"
         },
         {
           "ex": "b",
-          "estado deixado pela preempção": "`gate-mechanic.mjs` preemptado durante o `gate-mutate` reentrante",
-          "reexecução": "`gate-mechanic.mjs --json`",
-          "esperado: mensagens de restauração": "nenhuma; `mutants` igual ao da execução nunca preemptada",
-          "esperado: exit": "0"
+          "state left by the preemption": "`gate-mechanic.mjs` preempted during the reentrant `gate-mutate`",
+          "rerun": "`gate-mechanic.mjs --json`",
+          "expected: restore messages": "none; `mutants` equal to the never-preempted run's",
+          "expected: exit": "0"
         },
         {
           "ex": "c",
-          "estado deixado pela preempção": "`gate-mechanic.mjs` preemptado com só `// @ts-nocheck` no alvo",
-          "reexecução": "`wf.mjs round premutate`",
-          "esperado: mensagens de restauração": "nenhuma",
-          "esperado: exit": "0"
+          "state left by the preemption": "`gate-mechanic.mjs` preempted with only `// @ts-nocheck` in the target",
+          "rerun": "`wf.mjs round premutate`",
+          "expected: restore messages": "none",
+          "expected: exit": "0"
         },
         {
           "ex": "d",
-          "estado deixado pela preempção": "busca dirigida (`--target`) preemptada",
-          "reexecução": "`heavy-slot.mjs run -- node .claude/hooks/gate-mutate.mjs --target <arquivo>`",
-          "esperado: mensagens de restauração": "nenhuma",
-          "esperado: exit": "0"
+          "state left by the preemption": "targeted search (`--target`) preempted",
+          "rerun": "`heavy-slot.mjs run -- node .claude/hooks/gate-mutate.mjs --target <file>`",
+          "expected: restore messages": "none",
+          "expected: exit": "0"
         }
       ]
     },
     "AC-16": {
       "columns": [
-        "`gate.premutate` antes",
-        "saída do `gate-mutate`",
-        "ticket `mutate` desta worktree criado na chamada",
-        "esperado: `gate.premutate` depois",
-        "esperado: exit do `wf`",
-        "esperado: próximo passo"
+        "`gate.premutate` before",
+        "`gate-mutate` output",
+        "`mutate` ticket of this worktree created in the call",
+        "expected: `gate.premutate` after",
+        "expected: `wf` exit",
+        "expected: next step"
       ],
       "rows": [
         {
           "ex": "a",
-          "`gate.premutate` antes": "`{round:0, exit:0, tree:T}`",
-          "saída do `gate-mutate`": "75, preemptado de verdade",
-          "ticket `mutate` desta worktree criado na chamada": "sim",
-          "esperado: `gate.premutate` depois": "idêntico ao de antes",
-          "esperado: exit do `wf`": "75",
-          "esperado: próximo passo": "`stage validation` na árvore T entra"
+          "`gate.premutate` before": "`{round:0, exit:0, tree:T}`",
+          "`gate-mutate` output": "75, really preempted",
+          "`mutate` ticket of this worktree created in the call": "yes",
+          "expected: `gate.premutate` after": "identical to the one before",
+          "expected: `wf` exit": "75",
+          "expected: next step": "`stage validation` on tree T goes in"
         },
         {
           "ex": "b",
-          "`gate.premutate` antes": "ausente",
-          "saída do `gate-mutate`": "75, preemptado de verdade",
-          "ticket `mutate` desta worktree criado na chamada": "sim",
-          "esperado: `gate.premutate` depois": "ausente",
-          "esperado: exit do `wf`": "75",
-          "esperado: próximo passo": "`stage validation` recusa com `needs the fix window proven first` e `exited 75`"
+          "`gate.premutate` before": "absent",
+          "`gate-mutate` output": "75, really preempted",
+          "`mutate` ticket of this worktree created in the call": "yes",
+          "expected: `gate.premutate` after": "absent",
+          "expected: `wf` exit": "75",
+          "expected: next step": "`stage validation` refuses with `needs the fix window proven first` and `exited 75`"
         },
         {
           "ex": "c",
-          "`gate.premutate` antes": "`{round:1, exit:0, tree:T}` com rodada 1 aberta",
-          "saída do `gate-mutate`": "75, preemptado de verdade",
-          "ticket `mutate` desta worktree criado na chamada": "sim",
-          "esperado: `gate.premutate` depois": "idêntico ao de antes",
-          "esperado: exit do `wf`": "75",
-          "esperado: próximo passo": "`round start` na árvore T abre a rodada 2"
+          "`gate.premutate` before": "`{round:1, exit:0, tree:T}` with round 1 open",
+          "`gate-mutate` output": "75, really preempted",
+          "`mutate` ticket of this worktree created in the call": "yes",
+          "expected: `gate.premutate` after": "identical to the one before",
+          "expected: `wf` exit": "75",
+          "expected: next step": "`round start` on tree T opens round 2"
         },
         {
           "ex": "d",
-          "`gate.premutate` antes": "ausente",
-          "saída do `gate-mutate`": "1 (sobrevivente)",
-          "ticket `mutate` desta worktree criado na chamada": "não",
-          "esperado: `gate.premutate` depois": "`{exit:1, …}` gravado",
-          "esperado: exit do `wf`": "1",
-          "esperado: próximo passo": "como hoje"
+          "`gate.premutate` before": "absent",
+          "`gate-mutate` output": "1 (survivor)",
+          "`mutate` ticket of this worktree created in the call": "no",
+          "expected: `gate.premutate` after": "`{exit:1, …}` recorded",
+          "expected: `wf` exit": "1",
+          "expected: next step": "as today"
         },
         {
           "ex": "e",
-          "`gate.premutate` antes": "ausente",
-          "saída do `gate-mutate`": "2 (falha mecânica)",
-          "ticket `mutate` desta worktree criado na chamada": "não",
-          "esperado: `gate.premutate` depois": "`{exit:2, …}` gravado",
-          "esperado: exit do `wf`": "2",
-          "esperado: próximo passo": "como hoje"
+          "`gate.premutate` before": "absent",
+          "`gate-mutate` output": "2 (mechanic failure)",
+          "`mutate` ticket of this worktree created in the call": "no",
+          "expected: `gate.premutate` after": "`{exit:2, …}` recorded",
+          "expected: `wf` exit": "2",
+          "expected: next step": "as today"
         },
         {
           "ex": "f",
-          "`gate.premutate` antes": "`{round:0, exit:0, tree:T}`",
-          "saída do `gate-mutate`": "75 impresso por um `gate-mutate` falso, com a linha `heavy: preempted by hotfix x, requeued`",
-          "ticket `mutate` desta worktree criado na chamada": "não",
-          "esperado: `gate.premutate` depois": "`{exit:75, …}` gravado",
-          "esperado: exit do `wf`": "75",
-          "esperado: próximo passo": "`stage validation` recusa"
+          "`gate.premutate` before": "`{round:0, exit:0, tree:T}`",
+          "`gate-mutate` output": "75 printed by a fake `gate-mutate`, with the line `heavy: preempted by hotfix x, requeued`",
+          "`mutate` ticket of this worktree created in the call": "no",
+          "expected: `gate.premutate` after": "`{exit:75, …}` recorded",
+          "expected: `wf` exit": "75",
+          "expected: next step": "`stage validation` refuses"
         },
         {
           "ex": "g",
-          "`gate.premutate` antes": "`{round:0, exit:0, tree:T}`",
-          "saída do `gate-mutate`": "75 impresso por um `gate-mutate` falso",
-          "ticket `mutate` desta worktree criado na chamada": "só um ticket `mutate` desta worktree de antes da chamada",
-          "esperado: `gate.premutate` depois": "`{exit:75, …}` gravado",
-          "esperado: exit do `wf`": "75",
-          "esperado: próximo passo": "`stage validation` recusa"
+          "`gate.premutate` before": "`{round:0, exit:0, tree:T}`",
+          "`gate-mutate` output": "75 printed by a fake `gate-mutate`",
+          "`mutate` ticket of this worktree created in the call": "only a `mutate` ticket of this worktree from before the call",
+          "expected: `gate.premutate` after": "`{exit:75, …}` recorded",
+          "expected: `wf` exit": "75",
+          "expected: next step": "`stage validation` refuses"
         }
       ]
     },
     "AC-17": {
       "columns": [
-        "quando o pedido chega",
-        "esperado: exit",
-        "esperado: stdout",
-        "esperado: `state.gate`"
+        "when the request arrives",
+        "expected: exit",
+        "expected: stdout",
+        "expected: `state.gate`"
       ],
       "rows": [
         {
           "ex": "a",
-          "quando o pedido chega": "durante a fase de testes",
-          "esperado: exit": "75",
-          "esperado: stdout": "vazio",
-          "esperado: `state.gate`": "igual ao de antes"
+          "when the request arrives": "during the test phase",
+          "expected: exit": "75",
+          "expected: stdout": "empty",
+          "expected: `state.gate`": "equal to the one before"
         },
         {
           "ex": "b",
-          "quando o pedido chega": "durante o `gate-mutate` reentrante",
-          "esperado: exit": "75",
-          "esperado: stdout": "vazio",
-          "esperado: `state.gate`": "igual ao de antes"
+          "when the request arrives": "during the reentrant `gate-mutate`",
+          "expected: exit": "75",
+          "expected: stdout": "empty",
+          "expected: `state.gate`": "equal to the one before"
         },
         {
           "ex": "c",
-          "quando o pedido chega": "nunca, sem hotfix na fila (controle)",
-          "esperado: exit": "0",
-          "esperado: stdout": "FACTS completo",
-          "esperado: `state.gate`": "igual ao de antes"
+          "when the request arrives": "never, with no hotfix in the queue (control)",
+          "expected: exit": "0",
+          "expected: stdout": "complete FACTS",
+          "expected: `state.gate`": "equal to the one before"
         },
         {
           "ex": "d",
-          "quando o pedido chega": "nunca; o teste de um pacote sai 75 por conta própria",
-          "esperado: exit": "1",
-          "esperado: stdout": "FACTS com o comando em exit 75",
-          "esperado: `state.gate`": "igual ao de antes"
+          "when the request arrives": "never; a package's test exits 75 on its own",
+          "expected: exit": "1",
+          "expected: stdout": "FACTS with the command at exit 75",
+          "expected: `state.gate`": "equal to the one before"
         }
       ]
     },
     "AC-18": {
       "columns": [
         "`heavyWait.since`",
-        "preempção mais recente da worktree",
-        "passo pesado vivo",
-        "teto",
-        "esperado: parada",
-        "esperado: `heavyWait.since` depois"
+        "most recent preemption of the worktree",
+        "heavy step alive",
+        "ceiling",
+        "expected: stop",
+        "expected: `heavyWait.since` after"
       ],
       "rows": [
         {
           "ex": "a",
-          "`heavyWait.since`": "há 13 h",
-          "preempção mais recente da worktree": "ticket com `preemptedAt` há 1 h",
-          "passo pesado vivo": "sim",
-          "teto": "12 h",
-          "esperado: parada": "liberada, sem contar",
-          "esperado: `heavyWait.since` depois": "o `preemptedAt` do ticket",
-          "contestada": "o ticket \"de 1 h\" já expirou (TTL de 30 min, R-6) e não conta; a linha não passa com a implementação correta. Mesmo comportamento fixado em `heavy-preempt-stop-hook.test.mjs` com ticket válido."
+          "`heavyWait.since`": "13 h ago",
+          "most recent preemption of the worktree": "ticket with `preemptedAt` 1 h ago",
+          "heavy step alive": "yes",
+          "ceiling": "12 h",
+          "expected: stop": "released, without counting",
+          "expected: `heavyWait.since` after": "the ticket's `preemptedAt`",
+          "contested": "the \"1 h\" ticket has already expired (30 min TTL, R-6) and does not count; the row does not pass with the correct implementation. The same behaviour is pinned in `heavy-preempt-stop-hook.test.mjs` with a valid ticket."
         },
         {
           "ex": "b",
-          "`heavyWait.since`": "há 13 h",
-          "preempção mais recente da worktree": "entrada retomada com `preemptedAt` há 30 min",
-          "passo pesado vivo": "sim",
-          "teto": "12 h",
-          "esperado: parada": "liberada, sem contar",
-          "esperado: `heavyWait.since` depois": "o `preemptedAt` da entrada"
+          "`heavyWait.since`": "13 h ago",
+          "most recent preemption of the worktree": "resumed entry with `preemptedAt` 30 min ago",
+          "heavy step alive": "yes",
+          "ceiling": "12 h",
+          "expected: stop": "released, without counting",
+          "expected: `heavyWait.since` after": "the entry's `preemptedAt`"
         },
         {
           "ex": "c",
-          "`heavyWait.since`": "há 13 h",
-          "preempção mais recente da worktree": "nenhuma",
-          "passo pesado vivo": "sim",
-          "teto": "12 h",
-          "esperado: parada": "bloqueada, pede `wf.mjs bail \"fila pesada há 13h\"`",
-          "esperado: `heavyWait.since` depois": "inalterado"
+          "`heavyWait.since`": "13 h ago",
+          "most recent preemption of the worktree": "none",
+          "heavy step alive": "yes",
+          "ceiling": "12 h",
+          "expected: stop": "blocked, asks for `wf.mjs bail \"heavy queue for 13h\"`",
+          "expected: `heavyWait.since` after": "unchanged"
         },
         {
           "ex": "d",
-          "`heavyWait.since`": "há 2 h",
-          "preempção mais recente da worktree": "entrada retomada com `preemptedAt` há 5 h",
-          "passo pesado vivo": "sim",
-          "teto": "12 h",
-          "esperado: parada": "liberada, sem contar",
-          "esperado: `heavyWait.since` depois": "inalterado"
+          "`heavyWait.since`": "2 h ago",
+          "most recent preemption of the worktree": "resumed entry with `preemptedAt` 5 h ago",
+          "heavy step alive": "yes",
+          "ceiling": "12 h",
+          "expected: stop": "released, without counting",
+          "expected: `heavyWait.since` after": "unchanged"
         },
         {
           "ex": "e",
-          "`heavyWait.since`": "há 13 h",
-          "preempção mais recente da worktree": "ticket de outra worktree com `preemptedAt` há 1 h",
-          "passo pesado vivo": "sim",
-          "teto": "12 h",
-          "esperado: parada": "bloqueada, pede `wf.mjs bail \"fila pesada há 13h\"`",
-          "esperado: `heavyWait.since` depois": "inalterado"
+          "`heavyWait.since`": "13 h ago",
+          "most recent preemption of the worktree": "ticket of another worktree with `preemptedAt` 1 h ago",
+          "heavy step alive": "yes",
+          "ceiling": "12 h",
+          "expected: stop": "blocked, asks for `wf.mjs bail \"heavy queue for 13h\"`",
+          "expected: `heavyWait.since` after": "unchanged"
         },
         {
           "ex": "f",
-          "`heavyWait.since`": "há 1 h",
-          "preempção mais recente da worktree": "ticket com `preemptedAt` há 10 min",
-          "passo pesado vivo": "não",
-          "teto": "12 h",
-          "esperado: parada": "bloqueada e contada (caminho normal)",
-          "esperado: `heavyWait.since` depois": "`heavyWait` removido"
+          "`heavyWait.since`": "1 h ago",
+          "most recent preemption of the worktree": "ticket with `preemptedAt` 10 min ago",
+          "heavy step alive": "no",
+          "ceiling": "12 h",
+          "expected: stop": "blocked and counted (normal path)",
+          "expected: `heavyWait.since` after": "`heavyWait` removed"
         }
       ]
     },
     "AC-19": {
       "columns": [
-        "arquivo",
-        "onde",
-        "texto",
-        "esperado"
+        "file",
+        "where",
+        "text",
+        "expected"
       ],
       "rows": [
         {
           "ex": "a",
-          "arquivo": "`docs/knowledge/pipeline.md`",
-          "onde": "parágrafo que contém `ninguém é morto`",
-          "texto": "`preempção`",
-          "esperado": "presente"
+          "file": "`docs/knowledge/pipeline.md`",
+          "where": "paragraph that contains `nobody is killed`",
+          "text": "`preemption`",
+          "expected": "present"
         },
         {
           "ex": "b",
-          "arquivo": "`docs/knowledge/pipeline.md`",
-          "onde": "seção \"Fila de passos pesados\"",
-          "texto": "`heavy: preempted by hotfix`",
-          "esperado": "presente"
+          "file": "`docs/knowledge/pipeline.md`",
+          "where": "section \"Heavy step queue\"",
+          "text": "`heavy: preempted by hotfix`",
+          "expected": "present"
         },
         {
           "ex": "c",
-          "arquivo": "`docs/knowledge/pipeline.md`",
-          "onde": "seção \"Fila de passos pesados\"",
-          "texto": "`EX_TEMPFAIL`",
-          "esperado": "presente"
+          "file": "`docs/knowledge/pipeline.md`",
+          "where": "section \"Heavy step queue\"",
+          "text": "`EX_TEMPFAIL`",
+          "expected": "present"
         },
         {
           "ex": "d",
-          "arquivo": "`docs/knowledge/pipeline.md`",
-          "onde": "seção \"Fila de passos pesados\"",
-          "texto": "`tickets.json`",
-          "esperado": "presente"
+          "file": "`docs/knowledge/pipeline.md`",
+          "where": "section \"Heavy step queue\"",
+          "text": "`tickets.json`",
+          "expected": "present"
         },
         {
           "ex": "e",
-          "arquivo": "`docs/knowledge/pipeline.md`",
-          "onde": "seção \"Fila de passos pesados\"",
-          "texto": "`prioridade`",
-          "esperado": "presente"
+          "file": "`docs/knowledge/pipeline.md`",
+          "where": "section \"Heavy step queue\"",
+          "text": "`priority`",
+          "expected": "present"
         },
         {
           "ex": "f",
-          "arquivo": "`docs/knowledge/pipeline.md`",
-          "onde": "bloco mermaid da seção \"Fila de passos pesados\"",
-          "texto": "`2 slots`",
-          "esperado": "ausente"
+          "file": "`docs/knowledge/pipeline.md`",
+          "where": "mermaid block of the section \"Heavy step queue\"",
+          "text": "`2 slots`",
+          "expected": "absent"
         },
         {
           "ex": "g",
-          "arquivo": "`docs/knowledge/pipeline.md`",
-          "onde": "bloco mermaid da seção \"Fila de passos pesados\"",
-          "texto": "`hotfix`",
-          "esperado": "presente"
+          "file": "`docs/knowledge/pipeline.md`",
+          "where": "mermaid block of the section \"Heavy step queue\"",
+          "text": "`hotfix`",
+          "expected": "present"
         },
         {
           "ex": "h",
-          "arquivo": "`docs/knowledge/pipeline.md`",
-          "onde": "tabela da seção \"Configuração da máquina\"",
-          "texto": "`preemptGraceMinutes`",
-          "esperado": "presente"
+          "file": "`docs/knowledge/pipeline.md`",
+          "where": "table of the section \"Machine configuration\"",
+          "text": "`preemptGraceMinutes`",
+          "expected": "present"
         },
         {
           "ex": "i",
-          "arquivo": "`docs/knowledge/pipeline.md`",
-          "onde": "seção \"Fila de passos pesados\"",
-          "texto": "`2 passos pesados`",
-          "esperado": "presente"
+          "file": "`docs/knowledge/pipeline.md`",
+          "where": "section \"Heavy step queue\"",
+          "text": "`2 heavy steps`",
+          "expected": "present"
         },
         {
           "ex": "j",
-          "arquivo": "`.claude/skills/_pipeline/gate.md`",
-          "onde": "parágrafo que começa com `**Subagents poll.**`",
-          "texto": "`exit 75`",
-          "esperado": "presente"
+          "file": "`.claude/skills/_pipeline/gate.md`",
+          "where": "paragraph that starts with `**Subagents poll.**`",
+          "text": "`exit 75`",
+          "expected": "present"
         },
         {
           "ex": "k",
-          "arquivo": "`.claude/skills/_pipeline/gate.md`",
-          "onde": "parágrafo que contém `exit 75` e `gate-mechanic.mjs`",
-          "texto": "`round start`",
-          "esperado": "presente"
+          "file": "`.claude/skills/_pipeline/gate.md`",
+          "where": "paragraph that contains `exit 75` and `gate-mechanic.mjs`",
+          "text": "`round start`",
+          "expected": "present"
         },
         {
           "ex": "l",
-          "arquivo": "`.claude/skills/_pipeline/gate.md`",
-          "onde": "parágrafo que começa com `**The queue.**`",
-          "texto": "`hotfix`",
-          "esperado": "presente"
+          "file": "`.claude/skills/_pipeline/gate.md`",
+          "where": "paragraph that starts with `**The queue.**`",
+          "text": "`hotfix`",
+          "expected": "present"
         },
         {
           "ex": "m",
-          "arquivo": "`.claude/skills/_pipeline/gate.md`",
-          "onde": "parágrafo que começa com `**The queue.**`",
-          "texto": "`never kill a waiting or running`",
-          "esperado": "presente"
+          "file": "`.claude/skills/_pipeline/gate.md`",
+          "where": "paragraph that starts with `**The queue.**`",
+          "text": "`never kill a waiting or running`",
+          "expected": "present"
         },
         {
           "ex": "n",
-          "arquivo": "`.claude/skills/heavy-config/SKILL.md`",
-          "onde": "tabela de chaves",
-          "texto": "`preemptGraceMinutes`",
-          "esperado": "presente"
+          "file": "`.claude/skills/heavy-config/SKILL.md`",
+          "where": "keys table",
+          "text": "`preemptGraceMinutes`",
+          "expected": "present"
         }
       ]
     },
     "AC-20": {
       "columns": [
-        "ferramenta",
-        "caminho",
-        "esperado"
+        "tool",
+        "path",
+        "expected"
       ],
       "rows": [
         {
           "ex": "a",
-          "ferramenta": "Write",
-          "caminho": "`<git-common-dir>/gated-heavy/tickets.json`",
-          "esperado": "negado"
+          "tool": "Write",
+          "path": "`<git-common-dir>/gated-heavy/tickets.json`",
+          "expected": "denied"
         },
         {
           "ex": "b",
-          "ferramenta": "Edit",
-          "caminho": "`<git-common-dir>/gated-heavy/queue.json`",
-          "esperado": "negado"
+          "tool": "Edit",
+          "path": "`<git-common-dir>/gated-heavy/queue.json`",
+          "expected": "denied"
         },
         {
           "ex": "c",
-          "ferramenta": "Write",
-          "caminho": "`<git-common-dir>/gated-heavy/lock/owner.json`",
-          "esperado": "negado"
+          "tool": "Write",
+          "path": "`<git-common-dir>/gated-heavy/lock/owner.json`",
+          "expected": "denied"
         },
         {
           "ex": "d",
-          "ferramenta": "Write",
-          "caminho": "`<git-common-dir>/gated-heavy/config.json`",
-          "esperado": "negado"
+          "tool": "Write",
+          "path": "`<git-common-dir>/gated-heavy/config.json`",
+          "expected": "denied"
         },
         {
           "ex": "e",
-          "ferramenta": "Write",
-          "caminho": "`docs/fixes/2026-10-08-x.md` da worktree",
-          "esperado": "permitido"
+          "tool": "Write",
+          "path": "`docs/fixes/2026-10-08-x.md` of the worktree",
+          "expected": "allowed"
         },
         {
           "ex": "f",
-          "ferramenta": "Write",
-          "caminho": "`<scratchpad>/gated-heavy-notas.md`",
-          "esperado": "permitido"
+          "tool": "Write",
+          "path": "`<scratchpad>/gated-heavy-notes.md`",
+          "expected": "allowed"
         }
       ]
     },
     "AC-21": {
       "columns": [
-        "backup de `server`",
-        "arquivo no disco",
-        "marca de execução",
-        "esperado: arquivo depois",
-        "esperado: lista"
+        "`server` backup",
+        "file on disk",
+        "run mark",
+        "expected: file after",
+        "expected: list"
       ],
       "rows": [
         {
           "ex": "a",
-          "backup de `server`": "`src/a.ts` → texto T",
-          "arquivo no disco": "T com `stryMutAct_`",
-          "marca de execução": "ausente",
-          "esperado: arquivo depois": "T",
-          "esperado: lista": "`restored`"
+          "`server` backup": "`src/a.ts` → text T",
+          "file on disk": "T with `stryMutAct_`",
+          "run mark": "absent",
+          "expected: file after": "T",
+          "expected: list": "`restored`"
         },
         {
           "ex": "b",
-          "backup de `server`": "`src/a.ts` → T",
-          "arquivo no disco": "`// @ts-nocheck` e T",
-          "marca de execução": "ausente",
-          "esperado: arquivo depois": "T",
-          "esperado: lista": "`restored`"
+          "`server` backup": "`src/a.ts` → T",
+          "file on disk": "`// @ts-nocheck` and T",
+          "run mark": "absent",
+          "expected: file after": "T",
+          "expected: list": "`restored`"
         },
         {
           "ex": "c",
-          "backup de `server`": "`src/a.ts` → T",
-          "arquivo no disco": "T",
-          "marca de execução": "ausente",
-          "esperado: arquivo depois": "T",
-          "esperado: lista": "`discarded`"
+          "`server` backup": "`src/a.ts` → T",
+          "file on disk": "T",
+          "run mark": "absent",
+          "expected: file after": "T",
+          "expected: list": "`discarded`"
         },
         {
           "ex": "d",
-          "backup de `server`": "`src/a.ts` → `// @ts-nocheck` e T",
-          "arquivo no disco": "`// @ts-nocheck` e T",
-          "marca de execução": "ausente",
-          "esperado: arquivo depois": "inalterado",
-          "esperado: lista": "`discarded`"
+          "`server` backup": "`src/a.ts` → `// @ts-nocheck` and T",
+          "file on disk": "`// @ts-nocheck` and T",
+          "run mark": "absent",
+          "expected: file after": "unchanged",
+          "expected: list": "`discarded`"
         },
         {
           "ex": "e",
-          "backup de `server`": "`src/a.ts` → T",
-          "arquivo no disco": "ausente",
-          "marca de execução": "ausente",
-          "esperado: arquivo depois": "continua ausente",
-          "esperado: lista": "`discarded`"
+          "`server` backup": "`src/a.ts` → T",
+          "file on disk": "absent",
+          "run mark": "absent",
+          "expected: file after": "stays absent",
+          "expected: list": "`discarded`"
         },
         {
           "ex": "f",
-          "backup de `server`": "`src/a.ts` → T",
-          "arquivo no disco": "T2, sem marcador",
-          "marca de execução": "ausente",
-          "esperado: arquivo depois": "T2",
-          "esperado: lista": "`discarded`"
+          "`server` backup": "`src/a.ts` → T",
+          "file on disk": "T2, with no marker",
+          "run mark": "absent",
+          "expected: file after": "T2",
+          "expected: list": "`discarded`"
         },
         {
           "ex": "g",
-          "backup de `server`": "`../../fora.ts` → T",
-          "arquivo no disco": "—",
-          "marca de execução": "ausente",
-          "esperado: arquivo depois": "nada gravado fora do pacote",
-          "esperado: lista": "`refused`"
+          "`server` backup": "`../../outside.ts` → T",
+          "file on disk": "—",
+          "run mark": "absent",
+          "expected: file after": "nothing written outside the package",
+          "expected: list": "`refused`"
         },
         {
           "ex": "h",
-          "backup de `server`": "`/tmp/fora.ts` (absoluto) → T",
-          "arquivo no disco": "—",
-          "marca de execução": "ausente",
-          "esperado: arquivo depois": "nada gravado",
-          "esperado: lista": "`refused`"
+          "`server` backup": "`/tmp/outside.ts` (absolute) → T",
+          "file on disk": "—",
+          "run mark": "absent",
+          "expected: file after": "nothing written",
+          "expected: list": "`refused`"
         },
         {
           "ex": "i",
-          "backup de `server`": "`{not json`",
-          "arquivo no disco": "—",
-          "marca de execução": "ausente",
-          "esperado: arquivo depois": "—",
-          "esperado: lista": "todas vazias; backup removido"
+          "`server` backup": "`{not json`",
+          "file on disk": "—",
+          "run mark": "absent",
+          "expected: file after": "—",
+          "expected: list": "all empty; backup removed"
         },
         {
           "ex": "j",
-          "backup de `server`": "`src/a.ts` → T",
-          "arquivo no disco": "T com `stryMutAct_`",
-          "marca de execução": "de um processo vivo",
-          "esperado: arquivo depois": "intocado; backup mantido",
-          "esperado: lista": "todas vazias"
+          "`server` backup": "`src/a.ts` → T",
+          "file on disk": "T with `stryMutAct_`",
+          "run mark": "from a live process",
+          "expected: file after": "untouched; backup kept",
+          "expected: list": "all empty"
         },
         {
           "ex": "k",
-          "backup de `server`": "nenhum backup; `server/stryker-setup-3.js` presente",
-          "arquivo no disco": "—",
-          "marca de execução": "ausente",
-          "esperado: arquivo depois": "`stryker-setup-3.js` removido",
-          "esperado: lista": "todas vazias"
+          "`server` backup": "no backup; `server/stryker-setup-3.js` present",
+          "file on disk": "—",
+          "run mark": "absent",
+          "expected: file after": "`stryker-setup-3.js` removed",
+          "expected: list": "all empty"
         }
       ]
     },
     "AC-22": {
       "columns": [
-        "backup de `server`",
-        "arquivo no disco",
-        "situação",
-        "esperado: arquivo depois",
-        "esperado: exit",
-        "esperado: mensagem"
+        "`server` backup",
+        "file on disk",
+        "situation",
+        "expected: file after",
+        "expected: exit",
+        "expected: message"
       ],
       "rows": [
         {
           "ex": "a",
-          "backup de `server`": "`src/a.ts` → T",
-          "arquivo no disco": "`// @ts-nocheck` e T",
-          "situação": "nenhuma execução viva",
-          "esperado: arquivo depois": "T",
-          "esperado: exit": "2",
-          "esperado: mensagem": "`previous gate-mutate run died mid-Stryker — restored server/src/a.ts`"
+          "`server` backup": "`src/a.ts` → T",
+          "file on disk": "`// @ts-nocheck` and T",
+          "situation": "no live run",
+          "expected: file after": "T",
+          "expected: exit": "2",
+          "expected: message": "`previous gate-mutate run died mid-Stryker — restored server/src/a.ts`"
         },
         {
           "ex": "b",
-          "backup de `server`": "`src/a.ts` → `// @ts-nocheck` e T",
-          "arquivo no disco": "`// @ts-nocheck` e T",
-          "situação": "nenhuma execução viva",
-          "esperado: arquivo depois": "inalterado",
-          "esperado: exit": "diferente de 2",
-          "esperado: mensagem": "`stale backup discarded`, sem `died mid-Stryker`"
+          "`server` backup": "`src/a.ts` → `// @ts-nocheck` and T",
+          "file on disk": "`// @ts-nocheck` and T",
+          "situation": "no live run",
+          "expected: file after": "unchanged",
+          "expected: exit": "other than 2",
+          "expected: message": "`stale backup discarded`, without `died mid-Stryker`"
         },
         {
           "ex": "c",
-          "backup de `server`": "`src/a.ts` → T",
-          "arquivo no disco": "T com `stryMutAct_`",
-          "situação": "nenhuma execução viva",
-          "esperado: arquivo depois": "T",
-          "esperado: exit": "2",
-          "esperado: mensagem": "`previous gate-mutate run died mid-Stryker — restored server/src/a.ts`"
+          "`server` backup": "`src/a.ts` → T",
+          "file on disk": "T with `stryMutAct_`",
+          "situation": "no live run",
+          "expected: file after": "T",
+          "expected: exit": "2",
+          "expected: message": "`previous gate-mutate run died mid-Stryker — restored server/src/a.ts`"
         },
         {
           "ex": "d",
-          "backup de `server`": "`src/a.ts` → T antigo",
-          "arquivo no disco": "T novo, sem marcador (edição do consertador)",
-          "situação": "nenhuma execução viva",
-          "esperado: arquivo depois": "T novo",
-          "esperado: exit": "diferente de 2",
-          "esperado: mensagem": "`stale backup discarded`, sem `died mid-Stryker`"
+          "`server` backup": "`src/a.ts` → old T",
+          "file on disk": "new T, with no marker (the fixer's edit)",
+          "situation": "no live run",
+          "expected: file after": "new T",
+          "expected: exit": "other than 2",
+          "expected: message": "`stale backup discarded`, without `died mid-Stryker`"
         },
         {
           "ex": "e",
-          "backup de `server`": "`../../fora.ts` → T",
-          "arquivo no disco": "—",
-          "situação": "nenhuma execução viva",
-          "esperado: arquivo depois": "nada gravado fora do pacote",
-          "esperado: exit": "2",
-          "esperado: mensagem": "`backup path outside package`"
+          "`server` backup": "`../../outside.ts` → T",
+          "file on disk": "—",
+          "situation": "no live run",
+          "expected: file after": "nothing written outside the package",
+          "expected: exit": "2",
+          "expected: message": "`backup path outside package`"
         },
         {
           "ex": "f",
-          "backup de `server`": "`src/a.ts` → T",
-          "arquivo no disco": "`// @ts-nocheck` e T",
-          "situação": "marca de execução de outro processo vivo",
-          "esperado: arquivo depois": "intocado; backup mantido",
-          "esperado: exit": "2",
-          "esperado: mensagem": "`a gate-mutate run is live`"
+          "`server` backup": "`src/a.ts` → T",
+          "file on disk": "`// @ts-nocheck` and T",
+          "situation": "run mark of another live process",
+          "expected: file after": "untouched; backup kept",
+          "expected: exit": "2",
+          "expected: message": "`a gate-mutate run is live`"
         },
         {
           "ex": "g",
-          "backup de `server`": "`src/a.ts` → T",
-          "arquivo no disco": "`// @ts-nocheck` e T",
-          "situação": "chamada com `--dry-run`",
-          "esperado: arquivo depois": "intocado; backup mantido",
-          "esperado: exit": "diferente de 2",
-          "esperado: mensagem": "sem `died mid-Stryker`"
+          "`server` backup": "`src/a.ts` → T",
+          "file on disk": "`// @ts-nocheck` and T",
+          "situation": "called with `--dry-run`",
+          "expected: file after": "untouched; backup kept",
+          "expected: exit": "other than 2",
+          "expected: message": "without `died mid-Stryker`"
         },
         {
           "ex": "h",
-          "backup de `server`": "`{not json`",
-          "arquivo no disco": "`// @ts-nocheck` e T",
-          "situação": "nenhuma execução viva",
-          "esperado: arquivo depois": "inalterado; backup removido",
-          "esperado: exit": "diferente de 2",
-          "esperado: mensagem": "sem `died mid-Stryker`"
+          "`server` backup": "`{not json`",
+          "file on disk": "`// @ts-nocheck` and T",
+          "situation": "no live run",
+          "expected: file after": "unchanged; backup removed",
+          "expected: exit": "other than 2",
+          "expected: message": "without `died mid-Stryker`"
         }
       ]
     }

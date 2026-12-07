@@ -1,4 +1,4 @@
-// Item premutate-server-rapido — AC-15 and R-4: the worktree lock `mutate-lock.json`
+// Item premutate-server-fast — AC-15 and R-4: the worktree lock `mutate-lock.json`
 // (`takeWorktreeLock`). A live holder is a real sleeping process (heavy-kit `sleeper`), a dead one a
 // reaped pid; the end-to-end rows run gate-mutate over the fake Stryker of the t4 kit and look at the
 // exit, the message, the lock file and the bytes the refused run must not touch.
@@ -34,7 +34,7 @@ import { sleeper, deadPid, procStart, killAll, gitRepo, tmp } from './heavy-kit.
 import { until, readQueueFile } from './heavy-preempt-kit.mjs';
 
 const { specRows } = createRequire(import.meta.url)('../../spec-rows/load.cjs');
-const SLUG = 'premutate-server-rapido';
+const SLUG = 'premutate-server-fast';
 const LOCK = '.claude/state/mutate-lock.json';
 const PROGRESS = '.claude/state/mutate-progress.json';
 const SINCE = '2026-11-18T10:00:00Z';
@@ -111,7 +111,7 @@ const SCENARIOS = {
     const s = liveHolder(ctx.root, '--pending');
     const before = snap(ctx);
     const res = roundRun(ctx, KILLED);
-    const text = spans(row['esperado'])[0].replace('4242', String(s.pid));
+    const text = spans(row['expected'])[0].replace('4242', String(s.pid));
     refused(ctx, res, text, before);
     assert.equal(read(ctx.root, PROGRESS), SEEDED_PROGRESS, 'the progress of the live run is intact');
   },
@@ -220,7 +220,7 @@ const SCENARIOS = {
     assert.ok(JSON.stringify(res.json?.errors).includes(head), `the message of the lock names the waiting pid and mode: ${JSON.stringify(res.json?.errors)}`);
     assert.match(JSON.stringify(res.json?.errors), /wait for it to finish; nothing was restored or mutated/);
     assert.deepEqual(snap(ctx), before, 'nothing was restored');
-    assert.equal(row['esperado: exit'], '2');
+    assert.equal(row['expected: exit'], '2');
     holder.release();
     await waiting.exited;
   },
@@ -229,12 +229,12 @@ const SCENARIOS = {
     const s = liveHolder(ctx.root, 'round 2');
     const before = snap(ctx);
     const res = gateMutate(ctx.root, PENDING, { spec: KILLED });
-    refused(ctx, res, spans(row['esperado'])[0].replace('4242', String(s.pid)), before);
+    refused(ctx, res, spans(row['expected'])[0].replace('4242', String(s.pid)), before);
   },
 };
 
-for (const row of specRows('premutate-server-rapido', 'AC-15')) {
-  test(`${SLUG} AC-15.${row.ex}: ${row['trava encontrada']} · ${row['comando novo']} → exit ${row['esperado: exit']}`, { timeout: 300000 }, async () => {
+for (const row of specRows('premutate-server-fast', 'AC-15')) {
+  test(`${SLUG} AC-15.${row.ex}: ${row['lock found']} · ${row['new command']} → exit ${row['expected: exit']}`, { timeout: 300000 }, async () => {
     assert.equal(typeof SCENARIOS[row.ex], 'function', `a scenario for the row ${row.ex}`);
     await SCENARIOS[row.ex](row);
   });

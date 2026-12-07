@@ -15,24 +15,24 @@
 //   node .claude/hooks/wf.mjs unlock-request <file> "<why>"  # why the test-owner must change a locked test
 //   node .claude/hooks/wf.mjs test-lock <file>         # relock a test the test-owner unlocked
 //   node .claude/hooks/wf.mjs stage <specs|tests|implementation|validation|docs>
-//   node .claude/hooks/wf.mjs stage <earlier stage> --rewind "<motivo>"   # going back is recorded
+//   node .claude/hooks/wf.mjs stage <earlier stage> --rewind "<reason>"   # going back is recorded
 //   node .claude/hooks/wf.mjs get
 //   node .claude/hooks/wf.mjs protocol [<id>]     # one slice of the protocol, plain text; no id: the list
 //   node .claude/hooks/wf.mjs await <question>    # hand back to the user — specs only
-//   node .claude/hooks/wf.mjs bail "<motivo>"     # end the run from above: straight to docs, page says NÃO MERGEAR
-//   node .claude/hooks/wf.mjs round premutate     # gate-convergencia-v2 AC-2: prove the fix before the round
+//   node .claude/hooks/wf.mjs bail "<reason>"     # end the run from above: straight to docs, page says DO NOT MERGE
+//   node .claude/hooks/wf.mjs round premutate     # gate-convergence-v2 AC-2: prove the fix before the round
 //   node .claude/hooks/wf.mjs round start         # begin a gate round: count + photograph; refuses past the cap
-//   node .claude/hooks/wf.mjs round start --survivors "<motivo>"  # AC-4: waive premutate survivors to open
+//   node .claude/hooks/wf.mjs round start --survivors "<reason>"  # AC-4: waive premutate survivors to open
 //   node .claude/hooks/wf.mjs round get
 //   node .claude/hooks/wf.mjs sync                # merge development into the item (sync.mjs): the lock accepts what only development changed
 //   node .claude/hooks/wf.mjs pref-get <key>
 //   node .claude/hooks/wf.mjs pref-set <key> <value>
 //   node .claude/hooks/wf.mjs finish        # stage=done + archive (needs the published summary link and a clean OKF bundle)
-//   node .claude/hooks/wf.mjs finish --no-summary "<motivo>"          # finish without the summary page
-//   node .claude/hooks/wf.mjs finish --no-okf "<motivo>"              # finish over a broken OKF bundle (never over pii-suspect, nor when okf-check cannot run)
+//   node .claude/hooks/wf.mjs finish --no-summary "<reason>"          # finish without the summary page
+//   node .claude/hooks/wf.mjs finish --no-okf "<reason>"              # finish over a broken OKF bundle (never over pii-suspect, nor when okf-check cannot run)
 //   node .claude/hooks/wf.mjs abandon       # archive unfinished (only with user approval)
 //
-// OKF (feature pipeline-escreve-okf), only in a repository whose docs/ has an
+// OKF (feature pipeline-writes-okf), only in a repository whose docs/ has an
 // index.md: `start` seeds the item doc from docs/templates/<type>.md
 // (okf-seed.mjs, never over an existing file); `stage docs` runs
 // `scripts/okf-migrate.mjs --root docs --stamp` and reports it as `okfStamp`;
@@ -93,8 +93,9 @@ import {
   mainRoot,
   stateDir,
 } from "./state.mjs";
-import { checkEnv, prepareEnv } from "./worktree-env.mjs";
+import { checkEnv, prepareEnv, STALE } from "./worktree-env.mjs";
 import { forkGit } from "./risk-paths.mjs";
+import { goFork } from "./packages.mjs";
 import { spawnSync } from "node:child_process";
 import { RETIRE_SKELETON, interviewRefusal, interviewReport, readInterviewState } from "./interview.mjs";
 import { randomBytes } from "node:crypto";
@@ -124,13 +125,13 @@ if (rawArgs[0] === "--recipient" || rawArgs[0]?.startsWith("--recipient=")) {
 const FULL = LEAN.has(rawArgs[0]) && rawArgs.includes("--full");
 const args = FULL ? rawArgs.filter((x) => x !== "--full") : rawArgs;
 const [cmd, a, b, c] = args;
-// `--flag "<motivo>"` pairs after the positional arguments (stage escapes).
+// `--flag "<reason>"` pairs after the positional arguments (stage escapes).
 const argvRest = args.slice(1);
 function flagValue(name) {
   const i = argvRest.indexOf(name);
   if (i === -1) return null;
   const v = argvRest[i + 1];
-  if (!v || v.startsWith("--")) fail(`${name} needs a reason: ${name} "<motivo>"`);
+  if (!v || v.startsWith("--")) fail(`${name} needs a reason: ${name} "<reason>"`);
   return v;
 }
 
@@ -156,14 +157,14 @@ const root = cwdRoot;
 
 const DOC_DIR = { feature: "features", fix: "fixes", hotfix: "hotfixes", retire: "retires" };
 
-// gate-convergencia-v2 AC-10: what `round retry` accepts as config or
+// gate-convergence-v2 AC-10: what `round retry` accepts as config or
 // environment. Everything else outside docs/ is a fix. Suffixes only after a
 // dot (round 2: `DockerfileGenerator.ts`, `compose-schema.yaml`, `.envelope.ts`
 // passed as config).
 const RETRY_CONFIG =
   /(^|\/)(package(-lock)?\.json|stryker\.config\.[cm]?js|jest\.config\.[cm]?[jt]s|vitest[\w.-]*\.config\.[cm]?[jt]s|\.env(\.[\w-]+)?|(docker-)?compose(\.[\w-]+)*\.ya?ml|Dockerfile(\.[\w-]+)?)$/;
 
-// gate-convergencia-v2 AC-3: the /hotfix lane runs its own one-judge gate and
+// gate-convergence-v2 AC-3: the /hotfix lane runs its own one-judge gate and
 // needs no proof. A stored testScope `none` exempts nothing: the scope is gone.
 function premutateExempt(state) {
   return state.type === "hotfix";
@@ -193,7 +194,7 @@ function roundRoles(round, cap) {
 function out(obj) {
   process.stdout.write(JSON.stringify({ ...obj, root }, null, 2) + "\n");
 }
-// The subcommands of pipeline-exemplos-autonomia print ONE JSON line, exactly
+// The subcommands of pipeline-examples-autonomy print ONE JSON line, exactly
 // the object: the hook compares the question text byte for byte.
 function line(obj) {
   process.stdout.write(JSON.stringify(obj) + "\n");
@@ -305,7 +306,7 @@ function refuseIncompleteEnv(step) {
   const isMain = resolve(root) === resolve(mainRoot(root));
   const how = isMain
     ? "run `git submodule update --init --recursive`"
-    : missing.some((m) => m.endsWith("(desatualizado)"))
+    : missing.some((m) => m.endsWith(STALE))
       ? `run \`${gcli("worktree-env")} --prepare --replace-stale\``
       : `run \`${gcli("worktree-env")} --prepare\``;
   fail(`${step} needs a complete environment — missing: ${missing.join(", ")}. ${how}, then run it again`);
@@ -325,7 +326,7 @@ function readDoc(state) {
   return existsSync(abs) ? readFileSync(abs, "utf8") : null;
 }
 
-// --- spec approval and freeze (pipeline-exemplos-autonomia) -----------------
+// --- spec approval and freeze (pipeline-examples-autonomy) -----------------
 // The approval answer-gate.mjs recorded from the user's answer; null when
 // absent or unreadable.
 function readSpecApproval() {
@@ -371,19 +372,19 @@ async function refuseIfQueued(state) {
     const d = new Date(mine.at);
     const p = (n) => String(n).padStart(2, "0");
     const when = `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
-    fail(`item adiado para ${when} — wf.mjs defer --cancel para rodar agora`);
+    fail(`item deferred to ${when} — wf.mjs defer --cancel to run now`);
   }
 }
 // AC-11: the rows the user approved stay as approved. The approval is read
 // from the state (only wf writes it), never from the file an agent could
 // remove. A run ended by `bail` is past the check: its page says why.
-const FROZEN = "a spec mudou depois da aprovação";
+const FROZEN = "the spec changed after approval";
 async function refuseIfFrozen(state) {
   if (isLegacy(state) || state.bail) return;
   if (state.specApproved && rowsFingerprint(readDoc(state) ?? "") !== state.specApproved.fingerprint)
     fail(
-      `${FROZEN}: '## Especificações' / '## Regras' of ${state.artifacts?.doc ?? "the item doc"} are not the ones the user approved. ` +
-        `Put them back, or end the run: ${gcli("wf")} bail "<motivo>"`
+      `${FROZEN}: '## Specifications' / '## Rules' of ${state.artifacts?.doc ?? "the item doc"} are not the ones the user approved. ` +
+        `Put them back, or end the run: ${gcli("wf")} bail "<reason>"`
     );
 }
 
@@ -436,7 +437,7 @@ async function dirtySrcFiles(rootDir = root) {
 }
 async function refuseIfSrcDirty() {
   const dirty = await dirtySrcFiles();
-  if (dirty.length) fail(`src sujo: ${dirty[0]}${dirty.length > 1 ? ` (+${dirty.length - 1})` : ""} — um /retire não muda código`);
+  if (dirty.length) fail(`dirty src: ${dirty[0]}${dirty.length > 1 ? ` (+${dirty.length - 1})` : ""} — a /retire does not change code`);
 }
 function gitOut(args) {
   const r = spawnSync("git", args, { cwd: root, encoding: "utf8" });
@@ -457,13 +458,14 @@ function allTestFiles(root) {
     .filter((f) => classifyPath(root, f) === "test")
     .sort();
 }
-// Fix gate-roda-go-submodulo (AC-9, R-4): the files tracked at the HEAD of the
-// `gateway-go` submodule, as `gateway-go/<path>`. The fork's own git config
+// Fix gate-runs-go-submodule (AC-9, R-4): the files tracked at the HEAD of the
+// Go fork submodule (packages.mjs › goFork), as `<fork dir>/<path>`. The fork's own git config
 // must not run anything on the host: no fsmonitor, no hooks, no filter
 // (risk-paths.mjs › forkGit). A copy without git lists nothing.
-const GO_FORK_DIR = "gateway-go";
 function submoduleTrackedFiles(root) {
-  const sub = join(root, GO_FORK_DIR);
+  const fork = goFork(root);
+  if (!fork) return [];
+  const sub = join(root, fork.dir);
   if (!existsSync(join(sub, ".git"))) return [];
   const run = forkGit(sub);
   const tracked = run(["ls-tree", "-r", "--name-only", "-z", "HEAD"]);
@@ -473,7 +475,7 @@ function submoduleTrackedFiles(root) {
   const extra = [run(["ls-files", "-z", "--others", "--exclude-standard"]), run(["ls-files", "-z", "--modified"])]
     .filter((r) => r.status === 0)
     .map((r) => r.stdout);
-  return [...new Set([tracked.stdout, ...extra].flatMap((out) => out.split("\0")).filter(Boolean))].map((f) => `${GO_FORK_DIR}/${f}`);
+  return [...new Set([tracked.stdout, ...extra].flatMap((out) => out.split("\0")).filter(Boolean))].map((f) => `${fork.dir}/${f}`);
 }
 // The tree when implementation began: gate-diff's round-1 `weakened` baseline.
 async function photograph(root) {
@@ -572,7 +574,7 @@ const ORDER = {
 // reason is echoed into the JSON reply so it lands in the turn's transcript.
 function escapeReason(flagName, given, reason) {
   if (given !== flagName) return null;
-  if (!reason) fail(`${flagName} needs a reason: ${flagName} "<motivo>"`);
+  if (!reason) fail(`${flagName} needs a reason: ${flagName} "<reason>"`);
   return reason;
 }
 
@@ -583,12 +585,12 @@ function escapeReason(flagName, given, reason) {
 function refuseWithoutLots(state, doc, role) {
   if (isLegacy(state) || state.type === "hotfix") return;
   const plan = state.lots?.[role];
-  if (plan === undefined || plan === null) fail(`sem plano de runs do ${role} (wf.mjs lots ${role})`);
+  if (plan === undefined || plan === null) fail(`no run plan of the ${role} (wf.mjs lots ${role})`);
   const v = validateLots(plan, { ...specIdsOf(doc ?? ""), role, stage: LOT_STAGE[role], root });
-  if (!v.ok) fail(`o plano de runs do ${role} não vale para a spec atual: ${v.error} — grave outro: wf.mjs lots ${role} <plan.json>`);
+  if (!v.ok) fail(`the run plan of the ${role} does not hold for the current spec: ${v.error} — record another: wf.mjs lots ${role} <plan.json>`);
 }
 
-// --- OKF (feature pipeline-escreve-okf) -------------------------------------
+// --- OKF (feature pipeline-writes-okf) -------------------------------------
 // A repository has an OKF bundle when docs/index.md is a file; without one
 // nothing below runs (the hook fixtures have none). Checked here, before the
 // lazy imports, so a copy of wf.mjs + state.mjs alone keeps working.
@@ -644,7 +646,7 @@ function okfStampRun() {
     encoding: "utf8",
     maxBuffer: 256 * 1024 * 1024,
   });
-  const exit = r.status === null ? "sinal" : r.status;
+  const exit = r.status === null ? "signal" : r.status;
   let json = null;
   try {
     json = JSON.parse(r.stdout);
@@ -670,7 +672,7 @@ const okfLine = (e) => `${e.file} ${e.rule}${e.detail ? ` ${e.detail}` : ""}`;
 
 // AC-14: the errors of SPEC_BLOCKING_RULES the validator's structure mode
 // finds in the item doc itself — what leaves it outside OKF or would force an
-// edit of '## Especificações' / '## Regras' after the approval. A validator
+// edit of '## Specifications' / '## Rules' after the approval. A validator
 // that cannot run is one blocker (fail closed: nothing was checked).
 async function okfSpecBlockers(state) {
   const rel = String(state?.artifacts?.doc ?? "");
@@ -868,18 +870,18 @@ function removeFactsFiles() {
   }
 }
 
-// specs-ask-many-questions AC-15: `--no-interview "<motivo>"` of spec-question / plan-question (the
+// specs-ask-many-questions AC-15: `--no-interview "<reason>"` of spec-question / plan-question (the
 // one question of a /retire). Returns the trimmed reason, or null when the option is absent. Checked
 // before every other refusal.
 async function noInterviewReason() {
   if (!argvRest.includes("--no-interview")) return null;
   const raw = flagValue("--no-interview");
   const reason = raw.trim();
-  if (reason.length < 1 || reason.length > 200 || /[\r\n()]/.test(reason)) fail(`${cmd}: --no-interview: motivo inválido (1 a 200 caracteres, sem quebra de linha nem parênteses)`);
+  if (reason.length < 1 || reason.length > 200 || /[\r\n()]/.test(reason)) fail(`${cmd}: --no-interview: invalid reason (1 to 200 characters, no line break and no parentheses)`);
   const { findPii } = await import("./okf-check.mjs");
-  if (findPii(reason).length) fail(`${cmd}: --no-interview: motivo com dado pessoal`);
+  if (findPii(reason).length) fail(`${cmd}: --no-interview: reason holds personal data`);
   const state = readState(root);
-  if (state && state.interview !== 1) fail(`${cmd}: --no-interview não se aplica a este item`);
+  if (state && state.interview !== 1) fail(`${cmd}: --no-interview does not apply to this item`);
   return reason;
 }
 
@@ -895,15 +897,15 @@ switch (cmd) {
     const slug = a;
     const type = b;
     if (!slug || !DOC_DIR[type])
-      fail("usage: start <slug> <feature|fix> | start <slug> hotfix <incident|small> | start <slug> retire <caminho|glob>");
-    // pipeline-escreve-okf AC-26: the slug names the doc's path and seeds its
+      fail("usage: start <slug> <feature|fix> | start <slug> hotfix <incident|small> | start <slug> retire <path|glob>");
+    // pipeline-writes-okf AC-26: the slug names the doc's path and seeds its
     // title — `../x` would write outside docs/, a quote or a capital would
     // break the frontmatter.
     if (!SLUG.test(slug))
       fail(`the slug '${slug}' is not kebab-case (^[a-z0-9]+(-[a-z0-9]+)*$): lowercase letters and digits, single hyphens`);
     // The modes are gone: every item runs by itself after specs. A `pause` or
     // `auto` left over from the old command line is accepted and ignored.
-    if (type === "retire" && !c) fail("usage: start <slug> retire <caminho|glob>");
+    if (type === "retire" && !c) fail("usage: start <slug> retire <path|glob>");
     // The plugin's hooks must be running in this session: without them the
     // pipeline would run with no guard at all (plugin-root › sessionMarkerPath).
     if (!VENDORED) {
@@ -935,9 +937,9 @@ switch (cmd) {
       const { canonicalTarget, targetTestFiles } = await import("./retire.mjs");
       const canon = canonicalTarget(c);
       if (canon.error) fail(`${canon.error} — nothing was started`);
-      if (!targetTestFiles(root, canon.target).length) fail(`nenhum arquivo de teste no alvo: ${canon.target} — nothing was started`);
+      if (!targetTestFiles(root, canon.target).length) fail(`no test file in the target: ${canon.target} — nothing was started`);
       const docRel = `docs/${DOC_DIR.retire}/${todayISO()}-${slug}.md`;
-      if (existsSync(join(root, docRel))) fail(`o doc ${docRel} já existe — nothing was started`);
+      if (existsSync(join(root, docRel))) fail(`the doc ${docRel} already exists — nothing was started`);
       retireScope = canon.target;
     }
     // fix branch-first-mainline AC-1: the branch the item starts on, and the
@@ -990,7 +992,7 @@ switch (cmd) {
       ...(startBranch ? { startBranch } : {}),
       ...(claimed ? { mainlineWaived: { branch: startBranch, at: new Date().toISOString() } } : {}),
     };
-    // pipeline-escreve-okf AC-11: the doc is born with its OKF frontmatter.
+    // pipeline-writes-okf AC-11: the doc is born with its OKF frontmatter.
     let docSeed;
     try {
       docSeed = await seedItemDocFile(state);
@@ -999,11 +1001,11 @@ switch (cmd) {
       if (claimed) releaseMainlineWaiver(claimed);
       fail(`could not write the item doc ${state.artifacts.doc}: ${e?.code ?? e?.message ?? e} — nothing was started`);
     }
-    // retire-lane AC-21: a feature or fix whose seeded doc carries `## Candidatos a aposentar` must
+    // retire-lane AC-21: a feature or fix whose seeded doc carries `## Retirement candidates` must
     // fill it in before `finish`; an item opened without the section (or without a template) is not asked.
     if ((type === "feature" || type === "fix") && docSeed === "created") {
       try {
-        if (/^##\s+Candidatos a aposentar\s*$/m.test(readFileSync(join(root, state.artifacts.doc), "utf8"))) state.nominations = true;
+        if (/^##\s+Retirement candidates\s*$/m.test(readFileSync(join(root, state.artifacts.doc), "utf8"))) state.nominations = true;
       } catch {
         // no readable doc: no nominations
       }
@@ -1068,7 +1070,7 @@ switch (cmd) {
     let emptyJump = false;
     if (state.type === "retire" && state.stage === "specs" && a === "docs") {
       const e = await emptyRetirePlan(state);
-      if (e.unread) fail(`assunto sem escolha: ${e.unread}`);
+      if (e.unread) fail(`subject without a choice: ${e.unread}`);
       emptyJump = e.empty;
     }
     let rewind = null;
@@ -1077,12 +1079,12 @@ switch (cmd) {
       if (a === "specs" && !isLegacy(state) && state.specApproved)
         fail(
           "the spec was approved by the user and is not reopened by the run. If the run cannot go on with it, " +
-            `end it: ${gcli("wf")} bail "<motivo>"`
+            `end it: ${gcli("wf")} bail "<reason>"`
         );
       rewind = flagValue("--rewind");
       if (!rewind)
         fail(
-          `going back from '${state.stage}' to '${a}' needs a recorded reason: stage ${a} --rewind "<motivo>" ` +
+          `going back from '${state.stage}' to '${a}' needs a recorded reason: stage ${a} --rewind "<reason>" ` +
             "(it is listed on the summary page)"
         );
     } else if (!emptyJump && at !== -1 && to > at + 1)
@@ -1099,11 +1101,11 @@ switch (cmd) {
     let specPageWaived = null;
     if (isLegacy(state) && state.stage === "specs" && state.mode === "pause" && state.type !== "hotfix") {
       specPageWaived = escapeReason("--no-spec-page", b, c);
-      if (!specPageWaived && !hasPublished(readDoc(state), "Spec publicada")) {
+      if (!specPageWaived && !hasPublished(readDoc(state), "Published spec")) {
         fail(
           "pause mode leaves 'specs' through a published spec page: publish the spec artifact " +
-            `and link it under '## Spec publicada' in ${state.artifacts?.doc ?? "the item doc"} ` +
-            `(see \`${gcliShort("wf")} protocol pages\`). To skip it on purpose: stage tests --no-spec-page "<motivo>"`
+            `and link it under '## Published spec' in ${state.artifacts?.doc ?? "the item doc"} ` +
+            `(see \`${gcliShort("wf")} protocol pages\`). To skip it on purpose: stage tests --no-spec-page "<reason>"`
         );
       }
     }
@@ -1121,94 +1123,94 @@ switch (cmd) {
         const { parseInterface, checkInterface, repoSearch } = await import("./interface-check.mjs");
         const entries = parseInterface(doc);
         if (entries === null)
-          fail('the spec has no "## Interface" section (`- novo: `X`` / `- existente: `X``; `- _(nenhum)_` when nothing). Escape: --no-interface "<motivo>"');
+          fail('the spec has no "## Interface" section (`- new: `X`` / `- existing: `X``; `- _(none)_` when nothing). Escape: --no-interface "<reason>"');
         const res = checkInterface(entries, repoSearch(root));
         if (!res.ok)
           fail(
             `## Interface does not match the repo:\n${res.problems.map((p) => `  - ${p.reason}`).join("\n")}\n` +
-              'Fix the names, or: --no-interface "<motivo>"'
+              'Fix the names, or: --no-interface "<reason>"'
           );
       }
-      const spec = docSection(doc, "Especificações") ?? doc;
-      const noFalha = spec
+      const spec = docSection(doc, "Specifications") ?? doc;
+      const noFailure = spec
         .split("\n")
-        .filter((l) => /\*\*AC-\d+\*\*/.test(l) && !/\*\*Falha:\*\*/.test(l))
+        .filter((l) => /\*\*AC-\d+\*\*/.test(l) && !/\*\*Failure:\*\*/.test(l))
         .map((l) => l.match(/\*\*(AC-\d+)\*\*/)[1]);
-      if (noFalha.length)
-        fail(`every AC names its failure mode: add "· **Falha:** <o que quebra se faltar>" to ${noFalha.join(", ")}`);
-      const q = docSection(doc, "Perguntas das amostras");
+      if (noFailure.length)
+        fail(`every AC names its failure mode: add "· **Failure:** <what breaks if it is missing>" to ${noFailure.join(", ")}`);
+      const q = docSection(doc, "Sample questions");
       const answered = (q ?? "")
         .split("\n")
         .map((l) => l.replace(/^\s*[-*]\s+/, "").trim())
         .some((l) => l && !/^<[^]*>$/.test(l));
       if (!answered)
         fail(
-          '"## Perguntas das amostras" is empty: run the spec-questioner samples, answer or ask what they raise, ' +
-            "and record it (`- _(nenhuma)_` when they raised nothing)"
+          '"## Sample questions" is empty: run the spec-questioner samples, answer or ask what they raise, ' +
+            "and record it (`- _(no entries)_` when they raised nothing)"
         );
     }
 
-    // pipeline-exemplos-autonomia AC-3 / AC-10: the tests are written from
+    // pipeline-examples-autonomy AC-3 / AC-10: the tests are written from
     // rows the user saw and approved. In this order, citing only the first
     // that fails: examples → page link → approval → fingerprint. Nothing
     // waives it (`--no-spec-page` is not read here).
     let specApproved = null;
     let specApprovedRemovals = null;
     // retire-lane-llm-speedup AC-12/AC-13: the plan alone, citing only the first problem: a problem
-    // of the plan · an empty plan · no link under '## Plano publicado' · no plan
+    // of the plan · an empty plan · no link under '## Published plan' · no plan
     // approval · an approval of another version · the item in the night queue.
     if (state.type === "retire" && from === "specs" && a === "tests") {
       if (!doc) fail(`the retire doc ${state.artifacts?.doc ?? ""} does not exist — write it before leaving specs`);
       const { planOf } = await import("./retire.mjs");
       const ask = (sub) => `ask the user the question \`${gcli("wf")} ${sub}\` prints (AskUserQuestion, exact text and labels)`;
       const plan = planOf(doc);
-      if (plan.problems.length) fail(`plano com problema: ${plan.problems[0]}`);
-      if (plan.empty) fail("plano vazio: nada a aposentar — siga com stage docs");
-      if (!hasPublished(doc, "Plano publicado"))
-        fail(`the plan leaves 'specs' through its published page: publish it and link it under '## Plano publicado' in ${state.artifacts?.doc ?? "the item doc"}`);
+      if (plan.problems.length) fail(`plan has a problem: ${plan.problems[0]}`);
+      if (plan.empty) fail("empty plan: nothing to retire — go on with stage docs");
+      if (!hasPublished(doc, "Published plan"))
+        fail(`the plan leaves 'specs' through its published page: publish it and link it under '## Published plan' in ${state.artifacts?.doc ?? "the item doc"}`);
       const planProblem = retirePlanApprovalProblem(state);
-      if (planProblem === "missing") fail(`sem aprovação da spec de ${state.slug}: ${ask("plan-question")}`);
+      if (planProblem === "missing") fail(`no spec approval of ${state.slug}: ${ask("plan-question")}`);
       if (planProblem === "changed")
-        fail(`a aprovação é de outra versão do plano: republish the plan page and ${ask("plan-question")}`);
+        fail(`the approval is of another version of the plan: republish the plan page and ${ask("plan-question")}`);
       await refuseIfQueued(state);
       const approval = readSpecApproval();
       specApproved = { fingerprint: approval.fingerprint, interface: approval.interface };
       // retire-lane-llm-speedup AC-14: a subject whose files changed after `plan` goes back untouched.
       const { stalePlan } = await import("./retire.mjs");
-      for (const s of stalePlan(root, state, doc)) process.stderr.write(`plano velho: ${s.subject} (${s.ids.join(", ")})\n`);
+      for (const s of stalePlan(root, state, doc)) process.stderr.write(`stale plan: ${s.subject} (${s.ids.join(", ")})\n`);
     }
     if (!isLegacy(state) && from === "specs" && a === "tests" && state.type !== "hotfix" && state.type !== "retire") {
       const problems = checkExamples(doc);
       if (problems.length)
         fail(
-          `every AC carries an example table (first column \`ex\`, a column \`esperado…\`) or "**Sem tabela:** <motivo>": ${examplesText(problems)}`
+          `every AC carries an example table (first column \`ex\`, a column \`expected…\`) or "**No table:** <reason>": ${examplesText(problems)}`
         );
       // Fix test-weight-reduce (AC-13): the tests the item replaces are
-      // declared, or `- _(nenhum)_`; a doc without the section is an old item.
-      const [substitui] = substituiProblems(doc);
-      if (substitui)
+      // declared, or `- _(none)_`; a doc without the section is an old item.
+      const [replaces] = substituiProblems(doc);
+      if (replaces)
         fail(
-          `${substitui} — declare each replaced test as \`- \`<caminho>\` › \`<título>\` — substituído por AC-n\`, ` +
-            "a whole file as `- `<caminho>` — arquivo inteiro, substituído por AC-n`, or `- _(nenhum)_`"
+          `${replaces} — declare each replaced test as \`- \`<path>\` › \`<title>\` — replaced by AC-n\`, ` +
+            "a whole file as `- `<path>` — whole file, replaced by AC-n`, or `- _(none)_`"
         );
-      if (!hasPublished(doc, "Spec publicada"))
+      if (!hasPublished(doc, "Published spec"))
         fail(
           "the spec leaves 'specs' through its published page: publish the spec artifact and link it " +
-            `under '## Spec publicada' in ${state.artifacts?.doc ?? "the item doc"} (see \`${gcliShort("wf")} protocol pages\`)`
+            `under '## Published spec' in ${state.artifacts?.doc ?? "the item doc"} (see \`${gcliShort("wf")} protocol pages\`)`
         );
       const ask = `ask the user the question \`${gcli("wf")} spec-question\` prints (AskUserQuestion, exact text and labels)`;
       const approval = readSpecApproval();
-      if (!approval || approval.slug !== state.slug) fail(`sem aprovação da spec de ${state.slug}: ${ask}`);
+      if (!approval || approval.slug !== state.slug) fail(`no spec approval of ${state.slug}: ${ask}`);
       if (approval.fingerprint !== rowsFingerprint(doc))
         fail(
-          `a aprovação é de outra versão da spec (impressão ${String(approval.fingerprint).slice(0, 8)}, ` +
-            `o doc agora tem ${rowsFingerprint(doc).slice(0, 8)}): republish the page and ${ask}`
+          `the approval is of another version of the spec (fingerprint ${String(approval.fingerprint).slice(0, 8)}, ` +
+            `the doc now has ${rowsFingerprint(doc).slice(0, 8)}): republish the page and ${ask}`
         );
       specApproved = { fingerprint: approval.fingerprint, interface: approval.interface };
       // Fix a1-a2-follow-ups (gate round 2): the removals the approved spec
-      // shows now, recorded with the approval. What `## Regras` shows depends
+      // shows now, recorded with the approval. What `## Rules` shows depends
       // on one thing the fingerprint does not hold (text between it and
-      // `## Especificações`); `removedBySpec` honours only a removal read here
+      // `## Specifications`); `removedBySpec` honours only a removal read here
       // too, so deleting such text later never turns a removal on.
       specApprovedRemovals = specRemovals(doc).map((r) => r.path);
       // The rows file is generated here, from the approved doc — by wf, never
@@ -1232,7 +1234,7 @@ switch (cmd) {
         } catch (e) {
           // The Go tests ended in the heavy queue (hotfix preemption, memory
           // kill): no verdict, nothing written — the move ends with that exit
-          // (fix gate-roda-go-submodulo round 2, AC-3).
+          // (fix gate-runs-go-submodule round 2, AC-3).
           if (!(e instanceof QueueExit)) throw e;
           process.stderr.write(`${e.message}\n`);
           await exitAfterFlush(e.exit);
@@ -1243,11 +1245,11 @@ switch (cmd) {
             ...r.notRed.map((id) => `  - ${id}: its tests already pass — they pin nothing yet`),
             ...r.missing.map((id) => `  - ${id}: no test names it`),
           ];
-          fail(`red check failed — every AC test must fail on an assertion or NotImplemented:\n${lines.join("\n")}\nEscape: --no-red-check "<motivo>"`);
+          fail(`red check failed — every AC test must fail on an assertion or NotImplemented:\n${lines.join("\n")}\nEscape: --no-red-check "<reason>"`);
         }
         redResult = { okAcs: r.okAcs, e2eOnly: r.e2eOnly, dbOnly: r.dbOnly, files: r.files };
       }
-      // pipeline-exemplos-autonomia AC-23 / AC-25: the rows file is what `gen`
+      // pipeline-examples-autonomy AC-23 / AC-25: the rows file is what `gen`
       // writes from the doc, and every table has a test that runs over it.
       // The red check's waiver does not cover these: they read text, not runs.
       if (!isLegacy(state) && state.type !== "hotfix") {
@@ -1258,7 +1260,7 @@ switch (cmd) {
         if (!runners.ok)
           fail(
             `spec-rows runners: an AC with an example table is tested by a runner over specRows('${state.slug}', '<AC>') ` +
-              `that names every \`esperado\` column:\n${list(runners.problems)}`
+              `that names every \`expected\` column:\n${list(runners.problems)}`
           );
       }
       // agent-split-token-cut AC-7: the plan is the last refusal of this
@@ -1288,14 +1290,15 @@ switch (cmd) {
         // lock-restore leave its file alone (AC-44.r) under the new lock.
         writeStateList(root, "unlock-requests.json", []);
       }
-      // Fix gate-roda-go-submodulo round 2 (AC-9): the photograph holds the
+      // Fix gate-runs-go-submodule round 2 (AC-9): the photograph holds the
       // fork as one gitlink, no blob of its files — a locked Go test or
       // testdata file would have nothing to go back to. Each one's version is
       // what is on disk now, kept as a protected version (via "lock").
-      for (const f of testLock.files) if (f.startsWith(`${GO_FORK_DIR}/`)) protectVersion(root, f, "lock");
+      const fork = goFork(root);
+      if (fork) for (const f of testLock.files) if (f.startsWith(`${fork.dir}/`)) protectVersion(root, f, "lock");
     }
 
-    // gate-convergencia-v2 AC-13 / AC-3: entering validation needs an
+    // gate-convergence-v2 AC-13 / AC-3: entering validation needs an
     // independent preflight judge recorded, and the fix window already
     // measured with `round premutate` (unjustified survivors need
     // --survivors). Only /hotfix is exempt from the premutate requirement;
@@ -1307,7 +1310,7 @@ switch (cmd) {
       if (!preflightWaived && !state.models?.preflight) {
         fail(
           "stage validation needs an independent preflight judge run first: run it, then record it with " +
-            `\`${gcliShort("wf")} model preflight <model-id>\` (see \`${gcliShort("wf")} protocol implementation\`), or skip on purpose: stage validation --no-preflight "<motivo>"`
+            `\`${gcliShort("wf")} model preflight <model-id>\` (see \`${gcliShort("wf")} protocol implementation\`), or skip on purpose: stage validation --no-preflight "<reason>"`
         );
       }
       if (!premutateExempt(state)) {
@@ -1328,8 +1331,8 @@ switch (cmd) {
           premutateWaiverGiven = flagValue("--survivors");
           if (!premutateWaiverGiven)
             fail(
-              '`round premutate` found unjustified survivors — justify them under "## Mutantes equivalentes", ' +
-                'or open validation anyway: stage validation --survivors "<motivo>" (the round reuses this premutate and still fails on the survivor)'
+              '`round premutate` found unjustified survivors — justify them under "## Equivalent mutants", ' +
+                'or open validation anyway: stage validation --survivors "<reason>" (the round reuses this premutate and still fails on the survivor)'
             );
         }
       }
@@ -1348,7 +1351,7 @@ switch (cmd) {
         if (t.axes.length)
           fail(
             `this change touches ${t.axes.join(", ")} — too risky for the /hotfix lane; use /fix. ` +
-              'For a real incident whose fix IS that change: --force-lane "<motivo>"'
+              'For a real incident whose fix IS that change: --force-lane "<reason>"'
           );
       }
     }
@@ -1372,7 +1375,7 @@ switch (cmd) {
 
     if (a === "validation" && from !== "validation") refuseIncompleteEnv("stage validation");
 
-    // retire-lane AC-22: the tests the gate knew redundant go into `## Candidatos a aposentar`
+    // retire-lane AC-22: the tests the gate knew redundant go into `## Retirement candidates`
     // before the docs agent is born (a feature or a fix only; the doc is written once).
     if (a === "docs" && (state.type === "feature" || state.type === "fix") && state.artifacts?.doc) {
       const docAbs = join(root, state.artifacts.doc);
@@ -1389,7 +1392,7 @@ switch (cmd) {
     state.stage = a;
     if (emptyJump) {
       state.retireEmpty = true;
-      process.stderr.write("plano vazio: nada a aposentar\n");
+      process.stderr.write("empty plan: nothing to retire\n");
     }
     if (rewind) state.rewinds = [...(state.rewinds ?? []), { from, to: a, reason: rewind, at: new Date().toISOString() }];
     if (specPageWaived) state.specPageWaived = specPageWaived;
@@ -1419,7 +1422,7 @@ switch (cmd) {
     delete state.awaitingUser;
     const saved = save(adopt(state));
     await logStageEvent(saved, "stage");
-    // pipeline-escreve-okf AC-16: once the move into docs is accepted, the
+    // pipeline-writes-okf AC-16: once the move into docs is accepted, the
     // bundle is regenerated and stamped; the answer reports it.
     const stamped = a === "docs" ? { okfStamp: okfStampRun() } : {};
     commitSent();
@@ -1437,8 +1440,8 @@ switch (cmd) {
       break;
     }
     fail(
-      "the pause/auto modes were removed (os modos foram removidos): every item runs by itself from the end of 'specs' " +
-        `to the merge question. To end a run that cannot go on: ${gcli("wf")} bail "<motivo>"`
+      "the pause/auto modes were removed: every item runs by itself from the end of 'specs' " +
+        `to the merge question. To end a run that cannot go on: ${gcli("wf")} bail "<reason>"`
     );
     break;
   }
@@ -1451,7 +1454,7 @@ switch (cmd) {
     if (!isLegacy(state) && state.stage !== "specs")
       fail(
         `await exists only in 'specs' (item is at '${state.stage}'): the run does not stop in the middle. ` +
-          `If it cannot go on, end it: ${gcli("wf")} bail "<motivo>"`
+          `If it cannot go on, end it: ${gcli("wf")} bail "<reason>"`
       );
     if (!a) fail("usage: await <question or reason>");
     // Sanctioned hand-back: worth exactly ONE stop — the Stop gate consumes it.
@@ -1463,7 +1466,7 @@ switch (cmd) {
   }
   case "bail": {
     // AC-31: end the run from above. Straight to docs, so the item still
-    // closes in a published page — one that says NÃO MERGEAR and why.
+    // closes in a published page — one that says DO NOT MERGE and why.
     const state = readState(root);
     if (!state) fail("no active item");
     if (!["tests", "implementation", "validation"].includes(state.stage))
@@ -1472,7 +1475,7 @@ switch (cmd) {
           (state.stage === "docs" ? " — in docs, publish the summary page and run `finish`" : "")
       );
     const reason = String(a ?? "").trim().slice(0, 300);
-    if (!reason) fail('usage: bail "<motivo>" — the reason is the first line of the page decision');
+    if (!reason) fail('usage: bail "<reason>" — the reason is the first line of the page decision');
     // token-diet AC-4: the run lands in docs, so the reply carries the docs
     // slices like a `stage docs` would — read before anything is written.
     const protocol = await protocolFor(state.type, "docs");
@@ -1506,14 +1509,14 @@ switch (cmd) {
     const doc = state ? readDoc(state) : null;
     const why = specQuestionRefusal(state, doc);
     if (why) fail(`spec-question: ${why}`);
-    // pipeline-escreve-okf AC-14: after the refusals above, a doc the
+    // pipeline-writes-okf AC-14: after the refusals above, a doc the
     // validator would flag with a blocking rule — the `docs` stage would
     // rewrite the approved sections, or the `finish` would refuse what only
     // an edit of them fixes.
     const blockers = await okfSpecBlockers(state);
     if (blockers.length)
       fail(
-        `spec-question: bundle OKF inválido — ${state.artifacts?.doc ?? "the item doc"} breaks rules that would force an edit ` +
+        `spec-question: invalid OKF bundle — ${state.artifacts?.doc ?? "the item doc"} breaks rules that would force an edit ` +
           `of the frozen sections:\n${blockers.map((b) => `  - ${b}`).join("\n")}\n` +
           "Fix the doc (a valid frontmatter, root-absolute links to docs that exist — a doc still to be written goes in code —, " +
           "no personal data) and ask again"
@@ -1534,11 +1537,11 @@ switch (cmd) {
     const doc = state ? readDoc(state) : null;
     const why = R.planQuestionRefusal(state, doc, { root });
     if (why) fail(`${cmd}: ${why}`);
-    // The plan question freezes `## Especificações`: it checks the bundle, then the interview lock.
+    // The plan question freezes `## Specifications`: it checks the bundle, then the interview lock.
     const blockers = await okfSpecBlockers(state);
     if (blockers.length)
       fail(
-        `${cmd}: bundle OKF inválido — ${state.artifacts?.doc ?? "the item doc"} breaks rules that would force an edit ` +
+        `${cmd}: invalid OKF bundle — ${state.artifacts?.doc ?? "the item doc"} breaks rules that would force an edit ` +
           `of the frozen sections:\n${blockers.map((b) => `  - ${b}`).join("\n")}\n` +
           "Fix the doc (a valid frontmatter, root-absolute links to docs that exist — a doc still to be written goes in code —, " +
           "no personal data) and ask again"
@@ -1554,7 +1557,7 @@ switch (cmd) {
     const state = readState(root);
     if (!state) fail("questions: no active item");
     const { unreadable } = readInterviewState(root, state);
-    if (unreadable.length) fail(`questions: estado da entrevista ilegível: ${unreadable.join(", ")}`);
+    if (unreadable.length) fail(`questions: interview state unreadable: ${unreadable.join(", ")}`);
     line(interviewReport(state, state.interview === 1 ? readDoc(state) : null, root));
     break;
   }
@@ -1600,7 +1603,7 @@ switch (cmd) {
         `merge-question: merging ${branch} into development would conflict in files the resolver does not handle: ${merged.okfUnresolved.join(", ")}. ` +
           "In the item's worktree: merge `development`, resolve those files, run `" + okfMigrateCli() + " --stamp`, commit, and run `merge-question` again"
       );
-    line(mergeQuestionFor(branch, sha, pageDecision(root, branch) ?? "indisponível", readChecksRefusal(root, branch, sha)));
+    line(mergeQuestionFor(branch, sha, pageDecision(root, branch) ?? "unavailable", readChecksRefusal(root, branch, sha)));
     break;
   }
   case "resume": {
@@ -1711,9 +1714,9 @@ switch (cmd) {
       try {
         N.writeNightQueue((entries) => {
           const mine = entries.filter(sameRoot).find((x) => x.status === "queued" || x.status === "running");
-          if (mine?.status === "running") throw new Error("o run noturno já começou");
+          if (mine?.status === "running") throw new Error("the night run already started");
           if (!mine) {
-            if (!state.deferred) throw new Error("item não está na fila");
+            if (!state.deferred) throw new Error("item is not in the queue");
             throw Object.assign(new Error("noop"), { noop: true });
           }
           removed = true;
@@ -1727,12 +1730,12 @@ switch (cmd) {
       line({ cancelled: state.item, removed, root });
       break;
     }
-    if (isLegacy(state)) fail("item do fluxo antigo");
-    if (state.stage !== "specs" || state.type === "hotfix") fail("defer só em specs, depois da aprovação");
+    if (isLegacy(state)) fail("item of the old flow");
+    if (state.stage !== "specs" || state.type === "hotfix") fail("defer only in specs, after the approval");
     if (state.type === "retire") {
       // retire-lane-llm-speedup AC-12: the plan, approved and as approved.
-      if (retirePlanApprovalProblem(state)) fail("aprove o plano antes de adiar");
-    } else if (!specApprovalHolds(state)) fail("aprove a spec antes de adiar");
+      if (retirePlanApprovalProblem(state)) fail("approve the plan before deferring");
+    } else if (!specApprovalHolds(state)) fail("approve the spec before deferring");
     if (!args.includes("--at") || !args[args.indexOf("--at") + 1] || args[args.indexOf("--at") + 1].startsWith("--"))
       fail('usage: defer --at <HH:MM | "YYYY-MM-DD HH:MM" | now>');
     let when;
@@ -1752,7 +1755,7 @@ switch (cmd) {
     try {
       N.writeNightQueue((entries) => {
         const i = entries.findIndex(sameRoot);
-        if (i !== -1 && entries[i].status === "running") throw new Error("o run noturno já começou");
+        if (i !== -1 && entries[i].status === "running") throw new Error("the night run already started");
         if (i !== -1 && entries[i].status === "queued") {
           entries[i] = { ...entries[i], at };
           position = i + 1;
@@ -1836,14 +1839,14 @@ switch (cmd) {
       out({ round: gate.round, cap, snapshots: gate.snapshots });
       break;
     }
-    // gate-convergencia-v2 AC-2: the fixer proves its own fix BEFORE the round
+    // gate-convergence-v2 AC-2: the fixer proves its own fix BEFORE the round
     // is opened. Runs gate-mutate.mjs --pending, prints its output verbatim,
     // and records the proof so `stage validation` / `round start` can check it.
     if (a === "premutate") {
       // docs too: a docs → validation rewind needs the proof of that tree.
       if (!["implementation", "validation", "docs"].includes(state.stage))
         fail(`round premutate only runs at stage 'implementation', 'validation' or 'docs' (item is at '${state.stage}')`);
-      // feature mutate-so-o-que-mudou AC-10: the rewind count this proof was
+      // feature mutate-only-what-changed AC-10: the rewind count this proof was
       // made under, read BEFORE gate-mutate runs. A `--rewind` that lands while
       // it runs is then not in the record, and the next premutate is full
       // (gate-mutate › fullRunReason `rewind`) instead of carrying this proof.
@@ -1914,13 +1917,13 @@ switch (cmd) {
       if (!active) process.stderr.write(`item '${state.item}' is no longer active — the premutate result was not recorded\n`);
       await exitAfterFlush(exit);
     }
-    // gate-convergencia-v2 AC-10: a round lost to infrastructure (Stryker
+    // gate-convergence-v2 AC-10: a round lost to infrastructure (Stryker
     // timeout, registry 401, missing env) is re-run in place, once per round.
     // Only config or environment may change (an allow-list, user decision
     // 28/09): anything else outside docs/ — source, tests, hooks, schema,
     // migrations, protocol, scripts — is a fix, and a fix opens the next round.
     if (a === "retry") {
-      if (!b) fail('usage: round retry "<motivo>" — the reason is listed on the summary page');
+      if (!b) fail('usage: round retry "<reason>" — the reason is listed on the summary page');
       if (state.stage !== "validation")
         fail(`round retry only runs at stage 'validation' (item is at '${state.stage}')`);
       if (!gate.round) fail("round retry needs an open round — open it with `round start`");
@@ -1962,11 +1965,11 @@ switch (cmd) {
     let survivorsReason = null;
     if (b !== undefined) {
       if (b !== "--survivors")
-        fail('round start takes no arguments — the cap cannot be extended (except: round start --survivors "<motivo>")');
+        fail('round start takes no arguments — the cap cannot be extended (except: round start --survivors "<reason>")');
       survivorsReason = c;
-      if (!survivorsReason) fail('--survivors needs a reason: round start --survivors "<motivo>"');
+      if (!survivorsReason) fail('--survivors needs a reason: round start --survivors "<reason>"');
       if (args.length > 4)
-        fail('round start takes only --survivors "<motivo>" — the cap cannot be extended');
+        fail('round start takes only --survivors "<reason>" — the cap cannot be extended');
     }
     if (state.stage !== "validation")
       fail(`round start only runs at stage 'validation' (item is at '${state.stage}')`);
@@ -1990,7 +1993,7 @@ switch (cmd) {
     // and its HEAD (gate round 2).
     const base = forkBase(root);
     const head = headNow(root);
-    // gate-convergencia-v2 AC-4: opening round N needs `round premutate` of
+    // gate-convergence-v2 AC-4: opening round N needs `round premutate` of
     // THIS window (round N-1, same tree this photograph takes) — the fixer's
     // own proof, checked again because the code can move between `stage
     // validation` and `round start`.
@@ -2010,8 +2013,8 @@ switch (cmd) {
         fail(`the tree changed since \`round premutate\` — run \`${gcliShort("wf")} round premutate\` again before opening the round${treeHeld.note}${PREEMPTED_HINT}`);
       else if (premutate.exit === 1 && !survivorsReason && !waived(premutate))
         fail(
-          '`round premutate` found unjustified survivors — justify them under "## Mutantes equivalentes", ' +
-            'or open the round anyway: round start --survivors "<motivo>" (the round reuses this premutate and still fails on the survivor)'
+          '`round premutate` found unjustified survivors — justify them under "## Equivalent mutants", ' +
+            'or open the round anyway: round start --survivors "<reason>" (the round reuses this premutate and still fails on the survivor)'
         );
     }
     const round = gate.round + 1;
@@ -2045,7 +2048,7 @@ switch (cmd) {
     out({ round, cap, snapshot, previous, ...roundRoles(round, cap), ...(fold ? { fold } : {}) });
     break;
   }
-  // Hotfix sync-development-no-portao: the item receives `development` by a
+  // Hotfix sync-development-at-gate: the item receives `development` by a
   // real merge (sync.mjs). The lock's restore reference takes the tests only
   // `development` changed, the open round's photograph is taken again when it
   // still showed the tree, and every sync is recorded for the page.
@@ -2090,7 +2093,7 @@ switch (cmd) {
       },
     ];
     save(adopt(state));
-    // The line in `Rodadas do portão`, when the item doc has that table.
+    // The line in `Gate rounds`, when the item doc has that table.
     let docRow = false;
     const docRel = state.artifacts?.doc;
     const withRow = docRel ? withSyncRow(readDoc(state) ?? "", syncRow(r, gate?.round ?? 0)) : null;
@@ -2166,7 +2169,7 @@ switch (cmd) {
     try {
       plan = JSON.parse(readFileSync(resolve(process.cwd(), b), "utf8"));
     } catch (e) {
-      fail(`plano ilegível: ${b} (${e?.code ?? "não é JSON"})`);
+      fail(`unreadable plan: ${b} (${e?.code ?? "not JSON"})`);
     }
     const v = validateLots(plan, { ...specIdsOf(readDoc(state) ?? ""), role: a, stage: state.stage, root });
     if (!v.ok) fail(`lots ${a}: ${v.error}`);
@@ -2242,25 +2245,25 @@ switch (cmd) {
     // The item does not end in the transcript, it ends in something the user
     // can open, skim and come back to a week later. Checked before the stage
     // flips: archiving first would leave no active item to fix it against.
-    // The two escapes are read in any position (pipeline-escreve-okf AC-18),
+    // The two escapes are read in any position (pipeline-writes-okf AC-18),
     // each with a value that is present, not empty and not a flag.
     const summaryWaived = flagValue("--no-summary");
     const okfWaived = flagValue("--no-okf");
-    if (!summaryWaived && !hasPublished(readDoc(state), "Resumo publicado")) {
+    if (!summaryWaived && !hasPublished(readDoc(state), "Published summary")) {
       fail(
         "the docs stage ends with a published summary: publish the summary artifact and link it " +
-          `under '## Resumo publicado' in ${state.artifacts?.doc ?? "the item doc"} ` +
-          `(facts: ${gcli("summary-facts")}). To finish without one: finish --no-summary "<motivo>"`
+          `under '## Published summary' in ${state.artifacts?.doc ?? "the item doc"} ` +
+          `(facts: ${gcli("summary-facts")}). To finish without one: finish --no-summary "<reason>"`
       );
     }
     // The page is rendered from the doc: a link to a page whose doc has no
-    // prose is a link to a hollow page (resumo-publicado-decisao AC-19).
+    // prose is a link to a hollow page (summary-published-decision AC-19).
     const hollow = summaryWaived ? [] : missingProse(readDoc(state));
     if (hollow.length) {
       fail(
         `the summary page is rendered from ${state.artifacts?.doc ?? "the item doc"}, which lacks: ` +
           `${hollow.join(", ")}. Write them, re-render (${gcli("summary-page")}) and ` +
-          'republish to the same link. To finish without a page: finish --no-summary "<motivo>"'
+          'republish to the same link. To finish without a page: finish --no-summary "<reason>"'
       );
     }
     // retire-lane AC-21: the nominations of an item that carries them, format only.
@@ -2269,17 +2272,17 @@ switch (cmd) {
       const bad = nominationProblems(readDoc(state) ?? "");
       if (bad.length)
         fail(
-          `## Candidatos a aposentar in ${state.artifacts?.doc ?? "the item doc"}: ${bad.join("; ")}. ` +
-            "Write `- _(nenhum)_` or one line per test: - `<arquivo>` › `<título>` — <motivo>"
+          `## Retirement candidates in ${state.artifacts?.doc ?? "the item doc"}: ${bad.join("; ")}. ` +
+            "Write `- _(none)_` or one line per test: - `<file>` › `<title>` — <reason>"
         );
     }
-    // pipeline-exemplos-autonomia AC-39: a round cap reached and a weakened
+    // pipeline-examples-autonomy AC-39: a round cap reached and a weakened
     // test are explained on the page, each in its own section. What applies is
     // a fact summary-facts computes — its `missing` is the single source.
     if (!summaryWaived && !isLegacy(state)) {
       const { collectFacts } = await import("./summary-facts.mjs");
       const empty = (collectFacts({ cwd: root }).missing ?? []).filter((m) =>
-        ["## Avisos do teto", "## Testes enfraquecidos"].some((s) => m.includes(s))
+        ["## Cap warnings", "## Weakened tests"].some((s) => m.includes(s))
       );
       if (empty.length)
         fail(
@@ -2287,7 +2290,7 @@ switch (cmd) {
             `${empty.join("; ")}. Write it (ids and paths, never test or log excerpts), re-render and republish to the same link`
         );
     }
-    // pipeline-escreve-okf AC-17 / AC-18: last, the full OKF state — what the
+    // pipeline-writes-okf AC-17 / AC-18: last, the full OKF state — what the
     // gate, structure only, left to this point (indexes, stamp, description).
     // `--no-okf` skips it on the record, except personal data — and a
     // validator that did not run, which checked no personal data either.
@@ -2302,7 +2305,7 @@ switch (cmd) {
           ? " — the validator did not run, so nothing checked the bundle for personal data, which --no-okf never covers"
           : " of personal data, which --no-okf never covers";
       fail(
-        `bundle OKF inválido — ${okfProblems.length} problema(s)${scope}:\n` +
+        `invalid OKF bundle — ${okfProblems.length} problem(s)${scope}:\n` +
           `${shown.join("\n")}\n` +
           (dead
             ? `Make the validator run — ${gcli("okf-check")} says why (an unreadable file, an unreadable ` +
@@ -2311,7 +2314,7 @@ switch (cmd) {
               ? "Remove or anonymize the data (" + okfMigrateCli() + " --anonymize), or list the doc with its count in docs/.okf-pii-allow.json; then " +
                 `${STAMP_CMD}, commit and finish again`
               : `Regenerate and stamp: ${STAMP_CMD}; fix what the validator lists (${gcli("okf-check")}), write the descriptions, ` +
-                'commit and finish again. For a bundle this item did not break: finish --no-okf "<motivo>" (never covers pii-suspect)')
+                'commit and finish again. For a bundle this item did not break: finish --no-okf "<reason>" (never covers pii-suspect)')
       );
     }
     if (summaryWaived) state.summaryWaived = summaryWaived;
@@ -2500,7 +2503,7 @@ switch (cmd) {
       } catch {
         verdict = null;
       }
-      const proof = verdict === null ? "none" : verdict === "testemunha" ? "confirmed" : "rejected";
+      const proof = verdict === null ? "none" : verdict === "witness" ? "confirmed" : "rejected";
       const route = C.refuteRoute({ kind: "witness", answer, proof }) === "accept" ? "sonnet" : "opus";
       // Routed to the Opus: the verdict recorded for the Sonnet's attempt no longer settles the
       // candidate — `retire.mjs check` owes the witness again until a new verdict is recorded.
@@ -2546,7 +2549,7 @@ switch (cmd) {
   default:
     // The list of commands starts the output (retire-lane-llm-speedup AC-10.j): no `wf:` prefix.
     failBare(
-      "commands: start <slug> <feature|fix> | start <slug> hotfix <incident|small> | mainline-question <slug> | spec-question [--no-interview \"<motivo>\"] | plan-question [--no-interview \"<motivo>\"] | questions | merge-question [<branch>] | stage <name> [--no-interface|--no-red-check|--force-lane|--no-preflight|--survivors|--rewind \"<motivo>\"] | await <question> (specs only) | bail \"<motivo>\" | defer --at <HH:MM | \"YYYY-MM-DD HH:MM\" | now> | defer --cancel | get | resume [--slices [--recipient <name>]] | protocol [<id>] | round <start|get|premutate|retry> [--survivors \"<motivo>\"] | sync | cascade refute <id> <answer> [--test <file> --name <title>] [--mutant <path:line>] | cascade witness <P-n> <found|none|missing> | cascade fix <id> <survivor|C|A|B|G> <untried|passed|failed> | tier | model <role> <id> [--effort <e>] | lots <implementer|test-writer> <plan.json> | unlock-request <file> \"<why>\" | test-lock <file> | pref-get <k> | pref-set <k> <v> | finish [--no-summary \"<motivo>\"] [--no-okf \"<motivo>\"] | abandon — start, stage, model, mode and await take --full"
+      "commands: start <slug> <feature|fix> | start <slug> hotfix <incident|small> | mainline-question <slug> | spec-question [--no-interview \"<reason>\"] | plan-question [--no-interview \"<reason>\"] | questions | merge-question [<branch>] | stage <name> [--no-interface|--no-red-check|--force-lane|--no-preflight|--survivors|--rewind \"<reason>\"] | await <question> (specs only) | bail \"<reason>\" | defer --at <HH:MM | \"YYYY-MM-DD HH:MM\" | now> | defer --cancel | get | resume [--slices [--recipient <name>]] | protocol [<id>] | round <start|get|premutate|retry> [--survivors \"<reason>\"] | sync | cascade refute <id> <answer> [--test <file> --name <title>] [--mutant <path:line>] | cascade witness <P-n> <found|none|missing> | cascade fix <id> <survivor|C|A|B|G> <untried|passed|failed> | tier | model <role> <id> [--effort <e>] | lots <implementer|test-writer> <plan.json> | unlock-request <file> \"<why>\" | test-lock <file> | pref-get <k> | pref-set <k> <v> | finish [--no-summary \"<reason>\"] [--no-okf \"<reason>\"] | abandon — start, stage, model, mode and await take --full"
     );
 }
 

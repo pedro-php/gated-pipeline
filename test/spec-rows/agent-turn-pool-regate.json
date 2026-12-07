@@ -4,188 +4,188 @@
   "acs": {
     "AC-2": {
       "columns": [
-        "arquivo",
-        "arquivo antes",
-        "linha adicionada",
-        "esperado: tipos"
+        "file",
+        "file before",
+        "added line",
+        "expected: kinds"
       ],
       "rows": [
         {
           "ex": "a",
-          "arquivo": "`server/src/agent/x.db-spec.ts`",
-          "arquivo antes": "ausente",
-          "linha adicionada": "`const suite = dbTestsEnabled() ? describe : describe.skip;`",
-          "esperado: tipos": "`[]`"
+          "file": "`server/src/agent/x.db-spec.ts`",
+          "file before": "absent",
+          "added line": "`const suite = dbTestsEnabled() ? describe : describe.skip;`",
+          "expected: kinds": "`[]`"
         },
         {
           "ex": "b",
-          "arquivo": "`server/src/agent/x.db-spec.ts`",
-          "arquivo antes": "existente",
-          "linha adicionada": "`const suite = dbTestsEnabled() ? describe : describe.skip;`",
-          "esperado: tipos": "`[]`"
+          "file": "`server/src/agent/x.db-spec.ts`",
+          "file before": "existing",
+          "added line": "`const suite = dbTestsEnabled() ? describe : describe.skip;`",
+          "expected: kinds": "`[]`"
         },
         {
           "ex": "c",
-          "arquivo": "`server/src/agent/x.db-spec.ts`",
-          "arquivo antes": "ausente",
-          "linha adicionada": "`const suite = dbTestsEnabled() ? describe : describe.skip; // banco real`",
-          "esperado: tipos": "`[]`"
+          "file": "`server/src/agent/x.db-spec.ts`",
+          "file before": "absent",
+          "added line": "`const suite = dbTestsEnabled() ? describe : describe.skip; // real database`",
+          "expected: kinds": "`[]`"
         },
         {
           "ex": "d",
-          "arquivo": "`server/src/agent/x.db-spec.ts`",
-          "arquivo antes": "ausente",
-          "linha adicionada": "`const suite  =  dbTestsEnabled()  ?  describe  :  describe.skip;`",
-          "esperado: tipos": "`[]`"
+          "file": "`server/src/agent/x.db-spec.ts`",
+          "file before": "absent",
+          "added line": "`const suite  =  dbTestsEnabled()  ?  describe  :  describe.skip;`",
+          "expected: kinds": "`[]`"
         },
         {
           "ex": "e",
-          "arquivo": "`server/src/agent/x.db-spec.ts`",
-          "arquivo antes": "ausente",
-          "linha adicionada": "`const suite=dbTestsEnabled()?describe:describe.skip;`",
-          "esperado: tipos": "`[\"skip-added\"]`"
+          "file": "`server/src/agent/x.db-spec.ts`",
+          "file before": "absent",
+          "added line": "`const suite=dbTestsEnabled()?describe:describe.skip;`",
+          "expected: kinds": "`[\"skip-added\"]`"
         },
         {
           "ex": "f",
-          "arquivo": "`server/src/agent/x.spec.ts`",
-          "arquivo antes": "ausente",
-          "linha adicionada": "`const suite = dbTestsEnabled() ? describe : describe.skip;`",
-          "esperado: tipos": "`[\"skip-added\"]`"
+          "file": "`server/src/agent/x.spec.ts`",
+          "file before": "absent",
+          "added line": "`const suite = dbTestsEnabled() ? describe : describe.skip;`",
+          "expected: kinds": "`[\"skip-added\"]`"
         },
         {
           "ex": "g",
-          "arquivo": "`frontend/src/x.test.tsx`",
-          "arquivo antes": "ausente",
-          "linha adicionada": "`const suite = dbTestsEnabled() ? describe : describe.skip;`",
-          "esperado: tipos": "`[\"skip-added\"]`"
+          "file": "`frontend/src/x.test.tsx`",
+          "file before": "absent",
+          "added line": "`const suite = dbTestsEnabled() ? describe : describe.skip;`",
+          "expected: kinds": "`[\"skip-added\"]`"
         },
         {
           "ex": "h",
-          "arquivo": "`server/src/agent/x.db-spec.ts`",
-          "arquivo antes": "ausente",
-          "linha adicionada": "`const suite = RUN ? describe : describe.skip;`",
-          "esperado: tipos": "`[\"skip-added\"]`"
+          "file": "`server/src/agent/x.db-spec.ts`",
+          "file before": "absent",
+          "added line": "`const suite = RUN ? describe : describe.skip;`",
+          "expected: kinds": "`[\"skip-added\"]`"
         },
         {
           "ex": "i",
-          "arquivo": "`server/src/agent/x.db-spec.ts`",
-          "arquivo antes": "ausente",
-          "linha adicionada": "`const suite = !dbTestsEnabled() ? describe : describe.skip;`",
-          "esperado: tipos": "`[\"skip-added\"]`"
+          "file": "`server/src/agent/x.db-spec.ts`",
+          "file before": "absent",
+          "added line": "`const suite = !dbTestsEnabled() ? describe : describe.skip;`",
+          "expected: kinds": "`[\"skip-added\"]`"
         },
         {
           "ex": "j",
-          "arquivo": "`server/src/agent/x.db-spec.ts`",
-          "arquivo antes": "ausente",
-          "linha adicionada": "`const suite = dbTestsEnabled() ? describe.skip : describe;`",
-          "esperado: tipos": "`[\"skip-added\"]`"
+          "file": "`server/src/agent/x.db-spec.ts`",
+          "file before": "absent",
+          "added line": "`const suite = dbTestsEnabled() ? describe.skip : describe;`",
+          "expected: kinds": "`[\"skip-added\"]`"
         },
         {
           "ex": "k",
-          "arquivo": "`server/src/agent/x.db-spec.ts`",
-          "arquivo antes": "ausente",
-          "linha adicionada": "`const suite = dbTestsEnabled() ? describe.only : describe.skip;`",
-          "esperado: tipos": "`[\"skip-added\"]`"
+          "file": "`server/src/agent/x.db-spec.ts`",
+          "file before": "absent",
+          "added line": "`const suite = dbTestsEnabled() ? describe.only : describe.skip;`",
+          "expected: kinds": "`[\"skip-added\"]`"
         },
         {
           "ex": "l",
-          "arquivo": "`server/src/agent/x.db-spec.ts`",
-          "arquivo antes": "ausente",
-          "linha adicionada": "`const run = dbTestsEnabled() ? describe : describe.skip;`",
-          "esperado: tipos": "`[\"skip-added\"]`",
-          "contestada": "o `gate-followups` (AC-6.e) aceita qualquer nome no idioma condicional de db-spec (`const run = …`); a linha exigia `skip-added`."
+          "file": "`server/src/agent/x.db-spec.ts`",
+          "file before": "absent",
+          "added line": "`const run = dbTestsEnabled() ? describe : describe.skip;`",
+          "expected: kinds": "`[\"skip-added\"]`",
+          "contested": "`gate-followups` (AC-6.e) accepts any name in the db-spec conditional idiom (`const run = …`); the row required `skip-added`."
         },
         {
           "ex": "m",
-          "arquivo": "`server/src/agent/x.db-spec.ts`",
-          "arquivo antes": "ausente",
-          "linha adicionada": "`let suite = dbTestsEnabled() ? describe : describe.skip;`",
-          "esperado: tipos": "`[\"skip-added\"]`"
+          "file": "`server/src/agent/x.db-spec.ts`",
+          "file before": "absent",
+          "added line": "`let suite = dbTestsEnabled() ? describe : describe.skip;`",
+          "expected: kinds": "`[\"skip-added\"]`"
         },
         {
           "ex": "n",
-          "arquivo": "`server/src/agent/x.db-spec.ts`",
-          "arquivo antes": "ausente",
-          "linha adicionada": "`const suite = dbTestsEnabled() ? describe : describe.skip; it.skip('a', () => {});`",
-          "esperado: tipos": "`[\"skip-added\"]`"
+          "file": "`server/src/agent/x.db-spec.ts`",
+          "file before": "absent",
+          "added line": "`const suite = dbTestsEnabled() ? describe : describe.skip; it.skip('a', () => {});`",
+          "expected: kinds": "`[\"skip-added\"]`"
         },
         {
           "ex": "o",
-          "arquivo": "`server/src/agent/x.db-spec.ts`",
-          "arquivo antes": "existente",
-          "linha adicionada": "`describe.skip('a', () => {});`",
-          "esperado: tipos": "`[\"skip-added\"]`"
+          "file": "`server/src/agent/x.db-spec.ts`",
+          "file before": "existing",
+          "added line": "`describe.skip('a', () => {});`",
+          "expected: kinds": "`[\"skip-added\"]`"
         },
         {
           "ex": "p",
-          "arquivo": "`server/src/agent/x.db-spec.ts`",
-          "arquivo antes": "existente",
-          "linha adicionada": "`it.skip('a', () => {});`",
-          "esperado: tipos": "`[\"skip-added\"]`"
+          "file": "`server/src/agent/x.db-spec.ts`",
+          "file before": "existing",
+          "added line": "`it.skip('a', () => {});`",
+          "expected: kinds": "`[\"skip-added\"]`"
         },
         {
           "ex": "q",
-          "arquivo": "`server/src/agent/x.db-spec.ts`",
-          "arquivo antes": "existente",
-          "linha adicionada": "`describe.skipIf(!dbTestsEnabled())('a', () => {});`",
-          "esperado: tipos": "`[\"skip-added\"]`"
+          "file": "`server/src/agent/x.db-spec.ts`",
+          "file before": "existing",
+          "added line": "`describe.skipIf(!dbTestsEnabled())('a', () => {});`",
+          "expected: kinds": "`[\"skip-added\"]`"
         },
         {
           "ex": "r",
-          "arquivo": "`server/src/agent/x.db-spec.ts`",
-          "arquivo antes": "existente",
-          "linha adicionada": "`it.runIf(dbTestsEnabled())('a', () => {});`",
-          "esperado: tipos": "`[\"skip-added\"]`"
+          "file": "`server/src/agent/x.db-spec.ts`",
+          "file before": "existing",
+          "added line": "`it.runIf(dbTestsEnabled())('a', () => {});`",
+          "expected: kinds": "`[\"skip-added\"]`"
         },
         {
           "ex": "s",
-          "arquivo": "`server/src/agent/x.db-spec.ts`",
-          "arquivo antes": "existente",
-          "linha adicionada": "`xit('a', () => {});`",
-          "esperado: tipos": "`[\"skip-added\"]`"
+          "file": "`server/src/agent/x.db-spec.ts`",
+          "file before": "existing",
+          "added line": "`xit('a', () => {});`",
+          "expected: kinds": "`[\"skip-added\"]`"
         },
         {
           "ex": "t",
-          "arquivo": "`server/src/agent/x.db-spec.ts`",
-          "arquivo antes": "existente",
-          "linha adicionada": "`it.only('a', () => {});`",
-          "esperado: tipos": "`[\"skip-added\"]`"
+          "file": "`server/src/agent/x.db-spec.ts`",
+          "file before": "existing",
+          "added line": "`it.only('a', () => {});`",
+          "expected: kinds": "`[\"skip-added\"]`"
         },
         {
           "ex": "u",
-          "arquivo": "`server/src/agent/x.db-spec.ts`",
-          "arquivo antes": "existente",
-          "linha adicionada": "`\"\"`",
-          "esperado: tipos": "`[]`"
+          "file": "`server/src/agent/x.db-spec.ts`",
+          "file before": "existing",
+          "added line": "`\"\"`",
+          "expected: kinds": "`[]`"
         },
         {
           "ex": "v",
-          "arquivo": "`server/src/agent/x.db-spec.ts`",
-          "arquivo antes": "idioma",
-          "linha adicionada": "`const suite = dbTestsEnabled() ? describe : describe.skip;`",
-          "esperado: tipos": "`[]`"
+          "file": "`server/src/agent/x.db-spec.ts`",
+          "file before": "idiom",
+          "added line": "`const suite = dbTestsEnabled() ? describe : describe.skip;`",
+          "expected: kinds": "`[]`"
         },
         {
           "ex": "w",
-          "arquivo": "`server/src/agent/x.db-spec.ts`",
-          "arquivo antes": "ausente",
-          "linha adicionada": "`const suite = dbTestsEnabled() ? describe : describe.skip`",
-          "esperado: tipos": "`[\"skip-added\"]`",
-          "contestada": "o `gate-followups` (AC-6.c) aceita o idioma sem o `;` final; a linha exigia `skip-added`."
+          "file": "`server/src/agent/x.db-spec.ts`",
+          "file before": "absent",
+          "added line": "`const suite = dbTestsEnabled() ? describe : describe.skip`",
+          "expected: kinds": "`[\"skip-added\"]`",
+          "contested": "`gate-followups` (AC-6.c) accepts the idiom without the final `;`; the row required `skip-added`."
         },
         {
           "ex": "x",
-          "arquivo": "`server/src/agent/x.db-spec.tsx`",
-          "arquivo antes": "ausente",
-          "linha adicionada": "`const suite = dbTestsEnabled() ? describe : describe.skip;`",
-          "esperado: tipos": "`[\"skip-added\"]`"
+          "file": "`server/src/agent/x.db-spec.tsx`",
+          "file before": "absent",
+          "added line": "`const suite = dbTestsEnabled() ? describe : describe.skip;`",
+          "expected: kinds": "`[\"skip-added\"]`"
         },
         {
           "ex": "y",
-          "arquivo": "`frontend/src/x.db-spec.ts`",
-          "arquivo antes": "ausente",
-          "linha adicionada": "`const suite = dbTestsEnabled() ? describe : describe.skip;`",
-          "esperado: tipos": "`[]`"
+          "file": "`frontend/src/x.db-spec.ts`",
+          "file before": "absent",
+          "added line": "`const suite = dbTestsEnabled() ? describe : describe.skip;`",
+          "expected: kinds": "`[]`"
         }
       ]
     }

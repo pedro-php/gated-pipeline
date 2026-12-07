@@ -129,7 +129,7 @@ const MUTATIONS = [
     to: `  const advice = false
     ? \``,
   },
-  // gate-rodadas-convergencia, gate round 1 fixes. `pattern` runs only the
+  // gate-rounds-convergence, gate round 1 fixes. `pattern` runs only the
   // guarding tests: gate-mutate.test's AC-11 reads the real repo's packages,
   // which a throwaway hooks copy does not have (it would go RED for the wrong
   // reason and prove nothing).
@@ -207,9 +207,9 @@ const MUTATIONS = [
     from: `    if (/^stryker-setup-\\d+\\.js$/.test(name)) rmSync(join(dir, name), { force: true });`,
     to: ``,
   },
-  // fix gate-adiados.
+  // fix gate-deferred.
   {
-    name: 'lexer back to one line at a time (gate-adiados AC-2)',
+    name: 'lexer back to one line at a time (gate-deferred AC-2)',
     file: 'gate-diff.mjs',
     test: 'gate-diff.test.mjs',
     pattern: 'multi-line template',
@@ -220,7 +220,7 @@ const MUTATIONS = [
 `,
   },
   {
-    name: 'package.json compared by line again (gate-adiados AC-3)',
+    name: 'package.json compared by line again (gate-deferred AC-3)',
     file: 'gate-diff.mjs',
     test: 'gate-diff.test.mjs',
     pattern: 'compared as JSON',
@@ -228,7 +228,7 @@ const MUTATIONS = [
     to: `const changed = true;`,
   },
   {
-    name: 'index copy gets a fresh mtime (gate-adiados AC-4)',
+    name: 'index copy gets a fresh mtime (gate-deferred AC-4)',
     file: 'gate-diff.mjs',
     test: 'gate-diff.test.mjs',
     pattern: 'same-second',
@@ -236,7 +236,7 @@ const MUTATIONS = [
     to: ``,
   },
   {
-    name: 'every justification looks new (gate-adiados AC-5)',
+    name: 'every justification looks new (gate-deferred AC-5)',
     file: 'gate-diff.mjs',
     test: 'gate-diff.test.mjs',
     pattern: 'new this round',
@@ -244,7 +244,7 @@ const MUTATIONS = [
     to: `          newThisRound: true,`,
   },
   {
-    name: 'justification text dropped (gate-adiados AC-5)',
+    name: 'justification text dropped (gate-deferred AC-5)',
     file: 'gate-diff.mjs',
     test: 'gate-diff.test.mjs',
     pattern: 'new this round',
@@ -252,7 +252,7 @@ const MUTATIONS = [
     to: ``,
   },
   {
-    name: 'gate-diff ignores drift (gate-adiados AC-7)',
+    name: 'gate-diff ignores drift (gate-deferred AC-7)',
     file: 'gate-diff.mjs',
     test: 'gate-diff.test.mjs',
     pattern: 'changed after round start',
@@ -262,7 +262,7 @@ const MUTATIONS = [
       process.stderr.write(`,
   },
   {
-    name: 'guardKey cut at the first dot again (gate-adiados AC-1)',
+    name: 'guardKey cut at the first dot again (gate-deferred AC-1)',
     file: 'gate-mutate.mjs',
     test: 'gate-mutate.test.mjs',
     pattern: 'guarded only by the source',
@@ -270,7 +270,7 @@ const MUTATIONS = [
     to: `name.split(".")[0] === b.split(".")[0]`,
   },
   {
-    name: 'not-source folded into outside-packages (gate-adiados AC-6)',
+    name: 'not-source folded into outside-packages (gate-deferred AC-6)',
     file: 'gate-mutate.mjs',
     test: 'gate-mutate.test.mjs',
     pattern: 'not-source',
@@ -278,7 +278,7 @@ const MUTATIONS = [
     to: `skip(f.path, "outside-packages");`,
   },
   {
-    name: 'mutant justification not flagged new (gate-adiados AC-5)',
+    name: 'mutant justification not flagged new (gate-deferred AC-5)',
     file: 'gate-mutate.mjs',
     test: 'gate-mutate.test.mjs',
     pattern: 'justified survivor carries',
@@ -286,7 +286,7 @@ const MUTATIONS = [
     to: `      newThisRound: true,`,
   },
   {
-    name: 'gate-mutate ignores drift (gate-adiados AC-7)',
+    name: 'gate-mutate ignores drift (gate-deferred AC-7)',
     file: 'gate-mutate.mjs',
     test: 'gate-mutate.test.mjs',
     pattern: 'refuses a tree that changed',
@@ -296,7 +296,7 @@ const MUTATIONS = [
       out(`,
   },
   {
-    name: 'no on-disk backup during the run (gate-adiados AC-9)',
+    name: 'no on-disk backup during the run (gate-deferred AC-9)',
     file: 'gate-mutate.mjs',
     test: 'gate-mutate.test.mjs',
     pattern: 'backup exists while',
@@ -304,7 +304,7 @@ const MUTATIONS = [
     to: ``,
   },
   {
-    name: 'dead run never restored (gate-adiados AC-9)',
+    name: 'dead run never restored (gate-deferred AC-9)',
     file: 'gate-mutate.mjs',
     test: 'gate-mutate.test.mjs',
     pattern: 'dead run',
@@ -312,7 +312,7 @@ const MUTATIONS = [
     to: `    const { restored, stale, errors: forged } = { restored: [], stale: [], errors: [] };`,
   },
   {
-    name: 'instrumented target mutated again (gate-adiados AC-9)',
+    name: 'instrumented target mutated again (gate-deferred AC-9)',
     file: 'gate-mutate.mjs',
     test: 'gate-mutate.test.mjs',
     pattern: 'instrumentation',
@@ -321,9 +321,9 @@ const MUTATIONS = [
     to: `  if (false)
     return {`,
   },
-  // gate-adiados, gate round 1 fixes.
+  // gate-deferred, gate round 1 fixes.
   {
-    name: 'JSX closing tag opens a regex (gate-adiados r1, AC-2)',
+    name: 'JSX closing tag opens a regex (gate-deferred r1, AC-2)',
     file: 'gate-diff.mjs',
     test: 'gate-diff.test.mjs',
     pattern: 'JSX closing',
@@ -331,16 +331,16 @@ const MUTATIONS = [
     to: ``,
   },
   {
-    name: 'self-closing JSX opens a regex (gate-adiados r1, AC-2)',
+    name: 'self-closing JSX opens a regex (gate-deferred r1, AC-2)',
     file: 'gate-diff.mjs',
     test: 'gate-diff.test.mjs',
     pattern: 'JSX closing',
     from: `  if (next === ">" && JSX_BEFORE_SELF_CLOSE.test(tail) && (insideOpenTag(out) || !REGEX_AFTER_WORD.test(tail))) return false;`,
     to: ``,
   },
-  // gate-adiados, gate round 2 fixes.
+  // gate-deferred, gate round 2 fixes.
   {
-    name: 'every /> is JSX again, regex /> swallowed (gate-adiados r2, AC-2)',
+    name: 'every /> is JSX again, regex /> swallowed (gate-deferred r2, AC-2)',
     file: 'gate-diff.mjs',
     test: 'gate-diff.test.mjs',
     pattern: 'regex literal starting',
@@ -348,7 +348,7 @@ const MUTATIONS = [
     to: `  if (next === ">") return false;`,
   },
   {
-    name: 'only the first justification line counts again (gate-adiados r1, AC-5)',
+    name: 'only the first justification line counts again (gate-deferred r1, AC-5)',
     file: 'gate-diff.mjs',
     test: 'gate-diff.test.mjs',
     pattern: 'appended under an approved',
@@ -356,7 +356,7 @@ const MUTATIONS = [
     to: `      if (!lines.length) lines.push(line.trim());`,
   },
   {
-    name: 'stale backup overwrites a clean file (gate-adiados r1, AC-9)',
+    name: 'stale backup overwrites a clean file (gate-deferred r1, AC-9)',
     file: 'gate-mutate.mjs',
     test: 'gate-mutate.test.mjs',
     pattern: 'stale backup',
@@ -366,7 +366,7 @@ const MUTATIONS = [
     to: `if (now !== null)`,
   },
   {
-    name: '--dry-run writes (gate-adiados r1, AC-9)',
+    name: '--dry-run writes (gate-deferred r1, AC-9)',
     file: 'gate-mutate.mjs',
     test: 'gate-mutate.test.mjs',
     pattern: 'never writes',
@@ -374,7 +374,7 @@ const MUTATIONS = [
     to: `  if (true) {`,
   },
   {
-    name: 'return />/ taken for JSX (gate-adiados r2, AC-2, keyword branch)',
+    name: 'return />/ taken for JSX (gate-deferred r2, AC-2, keyword branch)',
     file: 'gate-diff.mjs',
     test: 'gate-diff.test.mjs',
     pattern: 'is a regex, not a JSX self-close',
@@ -528,17 +528,17 @@ const MUTATIONS = [
   const st = fs.statSync(src);`,
   },
   {
-    name: 'identical photograph counted as a round (gate-adiados AC-8)',
+    name: 'identical photograph counted as a round (gate-deferred AC-8)',
     file: 'wf.mjs',
     test: 'wf-round.test.mjs',
     pattern: 'photograph equals',
     from: `    if (previous && snapshot === previous)`,
     to: `    if (false)`,
   },
-  // fix unlock-by-permission-prompt, as changed by pipeline-exemplos-autonomia
+  // fix unlock-by-permission-prompt, as changed by pipeline-examples-autonomy
   // (AC-28: the test-owner edits without a prompt, in any permission mode).
   {
-    name: 'any agent edits a locked test, not only the test-owner (pipeline-exemplos-autonomia AC-28)',
+    name: 'any agent edits a locked test, not only the test-owner (pipeline-examples-autonomy AC-28)',
     file: 'guard-stage.mjs',
     test: 'unlock-prompt.test.mjs',
     pattern: 'AC-28.c|AC-28.d',
@@ -546,7 +546,7 @@ const MUTATIONS = [
     to: `  if (false)`,
   },
   {
-    name: 'the test-owner edits a locked test without a request (pipeline-exemplos-autonomia AC-28)',
+    name: 'the test-owner edits a locked test without a request (pipeline-examples-autonomy AC-28)',
     file: 'guard-stage.mjs',
     test: 'unlock-prompt.test.mjs',
     pattern: 'AC-28.b|AC-28.f',
@@ -554,7 +554,7 @@ const MUTATIONS = [
     to: ``,
   },
   {
-    name: 'a request of another session opens the file (pipeline-exemplos-autonomia AC-28)',
+    name: 'a request of another session opens the file (pipeline-examples-autonomy AC-28)',
     file: 'guard-stage.mjs',
     test: 'unlock-prompt.test.mjs',
     pattern: 'AC-28.g',
@@ -659,7 +659,7 @@ const MUTATIONS = [
     to: `reason: e.reason };`,
   },
   {
-    // Round 2 of pipeline-exemplos-autonomia: every command of the old test names
+    // Round 2 of pipeline-examples-autonomy: every command of the old test names
     // .claude/state, which the text rule now denies by itself.
     name: 'copy into a directory checked as the directory only (unlock-by-permission-prompt r1, AC-11/AC-5)',
     file: 'guard-stage.mjs',
@@ -685,7 +685,7 @@ const MUTATIONS = [
     to: ``,
   },
   {
-    // Round 2 of pipeline-exemplos-autonomia: every command of the old test names
+    // Round 2 of pipeline-examples-autonomy: every command of the old test names
     // .claude/state, which the text rule now denies by itself.
     name: 'target flag read only as the exact token -t (unlock-by-permission-prompt r2, AC-5/AC-11)',
     file: 'guard-stage.mjs',
@@ -695,7 +695,7 @@ const MUTATIONS = [
     to: `        if (!valued.includes(t[j]) || t.length > 2) continue;`,
   },
   {
-    // Round 2 of pipeline-exemplos-autonomia: every command of the old test names
+    // Round 2 of pipeline-examples-autonomy: every command of the old test names
     // .claude/state, which the text rule now denies by itself.
     name: 'glob or missing source into a protected directory not denied (unlock-by-permission-prompt r2, AC-5/AC-11)',
     file: 'guard-stage.mjs',
@@ -705,7 +705,7 @@ const MUTATIONS = [
     to: ``,
   },
   {
-    // Round 2 of pipeline-exemplos-autonomia: every command of the old test names
+    // Round 2 of pipeline-examples-autonomy: every command of the old test names
     // .claude/state, which the text rule now denies by itself.
     name: 'directory source checked only under its own name (unlock-by-permission-prompt r2, AC-5/AC-11)',
     file: 'guard-stage.mjs',
@@ -730,10 +730,10 @@ const MUTATIONS = [
     from: `    if (existsSync(join(root, ".claude"))) out.push(join(root, ".claude", "state"));`,
     to: `    out.push(join(root, ".claude", "state"));`,
   },
-  // Feature pipeline-exemplos-autonomia: approvals by question, the freeze,
+  // Feature pipeline-examples-autonomy: approvals by question, the freeze,
   // bail, and the lock that restores instead of denying.
   {
-    name: 'spec approved with another answer than the approve label (pipeline-exemplos-autonomia AC-9)',
+    name: 'spec approved with another answer than the approve label (pipeline-examples-autonomy AC-9)',
     file: 'answer-gate.mjs',
     test: 'spec-approval.test.mjs',
     pattern: 'AC-9.b|AC-9.g',
@@ -741,7 +741,7 @@ const MUTATIONS = [
     to: `const asked = (expected, question, answer) => question === expected.question && answer.includes(expected.approve.split(" ")[0]);`,
   },
   {
-    name: 'a subagent question records the approval (pipeline-exemplos-autonomia AC-9/AC-16)',
+    name: 'a subagent question records the approval (pipeline-examples-autonomy AC-9/AC-16)',
     file: 'answer-gate.mjs',
     test: 'spec-approval.test.mjs',
     pattern: 'AC-9.d',
@@ -749,7 +749,7 @@ const MUTATIONS = [
     to: `  if (input.tool_name !== "AskUserQuestion") return;`,
   },
   {
-    name: 'merge approved with the label of another verdict (pipeline-exemplos-autonomia AC-16)',
+    name: 'merge approved with the label of another verdict (pipeline-examples-autonomy AC-16)',
     file: 'answer-gate.mjs',
     test: 'merge-question.test.mjs',
     pattern: 'AC-16.f|not the approve label',
@@ -757,7 +757,7 @@ const MUTATIONS = [
     to: `  if (mergeQuestionFor(branch, sha, verdict, shownRefusal).question !== question || !answer.startsWith("Mergear")) return;`,
   },
   {
-    name: 'stage tests opens without the spec approval (pipeline-exemplos-autonomia AC-10)',
+    name: 'stage tests opens without the spec approval (pipeline-examples-autonomy AC-10)',
     file: 'wf.mjs',
     test: 'spec-approval.test.mjs',
     pattern: 'AC-10',
@@ -765,7 +765,7 @@ const MUTATIONS = [
     to: `      if (false) fail(`,
   },
   {
-    name: 'the freeze reads nothing (pipeline-exemplos-autonomia AC-11)',
+    name: 'the freeze reads nothing (pipeline-examples-autonomy AC-11)',
     file: 'wf.mjs',
     test: 'spec-approval.test.mjs',
     pattern: 'AC-11',
@@ -773,7 +773,7 @@ const MUTATIONS = [
     to: `  return;`,
   },
   {
-    name: 'a bailed run is still held by the freeze (pipeline-exemplos-autonomia AC-11)',
+    name: 'a bailed run is still held by the freeze (pipeline-examples-autonomy AC-11)',
     file: 'wf.mjs',
     test: 'spec-approval.test.mjs',
     pattern: 'closed by `bail`',
@@ -781,7 +781,7 @@ const MUTATIONS = [
     to: `  if (isLegacy(state) || !state.specApproved) return;`,
   },
   {
-    name: 'await past specs in the new flow (pipeline-exemplos-autonomia AC-30)',
+    name: 'await past specs in the new flow (pipeline-examples-autonomy AC-30)',
     file: 'wf.mjs',
     test: 'auto-bail.test.mjs',
     pattern: 'AC-30',
@@ -789,7 +789,7 @@ const MUTATIONS = [
     to: `    if (false)`,
   },
   {
-    name: 'the spec reopened after its approval (pipeline-exemplos-autonomia AC-34)',
+    name: 'the spec reopened after its approval (pipeline-examples-autonomy AC-34)',
     file: 'wf.mjs',
     test: 'auto-bail.test.mjs',
     pattern: 'AC-34',
@@ -797,7 +797,7 @@ const MUTATIONS = [
     to: `      if (false)`,
   },
   {
-    name: 'an old pause item held by the Stop gate (pipeline-exemplos-autonomia AC-13)',
+    name: 'an old pause item held by the Stop gate (pipeline-examples-autonomy AC-13)',
     file: 'guard-completion.mjs',
     test: 'guard-completion.test.mjs',
     pattern: 'AC-13.c',
@@ -805,7 +805,7 @@ const MUTATIONS = [
     to: ``,
   },
   {
-    name: 'a locked test is restored by nothing (pipeline-exemplos-autonomia AC-44)',
+    name: 'a locked test is restored by nothing (pipeline-examples-autonomy AC-44)',
     file: 'lock-restore.mjs',
     test: 'lock-restore.test.mjs',
     pattern: 'AC-44.a|AC-44.b',
@@ -813,7 +813,7 @@ const MUTATIONS = [
     to: `  const result = null;`,
   },
   {
-    name: 'a Bash command denied for naming answer-gate no more (pipeline-exemplos-autonomia AC-14)',
+    name: 'a Bash command denied for naming answer-gate no more (pipeline-examples-autonomy AC-14)',
     file: 'guard-stage.mjs',
     test: 'approval-guard.test.mjs',
     pattern: 'AC-14.e',
@@ -821,7 +821,7 @@ const MUTATIONS = [
     to: `  if (false)`,
   },
   {
-    name: 'tools may write the heavy-queue config (pipeline-exemplos-autonomia AC-54)',
+    name: 'tools may write the heavy-queue config (pipeline-examples-autonomy AC-54)',
     file: 'guard-stage.mjs',
     test: 'pl-guard.test.mjs',
     pattern: 'AC-54',
@@ -831,9 +831,9 @@ const MUTATIONS = [
     from: `  if (HEAVY_QUEUE_DIR.test(heavyPath))`,
     to: `  if (false)`,
   },
-  // pipeline-exemplos-autonomia, defects fixed before the first gate round.
+  // pipeline-examples-autonomy, defects fixed before the first gate round.
   {
-    name: 'the command behind `heavy-slot.mjs run --` is never inspected (pipeline-exemplos-autonomia AC-14)',
+    name: 'the command behind `heavy-slot.mjs run --` is never inspected (pipeline-examples-autonomy AC-14)',
     file: 'guard-stage.mjs',
     test: 'pre-round-fixes.test.mjs',
     pattern: 'judged like a top-level one',
@@ -841,7 +841,7 @@ const MUTATIONS = [
     to: `    } else if (false) {`,
   },
   {
-    name: 'a script given to a shell is never inspected (pipeline-exemplos-autonomia AC-14)',
+    name: 'a script given to a shell is never inspected (pipeline-examples-autonomy AC-14)',
     file: 'guard-stage.mjs',
     test: 'pre-round-fixes.test.mjs',
     pattern: 'judged like a top-level one',
@@ -849,7 +849,7 @@ const MUTATIONS = [
     to: `    if (false) {`,
   },
   {
-    name: 'a protected path named through a wrapper is written (pipeline-exemplos-autonomia AC-14/AC-54)',
+    name: 'a protected path named through a wrapper is written (pipeline-examples-autonomy AC-14/AC-54)',
     file: 'guard-stage.mjs',
     test: 'pre-round-fixes.test.mjs',
     pattern: 'through any wrapper',
@@ -857,7 +857,7 @@ const MUTATIONS = [
     to: `  if (false) {`,
   },
   {
-    name: 'a plain read of a protected file denied with the writes (pipeline-exemplos-autonomia AC-14)',
+    name: 'a plain read of a protected file denied with the writes (pipeline-examples-autonomy AC-14)',
     file: 'guard-stage.mjs',
     test: 'pre-round-fixes.test.mjs',
     pattern: 'AC-14.d',
@@ -865,7 +865,7 @@ const MUTATIONS = [
     to: `  {`,
   },
   {
-    name: 'an unknown copy option crashes the guard open (pipeline-exemplos-autonomia AC-14)',
+    name: 'an unknown copy option crashes the guard open (pipeline-examples-autonomy AC-14)',
     file: 'guard-stage.mjs',
     test: 'pre-round-fixes.test.mjs',
     pattern: 'does not crash open',
@@ -876,7 +876,7 @@ const MUTATIONS = [
     to: `const LONG_VALUED = null; process.removeAllListeners("uncaughtException");`,
   },
   {
-    name: 'HEAVY_SLOT_DIR in a command redirects the limits file (pipeline-exemplos-autonomia AC-51)',
+    name: 'HEAVY_SLOT_DIR in a command redirects the limits file (pipeline-examples-autonomy AC-51)',
     file: 'guard-stage.mjs',
     test: 'pre-round-fixes.test.mjs',
     pattern: 'AC-51',
@@ -884,7 +884,7 @@ const MUTATIONS = [
     to: ``,
   },
   {
-    name: 'an item waiting on a live heavy step counts as abandoned (pipeline-exemplos-autonomia AC-32)',
+    name: 'an item waiting on a live heavy step counts as abandoned (pipeline-examples-autonomy AC-32)',
     file: 'guard-completion.mjs',
     test: 'pre-round-fixes.test.mjs',
     pattern: 'AC-32',
@@ -892,7 +892,7 @@ const MUTATIONS = [
     to: `if (!isLive(state, input.session_id)) await exitAfterFlush(0);`,
   },
   {
-    name: 'a test-owner edit older than the protected versions is undone (pipeline-exemplos-autonomia AC-44)',
+    name: 'a test-owner edit older than the protected versions is undone (pipeline-examples-autonomy AC-44)',
     file: 'state.mjs',
     test: 'protected-version.test.mjs',
     pattern: 'AC-44: a test-owner edit older',
@@ -900,7 +900,7 @@ const MUTATIONS = [
     to: `  for (const f of []) if (`,
   },
   {
-    name: 'the no-table marker matched inside a code span (pipeline-exemplos-autonomia AC-2)',
+    name: 'the no-table marker matched inside a code span (pipeline-examples-autonomy AC-2)',
     file: 'spec-rows.mjs',
     test: 'pre-round-fixes.test.mjs',
     pattern: 'AC-2',
@@ -908,17 +908,17 @@ const MUTATIONS = [
     to: `  const at = text.indexOf(NO_TABLE);`,
   },
   {
-    name: 'the test-owner edit allowed without an explicit decision (pipeline-exemplos-autonomia AC-28)',
+    name: 'the test-owner edit allowed without an explicit decision (pipeline-examples-autonomy AC-28)',
     file: 'guard-stage.mjs',
     test: 'protected-version.test.mjs',
     pattern: 'AC-28.a',
     from: `if (ownerEdit) permit(`,
     to: `if (false) permit(`,
   },
-  // pipeline-exemplos-autonomia, round 1: the protected version of a locked
+  // pipeline-examples-autonomy, round 1: the protected version of a locked
   // test, the text rule of the Bash guard, the atomic state write.
   {
-    name: 'the test-owner edit is not recorded as the protected version (pipeline-exemplos-autonomia AC-44.c/k)',
+    name: 'the test-owner edit is not recorded as the protected version (pipeline-examples-autonomy AC-44.c/k)',
     file: 'unlock-record.mjs',
     test: 'protected-version.test.mjs',
     pattern: 'AC-44.c: an unlocked test|AC-44.k',
@@ -926,7 +926,7 @@ const MUTATIONS = [
     to: ``,
   },
   {
-    name: 'an unlocked test is left as a command wrote it (pipeline-exemplos-autonomia AC-44.c/j)',
+    name: 'an unlocked test is left as a command wrote it (pipeline-examples-autonomy AC-44.c/j)',
     file: 'state.mjs',
     test: 'protected-version.test.mjs',
     pattern: 'AC-44.c|AC-44.j',
@@ -934,7 +934,7 @@ const MUTATIONS = [
     to: `  const locked = files.filter((f) => !pending.has(f) && !unlockedFiles(root).has(f) && blobs.has(f));`,
   },
   {
-    name: 'the photograph wins over the version the test-owner wrote (pipeline-exemplos-autonomia AC-44.k/l)',
+    name: 'the photograph wins over the version the test-owner wrote (pipeline-examples-autonomy AC-44.k/l)',
     file: 'state.mjs',
     test: 'protected-version.test.mjs',
     pattern: 'AC-44.k|AC-44.l',
@@ -942,7 +942,7 @@ const MUTATIONS = [
     to: `    if (have === blobs.get(file)) continue;`,
   },
   {
-    name: 'a locked test equal to development is left alone and adopted (pipeline-exemplos-autonomia r2, AC-44.m) — protected-version.test.mjs',
+    name: 'a locked test equal to development is left alone and adopted (pipeline-examples-autonomy r2, AC-44.m) — protected-version.test.mjs',
     file: 'state.mjs',
     test: 'protected-version.test.mjs',
     pattern: 'AC-44.m',
@@ -956,7 +956,7 @@ const MUTATIONS = [
     let ok = false;`,
   },
   {
-    name: 'a locked test equal to development is left alone and adopted (pipeline-exemplos-autonomia r2, AC-44.m) — round2-lock.test.mjs',
+    name: 'a locked test equal to development is left alone and adopted (pipeline-examples-autonomy r2, AC-44.m) — round2-lock.test.mjs',
     file: 'state.mjs',
     test: 'round2-lock.test.mjs',
     pattern: 'AC-44.m',
@@ -970,7 +970,7 @@ const MUTATIONS = [
     let ok = false;`,
   },
   {
-    name: 'one unreadable locked path hides the state of the others (pipeline-exemplos-autonomia AC-44.o)',
+    name: 'one unreadable locked path hides the state of the others (pipeline-examples-autonomy AC-44.o)',
     file: 'state.mjs',
     test: 'protected-version.test.mjs',
     pattern: 'AC-44.o',
@@ -980,7 +980,7 @@ const MUTATIONS = [
       const one = gitOut(root, ["hash-object", "--", f]);`,
   },
   {
-    name: 'the restore reference is not photographed on re-entry (pipeline-exemplos-autonomia AC-44.n)',
+    name: 'the restore reference is not photographed on re-entry (pipeline-examples-autonomy AC-44.n)',
     file: 'wf.mjs',
     test: 'protected-version.test.mjs',
     pattern: 'AC-44.n: after a rewind',
@@ -988,7 +988,7 @@ const MUTATIONS = [
     to: ``,
   },
   {
-    name: 'the original photograph replaced on re-entry (pipeline-exemplos-autonomia AC-44.n)',
+    name: 'the original photograph replaced on re-entry (pipeline-examples-autonomy AC-44.n)',
     file: 'wf.mjs',
     test: 'protected-version.test.mjs',
     pattern: 'AC-44.n: after a rewind',
@@ -996,7 +996,7 @@ const MUTATIONS = [
     to: `        testLock.snapshot = restoreRef;`,
   },
   {
-    name: 'protected versions of before the rewind survive it (pipeline-exemplos-autonomia AC-44.n)',
+    name: 'protected versions of before the rewind survive it (pipeline-examples-autonomy AC-44.n)',
     file: 'wf.mjs',
     test: 'protected-version.test.mjs',
     pattern: 'AC-44.n: a version the test-owner recorded',
@@ -1004,7 +1004,7 @@ const MUTATIONS = [
     to: ``,
   },
   {
-    name: 'wf start keeps the protected versions (pipeline-exemplos-autonomia AC-44)',
+    name: 'wf start keeps the protected versions (pipeline-examples-autonomy AC-44)',
     file: 'wf.mjs',
     test: 'protected-version.test.mjs',
     pattern: 'no tool writes protected-tests.json',
@@ -1012,7 +1012,7 @@ const MUTATIONS = [
     to: `"test-lock.log", "spec-approval.json"]`,
   },
   {
-    name: 'Edit/Write may write the protected versions (pipeline-exemplos-autonomia AC-44)',
+    name: 'Edit/Write may write the protected versions (pipeline-examples-autonomy AC-44)',
     file: 'guard-stage.mjs',
     test: 'protected-version.test.mjs',
     pattern: 'no tool writes protected-tests.json',
@@ -1020,7 +1020,7 @@ const MUTATIONS = [
     to: ``,
   },
   {
-    name: 'a script may write the protected versions (pipeline-exemplos-autonomia AC-44)',
+    name: 'a script may write the protected versions (pipeline-examples-autonomy AC-44)',
     file: 'guard-stage.mjs',
     test: 'protected-version.test.mjs',
     pattern: 'no tool writes protected-tests.json',
@@ -1028,7 +1028,7 @@ const MUTATIONS = [
     to: `const PROTECTED_NAME = /gated-heavy/;`,
   },
   {
-    name: 'an unlock opens a locked test to every agent (pipeline-exemplos-autonomia AC-28.c/d)',
+    name: 'an unlock opens a locked test to every agent (pipeline-examples-autonomy AC-28.c/d)',
     file: 'guard-stage.mjs',
     test: 'protected-version.test.mjs',
     pattern: 'AC-28.c|AC-28.d',
@@ -1036,7 +1036,7 @@ const MUTATIONS = [
     to: `  const why = readUnlocks(root).includes(rel) ? null : refusal(root, rel);`,
   },
   {
-    name: 'the test-owner needs a new request for every edit (pipeline-exemplos-autonomia AC-28)',
+    name: 'the test-owner needs a new request for every edit (pipeline-examples-autonomy AC-28)',
     file: 'guard-stage.mjs',
     test: 'protected-version.test.mjs',
     pattern: 'AC-28.a',
@@ -1044,7 +1044,7 @@ const MUTATIONS = [
     to: ``,
   },
   {
-    name: 'a backtick substitution is not judged (pipeline-exemplos-autonomia AC-14.g)',
+    name: 'a backtick substitution is not judged (pipeline-examples-autonomy AC-14.g)',
     file: 'guard-stage.mjs',
     test: 'round2-lock.test.mjs',
     pattern: 'AC-14.j: a command that is not made',
@@ -1052,7 +1052,7 @@ const MUTATIONS = [
     to: `      outer += text.slice(i, j + 1);`,
   },
   {
-    name: '$(…), <(…) and >(…) are not judged (pipeline-exemplos-autonomia AC-14.g)',
+    name: '$(…), <(…) and >(…) are not judged (pipeline-examples-autonomy AC-14.g)',
     file: 'guard-stage.mjs',
     test: 'guard-text-rule.test.mjs',
     pattern: 'AC-14.g',
@@ -1060,7 +1060,7 @@ const MUTATIONS = [
     to: `        outer += text.slice(i, end);`,
   },
   {
-    name: 'a $(…) inside double quotes is read as text (pipeline-exemplos-autonomia AC-14.g)',
+    name: 'a $(…) inside double quotes is read as text (pipeline-examples-autonomy AC-14.g)',
     file: 'guard-stage.mjs',
     test: 'guard-text-rule.test.mjs',
     pattern: 'AC-14.g',
@@ -1068,7 +1068,7 @@ const MUTATIONS = [
     to: `(!double && !literal && (c === "$" || c === "<" || c === ">"))`,
   },
   {
-    name: 'arithmetic judged as a command (pipeline-exemplos-autonomia AC-14.g)',
+    name: 'arithmetic judged as a command (pipeline-examples-autonomy AC-14.g)',
     file: 'guard-stage.mjs',
     test: 'guard-text-rule.test.mjs',
     pattern: 'AC-14.g: a substitution is judged like any command',
@@ -1076,7 +1076,7 @@ const MUTATIONS = [
     to: `        outer += mark(body, written);`,
   },
   {
-    name: 'single-quoted text judged as a substitution (pipeline-exemplos-autonomia AC-14.g)',
+    name: 'single-quoted text judged as a substitution (pipeline-examples-autonomy AC-14.g)',
     file: 'guard-stage.mjs',
     test: 'guard-text-rule.test.mjs',
     pattern: 'AC-14.g: a substitution is judged like any command',
@@ -1086,7 +1086,7 @@ const MUTATIONS = [
       single = false;`,
   },
   {
-    name: 'a command run inside the state directory is not judged (pipeline-exemplos-autonomia AC-14.h)',
+    name: 'a command run inside the state directory is not judged (pipeline-examples-autonomy AC-14.h)',
     file: 'guard-stage.mjs',
     test: 'guard-text-rule.test.mjs',
     pattern: 'AC-14.h',
@@ -1094,7 +1094,7 @@ const MUTATIONS = [
     to: `const PROTECTED_NAME = /gated-heavy/;`,
   },
   {
-    name: 'a command run inside gated-heavy is not judged (pipeline-exemplos-autonomia AC-14.i)',
+    name: 'a command run inside gated-heavy is not judged (pipeline-examples-autonomy AC-14.i)',
     file: 'guard-stage.mjs',
     test: 'guard-text-rule.test.mjs',
     pattern: 'AC-14.i',
@@ -1102,7 +1102,7 @@ const MUTATIONS = [
     to: `const PROTECTED_NAME = /\\.claude\\/state/;`,
   },
   {
-    name: 'a plain read inside a protected directory denied with the writes (pipeline-exemplos-autonomia AC-14.h/i)',
+    name: 'a plain read inside a protected directory denied with the writes (pipeline-examples-autonomy AC-14.h/i)',
     file: 'guard-stage.mjs',
     test: 'guard-text-rule.test.mjs',
     pattern: 'only by plain reads|only plain reads',
@@ -1110,7 +1110,7 @@ const MUTATIONS = [
     to: `  if (true) {`,
   },
   {
-    name: 'cd into a directory the command creates is not followed (pipeline-exemplos-autonomia AC-14.h)',
+    name: 'cd into a directory the command creates is not followed (pipeline-examples-autonomy AC-14.h)',
     file: 'guard-stage.mjs',
     test: 'round2-lock.test.mjs',
     pattern: 'the command itself creates',
@@ -1118,7 +1118,7 @@ const MUTATIONS = [
     to: `    if (isDir(next)) went = resolve(went, path);`,
   },
   {
-    name: 'a cd inside a script outlives it (pipeline-exemplos-autonomia AC-14.h)',
+    name: 'a cd inside a script outlives it (pipeline-examples-autonomy AC-14.h)',
     file: 'guard-stage.mjs',
     test: 'round2-lock.test.mjs',
     pattern: 'does not move what follows',
@@ -1126,7 +1126,7 @@ const MUTATIONS = [
     to: `    [dir] = outer;`,
   },
   ...['HEAVY_SYSTEMD_RUN', 'HEAVY_SYSTEMCTL', 'HEAVY_CGROUP_FS'].map((name) => ({
-    name: `a command may name ${name} (pipeline-exemplos-autonomia AC-51.k)`,
+    name: `a command may name ${name} (pipeline-examples-autonomy AC-51.k)`,
     file: 'guard-stage.mjs',
     test: 'guard-text-rule.test.mjs',
     pattern: `sets ${name} is denied`,
@@ -1134,7 +1134,7 @@ const MUTATIONS = [
     to: `"NOT_${name}"`,
   })),
   {
-    name: 'current.json written in place (pipeline-exemplos-autonomia, atomic state write)',
+    name: 'current.json written in place (pipeline-examples-autonomy, atomic state write)',
     file: 'state.mjs',
     test: 'protected-version.test.mjs',
     pattern: 'current.json: writeState',
@@ -1142,211 +1142,211 @@ const MUTATIONS = [
   renameSync(tmp, statePath(root));`,
     to: `  writeFileSync(statePath(root), JSON.stringify(state, null, 2) + "\\n");`,
   },
-  // Fix summary-facts-evidencia-go-each-submodulo: each part reverted alone.
+  // Fix summary-facts-evidence-go-each-submodule: each part reverted alone.
   {
-    name: 'gitlink line never expanded (summary-facts-evidencia AC-1)',
+    name: 'gitlink line never expanded (summary-facts-evidence AC-1)',
     file: 'summary-facts.mjs',
-    test: 'summary-facts-evidencia.test.mjs',
+    test: 'summary-facts-evidence.test.mjs',
     pattern: 'AC-1:',
     from: `  const subFiles = base ? expandSubmodules({ root, git, base, files, status, lines, missing }) : new Map();`,
     to: `  const subFiles = new Map();`,
   },
   {
-    name: 'submodule text read from disk (summary-facts-evidencia AC-1)',
+    name: 'submodule text read from disk (summary-facts-evidence AC-1)',
     file: 'summary-facts.mjs',
-    test: 'summary-facts-evidencia.test.mjs',
+    test: 'summary-facts-evidence.test.mjs',
     pattern: 'AC-1:',
     from: `    if (!s) return readText(root, p);`,
     to: `    if (s || !s) return readText(root, p);`,
   },
   {
-    name: 'gitlink commits from the working-tree view (summary-facts-evidencia AC-1)',
+    name: 'gitlink commits from the working-tree view (summary-facts-evidence AC-1)',
     file: 'summary-facts.mjs',
-    test: 'summary-facts-evidencia-extra.test.mjs',
+    test: 'summary-facts-evidence-extra.test.mjs',
     pattern: 'AC-1:',
     from: `  const raw = git.out(["diff", "--cached", "--raw", "--no-renames", "--no-abbrev", base]) ?? "";`,
     to: `  const raw = git.out(["diff", "--raw", "--no-renames", "--no-abbrev", base]) ?? "";`,
   },
   {
-    name: 'empty submodule dir diffed as the parent (summary-facts-evidencia AC-3)',
+    name: 'empty submodule dir diffed as the parent (summary-facts-evidence AC-3)',
     file: 'summary-facts.mjs',
-    test: 'summary-facts-evidencia-extra.test.mjs',
+    test: 'summary-facts-evidence-extra.test.mjs',
     pattern: 'AC-3:',
     from: `      own = !!top && realpathSync(top) === realpathSync(abs);`,
     to: `      own = !!top;`,
   },
   {
-    name: 'unreadable submodule drops its gitlink line (summary-facts-evidencia AC-3)',
+    name: 'unreadable submodule drops its gitlink line (summary-facts-evidence AC-3)',
     file: 'summary-facts.mjs',
-    test: 'summary-facts-evidencia.test.mjs',
+    test: 'summary-facts-evidence.test.mjs',
     pattern: 'AC-3:',
     from: `      if (!files.some((f) => f.path === path)) {`,
     to: `      if (false) {`,
   },
   {
-    name: 'failed submodule diff not a gap (summary-facts-evidencia AC-3)',
+    name: 'failed submodule diff not a gap (summary-facts-evidence AC-3)',
     file: 'summary-facts.mjs',
-    test: 'summary-facts-evidencia.test.mjs',
+    test: 'summary-facts-evidence.test.mjs',
     pattern: 'AC-3:',
     from: `      gap("commit missing from its object store, or git diff failed inside it");`,
     to: ``,
   },
   {
-    name: 'new submodule diffed without the empty tree (summary-facts-evidencia AC-4)',
+    name: 'new submodule diffed without the empty tree (summary-facts-evidence AC-4)',
     file: 'summary-facts.mjs',
-    test: 'summary-facts-evidencia.test.mjs',
+    test: 'summary-facts-evidence.test.mjs',
     pattern: 'AC-4:',
     from: `    const old = m[1] === "000000" ? EMPTY_TREE : m[3];`,
     to: `    const old = m[3];`,
   },
   {
-    name: '_test.go not a test (summary-facts-evidencia AC-5)',
+    name: '_test.go not a test (summary-facts-evidence AC-5)',
     file: 'summary-facts.mjs',
-    test: 'summary-facts-evidencia.test.mjs',
+    test: 'summary-facts-evidence.test.mjs',
     pattern: 'AC-5:',
     from: `|\\.e2e-spec\\.ts$|[^/]_test\\.go$/.test(p);`,
     to: `|\\.e2e-spec\\.ts$/.test(p);`,
   },
   {
-    name: '.go not code (summary-facts-evidencia AC-5)',
+    name: '.go not code (summary-facts-evidence AC-5)',
     file: 'summary-facts.mjs',
-    test: 'summary-facts-evidencia.test.mjs',
+    test: 'summary-facts-evidence.test.mjs',
     pattern: 'AC-5:',
     from: `const CODE = /\\.(?:[cm]?[jt]sx?|go)$/;`,
     to: `const CODE = /\\.[cm]?[jt]sx?$/;`,
   },
   {
-    name: 'Go subtest titles not read (summary-facts-evidencia AC-6)',
+    name: 'Go subtest titles not read (summary-facts-evidence AC-6)',
     file: 'summary-facts.mjs',
-    test: 'summary-facts-evidencia.test.mjs',
+    test: 'summary-facts-evidence.test.mjs',
     pattern: 'AC-6:',
     from: `      const own = go ? goRun(l) : eachTitle(ls, i);`,
     to: `      const own = go ? null : eachTitle(ls, i);`,
   },
   {
-    name: 'func TestX not a Go test name (summary-facts-evidencia AC-6)',
+    name: 'func TestX not a Go test name (summary-facts-evidence AC-6)',
     file: 'summary-facts.mjs',
-    test: 'summary-facts-evidencia.test.mjs',
+    test: 'summary-facts-evidence.test.mjs',
     pattern: 'AC-6:',
     from: `          const m = ls[j].match(go ? GO_FUNC : TITLE);`,
     to: `          const m = ls[j].match(TITLE);`,
   },
   {
-    name: '.each title on its own line not read (summary-facts-evidencia AC-7)',
+    name: '.each title on its own line not read (summary-facts-evidence AC-7)',
     file: 'summary-facts.mjs',
-    test: 'summary-facts-evidencia.test.mjs',
+    test: 'summary-facts-evidence.test.mjs',
     pattern: 'AC-7:',
     from: `      const own = go ? goRun(l) : eachTitle(ls, i);`,
     to: `      const own = go ? goRun(l) : null;`,
   },
   {
-    name: '.each title without the )( line (summary-facts-evidencia AC-8)',
+    name: '.each title without the )( line (summary-facts-evidence AC-8)',
     file: 'summary-facts.mjs',
-    test: 'summary-facts-evidencia-extra.test.mjs',
+    test: 'summary-facts-evidence-extra.test.mjs',
     pattern: 'AC-8:',
     from: `    if (!closer.endsWith(")(")) return null;`,
     to: ``,
   },
   {
-    name: 'marker never parsed (summary-facts-evidencia AC-9)',
+    name: 'marker never parsed (summary-facts-evidence AC-9)',
     file: 'summary-facts.mjs',
-    test: 'summary-facts-evidencia.test.mjs',
+    test: 'summary-facts-evidence.test.mjs',
     pattern: 'AC-9:',
     from: `.includes(GATE_PROOF_MARKER) ? "gate" : null,`,
     to: `.includes(GATE_PROOF_MARKER) ? null : null,`,
   },
   {
-    name: 'marker counted without PASS (summary-facts-evidencia AC-10)',
+    name: 'marker counted without PASS (summary-facts-evidence AC-10)',
     file: 'summary-facts.mjs',
-    test: 'summary-facts-evidencia.test.mjs',
+    test: 'summary-facts-evidence.test.mjs',
     pattern: 'AC-10:',
     from: `  const gateRanAll = /^PASS\\b/i.test(lead) && /^all\\b/.test((f.gate?.scope ?? "").replace(/[\`*\\s]/g, ""));`,
     to: `  const gateRanAll = /^all\\b/.test((f.gate?.scope ?? "").replace(/[\`*\\s]/g, ""));`,
   },
   {
-    name: 'marker counted without Escopo all (summary-facts-evidencia AC-10)',
+    name: 'marker counted without Escopo all (summary-facts-evidence AC-10)',
     file: 'summary-facts.mjs',
-    test: 'summary-facts-evidencia.test.mjs',
+    test: 'summary-facts-evidence.test.mjs',
     pattern: 'AC-10:',
     from: `  const gateRanAll = /^PASS\\b/i.test(lead) && /^all\\b/.test((f.gate?.scope ?? "").replace(/[\`*\\s]/g, ""));`,
     to: `  const gateRanAll = /^PASS\\b/i.test(lead);`,
   },
   {
-    name: 'Escopo markup read as part of the scope (summary-facts-evidencia preflight, AC-9)',
+    name: 'Escopo markup read as part of the scope (summary-facts-evidence preflight, AC-9)',
     file: 'summary-facts.mjs',
-    test: 'summary-facts-evidencia-extra.test.mjs',
+    test: 'summary-facts-evidence-extra.test.mjs',
     pattern: 'AC-9:',
     from: `/^all\\b/.test((f.gate?.scope ?? "").replace(/[\`*\\s]/g, ""));`,
     to: `/^all\\b/.test((f.gate?.scope ?? "").trim());`,
   },
   {
-    name: '.each opener not checked at the matching paren (summary-facts-evidencia preflight, AC-8)',
+    name: '.each opener not checked at the matching paren (summary-facts-evidence preflight, AC-8)',
     file: 'summary-facts.mjs',
-    test: 'summary-facts-evidencia.test.mjs',
+    test: 'summary-facts-evidence.test.mjs',
     pattern: 'AC-8:',
     from: `return EACH_OPENER.test(l.slice(0, c)) ? m[2] : null;`,
     to: `return m[2];`,
   },
   {
-    name: 'long .each table not crossed (summary-facts-evidencia preflight, AC-7)',
+    name: 'long .each table not crossed (summary-facts-evidence preflight, AC-7)',
     file: 'summary-facts.mjs',
-    test: 'summary-facts-evidencia.test.mjs',
+    test: 'summary-facts-evidence.test.mjs',
     pattern: 'AC-7:',
     from: `  const EACH_REACH = 200;`,
     to: `  const EACH_REACH = 5;`,
   },
   {
-    name: 'marker read past the AC line (summary-facts-evidencia gate r1, AC-9)',
+    name: 'marker read past the AC line (summary-facts-evidence gate r1, AC-9)',
     file: 'summary-facts.mjs',
-    test: 'summary-facts-evidencia-r1.test.mjs',
+    test: 'summary-facts-evidence-r1.test.mjs',
     pattern: 'AC-9:',
     from: `      proof: m[0].replace(/^\\s*\\n/, "").split("\\n")[0].includes(GATE_PROOF_MARKER) ? "gate" : null,`,
     to: `      proof: m[0].includes(GATE_PROOF_MARKER) ? "gate" : null,`,
   },
   {
-    name: 'typed .each<T>( opener not matched (summary-facts-evidencia gate r1, AC-7)',
+    name: 'typed .each<T>( opener not matched (summary-facts-evidence gate r1, AC-7)',
     file: 'summary-facts.mjs',
-    test: 'summary-facts-evidencia-r1.test.mjs',
+    test: 'summary-facts-evidence-r1.test.mjs',
     pattern: 'AC-7:',
     from: `\\.each\\s*(?:<.*>)?\\s*$/;`,
     to: `\\.each\\s*$/;`,
   },
   {
-    name: 'unstaged submodule pointer is silence (summary-facts-evidencia gate r1, AC-3)',
+    name: 'unstaged submodule pointer is silence (summary-facts-evidence gate r1, AC-3)',
     file: 'summary-facts.mjs',
-    test: 'summary-facts-evidencia-r1.test.mjs',
+    test: 'summary-facts-evidence-r1.test.mjs',
     pattern: 'AC-3:',
     from: `    if (!m || m[1] !== "160000" || staged.has(m[2])) continue;`,
     to: `    continue;`,
   },
   {
-    name: 'dirty submodule read as an unstaged move (summary-facts-evidencia gate r2, AC-3)',
+    name: 'dirty submodule read as an unstaged move (summary-facts-evidence gate r2, AC-3)',
     file: 'summary-facts.mjs',
-    test: 'summary-facts-evidencia-r2.test.mjs',
+    test: 'summary-facts-evidence-r2.test.mjs',
     pattern: 'AC-3:',
     from: `"--no-abbrev", "--ignore-submodules=dirty", base]`,
     to: `"--no-abbrev", base]`,
   },
   {
-    name: 'Go t.Skip not a skip (summary-facts-evidencia gate r1, AC-12)',
+    name: 'Go t.Skip not a skip (summary-facts-evidence gate r1, AC-12)',
     file: 'summary-facts.mjs',
-    test: 'summary-facts-evidencia-r1.test.mjs',
+    test: 'summary-facts-evidence-r1.test.mjs',
     pattern: 'AC-12:',
     from: `    const markers = p.endsWith(".go") ? GO_FOCUS : FOCUS;`,
     to: `    const markers = FOCUS;`,
   },
   {
-    name: 'JS markers read in Go (summary-facts-evidencia gate r1, AC-12)',
+    name: 'JS markers read in Go (summary-facts-evidence gate r1, AC-12)',
     file: 'summary-facts.mjs',
-    test: 'summary-facts-evidencia-r1.test.mjs',
+    test: 'summary-facts-evidence-r1.test.mjs',
     pattern: 'AC-12:',
     from: `    const markers = p.endsWith(".go") ? GO_FOCUS : FOCUS;`,
     to: `    const markers = [...FOCUS, ...GO_FOCUS];`,
   },
   {
-    name: 'Go subtest in the window taken as the test name (summary-facts-evidencia preflight, AC-6)',
+    name: 'Go subtest in the window taken as the test name (summary-facts-evidence preflight, AC-6)',
     file: 'summary-facts.mjs',
-    test: 'summary-facts-evidencia-extra.test.mjs',
+    test: 'summary-facts-evidence-extra.test.mjs',
     pattern: 'AC-6:',
     from: `          if (m) name = go ? m[1] : m[2];`,
     to: `          if (m) name = go ? m[1] : m[2];
@@ -1411,7 +1411,7 @@ const MUTATIONS = [
     to: ``,
   },
   {
-    name: 'phantom counted as a survivor (gate-mutate-survivor-zero-testes AC-1)',
+    name: 'phantom counted as a survivor (gate-mutate-survivor-zero-tests AC-1)',
     file: 'gate-mutate.mjs',
     test: 'gate-mutate-phantom.test.mjs',
     pattern: 'AC-1:',
@@ -1419,7 +1419,7 @@ const MUTATIONS = [
     to: `const isPhantom = () => false;`,
   },
   {
-    name: 'missing testsCompleted read as a phantom (gate-mutate-survivor-zero-testes AC-2)',
+    name: 'missing testsCompleted read as a phantom (gate-mutate-survivor-zero-tests AC-2)',
     file: 'gate-mutate.mjs',
     test: 'gate-mutate-phantom.test.mjs',
     pattern: 'AC-2:',
@@ -1427,7 +1427,7 @@ const MUTATIONS = [
     to: `const isPhantom = (m) => m.status === "Survived" && !m.testsCompleted;`,
   },
   {
-    name: 'any unkilled status read as a phantom (gate-mutate-survivor-zero-testes AC-3)',
+    name: 'any unkilled status read as a phantom (gate-mutate-survivor-zero-tests AC-3)',
     file: 'gate-mutate.mjs',
     test: 'gate-mutate-phantom.test.mjs',
     pattern: 'AC-3:',
@@ -1435,7 +1435,7 @@ const MUTATIONS = [
     to: `const isPhantom = (m) => !KILLED.has(m.status) && m.testsCompleted === 0;`,
   },
   {
-    name: 'phantom dropped silently, no mechanical error (gate-mutate-survivor-zero-testes AC-1)',
+    name: 'phantom dropped silently, no mechanical error (gate-mutate-survivor-zero-tests AC-1)',
     file: 'gate-mutate.mjs',
     test: 'gate-mutate-phantom.test.mjs',
     pattern: 'AC-1:',
@@ -1445,7 +1445,7 @@ const MUTATIONS = [
     const lines`,
   },
   {
-    name: 'real survivors lost beside the phantom error (gate-mutate-survivor-zero-testes AC-4)',
+    name: 'real survivors lost beside the phantom error (gate-mutate-survivor-zero-tests AC-4)',
     file: 'gate-mutate.mjs',
     test: 'gate-mutate-phantom.test.mjs',
     pattern: 'AC-4:',
@@ -1453,7 +1453,7 @@ const MUTATIONS = [
     to: `    else all.push(...(r.survivors ?? []));`,
   },
   {
-    name: 'phantom lines not deduped in the reason (gate-mutate-survivor-zero-testes AC-1)',
+    name: 'phantom lines not deduped in the reason (gate-mutate-survivor-zero-tests AC-1)',
     file: 'gate-mutate.mjs',
     test: 'gate-mutate-phantom.test.mjs',
     pattern: 'AC-1:',
@@ -1461,7 +1461,7 @@ const MUTATIONS = [
     to: `const lines = phantoms.map((s) => \`\${s.path}:\${s.line}\`);`,
   },
   {
-    name: 'exit-2 FACTS line drops the real survivors (gate-mutate-survivor-zero-testes preflight, AC-4)',
+    name: 'exit-2 FACTS line drops the real survivors (gate-mutate-survivor-zero-tests preflight, AC-4)',
     file: 'gate-mechanic.mjs',
     test: 'gate-mechanic-phantom.test.mjs',
     pattern: 'AC-4:',
@@ -1576,9 +1576,9 @@ const MUTATIONS = [
     from: `    if (m.phantoms) missing.push(`,
     to: `    if (false) missing.push(`,
   },
-  // pipeline-exemplos-autonomia, round 2 ("Adendo da rodada 2").
+  // pipeline-examples-autonomy, round 2 ("Adendo da rodada 2").
   {
-    name: 'the disk is adopted under a lock that has a restore reference, AC-44.p/q (pipeline-exemplos-autonomia r2)',
+    name: 'the disk is adopted under a lock that has a restore reference, AC-44.p/q (pipeline-examples-autonomy r2)',
     file: 'state.mjs',
     test: 'round2-lock.test.mjs',
     pattern: 'AC-44.p: after a rewind|AC-44.q',
@@ -1587,7 +1587,7 @@ const MUTATIONS = [
     to: `  for (const f of unlockedFiles(root))`,
   },
   {
-    name: 'old-item adoption removed with the rewind fix, AC-44.q (pipeline-exemplos-autonomia r2)',
+    name: 'old-item adoption removed with the rewind fix, AC-44.q (pipeline-examples-autonomy r2)',
     file: 'state.mjs',
     test: 'round2-lock.test.mjs',
     pattern: 'AC-44.q',
@@ -1597,7 +1597,7 @@ const MUTATIONS = [
     for (const f of unlockedFiles(root))`,
   },
   {
-    name: 'lock-restore reverts a file with a pending unlock request, AC-44.r (pipeline-exemplos-autonomia r2)',
+    name: 'lock-restore reverts a file with a pending unlock request, AC-44.r (pipeline-examples-autonomy r2)',
     file: 'state.mjs',
     test: 'round2-lock.test.mjs',
     pattern: 'AC-44.r',
@@ -1605,7 +1605,7 @@ const MUTATIONS = [
     to: `files.filter((f) => (versions`,
   },
   {
-    name: 'a pending unlock request shields its file forever, AC-44.r (pipeline-exemplos-autonomia r2)',
+    name: 'a pending unlock request shields its file forever, AC-44.r (pipeline-examples-autonomy r2)',
     file: 'state.mjs',
     test: 'round2-lock.test.mjs',
     pattern: 'AC-44.r',
@@ -1613,7 +1613,7 @@ const MUTATIONS = [
     to: `.filter((r) => r?.file)`,
   },
   {
-    name: 'a request pending before a rewind survives the new lock, AC-44.p (pipeline-exemplos-autonomia r2)',
+    name: 'a request pending before a rewind survives the new lock, AC-44.p (pipeline-examples-autonomy r2)',
     file: 'wf.mjs',
     test: 'round2-lock.test.mjs',
     pattern: 'pending before a rewind',
@@ -1622,7 +1622,7 @@ const MUTATIONS = [
     to: `        // lock-restore leave its file alone (AC-44.r) under the new lock.`,
   },
   {
-    name: 'the unlock history justifies any content, AC-29.b (pipeline-exemplos-autonomia r2)',
+    name: 'the unlock history justifies any content, AC-29.b (pipeline-examples-autonomy r2)',
     file: 'gate-diff.mjs',
     test: 'round2-lock.test.mjs',
     pattern: 'AC-29.b: flow 2 — a weakening',
@@ -1630,7 +1630,7 @@ const MUTATIONS = [
     to: `!owned || owned.has(path)`,
   },
   {
-    name: 'a doc line justifies a file changed after the test-owner, AC-29.b (pipeline-exemplos-autonomia r2)',
+    name: 'a doc line justifies a file changed after the test-owner, AC-29.b (pipeline-examples-autonomy r2)',
     file: 'gate-diff.mjs',
     test: 'round2-lock.test.mjs',
     pattern: 'AC-29.b: flow 2 — a weakening',
@@ -1638,7 +1638,7 @@ const MUTATIONS = [
     to: `listed.has(h.path)`,
   },
   {
-    name: 'a doc line takes a tampered file out of the unjustified list, AC-29.b (pipeline-exemplos-autonomia r2)',
+    name: 'a doc line takes a tampered file out of the unjustified list, AC-29.b (pipeline-examples-autonomy r2)',
     file: 'gate-diff.mjs',
     test: 'round2-lock.test.mjs',
     pattern: 'AC-29.b: flow 2 — a weakening',
@@ -1646,7 +1646,7 @@ const MUTATIONS = [
     to: `!listed.has(h.path)`,
   },
   {
-    name: 'an adopted version counts as written by the test-owner, AC-29.b (pipeline-exemplos-autonomia r2)',
+    name: 'an adopted version counts as written by the test-owner, AC-29.b (pipeline-examples-autonomy r2)',
     file: 'gate-diff.mjs',
     test: 'round2-lock.test.mjs',
     pattern: 'adopted from the history',
@@ -1654,7 +1654,7 @@ const MUTATIONS = [
     to: `blobs.set(file, v.sha);\n    if (v.via === "append"`,
   },
   {
-    name: 'the test-owner version never justifies, AC-29.c (pipeline-exemplos-autonomia r2)',
+    name: 'the test-owner version never justifies, AC-29.c (pipeline-examples-autonomy r2)',
     file: 'gate-diff.mjs',
     test: 'round2-lock.test.mjs',
     pattern: 'AC-29.c',
@@ -1662,7 +1662,7 @@ const MUTATIONS = [
     to: `false`,
   },
   {
-    name: 'an item without flow loses the history rule, AC-29 (pipeline-exemplos-autonomia r2)',
+    name: 'an item without flow loses the history rule, AC-29 (pipeline-examples-autonomy r2)',
     file: 'gate-diff.mjs',
     test: 'round2-lock.test.mjs',
     pattern: 'without `flow`',
@@ -1670,7 +1670,7 @@ const MUTATIONS = [
     to: `const owned = ownerBlobs(root);`,
   },
   {
-    name: 'only listed state files are protected by the text rule, AC-14.j (pipeline-exemplos-autonomia r2)',
+    name: 'only listed state files are protected by the text rule, AC-14.j (pipeline-examples-autonomy r2)',
     file: 'guard-stage.mjs',
     test: 'round2-lock.test.mjs',
     pattern: 'AC-14.j: a command that is not made',
@@ -1678,7 +1678,7 @@ const MUTATIONS = [
     to: `const PROTECTED_NAME = /\\.claude\\/state\\/(unlocks\\.json|protected-tests\\.json|current\\.json)|gated-heavy\\/config\\.json/;`,
   },
   {
-    name: 'a redirect is a plain read, AC-14.j (pipeline-exemplos-autonomia r2)',
+    name: 'a redirect is a plain read, AC-14.j (pipeline-examples-autonomy r2)',
     file: 'guard-stage.mjs',
     test: 'round2-lock.test.mjs',
     pattern: 'AC-14.j: a command that is not made',
@@ -1686,7 +1686,7 @@ const MUTATIONS = [
     to: ``,
   },
   {
-    name: 'a redirect to /dev/null is a write, AC-14.m (pipeline-exemplos-autonomia r2)',
+    name: 'a redirect to /dev/null is a write, AC-14.m (pipeline-examples-autonomy r2)',
     file: 'guard-stage.mjs',
     test: 'round2-lock.test.mjs',
     pattern: 'AC-14.m: ordinary work',
@@ -1694,7 +1694,7 @@ const MUTATIONS = [
     to: `        names.push(">");`,
   },
   {
-    name: 'doubled slashes hide the state directory, AC-14.j (pipeline-exemplos-autonomia r2)',
+    name: 'doubled slashes hide the state directory, AC-14.j (pipeline-examples-autonomy r2)',
     file: 'guard-stage.mjs',
     test: 'round2-lock.test.mjs',
     pattern: 'AC-14.j: a command that is not made',
@@ -1702,7 +1702,7 @@ const MUTATIONS = [
     to: ``,
   },
   {
-    name: 'directories moved into are not text, AC-14.j (pipeline-exemplos-autonomia r2)',
+    name: 'directories moved into are not text, AC-14.j (pipeline-examples-autonomy r2)',
     file: 'guard-stage.mjs',
     test: 'round2-lock.test.mjs',
     pattern: 'AC-14.j: the directories',
@@ -1715,7 +1715,7 @@ const MUTATIONS = [
     } catch {`,
   },
   {
-    name: 'a symlink into the state directory is read as written, AC-14.j (pipeline-exemplos-autonomia r2)',
+    name: 'a symlink into the state directory is read as written, AC-14.j (pipeline-examples-autonomy r2)',
     file: 'guard-stage.mjs',
     test: 'round2-lock.test.mjs',
     pattern: 'through a symlink',
@@ -1723,7 +1723,7 @@ const MUTATIONS = [
     to: ``,
   },
   {
-    name: 'the starting directory is not text, AC-14.j (pipeline-exemplos-autonomia r2)',
+    name: 'the starting directory is not text, AC-14.j (pipeline-examples-autonomy r2)',
     file: 'guard-stage.mjs',
     test: 'round2-lock.test.mjs',
     pattern: 'already inside the state directory',
@@ -1731,7 +1731,7 @@ const MUTATIONS = [
     to: `  const places = [];`,
   },
   {
-    name: 'env -C is not a directory change, AC-14.j/k (pipeline-exemplos-autonomia r2)',
+    name: 'env -C is not a directory change, AC-14.j/k (pipeline-examples-autonomy r2)',
     file: 'guard-stage.mjs',
     test: 'round2-lock.test.mjs',
     pattern: 'AC-14.j: the directories|AC-14.k: cd, pushd',
@@ -1739,7 +1739,7 @@ const MUTATIONS = [
     to: ``,
   },
   {
-    name: 'a shell keyword hides the command after it, AC-14.j (pipeline-exemplos-autonomia r2)',
+    name: 'a shell keyword hides the command after it, AC-14.j (pipeline-examples-autonomy r2)',
     file: 'guard-stage.mjs',
     test: 'round2-lock.test.mjs',
     pattern: 'AC-14.j: the directories',
@@ -1747,7 +1747,7 @@ const MUTATIONS = [
     to: `      else break;`,
   },
   {
-    name: 'a destination that is not literal is followed as text, AC-14.k (pipeline-exemplos-autonomia r2)',
+    name: 'a destination that is not literal is followed as text, AC-14.k (pipeline-examples-autonomy r2)',
     file: 'guard-stage.mjs',
     test: 'round2-lock.test.mjs',
     pattern: 'AC-14.k: cd, pushd',
@@ -1756,7 +1756,7 @@ const MUTATIONS = [
     to: ``,
   },
   {
-    name: 'a substituted destination counts as literal, AC-14.k (pipeline-exemplos-autonomia r2)',
+    name: 'a substituted destination counts as literal, AC-14.k (pipeline-examples-autonomy r2)',
     file: 'guard-stage.mjs',
     test: 'round2-lock.test.mjs',
     pattern: 'AC-14.k: cd, pushd',
@@ -1764,7 +1764,7 @@ const MUTATIONS = [
     to: `) {`,
   },
   {
-    name: 'cd - is not a directory change, AC-14.k (pipeline-exemplos-autonomia r2)',
+    name: 'cd - is not a directory change, AC-14.k (pipeline-examples-autonomy r2)',
     file: 'guard-stage.mjs',
     test: 'round2-lock.test.mjs',
     pattern: 'AC-14.k: cd, pushd',
@@ -1772,7 +1772,7 @@ const MUTATIONS = [
     to: `;`,
   },
   {
-    name: 'a blind cd denies plain reads too, AC-14.k (pipeline-exemplos-autonomia r2)',
+    name: 'a blind cd denies plain reads too, AC-14.k (pipeline-examples-autonomy r2)',
     file: 'guard-stage.mjs',
     test: 'round2-lock.test.mjs',
     pattern: 'followed only by plain reads pass',
@@ -1781,7 +1781,7 @@ const MUTATIONS = [
   if (!names.every((n) => READERS.has(n))) {`,
   },
   {
-    name: 'a ( … ) group is not scanned as statements, AC-14.l (pipeline-exemplos-autonomia r2)',
+    name: 'a ( … ) group is not scanned as statements, AC-14.l (pipeline-examples-autonomy r2)',
     file: 'guard-stage.mjs',
     test: 'round2-lock.test.mjs',
     pattern: 'AC-14.l: a cd inside a',
@@ -1789,7 +1789,7 @@ const MUTATIONS = [
     to: `    if (false) {`,
   },
   {
-    name: 'a cd inside a group outlives it, AC-14.l (pipeline-exemplos-autonomia r2)',
+    name: 'a cd inside a group outlives it, AC-14.l (pipeline-examples-autonomy r2)',
     file: 'guard-stage.mjs',
     test: 'round2-lock.test.mjs',
     pattern: 'ends with it|does not move what follows',
@@ -1797,7 +1797,7 @@ const MUTATIONS = [
     to: `      else if (toks === GROUP_CLOSE) groups.pop();`,
   },
   {
-    name: 'an env -C outlives its command, AC-14.l (pipeline-exemplos-autonomia r2)',
+    name: 'an env -C outlives its command, AC-14.l (pipeline-examples-autonomy r2)',
     file: 'guard-stage.mjs',
     test: 'round2-lock.test.mjs',
     pattern: 'ends with it|does not move what follows',
@@ -1805,7 +1805,7 @@ const MUTATIONS = [
     to: `    judge(toks, depth, fed, carried, cited);`,
   },
   {
-    name: 'HEAVY names matched as raw text, AC-51.l (pipeline-exemplos-autonomia r2)',
+    name: 'HEAVY names matched as raw text, AC-51.l (pipeline-examples-autonomy r2)',
     file: 'guard-stage.mjs',
     test: 'round2-lock.test.mjs',
     pattern: 'AC-51.l',
@@ -1816,7 +1816,7 @@ const MUTATIONS = [
   for (const t of [...targets, ...removals]) denyUserOnly(t);`,
   },
   {
-    name: 'an assignment before a command sets nothing, AC-51.k (pipeline-exemplos-autonomia r2)',
+    name: 'an assignment before a command sets nothing, AC-51.k (pipeline-examples-autonomy r2)',
     file: 'guard-stage.mjs',
     test: 'round2-lock.test.mjs',
     pattern: 'AC-51.k: a command that sets',
@@ -1824,7 +1824,7 @@ const MUTATIONS = [
     to: `      if (/^[A-Za-z_]\\w*\\+?=/.test(argv[i])) continue;`,
   },
   {
-    name: 'export and declare set nothing, AC-51.k (pipeline-exemplos-autonomia r2)',
+    name: 'export and declare set nothing, AC-51.k (pipeline-examples-autonomy r2)',
     file: 'guard-stage.mjs',
     test: 'round2-lock.test.mjs',
     pattern: 'AC-51.k: a command that sets',
@@ -1832,27 +1832,27 @@ const MUTATIONS = [
     to: ``,
   },
   {
-    name: 'NAME+= sets nothing, AC-51.k (pipeline-exemplos-autonomia r2)',
+    name: 'NAME+= sets nothing, AC-51.k (pipeline-examples-autonomy r2)',
     file: 'guard-stage.mjs',
     test: 'round2-lock.test.mjs',
     pattern: 'AC-51.k: a command that sets',
     from: `      if (/^[A-Za-z_]\\w*\\+?=/.test(argv[i])) found.set.push(argv[i]);`,
     to: `      if (/^[A-Za-z_]\\w*=/.test(argv[i])) found.set.push(argv[i]);`,
   },
-  // hooks-pacote-contracts: the mechanic's FACTS carry the registry fact
-  // (pacote-mecanico-fiacao.test.mjs runs the CLI end to end).
+  // hooks-package-contracts: the mechanic's FACTS carry the registry fact
+  // (package-mechanic-wiring.test.mjs runs the CLI end to end).
   {
-    name: 'registry fact dropped from the FACTS (hooks-pacote-contracts AC-26)',
+    name: 'registry fact dropped from the FACTS (hooks-package-contracts AC-26)',
     file: 'gate-mechanic.mjs',
-    test: 'pacote-mecanico-fiacao.test.mjs',
+    test: 'package-mechanic-wiring.test.mjs',
     pattern: 'AC-26:',
     from: `    registry: registryProblems,`,
     to: `    registry: "clean",`,
   },
-  // gate-mutate-stdout-cortado: a hook ends only once its output reached the
+  // gate-mutate-stdout-truncated: a hook ends only once its output reached the
   // reader, and nothing of the caller runs after the end was asked for.
   {
-    name: 'exitAfterFlush ends before the output drained (gate-mutate-stdout-cortado AC-1)',
+    name: 'exitAfterFlush ends before the output drained (gate-mutate-stdout-truncated AC-1)',
     file: 'exit-after-flush.mjs',
     test: 'exit-after-flush.test.mjs',
     pattern: 'AC-1\\.a',
@@ -1860,7 +1860,7 @@ const MUTATIONS = [
     to: `  terminate();`,
   },
   {
-    name: 'a stalled reader is waited for forever (gate-mutate-stdout-cortado AC-3)',
+    name: 'a stalled reader is waited for forever (gate-mutate-stdout-truncated AC-3)',
     file: 'exit-after-flush.mjs',
     test: 'exit-after-flush.test.mjs',
     pattern: 'AC-3\\.a',
@@ -1868,7 +1868,7 @@ const MUTATIONS = [
     to: ``,
   },
   {
-    name: 'a guard unwinding past its decision prints a stack (gate-mutate-stdout-cortado AC-4)',
+    name: 'a guard unwinding past its decision prints a stack (gate-mutate-stdout-truncated AC-4)',
     file: 'exit-after-flush.mjs',
     test: 'exit-after-flush-callers.test.mjs',
     pattern: 'deny\\(\\) is still on its way',
@@ -1876,7 +1876,7 @@ const MUTATIONS = [
     to: ``,
   },
   {
-    name: 'deny() returns to the guard while its decision is on its way (gate-mutate-stdout-cortado AC-4)',
+    name: 'deny() returns to the guard while its decision is on its way (gate-mutate-stdout-truncated AC-4)',
     file: 'state.mjs',
     test: 'exit-after-flush-callers.test.mjs',
     pattern: 'deny\\(\\) is still on its way',
@@ -1884,7 +1884,7 @@ const MUTATIONS = [
     to: ``,
   },
   {
-    name: 'a wf refusal returns to the command while it is on its way (gate-mutate-stdout-cortado AC-4)',
+    name: 'a wf refusal returns to the command while it is on its way (gate-mutate-stdout-truncated AC-4)',
     file: 'wf.mjs',
     test: 'exit-after-flush-callers.test.mjs',
     pattern: 'wf refusal still on its way',
@@ -1892,7 +1892,7 @@ const MUTATIONS = [
     to: ``,
   },
   {
-    name: 'spec-rows gen goes on past a refusal still on its way (gate-mutate-stdout-cortado AC-4)',
+    name: 'spec-rows gen goes on past a refusal still on its way (gate-mutate-stdout-truncated AC-4)',
     file: 'spec-rows.mjs',
     test: 'exit-after-flush-callers.test.mjs',
     pattern: 'spec-rows gen stops at its refusal',
@@ -1900,51 +1900,51 @@ const MUTATIONS = [
     to: `  if (contested.length) refuse(contested.join("; "));`,
   },
   {
-    name: 'wf round premutate exits before its relay drained (gate-mutate-stdout-cortado AC-5)',
+    name: 'wf round premutate exits before its relay drained (gate-mutate-stdout-truncated AC-5)',
     file: 'wf.mjs',
-    test: 'hooks-saida-inteira.test.mjs',
+    test: 'hooks-whole-output.test.mjs',
     pattern: 'AC-5\\.a',
     from: `      await exitAfterFlush(exit);`,
     to: `      process.exit(exit);`,
   },
   {
-    name: 'gate-mutate exits before its JSON drained (gate-mutate-stdout-cortado AC-6)',
+    name: 'gate-mutate exits before its JSON drained (gate-mutate-stdout-truncated AC-6)',
     file: 'gate-mutate.mjs',
-    test: 'hooks-saida-inteira.test.mjs',
+    test: 'hooks-whole-output.test.mjs',
     pattern: 'AC-6\\.a',
     from: `  return exitAfterFlush(exit);`,
     to: `  process.exit(exit);`,
   },
   {
-    name: 'gate-mechanic exits before its FACTS drained (gate-mutate-stdout-cortado AC-6)',
+    name: 'gate-mechanic exits before its FACTS drained (gate-mutate-stdout-truncated AC-6)',
     file: 'gate-mechanic.mjs',
-    test: 'hooks-saida-inteira.test.mjs',
+    test: 'hooks-whole-output.test.mjs',
     pattern: 'AC-6\\.c',
     from: `  await exitAfterFlush(mechanicFailed(facts) ? 1 : 0);`,
     to: `  process.exit(mechanicFailed(facts) ? 1 : 0);`,
   },
   {
-    name: 'gate-diff weakened exits before its report drained (gate-mutate-stdout-cortado AC-6)',
+    name: 'gate-diff weakened exits before its report drained (gate-mutate-stdout-truncated AC-6)',
     file: 'gate-diff.mjs',
-    test: 'hooks-saida-inteira.test.mjs',
+    test: 'hooks-whole-output.test.mjs',
     pattern: 'AC-6\\.d',
     from: `      return exitAfterFlush(unjustified.length ? 1 : 0);`,
     to: `      process.exit(unjustified.length ? 1 : 0);`,
   },
   {
-    name: 'heavy-slot exits before the forwarded output drained (gate-mutate-stdout-cortado AC-6)',
+    name: 'heavy-slot exits before the forwarded output drained (gate-mutate-stdout-truncated AC-6)',
     file: 'heavy-slot.mjs',
-    test: 'hooks-saida-inteira.test.mjs',
+    test: 'hooks-whole-output.test.mjs',
     pattern: 'AC-6\\.e',
     from: `    (code) => exitAfterFlush(code),`,
     to: `    (code) => process.exit(code),`,
   },
-  // gate-mutate-stdout-cortado, gate round 1: the flush ceiling is a window
+  // gate-mutate-stdout-truncated, gate round 1: the flush ceiling is a window
   // with no progress (a slow reader that keeps reading is never cut), zero or
   // negative means the default, the first call wins while output is on its
   // way, and wf's own final exitAfterFlush is what ends `wf get | head` clean.
   {
-    name: 'the flush ceiling is a deadline from the call: a slow, live reader is cut (gate-mutate-stdout-cortado r1, AC-3)',
+    name: 'the flush ceiling is a deadline from the call: a slow, live reader is cut (gate-mutate-stdout-truncated r1, AC-3)',
     file: 'exit-after-flush.mjs',
     test: 'exit-after-flush-progresso.test.mjs',
     pattern: 'keeps reading slowly|reads for 3 windows',
@@ -1952,7 +1952,7 @@ const MUTATIONS = [
     to: `  setTimeout(terminate, flushTimeoutMs()).unref();`,
   },
   {
-    name: 'wf get to a slow, live reader is cut at the flush ceiling (gate-mutate-stdout-cortado r1, AC-6.b)',
+    name: 'wf get to a slow, live reader is cut at the flush ceiling (gate-mutate-stdout-truncated r1, AC-6.b)',
     file: 'exit-after-flush.mjs',
     test: 'exit-after-flush-progresso.test.mjs',
     pattern: 'AC-6\\.b',
@@ -1960,7 +1960,7 @@ const MUTATIONS = [
     to: `  setTimeout(terminate, flushTimeoutMs()).unref();`,
   },
   {
-    name: 'one big write looks stalled while it drains (gate-mutate-stdout-cortado r1, AC-3)',
+    name: 'one big write looks stalled while it drains (gate-mutate-stdout-truncated r1, AC-3)',
     file: 'exit-after-flush.mjs',
     test: 'exit-after-flush-progresso.test.mjs',
     pattern: 'keeps reading slowly',
@@ -1968,7 +1968,7 @@ const MUTATIONS = [
     to: `  return [stream.writableLength, 0];`,
   },
   {
-    name: 'HOOK_FLUSH_TIMEOUT_MS=0 taken as "no wait" (gate-mutate-stdout-cortado r1, AC-3)',
+    name: 'HOOK_FLUSH_TIMEOUT_MS=0 taken as "no wait" (gate-mutate-stdout-truncated r1, AC-3)',
     file: 'exit-after-flush.mjs',
     test: 'exit-after-flush-progresso.test.mjs',
     pattern: 'HOOK_FLUSH_TIMEOUT_MS=0 ',
@@ -1976,7 +1976,7 @@ const MUTATIONS = [
     to: `Number.isFinite(ms) && ms >= 0 ?`,
   },
   {
-    name: 'a negative HOOK_FLUSH_TIMEOUT_MS taken as is (gate-mutate-stdout-cortado r1, AC-3)',
+    name: 'a negative HOOK_FLUSH_TIMEOUT_MS taken as is (gate-mutate-stdout-truncated r1, AC-3)',
     file: 'exit-after-flush.mjs',
     test: 'exit-after-flush-progresso.test.mjs',
     pattern: 'HOOK_FLUSH_TIMEOUT_MS=-5 ',
@@ -1984,7 +1984,7 @@ const MUTATIONS = [
     to: `Number.isFinite(ms) && ms !== 0 ?`,
   },
   {
-    name: 'a second call while the first is ending replaces its code (gate-mutate-stdout-cortado r1, AC-4)',
+    name: 'a second call while the first is ending replaces its code (gate-mutate-stdout-truncated r1, AC-4)',
     file: 'exit-after-flush.mjs',
     test: 'exit-after-flush-progresso.test.mjs',
     pattern: 'second call once it drained',
@@ -1992,7 +1992,7 @@ const MUTATIONS = [
     to: ``,
   },
   {
-    name: 'wf ends naturally: `wf get | head` dies with an EPIPE stack (gate-mutate-stdout-cortado r1, AC-2)',
+    name: 'wf ends naturally: `wf get | head` dies with an EPIPE stack (gate-mutate-stdout-truncated r1, AC-2)',
     file: 'wf.mjs',
     test: 'exit-after-flush-progresso.test.mjs',
     pattern: 'reader closes after 1 024 bytes',
@@ -2133,7 +2133,7 @@ const MUTATIONS = [
     name: 'the deletion of a test the approved spec removes is an unjustified weakening (a1-a2-follow-ups r1, AC-3)',
     file: 'gate-diff.mjs',
     test: 'gate-diff-remove.test.mjs',
-    pattern: 'removido pela spec',
+    pattern: 'removed by the spec',
     from: 'const bySpec = (h) => h.kind === "file-deleted" && retired.has(h.path);',
     to: 'const bySpec = () => false;',
   },
@@ -2149,8 +2149,8 @@ const MUTATIONS = [
     name: 'the spec justification drops its reason (a1-a2-follow-ups r1, AC-3)',
     file: 'gate-diff.mjs',
     test: 'gate-diff-remove.test.mjs',
-    pattern: 'removido pela spec',
-    from: 'justification: `removido pela spec: ${retired.get(h.path)}`',
+    pattern: 'removed by the spec',
+    from: 'justification: `removed by the spec: ${retired.get(h.path)}`',
     to: 'justification: `removido pela spec`',
   },
   {
@@ -2158,8 +2158,8 @@ const MUTATIONS = [
     file: 'gate-diff.mjs',
     test: 'gate-diff-remove.test.mjs',
     pattern: 'lock-restore leaves in place',
-    from: '`removido pela spec: ${retired.get(h.path)}`, newThisRound: false }',
-    to: '`removido pela spec: ${retired.get(h.path)}`, newThisRound: true }',
+    from: '`removed by the spec: ${retired.get(h.path)}`, newThisRound: false }',
+    to: '`removed by the spec: ${retired.get(h.path)}`, newThisRound: true }',
   },
   {
     name: 'a removal the spec changed since the approval justifies the deletion (a1-a2-follow-ups r1, AC-3)',
@@ -2202,15 +2202,15 @@ const MUTATIONS = [
     to: 'return shown.open ? null : shown.lines;',
   },
   {
-    name: 'a ## Regras title in a fence of Especificações starts the section (a1-a2-follow-ups r1, AC-3)',
+    name: 'a ## Rules title in a fence of Specifications starts the section (a1-a2-follow-ups r1, AC-3)',
     file: 'spec-rows.mjs',
     test: 'lock-restore-remove-r1.test.mjs',
-    pattern: 'inside a code fence of Especificações',
+    pattern: 'inside a code fence of Specifications',
     from: 'if (above.fenced || above.open) return null;',
     to: 'if (above.open) return null;',
   },
   {
-    name: 'a ## Regras title in an open comment of Especificações starts the section (a1-a2-follow-ups r1, AC-3)',
+    name: 'a ## Rules title in an open comment of Specifications starts the section (a1-a2-follow-ups r1, AC-3)',
     file: 'spec-rows.mjs',
     test: 'lock-restore-remove-r1.test.mjs',
     pattern: 'inside an open comment',
@@ -2218,15 +2218,15 @@ const MUTATIONS = [
     to: 'if (above.fenced) return null;',
   },
   {
-    name: 'unfingerprinted text between Especificações and ## Regras is ignored (a1-a2-follow-ups r1, AC-3)',
+    name: 'unfingerprinted text between Specifications and ## Rules is ignored (a1-a2-follow-ups r1, AC-3)',
     file: 'spec-rows.mjs',
     test: 'lock-restore-remove-r1.test.mjs',
     pattern: 'not right after',
-    from: '  if (lines.indexOf("## Especificações") + 1 + spec.length !== lines.indexOf("## Regras")) return null;\n',
+    from: '  if (lines.indexOf("## Specifications") + 1 + spec.length !== lines.indexOf("## Rules")) return null;\n',
     to: '',
   },
   {
-    name: 'a doc without ## Especificações breaks the removal read (a1-a2-follow-ups r1, AC-3)',
+    name: 'a doc without ## Specifications breaks the removal read (a1-a2-follow-ups r1, AC-3)',
     file: 'spec-rows.mjs',
     test: 'lock-restore-remove-r1.test.mjs',
     pattern: 'not right after',
@@ -2234,12 +2234,12 @@ const MUTATIONS = [
     to: 'if (own === null) return null;',
   },
   {
-    name: 'the text above ## Especificações decides a removal (a1-a2-follow-ups r1, AC-3)',
+    name: 'the text above ## Specifications decides a removal (a1-a2-follow-ups r1, AC-3)',
     file: 'spec-rows.mjs',
     test: 'lock-restore-remove-r1.test.mjs',
     pattern: 'never decides a removal',
     from: 'const above = shownLines(spec);',
-    to: 'const above = shownLines(lines.slice(0, lines.indexOf("## Regras")));',
+    to: 'const above = shownLines(lines.slice(0, lines.indexOf("## Rules")));',
   },
   {
     name: 'Regras: fences read only with the comments blanked (a1-a2-follow-ups r1, AC-3)',
@@ -2258,7 +2258,7 @@ const MUTATIONS = [
     to: '',
   },
   {
-    name: 'Especificações: a fence the raw reading alone leaves open does not hold the title (a1-a2-follow-ups r1, AC-3)',
+    name: 'Specifications: a fence the raw reading alone leaves open does not hold the title (a1-a2-follow-ups r1, AC-3)',
     file: 'spec-rows.mjs',
     test: 'lock-restore-remove-r1.test.mjs',
     pattern: 'the raw reading alone',
@@ -2266,7 +2266,7 @@ const MUTATIONS = [
     to: 'fenced: Boolean(blank)',
   },
   {
-    name: 'Especificações: a fence the comment-blanked reading alone leaves open does not hold the title (a1-a2-follow-ups r1, AC-3)',
+    name: 'Specifications: a fence the comment-blanked reading alone leaves open does not hold the title (a1-a2-follow-ups r1, AC-3)',
     file: 'spec-rows.mjs',
     test: 'lock-restore-remove-r1.test.mjs',
     pattern: 'the comment-blanked reading alone',
@@ -2309,15 +2309,15 @@ const MUTATIONS = [
     name: 'an indented fence marker is read as a fence (a1-a2-follow-ups r2, AC-3)',
     file: 'spec-rows.mjs',
     test: 'lock-restore-remove-r2.test.mjs',
-    pattern: 'list item and a column-0|4-space or tab-indented|list-item fence in Especificações',
+    pattern: 'list item and a column-0|4-space or tab-indented|list-item fence in Specifications',
     from: '    if (INDENTED_FENCE.test(lines[i])) unsure = true;\n',
     to: '',
   },
   {
-    name: 'a line Especificações cannot place is ignored (a1-a2-follow-ups r2, AC-3)',
+    name: 'a line Specifications cannot place is ignored (a1-a2-follow-ups r2, AC-3)',
     file: 'spec-rows.mjs',
     test: 'lock-restore-remove-r2.test.mjs',
-    pattern: 'in Especificações',
+    pattern: 'in Specifications',
     from: 'if (above.unsure || shown.unsure) return null;',
     to: 'if (shown.unsure) return null;',
   },
@@ -2363,7 +2363,7 @@ const MUTATIONS = [
   },
   {
     // Every comment of several lines would then end off a block line: the
-    // template's own `## Regras` comment would void every removal.
+    // template's own `## Rules` comment would void every removal.
     name: 'a comment block is its first line only (a1-a2-follow-ups r2, AC-3)',
     file: 'spec-rows.mjs',
     test: 'lock-restore-remove-r1.test.mjs',
@@ -2420,19 +2420,19 @@ const MUTATIONS = [
     to: '',
   },
   {
-    // mutate-so-o-que-mudou preflight: the draw ran over the whole `remutate`
+    // mutate-only-what-changed preflight: the draw ran over the whole `remutate`
     // and could leave a previous survivor out — it vanished with exit 0.
-    name: 'a sampled incremental run draws previous survivors and touched spans out (mutate-so-o-que-mudou preflight, R-3)',
+    name: 'a sampled incremental run draws previous survivors and touched spans out (mutate-only-what-changed preflight, R-3)',
     file: 'gate-mutate.mjs',
     test: 'mutate-incremental-sampling.test.mjs',
     from: '    const keep = c?.iw && !carry.repeat ? new Set(rangeLines(c.iw.keep)) : new Set();',
     to: '    const keep = new Set();',
   },
   {
-    // mutate-so-o-que-mudou gate round 1: a line added right at the edge of a
+    // mutate-only-what-changed gate round 1: a line added right at the edge of a
     // span did not touch it — its old mutants were carried as ghosts and
     // Stryker never got the new enclosing node whole. The whole edge rule off:
-    name: 'lines added at the edge of a span do not touch it (mutate-so-o-que-mudou r1, AC-4/AC-5)',
+    name: 'lines added at the edge of a span do not touch it (mutate-only-what-changed r1, AC-4/AC-5)',
     file: 'gate-mutate.mjs',
     test: 'mutate-incremental-edge.test.mjs',
     pattern: 'A —|C —',
@@ -2440,7 +2440,7 @@ const MUTATIONS = [
     to: '  const touched = inside;',
   },
   {
-    name: 'a line inserted right before a one-line span does not touch it (mutate-so-o-que-mudou r1, AC-4/AC-5)',
+    name: 'a line inserted right before a one-line span does not touch it (mutate-only-what-changed r1, AC-4/AC-5)',
     file: 'gate-mutate.mjs',
     test: 'mutate-incremental-edge.test.mjs',
     pattern: 'D —',
@@ -2448,7 +2448,7 @@ const MUTATIONS = [
     to: '  const insertedBefore = false;',
   },
   {
-    name: 'a line inserted right after a one-line span does not touch it (mutate-so-o-que-mudou r1, AC-4/AC-5)',
+    name: 'a line inserted right after a one-line span does not touch it (mutate-only-what-changed r1, AC-4/AC-5)',
     file: 'gate-mutate.mjs',
     test: 'mutate-incremental-edge.test.mjs',
     pattern: 'E —',
@@ -2456,7 +2456,7 @@ const MUTATIONS = [
     to: '  const insertedAfter = false;',
   },
   {
-    name: 'a rewritten line at the edge of a multi-line span does not touch it (mutate-so-o-que-mudou r1, AC-4/AC-5)',
+    name: 'a rewritten line at the edge of a multi-line span does not touch it (mutate-only-what-changed r1, AC-4/AC-5)',
     file: 'gate-mutate.mjs',
     test: 'mutate-incremental-edge.test.mjs',
     pattern: 'F —',
@@ -2464,7 +2464,7 @@ const MUTATIONS = [
     to: '  const multiLineEdge = false;',
   },
   {
-    name: 'a rewritten line touches a one-line span next to it (mutate-so-o-que-mudou r1, AC-7.c limit)',
+    name: 'a rewritten line touches a one-line span next to it (mutate-only-what-changed r1, AC-7.c limit)',
     file: 'gate-mutate.mjs',
     test: 'mutate-incremental-edge.test.mjs',
     pattern: 'one-line span next to a rewritten line',
@@ -2472,10 +2472,10 @@ const MUTATIONS = [
     to: '  const multiLineEdge = lo < shown[0] || hi > shown.at(-1);',
   },
   {
-    // mutate-so-o-que-mudou gate round 2: the keep of a touched span must
+    // mutate-only-what-changed gate round 2: the keep of a touched span must
     // reach the lines added at its edges (spec-blind m1), the top of the file
     // counts as a kept neighbour (m2), and the reach is capped (depth).
-    name: "a touched span's keep stops at its own images (mutate-so-o-que-mudou r2, R-3)",
+    name: "a touched span's keep stops at its own images (mutate-only-what-changed r2, R-3)",
     file: 'gate-mutate.mjs',
     test: 'mutate-incremental-edge.test.mjs',
     pattern: 'keep holds the added line',
@@ -2483,7 +2483,7 @@ const MUTATIONS = [
     to: '  return { images, touched, lo: shown[0], hi: shown.at(-1) };',
   },
   {
-    name: 'a line inserted at the top of the file does not touch a span on line 1 (mutate-so-o-que-mudou r2, AC-4/AC-5)',
+    name: 'a line inserted at the top of the file does not touch a span on line 1 (mutate-only-what-changed r2, AC-4/AC-5)',
     file: 'gate-mutate.mjs',
     test: 'mutate-incremental-edge.test.mjs',
     pattern: 'G —',
@@ -2491,7 +2491,7 @@ const MUTATIONS = [
     to: '  const insertedBefore = lo < shown[0] && mapOldLine(headers, s - 1) !== null;',
   },
   {
-    name: 'no cap on the added lines kept before a span (mutate-so-o-que-mudou r2, AC-4)',
+    name: 'no cap on the added lines kept before a span (mutate-only-what-changed r2, AC-4)',
     file: 'gate-mutate.mjs',
     test: 'mutate-incremental-edge.test.mjs',
     pattern: '20 lines inserted right before|600-line block',
@@ -2499,7 +2499,7 @@ const MUTATIONS = [
     to: '  while (lo > 1 && mapNewLine(headers, lo - 1) === null) lo--;',
   },
   {
-    name: 'no cap on the added lines kept after a span (mutate-so-o-que-mudou r2, AC-4)',
+    name: 'no cap on the added lines kept after a span (mutate-only-what-changed r2, AC-4)',
     file: 'gate-mutate.mjs',
     test: 'mutate-incremental-edge.test.mjs',
     pattern: '20 lines inserted right after|600-line block|under a sample',
@@ -2507,7 +2507,7 @@ const MUTATIONS = [
     to: '  while (mapNewLine(headers, hi + 1) === null) hi++;',
   },
   {
-    name: 'the merge carries a dead mutant touched at its edge (mutate-so-o-que-mudou r1, AC-5)',
+    name: 'the merge carries a dead mutant touched at its edge (mutate-only-what-changed r1, AC-5)',
     file: 'gate-mutate.mjs',
     test: 'mutate-incremental-edge.test.mjs',
     pattern: 'AC-5',
@@ -3406,7 +3406,7 @@ const MUTATIONS = [
     from: '  return text.split("\\0")[0];',
     to: '  return text;',
   },  {
-    name: 'a pilot file the test-owner edited is reported by check (conhecimento-pendentes)',
+    name: 'a pilot file the test-owner edited is reported by check (knowledge-pending)',
     file: 'test-weight.mjs',
     test: 'test-weight-unlock.test.mjs',
     from: '    for (const p of unlocked) if (p in after && p in s.before) after[p] = s.before[p];\n',
@@ -3465,7 +3465,7 @@ const MUTATIONS = [
     name: 'a method of a fresh value reads as a method of its root (test-redundancy-reduce round 2, A)',
     file: 'test-fold.mjs',
     test: 'test-fold-load-time.test.mjs',
-    from: "        else if (called) call(args, s, seg.tok, path.at(-1) ?? 'função', true);",
+    from: "        else if (called) call(args, s, seg.tok, path.at(-1) ?? 'function', true);",
     to: '        else if (called) mock = firstCall(recv, path, args, s, seg.tok, ctor);',
   },
   {
@@ -3805,17 +3805,17 @@ const MUTATIONS = [
     to: '',
   },
   {
-    name: 'the frontend declares no companion test for its user CSS (usuario-css-gate-swal-teardown round 1, defect 1)',
+    name: 'the frontend declares no companion test for its user CSS (user-css-gate-swal-teardown round 1, defect 1)',
     file: 'packages.mjs',
-    test: 'gate-mechanic-usuario-css.test.mjs',
+    test: 'gate-mechanic-user-css.test.mjs',
     pattern: 'AC-1\\.a',
-    from: '    companionTests: [{ when: /^src\\/usuario\\/.*\\.css$/, test: "src/usuario-css-split.test.ts" }],',
+    from: '    companionTests: [{ when: /^src\\/user\\/.*\\.css$/, test: "src/user-css-split.test.ts" }],',
     to: '    companionTests: [],',
   },
   {
-    name: 'planCommands ignores the companion tests of the registry (usuario-css-gate-swal-teardown round 1, defect 1)',
+    name: 'planCommands ignores the companion tests of the registry (user-css-gate-swal-teardown round 1, defect 1)',
     file: 'gate-mechanic.mjs',
-    test: 'gate-mechanic-usuario-css.test.mjs',
+    test: 'gate-mechanic-user-css.test.mjs',
     pattern: 'AC-1\\.c',
     from: '        if (!mine.includes(test) && changed.some((f) => when.test(f))) mine.push(test);',
     to: '        if (false) mine.push(test);',
@@ -3882,7 +3882,7 @@ const MUTATIONS = [
     file: 'test-output.mjs',
     test: 'test-output.test.mjs',
     pattern: 'stage-wait-under-180s AC-5',
-    from: ' stopped = "interrompido";',
+    from: ' stopped = "interrupted";',
     to: ' stopped = null;',
   },
   {
@@ -3914,7 +3914,7 @@ const MUTATIONS = [
     file: 'test-output.mjs',
     test: 'test-output.test.mjs',
     pattern: 'stage-wait-under-180s AC-5',
-    from: 'if (!done && !stopped && lapsed) stopped = "sem fim no transcript";',
+    from: 'if (!done && !stopped && lapsed) stopped = "no end in the transcript";',
     to: '',
   },
   {
@@ -4282,7 +4282,7 @@ const MUTATIONS = [
     file: 'merge-approved.mjs',
     test: 'merge-tokens-topup.test.mjs',
     pattern: 'foreign commit on top of the merge',
-    from: 'git(root, ["log", "-1", "--format=%s", top]).out === `docs(${slug}): custo em tokens no merge`',
+    from: 'git(root, ["log", "-1", "--format=%s", top]).out === `docs(${slug}): token cost at merge`',
     to: 'true',
   },
   {
@@ -4325,37 +4325,37 @@ const MUTATIONS = [
     from: 'if (isMainThread && runAsMain(mainArgv1, mainUrl)) {',
     to: 'if (isMainThread && mainArgv1 && fileURLToPath(mainUrl) === mainArgv1) {',
   },
-  // --- merge-approved-checa-antes: pre-merge checks on a temporary tree (AC-1..AC-7, R-1..R-3) ---
+  // --- merge-approved-checks-first: pre-merge checks on a temporary tree (AC-1..AC-7, R-1..R-3) ---
   {
-    name: 'a red pre-merge check does not block the merge (merge-approved-checa-antes AC-1/R-1)',
+    name: 'a red pre-merge check does not block the merge (merge-approved-checks-first AC-1/R-1)',
     file: 'merge-approved.mjs',
     test: 'merge-approved-pre.test.mjs',
     from: '    if (!checksOverrideMatches(approval, { dev, red })) {',
     to: '    if (false) {',
   },
   {
-    name: 'the checks override ignores development (merge-approved-checa-antes AC-4)',
+    name: 'the checks override ignores development (merge-approved-checks-first AC-4)',
     file: 'merge-approved.mjs',
     test: 'merge-approved-override.test.mjs',
     from: 'typeof o.dev !== "string" || o.dev !== dev ||',
     to: 'typeof o.dev !== "string" ||',
   },
   {
-    name: 'the checks override accepts a subset of the red lines (merge-approved-checa-antes AC-4)',
+    name: 'the checks override accepts a subset of the red lines (merge-approved-checks-first AC-4)',
     file: 'merge-approved.mjs',
     test: 'merge-approved-override.test.mjs',
     from: '  return a.length === b.length && a.every((l, i) => l === b[i]);',
     to: '  return b.every((l) => a.includes(l));',
   },
   {
-    name: 'pre-merge checks run in the main checkout (merge-approved-checa-antes R-3)',
+    name: 'pre-merge checks run in the main checkout (merge-approved-checks-first R-3)',
     file: 'merge-approved.mjs',
     test: 'merge-approved-pre.test.mjs',
     from: '        res = runCheck(cmd, { cwd: tree.dir, phase: "pre" }) ?? { status: 0 };',
     to: '        res = runCheck(cmd, { cwd: root, phase: "pre" }) ?? { status: 0 };',
   },
   {
-    name: 'the temporary tree is not removed (merge-approved-checa-antes AC-6/R-2)',
+    name: 'the temporary tree is not removed (merge-approved-checks-first AC-6/R-2)',
     file: 'merge-approved.mjs',
     test: 'merge-approved-tree.test.mjs',
     pattern: 'AC-6.a:',
@@ -4363,7 +4363,7 @@ const MUTATIONS = [
     to: '    try {\n    } catch {',
   },
   {
-    name: 'the sweep removes the tree of a live pid (merge-approved-checa-antes AC-6)',
+    name: 'the sweep removes the tree of a live pid (merge-approved-checks-first AC-6)',
     file: 'merge-approved.mjs',
     test: 'merge-approved-tree.test.mjs',
     pattern: 'AC-6.f:',
@@ -4371,7 +4371,7 @@ const MUTATIONS = [
     to: '',
   },
   {
-    name: 'the sweep ignores the uid (merge-approved-checa-antes AC-6)',
+    name: 'the sweep ignores the uid (merge-approved-checks-first AC-6)',
     file: 'merge-approved.mjs',
     test: 'merge-approved-tree.test.mjs',
     pattern: 'AC-6.l:',
@@ -4379,7 +4379,7 @@ const MUTATIONS = [
     to: '',
   },
   {
-    name: 'the sweep does not run before the run (merge-approved-checa-antes AC-6)',
+    name: 'the sweep does not run before the run (merge-approved-checks-first AC-6)',
     file: 'merge-approved.mjs',
     test: 'merge-approved-tree.test.mjs',
     pattern: 'AC-6.e:',
@@ -4387,112 +4387,112 @@ const MUTATIONS = [
     to: '',
   },
   {
-    name: 'prepareMerge left out of the plan (merge-approved-checa-antes AC-2)',
+    name: 'prepareMerge left out of the plan (merge-approved-checks-first AC-2)',
     file: 'merge-approved.mjs',
     test: 'merge-approved-plan.test.mjs',
     from: '...[...(e.prepareMerge ?? []), ...e.postMerge].map(',
     to: '...[...e.postMerge].map(',
   },
   {
-    name: 'only the merged registry plans (merge-approved-checa-antes AC-2)',
+    name: 'only the merged registry plans (merge-approved-checks-first AC-2)',
     file: 'merge-approved.mjs',
     test: 'merge-approved-plan.test.mjs',
     from: '  for (const reg of [dev, merged]) {\n    const entries = reg?.entries;',
     to: '  for (const reg of [merged]) {\n    const entries = reg?.entries;',
   },
   {
-    name: 'consumer packages not installed first (merge-approved-checa-antes AC-2)',
+    name: 'consumer packages not installed first (merge-approved-checks-first AC-2)',
     file: 'merge-approved.mjs',
     test: 'merge-approved-plan.test.mjs',
     from: '        ...entries.filter((p) => p.kind === "package" && (p.consumers ?? []).includes(e.id)).flatMap(ci),\n',
     to: '',
   },
   {
-    name: 'an absent package is not skipped (merge-approved-checa-antes AC-2)',
+    name: 'an absent package is not skipped (merge-approved-checks-first AC-2)',
     file: 'merge-approved.mjs',
     test: 'merge-approved-plan.test.mjs',
     from: '        if (exists(dir)) add(plan, cmd);',
     to: '        if (true) add(plan, cmd);',
   },
   {
-    name: 'the registry error line is not planned (merge-approved-checa-antes AC-2)',
+    name: 'the registry error line is not planned (merge-approved-checks-first AC-2)',
     file: 'merge-approved.mjs',
     test: 'merge-approved-plan.test.mjs',
     from: '  if (merged?.error) plan.push(',
     to: '  if (false) plan.push(',
   },
   {
-    name: 'mergedRegistry accepts a bad prepareMerge (merge-approved-checa-antes AC-2)',
+    name: 'mergedRegistry accepts a bad prepareMerge (merge-approved-checks-first AC-2)',
     file: 'merge-approved.mjs',
     test: 'merge-approved-plan.test.mjs',
     from: 'e.prepareMerge === undefined || strings(e.prepareMerge))) return { error: PREPARE_INVALID };',
     to: 'true)) return { error: PREPARE_INVALID };',
   },
   {
-    name: 'mergedRegistry leaves prepareMerge absent (merge-approved-checa-antes AC-2)',
+    name: 'mergedRegistry leaves prepareMerge absent (merge-approved-checks-first AC-2)',
     file: 'merge-approved.mjs',
     test: 'merge-approved-plan.test.mjs',
     from: '  return { entries: parsed.entries.map((e) => ({ ...e, prepareMerge: e.prepareMerge ?? [] })) };',
     to: '  return { entries: parsed.entries };',
   },
   {
-    name: 'a failed install does not skip the rest of its package (merge-approved-checa-antes AC-3)',
+    name: 'a failed install does not skip the rest of its package (merge-approved-checks-first AC-3)',
     file: 'merge-approved.mjs',
     test: 'merge-approved-report.test.mjs',
     from: '      if (dir && noInstall.has(dir)) {',
     to: '      if (false) {',
   },
   {
-    name: 'a failed prepare does not skip the rest of its package (merge-approved-checa-antes AC-3)',
+    name: 'a failed prepare does not skip the rest of its package (merge-approved-checks-first AC-3)',
     file: 'merge-approved.mjs',
     test: 'merge-approved-report.test.mjs',
     from: '      if (dir && noPrepare.has(dir) && !prepares.has(cmd)) {',
     to: '      if (false) {',
   },
   {
-    name: 'the refusal shows no tail of the red check (merge-approved-checa-antes AC-3)',
+    name: 'the refusal shows no tail of the red check (merge-approved-checks-first AC-3)',
     file: 'merge-approved.mjs',
     test: 'merge-approved-report.test.mjs',
     from: '...String(c.tail ?? "").split("\\n").filter(Boolean).slice(-TAIL_LINES)',
     to: '',
   },
   {
-    name: 'a check past its time gives no reason (merge-approved-checa-antes AC-3)',
+    name: 'a check past its time gives no reason (merge-approved-checks-first AC-3)',
     file: 'merge-approved.mjs',
     test: 'merge-approved-report.test.mjs',
-    from: '    return r.error?.code === "ETIMEDOUT" ? { ...res, reason: "passou do tempo" } : res;',
+    from: '    return r.error?.code === "ETIMEDOUT" ? { ...res, reason: "timed out" } : res;',
     to: '    return res;',
   },
   {
-    name: 'development moved during the checks goes unnoticed (merge-approved-checa-antes AC-5)',
+    name: 'development moved during the checks goes unnoticed (merge-approved-checks-first AC-5)',
     file: 'merge-approved.mjs',
     test: 'merge-approved-pre.test.mjs',
     from: '    if (nowDev !== dev || git(root, ["rev-parse", "HEAD"]).out !== dev)',
     to: '    if (false)',
   },
   {
-    name: 'the refusal record of the checks is not written (merge-approved-checa-antes AC-4)',
+    name: 'the refusal record of the checks is not written (merge-approved-checks-first AC-4)',
     file: 'merge-approved.mjs',
     test: 'merge-approved-override.test.mjs',
     from: '    else if (res.red && res.dev) writeChecksRefusal(',
     to: '    else if (false) writeChecksRefusal(',
   },
   {
-    name: 'the refusal record of the checks is not cleared on success (merge-approved-checa-antes AC-4)',
+    name: 'the refusal record of the checks is not cleared on success (merge-approved-checks-first AC-4)',
     file: 'merge-approved.mjs',
     test: 'merge-approved-override.test.mjs',
     from: '    if (res.ok) rmSync(checksRefusalPath(opts.root, opts.branch), { force: true });',
     to: '    if (false) rmSync(checksRefusalPath(opts.root, opts.branch), { force: true });',
   },
   {
-    name: 'the refusal record of another sha is read (merge-approved-checa-antes AC-4)',
+    name: 'the refusal record of another sha is read (merge-approved-checks-first AC-4)',
     file: 'merge-approved.mjs',
     test: 'merge-approved-override.test.mjs',
     from: 'rec.branch === branch && rec.sha === sha &&',
     to: 'rec.branch === branch &&',
   },
   {
-    name: 'the post phase runs the whole post-merge plan (merge-approved-checa-antes AC-7)',
+    name: 'the post phase runs the whole post-merge plan (merge-approved-checks-first AC-7)',
     file: 'merge-approved.mjs',
     // The rows of AC-7 touch no app of the repo's own registry: a server change is what shows it.
     test: 'mobile-npm-ci-peer-conflict-merge.test.mjs',
@@ -4501,14 +4501,14 @@ const MUTATIONS = [
     to: '  const post = postMergePlan(changes.kept).map(',
   },
   {
-    name: 'the red checks merged over are not flagged override (merge-approved-checa-antes AC-7)',
+    name: 'the red checks merged over are not flagged override (merge-approved-checks-first AC-7)',
     file: 'merge-approved.mjs',
     test: 'merge-approved-report.test.mjs',
     from: '    for (const c of reds) c.override = true;',
     to: '',
   },
   {
-    name: 'an empty plan still builds a tree (merge-approved-checa-antes AC-1.c)',
+    name: 'an empty plan still builds a tree (merge-approved-checks-first AC-1.c)',
     file: 'merge-approved.mjs',
     test: 'merge-approved-pre.test.mjs',
     pattern: 'AC-1.c:',
@@ -4516,42 +4516,42 @@ const MUTATIONS = [
     to: '',
   },
   {
-    name: 'the merge question does not cite the red checks (merge-approved-checa-antes AC-4)',
+    name: 'the merge question does not cite the red checks (merge-approved-checks-first AC-4)',
     file: 'state.mjs',
     test: 'merge-approved-override.test.mjs',
     from: '  const red = Array.isArray(refusal?.red) && typeof refusal?.dev === "string" ? refusal : null;',
     to: '  const red = null;',
   },
   {
-    name: 'the answer hook stores no checksOverride (merge-approved-checa-antes AC-4)',
+    name: 'the answer hook stores no checksOverride (merge-approved-checks-first AC-4)',
     file: 'answer-gate.mjs',
     test: 'merge-approved-override.test.mjs',
     from: '    ...(sameRecord ? { checksOverride: { dev: current.dev, red: current.red } } : {}),',
     to: '',
   },
   {
-    name: 'the answer hook stores the override for a changed record (merge-approved-checa-antes AC-4)',
+    name: 'the answer hook stores the override for a changed record (merge-approved-checks-first AC-4)',
     file: 'answer-gate.mjs',
     test: 'merge-approved-override.test.mjs',
     from: '    current.red.every((l, i) => l === shownRefusal.red[i]);',
     to: '    true;',
   },
   {
-    name: 'merge-question does not read the refusal record (merge-approved-checa-antes AC-4)',
+    name: 'merge-question does not read the refusal record (merge-approved-checks-first AC-4)',
     file: 'wf.mjs',
     test: 'merge-approved-override.test.mjs',
-    from: '"indisponível", readChecksRefusal(root, branch, sha)));',
-    to: '"indisponível", null));',
+    from: '"unavailable", readChecksRefusal(root, branch, sha)));',
+    to: '"unavailable", null));',
   },
   {
-    name: 'the server prepareMerge is dropped from the registry (merge-approved-checa-antes AC-2)',
+    name: 'the server prepareMerge is dropped from the registry (merge-approved-checks-first AC-2)',
     file: 'packages.mjs',
     test: 'merge-approved-plan.test.mjs',
     from: '    prepareMerge: ["npm --prefix server run prisma:generate"],\n',
     to: '',
   },
   {
-    name: 'the report over a red check carries no fail (override) marker (merge-approved-checa-antes AC-4.b)',
+    name: 'the report over a red check carries no fail (override) marker (merge-approved-checks-first AC-4.b)',
     file: 'merge-approved.mjs',
     test: 'merge-approved-override.test.mjs',
     pattern: 'AC-4.b',
@@ -4559,7 +4559,7 @@ const MUTATIONS = [
     to: '',
   },
   {
-    name: 'the red lines merged over are not kept for the report (merge-approved-checa-antes AC-4.b)',
+    name: 'the red lines merged over are not kept for the report (merge-approved-checks-first AC-4.b)',
     file: 'merge-approved.mjs',
     test: 'merge-approved-override.test.mjs',
     pattern: 'AC-4.b',
@@ -4567,7 +4567,7 @@ const MUTATIONS = [
     to: '',
   },
   {
-    name: 'a signal before the checks still makes the temporary tree (merge-approved-checa-antes AC-6.d)',
+    name: 'a signal before the checks still makes the temporary tree (merge-approved-checks-first AC-6.d)',
     file: 'merge-approved.mjs',
     test: 'merge-approved-tree.test.mjs',
     pattern: 'makes no temporary tree',
@@ -4575,7 +4575,7 @@ const MUTATIONS = [
     to: '  stop.startChecks();',
   },
   {
-    name: 'a signal during a check lets the next checks start (merge-approved-checa-antes AC-6.d)',
+    name: 'a signal during a check lets the next checks start (merge-approved-checks-first AC-6.d)',
     file: 'merge-approved.mjs',
     test: 'merge-approved-tree.test.mjs',
     pattern: 'starts no further check',
@@ -4583,7 +4583,7 @@ const MUTATIONS = [
     to: '',
   },
   {
-    name: 'a signal after the last check goes on to merge (merge-approved-checa-antes AC-6.d)',
+    name: 'a signal after the last check goes on to merge (merge-approved-checks-first AC-6.d)',
     file: 'merge-approved.mjs',
     test: 'merge-approved-tree.test.mjs',
     pattern: 'before the merge, refuses',
@@ -4591,7 +4591,7 @@ const MUTATIONS = [
     to: '  stop.decide();',
   },
   {
-    name: 'the point of no return ignores the signal state (merge-approved-checa-antes AC-6.d, real CLI)',
+    name: 'the point of no return ignores the signal state (merge-approved-checks-first AC-6.d, real CLI)',
     file: 'merge-approved.mjs',
     test: 'merge-approved-tree.test.mjs',
     pattern: 'SIGTERM just after the last green',
@@ -4599,7 +4599,7 @@ const MUTATIONS = [
     to: '    decide: () => true,',
   },
   {
-    name: 'the CLI takes no signal: the default action ends it unreported (merge-approved-checa-antes AC-6.d, real CLI)',
+    name: 'the CLI takes no signal: the default action ends it unreported (merge-approved-checks-first AC-6.d, real CLI)',
     file: 'merge-approved.mjs',
     test: 'merge-approved-tree.test.mjs',
     pattern: 'prints the refusal naming',
@@ -4607,7 +4607,7 @@ const MUTATIONS = [
     to: '',
   },
   {
-    name: 'the refusal names another signal than the one taken (merge-approved-checa-antes AC-6.d, real CLI)',
+    name: 'the refusal names another signal than the one taken (merge-approved-checks-first AC-6.d, real CLI)',
     file: 'merge-approved.mjs',
     test: 'merge-approved-tree.test.mjs',
     pattern: 'prints the refusal naming',
@@ -4615,16 +4615,16 @@ const MUTATIONS = [
     to: '        Atomics.store(word, 1, 1);',
   },
   {
-    name: 'the signal ends git processes and what they run (merge-approved-checa-antes AC-6.d)',
+    name: 'the signal ends git processes and what they run (merge-approved-checks-first AC-6.d)',
     file: 'merge-approved.mjs',
     test: 'merge-approved-tree.test.mjs',
     pattern: 'never a git process',
     from: '  for (const queue = [pid]; queue.length; ) for (const k of kids.get(queue.shift()) ?? []) if (!k.git) (found.push(k.pid), queue.push(k.pid));',
     to: '  for (const queue = [pid]; queue.length; ) for (const k of kids.get(queue.shift()) ?? []) (found.push(k.pid), queue.push(k.pid));',
   },
-  // --- merge-approved-checa-antes, gate round 2 refutes R1–R3 and their neighbours ---
+  // --- merge-approved-checks-first, gate round 2 refutes R1–R3 and their neighbours ---
   {
-    name: 'the server prepareMerge runs prisma through npm exec, in the caller cwd (merge-approved-checa-antes AC-2, refute R1)',
+    name: 'the server prepareMerge runs prisma through npm exec, in the caller cwd (merge-approved-checks-first AC-2, refute R1)',
     file: 'packages.mjs',
     test: 'merge-approved-plan.test.mjs',
     pattern: 'generates the client when run with cwd',
@@ -4634,7 +4634,7 @@ const MUTATIONS = [
     to: '    prepareMerge: ["npm --prefix server exec -- prisma generate"],',
   },
   {
-    name: 'the index stat is not refreshed after the pre-merge checks (merge-approved-checa-antes AC-2, refute R2)',
+    name: 'the index stat is not refreshed after the pre-merge checks (merge-approved-checks-first AC-2, refute R2)',
     file: 'merge-approved.mjs',
     test: 'merge-approved-pre.test.mjs',
     pattern: 'stat changes with the same bytes',
@@ -4644,7 +4644,7 @@ const MUTATIONS = [
     to: '  // A resolved conflict',
   },
   {
-    name: 'the branch files come from a rename-detecting, newline-separated git diff (merge-approved-checa-antes AC-2, refute R3)',
+    name: 'the branch files come from a rename-detecting, newline-separated git diff (merge-approved-checks-first AC-2, refute R3)',
     file: 'merge-approved.mjs',
     test: 'merge-approved-pre.test.mjs',
     pattern: 'moved from package a to package b',
@@ -4652,7 +4652,7 @@ const MUTATIONS = [
     to: '  const changes = { files: git(root, ["diff", "--name-only", git(root, ["merge-base", dev, tip]).out, tip]).out.split("\\n").filter(Boolean) };\n  changes.kept = changes.files;',
   },
   {
-    name: 'the branch files are read without -z (merge-approved-checa-antes AC-2)',
+    name: 'the branch files are read without -z (merge-approved-checks-first AC-2)',
     file: 'merge-approved.mjs',
     test: 'merge-approved-pre.test.mjs',
     pattern: 'whose name git quotes',
@@ -4660,23 +4660,23 @@ const MUTATIONS = [
     to: '"--no-renames", base.out, tip]',
   },
   {
-    name: 'a failed git diff of the branch files plans nothing and merges (merge-approved-checa-antes AC-2)',
+    name: 'a failed git diff of the branch files plans nothing and merges (merge-approved-checks-first AC-2)',
     file: 'merge-approved.mjs',
     test: 'merge-approved-pre.test.mjs',
     pattern: 'failed git merge-base or git diff',
-    from: '  if (r.status !== 0) return { error: `git diff falhou',
-    to: '  if (false) return { error: `git diff falhou',
+    from: '  if (r.status !== 0) return { error: `git diff failed',
+    to: '  if (false) return { error: `git diff failed',
   },
   {
-    name: 'a failed git merge-base is read as an empty base (merge-approved-checa-antes AC-2)',
+    name: 'a failed git merge-base is read as an empty base (merge-approved-checks-first AC-2)',
     file: 'merge-approved.mjs',
     test: 'merge-approved-pre.test.mjs',
     pattern: 'failed git merge-base or git diff',
-    from: '  if (!base.ok || !base.out) return { error: `git merge-base falhou',
-    to: '  if (false) return { error: `git merge-base falhou',
+    from: '  if (!base.ok || !base.out) return { error: `git merge-base failed',
+    to: '  if (false) return { error: `git merge-base failed',
   },
   {
-    name: 'the post-merge e2e reads the deleted side of a move too (merge-approved-checa-antes AC-7)',
+    name: 'the post-merge e2e reads the deleted side of a move too (merge-approved-checks-first AC-7)',
     file: 'merge-approved.mjs',
     test: 'merge-approved-pre.test.mjs',
     pattern: 'moved e2e spec runs after the merge',
@@ -4708,7 +4708,7 @@ const MUTATIONS = [
     to: '  if (carry?.repeat) all.push();',
   },
   {
-    name: 'codeDocs scans a fixed package list instead of the registry (gate-mutate-reuse-speedup AC-16, pacote-docs R-1)',
+    name: 'codeDocs scans a fixed package list instead of the registry (gate-mutate-reuse-speedup AC-16, package-docs R-1)',
     file: 'gate-diff.mjs',
     test: 'gate-mutate-reuse-t6-codedocs.test.mjs',
     pattern: 'gate-mutate-reuse-speedup AC-16 a package',

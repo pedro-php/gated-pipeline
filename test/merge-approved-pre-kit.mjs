@@ -1,4 +1,4 @@
-// Shared fixtures of the merge-approved-checa-antes pre-merge tests. Holds no test of its own
+// Shared fixtures of the merge-approved-checks-first pre-merge tests. Holds no test of its own
 // (`node --test` only runs *.test.mjs). A fixture is a throwaway repo (makeRepo) whose registry
 // is a stub `packages.mjs` with the apps `a` (typecheck) and `b` (build), `development` checked
 // out, the branch `fix/b` carrying the work, and an approval recorded for it.
@@ -8,10 +8,10 @@ import { join } from 'node:path';
 import * as M from './merge-approved.mjs';
 import { makeRepo, git, write, commitAll } from './test-kit.mjs';
 
-export const SLUG = 'merge-approved-checa-antes';
+export const SLUG = 'merge-approved-checks-first';
 export const BR = 'fix/b';
 export const PREFIX = M.MERGE_TREE_PREFIX ?? 'gated-merge-check-';
-export const OVERRIDE = 'aprovado na pergunta apesar de NÃO MERGEAR';
+export const OVERRIDE = 'approved in the question despite DO NOT MERGE';
 export const need = (n) =>
   M[n] ??
   (() => {
@@ -32,10 +32,10 @@ export const entry = (id, extra = {}) => ({
 
 const BASE = {
   'a/src/x.ts': 'export const x = 1;\nexport const y = 2;\n',
-  'a/src/tipo.service.ts': 'export type T = string;\n',
+  'a/src/type.service.ts': 'export type T = string;\n',
   'b/src/y.ts': 'export const y = 1;\n',
   'b/src/z.ts': 'export const z = 1;\n',
-  'docs/nota.md': 'nota\n',
+  'docs/note.md': 'note\n',
 };
 
 const temps = [];

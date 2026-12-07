@@ -23,7 +23,7 @@ follow-up `/fix`; `small` fixes them in the same round.
 The lane carries no schema/migration, perms, money, socket, ingestion, concurrency, pipeline or native
 change (the axes of `risk-paths.mjs` and `gated.config.json`, slice `validation` › "Tier"). `gated wf stage validation`
 **refuses** a hotfix whose diff touches a risk path. Move the work to `/fix`, or — only when the
-user says so — `gated wf stage validation --force-lane "<motivo>"` (recorded, shown on the page).
+user says so — `gated wf stage validation --force-lane "<reason>"` (recorded, shown on the page).
 
 ## Run — straight through, never stopping for the user
 0. **Branch first.** `gated wf start` refuses on `development`/`main` and on a detached HEAD, whatever
@@ -35,8 +35,8 @@ user says so — `gated wf stage validation --force-lane "<motivo>"` (recorded, 
    this session and this slug, which `start` consumes; the reject → the worktree way.
 1. `gated wf start <kebab-slug> hotfix <incident|small>` — lands at stage `tests`;
    the reply carries the doc path.
-2. Doc seeded by `start` from `docs/templates/hotfix.md`, OKF frontmatter included: fill **O que
-   quebrou** now, the rest at the end. Never guess
+2. Doc seeded by `start` from `docs/templates/hotfix.md`, OKF frontmatter included: fill **What
+   broke** now, the rest at the end. Never guess
    the root cause — truly ambiguous → one `AskUserQuestion` **now**, before any code (nothing is
    asked later), else proceed. Docs first:
    `docs/knowledge/index.md` → the one card; `src/` only where docs do not answer.
@@ -56,10 +56,10 @@ user says so — `gated wf stage validation --force-lane "<motivo>"` (recorded, 
    - run the checks **yourself**, changed packages only, each once:
      - lint: `npm --prefix server run lint:ci` (never plain `lint` — it is `--fix`) ·
        `npm --prefix socket run lint` · `npm --prefix frontend run lint` ·
-       `npm --prefix packages/<nome> run lint`
+       `npm --prefix packages/<name> run lint`
      - build: server `npm --prefix server run typecheck` (`nest build` can pass on type errors) ·
        `npm --prefix socket run build` · `npm --prefix frontend run build` ·
-       `npm --prefix packages/<nome> run typecheck` + `npm --prefix packages/<nome> run build`
+       `npm --prefix packages/<name> run typecheck` + `npm --prefix packages/<name> run build`
      - test: only the regression test file(s) + the changed file's own sibling suite(s).
      - convention checks from slice `mechanic-conventions` **only** where the diff touches them:
        controller → Swagger, socket event → AsyncAPI, `package.json`/image → pinned, `server/src`
@@ -67,25 +67,25 @@ user says so — `gated wf stage validation --force-lane "<motivo>"` (recorded, 
 
    Verdict: any non-zero exit or convention hit → fix, re-run **only that command**. Judge
    **blocker** → fix it (plus a test that goes RED without the fix); no re-judge, no refute pass.
-   Judge **major** → `small`: fix it the same way in this round; `incident`: doc **Adiado** with a
-   suggested `/fix <slug>`. **minor** → **Adiado**. Still red after that one fix pass → write it in
-   the doc, verdict **ROUND CAP REACHED**, and explain it under `## Avisos do teto` (`finish` refuses
+   Judge **major** → `small`: fix it the same way in this round; `incident`: doc **Deferred** with a
+   suggested `/fix <slug>`. **minor** → **Deferred**. Still red after that one fix pass → write it in
+   the doc, verdict **ROUND CAP REACHED**, and explain it under `## Cap warnings` (`finish` refuses
    that section empty).
 6. `gated wf stage docs` — it regenerates and stamps the bundle (`okfStamp`). Finish the template:
    body ≤ ~15 lines, no Mermaid, no knowledge-card edits (a card that is now wrong = one line in
-   **Adiado**). Replace the provisional `description` with one pt-BR sentence; after the last edit
+   **Deferred**). Replace the provisional `description` with one English sentence; after the last edit
    in `docs/`, `gated okf-migrate --stamp` and commit — `finish` checks the full OKF
-   bundle (escape `finish --no-okf "<motivo>"`, never over `pii-suspect`). Write the one-line prose sections
-   (`Em resumo` — one paragraph, ≤ 600 characters —, `O que mudou`, `Pré-mortem`, `Reversão` with `**Sinal:**`, …; `## Testes enfraquecidos` when a test was unlocked or weakened), generate the **summary page** with
-   `gated summary-page --out <scratchpad>/resumo.html` (contract in
+   bundle (escape `finish --no-okf "<reason>"`, never over `pii-suspect`). Write the one-line prose sections
+   (`In short` — one paragraph, ≤ 600 characters —, `What changed`, `Pre-mortem`, `Rollback` with `**Signal:**`, …; `## Weakened tests` when a test was unlocked or weakened), generate the **summary page** with
+   `gated summary-page --out <scratchpad>/summary.html` (contract in
    slice `pages`), publish it and paste the link under
-   `## Resumo publicado`. Then `gated wf finish`. Incident still hot and the page can wait?
-   `gated wf finish --no-summary "<motivo>"`, and the follow-up `/fix` publishes it.
+   `## Published summary`. Then `gated wf finish`. Incident still hot and the page can wait?
+   `gated wf finish --no-summary "<reason>"`, and the follow-up `/fix` publishes it.
 7. **Merge question.** After `finish`, run `gated wf merge-question` and ask the user with
    `AskUserQuestion` — exactly the printed `question` and labels — next to the page link
    (slice `merge`, "Merge — only the user approves"). Never merge without the recorded answer,
    never push.
 
-No way forward (blocked, needs a decision nobody can take mid-run)? `gated wf bail "<motivo>"`: it
-jumps to `docs`, and the page says NÃO MERGEAR with the reason. There is no `gated wf await` in this
+No way forward (blocked, needs a decision nobody can take mid-run)? `gated wf bail "<reason>"`: it
+jumps to `docs`, and the page says DO NOT MERGE with the reason. There is no `gated wf await` in this
 lane.

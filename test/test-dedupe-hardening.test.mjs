@@ -70,7 +70,7 @@ test('AC-14: a removed test whose key is still in afterTests is a problem of the
   const ev = evidence();
   assert.deepEqual(checkEvidence(ev), [], 'the base is clean');
   ev.batches[0].afterTests.push(tkey('t2'));
-  assert.deepEqual(checkEvidence(ev), [`removido ainda presente depois: ${tkey('t2')}`]);
+  assert.deepEqual(checkEvidence(ev), [`removed but still present afterwards: ${tkey('t2')}`]);
 });
 
 test('AC-14: a merged test whose old key is still in afterTests is not that problem (the .each row may keep the name)', () => {
@@ -144,7 +144,7 @@ test('AC-21: measure is refused, exit 2, while another live Stryker run holds th
   liveMark(root);
   const r = run(root, ['measure', PKG, 'src/a/x']);
   assert.equal(r.status, 2, r.stderr);
-  assert.match(r.stderr, new RegExp(`viva em ${PKG} \\(pid ${process.pid}\\)`));
+  assert.match(r.stderr, new RegExp(`live Stryker run in ${PKG} \\(pid ${process.pid}\\)`));
   assert.ok(!existsSync(measureFile(root)), 'no measurement written');
   assert.equal(JSON.parse(readFileSync(markFile(root), 'utf8')).pid, process.pid);
 });
@@ -156,7 +156,7 @@ test('AC-21: verify is refused, exit 2, while another live Stryker run holds the
   const ev = join(root, 'ev.json');
   const r = run(root, ['verify', PKG, 'src/a/x', '--evidence', ev]);
   assert.equal(r.status, 2, r.stderr);
-  assert.match(r.stderr, new RegExp(`viva em ${PKG} \\(pid ${process.pid}\\)`));
+  assert.match(r.stderr, new RegExp(`live Stryker run in ${PKG} \\(pid ${process.pid}\\)`));
   assert.ok(!existsSync(ev), 'no evidence written');
 });
 
@@ -179,7 +179,7 @@ test('AC-21: measure refuses a new batch, exit 2, once the minutes of every pack
   writeFileSync(spentFile(root), JSON.stringify([{ subject: 'src/b/y', command: 'verify', minutes: 800 }]));
   const r = run(root, ['measure', PKG, 'src/a/x']);
   assert.equal(r.status, 2, r.stderr);
-  assert.match(r.stderr, /orçamento gasto \(1800 ≥ 1800 min\)/);
+  assert.match(r.stderr, /budget spent \(1800 ≥ 1800 min\)/);
   assert.ok(!existsSync(measureFile(root)), 'no measurement written');
 });
 
@@ -212,5 +212,5 @@ test('AC-21: verify takes the batch\'s spent-before from its measure, and a batc
   const r = run(root, ['verify', PKG, 'src/a/x', '--evidence', ev]);
   assert.equal(r.status, 2, r.stderr);
   const recorded = JSON.parse(readFileSync(ev, 'utf8'));
-  assert.deepEqual(recorded.skipped.map((s) => s.reason), ['orçamento gasto (1800 ≥ 1800 min)']);
+  assert.deepEqual(recorded.skipped.map((s) => s.reason), ['budget spent (1800 ≥ 1800 min)']);
 });

@@ -20,11 +20,11 @@ after(async () => {
 // The state column → the AC-14 flow that leaves it.
 function stateOf(cell) {
   const t = cell.trim();
-  if (/^`gate-mutate --pending` preemptado com o Stryker morto por SIGKILL e `stryMutAct_` no alvo$/.test(t)) {
+  if (/^`gate-mutate --pending` preempted with Stryker killed by SIGKILL and `stryMutAct_` in the target$/.test(t)) {
     return { o: { kind: 'mutate', how: 'premutate', when: 'stryker' }, mode: 'ignore-mutated' };
   }
-  if (/^`gate-mechanic\.mjs` preemptado durante o `gate-mutate` reentrante$/.test(t)) return { o: { kind: 'mechanic', how: 'mechanic', when: 'stryker' }, mode: 'ignore-mutated' };
-  if (/^`gate-mechanic\.mjs` preemptado com só `\/\/ @ts-nocheck` no alvo$/.test(t)) return { o: { kind: 'mechanic', how: 'mechanic', when: 'stryker' }, mode: 'ignore-nocheck' };
+  if (/^`gate-mechanic\.mjs` preempted during the reentrant `gate-mutate`$/.test(t)) return { o: { kind: 'mechanic', how: 'mechanic', when: 'stryker' }, mode: 'ignore-mutated' };
+  if (/^`gate-mechanic\.mjs` preempted with only `\/\/ @ts-nocheck` in the target$/.test(t)) return { o: { kind: 'mechanic', how: 'mechanic', when: 'stryker' }, mode: 'ignore-nocheck' };
   throw new Error(`AC-15: no setup for "${cell}"`);
 }
 
@@ -50,7 +50,7 @@ const factsOf = (stdout) => {
 };
 
 // Row d preempted and reran the directed hunt (`gate-mutate.mjs` with a target
-// file): superseded by pipeline-essencial AC-1.g — the directed hunt and its
+// file): superseded by pipeline-essentials AC-1.g — the directed hunt and its
 // flag are gone from the gate, so that step no longer exists to be preempted.
 // Rows a–c still pin the clean rerun of every surviving step (premutate and
 // mechanic).
@@ -58,8 +58,8 @@ const SUPERSEDED = new Set(['d']);
 
 for (const row of specRows('heavy-queue-hotfix-priority-preempt', 'AC-15')) {
   if (SUPERSEDED.has(row.ex)) continue;
-  test(`AC-15.${row.ex}: after ${row['estado deixado pela preempção']}, ${row['reexecução']} → restoration messages ${row['esperado: mensagens de restauração']}, exit ${row['esperado: exit']}`, async () => {
-    const s = stateOf(row['estado deixado pela preempção']);
+  test(`AC-15.${row.ex}: after ${row['state left by the preemption']}, ${row.rerun} → restoration messages ${row['expected: restore messages']}, exit ${row['expected: exit']}`, async () => {
+    const s = stateOf(row['state left by the preemption']);
     const f = await preemptFlow(s.o, s.mode);
     try {
       assert.ok(f.exited && f.owner.code === 75, `fixture: the step was preempted (exit 75): ${f.exited ? f.owner.code : 'still running'} ${f.owner.stderr().slice(-800)}`);
@@ -67,13 +67,13 @@ for (const row of specRows('heavy-queue-hotfix-priority-preempt', 'AC-15')) {
       // The carry of the fixture's own earlier runs (survivors, so the round
       // ran Stryker) would be reused as is; the rerun mutates afresh.
       if (s.o.kind === 'mechanic') dropCarry(f.repo);
-      const cmd = unticked(row['reexecução']);
+      const cmd = unticked(row.rerun);
       const r = rerun(f.repo, cmd);
-      const msgs = row['esperado: mensagens de restauração'].trim();
-      assert.match(msgs, /^nenhuma/);
+      const msgs = row['expected: restore messages'].trim();
+      assert.match(msgs, /^none/);
       for (const m of RESTORE_MESSAGES) assert.ok(!r.out.includes(m), `"${m}" in the rerun: ${r.out.slice(-1500)}`);
-      assert.equal(r.status, Number(row['esperado: exit']), `exit: ${r.out.slice(-1500)}`);
-      if (/`mutants` igual ao da execução nunca preemptada/.test(msgs)) {
+      assert.equal(r.status, Number(row['expected: exit']), `exit: ${r.out.slice(-1500)}`);
+      if (/`mutants` equal to the never-preempted run's/.test(msgs)) {
         const fresh = flowRepo(s.o.kind);
         const never = rerun(fresh, cmd);
         const a = factsOf(r.stdout);

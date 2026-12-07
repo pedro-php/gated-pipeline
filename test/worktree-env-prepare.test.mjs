@@ -56,7 +56,7 @@ const mkRun = (result = { status: 0 }) => {
   return { calls, run };
 };
 
-// The principal's submodule: a real git repo with tracked files, an ignored `.env`, an untracked file,
+// The main checkout's submodule: a real git repo with tracked files, an ignored `.env`, an untracked file,
 // a tracked symlink and a nested submodule `gateway-lib` that is a git repo too.
 function mkEvo(dir) {
   const lib = join(dir, 'gateway-lib');
@@ -78,9 +78,9 @@ function mkEvo(dir) {
 }
 const DEFAULT_GITLINK = 'b'.repeat(40);
 
-// World: a principal (real git repo) and a real `git worktree` of it.
+// World: a main checkout (real git repo) and a real `git worktree` of it.
 //   evoTree: 'empty' | 'marker' | 'full'; libTree: 'empty' | 'full' (when evoTree is 'full');
-//   evoMain: 'full' | 'empty'; gitlink: sha for the tree index (default: the principal's HEAD).
+//   evoMain: 'full' | 'empty'; gitlink: sha for the tree index (default: the main checkout's HEAD).
 function world({ evoTree = 'full', libTree = 'full', evoMain = 'full', gitlink, leftover = false } = {}) {
   const base = realpathSync(mkdtempSync(join(tmpdir(), 'wprep-')));
   const main = join(base, 'main');
@@ -99,7 +99,7 @@ function world({ evoTree = 'full', libTree = 'full', evoMain = 'full', gitlink, 
   git(main, 'worktree', 'add', '-q', '-b', 'item', tree);
   const evo = join(tree, 'gateway-go');
   mkdirSync(evo);
-  if (evoTree === 'marker') put(join(evo, 'marcador.txt'), 'm');
+  if (evoTree === 'marker') put(join(evo, 'marker.txt'), 'm');
   if (evoTree === 'full') {
     put(join(evo, 'a.txt'), 'tree-a');
     put(join(evo, 'keep.txt'), 'keep');
@@ -120,15 +120,15 @@ function world({ evoTree = 'full', libTree = 'full', evoMain = 'full', gitlink, 
 const evoSnapExcept = (s, prefix) => Object.fromEntries(Object.entries(s).filter(([k]) => !k.startsWith(prefix)));
 
 for (const row of specRows('gateway-go-worktree-precondition', 'AC-2')) {
-  test(`AC-2.${row.ex}: prepareEnv submodules — ${row['esperado: retorno']}`, () => {
-    const t = row['árvore'];
-    const p = row.principal;
+  test(`AC-2.${row.ex}: prepareEnv submodules — ${row['expected: return']}`, () => {
+    const t = row['tree'];
+    const p = row['main checkout'];
     const w = world({
-      evoTree: /^`gateway-go\/` vazio/.test(t) ? 'empty' : /marcador/.test(t) ? 'marker' : 'full',
-      libTree: /`gateway-lib` vazio/.test(t) ? 'empty' : 'full',
-      evoMain: /^também vazio/.test(p) ? 'empty' : 'full',
+      evoTree: /^`gateway-go\/` empty/.test(t) ? 'empty' : /marker/.test(t) ? 'marker' : 'full',
+      libTree: /`gateway-lib` empty/.test(t) ? 'empty' : 'full',
+      evoMain: /^also empty/.test(p) ? 'empty' : 'full',
       gitlink: /gitlink `A`/.test(t) ? 'a'.repeat(40) : undefined,
-      leftover: /interrompida/.test(t),
+      leftover: /interrupted/.test(t),
     });
     const before = snap(w.tree);
     const mainBefore = snap(w.main);
@@ -137,7 +137,7 @@ for (const row of specRows('gateway-go-worktree-precondition', 'AC-2')) {
     const after = snap(w.tree);
     assert.ok(Array.isArray(res.warnings), 'warnings is always an array');
     assert.ok(Array.isArray(res.done) && Array.isArray(res.missing));
-    assert.deepEqual(snap(w.main), mainBefore, 'principal untouched');
+    assert.deepEqual(snap(w.main), mainBefore, 'main checkout untouched');
     const evoKeys = Object.keys(after).filter((k) => k.startsWith('gateway-go/'));
     switch (row.ex) {
       case 'a':
@@ -150,8 +150,8 @@ for (const row of specRows('gateway-go-worktree-precondition', 'AC-2')) {
         assert.ok(!res.missing.includes('gateway-go') && !res.missing.includes('gateway-go/gateway-lib'), JSON.stringify(res.missing));
         break;
       case 'b':
-        assert.equal(after['gateway-go/marcador.txt'], 'file:m');
-        assert.deepEqual(evoKeys, ['gateway-go/marcador.txt']);
+        assert.equal(after['gateway-go/marker.txt'], 'file:m');
+        assert.deepEqual(evoKeys, ['gateway-go/marker.txt']);
         assert.ok(!res.done.includes('gateway-go'), JSON.stringify(res.done));
         break;
       case 'c':
@@ -165,15 +165,15 @@ for (const row of specRows('gateway-go-worktree-precondition', 'AC-2')) {
         assert.ok(res.missing.includes('gateway-go'), JSON.stringify(res.missing));
         break;
       case 'e': {
-        // Superseded by escape-transferir-e-fork-velho-e2e AC-1/AC-2: the gitlink commit is materialized
-        // from git objects, never the principal's working tree, and the gitlink × HEAD divergence warning
-        // is gone. The fake gitlink `A` does not exist in the principal's submodule repo, which has no
-        // `origin` → commit unavailable (`sem remoto origin`), nothing materialized.
+        // Superseded by escape-transfer-and-old-fork-e2e AC-1/AC-2: the gitlink commit is materialized
+        // from git objects, never the main checkout's working tree, and the gitlink × HEAD divergence warning
+        // is gone. The fake gitlink `A` does not exist in the main checkout's submodule repo, which has no
+        // `origin` → commit unavailable (`no origin remote`), nothing materialized.
         assert.deepEqual(evoKeys, [], 'nothing materialized for an unavailable gitlink commit');
         assert.ok(res.missing.includes('gateway-go'), JSON.stringify(res.missing));
         assert.ok(!res.done.includes('gateway-go'), JSON.stringify(res.done));
         assert.ok(!res.warnings.some((x) => x.includes(w.head.slice(0, 7))), `divergence warning still cites HEAD B: ${JSON.stringify(res.warnings)}`);
-        const hit = res.warnings.filter((x) => x.startsWith(`gateway-go: commit ${'a'.repeat(7)} indisponível no principal (sem remoto origin)`));
+        const hit = res.warnings.filter((x) => x.startsWith(`gateway-go: commit ${'a'.repeat(7)} unavailable in the main checkout (no origin remote)`));
         assert.equal(hit.length, 1, JSON.stringify(res.warnings));
         break;
       }
@@ -206,10 +206,10 @@ const PRISMA = (p) => p.replace(/\/$/, '');
 const entry = (nm, name, text = name) => put(join(nm, name, 'i.js'), text);
 
 for (const row of specRows('gateway-go-worktree-precondition', 'AC-3')) {
-  test(`AC-3.${row.ex}: prepareEnv node_modules — ${row['esperado: árvore depois']}`, () => {
-    const tt = row['árvore `<dir>/node_modules`'];
-    const pp = row['principal `<dir>/node_modules`'];
-    const local = /local do pacote/.test(tt) || /local do pacote/.test(row.ex) || 'fgjkl'.includes(row.ex);
+  test(`AC-3.${row.ex}: prepareEnv node_modules — ${row['expected: tree after']}`, () => {
+    const tt = row['tree `<dir>/node_modules`'];
+    const pp = row['main checkout `<dir>/node_modules`'];
+    const local = /package local/.test(tt) || 'fgjkl'.includes(row.ex);
     const dir = local ? 'server' : 'socket';
     const w = world();
     const mainNm = join(w.main, dir, 'node_modules');
@@ -218,7 +218,7 @@ for (const row of specRows('gateway-go-worktree-precondition', 'AC-3')) {
     const t = ticks(pp);
     const argv = ['npm', '--prefix', 'server', 'run', 'prisma:generate'];
     const prismaEntries = () => {
-      for (const e of ticks(pp).length ? ticks(pp) : ticks(specRows('gateway-go-worktree-precondition', 'AC-3').find((r) => r.ex === 'f')['principal `<dir>/node_modules`'])) entry(mainNm, PRISMA(e));
+      for (const e of ticks(pp).length ? ticks(pp) : ticks(specRows('gateway-go-worktree-precondition', 'AC-3').find((r) => r.ex === 'f')['main checkout `<dir>/node_modules`'])) entry(mainNm, PRISMA(e));
     };
     switch (row.ex) {
       case 'a': {
@@ -232,18 +232,18 @@ for (const row of specRows('gateway-go-worktree-precondition', 'AC-3')) {
         break;
       }
       case 'b': {
-        const [pkg, rel, outro] = t;
+        const [pkg, rel, other] = t;
         const [scope] = pkg.split('/');
         put(join(w.main, 'packages', 'pkg', 'i.js'));
         put(join(w.tree, 'packages', 'pkg', 'i.js'));
         mkdirSync(join(mainNm, scope), { recursive: true });
         symlinkSync(rel, join(mainNm, pkg));
-        entry(mainNm, outro);
+        entry(mainNm, other);
         prepareEnv(w.tree, { main: w.main, run });
         assert.ok(isRealDir(join(treeNm, scope)) && !isLink(join(treeNm, scope)));
         assert.equal(readlinkSync(join(treeNm, pkg)), rel);
         assert.equal(realpathSync(join(treeNm, pkg)), realpathSync(join(w.tree, 'packages', 'pkg')));
-        assert.equal(readlinkSync(join(treeNm, outro)), join(mainNm, outro));
+        assert.equal(readlinkSync(join(treeNm, other)), join(mainNm, other));
         break;
       }
       case 'c':
@@ -284,10 +284,10 @@ for (const row of specRows('gateway-go-worktree-precondition', 'AC-3')) {
           ? [{ status: 1, stdout: 'SECRET-OUTPUT' }, { status: null }, () => { throw new Error('SECRET-OUTPUT'); }]
           : [{ status: 0 }];
         const labels = ['exit 1', 'exit null', 'exit ?'];
-        const base = ticks(row['esperado: árvore depois']).find((x) => x.includes('falhou'));
+        const base = ticks(row['expected: tree after']).find((x) => x.includes('failed'));
         for (const [i, result] of results.entries()) {
           const ww = i === 0 ? w : world();
-          if (i > 0) for (const e of ticks(specRows('gateway-go-worktree-precondition', 'AC-3').find((r) => r.ex === 'f')['principal `<dir>/node_modules`'])) entry(join(ww.main, 'server', 'node_modules'), PRISMA(e));
+          if (i > 0) for (const e of ticks(specRows('gateway-go-worktree-precondition', 'AC-3').find((r) => r.ex === 'f')['main checkout `<dir>/node_modules`'])) entry(join(ww.main, 'server', 'node_modules'), PRISMA(e));
           const nm = join(ww.tree, 'server', 'node_modules');
           const r = mkRun(result);
           let res;
@@ -312,7 +312,7 @@ for (const row of specRows('gateway-go-worktree-precondition', 'AC-3')) {
       }
       case 'h': {
         prismaEntries.call(null);
-        for (const e of ticks(specRows('gateway-go-worktree-precondition', 'AC-3').find((r) => r.ex === 'f')['principal `<dir>/node_modules`'])) entry(mainNm, PRISMA(e));
+        for (const e of ticks(specRows('gateway-go-worktree-precondition', 'AC-3').find((r) => r.ex === 'f')['main checkout `<dir>/node_modules`'])) entry(mainNm, PRISMA(e));
         const before = snap(w.main);
         const beforeTree = snap(w.main);
         const r = mkRun();
@@ -336,7 +336,7 @@ for (const row of specRows('gateway-go-worktree-precondition', 'AC-3')) {
         break;
       }
       case 'k': {
-        const name = PRISMA(ticks(specRows('gateway-go-worktree-precondition', 'AC-3').find((r) => r.ex === 'j')['principal `<dir>/node_modules`'])[0]);
+        const name = PRISMA(ticks(specRows('gateway-go-worktree-precondition', 'AC-3').find((r) => r.ex === 'j')['main checkout `<dir>/node_modules`'])[0]);
         entry(mainNm, name);
         entry(treeNm, name);
         const before = snap(w.tree);
@@ -346,7 +346,7 @@ for (const row of specRows('gateway-go-worktree-precondition', 'AC-3')) {
         break;
       }
       case 'l': {
-        const [prisma, client] = ticks(row['esperado: árvore depois']);
+        const [prisma, client] = ticks(row['expected: tree after']);
         entry(mainNm, client);
         prepareEnv(w.tree, { main: w.main, run });
         assert.ok(gone(join(treeNm, prisma)), '.prisma created');
@@ -416,7 +416,7 @@ test('R-2: a second prepareEnv has done [], calls no run and leaves the tree as 
   }
 });
 
-test('R-3: no file of the principal changes across prepareEnv and checkEnv', () => {
+test('R-3: no file of the main checkout changes across prepareEnv and checkEnv', () => {
   for (const sc of SCENARIOS) {
     const w = scenario(sc);
     const before = snap(w.main);
@@ -430,13 +430,13 @@ test('R-3: no file of the principal changes across prepareEnv and checkEnv', () 
   assert.ok(existsSync(tmpdir()));
 });
 
-// ================================================================ escape-transferir-e-fork-velho-e2e
+// ================================================================ escape-transfer-and-old-fork-e2e
 // AC-1 (materialize the gitlink commit), AC-2 (fetch once, safe warnings), AC-16 (fetchEnv), R-1 R-2 R-5 R-9.
 import * as env from './worktree-env.mjs';
 import { createServer } from 'node:net';
 import { statSync, chmodSync, unlinkSync, appendFileSync } from 'node:fs';
 
-const S2 = 'escape-transferir-e-fork-velho-e2e';
+const S2 = 'escape-transfer-and-old-fork-e2e';
 const A40 = 'a'.repeat(40);
 const sha1 = (cwd, ref = 'HEAD') => git(cwd, 'rev-parse', ref).stdout.trim();
 const commitAll = (dir, msg = 'c') => {
@@ -467,7 +467,7 @@ const subState = (dir) => {
 };
 const hasCommit = (dir, c) => git(dir, 'cat-file', '-e', `${c}^{commit}`).status === 0;
 const items = (res) => [...(res.missing ?? []), ...(res.warnings ?? [])];
-const unavailable = (res, name) => (res.warnings ?? []).filter((x) => x.includes(name) && x.includes('indisponível no principal'));
+const unavailable = (res, name) => (res.warnings ?? []).filter((x) => x.includes(name) && x.includes('unavailable in the main checkout'));
 const slurp = (p) => (existsSync(p) ? readFileSync(p, 'utf8') : null);
 const marker = (dir) => slurp(join(dir, '.worktree-gitlink'))?.trim() ?? null;
 const isExec = (p) => (statSync(p).mode & 0o111) !== 0;
@@ -480,7 +480,7 @@ const sshLogger = (w, name, dir) => {
   return () => (existsSync(log) ? readFileSync(log, 'utf8').split('\n').filter(Boolean).length : 0);
 };
 
-// Principal submodule `name` that lacks the gitlink commit A (A lives only in `scratch`).
+// Main-checkout submodule `name` that lacks the gitlink commit A (A lives only in `scratch`).
 // origin: 'with' (remote has A) | 'without' | 'none' | 'url' (use `url`).
 function absentSub(w, name, { origin = 'with', url } = {}) {
   const dir = join(w.main, name);
@@ -489,16 +489,16 @@ function absentSub(w, name, { origin = 'with', url } = {}) {
   commitAll(dir);
   const scratch = join(w.base, `scratch-${name}`);
   git(w.base, 'clone', '-q', dir, scratch);
-  put(join(scratch, 'v.txt'), `conteudo A de ${name}`);
+  put(join(scratch, 'v.txt'), `content A of ${name}`);
   const A = commitAll(scratch);
   const plain = join(w.base, `plain-${name}`);
   git(w.base, 'clone', '-q', dir, plain);
   const target = { with: scratch, without: plain, url }[origin];
   if (origin !== 'none') git(dir, 'remote', 'add', 'origin', target);
   setGitlink(w, name, A);
-  return { dir, A, content: `conteudo A de ${name}` };
+  return { dir, A, content: `content A of ${name}` };
 }
-// Principal gateway-go with a nested `gateway-lib` (L1 in the gitlink A, optionally L2 as the lib HEAD).
+// Main-checkout gateway-go with a nested `gateway-lib` (L1 in the gitlink A, optionally L2 as the lib HEAD).
 function libEvo(w, { l1Present }) {
   const dir = join(w.main, 'gateway-go');
   const lib = join(dir, 'gateway-lib');
@@ -523,7 +523,7 @@ function libEvo(w, { l1Present }) {
   } else git(lib, 'remote', 'add', 'origin', libsrc);
   return { dir, lib, A, L1 };
 }
-// A plain principal submodule whose HEAD (= gitlink) holds `files`.
+// A plain main-checkout submodule whose HEAD (= gitlink) holds `files`.
 function plainSub(w, files, { name = 'gateway-go', after } = {}) {
   const dir = join(w.main, name);
   initRepo(dir);
@@ -538,9 +538,9 @@ const prep = (w, opts = {}) => prepareEnv(w.tree, { main: w.main, run: mkRun().r
 const noTmp = (w) => readdirSync(w.tree).filter((n) => n.includes('.tmp-'));
 
 // ---------------------------------------------------------------- AC-1
-for (const row of specRows('escape-transferir-e-fork-velho-e2e', 'AC-1')) {
-  test(`${S2} AC-1.${row.ex}: prepareEnv materializes the gitlink — ${row['esperado: retorno']}`, () => {
-    const why = `${row['esperado: árvore depois']} | ${row['esperado: retorno']}`;
+for (const row of specRows('escape-transfer-and-old-fork-e2e', 'AC-1')) {
+  test(`${S2} AC-1.${row.ex}: prepareEnv materializes the gitlink — ${row['expected: return']}`, () => {
+    const why = `${row['expected: tree after']} | ${row['expected: return']}`;
     const evo = (w) => join(w.tree, 'gateway-go');
     const refuse = (w, res, prefix) => {
       assert.deepEqual(readdirSync(evo(w)), [], why);
@@ -552,13 +552,13 @@ for (const row of specRows('escape-transferir-e-fork-velho-e2e', 'AC-1')) {
         const w = emptyWorld();
         const d = join(w.main, 'gateway-go');
         initRepo(d);
-        put(join(d, 'v.txt'), 'versao-do-gitlink');
+        put(join(d, 'v.txt'), 'gitlink-version');
         const A = commitAll(d);
-        put(join(d, 'v.txt'), 'versao-do-head');
+        put(join(d, 'v.txt'), 'head-version');
         const B = commitAll(d);
         setGitlink(w, 'gateway-go', A);
         const res = prep(w);
-        assert.equal(slurp(join(evo(w), 'v.txt')), 'versao-do-gitlink', why);
+        assert.equal(slurp(join(evo(w), 'v.txt')), 'gitlink-version', why);
         assert.equal(marker(evo(w)), A);
         assert.ok(res.done.includes('gateway-go'), JSON.stringify(res.done));
         assert.ok(!res.warnings.some((x) => x.includes(B) || x.includes(B.slice(0, 7))), JSON.stringify(res.warnings));
@@ -567,7 +567,7 @@ for (const row of specRows('escape-transferir-e-fork-velho-e2e', 'AC-1')) {
       case 'b': {
         const w = emptyWorld();
         const { dir } = plainSub(w, { 'a.txt': 'a' });
-        put(join(dir, 'a.txt'), 'editado');
+        put(join(dir, 'a.txt'), 'edited');
         const res = prep(w);
         assert.equal(slurp(join(evo(w), 'a.txt')), 'a', why);
         assert.ok(res.done.includes('gateway-go'), JSON.stringify(res.done));
@@ -644,17 +644,17 @@ for (const row of specRows('escape-transferir-e-fork-velho-e2e', 'AC-1')) {
         const w = world({ evoTree: 'empty', evoMain: 'empty', gitlink: A40 });
         put(join(w.main, 'gateway-go', 'junk.txt'), 'junk');
         const res = prep(w);
-        refuse(w, res, 'gateway-go: sem repositório git próprio no principal');
+        refuse(w, res, 'gateway-go: no git repository of its own in the main checkout');
         break;
       }
       case 'k': {
         const w = emptyWorld();
-        const f1 = 'pasta com espaço/nome "aspas".txt';
-        const f2 = 'ação/ç.txt';
-        plainSub(w, { [f1]: 'um', [f2]: 'dois' });
+        const f1 = 'folder with space/name "quotes".txt';
+        const f2 = 'naïve/ü.txt';
+        plainSub(w, { [f1]: 'one', [f2]: 'two' });
         const res = prep(w);
-        assert.equal(slurp(join(evo(w), f1)), 'um', why);
-        assert.equal(slurp(join(evo(w), f2)), 'dois');
+        assert.equal(slurp(join(evo(w), f1)), 'one', why);
+        assert.equal(slurp(join(evo(w), f2)), 'two');
         assert.ok(res.done.includes('gateway-go'));
         break;
       }
@@ -666,11 +666,11 @@ for (const row of specRows('escape-transferir-e-fork-velho-e2e', 'AC-1')) {
         initRepo(d);
         put(join(d, 'base.txt'), 'base');
         commitAll(d);
-        const b = blobOf(d, 'forjado');
-        const alvo = join(w.base, 'alvo-fora');
+        const b = blobOf(d, 'forged');
+        const target = join(w.base, 'target-outside');
         let entries;
-        if (row.ex === 'l') entries = [['100644', '../fora.txt', b]];
-        else if (row.ex === 'm') entries = [['120000', 's', blobOf(d, alvo)], ['040000', 's', forgeTree(d, [['100644', 'f.txt', b]])]];
+        if (row.ex === 'l') entries = [['100644', '../outside.txt', b]];
+        else if (row.ex === 'm') entries = [['120000', 's', blobOf(d, target)], ['040000', 's', forgeTree(d, [['100644', 'f.txt', b]])]];
         else {
           const hooks = forgeTree(d, [['100644', 'post-checkout', b]]);
           const git2 = forgeTree(d, [['040000', 'hooks', hooks]]);
@@ -678,14 +678,14 @@ for (const row of specRows('escape-transferir-e-fork-velho-e2e', 'AC-1')) {
         }
         setGitlink(w, 'gateway-go', forgeCommit(d, forgeTree(d, entries)));
         const res = prep(w);
-        refuse(w, res, 'gateway-go: caminho inseguro');
-        assert.ok(!existsSync(join(w.tree, 'fora.txt')) && !existsSync(join(alvo, 'f.txt')), why);
+        refuse(w, res, 'gateway-go: unsafe path');
+        assert.ok(!existsSync(join(w.tree, 'outside.txt')) && !existsSync(join(target, 'f.txt')), why);
         break;
       }
       case 'o': {
         const w = emptyWorld();
-        const { dir, A } = plainSub(w, { 'v.txt': 'conteudo' });
-        const origin = join(w.base, 'origin-inteiro');
+        const { dir, A } = plainSub(w, { 'v.txt': 'content' });
+        const origin = join(w.base, 'origin-whole');
         git(w.base, 'clone', '-q', '--no-hardlinks', dir, origin);
         git(dir, 'remote', 'add', 'origin', origin);
         const blob = sha1(dir, `${A}:v.txt`);
@@ -694,7 +694,7 @@ for (const row of specRows('escape-transferir-e-fork-velho-e2e', 'AC-1')) {
         assert.deepEqual(readdirSync(evo(w)), [], why);
         assert.deepEqual(noTmp(w), []);
         assert.ok(res.missing.includes('gateway-go'), JSON.stringify(res.missing));
-        assert.ok(unavailable(res, 'gateway-go').some((x) => x.includes('objeto incompleto')), JSON.stringify(res.warnings));
+        assert.ok(unavailable(res, 'gateway-go').some((x) => x.includes('incomplete object')), JSON.stringify(res.warnings));
         break;
       }
       case 'p': {
@@ -706,7 +706,7 @@ for (const row of specRows('escape-transferir-e-fork-velho-e2e', 'AC-1')) {
         assert.equal(slurp(join(evo(w), 'v.txt')), 'head-B', why);
         assert.equal(marker(evo(w)), B);
         assert.ok(res.done.includes('gateway-go'));
-        assert.ok(res.warnings.some((x) => x.startsWith('gateway-go: gitlink desconhecido')), JSON.stringify(res.warnings));
+        assert.ok(res.warnings.some((x) => x.startsWith('gateway-go: unknown gitlink')), JSON.stringify(res.warnings));
         void dir;
         break;
       }
@@ -722,9 +722,9 @@ const freePort = () => new Promise((resolve) => {
   s.listen(0, '127.0.0.1', () => { const { port } = s.address(); s.close(() => resolve(port)); });
 });
 
-for (const row of specRows('escape-transferir-e-fork-velho-e2e', 'AC-2')) {
-  test(`${S2} AC-2.${row.ex}: prepareEnv fetch — ${row['esperado: retorno']}`, async () => {
-    const why = `${row['esperado: árvore depois']} | ${row['esperado: retorno']} | ${row['esperado: principal']}`;
+for (const row of specRows('escape-transfer-and-old-fork-e2e', 'AC-2')) {
+  test(`${S2} AC-2.${row.ex}: prepareEnv fetch — ${row['expected: return']}`, async () => {
+    const why = `${row['expected: tree after']} | ${row['expected: return']} | ${row['expected: main checkout']}`;
     const w = emptyWorld();
     const evo = join(w.tree, 'gateway-go');
     let sub;
@@ -735,18 +735,18 @@ for (const row of specRows('escape-transferir-e-fork-velho-e2e', 'AC-2')) {
       dirs.forEach((d, i) => {
         const now = subState(d);
         if (!keepConfig) delete now.config;
-        assert.deepEqual(now, before[i], `principal changed: ${why}`);
+        assert.deepEqual(now, before[i], `main checkout changed: ${why}`);
       });
     };
     const empty = () => assert.deepEqual(readdirSync(evo), [], why);
-    const failed = (res, name = 'gateway-go', motive = 'fetch falhou') => {
+    const failed = (res, name = 'gateway-go', motive = 'fetch failed') => {
       assert.ok(res.missing.includes(name), JSON.stringify(res.missing));
       assert.ok(unavailable(res, name).some((x) => x.includes(motive)), `${motive}: ${JSON.stringify(res.warnings)}`);
     };
     try {
       switch (row.ex) {
         case 'e': {
-          const p = plainSub(w, { 'v.txt': 'conteudo' });
+          const p = plainSub(w, { 'v.txt': 'content' });
           sub = p;
           const origin = join(w.base, 'origin-e');
           git(w.base, 'clone', '-q', p.dir, origin);
@@ -760,17 +760,17 @@ for (const row of specRows('escape-transferir-e-fork-velho-e2e', 'AC-2')) {
         }
         case 'l': {
           sub = absentSub(w, 'gateway-go', { origin: 'none' });
-          mkdirSync(join(w.tree, 'outro-sub'));
-          mkdirSync(join(w.main, 'outro-sub'));
-          const gm = '[submodule "outro-sub"]\n\tpath = outro-sub\n\turl = https://example.invalid/o.git\n';
+          mkdirSync(join(w.tree, 'other-sub'));
+          mkdirSync(join(w.main, 'other-sub'));
+          const gm = '[submodule "other-sub"]\n\tpath = other-sub\n\turl = https://example.invalid/o.git\n';
           for (const r of [w.tree, w.main]) {
             appendFileSync(join(r, '.gitmodules'), gm);
             git(r, 'add', '.gitmodules');
-            git(r, 'commit', '-q', '-m', 'outro');
+            git(r, 'commit', '-q', '-m', 'other');
           }
-          sub.outro = absentSub(w, 'outro-sub', { origin: 'none' });
-          for (const s of [sub, sub.outro]) {
-            git(s.dir, 'remote', 'add', 'origin', 'ssh://exemplo.invalid/x.git');
+          sub.other = absentSub(w, 'other-sub', { origin: 'none' });
+          for (const s of [sub, sub.other]) {
+            git(s.dir, 'remote', 'add', 'origin', 'ssh://example.invalid/x.git');
             logs.push(sshLogger(w, basename2(s.dir), s.dir));
           }
           break;
@@ -778,21 +778,21 @@ for (const row of specRows('escape-transferir-e-fork-velho-e2e', 'AC-2')) {
         default: {
           const origin = { a: 'with', b: 'without', c: 'none', g: 'without' }[row.ex] ?? 'url';
           let url;
-          if (row.ex === 'd') url = 'file:///caminho-inexistente';
+          if (row.ex === 'd') url = 'file:///nonexistent-path';
           if (row.ex === 'h') {
             server = createServer(() => {});
             await new Promise((r) => server.listen(0, '127.0.0.1', r));
             url = `https://127.0.0.1:${server.address().port}/x.git`;
             opts = { fetchTimeoutMs: 200 };
           }
-          if (row.ex === 'i') url = `ext::sh -c touch% ${join(w.base, 'marcador')}`;
-          if (row.ex === 'j') url = `https://usuario:token-falso@127.0.0.1:${await freePort()}/x.git`;
-          if (row.ex === 'k') url = 'ssh://exemplo.invalid/x.git';
+          if (row.ex === 'i') url = `ext::sh -c touch% ${join(w.base, 'marker')}`;
+          if (row.ex === 'j') url = `https://user:fake-token@127.0.0.1:${await freePort()}/x.git`;
+          if (row.ex === 'k') url = 'ssh://example.invalid/x.git';
           sub = absentSub(w, 'gateway-go', { origin, url });
           if (row.ex === 'k') logs.push(sshLogger(w, 'gateway-go', sub.dir));
         }
       }
-      const dirs = [sub.dir, ...(sub.outro ? [sub.outro.dir] : [])];
+      const dirs = [sub.dir, ...(sub.other ? [sub.other.dir] : [])];
       const states = dirs.map(subState);
       const libState = row.ex === 'f' ? subState(sub.lib) : null;
       const t0 = Date.now();
@@ -804,7 +804,7 @@ for (const row of specRows('escape-transferir-e-fork-velho-e2e', 'AC-2')) {
           assert.equal(slurp(join(evo, 'v.txt')), sub.content, why);
           assert.equal(marker(evo), sub.A);
           assert.ok(res.done.includes('gateway-go'), JSON.stringify(res.done));
-          assert.ok(hasCommit(sub.dir, sub.A), 'A must exist in the principal afterwards');
+          assert.ok(hasCommit(sub.dir, sub.A), 'A must exist in the main checkout afterwards');
           break;
         case 'b':
           empty();
@@ -813,16 +813,16 @@ for (const row of specRows('escape-transferir-e-fork-velho-e2e', 'AC-2')) {
           break;
         case 'c':
           empty();
-          failed(res, 'gateway-go', 'sem remoto origin');
+          failed(res, 'gateway-go', 'no origin remote');
           break;
         case 'd':
         case 'i':
           empty();
           failed(res);
-          if (row.ex === 'i') assert.ok(!existsSync(join(w.base, 'marcador')), 'ext transport ran a command');
+          if (row.ex === 'i') assert.ok(!existsSync(join(w.base, 'marker')), 'ext transport ran a command');
           break;
         case 'e':
-          assert.equal(slurp(join(evo, 'v.txt')), 'conteudo', why);
+          assert.equal(slurp(join(evo, 'v.txt')), 'content', why);
           assert.ok(res.done.includes('gateway-go'));
           assert.ok(!existsSync(join(sub.dir, '.git', 'FETCH_HEAD')), 'fetch ran although A was present');
           break;
@@ -838,13 +838,13 @@ for (const row of specRows('escape-transferir-e-fork-velho-e2e', 'AC-2')) {
         }
         case 'h':
           empty();
-          failed(res, 'gateway-go', 'fetch excedeu o tempo');
+          failed(res, 'gateway-go', 'fetch timed out');
           assert.ok(elapsed < 5000, `took ${elapsed} ms`);
           break;
         case 'j':
           empty();
           assert.ok(unavailable(res, 'gateway-go').length >= 1, JSON.stringify(res.warnings));
-          for (const x of items(res)) for (const s of ['token-falso', 'usuario:', '127.0.0.1']) assert.ok(!x.includes(s), `leak ${s} in: ${x}`);
+          for (const x of items(res)) for (const s of ['fake-token', 'user:', '127.0.0.1']) assert.ok(!x.includes(s), `leak ${s} in: ${x}`);
           break;
         case 'k':
           empty();
@@ -853,9 +853,9 @@ for (const row of specRows('escape-transferir-e-fork-velho-e2e', 'AC-2')) {
           break;
         case 'l':
           assert.deepEqual(readdirSync(evo), [], why);
-          assert.deepEqual(readdirSync(join(w.tree, 'outro-sub')), []);
+          assert.deepEqual(readdirSync(join(w.tree, 'other-sub')), []);
           failed(res, 'gateway-go');
-          failed(res, 'outro-sub');
+          failed(res, 'other-sub');
           assert.deepEqual(logs.map((l) => l()), [1, 1]);
           break;
         default:
@@ -879,16 +879,16 @@ test(`${S2} AC-16: fetchEnv and FETCH_TIMEOUT_MS are exported`, () => {
   assert.equal(typeof env.FETCH_TIMEOUT_MS, 'number');
 });
 const lit = (text) => new Function(`return (${text})`)();
-for (const row of specRows('escape-transferir-e-fork-velho-e2e', 'AC-16')) {
-  test(`${S2} AC-16.${row.ex}: ${row.chamada}`, () => {
-    const expected = lit(ticks(row['esperado'])[0]);
+for (const row of specRows('escape-transfer-and-old-fork-e2e', 'AC-16')) {
+  test(`${S2} AC-16.${row.ex}: ${row.call}`, () => {
+    const expected = lit(ticks(row['expected'])[0]);
     if (row.ex === 'f') {
       assert.equal(env.FETCH_TIMEOUT_MS, expected);
       return;
     }
     assert.equal(typeof env.fetchEnv, 'function', 'fetchEnv must be exported');
     // Evaluate only the argument literal: `fetchEnv({...})` → `{...}` (row e already ticks the bare object).
-    const call = ticks(row.chamada)[0];
+    const call = ticks(row.call)[0];
     const input = lit(call.replace(/^fetchEnv\(([\s\S]*)\)$/, '$1'));
     const copy = { ...input };
     const out = env.fetchEnv(input);
@@ -908,7 +908,7 @@ const SCEN = {
   lib: () => { const w = emptyWorld(); const s = libEvo(w, { l1Present: true }); setGitlink(w, 'gateway-go', s.A); return { w, s }; },
 };
 
-test(`${S2} R-1: checkEnv and prepareEnv leave the principal and its submodule repos as they were`, () => {
+test(`${S2} R-1: checkEnv and prepareEnv leave the main checkout and its submodule repos as they were`, () => {
   for (const [name, mk] of Object.entries(SCEN)) {
     const { w, s } = mk();
     const before = { main: snap(w.main), sub: subState(s.dir) };
@@ -920,7 +920,7 @@ test(`${S2} R-1: checkEnv and prepareEnv leave the principal and its submodule r
     ];
     for (const [i, call] of variants.entries()) {
       call();
-      assert.deepEqual(snap(w.main), before.main, `${name}#${i} principal`);
+      assert.deepEqual(snap(w.main), before.main, `${name}#${i} main checkout`);
       assert.deepEqual(subState(s.dir), before.sub, `${name}#${i} submodule`);
     }
     if (name === 'absentWith') assert.ok(hasCommit(s.dir, s.A), 'the fetch must have brought A');
@@ -930,7 +930,7 @@ test(`${S2} R-1: checkEnv and prepareEnv leave the principal and its submodule r
 test(`${S2} R-2: a materialized submodule has exactly the files of its gitlink tree`, () => {
   const w = emptyWorld();
   const { dir, A } = plainSub(w, {
-    'a.txt': 'a', 'x/y/z.txt': 'zz', 'pasta com espaço/ç "q".txt': 'q', 'run.sh': '#!/bin/sh\n', '.gitignore': '.env\n',
+    'a.txt': 'a', 'x/y/z.txt': 'zz', 'folder with space/ü "q".txt': 'q', 'run.sh': '#!/bin/sh\n', '.gitignore': '.env\n',
   }, { after: (d) => { chmodSync(join(d, 'run.sh'), 0o755); symlinkSync('../a.txt', join(d, 'x', 'l')); } });
   put(join(dir, 'a.txt'), 'edited-not-committed');
   put(join(dir, '.env'), 'SECRET');
@@ -954,13 +954,13 @@ test(`${S2} R-2: a materialized submodule has exactly the files of its gitlink t
   }
 });
 
-const SECRETS = ['token-falso', 'usuario', '127.0.0.1', 'file://', 'ssh://', 'exemplo.invalid', 'caminho-inexistente', 'fatal:', 'error:', 'Permission denied'];
+const SECRETS = ['fake-token', 'user:', '127.0.0.1', 'file://', 'ssh://', 'example.invalid', 'nonexistent-path', 'fatal:', 'error:', 'Permission denied'];
 test(`${S2} R-5: no missing/warning item leaks a path, remote URL, credential or git output`, async () => {
   const port = await freePort();
   const cases = [
-    { origin: 'url', url: `https://usuario:token-falso@127.0.0.1:${port}/x.git` },
-    { origin: 'url', url: 'file:///caminho-inexistente' },
-    { origin: 'url', url: 'ssh://exemplo.invalid/x.git' },
+    { origin: 'url', url: `https://user:fake-token@127.0.0.1:${port}/x.git` },
+    { origin: 'url', url: 'file:///nonexistent-path' },
+    { origin: 'url', url: 'ssh://example.invalid/x.git' },
     { origin: 'without' },
     { origin: 'none' },
   ];
@@ -977,11 +977,11 @@ test(`${S2} R-5: no missing/warning item leaks a path, remote URL, credential or
 
 test(`${S2} R-9: a forged commit never writes outside the temporary folder`, () => {
   const variants = [
-    (d, b, alvo) => [['100644', '../fora.txt', b]],
-    (d, b, alvo) => [['120000', 's', blobOf(d, alvo)], ['040000', 's', forgeTree(d, [['100644', 'f.txt', b]])]],
+    (d, b) => [['100644', '../outside.txt', b]],
+    (d, b, target) => [['120000', 's', blobOf(d, target)], ['040000', 's', forgeTree(d, [['100644', 'f.txt', b]])]],
     (d, b) => [['040000', 'sub', forgeTree(d, [['040000', '.GIT', forgeTree(d, [['100644', 'config', b]])]])]],
     (d, b) => [['100644', '.git', b]],
-    (d, b) => [['100644', 'a/../../fora2.txt', b]],
+    (d, b) => [['100644', 'a/../../outside2.txt', b]],
   ];
   for (const [i, mkEntries] of variants.entries()) {
     const w = emptyWorld();
@@ -989,9 +989,9 @@ test(`${S2} R-9: a forged commit never writes outside the temporary folder`, () 
     initRepo(d);
     put(join(d, 'base.txt'), 'base');
     commitAll(d);
-    const alvo = join(w.base, 'alvo-fora');
-    mkdirSync(alvo);
-    setGitlink(w, 'gateway-go', forgeCommit(d, forgeTree(d, mkEntries(d, blobOf(d, 'forjado'), alvo))));
+    const target = join(w.base, 'target-outside');
+    mkdirSync(target);
+    setGitlink(w, 'gateway-go', forgeCommit(d, forgeTree(d, mkEntries(d, blobOf(d, 'forged'), target))));
     const before = snap(w.base);
     const res = prep(w);
     assert.deepEqual(snap(w.base), before, `variant ${i} changed something under the base folder`);
@@ -1003,7 +1003,7 @@ test(`${S2} R-9: a forged commit never writes outside the temporary folder`, () 
 import { renameSync, rmSync } from 'node:fs';
 import { basename } from 'node:path';
 
-const STALE = 'gateway-go (desatualizado)';
+const STALE = 'gateway-go (outdated)';
 const B40 = 'b'.repeat(40);
 // A world whose tree copy of gateway-go is an old copy: `old` files (+ marker `mark` when given), no `.git`.
 function staleWorld({ old = { 'a.txt': 'old' }, mark = B40, files = { 'a.txt': 'a' }, absent = false } = {}) {
@@ -1022,9 +1022,9 @@ const failRename = (pred) => (from, to) => {
 const topNames = (dir) => readdirSync(dir).sort();
 const stripMarker = (dir) => Object.fromEntries(Object.entries(snap(dir)).filter(([k]) => k !== '.worktree-gitlink'));
 
-for (const row of specRows('escape-transferir-e-fork-velho-e2e', 'AC-4')) {
-  test(`${S2} AC-4.${row.ex}: prepareEnv replaceStale — ${row['esperado: retorno']}`, () => {
-    const why = `${row['árvore antes']} | ${row['opção']} | ${row['esperado: árvore depois']} | ${row['esperado: retorno']}`;
+for (const row of specRows('escape-transfer-and-old-fork-e2e', 'AC-4')) {
+  test(`${S2} AC-4.${row.ex}: prepareEnv replaceStale — ${row['expected: return']}`, () => {
+    const why = `${row['tree before']} | ${row['option']} | ${row['expected: tree after']} | ${row['expected: return']}`;
     const rs = { replaceStale: true };
     const intact = (w, evo, before, res) => {
       assert.deepEqual(snap(evo), before, why);
@@ -1135,7 +1135,7 @@ for (const row of specRows('escape-transferir-e-fork-velho-e2e', 'AC-4')) {
         put(join(evo, '.env'), 'SECRET');
         const res = prep(w, rs);
         assert.deepEqual(stripMarker(evo), { 'a.txt': 'file:a' }, why);
-        assert.ok(res.warnings.some((x) => x.includes('gateway-go: descartados na troca: .env, x.txt')), JSON.stringify(res.warnings));
+        assert.ok(res.warnings.some((x) => x.includes('gateway-go: discarded in the swap: .env, x.txt')), JSON.stringify(res.warnings));
         break;
       }
       case 'j': {
@@ -1144,7 +1144,7 @@ for (const row of specRows('escape-transferir-e-fork-velho-e2e', 'AC-4')) {
         const { w, evo } = staleWorld({ old });
         const res = prep(w, rs);
         assert.deepEqual(stripMarker(evo), { 'a.txt': 'file:a' }, why);
-        const line = res.warnings.find((x) => x.includes('descartados na troca'));
+        const line = res.warnings.find((x) => x.includes('discarded in the swap'));
         assert.ok(line, JSON.stringify(res.warnings));
         for (let n = 1; n <= 20; n++) assert.ok(line.includes(`f${String(n).padStart(2, '0')}.txt`), line);
         assert.ok(!line.includes('f21.txt'), line);
@@ -1161,7 +1161,7 @@ for (const row of specRows('escape-transferir-e-fork-velho-e2e', 'AC-4')) {
         const res = prep(w, { ...rs, renameFn });
         intact(w, evo, before);
         assert.ok(res.missing.includes(STALE), JSON.stringify(res.missing));
-        assert.ok(res.warnings.includes('gateway-go: troca falhou — cópia antiga mantida'), JSON.stringify(res.warnings));
+        assert.ok(res.warnings.includes('gateway-go: swap failed — old copy kept'), JSON.stringify(res.warnings));
         break;
       }
       case 'm':
@@ -1230,7 +1230,7 @@ test(`${S2} R-3: after any replacement and any injected rename failure, p is who
   }
 });
 
-test(`${S2} R-1 R-5: replaceStale (swap, failure, discarded list) leaves the principal untouched and leaks no path`, () => {
+test(`${S2} R-1 R-5: replaceStale (swap, failure, discarded list) leaves the main checkout untouched and leaks no path`, () => {
   const cases = [{}, { renameFn: failRename((from) => from === 'gateway-go') }];
   let seen = 0;
   for (const extra of cases) {
@@ -1239,19 +1239,19 @@ test(`${S2} R-1 R-5: replaceStale (swap, failure, discarded list) leaves the pri
     const mainBefore = snap(w.main);
     const subBefore = subState(dir);
     const res = prep(w, { replaceStale: true, ...extra });
-    assert.deepEqual(snap(w.main), mainBefore, 'principal');
+    assert.deepEqual(snap(w.main), mainBefore, 'main checkout');
     assert.deepEqual(subState(dir), subBefore, 'submodule repo');
     for (const x of items(res)) {
       seen += 1;
       for (const bad of [w.base, w.main, w.tree, 'fatal:', 'error:', 'EACCES']) assert.ok(!x.includes(bad), `leak ${bad}: ${x}`);
     }
-    assert.ok(items(res).some((x) => x.includes('descartados na troca') || x.includes('troca falhou')), JSON.stringify(items(res)));
+    assert.ok(items(res).some((x) => x.includes('discarded in the swap') || x.includes('swap failed')), JSON.stringify(items(res)));
   }
   assert.ok(seen >= 2);
 });
 
 // ---------------------------------------------------------------- nested gitlink and list read from the parent's commit
-// The principal's gateway-go moves on to B, which pins the lib at L2 (its HEAD); the tree pins A (lib at L1).
+// The main checkout's gateway-go moves on to B, which pins the lib at L2 (its HEAD); the tree pins A (lib at L1).
 function libEvoMovedOn(w) {
   const s = libEvo(w, { l1Present: true });
   const L2 = sha1(s.lib);
@@ -1261,7 +1261,7 @@ function libEvoMovedOn(w) {
   return { ...s, L2 };
 }
 
-test(`${S2} AC-3: a nested copy materialized at the gitlink of its parent's commit is not stale when the principal's parent pins another`, () => {
+test(`${S2} AC-3: a nested copy materialized at the gitlink of its parent's commit is not stale when the main checkout's parent pins another`, () => {
   const w = emptyWorld();
   const { L1 } = libEvoMovedOn(w);
   const lib = join(w.tree, 'gateway-go', 'gateway-lib');
@@ -1273,7 +1273,7 @@ test(`${S2} AC-3: a nested copy materialized at the gitlink of its parent's comm
   assert.deepEqual(env.checkEnv(w.tree, { main: w.main }).missing.filter((x) => x.startsWith('gateway-go')), []);
 });
 
-test(`${S2} AC-4: replaceStale keeps a nested copy at the gitlink of its parent's commit, never the principal parent's`, () => {
+test(`${S2} AC-4: replaceStale keeps a nested copy at the gitlink of its parent's commit, never the main checkout parent's`, () => {
   const w = emptyWorld();
   const { L1 } = libEvoMovedOn(w);
   const lib = join(w.tree, 'gateway-go', 'gateway-lib');
@@ -1284,7 +1284,7 @@ test(`${S2} AC-4: replaceStale keeps a nested copy at the gitlink of its parent'
   assert.ok(!res.done.includes('gateway-go/gateway-lib'), JSON.stringify(res.done));
 });
 
-test(`${S2} AC-1: the nested submodules of a materialized copy are those of its gitlink commit's .gitmodules, not the principal's`, () => {
+test(`${S2} AC-1: the nested submodules of a materialized copy are those of its gitlink commit's .gitmodules, not the main checkout's`, () => {
   const w = emptyWorld();
   const { dir, A } = libEvo(w, { l1Present: true });
   const extra = join(dir, 'extra-lib');
@@ -1303,7 +1303,7 @@ test(`${S2} AC-1: the nested submodules of a materialized copy are those of its 
   assert.equal(env.checkEnv(w.tree, { main: w.main }).ok, true);
 });
 
-test(`${S2} AC-3: a materialized copy whose commit the principal cannot read lists the nested submodules of its own .gitmodules`, () => {
+test(`${S2} AC-3: a materialized copy whose commit the main checkout cannot read lists the nested submodules of its own .gitmodules`, () => {
   const w = emptyWorld();
   plainSub(w, { 'a.txt': 'a' });
   const evo = join(w.tree, 'gateway-go');
@@ -1312,7 +1312,7 @@ test(`${S2} AC-3: a materialized copy whose commit the principal cannot read lis
   put(join(evo, '.gitmodules'), '[submodule "gateway-lib"]\n\tpath = gateway-lib\n\turl = https://example.invalid/w.git\n');
   mkdirSync(join(evo, 'gateway-lib'));
   const res = env.checkEnv(w.tree, { main: w.main });
-  assert.deepEqual(res.missing.filter((x) => x.startsWith('gateway-go')), ['gateway-go (desatualizado)', 'gateway-go/gateway-lib'], JSON.stringify(res.missing));
+  assert.deepEqual(res.missing.filter((x) => x.startsWith('gateway-go')), ['gateway-go (outdated)', 'gateway-go/gateway-lib'], JSON.stringify(res.missing));
 });
 
 test(`${S2} R-9: a forged tree listing one path twice (a symlink out, then a blob) is refused and writes nothing through the link`, () => {
@@ -1321,42 +1321,42 @@ test(`${S2} R-9: a forged tree listing one path twice (a symlink out, then a blo
   initRepo(d);
   put(join(d, 'base.txt'), 'base');
   commitAll(d);
-  const fora = join(w.base, 'fora');
-  mkdirSync(fora);
-  const victim = join(fora, 'pwn.txt');
+  const outside = join(w.base, 'outside');
+  mkdirSync(outside);
+  const victim = join(outside, 'pwn.txt');
   setGitlink(w, 'gateway-go', forgeCommit(d, forgeTree(d, [['120000', 's', blobOf(d, victim)], ['100644', 's', blobOf(d, 'pwned\n')]])));
   const before = snap(w.base);
   const res = prep(w);
   assert.equal(existsSync(victim), false, `written through the link: ${JSON.stringify(res)}`);
   assert.deepEqual(snap(w.base), before);
   assert.ok(res.missing.includes('gateway-go'), JSON.stringify(res));
-  assert.ok(res.warnings.some((x) => x.startsWith('gateway-go: caminho inseguro')), JSON.stringify(res.warnings));
+  assert.ok(res.warnings.some((x) => x.startsWith('gateway-go: unsafe path')), JSON.stringify(res.warnings));
 });
 
-// ---------------------------------------------------------------- e2e-rabbitmq-porta-por-worktree AC-4
-const PORT_SLUG = 'e2e-rabbitmq-porta-por-worktree';
+// ---------------------------------------------------------------- e2e-rabbitmq-port-per-worktree AC-4
+const PORT_SLUG = 'e2e-rabbitmq-port-per-worktree';
 const envWarnings = (res) => res.warnings.filter((x) => x.includes('.env'));
-const PORT_KEYS = ['APP_PORT', 'FRONTEND_PORT', 'SOCKET_PORT', 'POSTGRES_PORT', 'REDIS_PORT', 'RABBITMQ_PORT', 'RABBITMQ_MGMT_PORT', 'EVOLUTION_PORT', 'LANDING_PORT'];
+const PORT_KEYS = ['APP_PORT', 'FRONTEND_PORT', 'SOCKET_PORT', 'POSTGRES_PORT', 'REDIS_PORT', 'RABBITMQ_PORT', 'RABBITMQ_MGMT_PORT', 'GATEWAY_PORT', 'LANDING_PORT'];
 
 function portWorld() {
   const w = world();
-  const example = PORT_KEYS.map((k, i) => `${k}=${3000 + i}`).join('\n') + '\nJWT_SECRET=exemplo\n';
+  const example = PORT_KEYS.map((k, i) => `${k}=${3000 + i}`).join('\n') + '\nJWT_SECRET=example\n';
   put(join(w.tree, '.env.example'), example);
   put(join(w.main, '.env.example'), example);
   return w;
 }
 function checkPortsRow(row, res) {
-  const done = row['esperado: done'];
-  const warns = row['esperado: warnings'];
-  if (/^contém `\.env`/.test(done)) assert.ok(res.done.includes('.env'), `done: ${JSON.stringify(res.done)}`);
+  const done = row['expected: done'];
+  const warns = row['expected: warnings'];
+  if (/^contains `\.env`/.test(done)) assert.ok(res.done.includes('.env'), `done: ${JSON.stringify(res.done)}`);
   else assert.ok(!res.done.includes('.env'), `done: ${JSON.stringify(res.done)}`);
-  if (/^sem aviso/.test(warns)) assert.deepEqual(envWarnings(res), [], JSON.stringify(res.warnings));
+  if (/^no `\.env` warning/.test(warns)) assert.deepEqual(envWarnings(res), [], JSON.stringify(res.warnings));
   else assert.ok(envWarnings(res).length > 0, `warnings: ${JSON.stringify(res.warnings)}`);
 }
 
-for (const row of specRows('e2e-rabbitmq-porta-por-worktree', 'AC-4')) {
+for (const row of specRows('e2e-rabbitmq-port-per-worktree', 'AC-4')) {
   if (row.ex === 'a') {
-    test('e2e-rabbitmq-porta-por-worktree AC-4.a: worktree sem .env — done contém .env, sem aviso de .env', () => {
+    test('e2e-rabbitmq-port-per-worktree AC-4.a: worktree without .env — done contains .env, no .env warning', () => {
       const w = portWorld();
       const { run } = mkRun();
       const res = prepareEnv(w.tree, { main: w.main, run });
@@ -1366,7 +1366,7 @@ for (const row of specRows('e2e-rabbitmq-porta-por-worktree', 'AC-4')) {
     });
   }
   if (row.ex === 'b') {
-    test('e2e-rabbitmq-porta-por-worktree AC-4.b: worktree com as 9 derivadas — done sem .env, sem aviso de .env', () => {
+    test('e2e-rabbitmq-port-per-worktree AC-4.b: worktree with the 9 derived ones — done without .env, no .env warning', () => {
       const w = portWorld();
       const { run } = mkRun();
       prepareEnv(w.tree, { main: w.main, run });
@@ -1378,9 +1378,9 @@ for (const row of specRows('e2e-rabbitmq-porta-por-worktree', 'AC-4')) {
     });
   }
   if (row.ex === 'c') {
-    test('e2e-rabbitmq-porta-por-worktree AC-4.c: .env link simbólico — done sem .env, aviso cita .env', () => {
+    test('e2e-rabbitmq-port-per-worktree AC-4.c: .env symlink — done without .env, warning names .env', () => {
       const w = portWorld();
-      const target = join(w.base, 'alvo.env');
+      const target = join(w.base, 'target.env');
       writeFileSync(target, 'APP_PORT=3000\n');
       symlinkSync(target, join(w.tree, '.env'));
       const { run } = mkRun();
@@ -1390,7 +1390,7 @@ for (const row of specRows('e2e-rabbitmq-porta-por-worktree', 'AC-4')) {
     });
   }
   if (row.ex === 'd') {
-    test('e2e-rabbitmq-porta-por-worktree AC-4.d: checkout principal — done sem .env, sem aviso de .env, .env não criado', () => {
+    test('e2e-rabbitmq-port-per-worktree AC-4.d: main checkout — done without .env, no .env warning, .env not created', () => {
       const w = portWorld();
       const { run } = mkRun();
       const res = prepareEnv(w.main, { main: w.main, run });
@@ -1400,7 +1400,7 @@ for (const row of specRows('e2e-rabbitmq-porta-por-worktree', 'AC-4')) {
   }
 }
 
-test('e2e-rabbitmq-porta-por-worktree AC-4: a thrown port-writer exception becomes a warning and prepareEnv still returns', () => {
+test('e2e-rabbitmq-port-per-worktree AC-4: a thrown port-writer exception becomes a warning and prepareEnv still returns', () => {
   const w = portWorld();
   const { run } = mkRun();
   const res = prepareEnv(w.tree, { main: w.main, run, writePorts: () => { throw new Error('boom'); } });

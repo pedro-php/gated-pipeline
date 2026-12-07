@@ -1,11 +1,11 @@
-**implementation** — done by the `gated-pipeline:implementer` subagent (sonnet, medium), never by you. Its brief is the spec extract, the test paths and the conventions files (`docs/knowledge/conventions.md` + the package file) — **nothing about what happens after it hands back**. It ships documented API surfaces (REST → Swagger `@Api*`; socket event → entry in `docs/knowledge/contracts/socket-events/`), DB access only in `*.repository.ts`, and the spec's `**Log:**` points (`debug`; `event`, `contaId`, `conversationId`, `decision`, `reason` — ids only).
+**implementation** — done by the `gated-pipeline:implementer` subagent (sonnet, medium), never by you. Its brief is the spec extract, the test paths and the conventions files (`docs/knowledge/conventions.md` + the package file) — **nothing about what happens after it hands back**. It ships documented API surfaces (REST → Swagger `@Api*`; socket event → entry in `docs/knowledge/contracts/socket-events/`), DB access only in `*.repository.ts`, and the spec's `**Log:**` points (`debug`; `event`, the tenant key, the subject id, `decision`, `reason` — ids only).
 - **Split into runs** exactly as in the `tests` slice (≤ 6 runs, each `AC-n` in one run, each `R-n` in
   at least one, `parallel` or `after:<id>`, flag of an empty list left out, a run in sequence gets the
   report of the run before, `TEST_TAG=<run id>-<n>` per launch), each brief's slice is `gated spec-extract <doc> --ac … --rules …`, recorded with `gated
   wf lots implementer <plan.json>` (`stage validation` refuses without it) and `wf.mjs
   model implementer <id>` per run, the parallel runs spawned in one message.
-- **A test that conflicts with the spec** → `gated wf unlock-request <file> "<why>"`, then spawn the `gated-pipeline:test-owner` agent (opus, fresh context: spec extract, test, failure, reason — never the implementation). Its edit is allowed at once and recorded (`via: "test-owner"`); the page says `teste alterado pelo dono do teste: <arquivo>` and any weakening is summarized in `## Testes enfraquecidos`.
-- **An example row that is wrong** → the run continues: add `` - `AC-n.x` — <motivo> `` under `## Linhas contestadas`, run `gated spec-rows gen` (`specRows` then skips that row). The page carries `linha de exemplo contestada: AC-n.x — <motivo>` — never a plain MERGE. Never edit the table.
+- **A test that conflicts with the spec** → `gated wf unlock-request <file> "<why>"`, then spawn the `gated-pipeline:test-owner` agent (opus, fresh context: spec extract, test, failure, reason — never the implementation). Its edit is allowed at once and recorded (`via: "test-owner"`); the page says `test changed by the test owner: <file>` and any weakening is summarized in `## Weakened tests`.
+- **An example row that is wrong** → the run continues: add `` - `AC-n.x` — <reason> `` under `## Contested rows`, run `gated spec-rows gen` (`specRows` then skips that row). The page carries `contested example row: AC-n.x — <reason>` — never a plain MERGE. Never edit the table.
 
 **Leaving implementation** — `stage validation` needs the `preflight` judge and `round premutate` on this tree ([`gate.md`](../gate.md) › "Before round 1").
 
@@ -16,7 +16,7 @@ Round 1 should **verify**, not discover. Before `gated wf stage validation` (fea
 1. **Preflight** — spawn **one** `validator-judge` with `LENS: preflight` (`model: "sonnet"`): the
    routed lenses combined, the spec extract, the diff. It does not vote; what it reproduces goes to
    the `gated-pipeline:implementer` agent (as in step 5), outside any counted round. Record it: `gated wf model preflight <id>`. `stage validation`
-   refuses without it; skip on purpose with `--no-preflight "<motivo>"` (a page condition).
+   refuses without it; skip on purpose with `--no-preflight "<reason>"` (a page condition).
 2. **Premutate** — `gated wf round premutate` runs
    `gated gate-mutate --pending` (the fix window on the working tree, no drift
    guard) and records `{ round, tree, exit, rewinds, result }`. Only the window's **first** premutate
@@ -33,7 +33,7 @@ Round 1 should **verify**, not discover. Before `gated wf stage validation` (fea
    guarding test was deleted. Exit 1 = an unjustified survivor in a **risk-axis** file (elsewhere a
    warning, exit 0): have tests added that kill it (step 5), then run it again. `stage validation`
    refuses a missing record, one from another tree, or exit 2; exit 1 opens only with `--survivors
-   "<motivo>"`, which **excuses nothing** — the round reuses this premutate (no Stryker back) and the
+   "<reason>"`, which **excuses nothing** — the round reuses this premutate (no Stryker back) and the
    survivor still fails unless justified the usual way. `/hotfix` is exempt. A mechanical failure (a
    git error included) is reported as one, never as "tree changed". Coming back after `--rewind`
    (from `docs` too), prove the tree again with `round premutate`: its window is then the round still
@@ -47,7 +47,7 @@ guards of **its own file** only (one Stryker per set of identical guards, in ser
 ones still alive against the **full guard**. A mutant killed by pass 2 is final, and so is one alive in
 pass 2 whose own guards equal the full guard. The merged `mutation.json` is whole: `Ignored` never
 reaches the verdict. A hybrid static killed in pass 1 by its `coveredBy` alone is `partialKilledBy`
-(`não comparável` on a risk-axis file, never a FAIL).
+(`not comparable` on a risk-axis file, never a FAIL).
 
 Each judged mutant is written to `.claude/state/mutate-progress.json` as it finishes. An interrupted
 run (stop, kill) is **resumed** by the next `round premutate` or `gate-mutate` of the same window, which

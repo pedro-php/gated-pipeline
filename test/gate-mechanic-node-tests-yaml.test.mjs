@@ -1,4 +1,4 @@
-// Fix cascata-seguimento — AC-5: a `not ok` line inside a failing test's TAP
+// Fix cascade-follow-up — AC-5: a `not ok` line inside a failing test's TAP
 // diagnostic block (error text) is never a failed test.
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
@@ -17,13 +17,13 @@ after(() => {
   for (const d of made) rmSync(d, { recursive: true, force: true });
 });
 
-test('cascata-seguimento AC-5 not ok inside the error text is not a failed test', () => {
+test('cascade-follow-up AC-5 not ok inside the error text is not a failed test', () => {
   const dir = mkdtempSync(join(tmpdir(), 'pf-yaml-'));
   const file = join(dir, 'a.test.mjs');
   writeFileSync(
     file,
     `import { describe, it } from 'node:test';
-describe('grupo', () => { describe('inner', () => { it('deep', () => { throw new Error('not ok 5 - fake\\nok 6 - x'); }); }); });
+describe('group', () => { describe('inner', () => { it('deep', () => { throw new Error('not ok 5 - fake\\nok 6 - x'); }); }); });
 `,
   );
   const run = spawnSync(process.execPath, ['--test', '--test-reporter=tap', file], { encoding: 'utf8', env: { ...withoutTestReporter(process.env), NODE_TEST_CONTEXT: undefined } });
@@ -55,7 +55,7 @@ function entryOf({ title, indent = 0, location, type, failureType, extra = [] })
   ].join('\n');
 }
 
-test('cascata-seguimento AC-5 (R-1): a failed test whose actual value quotes a suite fixture is still listed', () => {
+test('cascade-follow-up AC-5 (R-1): a failed test whose actual value quotes a suite fixture is still listed', () => {
   const out = tapOf(
     '# Subtest: quotes a suite fixture',
     entryOf({
@@ -81,7 +81,7 @@ test('cascata-seguimento AC-5 (R-1): a failed test whose actual value quotes a s
 });
 
 // Node prints a path holding a single quote double-quoted (util.inspect).
-test('cascata-seguimento AC-5: a double-quoted location (a path with a single quote) is unquoted', () => {
+test('cascade-follow-up AC-5: a double-quoted location (a path with a single quote) is unquoted', () => {
   const out = tapOf(
     '# Subtest: quoted path',
     [
@@ -97,7 +97,7 @@ test('cascata-seguimento AC-5: a double-quoted location (a path with a single qu
   assert.deepEqual(gm.failedNodeTests(out, SYNTHETIC_ROOT), ["it's.test.mjs:3 › quoted path"]);
 });
 
-test('cascata-seguimento AC-5 (R-1): a failed test whose error text quotes cancelledByParent is still listed', () => {
+test('cascade-follow-up AC-5 (R-1): a failed test whose error text quotes cancelledByParent is still listed', () => {
   const out = tapOf(
     '# Subtest: quotes a cancelled fixture',
     entryOf({
@@ -111,27 +111,27 @@ test('cascata-seguimento AC-5 (R-1): a failed test whose error text quotes cance
   assert.deepEqual(gm.failedNodeTests(out, SYNTHETIC_ROOT), ['x.test.mjs:6 › quotes a cancelled fixture']);
 });
 
-test('cascata-seguimento AC-5: a test() whose subtests failed is a parent whatever its type, so only the subtest is listed', () => {
+test('cascade-follow-up AC-5: a test() whose subtests failed is a parent whatever its type, so only the subtest is listed', () => {
   const out = tapOf(
-    '# Subtest: pai',
-    '    # Subtest: filho',
-    entryOf({ title: 'filho', indent: 4, location: `${SYNTHETIC_ROOT}/t.test.mjs:2:5`, failureType: 'testCodeFailure' }),
-    entryOf({ title: 'pai', type: 'test', location: `${SYNTHETIC_ROOT}/t.test.mjs:1:1`, failureType: 'subtestsFailed' }),
+    '# Subtest: parent',
+    '    # Subtest: child',
+    entryOf({ title: 'child', indent: 4, location: `${SYNTHETIC_ROOT}/t.test.mjs:2:5`, failureType: 'testCodeFailure' }),
+    entryOf({ title: 'parent', type: 'test', location: `${SYNTHETIC_ROOT}/t.test.mjs:1:1`, failureType: 'subtestsFailed' }),
   );
-  assert.deepEqual(gm.failedNodeTests(out, SYNTHETIC_ROOT), ['t.test.mjs:2 › pai › filho']);
+  assert.deepEqual(gm.failedNodeTests(out, SYNTHETIC_ROOT), ['t.test.mjs:2 › parent › child']);
 });
 
-test('cascata-seguimento AC-5: a directory named ..x is inside the root (a lexical check, not a prefix test of ..)', () => {
-  const out = tapOf(entryOf({ title: 'soma', location: `${SYNTHETIC_ROOT}/..x/t.test.mjs:3:1`, failureType: 'testCodeFailure' }));
-  assert.deepEqual(gm.failedNodeTests(out, SYNTHETIC_ROOT), ['..x/t.test.mjs:3 › soma']);
+test('cascade-follow-up AC-5: a directory named ..x is inside the root (a lexical check, not a prefix test of ..)', () => {
+  const out = tapOf(entryOf({ title: 'sum', location: `${SYNTHETIC_ROOT}/..x/t.test.mjs:3:1`, failureType: 'testCodeFailure' }));
+  assert.deepEqual(gm.failedNodeTests(out, SYNTHETIC_ROOT), ['..x/t.test.mjs:3 › sum']);
 });
 
 // Node's TAP reporter escapes a hash and a backslash in a title; the name
 // listed is the title as written in the test file.
-const HASH_TITLE = '## Mutantes equivalentes a\\b';
-const HASH_ESCAPED = '\\#\\# Mutantes equivalentes a\\\\b';
+const HASH_TITLE = '## Equivalent mutants a\\b';
+const HASH_ESCAPED = '\\#\\# Equivalent mutants a\\\\b';
 
-test('cascata-seguimento AC-5 (R-1): a failed test title with hash and backslash comes out unaltered', () => {
+test('cascade-follow-up AC-5 (R-1): a failed test title with hash and backslash comes out unaltered', () => {
   const out = tapOf(
     `# Subtest: ${HASH_ESCAPED}`,
     entryOf({ title: HASH_ESCAPED, type: 'test', location: `${SYNTHETIC_ROOT}/x.test.mjs:3:1`, failureType: 'testCodeFailure', extra: [`error: ${quote('boom')}`] }),
@@ -139,7 +139,7 @@ test('cascata-seguimento AC-5 (R-1): a failed test title with hash and backslash
   assert.deepEqual(gm.failedNodeTests(out, SYNTHETIC_ROOT), [`x.test.mjs:3 › ${HASH_TITLE}`]);
 });
 
-test('cascata-seguimento AC-5 (R-1): a subtest under a suite titled with hash and backslash keeps the suite title unaltered', () => {
+test('cascade-follow-up AC-5 (R-1): a subtest under a suite titled with hash and backslash keeps the suite title unaltered', () => {
   const out = tapOf(
     `# Subtest: ${HASH_ESCAPED}`,
     '    # Subtest: inner',
@@ -149,7 +149,7 @@ test('cascata-seguimento AC-5 (R-1): a subtest under a suite titled with hash an
   assert.deepEqual(gm.failedNodeTests(out, SYNTHETIC_ROOT), [`x.test.mjs:10 › ${HASH_TITLE} › inner`]);
 });
 
-test('cascata-seguimento AC-5 (R-1): a real node --test TAP run gives back titles with hash and backslash as written, and a TODO inside a title is no directive', async () => {
+test('cascade-follow-up AC-5 (R-1): a real node --test TAP run gives back titles with hash and backslash as written, and a TODO inside a title is no directive', async () => {
   const { rmSync } = await import('node:fs');
   const dir = mkdtempSync(join(tmpdir(), 'pf-esc-'));
   try {
@@ -158,11 +158,11 @@ test('cascata-seguimento AC-5 (R-1): a real node --test TAP run gives back title
       [
         "import { test, describe } from 'node:test';",
         "import assert from 'node:assert/strict';",
-        String.raw`describe('grupo # 1 a\\b', () => {`,
-        String.raw`  test('caso # x \\ y', () => assert.equal(1, 2));`,
+        String.raw`describe('group # 1 a\\b', () => {`,
+        String.raw`  test('case # x \\ y', () => assert.equal(1, 2));`,
         '});',
-        "test('falha # TODO não', () => assert.equal(1, 2));",
-        "test('pendente', { todo: true }, () => assert.equal(1, 2));",
+        "test('fails # TODO not', () => assert.equal(1, 2));",
+        "test('pending', { todo: true }, () => assert.equal(1, 2));",
         '',
       ].join('\n'),
     );
@@ -171,14 +171,14 @@ test('cascata-seguimento AC-5 (R-1): a real node --test TAP run gives back title
     delete env.NODE_OPTIONS;
     const run = spawnSync(process.execPath, ['--test', '--test-reporter=tap', 'esc.test.mjs'], { cwd: dir, env, encoding: 'utf8' });
     assert.equal(run.status, 1, `the fixture run fails: ${run.stderr}`);
-    assert.deepEqual(gm.failedNodeTests(run.stdout, dir), ['esc.test.mjs:4 › grupo # 1 a\\b › caso # x \\ y', 'esc.test.mjs:6 › falha # TODO não']);
+    assert.deepEqual(gm.failedNodeTests(run.stdout, dir), ['esc.test.mjs:4 › group # 1 a\\b › case # x \\ y', 'esc.test.mjs:6 › fails # TODO not']);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
 });
 
 // Sibling describes at the second level: the second must not nest under the first.
-test('cascata-seguimento AC-5 sibling describes at the second level do not nest under each other', () => {
+test('cascade-follow-up AC-5 sibling describes at the second level do not nest under each other', () => {
   const out = tapOf(
     '# Subtest: A',
     '    # Subtest: B',
@@ -220,11 +220,11 @@ function failingStep(kind) {
 }
 
 for (const kind of ['hooks', 'scripts']) {
-  test(`cascata-seguimento AC-${kind === 'hooks' ? 6 : 7}: the ${kind} step of the mechanic names the failed test in its tail and runs under nodeTestEnv`, { timeout: 170000 }, () => {
+  test(`cascade-follow-up AC-${kind === 'hooks' ? 6 : 7}: the ${kind} step of the mechanic names the failed test in its tail and runs under nodeTestEnv`, { timeout: 170000 }, () => {
     const { step, probe, file } = failingStep(kind);
     assert.notEqual(step.exit, 0);
     const lines = step.tail.split('\n');
-    assert.equal(lines[0], `${kind}: testes que falharam (1):`);
+    assert.equal(lines[0], `${kind}: failed tests (1):`);
     assert.ok(lines[1].startsWith(`  - ${file}:`) && lines[1].endsWith(' › probe-fails'), lines[1]);
     assert.equal(probe, '--test-reporter=tap');
   });

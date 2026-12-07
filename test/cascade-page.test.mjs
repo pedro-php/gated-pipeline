@@ -1,7 +1,7 @@
-// Item cascata-modelo-barato-primeiro — AC-8: the cascade line on the summary page.
+// Item cascade-cheap-model-first — AC-8: the cascade line on the summary page.
 //   cascadeLine(cascade)  table runner over the approved rows
 //   collectFacts          exposes `cascade` = the raw state.cascade, or null
-//   summary-page          adds the line to the generated lines of Achados e próximos passos
+//   summary-page          adds the line to the generated lines of Findings and next steps
 // Run: unset NODE_TEST_CONTEXT; node --test .claude/hooks/cascade-page.test.mjs
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
@@ -62,9 +62,9 @@ function parseCascade(cell) {
   return out;
 }
 
-for (const row of specRows('cascata-modelo-barato-primeiro', 'AC-8')) {
-  test(`AC-8 ${row.ex}: cascadeLine renders ${row['esperado: linha']}`, () => {
-    const expected = row['esperado: linha'] === 'sem linha' ? null : row['esperado: linha'];
+for (const row of specRows('cascade-cheap-model-first', 'AC-8')) {
+  test(`AC-8 ${row.ex}: cascadeLine renders ${row['expected: line']}`, () => {
+    const expected = row['expected: line'] === 'no line' ? null : row['expected: line'];
     assert.equal(cascadeLine(parseCascade(row.cascade)), expected);
   });
 }
@@ -77,7 +77,7 @@ const CASCADE = {
   runner: { tests: ['sonnet'], implementation: ['sonnet', 'opus'] },
 };
 // What the line must be for CASCADE, built from names, not from the table.
-const LINE_OF_CASCADE = 'Cascata: refutações 1 no Sonnet, 1 ao Opus · correções 1 no Sonnet, 0 no implementer-deep · testemunhas 1 no Sonnet, 0 ao Opus · runner tests sonnet, implementation sonnet→opus';
+const LINE_OF_CASCADE = 'Cascade: refutations 1 on Sonnet, 1 to Opus · fixes 1 on Sonnet, 0 on implementer-deep · witnesses 1 on Sonnet, 0 to Opus · runner tests sonnet, implementation sonnet→opus';
 
 function repoWith(cascade) {
   const root = makeRepo({ 'a.txt': 'a\n' });
@@ -92,9 +92,9 @@ function repoWith(cascade) {
   }
   return root;
 }
-const achados = (html) => {
-  const i = html.indexOf('>Achados e próximos passos</h2>');
-  assert.ok(i !== -1, 'Achados section missing');
+const findings = (html) => {
+  const i = html.indexOf('>Findings and next steps</h2>');
+  assert.ok(i !== -1, 'Findings section missing');
   const next = html.indexOf('<h2', i + 1);
   return html.slice(i, next === -1 ? undefined : next);
 };
@@ -109,30 +109,30 @@ test('AC-8 collectFacts: `cascade` is null when the state has none', () => {
   assert.equal(facts.cascade, null);
 });
 
-test('AC-8 page: the cascade line is inside Achados e próximos passos when the state has a cascade', () => {
+test('AC-8 page: the cascade line is inside Findings and next steps when the state has a cascade', () => {
   const facts = collectFacts({ cwd: repoWith(CASCADE) });
-  assert.ok(achados(renderPage(facts)).includes(LINE_OF_CASCADE));
+  assert.ok(findings(renderPage(facts)).includes(LINE_OF_CASCADE));
 });
 
 test('AC-8 page: no cascade line when the state has no cascade', () => {
   const facts = collectFacts({ cwd: repoWith(undefined) });
   assert.equal(facts.cascade, null);
-  assert.ok(!renderPage(facts).includes('Cascata:'));
+  assert.ok(!renderPage(facts).includes('Cascade:'));
 });
 
 test('AC-8 page: the cascade line carries only counts and names — no ids', () => {
   const facts = collectFacts({ cwd: repoWith(CASCADE) });
-  const sec = achados(renderPage(facts));
-  const line = sec.match(/Cascata: [^<]*/)?.[0] ?? '';
+  const sec = findings(renderPage(facts));
+  const line = sec.match(/Cascade: [^<]*/)?.[0] ?? '';
   assert.ok(line.length > 0, 'cascade line present');
   for (const id of ['R1', 'R2', 'S-1', 'P-1', '1/R1']) assert.ok(!line.includes(id), id);
 });
 
-test('AC-8 page: with a long doc Achados list the cascade line is still present (priority within ACHADOS_TEXT_MAX)', () => {
+test('AC-8 page: with a long doc Findings list the cascade line is still present (priority within ACHADOS_TEXT_MAX)', () => {
   const facts = collectFacts({ cwd: repoWith(CASCADE) });
-  const long = Array.from({ length: 40 }, (_, n) => `bullet longo número ${n} ${'x'.repeat(60)}`);
+  const long = Array.from({ length: 40 }, (_, n) => `long bullet number ${n} ${'x'.repeat(60)}`);
   const html = renderPage({ ...facts, prose: { ...facts.prose, findings: long } });
-  const sec = achados(html);
+  const sec = findings(html);
   assert.ok(sec.includes(LINE_OF_CASCADE), 'cascade line kept');
   const text = sec.replace(/<[^>]+>/g, '');
   assert.ok([...text].length <= ACHADOS_TEXT_MAX + 80, 'section stays near its cap');

@@ -6,140 +6,140 @@
       "columns": [
         "GATE_MUTATE_TESTS",
         "GATE_MUTATE_FILES",
-        "esperado"
+        "expected"
       ],
       "rows": [
         {
           "ex": "a",
           "GATE_MUTATE_TESTS": "`[\"src/a.spec.ts\"]`",
-          "GATE_MUTATE_FILES": "_(ausente)_",
-          "esperado": "false"
+          "GATE_MUTATE_FILES": "_(absent)_",
+          "expected": "false"
         },
         {
           "ex": "b",
           "GATE_MUTATE_TESTS": "`[\"src/a.spec.ts\",\"src/b.spec.ts\"]`",
           "GATE_MUTATE_FILES": "`[\"src/a.ts\"]`",
-          "esperado": "false"
+          "expected": "false"
         },
         {
           "ex": "c",
           "GATE_MUTATE_TESTS": "`[1]`",
-          "GATE_MUTATE_FILES": "_(ausente)_",
-          "esperado": "false"
+          "GATE_MUTATE_FILES": "_(absent)_",
+          "expected": "false"
         },
         {
           "ex": "d",
           "GATE_MUTATE_TESTS": "`[]`",
-          "GATE_MUTATE_FILES": "_(ausente)_",
-          "esperado": "true"
+          "GATE_MUTATE_FILES": "_(absent)_",
+          "expected": "true"
         },
         {
           "ex": "e",
-          "GATE_MUTATE_TESTS": "_(ausente)_",
+          "GATE_MUTATE_TESTS": "_(absent)_",
           "GATE_MUTATE_FILES": "`[\"src/a.ts\"]`",
-          "esperado": "true"
+          "expected": "true"
         },
         {
           "ex": "f",
           "GATE_MUTATE_TESTS": "`\"\"`",
-          "GATE_MUTATE_FILES": "_(ausente)_",
-          "esperado": "true"
+          "GATE_MUTATE_FILES": "_(absent)_",
+          "expected": "true"
         },
         {
           "ex": "g",
           "GATE_MUTATE_TESTS": "`{\"a\":1}`",
-          "GATE_MUTATE_FILES": "_(ausente)_",
-          "esperado": "true"
+          "GATE_MUTATE_FILES": "_(absent)_",
+          "expected": "true"
         },
         {
           "ex": "h",
           "GATE_MUTATE_TESTS": "`null`",
-          "GATE_MUTATE_FILES": "_(ausente)_",
-          "esperado": "true"
+          "GATE_MUTATE_FILES": "_(absent)_",
+          "expected": "true"
         },
         {
           "ex": "i",
           "GATE_MUTATE_TESTS": "`\"x\"`",
-          "GATE_MUTATE_FILES": "_(ausente)_",
-          "esperado": "true"
+          "GATE_MUTATE_FILES": "_(absent)_",
+          "expected": "true"
         },
         {
           "ex": "j",
-          "GATE_MUTATE_TESTS": "`não-json`",
-          "GATE_MUTATE_FILES": "_(ausente)_",
-          "esperado": "true"
+          "GATE_MUTATE_TESTS": "`not-json`",
+          "GATE_MUTATE_FILES": "_(absent)_",
+          "expected": "true"
         }
       ]
     },
     "AC-2": {
       "columns": [
-        "pacote",
+        "package",
         "GATE_MUTATE_TESTS",
-        "esperado: enableFindRelatedTests"
+        "expected: enableFindRelatedTests"
       ],
       "rows": [
         {
           "ex": "a",
-          "pacote": "server",
+          "package": "server",
           "GATE_MUTATE_TESTS": "`[\"src/a.spec.ts\"]`",
-          "esperado: enableFindRelatedTests": "false"
+          "expected: enableFindRelatedTests": "false"
         },
         {
           "ex": "b",
-          "pacote": "socket",
+          "package": "socket",
           "GATE_MUTATE_TESTS": "`[\"src/a.spec.ts\"]`",
-          "esperado: enableFindRelatedTests": "false"
+          "expected: enableFindRelatedTests": "false"
         },
         {
           "ex": "c",
-          "pacote": "packages/contracts",
+          "package": "packages/contracts",
           "GATE_MUTATE_TESTS": "`[\"src/a.spec.ts\"]`",
-          "esperado: enableFindRelatedTests": "false"
+          "expected: enableFindRelatedTests": "false"
         },
         {
           "ex": "d",
-          "pacote": "server",
-          "GATE_MUTATE_TESTS": "_(ausente)_",
-          "esperado: enableFindRelatedTests": "true"
+          "package": "server",
+          "GATE_MUTATE_TESTS": "_(absent)_",
+          "expected: enableFindRelatedTests": "true"
         },
         {
           "ex": "e",
-          "pacote": "socket",
+          "package": "socket",
           "GATE_MUTATE_TESTS": "`[]`",
-          "esperado: enableFindRelatedTests": "true"
+          "expected: enableFindRelatedTests": "true"
         },
         {
           "ex": "f",
-          "pacote": "packages/contracts",
-          "GATE_MUTATE_TESTS": "_(ausente)_",
-          "esperado: enableFindRelatedTests": "true"
+          "package": "packages/contracts",
+          "GATE_MUTATE_TESTS": "_(absent)_",
+          "expected: enableFindRelatedTests": "true"
         }
       ]
     },
     "AC-3": {
       "columns": [
-        "pacote",
+        "package",
         "GATE_MUTATE_TESTS",
-        "esperado: jest.config"
+        "expected: jest.config"
       ],
       "rows": [
         {
           "ex": "a",
-          "pacote": "server",
+          "package": "server",
           "GATE_MUTATE_TESTS": "`[\"src/a.spec.ts\",\"src/b.spec.ts\"]`",
-          "esperado: jest.config": "`{\"testRegex\":\"/(src/a\\\\.spec\\\\.ts|src/b\\\\.spec\\\\.ts)$\"}`"
+          "expected: jest.config": "`{\"testRegex\":\"/(src/a\\\\.spec\\\\.ts|src/b\\\\.spec\\\\.ts)$\"}`"
         },
         {
           "ex": "b",
-          "pacote": "socket",
+          "package": "socket",
           "GATE_MUTATE_TESTS": "`[\"src/a.spec.ts\"]`",
-          "esperado: jest.config": "`{\"testRegex\":\"/(src/a\\\\.spec\\\\.ts)$\"}`"
+          "expected: jest.config": "`{\"testRegex\":\"/(src/a\\\\.spec\\\\.ts)$\"}`"
         },
         {
           "ex": "c",
-          "pacote": "packages/contracts",
+          "package": "packages/contracts",
           "GATE_MUTATE_TESTS": "`[]`",
-          "esperado: jest.config": "`{}`"
+          "expected: jest.config": "`{}`"
         }
       ]
     }

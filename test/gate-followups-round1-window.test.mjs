@@ -1,4 +1,4 @@
-// Fix gate-followups — gate round 1 findings on the base rule (Defeito 4),
+// Fix gate-followups — gate round 1 findings on the base rule (Defect 4),
 // pinned here (the suites of the tests stage are locked):
 //   AC-10 · AC-11 · AC-12 · AC-13  when `development` absorbed one of the
 //         item's OWN commits made after the `from` photograph — a cherry-pick
@@ -51,16 +51,16 @@ after(() => {
   for (const r of scratch) rmSync(r, { recursive: true, force: true });
 });
 
-const SRC = 'server/src/o/outro.service.ts';
-const NEWSPEC = 'server/src/o/novo.spec.ts';
+const SRC = 'server/src/o/other.service.ts';
+const NEWSPEC = 'server/src/o/new.spec.ts';
 const CONFIG = 'server/jest.config.ts';
-const SKIPPED = "it.skip('novo', () => {\n  expect(1).toBe(1);\n});\n";
+const SKIPPED = "it.skip('new', () => {\n  expect(1).toBe(1);\n});\n";
 
 // Round 1 open; then the round-1 fixer of THIS item touches, for the first
 // time, a source file (line 10) and adds a test file with it.skip — a commit
 // made after the round-1 photograph.
 function itemWithRound1Fix() {
-  const { root } = newItem({ [SRC]: sourceBody(12), 'server/src/o/outro.spec.ts': "it('guard', () => {});\n" });
+  const { root } = newItem({ [SRC]: sourceBody(12), 'server/src/o/other.spec.ts': "it('guard', () => {});\n" });
   toValidation(root);
   openRound(root);
   rewriteLines(root, SRC, 10, 10, 'a');
@@ -96,7 +96,7 @@ function assertFixIsTheItems(root, label) {
   assert.deepEqual(file.ranges, [[10, 10]], `${label}: the fix line`);
   const mu = mutate(root, ['--dry-run']);
   assert.ok(mu.json?.dryRun, `${label}: dry-run plan: ${mu.stderr}${mu.stdout}`);
-  assert.ok(Object.values(mu.json.packages ?? {}).flat().includes('src/o/outro.service.ts:10-10'), `${label}: line 10 is mutated: ${JSON.stringify(mu.json.packages)}`);
+  assert.ok(Object.values(mu.json.packages ?? {}).flat().includes('src/o/other.service.ts:10-10'), `${label}: line 10 is mutated: ${JSON.stringify(mu.json.packages)}`);
   return via;
 }
 
@@ -134,7 +134,7 @@ test('AC-10 · AC-11 · AC-12 (absorbed by a stacked branch): a branch cut from 
 function stackedBeforeRound1() {
   const { root } = newItem({ [CONFIG]: "export default { testMatch: ['**/*.spec.ts'] };\n" });
   write(root, NEWSPEC, SKIPPED);
-  write(root, CONFIG, "export default { testMatch: ['**/nada.spec.ts'] };\n");
+  write(root, CONFIG, "export default { testMatch: ['**/nothing.spec.ts'] };\n");
   commitAll(root, 'feat: implementation');
   git(root, ['checkout', '-q', '-b', 'fix/stacked', BRANCH]);
   write(root, 'docs/s.md', '# s\n');
@@ -168,13 +168,13 @@ test('AC-13 (stacked): integrity.weakening still lists the item\'s it.skip and g
 // runner leaves it uncommitted): a commit made on top of the merged base
 // cannot be in that base, so the path keeps the base rule.
 test('AC-10.e (committed): the item commits another expect( removal after merging development — only the item\'s line is a hit, and the path is viaMerge', { timeout: 600000 }, () => {
-  const path = 'server/src/o/outro.spec.ts';
+  const path = 'server/src/o/other.spec.ts';
   const { root } = newItem({ [path]: SPEC_BASE });
   toValidation(root);
   openRound(root);
   advanceDev(root, (r) => {
     dropLine(r, path, 'expect(1)');
-    write(r, 'docs/nota-de-development.md', '# nota\n');
+    write(r, 'docs/development-note.md', '# note\n');
   });
   mergeDev(root);
   dropLine(root, path, 'expect(2)');
@@ -196,7 +196,7 @@ test('AC-11.b (committed): the item commits line 10 after merging development\'s
   openRound(root);
   advanceDev(root, (r) => {
     rewriteLines(r, SRC, 1, 3, 'd');
-    write(r, 'docs/nota-de-development.md', '# nota\n');
+    write(r, 'docs/development-note.md', '# note\n');
   });
   mergeDev(root);
   rewriteLines(root, SRC, 10, 10, 'a');

@@ -1,4 +1,4 @@
-// Fix retire-lane-llm-speedup — `retire.mjs prove <assunto>`: the coverage route (AC-15), the Stryker route
+// Fix retire-lane-llm-speedup — `retire.mjs prove <subject>`: the coverage route (AC-15), the Stryker route
 // (AC-16) and the rules R-1, R-2, R-4, R-5, R-6, R-8, R-9, over `retireCommand` in `.claude/hooks/retire.mjs`.
 //
 // Every AC with an example table is a runner over the approved rows (spec-rows/retire-lane-llm-speedup.json):
@@ -19,25 +19,25 @@ const SLUG_ITEM = 'retire-lane-llm-speedup';
 
 // ------------------------------------------------------------------ worlds
 const T = (k, title, lines, extra = {}) => ({ k, title, lines, ...extra });
-const TENANT = { body: ' const contaId = 1; ' };
-const apagar = (n, key, risk = false) => ({ id: `P-${n}`, key, action: 'apagar', risk });
-const fundir = (n, key, risk = false) => ({ id: `P-${n}`, key, action: 'fundir G-1', risk });
+const TENANT = { body: ' const accountId = 1; ' };
+const del = (n, key, risk = false) => ({ id: `P-${n}`, key, action: 'delete', risk });
+const combine = (n, key, risk = false) => ({ id: `P-${n}`, key, action: 'combine G-1', risk });
 
 // AC-15 — the coverage route (demo subject, no risk candidate)
-const d15 = (over = {}) => ({ kind: 'demo', tests: [T('P1', 'soma dois valores', [1, 2]), T('T3', 'soma três valores', [1, 2, 3])], plan: [apagar(1, 'P1')], removed: ['P1'], ...over });
-const two15 = (over = {}) => d15({ tests: [T('P1', 'soma dois valores', [1, 2]), T('P2', 'soma quatro valores', [1]), T('T3', 'soma três valores', [1, 2, 3])], plan: [apagar(1, 'P1'), apagar(2, 'P2')], removed: ['P1', 'P2'], ...over });
+const d15 = (over = {}) => ({ kind: 'demo', tests: [T('P1', 'adds two values', [1, 2]), T('T3', 'adds three values', [1, 2, 3])], plan: [del(1, 'P1')], removed: ['P1'], ...over });
+const two15 = (over = {}) => d15({ tests: [T('P1', 'adds two values', [1, 2]), T('P2', 'adds four values', [1]), T('T3', 'adds three values', [1, 2, 3])], plan: [del(1, 'P1'), del(2, 'P2')], removed: ['P1', 'P2'], ...over });
 const W15 = {
   a: () => d15(),
-  b: () => d15({ tests: [T('P1', 'soma dois valores', [1, 2, 3]), T('T3', 'soma três valores', [1, 2])] }),
+  b: () => d15({ tests: [T('P1', 'adds two values', [1, 2, 3]), T('T3', 'adds three values', [1, 2])] }),
   c: () => two15({ jest: { base: { exit: 1 } } }),
   d: () => two15({ jest: { tree: { exit: 1 } } }),
   e: () => d15({ pretestExit: 1 }),
-  f: () => two15({ tests: [T('P1', 'soma dois valores', [1]), T('P2', 'soma quatro valores', [2]), T('T3', 'soma três valores', [1, 2, 3])], treeLines: { T3: [1, 2] } }),
+  f: () => two15({ tests: [T('P1', 'adds two values', [1]), T('P2', 'adds four values', [2]), T('T3', 'adds three values', [1, 2, 3])], treeLines: { T3: [1, 2] } }),
   // G-1 needs two members (AC-6.l): P-3 is the second member, and the fuse covers both (⊇)
-  g: () => d15({ tests: [T('P1', 'soma dois valores', [1, 2]), T('P2', 'AC-1 b', [3, 4]), T('P3', 'AC-1 c', [3, 4]), T('T3', 'soma três valores', [1, 2])], plan: [apagar(1, 'P1'), fundir(2, 'P2'), fundir(3, 'P3')], removed: ['P1', 'P2', 'P3'], fuse: T('W', 'AC-1 W', [3, 4]) }),
+  g: () => d15({ tests: [T('P1', 'adds two values', [1, 2]), T('P2', 'AC-1 b', [3, 4]), T('P3', 'AC-1 c', [3, 4]), T('T3', 'adds three values', [1, 2])], plan: [del(1, 'P1'), combine(2, 'P2'), combine(3, 'P3')], removed: ['P1', 'P2', 'P3'], fuse: T('W', 'AC-1 W', [3, 4]) }),
   h: () => d15({ jest: { base: { exit: 76 } } }),
   i: () => d15(),
-  j: () => d15({ tests: [T('P1', 'soma dois valores', [1, 2]), T('T3', 'soma três valores', [1, 2, 5])], treeLines: { T3: [1, 2] } }),
+  j: () => d15({ tests: [T('P1', 'adds two values', [1, 2]), T('T3', 'adds three values', [1, 2, 5])], treeLines: { T3: [1, 2] } }),
   k: () => d15(),
   l: () => two15({ jest: { base: { exit: 1 } } }),
   m: () => d15(),
@@ -46,12 +46,12 @@ const W15 = {
 };
 
 // AC-16 — the Stryker route
-const PIX3 = [T('P1', 'estorna cobrança', [3, 4, 5, 9]), T('T2', 'cobra com sucesso', [3, 4, 5, 9]), T('T3', 'lista cobranças', [3, 4, 5, 9])];
-const pix = (over = {}) => ({ kind: 'pix', tests: PIX3, plan: [apagar(1, 'P1', true)], removed: ['P1'], killsBase: { m1: ['P1', 'T2', 'T3'] }, mutLine: 4, ...over });
+const BILL3 = [T('P1', 'refunds a charge', [3, 4, 5, 9]), T('T2', 'charges successfully', [3, 4, 5, 9]), T('T3', 'lists charges', [3, 4, 5, 9])];
+const billing = (over = {}) => ({ kind: 'billing', tests: BILL3, plan: [del(1, 'P1', true)], removed: ['P1'], killsBase: { m1: ['P1', 'T2', 'T3'] }, mutLine: 4, ...over });
 const fused = (over = {}) => ({
-  kind: 'pix',
-  tests: [T('P1', 'AC-1 estorna', [3, 4, 5]), T('P2', 'AC-1 reembolsa', [9]), T('T3', 'lista cobranças', [3, 4, 5, 9])],
-  plan: [fundir(1, 'P1', true), fundir(2, 'P2', true)],
+  kind: 'billing',
+  tests: [T('P1', 'AC-1 refunds', [3, 4, 5]), T('P2', 'AC-1 reimburses', [9]), T('T3', 'lists charges', [3, 4, 5, 9])],
+  plan: [combine(1, 'P1', true), combine(2, 'P2', true)],
   removed: ['P1', 'P2'],
   fuse: T('W', 'AC-1 W', [3, 4, 5, 9]),
   killsBase: { m1: ['P1', 'P2'] },
@@ -60,53 +60,53 @@ const fused = (over = {}) => ({
   ...over,
 });
 const fusedKills = { killsTree: { m1: ['W', 'T3'] } };
-const demoPlain = [T('T2', 'soma dois valores', [1, 2, 3, 4]), T('T3', 'soma três valores', [1, 2, 3, 4])];
+const demoPlain = [T('T2', 'adds two values', [1, 2, 3, 4]), T('T3', 'adds three values', [1, 2, 3, 4])];
 const W16 = {
-  a: () => pix(),
-  b: () => pix({ killsBase: { m1: ['P1'] } }),
-  c: () => pix({ killsBase: { m1: ['P1', 'T2'] } }),
-  d: () => pix({ tests: [T('P1', 'estorna cobrança', [3, 4, 5]), T('P2', 'reembolsa cobrança', [9, 10]), T('T3', 'lista cobranças', [3, 4, 5, 9, 10])], plan: [apagar(1, 'P1', true), apagar(2, 'P2', true)], removed: ['P1', 'P2'], killsBase: { m1: ['P1', 'P2', 'T3'] } }),
-  e: () => pix({ spent: { [SLUG]: 1800 } }),
-  f: () => pix({ spent: { 'outro-retire': 1800, [SLUG]: 0 } }),
-  g: () => ({ kind: 'demo', tests: [T('P1', 'recusa outra conta', [3, 4], TENANT), T('P2', 'soma dois valores', [1, 2]), T('T2', 'soma três valores', [1, 2, 3, 4]), T('T3', 'multiplica valores', [1, 2, 3, 4])], plan: [apagar(1, 'P1', true), apagar(2, 'P2', false)], removed: ['P1', 'P2'], killsBase: { m1: ['P1', 'T2', 'T3'] }, mutLine: 3 }),
-  h: () => pix({ textReader: true }),
-  i: () => ({ kind: 'demo', tests: [T('P1', 'recusa outra conta', [3, 4], TENANT), ...demoPlain], plan: [apagar(1, 'P1', true)], removed: ['P1'], killsBase: { m1: ['P1', 'T2', 'T3'] }, mutLine: 3 }),
-  j: () => pix({ stryker: [{ exit: 1 }] }),
-  k: () => pix(),
-  l: () => pix({ spent: { [SLUG]: 1790 }, stryker: [{ minutes: 40 }] }),
-  m: () => pix(),
+  a: () => billing(),
+  b: () => billing({ killsBase: { m1: ['P1'] } }),
+  c: () => billing({ killsBase: { m1: ['P1', 'T2'] } }),
+  d: () => billing({ tests: [T('P1', 'refunds a charge', [3, 4, 5]), T('P2', 'reimburses a charge', [9, 10]), T('T3', 'lists charges', [3, 4, 5, 9, 10])], plan: [del(1, 'P1', true), del(2, 'P2', true)], removed: ['P1', 'P2'], killsBase: { m1: ['P1', 'P2', 'T3'] } }),
+  e: () => billing({ spent: { [SLUG]: 1800 } }),
+  f: () => billing({ spent: { 'other-retire': 1800, [SLUG]: 0 } }),
+  g: () => ({ kind: 'demo', tests: [T('P1', 'refuses another tenant', [3, 4], TENANT), T('P2', 'adds two values', [1, 2]), T('T2', 'adds three values', [1, 2, 3, 4]), T('T3', 'multiplies values', [1, 2, 3, 4])], plan: [del(1, 'P1', true), del(2, 'P2', false)], removed: ['P1', 'P2'], killsBase: { m1: ['P1', 'T2', 'T3'] }, mutLine: 3 }),
+  h: () => billing({ textReader: true }),
+  i: () => ({ kind: 'demo', tests: [T('P1', 'refuses another tenant', [3, 4], TENANT), ...demoPlain], plan: [del(1, 'P1', true)], removed: ['P1'], killsBase: { m1: ['P1', 'T2', 'T3'] }, mutLine: 3 }),
+  j: () => billing({ stryker: [{ exit: 1 }] }),
+  k: () => billing(),
+  l: () => billing({ spent: { [SLUG]: 1790 }, stryker: [{ minutes: 40 }] }),
+  m: () => billing(),
   n: () => fused(),
   o: () => fused(fusedKills),
-  p: () => ({ kind: 'demo', tests: [T('P1', 'recusa outra conta', [3, 4], TENANT), ...demoPlain, T('E1', 'estende valores', [5, 6], { file: 'extra' })], plan: [apagar(1, 'P1', true)], harness: { id: 'P-2', path: 'server/src/demo/extra.harness.ts', forFile: 'extra', risk: false }, removed: ['P1'], killsBase: { m1: ['P1', 'T2', 'T3'] }, killsTree: { m1: ['T2', 'T3'] }, mutLine: 3 }),
-  q: () => ({ kind: 'demo', tests: [T('P1', 'recusa outra conta', [3, 4], TENANT), T('P2', 'AC-1 soma a', [1, 2]), T('P3', 'AC-1 soma b', [5, 6]), T('T2', 'soma dois valores', [1, 2, 3, 4, 5, 6]), T('T3', 'soma três valores', [1, 2, 3, 4, 5, 6])], plan: [apagar(1, 'P1', true), fundir(2, 'P2'), fundir(3, 'P3')], removed: ['P1', 'P2', 'P3'], fuse: T('W', 'AC-1 W', [1, 2, 5, 6]), killsBase: { m1: ['P1', 'T2', 'T3'] }, killsTree: { m1: ['T2', 'T3'] }, mutLine: 3 }),
+  p: () => ({ kind: 'demo', tests: [T('P1', 'refuses another tenant', [3, 4], TENANT), ...demoPlain, T('E1', 'extends values', [5, 6], { file: 'extra' })], plan: [del(1, 'P1', true)], harness: { id: 'P-2', path: 'server/src/demo/extra.harness.ts', forFile: 'extra', risk: false }, removed: ['P1'], killsBase: { m1: ['P1', 'T2', 'T3'] }, killsTree: { m1: ['T2', 'T3'] }, mutLine: 3 }),
+  q: () => ({ kind: 'demo', tests: [T('P1', 'refuses another tenant', [3, 4], TENANT), T('P2', 'AC-1 adds a', [1, 2]), T('P3', 'AC-1 adds b', [5, 6]), T('T2', 'adds two values', [1, 2, 3, 4, 5, 6]), T('T3', 'adds three values', [1, 2, 3, 4, 5, 6])], plan: [del(1, 'P1', true), combine(2, 'P2'), combine(3, 'P3')], removed: ['P1', 'P2', 'P3'], fuse: T('W', 'AC-1 W', [1, 2, 5, 6]), killsBase: { m1: ['P1', 'T2', 'T3'] }, killsTree: { m1: ['T2', 'T3'] }, mutLine: 3 }),
   r: () => fused({ spent: { [SLUG]: 1790 }, stryker: [{ minutes: 40 }] }),
   s: () => fused({ stryker: [{}, { exit: 1 }] }),
-  t: () => pix(),
+  t: () => billing(),
   u: () => fused(fusedKills),
-  v: () => pix({ tests: [T('P1', 'estorna cobrança', []), PIX3[1], PIX3[2]] }),
-  w: () => pix({ tests: [T('P1', 'estorna cobrança', []), T('P2', 'reembolsa cobrança', [3, 4, 5]), PIX3[1], PIX3[2]], plan: [apagar(1, 'P1', true), apagar(2, 'P2', true)], removed: ['P1', 'P2'], killsBase: { m1: ['P2', 'T2', 'T3'] } }),
-  x: () => ({ kind: 'demo', tests: [T('P1', 'AC-1 recusa outra conta', [3], TENANT), T('P2', 'AC-1 soma a', [7]), T('T3', 'soma três valores', [1, 2, 3, 7])], plan: [fundir(1, 'P1', true), fundir(2, 'P2', false)], removed: ['P1', 'P2'], fuse: T('W', 'AC-1 W', [3, 7]), killsBase: { m1: ['P1', 'P2'] }, killsTree: { m1: ['W', 'T3'] }, mutLine: 3 }),
-  y: () => ({ kind: 'demo', tests: [T('T1', 'soma um', [1, 2, 3, 4, 5, 6, 7, 8, 9]), T('T2', 'soma dois', [1, 2, 3, 4, 5, 6, 7, 8, 9]), T('T3', 'soma três', [1, 2, 3, 4, 5, 6, 7, 8, 9])], plan: [], harness: { id: 'P-1', path: 'server/src/pix/pix.harness.ts', forFile: 'main', risk: true }, removed: [], killsBase: { m1: ['T1', 'T2', 'T3'] }, killsTree: { m1: ['T1', 'T2', 'T3'] }, mutLine: 5 }),
+  v: () => billing({ tests: [T('P1', 'refunds a charge', []), BILL3[1], BILL3[2]] }),
+  w: () => billing({ tests: [T('P1', 'refunds a charge', []), T('P2', 'reimburses a charge', [3, 4, 5]), BILL3[1], BILL3[2]], plan: [del(1, 'P1', true), del(2, 'P2', true)], removed: ['P1', 'P2'], killsBase: { m1: ['P2', 'T2', 'T3'] } }),
+  x: () => ({ kind: 'demo', tests: [T('P1', 'AC-1 refuses another tenant', [3], TENANT), T('P2', 'AC-1 adds a', [7]), T('T3', 'adds three values', [1, 2, 3, 7])], plan: [combine(1, 'P1', true), combine(2, 'P2', false)], removed: ['P1', 'P2'], fuse: T('W', 'AC-1 W', [3, 7]), killsBase: { m1: ['P1', 'P2'] }, killsTree: { m1: ['W', 'T3'] }, mutLine: 3 }),
+  y: () => ({ kind: 'demo', tests: [T('T1', 'adds one', [1, 2, 3, 4, 5, 6, 7, 8, 9]), T('T2', 'adds two', [1, 2, 3, 4, 5, 6, 7, 8, 9]), T('T3', 'adds three', [1, 2, 3, 4, 5, 6, 7, 8, 9])], plan: [], harness: { id: 'P-1', path: 'server/src/billing/billing.harness.ts', forFile: 'main', risk: true }, removed: [], killsBase: { m1: ['T1', 'T2', 'T3'] }, killsTree: { m1: ['T1', 'T2', 'T3'] }, mutLine: 5 }),
   z: () => fused({ ...fusedKills, stryker: [{ minutes: 3 }] }),
   aa: () => fused({ ...fusedKills, stryker: [{ minutes: 8 }] }),
   ab: () => fused({ ...fusedKills, stryker: [{}, { sleepMs: 6000 }] }),
-  ac: () => pix({ jest: { owner: { sleepMs: 6000 } } }),
+  ac: () => billing({ jest: { owner: { sleepMs: 6000 } } }),
 };
 
 // ------------------------------------------------------------------ cells
-const REASONS = ['mutante deixou de morrer', 'piso de risco', 'perdeu cobertura', 'perda sem dono', 'medição falhou', 'verificação falhou', 'orçamento esgotado'];
+const REASONS = ['mutant no longer killed', 'risk floor', 'lost coverage', 'unowned loss', 'measurement failed', 'verification failed', 'budget exhausted'];
 const isId = (c) => /^[PG]-\d+$/.test(c);
 
-// What a "restaurados" cell claims: null (nothing about restored), { none }, or { ids, reason }.
+// What a "restored" cell claims: null (nothing about restored), { none }, or { ids, reason }.
 function restoredClaim(cell, allIds) {
   const text = String(cell).trim();
-  if (/^nenhum/.test(text)) return { none: true };
+  if (/^none/.test(text)) return { none: true };
   const codes = frags(text);
   const reason = codes.find((c) => REASONS.some((r) => c.startsWith(r)));
   if (!reason) return null;
   const ids = codes.filter(isId);
   if (ids.length) return { ids, reason };
-  if (/todos os candidatos/.test(text)) return { ids: allIds, reason };
+  if (/every candidate/.test(text)) return { ids: allIds, reason };
   return null;
 }
 
@@ -132,16 +132,16 @@ async function withWorld(world, fn, opts) {
 // ------------------------------------------------------------------ AC-15
 const rows15 = specRows('retire-lane-llm-speedup', 'AC-15');
 for (const row of rows15) {
-  test(`retire-lane-llm-speedup AC-15.${row.ex}: ${row['situação']}`, async () => {
+  test(`retire-lane-llm-speedup AC-15.${row.ex}: ${row.situation}`, async () => {
     needCommand();
     const x = buildWorld(W15[row.ex]());
     tidy.push(x);
     if (row.ex === 'i') write(x.root, 'server/.stryker-tmp/gate-run.json', JSON.stringify({ pid: process.pid, pidStart: pidStartOf(process.pid) }));
     const r = await runProve(x);
-    const out = String(row['esperado: saída']);
-    const restoredCell = String(row['esperado: restaurados']);
+    const out = String(row['expected: output']);
+    const restoredCell = String(row['expected: restored']);
 
-    assert.equal(r.mutCalls.length, Number(row['esperado: chamadas de `runMutation`']), 'runMutation is never called on the coverage route');
+    assert.equal(r.mutCalls.length, Number(row['expected: `runMutation` calls']), 'runMutation is never called on the coverage route');
     const exit = /exit (\d+)/.exec(out)?.[1];
     if (exit !== undefined) assert.equal(r.res.code, Number(exit), `exit: ${r.res.stdout}${r.res.stderr}`);
 
@@ -161,12 +161,12 @@ for (const row of rows15) {
       assert.equal(r.json?.strykerRuns, Number(runs));
       assert.equal(proofOf(r, x)?.strykerRuns, Number(runs));
     }
-    if (/sem `proof`/.test(out)) assert.equal(proofOf(r, x), undefined, 'no proof is written');
-    const named = frags(out).find((c) => /^outra execução/.test(c));
+    if (/no `proof`/.test(out)) assert.equal(proofOf(r, x), undefined, 'no proof is written');
+    const named = frags(out).find((c) => /^another run/.test(c));
     if (named) assert.ok(`${r.res.stdout}${r.res.stderr}`.includes(named), `the refusal names: ${named}`);
-    const calls = /`runCoverage` chamado (?:exatamente )?(\d+) vez/.exec(out)?.[1];
+    const calls = /`runCoverage` called (?:exactly )?(\d+) time/.exec(out)?.[1];
     if (calls !== undefined) assert.equal(r.covCalls.length, Number(calls), `runCoverage calls: ${JSON.stringify(r.covCalls)}`);
-    if (/nenhuma repetição/.test(out)) {
+    if (/no repetition/.test(out)) {
       const keys = r.covCalls.map((c) => JSON.stringify([c.tests, c.pattern]));
       assert.equal(new Set(keys).size, keys.length, 'no coverage run repeated');
     }
@@ -175,7 +175,7 @@ for (const row of rows15) {
       assert.ok(r.covCalls.length > 0, 'the coverage ran');
       for (const c of r.covCalls) assert.equal(c.timeoutMs, Number(timeout), 'every coverage run has the fixed limit');
     }
-    if (/nenhuma cópia/.test(out)) assert.deepEqual(listFiles(x.root, (f) => f.includes('.retire-base.')), [], 'no base copy is left');
+    if (/no `\.retire-base\.` copy/.test(out)) assert.deepEqual(listFiles(x.root, (f) => f.includes('.retire-base.')), [], 'no base copy is left');
     if (row.ex === 'a') {
       assert.equal(r.log.filter((l) => l.kind === 'pretest').length, 1, 'the pretest of the package runs once');
       assert.equal(r.covCalls.length, 2, 'base + tree');
@@ -187,19 +187,19 @@ for (const row of rows15) {
 // ------------------------------------------------------------------ AC-16
 const rows16 = specRows('retire-lane-llm-speedup', 'AC-16');
 const mutateCell = (row) => {
-  const cell = String(row['esperado: `mutate`']);
-  const same = /^igual a (\w+)/.exec(cell);
+  const cell = String(row['expected: `mutate`']);
+  const same = /^same as (\w+)/.exec(cell);
   return same ? mutateCell(rows16.find((x) => x.ex === same[1])) : cell;
 };
 for (const row of rows16) {
-  test(`retire-lane-llm-speedup AC-16.${row.ex}: ${row['situação']}`, async () => {
+  test(`retire-lane-llm-speedup AC-16.${row.ex}: ${row.situation}`, async () => {
     needCommand();
     const x = buildWorld(W16[row.ex]());
     tidy.push(x);
-    const srcBefore = read(x.root, 'server/src/pix/pix.service.ts');
+    const srcBefore = read(x.root, 'server/src/billing/billing.service.ts');
     const r = await runProve(x, { clobber: row.ex === 'k', leakEnv: row.ex === 'm' });
-    const calls = Number(row['esperado: chamadas de `runMutation`']);
-    const restoredCell = String(row['esperado: restaurados']);
+    const calls = Number(row['expected: `runMutation` calls']);
+    const restoredCell = String(row['expected: restored']);
     assert.equal(r.mutCalls.length, calls, `runMutation calls: ${r.res.stdout}${r.res.stderr}`);
 
     const cell = mutateCell(row);
@@ -214,36 +214,36 @@ for (const row of rows16) {
     if (claim) assertRestored(r, claim, `AC-16.${row.ex}`);
     const strykerRuns = /`proof\.strykerRuns` = (\d+)/.exec(restoredCell)?.[1];
     if (strykerRuns !== undefined) assert.equal(proofOf(r, x)?.strykerRuns, Number(strykerRuns), 'proof.strykerRuns');
-    const spent = /gasto = (\d+)/.exec(restoredCell)?.[1];
+    const spent = /spend = (\d+)/.exec(restoredCell)?.[1];
     if (spent !== undefined) assert.equal(spentTotal(x.root), Number(spent), 'the spent of the item');
-    if (row.ex === 'k') assert.equal(read(x.root, 'server/src/pix/pix.service.ts'), srcBefore, 'pix.service.ts is byte for byte the same');
+    if (row.ex === 'k') assert.equal(read(x.root, 'server/src/billing/billing.service.ts'), srcBefore, 'billing.service.ts is byte for byte the same');
     if (row.ex === 'm') {
       const runs = r.log.filter((l) => l.kind === 'stryker');
       assert.ok(runs.length >= 1, 'the Stryker ran');
       for (const l of runs) assert.deepEqual([l.staticSet, l.progressSet], [false, false], 'the child gets neither GATE_MUTATE_STATIC nor GATE_MUTATE_PROGRESS');
     }
-    const treeLimit = /a (?:da árvore) com `timeoutMs` = (\d+)/.exec(restoredCell)?.[1];
+    const treeLimit = /the tree run with `timeoutMs` = (\d+)/.exec(restoredCell)?.[1];
     if (treeLimit !== undefined) assert.equal(r.mutCalls[1]?.timeoutMs, Number(treeLimit), 'the tree run limit');
-    if (/sem `timeoutMs`/.test(restoredCell)) assert.equal(r.mutCalls[0]?.has, false, 'the base run has no timeoutMs');
+    if (/without `timeoutMs`/.test(restoredCell)) assert.equal(r.mutCalls[0]?.has, false, 'the base run has no timeoutMs');
     if (row.ex === 'a') assert.equal(proofOf(r, x)?.strykerRuns, 1);
   });
 }
 
 // ------------------------------------------------------------------ properties (seeded)
 const SEEDS = [11, 23, 37, 41];
-const REASON_LIST = ['mutante deixou de morrer', 'piso de risco', 'perdeu cobertura', 'testemunha', 'id de critério deixaria de ser nomeado', 'skip adicionado', 'only adicionado', 'verificação falhou', 'perda sem dono', 'portão', 'plano velho', 'medição falhou', 'testemunha falhou', 'orçamento esgotado'];
+const REASON_LIST = ['mutant no longer killed', 'risk floor', 'lost coverage', 'witness', 'criterion id would no longer be named', 'skip added', 'only added', 'verification failed', 'unowned loss', 'gate', 'stale plan', 'measurement failed', 'witness failed', 'budget exhausted'];
 const lineSet = (rng, max = 30) => subset(rng, Array.from({ length: max }, (_, i) => i + 1), 1).sort((a, b) => a - b);
 
-// A pix (risk) world: candidates mixed apagar/fundir G-1 (one group), survivors, random kills.
-// `mode`: 'apagar' | 'fundir' | 'mix'.
+// A billing (risk) world: candidates mixed delete/combine G-1 (one group), survivors, random kills.
+// `mode`: 'delete' | 'combine' | 'mix'.
 function randomRiskWorld(rng, { mode = 'mix', extra = {} } = {}) {
   const n = int(rng, 1, 3);
-  const cand = Array.from({ length: n }, (_, i) => ({ k: `C${i + 1}`, fuse: mode === 'fundir' || (mode === 'mix' && (i === 0 ? rng() < 0.5 : rng() < 0.5)) }));
+  const cand = Array.from({ length: n }, (_, i) => ({ k: `C${i + 1}`, fuse: mode === 'combine' || (mode === 'mix' && (i === 0 ? rng() < 0.5 : rng() < 0.5)) }));
   if (mode === 'mix' && cand.every((c) => !c.fuse) && rng() < 0.5) cand[0].fuse = true;
-  // a fundir group has at least two members (AC-6.l): a lone fused candidate gets a second member
+  // a combine group has at least two members (AC-6.l): a lone fused candidate gets a second member
   if (cand.filter((c) => c.fuse).length === 1) cand.push({ k: `C${cand.length + 1}`, fuse: true });
-  const tests = [...cand.map((c, i) => T(c.k, c.fuse ? `AC-1 cand ${i + 1}` : `cand ${i + 1}`, lineSet(rng))), T('S1', 'sobra um', lineSet(rng)), T('S2', 'sobra dois', lineSet(rng))];
-  const plan = cand.map((c, i) => ({ id: `P-${i + 1}`, key: c.k, action: c.fuse ? 'fundir G-1' : 'apagar', risk: true }));
+  const tests = [...cand.map((c, i) => T(c.k, c.fuse ? `AC-1 cand ${i + 1}` : `cand ${i + 1}`, lineSet(rng))), T('S1', 'remains one', lineSet(rng)), T('S2', 'remains two', lineSet(rng))];
+  const plan = cand.map((c, i) => ({ id: `P-${i + 1}`, key: c.k, action: c.fuse ? 'combine G-1' : 'delete', risk: true }));
   const hasFuse = cand.some((c) => c.fuse);
   const fuse = hasFuse ? T('W', 'AC-1 W', [...new Set(cand.filter((c) => c.fuse).flatMap((c) => tests.find((t) => t.k === c.k).lines))].sort((a, b) => a - b)) : null;
   const baseKeys = tests.map((t) => t.k);
@@ -255,7 +255,7 @@ function randomRiskWorld(rng, { mode = 'mix', extra = {} } = {}) {
     killsTree[m] = subset(rng, treeKeys);
   }
   const mutLine = Math.min(...plan.flatMap((e) => tests.find((t) => t.k === e.key).lines));
-  return { kind: 'pix', tests, plan, removed: cand.map((c) => c.k), fuse, killsBase, killsTree, mutLine, _cand: cand, ...extra };
+  return { kind: 'billing', tests, plan, removed: cand.map((c) => c.k), fuse, killsBase, killsTree, mutLine, _cand: cand, ...extra };
 }
 
 test('retire-lane-llm-speedup R-1 a subject with no risk candidate never reaches the Stryker and adds no line to @spent.json', async () => {
@@ -263,9 +263,9 @@ test('retire-lane-llm-speedup R-1 a subject with no risk candidate never reaches
   for (const seed of SEEDS) {
     const rng = mulberry32(seed);
     const n = int(rng, 1, 3);
-    const tests = [...Array.from({ length: n }, (_, i) => T(`P${i + 1}`, `soma ${i + 1} valores`, lineSet(rng, 8))), T('T9', 'soma nove valores', lineSet(rng, 8))];
+    const tests = [...Array.from({ length: n }, (_, i) => T(`P${i + 1}`, `adds ${i + 1} values`, lineSet(rng, 8))), T('T9', 'adds nine values', lineSet(rng, 8))];
     const spent = { [SLUG]: int(rng, 0, 1790) };
-    const w = { kind: 'demo', tests, plan: tests.slice(0, n).map((t, i) => apagar(i + 1, t.k)), removed: tests.slice(0, n).map((t) => t.k), spent, treeLines: rng() < 0.5 ? { T9: [1] } : {} };
+    const w = { kind: 'demo', tests, plan: tests.slice(0, n).map((t, i) => del(i + 1, t.k)), removed: tests.slice(0, n).map((t) => t.k), spent, treeLines: rng() < 0.5 ? { T9: [1] } : {} };
     await withWorld(w, (x, r) => {
       assert.equal(r.mutCalls.length, 0, `seed ${seed}: runMutation 0 times`);
       assert.equal(r.log.filter((l) => l.kind === 'stryker').length, 0, `seed ${seed}: the Stryker did not start`);
@@ -278,7 +278,7 @@ test('retire-lane-llm-speedup R-2 every mutate item is <file>:<a>-<b>, both runs
   needCommand();
   for (const seed of SEEDS) {
     const rng = mulberry32(seed + 100);
-    const w = randomRiskWorld(rng, { mode: pick(rng, ['apagar', 'fundir', 'mix']) });
+    const w = randomRiskWorld(rng, { mode: pick(rng, ['delete', 'combine', 'mix']) });
     await withWorld(w, (x, r) => {
       assert.ok(r.mutCalls.length >= 1, `seed ${seed}: the Stryker ran: ${r.res.stdout}${r.res.stderr}`);
       const lines = new Set();
@@ -302,19 +302,19 @@ test('retire-lane-llm-speedup R-4 a mutant with killers in the base and no owner
   needCommand();
   for (const seed of SEEDS) {
     const rng = mulberry32(seed + 200);
-    const mode = seed % 2 ? 'apagar' : 'fundir';
+    const mode = seed % 2 ? 'delete' : 'combine';
     const w = randomRiskWorld(rng, { mode });
     await withWorld(w, (x, r) => {
       assert.ok(Array.isArray(r.json?.restored), `seed ${seed}: restored printed: ${r.res.stdout}${r.res.stderr}`);
       const back = new Set(r.json.restored.map((i) => i.id));
       const restoreId = (key) => {
         const e = x.w.plan.find((p) => p.key === key);
-        return /^fundir (\S+)/.exec(e.action)?.[1] ?? e.id;
+        return /^combine (\S+)/.exec(e.action)?.[1] ?? e.id;
       };
       for (const [m, K] of Object.entries(x.w.killsBase)) {
         const owners = K.filter((k) => x.w.plan.some((p) => p.key === k)).map(restoreId);
         if (owners.some((o) => back.has(o))) continue;
-        const D = mode === 'apagar' ? K.filter((k) => !x.w.removed.includes(k)) : (x.w.killsTree[m] ?? []);
+        const D = mode === 'delete' ? K.filter((k) => !x.w.removed.includes(k)) : (x.w.killsTree[m] ?? []);
         assert.ok(D.length >= Math.min(2, K.length), `seed ${seed}: ${m} K=${K} D=${D} and no owner came back (${[...back]})`);
       }
     });
@@ -325,8 +325,8 @@ test('retire-lane-llm-speedup R-5 proof.tree is the current tree of the subject 
   needCommand();
   for (const seed of SEEDS.slice(0, 2)) {
     const rng = mulberry32(seed + 300);
-    const tests = [T('P1', 'soma um valores', [1, 2]), T('T2', 'soma dois valores', lineSet(rng, 6).concat([1, 2]))];
-    const w = { kind: 'demo', tests, plan: [apagar(1, 'P1')], removed: ['P1'] };
+    const tests = [T('P1', 'adds one value', [1, 2]), T('T2', 'adds two values', lineSet(rng, 6).concat([1, 2]))];
+    const w = { kind: 'demo', tests, plan: [del(1, 'P1')], removed: ['P1'] };
     const x = buildWorld(w);
     tidy.push(x);
     const first = await runProve(x);
@@ -348,7 +348,7 @@ test('retire-lane-llm-speedup R-6 a Stryker run starts only with the item spent 
     const own = pick(rng, [0, int(rng, 1, 1799), 1799, 1800, int(rng, 1800, 2400)]);
     const other = pick(rng, [0, 1800, 5000]);
     const base = int(rng, 1, 40);
-    const w = randomRiskWorld(rng, { mode: 'fundir', extra: { spent: { [SLUG]: own, 'outro-retire': other }, stryker: [{ minutes: base }] } });
+    const w = randomRiskWorld(rng, { mode: 'combine', extra: { spent: { [SLUG]: own, 'other-retire': other }, stryker: [{ minutes: base }] } });
     await withWorld(w, (x, r) => {
       for (const c of r.mutCalls) assert.ok(c.spentBefore < 1800, `seed ${seed}: a run started with ${c.spentBefore} spent`);
       if (own >= 1800) assert.equal(r.mutCalls.length, 0, `seed ${seed}: spent ${own}, no run`);
@@ -358,15 +358,15 @@ test('retire-lane-llm-speedup R-6 a Stryker run starts only with the item spent 
   }
 });
 
-test('retire-lane-llm-speedup R-8 prove runs the Stryker once when every line is apagar and twice when one is fundir', async () => {
+test('retire-lane-llm-speedup R-8 prove runs the Stryker once when every line is delete and twice when one is combine', async () => {
   needCommand();
   for (const seed of SEEDS) {
     const rng = mulberry32(seed + 500);
-    const mode = seed % 3 === 0 ? 'apagar' : seed % 3 === 1 ? 'fundir' : 'mix';
+    const mode = seed % 3 === 0 ? 'delete' : seed % 3 === 1 ? 'combine' : 'mix';
     const w = randomRiskWorld(rng, { mode });
     w.killsBase = { m1: [w.tests[0].k, 'S1', 'S2'] };
     w.killsTree = { m1: ['S1', 'S2'] };
-    const hasFuse = w.plan.some((e) => e.action.startsWith('fundir'));
+    const hasFuse = w.plan.some((e) => e.action.startsWith('combine'));
     await withWorld(w, (x, r) => {
       assert.equal(r.mutCalls.length, hasFuse ? 2 : 1, `seed ${seed} mode ${mode}: ${r.res.stdout}${r.res.stderr}`);
     });
@@ -378,7 +378,7 @@ test('retire-lane-llm-speedup R-9 every coverage run has the 20 min limit, the t
   for (const seed of SEEDS) {
     const rng = mulberry32(seed + 600);
     const base = int(rng, 1, 30);
-    const w = randomRiskWorld(rng, { mode: 'fundir', extra: { stryker: [{ minutes: base }] } });
+    const w = randomRiskWorld(rng, { mode: 'combine', extra: { stryker: [{ minutes: base }] } });
     w.killsTree = { m1: ['S1', 'S2'], m2: ['S1', 'S2'] };
     await withWorld(w, (x, r) => {
       assert.equal(r.mutCalls.length, 2, `seed ${seed}: two runs: ${r.res.stdout}${r.res.stderr}`);
@@ -389,9 +389,9 @@ test('retire-lane-llm-speedup R-9 every coverage run has the 20 min limit, the t
   }
   // a failed run is not repeated: base Stryker red -> 1 run; tree red -> 2; base coverage red -> 1 coverage run
   const rngF = mulberry32(777);
-  await withWorld(randomRiskWorld(rngF, { mode: 'fundir', extra: { stryker: [{ exit: 1 }] } }), (x, r) => assert.equal(r.mutCalls.length, 1, 'base red: one run'));
-  await withWorld(randomRiskWorld(rngF, { mode: 'fundir', extra: { stryker: [{}, { exit: 1 }] } }), (x, r) => assert.equal(r.mutCalls.length, 2, 'tree red: two runs, none repeated'));
-  const plain = { kind: 'demo', tests: [T('P1', 'soma um valores', [1, 2]), T('T2', 'soma dois valores', [1, 2])], plan: [apagar(1, 'P1')], removed: ['P1'], jest: { base: { exit: 1 } } };
+  await withWorld(randomRiskWorld(rngF, { mode: 'combine', extra: { stryker: [{ exit: 1 }] } }), (x, r) => assert.equal(r.mutCalls.length, 1, 'base red: one run'));
+  await withWorld(randomRiskWorld(rngF, { mode: 'combine', extra: { stryker: [{}, { exit: 1 }] } }), (x, r) => assert.equal(r.mutCalls.length, 2, 'tree red: two runs, none repeated'));
+  const plain = { kind: 'demo', tests: [T('P1', 'adds one value', [1, 2]), T('T2', 'adds two values', [1, 2])], plan: [del(1, 'P1')], removed: ['P1'], jest: { base: { exit: 1 } } };
   await withWorld(plain, (x, r) => {
     assert.equal(r.covCalls.length, 1, 'base coverage red: one coverage run');
     assert.equal(r.covCalls[0].timeoutMs, COVERAGE_TIMEOUT);

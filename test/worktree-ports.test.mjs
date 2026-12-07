@@ -1,4 +1,4 @@
-// Fix e2e-rabbitmq-porta-por-worktree — deriveWorktreePorts (AC-2, R-1..R-4).
+// Fix e2e-rabbitmq-port-per-worktree — deriveWorktreePorts (AC-2, R-1..R-4).
 // Run: unset NODE_TEST_CONTEXT; node --test .claude/hooks/worktree-ports.test.mjs
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -19,12 +19,12 @@ const none = () => false;
 // --- cell parsers (the rows are the source of the values) ---
 const pairs = (s) => [...s.matchAll(/([A-Z_]+)=(\d+|[a-z]+)/g)].map((m) => [m[1], /^\d+$/.test(m[2]) ? Number(m[2]) : m[2]]);
 function rowA() {
-  const a = specRows('e2e-rabbitmq-porta-por-worktree', 'AC-2').find((r) => r.ex === 'a');
-  return Object.fromEntries(pairs(a.esperado));
+  const a = specRows('e2e-rabbitmq-port-per-worktree', 'AC-2').find((r) => r.ex === 'a');
+  return Object.fromEntries(pairs(a.expected));
 }
 function expandRange(txt) {
-  // "{32752, 32761…32767}" -> Set; "todas as portas 20000–32767" -> full range
-  if (/todas as portas/.test(txt)) {
+  // "{32752, 32761…32767}" -> Set; "every port 20000–32767" -> full range
+  if (/every port/.test(txt)) {
     const [lo, hi] = txt.match(/(\d+)–(\d+)/).slice(1).map(Number);
     return new Set(Array.from({ length: hi - lo + 1 }, (_, i) => lo + i));
   }
@@ -39,25 +39,25 @@ function expandRange(txt) {
   return out;
 }
 function parseCurrent(cell, a) {
-  if (cell === 'vazio') return {};
-  if (cell.startsWith('as 9 da linha a')) return Object.fromEntries(Object.entries(a).map(([k, v]) => [k, String(v)]));
-  if (cell.startsWith('as 9 no padrão')) {
+  if (cell === 'empty') return {};
+  if (cell.startsWith('the 9 from row a')) return Object.fromEntries(Object.entries(a).map(([k, v]) => [k, String(v)]));
+  if (cell.startsWith('all 9 at the default')) {
     // out-of-range defaults: the cell cites APP_PORT=3000; the rest use the same shape (below 20000)
     return Object.fromEntries(WORKTREE_PORT_KEYS.map((k, i) => [k, String(3000 + i)]));
   }
   return Object.fromEntries(pairs(cell).map(([k, v]) => [k, String(v)]));
 }
 function parseBound(cell, a) {
-  if (cell === 'nenhuma') return new Set();
-  if (cell.startsWith('as 9 da linha a')) return new Set(Object.values(a));
+  if (cell === 'none') return new Set();
+  if (cell.startsWith('the 9 from row a')) return new Set(Object.values(a));
   return new Set((cell.match(/\d+/g) ?? []).map(Number));
 }
 function parseExpected(cell, a) {
-  if (cell.startsWith('igual à linha a')) return { ...a };
-  if (cell.startsWith('lança erro')) return { error: cell.match(/"([^"]+)"/)[1] };
+  if (cell.startsWith('same as row a')) return { ...a };
+  if (cell.startsWith('throws error')) return { error: cell.match(/"([^"]+)"/)[1] };
   const whole = cell.match(/^([A-Z_]+)=(\d+) … ([A-Z_]+)=(\d+) \(base/);
   if (whole) {
-    // wt-beta: "APP_PORT=27936 … LANDING_PORT=27944 (base 27936, mesma ordem)"
+    // wt-beta: "APP_PORT=27936 … LANDING_PORT=27944 (base 27936, same order)"
     const base = Number(whole[2]);
     return Object.fromEntries(WORKTREE_PORT_KEYS.map((k, i) => [k, base + i]));
   }
@@ -77,17 +77,17 @@ function parseExpected(cell, a) {
   return expected;
 }
 
-for (const row of specRows('e2e-rabbitmq-porta-por-worktree', 'AC-2')) {
-  test(`AC-2.${row.ex}: ${row.nome} current=${row.current} claimed=${row.claimed} → ${row.esperado}`, () => {
+for (const row of specRows('e2e-rabbitmq-port-per-worktree', 'AC-2')) {
+  test(`AC-2.${row.ex}: ${row.name} current=${row.current} claimed=${row.claimed} → ${row.expected}`, () => {
     const a = rowA();
-    const bound = parseBound(row['isBound verdadeiro para'], a);
+    const bound = parseBound(row['isBound true for'], a);
     const args = {
-      name: row.nome,
+      name: row.name,
       current: parseCurrent(row.current, a),
-      claimed: expandRange(row.claimed === 'vazio' ? '' : row.claimed),
+      claimed: expandRange(row.claimed === 'empty' ? '' : row.claimed),
       isBound: (p) => bound.has(p),
     };
-    const exp = parseExpected(row.esperado, a);
+    const exp = parseExpected(row.expected, a);
     if (exp.error) {
       assert.throws(() => deriveWorktreePorts(args), (e) => e instanceof Error && e.message.includes(exp.error));
       return;
@@ -152,7 +152,7 @@ test('R-2: no port is in claimed; every port not kept from current is not bound'
 const baseOf = (name) => LO + 16 * (createHash('sha256').update(name).digest().readUInt32BE(0) % 798);
 
 test('R-3: with nothing claimed or bound the ports are base+i, base from sha256', () => {
-  for (const name of ['wt-alfa', 'wt-beta', 'wt-847', 'x', 'e2e-rabbitmq-porta-por-worktree', 'ajuda-capturas-onde-distintas', 'ñ-é']) {
+  for (const name of ['wt-alfa', 'wt-beta', 'wt-847', 'x', 'e2e-rabbitmq-port-per-worktree', 'help-screenshots-distinct', 'ü-ø']) {
     const base = baseOf(name);
     const got = deriveWorktreePorts({ name, current: {}, claimed: new Set(), isBound: none });
     assert.deepEqual(
@@ -181,7 +181,7 @@ test('R-3: the fallback search wraps from 32767 to 20000 and errors when nothing
   const got = deriveWorktreePorts({ name, current: {}, claimed, isBound: none });
   assert.equal(got.APP_PORT, LO);
   const all = new Set(Array.from({ length: HI - LO + 1 }, (_, i) => LO + i));
-  assert.throws(() => deriveWorktreePorts({ name, current: {}, claimed: all, isBound: none }), /sem porta livre/);
+  assert.throws(() => deriveWorktreePorts({ name, current: {}, claimed: all, isBound: none }), /no free port/);
 });
 
 test('R-3: a valid current value is kept in order; an earlier key wins a duplicate; out-of-range/claimed/non-integer are replaced', () => {
@@ -272,25 +272,25 @@ const fx = (name = 'wt-alfa') => {
   fs.mkdirSync(main);
   return { base, root, main, env: path.join(root, '.env') };
 };
-const exampleText = () => ['JWT_SECRET=exemplo', ...WORKTREE_PORT_KEYS.map((k, i) => `${k}=${3000 + i}`), 'TAIL=1', ''].join('\n');
+const exampleText = () => ['JWT_SECRET=example', ...WORKTREE_PORT_KEYS.map((k, i) => `${k}=${3000 + i}`), 'TAIL=1', ''].join('\n');
 const parseEnv = (text) => Object.fromEntries(text.split(/\r?\n/).filter((l) => /^[A-Z_]+=/.test(l)).map((l) => [l.split('=')[0], l.slice(l.indexOf('=') + 1)]));
 const call = (f, opts = {}) => writeWorktreePorts(f.root, { main: f.main, isBound: none, listWorktrees: () => [f.root, f.main], ...opts });
 const derivedLines = (a) => WORKTREE_PORT_KEYS.map((k) => `${k}=${a[k]}`);
 const mode = (p) => fs.statSync(p).mode & 0o777;
-const wantWritten = (row) => row['esperado: retorno'].match(/written=(true|false)/)[1] === 'true';
-const wantCites = (row) => row['esperado: retorno'].match(/warning cita `([^`]+)`/)?.[1];
+const wantWritten = (row) => row['expected: return'].match(/written=(true|false)/)[1] === 'true';
+const wantCites = (row) => row['expected: return'].match(/warning names `([^`]+)`/)?.[1];
 function checkReturn(row, ret) {
   assert.equal(ret.written, wantWritten(row));
   const cites = wantCites(row);
   if (cites) assert.ok(ret.warning && ret.warning.includes(cites), `warning cites ${cites}: ${ret.warning}`);
-  else if (/sem warning/.test(row['esperado: retorno'])) assert.equal(ret.warning, undefined);
+  else if (/no warning/.test(row['expected: return'])) assert.equal(ret.warning, undefined);
 }
 
-for (const row of specRows('e2e-rabbitmq-porta-por-worktree', 'AC-3')) {
-  test(`AC-3.${row.ex}: ${row['estado']} → ${row['esperado: retorno']}`, () => {
+for (const row of specRows('e2e-rabbitmq-port-per-worktree', 'AC-3')) {
+  test(`AC-3.${row.ex}: ${row['state']} → ${row['expected: return']}`, () => {
     const a = rowA();
     const f = fx();
-    const exp = row['esperado: .env'];
+    const exp = row['expected: .env'];
     const ex = row.ex;
     if (ex !== 'i') fs.writeFileSync(path.join(f.root, '.env.example'), exampleText());
     if (ex === 'a') {
@@ -298,9 +298,9 @@ for (const row of specRows('e2e-rabbitmq-porta-por-worktree', 'AC-3')) {
       checkReturn(row, ret);
       const text = fs.readFileSync(f.env, 'utf8');
       for (const l of derivedLines(a)) assert.ok(text.split('\n').includes(l), l);
-      assert.equal(parseEnv(text).JWT_SECRET, 'exemplo');
+      assert.equal(parseEnv(text).JWT_SECRET, 'example');
       assert.ok(text.includes('TAIL=1'));
-      assert.equal(mode(f.env), parseInt(exp.match(/modo (0\d+)/)[1], 8));
+      assert.equal(mode(f.env), parseInt(exp.match(/mode (0\d+)/)[1], 8));
     } else if (ex === 'b') {
       fs.writeFileSync(f.env, 'FOO=bar\nAPP_PORT=3000\nZED=z');
       checkReturn(row, call(f));
@@ -332,17 +332,17 @@ for (const row of specRows('e2e-rabbitmq-porta-por-worktree', 'AC-3')) {
       fs.writeFileSync(f.env, 'APP_PORT=3000\n');
       fs.chmodSync(f.env, 0o640);
       checkReturn(row, call(f));
-      assert.equal(mode(f.env), parseInt(exp.match(/modo (0\d+)/)[1], 8));
+      assert.equal(mode(f.env), parseInt(exp.match(/mode (0\d+)/)[1], 8));
       assert.ok(fs.readFileSync(f.env, 'utf8').includes(`APP_PORT=${a.APP_PORT}`));
     } else if (ex === 'f') {
-      const target = path.join(f.base, 'alvo.env');
+      const target = path.join(f.base, 'target.env');
       fs.writeFileSync(target, 'APP_PORT=3000\n');
       fs.symlinkSync(target, f.env);
       checkReturn(row, call(f));
       assert.equal(fs.readFileSync(target, 'utf8'), 'APP_PORT=3000\n');
       assert.equal(fs.readlinkSync(f.env), target);
       fs.rmSync(f.env);
-      const missing = path.join(f.base, 'inexistente');
+      const missing = path.join(f.base, 'nonexistent');
       fs.symlinkSync(missing, f.env);
       checkReturn(row, call(f));
       assert.equal(fs.readlinkSync(f.env), missing);
@@ -363,7 +363,7 @@ for (const row of specRows('e2e-rabbitmq-porta-por-worktree', 'AC-3')) {
       checkReturn(row, call(f));
       assert.ok(!fs.existsSync(f.env), exp);
     } else if (ex === 'j') {
-      const other = path.join(f.base, 'outro');
+      const other = path.join(f.base, 'other');
       fs.mkdirSync(other);
       fs.writeFileSync(path.join(other, '.env'), `APP_PORT=${a.APP_PORT}\n`);
       checkReturn(row, call(f, { listWorktrees: () => [f.root, f.main, other] }));
@@ -375,34 +375,34 @@ for (const row of specRows('e2e-rabbitmq-porta-por-worktree', 'AC-3')) {
           fs.writeFileSync(path.join(g.base, 'real.env'), `APP_PORT=${a.APP_PORT}\n`);
           fs.symlinkSync(path.join(g.base, 'real.env'), path.join(d, '.env'));
         },
-        ilegivel: (g, d) => {
+        unreadable: (g, d) => {
           if (process.getuid?.() === 0) fs.mkdirSync(path.join(d, '.env'));
           else {
             fs.writeFileSync(path.join(d, '.env'), `APP_PORT=${a.APP_PORT}\n`);
             fs.chmodSync(path.join(d, '.env'), 0o000);
           }
         },
-        lixo: (g, d) => fs.writeFileSync(path.join(d, '.env'), 'APP_PORT=lixo\n'),
-        inexistente: () => {},
+        junk: (g, d) => fs.writeFileSync(path.join(d, '.env'), 'APP_PORT=junk\n'),
+        missing: () => {},
       };
-      for (const [nome, setup] of Object.entries(cases)) {
+      for (const [kind, setup] of Object.entries(cases)) {
         const g = fx();
         fs.writeFileSync(path.join(g.root, '.env.example'), exampleText());
-        const other = path.join(g.base, 'outro');
-        if (nome !== 'inexistente') {
+        const other = path.join(g.base, 'other');
+        if (kind !== 'missing') {
           fs.mkdirSync(other);
           setup(g, other);
         }
         const ret = call(g, { listWorktrees: () => [g.root, g.main, other] });
         checkReturn(row, ret);
         const got = parseEnv(fs.readFileSync(g.env, 'utf8'));
-        for (const k of WORKTREE_PORT_KEYS) assert.equal(got[k], String(a[k]), `${nome} ${k}`);
-        if (nome === 'ilegivel' && process.getuid?.() !== 0) fs.chmodSync(path.join(other, '.env'), 0o600);
+        for (const k of WORKTREE_PORT_KEYS) assert.equal(got[k], String(a[k]), `${kind} ${k}`);
+        if (kind === 'unreadable' && process.getuid?.() !== 0) fs.chmodSync(path.join(other, '.env'), 0o600);
       }
     } else if (ex === 'l') {
       const ret = call(f, {
         listWorktrees: () => {
-          throw new Error('git quebrou');
+          throw new Error('git broke');
         },
       });
       checkReturn(row, ret);
@@ -418,15 +418,15 @@ for (const row of specRows('e2e-rabbitmq-porta-por-worktree', 'AC-3')) {
       checkReturn(row, call(f, { isBound: () => true }));
       assert.equal(fs.readFileSync(f.env, 'utf8'), 'FOO=bar\n');
     } else if (ex === 'n') {
-      const target = path.join(f.base, 'alvo.env');
-      fs.writeFileSync(target, 'JWT_SECRET=s3gr3do-x\n');
+      const target = path.join(f.base, 'target.env');
+      fs.writeFileSync(target, 'JWT_SECRET=s3cr3t-xy\n');
       fs.symlinkSync(target, f.env);
       const ret = call(f);
       assert.equal(ret.written, false);
       assert.ok(ret.warning, 'has a warning');
-      assert.ok(!ret.warning.includes('s3gr3do-x'));
+      assert.ok(!ret.warning.includes('s3cr3t-xy'));
       assert.ok(!ret.warning.includes('JWT_SECRET'));
-      assert.equal(fs.readFileSync(target, 'utf8'), 'JWT_SECRET=s3gr3do-x\n');
+      assert.equal(fs.readFileSync(target, 'utf8'), 'JWT_SECRET=s3cr3t-xy\n');
     } else {
       assert.fail(`unhandled row ${ex}`);
     }

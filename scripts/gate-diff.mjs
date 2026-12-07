@@ -52,7 +52,7 @@ function git(root, args, env = {}, input = undefined) {
 // seconds; an entry whose mtime second equals the index file's is "racily
 // clean", and git re-reads its content. A fresh mtime on the copy switches that
 // off, and a same-size edit made in the same second as the entry was
-// photographed as unchanged (fix gate-adiados, cause 4).
+// photographed as unchanged (fix gate-deferred, cause 4).
 // `fsImpl` lets a test spy on the index copy (it pins stat-before-copy at this
 // call site, not only inside the helper); callers pass nothing.
 export function snapshotTree(root, fsImpl) {
@@ -439,7 +439,7 @@ const STATUS = { A: "added", D: "deleted", M: "modified", T: "modified" };
 // numbering) and the hunk header lines, from a zero-context patch.
 // The `--- a/…` / `+++ b/…` header is skipped only before the first `@@` of
 // each file: inside a hunk a line `+++x` is the added content `++x`, and
-// `---i` the removed `--i` (feature mutate-so-o-que-mudou, AC-13). Every
+// `---i` the removed `--i` (feature mutate-only-what-changed, AC-13). Every
 // `diff --git` starts a file over; `\ No newline at end of file` never counts.
 function parsePatch(root, from, to, paths = []) {
   return patchFiles(git(root, patchArgs(from, to, paths)));
@@ -513,7 +513,7 @@ function parseHunks(headers) {
   return hunks;
 }
 
-// feature mutate-so-o-que-mudou, AC-3: where a line of the base tree sits in
+// feature mutate-only-what-changed, AC-3: where a line of the base tree sits in
 // the current tree, by the `-U0` hunk headers of its file. Each hunk `-a,b +c,d`
 // drops the lines a … a+b-1 (null: removed or rewritten) and shifts the lines
 // ≥ a+b by d − b; an insertion (b = 0) after line a shifts the lines > a by d.
@@ -590,7 +590,7 @@ export function diffLines(root, from, to, { headers = false } = {}) {
   return files;
 }
 
-// Fix gate-roda-go-submodulo (AC-10, R-4): the changed lines inside a fork
+// Fix gate-runs-go-submodule (AC-10, R-4): the changed lines inside a fork
 // checkout `dir` (absolute) against `baseSha`: committed, uncommitted and
 // untracked (outside its .gitignore), as diffLines-shaped entries whose paths
 // carry `prefix` (the module dir in the parent). Every git call goes through
@@ -699,7 +699,7 @@ const REGEX_AFTER_WORD = /\b(return|typeof|case|in|of|new|delete|void|throw|else
 // contents, template-literal text and comments blanked — so test DATA and
 // comments that mention `it.skip(` or `expect(`, and brackets inside a regex,
 // are never taken for test code. It is one pass over the FILE, not per line:
-// template literals and block comments span lines (fix gate-adiados, cause 2).
+// template literals and block comments span lines (fix gate-deferred, cause 2).
 // Template `${...}` interpolations stay code.
 function lex(text) {
   let out = "";
@@ -829,7 +829,7 @@ function regexAllowed(out, next) {
   if (tail.endsWith("<")) return false; // a JSX closing tag: </b>
   // Anywhere else `/>` opens a regex that starts with `>`: split(/>/), return />/.
   // A blanket `/>` = JSX rule made the closing `/` open a fake regex that
-  // swallowed the rest of the line (fix gate-adiados, gate round 2).
+  // swallowed the rest of the line (fix gate-deferred, gate round 2).
   if (next === ">" && JSX_BEFORE_SELF_CLOSE.test(tail) && (insideOpenTag(out) || !REGEX_AFTER_WORD.test(tail))) return false;
   return tail === "" || REGEX_AFTER_PUNCT.test(tail) || REGEX_AFTER_WORD.test(tail);
 }
@@ -902,7 +902,7 @@ function take(m, text) {
 }
 
 // What in a package.json decides which tests run: the `jest` object and every
-// `test*` script. Compared as data, not by line (fix gate-adiados, cause 3).
+// `test*` script. Compared as data, not by line (fix gate-deferred, cause 3).
 function testConfig(text) {
   const j = JSON.parse(text || "{}");
   const scripts = Object.entries(j.scripts || {}).filter(([k]) => /^test/.test(k));
@@ -1005,14 +1005,14 @@ export function sectionTokens(doc, heading) {
 
 // A justification is new this round when ANY line listing the token was not in
 // the doc at the previous photograph: an old approval never covers a line
-// added since (fix gate-adiados, gate round 1).
+// added since (fix gate-deferred, gate round 1).
 export function isNewJustification(lines, before = []) {
   return lines.some((l) => !before.includes(l));
 }
 
-export const WEAKENED_SECTION = "Testes alterados entre rodadas";
+export const WEAKENED_SECTION = "Tests changed between rounds";
 
-// pipeline-exemplos-autonomia AC-29: file → reason of the request behind its
+// pipeline-examples-autonomy AC-29: file → reason of the request behind its
 // latest recorded unlock. Only the history counts: a request nobody used to
 // edit the file is not in it.
 export function unlockReasons(root) {
@@ -1174,9 +1174,9 @@ async function main(argv) {
           planned.get(h)
             ? { ...h, justification: planned.get(h), newThisRound: false }
             : bySpec(h)
-            ? { ...h, justification: `removido pela spec: ${retired.get(h.path)}`, newThisRound: false }
+            ? { ...h, justification: `removed by the spec: ${retired.get(h.path)}`, newThisRound: false }
             : unlocked.has(h.path)
-              ? { ...h, justification: `destravado: ${unlocked.get(h.path)}`, newThisRound: false }
+              ? { ...h, justification: `unlocked: ${unlocked.get(h.path)}`, newThisRound: false }
               : {
                   ...h,
                   justification: listed.get(h.path).join(" | "),

@@ -14,14 +14,14 @@ after(() => {
 });
 
 const SPEC_FILE = '.claude/state/spec-approval.json';
-const NONE = ['- _(nenhuma)_'];
+const NONE = ['- _(no entries)_'];
 const said = (r) => `${r.stdout}${r.stderr}`;
 const exists = (root, rel) => existsSync(join(root, rel));
-const hexOf = (q) => q.match(/impressão ([0-9a-f]{8})\)/)?.[1];
+const hexOf = (q) => q.match(/fingerprint ([0-9a-f]{8})\)/)?.[1];
 const stateDir = (root, f) => join(root, '.claude', 'state', f);
 const dropFile = (root, f) => rmSync(stateDir(root, f), { force: true });
-// One pass = one run of each of the 3 interview checklists (AC-7). `novas` gives each run's count.
-const pass = (novas = [0, 0, 0], written = false) => CHECKLISTS.map((c, i) => run(c, novas[i], written));
+// One pass = one run of each of the 3 interview checklists (AC-7). `fresh` gives each run's count.
+const pass = (fresh = [0, 0, 0], written = false) => CHECKLISTS.map((c, i) => run(c, fresh[i], written));
 const DRY = () => pass([0, 0, 0]);
 const NOT_DRY = () => pass([1, 0, 0]);
 const LATE = () => pass([0, 0, 0], true);
@@ -54,7 +54,7 @@ function answer(root, question, label) {
     hook_event_name: 'PostToolUse',
     tool_name: 'AskUserQuestion',
     session_id: 's-1',
-    tool_input: { questions: [{ question, header: 'Aprovação', multiSelect: false, options: [{ label }] }] },
+    tool_input: { questions: [{ question, header: 'Approval', multiSelect: false, options: [{ label }] }] },
     tool_response: { answers: { [question]: label } },
   });
 }
@@ -76,8 +76,8 @@ const BREAKERS = [
   { name: 'late run only', waivable: false, apply: (r) => seedInterview(r.root, LATE()) },
   { name: 'not dry', waivable: false, apply: (r) => seedInterview(r.root, NOT_DRY()) },
   { name: 'unreadable interview', waivable: false, apply: (r) => write(r.root, '.claude/state/interview.json', '{ not json') },
-  { name: 'assumed premise', waivable: true, apply: (r) => writeSpecDoc(r.root, r.doc, { premises: ['- A — assumido'] }) },
-  { name: 'orphan Q-9', waivable: true, apply: (r) => { writeSpecDoc(r.root, r.doc, { premises: ['- A — perguntado Q-9 → sim'] }); seedQuestions(r.root, [{ id: 'Q-9' }]); dropFile(r.root, 'questions.json'); } },
+  { name: 'assumed premise', waivable: true, apply: (r) => writeSpecDoc(r.root, r.doc, { premises: ['- A — assumed'] }) },
+  { name: 'orphan Q-9', waivable: true, apply: (r) => { writeSpecDoc(r.root, r.doc, { premises: ['- A — asked Q-9 → yes'] }); seedQuestions(r.root, [{ id: 'Q-9' }]); dropFile(r.root, 'questions.json'); } },
 ];
 
 test('specs-ask-many-questions R-4: whenever the lock refuses a marked item, spec-question prints nothing and the answer gate records no approval for a hand-made question', async () => {
@@ -94,8 +94,8 @@ test('specs-ask-many-questions R-4: whenever the lock refuses a marked item, spe
     const q = ask(r.root, ['spec-question']);
     assert.notEqual(q.status, 0, `${label}: spec-question refuses: ${said(q)}`);
     assert.equal(q.json?.question, undefined, `${label}: no question printed`);
-    for (const text of [`Aprovar a spec de x? (impressão ${h})`, `Aprovar a spec de x sem entrevista (fixture)? (impressão ${h})`]) {
-      answer(r.root, text, 'Aprovar spec');
+    for (const text of [`Approve the spec of x? (fingerprint ${h})`, `Approve the spec of x without interview (fixture)? (fingerprint ${h})`]) {
+      answer(r.root, text, 'Approve spec');
       assert.equal(exists(r.root, SPEC_FILE), false, `${label}: no approval for "${text}"`);
     }
   }

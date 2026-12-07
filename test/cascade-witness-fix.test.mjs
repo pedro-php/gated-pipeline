@@ -1,4 +1,4 @@
-// Item cascata-modelo-barato-primeiro — AC-7 (`wf.mjs cascade witness|fix`) and R-2 seen
+// Item cascade-cheap-model-first — AC-7 (`wf.mjs cascade witness|fix`) and R-2 seen
 // through the `fix` CLI (round 3 has no Sonnet).
 // Run: unset NODE_TEST_CONTEXT; node --test .claude/hooks/cascade-witness-fix.test.mjs
 import { test, after } from 'node:test';
@@ -42,7 +42,7 @@ function feature({ stage = 'validation', round = 1 }) {
   return root;
 }
 
-// Retire item at `stage` with the verdict the `veredito gravado` column names stored in the
+// Retire item at `stage` with the verdict the `recorded verdict` column names stored in the
 // evidence file, in the shape `retire.mjs witness` writes it (`—` = no verdict).
 function retire(stage, pid, verdict) {
   const root = retireRepo();
@@ -52,24 +52,24 @@ function retire(stage, pid, verdict) {
     write(
       root,
       EVIDENCE,
-      JSON.stringify({ slug: 'limpa-demo', batches: {}, verdicts: { [pid]: { verdict, batch: 'L-1' } }, kept: [], testLines: { before: 0, after: 0 } }),
+      JSON.stringify({ slug: 'cleanup-demo', batches: {}, verdicts: { [pid]: { verdict, batch: 'L-1' } }, kept: [], testLines: { before: 0, after: 0 } }),
     );
   }
   return root;
 }
 
 function setupOf(row) {
-  const argv = row.comando.trim().split(/\s+/);
-  const estado = row.estado;
-  if (estado.startsWith('retire')) return { root: retire(estado.includes('validation') ? 'validation' : 'tests', argv[1], row['veredito gravado']), argv };
-  if (estado === 'feature, tests') {
+  const argv = row.command.trim().split(/\s+/);
+  const state = row.state;
+  if (state.startsWith('retire')) return { root: retire(state.includes('validation') ? 'validation' : 'tests', argv[1], row['recorded verdict']), argv };
+  if (state === 'feature, tests') {
     const root = makeRepo({ 'server/package.json': '{}\n' });
     temps.push(root);
     walkTo(root, 'tests', 'feature');
     return { root, argv };
   }
-  if (estado.includes('implementation')) return { root: feature({ stage: 'implementation' }), argv };
-  return { root: feature({ round: Number(/rodada (\d)/.exec(estado)[1]) }), argv };
+  if (state.includes('implementation')) return { root: feature({ stage: 'implementation' }), argv };
+  return { root: feature({ round: Number(/round (\d)/.exec(state)[1]) }), argv };
 }
 
 const parseMap = (cell) =>
@@ -83,15 +83,15 @@ const parseMap = (cell) =>
       .map((p) => p.split(/:\s*/)),
   );
 
-for (const row of specRows('cascata-modelo-barato-primeiro', 'AC-7')) {
-  test(`AC-7 ${row.ex}: ${row.comando} (${row.estado}; veredito: ${row['veredito gravado']})`, () => {
+for (const row of specRows('cascade-cheap-model-first', 'AC-7')) {
+  test(`AC-7 ${row.ex}: ${row.command} (${row.state}; verdict: ${row['recorded verdict']})`, () => {
     const { root, argv } = setupOf(row);
     const before = JSON.stringify(stateOf(root).cascade ?? null);
     const r = wf(root, ['cascade', ...argv]);
-    assert.equal(r.status, Number(row['esperado: exit']), `exit: ${r.stderr}${r.stdout}`);
+    assert.equal(r.status, Number(row['expected: exit']), `exit: ${r.stderr}${r.stdout}`);
     const after = stateOf(root).cascade ?? null;
-    const expected = row['esperado: state.cascade'];
-    if (expected === 'inalterado') assert.equal(JSON.stringify(after), before, 'state.cascade untouched');
+    const expected = row['expected: state.cascade'];
+    if (expected === 'unchanged') assert.equal(JSON.stringify(after), before, 'state.cascade untouched');
     else {
       const key = expected.split(':')[0];
       assert.deepEqual(after?.[key], parseMap(expected));
@@ -101,14 +101,14 @@ for (const row of specRows('cascata-modelo-barato-primeiro', 'AC-7')) {
 
 // The printed route is fixRoute's answer (AC-3 rows are the oracle of fixRoute).
 test('AC-7 fix prints JSON { route } equal to the fixRoute answer of the AC-3 row', () => {
-  const rows = specRows('cascata-modelo-barato-primeiro', 'AC-3').filter((x) => ['survivor', 'C'].includes(x.kind) && Number(x.round) < 3 && x.sonnet !== 'again');
+  const rows = specRows('cascade-cheap-model-first', 'AC-3').filter((x) => ['survivor', 'C'].includes(x.kind) && Number(x.round) < 3 && x.sonnet !== 'again');
   assert.ok(rows.length >= 4);
   for (const row of rows) {
     const root = feature({ round: Number(row.round) });
     const r = wf(root, ['cascade', 'fix', 'S-9', row.kind, row.sonnet]);
     assert.equal(r.status, 0, r.stderr + r.stdout);
     assert.deepEqual(Object.keys(r.json ?? {}), ['route']);
-    assert.equal(r.json.route, row.esperado, `${row.kind} ${row.sonnet}`);
+    assert.equal(r.json.route, row.expected, `${row.kind} ${row.sonnet}`);
   }
 });
 
@@ -122,7 +122,7 @@ test('AC-7 fix: an invalid argument exits 1 and writes nothing', () => {
 });
 
 test('AC-7 witness: an invalid argument exits 1 and writes nothing', () => {
-  const root = retire('tests', 'P-2', 'testemunha');
+  const root = retire('tests', 'P-2', 'witness');
   for (const args of [['P-2', 'stands'], ['X-2', 'found'], ['P-2']]) {
     const r = wf(root, ['cascade', 'witness', ...args]);
     assert.equal(r.status, 1, `${args.join(' ')}: ${r.stdout}`);
@@ -143,7 +143,7 @@ test('R-2 through the CLI: cascade fix in round 3 routes none and writes nothing
   }
 });
 
-test('cascata-modelo-barato-primeiro AC-7 cascade fix outside validation (round >= 1, rewound to implementation) exits 1 and writes nothing', () => {
+test('cascade-cheap-model-first AC-7 cascade fix outside validation (round >= 1, rewound to implementation) exits 1 and writes nothing', () => {
   const root = feature({});
   patch(root, (s) => (s.stage = 'implementation'));
   const r = wf(root, ['cascade', 'fix', 'S-3', 'survivor', 'passed']);
@@ -155,10 +155,10 @@ import { spawnSync } from 'node:child_process';
 import { join } from 'node:path';
 
 // The two `retire check` tests of AC-7 (verdict routed to the Opus owes the next one) were replaced
-// by retire-lane-llm-speedup AC-20 (docs/fixes/2026-11-23-retire-lane-llm-speedup.md › ## Substitui).
+// by retire-lane-llm-speedup AC-20 (docs/fixes/2026-11-23-retire-lane-llm-speedup.md › ## Replaces).
 
-test('cascata-modelo-barato-primeiro AC-7 a witness routed to the Sonnet (found + confirmed) leaves the recorded verdict as it was', () => {
-  const root = retire('tests', 'P-2', 'testemunha');
+test('cascade-cheap-model-first AC-7 a witness routed to the Sonnet (found + confirmed) leaves the recorded verdict as it was', () => {
+  const root = retire('tests', 'P-2', 'witness');
   const before = read(root, EVIDENCE);
   const r = wf(root, ['cascade', 'witness', 'P-2', 'found']);
   assert.equal(r.status, 0, r.stderr + r.stdout);
@@ -166,9 +166,9 @@ test('cascata-modelo-barato-primeiro AC-7 a witness routed to the Sonnet (found 
   assert.equal(read(root, EVIDENCE), before, 'evidence untouched');
 });
 
-test('cascata-modelo-barato-primeiro AC-7 witness: when marking the verdict as owed fails, it exits 1 with that message and records nothing', async () => {
+test('cascade-cheap-model-first AC-7 witness: when marking the verdict as owed fails, it exits 1 with that message and records nothing', async () => {
   const { chmodSync } = await import('node:fs');
-  const root = retire('tests', 'P-2', 'testemunha');
+  const root = retire('tests', 'P-2', 'witness');
   const dir = join(root, '.claude/state');
   chmodSync(dir, 0o555);
   try {
@@ -187,8 +187,8 @@ import { openSync, writeSync, closeSync, renameSync, constants as fsConstants } 
 
 // The evidence file turned into a FIFO holds `cascade witness` on its read of the recorded verdict
 // until the test closes the writing end — a window in which another item replaces this one.
-test('cascata-modelo-barato-primeiro AC-7 cascade witness neither marks the verdict owed nor records when its item is replaced while it reads the verdict', async () => {
-  const root = retire('tests', 'P-2', 'sem testemunha');
+test('cascade-cheap-model-first AC-7 cascade witness neither marks the verdict owed nor records when its item is replaced while it reads the verdict', async () => {
+  const root = retire('tests', 'P-2', 'no witness');
   const file = join(root, EVIDENCE);
   const evidence = read(root, EVIDENCE);
   rmSync(file);
