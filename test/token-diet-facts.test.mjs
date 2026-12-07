@@ -50,11 +50,11 @@ function mutantsOfLength(n, emoji = false) {
   return emoji ? `${'m'.repeat(room - 1)}😀` : 'm'.repeat(room);
 }
 
-// "linha `- Mutants:`" cell → the mutants value.
+// "`- Mutants:` line" cell → the mutants value.
 function mutantsOf(cell) {
   const c = String(cell).trim();
   if (c === '`clean`') return 'clean';
-  const n = /^(\d+) caracteres( terminando num emoji)?/.exec(c);
+  const n = /^(\d+) characters( ending in an emoji)?/.exec(c);
   assert.ok(n, `Mutants cell understood: ${c}`);
   return mutantsOfLength(Number(n[1]), Boolean(n[2]));
 }
@@ -80,7 +80,7 @@ function cliItem(n, { unwritable = false } = {}) {
   write(root, 'server/src/a.ts', 'export const a = 2;\n');
   const now = ok(wfx(root, ['tier'], env), 'wf tier').json?.files ?? [];
   assert.ok(now.length <= n, `fixture: ${now.length} changed files ≤ ${n}`);
-  for (let i = now.length; i < n; i++) write(root, `notes/n${String(i).padStart(2, '0')}.txt`, `nota ${i}\n`);
+  for (let i = now.length; i < n; i++) write(root, `notes/n${String(i).padStart(2, '0')}.txt`, `note ${i}\n`);
   ok(openRoundChecked(root, env), 'round start');
   if (unwritable) {
     mkdirSync(join(root, '.claude', 'state', 'out'), { recursive: true });
@@ -90,16 +90,16 @@ function cliItem(n, { unwritable = false } = {}) {
 }
 
 for (const row of specRows('token-diet', 'AC-22')) {
-  const modo = String(row.modo).trim();
-  test(`AC-22.${row.ex}: ${modo} · ${row['arquivos mudados']} files · Mutants ${row['linha `- Mutants:`']} → entries ${row['esperado: entradas sob `Changed files:`']}, Mutants ${row['esperado: linha `- Mutants:`']}, last ${row['esperado: última linha']}`, () => {
-    const n = Number(row['arquivos mudados']);
-    const wantEntries = String(row['esperado: entradas sob `Changed files:`']).trim();
-    const wantMutants = String(row['esperado: linha `- Mutants:`']).trim();
-    const wantLast = String(row['esperado: última linha']).trim();
+  const mode = String(row.mode).trim();
+  test(`AC-22.${row.ex}: ${mode} · ${row['changed files']} files · Mutants ${row['`- Mutants:` line']} → entries ${row['expected: entries under `Changed files:`']}, Mutants ${row['expected: `- Mutants:` line']}, last ${row['expected: last line']}`, () => {
+    const n = Number(row['changed files']);
+    const wantEntries = String(row['expected: entries under `Changed files:`']).trim();
+    const wantMutants = String(row['expected: `- Mutants:` line']).trim();
+    const wantLast = String(row['expected: last line']).trim();
 
-    if (modo === 'sem flag') {
+    if (mode === 'no flag') {
       assert.equal(typeof mechanic.renderFactsCapped, 'function', 'gate-mechanic.mjs exports renderFactsCapped(facts, { factsPath })');
-      const facts = baseFacts({ files: filesOf(n), mutants: mutantsOf(row['linha `- Mutants:`']) });
+      const facts = baseFacts({ files: filesOf(n), mutants: mutantsOf(row['`- Mutants:` line']) });
       const full = mechanic.renderFacts(facts).split('\n');
       const fullMutants = full.find((l) => l.startsWith(MUTANTS));
       assert.ok(fullMutants, 'fixture: renderFacts prints a - Mutants: line');
@@ -112,8 +112,8 @@ for (const row of specRows('token-diet', 'AC-22')) {
       else assert.deepEqual(entries, facts.files.slice(0, Number(wantEntries)).map((f) => `- ${f}`));
       // The Mutants line.
       const got = capped.filter((l) => l.startsWith(MUTANTS));
-      const cut = /^(\d+) caracteres \+ `(.+)`$/.exec(wantMutants);
-      if (/^inteira/.test(wantMutants)) assert.deepEqual(got, [fullMutants], 'the Mutants line whole');
+      const cut = /^(\d+) characters \+ `(.+)`$/.exec(wantMutants);
+      if (/^whole/.test(wantMutants)) assert.deepEqual(got, [fullMutants], 'the Mutants line whole');
       else if (cut) assert.deepEqual(got, [cp(fullMutants).slice(0, Number(cut[1])).join('') + cut[2]]);
       else assert.deepEqual(got, [unwrap(wantMutants)]);
       for (const l of got) assert.ok(!/[\uD800-\uDBFF]$/.test(l.replace(/… \(\+\d+ chars — Full output\)$/, '')), 'no broken surrogate pair');
@@ -122,34 +122,34 @@ for (const row of specRows('token-diet', 'AC-22')) {
     }
 
     // --full / --json / not writable: the script itself.
-    const unwritable = /não gravável/.test(modo);
+    const unwritable = /not writable/.test(mode);
     const { root, env } = cliItem(n, { unwritable });
     try {
       const json = mechanicRun(root, ['--json'], env);
       assert.ok(json.json, `gate-mechanic --json prints JSON (${json.status}): ${json.stderr.slice(-300)}`);
       const facts = json.json;
-      if (modo === '`--json`') {
-        assert.equal(facts.files.length, n, '`files` com 25');
+      if (mode === '`--json`') {
+        assert.equal(facts.files.length, n, '`files` with 25');
         assert.equal(typeof facts.mutants, 'string');
         assert.ok(!facts.mutants.includes('Full output'), '`mutants` whole');
-        assert.equal(wantLast, 'JSON válido');
+        assert.equal(wantLast, 'valid JSON');
         return;
       }
-      const args = modo === '`--full`' ? ['--full'] : [];
+      const args = mode === '`--full`' ? ['--full'] : [];
       const r = mechanicRun(root, args, env);
       const lines = r.stdout.split('\n');
       while (lines.length && lines.at(-1) === '') lines.pop();
       assert.equal(changedEntries(lines).length, Number(wantEntries), 'entries under Changed files');
-      assert.ok(/^inteira/.test(wantMutants), `Mutants cell understood: ${wantMutants}`);
+      assert.ok(/^whole/.test(wantMutants), `Mutants cell understood: ${wantMutants}`);
       assert.deepEqual(lines.filter((l) => l.startsWith(MUTANTS)), [`${MUTANTS}${facts.mutants}`], 'the Mutants line whole');
-      if (modo === '`--full`') {
+      if (mode === '`--full`') {
         assert.equal(r.status === 0 || r.status === 1, true, `exit: ${r.stderr.slice(-300)}`);
         assert.ok(!lines.some((l) => l.startsWith('Full output:')), '--full prints renderFacts, no Full output line');
         assert.deepEqual(lines, mechanic.renderFacts(facts).split('\n').filter((l, i, a) => i < a.length - 1 || l !== ''), '--full = renderFacts');
         assert.equal(lines.at(-1), `- ${facts.files[n - 1]}`, `last line ${wantLast}`);
         return;
       }
-      const head = /^`([^`]+)` \+ motivo$/.exec(wantLast);
+      const head = /^`([^`]+)` \+ reason$/.exec(wantLast);
       assert.ok(head, `last line cell understood: ${wantLast}`);
       assert.ok(lines.at(-1)?.startsWith(head[1]) && lines.at(-1).length > head[1].length, `last line: ${lines.at(-1)}`);
     } finally {
@@ -172,7 +172,7 @@ test('R-5: every renderFacts line but Changed-files entries starts a line of ren
   assert.ok(Number.isInteger(max) && max > 0, 'FACTS_LINE_MAX');
   assert.ok(Number.isInteger(shown) && shown > 0, 'CHANGED_FILES_SHOWN');
   const r = rng(0x5e5);
-  const text = (len) => Array.from({ length: len }, () => pick(r, ['a', 'b', ' ', 'é', '😀', '—', 'x'])).join('');
+  const text = (len) => Array.from({ length: len }, () => pick(r, ['a', 'b', ' ', 'ü', '😀', '—', 'x'])).join('');
   for (let i = 0; i < 300; i++) {
     const failing = r() < 0.3;
     const facts = baseFacts({
@@ -183,7 +183,7 @@ test('R-5: every renderFacts line but Changed-files entries starts a line of ren
       specRows: r() < 0.7 ? 'clean' : text(pick(r, [10, 2000])),
       commands: [
         { pkg: 'server', kind: 'lint', cmd: 'npm --prefix server run lint:ci', exit: 0, tail: '' },
-        { pkg: 'server', kind: 'test', cmd: 'npm --prefix server test', exit: failing ? 1 : 0, tail: failing ? `✕ falhou\n${text(pick(r, [50, 2500]))}` : '' },
+        { pkg: 'server', kind: 'test', cmd: 'npm --prefix server test', exit: failing ? 1 : 0, tail: failing ? `✕ failed\n${text(pick(r, [50, 2500]))}` : '' },
       ],
     });
     const capped = mechanic.renderFactsCapped(facts, { factsPath: factsRel(facts.round) }).split('\n');

@@ -43,7 +43,7 @@ const { specRows } = createRequire(import.meta.url)('../../spec-rows/load.cjs');
 after(cleanup);
 
 const END = '<!-- end of facts -->';
-const SPEC_MARK = 'Frase da spec que nenhum juiz pode ler 7731.';
+const SPEC_MARK = 'A spec sentence no judge may read 7731.';
 const ENV_MARK = 'fixture-env-secret-5521';
 const URL_PW = 'pw-fixture-9137';
 const BIG_MARK = 'BIG-UNTRACKED-CONTENT-4410\n';
@@ -61,11 +61,11 @@ const diffOf = (text) => {
 
 const outDir = (root) => join(root, '.claude', 'state', 'out');
 const lastLine = (t) => t.replace(/\n+$/, '').split('\n').at(-1);
-const INDEX_LINE = /^- (\S+): (\S+) \((\d+) linhas\)$/;
+const INDEX_LINE = /^- (\S+): (\S+) \((\d+) lines\)$/;
 
 // agent-split-token-cut AC-9: the FACTS `## Diff` is an index — `(empty)` or
-// one `- <pacote>: <arquivo> (<n> linhas)` line per package, alphabetical —
-// and each package's diff sits in factsDiffPath(root, round, pacote). Returns
+// one `- <package>: <file> (<n> lines)` line per package, alphabetical —
+// and each package's diff sits in factsDiffPath(root, round, package). Returns
 // the index body, the diff files and their concatenation (R-4).
 function diffParts(root, round, text) {
   const section = diffOf(text);
@@ -83,7 +83,7 @@ function diffParts(root, round, text) {
   const texts = [];
   for (const l of body.split('\n').filter((x) => x.trim())) {
     const m = INDEX_LINE.exec(l.trim());
-    assert.ok(m, `index line is - <pacote>: <arquivo> (<n> linhas): ${l}`);
+    assert.ok(m, `index line is - <package>: <file> (<n> lines): ${l}`);
     const path = mechanic.factsDiffPath(root, round, m[1]);
     assert.ok([join(outDir(root), m[2]), join(root, m[2])].includes(path), `index names factsDiffPath for ${m[1]}: ${m[2]}`);
     const t = readIf(path);
@@ -104,41 +104,41 @@ function item({ type = 'feature' } = {}) {
   return { root, env, docRel };
 }
 
-// "situação" → the change, made before the round the row names opens.
+// "situation" → the change, made before the round the row names opens.
 function situate(root, docRel, cell) {
   const c = String(cell).trim();
-  if (/^mudança em `([^`]+)` \+ arquivo novo não rastreado `([^`]+)`$/.test(c)) {
+  if (/^change in `([^`]+)` \+ new untracked file `([^`]+)`$/.test(c)) {
     const [changed, fresh] = spans(c);
     write(root, changed, 'export class XService {\n  run() {\n    return 2;\n  }\n}\n');
     write(root, fresh, 'export const y = 1;\n');
     return { paths: [changed, fresh] };
   }
-  if (c === '`.env.local` alterado') {
+  if (c === '`.env.local` changed') {
     write(root, '.env.local', `ENV_MARK=${ENV_MARK}\n`);
     return { forbidden: ENV_MARK };
   }
-  const assigned = /^linha `([^`]+)` num arquivo alterado$/.exec(c);
+  const assigned = /^line `([^`]+)` in a changed file$/.exec(c);
   if (assigned) {
     write(root, 'server/src/a.ts', `export const a = 1;\n// ${assigned[1]}\n`);
     return {};
   }
-  const bearer = /^linha com `([^`]+)`$/.exec(c);
+  const bearer = /^line with `([^`]+)`$/.exec(c);
   if (bearer) {
     write(root, 'server/src/a.ts', `export const auth = 'Authorization: ${bearer[1]}';\n`);
     return {};
   }
-  if (c === 'URL com usuário e senha antes do host') {
+  if (c === 'URL with user and password before the host') {
     write(root, 'server/src/a.ts', `export const url = 'postgres://fixture-user:${URL_PW}@db.example:5432/app';\n`);
     return { forbidden: URL_PW };
   }
-  const big = /^arquivo não rastreado de (\d+) bytes$/.exec(c);
+  const big = /^untracked file of (\d+) bytes$/.exec(c);
   if (big) {
     const n = Number(big[1]);
     const body = BIG_MARK.repeat(Math.ceil(n / BIG_MARK.length)).slice(0, n);
     writeAbs(join(root, 'notes', 'big.txt'), body);
     return { forbidden: BIG_MARK.trim() };
   }
-  if (/^doc do item e `spec-rows\/item-a\.json` alterados$/.test(c)) {
+  if (/^item doc and `spec-rows\/item-a\.json` changed$/.test(c)) {
     appendFileSync(join(root, docRel), `\n${SPEC_MARK}\n`);
     assert.ok(existsSync(join(root, 'spec-rows', 'item-a.json')), 'fixture: spec-rows/item-a.json is part of the change');
     return { forbidden: SPEC_MARK };
@@ -149,41 +149,41 @@ function situate(root, docRel, cell) {
 }
 
 for (const row of specRows('token-diet', 'AC-24')) {
-  test(`AC-24.${row.ex}: round ${row.rodada} · ${row['situação']} → ${row['esperado: arquivo']} · Diff ${row['esperado: `## Diff` traz']} · never ${row['esperado: proibido no arquivo']}`, () => {
-    const round = Number(row.rodada);
+  test(`AC-24.${row.ex}: round ${row.round} · ${row.situation} → ${row['expected: file']} · Diff ${row['expected: `## Diff` holds']} · never ${row['expected: forbidden in the file']}`, () => {
+    const round = Number(row.round);
     const { root, env, docRel } = item();
-    const sit = String(row['situação']).trim();
-    const linesRows = /^`gate-diff\.mjs lines` (com (\d+) linhas|sem linhas)$/.exec(sit);
+    const sit = String(row.situation).trim();
+    const linesRows = /^`gate-diff\.mjs lines` (with (\d+) lines|with no lines)$/.exec(sit);
     let ctx = {};
     if (round >= 2) {
       ok(openRoundChecked(root, env), 'round start 1');
-      assert.ok(linesRows, `situação understood: ${sit}`);
+      assert.ok(linesRows, `situation understood: ${sit}`);
       // Three added lines; or a deletion only — a change with no line to show.
       if (linesRows[2]) write(root, 'server/src/b.ts', `export const b = 1;\nexport const c = 2;\n${Array.from({ length: Number(linesRows[2]) }, (_, i) => `export const n${i} = ${i};`).join('\n')}\n`);
       else write(root, 'server/src/b.ts', 'export const b = 1;\n');
       ok(openRoundChecked(root, env), `round start ${round}`);
     } else {
-      ctx = situate(root, docRel, sit === '`--json`' || sit === 'qualquer' || sit === 'segunda execução na mesma rodada' ? '' : sit);
+      ctx = situate(root, docRel, sit === '`--json`' || sit === 'any' || sit === 'second run in the same round' ? '' : sit);
       if (round === 1) ok(openRoundChecked(root, env), 'round start 1');
     }
     assert.equal(state(root)?.gate?.round ?? 0, round, `fixture: at round ${round}`);
 
     const args = sit === '`--json`' ? ['--json'] : [];
     const out = join(root, '.claude', 'state', 'out');
-    if (sit === 'segunda execução na mesma rodada') {
+    if (sit === 'second run in the same round') {
       mechanicRun(root, args, env);
       if (existsSync(factsFile(root, round))) writeFileSync(factsFile(root, round), 'STALE FIRST RUN\n');
     }
     const r = mechanicRun(root, args, env);
     assert.ok(r.stdout.length > 0, `gate-mechanic printed (${r.status}): ${r.stderr.slice(-300)}`);
 
-    const wantFile = unwrap(spans(row['esperado: arquivo'])[0] ?? row['esperado: arquivo']);
+    const wantFile = unwrap(spans(row['expected: file'])[0] ?? row['expected: file']);
     assert.equal(typeof mechanic.factsFilePath, 'function', 'gate-mechanic.mjs exports factsFilePath(root, round)');
     assert.equal(mechanic.factsFilePath(root, round), join(root, wantFile), 'factsFilePath');
     const text = readIf(join(root, wantFile));
     assert.ok(text !== null, `${wantFile} written`);
     const parts = diffParts(root, round, text);
-    if (sit === 'segunda execução na mesma rodada') {
+    if (sit === 'second run in the same round') {
       assert.ok(!text.includes('STALE FIRST RUN'), 'the second run replaced the file');
       assert.deepEqual(
         readdirSync(out).sort(),
@@ -196,12 +196,12 @@ for (const row of specRows('token-diet', 'AC-24')) {
     const diff = parts.joined;
     const all = [text, ...parts.texts];
 
-    const want = String(row['esperado: `## Diff` traz']).trim();
-    if (want === 'os dois arquivos') for (const p of ctx.paths) assert.ok(diff.includes(p), `Diff names ${p}`);
-    else if (want === 'a mudança inteira') {
+    const want = String(row['expected: `## Diff` holds']).trim();
+    if (want === 'both files') for (const p of ctx.paths) assert.ok(diff.includes(p), `Diff names ${p}`);
+    else if (want === 'the whole change') {
       assert.ok(diff.includes('server/src/a.ts'), 'Diff names the changed file');
       assert.ok(diff.includes('export const whole = true;'), 'Diff carries the changed line');
-    } else if (/^as \d+ linhas$/.test(want)) {
+    } else if (/^the \d+ lines$/.test(want)) {
       const lines = runHook(root, 'gate-diff.mjs', ['lines'], env);
       const ranges = (lines.json?.files ?? []).flatMap((f) => f.ranges ?? []);
       assert.equal(ranges.reduce((n, [a, b]) => n + b - a + 1, 0), Number(/\d+/.exec(want)[0]), 'fixture: gate-diff lines shows the lines');
@@ -209,11 +209,11 @@ for (const row of specRows('token-diet', 'AC-24')) {
     } else if (unwrap(want) === '(empty)') assert.equal(parts.index, '(empty)', 'the index under ## Diff is (empty)');
     else if (want !== '—') assert.ok(diff.includes(unwrap(want)), `Diff has ${unwrap(want)}`);
 
-    const not = String(row['esperado: proibido no arquivo']).trim();
+    const not = String(row['expected: forbidden in the file']).trim();
     for (const [i, t] of all.entries()) {
       const where = i === 0 ? wantFile : parts.files[i - 1];
-      if (not === 'caminho do doc do item') assert.ok(!t.includes(docRel), `${where}: no ${docRel}`);
-      else if (/^última linha diferente de/.test(not)) assert.equal(lastLine(t), spans(not)[0], where);
+      if (not === 'path of the item doc') assert.ok(!t.includes(docRel), `${where}: no ${docRel}`);
+      else if (/^last line other than/.test(not)) assert.equal(lastLine(t), spans(not)[0], where);
       else if (/^`[^`]+`$/.test(not)) assert.ok(!t.includes(unwrap(not)), `${where}: no ${unwrap(not)}`);
       else if (not !== '—') {
         assert.ok(ctx.forbidden, `forbidden understood: ${not}`);
@@ -227,75 +227,75 @@ for (const row of specRows('token-diet', 'AC-24')) {
 // ------------------------------------------------------------------ AC-25
 
 for (const row of specRows('token-diet', 'AC-25')) {
-  test(`AC-25.${row.ex}: written ${row['momento da gravação']} → exists ${row['esperado: arquivo existe']}, gate-diff weakened ${row['esperado: exit de `gate-diff.mjs weakened`']}, porcelain ${row['esperado: em `git status --porcelain`']}`, () => {
+  test(`AC-25.${row.ex}: written ${row['write moment']} → exists ${row['expected: file exists']}, gate-diff weakened ${row['expected: exit of `gate-diff.mjs weakened`']}, porcelain ${row['expected: in `git status --porcelain`']}`, () => {
     const { root, env } = item();
     write(root, 'server/src/a.ts', 'export const a = 2;\n');
-    const before = /^antes de `round start`/.test(row['momento da gravação']);
+    const before = /^before `round start`/.test(row['write moment']);
     if (!before) ok(openRoundChecked(root, env), 'round start');
     const round = before ? 0 : 1;
     mechanicRun(root, [], env);
     const file = factsFile(root, round);
-    assert.equal(existsSync(file), row['esperado: arquivo existe'] === 'sim', `${file} exists`);
+    assert.equal(existsSync(file), row['expected: file exists'] === 'yes', `${file} exists`);
     if (before) ok(openRoundChecked(root, env), 'round start after the round-0 file');
     const weak = runHook(root, 'gate-diff.mjs', ['weakened'], env);
-    assert.equal(weak.status, Number(row['esperado: exit de `gate-diff.mjs weakened`']), weak.stderr);
+    assert.equal(weak.status, Number(row['expected: exit of `gate-diff.mjs weakened`']), weak.stderr);
     const porcelain = spawnSync('git', ['status', '--porcelain', '--untracked-files=all'], { cwd: root, encoding: 'utf8' }).stdout;
-    assert.equal(porcelain.includes('facts-round-'), row['esperado: em `git status --porcelain`'] !== 'ausente', porcelain);
+    assert.equal(porcelain.includes('facts-round-'), row['expected: in `git status --porcelain`'] !== 'absent', porcelain);
   });
 }
 
 // ------------------------------------------------------------------ AC-26
 
 const PAGE = `
-## Em resumo
-O run foi encerrado antes de terminar; nada deve ser mergeado.
+## In short
+The run was ended before it finished; nothing should be merged.
 
-## O que mudou
-- nada chegou a mudar para o usuário
+## What changed
+- nothing changed for the user
 
-## Pré-mortem
-- nenhum código novo entra → nenhum risco novo
+## Pre-mortem
+- no new code goes in → no new risk
 
-## Reversão
-- **Sinal:** não se aplica, nada foi mergeado
-- **Limiar:** não se aplica
+## Rollback
+- **Signal:** n/a, nothing was merged
+- **Threshold:** n/a
 
-## Achados e próximos passos
-- refazer a spec antes de tentar de novo
+## Findings and next steps
+- redo the spec before trying again
 
-## Avisos do teto
-- _(nenhum)_
+## Cap warnings
+- _(none)_
 
-## Testes enfraquecidos
-- _(nenhum)_
+## Weakened tests
+- _(none)_
 
-## Resumo publicado
+## Published summary
 - https://claude.ai/public/artifacts/fixture-summary
 `;
 
 for (const row of specRows('token-diet', 'AC-26')) {
-  test(`AC-26.${row.ex}: wf ${row.comando} with ${row['arquivos antes']} → ${row['esperado: arquivos depois']}`, () => {
+  test(`AC-26.${row.ex}: wf ${row.command} with ${row['files before']} → ${row['expected: files after']}`, () => {
     const root = fixtureRepo({}, { mutation: false });
     const env = fixtureEnv(root);
     const docRel = walkItem(root, { stage: 'implementation', env });
-    const cmd = String(row.comando).trim();
-    const files = list(row['arquivos antes']);
+    const cmd = String(row.command).trim();
+    const files = list(row['files before']);
     let args;
     if (/^`finish`/.test(cmd)) {
-      ok(wfx(root, ['bail', 'fixture: encerrado'], env), 'wf bail');
-      if (/aceito/.test(cmd)) appendFileSync(join(root, docRel), PAGE);
-      else assert.match(cmd, /sem página publicada/, `comando understood: ${cmd}`);
+      ok(wfx(root, ['bail', 'fixture: ended'], env), 'wf bail');
+      if (/accepted/.test(cmd)) appendFileSync(join(root, docRel), PAGE);
+      else assert.match(cmd, /no published page/, `command understood: ${cmd}`);
       args = ['finish'];
     } else {
-      assert.equal(cmd, '`abandon`', `comando understood: ${cmd}`);
+      assert.equal(cmd, '`abandon`', `command understood: ${cmd}`);
       args = ['abandon'];
     }
     for (const f of files) writeAbs(join(root, '.claude', 'state', 'out', f), `# FACTS\n${END}\n`);
     const r = wfx(root, args, env);
-    assert.equal(r.status, /recusado/.test(cmd) ? 1 : 0, r.stderr);
-    const after = String(row['esperado: arquivos depois']).trim();
+    assert.equal(r.status, /refused/.test(cmd) ? 1 : 0, r.stderr);
+    const after = String(row['expected: files after']).trim();
     const left = files.filter((f) => existsSync(join(root, '.claude', 'state', 'out', f)));
-    assert.deepEqual(left, after === 'nenhum' ? [] : list(after));
+    assert.deepEqual(left, after === 'none' ? [] : list(after));
   });
 }
 
@@ -305,7 +305,7 @@ test('R-8: every facts-round file written leaves out the item doc (path and name
   for (const type of ['feature', 'fix', 'hotfix']) {
     const { root, env, docRel } = item({ type });
     write(root, 'server/src/a.ts', 'export const a = 3;\n');
-    write(root, 'docs/features/2026-01-01-outro.md', `# outro\n${SPEC_MARK}\n`);
+    write(root, 'docs/features/2026-01-01-other.md', `# other\n${SPEC_MARK}\n`);
     for (const round of [0, 1]) {
       if (round === 1) ok(openRoundChecked(root, env), `${type}: round start`);
       mechanicRun(root, round === 0 ? ['--json'] : [], env);

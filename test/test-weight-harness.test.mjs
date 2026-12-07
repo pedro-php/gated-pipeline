@@ -16,10 +16,10 @@ import { conventionGreps, mechanicFailed } from './gate-mechanic.mjs';
 const { specRows } = createRequire(import.meta.url)('../../spec-rows/load.cjs');
 
 const text = (cell) => String(cell).replaceAll(' ⏎ ', '\n');
-const list = (cell) => (/^\((nenhum|nenhuma|vazio)\)$/.test(String(cell).trim()) ? [] : String(cell).split(' · '));
+const list = (cell) => (/^\((none|empty)\)$/.test(String(cell).trim()) ? [] : String(cell).split(' · '));
 const yes = (cell) => {
-  assert.ok(cell === 'sim' || cell === 'não', `a yes/no cell: ${cell}`);
-  return cell === 'sim';
+  assert.ok(cell === 'yes' || cell === 'no', `a yes/no cell: ${cell}`);
+  return cell === 'yes';
 };
 
 const temps = [];
@@ -51,38 +51,38 @@ function entryOf(cell) {
 const AC5 = specRows('test-weight-reduce', 'AC-5');
 const rowA = AC5.find((r) => r.ex === 'a');
 
-// The registry text a row describes: its own cell, `igual a a` (row a's), or
-// `igual a a, com <field>=<value>` (row a's with one field changed), or row
+// The registry text a row describes: its own cell, `same as a` (row a's), or
+// `same as a, with <field>=<value>` (row a's with one field changed), or row
 // a's registry with its JSON broken.
 function registryText(cell) {
-  if (/JSON quebrado/.test(cell)) return JSON.stringify([entryOf(rowA.registro)]).slice(0, -2);
-  const same = /^igual a a(?:, com (\w+)=(.*))?$/.exec(cell);
+  if (/broken JSON/.test(cell)) return JSON.stringify([entryOf(rowA.registry)]).slice(0, -2);
+  const same = /^same as a(?:, with (\w+)=(.*))?$/.exec(cell);
   if (!same) return JSON.stringify([entryOf(cell)]);
-  const e = entryOf(rowA.registro);
+  const e = entryOf(rowA.registry);
   if (same[1]) e[same[1]] = same[1] === 'forbid' ? [same[2]] : same[2];
   return JSON.stringify([e]);
 }
 
 // The files of the row's repository (path → text): the row's file, plus each
 // harness its registry names — a harness exists unless its name says it does
-// not (`nao-existe`). A broken registry names no harness: row a's is there.
+// not (`does-not-exist`). A broken registry names no harness: row a's is there.
 function filesOf(row, registry) {
   let entries;
   try {
     entries = JSON.parse(registry);
   } catch {
-    entries = [entryOf(rowA.registro)];
+    entries = [entryOf(rowA.registry)];
   }
   const files = {};
-  for (const e of entries) if (!/nao-existe/.test(e.harness)) files[e.harness] = '';
-  files[row.arquivo] = text(row['conteúdo']);
+  for (const e of entries) if (!/does-not-exist/.test(e.harness)) files[e.harness] = '';
+  files[row.file] = text(row.content);
   return files;
 }
 
 for (const row of AC5) {
-  const want = row['esperado: acertos'];
-  test(`AC-5.${row.ex}: harnessHits(${row.arquivo}, ${row.registro}) → ${want}`, () => {
-    const registry = registryText(row.registro);
+  const want = row['expected: hits'];
+  test(`AC-5.${row.ex}: harnessHits(${row.file}, ${row.registry}) → ${want}`, () => {
+    const registry = registryText(row.registry);
     assert.deepEqual(harnessHits(filesOf(row, registry), registry), list(want));
   });
 }
@@ -90,13 +90,13 @@ for (const row of AC5) {
 // ------------------------------------------------------------------- AC-6
 
 for (const row of specRows('test-weight-reduce', 'AC-6')) {
-  const hit = yes(row['esperado: acerto']);
-  test(`AC-6.${row.ex}: mutantNameHits([${row.adicionado}]) ${hit ? 'flags' : 'passes'} it`, () => {
-    const hits = mutantNameHits([row.adicionado]);
+  const hit = yes(row['expected: hit']);
+  test(`AC-6.${row.ex}: mutantNameHits([${row.added}]) ${hit ? 'flags' : 'passes'} it`, () => {
+    const hits = mutantNameHits([row.added]);
     assert.ok(Array.isArray(hits), 'mutantNameHits returns an array');
     if (hit) {
       assert.equal(hits.length, 1, JSON.stringify(hits));
-      assert.ok(hits[0].includes(row.adicionado), `${hits[0]} names ${row.adicionado}`);
+      assert.ok(hits[0].includes(row.added), `${hits[0]} names ${row.added}`);
     } else assert.deepEqual(hits, []);
   });
 }
@@ -120,7 +120,7 @@ const OK_ENTRY = { files: 'frontend/src/ok/Ok*.test.tsx', harness: 'frontend/src
 const OLD_MUTANTS = 'server/src/old/a.mutants.spec.ts';
 
 // A git root on `development` with `.claude/test-harness.json`, then a feature
-// branch. `harness` hits `sem harness: <path>` become a tracked test at <path>
+// branch. `harness` hits `no harness: <path>` become a tracked test at <path>
 // that does not import its harness; `mutantNames` paths become test files the
 // item added (lines in `added`, absent from development).
 function ac7Root(harness, mutantNames) {
@@ -134,7 +134,7 @@ function ac7Root(harness, mutantNames) {
   put(root, OK_TEST, "import { h } from './test-utils/harness'\nit('ok', () => { expect(h).toBe(1) })\n");
   put(root, OLD_MUTANTS, "it('old', () => {})\n");
   for (const hit of harness) {
-    const m = /^sem harness: (.+)$/.exec(hit);
+    const m = /^no harness: (.+)$/.exec(hit);
     assert.ok(m, `AC-7 fixture: a harness hit this fixture can build: ${hit}`);
     const path = m[1];
     const harnessPath = `${posix.dirname(path)}/test-utils/harness.tsx`;
@@ -177,7 +177,7 @@ const cleanFacts = (greps) => ({
 });
 
 for (const row of specRows('test-weight-reduce', 'AC-7')) {
-  const fails = yes(row['esperado: falha']);
+  const fails = yes(row['expected: failure']);
   test(`AC-7.${row.ex}: harness ${row.harness}, mutantNames ${row.mutantNames} → mechanicFailed ${fails}`, () => {
     const harness = list(row.harness);
     const mutants = list(row.mutantNames);

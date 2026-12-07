@@ -61,9 +61,9 @@ const SUPERSEDED = new Set(['i']);
 const rows8 = specRows('token-cut-stage-session-slices-effort', 'AC-8');
 const rowA = rows8.find((r) => r.ex === 'a');
 for (const row of rows8) {
-  test(`${SLUG} AC-8.${row.ex}: ${row.comando}`, () => {
-    const noMarker = /sem o marcador/.test(row.comando);
-    const command = noMarker ? spans(rowA.comando)[0] : spans(row.comando)[0];
+  test(`${SLUG} AC-8.${row.ex}: ${row.command}`, () => {
+    const noMarker = /without the .*marker/.test(row.command);
+    const command = noMarker ? spans(rowA.command)[0] : spans(row.command)[0];
     const root = noMarker ? capRoot({ marker: false }) : stepRoot();
     const res = filter.bashOutputRewrite(command, hookInput(command, { root }));
     if (SUPERSEDED.has(row.ex)) {
@@ -76,14 +76,14 @@ for (const row of rows8) {
       assert.notEqual(res.kind, 'step');
       return;
     }
-    const kind = spans(row['esperado: `kind`'])[0];
+    const kind = spans(row['expected: `kind`'])[0];
     if (kind === undefined) {
       assert.ok(!res || res.rewrite !== true, `${command} is not rewritten`);
       return;
     }
     assert.equal(res.rewrite, true);
     assert.equal(res.kind, kind);
-    const start = spans(row['esperado: começo do comando novo'])[0];
+    const start = spans(row['expected: start of the new command'])[0];
     assert.ok(res.command.startsWith(start), res.command);
     const payload = res.command.slice(start.length);
     assert.equal(Buffer.from(payload, 'base64').toString('utf8'), command.replace(/^TEST_TAG=\S+ /, ''));
@@ -96,12 +96,12 @@ const BODY = {
   b: { out: 'FACTS file: 3 lines\n', exit: 2 },
   c: { err: 'heavy: preempted by hotfix h1, requeued\n', exit: 75 },
   d: { out: 'x'.repeat(20000), exit: 0 },
-  e: { out: 'postgresql://u:s3nha@h/db\n', exit: 0 },
+  e: { out: 'postgresql://u:s3cret@h/db\n', exit: 0 },
 };
 for (const row of specRows('token-cut-stage-session-slices-effort', 'AC-9')) {
-  test(`${SLUG} AC-9.${row.ex}: ${row.passo}`, () => {
-    const expOut = row['esperado: saída de `wait --tag t1`'];
-    const expExit = Number.parseInt(row['esperado: exit'], 10);
+  test(`${SLUG} AC-9.${row.ex}: ${row.step}`, () => {
+    const expOut = row['expected: output of `wait --tag t1`'];
+    const expExit = Number.parseInt(row['expected: exit'], 10);
     if (BODY[row.ex]) {
       const root = stepRoot(BODY[row.ex]);
       const st = stepCli(root, b64('node .claude/hooks/gate-mechanic.mjs'));
@@ -112,7 +112,7 @@ for (const row of specRows('token-cut-stage-session-slices-effort', 'AC-9')) {
       assert.ok(existsSync(log), 'a log was written');
       if (row.ex === 'e') {
         const txt = readFileSync(log, 'utf8');
-        assert.ok(txt.includes('***') && !txt.includes('s3nha'), txt);
+        assert.ok(txt.includes('***') && !txt.includes('s3cret'), txt);
         assert.equal(statSync(log).mode & 0o777, 0o600);
         return;
       }
@@ -120,7 +120,7 @@ for (const row of specRows('token-cut-stage-session-slices-effort', 'AC-9')) {
       else for (const s of spans(expOut)) assert.ok(all.includes(s), `${s} in ${all}`);
       return;
     }
-    const given = spans(row.passo)[0];
+    const given = spans(row.step)[0];
     const root = stepRoot();
     const st = stepCli(root, row.ex === 'h' ? given : b64(given));
     assert.equal(st.status, expExit);
