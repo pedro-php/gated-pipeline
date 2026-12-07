@@ -1,7 +1,8 @@
 #!/bin/sh
 # gated — run one of the pipeline's tools: `gated <tool> [args…]` runs
-# scripts/<tool>.mjs of this plugin. Claude Code puts bin/ on the Bash tool's
-# PATH while the plugin is enabled.
+# scripts/<tool>.mjs of this plugin. The plugin's SessionStart hook
+# (session-marker) puts cli/ on the Bash tool's PATH. Not in bin/: claude.ai
+# refuses a plugin with files there.
 #
 # `exec`, not a child: the running process is `node …/scripts/<tool>.mjs`, the
 # command line the heavy queue and the stage guard recognise.

@@ -32,7 +32,7 @@ delete env.CLAUDE_PLUGIN_ROOT;
 delete env.CLAUDE_PLUGIN_DATA;
 delete env.GATED_ENGINE;
 env.GATED_DEFAULT_CONFIG = at("test", "fixtures", "gated.config.json");
-env.PATH = `${at("bin")}:${env.PATH ?? ""}`;
+env.PATH = `${at("cli")}:${env.PATH ?? ""}`;
 
 const all = readdirSync(hooks).filter((f) => f.endsWith(".test.mjs"));
 const want = (f) => picked.length === 0 || picked.some((p) => basename(p) === f || basename(p) === `${f}`);

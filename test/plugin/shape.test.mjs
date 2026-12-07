@@ -60,7 +60,7 @@ test('messages the engine shows the model name `gated <tool>`, never a .claude/h
   assert.doesNotMatch(r.stdout, /\.claude\/hooks/);
 });
 
-test('bin/gated runs only the public tools', () => {
+test('cli/gated runs only the public tools', () => {
   const t = install();
   for (const tool of ['interview-record', 'unlock-record', 'answer-gate', 'lock-restore', 'guard-stage']) {
     const r = run(t, 'gated', [tool]);

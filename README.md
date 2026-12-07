@@ -72,8 +72,8 @@ Spec and summary templates come from the plugin; put your own in
 | `/gated-pipeline:retire <what>` | remove dead code or tests with proof |
 | `/gated-pipeline:heavy-config` | tune how many heavy jobs (Stryker, e2e) run at once |
 
-The model drives the pipeline with the `gated` command (put on the Bash PATH by
-the plugin): `gated wf start|stage|get|…`, `gated gate-mechanic`,
+The model drives the pipeline with the `gated` command (`cli/gated`, put on
+the Bash PATH by the plugin's SessionStart hook): `gated wf start|stage|get|…`, `gated gate-mechanic`,
 `gated gate-mutate`, `gated merge-approved` and the other public tools. Tools
 that are hooks (`interview-record`, `unlock-record`, `answer-gate`, …) are not
 callable through `gated`.

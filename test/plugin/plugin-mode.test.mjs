@@ -2,7 +2,7 @@
 // cache-like directory under a fake HOME, outside the project, and the project
 // never holds a .claude/hooks. Pins what only that layout does: the `gated`
 // dispatcher and GATED_ENGINE (how project code finds the engine), agent names
-// prefixed `gated-pipeline:`, and one dry item driven through bin/gated.
+// prefixed `gated-pipeline:`, and one dry item driven through cli/gated.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
@@ -95,7 +95,7 @@ test('gated dispatches a public tool to the cache copy with GATED_ENGINE set, an
   assert.equal(bash('grep -n deny $GATED_ENGINE/guard-stage.mjs'), 'allow');
 });
 
-test('session-marker exports GATED_ENGINE through CLAUDE_ENV_FILE once; project code imports engine modules through it', () => {
+test('session-marker exports GATED_ENGINE and cli/ on PATH through CLAUDE_ENV_FILE once; project code imports engine modules through it', () => {
   const t = install();
   const envFile = join(t.home, 'session.env');
   writeFileSync(envFile, 'export OTHER=1');
@@ -105,7 +105,9 @@ test('session-marker exports GATED_ENGINE through CLAUDE_ENV_FILE once; project 
     assert.equal(r.stdout, '', 'the hook prints nothing');
   }
   const text = readFileSync(envFile, 'utf8');
-  assert.equal(text, `export OTHER=1\nexport GATED_ENGINE='${join(t.cache, 'scripts')}'\n`, 'appended once, after what was there');
+  assert.equal(text, `export OTHER=1\nexport GATED_ENGINE='${join(t.cache, 'scripts')}'\nexport PATH='${join(t.cache, 'cli')}':"$PATH"\n`, 'appended once, after what was there');
+  const found = spawnSync('sh', ['-c', `. '${envFile}' && command -v gated`], { encoding: 'utf8' });
+  assert.equal(found.stdout.trim(), join(t.cache, 'cli', 'gated'), 'a shell that sources the file runs the plugin\'s gated');
 
   // A project's stryker.config.mjs, written the way CUTOVER.md prescribes.
   mkdirSync(join(t.project, 'server'), { recursive: true });
@@ -159,7 +161,7 @@ test('interview-record counts only the plugin\'s spec-questioner (`gated-pipelin
   assert.equal(runs[0].newCount, 0);
 });
 
-test('a dry item through bin/gated: wf start → interview (hook) → spec approved (hook) → stage tests', () => {
+test('a dry item through cli/gated: wf start → interview (hook) → spec approved (hook) → stage tests', () => {
   const t = install();
   hook(t, 'session-marker', { hook_event_name: 'SessionStart' });
   const started = run(t, 'gated', ['wf', 'start', 'x', 'fix']);

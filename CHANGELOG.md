@@ -26,6 +26,10 @@ only; a doc written in the Portuguese format no longer parses.
   `.env` ports (the default list has `GATEWAY_PORT` in place of the old
   gateway key). A project that relied on the old built-in words sets them here.
 - The OKF e-mail check exempts only the `g.us` and `c.us` chat-id domains.
+- `gated` moves from `bin/` to `cli/` (claude.ai refuses a plugin with files
+  in `bin/`; `claude plugin validate --strict` fails on it). The SessionStart
+  hook puts `cli/` first on the Bash PATH through `CLAUDE_ENV_FILE`, beside
+  `GATED_ENGINE`; start a new session after updating.
 
 ## 0.3.1 — 2026-12-02
 

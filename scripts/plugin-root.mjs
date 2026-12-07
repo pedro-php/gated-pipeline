@@ -24,13 +24,15 @@ import { homedir } from "node:os";
 export const SCRIPTS = dirname(fileURLToPath(import.meta.url));
 export const PLUGIN_ROOT = dirname(SCRIPTS);
 export const PLUGIN_NAME = "gated-pipeline";
+// Where the `gated` command lives; session-marker puts it on the Bash PATH.
+export const CLI_DIR = join(PLUGIN_ROOT, "cli");
 
 // GATED_ENGINE: the absolute path of this engine's scripts directory, for
 // project code that imports an engine module (a stryker.config.mjs loading
 // stryker-gate-options.mjs, a project script, a project's own pipeline tests).
 // The plugin cache path changes with every version, so a project never writes
 // it down: it reads the variable, which is set
-//   - by bin/gated for every tool it runs (and so for their children: the
+//   - by cli/gated for every tool it runs (and so for their children: the
 //     commands gate-mechanic runs, Stryker under gate-mutate);
 //   - by the Stryker runs of gate-mutate, retire and test-dedupe (engineEnv),
 //     however they were started;
@@ -141,7 +143,7 @@ export function engineScript(root, name) {
 }
 
 // How text the engine shows the model names a tool: `gated <tool>` when this
-// is the plugin (bin/gated is on the Bash PATH), the script path in a vendored
+// is the plugin (cli/gated is on the Bash PATH), the script path in a vendored
 // copy. `cliShort` is the short form prose uses (`wf.mjs stage …`).
 export function cli(name) {
   return VENDORED ? `node .claude/hooks/${name}.mjs` : `gated ${name}`;

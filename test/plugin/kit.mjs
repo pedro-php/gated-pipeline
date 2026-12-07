@@ -14,7 +14,7 @@ export const FIXTURE_CONFIG = join(PLUGIN, 'test', 'fixtures', 'gated.config.jso
 export function install({ tests = false } = {}) {
   const home = mkdtempSync(join(tmpdir(), 'gp-home-'));
   const cache = join(home, '.claude', 'plugins', 'cache', 'pedro-php-gated', 'gated-pipeline', '0.3.1');
-  const dirs = ['scripts', 'protocol', 'agents', 'templates', 'skills', 'bin', 'hooks', '.claude-plugin', ...(tests ? ['test'] : [])];
+  const dirs = ['scripts', 'protocol', 'agents', 'templates', 'skills', 'cli', 'hooks', '.claude-plugin', ...(tests ? ['test'] : [])];
   for (const d of dirs) cpSync(join(PLUGIN, d), join(cache, d), { recursive: true });
   const project = join(home, 'work', 'proj');
   mkdirSync(project, { recursive: true });
@@ -30,7 +30,7 @@ export function install({ tests = false } = {}) {
 }
 
 export function run(t, cmd, args, { cwd = t.project, input, env = {} } = {}) {
-  const e = { ...process.env, HOME: t.home, PATH: `${join(t.cache, 'bin')}:${process.env.PATH}`, CLAUDE_CODE_SESSION_ID: 's-1' };
+  const e = { ...process.env, HOME: t.home, PATH: `${join(t.cache, 'cli')}:${process.env.PATH}`, CLAUDE_CODE_SESSION_ID: 's-1' };
   // Only what the install itself sets: nothing of the session running the suite.
   for (const k of ['NODE_TEST_CONTEXT', 'GATED_DEFAULT_CONFIG', 'CLAUDE_PLUGIN_DATA', 'GATED_ENGINE', 'CLAUDE_ENV_FILE']) delete e[k];
   Object.assign(e, env);
