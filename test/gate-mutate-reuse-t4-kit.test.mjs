@@ -192,10 +192,10 @@ export function scene({ file = 'a', n = 100, both = false, socketFile = 's', ris
   ctx.socketRel = both ? `src/${socketFile}.ts` : null;
   ctx.tail = '';
   if (risk && file !== 'r') {
-    ctx.tail = ' // contaId';
+    ctx.tail = ' // accountId';
     write(ctx.root, ctx.src, body(n, ctx.tail));
   }
-  if (file === 'r') ctx.tail = ' // contaId';
+  if (file === 'r') ctx.tail = ' // accountId';
   record(ctx, prem, { others: both ? { socket: premSocket ?? prem } : {} });
   ctx.T = { T1: premutate(ctx.root).tree };
   ctx.windows = { server: `${ctx.rel}:1-${n}`, ...(both ? { socket: `${ctx.socketRel}:1-20` } : {}) };

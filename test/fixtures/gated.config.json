@@ -575,7 +575,18 @@
       "regex": "@Public\\("
     },
     {
-      "regex": "\\bcontaId\\b"
+      "regex": "\\baccountId\\b"
     }
-  ]
+  ],
+  "sessionClient": {
+    "dir": "mobile/src",
+    "client": "mobile/src/api/client.ts",
+    "sessionDirs": [
+      "mobile/src/api",
+      "mobile/src/session"
+    ],
+    "header": {
+      "regex": "x-acme-client"
+    }
+  }
 }

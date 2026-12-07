@@ -24,6 +24,7 @@ import { dirname, join, relative, resolve, sep } from "node:path";
 import { pathToFileURL } from "node:url";
 import { BACKUP, importSpecifiers, liveRuns, markRun, maskCode, readsSourceAsText, regexCanStart, resolveRelative, restoreDeadRuns, unmarkRun } from "./gate-mutate.mjs";
 import { commandProgram, hookRegistry } from "./packages.mjs";
+import { loadConfig } from "./config.mjs";
 import { waiverClause } from "./interview.mjs";
 import { pidAlive, pidStartOf, withHeavySlot, withLockSync } from "./heavy-slot.mjs";
 import { classifyPath, findRoot, hasPublished, readState, stateDir } from "./state.mjs";
@@ -503,20 +504,32 @@ function subjectFiles(root, subject, target) {
 
 // ------------------------------------------------------------------ candidate risk (AC-2, AC-3)
 
-// The tenancy floor over `path + title`: a word starting with a tenancy radical, `403` not followed
-// by a digit, the words `perm`/`perms`, or a radical at a camelCase boundary. Case-blind except for
-// the camelCase boundary, which needs a lower-case letter before the capital.
+// The tenancy floor over `path + title`: a word starting with a tenancy word, `403` not followed
+// by a digit, the words `perm`/`perms`, or a tenancy word (spaces dropped) at a camelCase boundary.
+// Case-blind except for the camelCase boundary, which needs a lower-case letter before the capital.
+// A project adds its own words (its tenant key, its phrasing) in gated.config.json `tenancyWords`.
 const caseBlind = (s) => [...s].map((c) => `[${c.toLowerCase()}${c.toUpperCase()}]`).join("");
-const TENANCY_RADICALS = ["contaid", "outraconta", "permiss", "tenant", "forbidden"];
-const TENANCY_WORD = /\b(?:contaid|outra conta|permiss|tenant|forbidden)/;
-const TENANCY_CAMEL = new RegExp(
-  [...TENANCY_RADICALS.map((r) => `${r[0].toUpperCase()}${caseBlind(r.slice(1))}`), `P${caseBlind("erm")}(?:${caseBlind("s")})?(?![a-z])`].map((p) => `[a-z]${p}`).join("|"),
-);
+export const TENANCY_WORDS = ["accountid", "other account", "permiss", "tenant", "forbidden"];
+const tenancyRes = new Map();
+function tenancyRegexes(words) {
+  const key = words.join("\n");
+  if (!tenancyRes.has(key)) {
+    const radicals = [...new Set(words.map((w) => w.replace(/\s+/g, "")))];
+    tenancyRes.set(key, {
+      word: new RegExp(`\\b(?:${words.map(escapeRe).join("|")})`),
+      camel: new RegExp(
+        [...radicals.map((r) => `${r[0].toUpperCase()}${caseBlind(r.slice(1))}`), `P${caseBlind("erm")}(?:${caseBlind("s")})?(?![a-z])`].map((p) => `[a-z]${p}`).join("|"),
+      ),
+    });
+  }
+  return tenancyRes.get(key);
+}
 
-export function tenancyMatch(text) {
+export function tenancyMatch(text, extra = []) {
   const t = String(text ?? "");
   const lower = t.toLowerCase();
-  return TENANCY_WORD.test(lower) || /\b403(?!\d)/.test(lower) || /\bperms?\b/.test(lower) || TENANCY_CAMEL.test(t);
+  const { word, camel } = tenancyRegexes([...TENANCY_WORDS, ...extra]);
+  return word.test(lower) || /\b403(?!\d)/.test(lower) || /\bperms?\b/.test(lower) || camel.test(t);
 }
 
 // Why the test file `file` is a risk candidate regardless of the test inside it: its named source,
@@ -533,11 +546,12 @@ function fileRiskReason(root, file, isRisk) {
 // harness line (risk when any test of `file` is, or the support file itself carries an axis).
 export function candidateRisk({ root, file, title, harness } = {}) {
   const isRisk = riskReader(root);
+  const words = root ? loadConfig(root).tenancyWords : [];
   const fileWhy = fileRiskReason(root, file, isRisk);
   const yes = (why) => ({ risk: true, why });
   if (typeof harness !== "string") {
     if (fileWhy) return yes(fileWhy);
-    return tenancyMatch(`${file} ${title ?? ""}`) ? yes("tenancy pattern") : { risk: false, why: null };
+    return tenancyMatch(`${file} ${title ?? ""}`, words) ? yes("tenancy pattern") : { risk: false, why: null };
   }
   if (fileWhy) return yes(fileWhy);
   let source = "";
@@ -546,7 +560,7 @@ export function candidateRisk({ root, file, title, harness } = {}) {
   } catch {
     source = "";
   }
-  for (const name of testNames(source, file).statics) if (tenancyMatch(`${file} ${name}`)) return yes("tenancy pattern");
+  for (const name of testNames(source, file).statics) if (tenancyMatch(`${file} ${name}`, words)) return yes("tenancy pattern");
   return isRisk(harness) ? yes("risk support") : { risk: false, why: null };
 }
 

@@ -29,7 +29,7 @@ const mutant = (id, killedBy) => ({
 });
 
 // A repo whose base has `base` as the spec; the change edits the source (it
-// reads contaId: a perms file) and makes the spec `tree`. `mutants` kill by name.
+// reads accountId: a perms file) and makes the spec `tree`. `mutants` kill by name.
 function run({ base, tree, names, mutants }) {
   const root = mkdtempSync(join(tmpdir(), 'uk-paths-'));
   const sh = (...a) => execFileSync('/usr/bin/git', ['-C', root, ...a], { stdio: 'pipe' }).toString().trim();
@@ -41,12 +41,12 @@ function run({ base, tree, names, mutants }) {
     sh('init', '-q');
     sh('config', 'user.email', 't@t');
     sh('config', 'user.name', 't');
-    put(SRC, 'export const f = (contaId: string) => contaId;\n');
+    put(SRC, 'export const f = (accountId: string) => accountId;\n');
     put(SPEC, base);
     sh('add', '-A');
     sh('commit', '-qm', 'base');
     const sha = sh('rev-parse', 'HEAD');
-    put(SRC, 'export const f = (contaId: string) => contaId.trim();\n');
+    put(SRC, 'export const f = (accountId: string) => accountId.trim();\n');
     put(SPEC, tree);
     const report = {
       schemaVersion: '2',

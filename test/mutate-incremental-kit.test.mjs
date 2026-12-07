@@ -215,7 +215,7 @@ export const cleanup = () => {
 const GUARD = "it('guard', () => {});\n";
 // 100 lines of plain code, without a risk axis (Run fixture).
 export const body = (n, tail = '') => Array.from({ length: n }, (_, i) => `export const v${i + 1} = ${i + 1};${tail}`).join('\n') + '\n';
-const RISK_TAIL = ' // contaId';
+const RISK_TAIL = ' // accountId';
 
 export const STATE = '.claude/state/current.json';
 export const state = (root) => JSON.parse(read(root, STATE) ?? 'null');

@@ -88,7 +88,7 @@ export function memFixture({ files, shared = 0, lines = 3, axis = true, socket =
   if (socket) {
     for (const [name, count] of Object.entries(socket.files)) {
       base[`socket/src/${name}.ts`] = 'export {};\n';
-      change[`socket/src/${name}.ts`] = Array.from({ length: 3 }, (_, i) => `export const ${name}_${i + 1} = ${i + 1} + 1;${i === 0 ? ' // contaId' : ''}`).join('\n') + '\n';
+      change[`socket/src/${name}.ts`] = Array.from({ length: 3 }, (_, i) => `export const ${name}_${i + 1} = ${i + 1} + 1;${i === 0 ? ' // accountId' : ''}`).join('\n') + '\n';
       for (let i = 1; i <= count; i++) base[`socket/src/${name}.t${pad(i)}.spec.ts`] = "it('t', () => {});\n";
     }
   }

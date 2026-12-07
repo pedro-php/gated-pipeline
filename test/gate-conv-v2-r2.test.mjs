@@ -89,9 +89,9 @@ test('gate-conv-v2 AC-6: a live survivor sharing a line with an arid one still f
   const B = 'server/src/b.ts';
   const line = "    if (user == null) this.logger.warn('no user');";
   // pipeline-examples-autonomy AC-41: a survivor only fails the run in a file
-  // with a risk axis, so the fixture source names `contaId` (axis `perms`).
-  const src1 = ['export class B { // contaId', '  run(user: unknown) {', line, '  }', '}', ''].join(NL);
-  const root = mutationRepo({ [B]: 'export class B { // contaId\n  run(user: unknown) {\n  }\n}\n', 'server/src/b.spec.ts': 'it(1)\n' });
+  // with a risk axis, so the fixture source names `accountId` (axis `perms`).
+  const src1 = ['export class B { // accountId', '  run(user: unknown) {', line, '  }', '}', ''].join(NL);
+  const root = mutationRepo({ [B]: 'export class B { // accountId\n  run(user: unknown) {\n  }\n}\n', 'server/src/b.spec.ts': 'it(1)\n' });
   toImplementation(root);
   write(root, B, src1);
   const mk = (column, mutatorName, replacement) => ({

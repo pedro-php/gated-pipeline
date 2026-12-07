@@ -76,7 +76,7 @@ test('test-redundancy-reduce AC-16: a describe-scoped helper that shadows the to
 
 // ------------------------------------------------------------ the harness fake
 
-const FAKE = ['export function fakeRepo(rows) {', '  return { find: (c) => rows.filter((r) => r.contaId === c) };', '}', 'export const SHARED = fakeRepo([]);', ''];
+const FAKE = ['export function fakeRepo(rows) {', '  return { find: (c) => rows.filter((r) => r.accountId === c) };', '}', 'export const SHARED = fakeRepo([]);', ''];
 
 test('test-redundancy-reduce AC-16: a harness declaration that swaps the shared fake or patches a prototype is no append', () => {
   const assign = insertAt(FAKE, 4, 'export const fresh = Object.assign(SHARED, { find: () => [] });');

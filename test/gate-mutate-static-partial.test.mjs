@@ -122,7 +122,7 @@ function scenario(row) {
   };
   return { report, name, opts: { baseNames: ['old'], slug: 'example-item', existing: criterion ? [OLD_FILE, NEW_FILE] : [OLD_FILE] } };
 }
-const readFile = (rel) => (rel === PERMS ? 'const contaId = 1;\n' : 'export const x = 1;\n');
+const readFile = (rel) => (rel === PERMS ? 'const accountId = 1;\n' : 'export const x = 1;\n');
 
 for (const row of specRows('premutate-server-fast', 'AC-19')) {
   test(`${SLUG} AC-19.${row.ex}: ${row['non-partial mutants the new test kills']} / partial ${row['partial mutants the new test kills']} → ${row['expected: class']}`, () => {

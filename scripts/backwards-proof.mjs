@@ -2202,7 +2202,7 @@ const MUTATIONS = [
     to: 'return shown.open ? null : shown.lines;',
   },
   {
-    name: 'a ## Regras title in a fence of Especificações starts the section (a1-a2-follow-ups r1, AC-3)',
+    name: 'a ## Rules title in a fence of Specifications starts the section (a1-a2-follow-ups r1, AC-3)',
     file: 'spec-rows.mjs',
     test: 'lock-restore-remove-r1.test.mjs',
     pattern: 'inside a code fence of Specifications',
@@ -2210,7 +2210,7 @@ const MUTATIONS = [
     to: 'if (above.open) return null;',
   },
   {
-    name: 'a ## Regras title in an open comment of Especificações starts the section (a1-a2-follow-ups r1, AC-3)',
+    name: 'a ## Rules title in an open comment of Specifications starts the section (a1-a2-follow-ups r1, AC-3)',
     file: 'spec-rows.mjs',
     test: 'lock-restore-remove-r1.test.mjs',
     pattern: 'inside an open comment',
@@ -2218,7 +2218,7 @@ const MUTATIONS = [
     to: 'if (above.fenced) return null;',
   },
   {
-    name: 'unfingerprinted text between Especificações and ## Regras is ignored (a1-a2-follow-ups r1, AC-3)',
+    name: 'unfingerprinted text between Specifications and ## Rules is ignored (a1-a2-follow-ups r1, AC-3)',
     file: 'spec-rows.mjs',
     test: 'lock-restore-remove-r1.test.mjs',
     pattern: 'not right after',
@@ -2226,7 +2226,7 @@ const MUTATIONS = [
     to: '',
   },
   {
-    name: 'a doc without ## Especificações breaks the removal read (a1-a2-follow-ups r1, AC-3)',
+    name: 'a doc without ## Specifications breaks the removal read (a1-a2-follow-ups r1, AC-3)',
     file: 'spec-rows.mjs',
     test: 'lock-restore-remove-r1.test.mjs',
     pattern: 'not right after',
@@ -2234,12 +2234,12 @@ const MUTATIONS = [
     to: 'if (own === null) return null;',
   },
   {
-    name: 'the text above ## Especificações decides a removal (a1-a2-follow-ups r1, AC-3)',
+    name: 'the text above ## Specifications decides a removal (a1-a2-follow-ups r1, AC-3)',
     file: 'spec-rows.mjs',
     test: 'lock-restore-remove-r1.test.mjs',
     pattern: 'never decides a removal',
     from: 'const above = shownLines(spec);',
-    to: 'const above = shownLines(lines.slice(0, lines.indexOf("## Regras")));',
+    to: 'const above = shownLines(lines.slice(0, lines.indexOf("## Rules")));',
   },
   {
     name: 'Regras: fences read only with the comments blanked (a1-a2-follow-ups r1, AC-3)',
@@ -2258,7 +2258,7 @@ const MUTATIONS = [
     to: '',
   },
   {
-    name: 'Especificações: a fence the raw reading alone leaves open does not hold the title (a1-a2-follow-ups r1, AC-3)',
+    name: 'Specifications: a fence the raw reading alone leaves open does not hold the title (a1-a2-follow-ups r1, AC-3)',
     file: 'spec-rows.mjs',
     test: 'lock-restore-remove-r1.test.mjs',
     pattern: 'the raw reading alone',
@@ -2266,7 +2266,7 @@ const MUTATIONS = [
     to: 'fenced: Boolean(blank)',
   },
   {
-    name: 'Especificações: a fence the comment-blanked reading alone leaves open does not hold the title (a1-a2-follow-ups r1, AC-3)',
+    name: 'Specifications: a fence the comment-blanked reading alone leaves open does not hold the title (a1-a2-follow-ups r1, AC-3)',
     file: 'spec-rows.mjs',
     test: 'lock-restore-remove-r1.test.mjs',
     pattern: 'the comment-blanked reading alone',
@@ -2309,12 +2309,12 @@ const MUTATIONS = [
     name: 'an indented fence marker is read as a fence (a1-a2-follow-ups r2, AC-3)',
     file: 'spec-rows.mjs',
     test: 'lock-restore-remove-r2.test.mjs',
-    pattern: 'list item and a column-0|4-space or tab-indented|list-item fence in Especificações',
+    pattern: 'list item and a column-0|4-space or tab-indented|list-item fence in Specifications',
     from: '    if (INDENTED_FENCE.test(lines[i])) unsure = true;\n',
     to: '',
   },
   {
-    name: 'a line Especificações cannot place is ignored (a1-a2-follow-ups r2, AC-3)',
+    name: 'a line Specifications cannot place is ignored (a1-a2-follow-ups r2, AC-3)',
     file: 'spec-rows.mjs',
     test: 'lock-restore-remove-r2.test.mjs',
     pattern: 'in Specifications',
@@ -2363,7 +2363,7 @@ const MUTATIONS = [
   },
   {
     // Every comment of several lines would then end off a block line: the
-    // template's own `## Regras` comment would void every removal.
+    // template's own `## Rules` comment would void every removal.
     name: 'a comment block is its first line only (a1-a2-follow-ups r2, AC-3)',
     file: 'spec-rows.mjs',
     test: 'lock-restore-remove-r1.test.mjs',

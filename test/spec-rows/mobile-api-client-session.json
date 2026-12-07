@@ -1937,7 +1937,7 @@
         },
         {
           "ex": "f",
-          "file": "`mobile/src/api/cliente.ts`",
+          "file": "`mobile/src/api/client.ts`",
           "added line": "`const r = await fetch(url, init)`",
           "expected: `mobileSession`": "empty"
         },
@@ -1985,7 +1985,7 @@
         },
         {
           "ex": "n",
-          "file": "`mobile/src/sessao/sessao.ts`",
+          "file": "`mobile/src/session/session.ts`",
           "added line": "`if (__DEV__) console.error(e)`",
           "expected: `mobileSession`": "contains"
         },
@@ -2009,19 +2009,19 @@
         },
         {
           "ex": "r",
-          "file": "`mobile/src/api/cliente.ts`",
+          "file": "`mobile/src/api/client.ts`",
           "added line": "`headers.Authorization = 'Bearer ' + t`",
           "expected: `mobileSession`": "empty"
         },
         {
           "ex": "s",
-          "file": "`mobile/src/api/cliente.ts`",
+          "file": "`mobile/src/api/client.ts`",
           "added line": "`headers[CLIENT_HEADER] = APP_CLIENT`",
           "expected: `mobileSession`": "empty"
         },
         {
           "ex": "t",
-          "file": "`mobile/src/sessao/sessao.test.ts`",
+          "file": "`mobile/src/session/session.test.ts`",
           "added line": "`const r = await fetch(url)`",
           "expected: `mobileSession`": "empty"
         },
@@ -2081,7 +2081,7 @@
         },
         {
           "ex": "ad",
-          "file": "`mobile/src/api/cliente.test.ts`",
+          "file": "`mobile/src/api/client.test.ts`",
           "added line": "`const r = await fetch(url)`",
           "expected: `mobileSession`": "empty"
         },

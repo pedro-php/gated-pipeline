@@ -4,7 +4,9 @@ import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
+import { loadConfig } from './config.mjs';
 
+// The default port keys; a project lists its own in gated.config.json `worktreePorts`.
 export const WORKTREE_PORT_KEYS = [
   'APP_PORT',
   'FRONTEND_PORT',
@@ -13,7 +15,7 @@ export const WORKTREE_PORT_KEYS = [
   'REDIS_PORT',
   'RABBITMQ_PORT',
   'RABBITMQ_MGMT_PORT',
-  'EVOLUTION_PORT',
+  'GATEWAY_PORT',
   'LANDING_PORT',
 ];
 
@@ -55,13 +57,13 @@ function parseValidPort(value) {
   return n >= LO && n <= HI ? n : undefined;
 }
 
-export function deriveWorktreePorts({ name, current = {}, claimed = new Set(), isBound } = {}) {
+export function deriveWorktreePorts({ name, current = {}, claimed = new Set(), isBound, keys = WORKTREE_PORT_KEYS } = {}) {
   const bound = isBound ?? defaultIsBound();
   const base = LO + STEP * (createHash('sha256').update(String(name)).digest().readUInt32BE(0) % SLOTS);
   const used = new Set();
   const free = (p) => !claimed.has(p) && !used.has(p) && !bound(p);
   const out = {};
-  WORKTREE_PORT_KEYS.forEach((key, i) => {
+  keys.forEach((key, i) => {
     let port = parseValidPort(current[key]);
     if (port === undefined || claimed.has(port) || used.has(port)) {
       port = undefined;
@@ -92,15 +94,15 @@ function defaultListWorktrees(root) {
     .map((l) => l.slice('worktree '.length));
 }
 
-// Reads the 9 port keys of a .env text: first occurrence of each key, as a trimmed string.
-function readPortKeys(text) {
+// Reads the port keys of a .env text: first occurrence of each key, as a trimmed string.
+function readPortKeys(text, keys) {
   const found = {};
   for (const raw of text.split('\n')) {
     const line = raw.replace(/\r$/, '');
     const eq = line.indexOf('=');
     if (eq < 0) continue;
     const key = line.slice(0, eq);
-    if (WORKTREE_PORT_KEYS.includes(key) && !(key in found)) found[key] = line.slice(eq + 1).trim();
+    if (keys.includes(key) && !(key in found)) found[key] = line.slice(eq + 1).trim();
   }
   return found;
 }
@@ -113,12 +115,12 @@ function lstatOrNull(file) {
   }
 }
 
-function neighborPorts(dir) {
+function neighborPorts(dir, keys) {
   const file = path.join(dir, '.env');
   const st = lstatOrNull(file);
   if (!st || !st.isFile()) return [];
   try {
-    const values = readPortKeys(fs.readFileSync(file, 'utf8'));
+    const values = readPortKeys(fs.readFileSync(file, 'utf8'), keys);
     return Object.values(values)
       .map(parseValidPort)
       .filter((p) => p !== undefined);
@@ -127,7 +129,7 @@ function neighborPorts(dir) {
   }
 }
 
-function applyPorts(text, ports) {
+function applyPorts(text, ports, keys) {
   const endsNl = text.endsWith('\n');
   const lines = text === '' ? [] : (endsNl ? text.slice(0, -1) : text).split('\n');
   const crlf = text.includes('\r\n');
@@ -135,7 +137,7 @@ function applyPorts(text, ports) {
   const next = lines.map((raw) => {
     const cr = raw.endsWith('\r') ? '\r' : '';
     const line = cr ? raw.slice(0, -1) : raw;
-    for (const key of WORKTREE_PORT_KEYS) {
+    for (const key of keys) {
       if (line.startsWith(`${key}=`)) {
         seen.add(key);
         return `${key}=${ports[key]}${cr}`;
@@ -143,7 +145,7 @@ function applyPorts(text, ports) {
     }
     return raw;
   });
-  const missing = WORKTREE_PORT_KEYS.filter((key) => !seen.has(key));
+  const missing = keys.filter((key) => !seen.has(key));
   // The separator after the last original line must keep the file's EOL (CRLF).
   if (crlf && missing.length > 0 && next.length > 0 && !next[next.length - 1].endsWith('\r')) next[next.length - 1] += '\r';
   for (const key of missing) next.push(`${key}=${ports[key]}${crlf ? '\r' : ''}`);
@@ -155,6 +157,12 @@ function applyPorts(text, ports) {
 
 export function writeWorktreePorts(root, { main, isBound, listWorktrees } = {}) {
   const rootAbs = path.resolve(root);
+  let keys = WORKTREE_PORT_KEYS;
+  try {
+    keys = loadConfig(rootAbs).worktreePorts ?? WORKTREE_PORT_KEYS;
+  } catch {
+    return { written: false, warning: 'gated.config.json is invalid; ports not written' };
+  }
   if (main !== undefined && rootAbs === path.resolve(main)) return { written: false };
   const envFile = path.join(rootAbs, '.env');
   const st = lstatOrNull(envFile);
@@ -188,7 +196,7 @@ export function writeWorktreePorts(root, { main, isBound, listWorktrees } = {}) 
     for (const dir of (listWorktrees ?? (() => defaultListWorktrees(rootAbs)))()) {
       const abs = path.resolve(dir);
       if (abs === rootAbs || abs === mainAbs) continue;
-      for (const p of neighborPorts(abs)) claimed.add(p);
+      for (const p of neighborPorts(abs, keys)) claimed.add(p);
     }
   } catch {
     claimed.clear();
@@ -197,12 +205,12 @@ export function writeWorktreePorts(root, { main, isBound, listWorktrees } = {}) 
 
   let ports;
   try {
-    ports = deriveWorktreePorts({ name: path.basename(rootAbs), current: readPortKeys(bytes.toString('utf8')), claimed, isBound });
+    ports = deriveWorktreePorts({ name: path.basename(rootAbs), current: readPortKeys(bytes.toString('utf8'), keys), claimed, isBound, keys });
   } catch {
     return { written: false, warning: '.env ports not written: no free port' };
   }
 
-  const next = applyPorts(text, ports);
+  const next = applyPorts(text, ports, keys);
   if (st && next === text) return warning ? { written: false, warning } : { written: false };
   try {
     if (st) fs.writeFileSync(envFile, Buffer.from(next, 'latin1'));

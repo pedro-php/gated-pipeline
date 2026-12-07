@@ -235,7 +235,7 @@
         {
           "ex": "i",
           "registry": "helpers: true",
-          "helper before": "`function fakeRepo(rows) { return { find: (c) => rows.filter((r) => r.contaId === c) } }`",
+          "helper before": "`function fakeRepo(rows) { return { find: (c) => rows.filter((r) => r.accountId === c) } }`",
           "helper after": "`function fakeRepo(rows) { return { find: () => rows } }` in the harness",
           "expected: problems": "helper changed: fakeRepo"
         }
@@ -959,13 +959,13 @@
         },
         {
           "ex": "o",
-          "reference": "harness: `export function fakeRepo(rows) {` ⏎ `return { find: (c) => rows.filter((r) => r.contaId === c) }` ⏎ `}`",
+          "reference": "harness: `export function fakeRepo(rows) {` ⏎ `return { find: (c) => rows.filter((r) => r.accountId === c) }` ⏎ `}`",
           "next": "the same, with `rows = []` inserted before the `return`",
           "expected: problems": "declaration changed: fakeRepo"
         },
         {
           "ex": "p",
-          "reference": "harness: `export function fakeRepo(rows) {` ⏎ `return { find: (c) => rows.filter((r) => r.contaId === c) }` ⏎ `}`",
+          "reference": "harness: `export function fakeRepo(rows) {` ⏎ `return { find: (c) => rows.filter((r) => r.accountId === c) }` ⏎ `}`",
           "next": "the same ⏎ `export function fakeLog() { return [] }`",
           "expected: problems": "(none)"
         },
@@ -1717,7 +1717,7 @@
         {
           "ex": "a",
           "class": "redundant",
-          "file of the killed mutant": "server/src/orders/example.util.ts, without `contaId`",
+          "file of the killed mutant": "server/src/orders/example.util.ts, without `accountId`",
           "expected: FACTS contains": "redundant test (warning): sum zero",
           "expected: mechanicFailed": "no"
         },
@@ -1731,7 +1731,7 @@
         {
           "ex": "c",
           "class": "redundant",
-          "file of the killed mutant": "server/src/orders/example.service.ts, with `contaId`",
+          "file of the killed mutant": "server/src/orders/example.service.ts, with `accountId`",
           "expected: FACTS contains": "redundant test — FAIL (perms): sum zero",
           "expected: mechanicFailed": "yes"
         },

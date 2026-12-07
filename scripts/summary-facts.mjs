@@ -41,6 +41,7 @@ import {
 import { isAridLine, SAMPLE_FILE, carryMode } from "./gate-mutate.mjs";
 import { weakenedHits, snapshotTree, windowFrom, forkBase, headNow } from "./gate-diff.mjs";
 import { riskAxes, fileReader } from "./risk-paths.mjs";
+import { loadConfig } from "./config.mjs";
 import * as specRows from "./spec-rows.mjs";
 import { entryOf, loadPackages, packagesTouched, registryProblems } from "./packages.mjs";
 import { okfStatus } from "./okf-check.mjs";
@@ -102,11 +103,22 @@ const PATH_TAGS = [
   ["config", /(^|\/)\.env(\.[\w-]+)?$|(^|\/)docker-compose[^/]*\.ya?ml$|(^|\/)package\.json$/],
 ];
 const CONTENT_TAGS = [
-  ["perms", /\b(perms?|permiss\w*|tenant\w*|conta_id|guards?)\b/i],
-  ["money", /pix|pre[cç]o|valor|cobran[cç]|pagamento/i],
+  ["perms", /\b(perms?|permiss\w*|tenant\w*|account_?id|guards?)\b/i],
+  ["money", /\b(price|pricing|payment|billing|invoice|charge|refund)/i],
   ["concurrency", /\$transaction|SET NX|\block\b|FOR UPDATE/i],
   ["ingestion", /webhook|inbound|ingest/i],
 ];
+// CONTENT_TAGS plus the project's own words: gated.config.json `permsContent`
+// tags perms, `moneyContent` tags money.
+function contentTags(root) {
+  let cfg;
+  try {
+    cfg = loadConfig(root);
+  } catch {
+    return CONTENT_TAGS;
+  }
+  return [...CONTENT_TAGS, ...cfg.permsContent.map((re) => ["perms", re]), ...cfg.moneyContent.map((re) => ["money", re])];
+}
 // Statements a down-migration cannot undo without losing data or type values.
 const IRREVERSIBLE = [
   /ALTER\s+TYPE[\s\S]*\bADD\s+VALUE\b/i,
@@ -684,6 +696,7 @@ export function collectFacts({ cwd = process.cwd(), docFlag = null, baseFlag = n
   // pipeline-examples-autonomy AC-42: a survivor weighs by its file's risk
   // axis, read from the content on disk — the rule gate-mutate applies.
   const readFile = fileReader(root);
+  const contentRes = contentTags(root);
   const onAxis = new Map();
   const riskAt = (path) => {
     if (!onAxis.has(path)) {
@@ -876,7 +889,7 @@ export function collectFacts({ cwd = process.cwd(), docFlag = null, baseFlag = n
     const tags = new Set(PATH_TAGS.filter(([, re]) => re.test(p)).map(([t]) => t));
     if (isProduct(p) && !isTest(p)) {
       const added = diffOf(p).added.map((a) => a.text);
-      for (const [t, re] of CONTENT_TAGS) if (added.some((l) => re.test(l))) tags.add(t);
+      for (const [t, re] of contentRes) if (added.some((l) => re.test(l))) tags.add(t);
     }
     return tags;
   };
@@ -909,7 +922,7 @@ export function collectFacts({ cwd = process.cwd(), docFlag = null, baseFlag = n
     if (!isCode(f.path) || !live(f.path)) continue;
     for (const h of diffOf(f.path).hunks) {
       const tags = new Set(fileTags.get(f.path) ?? []);
-      if (isProduct(f.path)) for (const [t, re] of CONTENT_TAGS) if (h.text.some((l) => re.test(l))) tags.add(t);
+      if (isProduct(f.path)) for (const [t, re] of contentRes) if (h.text.some((l) => re.test(l))) tags.add(t);
       const score = [...tags].reduce((n, t) => n + (RISK_WEIGHT[t] ?? 0), 0);
       hunks.push({ file: f.path, line: h.line, tags: [...tags].sort(), added: h.added, removed: h.removed, score });
     }

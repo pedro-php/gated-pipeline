@@ -114,7 +114,7 @@ export function codeDocsFixture(row) {
 // a row deletes), docs, and a socket spec that cites a contract.
 export const SOCKET_DOC = 'docs/knowledge/contracts/socket-events.md';
 export const BASE = {
-  'server/src/a.ts': 'export const a = 1; // contaId\n',
+  'server/src/a.ts': 'export const a = 1; // accountId\n',
   'server/src/a.spec.ts': "it('a', () => {});\n",
   'server/src/b.ts': "export const b = 2; // unique blob of b.ts\n",
   'server/package.json': '{}\n',
@@ -123,7 +123,7 @@ export const BASE = {
   'docs/knowledge/x.md': '# x\n',
   'docs/knowledge/a.md': '# a\n',
 };
-export const A2 = 'export const a = 1; // contaId\nexport const z = 2;\n';
+export const A2 = 'export const a = 1; // accountId\nexport const z = 2;\n';
 export const SURVIVED_A2 = JSON.stringify({ server: { files: { 'src/a.ts': { mutants: [mutantAt(2, 'Survived')] } } } });
 export const WAIVER = 'fixture: survivors accepted';
 

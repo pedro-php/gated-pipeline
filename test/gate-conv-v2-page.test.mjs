@@ -3,7 +3,7 @@
 // `Findings and next steps` with its own budget.
 // Feature: pipeline-examples-autonomy — AC-36 doubles the budgets (2000 for
 // the three first sections, 1000 for Findings); AC-42 keeps `without justification`
-// for survivors in a risk-axis file only, so the fixtures here name `contaId`.
+// for survivors in a risk-axis file only, so the fixtures here name `accountId`.
 // Run: node --test .claude/hooks/gate-conv-v2-page.test.mjs
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -129,7 +129,7 @@ The gate now proves the fix before the round.
 const SERVICE = [
   'export class S {', // 1
   '  constructor(private readonly logger: { debug: (m: object) => void }) {}', // 2
-  '  run(a: number, contaId?: string) {', // 3 — `contaId`: axis perms (AC-42)
+  '  run(a: number, accountId?: string) {', // 3 — `accountId`: axis perms (AC-42)
   '    this.logger.debug({', // 4
   '      msg: "run",', // 5
   '      big: a > 10,', // 6
@@ -161,19 +161,19 @@ test('gate-conv-v2 AC-9: a survivor on an arid line is not "without justificatio
 // --------------------------------------------------------------------- AC-11
 
 test('gate-conv-v2 AC-11: each retry and each premutate waiver becomes its own page condition', () => {
-  const root = mutationRepo({ 'server/src/a.ts': 'export const a = 1; // contaId\n' });
+  const root = mutationRepo({ 'server/src/a.ts': 'export const a = 1; // accountId\n' });
   const started = ok(w(root, ['start', 'x', 'fix', 'auto']), 'start');
   write(root, started.json?.artifacts?.doc ?? 'docs/fixes/x.md', featureDoc());
   oldFlow(root, 'implementation');
   ok(w(root, ['model', 'preflight', 'fixture-model']), 'model preflight');
 
   // No test guards a.ts: every premutate has a NoTest survivor (exit 1).
-  write(root, 'server/src/a.ts', 'export const a = 1; // contaId\nexport const z = 2;\n');
+  write(root, 'server/src/a.ts', 'export const a = 1; // accountId\nexport const z = 2;\n');
   assert.equal(w(root, ['round', 'premutate']).status, 1);
   ok(w(root, ['stage', 'validation', '--survivors', 'test comes in round 1']), 'stage validation --survivors');
   ok(w(root, ['round', 'start']), 'round 1');
   ok(w(root, ['round', 'retry', 'registry down']), 'round retry');
-  write(root, 'server/src/a.ts', 'export const a = 1; // contaId\nexport const z = 2;\nexport const y = 3;\n');
+  write(root, 'server/src/a.ts', 'export const a = 1; // accountId\nexport const z = 2;\nexport const y = 3;\n');
   assert.equal(w(root, ['round', 'premutate']).status, 1);
   ok(w(root, ['round', 'start', '--survivors', 'UI survivor in round 2']), 'round 2');
 

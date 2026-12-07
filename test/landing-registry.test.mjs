@@ -521,7 +521,7 @@ const R1_POOL = [
   '.claude/hooks/a.mjs',
   'shared/perms.json',
 ];
-const R1_CONTENTS = ['export const a = 1;', 'const x = contaId;', "@RequirePerm('x')", 'setInterval(() => {}, 1);', '<p>x</p>'];
+const R1_CONTENTS = ['export const a = 1;', 'const x = accountId;', "@RequirePerm('x')", 'setInterval(() => {}, 1);', '<p>x</p>'];
 const R1_NAMES = ['ServerThing', 'FrontPublicToken', 'tokenOnlyInReport', 'DocToken', 'ContractsThing', 'nameThatDoesNotExist123'];
 const isTestPath = (p) => /\.(spec|test|db-spec)\.[cm]?[jt]sx?$|^e2e\//.test(p);
 

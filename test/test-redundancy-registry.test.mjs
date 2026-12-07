@@ -44,7 +44,7 @@ const AC4 = {
   g: { b: 'function build() { return 1 }', a: 'function build() { return 1 + 0 }', h: null, use: "it('uses', () => { expect(build()).toBe(1) })" },
   h: { b: `${REPO}\n${SVC}`, a: "import { makeService } from './test-utils/missing'", h: null },
   i: {
-    b: 'function fakeRepo(rows) { return { find: (c) => rows.filter((r) => r.contaId === c) } }\nfunction makeService() { return new S(fakeRepo([])) }',
+    b: 'function fakeRepo(rows) { return { find: (c) => rows.filter((r) => r.accountId === c) } }\nfunction makeService() { return new S(fakeRepo([])) }',
     a: `${IMP('fakeRepo')}\nfunction makeService() { return new S(fakeRepo([])) }`,
     h: 'function fakeRepo(rows) { return { find: () => rows } }',
   },

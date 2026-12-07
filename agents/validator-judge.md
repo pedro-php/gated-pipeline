@@ -107,7 +107,7 @@ Only when the diff touches `mobile/` (risk axis `native`). Checklist for a nativ
 - Resume (app in the background): returning from the background keeps state and does not
   restart a fetch or session; a timer, subscription or listener started on mount is cleaned up on
   unmount or background.
-- Denied permission: a refused or revoked permission shows a usable pt-BR state,
+- Denied permission: a refused or revoked permission shows a usable state,
   never a crash or blank screen; a new permission is declared in `app.json` on purpose.
 - Session: the token only in `expo-secure-store`; no device identifier sent or logged
   (`docs/knowledge/conventions-mobile.md`).

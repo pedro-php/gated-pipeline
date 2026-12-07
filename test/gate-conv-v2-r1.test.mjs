@@ -125,8 +125,8 @@ test('gate-conv-v2 AC-6: code before the opener on the same line is not arid unl
 
 const B = 'server/src/b.ts';
 // pipeline-examples-autonomy AC-41: a survivor only fails the run in a file
-// with a risk axis, so the fixture source names `contaId` (axis `perms`).
-const HEAD = 'export function b(x: number, logger: { debug: (m: unknown) => void }) { // contaId';
+// with a risk axis, so the fixture source names `accountId` (axis `perms`).
+const HEAD = 'export function b(x: number, logger: { debug: (m: unknown) => void }) { // accountId';
 
 test('gate-conv-v2 AC-6: an untested range is arid only when every line of it is — a log line first does not hide the block', () => {
   for (const [label, body, want] of [

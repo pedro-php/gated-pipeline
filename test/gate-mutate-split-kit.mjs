@@ -132,11 +132,11 @@ export const specOf = (rel) => `${stem(rel)}.spec.ts`;
 export const keyOf = (files) => [...files].sort().join(',');
 
 // The changed body of a fixture source: `lines` lines, the first naming
-// `contaId` (risk axis `perms`) unless `axis` is false.
+// `accountId` (risk axis `perms`) unless `axis` is false.
 export function body(rel, { lines = 3, axis = true } = {}) {
   const id = stem(rel).replace(/\W/g, '_');
   return (
-    Array.from({ length: lines }, (_, i) => `export const ${id}_${i + 1} = ${i + 1} + 1;${i === 0 && axis ? ' // contaId' : ''}`).join(
+    Array.from({ length: lines }, (_, i) => `export const ${id}_${i + 1} = ${i + 1} + 1;${i === 0 && axis ? ' // accountId' : ''}`).join(
       '\n'
     ) + '\n'
   );

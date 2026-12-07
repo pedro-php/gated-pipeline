@@ -587,8 +587,8 @@ test('AC-9: residual doubts split refuted, not reproduced and not tested', () =>
 test('AC-10 AC-11: risk tags by path and content; migrations flagged reversible or not', () => {
   const root = makeRepo();
   itemWithDoc(root, PROSE_DOC);
-  // `valor` is one of the words of the engine's content-based money heuristic.
-  put(root, 'server/src/billing/billing.service.ts', 'export const valor = 1;\n');
+  // `price` is one of the words of the engine's content-based money heuristic.
+  put(root, 'server/src/billing/billing.service.ts', 'export const price = 1;\n');
   put(root, 'socket/src/hub.ts', 'export const x = 1;\n');
   put(root, 'server/src/plain.ts', 'export const y = 2;\n');
   put(root, 'server/prisma/migrations/2026_a/migration.sql', 'ALTER TYPE "message_type" ADD VALUE \'product\';\nDROP TABLE "legacy";\n');
@@ -637,7 +637,7 @@ test('AC-14: the reading guide ranks code hunks by risk, never tests or docs, at
   const root = makeRepo();
   itemWithDoc(root, PROSE_DOC);
   put(root, 'server/src/plain.ts', Array.from({ length: 40 }, (_, i) => `export const p${i} = ${i};`).join('\n') + '\n');
-  put(root, 'server/src/billing/billing.service.ts', 'export const valor = 1;\n');
+  put(root, 'server/src/billing/billing.service.ts', 'export const price = 1;\n');
   put(root, 'server/src/billing/billing.service.spec.ts', "it('total', () => {});\n");
   for (let i = 0; i < 6; i++) put(root, `server/src/m${i}.ts`, `export const m = ${i};\n`);
   const f = facts(root);

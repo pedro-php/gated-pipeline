@@ -89,7 +89,7 @@ for (let i = 0; i < 4; i++) {
       mustSkipStryker = false;
       const lines = read(root, `server/${ctx.rel}`).split('\n');
       const from = int(rnd, 1, n - 3);
-      for (let k = from; k < from + 3; k++) lines[k - 1] = `export const w${k} = ${k} * 2; // contaId`;
+      for (let k = from; k < from + 3; k++) lines[k - 1] = `export const w${k} = ${k} * 2; // accountId`;
       write(root, `server/${ctx.rel}`, lines.join('\n'));
       clearCalls(root);
       const r = run(['--pending']);

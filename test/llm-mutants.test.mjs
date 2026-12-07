@@ -7,7 +7,7 @@
 // nothing aims at what the existing suite lets through on a risk-axis file.
 //
 // llm-mutants.mjs is driven over the split fixture repo (server/src/a.ts names
-// `contaId`: axis `perms`) with a fake test runner (GATE_LLM_RUNNER_CMD) that
+// `accountId`: axis `perms`) with a fake test runner (GATE_LLM_RUNNER_CMD) that
 // fails when the source holds a `kill` needle.
 // Run: unset NODE_TEST_CONTEXT; node --test .claude/hooks/llm-mutants.test.mjs
 import { test, after } from 'node:test';
@@ -120,10 +120,10 @@ const M = (over = {}) => ({ file: A, function: 'src_a_2', original: 'src_a_2 = 2
 
 // ------------------------------------------------------------------ pure rules
 
-const SRC = ['export function allow(contaId, owner) {', '  if (contaId === owner) return true;', '  return false;', '}', 'export const same = (a, b) => a === b;', ''].join('\n');
+const SRC = ['export function allow(accountId, owner) {', '  if (accountId === owner) return true;', '  return false;', '}', 'export const same = (a, b) => a === b;', ''].join('\n');
 const TARGETS = [{ path: 'server/src/p.ts', ranges: [[1, 3]] }];
 const reader = (p) => (p === 'server/src/p.ts' ? SRC : null);
-const good = (over = {}) => ({ file: 'server/src/p.ts', function: 'allow', original: 'contaId === owner', replacement: 'contaId !== owner', why: 'w', ...over });
+const good = (over = {}) => ({ file: 'server/src/p.ts', function: 'allow', original: 'accountId === owner', replacement: 'accountId !== owner', why: 'w', ...over });
 
 test('validateMutants accepts a mutant of a changed line and locates it by its text', async () => {
   const { validateMutants, mutantId } = await lib();
@@ -133,9 +133,9 @@ test('validateMutants accepts a mutant of a changed line and locates it by its t
   const [m] = out.valid;
   assert.equal(m.path, 'server/src/p.ts');
   assert.equal(m.line, 2);
-  assert.equal(m.id, mutantId('server/src/p.ts', 'contaId === owner', 'contaId !== owner'));
+  assert.equal(m.id, mutantId('server/src/p.ts', 'accountId === owner', 'accountId !== owner'));
   assert.match(m.id, /^llm:[0-9a-f]{8}$/);
-  assert.notEqual(m.id, mutantId('server/src/p.ts', 'contaId === owner', 'true'));
+  assert.notEqual(m.id, mutantId('server/src/p.ts', 'accountId === owner', 'true'));
 });
 
 test('validateMutants rejects what cannot be run or is not the item’s to prove', async () => {
@@ -148,9 +148,9 @@ test('validateMutants rejects what cannot be run or is not the item’s to prove
     return out.rejected[0].reason;
   };
   assert.equal(reasonOf(good({ file: 'server/src/other.ts' })), 'not-a-target');
-  assert.equal(reasonOf(good({ original: 'contaId == owner' })), 'not-found');
+  assert.equal(reasonOf(good({ original: 'accountId == owner' })), 'not-found');
   assert.equal(reasonOf(good({ original: '===', replacement: '!==' })), 'ambiguous');
-  assert.equal(reasonOf(good({ replacement: 'contaId === owner' })), 'no-change');
+  assert.equal(reasonOf(good({ replacement: 'accountId === owner' })), 'no-change');
   // line 5 is outside the changed lines 1–3
   assert.equal(reasonOf(good({ function: 'same', original: 'a === b', replacement: 'a !== b' })), 'outside-diff');
   assert.equal(reasonOf(good({ function: '' })), 'malformed');
@@ -165,7 +165,7 @@ test('validateMutants keeps at most three mutants of one function and drops a re
     good(),
     good({ original: 'return true', replacement: 'return false' }),
     good({ original: 'return false;', replacement: 'return true;' }),
-    good({ original: 'allow(contaId, owner)', replacement: 'allow(owner, contaId)' }),
+    good({ original: 'allow(accountId, owner)', replacement: 'allow(owner, accountId)' }),
   ];
   const out = validateMutants({ mutants: [...four, good()] }, TARGETS, reader);
   assert.equal(out.valid.length, 3);
@@ -174,8 +174,8 @@ test('validateMutants keeps at most three mutants of one function and drops a re
 
 test('applyMutant swaps the one occurrence and nothing else', async () => {
   const { applyMutant } = await lib();
-  const text = applyMutant(SRC, { original: 'contaId === owner', replacement: 'contaId !== owner' });
-  assert.equal(text, SRC.replace('contaId === owner', 'contaId !== owner'));
+  const text = applyMutant(SRC, { original: 'accountId === owner', replacement: 'accountId !== owner' });
+  assert.equal(text, SRC.replace('accountId === owner', 'accountId !== owner'));
   assert.equal(text.length, SRC.length);
 });
 

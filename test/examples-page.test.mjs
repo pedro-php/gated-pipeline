@@ -513,13 +513,13 @@ test('AC-40: the unlock condition reads `test changed by the test owner: <file>`
 });
 
 // ---------------------------------------------------------------------- AC-42
-// `x.service.ts` names `contaId` (axis perms); `plain.ts` and `b.tsx` have no axis.
+// `x.service.ts` names `accountId` (axis perms); `plain.ts` and `b.tsx` have no axis.
 
 const X = 'server/src/x/x.service.ts';
 const PLAIN = 'server/src/plain.ts';
 const B = 'frontend/src/b.tsx';
 const SRC = {
-  [X]: '// contaId: every query is scoped by account\nexport const r1 = 1;\nexport const lim = (contaId: string, n: number) => n > 3;\n',
+  [X]: '// accountId: every query is scoped by account\nexport const r1 = 1;\nexport const lim = (accountId: string, n: number) => n > 3;\n',
   [PLAIN]: 'export const p1 = (n: number) => n > 1;\nexport const p2 = (n: number) => n > 2;\n',
   [B]: 'export const b = 1;\nexport const b2 = (n: number) => n > 3;\n',
 };

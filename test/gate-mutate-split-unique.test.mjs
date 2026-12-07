@@ -82,7 +82,7 @@ function gate(change, plan) {
 }
 
 // Scenario 1: b.spec.ts gains `b new`, which kills only what `b old` kills, on
-// a perms file (the kit's sources read contaId): AC-28's FAIL (perms) line.
+// a perms file (the kit's sources read accountId): AC-28's FAIL (perms) line.
 const change1 = {
   'server/src/a.spec.ts': "it('a old', () => {});\nit('a new', () => {});\n",
   'server/src/b.spec.ts': "it('b old', () => {});\nit('b new', () => {});\n",

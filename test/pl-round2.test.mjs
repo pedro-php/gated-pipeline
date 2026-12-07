@@ -229,10 +229,10 @@ test('AC-4: a new Class.method is not refused because the method name is common'
 });
 
 // Q4 (major): permission decorators and tenancy filters are a perms risk wherever they live.
-test('AC-2: @RequirePerm / contaId edits in server code put the diff in the perms axis', async () => {
+test('AC-2: @RequirePerm / accountId edits in server code put the diff in the perms axis', async () => {
   const { riskAxes } = await import('./risk-paths.mjs');
   assert.ok(riskAxes(['server/src/roster/roster.controller.ts'], () => "@RequirePerm('roster.edit')").includes('perms'));
-  assert.ok(riskAxes(['server/src/a/a.repository.ts'], () => 'where: { contaId }').includes('perms'));
+  assert.ok(riskAxes(['server/src/a/a.repository.ts'], () => 'where: { accountId }').includes('perms'));
 });
 
 // Q5 (major): hook tests are part of the mechanic's run.

@@ -52,6 +52,7 @@ import { tmpdir } from "node:os";
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { findRoot, readState, readPrefs, classifyPath } from "./state.mjs";
+import { loadConfig } from "./config.mjs";
 import { changedFiles, fileReader, forkGit, riskAxes, runGit, tierFor } from "./risk-paths.mjs";
 import { goImage } from "./go-run.mjs";
 import { specAcIds, itemTestFiles, withNodeOptions, withoutTestReporter } from "./red-check.mjs";
@@ -741,14 +742,24 @@ function webApiHits(root, added, registry) {
     .map((l) => `${l.file}:${l.line}`);
 }
 
-// mobile-api-client-session AC-19: a line ADDED to a `src`-class file of
-// `mobile/src` (tests and mocks are another class) that breaks the session
-// rules. Comments never count; string text counts only for the token and
-// header-literal rules; there is no escape.
-const SESSION_CLIENT = "mobile/src/api/cliente.ts";
+// mobile-api-client-session AC-19: a line ADDED to a `src`-class file of the
+// session client's app (tests and mocks are another class) that breaks the
+// session rules. Comments never count; string text counts only for the token
+// and header-literal rules; there is no escape. The rule is the project's:
+// gated.config.json `sessionClient` names the app dir, the one client file
+// allowed to fetch and send the auth headers, the session dirs that must not
+// log, and the client header. No `sessionClient`, no rule (null).
 function mobileSessionHits(root, added) {
+  let sc;
+  try {
+    sc = loadConfig(root).sessionClient;
+  } catch {
+    sc = null;
+  }
+  if (!sc) return null;
+  const under = (f, d) => f.startsWith(`${d.replace(/\/$/, "")}/`);
   return added
-    .filter((l) => l.file.startsWith("mobile/src/") && classifyPath(root, l.file) === "src")
+    .filter((l) => under(l.file, sc.dir) && classifyPath(root, l.file) === "src")
     .filter((l) => {
       const { code, specifiers } = codeAndSpecifiers(l.text);
       let live = l.text;
@@ -770,15 +781,15 @@ function mobileSessionHits(root, added) {
           i = j + 1;
         }
       }
-      const isClient = l.file === SESSION_CLIENT;
-      const inDir = /^mobile\/src\/(api|sessao)\//.test(l.file);
+      const isClient = l.file === sc.client;
+      const inDir = (sc.sessionDirs ?? []).some((d) => under(l.file, d));
       return (
         /\b(?:AsyncStorage|localStorage)\b/.test(code) ||
         specifiers.some((s) => s.includes("@react-native-async-storage/async-storage")) ||
         (!isClient && /\bfetch\s*\(/.test(code)) ||
         (/\b(?:console|logger)\s*\./.test(code) && /token|Authorization|refreshToken/.test(live)) ||
         (inDir && /\bconsole\s*\./.test(code)) ||
-        (!isClient && /x-acme-client|authorization/i.test(live))
+        (!isClient && (/authorization/i.test(live) || (sc.header ? new RegExp(sc.header.source, sc.header.flags.includes("i") ? sc.header.flags : `${sc.header.flags}i`).test(live) : false)))
       );
     })
     .map((l) => `${l.file}:${l.line}`);
@@ -925,7 +936,8 @@ export function conventionGreps({ root, files, doc, tests, added, registry = hoo
     .filter((l) => (stripCodeSpans(l.text).match(PT) ?? []).length >= 4)
     .map((l) => `${l.file}:${l.line}`);
   out.webApis = webApiHits(root, added, registry);
-  out.mobileSession = mobileSessionHits(root, added);
+  const session = mobileSessionHits(root, added);
+  if (session) out.mobileSession = session;
   // PL-11
   out.sourceText = sourceTextHits(added).map((h) => `${h.file}:${h.line}`);
   // Fix test-weight-reduce (AC-7): every tracked test of a module with a

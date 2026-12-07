@@ -216,7 +216,7 @@ function riskSetup(ex, cell) {
     case 'r':
       return { file: DEMO_SPEC, harness, files: { ...base, ...billing, 'server/src/demo/demo.harness.ts': 'export const h = 1;\n', [DEMO_SPEC]: `import { sum } from './demo.service';\ndescribe('DemoService', () => {\n  it('adds two values', () => {});\n  it('adds three values', () => {});\n  it('adds four values', () => {});\n});\n` } };
     case 's':
-      return demo("import { sum } from './demo.service';\n", 'DemoService adds two values', " const contaId = 'a'; const other = 'contaId';");
+      return demo("import { sum } from './demo.service';\n", 'DemoService adds two values', " const accountId = 'a'; const other = 'accountId';");
     default:
       throw new Error(`no setup for AC-2.${ex}`);
   }
@@ -367,19 +367,19 @@ function rng(seed) {
   };
 }
 const ci = (s) => [...s].map((c) => `[${c.toLowerCase()}${c.toUpperCase()}]`).join('');
-const RADICALS = ['contaid', 'outraconta', 'permiss', 'tenant', 'forbidden'];
+const RADICALS = ['accountid', 'otheraccount', 'permiss', 'tenant', 'forbidden'];
 
 // The rule of R-7, written over the text.
 function oracle(t) {
   const lower = t.toLowerCase();
-  if (/\b(contaid|outra conta|permiss|tenant|forbidden)/.test(lower)) return true;
+  if (/\b(accountid|other account|permiss|tenant|forbidden)/.test(lower)) return true;
   if (/\b403(?!\d)/.test(lower)) return true;
   if (/\bperms?\b/.test(lower)) return true;
   for (const r of RADICALS) if (new RegExp(`[a-z]${r[0].toUpperCase()}${ci(r.slice(1))}`).test(t)) return true;
   return new RegExp(`[a-z]P${ci('erm')}(?:${ci('s')})?(?![a-z])`).test(t);
 }
 
-const POOL = ['contaId', 'ContaId', 'myContaId', 'outra conta', 'outraConta', 'permiss', 'Permissions', 'myPermission', 'tenant', 'multiTenant', 'forbidden', 'isForbidden', '403', '403abc', 'req-403f', '4031', 'ms403', 'perm', 'perms', 'userPerms', 'hasPermBit', 'myPermutation', 'performance', 'permutation', 'permitted', 'descontaid', 'adds', 'two values', 'DemoService', 'server/src/demo', 'x.spec.ts', 'accessPermitted', 'myConta'];
+const POOL = ['accountId', 'AccountId', 'myAccountId', 'other account', 'otherAccount', 'permiss', 'Permissions', 'myPermission', 'tenant', 'multiTenant', 'forbidden', 'isForbidden', '403', '403abc', 'req-403f', '4031', 'ms403', 'perm', 'perms', 'userPerms', 'hasPermBit', 'myPermutation', 'performance', 'permutation', 'permitted', 'subaccountid', 'adds', 'two values', 'DemoService', 'server/src/demo', 'x.spec.ts', 'accessPermitted', 'myAccount'];
 const NEG = ['performance', 'permutation', 'permitted', '4031', 'ms403'];
 const SEPS = [' ', '/', ' ', '-', '.'];
 

@@ -25,10 +25,10 @@ function ok(r, what) {
 }
 
 // A survivor in a file with a risk axis: no test guards it (`NoTest`), so the premutate exits 1.
-const NO_TEST = { 'server/src/a.ts': 'export const a = 1; // contaId\n', 'notes.txt': 'one\n' };
+const NO_TEST = { 'server/src/a.ts': 'export const a = 1; // accountId\n', 'notes.txt': 'one\n' };
 // A guarded file: the fake Stryker report decides.
 const GUARDED = { ...NO_TEST, 'server/src/a.spec.ts': "it('a', () => {});\n", 'server/package.json': '{}\n' };
-const A2 = 'export const a = 1; // contaId\nexport const z = 2;\n';
+const A2 = 'export const a = 1; // accountId\nexport const z = 2;\n';
 const KILLED_A2 = JSON.stringify({ server: { files: { 'src/a.ts': { mutants: [mutantAt(2, 'Killed')] } } } });
 
 const WAIVER_PHRASE = '(the round reuses this premutate and still fails on the survivor)';

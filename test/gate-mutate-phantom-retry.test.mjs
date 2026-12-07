@@ -157,8 +157,8 @@ function toRound1(root) {
 // A repo at `implementation` whose fix window holds lines 1–8 of server/src/a.ts.
 const A_BASE = { 'server/src/a.ts': 'export const a = 1;\n', 'server/src/a.spec.ts': "it('a', () => {});\n" };
 // pipeline-examples-autonomy AC-41: a survivor only fails the run in a file
-// with a risk axis, so line 1 names `contaId` (axis `perms`).
-const A_CHANGED = Array.from({ length: 8 }, (_, i) => `export const v${i + 1} = ${i + 1};${i === 0 ? ' // contaId' : ''}`).join('\n') + '\n';
+// with a risk axis, so line 1 names `accountId` (axis `perms`).
+const A_CHANGED = Array.from({ length: 8 }, (_, i) => `export const v${i + 1} = ${i + 1};${i === 0 ? ' // accountId' : ''}`).join('\n') + '\n';
 function pendingRepo(docExtra = '') {
   const root = retryRepo(A_BASE);
   const doc = toImplementation(root, docExtra);

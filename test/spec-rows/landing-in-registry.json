@@ -632,7 +632,7 @@
         },
         {
           "ex": "c",
-          "files (content)": "`landing/src/x.ts` (`const x = contaId;`)",
+          "files (content)": "`landing/src/x.ts` (`const x = accountId;`)",
           "expected": "no axis · tier `reduced`"
         },
         {

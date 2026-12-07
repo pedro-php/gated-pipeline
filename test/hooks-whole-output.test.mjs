@@ -155,12 +155,12 @@ function padWindow(root, target) {
 }
 
 // An item in implementation whose window touches server/src/a.ts line 2 (a
-// file with a risk axis: `contaId`) and its spec, padded to `target` bytes.
+// file with a risk axis: `accountId`) and its spec, padded to `target` bytes.
 function mutateFixture(target) {
   const root = mutationRepo({
     'fake-stryker.mjs': FAKE_STRYKER,
     'server/package.json': '{}\n',
-    'server/src/a.ts': 'export const a = 1; // contaId\n',
+    'server/src/a.ts': 'export const a = 1; // accountId\n',
     'server/src/a.spec.ts': "it('a', () => {});\n",
   });
   const w = (args) => wf(root, args, { GATE_STRYKER_CMD: join(root, 'fake-stryker.mjs') });
@@ -174,7 +174,7 @@ function mutateFixture(target) {
     const r = w(args);
     assert.equal(r.status, 0, `fixture: wf ${args.join(' ')}: ${r.stderr}`);
   }
-  write(root, 'server/src/a.ts', 'export const a = 1; // contaId\nexport const z = 2;\n');
+  write(root, 'server/src/a.ts', 'export const a = 1; // accountId\nexport const z = 2;\n');
   write(root, 'server/src/a.spec.ts', "it('a', () => {});\nit('z', () => {});\n");
   padWindow(root, target);
   return root;

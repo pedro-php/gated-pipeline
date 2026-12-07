@@ -30,7 +30,7 @@ function setup() {
   sh('init', '-q');
   sh('config', 'user.email', 't@t');
   sh('config', 'user.name', 't');
-  put('server/src/x.ts', 'export const contaId = 1;\n');
+  put('server/src/x.ts', 'export const accountId = 1;\n');
   put('server/src/y.spec.ts', "it('old one', () => {});\n");
   put('server/src/x.mutantes.spec.ts', "it('moved x', () => {});\n");
   sh('add', '-A');

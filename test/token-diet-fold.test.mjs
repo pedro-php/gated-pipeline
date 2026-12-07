@@ -138,7 +138,7 @@ const ROUTE_CANDIDATES = [
   { 'socket/src/events/a.ts': 'export const a = 1;\n' },
   { 'packages/contracts/src/a.ts': 'export const a = 1;\n' },
 ];
-const PERMS = { 'server/src/a/a.service.ts': 'export class AService {\n  find(contaId: string) {\n    return contaId;\n  }\n}\n' };
+const PERMS = { 'server/src/a/a.service.ts': 'export class AService {\n  find(accountId: string) {\n    return accountId;\n  }\n}\n' };
 
 function routeFor(routed, axes, docRel) {
   const tier = axes.length ? 'full' : 'reduced';

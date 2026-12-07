@@ -197,8 +197,8 @@ test('AC-4: an existing dotted name is still looked up by its last segment', asy
   assert.equal(checkInterface([{ kind: 'new', name: 'Dup.run' }], search).ok, false);
 });
 
-test('AC-2: @Public and contaId outside server code do not add the perms axis', async () => {
+test('AC-2: @Public and accountId outside server code do not add the perms axis', async () => {
   const { riskAxes } = await import('./risk-paths.mjs');
   assert.ok(riskAxes(['server/src/a/a.controller.ts'], () => '@Public()').includes('perms'));
-  assert.ok(!riskAxes(['frontend/src/a.tsx'], () => 'contaId').includes('perms'));
+  assert.ok(!riskAxes(['frontend/src/a.tsx'], () => 'accountId').includes('perms'));
 });

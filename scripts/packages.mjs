@@ -36,8 +36,8 @@ const DEPENDENCY_FIELDS = ["dependencies", "devDependencies"];
 //   readsKnowledge    its specs read docs/knowledge cards: a card change runs
 //                     its whole suite even when no file of it changed
 //   emitsEvents       its src/ emits the socket events the AsyncAPI grep checks
-//   permsByContent    `@RequirePerm(`, `@Public(`, `contaId` in its src/ are
-//                     the perms axis (a shared type that carries `contaId` is
+//   permsByContent    `@RequirePerm(`, `@Public(`, `accountId` in its src/ are
+//                     the perms axis (a shared type that carries `accountId` is
 //                     the tenancy filter of every app using it)
 //   tenancySource     its files (relative) that call the tenancy-perms lens
 //                     even with no perms axis

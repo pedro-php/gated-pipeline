@@ -69,15 +69,15 @@ function openRound(root, env = {}) {
 }
 
 // pipeline-examples-autonomy AC-41: a survivor only fails the gate in a file
-// with a risk axis, so the fixture source names `contaId` (axis `perms`).
+// with a risk axis, so the fixture source names `accountId` (axis `perms`).
 const A = {
-  'server/src/a.ts': 'export const a = 1; // contaId\n',
+  'server/src/a.ts': 'export const a = 1; // accountId\n',
   'server/src/a.spec.ts': "it('a', () => {});\n",
   'server/package.json': '{}\n',
   'notes.txt': 'one\n',
 };
-const NO_TEST = { 'server/src/a.ts': 'export const a = 1; // contaId\n', 'notes.txt': 'one\n' };
-const A2 = 'export const a = 1; // contaId\nexport const z = 2;\n';
+const NO_TEST = { 'server/src/a.ts': 'export const a = 1; // accountId\n', 'notes.txt': 'one\n' };
+const A2 = 'export const a = 1; // accountId\nexport const z = 2;\n';
 const SURVIVED_A2 = JSON.stringify({ server: { files: { 'src/a.ts': { mutants: [mutantAt(2, 'Survived')] } } } });
 const KILLED_A2 = JSON.stringify({ server: { files: { 'src/a.ts': { mutants: [mutantAt(2, 'Killed')] } } } });
 const noRound = (root) => assert.ok(!state(root)?.gate?.round, `no round counted: ${JSON.stringify(state(root)?.gate)}`);
@@ -101,7 +101,7 @@ test('gate-conv-v2 AC-2: round premutate prints the gate-mutate output, records 
     ['server/src/a.ts:2:NoTest']
   );
 
-  write(root, 'server/src/a.ts', 'export const a = 1; // contaId\n');
+  write(root, 'server/src/a.ts', 'export const a = 1; // accountId\n');
   const clean = w(root, ['round', 'premutate']);
   assert.equal(clean.status, 0, clean.stderr + clean.stdout);
   assert.equal(state(root)?.gate?.premutate?.exit, 0);
@@ -399,7 +399,7 @@ test('gate-conv-v2 AC-10: only config or environment may change — src, test an
   const r1 = openRound(root);
   const opened = rawState(root);
   const edits = [
-    ['server/src/a.ts', A2, 'export const a = 1; // contaId\n'],
+    ['server/src/a.ts', A2, 'export const a = 1; // accountId\n'],
     ['server/src/a.spec.ts', "it('a', () => { expect(1).toBe(1); });\n", "it('a', () => {});\n"],
     ['.claude/hooks/extra.mjs', 'export const x = 1;\n', null],
   ];

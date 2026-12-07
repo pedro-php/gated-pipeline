@@ -94,8 +94,8 @@ function openRoundWith(root, env = {}) {
 }
 
 // pipeline-examples-autonomy AC-41: a survivor only fails the run in a file
-// with a risk axis, so the fixture source names `contaId` (axis `perms`).
-const A = { 'server/src/a.ts': 'export const a = 1; // contaId\n', 'server/src/a.spec.ts': "it('a', () => {});\n" };
+// with a risk axis, so the fixture source names `accountId` (axis `perms`).
+const A = { 'server/src/a.ts': 'export const a = 1; // accountId\n', 'server/src/a.spec.ts': "it('a', () => {});\n" };
 const KILLED_A2 = reports({ server: { files: { 'src/a.ts': { mutants: [mutantAt(2, 'Killed')] } } } });
 
 // ---------------------------------------------------------------------- AC-1
@@ -103,7 +103,7 @@ const KILLED_A2 = reports({ server: { files: { 'src/a.ts': { mutants: [mutantAt(
 test('gate-conv-v2 AC-1: --pending at round 0 mutates fork point → working tree, and recomputes the fork point every call', () => {
   const root = mutationRepo(A);
   toImplementation(root);
-  write(root, 'server/src/a.ts', 'export const a = 1; // contaId\nexport const z = 2;\n');
+  write(root, 'server/src/a.ts', 'export const a = 1; // accountId\nexport const z = 2;\n');
 
   const first = mutate(root, ['--pending'], { FAKE_REPORTS: KILLED_A2 });
   assert.equal(first.status, 0, first.stdout + first.stderr);
@@ -142,7 +142,7 @@ test('gate-conv-v2 AC-1: at round ≥1 --pending diffs from the open round photo
   clearCalls(root);
 
   // The fixer edits after round start: a normal run refuses, --pending measures it.
-  write(root, 'server/src/a.ts', 'export const a = 1; // contaId\nexport const z = 2;\n');
+  write(root, 'server/src/a.ts', 'export const a = 1; // accountId\nexport const z = 2;\n');
   const res = mutate(root, ['--pending'], { FAKE_REPORTS: KILLED_A2 });
   assert.equal(res.status, 0, res.stdout + res.stderr);
   assert.doesNotMatch(res.stdout + res.stderr, /changed after round start/);
@@ -170,7 +170,7 @@ test('gate-conv-v2 AC-1: a --pending window without source lines is packages {} 
 test('gate-conv-v2 AC-1: --pending keeps the exit codes — 1 for an unjustified survivor, 2 for a mechanical failure', () => {
   const root = mutationRepo({ ...A, 'lib/tool.mjs': 'export const t = 1;\n' });
   toImplementation(root);
-  write(root, 'server/src/a.ts', 'export const a = 1; // contaId\nexport const z = 2;\n');
+  write(root, 'server/src/a.ts', 'export const a = 1; // accountId\nexport const z = 2;\n');
   write(root, 'lib/tool.mjs', 'export const t = 2;\n');
 
   const survived = reports({ server: { files: { 'src/a.ts': { mutants: [mutantAt(2, 'Survived')] } } } });
@@ -209,7 +209,7 @@ test('gate-conv-v2 AC-17: tests that read src as text are left out of the Stryke
     'server/src/a.sql.spec.ts': MIGRATION_READER,
   });
   toImplementation(root);
-  write(root, 'server/src/a.ts', 'export const a = 1; // contaId\nexport const z = 2;\n');
+  write(root, 'server/src/a.ts', 'export const a = 1; // accountId\nexport const z = 2;\n');
   // The regression test written for the fix is in the diff, and reads source too.
   write(root, 'server/src/deep/z.regression.spec.ts', READ_SOURCE);
 
@@ -234,9 +234,9 @@ test('gate-conv-v2 AC-17: tests that read src as text are left out of the Stryke
 });
 
 test('gate-conv-v2 AC-17: a package whose every guarding test reads source as text takes the NoTest branch, without Stryker', () => {
-  const root = mutationRepo({ 'server/src/a.ts': 'export const a = 1; // contaId\n', 'server/src/a.spec.ts': TEXT_GUARD });
+  const root = mutationRepo({ 'server/src/a.ts': 'export const a = 1; // accountId\n', 'server/src/a.spec.ts': TEXT_GUARD });
   toImplementation(root);
-  write(root, 'server/src/a.ts', 'export const a = 1; // contaId\nexport const z = 2;\n');
+  write(root, 'server/src/a.ts', 'export const a = 1; // accountId\nexport const z = 2;\n');
   const res = mutate(root, ['--pending'], { FAKE_REPORTS: KILLED_A2 });
   assert.equal(res.status, 1, res.stdout + res.stderr);
   assert.deepEqual(strykerCalls(root), [], 'never run Stryker with an empty test list');
@@ -254,7 +254,7 @@ test('gate-conv-v2 AC-5: a clean premutate of the round tree is reused — no se
   const justification = '- `server/src/a.ts:3` — `y` is never read; changing the value changes nothing observable';
   const root = mutationRepo({ ...A, 'lib/tool.mjs': 'export const t = 1;\n' });
   toImplementation(root, `## Equivalent mutants\n${justification}\n`);
-  write(root, 'server/src/a.ts', 'export const a = 1; // contaId\nexport const z = 2;\nexport const y = 3;\n');
+  write(root, 'server/src/a.ts', 'export const a = 1; // accountId\nexport const z = 2;\nexport const y = 3;\n');
   write(root, 'lib/tool.mjs', 'export const t = 2;\n');
   const clean = reports({ server: { files: { 'src/a.ts': { mutants: [mutantAt(2, 'Killed'), mutantAt(3, 'Survived')] } } } });
   toRound1(root, { FAKE_REPORTS: clean });
@@ -281,7 +281,7 @@ test('gate-conv-v2 AC-5: a clean premutate of the round tree is reused — no se
 test('gate-conv-v2 AC-5: a premutate with survivors (waived) is reused — no Stryker, exit 1, the survivor stays unjustified', () => {
   const root = mutationRepo(A);
   toImplementation(root);
-  write(root, 'server/src/a.ts', 'export const a = 1; // contaId\nexport const z = 2;\n');
+  write(root, 'server/src/a.ts', 'export const a = 1; // accountId\nexport const z = 2;\n');
   const survived = reports({ server: { files: { 'src/a.ts': { mutants: [mutantAt(2, 'Survived')] } } } });
   toRound1(root, { FAKE_REPORTS: survived });
   assert.equal(state(root)?.gate?.premutate?.exit, 1);
@@ -299,7 +299,7 @@ test('gate-conv-v2 AC-5: a premutate with survivors (waived) is reused — no St
 test('gate-conv-v2 AC-5: after a retry re-photographs a changed config, the tree differs and Stryker runs again', () => {
   const root = mutationRepo({ ...A, 'server/package.json': '{}\n' });
   toImplementation(root);
-  write(root, 'server/src/a.ts', 'export const a = 1; // contaId\nexport const z = 2;\n');
+  write(root, 'server/src/a.ts', 'export const a = 1; // accountId\nexport const z = 2;\n');
   toRound1(root, { FAKE_REPORTS: KILLED_A2 });
   assert.equal(state(root)?.gate?.premutate?.exit, 0);
   write(root, 'server/package.json', '{ "name": "server" }\n');
@@ -375,7 +375,7 @@ test('gate-conv-v2 AC-6: an arid survivor lands in `arid`, not in `unjustified`,
   const service = [
     'export class S {', // 1
     '  constructor(private readonly logger: { debug: (m: object) => void }) {}', // 2
-    '  run(a: number, contaId?: string) {', // 3 — `contaId`: axis perms (AC-41)
+    '  run(a: number, accountId?: string) {', // 3 — `accountId`: axis perms (AC-41)
     '    this.logger.debug({', // 4
     '      msg: "run",', // 5
     '      big: a > 10,', // 6
@@ -419,15 +419,15 @@ test('gate-conv-v2 AC-7: ROUND_CAP is exported by state.mjs and is 3', async () 
 // axis. In a file without one it is a warning — in every round and in
 // `--pending` — and the last-round `deferred` bucket is gone.
 //
-// `x.service.ts` names `contaId` (axis `perms` by content), `live-events.service.ts`
+// `x.service.ts` names `accountId` (axis `perms` by content), `live-events.service.ts`
 // sits in server/src/realtime (axis `socket` by path alone), `b.tsx` has no axis.
 
 const X = 'server/src/x/x.service.ts';
 const B = 'frontend/src/b.tsx';
 const P = 'server/src/realtime/live-events.service.ts';
 const HOOK = '.claude/hooks/x.mjs';
-const X_BASE = '// contaId: every query is scoped by account\nexport const r1 = 1;\n';
-const X_EDIT = `${X_BASE}export const lim = (contaId: string, n: number) => n > 3;\n`;
+const X_BASE = '// accountId: every query is scoped by account\nexport const r1 = 1;\n';
+const X_EDIT = `${X_BASE}export const lim = (accountId: string, n: number) => n > 3;\n`;
 const B_BASE = 'export const b = 1;\n';
 const B_EDIT = `${B_BASE}export const b2 = (n: number) => n > 3;\n`;
 const P_BASE = 'export const live = 1;\n';
@@ -614,9 +614,9 @@ test('AC-41: summarizeMutants writes the segment `warning <path>:<line> — <mut
 
 const JUSTIFIED_X4 = '- `server/src/x/x.service.ts:4` — `unused` is never read; changing it changes nothing observable';
 const X_ROUND3 = [
-  '// contaId: every query is scoped by account', // 1
+  '// accountId: every query is scoped by account', // 1
   'export const r1 = 1;', // 2
-  'export const lim = (contaId: string, n: number) => n > 3;', // 3
+  'export const lim = (accountId: string, n: number) => n > 3;', // 3
   'export const unused = 2 > 1;', // 4
   'export const log = (logger: { debug: (m: string) => void }, n: number) => logger.debug(', // 5
   '  `n=${n > 1}`,', // 6
@@ -667,7 +667,7 @@ test('AC-41 (gate-conv-v2 AC-8): the Mutants line shows arid and warning segment
 test('gate-conv-v2 AC-8: a reused premutate is named last on the Mutants line', () => {
   const root = mutationRepo({ ...A, 'lib/tool.mjs': 'export const t = 1;\n' });
   toImplementation(root);
-  write(root, 'server/src/a.ts', 'export const a = 1; // contaId\nexport const z = 2;\n');
+  write(root, 'server/src/a.ts', 'export const a = 1; // accountId\nexport const z = 2;\n');
   write(root, 'lib/tool.mjs', 'export const t = 2;\n');
   toRound1(root, { FAKE_REPORTS: KILLED_A2 });
   const line = mutantsLine(root, { FAKE_REPORTS: KILLED_A2 });

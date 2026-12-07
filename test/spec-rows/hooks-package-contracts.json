@@ -997,7 +997,7 @@
         {
           "ex": "f",
           "file": "`packages/contracts/src/reports/columns.ts`",
-          "content": "`const x = contaId;`",
+          "content": "`const x = accountId;`",
           "expected": "`[\"perms\"]`"
         },
         {
@@ -1069,19 +1069,19 @@
         {
           "ex": "r",
           "file": "`packages/contracts/src/reports/a.spec.ts`",
-          "content": "`const x = contaId;`",
+          "content": "`const x = accountId;`",
           "expected": "`[\"perms\"]`"
         },
         {
           "ex": "s",
           "file": "`packages/contracts/scripts/a.mjs`",
-          "content": "`const x = contaId;`",
+          "content": "`const x = accountId;`",
           "expected": "`[]`"
         },
         {
           "ex": "t",
           "file": "`socket/src/a.ts`",
-          "content": "`const x = contaId;`",
+          "content": "`const x = accountId;`",
           "expected": "`[\"socket\"]`"
         }
       ]

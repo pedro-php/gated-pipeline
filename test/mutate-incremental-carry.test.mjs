@@ -391,7 +391,7 @@ function checkMark(root, window, riskFiles, what) {
 }
 
 test('R-4: a mark written by a --pending of exit ≠ 2 covers exactly the window (mutated ∪ leftOut, disjoint) and leaves no risk-axis line out', () => {
-  const ctx = newItem({ extra: { 'server/src/r.spec.ts': "it('r', () => {});\n" }, more: { 'server/src/r.ts': body(30, ' // contaId') } });
+  const ctx = newItem({ extra: { 'server/src/r.spec.ts': "it('r', () => {});\n" }, more: { 'server/src/r.ts': body(30, ' // accountId') } });
   const window = [`${ctx.rel}:1-${ctx.n}`, 'src/r.ts:1-30'];
   const first = record(ctx, { default: 'Killed' }, { env: SAMPLE_20 });
   assert.notEqual(first.status, 2);

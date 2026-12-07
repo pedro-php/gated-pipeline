@@ -219,7 +219,7 @@
         {
           "ex": "s",
           "candidate file": "`server/src/demo/demo.service.spec.ts`",
-          "imports and title": "imports `./demo.service` · `DemoService adds two values`; the body builds a second `contaId`",
+          "imports and title": "imports `./demo.service` · `DemoService adds two values`; the body builds a second `accountId`",
           "expected: `risk`": "`false`",
           "expected: `why`": "`null`"
         }
@@ -233,12 +233,12 @@
       "rows": [
         {
           "ex": "a",
-          "text (path and title)": "`server/src/demo/demo.service.spec.ts DemoService rejects a foreign contaId`",
+          "text (path and title)": "`server/src/demo/demo.service.spec.ts DemoService rejects a foreign accountId`",
           "expected": "`true`"
         },
         {
           "ex": "b",
-          "text (path and title)": "`server/src/demo/demo.service.spec.ts DemoService ignores outra conta`",
+          "text (path and title)": "`server/src/demo/demo.service.spec.ts DemoService ignores other account`",
           "expected": "`true`"
         },
         {
@@ -283,7 +283,7 @@
         },
         {
           "ex": "k",
-          "text (path and title)": "`server/src/demo/demo.service.spec.ts uses myContaId`",
+          "text (path and title)": "`server/src/demo/demo.service.spec.ts uses myAccountId`",
           "expected": "`true`"
         },
         {
@@ -303,27 +303,27 @@
         },
         {
           "ex": "o",
-          "text (path and title)": "`server/src/demo/demo.service.spec.ts filters otherContaId`",
+          "text (path and title)": "`server/src/demo/demo.service.spec.ts filters otherAccountId`",
           "expected": "`true`"
         },
         {
           "ex": "p",
-          "text (path and title)": "`server/src/demo/demo.service.spec.ts computes descontaid`",
+          "text (path and title)": "`server/src/demo/demo.service.spec.ts computes subaccountid`",
           "expected": "`false`"
         },
         {
           "ex": "q",
-          "text (path and title)": "`server/src/demo/demo.service.spec.ts uses mycontaid`",
+          "text (path and title)": "`server/src/demo/demo.service.spec.ts uses myaccountid`",
           "expected": "`false`"
         },
         {
           "ex": "r",
-          "text (path and title)": "`server/src/demo/demo.service.spec.ts uses MYCONTAID`",
+          "text (path and title)": "`server/src/demo/demo.service.spec.ts uses MYACCOUNTID`",
           "expected": "`false`"
         },
         {
           "ex": "s",
-          "text (path and title)": "`server/src/demo/demo.service.spec.ts uses myContaID`",
+          "text (path and title)": "`server/src/demo/demo.service.spec.ts uses myAccountID`",
           "expected": "`true`"
         },
         {
@@ -373,7 +373,7 @@
         },
         {
           "ex": "ac",
-          "text (path and title)": "`server/src/demo/demo.service.spec.ts filterOutraConta`",
+          "text (path and title)": "`server/src/demo/demo.service.spec.ts filterOtherAccount`",
           "expected": "`true`"
         },
         {

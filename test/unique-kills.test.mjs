@@ -125,8 +125,8 @@ for (const row of specRows('test-redundancy-reduce', 'AC-28')) {
   test(`AC-28.${row.ex}: ${row.class} → ${row['expected: FACTS contains']}`, () => {
     const absent = row.class.startsWith('(Stryker report');
     const killed = none(row['file of the killed mutant']) ? null : row['file of the killed mutant'].split(',')[0];
-    const withConta = String(row['file of the killed mutant']).includes('with `contaId`');
-    const readFile = (rel) => (rel === killed && withConta ? 'const contaId = 1;' : 'export const x = 1;');
+    const withConta = String(row['file of the killed mutant']).includes('with `accountId`');
+    const readFile = (rel) => (rel === killed && withConta ? 'const accountId = 1;' : 'export const x = 1;');
     const entry = absent ? null : { file: 'server/src/x.spec.ts', name: 'sum zero', class: row.class, mutantFiles: [killed] };
     const line = uniqueKillLine(entry, readFile);
     const want = row['expected: FACTS contains'];

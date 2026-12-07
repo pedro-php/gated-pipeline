@@ -1360,7 +1360,7 @@
         },
         {
           "ex": "h",
-          "non-partial mutants the new test kills": "`m1` in a file that reads `contaId` (perms axis)",
+          "non-partial mutants the new test kills": "`m1` in a file that reads `accountId` (perms axis)",
           "partial mutants the new test kills": "none",
           "killed by the old tests": "`m1`",
           "expected: class": "`redundant`",
@@ -1377,7 +1377,7 @@
         {
           "ex": "j",
           "non-partial mutants the new test kills": "none",
-          "partial mutants the new test kills": "`m2` in a file that reads `contaId` (perms axis)",
+          "partial mutants the new test kills": "`m2` in a file that reads `accountId` (perms axis)",
           "killed by the old tests": "none",
           "expected: class": "`not comparable`",
           "expected: FACTS line": "`unique kill: not comparable (perms) — sum zero`"
@@ -1385,7 +1385,7 @@
         {
           "ex": "k",
           "non-partial mutants the new test kills": "none",
-          "partial mutants the new test kills": "`m2` in a file that reads `contaId` (perms axis)",
+          "partial mutants the new test kills": "`m2` in a file that reads `accountId` (perms axis)",
           "killed by the old tests": "`m2`",
           "expected: class": "`not comparable`",
           "expected: FACTS line": "`unique kill: not comparable (perms) — sum zero`"
@@ -1393,14 +1393,14 @@
         {
           "ex": "l",
           "non-partial mutants the new test kills": "`m1`",
-          "partial mutants the new test kills": "`m2` in a file that reads `contaId` (perms axis)",
+          "partial mutants the new test kills": "`m2` in a file that reads `accountId` (perms axis)",
           "killed by the old tests": "`m1`",
           "expected: class": "`not comparable`",
           "expected: FACTS line": "`unique kill: not comparable (perms) — sum zero`"
         },
         {
           "ex": "m",
-          "non-partial mutants the new test kills": "`m1` in a file that reads `contaId` (perms axis); title `sum ${n}`",
+          "non-partial mutants the new test kills": "`m1` in a file that reads `accountId` (perms axis); title `sum ${n}`",
           "partial mutants the new test kills": "none",
           "killed by the old tests": "none",
           "expected: class": "`not comparable`",

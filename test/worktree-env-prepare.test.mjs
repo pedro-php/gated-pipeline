@@ -1336,7 +1336,7 @@ test(`${S2} R-9: a forged tree listing one path twice (a symlink out, then a blo
 // ---------------------------------------------------------------- e2e-rabbitmq-port-per-worktree AC-4
 const PORT_SLUG = 'e2e-rabbitmq-port-per-worktree';
 const envWarnings = (res) => res.warnings.filter((x) => x.includes('.env'));
-const PORT_KEYS = ['APP_PORT', 'FRONTEND_PORT', 'SOCKET_PORT', 'POSTGRES_PORT', 'REDIS_PORT', 'RABBITMQ_PORT', 'RABBITMQ_MGMT_PORT', 'EVOLUTION_PORT', 'LANDING_PORT'];
+const PORT_KEYS = ['APP_PORT', 'FRONTEND_PORT', 'SOCKET_PORT', 'POSTGRES_PORT', 'REDIS_PORT', 'RABBITMQ_PORT', 'RABBITMQ_MGMT_PORT', 'GATEWAY_PORT', 'LANDING_PORT'];
 
 function portWorld() {
   const w = world();

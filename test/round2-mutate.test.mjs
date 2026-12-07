@@ -127,7 +127,7 @@ const FAKE = [
 function mutateRepo(plainLines = 2000) {
   const root = mutationRepo({
     [PLAIN]: 'export {};\n',
-    [RISK]: '// contaId: scoped by tenant\n',
+    [RISK]: '// accountId: scoped by tenant\n',
     'server/src/plain.spec.ts': "it('plain', () => {});\n",
     'server/src/risk.spec.ts': "it('risk', () => {});\n",
   });
@@ -135,7 +135,7 @@ function mutateRepo(plainLines = 2000) {
   write(root, 'fake-stryker.mjs', FAKE);
   walkTo(root, 'implementation');
   write(root, PLAIN, body(plainLines));
-  write(root, RISK, '// contaId: scoped by tenant\n' + body(20));
+  write(root, RISK, '// accountId: scoped by tenant\n' + body(20));
   return root;
 }
 

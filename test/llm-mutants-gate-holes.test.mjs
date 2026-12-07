@@ -126,10 +126,10 @@ test('a survivor left out of a later answer is still judged: it fails until a te
 
 // ------------------------------------------------------------------ the edit, not the text, is on a changed line
 
-const SRC = ['export function allow(contaId, owner) {', '  if (contaId === owner) return true;', '  return false;', '}', ''].join('\n');
+const SRC = ['export function allow(accountId, owner) {', '  if (accountId === owner) return true;', '  return false;', '}', ''].join('\n');
 const P = 'server/src/p.ts';
 const reader = (p) => (p === P ? SRC : null);
-const TWO_LINES = 'if (contaId === owner) return true;\n  return false';
+const TWO_LINES = 'if (accountId === owner) return true;\n  return false';
 
 test('a mutant whose edit lies on an unchanged line is outside the diff, whatever its text overlaps', () => {
   const m = { file: P, function: 'allow', original: TWO_LINES, replacement: TWO_LINES.replace('===', '!=='), why: 'w' };
@@ -186,8 +186,8 @@ test('a cached verdict is judged again when a diff file outside the package chan
 // ------------------------------------------------------------------ a change that only deletes lines
 
 test('a risk-axis source whose change only deletes lines is named as notCovered, never dropped', () => {
-  const before = 'export function allow(contaId, owner, target) {\n  if (target.contaId !== contaId) return false;\n  return contaId === owner;\n}\n';
-  const cut = 'export function allow(contaId, owner, target) {\n  return contaId === owner;\n}\n';
+  const before = 'export function allow(accountId, owner, target) {\n  if (target.accountId !== accountId) return false;\n  return accountId === owner;\n}\n';
+  const cut = 'export function allow(accountId, owner, target) {\n  return accountId === owner;\n}\n';
   const fx = repo([{ rel: 'src/b.ts' }], { base: { [A]: before, 'server/src/a.spec.ts': 'it(1)\n' }, change: { [A]: cut } });
   const p = cli(fx, ['plan']);
   assert.equal(p.status, 0, show(p));
@@ -213,12 +213,12 @@ function redundantRepo({ capped }) {
   sh('init', '-q');
   sh('config', 'user.email', 't@t');
   sh('config', 'user.name', 't');
-  put(X, 'export const f = (contaId: string) => contaId;\n');
+  put(X, 'export const f = (accountId: string) => accountId;\n');
   put(X_SPEC, 'it("guards account", () => {});\n');
   sh('add', '-A');
   sh('commit', '-qm', 'base');
   const base = sh('rev-parse', 'HEAD');
-  put(X, 'export const f = (contaId: string) => contaId.trim();\n');
+  put(X, 'export const f = (accountId: string) => accountId.trim();\n');
   put(X_SPEC, 'it("guards account", () => {});\nit("trims account", () => {});\n');
   const killers = ['guards account', 'trims account'];
   const report = {

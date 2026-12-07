@@ -19,7 +19,7 @@ const SLUG_ITEM = 'retire-lane-llm-speedup';
 
 // ------------------------------------------------------------------ worlds
 const T = (k, title, lines, extra = {}) => ({ k, title, lines, ...extra });
-const TENANT = { body: ' const contaId = 1; ' };
+const TENANT = { body: ' const accountId = 1; ' };
 const del = (n, key, risk = false) => ({ id: `P-${n}`, key, action: 'delete', risk });
 const combine = (n, key, risk = false) => ({ id: `P-${n}`, key, action: 'combine G-1', risk });
 

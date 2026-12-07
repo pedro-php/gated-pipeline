@@ -55,8 +55,8 @@ function item() {
   assert.equal(started.status, 0, started.stderr);
   write(root, started.json?.artifacts?.doc ?? 'docs/fixes/x.md', `# Fix: x\n\n## Validation\n- Result: PASS\n${PROSE}`);
   // pipeline-examples-autonomy AC-42: only a survivor on a risk axis is "without
-  // justification", so the last line names `contaId` (axis `perms`).
-  write(root, 'server/src/a.ts', Array.from({ length: 8 }, (_, i) => `export const v${i + 1} = ${i + 1} > 0;`).join('\n') + '\n// contaId\n');
+  // justification", so the last line names `accountId` (axis `perms`).
+  write(root, 'server/src/a.ts', Array.from({ length: 8 }, (_, i) => `export const v${i + 1} = ${i + 1} > 0;`).join('\n') + '\n// accountId\n');
   return root;
 }
 

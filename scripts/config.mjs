@@ -34,6 +34,9 @@ export const DEFAULTS = Object.freeze({
   ],
   concurrency: [/@Cron\(/, /\bsetInterval\(/, /\bsetNx\(/, /FOR UPDATE/, /\$transaction\(/],
   permsContent: [],
+  moneyContent: [],
+  tenancyWords: [],
+  worktreePorts: null,
 });
 
 const isRecord = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
@@ -108,8 +111,22 @@ export function checkConfig(cfg) {
       p.push("riskAxes: expected a list of [axis, [{ \"regex\": … }, …]]");
   }
   if (cfg.okf !== undefined && typeof cfg.okf !== "boolean") p.push("okf: expected true or false");
-  for (const k of ["concurrency", "permsContent"])
+  for (const k of ["concurrency", "permsContent", "moneyContent"])
     if (cfg[k] !== undefined && !(Array.isArray(cfg[k]) && cfg[k].every(isRegExp))) p.push(`${k}: expected a list of { "regex": … }`);
+  if (cfg.sessionClient !== undefined) {
+    const sc = cfg.sessionClient;
+    if (!isRecord(sc)) p.push("sessionClient: expected an object");
+    else {
+      for (const k of ["dir", "client"]) if (typeof sc[k] !== "string") p.push(`sessionClient.${k}: expected text`);
+      if (sc.sessionDirs !== undefined && !(Array.isArray(sc.sessionDirs) && sc.sessionDirs.every((d) => typeof d === "string")))
+        p.push("sessionClient.sessionDirs: expected a list of texts");
+      if (sc.header !== undefined && !isRegExp(sc.header)) p.push('sessionClient.header: expected { "regex": … }');
+    }
+  }
+  if (cfg.worktreePorts !== undefined && !(Array.isArray(cfg.worktreePorts) && cfg.worktreePorts.length > 0 && cfg.worktreePorts.every((k) => typeof k === "string" && /^[A-Z][A-Z0-9_]*$/.test(k))))
+    p.push("worktreePorts: expected a non-empty list of env keys");
+  if (cfg.tenancyWords !== undefined && !(Array.isArray(cfg.tenancyWords) && cfg.tenancyWords.every((w) => typeof w === "string" && /^[a-z0-9]+(?: [a-z0-9]+)*$/.test(w))))
+    p.push("tenancyWords: expected a list of lower-case words");
   return p;
 }
 

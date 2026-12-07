@@ -231,7 +231,7 @@ const body = (n, tail = '') => Array.from({ length: n }, (_, i) => `export const
 function mutateRepo(files) {
   const root = mutationRepo({
     [PLAIN]: 'export {};\n',
-    [RISK]: '// contaId: scoped by account\n',
+    [RISK]: '// accountId: scoped by account\n',
     'server/src/plain.spec.ts': "it('plain', () => {});\n",
     'server/src/risk.spec.ts': "it('risk', () => {});\n",
   });
@@ -294,7 +294,7 @@ test('AC-57.b: gate-mutate hands Stryker 500 of 2000 changed lines of a file wit
 });
 
 test('AC-57.d: gate-mutate mutates the risk-axis file whole and samples only the file without an axis', () => {
-  const root = mutateRepo({ [PLAIN]: body(2000), [RISK]: '// contaId: scoped by account\n' + body(99) });
+  const root = mutateRepo({ [PLAIN]: body(2000), [RISK]: '// accountId: scoped by account\n' + body(99) });
   const res = gateMutate(root, ['--pending'], { env: { FAKE_REPORTS: report(killed(4)) } });
   assert.equal(res.status, 0, res.stdout + res.stderr);
   const lines = mutated(root);
@@ -512,10 +512,10 @@ test('AC-58: the highlighted line comes right after the gate line, is never cut,
 });
 
 test('AC-58: a survivor in a risk-axis file, a justified one and an arid one are not in the highlighted line', () => {
-  const root = mutationRepo({ [PLAIN]: 'export {};\n', [RISK]: '// contaId\n' });
+  const root = mutationRepo({ [PLAIN]: 'export {};\n', [RISK]: '// accountId\n' });
   temps.push(root);
   write(root, PLAIN, 'export const a = 1;\nexport const b = 2;\nconsole.log(a + b);\nexport const c = 3;\n');
-  write(root, RISK, '// contaId\nexport const r = 1;\n');
+  write(root, RISK, '// accountId\nexport const r = 1;\n');
   write(root, 'tools/a.test.mjs', "test('AC-1: sample', () => {});\n");
   write(root, DOC, ITEM_DOC.replace('- BULLETS', '- none').replace('## Equivalent mutants\n- _(none)_', `## Equivalent mutants\n- \`${at(2)}\` — equivalent: constant never read`));
   write(root, '.claude/state/current.json', JSON.stringify({ item: 'x', slug: 'x', type: 'fix', stage: 'docs', created: '2026-01-01', artifacts: { doc: DOC } }));

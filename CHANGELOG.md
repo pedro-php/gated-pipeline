@@ -18,6 +18,14 @@ only; a doc written in the Portuguese format no longer parses.
   guide.
 - The agent prompts' tenancy and privacy rules are generic (the tenant key,
   privacy law).
+- The engine's domain heuristics have generic defaults and config keys for a
+  project's own words (README, "Set up a repository"): `tenancyWords` for
+  `retire`'s tenancy floor (the built-in words are now English), `permsContent`
+  and the new `moneyContent` for the summary's risk tags, `sessionClient` for
+  the mobile session rule (off without it), `worktreePorts` for the worktree
+  `.env` ports (the default list has `GATEWAY_PORT` in place of the old
+  gateway key). A project that relied on the old built-in words sets them here.
+- The OKF e-mail check exempts only the `g.us` and `c.us` chat-id domains.
 
 ## 0.3.1 — 2026-12-02
 

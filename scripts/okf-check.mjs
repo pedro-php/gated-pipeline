@@ -659,7 +659,8 @@ const PHONE_RE = new RegExp(
 const SYNTHETIC_SUBSCRIBER = /^(?:87654321|12345678|23456789|0000000\d)$/;
 const EMAIL_LOCAL = /[A-Za-z0-9._%+-]/;
 const EMAIL_DOMAIN = /[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?)*\.[A-Za-z]{2,}/y;
-const TECH_DOMAINS = new Set(["s.whatsapp.net", "g.us", "c.us"]);
+// Chat-id domains of messaging gateways: an address there is a technical id, not a mailbox.
+const TECH_DOMAINS = new Set(["g.us", "c.us"]);
 const RESERVED_DOMAINS = ["example.com", "example.org", "example.net", "exemplo.com"];
 const RESERVED_TLDS = new Set(["example", "test", "invalid", "localhost", "service"]);
 // A label of the domain, in any position but the last, that marks the

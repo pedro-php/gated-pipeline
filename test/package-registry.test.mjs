@@ -691,7 +691,7 @@ const POOL = [
   'scripts/x.mjs',
   'landing/src/a.ts',
 ];
-const CONTENTS = ['export const a = 1;', 'const x = contaId;', "@RequirePerm('x')", 'setInterval(() => {}, 1);'];
+const CONTENTS = ['export const a = 1;', 'const x = accountId;', "@RequirePerm('x')", 'setInterval(() => {}, 1);'];
 const isTestPath = (p) => /\.(spec|test|db-spec)\.[cm]?[jt]sx?$|^e2e\//.test(p);
 
 test('R-2: extra packages under packages/ change nothing for a diff with no path under packages/', { timeout: 300_000 }, () => {

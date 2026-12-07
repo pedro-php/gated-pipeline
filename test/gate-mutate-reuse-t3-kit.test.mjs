@@ -31,7 +31,7 @@ export function setInstalled(root, pkg, version) {
   write(root, `${pkg}/node_modules/@stryker-mutator/core/package.json`, `${JSON.stringify({ name: '@stryker-mutator/core', version })}\n`);
 }
 
-const bodyLine = (i, risk) => `export const v${i} = ${i};${risk ? ' // contaId' : ''}`;
+const bodyLine = (i, risk) => `export const v${i} = ${i};${risk ? ' // accountId' : ''}`;
 // A source file of `lines` lines; `arid` turns lines 8-10 into one logger call.
 function sourceText({ lines, risk, arid }) {
   const out = Array.from({ length: lines }, (_, i) => bodyLine(i + 1, risk));
