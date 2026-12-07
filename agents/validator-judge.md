@@ -59,20 +59,20 @@ your prompt names before `src/`.
 ## Lenses
 
 ### LENS: tenancy-perms
-- Every new query/route filters by `contaId` (and inbox scope where it applies): a second account or
-  inbox with the same ids leaks nothing.
+- Every new query/route filters by the tenant key (and any narrower scope that applies): a second
+  tenant with the same ids leaks nothing.
 - `@RequirePerm` on a method **replaces** the class-level one; count/list route gated like its
   detail route; data-scope filter returns `[]` where it should, not 403, and never fails **open**.
 - New perm bit: seeded, backfilled or deliberately not, and checked on the server — not only hidden
   in the UI.
-- Logs, pages and errors carry ids only — no phone, name, message text (LGPD).
+- Logs, pages and errors carry ids only — no phone, name, free text (privacy law).
 
 ### LENS: concurrency
 - Two replicas of `server/` run this at once: cron, counter, round-robin and "check then write"
   paths survive it (`setNx`, `FOR UPDATE`, unique index, `ON CONFLICT` with the right target).
 - Retry/duplicate delivery (webhook, AMQP redelivery) is idempotent.
-- Ordering: WhatsApp `sent_at` is in **seconds** and `uid` is random — any sort needs a real
-  tiebreak.
+- Ordering: an external timestamp in whole **seconds** or a random id is no order — any sort needs a
+  real tiebreak.
 - Async: floating promise, `await` inside a loop that must be atomic, state read after an `await`
   without re-checking it.
 

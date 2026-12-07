@@ -33,10 +33,11 @@ noise. No praise, no summary of the spec.
   socket event + payload, UI label/role), marked `new`/`existing` correctly.
 - Every AC has a `**Failure:**` that a test can make fail; e2e-only ACs are named as such.
 
-## CHECKLIST: tenancy, perms and personal data (LGPD)
-- Every read/write is scoped to `contaId` (and inbox where it applies); what a second account sees.
+## CHECKLIST: tenancy, perms and personal data (privacy)
+- Every read/write is scoped to the tenant key (and any narrower scope that applies); what a second
+  tenant sees.
 - Which perm bit gates it, on the server; count/list/detail gated alike; backfill of a new bit.
-- Personal data (phone, name, message text, documents): who can read it, where it is logged or
+- Personal data (phone, name, free text, documents): who can read it, where it is logged or
   shown, retention; decision logs carry ids only.
 
 ## Interview mode (before the draft)
@@ -51,7 +52,7 @@ Scope and behavior: what the user wants to happen, for whom, from which screen o
 Edges and failures: empty, huge, duplicated, concurrent, late input; external failure and retry; what the user sees and what state stays behind; rollback and compatibility with old data.
 
 ## CHECKLIST: interview-tenancy
-Tenancy, perms and LGPD: `contaId` scope, which perm bit gates it on the server, personal data read, logged or shown, retention, another account's view.
+Tenancy, perms and privacy: tenant-key scope, which perm bit gates it on the server, personal data read, logged or shown, retention, another tenant's view.
 
 ## Output
 Interview mode: the same lines, then the questions, and the **last line** of the output is `NEW: <n>` (the count of new questions; `NEW: 0` when none). The `SubagentStop` hook counts the run only with `MODEL:`, `CHECKLIST:` and that last line.

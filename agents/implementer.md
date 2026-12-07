@@ -42,9 +42,9 @@ with it.
    - A new or changed REST route ships its Swagger decorators (`@Api*`); a new or changed socket
      event ships its entry in `docs/knowledge/contracts/socket-events/` (the section file of the
      event).
-   - Every query and route filters by `contaId`; permissions are checked on the server.
-   - Decision logs at the spec's `**Log:**` points: `debug` level, fields `event`, `contaId`,
-     `conversationId`, `decision`, `reason` — ids only, never personal data.
+   - Every query and route filters by the tenant key; permissions are checked on the server.
+   - Decision logs at the spec's `**Log:**` points: `debug` level, fields `event`, the tenant key,
+     the subject id, `decision`, `reason` — ids only, never personal data.
    - Pin every dependency version exactly; frontend follows `templates/frontend/`.
    - Replace each `@pipeline-stub` file with the real implementation.
 4. Run what you changed until it is clean: the package lint (`npm --prefix server run lint:ci` —

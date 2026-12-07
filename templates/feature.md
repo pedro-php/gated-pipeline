@@ -94,7 +94,7 @@ timestamp: 2026-11-12T17:12:19Z
 - _(none)_
 
 ## Sample questions
-<!-- The 3 `spec-questioner` samples (edges; testability and Interface; tenancy/perms/LGPD). The
+<!-- The 3 `spec-questioner` samples (edges; testability and Interface; tenancy/perms/privacy). The
      writer answers what docs/code resolve, drops false alarms and takes the rest to the user:
      `specs` is the last point of contact before the merge. `gated wf stage tests` refuses this section with only the placeholder. -->
 - <question — sample — answered (where) · dropped (why) · asked of the user → answer>
