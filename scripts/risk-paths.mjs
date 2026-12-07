@@ -154,7 +154,7 @@ function filterOverrides(listing) {
 }
 
 // `diff` (after any `-c k=v` pairs) gets --no-textconv --no-ext-diff, and
-// --ignore-submodules=dirty: a nested submodule (gateway-lib) counts by the
+// --ignore-submodules=dirty: a nested submodule (of the Go fork) counts by the
 // commit it points at, never by its work tree — reading that would run a
 // status inside it, under ITS own config, whose filters this runner never
 // read (fix gate-roda-go-submodulo round 2, R-4). On the command line, so no

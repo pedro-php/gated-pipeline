@@ -95,6 +95,7 @@ import {
 } from "./state.mjs";
 import { checkEnv, prepareEnv, STALE } from "./worktree-env.mjs";
 import { forkGit } from "./risk-paths.mjs";
+import { goFork } from "./packages.mjs";
 import { spawnSync } from "node:child_process";
 import { RETIRE_SKELETON, interviewRefusal, interviewReport, readInterviewState } from "./interview.mjs";
 import { randomBytes } from "node:crypto";
@@ -458,12 +459,13 @@ function allTestFiles(root) {
     .sort();
 }
 // Fix gate-roda-go-submodulo (AC-9, R-4): the files tracked at the HEAD of the
-// `gateway-go` submodule, as `gateway-go/<path>`. The fork's own git config
+// Go fork submodule (packages.mjs › goFork), as `<fork dir>/<path>`. The fork's own git config
 // must not run anything on the host: no fsmonitor, no hooks, no filter
 // (risk-paths.mjs › forkGit). A copy without git lists nothing.
-const GO_FORK_DIR = "gateway-go";
 function submoduleTrackedFiles(root) {
-  const sub = join(root, GO_FORK_DIR);
+  const fork = goFork(root);
+  if (!fork) return [];
+  const sub = join(root, fork.dir);
   if (!existsSync(join(sub, ".git"))) return [];
   const run = forkGit(sub);
   const tracked = run(["ls-tree", "-r", "--name-only", "-z", "HEAD"]);
@@ -473,7 +475,7 @@ function submoduleTrackedFiles(root) {
   const extra = [run(["ls-files", "-z", "--others", "--exclude-standard"]), run(["ls-files", "-z", "--modified"])]
     .filter((r) => r.status === 0)
     .map((r) => r.stdout);
-  return [...new Set([tracked.stdout, ...extra].flatMap((out) => out.split("\0")).filter(Boolean))].map((f) => `${GO_FORK_DIR}/${f}`);
+  return [...new Set([tracked.stdout, ...extra].flatMap((out) => out.split("\0")).filter(Boolean))].map((f) => `${fork.dir}/${f}`);
 }
 // The tree when implementation began: gate-diff's round-1 `weakened` baseline.
 async function photograph(root) {
@@ -1292,7 +1294,8 @@ switch (cmd) {
       // fork as one gitlink, no blob of its files — a locked Go test or
       // testdata file would have nothing to go back to. Each one's version is
       // what is on disk now, kept as a protected version (via "lock").
-      for (const f of testLock.files) if (f.startsWith(`${GO_FORK_DIR}/`)) protectVersion(root, f, "lock");
+      const fork = goFork(root);
+      if (fork) for (const f of testLock.files) if (f.startsWith(`${fork.dir}/`)) protectVersion(root, f, "lock");
     }
 
     // gate-convergencia-v2 AC-13 / AC-3: entering validation needs an

@@ -98,6 +98,8 @@ export function checkConfig(cfg) {
         if (e.riskAxes !== undefined && !axisList(e.riskAxes)) p.push(`${at}.riskAxes: expected a list of [axis, { "regex": … }]`);
         if (e.contentAxes !== undefined && !axisList(e.contentAxes)) p.push(`${at}.contentAxes: expected a list of [axis, { "regex": … }]`);
         if (!Array.isArray(e.postMerge)) p.push(`${at}.postMerge: expected a list`);
+        if (e.nestedModules !== undefined && !(Array.isArray(e.nestedModules) && e.nestedModules.every((d) => typeof d === "string")))
+          p.push(`${at}.nestedModules: expected a list of texts`);
       });
     }
   }

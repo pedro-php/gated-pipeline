@@ -60,7 +60,7 @@ const CODE = /\.(?:[cm]?[jt]sx?|go)$/;
 // `*.db-spec.ts` (Postgres-backed server specs) is a test too — the same set
 // gate-mechanic.mjs counts. Without it, an AC pinned only by a db-spec read as
 // "no test names it" and the page decided DO NOT MERGE (feature db-indices).
-// `*_test.go`: the fork's own tests (gateway-go), reached through the
+// `*_test.go`: the Go fork's own tests, reached through the
 // submodule expansion below (fix summary-facts-evidencia-go-each-submodulo).
 export const isTest = (p) => /\.(spec|test|db-spec)\.[cm]?[jt]sx?$|^e2e\/|\.e2e-spec\.ts$|[^/]_test\.go$/.test(p);
 // The AC line of a criterion only the gate can prove: green before the change

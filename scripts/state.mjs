@@ -9,7 +9,7 @@ import { fileURLToPath } from "node:url";
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { rowsFingerprint, checkExamples, visibleRegrasLines } from "./spec-rows.mjs";
-import { packageDirOf, sourceDirsOf, specFilesAreTests } from "./packages.mjs";
+import { goFork, packageDirOf, sourceDirsOf, specFilesAreTests } from "./packages.mjs";
 import { exitAfterFlush } from "./exit-after-flush.mjs";
 import { waiverClause } from "./interview.mjs";
 import { findProjectRoot, engineProject } from "./plugin-root.mjs";
@@ -310,9 +310,10 @@ export function classifyPath(root, filePath) {
   if (rel.startsWith("docs/")) return "docs";
 
   // The Go fork (fix gate-roda-go-submodulo): decided by its own rules.
-  if (rel === "gateway-go" || rel.startsWith("gateway-go/")) {
-    const inner = rel.slice("gateway-go/".length);
-    if (rel === "gateway-go" || inner.startsWith("gateway-lib/")) return "other";
+  const fork = goFork(root);
+  if (fork && (rel === fork.dir || rel.startsWith(`${fork.dir}/`))) {
+    const inner = rel.slice(fork.dir.length + 1);
+    if (rel === fork.dir || fork.nested.some((d) => inner === d || inner.startsWith(`${d}/`))) return "other";
     if (/_test\.go$/.test(inner) || /(^|\/)testdata\//.test(inner)) return "test";
     if (/^(cmd|pkg)\/.*\.go$/.test(inner)) return "src";
     return "other";

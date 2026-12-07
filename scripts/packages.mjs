@@ -79,6 +79,10 @@ const DEPENDENCY_FIELDS = ["dependencies", "devDependencies"];
 //                     after its `ci --ignore-scripts` and before its `postMerge`
 //                     (merge-approved-checa-antes AC-2), e.g. a code generator the
 //                     typecheck needs; [] = none
+//   nestedModules     a Go submodule package (`kind: "submodule"`, `runner:
+//                     "go"`) only: dirs under it holding a module of their own
+//                     that the fork vendors — never the fork's source or tests,
+//                     and a change there runs the whole module; [] = none
 //   companionTests    tests of its own that a change of some of its files needs
 //                     even when the item's tests do not name them (fix
 //                     usuario-css-gate-swal-teardown): `{ when, test }` — `when`
@@ -352,6 +356,19 @@ export function loadPackages(root) {
   return { entries, problems: problems.sort() };
 }
 
+// The Go fork: the declared package with `kind: "submodule"` and `runner:
+// "go"` — its `dir` (default its id) and `nestedModules`. null = the project
+// declares none, and no path is the fork's.
+export function goForkOf(apps) {
+  const e = apps.find((a) => a.kind === "submodule" && a.runner === "go");
+  return e ? { dir: e.dir ?? e.id, nested: e.nestedModules ?? [] } : null;
+}
+const forks = new Map();
+export function goFork(root) {
+  if (!forks.has(root)) forks.set(root, goForkOf(appsOf(root)));
+  return forks.get(root);
+}
+
 // The registry of the repo this hook lives in: the default of every planner
 // that takes an optional `registry`.
 export function hookRegistry() {
@@ -405,14 +422,17 @@ export function commandArgv(cmd) {
   return argv;
 }
 
-// The Go packages (dirs relative to gateway-go/, sorted, unique) of the
-// changed .go files of class src/test whose directory still holds a .go. A .go
-// under testdata/ counts as the directory above the testdata/.
+// The Go packages (dirs relative to the fork, sorted, unique) of the changed
+// .go files of class src/test whose directory still holds a .go. A .go under
+// testdata/ counts as the directory above the testdata/.
 export function goPackagesOf(files, { root }) {
   const out = new Set();
+  const fork = goFork(root);
+  if (!fork) return [];
   for (const f of files) {
-    const m = /^gateway-go\/((?:cmd|pkg)\/.*\.go)$/.exec(String(f));
-    if (!m || /^gateway-lib\//.test(m[1])) continue;
+    const inner = String(f).startsWith(`${fork.dir}/`) ? String(f).slice(fork.dir.length + 1) : null;
+    const m = inner === null ? null : /^((?:cmd|pkg)\/.*\.go)$/.exec(inner);
+    if (!m) continue;
     const parts = m[1].split("/");
     parts.pop();
     const t = parts.indexOf("testdata");
@@ -420,7 +440,7 @@ export function goPackagesOf(files, { root }) {
     if (!dirParts.length) continue;
     const dir = dirParts.join("/");
     try {
-      if (readdirSync(join(root, "gateway-go", dir)).some((n) => n.endsWith(".go"))) out.add(dir);
+      if (readdirSync(join(root, fork.dir, dir)).some((n) => n.endsWith(".go"))) out.add(dir);
     } catch {
       /* directory gone: not a package */
     }

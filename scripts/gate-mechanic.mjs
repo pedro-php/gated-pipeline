@@ -197,7 +197,7 @@ function copyReasons({ root, sub, itemSha, mainGitDir, run }) {
 
 // Past this many packages the `go test` argv gives way to the whole module.
 const GO_PACKAGE_CAP = 50;
-const GO_WHOLE_MODULE = /^(go\.mod|go\.sum|Dockerfile|gateway-lib(\/.*)?)$/;
+const GO_WHOLE_MODULE = /^(go\.mod|go\.sum|Dockerfile)$/;
 
 // The Go `test` command of the fork for the item's files (fix
 // gate-roda-go-submodulo AC-5), or null when none is due.
@@ -206,7 +206,8 @@ function goTestCommand({ entry, scope, files, root }) {
   const run = entry.commands.test;
   if (scope === "all") return run;
   const inner = files.filter((f) => f.startsWith(`${entry.dir}/`)).map((f) => f.slice(entry.dir.length + 1));
-  if (inner.some((f) => GO_WHOLE_MODULE.test(f))) return run;
+  const nested = entry.nestedModules ?? [];
+  if (inner.some((f) => GO_WHOLE_MODULE.test(f) || nested.some((d) => f === d || f.startsWith(`${d}/`)))) return run;
   const pkgs = goPackagesOf(files, { root });
   if (pkgs.length > GO_PACKAGE_CAP) return run;
   return pkgs.length ? `${run} -- ${pkgs.join(" ")}` : null;

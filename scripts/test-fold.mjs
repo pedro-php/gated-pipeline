@@ -6,12 +6,12 @@
 //   itemIdsIn           criterion and rule ids a test text credits to the item
 //   appendOnlyProblems  why `next` is not `reference` plus inserted lines
 //   baseTestFiles       test files that exist at the merge-base
-//   submoduleBaseTests  Go test files of the gateway-go fork at the base gitlink
+//   submoduleBaseTests  Go test files of the Go fork at the base gitlink
 //   existingTestFiles   baseTestFiles plus submoduleBaseTests
 import { execFileSync } from 'node:child_process';
 import { join } from 'node:path';
 
-import { hookRegistry } from './packages.mjs';
+import { goFork, hookRegistry } from './packages.mjs';
 import { forkGit } from './risk-paths.mjs';
 import { comparePilot, declaratorsOf, globRe, statementsOf, tokenTree } from './test-weight.mjs';
 
@@ -1245,18 +1245,19 @@ export function baseTestFiles({ root, base }) {
 
 // ---------------------------------------------------------- submoduleBaseTests
 
-// Go test files of the gateway-go fork in its tree at the gitlink the base
-// holds, as `gateway-go/<path>`. Every git call disarms fsmonitor and hooks
+// Go test files of the Go fork (packages.mjs › goFork) in its tree at the gitlink the base
+// holds, as `<fork dir>/<path>`. Every git call disarms fsmonitor and hooks
 // (forkGit, R-4) and may not look above the checkout (a copy without git
 // would read the parent). Blobs only (a symlink or a nested gitlink is not a
-// test), never `gateway-lib/` at the module root nor a `testdata/` segment.
+// test), never under a nested module of the fork nor a `testdata/` segment.
 // No gitlink, no commit, no git, any failure: the empty set.
-const SUBMODULE = 'gateway-go';
 const GO_TEST = /[^/]_test\.go$/;
 const GO_BLOB = new Set(['100644', '100755']);
 export function submoduleBaseTests({ root, base }) {
   try {
-    if (!base) return new Set();
+    const fork = goFork(root);
+    if (!base || !fork) return new Set();
+    const SUBMODULE = fork.dir;
     const parent = forkGit(root);
     const link = parent(['ls-tree', '-z', base, '--', SUBMODULE]);
     const sha = link.status === 0 ? /^160000 commit ([0-9a-f]{40})\t/.exec(link.stdout.split('\0')[0])?.[1] : null;
@@ -1271,7 +1272,7 @@ export function submoduleBaseTests({ root, base }) {
       const [mode, type] = entry.slice(0, tab).split(' ');
       const path = entry.slice(tab + 1);
       if (type !== 'blob' || !GO_BLOB.has(mode) || !GO_TEST.test(path)) continue;
-      if (path.startsWith('gateway-lib/') || path.split('/').includes('testdata')) continue;
+      if (fork.nested.some((d) => path.startsWith(`${d}/`)) || path.split('/').includes('testdata')) continue;
       out.add(`${SUBMODULE}/${path}`);
     }
     return out;

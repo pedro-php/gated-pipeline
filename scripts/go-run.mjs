@@ -1,4 +1,4 @@
-// Fix gate-roda-go-submodulo — runs the Go of the `gateway-go/` submodule in a
+// Runs the Go of the project's Go fork submodule (packages.mjs › goFork) in a
 // pinned, isolated container.
 //
 // Library (pure): goArgv(subcommand, args, options) → full docker argv;
@@ -16,6 +16,7 @@ import { copyFileSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSy
 import { homedir, tmpdir } from 'node:os';
 import { join, resolve, isAbsolute } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { goFork } from './packages.mjs';
 
 export const GREMLINS_VERSION = 'v0.6.0';
 
@@ -129,7 +130,9 @@ function git(root, args) {
 }
 
 export async function runGo(subcommand, args, { root, timeoutMs = TIMEOUT_MS } = {}) {
-  const modulePath = resolve(root, 'gateway-go');
+  const fork = goFork(root);
+  if (!fork) throw new Error('go-run: gated.config.json declares no Go submodule package (kind "submodule", runner "go")');
+  const modulePath = resolve(root, fork.dir);
   const image = goImage(readFileSync(join(modulePath, 'Dockerfile'), 'utf8'));
   const cacheDir = join(process.env.XDG_CACHE_HOME || join(homedir(), '.cache'), 'gated-go');
   mkdirSync(join(cacheDir, 'go-build'), { recursive: true });

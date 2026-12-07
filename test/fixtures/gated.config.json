@@ -401,6 +401,9 @@
       "contentAxes": [],
       "specFilesAreTests": true,
       "id": "gateway-go",
+      "nestedModules": [
+        "gateway-lib"
+      ],
       "commands": {
         "lint": "node .claude/hooks/go-run.mjs vet",
         "build": "node .claude/hooks/go-run.mjs build",
