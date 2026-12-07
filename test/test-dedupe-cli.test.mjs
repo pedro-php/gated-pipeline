@@ -82,14 +82,14 @@ test('AC-21: pick and verify with no measurement of the subject exit 2 and write
   assert.ok(!existsSync(ev));
 });
 
-test('AC-21: verify of a measure that was not analysed records the "não analisado" item and the line counts of the four packages, exit 0', () => {
+test('AC-21: verify of a measure that was not analysed records the "not analysed" item and the line counts of the four packages, exit 0', () => {
   const root = repo();
-  writeFileSync(measureFile(root, 'src__a__x'), JSON.stringify(measurement({ skipped: 'acima do teto (61 > 60)' })));
+  writeFileSync(measureFile(root, 'src__a__x'), JSON.stringify(measurement({ skipped: 'over the cap (61 > 60)' })));
   const ev = join(root, 'ev.json');
   const r = run(root, ['verify', PKG, 'src/a/x', '--evidence', ev]);
   assert.equal(r.status, 0, r.stderr);
   const evidence = JSON.parse(readFileSync(ev, 'utf8'));
-  assert.deepEqual(evidence.skipped, [{ pkg: PKG, subject: 'src/a/x', reason: 'acima do teto (61 > 60)' }]);
+  assert.deepEqual(evidence.skipped, [{ pkg: PKG, subject: 'src/a/x', reason: 'over the cap (61 > 60)' }]);
   assert.deepEqual(evidence.batches, []);
   assert.deepEqual(Object.keys(evidence.packages).sort(), ['frontend', 'mobile', 'server', 'socket']);
   assert.deepEqual(checkEvidence(evidence), []);
@@ -118,13 +118,13 @@ test('AC-21: verify with the budget already spent by the other batches records t
   const r = run(root, ['verify', PKG, 'src/a/x', '--evidence', ev]);
   assert.equal(r.status, 2, r.stderr);
   const evidence = JSON.parse(readFileSync(ev, 'utf8'));
-  assert.deepEqual(evidence.skipped.map((s) => [s.subject, s.reason]), [['src/a/x', 'orçamento gasto (1800 ≥ 1800 min)']]);
+  assert.deepEqual(evidence.skipped.map((s) => [s.subject, s.reason]), [['src/a/x', 'budget spent (1800 ≥ 1800 min)']]);
   assert.deepEqual(evidence.batches, [spent]);
 });
 
 test('AC-21: verify with a cut evidence JSON exits 2 and leaves the file as it was', () => {
   const root = repo();
-  writeFileSync(measureFile(root, 'src__a__x'), JSON.stringify(measurement({ skipped: 'sem arquivo mutado' })));
+  writeFileSync(measureFile(root, 'src__a__x'), JSON.stringify(measurement({ skipped: 'no mutated file' })));
   const ev = join(root, 'ev.json');
   writeFileSync(ev, '{"budgetMinutes": 1800, "batc');
   assert.equal(run(root, ['verify', PKG, 'src/a/x', '--evidence', ev]).status, 2);
@@ -137,14 +137,14 @@ test('AC-21: ledger keeps the OKF frontmatter already at the top of --out and pu
     budgetMinutes: 1800,
     fileCap: 60,
     packages: {},
-    skipped: [{ pkg: PKG, subject: 'src/b/y', reason: 'acima do teto (61 > 60)' }],
+    skipped: [{ pkg: PKG, subject: 'src/b/y', reason: 'over the cap (61 > 60)' }],
     batches: [],
   };
   const ev = join(root, 'ev.json');
-  const out = join(root, 'livro.md');
+  const out = join(root, 'ledger.md');
   writeFileSync(ev, JSON.stringify(evidence));
-  const front = '---\ntype: Report\ntitle: "Livro"\n---\n';
-  writeFileSync(out, `${front}\ntexto antigo\n`);
+  const front = '---\ntype: Report\ntitle: "Ledger"\n---\n';
+  writeFileSync(out, `${front}\nold text\n`);
   const r = run(root, ['ledger', '--evidence', ev, '--out', out]);
   assert.equal(r.status, 0, r.stderr);
   assert.equal(readFileSync(out, 'utf8'), `${front}\n${ledgerMarkdown(evidence)}`);

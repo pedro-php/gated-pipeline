@@ -11,20 +11,20 @@ import assert from 'node:assert/strict';
 
 import { appendOnlyProblems } from './test-fold.mjs';
 
-const SPEC = 'server/src/chat/send.service.spec.ts';
+const SPEC = 'server/src/orders/ship.service.spec.ts';
 const insertAt = (lines, i, ...ins) => [...lines.slice(0, i), ...ins, ...lines.slice(i)].join('\n');
 
 // ------------------------------------------------ load-time effects (D-A)
 
 const REF = [
-  "import { build, clear } from './test-utils/send-harness';",
+  "import { build, clear } from './test-utils/ship-harness';",
   '',
   'const svc = build();',
   'const rows = [1, 2];',
   'const repo = { rows, find: () => rows };',
   'const obj = { a: 0 };',
   '',
-  "describe('send', () => {",
+  "describe('ship', () => {",
   "  it('a', () => {",
   '    expect(svc.run()).toBe(rows.length + repo.find().length + obj.a);',
   '  });',
@@ -63,12 +63,12 @@ for (const stmt of EFFECTS) {
   test(`test-redundancy-reduce AC-16: a describe-level ${JSON.stringify(stmt)} runs as the file loads — no append`, () => {
     const problems = appendOnlyProblems(REF.join('\n'), insertAt(REF, IN_DESCRIBE, `  ${stmt}`), SPEC);
     assert.equal(problems.length, 1, JSON.stringify(problems));
-    assert.match(problems[0], /^contexto mudou: linha 12: \S/);
+    assert.match(problems[0], /^context changed: line 12: \S/);
   });
   test(`test-redundancy-reduce AC-16: a top-level ${JSON.stringify(stmt)} runs as the file loads — no append`, () => {
     const problems = appendOnlyProblems(REF.join('\n'), insertAt(REF, AT_TOP, stmt), SPEC);
     assert.ok(problems.length > 0, 'refused');
-    for (const p of problems) assert.match(p, /^contexto mudou: \S/);
+    for (const p of problems) assert.match(p, /^context changed: \S/);
   });
 }
 
@@ -78,13 +78,13 @@ const INERT = [
   'const run = vi.fn();',
   'const spy2 = jest.fn().mockReturnValue(1);',
   'const ks = Object.keys(obj);',
-  'const copia = JSON.parse(JSON.stringify(repo));',
-  'const maior = Math.max(...rows);',
-  'const dobro = Array.from(rows, (x) => x * 2);',
+  'const copy = JSON.parse(JSON.stringify(repo));',
+  'const largest = Math.max(...rows);',
+  'const doubled = Array.from(rows, (x) => x * 2);',
   'function aux() { return svc.run(); }',
   'const make = () => svc.run();',
-  'const outro = build({ run: () => 3 });',
-  'type Caso = { n: number };',
+  'const other = build({ run: () => 3 });',
+  'type Case = { n: number };',
 ];
 
 for (const stmt of INERT) {
@@ -100,16 +100,16 @@ test('test-redundancy-reduce AC-16 / R-1: a new it.each over specRows(…).map(�
   const ref = [
     "import { specRows } from '../../../spec-rows/load.cjs';",
     '',
-    "const ROWS = specRows('exemplo-item', 'AC-1');",
+    "const ROWS = specRows('example-item', 'AC-1');",
     '',
-    "describe('exemplo', () => {",
-    "  it.each(ROWS.map((r) => [r.ex]))('exemplo-item AC-1.%s', (ex) => {",
+    "describe('example', () => {",
+    "  it.each(ROWS.map((r) => [r.ex]))('example-item AC-1.%s', (ex) => {",
     '    expect(ex).toBeDefined();',
     '  });',
     '});',
     '',
   ];
-  const row = "it.each(specRows('exemplo-item', 'AC-9').map((r) => [r.ex]))('exemplo-item AC-9.%s', (ex) => { expect(ex).toBeDefined() });";
+  const row = "it.each(specRows('example-item', 'AC-9').map((r) => [r.ex]))('example-item AC-9.%s', (ex) => { expect(ex).toBeDefined() });";
   assert.deepEqual(appendOnlyProblems(ref.join('\n'), insertAt(ref, 8, `  ${row}`), SPEC), []);
   assert.deepEqual(appendOnlyProblems(ref.join('\n'), insertAt(ref, 9, row), SPEC), []);
 });
@@ -117,12 +117,12 @@ test('test-redundancy-reduce AC-16 / R-1: a new it.each over specRows(…).map(�
 // ------------------------------------------------- new test bodies (D-C)
 
 const SHARED = [
-  "import { build } from './test-utils/send-harness';",
+  "import { build } from './test-utils/ship-harness';",
   '',
   'const svc = build();',
   'let n = 0;',
   '',
-  "describe('send', () => {",
+  "describe('ship', () => {",
   "  it('a', () => {",
   '    n += 1;',
   '    expect(svc.run() + n).toBe(3);',
@@ -148,7 +148,7 @@ for (const [body, what] of BODIES) {
 }
 
 test('test-redundancy-reduce AC-16 / R-1: a JSX attribute in a new .tsx test or harness helper is no assignment', () => {
-  const rel = 'frontend/src/chat/Foo.test.tsx';
+  const rel = 'frontend/src/orders/Foo.test.tsx';
   const ref = [
     "import { render } from '@testing-library/react';",
     "import { Foo } from './Foo';",
@@ -160,37 +160,37 @@ test('test-redundancy-reduce AC-16 / R-1: a JSX attribute in a new .tsx test or 
     '});',
     '',
   ];
-  for (const body of ["it('b', () => { render(<Foo active=\"contas\" />) });", "it('b', () => { render(<Foo onClick={vi.fn()} />) });"]) {
+  for (const body of ["it('b', () => { render(<Foo active=\"items\" />) });", "it('b', () => { render(<Foo onClick={vi.fn()} />) });"]) {
     assert.deepEqual(appendOnlyProblems(ref.join('\n'), insertAt(ref, 7, `  ${body}`), rel), [], body);
   }
-  const harness = 'frontend/src/chat/test-utils/foo-harness.tsx';
+  const harness = 'frontend/src/orders/test-utils/foo-harness.tsx';
   const href = ["import { render } from '@testing-library/react';", "import { Foo } from '../Foo';", '', 'export function renderA() {', '  return render(<Foo n={0} />);', '}', ''];
   assert.deepEqual(appendOnlyProblems(href.join('\n'), insertAt(href, 6, 'export function renderB() { return render(<Foo n={1} />) }'), harness), []);
   // A JSX element built as the file loads: its attributes assign nothing.
-  assert.deepEqual(appendOnlyProblems(ref.join('\n'), insertAt(ref, 8, 'const vazio = <Foo active="x" n={1}><b>oi</b></Foo>;'), rel), []);
+  assert.deepEqual(appendOnlyProblems(ref.join('\n'), insertAt(ref, 8, 'const blank = <Foo active="x" n={1}><b>hi</b></Foo>;'), rel), []);
   // What a JSX expression runs as the file loads is still read.
-  const run = appendOnlyProblems(ref.join('\n'), insertAt(ref, 8, 'const cheio = <Foo n={Foo.reset()} />;'), rel);
-  assert.deepEqual(run, ['contexto mudou: linha 9: o bloco inserido chama um método de Foo ao carregar o arquivo']);
+  const run = appendOnlyProblems(ref.join('\n'), insertAt(ref, 8, 'const full = <Foo n={Foo.reset()} />;'), rel);
+  assert.deepEqual(run, ['context changed: line 9: the inserted block calls a method of Foo while the file loads']);
 });
 
 // ----------------------------------------------- an object key (D-D)
 
 test('test-redundancy-reduce AC-16 / R-1: a key of an object literal is no binding — a new top-level const of that name is an append', () => {
   const ref = [
-    "import { build } from './test-utils/send-harness';",
+    "import { build } from './test-utils/ship-harness';",
     '',
-    'function estado() {',
+    'function state() {',
     "  return { status: 'ok' };",
     '}',
     '',
-    "describe('send', () => {",
+    "describe('ship', () => {",
     "  it('a', () => {",
-    "    expect(estado().status).toBe('ok');",
+    "    expect(state().status).toBe('ok');",
     '  });',
     '});',
     '',
   ];
-  const next = insertAt(ref, 11, "const status = 'novo';", "it('b', () => { expect(status).toBe('novo') });");
+  const next = insertAt(ref, 11, "const status = 'new';", "it('b', () => { expect(status).toBe('new') });");
   assert.deepEqual(appendOnlyProblems(ref.join('\n'), next, SPEC), []);
 });
 
@@ -199,7 +199,7 @@ test('test-redundancy-reduce AC-16: a name read by a shorthand property or a ter
     'const status = 1;',
     'const other = 2;',
     '',
-    "describe('send', () => {",
+    "describe('ship', () => {",
     "  it('a', () => {",
     '    expect({ status }).toEqual({ x: true ? other : 0 });',
     '  });',
@@ -208,6 +208,6 @@ test('test-redundancy-reduce AC-16: a name read by a shorthand property or a ter
   ];
   for (const name of ['status', 'other']) {
     const problems = appendOnlyProblems(ref.join('\n'), insertAt(ref, 7, `  const ${name} = String(3);`), SPEC);
-    assert.deepEqual(problems, [`contexto mudou: linha 8: ${name} sombreia uma ligação existente`]);
+    assert.deepEqual(problems, [`context changed: line 8: ${name} shadows an existing binding`]);
   }
 });

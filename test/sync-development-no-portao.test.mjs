@@ -1,4 +1,4 @@
-// Hotfix sync-development-no-portao — `wf.mjs sync`: an item past `tests`
+// Hotfix sync-development-no-portao (syncing development during the gate) — `wf.mjs sync`: an item past `tests`
 // receives `development` by a real merge. A locked test only `development`
 // changed is accepted and becomes the lock's reference; one both sides changed
 // stays at the item's version and is listed for the test-owner; a loose
@@ -104,7 +104,7 @@ test('sync keeps the item version of a locked test both sides changed and lists 
   const facts = JSON.parse(ok(factsCli(root), 'summary-facts').stdout);
   const line = facts.decision.conditions.find((c) => c.includes(TEST));
   assert.ok(line, `a condition names the test: ${JSON.stringify(facts.decision.conditions)}`);
-  assert.match(line, /dono do teste/);
+  assert.match(line, /test owner/);
 });
 
 test('sync refuses a dirty tree and changes nothing', () => {
@@ -220,7 +220,7 @@ test('sync drops the premutate record when development changed a Stryker config'
 
 test('sync writes its line in the rounds table of the item doc and runs again over that edit', () => {
   const { root, doc } = newItem();
-  const table = '\n### Rodadas do portão\n\n| rodada | achado | lente | categoria | teste RED | resultado |\n|---|---|---|---|---|---|\n';
+  const table = '\n### Gate rounds\n\n| round | finding | lens | category | RED test | result |\n|---|---|---|---|---|---|\n';
   write(root, doc, read(root, doc) + table);
   advanceDev(root, (r) => write(r, 'notes-dev.txt', 'dev\n'));
   const tip = devTip(root);
@@ -235,7 +235,7 @@ test('sync writes its line in the rounds table of the item doc and runs again ov
   assert.ok(row.includes(tip.slice(0, 9)), row);
   // The item doc is now changed on disk: it never counts as a dirty tree.
   advanceDev(root, (r) => write(r, 'notes-dev-2.txt', 'dev\n'));
-  write(root, doc, read(root, doc) + '\nnota\n');
+  write(root, doc, read(root, doc) + '\nnote\n');
   ok(w(root, ['sync']), 'second sync over the edited doc');
   assert.equal(mergeBase(root), devTip(root));
 });

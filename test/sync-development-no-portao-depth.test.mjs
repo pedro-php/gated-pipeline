@@ -1,4 +1,4 @@
-// Hotfix sync-development-no-portao — the two majors of the depth judge:
+// Hotfix sync-development-no-portao (syncing development during the gate) — the two majors of the depth judge:
 // `wf.mjs sync` judges the locked tests only while the lock applies, and it
 // refuses a merge in which development moved or deleted a locked test the item
 // had changed (instead of leaving the test at two paths).

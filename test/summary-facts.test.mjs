@@ -58,39 +58,39 @@ function startItem(root, type = 'feature') {
 
 const FULL_DOC = `# Feature: item x
 
-## Especificações
-**Objetivo / valor para o usuário:** publicar um resumo legível ao fim de cada item
-- [x] **AC-1** — o resumo é publicado
-- [ ] **AC-2** — o link volta para o doc
+## Specifications
+**Goal / user value:** publish a readable summary at the end of each item
+- [x] **AC-1** — the summary is published
+- [ ] **AC-2** — the link points back to the doc
 
-**Escopo:** dentro — pipeline · fora — server
+**Scope:** in — pipeline · out — server
 
-**Premissas e questões em aberto**
-- pausa ou auto? → ambos
+**Premises and open questions**
+- pause or auto? → both
 
-## Validação
-- Escopo: specific · **Nível do gate: reduced** — só prompt e hook
-- Resultado: PASS
+## Validation
+- Scope: specific · **Gate tier: reduced** — prompt and hook only
+- Result: PASS
 
-### Rodadas do portão
+### Gate rounds
 
-| rodada | achado | lente | categoria | teste RED | resultado |
+| round | finding | lens | category | RED test | result |
 |---|---|---|---|---|---|
-| 1 | <file:line — defeito> | <conformance> | <A–G> | <path> | <CONFIRMED> |
-| 2 | wf.mjs:120 — regex \\\\Z inválida | adversarial | A | wf-pages.test.mjs › link | CONFIRMED |
+| 1 | <file:line — defect> | <conformance> | <A–G> | <path> | <CONFIRMED> |
+| 2 | wf.mjs:120 — invalid \\\\Z regex | adversarial | A | wf-pages.test.mjs › link | CONFIRMED |
 
-## Testes alterados entre rodadas
-- _(nenhum)_
+## Tests changed between rounds
+- _(none)_
 
-## Mutantes equivalentes
-- _(nenhum)_
+## Equivalent mutants
+- _(none)_
 
-## Resultado e próximos passos
-- duas páginas publicadas por item
-- **Cobertura e2e:** NÃO ganhou — mudança é de pipeline, não de produto
-- **Trabalho adiado**: tooltip do gate
+## Outcome and next steps
+- two pages published per item
+- **E2E coverage:** NO — a pipeline change, not a product one
+- **Deferred work**: gate tooltip
 
-## Resumo publicado
+## Published summary
 - https://claude.ai/public/artifacts/xyz
 `;
 
@@ -129,13 +129,13 @@ test('parses ACs, gate, rounds, e2e and deferred work', () => {
   assert.equal(f.gate.verdict, 'PASS');
   // The template's placeholder row must not be reported as a real finding.
   assert.equal(f.gate.rows.length, 1);
-  assert.equal(f.gate.rows[0].categoria, 'A');
+  assert.equal(f.gate.rows[0].category, 'A');
   assert.deepEqual(f.gate.weakenedTests, []);
-  assert.match(f.e2e, /NÃO ganhou/);
+  assert.match(f.e2e, /^NO — a pipeline change/);
   assert.ok(f.deferred.some((d) => /tooltip/.test(d)));
   assert.equal(f.publishedUrl, 'https://claude.ai/public/artifacts/xyz');
-  assert.match(f.specs.objective, /resumo leg/);
-  assert.ok(f.specs.openQuestions.some((q) => /pausa ou auto/.test(q)));
+  assert.match(f.specs.objective, /readable summary/);
+  assert.ok(f.specs.openQuestions.some((q) => /pause or auto/.test(q)));
 });
 
 test('what it cannot establish is listed in `missing`, not invented', () => {
@@ -147,10 +147,10 @@ test('what it cannot establish is listed in `missing`, not invented', () => {
   assert.equal(f.publishedUrl, null);
   assert.ok(f.missing.some((m) => /item doc not found/.test(m)));
   assert.ok(f.missing.some((m) => /AC-n/.test(m)));
-  assert.ok(f.missing.some((m) => /Cobertura e2e/.test(m)));
+  assert.ok(f.missing.some((m) => /E2E coverage/.test(m)));
 });
 
-// ------------------------------------------------ resumo-publicado-decisao
+// ------------------------------------------------ published-summary-decision
 // Everything below reads a fixture repo through the CLI, exactly as the page
 // renderer will: the facts are the page's only source.
 
@@ -184,54 +184,54 @@ function wfIn(root, args) {
 
 const PROSE_DOC = `# Feature: item x
 
-## Especificações
-- [x] **AC-1** — primeiro
-- [x] **AC-10** — décimo
-- [ ] **AC-2** — sem teste
+## Specifications
+- [x] **AC-1** — first
+- [x] **AC-10** — tenth
+- [ ] **AC-2** — no test
 
-## Validação
-- Escopo: specific · **Nível do gate: full** — dinheiro
-- Resultado: PASS
+## Validation
+- Scope: specific · **Gate tier: full** — money
+- Result: PASS
 
-### Rodadas do portão
+### Gate rounds
 
-| rodada | achado | lente | categoria | teste RED | resultado |
+| round | finding | lens | category | RED test | result |
 |---|---|---|---|---|---|
-| 1 | [major] a.ts:1 — juiz errou | adversarial | E | — | refutado |
-| 1 | [minor] b.ts:2 — não deu RED | conformance | E | — | não reproduziu |
-| 2 | [blocker] c.ts:3 — perde dado | adversarial | A | c.spec.ts › x | CONFIRMED |
+| 1 | [major] a.ts:1 — judge was wrong | adversarial | E | — | refuted |
+| 1 | [minor] b.ts:2 — did not go RED | conformance | E | — | not reproduced |
+| 2 | [blocker] c.ts:3 — loses data | adversarial | A | c.spec.ts › x | CONFIRMED |
 
-## Testes alterados entre rodadas
-- server/src/a.spec.ts — contagem mudou com o produto (aprovado pelo usuário 21/09)
+## Tests changed between rounds
+- server/src/a.spec.ts — the count changed with the product (approved by the user on 09-21)
 
-## Mutantes equivalentes
-- \`server/src/pix/pix.service.ts:2\` — troca de sinal em valor sempre positivo
+## Equivalent mutants
+- \`server/src/billing/billing.service.ts:2\` — sign flip on an always-positive amount
 
-## Em resumo
-O atendente passa a ver o valor do Pix antes de mandar a cobrança.
+## In short
+The reviewer now sees the invoice total before sending the invoice.
 
-## O que mudou
-- O atendente vê o valor do Pix antes de mandar
+## What changed
+- The reviewer sees the invoice total before sending it
 
-## Prova visual
-- ![tela do Pix](https://claude.ai/assets/abc.png)
+## Visual proof
+- ![invoice screen](https://claude.ai/assets/abc.png)
 
-## Pré-mortem
-- valor arredondado errado → reclamação de cobrança a maior
-- webhook atrasado
+## Pre-mortem
+- total rounded wrong → complaint about an overcharge
+- late webhook
 
-## Reversão
-- **Sinal:** taxa de 5xx em POST /pix
-- **Limiar:** acima de 1% por 10 min
+## Rollback
+- **Signal:** 5xx rate on POST /invoices
+- **Threshold:** above 1% for 10 min
 
-## Não testado
-- WABA real
+## Not tested
+- real payment provider
 
-## Decisões
-- valor em centavos — evita IEEE754 — migração de dados antiga fica igual
+## Decisions
+- amounts in cents — avoids IEEE754 — old data migration stays the same
 
-## Resultado e próximos passos
-- **Cobertura e2e:** spec criado em e2e/tests/pix.spec.ts
+## Outcome and next steps
+- **E2E coverage:** spec created in e2e/tests/invoice.spec.ts
 `;
 
 test('AC-7: each AC gets the tests that name it, AC-1 never matches AC-10, no test = not verified', () => {
@@ -241,23 +241,23 @@ test('AC-7: each AC gets the tests that name it, AC-1 never matches AC-10, no te
     root,
     'server/src/a.spec.ts',
     [
-      "describe('pix', () => {",
-      "  it('AC-1: mostra o valor', () => {});",
-      '  // AC-10 — o décimo, pelo comentário',
+      "describe('invoice', () => {",
+      "  it('AC-1: shows the total', () => {});",
+      '  // AC-10 — the tenth, through the comment',
       '',
-      "  it('arredonda em centavos', () => {});",
+      "  it('rounds to cents', () => {});",
       '});',
       '',
     ].join('\n')
   );
   const f = facts(root);
   const by = Object.fromEntries(f.acEvidence.map((a) => [a.id, a]));
-  assert.deepEqual(by['AC-1'].tests, [{ file: 'server/src/a.spec.ts', line: 2, name: 'AC-1: mostra o valor' }]);
+  assert.deepEqual(by['AC-1'].tests, [{ file: 'server/src/a.spec.ts', line: 2, name: 'AC-1: shows the total' }]);
   assert.equal(by['AC-1'].verified, true);
-  assert.deepEqual(by['AC-10'].tests, [{ file: 'server/src/a.spec.ts', line: 3, name: 'arredonda em centavos' }]);
+  assert.deepEqual(by['AC-10'].tests, [{ file: 'server/src/a.spec.ts', line: 3, name: 'rounds to cents' }]);
   assert.equal(by['AC-2'].verified, false);
   assert.deepEqual(by['AC-2'].tests, []);
-  assert.equal(f.decision.verdict, 'NÃO MERGEAR');
+  assert.equal(f.decision.verdict, 'DO NOT MERGE');
 });
 
 test('AC-7: a mention inside a plain string (a fixture) is not evidence; titles and comments are', () => {
@@ -267,12 +267,12 @@ test('AC-7: a mention inside a plain string (a fixture) is not evidence; titles 
     root,
     'server/src/c.spec.ts',
     [
-      "const doc = '- [x] **AC-2** — sem teste';",
-      "describe('AC-1 bloco', () => {",
-      "  it('faz', () => {});",
+      "const doc = '- [x] **AC-2** — no test';",
+      "describe('AC-1 block', () => {",
+      "  it('does it', () => {});",
       '});',
       '/* AC-10 */',
-      "test('décimo', () => {});",
+      "test('tenth', () => {});",
       '',
     ].join('\n')
   );
@@ -280,33 +280,33 @@ test('AC-7: a mention inside a plain string (a fixture) is not evidence; titles 
   const by = Object.fromEntries(f.acEvidence.map((a) => [a.id, a]));
   assert.deepEqual(by['AC-2'].tests, [], 'a fixture string names no test');
   assert.equal(by['AC-1'].tests[0].line, 2, 'a describe title counts');
-  assert.equal(by['AC-10'].tests[0].name, 'décimo', 'a block comment counts');
+  assert.equal(by['AC-10'].tests[0].name, 'tenth', 'a block comment counts');
 });
 
 test('AC-5: the verdict is read through bold markup; a placeholder is no verdict', () => {
   const root = makeRepo();
-  itemWithDoc(root, PROSE_DOC.replace('- Resultado: PASS', '- Escopo: **specific** · Resultado: **PASS** (validator)'));
+  itemWithDoc(root, PROSE_DOC.replace('- Result: PASS', '- Scope: **specific** · Result: **PASS** (validator)'));
   assert.equal(facts(root).gate.verdict, 'PASS');
 
   const root2 = makeRepo();
-  itemWithDoc(root2, PROSE_DOC.replace('- Resultado: PASS', '- Resultado: <PASS/FAIL>'));
+  itemWithDoc(root2, PROSE_DOC.replace('- Result: PASS', '- Result: <PASS/FAIL>'));
   const f = facts(root2);
   assert.equal(f.gate.verdict, null);
-  assert.ok(f.missing.some((m) => /Resultado/.test(m)));
+  assert.ok(f.missing.some((m) => /Result/.test(m)));
 });
 
 // ------------------------------------------- gate round 1 regressions
-test('AC-5 (F1, F9): verdict and scope come from ## Validação, not from earlier prose', () => {
+test('AC-5 (F1, F9): verdict and scope come from ## Validation, not from earlier prose', () => {
   const root = makeRepo();
   const doc = PROSE_DOC.replace(
-    '- [x] **AC-1** — primeiro',
-    '- [x] **AC-1** — primeiro; exemplo: `Resultado: **PASS**` e **Escopo:** dentro — pipeline'
-  ).replace('- Resultado: PASS', '- Resultado: FAIL');
+    '- [x] **AC-1** — first',
+    '- [x] **AC-1** — first; example: `Result: **PASS**` and **Scope:** in — pipeline'
+  ).replace('- Result: PASS', '- Result: FAIL');
   itemWithDoc(root, doc);
   const f = facts(root);
   assert.equal(f.gate.verdict, 'FAIL');
   assert.equal(f.gate.scope, 'specific');
-  assert.equal(f.decision.verdict, 'NÃO MERGEAR');
+  assert.equal(f.decision.verdict, 'DO NOT MERGE');
 });
 
 test('AC-11 (F4): a renamed test file keeps its path, and its added .only is caught', () => {
@@ -329,10 +329,10 @@ test('AC-8 (F5): Playwright and Jest focus forms are caught', () => {
     root,
     'e2e/tests/flow.spec.ts',
     [
-      "test.describe.only('foco', () => {});",
-      "test.describe.skip('pulo', () => {});",
-      "fit('foco jest', () => {});",
-      "fdescribe('foco jest', () => {});",
+      "test.describe.only('focus', () => {});",
+      "test.describe.skip('skipped', () => {});",
+      "fit('jest focus', () => {});",
+      "fdescribe('jest focus', () => {});",
       '',
     ].join('\n')
   );
@@ -348,7 +348,7 @@ test('AC-8 (F5): Playwright and Jest focus forms are caught', () => {
 test('AC-8 (C1): a test that only MENTIONS it.only( in a string is not focused', () => {
   const root = makeRepo();
   itemWithDoc(root, PROSE_DOC);
-  put(root, 'server/src/d.spec.ts', "const s = 'use it.only( só para depurar';\nit('x', () => {});\n");
+  put(root, 'server/src/d.spec.ts', "const s = 'use it.only( only to debug';\nit('x', () => {});\n");
   assert.deepEqual(facts(root).integrity.focusSkips, []);
 });
 
@@ -357,16 +357,16 @@ test('AC-5 (F6): a gate row with an escaped pipe keeps its blocker', () => {
   itemWithDoc(
     root,
     PROSE_DOC.replace(
-      '| 2 | [blocker] c.ts:3 — perde dado | adversarial | A | c.spec.ts › x | CONFIRMED |',
-      '| 2 | [blocker] a.ts:3 — `x \\|\\| y` falha aberto | adversarial | C | — | adiado |'
+      '| 2 | [blocker] c.ts:3 — loses data | adversarial | A | c.spec.ts › x | CONFIRMED |',
+      '| 2 | [blocker] a.ts:3 — `x \\|\\| y` fails open | adversarial | C | — | deferred |'
     )
   );
   const f = facts(root);
-  const row = f.gate.rows.find((r) => r.rodada === 2);
+  const row = f.gate.rows.find((r) => r.round === 2);
   assert.ok(row, JSON.stringify(f.gate.rows));
-  assert.match(row.achado, /x \|\| y/);
-  assert.equal(row.resultado, 'adiado');
-  assert.equal(f.decision.verdict, 'NÃO MERGEAR');
+  assert.match(row.finding, /x \|\| y/);
+  assert.equal(row.result, 'deferred');
+  assert.equal(f.decision.verdict, 'DO NOT MERGE');
 });
 
 test('AC-7 (F7): suffixed and titled AC ids are collected and checked', () => {
@@ -374,11 +374,11 @@ test('AC-7 (F7): suffixed and titled AC ids are collected and checked', () => {
   itemWithDoc(
     root,
     PROSE_DOC.replace(
-      '- [ ] **AC-2** — sem teste',
-      '- [ ] **AC-2** — sem teste\n- [ ] **AC-7b** — sufixo sem teste\n- [ ] **AC-8 — Título.** corpo'
+      '- [ ] **AC-2** — no test',
+      '- [ ] **AC-2** — no test\n- [ ] **AC-7b** — suffix without a test\n- [ ] **AC-8 — Title.** body'
     )
   );
-  put(root, 'server/src/e.spec.ts', "it('AC-8: título', () => {});\n");
+  put(root, 'server/src/e.spec.ts', "it('AC-8: title', () => {});\n");
   const f = facts(root);
   const by = Object.fromEntries(f.acEvidence.map((a) => [a.id, a]));
   assert.ok(by['AC-7b'], JSON.stringify(Object.keys(by)));
@@ -461,24 +461,24 @@ test('AC-8 (F10): Playwright serial/parallel .only and fixme are caught', () => 
       [4, 'skip'],
     ]
   );
-  assert.equal(f.decision.verdict, 'NÃO MERGEAR');
+  assert.equal(f.decision.verdict, 'DO NOT MERGE');
 });
 
-test('AC-5 (F11): with ## Validação present, its verdict never falls back to earlier prose', () => {
+test('AC-5 (F11): with ## Validation present, its verdict never falls back to earlier prose', () => {
   const root = makeRepo();
   const doc = PROSE_DOC.replace(
-    '- [x] **AC-1** — primeiro',
-    '- [x] **AC-1** — primeiro; exemplo: `Resultado: **PASS**`'
-  ).replace('- Resultado: PASS', '- **Resultado**: FAIL');
+    '- [x] **AC-1** — first',
+    '- [x] **AC-1** — first; example: `Result: **PASS**`'
+  ).replace('- Result: PASS', '- **Result**: FAIL');
   itemWithDoc(root, doc);
   const f = facts(root);
   assert.notEqual(f.gate.verdict, 'PASS');
-  assert.equal(f.decision.verdict, 'NÃO MERGEAR');
+  assert.equal(f.decision.verdict, 'DO NOT MERGE');
 });
 
 test('AC-14 (F13): a removed SQL comment line is counted in its hunk', () => {
   const root = makeRepo();
-  put(root, 'server/src/q.ts', 'export const a = 1;\n-- nota antiga\nexport const b = 2;\n');
+  put(root, 'server/src/q.ts', 'export const a = 1;\n-- old note\nexport const b = 2;\n');
   commitToBase(root);
   itemWithDoc(root, PROSE_DOC);
   put(root, 'server/src/q.ts', 'export const a = 1;\nexport const b = 2;\n');
@@ -491,28 +491,28 @@ test('AC-15 (A1): only https images count as visual proof, for the page and the 
   const root = makeRepo();
   itemWithDoc(
     root,
-    PROSE_DOC.replace('- ![tela do Pix](https://claude.ai/assets/abc.png)', '- ![x](javascript:alert(1))\n- ![y](http://inseguro/y.png)')
+    PROSE_DOC.replace('- ![invoice screen](https://claude.ai/assets/abc.png)', '- ![x](javascript:alert(1))\n- ![y](http://insecure/y.png)')
   );
-  put(root, 'frontend/src/Pix.tsx', 'export const Pix = () => null;\n');
+  put(root, 'frontend/src/Invoice.tsx', 'export const Invoice = () => null;\n');
   const f = facts(root);
   assert.deepEqual(f.prose.visual.images, []);
-  assert.ok(f.decision.conditions.some((c) => /prova visual/.test(c)));
+  assert.ok(f.decision.conditions.some((c) => /visual proof/.test(c)));
 });
 
 test('AC-8: integrity lists added focus/skip lines, weakened tests, mutation scores and escapes', () => {
   const root = makeRepo();
-  put(root, 'server/src/b.spec.ts', "it.only('antigo', () => {});\n");
+  put(root, 'server/src/b.spec.ts', "it.only('old', () => {});\n");
   commitToBase(root);
   const state = startItem(root);
   put(root, state.artifacts.doc, PROSE_DOC);
   // The base already had an `.only` on line 1: only what the item ADDS counts.
-  put(root, 'server/src/b.spec.ts', "it.only('antigo', () => {});\nit.only('novo', () => {});\ndescribe.skip('x', () => {});\n");
+  put(root, 'server/src/b.spec.ts', "it.only('old', () => {});\nit.only('new', () => {});\ndescribe.skip('x', () => {});\n");
   put(
     root,
     'server/reports/mutation/mutation.json',
     JSON.stringify({
       files: {
-        'src/pix/pix.service.ts': {
+        'src/billing/billing.service.ts': {
           mutants: [
             { id: '1', mutatorName: 'EqualityOperator', replacement: '<=', status: 'Survived', location: { start: { line: 2 } } },
             { id: '2', mutatorName: 'BooleanLiteral', replacement: 'false', status: 'Survived', location: { start: { line: 7 } } },
@@ -530,7 +530,7 @@ test('AC-8: integrity lists added focus/skip lines, weakened tests, mutation sco
     ['server/src/b.spec.ts', 2, 'only'],
     ['server/src/b.spec.ts', 3, 'skip'],
   ]);
-  assert.ok(f.integrity.weakenedTests.some((w) => /aprovado pelo usuário/.test(w)));
+  assert.ok(f.integrity.weakenedTests.some((w) => /approved by the user/.test(w)));
   const m = f.integrity.mutation.server;
   assert.equal(m.killed, 1);
   assert.equal(m.timeout, 1);
@@ -540,7 +540,7 @@ test('AC-8: integrity lists added focus/skip lines, weakened tests, mutation sco
   assert.equal(m.scoreCovered, 2 / 4);
   assert.equal(m.scoreTotal, 2 / 5);
   const surv = Object.fromEntries(m.survivors.map((s) => [s.line, s]));
-  assert.equal(surv[2].file, 'server/src/pix/pix.service.ts');
+  assert.equal(surv[2].file, 'server/src/billing/billing.service.ts');
   assert.equal(surv[2].justified, true);
   assert.equal(surv[7].justified, false);
   assert.equal(surv[7].mutator, 'BooleanLiteral');
@@ -556,21 +556,21 @@ test('AC-8: no mutation report means mutation null; the spec-page escape is read
     env: { ...process.env, CLAUDE_CODE_SESSION_ID: 's-1' },
   });
   const state = JSON.parse(r.stdout);
-  // pipeline-pl-1-33: leaving specs also checks Falha per AC, the Interface and
+  // pipeline-pl-1-33: leaving specs also checks Failure per AC, the Interface and
   // the sample questions; the spec-page escape is still what this test pins.
-  const spec = PROSE_DOC.replace(/(\*\*AC-\d+\*\* — [^\n]*)/g, '$1 · **Falha:** x') +
-    '\n## Interface\n- _(nenhum)_\n\n## Perguntas das amostras\n- _(nenhuma)_\n';
+  const spec = PROSE_DOC.replace(/(\*\*AC-\d+\*\* — [^\n]*)/g, '$1 · **Failure:** x') +
+    '\n## Interface\n- _(none)_\n\n## Sample questions\n- _(none)_\n';
   put(root, state.artifacts.doc, spec);
-  // pipeline-exemplos-autonomia: `--no-spec-page` no longer waives (AC-10); an
+  // pipeline-examples-autonomy: `--no-spec-page` no longer waives (AC-10); an
   // item in flight still carries the escape in its state (AC-50), and that is
   // what the page reads. The state is the old-flow one, written as wf left it.
   const statePath = join(root, '.claude', 'state', 'current.json');
   const old = JSON.parse(readFileSync(statePath, 'utf8'));
   delete old.flow;
-  writeFileSync(statePath, JSON.stringify({ ...old, stage: 'tests', specPageWaived: 'spec de uma linha' }, null, 2));
+  writeFileSync(statePath, JSON.stringify({ ...old, stage: 'tests', specPageWaived: 'one-line spec' }, null, 2));
   const f = facts(root);
   assert.equal(f.integrity.mutation, null);
-  assert.equal(f.integrity.escapes.specPageWaived, 'spec de uma linha');
+  assert.equal(f.integrity.escapes.specPageWaived, 'one-line spec');
 });
 
 test('AC-9: residual doubts split refuted, not reproduced and not tested', () => {
@@ -578,23 +578,24 @@ test('AC-9: residual doubts split refuted, not reproduced and not tested', () =>
   itemWithDoc(root, PROSE_DOC);
   const f = facts(root);
   assert.equal(f.doubts.refuted.length, 1);
-  assert.match(f.doubts.refuted[0].achado, /juiz errou/);
+  assert.match(f.doubts.refuted[0].finding, /judge was wrong/);
   assert.equal(f.doubts.notReproduced.length, 1);
-  assert.match(f.doubts.notReproduced[0].achado, /não deu RED/);
-  assert.deepEqual(f.doubts.notTested, ['WABA real']);
+  assert.match(f.doubts.notReproduced[0].finding, /did not go RED/);
+  assert.deepEqual(f.doubts.notTested, ['real payment provider']);
 });
 
 test('AC-10 AC-11: risk tags by path and content; migrations flagged reversible or not', () => {
   const root = makeRepo();
   itemWithDoc(root, PROSE_DOC);
-  put(root, 'server/src/pix/pix.service.ts', 'export const valor = 1;\n');
+  // `valor` is one of the words of the engine's content-based money heuristic.
+  put(root, 'server/src/billing/billing.service.ts', 'export const valor = 1;\n');
   put(root, 'socket/src/hub.ts', 'export const x = 1;\n');
   put(root, 'server/src/plain.ts', 'export const y = 2;\n');
-  put(root, 'server/prisma/migrations/2026_a/migration.sql', 'ALTER TYPE "message_type" ADD VALUE \'produto\';\nDROP TABLE "velha";\n');
-  put(root, 'server/prisma/migrations/2026_b/migration.sql', 'CREATE TABLE "nova" (id int);\n');
+  put(root, 'server/prisma/migrations/2026_a/migration.sql', 'ALTER TYPE "message_type" ADD VALUE \'product\';\nDROP TABLE "legacy";\n');
+  put(root, 'server/prisma/migrations/2026_b/migration.sql', 'CREATE TABLE "fresh" (id int);\n');
   const f = facts(root);
   const tags = Object.fromEntries(f.risk.tags.map((t) => [t.tag, t.files]));
-  assert.ok(tags.money?.includes('server/src/pix/pix.service.ts'), JSON.stringify(tags));
+  assert.ok(tags.money?.includes('server/src/billing/billing.service.ts'), JSON.stringify(tags));
   assert.ok(tags.socket?.includes('socket/src/hub.ts'));
   assert.ok(tags.schema?.includes('server/prisma/migrations/2026_a/migration.sql'));
   assert.ok(!Object.values(tags).some((files) => files.includes('server/src/plain.ts')));
@@ -607,19 +608,19 @@ test('AC-10 AC-11: risk tags by path and content; migrations flagged reversible 
   assert.equal(mig['server/prisma/migrations/2026_b/migration.sql'].irreversible, false);
 });
 
-test('AC-12: rollback reads Sinal and Limiar; a missing Sinal is a gap', () => {
+test('AC-12: rollback reads Signal and Threshold; a missing Signal is a gap', () => {
   const root = makeRepo();
   itemWithDoc(root, PROSE_DOC);
   let f = facts(root);
-  assert.equal(f.prose.rollback.signal, 'taxa de 5xx em POST /pix');
-  assert.equal(f.prose.rollback.threshold, 'acima de 1% por 10 min');
+  assert.equal(f.prose.rollback.signal, '5xx rate on POST /invoices');
+  assert.equal(f.prose.rollback.threshold, 'above 1% for 10 min');
   assert.equal(f.stamp.branch, 'work');
 
   const root2 = makeRepo();
-  itemWithDoc(root2, PROSE_DOC.replace('- **Sinal:** taxa de 5xx em POST /pix\n', ''));
+  itemWithDoc(root2, PROSE_DOC.replace('- **Signal:** 5xx rate on POST /invoices\n', ''));
   f = facts(root2);
   assert.equal(f.prose.rollback.signal, null);
-  assert.ok(f.missing.some((m) => /Sinal/.test(m)), JSON.stringify(f.missing));
+  assert.ok(f.missing.some((m) => /Signal/.test(m)), JSON.stringify(f.missing));
 });
 
 test('AC-13: pre-mortem bullets split on the arrow; a bullet without one keeps a null signal', () => {
@@ -627,8 +628,8 @@ test('AC-13: pre-mortem bullets split on the arrow; a bullet without one keeps a
   itemWithDoc(root, PROSE_DOC);
   const f = facts(root);
   assert.deepEqual(f.prose.premortem, [
-    { cause: 'valor arredondado errado', signal: 'reclamação de cobrança a maior' },
-    { cause: 'webhook atrasado', signal: null },
+    { cause: 'total rounded wrong', signal: 'complaint about an overcharge' },
+    { cause: 'late webhook', signal: null },
   ]);
 });
 
@@ -636,13 +637,13 @@ test('AC-14: the reading guide ranks code hunks by risk, never tests or docs, at
   const root = makeRepo();
   itemWithDoc(root, PROSE_DOC);
   put(root, 'server/src/plain.ts', Array.from({ length: 40 }, (_, i) => `export const p${i} = ${i};`).join('\n') + '\n');
-  put(root, 'server/src/pix/pix.service.ts', 'export const valor = 1;\n');
-  put(root, 'server/src/pix/pix.service.spec.ts', "it('valor', () => {});\n");
+  put(root, 'server/src/billing/billing.service.ts', 'export const valor = 1;\n');
+  put(root, 'server/src/billing/billing.service.spec.ts', "it('total', () => {});\n");
   for (let i = 0; i < 6; i++) put(root, `server/src/m${i}.ts`, `export const m = ${i};\n`);
   const f = facts(root);
   const files = f.readingGuide.map((h) => h.file);
   assert.ok(files.length <= 5 && files.length >= 3, JSON.stringify(files));
-  assert.equal(files[0], 'server/src/pix/pix.service.ts', 'money outranks a bigger plain hunk');
+  assert.equal(files[0], 'server/src/billing/billing.service.ts', 'money outranks a bigger plain hunk');
   assert.ok(f.readingGuide[0].tags.includes('money'));
   assert.equal(files[1], 'server/src/plain.ts', 'untagged ties break by hunk size');
   assert.ok(!files.some((p) => /\.spec\.|^docs\//.test(p)));
@@ -650,25 +651,25 @@ test('AC-14: the reading guide ranks code hunks by risk, never tests or docs, at
   assert.equal(f.readingGuide[0].added, 1);
 });
 
-test('AC-15: visual candidates come from e2e/evidencia/<slug>; images parse from the doc', () => {
+test('AC-15: visual candidates come from e2e/evidence/<slug>; images parse from the doc', () => {
   const root = makeRepo();
   itemWithDoc(root, PROSE_DOC);
-  put(root, 'frontend/src/Pix.tsx', 'export const Pix = () => null;\n');
-  put(root, 'e2e/evidencia/item-x/pix-antes.png', 'png');
-  put(root, 'e2e/evidencia/outro-item/nao.png', 'png');
+  put(root, 'frontend/src/Invoice.tsx', 'export const Invoice = () => null;\n');
+  put(root, 'e2e/evidence/item-x/invoice-before.png', 'png');
+  put(root, 'e2e/evidence/other-item/no.png', 'png');
   const f = facts(root);
   assert.equal(f.visual.frontendTouched, true);
-  assert.deepEqual(f.visual.candidates, ['e2e/evidencia/item-x/pix-antes.png']);
-  assert.deepEqual(f.prose.visual.images, [{ caption: 'tela do Pix', url: 'https://claude.ai/assets/abc.png' }]);
+  assert.deepEqual(f.visual.candidates, ['e2e/evidence/item-x/invoice-before.png']);
+  assert.deepEqual(f.prose.visual.images, [{ caption: 'invoice screen', url: 'https://claude.ai/assets/abc.png' }]);
 });
 
 test('AC-16: deltas count test files and test cases added or removed by the item', () => {
   const root = makeRepo();
-  put(root, 'server/src/old.spec.ts', "it('um', () => {});\nit('dois', () => {});\n");
+  put(root, 'server/src/old.spec.ts', "it('one', () => {});\nit('two', () => {});\n");
   commitToBase(root);
   itemWithDoc(root, PROSE_DOC);
-  put(root, 'server/src/old.spec.ts', "it('um', () => {});\ntest.each([1])('três %i', () => {});\nit('quatro', () => {});\n");
-  put(root, 'server/src/new.spec.ts', "test('cinco', () => {});\n");
+  put(root, 'server/src/old.spec.ts', "it('one', () => {});\ntest.each([1])('three %i', () => {});\nit('four', () => {});\n");
+  put(root, 'server/src/new.spec.ts', "test('five', () => {});\n");
   const f = facts(root);
   assert.deepEqual(f.deltas, { testFilesAdded: 1, testFilesChanged: 1, testCasesAdded: 3, testCasesRemoved: 1 });
 });
@@ -677,7 +678,7 @@ test('AC-17: the stamp carries HEAD, dirty and whether HEAD is already merged in
   const root = makeRepo();
   itemWithDoc(root, PROSE_DOC);
   let f = facts(root);
-  // Gate round 1, F3 (user decision 21/09): uncommitted work on the base tip is
+  // Gate round 1, F3 (user decision of 09-21): uncommitted work on the base tip is
   // NOT merged — the docs stage runs exactly in this state.
   assert.equal(f.stamp.merged, false, 'dirty work on the base tip is not merged');
   assert.equal(f.stamp.dirty, true, 'the doc is uncommitted');
@@ -693,46 +694,46 @@ test('AC-18: prose comes from the doc; missing or placeholder sections become ga
   const root = makeRepo();
   itemWithDoc(root, PROSE_DOC);
   let f = facts(root);
-  assert.deepEqual(f.prose.changed, ['O atendente vê o valor do Pix antes de mandar']);
+  assert.deepEqual(f.prose.changed, ['The reviewer sees the invoice total before sending it']);
   assert.deepEqual(f.prose.decisions, [
-    { decision: 'valor em centavos', why: 'evita IEEE754', consequence: 'migração de dados antiga fica igual' },
+    { decision: 'amounts in cents', why: 'avoids IEEE754', consequence: 'old data migration stays the same' },
   ]);
-  assert.ok(!f.missing.some((m) => /O que mudou|Pré-mortem/.test(m)));
+  assert.ok(!f.missing.some((m) => /What changed|Pre-mortem/.test(m)));
 
   const root2 = makeRepo();
   itemWithDoc(
     root2,
-    PROSE_DOC.replace('- O atendente vê o valor do Pix antes de mandar', '- <mudança visível, em termos de produto>').replace(
-      /## Pré-mortem[\s\S]*?(?=## Reversão)/,
+    PROSE_DOC.replace('- The reviewer sees the invoice total before sending it', '- <visible change, in product terms>').replace(
+      /## Pre-mortem[\s\S]*?(?=## Rollback)/,
       ''
     )
   );
   f = facts(root2);
   assert.deepEqual(f.prose.changed, []);
-  assert.ok(f.missing.some((m) => /O que mudou/.test(m)), JSON.stringify(f.missing));
-  assert.ok(f.missing.some((m) => /Pré-mortem/.test(m)));
+  assert.ok(f.missing.some((m) => /What changed/.test(m)), JSON.stringify(f.missing));
+  assert.ok(f.missing.some((m) => /Pre-mortem/.test(m)));
 });
 
-// Fix prova-visual-asset-artifact: the pipeline says to upload the e2e
+// Fix visual-proof-asset-artifact: the pipeline says to upload the e2e
 // screenshots as assets of the summary Artifact and paste their url — and the
 // asset store hands back a RELATIVE `/_blob/<id>`, to be used verbatim. The
 // https-only guard turned every such proof into `missing`.
 const BLOB = '/_blob/4252b89ccb0d51713bdf8172332b0f06';
 
-test('prova-visual AC-1: an Artifact asset url (/_blob/<32 hex>) is visual proof', () => {
+test('visual-proof AC-1: an Artifact asset url (/_blob/<32 hex>) is visual proof', () => {
   const root = makeRepo();
   itemWithDoc(
     root,
-    PROSE_DOC.replace('- ![tela do Pix](https://claude.ai/assets/abc.png)', `- ![seção nova](${BLOB})`)
+    PROSE_DOC.replace('- ![invoice screen](https://claude.ai/assets/abc.png)', `- ![new section](${BLOB})`)
   );
-  put(root, 'frontend/src/Pix.tsx', 'export const Pix = () => null;\n');
+  put(root, 'frontend/src/Invoice.tsx', 'export const Invoice = () => null;\n');
   const f = facts(root);
-  assert.deepEqual(f.prose.visual.images, [{ caption: 'seção nova', url: BLOB }]);
-  assert.ok(!f.missing.some((m) => /Prova visual/.test(m)), JSON.stringify(f.missing));
-  assert.ok(!f.decision.conditions.some((c) => /prova visual/.test(c)), JSON.stringify(f.decision.conditions));
+  assert.deepEqual(f.prose.visual.images, [{ caption: 'new section', url: BLOB }]);
+  assert.ok(!f.missing.some((m) => /Visual proof/.test(m)), JSON.stringify(f.missing));
+  assert.ok(!f.decision.conditions.some((c) => /visual proof/.test(c)), JSON.stringify(f.decision.conditions));
 });
 
-test('prova-visual AC-3: anything that only LOOKS like an asset is still refused', () => {
+test('visual-proof AC-3: anything that only LOOKS like an asset is still refused', () => {
   const ruins = [
     '/etc/x.png',
     '/_blob/../x',
@@ -742,21 +743,21 @@ test('prova-visual AC-3: anything that only LOOKS like an asset is still refused
     '/_blob/4252b89ccb0d51713bdf8172332b0fzz',
     '//evil.example/_blob/4252b89ccb0d51713bdf8172332b0f06',
     '_blob/4252b89ccb0d51713bdf8172332b0f06',
-    'http://inseguro/_blob/4252b89ccb0d51713bdf8172332b0f06',
+    'http://insecure/_blob/4252b89ccb0d51713bdf8172332b0f06',
   ];
   const root = makeRepo();
   itemWithDoc(
     root,
     PROSE_DOC.replace(
-      '- ![tela do Pix](https://claude.ai/assets/abc.png)',
+      '- ![invoice screen](https://claude.ai/assets/abc.png)',
       ruins.map((u, i) => `- ![r${i}](${u})`).join('\n')
     )
   );
-  put(root, 'frontend/src/Pix.tsx', 'export const Pix = () => null;\n');
+  put(root, 'frontend/src/Invoice.tsx', 'export const Invoice = () => null;\n');
   const f = facts(root);
   assert.deepEqual(f.prose.visual.images, []);
   for (const u of ruins) {
     assert.ok(f.missing.some((m) => m.includes(u)), `${u} must be reported: ${JSON.stringify(f.missing)}`);
   }
-  assert.ok(f.decision.conditions.some((c) => /prova visual/.test(c)));
+  assert.ok(f.decision.conditions.some((c) => /visual proof/.test(c)));
 });
