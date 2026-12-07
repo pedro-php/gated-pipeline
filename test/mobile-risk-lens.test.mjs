@@ -32,18 +32,18 @@ const ownRows = specRows('mobile-expo-fundacao', 'AC-11');
 const row11 = (ex) => ownRows.find((r) => r.ex === ex);
 
 for (const row of ownRows) {
-  test(`AC-11.${row.ex}: riskAxes/tierFor ${row['arquivo alterado']} · ${row['conteúdo']} → ${row['esperado: eixos']}`, () => {
+  test(`AC-11.${row.ex}: riskAxes/tierFor ${row['changed file']} · ${row['content']} → ${row['expected: axes']}`, () => {
     const reg = registry();
-    const want = row['esperado: eixos'];
+    const want = row['expected: axes'];
     if (row.ex === 'ab') {
-      const [a, v] = row['arquivo alterado'].match(/\(\w+\)/g).map((m) => m.slice(1, -1));
+      const [a, v] = row['changed file'].match(/\(\w+\)/g).map((m) => m.slice(1, -1));
       const [tierA, tierV] = spans(want);
-      const axesOf = (r) => riskAxes(spans(r['arquivo alterado']), () => spans(r['conteúdo']).join('\n'), reg);
+      const axesOf = (r) => riskAxes(spans(r['changed file']), () => spans(r['content']).join('\n'), reg);
       assert.equal(tierFor(axesOf(row11(a))), tierA, `tier of (${a})`);
       assert.equal(tierFor(axesOf(row11(v))), tierV, `tier of (${v})`);
       return;
     }
-    const files = spans(row['arquivo alterado']);
+    const files = spans(row['changed file']);
     const content = Object.fromEntries(files.map((f) => [f, '']));
     let deleted = [];
     if (row.ex === 'aa') {
@@ -53,13 +53,13 @@ for (const row of ownRows) {
       files.push(app, schema, hook, 'server/src/x/tx.service.ts');
       content['server/src/x/tx.service.ts'] = tx;
     } else if (row.ex === 't') {
-      content[files[0]] = `import {\n  a,\n  b,\n${spans(row['conteúdo'])[0]}\n`;
-    } else if (row['conteúdo'] !== 'qualquer' && row['conteúdo'] !== '—') {
-      for (const f of files) content[f] = spans(row['conteúdo']).join('\n');
+      content[files[0]] = `import {\n  a,\n  b,\n${spans(row['content'])[0]}\n`;
+    } else if (row['content'] !== 'any' && row['content'] !== '—') {
+      for (const f of files) content[f] = spans(row['content']).join('\n');
     }
     if (row.ex === 'z') deleted = [files[0]];
     const axes = riskAxes(files, (f) => (deleted.includes(f) ? null : (content[f] ?? '')), reg);
-    const wantAxes = /^nenhum/.test(want.trim()) ? [] : row.ex === 'aa' ? list(spans(want)[0]) : [spans(want)[0]];
+    const wantAxes = /^none/.test(want.trim()) ? [] : row.ex === 'aa' ? list(spans(want)[0]) : [spans(want)[0]];
     assert.deepEqual(axes, wantAxes, 'risk axes');
     assert.equal(tierFor(axes), wantAxes.length ? 'full' : 'reduced', 'tier');
   });
@@ -68,15 +68,15 @@ for (const row of ownRows) {
 // ------------------------------------------------------------------ AC-12
 
 for (const row of specRows('mobile-expo-fundacao', 'AC-12')) {
-  test(`AC-12.${row.ex}: lensesFor ${row.arquivos} [${row['eixos']}] ${row.tier} → ${row['esperado: lentes']}`, () => {
-    const want = list(spans(row['esperado: lentes'])[0]);
+  test(`AC-12.${row.ex}: lensesFor ${row.files} [${row['axes']}] ${row.tier} → ${row['expected: lenses']}`, () => {
+    const want = list(spans(row['expected: lenses'])[0]);
     if (row.ex === 'h') {
       assert.deepEqual([...FOLDABLE_LENSES], want, 'FOLDABLE_LENSES');
       assert.ok(!FOLDABLE_LENSES.includes('mobile-platform'), 'mobile-platform is not foldable');
       return;
     }
-    const files = spans(row.arquivos);
-    const axes = row['eixos'].trim() === '—' ? [] : spans(row['eixos']);
+    const files = spans(row.files);
+    const axes = row['axes'].trim() === '—' ? [] : spans(row['axes']);
     const tier = spans(row.tier)[0];
     assert.deepEqual(lensesFor({ axes, files, tier, registry: registry() }), want);
   });

@@ -54,7 +54,7 @@ import {
 
 after(cleanup);
 
-const firstSpec = () => fakeSpec(ac7('a')['Stryker devolve']);
+const firstSpec = () => fakeSpec(ac7('a')['Stryker returns']);
 const reportBytes = (root, pkg = 'server') => read(root, `${pkg}/${REPORT_PATH}`);
 
 // ---------------------------------------------------------------------- AC-9
@@ -70,7 +70,7 @@ function snapshot(root) {
   return { mark: text, markJson: text === null ? null : JSON.parse(text), report: reportBytes(root), reportJson: reportOf(root) };
 }
 
-// Clauses of the "esperado" cell, split at ";": each one is about the mark,
+// Clauses of the "expected" cell, split at ";": each one is about the mark,
 // about `mutation.json`, about `gate-sample.json`, or is the exit code / a
 // statement over both marks.
 function expectCarry(ctx, cell, res, before) {
@@ -83,12 +83,12 @@ function expectCarry(ctx, cell, res, before) {
       assert.equal(res.status, Number(exit[1]), `exit code: ${res.stderr}`);
       n++;
     }
-    const neither = /^nem `([^`]+)` nem `([^`]+)` existem$/.exec(clause);
+    const neither = /^neither `([^`]+)` nor `([^`]+)` exists$/.exec(clause);
     if (neither) {
       for (const p of [neither[1], neither[2]]) assert.ok(!existsSync(join(root, p)), `${p} does not exist`);
       n++;
     }
-    const subject = clause.startsWith('`mutation.json`') ? 'report' : /^`[^`]*gate-sample\.json`/.test(clause) ? 'sample' : /^(marca|`[^`]*gate-carry\.json`)/.test(clause) ? 'mark' : null;
+    const subject = clause.startsWith('`mutation.json`') ? 'report' : /^`[^`]*gate-sample\.json`/.test(clause) ? 'sample' : /^(mark|`[^`]*gate-carry\.json`)/.test(clause) ? 'mark' : null;
     if (subject === 'mark') n += expectMark(ctx, clause, res, before);
     if (subject === 'report') n += expectReport(ctx, clause, before);
     if (subject === 'sample') n += expectSample(ctx, clause, res);
@@ -99,18 +99,18 @@ function expectCarry(ctx, cell, res, before) {
 function expectMark(ctx, clause, res, before) {
   const root = ctx.root;
   let n = 0;
-  if (/ausente enquanto o Stryker roda$/.test(clause)) {
+  if (/absent while Stryker runs$/.test(clause)) {
     assert.ok(before.mark !== null, 'fixture: the record left a mark before the run');
     const calls = strykerCalls(root);
     assert.ok(calls.length > 0, 'Stryker ran');
     assert.ok(calls.every((c) => c.carry === false), `the mark is gone while Stryker runs: ${JSON.stringify(calls.map((c) => c.carry))}`);
     return 1;
   }
-  if (/` ausente$/.test(clause)) {
+  if (/` absent$/.test(clause)) {
     assert.equal(mark(root), null, 'no mark on disk');
     return 1;
   }
-  if (/igual ao de antes$/.test(clause)) {
+  if (/^`[^`]*gate-carry\.json` same as before$/.test(clause)) {
     assert.ok(before.mark !== null, 'fixture: a mark was on disk before the run');
     assert.equal(mark(root), before.mark, 'the mark is untouched');
     return 1;
@@ -134,21 +134,21 @@ function expectMark(ctx, clause, res, before) {
       n++;
     }
   }
-  if (/`tree` igual ao `tree` da saída/.test(clause)) {
+  if (/`tree` equal to the output's `tree`/.test(clause)) {
     assert.equal(m.tree, res.json?.tree, 'mark.tree is the tree of the output');
     n++;
   }
-  const rep = /`report` igual ao sha256 do `([^`]+)`/.exec(clause);
+  const rep = /`report` equal to the sha256 of `([^`]+)`/.exec(clause);
   if (rep) {
     assert.equal(m.report, sha256(join(root, rep[1])), 'mark.report is the sha256 of the report beside it');
     n++;
   }
-  if (/`tree` (novo|da execução nova)/.test(clause)) {
+  if (/(a new `tree`|the new run's `tree`)/.test(clause)) {
     assert.equal(m.tree, res.json?.tree, 'mark.tree is the tree of this run');
     if (before.markJson) assert.notEqual(m.tree, before.markJson.tree, 'a new tree');
     n++;
   }
-  const same = /((?:`\w+`(?:, | e )?)+) iguais aos de antes/.exec(clause);
+  const same = /((?:`\w+`(?:, )?)+) the same as before/.exec(clause);
   if (same) {
     assert.ok(before.markJson, 'fixture: a mark was on disk before the run');
     for (const key of spans(same[1])) assert.deepEqual(m[key], before.markJson[key], `mark.${key} unchanged`);
@@ -162,13 +162,13 @@ function expectReport(ctx, clause, before) {
   const rep = reportOf(root);
   assert.ok(rep, 'mutation.json is on disk');
   const all = mutantsOf(rep);
-  const allOf = /com (\d+) mutantes, todos `(\w+)`/.exec(clause);
+  const allOf = /with (\d+) mutants, all `(\w+)`/.exec(clause);
   if (allOf) {
     assert.equal(all.length, Number(allOf[1]), 'mutants in mutation.json');
     assert.ok(all.every((x) => x.status === allOf[2]), `every mutant ${allOf[2]}: ${JSON.stringify(all.map((x) => x.status))}`);
     return 1;
   }
-  const moved = /com (\d+) mutantes, os das antigas linhas (\d+)-(\d+) uma linha acima/.exec(clause);
+  const moved = /with (\d+) mutants, those of the old lines (\d+)-(\d+) one line up/.exec(clause);
   if (moved) {
     assert.equal(all.length, Number(moved[1]), 'mutants in mutation.json');
     const [lo, hi] = [Number(moved[2]), Number(moved[3])];
@@ -184,7 +184,7 @@ function expectReport(ctx, clause, before) {
     );
     return 1;
   }
-  if (/com os mesmos bytes$/.test(clause)) {
+  if (/with the same bytes$/.test(clause)) {
     assert.ok(before.report !== null, 'fixture: a report was on disk before the run');
     assert.equal(reportBytes(root), before.report, 'mutation.json is byte-identical');
     return 1;
@@ -193,7 +193,7 @@ function expectReport(ctx, clause, before) {
 }
 
 function expectSample(ctx, clause, res) {
-  const m = /^`([^`]+)` com `tree` novo e `leftOut` = as (\d+) linhas de `([^`]+):(\d+)` a `\3:(\d+)`$/.exec(clause);
+  const m = /^`([^`]+)` with a new `tree` and `leftOut` = the (\d+) lines from `([^`]+):(\d+)` to `\3:(\d+)`$/.exec(clause);
   if (!m) return 0;
   const text = read(ctx.root, m[1]);
   assert.ok(text, `${m[1]} is on disk`);
@@ -207,22 +207,22 @@ function expectSample(ctx, clause, res) {
 
 // The execution of an AC-9 row; returns { ctx, res, before }.
 function execute(row) {
-  const exec = row['execução'].trim();
-  const viaAc7 = /da linha (\w) do AC-7/.exec(exec);
+  const exec = row['run'].trim();
+  const viaAc7 = /of row (\w) of AC-7/.exec(exec);
   if (viaAc7) {
     const r7 = ac7(viaAc7[1]);
     const ctx = scenario(r7);
     const before = snapshot(ctx.root);
-    return { ctx, before, res: runPending(ctx, fakeSpec(r7['Stryker devolve'])) };
+    return { ctx, before, res: runPending(ctx, fakeSpec(r7['Stryker returns'])) };
   }
-  if (/^`--pending` cheia da fixture, exit 0$/.test(exec)) {
+  if (/^full `--pending` of the fixture, exit 0$/.test(exec)) {
     const ctx = newItem();
     const before = snapshot(ctx.root);
     const res = runPending(ctx, firstSpec());
     assert.equal(res.status, 0, `the full run exits 0: ${res.stderr}`);
     return { ctx, before, res };
   }
-  if (/janela com `server` e `socket`, o fake sai com 1 só em `socket`/.test(exec)) {
+  if (/a window with `server` and `socket`, the fake exits with 1 only in `socket`/.test(exec)) {
     const ctx = newItem({ extra: { 'socket/src/s.spec.ts': "it('s', () => {});\n" }, more: { 'socket/src/s.ts': body(10) } });
     record(ctx, firstSpec(), { others: { socket: { default: 'Killed' } } });
     assert.ok(mark(ctx.root, 'server') && mark(ctx.root, 'socket'), 'fixture: a clean --pending left a mark in both packages');
@@ -241,8 +241,8 @@ function execute(row) {
     };
     return { ctx, before, res, replaced };
   }
-  if (/sem `--pending` que roda o Stryker/.test(exec)) {
-    // A premutate exit 1 (registro (r)) is now reused (AC-7), so a config
+  if (/without `--pending` that runs Stryker/.test(exec)) {
+    // A premutate exit 1 (record (r)) is now reused (AC-7), so a config
     // change photographed by `round retry` is what makes the round run Stryker
     // itself (carry from the premutate, reset `config-changed`, AC-10.a).
     const ctx = newItem({ file: 'r' });
@@ -271,7 +271,7 @@ function execute(row) {
     };
     return { ctx, before, res, replaced };
   }
-  if (/sem `--pending` com `reused: "premutate"`/.test(exec)) {
+  if (/without `--pending` with `reused: "premutate"`/.test(exec)) {
     const ctx = newItem();
     recordFirst(ctx, firstSpec());
     ok(wfRun(ctx.root, ['model', 'preflight', 'fixture-model']), 'model preflight');
@@ -282,7 +282,7 @@ function execute(row) {
     assert.equal(res.json?.reused, 'premutate', `fixture: the round reuses the premutate: ${res.stderr}`);
     return { ctx, before, res };
   }
-  if (/^`--target <arquivo>`$/.test(exec)) {
+  if (/^`--target <file>`$/.test(exec)) {
     const ctx = newItem();
     recordFirst(ctx, firstSpec());
     const file = join(tmp('prediction-'), 'prediction.txt');
@@ -296,21 +296,21 @@ function execute(row) {
     const before = snapshot(ctx.root);
     return { ctx, before, res: gateMutate(ctx.root, ['--pending', '--dry-run']) };
   }
-  if (/^`--pending` com mudança só no doc do item, depois de registro \(a\)$/.test(exec)) {
+  if (/^`--pending` with a change only in the item doc, after record \(a\)$/.test(exec)) {
     const ctx = newItem();
     recordFirst(ctx, firstSpec());
-    applyChange(ctx, 'só o doc do item');
+    applyChange(ctx, 'only the item doc');
     const before = snapshot(ctx.root);
     return { ctx, before, res: runPending(ctx, { default: 'Killed' }) };
   }
-  const left = /^`--pending` incremental num pacote cuja marca tem `leftOut` = `([^`]+)`, sem mudança nessas linhas, arquivo sem eixo$/.exec(exec);
+  const left = /^incremental `--pending` on a package whose mark has `leftOut` = `([^`]+)`, no change on those lines, file without an axis$/.exec(exec);
   if (left) {
-    // Registro (a) whose mark says the draw left `leftOut` out: the report
+    // Record (a) whose mark says the draw left `leftOut` out: the report
     // beside it holds no mutant there, and the mark's hash follows the report.
     const ctx = newItem();
     recordFirst(ctx, firstSpec());
     const m = markJson(ctx.root);
-    assert.ok(m, 'fixture: registro (a) left a mark');
+    assert.ok(m, 'fixture: record (a) left a mark');
     const out = new Set(linesOf(JSON.parse(left[1])).map(lineNo));
     const rep = reportOf(ctx.root);
     for (const f of Object.values(rep.files)) f.mutants = f.mutants.filter((x) => !out.has(x.location.start.line));
@@ -325,21 +325,21 @@ function execute(row) {
     }
     const marked = { ...m, mutated: ranges.map(([a, b]) => `${ctx.rel}:${a}-${b}`), leftOut: JSON.parse(left[1]), report: sha256(join(ctx.root, 'server', REPORT_PATH)) };
     write(ctx.root, `server/${CARRY}`, JSON.stringify(marked));
-    applyChange(ctx, ac7('b')['mudança desde o registro']);
+    applyChange(ctx, ac7('b')['change since the record']);
     const before = snapshot(ctx.root);
     return { ctx, before, res: runPending(ctx, { default: 'Killed' }) };
   }
   assert.fail(`AC-9 execution understood: ${exec}`);
 }
 
-// Rows c and d are replaced by gate-mutate-reuse-speedup (its `## Substitui`):
+// Rows c and d are replaced by gate-mutate-reuse-speedup (its `## Replaces`):
 // their fixture stays, the assertion is the new contract (`replaced`).
 const REPLACED_BY = { c: 'AC-12', d: 'AC-10/AC-3' };
 
 for (const row of specRows('mutate-so-o-que-mudou', 'AC-9')) {
   const title = REPLACED_BY[row.ex]
-    ? `AC-9.${row.ex} (replaced by ${REPLACED_BY[row.ex]}): ${row['execução']}`
-    : `AC-9.${row.ex}: ${row['execução']} → ${row['esperado']}`;
+    ? `AC-9.${row.ex} (replaced by ${REPLACED_BY[row.ex]}): ${row['run']}`
+    : `AC-9.${row.ex}: ${row['run']} → ${row['expected']}`;
   test(title, async () => {
     const { ctx, res, before, replaced } = execute(row);
     if (REPLACED_BY[row.ex]) {
@@ -347,7 +347,7 @@ for (const row of specRows('mutate-so-o-que-mudou', 'AC-9')) {
       await replaced();
       return;
     }
-    expectCarry(ctx, row['esperado'], res, before);
+    expectCarry(ctx, row['expected'], res, before);
   });
 }
 
@@ -396,7 +396,7 @@ test('R-4: a mark written by a --pending of exit ≠ 2 covers exactly the window
   const first = record(ctx, { default: 'Killed' }, { env: SAMPLE_20 });
   assert.notEqual(first.status, 2);
   checkMark(ctx.root, window, ['src/r.ts'], 'full run');
-  applyChange(ctx, 'linhas 10-30 de `a.ts` reescritas');
+  applyChange(ctx, 'lines 10-30 of `a.ts` rewritten');
   const second = runPending(Object.assign(ctx, { env: SAMPLE_20 }), { default: 'Killed' });
   assert.notEqual(second.status, 2, second.stderr);
   checkMark(ctx.root, window, ['src/r.ts'], 'incremental run');
@@ -477,19 +477,19 @@ test('R-9: after every gate-mutate run — full, incremental, failed or killed i
   recordFirst(ctx, firstSpec());
   assert.ok(markDescribesReport(ctx.root, 'full run'), 'the full run leaves a mark');
 
-  applyChange(ctx, ac7('b')['mudança desde o registro']);
+  applyChange(ctx, ac7('b')['change since the record']);
   record(ctx, { default: 'Killed' });
   markDescribesReport(ctx.root, 'incremental run');
 
   write(ctx.root, 'scripts/y.mjs', 'export const y = 1;\n');
-  applyChange(ctx, 'linha 30 de `a.ts` reescrita');
+  applyChange(ctx, 'line 30 of `a.ts` rewritten');
   const failed = gateMutate(ctx.root, ['--pending'], { spec: { server: { default: 'Killed', exit: 1 } } });
   assert.equal(failed.status, 2, failed.stderr);
   markDescribesReport(ctx.root, 'exit 2');
 
   // A clean run again, then one killed while Stryker holds a fresh report.
   record(ctx, { default: 'Killed' });
-  applyChange(ctx, 'linha 31 de `a.ts` reescrita');
+  applyChange(ctx, 'line 31 of `a.ts` rewritten');
   const hold = join(tmp('hold-'), 'release');
   const child = childSpawn(ctx.root, 'gate-mutate.mjs', ['--pending'], { spec: { server: { default: 'Survived' } }, env: { FAKE_HOLD: hold } });
   const exited = new Promise((r) => child.once('exit', r));

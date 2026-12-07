@@ -85,21 +85,21 @@ async function withShim(when, action, fn) {
 
 const base = ac1.a; // docs/log.md and docs/fixes/index.md conflict, resolvable
 
-// `extra`: 'other' = a clean branch fix/a (server/src/o.ts) ready to land;
-// 'outro' = development carries docs/outro.md (tracked, untouched by the merge).
+// `extra`: 'foreign' = a clean branch fix/a (server/src/o.ts) ready to land;
+// 'otherDoc' = development carries docs/other.md (tracked, untouched by the merge).
 function scenario(extra) {
   const plan = {
     ...base,
     dev: (r) => {
       base.dev(r);
-      if (extra === 'outro') {
-        put(join(r, 'docs'), 'outro.md', okFile('outro.md'));
+      if (extra === 'otherDoc') {
+        put(join(r, 'docs'), 'other.md', okFile('other.md'));
         regen(r);
       }
     },
   };
   const { root, sha } = build(plan);
-  if (extra === 'other') {
+  if (extra === 'foreign') {
     const dev = head(root);
     git(root, ['checkout', '-qb', OTHER, `${dev}~1`]);
     write(root, 'server/src/o.ts', 'o\n');
@@ -111,10 +111,10 @@ function scenario(extra) {
 }
 
 const byRow = {
-  a: { extra: 'other' },
+  a: { extra: 'foreign' },
   b: { extra: null, dirty: 'docs/log.md' },
   c: { extra: null },
-  d: { extra: 'outro', dirty: 'docs/outro.md' },
+  d: { extra: 'otherDoc', dirty: 'docs/other.md' },
 };
 
 async function mergeResult(root) {
@@ -130,7 +130,7 @@ async function run(ex) {
   const verified = await mergeResult(root);
   let localBytes = null;
   if (cfg.dirty) {
-    write(root, cfg.dirty, readFileSync(join(root, cfg.dirty), 'utf8') + '\nrascunho local\n');
+    write(root, cfg.dirty, readFileSync(join(root, cfg.dirty), 'utf8') + '\nlocal draft\n');
     localBytes = readFileSync(join(root, cfg.dirty));
   }
   const before = snapshot(root);
@@ -149,9 +149,9 @@ async function run(ex) {
 // ------------------------------------------------------------------- AC-4
 
 for (const row of specRows('merge-question-asked-twice', 'AC-4')) {
-  test(`AC-4.${row.ex}: ${row['situação']} → ok ${row['esperado: ok']}, ${row['esperado: reason começa com']}`, async () => {
-    const wantOk = JSON.parse(row['esperado: ok']);
-    const wantDev = row['esperado: development'];
+  test(`AC-4.${row.ex}: ${row['situation']} → ok ${row['expected: ok']}, ${row['expected: reason starts with']}`, async () => {
+    const wantOk = JSON.parse(row['expected: ok']);
+    const wantDev = row['expected: development'];
     const { root, sha, devBefore, verified, localBytes, before, fired, r, cfg } = await run(row.ex);
     if (row.ex === 'a') assert.ok(fired, 'fixture: the other merge landed after the verification');
     assert.deepEqual(verified.okfResolved, ['docs/fixes/index.md', 'docs/log.md'], 'the verification resolves the conflict');
@@ -176,7 +176,7 @@ for (const row of specRows('merge-question-asked-twice', 'AC-4')) {
     }
 
     assert.equal(r.ok, wantOk, `refused: ${JSON.stringify(r)}`);
-    assert.ok(String(r.reason).startsWith(row['esperado: reason começa com']), `reason: ${r.reason}`);
+    assert.ok(String(r.reason).startsWith(row['expected: reason starts with']), `reason: ${r.reason}`);
     assert.ok(!existsSync(join(root, '.git', 'MERGE_HEAD')), 'no merge in progress');
     if (row.ex === 'a') {
       const foreign = git(root, ['rev-parse', `refs/heads/${OTHER}`]);

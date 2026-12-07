@@ -38,16 +38,16 @@ const mobileEntry = (registry = repoRegistry()) => {
 
 // ------------------------------------------------------------------ AC-10
 
-const IN10 = 'entrada da Interface';
-const WHERE10 = 'onde o texto existe';
+const IN10 = 'Interface entry';
+const WHERE10 = 'where the text exists';
 const tsOf = (token) => `export const ${token} = 1;\n`;
 
 for (const row of specRows('mobile-expo-fundacao', 'AC-10')) {
-  test(`AC-10.${row.ex}: checkInterface(${row[IN10]}) with the text ${row[WHERE10]} → ${row['esperado']}`, () => {
+  test(`AC-10.${row.ex}: checkInterface(${row[IN10]}) with the text ${row[WHERE10]} → ${row['expected']}`, () => {
     const [kind, ...rest] = code(row[IN10]).split(': ');
     const name = rest.join(': ');
     const where = row[WHERE10];
-    const noMobileDir = /raiz sem `mobile\/`/.test(where);
+    const noMobileDir = /root without `mobile\/`/.test(where);
     const root = makeRepo(noMobileDir ? {} : { 'mobile/package.json': JSON.stringify({ name: 'mobile', private: true }) });
     temps.push(root);
     const entries = loadPackages(root).entries;
@@ -61,15 +61,15 @@ for (const row of specRows('mobile-expo-fundacao', 'AC-10')) {
     }
     commitAll(root, 'fixture');
     const res = checkInterface([{ kind, name }], repoSearch(root, entries));
-    assert.equal(res.ok, /^aprovado/.test(row['esperado'].trim()), `checkInterface: ${JSON.stringify(res)}`);
+    assert.equal(res.ok, /^approved/.test(row['expected'].trim()), `checkInterface: ${JSON.stringify(res)}`);
   });
 }
 
 // ------------------------------------------------------------------ AC-14
 
-const FILES14 = 'arquivos mergeados';
-const NM14 = '`node_modules` no principal';
-const WANT14 = 'esperado: plano';
+const FILES14 = 'merged files';
+const NM14 = '`node_modules` in the main checkout';
+const WANT14 = 'expected: plan';
 const ROWS14 = specRows('mobile-expo-fundacao', 'AC-14');
 const ciOf = (dir) => `npm --prefix ${dir} ci --ignore-scripts`;
 
@@ -79,10 +79,10 @@ for (const row of ROWS14) {
     mobileEntry(registry);
     const files = spans(row[FILES14]);
     const cell = row[NM14];
-    // "ausente em `x/`": that dir lacks node_modules; "ausente nos dois": every touched app;
-    // "presente": all there; "—": none exists (the strictest case).
+    // "absent in `x/`": that dir lacks node_modules; "absent in both": every touched app;
+    // "present": all there; "—": none exists (the strictest case).
     const missing = new Set(
-      cell.trim() === '—' ? ['*'] : /ausente nos dois/.test(cell) ? files.map((f) => f.split('/')[0]) : /ausente/.test(cell) ? spans(cell).map((d) => d.replace(/\/$/, '')) : [],
+      cell.trim() === '—' ? ['*'] : /absent in both/.test(cell) ? files.map((f) => f.split('/')[0]) : /absent/.test(cell) ? spans(cell).map((d) => d.replace(/\/$/, '')) : [],
     );
     const exists = (p) => {
       const m = /^([^/]+)\/node_modules$/.exec(p);

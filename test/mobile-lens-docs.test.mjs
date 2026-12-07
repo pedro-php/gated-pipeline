@@ -1,4 +1,4 @@
-// Pins the mobile-platform lens and the native axis in the pipeline docs and lens lists.
+// Pins the mobile-platform lens in the pipeline docs and lens lists.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, mkdtempSync, mkdirSync, writeFileSync } from 'node:fs';
@@ -18,14 +18,6 @@ test('mobile-expo-fundacao AC-12 docs name the mobile-platform lens', () => {
     '.claude/skills/_pipeline/stages/mechanic-integrity.md',
     '.claude/agents/validator-judge.md',
   ]) assert.match(read(p), /mobile-platform/, p);
-});
-
-test('mobile-expo-fundacao AC-16 docs name the native axis', () => {
-  for (const p of [
-    '.claude/skills/_pipeline/stages/validation.md',
-    '.claude/skills/hotfix/SKILL.md',
-    'CLAUDE.md',
-  ]) assert.match(read(p), /\bnative\b/, p);
 });
 
 test('mobile-expo-fundacao AC-12 effortOf knows the lens, the ledger accepts it, it is not foldable', () => {

@@ -35,7 +35,7 @@ test('AC-4: an approved `git merge -m - fix/b` (message "-") is allowed', () => 
   write(
     root,
     '.claude/state/approvals/fix__b.json',
-    JSON.stringify({ branch: 'fix/b', sha, override: null, decision: 'MERGE COM CONDIÇÕES', at: new Date().toISOString() }),
+    JSON.stringify({ branch: 'fix/b', sha, override: null, decision: 'MERGE WITH CONDITIONS', at: new Date().toISOString() }),
   );
   assert.equal(guard(root, 'git merge --no-ff -m - fix/b').decision, 'allow');
 });

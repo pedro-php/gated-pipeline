@@ -17,13 +17,13 @@ const { specRows } = createRequire(import.meta.url)('../../spec-rows/load.cjs');
 
 const SLUG = 'merge-tokens-topup';
 const DOC = 'docs/features/2026-11-11-alfa.md';
-const CARD = 'docs/knowledge/custo-tokens.md';
+const CARD = 'docs/knowledge/token-cost.md';
 const BRANCH = 'worktree-alfa';
 const APPROVAL = `.claude/state/approvals/${BRANCH}.json`;
-const COST_SUBJECT = 'docs(alfa): custo em tokens no merge';
-const MARKER = '<!-- marcador-sintetico-da-branch -->';
-const CARD0 = '# Custo\n\nsem itens\n';
-const BAD_CARD = '## Fora de item\n\n| dia | x |\n|---|---|\n| linha ilegível |\n';
+const COST_SUBJECT = 'docs(alfa): token cost at merge';
+const MARKER = '<!-- synthetic-branch-marker -->';
+const CARD0 = '# Cost\n\nno items\n';
+const BAD_CARD = '## Outside items\n\n| day | x |\n|---|---|\n| unreadable line |\n';
 const temps = [];
 after(() => {
   for (const d of temps) rmSync(d, { recursive: true, force: true });
@@ -95,7 +95,7 @@ const HANG = 'setInterval(() => {}, 1000);';
 const HOOK_STUB = '.claude/hooks/merge-approved.mjs';
 const stubFiles = (body) => () => ({ [HOOK_STUB]: stubScript(body) });
 // An e2e spec in the branch diff, so the post-commit e2e runCheck (where `afterMerge` fires) is called.
-const E2E_FILE = { 'e2e/tests/fluxo.spec.ts': 'export {};\n' };
+const E2E_FILE = { 'e2e/tests/flow.spec.ts': 'export {};\n' };
 const withE2e = (files) => (root) => ({ ...(files?.(root) ?? {}), ...E2E_FILE });
 const printJson = (obj) => `process.stdout.write(${JSON.stringify(JSON.stringify(obj))} + '\\n'); process.exit(0);`;
 
@@ -114,11 +114,11 @@ const head = (root) => git(root, ['rev-parse', 'HEAD']);
 const parents = (root, rev) => git(root, ['rev-list', '--parents', '-n', '1', rev]).split(' ').slice(1);
 const subject = (root, rev = 'HEAD') => git(root, ['log', '-1', '--format=%s', rev]);
 const names = (root, a, b) => git(root, ['diff', '--name-only', a, b]).split('\n').sort();
-const costCommits = (root) => git(root, ['log', '--all', '--format=%s']).split('\n').filter((s) => s.includes('custo em tokens'));
-const NOT_RAN = 'registro de tokens não rodou';
-const TIMED_OUT = 'registro de tokens passou do tempo';
-const CHANGED = 'development mudou depois do merge';
-const NO_COST = 'falha ao calcular o custo';
+const costCommits = (root) => git(root, ['log', '--all', '--format=%s']).split('\n').filter((s) => s.includes('token cost'));
+const NOT_RAN = 'token record did not run';
+const TIMED_OUT = 'token record timed out';
+const CHANGED = 'development moved after the merge';
+const NO_COST = 'cost computation failed';
 
 function assertMergeStands(r) {
   assert.equal(r.ok, true, `precondition: the merge itself succeeded: ${r.reason}`);
@@ -145,8 +145,8 @@ function assertFailure(r, reason) {
 }
 
 for (const row of specRows('merge-tokens-topup', 'AC-1')) {
-  const exp = `${strip(row['esperado: commit de custo'])} / ${strip(row['esperado: `tokens`'])}`;
-  test(`AC-1 ${row.ex}: ${strip(row['o que a branch traz em `.claude/hooks`'])} -> ${exp}`, async () => {
+  const exp = `${strip(row['expected: cost commit'])} / ${strip(row['expected: `tokens`'])}`;
+  test(`AC-1 ${row.ex}: ${strip(row['what the branch brings in `.claude/hooks`'])} -> ${exp}`, async () => {
     if (row.ex === 'a') {
       const w = world({ card: CARD0, branchFiles: ledgerFiles({ post: `return r.error ? r : { ...r, card: r.card + ${JSON.stringify('\n' + MARKER + '\n')} };` }) });
       const r = await drive(w);
@@ -166,7 +166,7 @@ for (const row of specRows('merge-tokens-topup', 'AC-1')) {
     if (row.ex === 'j') {
       const body = [
         `const doc = ${JSON.stringify(DOC)};`,
-        "writeFileSync(root + doc, readFileSync(root + doc, 'utf8') + '\\n## Custo em tokens\\n\\nfilho\\n');",
+        "writeFileSync(root + doc, readFileSync(root + doc, 'utf8') + '\\n## Token cost\\n\\nchild\\n');",
         "sh('add', '--', doc);",
         `sh('commit', '-q', '-m', ${JSON.stringify(COST_SUBJECT)}, '--', doc);`,
         HANG,
@@ -176,22 +176,22 @@ for (const row of specRows('merge-tokens-topup', 'AC-1')) {
       assertMergeStands(r);
       assert.equal(subject(w.root), COST_SUBJECT, 'the commit of the child stays on top');
       assert.deepEqual(names(w.root, 'HEAD~1', 'HEAD'), [DOC], 'the commit on top is the one of the child');
-      assert.ok(read(w.root, DOC).includes('filho'), 'the doc carries what the child wrote');
+      assert.ok(read(w.root, DOC).includes('child'), 'the doc carries what the child wrote');
       assert.deepEqual(r.tokens, { ok: true, commit: head(w.root) });
       return;
     }
     const failing = {
       c: { files: stubFiles('process.exit(1);'), reason: NOT_RAN },
-      d: { files: stubFiles("console.log('isto nao e json'); process.exit(0);"), reason: NOT_RAN },
+      d: { files: stubFiles("console.log('this is not json'); process.exit(0);"), reason: NOT_RAN },
       e: { files: stubFiles(HANG), reason: TIMED_OUT, env: { MERGE_TOKENS_TIMEOUT_MS: '500' } },
-      f: { files: stubFiles(printJson({ ok: false, reason: 'falha em /home/user/segredo/x' })), reason: NOT_RAN },
+      f: { files: stubFiles(printJson({ ok: false, reason: 'failed in /home/user/secret/x' })), reason: NOT_RAN },
       g: { files: stubFiles(printJson({ ok: true })), reason: NOT_RAN },
       h: { files: BROKEN_LEDGER, reason: NOT_RAN },
       i: {
         files: stubFiles(
           [
             `const doc = ${JSON.stringify(DOC)};`,
-            "writeFileSync(root + doc, readFileSync(root + doc, 'utf8') + '\\nedicao do filho\\n');",
+            "writeFileSync(root + doc, readFileSync(root + doc, 'utf8') + '\\nchild edit\\n');",
             "writeFileSync(root + 'docs/features/.2026-11-11-alfa.md.' + process.pid + '.tmp', 'x');",
             "sh('add', '--', doc);",
             'process.exit(1);',
@@ -216,8 +216,8 @@ for (const row of specRows('merge-tokens-topup', 'AC-1')) {
 }
 
 for (const row of specRows('merge-tokens-topup', 'AC-2')) {
-  const exp = `${strip(row['esperado: `tokens`'])} / ${strip(row['esperado: development'])}`;
-  test(`AC-2 ${row.ex}: ${strip(row['o que acontece durante o registro'])} -> ${exp}`, async () => {
+  const exp = `${strip(row['expected: `tokens`'])} / ${strip(row['expected: development'])}`;
+  test(`AC-2 ${row.ex}: ${strip(row['what happens during the record'])} -> ${exp}`, async () => {
     if (row.ex === 'a') {
       const w = world({ branchFiles: ledgerFiles({ post: `${FOREIGN} return r;` }) });
       const r = await drive(w);
@@ -246,7 +246,7 @@ for (const row of specRows('merge-tokens-topup', 'AC-2')) {
       return;
     }
     if (row.ex === 'c') {
-      const w = world({ branchFiles: ledgerFiles({ post: "__sh('git', ['-C', repo, 'checkout', '-q', '-b', 'outra']); return r;" }) });
+      const w = world({ branchFiles: ledgerFiles({ post: "__sh('git', ['-C', repo, 'checkout', '-q', '-b', 'other']); return r;" }) });
       const r = await drive(w);
       assertMergeStands(r);
       assertFailure(r, CHANGED);
@@ -255,11 +255,11 @@ for (const row of specRows('merge-tokens-topup', 'AC-2')) {
       return;
     }
     if (row.ex === 'd') {
-      const edit = 'edicao do usuario\n';
+      const edit = 'user edit\n';
       const w = world({ card: CARD0, branchFiles: ledgerFiles({ post: `__append(repo + '/${CARD}', ${JSON.stringify('\n' + edit)}); return r;` }) });
       const r = await drive(w);
       assertMergeStands(r);
-      assertFailure(r, `mudança local em ${CARD}`);
+      assertFailure(r, `local change in ${CARD}`);
       assertHeadIsMerge(w);
       assert.equal(read(w.root, CARD), CARD0 + '\n' + edit, 'the edit of the user stays');
       assert.equal(git(w.root, ['diff', '--cached', '--name-only']), '');
@@ -277,8 +277,8 @@ for (const row of specRows('merge-tokens-topup', 'AC-2')) {
 }
 
 for (const row of specRows('merge-tokens-topup', 'AC-3')) {
-  const exp = `${strip(row['esperado: `tokens`'])} / ${strip(row['esperado: arquivos'])}`;
-  test(`AC-3 ${row.ex}: ${strip(row['estado depois do merge'])} -> ${exp}`, async () => {
+  const exp = `${strip(row['expected: `tokens`'])} / ${strip(row['expected: files'])}`;
+  test(`AC-3 ${row.ex}: ${strip(row['state after the merge'])} -> ${exp}`, async () => {
     if (row.ex === 'd') {
       const w = world({ card: CARD0 });
       const r = await drive(w);
@@ -289,7 +289,7 @@ for (const row of specRows('merge-tokens-topup', 'AC-3')) {
     const w = {
       a: () => world({ noDoc: true }),
       b: () => world({ card: BAD_CARD }),
-      c: () => world({ branchFiles: ledgerFiles({ pre: "throw new Error('quebrou em ' + repo + ' /home/user/segredo');" }) }),
+      c: () => world({ branchFiles: ledgerFiles({ pre: "throw new Error('broke in ' + repo + ' /home/user/secret');" }) }),
     }[row.ex]?.();
     assert.ok(w, `row ${row.ex} has no scenario`);
     const r = await drive(w);
@@ -317,8 +317,8 @@ const cli = (w, args) => {
 };
 
 for (const row of specRows('merge-tokens-topup', 'AC-4')) {
-  const exp = `${strip(row['esperado: saída'])} / ${strip(row['esperado: stdout'])}`;
-  test(`AC-4 ${row.ex}: ${strip(row['argumentos e estado'])} -> ${exp}`, () => {
+  const exp = `${strip(row['expected: exit'])} / ${strip(row['expected: stdout'])}`;
+  test(`AC-4 ${row.ex}: ${strip(row['arguments and state'])} -> ${exp}`, () => {
     const w = mergedWorld();
     assert.equal(parents(w.root, 'HEAD').length, 2, 'precondition: HEAD is a two-parent merge');
     const otherHead = head(w.other);
@@ -340,7 +340,7 @@ for (const row of specRows('merge-tokens-topup', 'AC-4')) {
       git(w.root, ['commit', '-q', '--allow-empty', '-m', 'someone else']);
       const r = cli(w, ['record-tokens', BRANCH, w.mergeSha]);
       assert.equal(r.status, 0, r.stderr);
-      assert.equal(r.stdout.trim(), '{"ok":false,"reason":"development mudou depois do merge"}');
+      assert.equal(r.stdout.trim(), '{"ok":false,"reason":"development moved after the merge"}');
       assert.equal(subject(w.root), 'someone else');
       assert.deepEqual(costCommits(w.root), []);
       return;
@@ -359,7 +359,7 @@ for (const row of specRows('merge-tokens-topup', 'AC-4')) {
     assert.equal(r.stdout, '');
     const err = r.stderr.trim();
     assert.ok(err.length > 0 && !err.includes('\n'), `one usage line: ${JSON.stringify(r.stderr)}`);
-    assert.ok(/usage|uso/i.test(err), err);
+    assert.ok(/usage/i.test(err), err);
     for (const p of [w.root, w.other, tmpdir(), '/home']) assert.ok(!err.includes(p), `usage line leaks ${p}`);
     assert.equal(head(w.root), before.head);
     assert.equal(git(w.root, ['status', '--porcelain']), before.status, 'nothing written');
@@ -371,27 +371,27 @@ for (const row of specRows('merge-tokens-topup', 'AC-4')) {
 const BIG = "process.stdout.write('x'.repeat(2 * 1024 * 1024)); process.exit(0);";
 const FAILURES = {
   'child exits 1': { w: () => world({ branchFiles: stubFiles('process.exit(1);') }), reason: NOT_RAN },
-  'child prints text': { w: () => world({ branchFiles: stubFiles("console.log('texto'); process.exit(0);") }), reason: NOT_RAN },
+  'child prints text': { w: () => world({ branchFiles: stubFiles("console.log('text'); process.exit(0);") }), reason: NOT_RAN },
   'child stalls': { w: () => world({ branchFiles: stubFiles(HANG) }), reason: TIMED_OUT, env: { MERGE_TOKENS_TIMEOUT_MS: '500' } },
-  'child leaks a path in the reason': { w: () => world({ branchFiles: stubFiles(printJson({ ok: false, reason: 'falha em /home/user/x' })) }), reason: NOT_RAN },
+  'child leaks a path in the reason': { w: () => world({ branchFiles: stubFiles(printJson({ ok: false, reason: 'failed in /home/user/x' })) }), reason: NOT_RAN },
   'child prints ok without commit': { w: () => world({ branchFiles: stubFiles(printJson({ ok: true })) }), reason: NOT_RAN },
-  'child prints an extra key': { w: () => world({ branchFiles: stubFiles(printJson({ ok: false, reason: 'falha no commit', extra: 1 })) }), reason: NOT_RAN },
+  'child prints an extra key': { w: () => world({ branchFiles: stubFiles(printJson({ ok: false, reason: 'commit failed', extra: 1 })) }), reason: NOT_RAN },
   'child prints over 1 MiB': { w: () => world({ branchFiles: stubFiles(BIG) }), reason: NOT_RAN },
-  'child prints two lines': { w: () => world({ branchFiles: stubFiles("console.log(JSON.stringify({ok:false,reason:'falha no commit'})); console.log('log');") }), reason: NOT_RAN },
+  'child prints two lines': { w: () => world({ branchFiles: stubFiles("console.log(JSON.stringify({ok:false,reason:'commit failed'})); console.log('log');") }), reason: NOT_RAN },
   'ledger with syntax error': { w: () => world({ branchFiles: BROKEN_LEDGER }), reason: NOT_RAN },
   'foreign commit during the cost': { w: () => world({ branchFiles: ledgerFiles({ post: `${FOREIGN} return r;` }) }), reason: CHANGED },
-  'checkout during the cost': { w: () => world({ branchFiles: ledgerFiles({ post: "__sh('git', ['-C', repo, 'checkout', '-q', '-b', 'outra']); return r;" }) }), reason: CHANGED },
+  'checkout during the cost': { w: () => world({ branchFiles: ledgerFiles({ post: "__sh('git', ['-C', repo, 'checkout', '-q', '-b', 'other']); return r;" }) }), reason: CHANGED },
   'mergeCost throws': { w: () => world({ branchFiles: ledgerFiles({ pre: "throw new Error('boom ' + repo);" }) }), reason: NO_COST },
   'no item doc': { w: () => world({ noDoc: true }), reason: NO_COST },
 };
 const CLOSED = [
-  /^development mudou depois do merge$/,
-  /^mudança local em \S+$/,
-  /^falha ao gravar \(E[A-Z0-9]+\)$/,
-  /^falha no commit$/,
-  /^falha ao calcular o custo$/,
-  /^registro de tokens não rodou$/,
-  /^registro de tokens passou do tempo$/,
+  /^development moved after the merge$/,
+  /^local change in \S+$/,
+  /^write failed \(E[A-Z0-9]+\)$/,
+  /^commit failed$/,
+  /^cost computation failed$/,
+  /^token record did not run$/,
+  /^token record timed out$/,
 ];
 
 test('R-1: every failure of the token step has keys [ok, reason], a reason from the closed set and no path, home, id or error text', async () => {
@@ -416,7 +416,7 @@ test('R-1: an ok registration has keys [ok, commit]', async () => {
 });
 
 test('R-1: nothing of the stderr of the child reaches the stdout or the stderr of merge-approved.mjs run as CLI', () => {
-  const secret = 'SEGREDO-DO-STDERR-DO-FILHO';
+  const secret = 'SECRET-FROM-THE-CHILD-STDERR';
   const w = world({ touchServer: false, branchFiles: stubFiles(`process.stderr.write(${JSON.stringify(secret)} + '\\n'); process.exit(1);`) });
   const r = spawnSync('node', [join(w.root, '.claude/hooks/merge-approved.mjs'), BRANCH], { cwd: w.root, encoding: 'utf8', env: { ...process.env, ...ledgerEnv(w) }, timeout: 120000 });
   assert.ok(!(r.stdout ?? '').includes(secret), 'stdout leaks the child stderr');
@@ -453,7 +453,7 @@ test('R-2: after any failure of the token step HEAD is the merge or a foreign co
 
 test('merge-tokens-topup AC-1 a card already edited before the child is never touched when the child fails', async () => {
   const w = world({ card: CARD0, branchFiles: withE2e(stubFiles('process.exit(1);')) });
-  const edited = CARD0 + 'edicao local anterior\n';
+  const edited = CARD0 + 'earlier local edit\n';
   let porcelain = null;
   const r = await drive(w, {
     afterMerge: () => {
@@ -463,14 +463,14 @@ test('merge-tokens-topup AC-1 a card already edited before the child is never to
   });
   assertMergeStands(r);
   assertFailure(r, NOT_RAN);
-  assert.ok(porcelain && porcelain.includes('custo-tokens.md'), 'precondition: the card was dirty before the child');
+  assert.ok(porcelain && porcelain.includes('token-cost.md'), 'precondition: the card was dirty before the child');
   assert.equal(read(w.root, CARD), edited, 'the earlier edit is still there');
   assert.equal(git(w.root, ['status', '--porcelain']), porcelain);
 });
 
 test('merge-tokens-topup AC-1 a card the child created is deleted when the child fails', async () => {
   const w = world({
-    branchFiles: withE2e(stubFiles([`writeFileSync(root + ${JSON.stringify(CARD)}, 'criado pelo filho\\n');`, 'process.exit(1);'].join('\n'))),
+    branchFiles: withE2e(stubFiles([`writeFileSync(root + ${JSON.stringify(CARD)}, 'created by the child\\n');`, 'process.exit(1);'].join('\n'))),
   });
   let porcelain = null;
   const r = await drive(w, { afterMerge: () => (porcelain = git(w.root, ['status', '--porcelain'])) });
@@ -500,7 +500,7 @@ test('merge-tokens-topup AC-1 a foreign commit on top of the merge after a faile
 });
 
 test('merge-tokens-topup AC-1 a valid answer from a child that exits non-zero is not accepted', async () => {
-  const body = `process.stdout.write(${JSON.stringify(JSON.stringify({ ok: false, reason: 'falha no commit' }))} + '\\n'); process.exit(1);`;
+  const body = `process.stdout.write(${JSON.stringify(JSON.stringify({ ok: false, reason: 'commit failed' }))} + '\\n'); process.exit(1);`;
   const w = world({ branchFiles: stubFiles(body) });
   const r = await drive(w);
   assertMergeStands(r);
