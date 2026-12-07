@@ -50,13 +50,13 @@ function harnessRoot() {
   return root;
 }
 
-test('AC-7: a new test file not yet added to git, without its harness, is `sem harness`', () => {
+test('AC-7: a new test file not yet added to git, without its harness, is `no harness`', () => {
   const root = harnessRoot();
   const path = 'frontend/src/m/Page.new.test.tsx';
   const line = "it('b', () => {})";
   put(root, path, `${line}\n`);
   const greps = conventionGreps({ root, files: [], doc: '', tests: [], added: [{ file: path, line: 1, text: line }] });
-  assert.deepEqual(greps.harness, [`sem harness: ${path}`]);
+  assert.deepEqual(greps.harness, [`no harness: ${path}`]);
 });
 
 test('AC-7: an untracked test file git ignores is not checked', () => {
@@ -74,43 +74,43 @@ const one = (before, after) => comparePilot({ 'A.test.tsx': before }, { 'A.test.
 test('AC-4: describe.skipIf(c) keeps its condition — a changed condition is reported', () => {
   const t = (c) => `describe.skipIf(${c})('x', () => {it('a', () => {})})`;
   assert.deepEqual(one(t('false'), t('false')), []);
-  assert.deepEqual(one(t('false'), t('true')), ["perdido: describe.skipIf(false)>it:'a'"]);
+  assert.deepEqual(one(t('false'), t('true')), ["lost: describe.skipIf(false)>it:'a'"]);
 });
 
 test('AC-4: describe.runIf(c) keeps its condition — a changed condition is reported', () => {
   const t = (c) => `describe.runIf(${c})('x', () => {it('a', () => {})})`;
   assert.deepEqual(one(t('true'), t('true')), []);
-  assert.deepEqual(one(t('true'), t('false')), ["perdido: describe.runIf(true)>it:'a'"]);
+  assert.deepEqual(one(t('true'), t('false')), ["lost: describe.runIf(true)>it:'a'"]);
 });
 
 test('AC-4: a changed vi.hoisted(…) initializer is a context change', () => {
   const t = (v) =>
     `const m = vi.hoisted(()=>({perm:[${v}]}))\nvi.mock('./s', () => ({ get: () => m.perm }))\nit('a', () => {})`;
   assert.deepEqual(one(t("'a'"), t("'a'")), []);
-  assert.deepEqual(one(t("'a'"), t("'b'")), ["contexto mudou: it:'a'"]);
+  assert.deepEqual(one(t("'a'"), t("'b'")), ["context changed: it:'a'"]);
 });
 
 test('AC-4: removing a top-level vi.useFakeTimers() is a context change', () => {
   const head = "import { it, vi } from 'vitest'\n";
-  assert.deepEqual(one(`${head}vi.useFakeTimers();\nit('a', () => {})`, `${head}it('a', () => {})`), ["contexto mudou: it:'a'"]);
+  assert.deepEqual(one(`${head}vi.useFakeTimers();\nit('a', () => {})`, `${head}it('a', () => {})`), ["context changed: it:'a'"]);
 });
 
 test('AC-4: a changed top-level assignment (process.env) is a context change, ASI style', () => {
   const t = (v) => `import { it } from 'vitest'\nprocess.env.X = '${v}'\nit('a', () => {})`;
   assert.deepEqual(one(t('1'), t('1')), []);
-  assert.deepEqual(one(t('1'), t('2')), ["contexto mudou: it:'a'"]);
-  assert.deepEqual(one(t('1'), "import { it } from 'vitest'\nit('a', () => {})"), ["contexto mudou: it:'a'"]);
+  assert.deepEqual(one(t('1'), t('2')), ["context changed: it:'a'"]);
+  assert.deepEqual(one(t('1'), "import { it } from 'vitest'\nit('a', () => {})"), ["context changed: it:'a'"]);
 });
 
 test('AC-4: a literal const declared inside the describe callback is a fixture', () => {
   const t = (v) => `describe('x', () => {const perms = [${v}]; it('a', () => { expect(perms).toBeTruthy() })})`;
   assert.deepEqual(one(t("'a'"), t("'a'")), []);
-  assert.deepEqual(one(t("'a'"), t("'b'")), ["contexto mudou: it:'a'"]);
+  assert.deepEqual(one(t("'a'"), t("'b'")), ["context changed: it:'a'"]);
 });
 
 test('AC-4: the innermost describe literal wins over a file literal of the same name', () => {
   const t = (v) => `const perms = ['top']\ndescribe('x', () => {\n  const perms = [${v}]\n  it('a', () => { expect(perms).toBeTruthy() })\n})`;
-  assert.deepEqual(one(t("'a'"), t("'b'")), ["contexto mudou: it:'a'"]);
+  assert.deepEqual(one(t("'a'"), t("'b'")), ["context changed: it:'a'"]);
 });
 
 test('AC-4: moving an identical describe literal to the top of the file is no problem', () => {
@@ -132,5 +132,5 @@ test('AC-4: an arrow helper whose body starts on the next line is no setup state
 test('AC-4: a top-level hook, vi.mock or test loop is no setup statement', () => {
   const t = (v) =>
     `vi.mock('./s')\nafterEach(() => {})\nfor (const n of [1]) {\n  it('loop', () => { expect(n).toBe(${v}) })\n}\nit('a', () => {})`;
-  assert.deepEqual(one(t('1'), t('2')), ["corpo mudou: it:'loop'"]);
+  assert.deepEqual(one(t('1'), t('2')), ["body changed: it:'loop'"]);
 });

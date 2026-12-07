@@ -53,7 +53,7 @@ for (const [name, cmd] of Object.entries(HIDDEN)) {
       timeout: 60_000,
     });
     assert.equal(r.status, 2, `exit 2 (stderr: ${r.stderr})`);
-    assert.match(r.stderr, /test-output: comando não é de teste/);
+    assert.match(r.stderr, /test-output: command is not a test command/);
     assert.equal(existsSync(join(root, 'MARK')), false, 'the hidden command never ran');
   });
 }
@@ -89,7 +89,7 @@ test('AC-2.k / AC-3 — run --b64 refuses a redirected test command with exit 2 
     timeout: 60_000,
   });
   assert.equal(r.status, 2, `exit 2 (stderr: ${r.stderr})`);
-  assert.match(r.stderr, /test-output: comando não é de teste/);
+  assert.match(r.stderr, /test-output: command is not a test command/);
   assert.equal(existsSync(join(root, 'MARK')), false, 'the redirection target was never created');
 });
 
