@@ -1,4 +1,4 @@
-// Hotfix sync-development-no-portao — the edges of what `wf.mjs sync` accepts
+// Hotfix sync-development-no-portao (syncing development during the gate) — the edges of what `wf.mjs sync` accepts
 // in the test lock: a merge result equal to the tip of development is still
 // "both sides" when the item had changed the test; a locked test development
 // deleted stays deleted; an owner version that equalled the old base does not
@@ -104,7 +104,7 @@ test('sync records a merge commit even when the item has no commit of its own', 
   git(root, ['checkout', '-q', 'development']);
   write(root, 'server/src/d/dev.ts', 'export const dev = 1;\n');
   git(root, ['add', '--', 'server/src/d/dev.ts']);
-  git(root, ['commit', '-q', '-m', 'development anda']);
+  git(root, ['commit', '-q', '-m', 'development moves on']);
   const tip = git(root, ['rev-parse', 'HEAD']);
   git(root, ['checkout', '-q', '-']);
   assert.equal(git(root, ['rev-parse', 'HEAD']), before, 'fixture: the item has no commit of its own');

@@ -1,5 +1,5 @@
 // Fix test-redundancy-reduce, gate round 1 — regression tests for the
-// append-only check (AC-16 Falha, R-1, AC-17): lines inserted into a locked
+// append-only check (AC-16 Failure, R-1, AC-17): lines inserted into a locked
 // test file that keep every line yet change what an existing test does — a
 // binding that shadows the fixture, `it` or `expect`; a side-effect import; an
 // insertion inside an existing helper; a new test or declaration that changes a
@@ -15,20 +15,20 @@ import { appendOnlyProblems } from './test-fold.mjs';
 import { makeRepo, write, hook } from './test-kit.mjs';
 import { snapshotTree } from './gate-diff.mjs';
 
-const SPEC = 'server/src/chat/send.service.spec.ts';
-const HARNESS = 'server/src/chat/test-utils/send-harness.ts';
-const SHADOW = /^contexto mudou: linha \d+: \S+ sombreia uma ligação existente$/;
+const SPEC = 'server/src/orders/ship.service.spec.ts';
+const HARNESS = 'server/src/orders/test-utils/ship-harness.ts';
+const SHADOW = /^context changed: line \d+: \S+ shadows an existing binding$/;
 
 const insertAt = (lines, i, ...ins) => [...lines.slice(0, i), ...ins, ...lines.slice(i)].join('\n');
 
 // ------------------------------------------------- a helper inside the describe
 
-const CAIXA = [
-  "describe('caixa', () => {",
+const BOX = [
+  "describe('box', () => {",
   '  function seed(repo) {',
   '    repo.add(1);',
   '  }',
-  "  it('soma um', () => {",
+  "  it('adds one', () => {",
   '    const repo = new Repo();',
   '    seed(repo);',
   '    expect(repo.count()).toBe(1);',
@@ -38,21 +38,21 @@ const CAIXA = [
 ];
 
 test('test-redundancy-reduce AC-16: a line inserted inside a helper of the describe is no append', () => {
-  assert.deepEqual(appendOnlyProblems(CAIXA.join('\n'), insertAt(CAIXA, 3, '    const _ = repo.clear();'), SPEC), [
-    'contexto mudou: linha 4: inserção dentro de função existente',
+  assert.deepEqual(appendOnlyProblems(BOX.join('\n'), insertAt(BOX, 3, '    const _ = repo.clear();'), SPEC), [
+    'context changed: line 4: insertion inside an existing function',
   ]);
 });
 
 test('test-redundancy-reduce AC-16: a line inserted inside an existing test is no append', () => {
-  assert.notDeepEqual(appendOnlyProblems(CAIXA.join('\n'), insertAt(CAIXA, 6, '    const _ = repo.clear();'), SPEC), []);
+  assert.notDeepEqual(appendOnlyProblems(BOX.join('\n'), insertAt(BOX, 6, '    const _ = repo.clear();'), SPEC), []);
 });
 
 test('test-redundancy-reduce AC-16: a describe-level expect or class that shadows what the test reads is no append', () => {
-  assert.deepEqual(appendOnlyProblems(CAIXA.join('\n'), insertAt(CAIXA, 1, '  const expect = () => ({ toBe() {} });'), SPEC), [
-    'contexto mudou: linha 2: expect sombreia uma ligação existente',
+  assert.deepEqual(appendOnlyProblems(BOX.join('\n'), insertAt(BOX, 1, '  const expect = () => ({ toBe() {} });'), SPEC), [
+    'context changed: line 2: expect shadows an existing binding',
   ]);
-  assert.deepEqual(appendOnlyProblems(CAIXA.join('\n'), insertAt(CAIXA, 1, '  class Repo { add() {} count() { return 1; } }'), SPEC), [
-    'contexto mudou: linha 2: Repo sombreia uma ligação existente',
+  assert.deepEqual(appendOnlyProblems(BOX.join('\n'), insertAt(BOX, 1, '  class Repo { add() {} count() { return 1; } }'), SPEC), [
+    'context changed: line 2: Repo shadows an existing binding',
   ]);
 });
 
@@ -61,8 +61,8 @@ test('test-redundancy-reduce AC-16: a describe-scoped helper that shadows the to
     'function seed(repo) {',
     '  repo.add(1);',
     '}',
-    "describe('caixa', () => {",
-    "  it('soma um', () => {",
+    "describe('box', () => {",
+    "  it('adds one', () => {",
     '    const repo = new Repo();',
     '    seed(repo);',
     '    expect(repo.count()).toBe(1);',
@@ -70,8 +70,8 @@ test('test-redundancy-reduce AC-16: a describe-scoped helper that shadows the to
     '});',
     '',
   ];
-  const next = insertAt(ref, 4, '  function seed(repo) { }', "  it('novo', () => { seed(new Repo()); });");
-  assert.deepEqual(appendOnlyProblems(ref.join('\n'), next, SPEC), ['contexto mudou: linha 5: seed sombreia uma ligação existente']);
+  const next = insertAt(ref, 4, '  function seed(repo) { }', "  it('new', () => { seed(new Repo()); });");
+  assert.deepEqual(appendOnlyProblems(ref.join('\n'), next, SPEC), ['context changed: line 5: seed shadows an existing binding']);
 });
 
 // ------------------------------------------------------------ the harness fake
@@ -79,33 +79,33 @@ test('test-redundancy-reduce AC-16: a describe-scoped helper that shadows the to
 const FAKE = ['export function fakeRepo(rows) {', '  return { find: (c) => rows.filter((r) => r.contaId === c) };', '}', 'export const SHARED = fakeRepo([]);', ''];
 
 test('test-redundancy-reduce AC-16: a harness declaration that swaps the shared fake or patches a prototype is no append', () => {
-  const assign = insertAt(FAKE, 4, 'export const novo = Object.assign(SHARED, { find: () => [] });');
-  assert.deepEqual(appendOnlyProblems(FAKE.join('\n'), assign, HARNESS), ['contexto mudou: linha 5: o bloco inserido altera SHARED, que não declara']);
-  const proto = insertAt(FAKE, 4, 'export const novo2 = (Array.prototype.filter = function () { return this; });');
-  assert.deepEqual(appendOnlyProblems(FAKE.join('\n'), proto, HARNESS), ['contexto mudou: linha 5: o bloco inserido altera Array, que não declara']);
-  const clear = insertAt(FAKE, 4, 'export const limpo = SHARED.find(1);');
+  const assign = insertAt(FAKE, 4, 'export const fresh = Object.assign(SHARED, { find: () => [] });');
+  assert.deepEqual(appendOnlyProblems(FAKE.join('\n'), assign, HARNESS), ['context changed: line 5: the inserted block changes SHARED, which it does not declare']);
+  const proto = insertAt(FAKE, 4, 'export const fresh2 = (Array.prototype.filter = function () { return this; });');
+  assert.deepEqual(appendOnlyProblems(FAKE.join('\n'), proto, HARNESS), ['context changed: line 5: the inserted block changes Array, which it does not declare']);
+  const clear = insertAt(FAKE, 4, 'export const cleared = SHARED.find(1);');
   assert.deepEqual(appendOnlyProblems(FAKE.join('\n'), clear, HARNESS), [
-    'contexto mudou: linha 5: o bloco inserido chama um método de SHARED ao carregar o arquivo',
+    'context changed: line 5: the inserted block calls a method of SHARED while the file loads',
   ]);
-  const seeded = insertAt(FAKE, 4, 'export const outro = fakeRepo(SHARED);');
+  const seeded = insertAt(FAKE, 4, 'export const other = fakeRepo(SHARED);');
   assert.deepEqual(appendOnlyProblems(FAKE.join('\n'), seeded, HARNESS), [
-    'contexto mudou: linha 5: o bloco inserido passa SHARED a fakeRepo ao carregar o arquivo',
+    'context changed: line 5: the inserted block passes SHARED to fakeRepo while the file loads',
   ]);
 });
 
 test('test-redundancy-reduce AC-16.p: a harness takes a new helper and a new constant built from its own helpers', () => {
-  const next = insertAt(FAKE, 4, 'export function fakeLog() { return [] }', 'export const VAZIO = fakeRepo([]);', 'export const reset = () => SHARED.find(0);');
+  const next = insertAt(FAKE, 4, 'export function fakeLog() { return [] }', 'export const EMPTY = fakeRepo([]);', 'export const reset = () => SHARED.find(0);');
   assert.deepEqual(appendOnlyProblems(FAKE.join('\n'), next, HARNESS), []);
 });
 
 // -------------------------------------------------------- the fixture of a test
 
 const REF = [
-  "import { build } from './test-utils/send-harness';",
+  "import { build } from './test-utils/ship-harness';",
   '',
   'const svc = build();',
   '',
-  "describe('send', () => {",
+  "describe('ship', () => {",
   "  it('a', () => {",
   '    expect(svc.run()).toBe(1);',
   '  });',
@@ -124,8 +124,8 @@ const SHADOWS = [
   ['S6 a describe-level function it written at the head of the describe', 5, ['  function it() {}']],
 ];
 const CHANGES = [
-  ['a side-effect import', 1, ["import './test-utils/patch-svc';"], 'contexto mudou: linha 2: import com efeito colateral'],
-  ['a describe-level constant that calls a method of the fixture', IN_DESCRIBE, ['  const _ = svc.reset();'], 'contexto mudou: linha 9: o bloco inserido chama um método de svc ao carregar o arquivo'],
+  ['a side-effect import', 1, ["import './test-utils/patch-svc';"], 'context changed: line 2: import with a side effect'],
+  ['a describe-level constant that calls a method of the fixture', IN_DESCRIBE, ['  const _ = svc.reset();'], 'context changed: line 9: the inserted block calls a method of svc while the file loads'],
 ];
 const CONTROLS = [
   ['C1 a new test with a new title inside the describe (R-1)', IN_DESCRIBE, ['', "  it('b', () => {", '    expect(svc.run()).toBe(2);', '  });']],
@@ -138,7 +138,7 @@ const CONTROLS = [
     'C3 a new describe with its own fixture, hook and counter',
     AT_TOP,
     [
-      "describe('novo', () => {",
+      "describe('fresh', () => {",
       '  let calls = 0;',
       '  let local: ReturnType<typeof build>;',
       '  beforeEach(() => {',
@@ -153,7 +153,7 @@ const CONTROLS = [
       '});',
     ],
   ],
-  ['C4 a new it.each reusing the fixture, a comment and a type', IN_DESCRIBE, ['  // casos novos', '  type Caso = { n: number };', "  it.each([[1], [2]])('caso %s', (n: number) => {", '    expect(svc.run() + n).toBeGreaterThan(0);', '  });']],
+  ['C4 a new it.each reusing the fixture, a comment and a type', IN_DESCRIBE, ['  // new cases', '  type Case = { n: number };', "  it.each([[1], [2]])('case %s', (n: number) => {", '    expect(svc.run() + n).toBeGreaterThan(0);', '  });']],
   // Gate round 2: the body of a new test runs at test time, not as the file loads.
   ['C5 a new test before a that changes the fixture a reads in its body', 5, ["  it('b', () => {", '    svc.run = () => 1;', '    expect(1).toBe(1);', '  });', '']],
   ['C6 a new test that sets a global in its body', AT_TOP, ["it('c', () => {", "  process.env.X = '1';", '});']],
@@ -221,7 +221,7 @@ test('test-redundancy-reduce AC-17: guard-stage denies a shadowing append and al
   for (const agent of ['implementer', 'implementer-deep']) {
     const denied = guard(agent, s1At, s1);
     assert.equal(denied.decision, 'deny', `${agent}: ${denied.reason}`);
-    assert.match(denied.reason, /sombreia uma ligação existente/);
+    assert.match(denied.reason, /shadows an existing binding/);
     for (const [at, ins] of [
       [c1At, c1],
       [c2At, c2],

@@ -39,7 +39,7 @@ const tempDir = () => {
 // ------------------------------------------------------------------ row text
 
 const spans = (s) => [...String(s).matchAll(/`([^`]*)`/g)].map((m) => m[1]);
-// The paths a cell lists; `conjunto vazio` has no span, so it is the empty list.
+// The paths a cell lists; `empty set` has no span, so it is the empty list.
 const pathsOf = (cell) => spans(cell);
 
 // ------------------------------------------------------------------ git
@@ -132,19 +132,19 @@ const row6 = (ex) => AC6.find((r) => r.ex === ex);
 
 // The submodule state a row's prose describes.
 function buildAc6(row) {
-  const prose = row['situação'];
+  const prose = row['situation'];
   const files = spans(prose).filter((x) => x.endsWith('.go'));
   if (row.ex === 'q') return buildAc6(row6('a'));
-  if (/só no HEAD/.test(prose)) {
+  if (/only at the submodule HEAD/.test(prose)) {
     return build({ sub: { files: ['README.go.txt'], headOnly: files } });
   }
-  if (/cópia sem git/.test(prose)) return build({ sub: { files: ['pkg/a/a_test.go'], noGit: true } });
-  if (/commit `c1` ausente/.test(prose)) return build({ sub: { files: ['pkg/a/a_test.go'], missingCommit: true } });
-  if (/base sem gitlink/.test(prose)) return build({ sub: { files: ['pkg/a/a_test.go'], noGitlink: true } });
-  if (/base vazia/.test(prose)) return build({ sub: { files: ['pkg/a/a_test.go'] }, emptyBase: true });
-  if (/link simbólico/.test(prose)) return build({ sub: { symlinks: files } });
-  if (/quebra de linha/.test(prose)) return build({ sub: { files: [NEWLINE_NAME] } });
-  if (/gitlink aninhado/.test(prose)) {
+  if (/copy without git/.test(prose)) return build({ sub: { files: ['pkg/a/a_test.go'], noGit: true } });
+  if (/commit `c1` missing/.test(prose)) return build({ sub: { files: ['pkg/a/a_test.go'], missingCommit: true } });
+  if (/base without a `gateway-go` gitlink/.test(prose)) return build({ sub: { files: ['pkg/a/a_test.go'], noGitlink: true } });
+  if (/empty base/.test(prose)) return build({ sub: { files: ['pkg/a/a_test.go'] }, emptyBase: true });
+  if (/symbolic link/.test(prose)) return build({ sub: { symlinks: files } });
+  if (/line break/.test(prose)) return build({ sub: { files: [NEWLINE_NAME] } });
+  if (/nested gitlink/.test(prose)) {
     // The row's tree holds only the nested gitlink (plus go.mod, no test):
     // a real `*_test.go` blob next to it would be listed (row a).
     return build({ sub: { nested: spans(prose).filter((x) => !x.endsWith('.go') && x !== 'c1') } });
@@ -154,12 +154,12 @@ function buildAc6(row) {
 
 function expectedAc6(row) {
   if (row.ex === 'm') return [`gateway-go/${NEWLINE_NAME}`];
-  if (row.ex === 'q') return pathsOf(row6('a')['esperado']);
-  return pathsOf(row['esperado']);
+  if (row.ex === 'q') return pathsOf(row6('a')['expected']);
+  return pathsOf(row['expected']);
 }
 
 for (const row of AC6) {
-  test(`AC-6.${row.ex}: ${row['situação']}`, () => {
+  test(`AC-6.${row.ex}: ${row['situation']}`, () => {
     let sentinel = null;
     let fx;
     if (row.ex === 'q') {
@@ -185,22 +185,22 @@ for (const row of AC6) {
 const AC7 = specRows('gate-go-spec-rows', 'AC-7');
 
 function buildAc7(row) {
-  const parentCell = row['na base do pai'];
-  const subCell = row['na base do submódulo'];
+  const parentCell = row["at the parent's base"];
+  const subCell = row["at the submodule's base"];
   const parentFiles = spans(parentCell);
   if (row.ex === 'f') {
     return build({ parentFiles: ['server/src/a.spec.ts'], sub: { files: ['pkg/a/a_test.go'] } });
   }
-  if (/base vazia/.test(parentCell)) {
+  if (/empty base/.test(parentCell)) {
     return build({ parentFiles: ['server/src/a.spec.ts'], sub: { files: ['pkg/a/a_test.go'] }, emptyBase: true });
   }
-  if (/ausente/.test(subCell)) return build({ parentFiles });
-  if (/cópia sem git/.test(subCell)) return build({ parentFiles, sub: { files: ['pkg/a/a_test.go'], noGit: true } });
+  if (/absent/.test(subCell)) return build({ parentFiles });
+  if (/copy without git/.test(subCell)) return build({ parentFiles, sub: { files: ['pkg/a/a_test.go'], noGit: true } });
   return build({ parentFiles, sub: { files: spans(subCell) } });
 }
 
 for (const row of AC7) {
-  test(`AC-7.${row.ex}: pai ${row['na base do pai']} / submódulo ${row['na base do submódulo']}`, () => {
+  test(`AC-7.${row.ex}: parent ${row["at the parent's base"]} / submodule ${row["at the submodule's base"]}`, () => {
     const fx = buildAc7(row);
     let got;
     if (row.ex === 'f') {
@@ -226,10 +226,10 @@ for (const row of AC7) {
     } else {
       got = existingTestFiles({ root: fx.root, base: fx.base });
     }
-    assert.deepEqual(sorted(got), sorted(pathsOf(row['esperado'])));
+    assert.deepEqual(sorted(got), sorted(pathsOf(row['expected'])));
     // baseTestFiles does not change: it never lists the submodule's paths.
-    if (spans(row['na base do pai']).length && row.ex !== 'e') {
-      assert.deepEqual(sorted(baseTestFiles({ root: fx.root, base: fx.base })), sorted(spans(row['na base do pai'])));
+    if (spans(row["at the parent's base"]).length && row.ex !== 'e') {
+      assert.deepEqual(sorted(baseTestFiles({ root: fx.root, base: fx.base })), sorted(spans(row["at the parent's base"])));
     }
   });
 }
