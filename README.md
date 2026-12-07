@@ -140,9 +140,7 @@ protocol as `.claude/skills/_pipeline`, templates as `docs/templates`) and runs
 them there unchanged; the engine detects the vendored layout and behaves
 exactly as before. `test/plugin/*.test.mjs` run in place and pin what only the
 installed-plugin layout does. `test/fixtures/gated.config.json` is the fixture
-monorepo's config; `test/not-run.txt` lists the tests that are not run here:
-those that check the source repository's own content (its docs, apps and
-history) and those that already failed there at the imported commit. The md
+monorepo's config. The md
 the plugin ships names its tools `gated <tool>`; the mirror renders it back to
 the vendored form, reference by reference (`test/fixtures/vendored-forms.json`),
 so the suite's wording checks hold the shipped text to the same text, renamed.

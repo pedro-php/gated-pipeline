@@ -113,7 +113,7 @@ test('a locked test opens only to the plugin\'s test-owner agent, never a projec
 
 test('the registry comes from the project gated.config.json; a malformed file fails loud', () => {
   const t = install();
-  assert.match(run(t, 'gated', ['config', 'check']).stdout, /ausente.*valem os padrões/);
+  assert.match(run(t, 'gated', ['config', 'check']).stdout, /missing.*the defaults apply/);
   writeFileSync(join(t.project, 'gated.config.json'), readFileSync(FIXTURE_CONFIG, 'utf8'));
   assert.match(run(t, 'gated', ['config', 'check']).stdout, /gated\.config\.json: ok/);
   const r = run(t, 'node', ['--input-type=module', '-e', `import { hookRegistry } from ${JSON.stringify(join(t.cache, 'scripts', 'packages.mjs'))}; console.log(hookRegistry().map((e) => e.id).join(","))`]);
@@ -141,7 +141,7 @@ test('the OKF bundle checks run only when gated.config.json opts in, with the pl
     assert.equal(r.status, 0, r.stderr);
     return JSON.parse(r.stdout);
   };
-  assert.equal(status().skipped, 'docs/index.md ausente', 'a plain docs/index.md is not an OKF bundle');
+  assert.equal(status().skipped, 'docs/index.md missing', 'a plain docs/index.md is not an OKF bundle');
   writeFileSync(join(t.project, 'gated.config.json'), JSON.stringify({ okf: true }));
   const on = status();
   assert.equal(on.skipped, null);

@@ -34,7 +34,7 @@ const FEATURE = '.claude/skills/feature/SKILL.md';
 const FIX = '.claude/skills/fix/SKILL.md';
 const HOTFIX = '.claude/skills/hotfix/SKILL.md';
 // CLAUDE.md and docs/knowledge/pipeline.md are the source repository's own
-// files: their checks are not run here (test/not-run.txt).
+// files: their checks are not part of this suite.
 const FLOW_FILES = [PIPELINE, GATE, FEATURE, FIX, HOTFIX];
 
 // ---------------------------------------------------------------------- AC-49

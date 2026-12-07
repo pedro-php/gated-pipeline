@@ -15,7 +15,7 @@ const CHECKLISTS = ['interview-scope', 'interview-edges', 'interview-tenancy'];
 // A finished spec-questioner run as the SubagentStop hook receives it.
 function questionerStop(t, agentType, checklist, name) {
   const tpath = join(t.project, '.claude', 'state', `${name}.jsonl`);
-  const report = `MODEL: m\nCHECKLIST: ${checklist}\nNOVAS: 0`;
+  const report = `MODEL: m\nCHECKLIST: ${checklist}\nNEW: 0`;
   writeFileSync(
     tpath,
     [
@@ -37,17 +37,17 @@ const interviewRuns = (t) => {
 const DOC = [
   '# Fix: x',
   '',
-  '## Especificações',
-  '**Critérios de aceitação**',
-  '- [ ] **AC-1** — faz X · **Sem tabela:** fixture sem exemplos · **Falha:** X não acontece',
+  '## Specifications',
+  '**Acceptance criteria**',
+  '- [ ] **AC-1** — does X · **No table:** fixture without examples · **Failure:** X does not happen',
   '',
   '## Interface',
-  '- _(nenhum)_',
+  '- _(none)_',
   '',
-  '## Perguntas das amostras',
-  '- _(nenhuma)_',
+  '## Sample questions',
+  '- _(no entries)_',
   '',
-  '## Spec publicada',
+  '## Published spec',
   '- https://claude.ai/public/artifacts/fixture-spec',
   '',
 ].join('\n');
@@ -74,7 +74,7 @@ test('gated dispatches a public tool to the cache copy with GATED_ENGINE set, an
   // `gated config check` runs scripts/config.mjs of the cache (no project config: the defaults).
   const check = run(t, 'gated', ['config', 'check']);
   assert.equal(check.status, 0, check.stderr);
-  assert.match(check.stdout, /valem os padrões/);
+  assert.match(check.stdout, /the defaults apply/);
   for (const tool of ['session-marker', 'guard-engine', 'bash-output-filter', 'plugin-root', 'nope', '../scripts/wf']) {
     const r = run(t, 'gated', [tool]);
     assert.equal(r.status, 64, tool);
@@ -156,7 +156,7 @@ test('interview-record counts only the plugin\'s spec-questioner (`gated-pipelin
   const runs = interviewRuns(t);
   assert.equal(runs.length, 1);
   assert.equal(runs[0].checklist, 'interview-scope');
-  assert.equal(runs[0].novas, 0);
+  assert.equal(runs[0].newCount, 0);
 });
 
 test('a dry item through bin/gated: wf start → interview (hook) → spec approved (hook) → stage tests', () => {
@@ -169,7 +169,7 @@ test('a dry item through bin/gated: wf start → interview (hook) → spec appro
   // The question is refused until the interview is recorded.
   const early = run(t, 'gated', ['wf', 'spec-question']);
   assert.equal(early.status, 1);
-  assert.match(early.stderr, /entrevista/);
+  assert.match(early.stderr, /interview/);
   CHECKLISTS.forEach((c, i) => questionerStop(t, 'gated-pipeline:spec-questioner', c, `q${i}`));
   assert.equal(interviewRuns(t).length, 3);
   const q = run(t, 'gated', ['wf', 'spec-question']);
@@ -228,14 +228,14 @@ test('gated hook-tests runs the project\'s own .claude/hooks tests in the vendor
       '',
     ].join('\n'),
   );
-  // The project's copy of a plugin test file: only the tests test/not-run.txt lists for it run.
+  // A project file named like a plugin test file is the project's own: it runs whole.
   writeFileSync(
     join(hooks, 'auto-protocol.test.mjs'),
     [
       "import { test } from 'node:test';",
       "import assert from 'node:assert/strict';",
       "test('AC-49: the protocol says /hotfix is exempt from the specs stage', () => assert.ok(true));",
-      "test('an engine test the plugin runs itself', () => assert.fail('must not run in the project'));",
+      "test('own: a second test of the same file', () => assert.ok(true));",
       '',
     ].join('\n'),
   );
@@ -244,9 +244,8 @@ test('gated hook-tests runs the project\'s own .claude/hooks tests in the vendor
   const notOk = [...r.stdout.matchAll(/^not ok \d+ - (.+)$/gm)].map((m) => m[1]);
   assert.deepEqual(notOk, [], r.stdout + r.stderr);
   assert.equal(r.status, 0, r.stderr);
-  for (const name of ['own: reads the project CLAUDE.md', 'own: settings.json as vendored — the plugin hooks and one rule per tool', 'own: a real checkout, clean, at a commit of its own', 'own: the engine beside it runs vendored', 'own: the protocol in its vendored place and form', 'own: a fixture repo from the kit carries the engine', 'own: GATED_ENGINE names the engine beside it', 'AC-49: the protocol says /hotfix is exempt from the specs stage'])
+  for (const name of ['own: reads the project CLAUDE.md', 'own: settings.json as vendored — the plugin hooks and one rule per tool', 'own: a real checkout, clean, at a commit of its own', 'own: the engine beside it runs vendored', 'own: the protocol in its vendored place and form', 'own: a fixture repo from the kit carries the engine', 'own: GATED_ENGINE names the engine beside it', 'AC-49: the protocol says /hotfix is exempt from the specs stage', 'own: a second test of the same file'])
     assert.ok(ok.includes(name), `${name} ran and passed: ${r.stdout}`);
-  assert.ok(!r.stdout.includes('an engine test the plugin runs itself'), 'the engine\'s own test is not run in the project');
   // Nothing of the layout is left in the project.
   assert.deepEqual(readdirSync(hooks).sort(), ['auto-protocol.test.mjs', 'own-content.test.mjs']);
   assert.ok(!existsSync(join(t.project, '.claude', 'skills')));

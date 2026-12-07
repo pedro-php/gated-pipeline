@@ -10,7 +10,7 @@ export const PLUGIN = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 export const FIXTURE_CONFIG = join(PLUGIN, 'test', 'fixtures', 'gated.config.json');
 
 // `tests`: copy test/ too (an install from the marketplace is a clone of the
-// whole repository; `gated hook-tests` reads its kits and not-run list).
+// whole repository; `gated hook-tests` lays its kits beside the project's tests).
 export function install({ tests = false } = {}) {
   const home = mkdtempSync(join(tmpdir(), 'gp-home-'));
   const cache = join(home, '.claude', 'plugins', 'cache', 'pedro-php-gated', 'gated-pipeline', '0.3.1');

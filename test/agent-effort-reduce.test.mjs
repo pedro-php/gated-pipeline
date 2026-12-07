@@ -461,7 +461,7 @@ function lineOk(line) {
 }
 
 // AC-6.c checked the source repository's own docs/knowledge/pipeline.md; it is
-// not run here (test/not-run.txt).
+// not a check of the engine.
 for (const row of rowsOf('AC-6').filter((r) => r.ex !== 'c')) {
   test(`AC-6.${row.ex}: ${row.file} — ${row.expected}`, () => {
     const fileCell = String(row.file);

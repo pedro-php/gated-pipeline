@@ -126,13 +126,16 @@ function main() {
     log(`edited ${rel}`);
   }
 
-  // The tests of Acme's own content (test/not-run.txt of the plugin): they stay
-  // in .claude/hooks, unchanged, and run through `gated hook-tests`.
+  // The tests of the project's own content, one .claude/hooks file name a line
+  // in kept-tests.txt beside this script: they stay in .claude/hooks,
+  // unchanged, and run through `gated hook-tests`.
   const kept = new Set();
-  for (const l of readFileSync(join(PLUGIN, "test", "not-run.txt"), "utf8").split("\n")) {
-    const t = l.replace(/^#.*/, "").trim();
-    if (t) kept.add(t.split(" :: ")[0]);
-  }
+  const keptList = join(HERE, "kept-tests.txt");
+  if (existsSync(keptList))
+    for (const l of readFileSync(keptList, "utf8").split("\n")) {
+      const t = l.replace(/^#.*/, "").trim();
+      if (t) kept.add(t);
+    }
 
   // 1. gated.config.json.
   if (!DRY) cpSync(join(HERE, "gated.config.json"), join(root, "gated.config.json"));
