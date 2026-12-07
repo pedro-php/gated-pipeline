@@ -22,7 +22,7 @@ after(cleanup);
 const AC2 = specRows('token-diet', 'AC-2');
 // The ids of AC-2 in table order (the rows of a present slice) — what
 // SLICE_IDS must be.
-const EXPECTED_IDS = AC2.filter((r) => String(r['estado do arquivo']).trim() === 'presente').map((r) => unwrap(r.id));
+const EXPECTED_IDS = AC2.filter((r) => String(r['file state']).trim() === 'present').map((r) => unwrap(r.id));
 
 function slicePath(root, id) {
   return id === 'core' ? join(root, '.claude', 'skills', '_pipeline', 'pipeline.md') : join(root, '.claude', 'skills', '_pipeline', 'stages', `${id}.md`);
@@ -35,15 +35,15 @@ function requireModule() {
 
 // ------------------------------------------------------------------- AC-2
 
-// Rows of token-diet AC-2 whose `esperado: contém` the approved pipeline-essencial
+// Rows of token-diet AC-2 whose `expected: contains` the approved pipeline-essencial
 // spec supersedes (the first-line check of the row still runs):
 // - h: the anchor is the removed agent's name; pipeline-essencial AC-1.b wants
 //   zero occurrences of it under `.claude/**`, so the slice must NOT contain it.
 // - r: the anchor was an anecdote (a feature name) of the History slice, cut by
 //   pipeline-essencial AC-7; its rule ("tests that pin nothing", inventory AC-9,
-//   `presente` in history.md) is what the slice must still carry.
+//   `present` in history.md) is what the slice must still carry.
 const PE_AC1 = specRows('pipeline-essencial', 'AC-1');
-const removedName = (ex) => unwrap(PE_AC1.find((r) => r.ex === ex)['nome procurado']);
+const removedName = (ex) => unwrap(PE_AC1.find((r) => r.ex === ex)['name searched']);
 const SUPERSEDED_AC2 = new Map([
   ['h', { why: 'pipeline-essencial AC-1.b', check: (text) => assert.ok(!text.includes(removedName('b')), 'slice no longer names the removed agent (pipeline-essencial AC-1.b)') }],
   ['r', { why: 'pipeline-essencial AC-7/AC-9', check: (text) => assert.ok(text.includes('**Tests that pin nothing**'), 'History slice keeps the rule "Tests that pin nothing" (inventory, pipeline-essencial AC-9)') }],
@@ -51,19 +51,19 @@ const SUPERSEDED_AC2 = new Map([
 
 for (const row of AC2) {
   const id = unwrap(row.id);
-  const estado = String(row['estado do arquivo']).trim();
+  const fileState = String(row['file state']).trim();
   const sup = SUPERSEDED_AC2.get(row.ex);
-  const containsPart = sup ? `contém superseded by ${sup.why}` : `contém ${row['esperado: contém']}`;
-  test(`AC-2.${row.ex}: slice '${id}' (${estado}) — primeira linha ${row['esperado: primeira linha começa com']} · ${containsPart} · erro ${row['esperado: erro']}`, () => {
+  const containsPart = sup ? `contains superseded by ${sup.why}` : `contains ${row['expected: contains']}`;
+  test(`AC-2.${row.ex}: slice '${id}' (${fileState}) — first line ${row['expected: first line starts with']} · ${containsPart} · error ${row['expected: error']}`, () => {
     assert.equal(typeof slices.sliceText, 'function', 'protocol-slices.mjs exports sliceText(root, id)');
-    const wantErr = row['esperado: erro'];
+    const wantErr = row['expected: error'];
     if (String(wantErr).trim() !== '—') {
       // A root where the slice file is missing or empty; or the real repo for an unknown id.
       let root = REPO;
-      if (absent(estado) || estado === 'vazio') {
+      if (absent(fileState) || fileState === 'empty') {
         root = scratch('token-diet-ac2-');
         writeAbs(join(root, '.claude', 'skills', '_pipeline', 'pipeline.md'), '# Pipeline protocol — core\n');
-        if (estado === 'vazio') writeAbs(slicePath(root, id), '');
+        if (fileState === 'empty') writeAbs(slicePath(root, id), '');
       }
       const msg = unwrap(wantErr);
       assert.throws(() => slices.sliceText(root, id), (e) => String(e?.message).includes(msg), `sliceText throws "${msg}"`);
@@ -74,9 +74,9 @@ for (const row of AC2) {
     assert.ok(existsSync(file), `${file} exists`);
     const text = slices.sliceText(REPO, id);
     assert.equal(text, readFileSync(file, 'utf8'), 'sliceText returns the file');
-    assert.ok(text.split('\n')[0].startsWith(unwrap(row['esperado: primeira linha começa com'])), `first line: ${text.split('\n')[0]}`);
+    assert.ok(text.split('\n')[0].startsWith(unwrap(row['expected: first line starts with'])), `first line: ${text.split('\n')[0]}`);
     if (sup) sup.check(text);
-    else assert.ok(text.includes(unwrap(row['esperado: contém'])), `contains ${unwrap(row['esperado: contém'])}`);
+    else assert.ok(text.includes(unwrap(row['expected: contains'])), `contains ${unwrap(row['expected: contains'])}`);
   });
 }
 
@@ -86,22 +86,22 @@ for (const row of AC2) {
 const AC6 = specRows('token-diet', 'AC-6');
 
 for (const row of AC6) {
-  test(`AC-6.${row.ex}: ${row['arquivo de hoje']} "${row['linha de hoje começa com']}" → new line with ${row['esperado: linha nova contém']} in slice ${row['esperado: fatia']}`, () => {
-    const file = unwrap(row['arquivo de hoje']);
-    const prefix = unwrap(row['linha de hoje começa com']);
+  test(`AC-6.${row.ex}: ${row["today's file"]} "${row["today's line starts with"]}" → new line with ${row['expected: new line contains']} in slice ${row['expected: slice']}`, () => {
+    const file = unwrap(row["today's file"]);
+    const prefix = unwrap(row["today's line starts with"]);
     const old = baseline(file).split('\n').map(normLine).filter((l) => l.startsWith(prefix));
     assert.equal(old.length, 1, `exactly one line of today's ${file} starts with "${prefix}"`);
     requireModule();
     const all = EXPECTED_IDS.flatMap((id) => slices.sliceText(REPO, id).split('\n').map(normLine));
     assert.ok(!all.includes(old[0]), 'the old line no longer reaches any slice');
     const today = new Set(['pipeline.md', 'gate.md'].flatMap((f) => baseline(f).split('\n').map(normLine)));
-    const term = unwrap(row['esperado: linha nova contém']);
+    const term = unwrap(row['expected: new line contains']);
     const fresh = slices
-      .sliceText(REPO, unwrap(row['esperado: fatia']))
+      .sliceText(REPO, unwrap(row['expected: slice']))
       .split('\n')
       .map(normLine)
       .filter((l) => !today.has(l) && l.includes(term));
-    assert.ok(fresh.length >= 1, `slice ${unwrap(row['esperado: fatia'])} has a new line containing ${term}`);
+    assert.ok(fresh.length >= 1, `slice ${unwrap(row['expected: slice'])} has a new line containing ${term}`);
   });
 }
 
@@ -136,7 +136,7 @@ const LATER = [
   { item: 'depth-diff-cap-batch-refute', ac: 'AC-4.c', file: 'gate.md', prefix: '  to it, does a test pin it. **Exception:**' },
   { item: 'depth-diff-cap-batch-refute', ac: 'AC-6', file: 'gate.md', prefix: '| Any `justified` survivor' },
   { item: 'depth-diff-cap-batch-refute', ac: 'AC-6', file: 'gate.md', prefix: '| `blocker`/`major` from exactly one lens |' },
-  { item: 'merge-question-asked-twice', ac: 'AC-5.a', file: 'pipeline.md', prefix: "changed packages and the item's e2e specs. `Não mergear` → stop." },
+  { item: 'merge-question-asked-twice', ac: 'AC-5.a', file: 'pipeline.md', prefix: "changed packages and the item's e2e specs. `Do not merge` → stop." },
   { item: 'stage-wait-under-180s', ac: 'AC-3', file: 'gate.md', prefix: '`heavy-slot.mjs run --`), the preflight judge, a refuter — launches it in the background and then polls' },
   { item: 'stage-wait-under-180s', ac: 'AC-3', file: 'gate.md', prefix: 'until the process exits, never ending its turn while the step still runs: a subagent is not woken by' },
   { item: 'cascata-seguimento', ac: 'AC-22', file: 'gate.md', prefix: '`spec-blind` and every refute are `validator-depth`' },
@@ -220,11 +220,11 @@ const ac3Slices = () => new Set(EXPECTED_IDS.flatMap((id) => slices.sliceText(RE
 const SUPERSEDED_AC3 = new Set(['d']);
 
 for (const row of AC3.filter((r) => !SUPERSEDED_AC3.has(r.ex))) {
-  test(`retire-lane-hooks-red AC-3.${row.ex}: ${row['esperado']}`, () => {
+  test(`retire-lane-hooks-red AC-3.${row.ex}: ${row['expected']}`, () => {
     requireModule();
     const inSlices = ac3Slices();
     if (row.ex === 'a' || row.ex === 'b') {
-      const prefix = unwrap(row[Object.keys(row).find((k) => k.startsWith('prefixo'))]);
+      const prefix = unwrap(row[Object.keys(row).find((k) => k.startsWith('baseline line prefix'))]);
       const entries = LATER.filter((e) => e.prefix === prefix && e.item === AC3_WAIT_ITEM);
       assert.equal(entries.length, 1, `LATER has one ${AC3_WAIT_ITEM} entry with prefix "${prefix}"`);
       const hits = baseline(entries[0].file).split('\n').map(normLine).filter((l) => l.startsWith(prefix));

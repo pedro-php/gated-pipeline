@@ -11,9 +11,9 @@ import { callLine, docText, iso, NOW, strip } from './token-ledger-kit.mjs';
 
 const { specRows } = createRequire(import.meta.url)('../../spec-rows/load.cjs');
 
-const DOC = 'docs/features/2026-11-11-alfa.md';
-const CARD = 'docs/knowledge/custo-tokens.md';
-const BRANCH = 'worktree-alfa';
+const DOC = 'docs/features/2026-11-11-alpha.md';
+const CARD = 'docs/knowledge/token-cost.md';
+const BRANCH = 'worktree-alpha';
 const APPROVAL = `.claude/state/approvals/${BRANCH}.json`;
 const temps = [];
 const roots = [];
@@ -30,7 +30,7 @@ after(() => {
 
 const call = (id, usage, hhmm) => callLine({ id, ts: iso('2026-11-11', hhmm), branch: BRANCH, usage });
 
-// development: base (+ item doc when `docOnBase`); worktree-alfa: server change (+ item doc unless docOnBase).
+// development: base (+ item doc when `docOnBase`); worktree-alpha: server change (+ item doc unless docOnBase).
 // Returns with development checked out, approval written, transcripts in place unless `transcripts: false`.
 // `e2e`: the branch also adds an e2e spec, so a post-commit e2e runCheck (where `afterMerge` fires) is made.
 function world({ docOnBase = false, transcripts = true, preCommitFails = false, readOnlyKnowledge = false, e2e = false } = {}) {
@@ -38,9 +38,9 @@ function world({ docOnBase = false, transcripts = true, preCommitFails = false, 
   const root = makeRepo(base, { branch: BRANCH });
   roots.push(root);
   write(root, 'server/src/a.ts', 'b\n');
-  if (e2e) write(root, 'e2e/tests/fluxo.spec.ts', 'export {};\n');
+  if (e2e) write(root, 'e2e/tests/flow.spec.ts', 'export {};\n');
   if (!docOnBase) write(root, DOC, docText());
-  commitAll(root, 'work alfa');
+  commitAll(root, 'work alpha');
   const sha = git(root, ['rev-parse', `refs/heads/${BRANCH}`]);
   git(root, ['checkout', '-q', 'development']);
   write(root, APPROVAL, JSON.stringify({ branch: BRANCH, sha, override: null, decision: 'MERGE', at: new Date().toISOString() }));
@@ -85,7 +85,7 @@ async function drive(w, { afterMerge } = {}) {
 const head = (root) => git(root, ['rev-parse', 'HEAD']);
 const parents = (root, rev) => git(root, ['rev-list', '--parents', '-n', '1', rev]).split(' ').slice(1);
 const totalLine = (md) => md.split('\n').find((l) => l.startsWith('- **Total:**'));
-const CLOSED = [/^development mudou depois do merge$/, /^mudança local em \S+$/, /^falha ao gravar \(E[A-Z0-9]+\)$/, /^falha no commit$/];
+const CLOSED = [/^development moved after the merge$/, /^local change in \S+$/, /^write failed \(E[A-Z0-9]+\)$/, /^commit failed$/];
 function assertClosedReason(w, tokens) {
   assert.equal(tokens?.ok, false, JSON.stringify(tokens));
   assert.ok(CLOSED.some((re) => re.test(tokens.reason)), `reason outside the closed set: ${tokens.reason}`);
@@ -98,8 +98,8 @@ function assertCleanAsHead(root) {
 }
 
 for (const row of specRows('token-ledger', 'AC-9')) {
-  const exp = `${strip(row['esperado: development'])} / ${strip(row['esperado: `tokens`'])}`;
-  const title = `AC-9 ${row.ex}: ${row['situação']} -> ${exp}`;
+  const exp = `${strip(row['expected: development'])} / ${strip(row['expected: `tokens`'])}`;
+  const title = `AC-9 ${row.ex}: ${row['situation']} -> ${exp}`;
 
   test(title, async () => {
     if (row.ex === 'a') {
@@ -110,13 +110,13 @@ for (const row of specRows('token-ledger', 'AC-9')) {
       const merge = parents(w.root, 'HEAD~1');
       assert.equal(merge.length, 2, 'HEAD~1 is the merge commit');
       assert.equal(merge[1], w.sha);
-      assert.equal(git(w.root, ['log', '-1', '--format=%s']), 'docs(alfa): custo em tokens no merge');
+      assert.equal(git(w.root, ['log', '-1', '--format=%s']), 'docs(alpha): token cost at merge');
       assert.deepEqual(git(w.root, ['diff', '--name-only', 'HEAD~1', 'HEAD']).split('\n').sort(), [CARD, DOC].sort());
       assert.ok(head(w.root).startsWith(r.tokens.commit) && r.tokens.commit.length >= 7);
       assert.deepEqual(Object.keys(r.tokens).sort(), ['commit', 'ok']);
       const doc = read(w.root, DOC);
-      assert.match(totalLine(doc), /^- \*\*Total:\*\* 1\.000\.500 tokens · US\$ \d+,\d{2} · corte 2026-11-11T12:00:00(?:\.000)?Z \(merge\)$/);
-      assert.ok(read(w.root, CARD).includes('alfa'), 'card regenerated with the item');
+      assert.match(totalLine(doc), /^- \*\*Total:\*\* 1\.000\.500 tokens · US\$ \d+,\d{2} · cut 2026-11-11T12:00:00(?:\.000)?Z \(merge\)$/);
+      assert.ok(read(w.root, CARD).includes('alpha'), 'card regenerated with the item');
       assertCleanAsHead(w.root);
       assert.equal(r.checksOk, true);
       return;
@@ -144,20 +144,20 @@ for (const row of specRows('token-ledger', 'AC-9')) {
       });
       assert.equal(fired, 1, 'setup: the foreign commit is made once, in the post-commit e2e check');
       assert.equal(r.ok, true, r.reason);
-      assert.deepEqual(r.tokens, { ok: false, reason: 'development mudou depois do merge' });
+      assert.deepEqual(r.tokens, { ok: false, reason: 'development moved after the merge' });
       assert.equal(git(w.root, ['log', '-1', '--format=%s']), 'someone else');
-      assert.equal(git(w.root, ['log', '--format=%s']).includes('custo em tokens'), false);
+      assert.equal(git(w.root, ['log', '--format=%s']).includes('token cost'), false);
       assertCleanAsHead(w.root);
       assert.equal(r.checksOk, true);
       return;
     }
     if (row.ex === 'd') {
       const w = world({ docOnBase: true });
-      const dirty = docText() + '\nmudança local do usuário\n';
+      const dirty = docText() + "\nthe user's local change\n";
       write(w.root, DOC, dirty);
       const r = await drive(w);
       assert.equal(r.ok, true, r.reason);
-      assert.deepEqual(r.tokens, { ok: false, reason: `mudança local em ${DOC}` });
+      assert.deepEqual(r.tokens, { ok: false, reason: `local change in ${DOC}` });
       assert.equal(parents(w.root, 'HEAD').length, 2, 'HEAD is still the merge commit');
       assert.equal(read(w.root, DOC), dirty, 'the local change is untouched');
       assert.equal(read(w.root, CARD), null, 'no card written');
@@ -170,9 +170,9 @@ for (const row of specRows('token-ledger', 'AC-9')) {
       const r = await drive(w);
       assert.equal(r.ok, true, r.reason);
       assert.equal(r.tokens?.ok, true, JSON.stringify(r.tokens));
-      assert.equal(git(w.root, ['log', '-1', '--format=%s']), 'docs(alfa): custo em tokens no merge');
+      assert.equal(git(w.root, ['log', '-1', '--format=%s']), 'docs(alpha): token cost at merge');
       assert.deepEqual(git(w.root, ['diff', '--name-only', 'HEAD~1', 'HEAD']).split('\n').sort(), [CARD, DOC].sort());
-      assert.match(totalLine(read(w.root, DOC)), /^- \*\*Total:\*\* sem dados/);
+      assert.match(totalLine(read(w.root, DOC)), /^- \*\*Total:\*\* no data/);
       assert.ok(head(w.root).startsWith(r.tokens.commit));
       return;
     }
@@ -180,7 +180,7 @@ for (const row of specRows('token-ledger', 'AC-9')) {
       const w = world({ preCommitFails: true });
       const r = await drive(w);
       assert.equal(r.ok, true, r.reason);
-      assert.deepEqual(r.tokens, { ok: false, reason: 'falha no commit' });
+      assert.deepEqual(r.tokens, { ok: false, reason: 'commit failed' });
       assert.equal(parents(w.root, 'HEAD').length, 2, 'HEAD is the merge commit');
       assertCleanAsHead(w.root);
       assert.equal(read(w.root, DOC), docText(), 'item doc as in HEAD');
@@ -212,12 +212,12 @@ test('AC-9 a token failure never undoes the merge nor changes checksOk', async (
   assert.deepEqual(failed.checks.map((x) => x.cmd), ok.checks.map((x) => x.cmd));
 });
 
-test('AC-9 falha ao gravar (<errno>): an unwritable docs/knowledge leaves the item doc and the index as HEAD', { skip: process.getuid?.() === 0 ? 'root ignores file modes' : false }, async () => {
+test('AC-9 write failed (<errno>): an unwritable docs/knowledge leaves the item doc and the index as HEAD', { skip: process.getuid?.() === 0 ? 'root ignores file modes' : false }, async () => {
   const w = world({ readOnlyKnowledge: true });
   const r = await drive(w);
   assert.equal(r.ok, true, r.reason);
   assertClosedReason(w, r.tokens);
-  assert.match(r.tokens.reason, /^falha ao gravar \(E[A-Z]+\)$/);
+  assert.match(r.tokens.reason, /^write failed \(E[A-Z]+\)$/);
   assert.equal(parents(w.root, 'HEAD').length, 2, 'HEAD is the merge commit');
   assert.equal(read(w.root, DOC), docText());
   assert.equal(git(w.root, ['diff', '--cached', '--name-only']), '');

@@ -4,9 +4,9 @@
 // changes); gate-conv-v2-r1 keeps the path only as a fixture file name.
 //
 // Checked from outside, on each test file's text (test files, not src/):
-// - "lê via protocolText" = the file imports protocol-slices.mjs and names
+// - "reads via protocolText" = the file imports protocol-slices.mjs and names
 //   protocolText;
-// - "lê gate.md como fonte de regra" = a non-comment line names the protocol's
+// - "reads gate.md as a rule source" = a non-comment line names the protocol's
 //   gate.md path and is neither an existence check (`has(`), nor a fixture
 //   entry (`['…gate.md', '…']`), nor mapped on the same line to protocolText;
 //   the line must also make a read call (`read…(`) — a bare path constant or
@@ -36,24 +36,24 @@ function gateAsRuleSource(text) {
   });
 }
 
-// Rows whose "lê via protocolText" column is SUPERSEDED by a later approved
+// Rows whose "reads via protocolText" column is SUPERSEDED by a later approved
 // spec; the rest of the row (file kept, gate.md never a rule source) still holds.
 // - f: pipeline-essencial AC-1.g removed the directed hunt; that file's protocol
-//   text test (gate.md hunt rules) is listed in its `## Substitui` as replaced
+//   text test (gate.md hunt rules) is listed in its `## Replaces` as replaced
 //   by AC-1, so the file no longer reads protocol text at all.
 const SUPERSEDED_PROTOCOL_READ = new Set(['f']);
 
 for (const row of specRows('token-diet', 'AC-9')) {
-  const file = unwrap(row['arquivo de teste']);
-  test(`AC-9.${row.ex}: ${file} (lê hoje ${row['lê hoje']}) — via protocolText ${row['esperado: lê via `protocolText`']} · gate.md como fonte ${row['esperado: lê `gate.md` como fonte de regra']}`, () => {
+  const file = unwrap(row['test file']);
+  test(`AC-9.${row.ex}: ${file} (reads today ${row['reads today']}) — via protocolText ${row['expected: reads via `protocolText`']} · gate.md as source ${row['expected: reads `gate.md` as a rule source']}`, () => {
     const abs = join(HOOKS, file);
     assert.ok(existsSync(abs), `${file} still exists (never deleted)`);
     const text = readFileSync(abs, 'utf8');
     if (!SUPERSEDED_PROTOCOL_READ.has(row.ex)) {
-      assert.equal(readsViaProtocolText(text), yes(row['esperado: lê via `protocolText`']), `${file} reads the rules through protocolText`);
+      assert.equal(readsViaProtocolText(text), yes(row['expected: reads via `protocolText`']), `${file} reads the rules through protocolText`);
     }
     const hits = gateAsRuleSource(text);
-    assert.equal(hits.length > 0, yes(row['esperado: lê `gate.md` como fonte de regra']), `${file} reads gate.md as a rule source: ${JSON.stringify(hits.slice(0, 3))}`);
+    assert.equal(hits.length > 0, yes(row['expected: reads `gate.md` as a rule source']), `${file} reads gate.md as a rule source: ${JSON.stringify(hits.slice(0, 3))}`);
   });
 }
 

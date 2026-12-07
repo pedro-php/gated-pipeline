@@ -5,7 +5,7 @@
 // R-4).
 //
 // AC-16 fixtures: git repos in os.tmpdir() with item docs carrying a
-// `Rodadas do portão` table and the ledger at its default place
+// `Gate rounds` table and the ledger at its default place
 // (`<root>/.git/gated-gate/lens-runs.jsonl`).
 // Run: unset NODE_TEST_CONTEXT; node --test .claude/hooks/token-diet-lens.test.mjs
 import { test, after } from 'node:test';
@@ -27,16 +27,16 @@ const fn = (name) => {
 // ------------------------------------------------------------------ AC-14
 
 for (const row of specRows('token-diet', 'AC-14')) {
-  test(`AC-14.${row.ex}: lensRaisers(${row['célula']}) → ${row['esperado']}`, () => {
-    assert.deepEqual(fn('lensRaisers')(unwrap(row['célula'])), list(row['esperado']));
+  test(`AC-14.${row.ex}: lensRaisers(${row['cell']}) → ${row['expected']}`, () => {
+    assert.deepEqual(fn('lensRaisers')(unwrap(row['cell'])), list(row['expected']));
   });
 }
 
 // ------------------------------------------------------------------ AC-15
 
 for (const row of specRows('token-diet', 'AC-15')) {
-  test(`AC-15.${row.ex}: isConfirmedResult(${row['célula']}) → ${row['esperado']}`, () => {
-    assert.equal(fn('isConfirmedResult')(unwrap(row['célula'])), JSON.parse(unwrap(row['esperado'])));
+  test(`AC-15.${row.ex}: isConfirmedResult(${row['cell']}) → ${row['expected']}`, () => {
+    assert.equal(fn('isConfirmedResult')(unwrap(row['cell'])), JSON.parse(unwrap(row['expected'])));
   });
 }
 
@@ -47,15 +47,15 @@ const AC16 = specRows('token-diet', 'AC-16');
 // Ledger cell → [{ slug, lens, tier } | { raw }] in file order.
 function ledgerOf(cell) {
   const c = String(cell).trim();
-  if (c === 'ausente') return null;
-  const range = /^`item-(\d+)` … `item-(\d+)`, ([\w-]+), `(\w+)`, nessa ordem$/.exec(c);
+  if (c === 'absent') return null;
+  const range = /^`item-(\d+)` … `item-(\d+)`, ([\w-]+), `(\w+)`, in that order$/.exec(c);
   if (range) {
     const [, a, b, lens, tier] = range;
     const out = [];
     for (let i = Number(a); i <= Number(b); i++) out.push({ slug: `item-${String(i).padStart(a.length, '0')}`, lens, tier });
     return out;
   }
-  const both = /; ambos `(\w+)`$/.exec(c);
+  const both = /; both `(\w+)`$/.exec(c);
   const tierAll = both ? both[1] : 'reduced';
   const body = both ? c.slice(0, both.index) : c;
   const out = [];
@@ -66,8 +66,8 @@ function ledgerOf(cell) {
     const subjects = [...m[1].matchAll(/`([a-z0-9-]+)`(?: \(`(\w+)`\))?/g)].map((s) => ({ slug: s[1], tier: s[2] ?? tierAll }));
     assert.ok(subjects.length, `subjects in ${m[1]}`);
     const rhs = m[2];
-    const seq = /^([\w-]+) `(\w+)` e depois ([\w-]+) `(\w+)`$/.exec(rhs);
-    const trunc = /^([\w-]+) \+ 1 linha truncada \(`([^`]+)`\)$/.exec(rhs);
+    const seq = /^([\w-]+) `(\w+)` and then ([\w-]+) `(\w+)`$/.exec(rhs);
+    const trunc = /^([\w-]+) \+ 1 truncated line \(`([^`]+)`\)$/.exec(rhs);
     for (const s of subjects) {
       if (seq) {
         out.push({ slug: s.slug, lens: seq[1], tier: seq[2] });
@@ -76,7 +76,7 @@ function ledgerOf(cell) {
         out.push({ slug: s.slug, lens: trunc[1], tier: s.tier });
         out.push({ raw: trunc[2] });
       } else {
-        for (const lens of rhs.split(' e ')) {
+        for (const lens of rhs.split(' and ')) {
           assert.match(lens, /^[\w-]+$/, `lens understood: ${lens}`);
           out.push({ slug: s.slug, lens, tier: s.tier });
         }
@@ -86,55 +86,55 @@ function ledgerOf(cell) {
   return out;
 }
 
-// Lines spec of a doc → table rows.
+// Row spec of a doc → table rows.
 let seq = 0;
 function rowsOf(spec) {
   const rows = [];
   for (const part of spec.split(' + ')) {
     const p = part.trim();
     let m;
-    if ((m = /^1 linha `([^`]+)` CONFIRMED$/.exec(p))) rows.push({ lente: m[1], resultado: 'CONFIRMED' });
-    else if ((m = /^1 linha `([^`]+)` com resultado `([^`]+)`$/.exec(p))) rows.push({ lente: m[1], resultado: m[2] });
-    else if ((m = /^1 linha com lente `([^`]+)` e resultado `([^`]+)`$/.exec(p))) rows.push({ lente: m[1], resultado: m[2] });
-    else if ((m = /^1 linha `([^`]+)` (\S+)$/.exec(p))) rows.push({ lente: m[1], resultado: m[2] });
-    else if ((m = /^o mesmo achado nas rodadas (\d+) e (\d+), `([^`]+)`, (\S+)$/.exec(p))) {
-      const achado = `[major] same${++seq}.ts:1 — o mesmo achado`;
-      rows.push({ round: Number(m[1]), achado, lente: m[3], resultado: m[4] }, { round: Number(m[2]), achado, lente: m[3], resultado: m[4] });
-    } else assert.fail(`doc lines understood: ${p}`);
+    if ((m = /^1 `([^`]+)` row CONFIRMED$/.exec(p))) rows.push({ lens: m[1], result: 'CONFIRMED' });
+    else if ((m = /^1 `([^`]+)` row with result `([^`]+)`$/.exec(p))) rows.push({ lens: m[1], result: m[2] });
+    else if ((m = /^1 row with lens `([^`]+)` and result `([^`]+)`$/.exec(p))) rows.push({ lens: m[1], result: m[2] });
+    else if ((m = /^1 `([^`]+)` row (\S+)$/.exec(p))) rows.push({ lens: m[1], result: m[2] });
+    else if ((m = /^the same finding in rounds (\d+) and (\d+), `([^`]+)`, (\S+)$/.exec(p))) {
+      const finding = `[major] same${++seq}.ts:1 — the same finding`;
+      rows.push({ round: Number(m[1]), finding, lens: m[3], result: m[4] }, { round: Number(m[2]), finding, lens: m[3], result: m[4] });
+    } else assert.fail(`doc rows understood: ${p}`);
   }
-  return rows.map((r) => ({ achado: `[major] f${++seq}.ts:1 — achado ${seq}`, ...r }));
+  return rows.map((r) => ({ finding: `[major] f${++seq}.ts:1 — finding ${seq}`, ...r }));
 }
 
 // Docs cell → Map slug → rows (the doc exists; rows may be empty).
 function docsOf(cell, ledger) {
   const c = String(cell).trim();
   const docs = new Map();
-  if (c === 'nenhum') return docs;
-  const same = /^os mesmos de (\w)$/.exec(c);
-  if (same) return docsOf(AC16.find((r) => r.ex === same[1])['docs na árvore'], ledger);
+  if (c === 'none') return docs;
+  const same = /^the same as (\w)$/.exec(c);
+  if (same) return docsOf(AC16.find((r) => r.ex === same[1])['docs in the tree'], ledger);
   const slugs = () => [...new Set((ledger ?? []).filter((l) => l.slug).map((l) => l.slug))];
-  const all = /^todos; só `item-(\d+)` … `item-(\d+)` com (.+)$/.exec(c);
+  const all = /^all; only `item-(\d+)` … `item-(\d+)` with (.+)$/.exec(c);
   if (all) {
     for (const s of slugs()) docs.set(s, []);
     for (let i = Number(all[1]); i <= Number(all[2]); i++) docs.set(`item-${String(i).padStart(all[1].length, '0')}`, rowsOf(all[3]));
     return docs;
   }
-  const each = /^cada um: (.+)$/.exec(c);
+  const each = /^each: (.+)$/.exec(c);
   if (each) {
     for (const s of slugs()) docs.set(s, rowsOf(each[1]));
     return docs;
   }
   for (const clause of c.split('; ')) {
     let m;
-    if ((m = /^(?:só )?`([a-z0-9-]+)`: (.+)$/.exec(clause))) docs.set(m[1], rowsOf(m[2]));
-    else if ((m = /^`([a-z0-9-]+)` sem linhas$/.exec(clause))) docs.set(m[1], []);
+    if ((m = /^(?:only )?`([a-z0-9-]+)`: (.+)$/.exec(clause))) docs.set(m[1], rowsOf(m[2]));
+    else if ((m = /^`([a-z0-9-]+)` without rows$/.exec(clause))) docs.set(m[1], []);
     else if ((m = /^`([a-z0-9-]+)`$/.exec(clause))) docs.set(m[1], []);
     else assert.fail(`docs clause understood: ${clause}`);
   }
   return docs;
 }
 
-const ACTIVE = /o item ativo `([a-z0-9-]+)`/;
+const ACTIVE = /the active item `([a-z0-9-]+)`/;
 
 // "r/f/c/s" → { runs, found, confirmed, soloConfirmed }; null runs allowed.
 function quad(cell) {
@@ -150,9 +150,9 @@ function lensEntry(lenses, name) {
 }
 
 for (const row of AC16) {
-  test(`AC-16.${row.ex}: gate-stats ${row['opções']} — ledger ${row.ledger} · docs ${row['docs na árvore']} → ${row['esperado: `runsSource`']}`, () => {
+  test(`AC-16.${row.ex}: gate-stats ${row['options']} — ledger ${row.ledger} · docs ${row['docs in the tree']} → ${row['expected: `runsSource`']}`, () => {
     const ledger = ledgerOf(row.ledger);
-    const docs = docsOf(row['docs na árvore'], ledger);
+    const docs = docsOf(row['docs in the tree'], ledger);
     const active = ACTIVE.exec(row.ledger)?.[1] ?? null;
     const files = {};
     let day = 0;
@@ -171,8 +171,8 @@ for (const row of AC16) {
       const text = ledger.map((l, i) => (l.raw !== undefined ? l.raw : JSON.stringify({ slug: l.slug, round: 1, lens: l.lens, tier: l.tier, at: new Date(t0 + i * 1000).toISOString() }))).join('\n');
       writeAbs(ledgerFile(root), `${text}\n`);
     }
-    const r = runHook(root, 'gate-stats.mjs', unwrap(row['opções']).split(' '));
-    const src = String(row['esperado: `runsSource`']).trim();
+    const r = runHook(root, 'gate-stats.mjs', unwrap(row['options']).split(' '));
+    const src = String(row['expected: `runsSource`']).trim();
     if (/exit 1/.test(src)) {
       assert.equal(r.status, 1, `exit 1: ${r.stdout.slice(0, 200)}`);
       assert.ok(r.stderr.includes(spans(src)[0]), `stderr names ${spans(src)[0]}: ${r.stderr}`);
@@ -187,23 +187,23 @@ for (const row of AC16) {
     assert.ok(Array.isArray(out.items) && out.items.length <= 20, 'items: at most 20 slugs');
     if (active) assert.ok(!out.items.includes(active), 'the active item is never in the window');
     for (const lens of ['input-validation', 'contract']) {
-      const cell = row[`esperado: \`${lens}\` (runs/found/confirmed/solo)`];
+      const cell = row[`expected: \`${lens}\` (runs/found/confirmed/solo)`];
       const got = lensEntry(out.lenses, lens);
-      if (String(cell).trim() === 'ausente') assert.equal(got, undefined, `${lens} absent: ${JSON.stringify(got)}`);
+      if (String(cell).trim() === 'absent') assert.equal(got, undefined, `${lens} absent: ${JSON.stringify(got)}`);
       else {
         const { runs, found, confirmed, soloConfirmed } = got ?? {};
         assert.deepEqual({ runs, found, confirmed, soloConfirmed }, quad(cell), lens);
       }
     }
-    const [u, e] = unwrap(row['esperado: `unattributedConfirmed` / `ledgerErrors`']).split('/').map(Number);
+    const [u, e] = unwrap(row['expected: `unattributedConfirmed` / `ledgerErrors`']).split('/').map(Number);
     assert.equal(out.unattributedConfirmed, u, 'unattributedConfirmed');
     assert.equal(out.ledgerErrors, e, 'ledgerErrors');
   });
 }
 
 // The column names read above, spelled out for the runner check:
-// row['esperado: `input-validation` (runs/found/confirmed/solo)']
-// row['esperado: `contract` (runs/found/confirmed/solo)']
+// row['expected: `input-validation` (runs/found/confirmed/solo)']
+// row['expected: `contract` (runs/found/confirmed/solo)']
 
 test('AC-16: LENS_WINDOW is 20 and LENS_MIN_RUNS is 10', () => {
   assert.equal(stats.LENS_WINDOW, 20);
@@ -214,11 +214,11 @@ test('AC-16: LENS_WINDOW is 20 and LENS_MIN_RUNS is 10', () => {
 
 // One row → the foldLenses input.
 function foldInput(row) {
-  const lens = unwrap(row.lente);
-  const runsCell = String(row['runs na janela']).trim();
-  const outside = /fora de `stats\.lenses`/.test(runsCell);
+  const lens = unwrap(row.lens);
+  const runsCell = String(row['runs in the window']).trim();
+  const outside = /outside `stats\.lenses`/.test(runsCell);
   const dash = (v) => String(v).trim() === '—';
-  const items = dash(row['itens na janela']) ? 20 : Number(row['itens na janela']);
+  const items = dash(row['items in the window']) ? 20 : Number(row['items in the window']);
   const s = {
     runsSource: 'ledger',
     tier: 'reduced',
@@ -236,28 +236,28 @@ function foldInput(row) {
       soloConfirmed: dash(row.soloConfirmed) ? 0 : Number(row.soloConfirmed),
     };
   }
-  const st = String(row['estatística']).trim();
-  if (st !== 'limpa') {
+  const st = String(row['statistic']).trim();
+  if (st !== 'clean') {
     const m = /^`(\w+)` `?(\w+)`?$/.exec(st);
-    assert.ok(m, `estatística understood: ${st}`);
+    assert.ok(m, `statistic understood: ${st}`);
     s[m[1]] = /^\d+$/.test(m[2]) ? Number(m[2]) : m[2];
     if (m[1] === 'runsSource' && m[2] === 'none') for (const k of Object.keys(s.lenses)) s.lenses[k].runs = null;
   }
-  return { type: row.tipo, tier: unwrap(row.tier), axes: list(row.eixos), lenses: [lens], stats: s, preflight: unwrap(row.preflight) };
+  return { type: row.kind, tier: unwrap(row.tier), axes: list(row.axes), lenses: [lens], stats: s, preflight: unwrap(row.preflight) };
 }
 
 for (const row of specRows('token-diet', 'AC-17')) {
-  test(`AC-17.${row.ex}: ${row.tipo} ${row.tier} eixos ${row.eixos} ${row.lente} runs ${row['runs na janela']} solo ${row.soloConfirmed} itens ${row['itens na janela']} preflight ${row.preflight} ${row['estatística']} → dobrada ${row['esperado: dobrada']}`, () => {
+  test(`AC-17.${row.ex}: ${row.kind} ${row.tier} axes ${row.axes} ${row.lens} runs ${row['runs in the window']} solo ${row.soloConfirmed} items ${row['items in the window']} preflight ${row.preflight} ${row['statistic']} → folded ${row['expected: folded']}`, () => {
     const input = foldInput(row);
     const lens = input.lenses[0];
     const out = fn('foldLenses')(input);
     assert.ok(out && Array.isArray(out.run) && Array.isArray(out.folded), `{ run, folded }: ${JSON.stringify(out)}`);
-    if (row['esperado: dobrada'] === 'sim') {
+    if (row['expected: folded'] === 'yes') {
       const entry = input.stats.lenses[lens];
       assert.deepEqual(out.folded, [{ lens, runs: entry.runs, soloConfirmed: entry.soloConfirmed }]);
       assert.ok(!out.run.includes(lens), 'a folded lens does not run');
     } else {
-      assert.equal(row['esperado: dobrada'], 'não', `esperado understood: ${row['esperado: dobrada']}`);
+      assert.equal(row['expected: folded'], 'no', `expected understood: ${row['expected: folded']}`);
       assert.deepEqual(out.folded, []);
       assert.ok(out.run.includes(lens), 'the lens runs');
     }
