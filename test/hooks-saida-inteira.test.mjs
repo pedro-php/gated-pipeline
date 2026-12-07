@@ -120,7 +120,7 @@ function runPiped(script, args, { cwd, env, out = READ, err = READ, limitMs = 12
 // The same command with stdout written to a file outside the repo: the
 // reference for "the whole output" (a file is never cut).
 function runToFile(script, args, { cwd, env }) {
-  const file = join(tmp('saida-ref-'), 'stdout');
+  const file = join(tmp('output-ref-'), 'stdout');
   const fd = openSync(file, 'w');
   const r = spawnSync(process.execPath, [script, ...args], { cwd, env, stdio: ['ignore', fd, 'pipe'], maxBuffer: 1 << 28 });
   closeSync(fd);
@@ -180,18 +180,18 @@ function mutateFixture(target) {
   return root;
 }
 
-// "~2 000 000 bytes, 1 sobrevivente…" / "…, limpo" / "…, Stryker falso sai com erro".
+// "~2 000 000 bytes, 1 unjustified survivor…" / "…, clean" / "…, fake Stryker exits with an error".
 function strykerFor(text) {
-  if (/sobrevivente/.test(text)) return { FAKE_STATUS: 'Survived', FAKE_EXIT: '0' };
-  if (/sai com erro/.test(text)) return { FAKE_STATUS: 'Killed', FAKE_EXIT: '1' };
-  if (/limpo/.test(text)) return { FAKE_STATUS: 'Killed', FAKE_EXIT: '0' };
+  if (/survivor/.test(text)) return { FAKE_STATUS: 'Survived', FAKE_EXIT: '0' };
+  if (/exits with an error/.test(text)) return { FAKE_STATUS: 'Killed', FAKE_EXIT: '1' };
+  if (/clean/.test(text)) return { FAKE_STATUS: 'Killed', FAKE_EXIT: '0' };
   throw new Error(`no fake Stryker for "${text}"`);
 }
 
 function readerFor(text) {
-  const close = /fecha após\s+([\d\s]+?)\s*bytes/.exec(text);
+  const close = /closes after\s+([\d\s]+?)\s*bytes/.exec(text);
   if (close) return closeAfter(num(close[1]));
-  if (/lê tudo/.test(text)) return READ;
+  if (/reads everything/.test(text)) return READ;
   throw new Error(`no reader for "${text}"`);
 }
 
@@ -204,36 +204,36 @@ async function wfGet(root) {
 // ---------------------------------------------------------------------- AC-5
 
 for (const row of specRows('gate-mutate-stdout-cortado', 'AC-5')) {
-  test(`AC-5.${row.ex}: round premutate with a gate-mutate JSON of ${row['JSON do gate-mutate']}, reader "${row['leitor do wf']}"`, { timeout: 300000 }, async () => {
-    const root = mutateFixture(bytesIn(row['JSON do gate-mutate']));
+  test(`AC-5.${row.ex}: round premutate with a gate-mutate JSON of ${row['gate-mutate JSON']}, reader "${row['wf reader']}"`, { timeout: 300000 }, async () => {
+    const root = mutateFixture(bytesIn(row['gate-mutate JSON']));
     const r = await runPiped(hookPath(root, 'wf.mjs'), ['round', 'premutate'], {
       cwd: root,
-      env: hookEnv(root, strykerFor(row['JSON do gate-mutate'])),
-      out: readerFor(row['leitor do wf']),
+      env: hookEnv(root, strykerFor(row['gate-mutate JSON'])),
+      out: readerFor(row['wf reader']),
     });
     assert.equal(r.killed, false, `wf round premutate ended on its own: ${tail(r.err)}`);
-    assert.equal(r.code, num(row['código do gate-mutate']), `wf relays the gate-mutate code: ${tail(r.err)}`);
+    assert.equal(r.code, num(row['gate-mutate code']), `wf relays the gate-mutate code: ${tail(r.err)}`);
 
     const pre = (await wfGet(root)).gate?.premutate;
     const result = pre?.result;
     assert.ok(result && typeof result === 'object', `gate.premutate.result recorded (got ${JSON.stringify(result)})`);
-    const expected = row['esperado: result gravado'];
-    const survivors = /com\s+(\d+)\s+sobrevivente/.exec(expected);
+    const expected = row['expected: result recorded'];
+    const survivors = /with\s+(\d+)\s+survivor/.exec(expected);
     if (survivors) assert.equal(result.survivors?.length, Number(survivors[1]), 'survivors in the recorded result');
-    else if (/sem sobrevivente/.test(expected)) assert.deepEqual(result.survivors, [], 'no survivor in the recorded result');
-    else if (/`errors` não vazio/.test(expected)) assert.ok(result.errors?.length > 0, `errors in the recorded result: ${JSON.stringify(result.errors)}`);
+    else if (/no survivor/.test(expected)) assert.deepEqual(result.survivors, [], 'no survivor in the recorded result');
+    else if (/non-empty `errors`/.test(expected)) assert.ok(result.errors?.length > 0, `errors in the recorded result: ${JSON.stringify(result.errors)}`);
     else assert.fail(`AC-5.${row.ex}: no check for "${expected}"`);
 
-    assert.match(row['esperado: tree gravada'], /foto da árvore/);
-    assert.equal(pre.tree, snapshotTree(root), 'gate.premutate.tree is the photograph of the tree');
-    assert.equal(pre.exit, num(row['esperado: exit gravado']), 'gate.premutate.exit');
+    assert.match(row['expected: tree recorded'], /tree snapshot/);
+    assert.equal(pre.tree, snapshotTree(root), 'gate.premutate.tree is the snapshot of the tree');
+    assert.equal(pre.exit, num(row['expected: exit recorded']), 'gate.premutate.exit');
 
-    const stdout = row['esperado: stdout do wf'];
-    if (/JSON inteiro, válido/.test(stdout)) {
+    const stdout = row['expected: wf stdout'];
+    if (/whole JSON, valid/.test(stdout)) {
       let printed = null;
       assert.doesNotThrow(() => (printed = JSON.parse(r.out)), `wf stdout is valid JSON (${r.out.length} bytes)`);
       assert.deepEqual(printed, result, 'wf relays the same JSON it recorded');
-    } else if (/começo do JSON, sem pilha de erro/.test(stdout)) {
+    } else if (/start of the JSON, no error stack/.test(stdout)) {
       assert.ok(r.out.startsWith('{'), `the reader got the start of the JSON: ${r.out.slice(0, 80)}`);
       assert.equal(STACK.test(r.err), false, `no error stack on stderr: ${tail(r.err)}`);
     } else assert.fail(`AC-5.${row.ex}: no check for stdout "${stdout}"`);
@@ -295,7 +295,7 @@ async function scenarioMechanic(target) {
     'server/src/a.ts': 'export const a = 1;\n',
     'server/src/a.spec.ts': "it('a', () => {});\n",
   });
-  const queue = tmp('saida-mech-q-');
+  const queue = tmp('output-mech-q-');
   const w = (args) => wf(root, args, { GATE_STRYKER_CMD: join(root, 'fake-stryker.mjs'), HEAVY_SLOT_DIR: queue });
   const ok = (args) => {
     const r = w(args);
@@ -304,7 +304,7 @@ async function scenarioMechanic(target) {
   };
   const started = ok(['start', 'x', 'fix', 'auto']);
   legacyItem(root);
-  write(root, started.json.artifacts.doc, featureDoc({ extra: '**Mutantes de spec:** não\n' }));
+  write(root, started.json.artifacts.doc, featureDoc({ extra: '**Spec mutants:** no\n' }));
   ok(['stage', 'tests']);
   ok(['stage', 'implementation', '--no-red-check', 'fixture']);
   write(root, 'server/src/a.ts', 'export const a = 1;\nexport const z = 2;\n');
@@ -333,8 +333,8 @@ async function scenarioWeakened(target) {
   for (const rel of Object.keys(files)) rmSync(join(root, rel));
   assert.equal(openRound(run).status, 0, 'fixture: round 2');
   const reason = 'r'.repeat(Math.ceil(target / JUSTIFIED));
-  const lines = Array.from({ length: JUSTIFIED }, (_, i) => `- \`server/src/j${i}.spec.ts\` — removido por decisão do usuário ${reason}`);
-  write(root, doc, `${readFileSync(join(root, doc), 'utf8')}\n## Testes alterados entre rodadas\n${lines.join('\n')}\n`);
+  const lines = Array.from({ length: JUSTIFIED }, (_, i) => `- \`server/src/j${i}.spec.ts\` — removed by the user's decision ${reason}`);
+  write(root, doc, `${readFileSync(join(root, doc), 'utf8')}\n## Tests changed between rounds\n${lines.join('\n')}\n`);
   const env = hookEnv(null);
   const script = hookPath(root, 'gate-diff.mjs');
   const ref = runToFile(script, ['weakened'], { cwd: root, env });
@@ -344,14 +344,14 @@ async function scenarioWeakened(target) {
 
 // heavy-slot run -- <node child printing outBytes / errBytes, exiting `code`>.
 async function scenarioHeavy(outBytes, errBytes, code) {
-  const root = gitRepo('wt-saida-inteira');
+  const root = gitRepo('wt-whole-output');
   const src = [
     `const pattern = ${pattern.toString()};`,
     `process.stdout.write(pattern(${outBytes}, 'o'));`,
     errBytes ? `process.stderr.write(pattern(${errBytes}, 'e'));` : '',
     `process.exitCode = ${code};`,
   ].join('\n');
-  const env = hookEnv(null, { HEAVY_SLOT_DIR: tmp('saida-heavy-q-') });
+  const env = hookEnv(null, { HEAVY_SLOT_DIR: tmp('output-heavy-q-') });
   const r = await runPiped(join(HOOKS, 'heavy-slot.mjs'), ['run', '--', process.execPath, '-e', src], { cwd: root, env });
   return {
     ...r,
@@ -361,17 +361,17 @@ async function scenarioHeavy(outBytes, errBytes, code) {
   };
 }
 
-// spec-extract on a doc whose Especificações add up to `target` bytes.
+// spec-extract on a doc whose Specifications add up to `target` bytes.
 async function scenarioExtract(target) {
-  const dir = tmp('saida-extract-');
+  const dir = tmp('output-extract-');
   const acs = [];
   let size = 0;
   for (let i = 1; size < target; i++) {
-    const line = `- [ ] **AC-${i}** — critério ${i} ${'texto '.repeat(12)}· **Sem tabela:** gerado · **Falha:** não acontece`;
+    const line = `- [ ] **AC-${i}** — criterion ${i} ${'text '.repeat(12)}· **No table:** generated · **Failure:** does not happen`;
     acs.push(line);
     size += Buffer.byteLength(line) + 1;
   }
-  const doc = ['# Fix: grande', '', '## Especificações', '**Critérios de aceitação**', ...acs, '', '## Regras', '- **R-1** — fim', '', '## Interface', '- novo: `x`', ''].join('\n');
+  const doc = ['# Fix: large', '', '## Specifications', '**Acceptance criteria**', ...acs, '', '## Rules', '- **R-1** — end', '', '## Interface', '- new: `x`', ''].join('\n');
   writeFileSync(join(dir, 'doc.md'), doc);
   const env = hookEnv(null);
   const script = join(HOOKS, 'spec-extract.mjs');
@@ -381,17 +381,17 @@ async function scenarioExtract(target) {
 }
 
 function scenarioFor(row) {
-  const call = row['script e chamada'];
-  const target = /bytes/.test(row['saída provocada']) ? bytesIn(row['saída provocada']) : null;
+  const call = row['script and call'];
+  const target = /bytes/.test(row['output triggered']) ? bytesIn(row['output triggered']) : null;
   if (/gate-mutate\.mjs --pending/.test(call)) return () => scenarioMutate(target);
   if (/wf\.mjs get/.test(call)) return () => scenarioWfGet(target);
   if (/gate-mechanic\.mjs --json/.test(call)) return () => scenarioMechanic(target);
   if (/gate-diff\.mjs weakened/.test(call)) return () => scenarioWeakened(target);
   if (/spec-extract\.mjs/.test(call)) return () => scenarioExtract(target);
   if (/heavy-slot\.mjs run --/.test(call)) {
-    const out = /imprime\s+([\d\s]+?)\s*bytes/.exec(call);
-    const err = /e\s+([\d\s]+?)\s*no stderr/.exec(call);
-    const code = /sai\s+(\d+)/.exec(call);
+    const out = /prints\s+([\d\s]+?)\s*bytes/.exec(call);
+    const err = /and\s+([\d\s]+?)\s*on stderr/.exec(call);
+    const code = /exits\s+(\d+)/.exec(call);
     assert.ok(out && code, `AC-6: cannot read the child of "${call}"`);
     return () => scenarioHeavy(num(out[1]), err ? num(err[1]) : 0, Number(code[1]));
   }
@@ -399,27 +399,27 @@ function scenarioFor(row) {
 }
 
 for (const row of specRows('gate-mutate-stdout-cortado', 'AC-6')) {
-  test(`AC-6.${row.ex}: ${row['script e chamada']} — ${row['saída provocada']} arrives ${row['esperado: saída recebida']}`, { timeout: 300000 }, async () => {
+  test(`AC-6.${row.ex}: ${row['script and call']} — ${row['output triggered']} arrives ${row['expected: output received']}`, { timeout: 300000 }, async () => {
     const s = await scenarioFor(row)();
     assert.equal(s.killed, false, `ended on its own: ${tail(s.err)}`);
-    assert.equal(s.code, num(row['esperado: código de saída']), `exit code; stderr: ${tail(s.err)}`);
-    const expected = row['esperado: saída recebida'];
-    assert.match(expected, /inteira/, `AC-6.${row.ex}: no check for "${expected}"`);
-    if (/JSON válido/.test(expected)) {
+    assert.equal(s.code, num(row['expected: exit code']), `exit code; stderr: ${tail(s.err)}`);
+    const expected = row['expected: output received'];
+    assert.match(expected, /whole/, `AC-6.${row.ex}: no check for "${expected}"`);
+    if (/valid JSON/.test(expected)) {
       assert.doesNotThrow(() => JSON.parse(s.out), `stdout is whole, valid JSON (${s.out.length} bytes received)`);
-      const target = bytesIn(row['saída provocada']);
+      const target = bytesIn(row['output triggered']);
       assert.ok(s.out.length >= target / 2, `fixture: the output reached the provoked size (${s.out.length} of ~${target})`);
     }
-    if (/contagem de bytes e marcador final/.test(expected)) {
+    if (/byte count and end marker/.test(expected)) {
       assert.equal(s.out.length, s.ref.out.length, 'byte count equals the output written to a file');
       assert.equal(s.out.slice(-64), s.ref.out.slice(-64), 'the final marker arrived');
-      assert.ok(s.ref.out.length >= bytesIn(row['saída provocada']) / 2, `fixture: the report reached the provoked size (${s.ref.out.length})`);
+      assert.ok(s.ref.out.length >= bytesIn(row['output triggered']) / 2, `fixture: the report reached the provoked size (${s.ref.out.length})`);
     }
-    if (s.ref && !/contagem de bytes/.test(expected)) {
+    if (s.ref && !/byte count/.test(expected)) {
       if (s.exact) assert.equal(s.out, s.ref.out, `stdout equals the output written to a file (${s.out.length} of ${s.ref.out.length} bytes)`);
       else assert.ok(s.out.includes(s.ref.out), `the child's whole stdout arrived in order (${s.out.length} bytes received)`);
       if (s.ref.err !== undefined) {
-        assert.match(expected, /dois fluxos/, 'stderr is checked when the row names both streams');
+        assert.match(expected, /both streams/, 'stderr is checked when the row names both streams');
         assert.ok(s.err.includes(s.ref.err), `the child's whole stderr arrived in order (${s.err.length} bytes received)`);
       }
     }
@@ -430,8 +430,8 @@ for (const row of specRows('gate-mutate-stdout-cortado', 'AC-6')) {
 // ---------------------------------------------------------------------- AC-8
 
 test('AC-8: heavy-slot releases the slot before waiting for a stalled reader to drain the forwarded output', { timeout: 120000 }, async () => {
-  const root = gitRepo('wt-saida-ac8');
-  const dir = tmp('saida-ac8-q-');
+  const root = gitRepo('wt-output-ac8');
+  const dir = tmp('output-ac8-q-');
   const N = 2_000_000;
   const src = [`const pattern = ${pattern.toString()};`, `process.stdout.write(pattern(${N}, 'o'));`, 'process.exitCode = 0;'].join('\n');
   let child = null;

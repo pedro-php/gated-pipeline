@@ -22,28 +22,28 @@ const mk = (label, hhmm, startToken) => {
 // 'start/S 10:00 · T 12:00 (note)' -> [{ label, hhmm, marked }]
 const items = (cell) => {
   const text = strip(cell);
-  if (text.includes('nenhum')) return [];
+  if (text.includes('none')) return [];
   return text.split(' · ').map((part) => {
     const m = /^\s*(\S+) (\d\d:\d\d)/.exec(part);
-    return { label: m[1], hhmm: m[2], marked: /\(registrado\)/.test(part) };
+    return { label: m[1], hhmm: m[2], marked: /\(recorded\)/.test(part) };
   });
 };
 
 for (const row of specRows('hooks-followups', 'AC-6')) {
-  test(`hooks-followups AC-6.${row.ex}: ${row['esperado'].slice(0, 60)}`, () => {
-    const registrados = items(row.registrados).map((i) => mk(i.label, i.hhmm, 'reg'));
-    const inferidos = items(row.inferidos).map((i) => mk(i.label, i.hhmm, null));
+  test(`hooks-followups AC-6.${row.ex}: ${row['expected'].slice(0, 60)}`, () => {
+    const recorded = items(row.recorded).map((i) => mk(i.label, i.hhmm, 'reg'));
+    const inferred = items(row.inferred).map((i) => mk(i.label, i.hhmm, null));
     const keyOf = (i) => `${i.label} ${i.hhmm}`;
-    const regKeys = new Set(items(row.registrados).map(keyOf));
-    const infKeys = new Set(items(row.inferidos).map(keyOf));
-    const want = items(row['esperado']).map((i) => {
+    const regKeys = new Set(items(row.recorded).map(keyOf));
+    const infKeys = new Set(items(row.inferred).map(keyOf));
+    const want = items(row['expected']).map((i) => {
       const fromReg = regKeys.has(keyOf(i)) && (i.marked || !infKeys.has(keyOf(i)));
       return mk(i.label, i.hhmm, fromReg ? 'reg' : null);
     });
-    const got = withInferredPrefix(registrados, inferidos);
+    const got = withInferredPrefix(recorded, inferred);
     assert.deepEqual(got, want);
     got.forEach((e) => {
-      if (e.startToken === 'reg') assert.ok(registrados.includes(e), 'a registered event comes through unchanged');
+      if (e.startToken === 'reg') assert.ok(recorded.includes(e), 'a registered event comes through unchanged');
     });
   });
 }
@@ -52,14 +52,14 @@ for (const row of specRows('hooks-followups', 'AC-6')) {
 const DOC = 'docs/features/2026-11-11-alfa.md';
 const wf = (id, ts, command, isError = false) => [
   JSON.stringify({ type: 'assistant', timestamp: ts, gitBranch: 'worktree-alfa', message: { id: `m-${id}`, model: 'claude-opus-5-5', usage: { input_tokens: 0, output_tokens: 0 }, content: [{ type: 'tool_use', id: `tu-${id}`, name: 'Bash', input: { command } }] } }),
-  JSON.stringify({ type: 'user', timestamp: ts, gitBranch: 'worktree-alfa', message: { role: 'user', content: [{ type: 'tool_result', tool_use_id: `tu-${id}`, content: isError ? 'erro' : 'ok', ...(isError ? { is_error: true } : {}) }] } }),
+  JSON.stringify({ type: 'user', timestamp: ts, gitBranch: 'worktree-alfa', message: { role: 'user', content: [{ type: 'tool_result', tool_use_id: `tu-${id}`, content: isError ? 'error' : 'ok', ...(isError ? { is_error: true } : {}) }] } }),
 ];
 const spend = (id, ts, output = 50000) => callLine({ id, ts, usage: { output_tokens: output } });
 const REGISTERED = [{ slug: 'alfa', startToken: 't', event: 'stage', stage: 'validation', round: null, at: at('21:34') }];
 const stageRows = (out) =>
   out
     .split('\n')
-    .filter((l) => l.split('|').length === 9 && !/estágio|---|total/.test(l))
+    .filter((l) => l.split('|').length === 9 && !/stage|---|total/.test(l))
     .map((l) => {
       const c = l.split('|').map((x) => x.trim());
       return [c[1], c[7]];
@@ -83,20 +83,20 @@ const fullWf = () => [...wf('s', at('10:00'), 'node .claude/hooks/wf.mjs start a
 
 // ---- AC-7 ----------------------------------------------------------------------------------------
 for (const row of specRows('hooks-followups', 'AC-7')) {
-  test(`hooks-followups AC-7.${row.ex}: ${row['esperado: estágio']}`, () => {
-    const calls = [...row['chamada (horário · custo)'].matchAll(/(\d\d:\d\d)[^·]*· US\$ ([\d,]+)/g)].map((m, i) => ({ hhmm: m[1], usd: m[2], i }));
-    const avail = row['transcrito disponível'];
-    const transcriptLines = avail.startsWith('sim') ? fullWf() : /erro/.test(avail) ? wf('s', at('10:00'), 'node .claude/hooks/wf.mjs start alfa feature', true) : [];
+  test(`hooks-followups AC-7.${row.ex}: ${row['expected: stage']}`, () => {
+    const calls = [...row['call (time · cost)'].matchAll(/(\d\d:\d\d)[^·]*· US\$ ([\d,]+)/g)].map((m, i) => ({ hhmm: m[1], usd: m[2], i }));
+    const avail = row['transcript available'];
+    const transcriptLines = avail.startsWith('yes') ? fullWf() : /error/.test(avail) ? wf('s', at('10:00'), 'node .claude/hooks/wf.mjs start alfa feature', true) : [];
     const out = runItem({
       transcriptLines,
       calls: calls.map((c) => spend(`c${c.i}`, at(c.hhmm), Math.round(Number(c.usd.replace(',', '.')) * 50000))),
     });
-    const wantStages = strip(row['esperado: estágio'])
-      .split(' e ')
+    const wantStages = strip(row['expected: stage'])
+      .split(' and ')
       .map((p) => /^(.*?)(?: US\$ ([\d,]+))?$/.exec(p.trim()))
       .map((m) => [m[1], m[2] ?? calls[0].usd]);
     assert.deepEqual(stageRows(out), wantStages, out);
-    assert.equal(totalOf(out), strip(row['esperado: total da seção']).replace('US$ ', ''), out);
+    assert.equal(totalOf(out), strip(row['expected: section total']).replace('US$ ', ''), out);
   });
 }
 
@@ -117,7 +117,7 @@ test('hooks-followups R-3 the section total with the inferred prefix equals the 
     const withInf = runItem({ transcriptLines: fullWf(), calls, registered });
     const without = runItem({ transcriptLines: [], calls, registered });
     assert.equal(totalOf(withInf), totalOf(without), `run ${k}\n${withInf}`);
-    // a call between the first inferred event and the first registered one is no longer `pré-início`
+    // a call between the first inferred event and the first registered one is no longer `pre-start`
     if (times.some((m) => m >= 10 * 60 && m < regMin)) {
       assert.ok(stageRows(withInf).some(([s]) => s === 'specs' || s === 'tests'), `inferred stage shown, run ${k}\n${withInf}`);
     }

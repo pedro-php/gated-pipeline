@@ -21,12 +21,12 @@ after(() => {
   for (const d of retireRoots) rmSync(d, { recursive: true, force: true });
 });
 
-const NONE = ['- _(nenhuma)_'];
+const NONE = ['- _(no entries)_'];
 const spans = (cell) => [...String(cell).matchAll(/`([^`]*)`/g)].map((m) => m[1]);
 const said = (r) => `${r.stdout}${r.stderr}`;
 const stateFile = (root, f) => join(root, '.claude', 'state', f);
-// One pass = one run of each of the 3 interview checklists (AC-7). `novas` gives each run's count.
-const pass = (novas = [0, 0, 0], written = false) => CHECKLISTS.map((c, i) => run(c, novas[i], written));
+// One pass = one run of each of the 3 interview checklists (AC-7). `fresh` gives each run's count.
+const pass = (fresh = [0, 0, 0], written = false) => CHECKLISTS.map((c, i) => run(c, fresh[i], written));
 const DRY = () => pass([0, 0, 0]);
 const NOT_DRY = () => pass([1, 0, 0]);
 const LATE = () => pass([0, 0, 0], true);
@@ -44,7 +44,7 @@ async function feature({ premises = NONE, marked = true, docs = false } = {}) {
 }
 // ------------------------------------------------------------------ AC-17
 
-const RESOLVED = '- B — resolvido por [a](/knowledge/a.md) → ok';
+const RESOLVED = '- B — resolved by [a](/knowledge/a.md) → ok';
 
 async function setup17(ex) {
   if (ex === 'm') {
@@ -53,10 +53,10 @@ async function setup17(ex) {
     return { root };
   }
   const premises = {
-    a: ['- A — perguntado Q-1 → sim', '- A2 — perguntado Q-2 → não', RESOLVED],
-    d: ['- A — perguntado Q-1 → sim'],
+    a: ['- A — asked Q-1 → yes', '- A2 — asked Q-2 → no', RESOLVED],
+    d: ['- A — asked Q-1 → yes'],
     j: ['```', RESOLVED, '```'],
-    k: ['- O limite — perguntado Q-1 → por conta'],
+    k: ['- The limit — asked Q-1 → per account'],
   }[ex] ?? NONE;
   const r = await feature({ premises, marked: ex !== 'l', docs: ex === 'a' });
   const { root } = r;
@@ -72,10 +72,10 @@ async function setup17(ex) {
 }
 
 for (const row of specRows('specs-ask-many-questions', 'AC-17')) {
-  test(`AC-17.${row.ex}: ${row['estado']}`, async () => {
+  test(`AC-17.${row.ex}: ${row['state']}`, async () => {
     const { root } = await setup17(row.ex);
     const r = runWf(root, ['questions']);
-    const sumCell = row['esperado: `summary`'];
+    const sumCell = row['expected: `summary`'];
     if (row.ex === 'm') {
       assert.equal(r.status, 1, said(r));
       assert.ok(r.stderr.includes('no active item'), r.stderr);
@@ -90,9 +90,9 @@ for (const row of specRows('specs-ask-many-questions', 'AC-17')) {
     else for (const part of sum.split('…').map((p) => p.trim()).filter(Boolean)) assert.ok(String(j.summary).includes(part), `${part} in ${j.summary}`);
     if (!sum.includes('…') && sum !== 'null') assert.equal(j.summary, sum);
 
-    const other = row['esperado: outro campo'];
+    const other = row['expected: other field'];
     const sp = spans(other);
-    if (/ com /.test(other)) {
+    if (/ with /.test(other)) {
       const ids = j.questions.map((q) => q.id);
       for (const id of sp.slice(1)) assert.ok(ids.includes(id), `${id} in ${JSON.stringify(ids)}`);
     } else {
@@ -106,22 +106,22 @@ for (const row of specRows('specs-ask-many-questions', 'AC-17')) {
 // ------------------------------------------------------------------ AC-21
 
 for (const row of specRows('specs-ask-many-questions', 'AC-21')) {
-  test(`AC-21.${row.ex}: ${row['estado']}`, async () => {
+  test(`AC-21.${row.ex}: ${row['state']}`, async () => {
     const { root } = await feature({ marked: row.ex !== 'c' });
-    if (row.ex === 'a') putState(root, { interviewWaived: 'fixture sem amostras' });
+    if (row.ex === 'a') putState(root, { interviewWaived: 'fixture without samples' });
     if (row.ex === 'd') {
       putState(root, { interviewWaived: 'fixture' });
       seedInterview(root, DRY());
     }
     const f = collectFacts({ cwd: root });
     const conditions = decide(f).conditions;
-    const want = row['esperado: `decide(f).conditions`'];
-    if (/contém/.test(want)) {
+    const want = row['expected: `decide(f).conditions`'];
+    if (/contains/.test(want)) {
       const text = spans(want)[0];
       assert.ok(conditions.includes(text), `${text} in ${JSON.stringify(conditions)}`);
-      assert.equal(f.escapesPl.interviewWaived, 'fixture sem amostras');
+      assert.equal(f.escapesPl.interviewWaived, 'fixture without samples');
     } else {
-      assert.deepEqual(conditions.filter((c) => /entrevista/.test(c)), []);
+      assert.deepEqual(conditions.filter((c) => /interview/.test(c)), []);
       assert.equal(f.escapesPl.interviewWaived ?? null, null);
     }
   });
@@ -130,9 +130,9 @@ for (const row of specRows('specs-ask-many-questions', 'AC-21')) {
 // ------------------------------------------------------------------ R-6
 
 const MISMATCHES = [
-  { name: 'other slug', over: { slug: 'outro-item' } },
-  { name: 'other startToken', over: { startToken: 'outro-token' } },
-  { name: 'both', over: { slug: 'outro-item', startToken: 'outro-token' } },
+  { name: 'other slug', over: { slug: 'other-item' } },
+  { name: 'other startToken', over: { startToken: 'other-token' } },
+  { name: 'both', over: { slug: 'other-item', startToken: 'other-token' } },
 ];
 
 test('specs-ask-many-questions R-6: questions.json and interview.json of another slug or startToken count as empty for the lock and for wf questions', async () => {
@@ -142,9 +142,9 @@ test('specs-ask-many-questions R-6: questions.json and interview.json of another
     seedInterview(r.root, DRY(), m.over);
     const a = runWf(r.root, ['spec-question']);
     assert.notEqual(a.status, 0, `${m.name}: interview.json of another item opens no lock: ${said(a)}`);
-    assert.ok(a.stderr.includes('entrevista não registrada'), `${m.name}: ${a.stderr}`);
+    assert.ok(a.stderr.includes('interview not recorded'), `${m.name}: ${a.stderr}`);
 
-    const q = await feature({ premises: ['- A — perguntado Q-1 → sim'] });
+    const q = await feature({ premises: ['- A — asked Q-1 → yes'] });
     seedInterview(q.root, DRY());
     seedQuestions(q.root, [{}], m.over);
     const b = runWf(q.root, ['spec-question']);
@@ -163,20 +163,20 @@ test('specs-ask-many-questions R-6: questions.json and interview.json of another
 test('specs-ask-many-questions R-6: the next write replaces a questions.json of another slug or startToken', async () => {
   for (const m of MISMATCHES) {
     const { root } = await feature();
-    seedQuestions(root, [{ question: 'Pergunta antiga?' }, { question: 'Outra antiga?' }], m.over);
+    seedQuestions(root, [{ question: 'Old question?' }, { question: 'Another old one?' }], m.over);
     const r = hook(root, 'answer-gate.mjs', {
       hook_event_name: 'PostToolUse',
       tool_name: 'AskUserQuestion',
       session_id: 's-1',
-      tool_input: { questions: [{ question: 'Qual o limite?', header: 'Limite', multiSelect: false, options: [{ label: '10' }, { label: '20' }] }] },
-      tool_response: { answers: { 'Qual o limite?': '10' } },
+      tool_input: { questions: [{ question: 'What is the limit?', header: 'Limit', multiSelect: false, options: [{ label: '10' }, { label: '20' }] }] },
+      tool_response: { answers: { 'What is the limit?': '10' } },
     });
     assert.equal(r.status, 0, r.stderr);
     const got = readQuestions(root);
     const s = currentState(root);
     assert.equal(got?.slug, s.slug, `${m.name}: stamped with this item`);
     assert.equal(got?.startToken, s.startToken, `${m.name}: stamped with this startToken`);
-    assert.deepEqual(got?.questions?.map((q) => q.question), ['Qual o limite?'], `${m.name}: the old file is gone`);
+    assert.deepEqual(got?.questions?.map((q) => q.question), ['What is the limit?'], `${m.name}: the old file is gone`);
     assert.equal(readInterview(root)?.runs?.length ?? 0, 0);
   }
 });

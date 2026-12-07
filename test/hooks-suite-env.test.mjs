@@ -20,7 +20,7 @@ function runChild(file, fullOutput) {
   delete env.FULL_OUTPUT;
   delete env.TEST_TAG;
   delete env.NODE_TEST_CONTEXT; // otherwise the child node:test run() thinks it is nested and runs nothing
-  if (fullOutput !== 'ausente') env.FULL_OUTPUT = fullOutput;
+  if (fullOutput !== 'absent') env.FULL_OUTPUT = fullOutput;
   return new Promise((done) => {
     const p = spawn(process.execPath, ['--test', '--test-reporter=tap', `.claude/hooks/${file}`], { cwd: ROOT, env });
     let out = '';
@@ -35,8 +35,11 @@ const count = (out, name) => {
   return m ? Number(m[1]) : null;
 };
 
+// heavy-docs and okf-pipeline check the source repository's own docs: their rows are not run here.
+const SOURCE_REPO_FILES = new Set(['heavy-docs.test.mjs', 'okf-pipeline.test.mjs']);
 for (const row of specRows('hooks-tests-red-development', 'AC-1')) {
-  const file = row.arquivo.replaceAll('`', '');
+  const file = row.file.replaceAll('`', '');
+  if (SOURCE_REPO_FILES.has(file)) continue;
   const fo = row.FULL_OUTPUT.replaceAll('`', '');
   test(`AC-1.${row.ex}: ${file} with FULL_OUTPUT=${fo} passes`, { timeout: 300_000 }, async (t) => {
     const { code, out } = await runChild(file, fo);
@@ -49,7 +52,7 @@ for (const row of specRows('hooks-tests-red-development', 'AC-1')) {
     const msg = `${file} FULL_OUTPUT=${fo} exit=${code} ${JSON.stringify(n)} failing: ${JSON.stringify(failed)}`;
     assert.notEqual(n.tests, null, `no TAP summary: ${msg}`);
     assert.ok(n.tests > 0, msg);
-    assert.equal(n.fail, Number(row['esperado: falhas']), msg);
+    assert.equal(n.fail, Number(row['expected: failures']), msg);
     assert.equal(n.cancelled, 0, msg);
     assert.equal(n.skipped, 0, msg);
     assert.equal(code, 0, msg);
@@ -60,11 +63,11 @@ for (const row of specRows('hooks-tests-red-development', 'AC-1')) {
 const HOOKS_DIR = join(ROOT, '.claude', 'hooks');
 const textOf = (file) => readFileSync(join(HOOKS_DIR, file), 'utf8');
 for (const row of specRows('hooks-tests-vermelhos', 'AC-3')) {
-  const file = row.arquivo.match(/`([^`]+\.mjs)`/)[1];
+  const file = row.file.match(/`([^`]+\.mjs)`/)[1];
   test(`hooks-tests-vermelhos AC-3.${row.ex}: ${file} child args carry the tap reporter`, () => {
     const text = textOf(file);
-    assert.ok(row['esperado: argumentos do filho'].includes('--test-reporter=tap'), 'the row asks for the tap reporter');
-    assert.ok(row['esperado: resultado'].length > 0, 'the row states a result');
+    assert.ok(row['expected: child arguments'].includes('--test-reporter=tap'), 'the row asks for the tap reporter');
+    assert.ok(row['expected: result'].length > 0, 'the row states a result');
     assert.ok(text.includes('--test-reporter=tap'), `${file} passes the tap reporter to its node --test child`);
     if (row.ex === 'a') {
       assert.match(text, /spawn\(process\.execPath, \[[^\]]*'--test-reporter=tap'/, 'runChild spawn args');
@@ -114,7 +117,7 @@ function runUnderGateEnv(file, env) {
     p.on('close', (code) => { clearTimeout(timer); done({ code, out }); });
   });
 }
-for (const file of ['hooks-suite-env.test.mjs', 'gate-followups-memory.test.mjs', 'agent-turn-pool-regate.test.mjs', 'test-output.test.mjs']) {
+for (const file of ['hooks-suite-env.test.mjs', 'test-output.test.mjs']) {
   test(`${AC5}: ${file} passes under the gate env`, { timeout: 600_000 }, async (t) => {
     const { nodeTestEnv } = await import('./gate-mechanic.mjs');
     const env = nodeTestEnv(process.env);

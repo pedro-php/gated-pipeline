@@ -90,57 +90,57 @@ const spawnHook = (root, name, input) =>
     p.stdin.end(JSON.stringify({ cwd: root, ...input }));
   });
 
-const ticks = (cell) => [...String(cell).matchAll(/(?<!sem )`([^`]+)`/g)].map((m) => m[1]);
+const ticks = (cell) => [...String(cell).matchAll(/(?<!no )`([^`]+)`/g)].map((m) => m[1]);
 
 function promptOf(cell, slug) {
-  const cites = /^cita/.test(cell);
+  const cites = /^names/.test(cell);
   const lists = [...cell.matchAll(/CHECKLIST: ([\w-]+)`/g)].map((m) => m[1]);
-  return [cites ? `Item ${slug}: levante perguntas sobre o pedido.` : 'Levante perguntas sobre o pedido.', ...lists.map((c) => `CHECKLIST: ${c}`)].join('\n');
+  return [cites ? `Item ${slug}: raise questions about the request.` : 'Raise questions about the request.', ...lists.map((c) => `CHECKLIST: ${c}`)].join('\n');
 }
 function finalOf(cell, checklist) {
-  if (/erro/.test(cell)) return 'API Error: 529 overloaded (sample timed out)';
+  if (/error/.test(cell)) return 'API Error: 529 overloaded (sample timed out)';
   const out = [];
   for (const p of ticks(cell)) {
     if (p === 'MODEL:') out.push('MODEL: claude-fixture');
     else if (p === 'CHECKLIST:') out.push(`CHECKLIST: ${checklist}`);
-    else if (/^NOVAS/.test(p)) out.push(p);
+    else if (/^NEW/.test(p)) out.push(p);
   }
   return out.join('\n');
 }
 
 for (const row of specRows('specs-ask-many-questions', 'AC-5')) {
-  test(`AC-5.${row.ex}: ${row['estado do item']} — ${row['primeiro prompt']} → ${row['esperado: run gravado']}`, async () => {
-    const estado = row['estado do item'];
-    const type = /\/retire/.test(estado) ? 'retire' : /\/fix/.test(estado) ? 'fix' : 'feature';
-    const { root, doc } = await item({ type, marked: !/sem marcador/.test(estado) });
-    if (/marcado em tests/.test(estado)) putState(root, { stage: 'tests' });
-    if (/uma linha de AC/.test(estado)) insertAfterHeading(root, doc, 'Especificações', '- [ ] **AC-1** — faz X · **Sem tabela:** fixture');
-    if (/lote `L-1`/.test(estado)) {
+  test(`AC-5.${row.ex}: ${row['item state']} — ${row['first prompt']} → ${row['expected: run recorded']}`, async () => {
+    const state = row['item state'];
+    const type = /\/retire/.test(state) ? 'retire' : /\/fix/.test(state) ? 'fix' : 'feature';
+    const { root, doc } = await item({ type, marked: !/without marker/.test(state) });
+    if (/marked in tests/.test(state)) putState(root, { stage: 'tests' });
+    if (/one AC line/.test(state)) insertAfterHeading(root, doc, 'Specifications', '- [ ] **AC-1** — does X · **No table:** fixture');
+    if (/batch `L-1`/.test(state)) {
       // Fix retire-lane-llm-speedup removed batches (`L-n`) from the retire
-      // scope: "scope written" is now the `**Premissas**` register of
-      // `## Escopo da aposentadoria` filled in instead of the template line.
+      // scope: "scope written" is now the `**Premises**` register of
+      // `## Retirement scope` filled in instead of the template line.
       const text = readFileSync(join(root, doc), 'utf8');
-      const next = text.replace(/- <premissa> — perguntado Q-<n> → <resposta>/, '- só o teste `x` sai — perguntado Q-1 → sim');
+      const next = text.replace(/- <premise> — asked Q-<n> → <answer>/, '- only the test `x` goes — asked Q-1 → yes');
       assert.notEqual(next, text, 'template premise line present');
       writeFileSync(join(root, doc), next);
     }
-    if (/doc ausente/.test(estado)) rmSync(join(root, doc));
-    if (/outro `startToken`/.test(estado)) seedInterview(root, [{ checklist: 'interview-edges', novas: 5 }], { slug: 'x', startToken: 'old-token' });
-    if (/^nenhum item/.test(estado)) rmSync(join(root, STATE_DIR, 'current.json'));
+    if (/doc absent/.test(state)) rmSync(join(root, doc));
+    if (/another `startToken`/.test(state)) seedInterview(root, [{ checklist: 'interview-edges', newCount: 5 }], { slug: 'x', startToken: 'old-token' });
+    if (/^no active item/.test(state)) rmSync(join(root, STATE_DIR, 'current.json'));
 
-    const promptCell = row['primeiro prompt'];
+    const promptCell = row['first prompt'];
     const prompt = promptCell === '—' ? undefined : promptOf(promptCell, 'x');
     const checklist = (promptCell.match(/CHECKLIST: ([\w-]+)`/) || [])[1] ?? 'interview-scope';
-    const finalMessage = row['mensagem final'] === '—' ? undefined : finalOf(row['mensagem final'], checklist);
+    const finalMessage = row['final message'] === '—' ? undefined : finalOf(row['final message'], checklist);
     const agentType = ticks(row['`agent_type`'] ?? '')[0];
     let payload;
-    if (row.ex === 'u') payload = { hook_event_name: 'UserPromptSubmit', session_id: 's-1', cwd: root, prompt: 'oi' };
+    if (row.ex === 'u') payload = { hook_event_name: 'UserPromptSubmit', session_id: 's-1', cwd: root, prompt: 'hi' };
     else if (row.ex !== 'v') {
       payload = buildSubagentStop(root, {
         agentType: agentType ?? 'spec-questioner',
         prompt,
         finalMessage,
-        finalInPayload: !/só no transcript/.test(row['mensagem final']),
+        finalInPayload: !/only in the transcript/.test(row['final message']),
         transcript: row.ex === 't' ? 'absent' : 'ok',
       });
     }
@@ -151,33 +151,33 @@ for (const row of specRows('specs-ask-many-questions', 'AC-5')) {
       for (const raw of ['', '{"hook_event_name":"SubagentStop","agent_ty']) {
         const r = spawnSync('node', [join(root, '.claude', 'hooks', HOOK)], { cwd: root, input: raw, encoding: 'utf8' });
         assert.equal(r.status, 0, `stdin ${JSON.stringify(raw)}: ${r.stderr}`);
-        assert.equal(r.stdout, '', 'stdout vazio');
+        assert.equal(r.stdout, '', 'empty stdout');
       }
     } else {
       const r = hook(root, HOOK, payload);
       assert.equal(r.status, 0, `exit 0 — ${r.stderr}`);
     }
 
-    const exp = row['esperado: run gravado'] ?? '';
+    const exp = row['expected: run recorded'] ?? '';
     const after = readInterview(root);
-    if (/^nada/.test(exp) || row.ex === 'v') {
-      assert.equal(existsSync(interviewFile) ? readFileSync(interviewFile, 'utf8') : null, before, 'nada gravado');
-      assert.equal(after, null, 'nenhum interview.json');
+    if (/^nothing/.test(exp) || row.ex === 'v') {
+      assert.equal(existsSync(interviewFile) ? readFileSync(interviewFile, 'utf8') : null, before, 'nothing recorded');
+      assert.equal(after, null, 'no interview.json');
       return;
     }
-    assert.ok(after, 'interview.json gravado');
+    assert.ok(after, 'interview.json recorded');
     assert.equal(after.slug, 'x');
     assert.equal(after.startToken, currentState(root).startToken);
     if (row.ex === 'l') {
-      assert.equal(after.runs.length, 1, 'só este run');
+      assert.equal(after.runs.length, 1, 'only this run');
       assert.equal(after.runs[0].checklist, checklist);
       return;
     }
-    const [wantList, wantNovas, wantWritten] = ticks(exp);
+    const [wantList, wantCount, wantWritten] = ticks(exp);
     assert.equal(after.runs.length, 1);
     const got = after.runs[0];
     assert.equal(got.checklist, wantList);
-    assert.equal(got.novas, wantNovas === 'null' ? null : Number(wantNovas));
+    assert.equal(got.newCount, wantCount === 'null' ? null : Number(wantCount));
     assert.equal(got.specWritten, wantWritten === 'true');
     assert.ok(typeof got.at === 'string' && !Number.isNaN(Date.parse(got.at)), 'at is a timestamp');
   });
@@ -186,24 +186,24 @@ for (const row of specRows('specs-ask-many-questions', 'AC-5')) {
 // ---- AC-4: serialized writes ------------------------------------------------
 
 const askPayload = (text, session) => {
-  const questions = [{ question: text, header: 'Escopo', multiSelect: false, options: [{ label: 'Sim', description: 'a' }, { label: 'Não', description: 'b' }] }];
-  return { hook_event_name: 'PostToolUse', tool_name: 'AskUserQuestion', session_id: session, tool_input: { questions }, tool_response: { questions, answers: { [text]: 'Sim' } } };
+  const questions = [{ question: text, header: 'Scope', multiSelect: false, options: [{ label: 'Yes', description: 'a' }, { label: 'No', description: 'b' }] }];
+  return { hook_event_name: 'PostToolUse', tool_name: 'AskUserQuestion', session_id: session, tool_input: { questions }, tool_response: { questions, answers: { [text]: 'Yes' } } };
 };
 const sample = (root, checklist, name) =>
-  buildSubagentStop(root, { prompt: `Item x\nCHECKLIST: ${checklist}`, finalMessage: `MODEL: m\nCHECKLIST: ${checklist}\nNOVAS: 0`, name });
+  buildSubagentStop(root, { prompt: `Item x\nCHECKLIST: ${checklist}`, finalMessage: `MODEL: m\nCHECKLIST: ${checklist}\nNEW: 0`, name });
 
 for (const row of specRows('specs-ask-many-questions', 'AC-4')) {
-  test(`AC-4.${row.ex}: ${row['situação']} → ${row['esperado']}`, async () => {
+  test(`AC-4.${row.ex}: ${row['situation']} → ${row['expected']}`, async () => {
     const { root } = await item();
     const dir = join(root, STATE_DIR);
     if (row.ex === 'a') {
       const rs = await Promise.all(CHECKLISTS.map((c, i) => spawnHook(root, HOOK, sample(root, c, `s${i}`))));
       for (const r of rs) assert.equal(r.status, 0, r.stderr);
       const runs = readInterview(root)?.runs ?? [];
-      assert.equal(runs.length, 3, 'três runs');
+      assert.equal(runs.length, 3, 'three runs');
       assert.deepEqual(runs.map((x) => x.checklist).sort(), [...CHECKLISTS].sort());
     } else if (row.ex === 'b') {
-      const texts = ['Quem usa?', 'Qual o teto?', 'Vale para admin?'];
+      const texts = ['Who uses it?', 'What is the cap?', 'Does it apply to admins?'];
       const rs = await Promise.all(texts.map((t, i) => spawnHook(root, GATE, askPayload(t, `s-${i}`))));
       for (const r of rs) assert.equal(r.status, 0, r.stderr);
       const qs = readQuestions(root)?.questions ?? [];
@@ -216,19 +216,19 @@ for (const row of specRows('specs-ask-many-questions', 'AC-4')) {
       utimesSync(lock, old, old);
       const r = await spawnHook(root, HOOK, sample(root, 'interview-scope', 's0'));
       assert.equal(r.status, 0, r.stderr);
-      assert.equal(existsSync(lock), false, 'trava velha removida');
-      assert.equal(readInterview(root)?.runs?.length, 1, 'run gravado');
+      assert.equal(existsSync(lock), false, 'stale lock removed');
+      assert.equal(readInterview(root)?.runs?.length, 1, 'run recorded');
     } else {
-      seedQuestions(root, [{ question: 'Antiga?', answer: 'Sim' }]);
+      seedQuestions(root, [{ question: 'Old?', answer: 'Yes' }]);
       const file = join(dir, 'questions.json');
       const before = readFileSync(file, 'utf8');
       const lock = join(dir, 'questions.json.lock');
       writeFileSync(lock, '');
-      const r = await spawnHook(root, GATE, askPayload('Nova?', 's-9'));
+      const r = await spawnHook(root, GATE, askPayload('New?', 's-9'));
       assert.equal(r.status, 0, r.stderr);
-      assert.ok(r.ms >= 1500 && r.ms < 3000, `espera ~2 s pela trava (levou ${r.ms} ms)`);
-      assert.equal(readFileSync(file, 'utf8'), before, 'questions.json inalterado');
-      assert.equal(existsSync(lock), true, 'trava recente intacta');
+      assert.ok(r.ms >= 1500 && r.ms < 3000, `waits ~2 s for the lock (took ${r.ms} ms)`);
+      assert.equal(readFileSync(file, 'utf8'), before, 'questions.json unchanged');
+      assert.equal(existsSync(lock), true, 'recent lock intact');
     }
   });
 }
@@ -240,7 +240,7 @@ test('specs-ask-many-questions AC-19: settings.json registers interview-record.m
   const base = JSON.parse(git(REPO_ROOT, ['show', 'HEAD:.claude/settings.json']));
   const stop = now.hooks.SubagentStop;
   assert.ok(Array.isArray(stop), 'hooks.SubagentStop exists');
-  assert.equal(stop.length, 1, 'uma entrada só');
+  assert.equal(stop.length, 1, 'a single entry');
   const cmds = stop[0].hooks.map((h) => h.command);
   assert.equal(cmds.length, 1);
   assert.match(cmds[0], /\/\.claude\/hooks\/interview-record\.mjs"?$/);
@@ -273,12 +273,12 @@ function capture() {
 }
 
 for (const row of specRows('specs-ask-many-questions', 'AC-20')) {
-  test(`AC-20.${row.ex}: ${row.entrada} → ${row['esperado']}`, async () => {
+  test(`AC-20.${row.ex}: ${row.input} → ${row['expected']}`, async () => {
     const { payload, checklist, slug } = capture();
     const { root } = await item({ slug });
     const input = { ...payload, cwd: root };
     if (row.ex === 'b') input.agent_type = 'test-writer';
-    if (row.ex === 'c') input.agent_transcript_path = join(root, STATE_DIR, 'ausente.jsonl');
+    if (row.ex === 'c') input.agent_transcript_path = join(root, STATE_DIR, 'absent.jsonl');
     const r = hook(root, HOOK, input);
     assert.equal(r.status, 0, r.stderr);
     if (row.ex === 'a') {
@@ -286,7 +286,7 @@ for (const row of specRows('specs-ask-many-questions', 'AC-20')) {
       assert.equal(got?.runs?.length, 1);
       assert.equal(got.runs[0].checklist, checklist);
     } else {
-      assert.equal(readInterview(root), null, 'nada gravado');
+      assert.equal(readInterview(root), null, 'nothing recorded');
     }
   });
 }
@@ -299,7 +299,7 @@ const sharedRoot = async () => (sharedItem ??= (await item()).root);
 let sampleSeq = 0;
 
 const report = (n, { model = true, checklist = 'interview-scope' } = {}) =>
-  [model ? 'MODEL: claude-fixture' : null, `CHECKLIST: ${checklist}`, `NOVAS: ${n}`].filter(Boolean).join('\n');
+  [model ? 'MODEL: claude-fixture' : null, `CHECKLIST: ${checklist}`, `NEW: ${n}`].filter(Boolean).join('\n');
 const asst = (content) => ({ type: 'assistant', message: { role: 'assistant', content } });
 const textE = (text) => asst([{ type: 'text', text }]);
 const handE = (message, name = 'SubagentHandback') => asst([{ type: 'tool_use', id: 'tu', name, input: { message } }]);
@@ -326,36 +326,36 @@ function splitTop(cell) {
   return out;
 }
 const nl = (s) => s.replaceAll('⏎', '\n');
-const novasIn = (s) => Number(/NOVAS: (\d+)/.exec(s)[1]);
+const newIn = (s) => Number(/NEW: (\d+)/.exec(s)[1]);
 
 // Decodes one item of the AC-1 "transcript" cell into { entries } or a payload override.
 function decodeItem(item) {
   const t = ticks(item);
   let m;
-  if ((m = /^uma entrada com bloco `text` de `(NOVAS: \d+)` e depois `tool_use` hand-back de `(NOVAS: \d+)`$/.exec(item)))
-    return { entries: [asst([{ type: 'text', text: report(novasIn(m[1])) }, { type: 'tool_use', id: 'tu', name: 'SubagentHandback', input: { message: report(novasIn(m[2])) } }])] };
-  if ((m = /^uma entrada com `tool_use` hand-back de `(NOVAS: \d+)` e depois bloco `text` de `(NOVAS: \d+)`$/.exec(item)))
-    return { entries: [asst([{ type: 'tool_use', id: 'tu', name: 'SubagentHandback', input: { message: report(novasIn(m[1])) } }, { type: 'text', text: report(novasIn(m[2])) }])] };
-  if (/^nenhuma entrada/.test(item)) return { entries: [] };
+  if ((m = /^one entry with a `text` block of `(NEW: \d+)` and then a `tool_use` hand-back of `(NEW: \d+)`$/.exec(item)))
+    return { entries: [asst([{ type: 'text', text: report(newIn(m[1])) }, { type: 'tool_use', id: 'tu', name: 'SubagentHandback', input: { message: report(newIn(m[2])) } }])] };
+  if ((m = /^one entry with a `tool_use` hand-back of `(NEW: \d+)` and then a `text` block of `(NEW: \d+)`$/.exec(item)))
+    return { entries: [asst([{ type: 'tool_use', id: 'tu', name: 'SubagentHandback', input: { message: report(newIn(m[1])) } }, { type: 'text', text: report(newIn(m[2])) }])] };
+  if (/^no `assistant` entry/.test(item)) return { entries: [] };
   if (/thinking/.test(item)) return { entries: [thinkE()] };
-  if (/^hand-back sem a linha/.test(item)) return { entries: [handE(report(0, { model: false }))] };
-  if (/^hand-back com `input.message` `""`/.test(item)) return { entries: [handE('')] };
-  if (/^hand-back com `input.message` `42`/.test(item)) return { entries: [handE(42)] };
-  if (/^hand-back com `input.message` só de espaços/.test(item)) return { entries: [handE('  \n ')] };
-  if (/^hand-back `NOVAS/.test(item)) return { entries: [handE(report(novasIn(t[0])))] };
-  if (/^texto `NOVAS/.test(item)) return { entries: [textE(report(novasIn(t[0])))] };
-  if (/^payload de `agent_type`/.test(item)) return { agentType: t[1] };
-  if (/^`tool_use` de `name` `Handback`/.test(item)) return { entries: [handE(report(novasIn(t[3])), t[2])] };
-  if (/^entrada `api-request-blob`/.test(item))
-    return { entries: [{ type: t[0], message: { role: t[2], content: [{ type: 'text', text: report(novasIn(t[3])) }] } }] };
-  if (/^entrada `assistant` com bloco `text` só de espaços/.test(item)) return { entries: [textE('  \n ')] };
-  if (/^entrada `assistant` com `content` string/.test(item)) return { entries: [{ type: 'assistant', message: { role: 'assistant', content: nl(t.at(-1)) } }] };
-  if (/^entrada de `type` `user`/.test(item))
-    return { entries: [{ type: t[1], message: { role: t[3], content: [{ type: 'text', text: report(novasIn(t[4])) }] } }] };
+  if (/^hand-back without the/.test(item)) return { entries: [handE(report(0, { model: false }))] };
+  if (/^hand-back with `input.message` `""`/.test(item)) return { entries: [handE('')] };
+  if (/^hand-back with `input.message` `42`/.test(item)) return { entries: [handE(42)] };
+  if (/^hand-back with `input.message` of only spaces/.test(item)) return { entries: [handE('  \n ')] };
+  if (/^hand-back `NEW/.test(item)) return { entries: [handE(report(newIn(t[0])))] };
+  if (/^text `NEW/.test(item)) return { entries: [textE(report(newIn(t[0])))] };
+  if (/^payload with `agent_type`/.test(item)) return { agentType: t[1] };
+  if (/^`tool_use` with `name` `Handback`/.test(item)) return { entries: [handE(report(newIn(t[3])), t[2])] };
+  if (/^`api-request-blob` entry/.test(item))
+    return { entries: [{ type: t[0], message: { role: t[2], content: [{ type: 'text', text: report(newIn(t[3])) }] } }] };
+  if (/^`assistant` entry with a `text` block of only spaces/.test(item)) return { entries: [textE('  \n ')] };
+  if (/^`assistant` entry with `content` string/.test(item)) return { entries: [{ type: 'assistant', message: { role: 'assistant', content: nl(t.at(-1)) } }] };
+  if (/^entry with `type` `user`/.test(item))
+    return { entries: [{ type: t[1], message: { role: t[3], content: [{ type: 'text', text: report(newIn(t[4])) }] } }] };
   throw new Error(`undecoded transcript item: ${item}`);
 }
 function decodeLast(cell) {
-  if (cell === 'ausente') return undefined;
+  if (cell === 'absent') return undefined;
   if (/^`42`/.test(cell)) return 42;
   if (cell === '`null`') return null;
   return nl(cell.slice(2, -2));
@@ -382,8 +382,8 @@ const promptLine = (checklist = 'interview-scope') => JSON.stringify({ type: 'us
 const jl = (entries) => entries.map((e) => JSON.stringify(e));
 
 for (const row of specRows('interview-minors', 'AC-1')) {
-  test(`interview-minors AC-1.${row.ex}: ${row['`last_assistant_message`']} / ${row['transcript depois do prompt, em ordem']} → ${row['esperado: `novas`']}`, async () => {
-    const decoded = splitTop(row['transcript depois do prompt, em ordem']).map(decodeItem);
+  test(`interview-minors AC-1.${row.ex}: ${row['`last_assistant_message`']} / ${row['transcript after the prompt, in order']} → ${row['expected: `newCount`']}`, async () => {
+    const decoded = splitTop(row['transcript after the prompt, in order']).map(decodeItem);
     const entries = decoded.flatMap((d) => d.entries ?? []);
     const agentType = decoded.find((d) => d.agentType)?.agentType;
     const last = decodeLast(row['`last_assistant_message`']);
@@ -393,70 +393,70 @@ for (const row of specRows('interview-minors', 'AC-1')) {
       agentType,
     });
     assert.equal(r.status, 0, r.stderr);
-    assert.equal(r.stdout, '', 'stdout vazio');
-    const exp = row['esperado: `novas`'];
-    if (/^nada/.test(exp)) return assert.equal(interview, null, 'nada gravado');
-    assert.equal(interview?.runs?.length, 1, 'um run gravado');
-    assert.equal(interview.runs[0].novas, valueOf(exp));
+    assert.equal(r.stdout, '', 'empty stdout');
+    const exp = row['expected: `newCount`'];
+    if (/^nothing/.test(exp)) return assert.equal(interview, null, 'nothing recorded');
+    assert.equal(interview?.runs?.length, 1, 'one run recorded');
+    assert.equal(interview.runs[0].newCount, valueOf(exp));
   });
 }
 
 for (const row of specRows('interview-minors', 'AC-2')) {
-  test(`interview-minors AC-2.${row.ex}: ${row.transcript} → ${row['esperado: run gravado']}`, async () => {
+  test(`interview-minors AC-2.${row.ex}: ${row.transcript} → ${row['expected: recorded run']}`, async () => {
     const cell = row.transcript;
     const root = await sharedRoot();
     let lines;
     let pathOverride;
     let preInterview;
-    if (/^ausente/.test(cell)) pathOverride = join(root, STATE_DIR, 'no-such-im.jsonl');
-    else if (/diretório/.test(cell)) {
+    if (/^absent/.test(cell)) pathOverride = join(root, STATE_DIR, 'no-such-im.jsonl');
+    else if (/directory/.test(cell)) {
       pathOverride = join(root, STATE_DIR, 'im-dir');
       mkdirSync(pathOverride, { recursive: true });
-    } else if (/^arquivo vazio/.test(cell)) lines = [];
+    } else if (/^empty file/.test(cell)) lines = [];
     else {
-      const texts = splitTop(cell).filter((s) => /^(?:prompt e )?texto `NOVAS/.test(s)).map((s) => textE(report(novasIn(s))));
-      const head = cell.split(', texto')[0];
-      if (/^prompt, linha `/.test(head)) lines = [promptLine(), ticks(head)[0]];
-      else if (/^prompt, linhas `/.test(head)) lines = [promptLine(), ...ticks(head)];
-      else if (/só linhas que não são JSON/.test(head)) lines = [promptLine(), 'not json', '<<<', '{ "a": '];
-      else if (/20000 textos/.test(head)) lines = [promptLine(), ...Array.from({ length: 20000 }, (_, i) => JSON.stringify(textE(`ruído ${i}`)))];
+      const texts = splitTop(cell).filter((s) => /^(?:prompt and )?text `NEW/.test(s)).map((s) => textE(report(newIn(s))));
+      const head = cell.split(', text')[0];
+      if (/^prompt, line `/.test(head)) lines = [promptLine(), ticks(head)[0]];
+      else if (/^prompt, lines `/.test(head)) lines = [promptLine(), ...ticks(head)];
+      else if (/only lines that are not JSON/.test(head)) lines = [promptLine(), 'not json', '<<<', '{ "a": '];
+      else if (/20000 texts/.test(head)) lines = [promptLine(), ...Array.from({ length: 20000 }, (_, i) => JSON.stringify(textE(`noise ${i}`)))];
       else if (/\\r\\n/.test(head)) lines = [promptLine()];
       else lines = [promptLine()];
       lines.push(...jl(texts));
       if (/\\r\\n/.test(cell)) lines = lines.map((l) => `${l}\r`);
-      if (/interview\.json` antes/.test(cell)) preInterview = ticks(cell.split('antes =')[1])[0];
+      if (/interview\.json` before/.test(cell)) preInterview = ticks(cell.split('before =')[1])[0];
     }
     const { r, interview } = await runSampleHook({ lines, pathOverride, preInterview, payloadExtra: { last_assistant_message: '' } });
-    const saida = row['esperado: exit e saída'];
-    assert.match(saida, /^`0`; stdout e stderr vazios$/);
-    assert.equal(r.status, Number(ticks(saida)[0]), r.stderr);
-    assert.equal(r.stdout, '', 'stdout vazio');
-    assert.equal(r.stderr, '', 'stderr vazio');
-    const exp = row['esperado: run gravado'];
-    if (/^nada/.test(exp)) return assert.equal(interview, null, 'nada gravado');
-    const [wantList, wantNovas] = ticks(exp);
-    if (/único run/.test(exp)) assert.equal(interview?.runs?.length, 1, 'único run do arquivo');
+    const output = row['expected: exit and output'];
+    assert.match(output, /^`0`; empty stdout and stderr$/);
+    assert.equal(r.status, Number(ticks(output)[0]), r.stderr);
+    assert.equal(r.stdout, '', 'empty stdout');
+    assert.equal(r.stderr, '', 'empty stderr');
+    const exp = row['expected: recorded run'];
+    if (/^nothing/.test(exp)) return assert.equal(interview, null, 'nothing recorded');
+    const [wantList, wantCount] = ticks(exp);
+    if (/only run/.test(exp)) assert.equal(interview?.runs?.length, 1, 'only run in the file');
     const got = interview?.runs?.at(-1);
-    assert.ok(got, 'run gravado');
+    assert.ok(got, 'run recorded');
     assert.equal(got.checklist, wantList);
-    assert.equal(got.novas, wantNovas === 'null' ? null : Number(wantNovas));
+    assert.equal(got.newCount, wantCount === 'null' ? null : Number(wantCount));
   });
 }
 
 for (const row of specRows('interview-minors', 'AC-17')) {
-  test(`interview-minors AC-17.${row.ex}: ${row['relatório escolhido']} → ${row['esperado: `novas`']}`, async () => {
-    const promptList = ticks(row['`CHECKLIST` do prompt'])[0];
-    const cell = row['relatório escolhido'];
+  test(`interview-minors AC-17.${row.ex}: ${row['chosen report']} → ${row['expected: `newCount`']}`, async () => {
+    const promptList = ticks(row['prompt `CHECKLIST`'])[0];
+    const cell = row['chosen report'];
     const body = nl(ticks(cell.replace(/^hand-back /, ''))[0]);
     const entry = /^hand-back /.test(cell) ? handE(body) : textE(body);
     const { r, interview } = await runSampleHook({ lines: [promptLine(promptList), ...jl([entry])], payloadExtra: { last_assistant_message: '' } });
     assert.equal(r.status, 0, r.stderr);
-    assert.equal(interview?.runs?.length, 1, 'um run gravado');
-    assert.equal(interview.runs[0].novas, valueOf(row['esperado: `novas`']));
+    assert.equal(interview?.runs?.length, 1, 'one run recorded');
+    assert.equal(interview.runs[0].newCount, valueOf(row['expected: `newCount`']));
   });
 }
 
-test('interview-minors R-2: appending non-candidate entries never changes novas', async () => {
+test('interview-minors R-2: appending non-candidate entries never changes newCount', async () => {
   let seed = 20261112;
   const rnd = (n) => {
     seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
@@ -474,11 +474,11 @@ test('interview-minors R-2: appending non-candidate entries never changes novas'
     // The last candidate of the base (text or hand-back) is what the hook must read, else the payload.
     const lastCand = base.at(-1);
     const wanted = lastCand
-      ? novasIn(lastCand.message.content[0].type === 'text' ? lastCand.message.content[0].text : lastCand.message.content[0].input.message)
+      ? newIn(lastCand.message.content[0].type === 'text' ? lastCand.message.content[0].text : lastCand.message.content[0].input.message)
       : extra.last_assistant_message
-        ? novasIn(extra.last_assistant_message)
+        ? newIn(extra.last_assistant_message)
         : null;
-    assert.equal(a.interview?.runs?.[0]?.novas ?? null, wanted, `iteration ${i}: base novas`);
-    assert.equal(b.interview?.runs?.[0]?.novas, a.interview?.runs?.[0]?.novas, `iteration ${i}: base ${JSON.stringify(base)} + ${JSON.stringify(x)}`);
+    assert.equal(a.interview?.runs?.[0]?.newCount ?? null, wanted, `iteration ${i}: base newCount`);
+    assert.equal(b.interview?.runs?.[0]?.newCount, a.interview?.runs?.[0]?.newCount, `iteration ${i}: base ${JSON.stringify(base)} + ${JSON.stringify(x)}`);
   }
 });
