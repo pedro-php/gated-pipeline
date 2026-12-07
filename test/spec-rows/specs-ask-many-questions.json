@@ -1122,7 +1122,7 @@
           "source": "`[b](/knowledge/does-not-exist.md)`",
           "repository": "file absent",
           "expected": "stderr with `source does not exist`",
-          "contestada": "the missing link on the register line is refused earlier by the OKF (`link-broken`, AC-12 has the OKF come before the register), so `source does not exist` never shows; the row is unreachable"
+          "contested": "the missing link on the register line is refused earlier by the OKF (`link-broken`, AC-12 has the OKF come before the register), so `source does not exist` never shows; the row is unreachable"
         },
         {
           "ex": "d",
@@ -1225,14 +1225,14 @@
           "source": "`[x](/../x.md)`",
           "repository": "`x.md` at the root exists",
           "expected": "stderr with `source not accepted`",
-          "contestada": "the link `/../x.md` on the register line is refused earlier by the OKF (`link-broken`, AC-12), so `source not accepted` never shows; the row is unreachable"
+          "contested": "the link `/../x.md` on the register line is refused earlier by the OKF (`link-broken`, AC-12), so `source not accepted` never shows; the row is unreachable"
         },
         {
           "ex": "u",
           "source": "`[a](knowledge/a.md)` (relative)",
           "repository": "`docs/knowledge/a.md` exists",
           "expected": "stderr with `source not accepted`",
-          "contestada": "the relative link on the register line is refused earlier by the OKF (`link-relative`, AC-12), so `source not accepted` never shows; the row is unreachable"
+          "contested": "the relative link on the register line is refused earlier by the OKF (`link-relative`, AC-12), so `source not accepted` never shows; the row is unreachable"
         },
         {
           "ex": "v",

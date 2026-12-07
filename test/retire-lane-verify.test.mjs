@@ -150,7 +150,7 @@ for (const row of specRows('retire-lane', 'AC-17')) {
       // the new flow's evidence (with its `subjects`) is already there: only `kept` is seeded
       const evPath = retire.retireEvidencePath(root);
       const ev = existsSync(evPath) ? JSON.parse(readFileSync(evPath, 'utf8')) : {};
-      write(root, evPath.replace(`${root}/`, ''), JSON.stringify({ slug: 'demo-cleanup', verdicts: {}, testLines: {}, ...ev, kept: s.seed.map(([id, i]) => ({ id, key: `${DEMO_SPEC} › ${title17(i)}`, reason: 'gate' })) }));
+      write(root, evPath.replace(`${root}/`, ''), JSON.stringify({ slug: 'cleanup-demo', verdicts: {}, testLines: {}, ...ev, kept: s.seed.map(([id, i]) => ({ id, key: `${DEMO_SPEC} › ${title17(i)}`, reason: 'gate' })) }));
     }
     const specBefore = read(root, DEMO_SPEC);
     const roundBefore = roundOf(root);
@@ -402,7 +402,7 @@ function restoreSetupOf(row) {
     const evPath = retire.retireEvidencePath(root);
     const ev = existsSync(evPath) ? JSON.parse(readFileSync(evPath, 'utf8')) : {};
     const kept = seeded.map((id) => ({ id, key: `${DEMO_SPEC} › ${titleRR(letters[ids.indexOf(id)])}`, reason: 'gate' }));
-    write(root, evPath.replace(`${root}/`, ''), JSON.stringify({ slug: 'demo-cleanup', verdicts: {}, testLines: {}, ...ev, kept }));
+    write(root, evPath.replace(`${root}/`, ''), JSON.stringify({ slug: 'cleanup-demo', verdicts: {}, testLines: {}, ...ev, kept }));
   }
   commitAll(root, 'retire applied');
   return { root, base, ids, seeded };
@@ -776,7 +776,7 @@ function setupRR(row) {
     const evPath = retire.retireEvidencePath(root);
     const ev = existsSync(evPath) ? JSON.parse(readFileSync(evPath, 'utf8')) : {};
     const kept = seeded.map((id) => ({ id, key: `${DEMO_SPEC} › ${titleRR(items.find((i) => i.id === id).letter)}`, reason: 'gate' }));
-    write(root, evPath.replace(`${root}/`, ''), JSON.stringify({ slug: 'demo-cleanup', verdicts: {}, testLines: {}, ...ev, kept }));
+    write(root, evPath.replace(`${root}/`, ''), JSON.stringify({ slug: 'cleanup-demo', verdicts: {}, testLines: {}, ...ev, kept }));
   }
   commitAll(root, 'retire applied');
   return { root, base, cur, items, groups, tables, seeded };

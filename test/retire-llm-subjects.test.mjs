@@ -88,7 +88,7 @@ async function subjectsFor(ex) {
   }
   state.root = makeRepo(subjectsFiles(ex));
   temps.push(state.root);
-  const s = ex === 'g' ? wf(state.root, ['start', 'x', 'fix']) : wf(state.root, ['start', 'demo-cleanup', 'retire', 'server/src/demo/**']);
+  const s = ex === 'g' ? wf(state.root, ['start', 'x', 'fix']) : wf(state.root, ['start', 'cleanup-demo', 'retire', 'server/src/demo/**']);
   assert.equal(s.status, 0, `wf start: ${s.stderr}`);
   if (ex === 'f') write(state.root, retireDocPath(), scopeSection({ batches: [{ id: 'L-1', pkg: 'server', minutes: 5, subjects: ['server/src/demo/demo'] }] }));
   if (ex === 'j') rmSync(join(state.root, DEMO_SPEC));

@@ -504,7 +504,7 @@
           "other facts": "W is of another subject",
           "expected: in the plan": "[]",
           "expected: rejected": "T — `mutant killed only by it: m1`",
-          "contestada": "with the row's facts, T is the only test of its file in the measurement; by AC-6's own order of reasons, `last test of the file` comes before `mutant killed only by it`, so the expected reason contradicts the AC text"
+          "contested": "with the row's facts, T is the only test of its file in the measurement; by AC-6's own order of reasons, `last test of the file` comes before `mutant killed only by it`, so the expected reason contradicts the AC text"
         },
         {
           "ex": "k",

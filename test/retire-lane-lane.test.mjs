@@ -124,7 +124,7 @@ for (const row of specRows('retire-lane', 'AC-1')) {
 
 const HARNESS = 'server/src/demo/test-utils/demo-harness.ts';
 const PLAN12 = [planLine(), planLine({ id: 'P-2', action: 'harness', harness: HARNESS })];
-const DOC_REL = `docs/retires/${today()}-demo-cleanup.md`;
+const DOC_REL = `docs/retires/${today()}-cleanup-demo.md`;
 const edit = (root, tool, rel) => hook(root, 'guard-stage.mjs', { hook_event_name: 'PreToolUse', tool_name: tool, tool_input: { file_path: join(root, rel) } });
 
 function guardTarget(cellAction) {

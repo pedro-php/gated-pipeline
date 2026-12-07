@@ -468,7 +468,7 @@
           "picker file": "`- harness \\`server/src/demo/demo.harness.ts\\` · \\`server/src/demo/demo.service.spec.ts\\` · repeated setup`",
           "expected: doc": "`- **P-1** — harness \\`server/src/demo/demo.harness.ts\\` · \\`server/src/demo/demo.service.spec.ts\\` · repeated setup · found · risk: no`",
           "expected: output": "`added` = [`P-1`]",
-          "contestada": "contradicts AC-2.q and AC-5.m: the line's file `server/src/demo/demo.service.spec.ts` has the test `DemoService refuses another tenant`, so its `harness` is a risk one (`tenancy pattern`) and the line comes out with `risk: yes`, not `risk: no`."
+          "contested": "contradicts AC-2.q and AC-5.m: the line's file `server/src/demo/demo.service.spec.ts` has the test `DemoService refuses another tenant`, so its `harness` is a risk one (`tenancy pattern`) and the line comes out with `risk: yes`, not `risk: no`."
         },
         {
           "ex": "f",

@@ -61,7 +61,7 @@ const docOf = ({ lines = [], link = PLAN_PAGE } = {}) =>
     '---',
     'type: Retire',
     '---',
-    '# Retire: demo-cleanup',
+    '# Retire: cleanup-demo',
     '',
     '## Retirement scope',
     '',
@@ -98,7 +98,7 @@ function readSubject(root, subject) {
 function retireItem({ files = repoFiles(), unread = [], lines = [], link = PLAN_PAGE } = {}) {
   const root = makeRepo(files);
   temps.push(root);
-  const s = wf(root, ['start', 'demo-cleanup', 'retire', 'server/src/demo/**']);
+  const s = wf(root, ['start', 'cleanup-demo', 'retire', 'server/src/demo/**']);
   assert.equal(s.status, 0, `wf start: ${s.stderr}`);
   write(root, retireDocPath(), docOf({ lines: [], link }));
   const listed = retireCli(root, ['subjects']);
@@ -248,7 +248,7 @@ for (const row of specRows('retire-lane-llm-speedup', 'AC-12')) {
     if (ex === 'e') {
       const f = join(env.NIGHT_QUEUE_DIR, 'queue.json');
       const entries = existsSync(f) ? JSON.parse(readFileSync(f, 'utf8')).entries : [];
-      const mine = entries.filter((e) => e.slug === 'demo-cleanup');
+      const mine = entries.filter((e) => e.slug === 'cleanup-demo');
       assert.equal(mine.length, 1, said(r));
       assert.equal(mine[0].status, want.frags[0]);
       return;

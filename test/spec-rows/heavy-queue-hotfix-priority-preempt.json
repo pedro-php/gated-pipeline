@@ -1440,7 +1440,7 @@
           "ceiling": "12 h",
           "expected: stop": "released, without counting",
           "expected: `heavyWait.since` after": "the ticket's `preemptedAt`",
-          "contestada": "the \"1 h\" ticket has already expired (30 min TTL, R-6) and does not count; the row does not pass with the correct implementation. The same behaviour is pinned in `heavy-preempt-stop-hook.test.mjs` with a valid ticket."
+          "contested": "the \"1 h\" ticket has already expired (30 min TTL, R-6) and does not count; the row does not pass with the correct implementation. The same behaviour is pinned in `heavy-preempt-stop-hook.test.mjs` with a valid ticket."
         },
         {
           "ex": "b",

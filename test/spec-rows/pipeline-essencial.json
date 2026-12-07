@@ -16,7 +16,7 @@
           "name searched": "`jscpd`",
           "expected: file": "`.claude/hooks/jscpd-ratchet.mjs` absent",
           "expected: occurrences": "0",
-          "contestada": "same cause: the three files above still exist and cite the name; the other occurrences stay pinned by AC-2 and checked by the gate; reaches zero in the same `/retire`"
+          "contested": "same cause: the three files above still exist and cite the name; the other occurrences stay pinned by AC-2 and checked by the gate; reaches zero in the same `/retire`"
         },
         {
           "ex": "b",
@@ -52,7 +52,7 @@
           "name searched": "`jscpd-crash.test.mjs`",
           "expected: file": "absent (likewise `jscpd-ratchet.test.mjs`, `jscpd-slot-run.test.mjs`)",
           "expected: occurrences": "0",
-          "contestada": "impossible in this spec: the approved `## Rules` has no `- **Remove**` (`specApprovedRemovals` empty), so `lock-restore` recreates `.claude/hooks/jscpd-crash.test.mjs`, `jscpd-ratchet.test.mjs` and `jscpd-slot-run.test.mjs`; the `test-owner` rewrites them and removing the files is left to a `/retire` (the user's decision)"
+          "contested": "impossible in this spec: the approved `## Rules` has no `- **Remove**` (`specApprovedRemovals` empty), so `lock-restore` recreates `.claude/hooks/jscpd-crash.test.mjs`, `jscpd-ratchet.test.mjs` and `jscpd-slot-run.test.mjs`; the `test-owner` rewrites them and removing the files is left to a `/retire` (the user's decision)"
         },
         {
           "ex": "g",
@@ -602,7 +602,7 @@
           "ex": "af",
           "command": "`cd .claude/state && cat a.json`",
           "expected": "blocked",
-          "contestada": "replaced by jscpd-tests-state-read AC-3.d: `cd .claude/state && cat a.json` becomes a strict read (Q-11)"
+          "contested": "replaced by jscpd-tests-state-read AC-3.d: `cd .claude/state && cat a.json` becomes a strict read (Q-11)"
         },
         {
           "ex": "ag",

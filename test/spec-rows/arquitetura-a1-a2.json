@@ -2318,7 +2318,7 @@
           "ex": "i",
           "snippet": "`LIVE_EVENT_NAMES.length` (runtime)",
           "expected": "`37`",
-          "contestada": "the merge of development (feature `frontend-perf-f1-f12`) added the events `project.changed` and `catalog.changed`, published in `server/src/realtime/live-events.service.ts` and documented in the AsyncAPI; the published set went from 37 to 39 names. Equality with the AsyncAPI (R-5) still holds; only the row's fixed count went stale."
+          "contested": "the merge of development (feature `frontend-perf-f1-f12`) added the events `project.changed` and `catalog.changed`, published in `server/src/realtime/live-events.service.ts` and documented in the AsyncAPI; the published set went from 37 to 39 names. Equality with the AsyncAPI (R-5) still holds; only the row's fixed count went stale."
         },
         {
           "ex": "j",
@@ -2565,25 +2565,25 @@
           "ex": "a",
           "file": "`frontend/src/user/reports-csv-columns.test.ts`",
           "expected": "absent",
-          "contestada": "the pipeline cannot delete a locked test: `lock-restore.mjs` (`state.mjs` `restoreLocked`) puts back on disk every locked test that is missing after each Bash call; `frontend/src/user/reports-csv-columns.test.ts` was emptied by the test owner and the `git rm` is left for after the merge, in the main checkout (user decision)."
+          "contested": "the pipeline cannot delete a locked test: `lock-restore.mjs` (`state.mjs` `restoreLocked`) puts back on disk every locked test that is missing after each Bash call; `frontend/src/user/reports-csv-columns.test.ts` was emptied by the test owner and the `git rm` is left for after the merge, in the main checkout (user decision)."
         },
         {
           "ex": "b",
           "file": "`frontend/src/user/reports-csv-columns-assignees.test.ts`",
           "expected": "absent",
-          "contestada": "same, `frontend/src/user/reports-csv-columns-assignees.test.ts`."
+          "contested": "same, `frontend/src/user/reports-csv-columns-assignees.test.ts`."
         },
         {
           "ex": "c",
           "file": "`frontend/src/user/reports-csv-columns-ratings.test.ts`",
           "expected": "absent",
-          "contestada": "same, `frontend/src/user/reports-csv-columns-ratings.test.ts`."
+          "contested": "same, `frontend/src/user/reports-csv-columns-ratings.test.ts`."
         },
         {
           "ex": "d",
           "file": "`frontend/src/user/reportsColumns.inactivity.test.ts`",
           "expected": "absent",
-          "contestada": "same, `frontend/src/user/reportsColumns.inactivity.test.ts`."
+          "contested": "same, `frontend/src/user/reportsColumns.inactivity.test.ts`."
         },
         {
           "ex": "e",

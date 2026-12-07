@@ -157,14 +157,14 @@ for (const prior of [false, true]) {
     else assert.equal('deferred' in state(root), false);
   });
 
-  test(`${SLUG} AC-4: running entry refuses with 'the night run has already started', deferred reverted (${what})`, () => {
+  test(`${SLUG} AC-4: running entry refuses with 'the night run already started', deferred reverted (${what})`, () => {
     const e = env();
     const root = item();
     if (prior) patchState(root, { deferred: { at: OLD } });
     writeQ(e, [qentry(root, 'running', OLD)]);
     const r = deferWith(root, e);
     assert.equal(r.status, 1, said(r));
-    assert.ok(said(r).includes('the night run has already started'), said(r));
+    assert.ok(said(r).includes('the night run already started'), said(r));
     if (prior) assert.deepEqual(state(root).deferred, { at: OLD });
     else assert.equal('deferred' in state(root), false);
   });
@@ -275,7 +275,7 @@ test(`${SLUG} AC-4: a refused defer does not write its stale state over the nigh
     s.nightMark = 'written-by-night';
   });
   assert.equal(r.code, 1, r.out);
-  assert.ok(r.out.includes('the night run has already started'), r.out);
+  assert.ok(r.out.includes('the night run already started'), r.out);
   const after_ = state(root);
   assert.equal(after_.stage, 'tests', 'night session stage survives');
   assert.equal(after_.nightMark, 'written-by-night', 'night session write survives');
@@ -291,7 +291,7 @@ test(`${SLUG} AC-4: a refused defer reverts only deferred on the current state (
     s.nightMark = 'written-by-night';
   }, OLD);
   assert.equal(r.code, 1, r.out);
-  assert.ok(r.out.includes('the night run has already started'), r.out);
+  assert.ok(r.out.includes('the night run already started'), r.out);
   const after_ = state(root);
   assert.deepEqual(after_.deferred, { at: OLD }, 'deferred back to the value before the command');
   assert.equal(after_.nightMark, 'written-by-night', 'night session write survives');

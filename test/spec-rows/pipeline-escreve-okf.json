@@ -218,7 +218,7 @@
           "DDD": "`21`",
           "subscriber": "`12345-6780`",
           "expected": "`[{ line: 1, kind: \"phone\" }]`",
-          "contestada": "expects a 9-digit subscriber that does not start with 9 to be flagged as a phone number; the `findPii` of item 1 (AC-31) only recognizes a 9-digit subscriber that starts with 9, and AC-4 only describes new exemptions — flagging the form would require widening the detection, which the AC does not declare."
+          "contested": "expects a 9-digit subscriber that does not start with 9 to be flagged as a phone number; the `findPii` of item 1 (AC-31) only recognizes a 9-digit subscriber that starts with 9, and AC-4 only describes new exemptions — flagging the form would require widening the detection, which the AC does not declare."
         },
         {
           "ex": "j",

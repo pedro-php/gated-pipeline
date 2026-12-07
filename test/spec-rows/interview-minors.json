@@ -1203,7 +1203,7 @@
           "command": "`echo x | tee .claude/hooks/guard-stage.mjs`",
           "expected": "denied",
           "expected: reason excerpt": "`Blocked:`",
-          "contestada": "today's stage rule (`.claude/hooks/guard-stage.mjs:991`) does not deny a write to `.claude/hooks/guard-stage.mjs` in specs/tests (class `other`, allowed by `STAGE_ALLOWS` in `.claude/hooks/state.mjs`), and Q-34 rules out a new rule; the row is impossible without a new rule"
+          "contested": "today's stage rule (`.claude/hooks/guard-stage.mjs:991`) does not deny a write to `.claude/hooks/guard-stage.mjs` in specs/tests (class `other`, allowed by `STAGE_ALLOWS` in `.claude/hooks/state.mjs`), and Q-34 rules out a new rule; the row is impossible without a new rule"
         },
         {
           "ex": "e",

@@ -24,7 +24,7 @@ import { measureRepo } from './retire-lane-kit.mjs';
 
 const { specRows } = createRequire(import.meta.url)('../../spec-rows/load.cjs');
 
-const RETIRE = 'demo-cleanup';
+const RETIRE = 'cleanup-demo';
 const FX_SRC = 'server/src/fx/fx.service.ts';
 const REPORT_REL = `reports/mutation/dedupe/${RETIRE}/L-1.json`;
 

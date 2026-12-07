@@ -18,7 +18,7 @@ function specRows(slug, ac) {
   if (!Object.hasOwn(acs, ac)) {
     throw new Error(`spec-rows: unknown AC '${ac}' in spec-rows/${slug}.json (has: ${Object.keys(acs).join(', ') || 'none'})`);
   }
-  return acs[ac].rows.filter((row) => !('contestada' in row));
+  return acs[ac].rows.filter((row) => !('contested' in row));
 }
 
 module.exports = { specRows };

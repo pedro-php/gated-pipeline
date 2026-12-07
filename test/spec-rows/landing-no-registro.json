@@ -401,7 +401,7 @@
           "ex": "e",
           "file (class, ranges)": "`landing/src/App.test.tsx` (test)",
           "expected": "ignored",
-          "contestada": "the expected \"ignored\" contradicts the behaviour of every package (`frontend` included), pinned in `.claude/hooks/gate-mutate.test.mjs` (\"a test changed without its source is listed for the manual proof\"): a test changed without its source goes to `notMutated` `test-only`. The AC's goal is to treat the landing like the frontend, so the row leaves the tests."
+          "contested": "the expected \"ignored\" contradicts the behaviour of every package (`frontend` included), pinned in `.claude/hooks/gate-mutate.test.mjs` (\"a test changed without its source is listed for the manual proof\"): a test changed without its source goes to `notMutated` `test-only`. The AC's goal is to treat the landing like the frontend, so the row leaves the tests."
         },
         {
           "ex": "f",

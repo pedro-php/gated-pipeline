@@ -47,7 +47,7 @@
           "ex": "h",
           "key": "`effortOf(REPO, \"pipeline-stage-x\")`",
           "expected": "`null`",
-          "contestada": "`effortOf` in `.claude/hooks/agent-effort.mjs` returns `\"unknown\"` (never `null`) for a role with no file, a contract already pinned by the `agent-effort` tests; the row expected `null`, impossible without breaking that contract."
+          "contested": "`effortOf` in `.claude/hooks/agent-effort.mjs` returns `\"unknown\"` (never `null`) for a role with no file, a contract already pinned by the `agent-effort` tests; the row expected `null`, impossible without breaking that contract."
         }
       ]
     },

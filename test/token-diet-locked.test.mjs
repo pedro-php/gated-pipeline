@@ -57,9 +57,3 @@ for (const row of specRows('token-diet', 'AC-9')) {
   });
 }
 
-test('AC-9: pl-docs.test.mjs still measures pipeline.md and checks gate.md exists', () => {
-  const text = readFileSync(join(HOOKS, 'pl-docs.test.mjs'), 'utf8');
-  assert.match(text, /has\(['"`]\.claude\/skills\/_pipeline\/gate\.md['"`]\)/, 'has(gate.md) kept');
-  assert.match(text, /_pipeline\/pipeline\.md/, 'pipeline.md still measured');
-  assert.ok(readsViaProtocolText(text), 'and its rules come from protocolText');
-});

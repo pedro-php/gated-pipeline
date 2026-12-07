@@ -347,8 +347,8 @@
         {
           "ex": "g",
           "picker lines": "line 2 `adds two values` covered by `DemoService adds three values`",
-          "state": "the file has `describe('DemoService') > describe('other sum') > it('adds two values')` instead of `it('adds two values')`",
-          "expected": "plan line records `DemoService other sum adds two values` and ends in `found · risk: yes`"
+          "state": "the file has `describe('DemoService') > describe('another tenant') > it('adds two values')` instead of `it('adds two values')`",
+          "expected": "plan line records `DemoService another tenant adds two values` and ends in `found · risk: yes`"
         },
         {
           "ex": "h",

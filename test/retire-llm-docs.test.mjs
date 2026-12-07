@@ -115,7 +115,7 @@ function subjectCount(cell) {
 // [{ minutes, slug }] lines of `@spent.json` the cell describes.
 function spentLines(cell) {
   const text = String(cell).replace(/`/g, '');
-  const slug = /other-retire/.test(text) ? 'other-retire' : 'demo-cleanup';
+  const slug = /other-retire/.test(text) ? 'other-retire' : 'cleanup-demo';
   const each = text.match(/each line of ([\d.]+) min/);
   if (each) {
     const n = [...text.matchAll(/(\d+) lines?/g)].reduce((s, m) => s + Number(m[1]), 0);
@@ -147,7 +147,7 @@ function retireItem(row) {
         if (/combine/.test(cell) && i === 0) return planLine({ id, action: 'combine G-1', file: s.spec, title: 'S adds two values', risk });
         return planLine({ id, file: s.spec, title: 'S adds two values', risk });
       });
-  const doc = ['---', 'type: Retire', '---', '# Retire: demo-cleanup', '', '## Retirement scope', '', 'Target: `server/src/**`', '', '## Specifications', ...lines, '', '## Published plan', '- https://claude.ai/public/artifacts/fixture-plan', ''].join('\n');
+  const doc = ['---', 'type: Retire', '---', '# Retire: cleanup-demo', '', '## Retirement scope', '', 'Target: `server/src/**`', '', '## Specifications', ...lines, '', '## Published plan', '- https://claude.ai/public/artifacts/fixture-plan', ''].join('\n');
   write(root, retireDocPath(), doc);
   const kept = /in `kept`/.test(cell) ? [{ id: codes(cell)[0], key: `${subs[0].spec} › S adds two values`, reason: codes(cell)[2] }] : [];
   if (/deleted/.test(cell)) {
@@ -158,7 +158,7 @@ function retireItem(row) {
     subs.map((s, i) => [s.name, { fingerprint: 'a'.repeat(64), accepted: lines.length ? 1 : 0, refused: 0, testLines: { before: 10 * (i + 1), after: 7 * (i + 1) }, proof: { tree: 'b'.repeat(40), route: 'coverage', strykerRuns: 0 } }]),
   );
   const verdicts = Object.fromEntries(lines.map((_, i) => [`P-${i + 1}`, { verdict: 'no witness', subject: subs[i].name }]).filter(([id]) => !kept.some((k) => k.id === id)));
-  return { root, evidence: { slug: 'demo-cleanup', subjects, verdicts, kept, testLines: { before: 10 * n, after: 7 * n } } };
+  return { root, evidence: { slug: 'cleanup-demo', subjects, verdicts, kept, testLines: { before: 10 * n, after: 7 * n } } };
 }
 
 function placeEvidence(root, evidence) {
@@ -244,7 +244,7 @@ for (const row of specRows('retire-lane-llm-speedup', 'AC-24').filter((r) => r.e
     let text;
     if (row.ex === 'f') {
       const root = track(retireRepo({ 'docs/templates/retire.md': readFileSync(join(REPO, 'docs/templates/retire.md'), 'utf8') }));
-      const s = startRetire(root, 'server/src/demo/**', 'demo-cleanup');
+      const s = startRetire(root, 'server/src/demo/**', 'cleanup-demo');
       assert.equal(s.status, 0, s.stderr);
       text = read(root, s.json.artifacts.doc);
       assert.ok(text, 'start seeds the doc');
@@ -716,7 +716,7 @@ function rrcWorld(row, oldCell, newCell) {
   walkRetireTo(root, 'tests', { plan: lines });
   const kept = (String(row['`kept`']).match(/P-\d+/g) ?? []).map((id) => ({ id, key: `${DEMO_SPEC} › ${id}`, reason: 'gate' }));
   mkdirSync(dirname(retireEvidencePath(root)), { recursive: true });
-  writeFileSync(retireEvidencePath(root), JSON.stringify({ slug: 'demo-cleanup', subjects: {}, verdicts: {}, kept }, null, 2));
+  writeFileSync(retireEvidencePath(root), JSON.stringify({ slug: 'cleanup-demo', subjects: {}, verdicts: {}, kept }, null, 2));
   return { root, base, groups, oldText: rrcText(oldCell, groups), newText: rrcText(newCell, groups) };
 }
 

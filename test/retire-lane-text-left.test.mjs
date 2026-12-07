@@ -16,7 +16,7 @@ after(() => {
 });
 
 const SRC = 'server/src/fx/fx.service.ts';
-const REPORT_REL = 'reports/mutation/dedupe/demo-cleanup/L-1.json';
+const REPORT_REL = 'reports/mutation/dedupe/cleanup-demo/L-1.json';
 const LOG_REL = `server/${REPORT_REL.replace(/\.json$/, '')}.stryker.log`;
 const FAKE = [
   '#!/usr/bin/env node',

@@ -1248,7 +1248,7 @@
           "bundle state": "the result of example a with `description: \"Hand-written résumé\"` edited in `knowledge/c.md`",
           "expected: exit": "`0`",
           "expected: output": "`changed: 0`; the description stays `Hand-written résumé`",
-          "contestada": "expects `changed: 0` after editing by hand the `description` of `knowledge/c.md`, but per AC-10 the generated `knowledge/index.md` repeats the description of each child and is rewritten (`changed: 1`)."
+          "contested": "expects `changed: 0` after editing by hand the `description` of `knowledge/c.md`, but per AC-10 the generated `knowledge/index.md` repeats the description of each child and is rewritten (`changed: 1`)."
         },
         {
           "ex": "f",
@@ -1256,7 +1256,7 @@
           "bundle state": "the result of example a plus a link `[x](./b.md)` in `knowledge/c.md`",
           "expected: exit": "`1`",
           "expected: output": "`files` contains `knowledge/c.md`",
-          "contestada": "expects exit 1 and `knowledge/c.md` in `files` when adding `[x](./b.md)`, but fixture a has no `knowledge/b.md`; per AC-8 e/f a link to a missing target stays as it is and goes to `broken` (`changed: 0`, exit 0)."
+          "contested": "expects exit 1 and `knowledge/c.md` in `files` when adding `[x](./b.md)`, but fixture a has no `knowledge/b.md`; per AC-8 e/f a link to a missing target stays as it is and goes to `broken` (`changed: 0`, exit 0)."
         },
         {
           "ex": "g",

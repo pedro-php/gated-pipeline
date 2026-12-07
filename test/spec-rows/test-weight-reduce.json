@@ -100,7 +100,7 @@
           "body a": "{ expect(a).toBe(1) // note }",
           "body b": "{ expect(a).toBe(1) }",
           "expected: equal": "yes",
-          "contestada": "body a is on a single line, and the `// note` also comments out the final `}`; by the AC's own rule (the comment goes, the rest counts) the bodies differ by a `}`, and the row expected `equal: yes`."
+          "contested": "body a is on a single line, and the `// note` also comments out the final `}`; by the AC's own rule (the comment goes, the rest counts) the bodies differ by a `}`, and the row expected `equal: yes`."
         },
         {
           "ex": "e",
@@ -696,13 +696,13 @@
           "ex": "d",
           "file": ".claude/agents/implementer-deep.md",
           "expected: contains": "`<module>.<slug>.gate.`",
-          "contestada": "`implementer-deep.md` cannot contain the word `gate`: the locked tests `agent-effort-reduce.test.mjs` (AC-2.d) and `auto-agents.test.mjs` (AC-46) forbid the implementer's text from naming the evaluator. The one-file-per-module rule lives in `validation-fix.md` (AC-12.f), and the main agent passes the file path in the briefing."
+          "contested": "`implementer-deep.md` cannot contain the word `gate`: the locked tests `agent-effort-reduce.test.mjs` (AC-2.d) and `auto-agents.test.mjs` (AC-46) forbid the implementer's text from naming the evaluator. The one-file-per-module rule lives in `validation-fix.md` (AC-12.f), and the main agent passes the file path in the briefing."
         },
         {
           "ex": "e",
           "file": ".claude/agents/implementer.md",
           "expected: contains": "`<module>.<slug>.gate.`",
-          "contestada": "same reason as `AC-12.d`, for `implementer.md` (`auto-agents.test.mjs`, AC-46)."
+          "contested": "same reason as `AC-12.d`, for `implementer.md` (`auto-agents.test.mjs`, AC-46)."
         },
         {
           "ex": "f",

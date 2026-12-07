@@ -43,8 +43,8 @@ then the title of the `it`, joined by one space. A title is the value of its str
 text: undo the JavaScript escapes of the source (written in single quotes with a backslash before
 the apostrophe, the title is `the store's`, with no backslash) and keep that value byte for byte
 (no trimming, no merged spaces, no changed characters). Example: in
-`describe('DemoService')` › `describe('sum')` › `it('two values')`, the full title is
-`DemoService sum two values`. Always write the full title. `plan` completes a short one (only the
+`describe('DemoService')` › `describe('adds')` › `it('two values')`, the full title is
+`DemoService adds two values`. Always write the full title. `plan` completes a short one (only the
 `it`, or the last titles of the chain) only among tests whose titles are all plain literals (quotes,
 or a backtick template without `${}`; no `.each`): one such test is completed, two or more are
 refused (`ambiguous title`), none is `test does not exist` (`cover does not exist` for a cover). A test

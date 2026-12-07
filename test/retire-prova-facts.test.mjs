@@ -37,7 +37,7 @@ function retireItem() {
   write(root, retireDocPath(), `${retireDoc()}\n## Rules\n- **R-1** — the lane only deletes tests\n`);
   writeFileSync(
     retireEvidencePath(root),
-    JSON.stringify({ slug: 'demo-cleanup', batches: {}, verdicts: {}, kept: [{ id: 'P-1', reason: 'gate' }], testLines: {} }),
+    JSON.stringify({ slug: 'cleanup-demo', batches: {}, verdicts: {}, kept: [{ id: 'P-1', reason: 'gate' }], testLines: {} }),
   );
   return root;
 }
@@ -95,7 +95,7 @@ test('AC-2: only the retireProblems call is guarded — retireFacts still runs a
   // A readable evidence file, so retireFacts has facts to give (it gives null with no evidence).
   writeFileSync(
     retireEvidencePath(root),
-    JSON.stringify({ slug: 'demo-cleanup', batches: {}, verdicts: {}, kept: [], testLines: { before: 10, after: 7 } }),
+    JSON.stringify({ slug: 'cleanup-demo', batches: {}, verdicts: {}, kept: [], testLines: { before: 10, after: 7 } }),
   );
   const facts = withGit(() => {
     throw new Error(MARKER);

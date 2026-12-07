@@ -697,7 +697,7 @@
           "key": "`Enter`",
           "expected: dialog": "open",
           "expected: API call": "nothing sent",
-          "contestada": "declared a guard, but fails today: `Enter` with the focus on `body` and \"Upload media\" open sends the preview, a behaviour pinned by `frontend/src/user/HomePage.preview-enter.test.tsx`, which is not in `## Replaces`; meeting the row would break that test"
+          "contested": "declared a guard, but fails today: `Enter` with the focus on `body` and \"Upload media\" open sends the preview, a behaviour pinned by `frontend/src/user/HomePage.preview-enter.test.tsx`, which is not in `## Replaces`; meeting the row would break that test"
         }
       ]
     },

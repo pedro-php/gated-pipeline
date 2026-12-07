@@ -157,7 +157,7 @@
           "ex": "g",
           "state before": "control: toast closed by `dismissAlert()`, no settle, waits 200 ms",
           "expected: after `await settleSwal()`": "`focus` is called (the timer exists)",
-          "contestada": "the control cannot be built as written: in the installed `sweetalert2`, `removePopupAndResetState` skips `restoreActiveElement` when `isToast()`, so a toast closed by `dismissAlert()` does not schedule the 100 ms timer and never calls `focus`; the timer the row wants to prove only exists for a modal (`confirmAction`), already covered by AC-2.b/c."
+          "contested": "the control cannot be built as written: in the installed `sweetalert2`, `removePopupAndResetState` skips `restoreActiveElement` when `isToast()`, so a toast closed by `dismissAlert()` does not schedule the 100 ms timer and never calls `focus`; the timer the row wants to prove only exists for a modal (`confirmAction`), already covered by AC-2.b/c."
         },
         {
           "ex": "h",
@@ -211,14 +211,14 @@
           "child's `setupFiles`": "the app's (with the teardown)",
           "expected: exit": "0",
           "expected: output": "no `Unhandled` and no `HTMLElement is not defined`",
-          "contestada": "the AC-4 command cannot be built on the installed Vitest 4.1.9: `--poolOptions.forks.singleFork` is refused (`Unknown option`); with the equivalent (`--maxWorkers=1 --no-isolate`, in `forks` or `threads`, order forced by a sequencer) Vitest runs the `jsdom` file and the `node` file in separate workers (measured: `threadId` 1 and 2) and the first one's 100 ms timer never fires in the second; this row's exit 0 passes today without the teardown and proves nothing."
+          "contested": "the AC-4 command cannot be built on the installed Vitest 4.1.9: `--poolOptions.forks.singleFork` is refused (`Unknown option`); with the equivalent (`--maxWorkers=1 --no-isolate`, in `forks` or `threads`, order forced by a sequencer) Vitest runs the `jsdom` file and the `node` file in separate workers (measured: `threadId` 1 and 2) and the first one's 100 ms timer never fires in the second; this row's exit 0 passes today without the teardown and proves nothing."
         },
         {
           "ex": "b",
           "child's `setupFiles`": "control: only `./src/setupTests.ts`",
           "expected: exit": "1",
           "expected: output": "contains `HTMLElement is not defined`",
-          "contestada": "same reason as `AC-4.a`: the control without teardown exits 0, without `HTMLElement is not defined`; the deploy symptom does not reproduce with two fixtures in different environments. Reproducing the original error needs another design (a new spec), outside this item."
+          "contested": "same reason as `AC-4.a`: the control without teardown exits 0, without `HTMLElement is not defined`; the deploy symptom does not reproduce with two fixtures in different environments. Reproducing the original error needs another design (a new spec), outside this item."
         }
       ]
     }

@@ -95,7 +95,7 @@ function build({ plan, keys = ['demo'], defs = SUBJECTS, files = {}, stage = 'te
   write(
     root,
     retireDocPath(),
-    ['---', 'type: Retire', '---', '# Retire: demo-cleanup', '', '## Specifications', 'Target: `server/src/demo/**`', ...plan, '', '## Published plan', `- ${PLAN_PAGE}`, ''].join('\n'),
+    ['---', 'type: Retire', '---', '# Retire: cleanup-demo', '', '## Specifications', 'Target: `server/src/demo/**`', ...plan, '', '## Published plan', `- ${PLAN_PAGE}`, ''].join('\n'),
   );
   try {
     readAllSubjects(root);
@@ -110,7 +110,7 @@ function build({ plan, keys = ['demo'], defs = SUBJECTS, files = {}, stage = 'te
     assert.equal(typeof retire.subjectFingerprint, 'function', 'retire.mjs exports subjectFingerprint');
     subjects[d.name] = { ...(subjects[d.name] ?? {}), tests: d.tests, source: d.source, fingerprint: retire.subjectFingerprint(root, { tests: d.tests, source: d.source }) };
   }
-  writeEv(root, { slug: 'demo-cleanup', verdicts: {}, kept: [], testLines: {}, ...ev, ...evidence, subjects });
+  writeEv(root, { slug: 'cleanup-demo', verdicts: {}, kept: [], testLines: {}, ...ev, ...evidence, subjects });
   try {
     approvePlan(root);
   } catch {

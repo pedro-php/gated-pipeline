@@ -65,7 +65,7 @@
           "command": "`TEST_TAG=t-1 npm --prefix frontend test`",
           "expected: rewrite": "true",
           "expected: kind": "step",
-          "contestada": "`TEST_TAG=t-1 npm --prefix frontend test` is a test-run command: `bashOutputRewrite` returns `{ rewrite: false }` for it under any root (it is left to `testOutputRewrite`, from `.claude/hooks/test-output.mjs`), and `isPipelineStep` only accepts the pipeline's heavy steps (`gate-mechanic.mjs`, `gate-mutate.mjs`, `wf.mjs round premutate`). It never gives `kind: step`, neither before nor after the fix. The `step` in a worktree is pinned by test R-2 of `.claude/hooks/bash-output-filter-worktree.test.mjs`, with `TEST_TAG=t-1 node .claude/hooks/gate-mechanic.mjs`."
+          "contested": "`TEST_TAG=t-1 npm --prefix frontend test` is a test-run command: `bashOutputRewrite` returns `{ rewrite: false }` for it under any root (it is left to `testOutputRewrite`, from `.claude/hooks/test-output.mjs`), and `isPipelineStep` only accepts the pipeline's heavy steps (`gate-mechanic.mjs`, `gate-mutate.mjs`, `wf.mjs round premutate`). It never gives `kind: step`, neither before nor after the fix. The `step` in a worktree is pinned by test R-2 of `.claude/hooks/bash-output-filter-worktree.test.mjs`, with `TEST_TAG=t-1 node .claude/hooks/gate-mechanic.mjs`."
         },
         {
           "ex": "i",

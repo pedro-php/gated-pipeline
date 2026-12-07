@@ -93,7 +93,7 @@
           "file before": "absent",
           "added line": "`const run = dbTestsEnabled() ? describe : describe.skip;`",
           "expected: kinds": "`[\"skip-added\"]`",
-          "contestada": "`gate-followups` (AC-6.e) accepts any name in the db-spec conditional idiom (`const run = …`); the row required `skip-added`."
+          "contested": "`gate-followups` (AC-6.e) accepts any name in the db-spec conditional idiom (`const run = …`); the row required `skip-added`."
         },
         {
           "ex": "m",
@@ -171,7 +171,7 @@
           "file before": "absent",
           "added line": "`const suite = dbTestsEnabled() ? describe : describe.skip`",
           "expected: kinds": "`[\"skip-added\"]`",
-          "contestada": "`gate-followups` (AC-6.c) accepts the idiom without the final `;`; the row required `skip-added`."
+          "contested": "`gate-followups` (AC-6.c) accepts the idiom without the final `;`; the row required `skip-added`."
         },
         {
           "ex": "x",

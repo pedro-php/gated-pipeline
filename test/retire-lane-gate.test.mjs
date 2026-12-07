@@ -362,7 +362,7 @@ async function rrcProblems(root, { kept = [], verdicts = {} }) {
   const ev = existsSync(evPath) ? JSON.parse(readFileSync(evPath, 'utf8')) : {};
   const keptRows = kept.map(([id, n]) => ({ id, key: `${DEMO_SPEC} › ${rrcTitle(n)}`, reason: 'gate' }));
   const verdictRows = Object.fromEntries(Object.entries(verdicts).map(([id, n]) => [id, { verdict: 'not reproduced', subject: rrcTitle(n) }]));
-  write(root, evPath.replace(`${root}/`, ''), JSON.stringify({ slug: 'demo-cleanup', testLines: {}, ...ev, verdicts: verdictRows, kept: keptRows }));
+  write(root, evPath.replace(`${root}/`, ''), JSON.stringify({ slug: 'cleanup-demo', testLines: {}, ...ev, verdicts: verdictRows, kept: keptRows }));
   return retire.retireProblems(root, state, retire.retireDeps);
 }
 

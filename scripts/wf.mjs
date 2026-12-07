@@ -1714,7 +1714,7 @@ switch (cmd) {
       try {
         N.writeNightQueue((entries) => {
           const mine = entries.filter(sameRoot).find((x) => x.status === "queued" || x.status === "running");
-          if (mine?.status === "running") throw new Error("the night run has already started");
+          if (mine?.status === "running") throw new Error("the night run already started");
           if (!mine) {
             if (!state.deferred) throw new Error("item is not in the queue");
             throw Object.assign(new Error("noop"), { noop: true });
@@ -1755,7 +1755,7 @@ switch (cmd) {
     try {
       N.writeNightQueue((entries) => {
         const i = entries.findIndex(sameRoot);
-        if (i !== -1 && entries[i].status === "running") throw new Error("the night run has already started");
+        if (i !== -1 && entries[i].status === "running") throw new Error("the night run already started");
         if (i !== -1 && entries[i].status === "queued") {
           entries[i] = { ...entries[i], at };
           position = i + 1;

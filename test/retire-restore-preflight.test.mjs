@@ -25,7 +25,7 @@ test('retire-restore-completo AC-7 a restored group whose members were gutted is
   const table = "describe('DemoService', () => {\n  it.each(['adds two values', 'adds three values'])('%s', (t) => { expect(t).toBeTruthy(); });\n});\n";
   const gutted = "describe('DemoService', () => {\n  it('adds two values', () => {});\n  it('adds three values', () => {});\n});\n";
   const evp = retire.retireEvidencePath(root);
-  write(root, evp.replace(`${root}/`, ''), JSON.stringify({ slug: 'demo-cleanup', verdicts: {}, testLines: {}, kept: [{ id: 'P-1', key: 'k1', reason: 'gate' }, { id: 'P-2', key: 'k2', reason: 'gate' }] }));
+  write(root, evp.replace(`${root}/`, ''), JSON.stringify({ slug: 'cleanup-demo', verdicts: {}, testLines: {}, kept: [{ id: 'P-1', key: 'k1', reason: 'gate' }, { id: 'P-2', key: 'k2', reason: 'gate' }] }));
   const justify = retire.retireJustifier(root, stateOf(root));
   const hit = { kind: 'test-removed', path: DEMO_SPEC, line: 2, text: '' };
   assert.equal(justify(hit, table, gutted), null);

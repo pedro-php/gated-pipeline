@@ -767,7 +767,7 @@
           "expected: exit": "0",
           "expected: output": "`{\"route\":\"sonnet\",\"proof\":\"red\"}`",
           "expected: state.cascade": "refute: {1/R1: sonnet}",
-          "contestada": "the row's `--name TestSum` matches no Go result: `runGoTests` (`red-check.mjs`) names the result `<package> <Test>` and gives no `title`, so `resultsNamed` only matches the whole name; the AC-13 fix handles the `QueueExit` and does not change that matching (AC-13.a, b and d stay tested)"
+          "contested": "the row's `--name TestSum` matches no Go result: `runGoTests` (`red-check.mjs`) names the result `<package> <Test>` and gives no `title`, so `resultsNamed` only matches the whole name; the AC-13 fix handles the `QueueExit` and does not change that matching (AC-13.a, b and d stay tested)"
         },
         {
           "ex": "d",

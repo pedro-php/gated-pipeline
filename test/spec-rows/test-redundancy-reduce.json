@@ -44,28 +44,28 @@
           "test file": "frontend/src/user/CalendarLauncher.test.tsx",
           "expected: harness": "frontend/src/user/test-utils/calendar-launcher-harness.tsx",
           "expected: helpers": "true",
-          "contestada": "`frontend/src/user/CalendarLauncher.test.tsx` neither declares nor cites any name exported by `calendar-launcher-harness.tsx`; registering it would force an unused import only to silence `no harness`"
+          "contested": "`frontend/src/user/CalendarLauncher.test.tsx` neither declares nor cites any name exported by `calendar-launcher-harness.tsx`; registering it would force an unused import only to silence `no harness`"
         },
         {
           "ex": "g",
           "test file": "server/src/reports/report-tool-executor.spec.ts",
           "expected: harness": "server/src/reports/test-utils/report-tool-executor-harness.ts",
           "expected: helpers": "true",
-          "contestada": "`server/src/reports/report-tool-executor.spec.ts` keeps its own `REPORT`, with text different from the one exported by `report-tool-executor-harness.ts`; there is no copied preamble to import"
+          "contested": "`server/src/reports/report-tool-executor.spec.ts` keeps its own `REPORT`, with text different from the one exported by `report-tool-executor-harness.ts`; there is no copied preamble to import"
         },
         {
           "ex": "h",
           "test file": "frontend/src/user/AutomationCanvas.test.tsx",
           "expected: harness": "frontend/src/user/test-utils/automation-canvas-harness.tsx",
           "expected: helpers": "true",
-          "contestada": "`frontend/src/user/AutomationCanvas.test.tsx` keeps its own `AUTOMATION` and `setup`, with text different from those exported by `automation-canvas-harness.tsx`; there is no copied preamble to import"
+          "contested": "`frontend/src/user/AutomationCanvas.test.tsx` keeps its own `AUTOMATION` and `setup`, with text different from those exported by `automation-canvas-harness.tsx`; there is no copied preamble to import"
         },
         {
           "ex": "i",
           "test file": "frontend/src/user/ConfigModal.test.tsx",
           "expected: harness": "frontend/src/user/test-utils/config-modal-harness.tsx",
           "expected: helpers": "true",
-          "contestada": "`frontend/src/user/ConfigModal.test.tsx` keeps its own `presets`, with text different from the one exported by `config-modal-harness.tsx`; there is no copied preamble to import"
+          "contested": "`frontend/src/user/ConfigModal.test.tsx` keeps its own `presets`, with text different from the one exported by `config-modal-harness.tsx`; there is no copied preamble to import"
         },
         {
           "ex": "j",
@@ -84,7 +84,7 @@
           "test file": "server/src/orders/group.service.spec.ts",
           "expected: harness": "server/src/orders/test-utils/order-harness.ts",
           "expected: helpers": "true",
-          "contestada": "the consolidation put the helpers of `group*.spec.ts` in `server/src/orders/test-utils/group-harness.ts` (their `scope` collides with the one of `order-harness.ts`); `group.service.spec.ts` imports `group-harness.ts`, not `order-harness.ts`"
+          "contested": "the consolidation put the helpers of `group*.spec.ts` in `server/src/orders/test-utils/group-harness.ts` (their `scope` collides with the one of `order-harness.ts`); `group.service.spec.ts` imports `group-harness.ts`, not `order-harness.ts`"
         },
         {
           "ex": "m",

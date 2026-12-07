@@ -26,7 +26,7 @@ export const isRuleReason = (r) => /^R-\d+ /.test(r);
 export function problemsOf(cell) {
   const text = String(cell).trim();
   if (text === 'none') return [];
-  if (text === '—' || /key missing|missing key/.test(text)) return undefined;
+  if (text === '—' || /key missing|missing key|key absent/.test(text)) return undefined;
   const list = codes(text);
   if (!list.length) throw new Error(`retire-prova-kit: unknown problems cell: ${cell}`);
   return list;
@@ -36,7 +36,7 @@ export function problemsOf(cell) {
 export function typeOf(cell) {
   const [type] = codes(cell);
   if (type) return type;
-  if (/no type/.test(cell)) return undefined;
+  if (/no (?:type|kind)/.test(cell)) return undefined;
   throw new Error(`retire-prova-kit: unknown type cell: ${cell}`);
 }
 

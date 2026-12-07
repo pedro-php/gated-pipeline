@@ -209,13 +209,13 @@
         },
         {
           "ex": "e",
-          "first": "frontend/src/user/HomePage.pin.test.tsx:t1{m1}",
+          "first": "frontend/src/user/HomePage.filter.test.tsx:t1{m1}",
           "second": "frontend/src/user/HomePage.list.test.tsx:t2{m1}",
           "expected: removed": "[frontend/src/user/HomePage.list.test.tsx › t2]"
         },
         {
           "ex": "f",
-          "first": "frontend/src/user/HomePage.pin.test.tsx:t1{m1}",
+          "first": "frontend/src/user/HomePage.filter.test.tsx:t1{m1}",
           "second": "frontend/src/user/TaskBoard.test.tsx:t2{m1}",
           "expected: removed": "[]"
         },
@@ -789,7 +789,7 @@
           "ex": "g",
           "coverage before": "x.ts L 40/50 R 10/20",
           "coverage after": "x.ts L 39/50 R 9/20",
-          "expected": "[\"covered lines dropped in x.ts: 40 → 39\", \"covered branches dropped in x.ts: 10 → 9\"]"
+          "expected": "[\"covered branches dropped in x.ts: 10 → 9\", \"covered lines dropped in x.ts: 40 → 39\"]"
         },
         {
           "ex": "h",
@@ -1140,7 +1140,7 @@
         {
           "ex": "y",
           "evidence": "61 mutated files and lost [m1]",
-          "expected": "[\"batch server/src/a/x over the cap: 61 > 60\", \"batch server/src/a/x lost mutant: m1\"]"
+          "expected": "[\"batch server/src/a/x lost mutant: m1\", \"batch server/src/a/x over the cap: 61 > 60\"]"
         }
       ]
     },

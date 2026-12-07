@@ -31,7 +31,7 @@ const tempRoot = () => {
 const frags = (cell) => [...String(cell).matchAll(/`([^`]+)`/g)].map((m) => m[1]);
 const byBytes = (a, b) => Buffer.compare(Buffer.from(a), Buffer.from(b));
 const isEmptyCell = (cell) => String(cell).trim() === '[]';
-const SLUG = 'demo-cleanup';
+const SLUG = 'cleanup-demo';
 
 // ------------------------------------------------------------------ AC-3
 

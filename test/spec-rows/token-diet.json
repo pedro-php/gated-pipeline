@@ -637,22 +637,8 @@
           "expected: reads `gate.md` as a rule source": "no"
         },
         {
-          "ex": "c",
-          "test file": "`gate-protocol.test.mjs`",
-          "reads today": "`pipeline.md` + `gate.md`",
-          "expected: reads via `protocolText`": "yes",
-          "expected: reads `gate.md` as a rule source": "no"
-        },
-        {
           "ex": "d",
           "test file": "`heavy-docs.test.mjs`",
-          "reads today": "`gate.md`",
-          "expected: reads via `protocolText`": "yes",
-          "expected: reads `gate.md` as a rule source": "no"
-        },
-        {
-          "ex": "e",
-          "test file": "`heavy-swc-docs.test.mjs`",
           "reads today": "`gate.md`",
           "expected: reads via `protocolText`": "yes",
           "expected: reads `gate.md` as a rule source": "no"
@@ -679,13 +665,6 @@
           "expected: reads `gate.md` as a rule source": "no"
         },
         {
-          "ex": "i",
-          "test file": "`resumo-tres-secoes.test.mjs`",
-          "reads today": "`pipeline.md`",
-          "expected: reads via `protocolText`": "yes",
-          "expected: reads `gate.md` as a rule source": "no"
-        },
-        {
           "ex": "j",
           "test file": "`round2-mutate.test.mjs`",
           "reads today": "`gate.md`",
@@ -696,13 +675,6 @@
           "ex": "k",
           "test file": "`templates.test.mjs`",
           "reads today": "`pipeline.md`",
-          "expected: reads via `protocolText`": "yes",
-          "expected: reads `gate.md` as a rule source": "no"
-        },
-        {
-          "ex": "l",
-          "test file": "`unlock-prompt.test.mjs`",
-          "reads today": "`pipeline.md` and `gate.md`",
           "expected: reads via `protocolText`": "yes",
           "expected: reads `gate.md` as a rule source": "no"
         },
@@ -1594,7 +1566,7 @@
           "axes now": "`perms`",
           "expected: `Lenses:` line": "`Lenses: input-validation, contract`",
           "expected: `Folded:` line": "absent",
-          "contestada": "impossible to build: with the `perms` axis the tier is full and `lensesFor` adds `tenancy-perms`, `depth` and `spec-blind`, so the routed lenses are never exactly `input-validation · contract` (token-diet-fold.test.mjs)"
+          "contested": "impossible to build: with the `perms` axis the tier is full and `lensesFor` adds `tenancy-perms`, `depth` and `spec-blind`, so the routed lenses are never exactly `input-validation · contract` (token-diet-fold.test.mjs)"
         }
       ]
     },

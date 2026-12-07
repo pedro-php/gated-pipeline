@@ -145,18 +145,6 @@
           "expected: result": "the file's 11 environment tests green"
         },
         {
-          "ex": "b",
-          "file": "`gate-followups-memory.test.mjs` (child `pl-docs.test.mjs`)",
-          "expected: child arguments": "carry `--test-reporter=tap`",
-          "expected: result": "exit checked as today; on a failure, the message lists the child's `not ok` lines"
-        },
-        {
-          "ex": "c",
-          "file": "`agent-turn-pool-regate.test.mjs`",
-          "expected: child arguments": "already carry `--test-reporter=tap`",
-          "expected: result": "no change"
-        },
-        {
           "ex": "d",
           "file": "`gate-mechanic-node-tests-yaml.test.mjs`",
           "expected: child arguments": "already carry `--test-reporter=tap`",
