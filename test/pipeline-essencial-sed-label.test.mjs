@@ -110,13 +110,13 @@ const SED_ROOT = sedRoot();
 
 describe("jscpd-tests-state-read AC-1", () => {
 for (const row of specRows("jscpd-tests-state-read", "AC-1")) {
-  const rel = cell(row["arquivo"]);
+  const rel = cell(row.file);
   test(`${SLUG} AC-1.${row.ex}: ${rel} is gone from disk`, () => {
-    assert.equal(row["esperado: no disco"], "ausente");
+    assert.equal(row["expected: on disk"], "absent");
     assert.equal(existsSync(join(REPO, rel)), false, `${rel} still on disk`);
   });
   test(`${SLUG} AC-1.${row.ex}: ${rel} is gone from the git index`, () => {
-    assert.equal(row["esperado: git ls-files"], "vazio");
+    assert.equal(row["expected: git ls-files"], "empty");
     const r = spawnSync("git", ["ls-files", "--", rel], { cwd: REPO, encoding: "utf8" });
     assert.equal(r.stdout.trim(), "", `${rel} still tracked`);
   });
@@ -129,15 +129,15 @@ for (const row of specRows("jscpd-tests-state-read", "AC-1")) {
         return false;
       }
     });
-    assert.equal(citing.length, Number(row["esperado: arquivos que citam"]), citing.join(", "));
+    assert.equal(citing.length, Number(row["expected: files that cite it"]), citing.join(", "));
   });
 }
 });
 
 function checkVerdict(ac, row) {
-  test(`${SLUG} ${ac}.${row.ex}: ${cell(row["comando"])} is a ${row["esperado"]}`, () => {
-    const v = stateReadVerdict(cell(row["comando"]), SED_ROOT);
-    if (row["esperado"] === "recusa") {
+  test(`${SLUG} ${ac}.${row.ex}: ${cell(row.command)} is a ${row.expected}`, () => {
+    const v = stateReadVerdict(cell(row.command), SED_ROOT);
+    if (row.expected === "refusal") {
       assert.equal(typeof v.problem, "string", JSON.stringify(v));
       assert.ok(v.problem.length > 0, JSON.stringify(v));
     } else {
@@ -215,15 +215,15 @@ const git = (cwd, ...args) => {
 const ACTIVE = () => JSON.stringify({ item: "x", slug: "x", type: "fix", flow: 2, stage: "implementation", session: "s-1", touched: new Date().toISOString() });
 function cdFixture() {
   const base = realpathSync(mkdtempSync(join(tmpdir(), "cdfix-")));
-  const fora = join(base, "fora");
+  const outside = join(base, "outside");
   const root = join(base, "repo");
-  const outro = join(base, "repo-outro");
+  const other = join(base, "repo-other");
   const subSrc = join(base, "subsrc");
-  for (const d of [fora, root, outro, subSrc]) mkdirSync(d, { recursive: true });
-  mkdirSync(join(fora, ST), { recursive: true });
-  writeFileSync(join(fora, ST, "current.json"), "{}");
-  mkdirSync(join(outro, ST), { recursive: true });
-  writeFileSync(join(outro, ST, "current.json"), "{}");
+  for (const d of [outside, root, other, subSrc]) mkdirSync(d, { recursive: true });
+  mkdirSync(join(outside, ST), { recursive: true });
+  writeFileSync(join(outside, ST, "current.json"), "{}");
+  mkdirSync(join(other, ST), { recursive: true });
+  writeFileSync(join(other, ST, "current.json"), "{}");
   const ident = ["-c", "user.email=t@t", "-c", "user.name=t"];
   git(subSrc, "init", "-q");
   writeFileSync(join(subSrc, "a.txt"), "a");
@@ -239,9 +239,9 @@ function cdFixture() {
   writeFileSync(join(root, ".claude", "hooks", "h"), "h");
   writeFileSync(join(root, "docs", "d.md"), "d");
   writeFileSync(join(root, "package.json"), "{}");
-  symlinkSync(fora, join(root, "ln"));
+  symlinkSync(outside, join(root, "ln"));
   symlinkSync("docs", join(root, "lnd"));
-  const nested = join(root, ".claude", "worktrees", "outro");
+  const nested = join(root, ".claude", "worktrees", "other");
   mkdirSync(join(nested, ST), { recursive: true });
   git(nested, "init", "-q");
   writeFileSync(join(nested, ST, "current.json"), "{}");
@@ -251,7 +251,7 @@ function cdFixture() {
   git(root, ...ident, "commit", "-q", "-m", "r");
   git(root, ...ident, "-c", "protocol.file.allow=always", "submodule", "add", "-q", subSrc, "e2e");
   git(root, ...ident, "commit", "-q", "-m", "sm");
-  return { base, root, fora, outro };
+  return { base, root, outside, other };
 }
 const FX = cdFixture();
 test.after(() => rmSync(FX.base, { recursive: true, force: true }));
@@ -269,8 +269,8 @@ const unq = (s) => {
 const fcell = (s) =>
   cell(unq(s) === "—" ? "" : s)
     .replaceAll("<ROOT>", FX.root)
-    .replaceAll("<FORA>", FX.fora);
-const motivo = (s) => unq(s).replaceAll("<ST>", ST);
+    .replaceAll("<OUTSIDE>", FX.outside);
+const reason = (s) => unq(s).replaceAll("<ST>", ST);
 const envOf = (s) => {
   const t = s === undefined ? "—" : unq(s);
   if (t === "—") return {};
@@ -279,23 +279,23 @@ const envOf = (s) => {
 };
 
 function checkCd(ac, row) {
-  const cmd = fcell(row["comando"]);
+  const cmd = fcell(row.command);
   const cwd = row["cwd"] === undefined ? FX.root : fcell(row["cwd"]);
-  test(`${SLUG} ${ac}.${row.ex}: ${cmd.replaceAll("\n", "⏎")} is ${row["esperado"]}`, () => {
+  test(`${SLUG} ${ac}.${row.ex}: ${cmd.replaceAll("\n", "⏎")} is ${row.expected}`, () => {
     const v = stateReadVerdict(cmd, cwd, envOf(row["env"]));
-    if (row["esperado"] === "recusa") {
+    if (row.expected === "refusal") {
       assert.equal(typeof v.problem, "string", JSON.stringify(v));
       assert.ok(v.problem.length > 0, JSON.stringify(v));
-    } else if (row["esperado"] === "leitura") {
+    } else if (row.expected === "read") {
       assert.equal(v.names, true, JSON.stringify(v));
       assert.equal(v.problem, null, JSON.stringify(v));
     } else {
-      assert.equal(row["esperado"], "não nomeia");
+      assert.equal(row.expected, "does not name it");
       assert.equal(v.names, false, JSON.stringify(v));
       assert.equal(v.problem, null, JSON.stringify(v));
     }
-    const m = row["esperado: motivo"];
-    if (m !== undefined && unq(m) !== "—") assert.ok((v.problem ?? "").includes(motivo(m)), `motivo ${motivo(m)} not in ${JSON.stringify(v)}`);
+    const m = row["expected: reason"];
+    if (m !== undefined && unq(m) !== "—") assert.ok((v.problem ?? "").includes(reason(m)), `reason ${reason(m)} not in ${JSON.stringify(v)}`);
   });
 }
 describe("jscpd-tests-state-read AC-3", () => {
@@ -313,18 +313,18 @@ describe("jscpd-tests-state-read AC-9", () => {
 
 describe("jscpd-tests-state-read AC-6", () => {
 for (const row of specRows("jscpd-tests-state-read", "AC-6")) {
-  const cmd = fcell(row["comando"]);
+  const cmd = fcell(row.command);
   const cwd = fcell(row["cwd"]);
-  test(`${SLUG} AC-6.${row.ex}: guard-stage ${row["esperado: saída do hook"]} for ${cmd}`, () => {
+  test(`${SLUG} AC-6.${row.ex}: guard-stage ${row["expected: hook output"]} for ${cmd}`, () => {
     const input = JSON.stringify({ session_id: "s-1", cwd, tool_name: "Bash", tool_input: { command: cmd } });
     const r = spawnSync("node", [join(HOOKS, "guard-stage.mjs")], { cwd, input, encoding: "utf8", env: { ...process.env, CLAUDE_PROJECT_DIR: FX.root } });
     const out = r.stdout + r.stderr;
     const hit = out.includes("names the pipeline state directory");
-    if (row["esperado: saída do hook"] === "bloqueado") {
+    if (row["expected: hook output"] === "blocked") {
       assert.ok(r.stdout.includes('"deny"'), out);
       assert.ok(hit, out);
     } else {
-      assert.equal(row["esperado: saída do hook"], "não bloqueado");
+      assert.equal(row["expected: hook output"], "not blocked");
       assert.equal(hit, false, out);
     }
   });

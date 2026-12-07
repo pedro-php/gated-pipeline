@@ -1,5 +1,5 @@
 // Fix hooks-pacote-contracts — the page facts (summary-facts) and the
-// Interface search (interface-check) see packages/<nome>/ like the apps:
+// Interface search (interface-check) see packages/<name>/ like the apps:
 // diff.packages, the mutation report of every entry, risk tags on added
 // lines, registry problems in `missing`, and repoSearch over the packages.
 // Run: node --test .claude/hooks/pacote-fatos.test.mjs
@@ -22,7 +22,7 @@ after(() => {
 });
 
 const spans = (s) => [...String(s).matchAll(/`([^`]*)`/g)].map((m) => m[1]);
-const spansNotDenied = (s) => [...String(s).matchAll(/(sem )?`([^`]*)`/g)].filter((m) => !m[1]).map((m) => m[2]);
+const spansNotDenied = (s) => [...String(s).matchAll(/(no )?`([^`]*)`/g)].filter((m) => !m[1]).map((m) => m[2]);
 const value = (s) => {
   const raw = spans(s)[0] ?? String(s).trim();
   try {
@@ -64,11 +64,11 @@ function facts(root) {
 
 const AC14 = specRows('hooks-pacote-contracts', 'AC-14');
 for (const row of AC14) {
-  test(`AC-14.${row.ex}: diff ${row['arquivos do diff']} → diff.packages ${row['esperado: `diff.packages`']}`, () => {
+  test(`AC-14.${row.ex}: diff ${row['diff files']} → diff.packages ${row['expected: `diff.packages`']}`, () => {
     const root = factsRepo();
-    for (const f of spansNotDenied(row['arquivos do diff'])) write(root, f, 'export const a = 1;\n');
+    for (const f of spansNotDenied(row['diff files'])) write(root, f, 'export const a = 1;\n');
     const f = facts(root);
-    assert.deepEqual(f.diff.packages, value(row['esperado: `diff.packages`']));
+    assert.deepEqual(f.diff.packages, value(row['expected: `diff.packages`']));
   });
 }
 
@@ -88,16 +88,16 @@ function mutantOf(status, line, testsCompleted) {
   return m;
 }
 
-// The `entrada` cell, in the rows' vocabulary.
-function arrange15(root, entrada) {
-  let m = /^relatório em `([^`]+)` com conteúdo `(.*)`$/.exec(entrada);
+// The `input` cell, in the rows' vocabulary.
+function arrange15(root, input) {
+  let m = /^report in `([^`]+)` with content `(.*)`$/.exec(input);
   if (m) return write(root, `${m[1]}/reports/mutation/mutation.json`, m[2]);
-  m = /^relatório em `([^`]+)` com `(\{.*\})`$/.exec(entrada);
+  m = /^report in `([^`]+)` with `(\{.*\})`$/.exec(input);
   if (m) return write(root, `${m[1]}/reports/mutation/mutation.json`, m[2]);
-  m = /^relatório em `([^`]+)` com (.*)$/.exec(entrada);
+  m = /^report in `([^`]+)` with (.*)$/.exec(input);
   if (m) {
     const [, pkg, rest] = m;
-    const where = /em `([^`]+)` linha (\d+)/.exec(rest);
+    const where = /in `([^`]+)` line (\d+)/.exec(rest);
     const file = where ? where[1] : 'src/a.ts';
     const line = where ? Number(where[2]) : 1;
     const mutants = [];
@@ -107,16 +107,16 @@ function arrange15(root, entrada) {
     write(root, `${pkg}/${file}`, SURVIVOR_SOURCE);
     return write(root, `${pkg}/reports/mutation/mutation.json`, JSON.stringify({ files: { [file]: { mutants } } }));
   }
-  m = /^sobrevivente de `([^`]+)`$/.exec(entrada);
+  m = /^survivor of `([^`]+)`$/.exec(input);
   if (m) {
     write(root, `${m[1]}/src/a.ts`, SURVIVOR_SOURCE);
     return write(root, `${m[1]}/reports/mutation/mutation.json`, JSON.stringify({ files: { 'src/a.ts': { mutants: [mutantOf('Survived', 1, 1)] } } }));
   }
-  m = /^linha adicionada `(.+)` em `([^`]+)`$/.exec(entrada);
+  m = /^added line `(.+)` in `([^`]+)`$/.exec(input);
   if (m) return write(root, m[2], `${m[1]}\n`);
-  m = /^diff com `([^`]+)` presente/.exec(entrada);
+  m = /^diff with `([^`]+)` present/.exec(input);
   if (m) return write(root, m[1], 'export const a = 1;\n');
-  assert.match(entrada, /^nenhum relatório/, `unknown entrada: ${entrada}`);
+  assert.match(input, /^no report/, `unknown input: ${input}`);
   return null;
 }
 
@@ -124,40 +124,40 @@ const tagsOf = (f) => Object.fromEntries((f.risk?.tags ?? []).map((t) => [t.tag,
 
 const AC15 = specRows('hooks-pacote-contracts', 'AC-15');
 for (const row of AC15) {
-  test(`AC-15.${row.ex}: ${row.entrada} → ${row['esperado']}`, () => {
+  test(`AC-15.${row.ex}: ${row.input} → ${row['expected']}`, () => {
     const root = factsRepo();
-    arrange15(root, row.entrada);
+    arrange15(root, row.input);
     const f = facts(root);
-    const want = row['esperado'];
+    const want = row['expected'];
     let m;
-    if ((m = /^`integrity\.mutation\["([^"]+)"\]` com (.*)$/.exec(want))) {
+    if ((m = /^`integrity\.mutation\["([^"]+)"\]` with (.*)$/.exec(want))) {
       const got = f.integrity?.mutation?.[m[1]];
       assert.ok(got, `integrity.mutation[${m[1]}]: ${JSON.stringify(Object.keys(f.integrity?.mutation ?? {}))}`);
-      const rest = m[2].replace(/sobrevivente `[^`]+` linha `\d+`/, '');
+      const rest = m[2].replace(/survivor `[^`]+` line `\d+`/, '');
       for (const [, k, v] of rest.matchAll(/`(\w+)` `(\d+)`/g)) assert.equal(got[k], Number(v), k);
-      const surv = /sobrevivente `([^`]+)` linha `(\d+)`/.exec(m[2]);
+      const surv = /survivor `([^`]+)` line `(\d+)`/.exec(m[2]);
       if (surv) {
         assert.ok(
           (got.survivors ?? []).some((s) => s.file === surv[1] && s.line === Number(surv[2])),
           `survivor ${surv[1]}:${surv[2]}: ${JSON.stringify((got.survivors ?? []).map((s) => `${s.file}:${s.line}`))}`,
         );
       }
-    } else if ((m = /^`missing` contém `(.+)`$/.exec(want))) {
+    } else if ((m = /^`missing` contains `(.+)`$/.exec(want))) {
       assert.ok((f.missing ?? []).some((x) => x.includes(m[1])), `missing: ${JSON.stringify(f.missing)}`);
-    } else if ((m = /^tag `(\w+)` com o arquivo `([^`]+)`$/.exec(want))) {
+    } else if ((m = /^tag `(\w+)` with the file `([^`]+)`$/.exec(want))) {
       assert.ok((tagsOf(f)[m[1]] ?? []).includes(m[2]), `tags: ${JSON.stringify(tagsOf(f))}`);
-    } else if ((m = /^sem tag `(\w+)`$/.exec(want))) {
-      const file = spans(row.entrada).at(-1);
+    } else if ((m = /^no `(\w+)` tag$/.exec(want))) {
+      const file = spans(row.input).at(-1);
       assert.ok(!(tagsOf(f)[m[1]] ?? []).includes(file), `tags: ${JSON.stringify(tagsOf(f))}`);
-    } else if ((m = /^`integrity\.mutation` sem a chave `([^`]+)`$/.exec(want))) {
+    } else if ((m = /^`integrity\.mutation` without the key `([^`]+)`$/.exec(want))) {
       assert.equal(Object.hasOwn(f.integrity?.mutation ?? {}, m[1]), false);
-    } else if ((m = /^chaves `(.+)`$/.exec(want))) {
-      const pkg = spans(row.entrada)[0];
+    } else if ((m = /^keys `(.+)`$/.exec(want))) {
+      const pkg = spans(row.input)[0];
       const [s] = f.integrity?.mutation?.[pkg]?.survivors ?? [];
       assert.ok(s, `a survivor of ${pkg}: ${JSON.stringify(f.integrity?.mutation ?? null)}`);
       assert.deepEqual(Object.keys(s).sort(), JSON.parse(m[1]));
     } else {
-      assert.fail(`unknown esperado: ${want}`);
+      assert.fail(`unknown expected: ${want}`);
     }
   });
 }
@@ -166,23 +166,23 @@ for (const row of AC15) {
 
 const AC16 = specRows('hooks-pacote-contracts', 'AC-16');
 for (const row of AC16) {
-  test(`AC-16.${row.ex}: ${row['nome procurado']} defined in ${row['onde a fixture o define']} → ${row['esperado']}`, () => {
-    const name = spans(row['nome procurado'])[0];
-    const where = row['onde a fixture o define'];
+  test(`AC-16.${row.ex}: ${row['name searched']} defined in ${row['where the fixture defines it']} → ${row['expected']}`, () => {
+    const name = spans(row['name searched'])[0];
+    const where = row['where the fixture defines it'];
     const files = {};
-    if (!/sem `package\.json`/.test(where) || !/packages\/contracts/.test(where)) files['packages/contracts/package.json'] = CONTRACTS_PKG;
+    if (!/no `package\.json`/.test(where) || !/packages\/contracts/.test(where)) files['packages/contracts/package.json'] = CONTRACTS_PKG;
     const root = makeRepo(files);
     temps.push(root);
     const definition = `export const ${name} = 1;\n`;
     const link = /symlink `([^`]+)`/.exec(where);
     if (link) {
-      const outside = mkdtempSync(join(tmpdir(), 'pkg-fora-'));
+      const outside = mkdtempSync(join(tmpdir(), 'pkg-outside-'));
       temps.push(outside);
       write(outside, 'a.ts', definition);
       mkdirSync(dirname(join(root, link[1])), { recursive: true });
       symlinkSync(outside, join(root, link[1]), 'dir');
     } else {
-      // A "não encontrado" row placed in a top-level dir is the example of a dir
+      // A "not found" row placed in a top-level dir is the example of a dir
       // outside every registry entry (AC-16.h used `landing/`). landing-no-registro
       // (AC-10.a) made `landing` a declared app, so when the row's dir is now an
       // entry it runs on a sibling top-level dir that is still outside the
@@ -190,13 +190,13 @@ for (const row of AC16) {
       let target = spans(where)[0];
       const [top, ...rest] = target.split('/');
       const entryDirs = new Set(loadPackages(root).entries.map((e) => e.dir));
-      if (row['esperado'] === 'não encontrado' && entryDirs.has(top)) {
+      if (row['expected'] === 'not found' && entryDirs.has(top)) {
         target = [`${top}x`, ...rest].join('/');
         assert.ok(!entryDirs.has(`${top}x`), `${top}x must be outside the registry`);
       }
       write(root, target, definition);
     }
     const found = repoSearch(root)(name);
-    assert.equal(found, row['esperado'] === 'encontrado');
+    assert.equal(found, row['expected'] === 'found');
   });
 }

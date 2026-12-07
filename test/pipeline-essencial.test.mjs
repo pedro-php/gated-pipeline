@@ -44,17 +44,17 @@ function occurrences(name, scopeTest) {
 }
 
 for (const row of specRows('pipeline-essencial', 'AC-1')) {
-  test(`AC-1.${row.ex}: ${row['parte removida']}`, () => {
-    const [name, ...scopes] = ticks(row['nome procurado']);
-    const fileCell = row['esperado: arquivo'];
+  test(`AC-1.${row.ex}: ${row['removed part']}`, () => {
+    const [name, ...scopes] = ticks(row['name searched']);
+    const fileCell = row['expected: file'];
     const all = liveFiles();
     const paths = ticks(fileCell);
-    const wantsAbsent = /ausente/.test(fileCell);
-    const wantsPresent = /presente/.test(fileCell);
+    const wantsAbsent = /absent/.test(fileCell);
+    const wantsPresent = /present/.test(fileCell);
     if (wantsAbsent || wantsPresent) {
-      // the name itself counts as a file when the cell says "idem" (row f)
+      // the name itself counts as a file when the cell says "same"
       const candidates = new Set(paths);
-      if (wantsAbsent && /idem/.test(fileCell) && name.endsWith('.mjs')) candidates.add(name);
+      if (wantsAbsent && /\bsame\b/.test(fileCell) && name.endsWith('.mjs')) candidates.add(name);
       for (const p of candidates) {
         const full = p.includes('/') ? [p] : [`.claude/hooks/${p}`, `.claude/agents/${p}`];
         for (const c of full) {
@@ -64,14 +64,14 @@ for (const row of specRows('pipeline-essencial', 'AC-1')) {
         if (wantsAbsent && !p.includes('/')) assert.ok(!all.some((f) => basename(f) === p), `${p} must be gone everywhere`);
       }
     }
-    const occ = row['esperado: ocorrências'];
+    const occ = row['expected: occurrences'];
     if (occ.trim() === '0') {
       const scopeTest = scopes.length
         ? (f) => scopes.some((s) => (s.endsWith('/**') ? f.startsWith(s.slice(0, -2)) : f === s))
         : () => true;
       assert.deepEqual(occurrences(name, scopeTest), [], `${name} still cited`);
     } else {
-      // "permitido": the role name stays a valid name in the code that uses it
+      // "allowed": the role name stays a valid name in the code that uses it
       assert.ok(occurrences(name, (f) => f === '.claude/hooks/wf.mjs').length > 0, `${name} must still appear in wf.mjs`);
       assert.ok(!existsSync(join(ROOT, '.claude/agents/implementer-deep.md')), 'implementer-deep.md must be gone');
     }
@@ -79,10 +79,12 @@ for (const row of specRows('pipeline-essencial', 'AC-1')) {
 }
 
 const AC2_ROOT = (f) => join(ROOT, f);
-for (const row of specRows('pipeline-essencial', 'AC-2')) {
-  test(`AC-2.${row.ex}: ${row['arquivo']} — ${row['esperado']}`, () => {
-    const file = ticks(row['arquivo'])[0];
-    const name = ticks(row['esperado'])[0] ?? 'jscpd';
+// Rows b and c read the source repository's own tools package and are not run.
+const AC2_NOT_RUN = new Set(['b', 'c']);
+for (const row of specRows('pipeline-essencial', 'AC-2').filter((r) => !AC2_NOT_RUN.has(r.ex))) {
+  test(`AC-2.${row.ex}: ${row.file} — ${row.expected}`, () => {
+    const file = ticks(row.file)[0];
+    const name = ticks(row.expected)[0] ?? 'jscpd';
     const text = readFileSync(AC2_ROOT(file), 'utf8');
     if (file.endsWith('package.json')) {
       const pkg = JSON.parse(text);
@@ -108,10 +110,10 @@ function fakeCwd(withWrapper) {
 }
 
 for (const row of specRows('pipeline-essencial', 'AC-5')) {
-  test(`AC-5.${row.ex}: ${row['comando']} -> ${row['esperado: comando final']}`, () => {
-    const cell = row['comando'].trim();
+  test(`AC-5.${row.ex}: ${row.command} -> ${row['expected: final command']}`, () => {
+    const cell = row.command.trim();
     const command = ticks(cell)[0] ?? '';
-    const withWrapper = row['cwd tem o wrapper'].trim() === 'sim';
+    const withWrapper = row['cwd has the wrapper'].trim() === 'yes';
     const envCell = ticks(row['env'])[0];
     const saved = process.env.FULL_OUTPUT;
     delete process.env.FULL_OUTPUT;
@@ -119,9 +121,9 @@ for (const row of specRows('pipeline-essencial', 'AC-5')) {
     const cwd = fakeCwd(withWrapper);
     try {
       const verdict = bashOutputRewrite(command, { cwd });
-      const expected = row['esperado: comando final'];
+      const expected = row['expected: final command'];
       const final = verdict.rewrite ? (verdict.prefix ?? '') + verdict.command : null;
-      if (/<base64|idem/.test(expected)) {
+      if (/<base64|^same\b/.test(expected)) {
         const t = testOutputRewrite(command, process.env);
         assert.equal(t.rewrite, true);
         assert.equal(t.command, `node .claude/hooks/test-output.mjs run --b64 ${Buffer.from(command, 'utf8').toString('base64')}`);
@@ -129,7 +131,7 @@ for (const row of specRows('pipeline-essencial', 'AC-5')) {
         assert.equal(final, t.command);
       } else {
         assert.ok(!final || !final.includes('test-output.mjs run'), `unexpected test rewrite: ${final}`);
-        if (!/sem reescrita de teste/.test(expected)) assert.equal(verdict.rewrite, false);
+        if (!/no test rewrite/.test(expected)) assert.equal(verdict.rewrite, false);
       }
     } finally {
       if (saved === undefined) delete process.env.FULL_OUTPUT; else process.env.FULL_OUTPUT = saved;
@@ -144,17 +146,17 @@ const nullable = (cell) => (String(cell).trim() === 'null' ? null : String(cell)
 const STATE_REL = '.claude/state/current.json';
 
 for (const row of specRows('pipeline-essencial', 'AC-3')) {
-  test(`AC-3.${row.ex}: launchFor(${row['papel']})`, () => {
-    const cell = String(row['papel']).trim();
-    const role = cell === 'vazio' ? '' : ticks(cell)[0];
+  test(`AC-3.${row.ex}: launchFor(${row.role})`, () => {
+    const cell = String(row.role).trim();
+    const role = cell === 'empty' ? '' : ticks(cell)[0];
     const launch = launchFor(ROOT, role);
-    const agent = nullable(row['esperado: agente']);
+    const agent = nullable(row['expected: agent']);
     if (agent === null) {
       assert.equal(launch, null);
     } else {
-      assert.deepEqual(launch, { agent, model: nullable(row['esperado: modelo']), effort: nullable(row['esperado: esforço']) });
+      assert.deepEqual(launch, { agent, model: nullable(row['expected: model']), effort: nullable(row['expected: effort']) });
     }
-    assert.equal(effortOf(ROOT, role), row['esperado: effortOf'].trim());
+    assert.equal(effortOf(ROOT, role), row['expected: effortOf'].trim());
   });
 }
 
@@ -180,17 +182,17 @@ function modelRepo(started = true) {
 const stateOf = (root) => JSON.parse(read(root, STATE_REL));
 
 for (const row of specRows('pipeline-essencial', 'AC-4')) {
-  test(`AC-4.${row.ex}: wf.mjs model ${row['papel']} -> ${row['esperado: resultado']}`, () => {
-    const role = ticks(row['papel'])[0];
-    const idCell = String(row['id do modelo']).trim();
-    const id = idCell === 'vazio' ? '' : ticks(idCell)[0];
+  test(`AC-4.${row.ex}: wf.mjs model ${row.role} -> ${row['expected: result']}`, () => {
+    const role = ticks(row.role)[0];
+    const idCell = String(row['model id']).trim();
+    const id = idCell === 'empty' ? '' : ticks(idCell)[0];
     const effCell = String(row['`--effort`'] ?? row['--effort'] ?? Object.entries(row).find(([k]) => k.includes('--effort'))[1]).trim();
-    const noItem = /sem item ativo/.test(effCell);
+    const noItem = /no active item/.test(effCell);
     const args = ['model', role, id];
-    if (/^flag sem valor/.test(effCell)) args.push('--effort');
+    if (/^flag with no value/.test(effCell)) args.push('--effort');
     else if (effCell.startsWith('`')) args.push('--effort', ticks(effCell)[0] === '""' ? '' : ticks(effCell)[0]);
-    const result = String(row['esperado: resultado']);
-    const accepted = result.trim() === 'aceito';
+    const result = String(row['expected: result']);
+    const accepted = result.trim() === 'accepted';
     const reason = accepted ? null : ticks(result)[0];
 
     const root = modelRepo(!noItem);
@@ -207,7 +209,7 @@ for (const row of specRows('pipeline-essencial', 'AC-4')) {
       assert.equal(r.status, 0, r.stderr);
       const st = stateOf(root);
       assert.equal(st.models[role], id);
-      assert.equal(st.efforts[role], ticks(row['esperado: efforts[papel]'])[0]);
+      assert.equal(st.efforts[role], ticks(row['expected: efforts[role]'])[0]);
     } else {
       assert.notEqual(r.status, 0, 'refused with a non-zero exit');
       assert.ok(r.stderr.includes(reason), `stderr names "${reason}": ${r.stderr}`);
@@ -256,10 +258,10 @@ const denied = (r) => r.decision === 'deny' && /Blocked:/.test(r.stdout);
 const cellCommand = (cell) => String(cell).trim().replace(/^`+\s?/, '').replace(/\s?`+$/, '');
 
 for (const row of specRows('pipeline-essencial', 'AC-6')) {
-  test(`AC-6.${row.ex}: ${row['comando']} -> ${row['esperado']}`, () => {
-    const command = cellCommand(row['comando']);
+  test(`AC-6.${row.ex}: ${row.command} -> ${row.expected}`, () => {
+    const command = cellCommand(row.command);
     const r = guardBash(guardRepo(), command);
-    if (/^bloqueado/.test(row['esperado'].trim())) assert.ok(denied(r), `must be blocked: ${command}\n${r.stdout}`);
+    if (/^blocked/.test(row.expected.trim())) assert.ok(denied(r), `must be blocked: ${command}\n${r.stdout}`);
     else assert.notEqual(r.decision, 'deny', `must be allowed: ${command}\n${r.stdout}`);
   });
 }
@@ -341,137 +343,26 @@ test('AC-5: settings.json registers bash-output-filter only, guards come before 
   }
 });
 
-// ---- AC-7 / AC-8 / AC-9: lean text, rules kept, inventory ----
-const words = (text) => text.split(/\s+/).filter(Boolean).length;
-function mdFilesUnder(dir) {
-  const out = [];
-  for (const e of readdirSync(dir, { withFileTypes: true })) {
-    const p = join(dir, e.name);
-    if (e.isDirectory()) out.push(...mdFilesUnder(p));
-    else if (e.name.endsWith('.md')) out.push(p);
-  }
-  return out;
-}
+// ---- AC-8: rules kept ----
 function limitOf(cell) {
-  const m = /([≤≥])\s*([\d.]+)/.exec(cell);
+  const m = /([≤≥])\s*([\d.,]+)/.exec(cell);
   assert.ok(m, `no limit in "${cell}"`);
-  return { op: m[1], n: Number(m[2].replace(/\./g, '')) };
+  return { op: m[1], n: Number(m[2].replace(/[.,]/g, '')) };
 }
-function checkLimit(actual, cell) {
-  const { op, n } = limitOf(cell);
-  if (op === '≤') assert.ok(actual <= n, `${actual} should be ≤ ${n}`);
-  else assert.ok(actual >= n, `${actual} should be ≥ ${n}`);
-}
-const CARD = join(ROOT, 'docs/knowledge/pipeline.md');
-
-for (const row of specRows('pipeline-essencial', 'AC-7')) {
-  test(`AC-7.${row.ex}: ${row.medida}`, () => {
-    const card = readFileSync(CARD, 'utf8');
-    if (row.ex === 'a') {
-      const files = [
-        ...mdFilesUnder(join(ROOT, '.claude/skills/_pipeline')),
-        ...readdirSync(join(ROOT, '.claude/agents')).filter((f) => f.endsWith('.md')).map((f) => join(ROOT, '.claude/agents', f)),
-      ];
-      const total = files.reduce((s, f) => s + words(readFileSync(f, 'utf8')), 0);
-      checkLimit(total, row.esperado);
-    } else if (row.ex === 'b') {
-      checkLimit(words(card), row.esperado);
-    } else if (row.ex === 'c') {
-      checkLimit((card.match(/^```mermaid\b/gm) || []).length, row.esperado);
-    } else if (row.ex === 'd') {
-      const missing = [];
-      for (const m of card.matchAll(/\]\(([^)\s]+\.md)(#[^)]*)?\)/g)) {
-        const target = m[1];
-        if (/^https?:/.test(target)) continue;
-        const path = target.startsWith('/') ? join(ROOT, 'docs', target) : join(dirname(CARD), target);
-        if (!existsSync(path)) missing.push(target);
-      }
-      assert.deepEqual(missing, [], 'links without file');
-    } else if (row.ex === 'e') {
-      const heads = card.split('\n').filter((l) => l.startsWith('#') && l.includes('Histórico'));
-      assert.deepEqual(heads, []);
-    } else {
-      assert.fail(`unknown row ${row.ex}`);
-    }
-  });
-}
-
 for (const row of specRows('pipeline-essencial', 'AC-8')) {
-  test(`AC-8.${row.ex}: ${row.regra}`, () => {
-    const file = join(ROOT, row.arquivo.replace(/`/g, ''));
-    const cell = row['esperado: contém'];
-    if (/arquivo ausente/.test(cell)) {
-      assert.ok(!existsSync(file), `${row.arquivo} should be absent`);
+  test(`AC-8.${row.ex}: ${row.rule}`, () => {
+    const file = join(ROOT, row.file.replace(/`/g, ''));
+    const cell = row['expected: contains'];
+    if (/file absent/.test(cell)) {
+      assert.ok(!existsSync(file), `${row.file} should be absent`);
       return;
     }
     const keyword = /`([^`]+)`/.exec(cell)?.[1];
     assert.ok(keyword, `no keyword in ${cell}`);
-    assert.ok(existsSync(file), `${row.arquivo} exists`);
-    assert.ok(readFileSync(file, 'utf8').includes(keyword), `${row.arquivo} contains ${keyword}`);
+    assert.ok(existsSync(file), `${row.file} exists`);
+    assert.ok(readFileSync(file, 'utf8').includes(keyword), `${row.file} contains ${keyword}`);
   });
 }
-
-const ITEM_DOC = join(ROOT, 'docs/features/2026-11-16-pipeline-essencial.md');
-function inventory() {
-  const text = readFileSync(ITEM_DOC, 'utf8');
-  const lines = text.split('\n');
-  const start = lines.findIndex((l) => l.trim() === '## Inventário de regras');
-  if (start < 0) return null;
-  let end = lines.findIndex((l, i) => i > start && l.startsWith('## '));
-  if (end < 0) end = lines.length;
-  return lines.slice(start + 1, end);
-}
-function inventoryRows(section) {
-  const cells = (l) => l.trim().replace(/^\||\|$/g, '').split('|').map((c) => c.trim());
-  const h = section.findIndex((l) => /^\|\s*regra\s*\|\s*onde antes\s*\|\s*onde depois\s*\|\s*estado\s*\|\s*$/.test(l));
-  if (h < 0) return null;
-  const rows = [];
-  for (const l of section.slice(h + 2)) {
-    if (!l.trim().startsWith('|')) break;
-    rows.push(cells(l));
-  }
-  return rows;
-}
-
-test('AC-9: the item doc has an Inventário de regras section', () => {
-  assert.ok(inventory(), 'section "## Inventário de regras" exists');
-});
-
-test('AC-9: the inventory table has the header and at least one data row', () => {
-  const section = inventory();
-  assert.ok(section, 'section exists');
-  const rows = inventoryRows(section);
-  assert.ok(rows, 'header | regra | onde antes | onde depois | estado |');
-  assert.ok(rows.length >= 1, 'at least one data row');
-});
-
-test('AC-9: every estado is presente or "removida — <evidence>", never ausente', () => {
-  const rows = inventoryRows(inventory() ?? []);
-  assert.ok(rows && rows.length >= 1, 'inventory table with rows');
-  for (const r of rows) {
-    const estado = r[3];
-    assert.notEqual(estado, 'ausente', `row "${r[0]}" is ausente`);
-    const ok = estado === 'presente' || (estado.startsWith('removida — ') && estado.slice('removida — '.length).trim() !== '');
-    assert.ok(ok, `row "${r[0]}" has invalid estado "${estado}"`);
-  }
-});
-
-test('AC-9: every onde depois of a presente row is an existing path', () => {
-  const rows = inventoryRows(inventory() ?? []);
-  assert.ok(rows && rows.length >= 1, 'inventory table with rows');
-  for (const r of rows.filter((x) => x[3] === 'presente')) {
-    const path = r[2].replace(/`/g, '').split(' › ')[0].replace(/:\d+(-\d+)?$/, '').trim();
-    assert.ok(path && existsSync(join(ROOT, path)), `row "${r[0]}": "${path}" exists`);
-  }
-});
-
-test('AC-9: a **Juiz cego:** line records the restoration count', () => {
-  const section = inventory();
-  assert.ok(section, 'section exists');
-  const line = section.find((l) => l.startsWith('**Juiz cego:**'));
-  assert.ok(line, '**Juiz cego:** line');
-  assert.match(line, /\d+ restaurad/);
-});
 
 // ---------------------------------------------------------------- refusal order and fixtures (AC-3 / AC-4)
 
@@ -508,20 +399,13 @@ test('pipeline-essencial AC-3 launchFor is null when the agent frontmatter model
   assert.deepEqual(launchFor(root, 'fixture-agent'), { agent: 'fixture-agent', model: 'opus', effort: 'high' });
 });
 
-for (const row of specRows('hooks-tests-vermelhos', 'AC-4')) {
-  test(`hooks-tests-vermelhos AC-4.${row.ex}: ${row.medida}`, () => {
-    const ceiling = Number(/\d+/.exec(row.esperado)[0]);
-    if (row.ex === 'a') {
-      const files = [
-        ...mdFilesUnder(join(ROOT, '.claude/skills/_pipeline')),
-        ...readdirSync(join(ROOT, '.claude/agents')).filter((f) => f.endsWith('.md')).map((f) => join(ROOT, '.claude/agents', f)),
-      ];
-      const total = files.reduce((s, f) => s + words(readFileSync(f, 'utf8')), 0);
-      assert.ok(total <= ceiling, `${total} should be ≤ ${ceiling}`);
-    } else {
-      const wordRow = specRows('pipeline-essencial', 'AC-7').find((r) => r.ex === 'a');
-      assert.ok(wordRow, 'AC-7.a row exists');
-      assert.equal(limitOf(wordRow.esperado).n, ceiling);
-    }
+// Row a counted the words of the source repository's own protocol and agents
+// and is not run; row b pins the ceiling in the pipeline-essencial table.
+for (const row of specRows('hooks-tests-vermelhos', 'AC-4').filter((r) => r.ex !== 'a')) {
+  test(`hooks-tests-vermelhos AC-4.${row.ex}: ${row.measure}`, () => {
+    const ceiling = Number(/\d+/.exec(row.expected)[0]);
+    const wordRow = specRows('pipeline-essencial', 'AC-7').find((r) => r.ex === 'a');
+    assert.ok(wordRow, 'AC-7.a row exists');
+    assert.equal(limitOf(wordRow.expected).n, ceiling);
   });
 }

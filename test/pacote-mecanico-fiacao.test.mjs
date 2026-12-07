@@ -35,22 +35,22 @@ function runMechanic(root, env) {
   });
 }
 
-test('AC-26: gate-mechanic on a diff under an unregistered packages/<x> prints `- Registry: pacote não registrado: packages/<x>` and exits 1', { timeout: 240000 }, async () => {
+test('AC-26: gate-mechanic on a diff under an unregistered packages/<x> prints `- Registry: unregistered package: packages/<x>` and exits 1', { timeout: 240000 }, async () => {
   const root = makeRepo();
   temps.push(root);
   const started = wf(root, ['start', 'x', 'fix', 'auto']);
   assert.equal(started.status, 0, started.stderr);
   legacyItem(root);
-  write(root, started.json.artifacts.doc, featureDoc({ extra: '**Mutantes de spec:** não\n' }));
+  write(root, started.json.artifacts.doc, featureDoc({ extra: '**Spec mutants:** no\n' }));
   for (const args of [['stage', 'tests'], ['stage', 'implementation', '--no-red-check', 'fixture']]) {
     const r = wf(root, args);
     assert.equal(r.status, 0, r.stderr);
   }
-  write(root, 'packages/rascunho/src/a.ts', 'export const a = 1;\n');
+  write(root, 'packages/scratch/src/a.ts', 'export const a = 1;\n');
   const queue = tmp('w-queue-');
   temps.push(queue);
   const env = childEnv({ CLAUDE_CODE_SESSION_ID: 's-1', CLAUDE_CODE_CHILD_SESSION: '', HEAVY_SLOT_DIR: queue });
   const res = await runMechanic(root, env);
-  assert.match(res.out, /^- Registry: pacote não registrado: packages\/rascunho$/m, `${res.out}\n${res.err}`);
+  assert.match(res.out, /^- Registry: unregistered package: packages\/scratch$/m, `${res.out}\n${res.err}`);
   assert.equal(res.status, 1, `${res.out}\n${res.err}`);
 });

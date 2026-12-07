@@ -16,9 +16,9 @@ test('AC-2: each risk axis is recognised from its paths', () => {
   const cases = {
     schema: 'server/prisma/schema.prisma',
     perms: 'server/src/auth/perms.guard.ts',
-    money: 'server/src/custos/custos.service.ts',
+    money: 'server/src/costs/costs.service.ts',
     socket: 'socket/src/ws-server.ts',
-    ingestion: 'server/src/chat/ingestion.service.ts',
+    ingestion: 'server/src/events/ingestion.service.ts',
     pipeline: '.claude/hooks/wf.mjs',
   };
   for (const [axis, file] of Object.entries(cases)) {
@@ -38,7 +38,7 @@ test('AC-2: concurrency is read from the changed file content, not its path', ()
 });
 
 test('AC-2: a UI-only diff is reduced; any axis makes it full', () => {
-  const ui = ['frontend/src/usuario/HomePage.tsx', 'docs/features/x.md'];
+  const ui = ['frontend/src/user/HomePage.tsx', 'docs/features/x.md'];
   assert.deepEqual(riskAxes(ui, () => ''), []);
   assert.equal(tierFor([]), 'reduced');
   assert.equal(tierFor(['schema']), 'full');
@@ -46,14 +46,14 @@ test('AC-2: a UI-only diff is reduced; any axis makes it full', () => {
 
 // --- AC-4: the Interface section is checked against the repo ---------------
 
-test('AC-4: parseInterface reads novo/existente lines; placeholder means none; absent means null', () => {
-  const doc = '## Interface\n- novo: `fooBar`\n- existente: `BazService.qux`\n\n## Design\n';
+test('AC-4: parseInterface reads new/existing lines; placeholder means none; absent means null', () => {
+  const doc = '## Interface\n- new: `fooBar`\n- existing: `BazService.qux`\n\n## Design\n';
   assert.deepEqual(parseInterface(doc), [
-    { kind: 'novo', name: 'fooBar' },
-    { kind: 'existente', name: 'BazService.qux' },
+    { kind: 'new', name: 'fooBar' },
+    { kind: 'existing', name: 'BazService.qux' },
   ]);
-  assert.deepEqual(parseInterface('## Interface\n- _(nenhum)_\n'), []);
-  assert.equal(parseInterface('## Design\nnada\n'), null);
+  assert.deepEqual(parseInterface('## Interface\n- _(none)_\n'), []);
+  assert.equal(parseInterface('## Design\nnothing\n'), null);
 });
 
 test('AC-4: a new name that already exists and an existing name that is absent are both refused', () => {
@@ -61,10 +61,10 @@ test('AC-4: a new name that already exists and an existing name that is absent a
   const search = (name) => present.has(name);
   const res = checkInterface(
     [
-      { kind: 'novo', name: 'alreadyThere' },
-      { kind: 'novo', name: 'freshName' },
-      { kind: 'existente', name: 'RealThing' },
-      { kind: 'existente', name: 'Ghost' },
+      { kind: 'new', name: 'alreadyThere' },
+      { kind: 'new', name: 'freshName' },
+      { kind: 'existing', name: 'RealThing' },
+      { kind: 'existing', name: 'Ghost' },
     ],
     search,
   );
@@ -73,12 +73,12 @@ test('AC-4: a new name that already exists and an existing name that is absent a
     res.problems.map((p) => p.name).sort(),
     ['Ghost', 'alreadyThere'],
   );
-  assert.equal(checkInterface([{ kind: 'novo', name: 'freshName' }], search).ok, true);
+  assert.equal(checkInterface([{ kind: 'new', name: 'freshName' }], search).ok, true);
 });
 
 test('AC-4: an existing name is looked up as its last segment when dotted', () => {
   const search = (name) => name === 'qux';
-  assert.equal(checkInterface([{ kind: 'existente', name: 'BazService.qux' }], search).ok, true);
+  assert.equal(checkInterface([{ kind: 'existing', name: 'BazService.qux' }], search).ok, true);
 });
 
 // --- AC-8: RED for the right reason ----------------------------------------
@@ -88,7 +88,7 @@ test('AC-8: assertion failures and NotImplemented are the right reason', () => {
     'expect(received).toBe(expected)\n\nExpected: 2\nReceived: 1',
     'AssertionError [ERR_ASSERTION]: Expected values to be strictly equal',
     'AssertionError: expected 1 to deeply equal 2',
-    'Error: NotImplemented: createInvoice',
+    'Error: NotImplemented: createReport',
   ]) {
     assert.equal(classifyFailure(msg), 'right', msg);
   }
@@ -96,7 +96,7 @@ test('AC-8: assertion failures and NotImplemented are the right reason', () => {
 
 test('AC-8: setup errors are the wrong reason', () => {
   for (const msg of [
-    "Cannot find module './invoice.service' from 'invoice.spec.ts'",
+    "Cannot find module './report.service' from 'report.spec.ts'",
     'Test suite failed to run\n  SyntaxError: Unexpected token',
     "TypeError: service.create is not a function",
     'ReferenceError: foo is not defined',
@@ -108,10 +108,10 @@ test('AC-8: setup errors are the wrong reason', () => {
 
 test('AC-8: every AC needs a test that fails for the right reason; e2e-only ACs are listed apart', () => {
   const results = [
-    { name: 'AC-1: pays', status: 'failed', message: 'Expected: 2\nReceived: 1', kind: 'unit' },
-    { name: 'AC-2: refunds', status: 'failed', message: "Cannot find module './r'", kind: 'unit' },
+    { name: 'AC-1: adds', status: 'failed', message: 'Expected: 2\nReceived: 1', kind: 'unit' },
+    { name: 'AC-2: subtracts', status: 'failed', message: "Cannot find module './r'", kind: 'unit' },
     { name: 'AC-3: legacy path still works', status: 'passed', message: '', kind: 'unit' },
-    { name: 'AC-4 checkout flow', status: 'skipped', message: '', kind: 'e2e' },
+    { name: 'AC-4 export flow', status: 'skipped', message: '', kind: 'e2e' },
   ];
   const r = evaluateRed(['AC-1', 'AC-2', 'AC-3', 'AC-4'], results);
   assert.deepEqual(r.okAcs, ['AC-1']);
@@ -124,21 +124,21 @@ test('AC-8: every AC needs a test that fails for the right reason; e2e-only ACs 
 
 // --- AC-33: judges get the spec, not the whole doc ---------------------------
 
-test('AC-33: extractSpec keeps Especificações and Interface and drops the rest', () => {
+test('AC-33: extractSpec keeps Specifications and Interface and drops the rest', () => {
   const doc = [
     '# Feature: x',
-    '## Especificações',
-    '- [ ] **AC-1** — faz X · **Falha:** não faz',
+    '## Specifications',
+    '- [ ] **AC-1** — does X · **Failure:** does not',
     '## Interface',
-    '- novo: `x`',
-    '## Validação',
+    '- new: `x`',
+    '## Validation',
     '| 1 | long round history | … |',
-    '## Em resumo',
+    '## In short',
     'prose',
   ].join('\n');
   const out = extractSpec(doc);
   assert.match(out, /AC-1/);
-  assert.match(out, /novo: `x`/);
+  assert.match(out, /new: `x`/);
   assert.doesNotMatch(out, /round history/);
   assert.doesNotMatch(out, /prose/);
 });
@@ -147,55 +147,55 @@ test('AC-33: extractSpec keeps Especificações and Interface and drops the rest
 
 const EXTRACT_PARTS = {
   specs: [
-    '## Especificações',
-    '- [ ] **AC-1** — faz X · **Falha:** não faz',
+    '## Specifications',
+    '- [ ] **AC-1** — does X · **Failure:** does not',
     '',
-    '  | ex | entrada | esperado |',
+    '  | ex | input | expected |',
     '  |---|---|---|',
-    '  | a | um | sim |',
+    '  | a | one | yes |',
     '',
-    '### Parte B',
-    '- [ ] **AC-2** — faz Y · **Falha:** não faz · **Sem tabela:** texto de UI',
+    '### Part B',
+    '- [ ] **AC-2** — does Y · **Failure:** does not · **No table:** UI text',
   ],
-  regras: ['## Regras', '- **R-1** — ∀ x: f(x) = x'],
-  iface: ['## Interface', '- novo: `fooBar`'],
-  perguntas: ['## Perguntas das amostras', '- E1 — borda vazia — respondida (AC-1)'],
+  rules: ['## Rules', '- **R-1** — ∀ x: f(x) = x'],
+  iface: ['## Interface', '- new: `fooBar`'],
+  questions: ['## Sample questions', '- E1 — empty edge — answered (AC-1)'],
 };
 const EXTRACT_NOISE = {
-  design: ['## Design', 'desenho que o juiz não lê'],
-  contestadas: ['## Linhas contestadas', '- `AC-1.a` — motivo da contestação'],
-  validacao: ['## Validação', '| 1 | long round history | … |'],
+  design: ['## Design', 'design the judge does not read'],
+  contested: ['## Contested rows', '- `AC-1.a` — reason for the contest'],
+  validation: ['## Validation', '| 1 | long round history | … |'],
 };
 const extractDoc = (order) =>
   ['# Feature: x', ...order.flatMap((k) => [...(EXTRACT_PARTS[k] || EXTRACT_NOISE[k]), ''])].join('\n');
 const EXTRACT_MARKS = {
-  specs: '| a | um | sim |',
-  regras: '**R-1** — ∀ x: f(x) = x',
-  iface: 'novo: `fooBar`',
-  perguntas: 'E1 — borda vazia',
+  specs: '| a | one | yes |',
+  rules: '**R-1** — ∀ x: f(x) = x',
+  iface: 'new: `fooBar`',
+  questions: 'E1 — empty edge',
 };
 
-test('AC-6: extractSpec prints Especificações with its tables, Regras, Interface and Perguntas das amostras', () => {
-  const out = extractSpec(extractDoc(['specs', 'regras', 'design', 'iface', 'validacao', 'perguntas', 'contestadas']));
-  for (const title of ['Especificações', 'Regras', 'Interface', 'Perguntas das amostras']) {
+test('AC-6: extractSpec prints Specifications with its tables, Rules, Interface and Sample questions', () => {
+  const out = extractSpec(extractDoc(['specs', 'rules', 'design', 'iface', 'validation', 'questions', 'contested']));
+  for (const title of ['Specifications', 'Rules', 'Interface', 'Sample questions']) {
     assert.match(out, new RegExp(`^## ${title}\\s*$`, 'm'), `## ${title} is printed`);
   }
-  assert.ok(out.includes('  | ex | entrada | esperado |'), 'the table header');
-  assert.ok(out.includes('  | a | um | sim |'), 'the table rows');
+  assert.ok(out.includes('  | ex | input | expected |'), 'the table header');
+  assert.ok(out.includes('  | a | one | yes |'), 'the table rows');
   assert.ok(out.includes('**AC-2**'), 'an AC past a ### subtitle');
-  assert.ok(out.includes(EXTRACT_MARKS.regras), 'the rules reach the test-writer');
+  assert.ok(out.includes(EXTRACT_MARKS.rules), 'the rules reach the test-writer');
   assert.ok(out.includes(EXTRACT_MARKS.iface));
-  assert.ok(out.includes(EXTRACT_MARKS.perguntas));
-  assert.doesNotMatch(out, /desenho que o juiz/);
+  assert.ok(out.includes(EXTRACT_MARKS.questions));
+  assert.doesNotMatch(out, /design the judge/);
   assert.doesNotMatch(out, /round history/);
-  assert.doesNotMatch(out, /motivo da contestação/);
+  assert.doesNotMatch(out, /reason for the contest/);
 });
 
 test('AC-6: extractSpec keeps the sections in the order of the doc', () => {
   const orders = [
-    ['specs', 'regras', 'iface', 'perguntas'],
-    ['specs', 'iface', 'design', 'perguntas', 'regras'],
-    ['regras', 'validacao', 'perguntas', 'specs', 'contestadas', 'iface'],
+    ['specs', 'rules', 'iface', 'questions'],
+    ['specs', 'iface', 'design', 'questions', 'rules'],
+    ['rules', 'validation', 'questions', 'specs', 'contested', 'iface'],
   ];
   for (const order of orders) {
     const out = extractSpec(extractDoc(order));
@@ -210,14 +210,14 @@ test('AC-6: extractSpec keeps the sections in the order of the doc', () => {
 
 test('AC-22: lensStats counts confirmed vs total findings per lens across docs', () => {
   const table = (rows) =>
-    ['### Rodadas do portão', '| rodada | achado | lente | categoria | teste RED | resultado |', '|---|---|---|---|---|---|', ...rows].join('\n');
+    ['### Gate rounds', '| round | finding | lens | category | RED test | result |', '|---|---|---|---|---|---|', ...rows].join('\n');
   const docs = [
     table([
       '| 1 | [major] a.ts:1 — x | concurrency | A | a.spec › x | CONFIRMED |',
-      '| 1 | [minor] b.ts:2 — y | concurrency | E | — | refutado |',
+      '| 1 | [minor] b.ts:2 — y | concurrency | E | — | refuted |',
       '| 1 | [major] c.ts:3 — z | depth | A | c.spec › z | CONFIRMED |',
     ]),
-    table(['| 1 | [major] d.ts:4 — w | concurrency | E | — | não reproduziu |']),
+    table(['| 1 | [major] d.ts:4 — w | concurrency | E | — | not reproduced |']),
   ];
   const s = lensStats(docs);
   assert.deepEqual(s.concurrency, { total: 3, confirmed: 1, rate: 1 / 3 });

@@ -37,7 +37,7 @@ const value = (s) => {
 // ------------------------------------------------------------------- AC-26
 
 // FACTS of a clean round as collectMechanicFacts returns them; each row
-// changes what its `fatos` cell names.
+// changes what its `facts` cell names.
 function baseFacts() {
   return {
     scope: 'specific',
@@ -70,22 +70,22 @@ function baseFacts() {
 
 function factsOf(cell) {
   const f = baseFacts();
-  if (/um comando com saída `(\d+)`/.test(cell)) f.commands[0].exit = Number(/um comando com saída `(\d+)`/.exec(cell)[1]);
+  if (/one command with exit `(\d+)`/.test(cell)) f.commands[0].exit = Number(/one command with exit `(\d+)`/.exec(cell)[1]);
   for (const [, k, v] of cell.matchAll(/`(\w+)` `([^`]+)`/g)) f[k] = v;
   return f;
 }
 
 const AC26 = specRows('hooks-pacote-contracts', 'AC-26');
 for (const row of AC26) {
-  test(`AC-26.${row.ex}: ${row.fatos} → Registry line ${row['esperado: linha `Registry` no FACTS']}, mechanicFailed ${row['esperado: `mechanicFailed`']}`, () => {
+  test(`AC-26.${row.ex}: ${row.facts} → Registry line ${row['expected: `Registry` line in the FACTS']}, mechanicFailed ${row['expected: `mechanicFailed`']}`, () => {
     assert.equal(typeof mechanic.mechanicFailed, 'function', 'gate-mechanic exports mechanicFailed(facts)');
-    const f = factsOf(row.fatos);
+    const f = factsOf(row.facts);
     const lines = mechanic.renderFacts(f).split('\n');
     const registryLines = lines.filter((l) => l.startsWith('- Registry:'));
-    const want = row['esperado: linha `Registry` no FACTS'];
-    if (want === 'ausente') assert.deepEqual(registryLines, []);
+    const want = row['expected: `Registry` line in the FACTS'];
+    if (want === 'absent') assert.deepEqual(registryLines, []);
     else assert.deepEqual(registryLines, [code(want)]);
-    assert.equal(mechanic.mechanicFailed(f), value(row['esperado: `mechanicFailed`']));
+    assert.equal(mechanic.mechanicFailed(f), value(row['expected: `mechanicFailed`']));
   });
 }
 
@@ -161,7 +161,7 @@ function mechanicRepo(probeLog) {
   const started = wf(root, ['start', 'x', 'fix', 'auto']);
   assert.equal(started.status, 0, `start: ${started.stderr}`);
   legacyItem(root);
-  write(root, started.json.artifacts.doc, featureDoc({ extra: '**Mutantes de spec:** não\n' }));
+  write(root, started.json.artifacts.doc, featureDoc({ extra: '**Spec mutants:** no\n' }));
   for (const args of [['stage', 'tests'], ['stage', 'implementation', '--no-red-check', 'fixture']]) {
     const r = wf(root, args);
     assert.equal(r.status, 0, `wf ${args.join(' ')}: ${r.stderr}`);
@@ -181,21 +181,21 @@ function listen() {
   });
 }
 
-function probeEnv(fake, sonda) {
-  const out = /imprime `([^`]*)`/.exec(sonda);
+function probeEnv(fake, probe) {
+  const out = /prints `([^`]*)`/.exec(probe);
   return {
-    FAKE_BASH_OUT: out ? out[1].replaceAll('<dir-falso>', fake.bin) : '',
-    FAKE_BASH_EXIT: /sai `(\d+)`/.exec(sonda)?.[1] ?? '0',
+    FAKE_BASH_OUT: out ? out[1].replaceAll('<fake-dir>', fake.bin) : '',
+    FAKE_BASH_EXIT: /exits `(\d+)`/.exec(probe)?.[1] ?? '0',
   };
 }
 
-function runMechanic(root, fake, sonda, scope, extra = {}) {
+function runMechanic(root, fake, probe, scope, extra = {}) {
   const env = childEnv({
     CLAUDE_CODE_SESSION_ID: 's-1',
     CLAUDE_CODE_CHILD_SESSION: '',
     HEAVY_SLOT_DIR: tmp('pkg-queue-'),
     PATH: `${fake.bin}:${process.env.PATH}`,
-    ...probeEnv(fake, sonda),
+    ...probeEnv(fake, probe),
     ...extra,
   });
   return new Promise((resolve) => {
@@ -212,10 +212,10 @@ function runMechanic(root, fake, sonda, scope, extra = {}) {
   });
 }
 
-// The run every "roda" row of the gate-mechanic reads: scope all, probe ok.
+// The run every "runs" row of the gate-mechanic reads: scope all, probe ok.
 const runs = new Map();
-function mechanicRun(sonda, scope) {
-  const key = `${sonda}|${scope}`;
+function mechanicRun(probe, scope) {
+  const key = `${probe}|${scope}`;
   if (!runs.has(key)) {
     runs.set(
       key,
@@ -223,7 +223,7 @@ function mechanicRun(sonda, scope) {
         const fake = fakeBin();
         const root = mechanicRepo(fake.logs.probe);
         const db = await listen();
-        const res = await runMechanic(root, fake, sonda, scope, { DATABASE_URL_TEST: `postgresql://u:p@127.0.0.1:${db.address().port}/t` });
+        const res = await runMechanic(root, fake, probe, scope, { DATABASE_URL_TEST: `postgresql://u:p@127.0.0.1:${db.address().port}/t` });
         db.close();
         return { fake, root, res };
       })(),
@@ -259,10 +259,10 @@ function approvedRepo() {
   );
   return root;
 }
-function runMerge(fake, sonda) {
+function runMerge(fake, probe) {
   const root = approvedRepo();
   const devBefore = git(root, ['rev-parse', 'development']);
-  const env = childEnv({ PATH: `${fake.bin}:${process.env.PATH}`, ...probeEnv(fake, sonda) });
+  const env = childEnv({ PATH: `${fake.bin}:${process.env.PATH}`, ...probeEnv(fake, probe) });
   return new Promise((resolve) => {
     const child = spawn(process.execPath, ['merge-run.mjs'], { cwd: root, env, stdio: ['ignore', 'pipe', 'pipe'] });
     let stdout = '';
@@ -275,27 +275,27 @@ function runMerge(fake, sonda) {
 }
 
 const AC28 = specRows('hooks-pacote-contracts', 'AC-28');
-const SONDA = 'sonda (`bash` falso no `PATH`)';
-const NOT_FOUND = 'npm não encontrado pelo shell de login';
+const PROBE = 'probe (fake `bash` on the `PATH`)';
+const NOT_FOUND = 'npm not found by the login shell';
 for (const row of AC28) {
-  test(`AC-28.${row.ex}: ${row.executor}, probe ${row[SONDA]}: ${row.comando} → ${row['esperado: programa executado']} ${row['esperado: argv']}, ${row['esperado: resultado']}`, { timeout: 300_000 }, async () => {
-    const cmd = code(row.comando);
-    const result = row['esperado: resultado'];
-    const program = row['esperado: programa executado'];
-    const argv = row['esperado: argv'];
+  test(`AC-28.${row.ex}: ${row.runner}, probe ${row[PROBE]}: ${row.command} → ${row['expected: program run']} ${row['expected: argv']}, ${row['expected: result']}`, { timeout: 300_000 }, async () => {
+    const cmd = code(row.command);
+    const result = row['expected: result'];
+    const program = row['expected: program run'];
+    const argv = row['expected: argv'];
 
-    if (/merge-approved/.test(row.executor)) {
+    if (/merge-approved/.test(row.runner)) {
       const fake = fakeBin();
-      const { result: r, root, devBefore } = await runMerge(fake, row[SONDA]);
+      const { result: r, root, devBefore } = await runMerge(fake, row[PROBE]);
       assert.ok(r, 'mergeApproved returns its result');
       const check = (r.checks ?? []).find((c) => c.cmd === cmd);
       assert.ok(check, `a check ${cmd}: ${JSON.stringify((r.checks ?? []).map((c) => c.cmd))}`);
       const npm = jsonLines(fake.logs.npm);
-      if (program === 'nenhum') {
+      if (program === 'none') {
         // The checks run before the merge commit (AC-1/AC-3 of
         // merge-approved-checa-antes): the install of the package goes first,
         // the probe fails there, and every later check of the package is
-        // `não rodou — instalação falhou`, so the merge is refused.
+        // `did not run — install failed`, so the merge is refused.
         assert.deepEqual(npm, [], 'nothing ran');
         assert.notEqual(check.status, 0);
         assert.equal(check.phase, 'pre');
@@ -303,24 +303,24 @@ for (const row of AC28) {
         assert.ok(install, `the install check: ${JSON.stringify(r.checks)}`);
         assert.notEqual(install.status, 0);
         assert.ok(JSON.stringify(install).includes(NOT_FOUND), `the install check says ${NOT_FOUND}: ${JSON.stringify(install)}`);
-        assert.equal(check.reason, 'instalação falhou');
+        assert.equal(check.reason, 'install failed');
         assert.equal(r.ok, false, 'a check that did not run refuses the merge');
-        assert.ok(String(r.reason).includes(`não rodou: ${cmd} — instalação falhou`), `refusal names ${cmd}: ${r.reason}`);
+        assert.ok(String(r.reason).includes(`did not run: ${cmd} — install failed`), `refusal names ${cmd}: ${r.reason}`);
         assert.equal(git(root, ['rev-parse', 'development']), devBefore, 'development did not move');
       } else {
         const ran = npm.find((c) => JSON.stringify(c.args) === JSON.stringify(value(argv)));
         assert.ok(ran, `npm ran with ${argv}: ${JSON.stringify(npm)}`);
-        assert.equal(ran.program, code(program).replaceAll('<dir-falso>', fake.bin));
-        assert.equal(result, 'roda');
+        assert.equal(ran.program, code(program).replaceAll('<fake-dir>', fake.bin));
+        assert.equal(result, 'runs');
       }
       return;
     }
 
-    if (program === 'nenhum') {
+    if (program === 'none') {
       // A probe that finds no absolute npm: nothing runs, the mechanic fails.
       const fake = fakeBin();
       const root = mechanicRepo(fake.logs.probe);
-      const res = await runMechanic(root, fake, row[SONDA], 'specific');
+      const res = await runMechanic(root, fake, row[PROBE], 'specific');
       assert.deepEqual(jsonLines(fake.logs.npm), [], 'no npm ran');
       assert.ok(res.stdout.includes(NOT_FOUND), `FACTS say ${NOT_FOUND}`);
       assert.match(result, /`mechanicFailed` `true`/);
@@ -328,10 +328,10 @@ for (const row of AC28) {
       return;
     }
 
-    const { fake, res } = await mechanicRun(row[SONDA], 'all');
+    const { fake, res } = await mechanicRun(row[PROBE], 'all');
     // FACTS keeps today's text (gate.md "FACTS — the shape"): planned commands
     // under `Commands:`, test:db only as its `- DB tests:` line, no command.
-    if (/test:db/.test(row.executor)) assert.match(res.stdout, /^- DB tests: ran → exit 0\b/m, 'FACTS say the DB tests ran');
+    if (/test:db/.test(row.runner)) assert.match(res.stdout, /^- DB tests: ran → exit 0\b/m, 'FACTS say the DB tests ran');
     else assert.ok(res.stdout.includes(cmd), `FACTS list ${cmd}`);
     if (code(program) === 'process.execPath') {
       const probes = jsonLines(fake.logs.probe);
@@ -344,80 +344,84 @@ for (const row of AC28) {
       const npm = jsonLines(fake.logs.npm);
       const ran = npm.filter((c) => JSON.stringify(c.args) === JSON.stringify(value(argv)));
       assert.equal(ran.length, 1, `npm ran once with ${argv}: ${JSON.stringify(npm.map((c) => c.args))}`);
-      assert.equal(ran[0].program, code(program).replaceAll('<dir-falso>', fake.bin));
-      if (/fora da fila/.test(row.executor)) assert.equal(ran[0].slot, null, 'outside the heavy queue');
-      if (/na fila pesada/.test(row.executor)) assert.ok(ran[0].slot, 'inside the heavy slot');
+      assert.equal(ran[0].program, code(program).replaceAll('<fake-dir>', fake.bin));
+      if (/outside the queue/.test(row.runner)) assert.equal(ran[0].slot, null, 'outside the heavy queue');
+      if (/in the heavy queue/.test(row.runner)) assert.ok(ran[0].slot, 'inside the heavy slot');
     }
-    if (/sonda chamada/.test(result)) {
+    if (/probe called/.test(result)) {
       const calls = bashCalls(fake.logs.bash);
-      const times = Number(/chamada `(\d+)` vez/.exec(result)[1]);
+      const times = Number(/called `(\d+)` time/.exec(result)[1]);
       assert.equal(calls.length, times, `bash calls: ${JSON.stringify(calls)}`);
       for (const c of calls) assert.deepEqual(c, value(/argv (`[^`]+`)/.exec(result)[1]));
     } else {
-      assert.equal(result, 'roda');
+      assert.equal(result, 'runs');
       assert.ok(bashCalls(fake.logs.bash).every((c) => c[0] === '-lc' && c[1] === 'command -v npm'), 'bash is only the npm probe');
     }
   });
 }
 
 // The docs-language grep reads prose only: a line inside a fenced code block
-// (an AC quoting an English line verbatim, as AC-19 does) is code. The fence
-// state is the whole file's, so a changed line inside a fence the hunk does not
-// show is still code; a file that cannot be read is judged by its added lines.
+// (an AC quoting a line verbatim, as AC-19 does) is code. The fence state is
+// the whole file's, so a changed line inside a fence the hunk does not show is
+// still code; a file that cannot be read is judged by its added lines.
+// The grep flags non-English prose: a line with 4 or more Portuguese function
+// words. FOREIGN is such a line (the words are the check's own list); plain
+// English prose is never flagged.
+const FOREIGN = (n) => `que com para uma de em ${n}`;
+
 test('cascata-seguimento AC-19: docs language skips every line inside a fenced code block, by the fences of the whole file', () => {
-  const ENGLISH = (n) => `The gate reads the file and checks that the line ${n} is the one to keep.`;
   const root = makeRepo({
-    'docs/fixes/velho.md': [
+    'docs/fixes/old.md': [
       '# Item',
       '',
-      '- [ ] **AC-19** — A linha passa a ser exatamente:',
+      '- [ ] **AC-19** — The line becomes exactly:',
       '',
       '  ```',
-      `  ${ENGLISH(1)}`,
+      `  ${FOREIGN(1)}`,
       '  ```',
       '',
-      'Texto em português depois do bloco.',
+      'English text after the block.',
       '',
     ].join('\n'),
   });
   temps.push(root);
-  write(root, 'docs/fixes/velho.md', readFileSync(join(root, 'docs/fixes/velho.md'), 'utf8').replace(ENGLISH(1), ENGLISH(2)));
+  write(root, 'docs/fixes/old.md', readFileSync(join(root, 'docs/fixes/old.md'), 'utf8').replace(FOREIGN(1), FOREIGN(2)));
   write(
     root,
-    'docs/novo.md',
+    'docs/new.md',
     [
-      '# Novo', // 1
+      '# New', // 1
       '', // 2
       '~~~~', // 3
-      ENGLISH(3), // 4
+      FOREIGN(3), // 4
       '~~~', // 5 — shorter than the opening run: still inside
-      ENGLISH(4), // 6
+      FOREIGN(4), // 6
       '~~~~', // 7
       '', // 8
       '```js title="x"', // 9 — an info string
-      ENGLISH(5), // 10
+      FOREIGN(5), // 10
       '``` not a close', // 11 — text after the run: still inside
-      ENGLISH(6), // 12
+      FOREIGN(6), // 12
       '```', // 13
       '', // 14
-      `This prose ${ENGLISH(7)}`, // 15 — outside every fence: flagged
+      `This prose ${FOREIGN(7)}`, // 15 — outside every fence: flagged
       '', // 16
       '   ```', // 17 — never closed: code to the end
-      ENGLISH(8), // 18
+      FOREIGN(8), // 18
       '',
     ].join('\n'),
   );
   const added = mechanic.addedLines(root);
-  assert.ok(added.some((l) => l.file === 'docs/fixes/velho.md' && l.text.includes(ENGLISH(2))), 'the changed fenced line is an added line');
-  assert.deepEqual(mechanic.conventionGreps({ root, files: [], doc: '', tests: [], added }).docsLanguage, ['docs/novo.md:15']);
+  assert.ok(added.some((l) => l.file === 'docs/fixes/old.md' && l.text.includes(FOREIGN(2))), 'the changed fenced line is an added line');
+  assert.deepEqual(mechanic.conventionGreps({ root, files: [], doc: '', tests: [], added }).docsLanguage, ['docs/new.md:15']);
 
   const ghost = [
-    { file: 'docs/sumiu.md', line: 3, text: '```' },
-    { file: 'docs/sumiu.md', line: 4, text: ENGLISH(9) },
-    { file: 'docs/sumiu.md', line: 5, text: '```' },
-    { file: 'docs/sumiu.md', line: 9, text: ENGLISH(10) },
+    { file: 'docs/gone.md', line: 3, text: '```' },
+    { file: 'docs/gone.md', line: 4, text: FOREIGN(9) },
+    { file: 'docs/gone.md', line: 5, text: '```' },
+    { file: 'docs/gone.md', line: 9, text: FOREIGN(10) },
   ];
-  assert.deepEqual(mechanic.conventionGreps({ root, files: [], doc: '', tests: [], added: ghost }).docsLanguage, ['docs/sumiu.md:9']);
+  assert.deepEqual(mechanic.conventionGreps({ root, files: [], doc: '', tests: [], added: ghost }).docsLanguage, ['docs/gone.md:9']);
 });
 
 const docsLanguageOf = (name, lines) => {
@@ -429,13 +433,12 @@ const docsLanguageOf = (name, lines) => {
 
 // A backtick run whose info string holds a backtick is inline code, not a fence.
 test('cascata-seguimento AC-19: a line opening with a backtick run whose info string has a backtick is prose, not a fence', () => {
-  const ENGLISH = 'The gate reads the file and checks that the line is the one to keep.';
   const flagged = docsLanguageOf('docs/inline.md', [
-    '# Novo', // 1
+    '# New', // 1
     '', // 2
-    '```npm test``` roda a suíte.', // 3 — not a fence
+    '```npm test``` runs the suite.', // 3 — not a fence
     '', // 4
-    ENGLISH, // 5 — prose: flagged
+    FOREIGN(1), // 5 — prose: flagged
     '',
   ]);
   assert.deepEqual(flagged, ['docs/inline.md:5']);
@@ -443,37 +446,37 @@ test('cascata-seguimento AC-19: a line opening with a backtick run whose info st
 
 // A fence closes only with a run of its own character.
 test('cascata-seguimento AC-19: a backtick run inside a tilde fence does not close it', () => {
-  const ENGLISH = (n) => `The gate reads the file and checks that the line ${n} is the one to keep.`;
   const flagged = docsLanguageOf('docs/mixed.md', [
     '~~~', // 1
     '```', // 2 — a backtick run: still inside the tilde fence
-    ENGLISH(1), // 3 — inside: code
+    FOREIGN(1), // 3 — inside: code
     '~~~', // 4
     '',
-    ENGLISH(2), // 6 — outside: flagged
+    FOREIGN(2), // 6 — outside: flagged
     '',
   ]);
   assert.deepEqual(flagged, ['docs/mixed.md:6']);
 });
 
 // retire-restore-completo AC-9 — `Docs language` drops every code span by the CommonMark rule
-// (N backticks open a span that closes at the next run of exactly N). The literal line of each
-// row is the approved input block of the spec; the verdict is the row's `esperado`.
+// (N backticks open a span that closes at the next run of exactly N). Each line follows the
+// shape its row describes; the prose the rows call "English" is the flagged prose of FOREIGN
+// (the check flags non-English prose). The verdict is the row's `expected`.
 const AC9_LINES = {
-  a: '- **P-1** — apagar · `a.spec.ts` › ``the cache and the key of the user is set`` · duplicado',
-  b: 'Nota `the and of to` fim',
-  c: 'Nota ```the and of to is``` fim',
-  d: 'Nota ``the cache and the key of the user',
-  e: 'Nota `the and` of to is with',
-  f: 'the cache and the key of the user is set',
-  g: 'Nota `the and of to is`` fim',
-  h: 'Nota `x`` the and of to is ``y` fim',
-  i: 'Nota \\`the and of to is` fim',
-  j: 'Nota ``the and of to is',
+  a: '- **P-1** — delete · `a.spec.ts` › ``que com para uma de em`` · duplicate',
+  b: 'Note `que com para uma` end',
+  c: 'Note ```que com para uma de``` end',
+  d: 'Note ``que com para uma de em',
+  e: 'Note `que com` para uma de em',
+  f: 'que com para uma de em',
+  g: 'Note `que com para uma de`` end',
+  h: 'Note `x`` que com para uma de ``y` end',
+  i: 'Note \\`que com para uma de` end',
+  j: 'Note ``que com para uma de',
 };
 for (const row of specRows('retire-restore-completo', 'AC-9')) {
-  test(`retire-restore-completo AC-9.${row.ex}: ${row.esperado}`, () => {
-    const flagged = docsLanguageOf('docs/novo.md', ['# Novo', '', AC9_LINES[row.ex], '']);
-    assert.deepEqual(flagged, row.esperado === 'acusa' ? ['docs/novo.md:3'] : []);
+  test(`retire-restore-completo AC-9.${row.ex}: ${row.expected}`, () => {
+    const flagged = docsLanguageOf('docs/new.md', ['# New', '', AC9_LINES[row.ex], '']);
+    assert.deepEqual(flagged, row.expected === 'reported' ? ['docs/new.md:3'] : []);
   });
 }
