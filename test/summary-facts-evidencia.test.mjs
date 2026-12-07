@@ -1,6 +1,6 @@
-// Fix: summary-facts-evidencia-go-each-submodulo — evidence the collector was
+// Fix: summary-facts-evidence-go-each-submodule — evidence the collector was
 // blind to: Go tests inside a submodule, Prettier-split `.each` titles, and ACs
-// only the gate can prove (`**Prova:** portão (suíte inteira)`).
+// only the gate can prove (`**Proof:** gate (whole suite)`).
 // Run: node --test .claude/hooks/summary-facts-evidencia.test.mjs
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -50,7 +50,7 @@ function makeRepo() {
   return root;
 }
 
-// A separate repo that plays the fork (e.g. gateway-go).
+// A separate repo that plays the fork (e.g. a Go service).
 function makeSource(files) {
   const dir = mkdtempSync(join(tmpdir(), 'wt-facts-src-'));
   git(dir, 'init', '-q', '-b', 'main');
@@ -105,19 +105,19 @@ function itemWithDoc(root, doc) {
 }
 
 function acLines(n) {
-  return Array.from({ length: n }, (_, i) => `- [ ] **AC-${i + 1}** — critério ${i + 1}`).join('\n');
+  return Array.from({ length: n }, (_, i) => `- [ ] **AC-${i + 1}** — criterion ${i + 1}`).join('\n');
 }
-function makeDoc(acs, validation = '- Escopo: specific · **Nível do gate: reduced** — hook\n- Resultado: PASS') {
+function makeDoc(acs, validation = '- Scope: specific · **Gate tier: reduced** — hook\n- Result: PASS') {
   return `# Fix: item x
 
-## Especificações
+## Specifications
 ${acs}
 
-## Validação
+## Validation
 ${validation}
 
-## Resultado e próximos passos
-- **Cobertura e2e:** NÃO ganhou — mudança de pipeline
+## Outcome and next steps
+- **E2E coverage:** NO — pipeline change
 `;
 }
 
@@ -133,22 +133,22 @@ test('AC-1: a changed submodule commit expands into its own files, read from the
   const root = makeRepo();
   const src = makeSource({
     'pkg/q.go': 'package q\n\nconst A = 1\n',
-    'web/a.spec.ts': "it('outra', () => {});\n",
+    'web/a.spec.ts': "it('other', () => {});\n",
   });
   submoduleInBase(root, src, 'forkmod');
   itemWithDoc(root, makeDoc(acLines(3)));
-  const goTest = ['package q', '', 'import "testing"', '', '// AC-1 lê a fila', 'func TestQueue(t *testing.T) {}', ''];
+  const goTest = ['package q', '', 'import "testing"', '', '// AC-1 reads the queue', 'func TestQueue(t *testing.T) {}', ''];
   bumpSubmodule(root, 'forkmod', {
     'pkg/q.go': 'package q\n\nconst A = 2\nconst B = 3\n',
     'pkg/q_test.go': goTest.join('\n'),
-    'web/a.spec.ts': "it('AC-2 da web', () => {});\n",
+    'web/a.spec.ts': "it('AC-2 from the web', () => {});\n",
     'img.bin': Buffer.from([0, 1, 2, 0, 255]),
   });
   // The submodule's working tree drifts after the commit: none of it may count.
   put(root, 'forkmod/pkg/q.go', 'package q\n\nconst A = 9\nconst B = 9\nconst C = 9\nconst D = 9\n');
   put(root, 'forkmod/pkg/q_test.go', 'package q\n');
-  put(root, 'forkmod/web/a.spec.ts', "it('sumiu', () => {});\n");
-  put(root, 'forkmod/web/disk.spec.ts', "it('AC-3 só no disco', () => {});\n");
+  put(root, 'forkmod/web/a.spec.ts', "it('gone', () => {});\n");
+  put(root, 'forkmod/web/disk.spec.ts', "it('AC-3 only on disk', () => {});\n");
 
   const f = facts(root);
   const p = paths(f);
@@ -170,7 +170,7 @@ test('AC-1: a changed submodule commit expands into its own files, read from the
 
   const by = evidence(f);
   assert.deepEqual(by['AC-1']?.tests, [{ file: 'forkmod/pkg/q_test.go', line: 5, name: 'TestQueue' }]);
-  assert.deepEqual(by['AC-2']?.tests, [{ file: 'forkmod/web/a.spec.ts', line: 1, name: 'AC-2 da web' }]);
+  assert.deepEqual(by['AC-2']?.tests, [{ file: 'forkmod/web/a.spec.ts', line: 1, name: 'AC-2 from the web' }]);
   assert.deepEqual(by['AC-3']?.tests, [], 'text on disk only is not evidence');
 });
 
@@ -364,32 +364,32 @@ const GO = [
   '\t"testing"',
   ')',
   '',
-  '// AC-1 — declara a fila com TTL',
+  '// AC-1 — declares the queue with a TTL',
   '',
   'func TestQueueArgs(t *testing.T) {',
-  '\tt.Run("AC-2 quorum ativo", func(t *testing.T) {',
-  '\t\tt.Errorf("AC-3 falhou: %v", 1)',
+  '\tt.Run("AC-2 quorum active", func(t *testing.T) {',
+  '\t\tt.Errorf("AC-3 failed: %v", 1)',
   '\t})',
-  '\tt.Run(`AC-4 crase`, func(t *testing.T) {})',
+  '\tt.Run(`AC-4 backtick`, func(t *testing.T) {})',
   '\tt.Run(fmt.Sprintf("AC-5 %d", 1), func(t *testing.T) {})',
   '\tt.Fatalf("AC-5 fatal")',
-  '\tx := 1 // AC-5 no fim da linha',
+  '\tx := 1 // AC-5 at the end of the line',
   '\t_ = x',
   '\tcases := []struct{ name string }{',
-  '\t\t{name: "AC-6 linha de tabela"},',
+  '\t\t{name: "AC-6 table row"},',
   '\t}',
   '\t_ = cases',
   '}',
   '',
-  '/* AC-7 bloco */',
+  '/* AC-7 block */',
   'func TestBlock(t *testing.T) {}',
   '',
   '/*',
-  ' * AC-11 dentro do bloco',
+  ' * AC-11 inside the block',
   ' */',
   'func TestStar(t *testing.T) {}',
   '',
-  '// AC-10 décimo',
+  '// AC-10 tenth',
   'func TestTen(t *testing.T) {}',
   '',
   'func TestSuite(t *testing.T) {',
@@ -397,7 +397,7 @@ const GO = [
   '\ts.Run("AC-12 suite", func() {})',
   '}',
   '',
-  '// AC-8 longe',
+  '// AC-8 far',
   '//',
   '//',
   '//',
@@ -405,10 +405,10 @@ const GO = [
   '//',
   'func TestFar(t *testing.T) {}',
   '',
-  '// AC-9 receptor',
+  '// AC-9 receiver',
   'func (s *Suite) TestRecv(t *testing.T) {}',
   '',
-  '// fim',
+  '// end',
   '',
   '',
   '',
@@ -423,15 +423,15 @@ test('AC-6: Go comments and t.Run titles are evidence; Errorf/Fatalf, Sprintf ti
   const by = evidence(f);
   const file = 'svc/q/q_test.go';
   const at = (s) => lineOf(GO, s);
-  assert.deepEqual(by['AC-1']?.tests, [{ file, line: at('// AC-1 — declara a fila com TTL'), name: 'TestQueueArgs' }], 'comment + func within 5 lines; AC-1 never matches AC-10/11/12');
-  assert.deepEqual(by['AC-2']?.tests, [{ file, line: at('\tt.Run("AC-2 quorum ativo", func(t *testing.T) {'), name: 'AC-2 quorum ativo' }]);
-  assert.deepEqual(by['AC-4']?.tests, [{ file, line: at('\tt.Run(`AC-4 crase`, func(t *testing.T) {})'), name: 'AC-4 crase' }]);
-  assert.deepEqual(by['AC-7']?.tests, [{ file, line: at('/* AC-7 bloco */'), name: 'TestBlock' }]);
-  assert.deepEqual(by['AC-11']?.tests, [{ file, line: at(' * AC-11 dentro do bloco'), name: 'TestStar' }]);
-  assert.deepEqual(by['AC-10']?.tests, [{ file, line: at('// AC-10 décimo'), name: 'TestTen' }]);
+  assert.deepEqual(by['AC-1']?.tests, [{ file, line: at('// AC-1 — declares the queue with a TTL'), name: 'TestQueueArgs' }], 'comment + func within 5 lines; AC-1 never matches AC-10/11/12');
+  assert.deepEqual(by['AC-2']?.tests, [{ file, line: at('\tt.Run("AC-2 quorum active", func(t *testing.T) {'), name: 'AC-2 quorum active' }]);
+  assert.deepEqual(by['AC-4']?.tests, [{ file, line: at('\tt.Run(`AC-4 backtick`, func(t *testing.T) {})'), name: 'AC-4 backtick' }]);
+  assert.deepEqual(by['AC-7']?.tests, [{ file, line: at('/* AC-7 block */'), name: 'TestBlock' }]);
+  assert.deepEqual(by['AC-11']?.tests, [{ file, line: at(' * AC-11 inside the block'), name: 'TestStar' }]);
+  assert.deepEqual(by['AC-10']?.tests, [{ file, line: at('// AC-10 tenth'), name: 'TestTen' }]);
   assert.deepEqual(by['AC-12']?.tests, [{ file, line: at('\ts.Run("AC-12 suite", func() {})'), name: 'AC-12 suite' }]);
-  assert.deepEqual(by['AC-8']?.tests, [{ file, line: at('// AC-8 longe'), name: null }], 'func on the 6th line below is out of the window');
-  assert.deepEqual(by['AC-9']?.tests, [{ file, line: at('// AC-9 receptor'), name: null }], 'a method with a receiver is not a TestX');
+  assert.deepEqual(by['AC-8']?.tests, [{ file, line: at('// AC-8 far'), name: null }], 'func on the 6th line below is out of the window');
+  assert.deepEqual(by['AC-9']?.tests, [{ file, line: at('// AC-9 receiver'), name: null }], 'a method with a receiver is not a TestX');
   assert.equal(by['AC-1']?.verified, true);
   assert.deepEqual(by['AC-3']?.tests, [], 't.Errorf message is not evidence');
   assert.deepEqual(by['AC-5']?.tests, [], 'Sprintf title, Fatalf and trailing comment are not evidence');
@@ -446,7 +446,7 @@ const EACH = [
   '  it.each([',
   '    [1, 2],',
   '  ])(',
-  "    'AC-1 soma %i',",
+  "    'AC-1 sum %i',",
   '    (a) => {},',
   '  );',
   '',
@@ -458,7 +458,7 @@ const EACH = [
   '    [1],',
   '  ])(',
   '',
-  '    "AC-2 concorrente %i"',
+  '    "AC-2 concurrent %i"',
   '  , async () => {});',
   '',
   '  // --',
@@ -466,7 +466,7 @@ const EACH = [
   '  // --',
   '  // --',
   '  describe.skip.each([[1]])(   ',
-  '    `AC-3 crase`,   ',
+  '    `AC-3 backtick`,   ',
   '    () => {},',
   '  );',
   '',
@@ -480,7 +480,7 @@ const EACH = [
   '    [3],',
   '    [4],',
   '  ])(',
-  "    'AC-4 seis acima',",
+  "    'AC-4 six above',",
   '    () => {},',
   '  );',
   '',
@@ -495,7 +495,7 @@ const EACH = [
   '    [4],',
   '    [5],',
   '  ])(',
-  "    'AC-5 sete acima',",
+  "    'AC-5 seven above',",
   '    () => {},',
   '  );',
   '',
@@ -517,7 +517,7 @@ const EACH = [
   '    [g(11), 11],',
   '    [g(12), 12],',
   '  ])(',
-  "    'AC-7 doze linhas',",
+  "    'AC-7 twelve rows',",
   '    () => {},',
   '  );',
   '});',
@@ -533,28 +533,28 @@ test('AC-7: a Prettier-split .each title on its own line is evidence, named by t
   const f = facts(root);
   const by = evidence(f);
   const at = (s) => lineOf(EACH, s);
-  assert.deepEqual(by['AC-1']?.tests, [{ file, line: at("    'AC-1 soma %i',"), name: 'AC-1 soma %i' }]);
-  assert.deepEqual(by['AC-2']?.tests, [{ file, line: at('    "AC-2 concorrente %i"'), name: 'AC-2 concorrente %i' }], 'double quotes, no comma, blank line after )(, test.concurrent.each');
-  assert.deepEqual(by['AC-3']?.tests, [{ file, line: at('    `AC-3 crase`,   '), name: 'AC-3 crase' }], 'backticks, trailing spaces, describe.skip.each on the )( line');
-  assert.deepEqual(by['AC-4']?.tests, [{ file, line: at("    'AC-4 seis acima',"), name: 'AC-4 seis acima' }], 'it.only.each on the 6th line above');
-  assert.deepEqual(by['AC-5']?.tests, [{ file, line: at("    'AC-5 sete acima',"), name: 'AC-5 sete acima' }], 'it.each on the 7th line above still counts: the ( matching )( is found by paren balance, no fixed window');
-  assert.deepEqual(by['AC-7']?.tests, [{ file, line: at("    'AC-7 doze linhas',"), name: 'AC-7 doze linhas' }], 'a 12-row table with balanced calls in its rows: test.each is 13 lines above');
+  assert.deepEqual(by['AC-1']?.tests, [{ file, line: at("    'AC-1 sum %i',"), name: 'AC-1 sum %i' }]);
+  assert.deepEqual(by['AC-2']?.tests, [{ file, line: at('    "AC-2 concurrent %i"'), name: 'AC-2 concurrent %i' }], 'double quotes, no comma, blank line after )(, test.concurrent.each');
+  assert.deepEqual(by['AC-3']?.tests, [{ file, line: at('    `AC-3 backtick`,   '), name: 'AC-3 backtick' }], 'backticks, trailing spaces, describe.skip.each on the )( line');
+  assert.deepEqual(by['AC-4']?.tests, [{ file, line: at("    'AC-4 six above',"), name: 'AC-4 six above' }], 'it.only.each on the 6th line above');
+  assert.deepEqual(by['AC-5']?.tests, [{ file, line: at("    'AC-5 seven above',"), name: 'AC-5 seven above' }], 'it.each on the 7th line above still counts: the ( matching )( is found by paren balance, no fixed window');
+  assert.deepEqual(by['AC-7']?.tests, [{ file, line: at("    'AC-7 twelve rows',"), name: 'AC-7 twelve rows' }], 'a 12-row table with balanced calls in its rows: test.each is 13 lines above');
   assert.deepEqual(by['AC-6']?.tests, [{ file: 'server/src/crlf.spec.ts', line: 2, name: 'AC-6 crlf' }], 'a trailing \\r is ignored');
   assert.equal(by['AC-1']?.verified, true);
 });
 
 const TABLE = [
-  "describe('tabelas', () => {",
+  "describe('tables', () => {",
   '  it.each([',
-  "    'AC-1 dentro da tabela',",
-  "    'AC-2 outra da tabela',",
+  "    'AC-1 inside the table',",
+  "    'AC-2 another in the table',",
   '  ])(',
-  "    'caso %s',",
+  "    'case %s',",
   '    () => {},',
   '  );',
   '',
   '  test.each([[1]])(',
-  "    'AC-3 comentada', // nota",
+  "    'AC-3 commented', // note",
   '    () => {},',
   '  );',
   '',
@@ -565,7 +565,7 @@ const TABLE = [
   '  // --',
   '  // --',
   '  const r = g(1)(',
-  "    'AC-4 sem each',",
+  "    'AC-4 without each',",
   '  );',
   '});',
   '',
@@ -576,10 +576,10 @@ test('AC-8: a string in the .each table, one with a trailing comment, or without
   itemWithDoc(root, makeDoc(acLines(5)));
   put(root, 'server/src/t.spec.ts', TABLE.join('\n'));
   // A positive control in the same run, so the negatives are not green by a dead path.
-  put(root, 'server/src/ok.spec.ts', "it.each([[1]])(\n  'AC-5 controle',\n  () => {},\n);\n");
+  put(root, 'server/src/ok.spec.ts', "it.each([[1]])(\n  'AC-5 control',\n  () => {},\n);\n");
   const f = facts(root);
   const by = evidence(f);
-  assert.deepEqual(by['AC-5']?.tests, [{ file: 'server/src/ok.spec.ts', line: 2, name: 'AC-5 controle' }]);
+  assert.deepEqual(by['AC-5']?.tests, [{ file: 'server/src/ok.spec.ts', line: 2, name: 'AC-5 control' }]);
   assert.deepEqual(by['AC-1']?.tests, [], 'right after it.each([ — table row');
   assert.deepEqual(by['AC-2']?.tests, [], 'previous line is another row');
   assert.deepEqual(by['AC-3']?.tests, [], 'a comment after the string');
@@ -588,7 +588,7 @@ test('AC-8: a string in the .each table, one with a trailing comment, or without
 
 // ------------------------------------------------------------ AC-9 .. AC-11
 
-const MARK = '**Prova:** portão (suíte inteira)';
+const MARK = '**Proof:** gate (whole suite)';
 
 test('AC-9: the marker on the AC line gives proof "gate"; every other AC has proof null, never absent', () => {
   const root = makeRepo();
@@ -596,16 +596,16 @@ test('AC-9: the marker on the AC line gives proof "gate"; every other AC has pro
     root,
     makeDoc(
       [
-        '- [ ] **AC-1** — testado',
-        `- [ ] **AC-2** — toda spec existente passa sem edição ${MARK}`,
-        '- [ ] **AC-3** — marcador só na continuação',
+        '- [ ] **AC-1** — tested',
+        `- [ ] **AC-2** — every existing spec passes without edits ${MARK}`,
+        '- [ ] **AC-3** — marker only on the continuation line',
         `  ${MARK}`,
-        '- [ ] **AC-4** — grafia diferente **Prova:** portão',
+        '- [ ] **AC-4** — different spelling **Proof:** gate',
       ].join('\n'),
-      '- Escopo: all · **Nível do gate: reduced** — hook\n- Resultado: PASS'
+      '- Scope: all · **Gate tier: reduced** — hook\n- Result: PASS'
     )
   );
-  put(root, 'server/src/a.spec.ts', "it('AC-1: testado', () => {});\n");
+  put(root, 'server/src/a.spec.ts', "it('AC-1: tested', () => {});\n");
   const f = facts(root);
   const by = evidence(f);
   assert.equal(by['AC-2']?.proof, 'gate');
@@ -615,21 +615,21 @@ test('AC-9: the marker on the AC line gives proof "gate"; every other AC has pro
     assert.equal(by[id].proof, null, id);
   }
   const d = f.decision;
-  assert.ok(!d.reasons.some((r) => /AC-2\b/.test(r) && /não tem teste que o nomeie/.test(r)), JSON.stringify(d.reasons));
-  assert.ok(d.conditions.some((c) => /AC-2`? provado pelo portão, sem teste próprio/.test(c)), JSON.stringify(d.conditions));
+  assert.ok(!d.reasons.some((r) => /AC-2\b/.test(r) && /has no test that names it/.test(r)), JSON.stringify(d.reasons));
+  assert.ok(d.conditions.some((c) => /AC-2`? proven by the gate, without its own test/.test(c)), JSON.stringify(d.conditions));
 });
 
-// All-green facts, gate PASS with Escopo all (summary-decision.test.mjs shape).
+// All-green facts, gate PASS with Scope all (summary-decision.test.mjs shape).
 function green(fn = () => {}) {
   const f = {
     type: 'fix',
     gate: { verdict: 'PASS', scope: 'all', rows: [] },
     acEvidence: [
-      { id: 'AC-1', text: 'algo', tests: [{ file: 'a.spec.ts', line: 3, name: 'AC-1: algo' }], verified: true, proof: null },
+      { id: 'AC-1', text: 'something', tests: [{ file: 'a.spec.ts', line: 3, name: 'AC-1: something' }], verified: true, proof: null },
     ],
     integrity: { weakenedTests: [], focusSkips: [], mutation: null, escapes: { specPageWaived: null } },
     risk: { tags: [], migrations: [] },
-    e2e: 'NÃO ganhou — mudança de pipeline',
+    e2e: 'NO — pipeline change',
     visual: { frontendTouched: false, candidates: [] },
     prose: { visual: { images: [], declared: null }, notTested: [] },
     missing: [],
@@ -637,17 +637,17 @@ function green(fn = () => {}) {
   fn(f);
   return f;
 }
-const marked = (id) => ({ id, text: 'suíte inteira passa', tests: [], verified: false, proof: 'gate' });
-const COND = (id) => new RegExp(`${id}\`? provado pelo portão, sem teste próprio`);
-const BLOCK = (id) => new RegExp(`${id}\`? marcado \\*\\*Prova:\\*\\* portão sem PASS com Escopo all`);
-const NO_TEST = /não tem teste que o nomeie/;
+const marked = (id) => ({ id, text: 'whole suite passes', tests: [], verified: false, proof: 'gate' });
+const COND = (id) => new RegExp(`${id}\`? proven by the gate, without its own test`);
+const BLOCK = (id) => new RegExp(`${id}\`? marked \\*\\*Proof:\\*\\* gate without PASS with Scope all`);
+const NO_TEST = /has no test that names it/;
 
-test('AC-9: a marked, untested AC with gate PASS and Escopo all is one condition, not a blocker', () => {
+test('AC-9: a marked, untested AC with gate PASS and Scope all is one condition, not a blocker', () => {
   assert.equal(decide(green()).verdict, 'MERGE', 'control: the base facts merge');
   for (const [verdict, scope] of [
     ['PASS', 'all'],
-    ['PASS COM RESSALVAS', 'all'],
-    ['PASS (validator)', 'all (suíte inteira)'],
+    ['PASS WITH CAVEATS', 'all'],
+    ['PASS (validator)', 'all (whole suite)'],
   ]) {
     const d = decide(
       green((f) => {
@@ -658,16 +658,16 @@ test('AC-9: a marked, untested AC with gate PASS and Escopo all is one condition
     );
     assert.ok(!d.reasons.some((r) => /AC-2\b/.test(r)), `${verdict}/${scope}: ${JSON.stringify(d.reasons)}`);
     assert.equal(d.conditions.filter((c) => COND('AC-2').test(c)).length, 1, JSON.stringify(d.conditions));
-    assert.equal(d.verdict, 'MERGE COM CONDIÇÕES', `${verdict}/${scope}`);
+    assert.equal(d.verdict, 'MERGE WITH CONDITIONS', `${verdict}/${scope}`);
   }
   const two = decide(green((f) => f.acEvidence.push(marked('AC-2'), marked('AC-3'))));
   assert.ok(two.conditions.some((c) => COND('AC-2').test(c)) && two.conditions.some((c) => COND('AC-3').test(c)), JSON.stringify(two.conditions));
-  assert.equal(two.verdict, 'MERGE COM CONDIÇÕES');
+  assert.equal(two.verdict, 'MERGE WITH CONDITIONS');
 });
 
-test('AC-10: a marked, untested AC without PASS or without Escopo all is one blocking reason per AC', () => {
+test('AC-10: a marked, untested AC without PASS or without Scope all is one blocking reason per AC', () => {
   const cases = [
-    ['ROUND CAP REACHED (rodada 3 FAIL)', 'all'],
+    ['ROUND CAP REACHED (round 3 FAIL)', 'all'],
     ['FAIL', 'all'],
     [null, 'all'],
     [undefined, 'all'],
@@ -684,7 +684,7 @@ test('AC-10: a marked, untested AC without PASS or without Escopo all is one blo
       })
     );
     const label = `${verdict}/${scope}`;
-    assert.equal(d.verdict, 'NÃO MERGEAR', label);
+    assert.equal(d.verdict, 'DO NOT MERGE', label);
     const about = d.reasons.filter((r) => /AC-2\b/.test(r));
     assert.equal(about.length, 1, `${label}: ${JSON.stringify(d.reasons)}`);
     assert.match(about[0] ?? '', BLOCK('AC-2'), label);
@@ -703,9 +703,9 @@ test('AC-11: a marked AC that a test also names is verified with proof "gate" an
   const root = makeRepo();
   itemWithDoc(
     root,
-    makeDoc(`- [ ] **AC-1** — suíte inteira passa ${MARK}`, '- Escopo: all · **Nível do gate: reduced** — hook\n- Resultado: PASS')
+    makeDoc(`- [ ] **AC-1** — whole suite passes ${MARK}`, '- Scope: all · **Gate tier: reduced** — hook\n- Result: PASS')
   );
-  put(root, 'server/src/a.spec.ts', "it('AC-1: a suíte passa', () => {});\n");
+  put(root, 'server/src/a.spec.ts', "it('AC-1: the suite passes', () => {});\n");
   const f = facts(root);
   const by = evidence(f);
   assert.equal(by['AC-1']?.verified, true);
@@ -725,7 +725,7 @@ test('AC-11: a marked AC that a test also names is verified with proof "gate" an
   }
 });
 
-test('AC-11: an unmarked, untested AC still gives "não tem teste que o nomeie" under any verdict and scope', () => {
+test('AC-11: an unmarked, untested AC still gives "has no test that names it" under any verdict and scope', () => {
   for (const [verdict, scope] of [
     ['PASS', 'all'],
     ['PASS', 'specific'],
@@ -736,15 +736,15 @@ test('AC-11: an unmarked, untested AC still gives "não tem teste que o nomeie" 
       green((f) => {
         f.gate.verdict = verdict;
         f.gate.scope = scope;
-        f.acEvidence.push({ id: 'AC-3', text: 'sem teste', tests: [], verified: false, proof: null });
+        f.acEvidence.push({ id: 'AC-3', text: 'no test', tests: [], verified: false, proof: null });
       })
     );
-    assert.equal(d.verdict, 'NÃO MERGEAR', `${verdict}/${scope}`);
+    assert.equal(d.verdict, 'DO NOT MERGE', `${verdict}/${scope}`);
     assert.ok(d.reasons.some((r) => /AC-3\b/.test(r) && NO_TEST.test(r)), JSON.stringify(d.reasons));
     assert.ok(!d.conditions.some((c) => COND('AC-3').test(c)));
   }
   const root = makeRepo();
-  itemWithDoc(root, makeDoc('- [ ] **AC-1** — sem teste nenhum', '- Escopo: all · **Nível do gate: reduced** — hook\n- Resultado: PASS'));
+  itemWithDoc(root, makeDoc('- [ ] **AC-1** — no test at all', '- Scope: all · **Gate tier: reduced** — hook\n- Result: PASS'));
   const f = facts(root);
   assert.equal(evidence(f)['AC-1']?.proof, null, 'unmarked AC reads proof null');
   assert.ok(f.decision.reasons.some((r) => /AC-1\b/.test(r) && NO_TEST.test(r)), JSON.stringify(f.decision.reasons));

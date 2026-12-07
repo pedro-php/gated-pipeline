@@ -1,7 +1,7 @@
 // premutate-server-rapido AC-11 / R-2: every judged mutant is durable the moment it is reported, also in a
 // later Stryker process that loads the file (pass 2 group, next package), and an in-place write that fails
-// halfway leaves the file whole. Spec: "grava no arquivo, a cada mutante julgado"; Falha "um arquivo meio
-// escrito derruba a retomada".
+// halfway leaves the file whole. Spec: "writes to the file, on every judged mutant"; Failure "a half-written
+// file breaks the resume".
 // Run: env -u NODE_TEST_CONTEXT node --test .claude/hooks/stryker-progress-reporter-durable.test.mjs
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';

@@ -1,4 +1,4 @@
-// Fix: summary-facts-evidencia-go-each-submodulo — gate round 1 findings.
+// Fix: summary-facts-evidence-go-each-submodule — gate round 1 findings.
 //   - AC-9: the marker counts on the AC's own line only; with nothing after
 //     `**AC-n**`, the AC regex runs into the next line (input-validation, refuted
 //     by depth: RED).
@@ -14,7 +14,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const HOOKS = dirname(fileURLToPath(import.meta.url));
-const MARKER = '**Prova:** portão (suíte inteira)';
+const MARKER = '**Proof:** gate (whole suite)';
 
 function git(cwd, ...args) {
   const r = spawnSync('git', ['-c', 'protocol.file.allow=always', ...args], { cwd, encoding: 'utf8' });
@@ -43,7 +43,7 @@ function makeRepo(docBody) {
     encoding: 'utf8',
     env: { ...process.env, CLAUDE_CODE_SESSION_ID: 's-1' },
   });
-  put(root, JSON.parse(r.stdout).artifacts.doc, `# Fix: x\n\n## Especificações\n${docBody}\n\n## Validação\n- Escopo: all · Resultado: PASS\n`);
+  put(root, JSON.parse(r.stdout).artifacts.doc, `# Fix: x\n\n## Specifications\n${docBody}\n\n## Validation\n- Scope: all · Result: PASS\n`);
   return root;
 }
 function facts(root) {
@@ -61,7 +61,7 @@ test('AC-9: a marker on the line under a bare **AC-n** is not that AC\'s', () =>
   for (const head of ['- [ ] **AC-1**', '- [ ] **AC-1** —']) {
     const f = facts(makeRepo(`${head}\n  ${MARKER}\n- [ ] **AC-2** — foo`));
     assert.equal(ev(f, 'AC-1')?.proof, null, head);
-    assert.ok(f.decision.reasons.some((r) => /AC-1 não tem teste que o nomeie/.test(r)), JSON.stringify(f.decision.reasons));
+    assert.ok(f.decision.reasons.some((r) => /AC-1 has no test that names it/.test(r)), JSON.stringify(f.decision.reasons));
   }
 });
 
@@ -71,19 +71,19 @@ test('AC-9: the next AC\'s marker is never borrowed by a bare AC line above it',
 });
 
 test('AC-7: a typed .each<T>( opener still gives its Prettier-split title', () => {
-  const root = makeRepo('- [ ] **AC-1** — um\n- [ ] **AC-2** — dois\n- [ ] **AC-3** — três');
+  const root = makeRepo('- [ ] **AC-1** — one\n- [ ] **AC-2** — two\n- [ ] **AC-3** — three');
   put(
     root,
     'server/src/x.spec.ts',
     [
-      "it.each<Kind>(['evolution', 'meta'])(",
-      "  'AC-1: %s caixa',",
+      "it.each<Kind>(['alpha', 'beta'])(",
+      "  'AC-1: %s box',",
       '  () => {},',
       ');',
       'it.each<[string, () => Promise<Array<number>>]>([',
       "  ['a', async () => []],",
       '])(',
-      "  'AC-2: %s tupla',",
+      "  'AC-2: %s tuple',",
       '  () => {},',
       ');',
       "const x = wrap<Kind>(['a'])(",
@@ -93,8 +93,8 @@ test('AC-7: a typed .each<T>( opener still gives its Prettier-split title', () =
     ].join('\n')
   );
   const f = facts(root);
-  assert.deepEqual(ev(f, 'AC-1')?.tests, [{ file: 'server/src/x.spec.ts', line: 2, name: 'AC-1: %s caixa' }]);
-  assert.deepEqual(ev(f, 'AC-2')?.tests, [{ file: 'server/src/x.spec.ts', line: 8, name: 'AC-2: %s tupla' }]);
+  assert.deepEqual(ev(f, 'AC-1')?.tests, [{ file: 'server/src/x.spec.ts', line: 2, name: 'AC-1: %s box' }]);
+  assert.deepEqual(ev(f, 'AC-2')?.tests, [{ file: 'server/src/x.spec.ts', line: 8, name: 'AC-2: %s tuple' }]);
   assert.deepEqual(ev(f, 'AC-3')?.tests, []);
 });
 
@@ -106,7 +106,7 @@ test('AC-3: a submodule pointer moved but not staged in the parent is a gap, the
   put(src, 'pkg/q.go', 'package q\n');
   git(src, 'add', '-A');
   git(src, 'commit', '-qm', 'src');
-  const root = makeRepo('- [ ] **AC-1** — fila');
+  const root = makeRepo('- [ ] **AC-1** — queue');
   git(root, 'checkout', '-q', 'development');
   git(root, 'submodule', 'add', '-q', src, 'forkmod');
   git(root, 'commit', '-qm', 'sub');
@@ -115,7 +115,7 @@ test('AC-3: a submodule pointer moved but not staged in the parent is a gap, the
   const sub = join(root, 'forkmod');
   git(sub, 'config', 'user.email', 't@t');
   git(sub, 'config', 'user.name', 't');
-  put(sub, 'pkg/q_test.go', '// AC-1 fila\nfunc TestQ(t *testing.T) {}\n');
+  put(sub, 'pkg/q_test.go', '// AC-1 queue\nfunc TestQ(t *testing.T) {}\n');
   git(sub, 'add', '-A');
   git(sub, 'commit', '-qm', 'bump');
   // No `git add forkmod` in the parent.
@@ -127,7 +127,7 @@ test('AC-3: a submodule pointer moved but not staged in the parent is a gap, the
 });
 
 test('AC-12: an added t.Skip in a Go test is a skip condition on the page', () => {
-  const root = makeRepo('- [ ] **AC-1** — fila');
+  const root = makeRepo('- [ ] **AC-1** — queue');
   put(
     root,
     'svc/q_test.go',
@@ -135,7 +135,7 @@ test('AC-12: an added t.Skip in a Go test is a skip condition on the page', () =
       'package q',
       '',
       'func TestQueue(t *testing.T) {',
-      '\tt.Run("AC-1 lê a fila", func(t *testing.T) {',
+      '\tt.Run("AC-1 reads the queue", func(t *testing.T) {',
       '\t\tt.Skip("todo")',
       '\t})',
       '\tt.SkipNow()',
@@ -155,11 +155,11 @@ test('AC-12: an added t.Skip in a Go test is a skip condition on the page', () =
       [8, 'skip'],
     ]
   );
-  assert.ok(f.decision.conditions.some((c) => /teste desligado \(skip\) em svc\/q_test\.go:5/.test(c)), JSON.stringify(f.decision.conditions));
+  assert.ok(f.decision.conditions.some((c) => /test disabled \(skip\) in svc\/q_test\.go:5/.test(c)), JSON.stringify(f.decision.conditions));
 });
 
 test('AC-12: JS markers are not read in Go, nor Go markers in JS', () => {
-  const root = makeRepo('- [ ] **AC-1** — fila');
+  const root = makeRepo('- [ ] **AC-1** — queue');
   put(root, 'svc/a_test.go', 'package q\n\nfunc TestA(t *testing.T) {\n\tit.only(t)\n}\n');
   put(root, 'web/a.spec.ts', "it('AC-1', () => {\n  t.Skip('x');\n});\n");
   const f = facts(root);

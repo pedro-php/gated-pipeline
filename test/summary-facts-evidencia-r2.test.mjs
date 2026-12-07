@@ -1,4 +1,4 @@
-// Fix: summary-facts-evidencia-go-each-submodulo — gate round 2 finding.
+// Fix: summary-facts-evidence-go-each-submodule — gate round 2 finding.
 //   - AC-3: a submodule whose pointer did not move but whose working tree has
 //     an edit to a tracked file is not "pointer changed but not staged": the
 //     submodule's working tree never enters the page (AC-1, `-dirty` ignored),
@@ -41,7 +41,7 @@ function makeRepo(docBody) {
     encoding: 'utf8',
     env: { ...process.env, CLAUDE_CODE_SESSION_ID: 's-1' },
   });
-  put(root, JSON.parse(r.stdout).artifacts.doc, `# Fix: x\n\n## Especificações\n${docBody}\n\n## Validação\n- Escopo: all · Resultado: PASS\n`);
+  put(root, JSON.parse(r.stdout).artifacts.doc, `# Fix: x\n\n## Specifications\n${docBody}\n\n## Validation\n- Scope: all · Result: PASS\n`);
   return root;
 }
 function facts(root) {
@@ -63,7 +63,7 @@ function repoWithUnmovedSubmodule() {
   put(src, 'pkg/q.go', 'package q\n');
   git(src, 'add', '-A');
   git(src, 'commit', '-qm', 'src');
-  const root = makeRepo('- [ ] **AC-1** — fila');
+  const root = makeRepo('- [ ] **AC-1** — queue');
   git(root, 'checkout', '-q', 'development');
   git(root, 'submodule', 'add', '-q', src, 'forkmod');
   git(root, 'commit', '-qm', 'sub');

@@ -1,4 +1,4 @@
-// Fix: summary-facts-evidencia-go-each-submodulo — the two submodule cases the
+// Fix: summary-facts-evidence-go-each-submodule — the two submodule cases the
 // first test file could not tell apart from a wrong implementation (found by
 // backwards-proof.mjs in implementation):
 //   - the submodule's checked-out HEAD lags the committed gitlink: the pointer
@@ -58,7 +58,7 @@ function makeRepo(src) {
     env: { ...process.env, CLAUDE_CODE_SESSION_ID: 's-1' },
   });
   const doc = JSON.parse(r.stdout).artifacts.doc;
-  put(root, doc, '# Fix: x\n\n## Especificações\n- [ ] **AC-1** — um\n\n## Validação\n- Escopo: all · Resultado: PASS\n');
+  put(root, doc, '# Fix: x\n\n## Specifications\n- [ ] **AC-1** — one\n\n## Validation\n- Scope: all · Result: PASS\n');
   return root;
 }
 function makeSource() {
@@ -85,7 +85,7 @@ test('AC-1: a submodule checked out behind its committed gitlink still expands t
   const root = makeRepo(src);
   const sub = join(root, 'forkmod');
   const old = git(sub, 'rev-parse', 'HEAD').trim();
-  put(sub, 'pkg/q_test.go', '// AC-1 — fila\nfunc TestQ(t *testing.T) {}\n');
+  put(sub, 'pkg/q_test.go', '// AC-1 — queue\nfunc TestQ(t *testing.T) {}\n');
   commitAll(sub, 'bump');
   git(root, 'add', 'forkmod');
   git(root, 'commit', '-qm', 'bump forkmod');
@@ -99,7 +99,7 @@ test('AC-1: a submodule checked out behind its committed gitlink still expands t
 
 // Preflight minors: docs write the scope in backticks or bold; a Go comment
 // with no `func TestX(` in its window has no name, whatever `.Run(` follows.
-test('AC-9: Escopo written as `all` or **all** counts as all', () => {
+test('AC-9: Scope written as `all` or **all** counts as all', () => {
   for (const scope of ['`all`', '**all**', 'all']) {
     const d = decide({
       type: 'fix',
@@ -109,7 +109,7 @@ test('AC-9: Escopo written as `all` or **all** counts as all', () => {
       missing: [],
     });
     assert.ok(!d.reasons.some((r) => /AC-1\b/.test(r)), `${scope}: ${JSON.stringify(d.reasons)}`);
-    assert.ok(d.conditions.some((c) => /AC-1 provado pelo portão/.test(c)), scope);
+    assert.ok(d.conditions.some((c) => /AC-1 proven by the gate/.test(c)), scope);
   }
 });
 

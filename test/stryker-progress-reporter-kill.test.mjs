@@ -1,5 +1,5 @@
 // premutate-server-rapido AC-11: a mutant judged is on disk even when the Stryker process is SIGKILLed
-// right after (no exit listener runs). Spec: "a cada mutante julgado"; Falha "um stop no meio perde o que foi julgado".
+// right after (no exit listener runs). Spec: "on every judged mutant"; Failure "a stop midway loses what was judged".
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
