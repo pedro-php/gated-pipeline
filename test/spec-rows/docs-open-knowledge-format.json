@@ -2537,7 +2537,7 @@
         {
           "ex": "g",
           "text in the file before": "`contact@fictional-company.com`",
-          "expected: after": "`contato@exemplo.com`"
+          "expected: after": "`contact@example.com`"
         },
         {
           "ex": "h",

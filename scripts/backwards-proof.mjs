@@ -3809,7 +3809,7 @@ const MUTATIONS = [
     file: 'packages.mjs',
     test: 'gate-mechanic-user-css.test.mjs',
     pattern: 'AC-1\\.a',
-    from: '    companionTests: [{ when: /^src\\/usuario\\/.*\\.css$/, test: "src/user-css-split.test.ts" }],',
+    from: '    companionTests: [{ when: /^src\\/user\\/.*\\.css$/, test: "src/user-css-split.test.ts" }],',
     to: '    companionTests: [],',
   },
   {

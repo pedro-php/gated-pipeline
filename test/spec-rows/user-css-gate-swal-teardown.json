@@ -13,42 +13,42 @@
         {
           "ex": "a",
           "scope": "specific",
-          "files": "`usuario/LabelsModal.css`",
-          "item tests": "`usuario/LabelsModal.test.tsx`",
-          "expected: frontend test command": "`-- src/usuario/LabelsModal.test.tsx src/user-css-split.test.ts`"
+          "files": "`user/LabelsModal.css`",
+          "item tests": "`user/LabelsModal.test.tsx`",
+          "expected: frontend test command": "`-- src/user/LabelsModal.test.tsx src/user-css-split.test.ts`"
         },
         {
           "ex": "b",
           "scope": "specific",
-          "files": "`usuario/knowledge/Toolbar.css`",
-          "item tests": "`usuario/knowledge/Toolbar.test.tsx`",
+          "files": "`user/knowledge/Toolbar.css`",
+          "item tests": "`user/knowledge/Toolbar.test.tsx`",
           "expected: frontend test command": "the item's test, then the split last"
         },
         {
           "ex": "c",
           "scope": "specific",
-          "files": "`usuario/LabelsModal.css`",
+          "files": "`user/LabelsModal.css`",
           "item tests": "none",
           "expected: frontend test command": "`-- src/user-css-split.test.ts`"
         },
         {
           "ex": "d",
           "scope": "specific",
-          "files": "`usuario/LabelsModal.css`",
-          "item tests": "`frontend/src/user-css-split.test.ts` + `usuario/LabelsModal.test.tsx`",
+          "files": "`user/LabelsModal.css`",
+          "item tests": "`frontend/src/user-css-split.test.ts` + `user/LabelsModal.test.tsx`",
           "expected: frontend test command": "the split only once, in the position the item already had it"
         },
         {
           "ex": "e",
           "scope": "specific",
-          "files": "`usuario/Old.css` (deleted)",
+          "files": "`user/Old.css` (deleted)",
           "item tests": "none",
           "expected: frontend test command": "`-- src/user-css-split.test.ts`"
         },
         {
           "ex": "f",
           "scope": "specific",
-          "files": "`usuario/x.module.css`",
+          "files": "`user/x.module.css`",
           "item tests": "none",
           "expected: frontend test command": "`-- src/user-css-split.test.ts`"
         },
@@ -69,42 +69,42 @@
         {
           "ex": "i",
           "scope": "specific",
-          "files": "`frontend/src/usuario.css`",
+          "files": "`frontend/src/user.css`",
           "item tests": "none",
           "expected: frontend test command": "no frontend test command"
         },
         {
           "ex": "j",
           "scope": "specific",
-          "files": "`usuario/A.CSS`",
+          "files": "`user/A.CSS`",
           "item tests": "none",
           "expected: frontend test command": "no frontend test command"
         },
         {
           "ex": "k",
           "scope": "specific",
-          "files": "`usuario/a.css.map`",
+          "files": "`user/a.css.map`",
           "item tests": "none",
           "expected: frontend test command": "no frontend test command"
         },
         {
           "ex": "l",
           "scope": "specific",
-          "files": "`usuario/LabelsModal.tsx`",
-          "item tests": "`usuario/LabelsModal.test.tsx`",
+          "files": "`user/LabelsModal.tsx`",
+          "item tests": "`user/LabelsModal.test.tsx`",
           "expected: frontend test command": "only the item's test"
         },
         {
           "ex": "m",
           "scope": "all",
-          "files": "`usuario/LabelsModal.css`",
+          "files": "`user/LabelsModal.css`",
           "item tests": "any",
           "expected: frontend test command": "whole suite, as today"
         },
         {
           "ex": "n",
           "scope": "specific",
-          "files": "`packages/contracts/src/x.ts` + `usuario/LabelsModal.css`",
+          "files": "`packages/contracts/src/x.ts` + `user/LabelsModal.css`",
           "item tests": "none",
           "expected: frontend test command": "whole suite (consumer), no list — the whole suite already contains the split"
         },

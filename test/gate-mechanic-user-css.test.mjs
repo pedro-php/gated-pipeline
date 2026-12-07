@@ -3,8 +3,6 @@
 // when a lowercase `.css` under frontend/src/user/ is in `files` (the
 // fixture config's `companionTests` of the frontend app).
 // Rows come from spec-rows (specRows); each cell is interpreted by content.
-// The table still names the folder `usuario/`; the fixture names it `user/`,
-// so every path read from a cell is moved there.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
@@ -18,8 +16,7 @@ const SPLIT = 'src/user-css-split.test.ts';
 const WHOLE = 'npm --prefix frontend test';
 const SAMPLE_ANY = 'frontend/src/user/LabelsModal.test.tsx';
 
-const toUser = (p) => p.replace(/(^|\/)usuario(?=[/-])/g, '$1user');
-const ticks = (cell) => [...cell.matchAll(/`([^`]+)`/g)].map((m) => toUser(m[1]));
+const ticks = (cell) => [...cell.matchAll(/`([^`]+)`/g)].map((m) => m[1]);
 const expand = (p) => (p.startsWith('user/') ? `frontend/src/${p}` : p);
 const stripFrontend = (p) => p.replace(/^frontend\//, '');
 

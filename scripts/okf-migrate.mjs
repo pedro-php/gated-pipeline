@@ -378,7 +378,7 @@ function docEdits(src, docs) {
 
 // AC-32: each phone → DDD 11 and subscriber 99999/9999 + n (one n per distinct
 // DDD + last 8 digits, skipping n that already ends a synthetic phone of the
-// text); each e-mail → contato@exemplo.com; each CPF and CNPJ → docEdits.
+// text); each e-mail → contact@example.com; each CPF and CNPJ → docEdits.
 // Only digits and addresses change.
 function anonymizeText(src) {
   const ms = piiMatches(src);
@@ -404,7 +404,7 @@ function anonymizeText(src) {
     p.sub.forEach((at, k) => (chars[at - p.start] = sub[k]));
     edits.push({ start: p.start, end: p.end, text: chars.join("") });
   }
-  for (const e of emails) edits.push({ start: e.start, end: e.end, text: "contato@exemplo.com" });
+  for (const e of emails) edits.push({ start: e.start, end: e.end, text: "contact@example.com" });
   edits.push(...docEdits(src, docs));
   edits.sort((a, b) => b.start - a.start);
   let out = src;

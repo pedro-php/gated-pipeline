@@ -23,9 +23,9 @@ Write the tier and its axes into the item doc before spawning anyone. The same l
 |---|---|
 | schema | `server/prisma/**` |
 | perms | `shared/perms.json`, `**/perms/**`, `**/*.guard.ts`, `**/guards/**` |
-| money | `**/custos*/**`, `**/pix*/**`, `**/planos*/**` |
+| money | `**/billing*/**`, `**/payments*/**`, `**/plans*/**` |
 | socket | `socket/src/**`, `server/src/realtime/**` |
-| ingestion | `server/src/chat/ingestion*`, `server/src/chat/receipt*`, `**/evolution/**`, `**/meta/**webhook*`, `**/canais/**` |
+| ingestion | `server/src/chat/ingestion*`, `server/src/chat/receipt*`, `**/gateway/**`, `**/webhooks/**`, `**/channels/**` |
 | concurrency | a changed file containing `@Cron`, `setInterval`, `setNx`, `FOR UPDATE` or `$transaction` |
 | pipeline | `.claude/hooks/**` |
 
@@ -502,7 +502,7 @@ checks above apply only where the diff touches them.
   were defects created by the previous round's fix, and 0% of the findings in rounds ≥4 were spec
   gaps. Three FAILs is usually the gate reviewing its own fixes — hence the cap, a fixer with a fresh
   context and the mechanic-only round 3.
-- **Opus judges are the bulk of the cost.** Two UI-only features in the `funil` series ran the full
+- **Opus judges are the bulk of the cost.** Two UI-only features in the `funnel` series ran the full
   tier and produced **zero** blockers between them — hence the computed tier and routed lenses.
 - **Same-prompt samples correlate.** Two `adversarial` samples of the same prompt counted as one
   lens in the vote; the `depth`/`spec-blind` split replaces them with two different inputs.

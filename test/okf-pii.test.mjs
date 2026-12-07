@@ -185,7 +185,7 @@ test('R-12: only phone digits and e-mail addresses change, each phone keeps its 
         }
         p += seg.text.length;
       } else if (seg.kind === 'email') {
-        const swapped = 'contato@exemplo.com';
+        const swapped = 'contact@example.com';
         assert.equal(out.slice(p, p + swapped.length), swapped, `case ${c}: ${seg.text} swapped`);
         p += swapped.length;
       } else {
