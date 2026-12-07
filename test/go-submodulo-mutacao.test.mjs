@@ -32,18 +32,18 @@ const reasonOf = (plan, path) => plan.notMutated.find((n) => n.path === path)?.r
 
 // ---------------------------------------------------------------- AC-10
 for (const row of specRows('gate-roda-go-submodulo', 'AC-10')) {
-  test(`AC-10.${row.ex}: ${row['arquivo do item']} ${row['estado']}`, () => {
+  test(`AC-10.${row.ex}: ${row['item file']} ${row['state']}`, () => {
     const reg = registry();
-    const paths = spans(row['arquivo do item']);
-    const state = row['estado'];
-    const quoted = spans(row['esperado']);
-    const range = /linhas (\d+)[–-](\d+)/.exec(state);
+    const paths = spans(row['item file']);
+    const state = row['state'];
+    const quoted = spans(row['expected']);
+    const range = /lines (\d+)[–-](\d+)/.exec(state);
     const files = [];
-    if (/renomeado/.test(state) && paths.length === 2) {
+    if (/renamed/.test(state) && paths.length === 2) {
       files.push(fileOf(paths[0], 'deleted', []), fileOf(paths[1], 'added', [[1, 5]]));
     } else {
       for (const p of paths) {
-        if (/apagado/.test(state)) files.push(fileOf(p, 'deleted', []));
+        if (/deleted/.test(state)) files.push(fileOf(p, 'deleted', []));
         else files.push(fileOf(p, 'modified', range ? [[Number(range[1]), Number(range[2])]] : [[1, 5]]));
       }
     }
@@ -81,26 +81,26 @@ for (const row of specRows('gate-roda-go-submodulo', 'AC-10')) {
 }
 
 // ---------------------------------------------------------------- AC-11
-// Location: the first `file:line` span after " em "; rows naming none (bare
+// Location: the first `file:line` span after " at "; rows naming none (bare
 // status) get a fixed default location.
-const LOCATION = / em `([^`]+):(\d+)`/;
+const LOCATION = / at `([^`]+):(\d+)`/;
 const DEFAULT_LOCATION = ['pkg/a/x.go', '12'];
 const STATUS = /^[A-Z][A-Z ]*$/;
 const UNKNOWN_STATUS = 'SOME_UNKNOWN_STATUS';
-const MODULE_DIR = '/tmp/gateway-go-modulo';
+const MODULE_DIR = '/tmp/gateway-go-module';
 const CONCURRENT_GO = 'func f() { go func() { mu.Lock() }() }\n';
 
-// One gremlins report per status the row names ("A, B ou status desconhecido"
+// One gremlins report per status the row names ("A, B or an unknown status"
 // → one report each), all at the row's location.
 function reportsFor(row) {
-  const cell = row['status no relatório'];
+  const cell = row['status in the report'];
   const m = LOCATION.exec(cell);
   const [rawFile, line] = m ? [m[1], m[2]] : DEFAULT_LOCATION;
-  const file = rawFile.startsWith('/caminho/do/modulo/') ? rawFile.replace('/caminho/do/modulo', MODULE_DIR) : rawFile;
+  const file = rawFile.startsWith('/path/to/module/') ? rawFile.replace('/path/to/module', MODULE_DIR) : rawFile;
   const statuses = spans(cell).filter((s) => STATUS.test(s));
-  if (/status desconhecido/.test(cell)) statuses.push(UNKNOWN_STATUS);
+  if (/unknown status/.test(cell)) statuses.push(UNKNOWN_STATUS);
   assert.ok(statuses.length > 0, 'row names a status');
-  const count = /\bdois `/.test(cell) ? 2 : 1;
+  const count = /\btwo identical `/.test(cell) ? 2 : 1;
   return statuses.map((status) => ({
     status,
     report: { files: [{ file_name: file, mutations: Array.from({ length: count }, () => ({ line: Number(line), status, type: 'CONDITIONALS_BOUNDARY' })) }] },
@@ -115,11 +115,11 @@ function vote(rep, doc) {
 }
 
 for (const row of specRows('gate-roda-go-submodulo', 'AC-11')) {
-  test(`AC-11.${row.ex}: ${row['status no relatório']}`, () => {
-    const exp = spans(row['esperado']);
+  test(`AC-11.${row.ex}: ${row['status in the report']}`, () => {
+    const exp = spans(row['expected']);
     if (row.ex === 'k') {
       for (const bad of [undefined, '', '{not json']) {
-        assert.throws(() => parseGremlinsReport(bad, PREFIX), /gremlins sem relatório/);
+        assert.throws(() => parseGremlinsReport(bad, PREFIX), /gremlins wrote no report/);
       }
       return;
     }
@@ -144,7 +144,7 @@ for (const row of specRows('gate-roda-go-submodulo', 'AC-11')) {
         assert.deepEqual(rep.survivors, [], `status ${status}`);
       } else if (row.ex === 'i' || row.ex === 'j') {
         const listedKey = row.ex === 'i' ? `${PREFIX}/pkg/a/x.go:12` : 'pkg/a/x.go:12';
-        const doc = `# Item\n\n## ${EQUIVALENT_SECTION}\n\n- \`${listedKey}\` — equivalente\n`;
+        const doc = `# Item\n\n## ${EQUIVALENT_SECTION}\n\n- \`${listedKey}\` — equivalent\n`;
         assert.deepEqual(names(rep.survivors), [`${PREFIX}/pkg/a/x.go:12`]);
         const v = vote(rep, doc);
         if (row.ex === 'i') assert.deepEqual(v.justified, [`${PREFIX}/pkg/a/x.go:12`]);

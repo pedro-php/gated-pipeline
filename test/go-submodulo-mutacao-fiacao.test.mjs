@@ -33,7 +33,7 @@ const sh = (cwd, ...args) => {
 
 // parent (branch development, then item) with an embedded gateway-go repo.
 function goFixture() {
-  const root = mkdtempSync(join(tmpdir(), 'go-fiacao-'));
+  const root = mkdtempSync(join(tmpdir(), 'go-wiring-'));
   temps.push(root);
   sh(root, 'init', '-q', '-b', 'development');
   write(root, 'README', 'hi\n');
@@ -59,7 +59,7 @@ function goFixture() {
 
 test('gate-roda-go-submodulo AC-10: the mutation plan holds the submodule lines, not its gitlink', () => {
   const { root, sub } = goFixture();
-  write(sub, 'pkg/a/novo.go', 'package a\n\nvar N = 1\n'); // untracked
+  write(sub, 'pkg/a/new.go', 'package a\n\nvar N = 1\n'); // untracked
   write(sub, 'pkg/a/x.go', 'package a\n\nfunc F() int {\n\treturn 3\n}\n'); // uncommitted
   const parent = diffLines(root, 'development', 'HEAD');
   assert.ok(parent.some((f) => f.path === 'gateway-go'), 'fixture: the parent diff sees only the gitlink');
@@ -68,9 +68,9 @@ test('gate-roda-go-submodulo AC-10: the mutation plan holds the submodule lines,
   const byPath = Object.fromEntries(files.map((f) => [f.path, f]));
   assert.deepEqual(byPath['gateway-go/pkg/a/x.go'].ranges, [[4, 4]]);
   assert.equal(byPath['gateway-go/pkg/a/gone.go'].status, 'deleted');
-  assert.deepEqual(byPath['gateway-go/pkg/a/novo.go'].ranges, [[1, 3]]);
+  assert.deepEqual(byPath['gateway-go/pkg/a/new.go'].ranges, [[1, 3]]);
   const plan = planMutation(files);
-  assert.deepEqual(plan.packages['gateway-go'].sort(), ['pkg/a/novo.go:1-3', 'pkg/a/x.go:4-4']);
+  assert.deepEqual(plan.packages['gateway-go'].sort(), ['pkg/a/new.go:1-3', 'pkg/a/x.go:4-4']);
   assert.ok(plan.notMutated.some((n) => n.path === 'gateway-go/pkg/a/gone.go' && n.reason === 'deleted'));
 });
 
@@ -103,10 +103,10 @@ test('gate-roda-go-submodulo AC-9: an uncommitted Go test of the submodule is lo
   write(root, '.gitmodules', '[submodule "gateway-go"]\n\tpath = gateway-go\n\turl = ./gateway-go\n');
   sh(root, 'add', '-A');
   sh(root, 'commit', '-q', '-m', 'add submodule');
-  write(sub, 'pkg/a/novo_test.go', 'package a\n');
-  write(sub, 'pkg/a/testdata/nova.json', '{}\n');
+  write(sub, 'pkg/a/new_test.go', 'package a\n');
+  write(sub, 'pkg/a/testdata/new.json', '{}\n');
   walkTo(root, 'implementation', 'fix');
-  for (const rel of ['gateway-go/pkg/a/novo_test.go', 'gateway-go/pkg/a/testdata/nova.json']) {
+  for (const rel of ['gateway-go/pkg/a/new_test.go', 'gateway-go/pkg/a/testdata/new.json']) {
     const res = hook(root, 'guard-stage.mjs', {
       hook_event_name: 'PreToolUse',
       session_id: 's-1',
@@ -144,7 +144,7 @@ test('gate-roda-go-submodulo R-4: the fork config runs no textconv, external dif
   const { changedFiles } = await import('./risk-paths.mjs');
   const { goPreconditions } = await import('./gate-mechanic.mjs');
   const { root, sub } = goFixture();
-  const marks = mkdtempSync(join(tmpdir(), 'go-fiacao-marks-'));
+  const marks = mkdtempSync(join(tmpdir(), 'go-wiring-marks-'));
   temps.push(marks);
   const ran = armDrivers((k, v) => sh(sub, 'config', k, v), join(sub, '.git', 'info', 'attributes'), marks);
   // an uncommitted edit: git reads the file through the filter to compare it
@@ -155,12 +155,12 @@ test('gate-roda-go-submodulo R-4: the fork config runs no textconv, external dif
   assert.ok(changedFiles(root, 'development').includes('gateway-go/pkg/a/x.go'), 'fixture: changedFiles sees the edit');
   assert.ok(!existsSync(ran), 'changedFiles (submoduleChanges) ran a fork driver');
   const docker = () => ({ status: 0 });
-  assert.ok(goPreconditions({ root, touchesGo: true, docker }).includes('edições não commitadas em gateway-go'), 'fixture: the edit is seen');
+  assert.ok(goPreconditions({ root, touchesGo: true, docker }).includes('uncommitted edits in gateway-go'), 'fixture: the edit is seen');
   assert.ok(!existsSync(ran), 'goPreconditions ran a fork driver');
   // A copy without git is read through the main checkout's repository: its config is armed too.
   // (The edit is undone by hand: a checkout would run the armed smudge itself.)
   write(sub, 'pkg/a/x.go', 'package a\n\nfunc F() int {\n\treturn 2\n}\n');
-  const main = mkdtempSync(join(tmpdir(), 'go-fiacao-main-'));
+  const main = mkdtempSync(join(tmpdir(), 'go-wiring-main-'));
   temps.push(main);
   const repo = join(main, 'modules', 'gateway-go');
   sh(main, 'clone', '-q', '--bare', sub, repo);
@@ -188,7 +188,7 @@ test('gate-roda-go-submodulo R-4: the lock lists the submodule files without run
   write(sub, 'README', 'fork\n');
   sh(sub, 'add', 'README');
   sh(sub, 'commit', '-q', '-m', 'ahead');
-  const marks = mkdtempSync(join(tmpdir(), 'go-fiacao-marks-'));
+  const marks = mkdtempSync(join(tmpdir(), 'go-wiring-marks-'));
   temps.push(marks);
   const ran = armDrivers((k, v) => sh(sub, 'config', k, v), join(sub, '.git', 'info', 'attributes'), marks);
   // Same size, new content: git can only tell it modified by reading it through the filter.
@@ -239,7 +239,7 @@ test('gate-roda-go-submodulo AC-6 AC-10: a copy of gateway-go without git, equal
   sh(sub, 'commit', '-q', '-m', 'dockerfile');
   sh(root, 'add', 'gateway-go');
   sh(root, 'commit', '-q', '-m', 'gitlink dockerfile');
-  const main = mkdtempSync(join(tmpdir(), 'go-fiacao-main-'));
+  const main = mkdtempSync(join(tmpdir(), 'go-wiring-main-'));
   temps.push(main);
   mkdirSync(join(main, 'modules'));
   sh(main, 'clone', '-q', '--bare', sub, join(main, 'modules', 'gateway-go'));
@@ -247,7 +247,7 @@ test('gate-roda-go-submodulo AC-6 AC-10: a copy of gateway-go without git, equal
   assert.ok(changedFiles(root, 'development').includes('gateway-go'), 'fixture: the item moved the gitlink');
   const opts = { root, mainGitDir: main, docker: () => ({ status: 0 }) };
   assert.deepEqual(goPreconditions({ ...opts, touchesGo: false }), [], 'AC-6.h: a copy equal to the gitlink of an item that does not touch Go passes');
-  assert.deepEqual(goPreconditions({ ...opts, touchesGo: true }), ['gateway-go é cópia sem git e o item muda Go — inicialize o submódulo real']);
+  assert.deepEqual(goPreconditions({ ...opts, touchesGo: true }), ['gateway-go is a copy without git and the item changes Go — initialize the real submodule']);
   const files = mutationFiles(root, { from: 'development', to: 'HEAD', bases: {}, heads: {}, goIds: ['gateway-go'] });
   assert.ok(planMutation(files).notMutated.some((n) => n.path === 'gateway-go'), `the moved gitlink stays listed: ${JSON.stringify(files)}`);
 });
@@ -258,7 +258,7 @@ test('gate-roda-go-submodulo R-5: a Go step tail keeps no host path — Go cache
     ['/home/u/.cache/gated-go/mod/github.com/x/y@v1.2.3/z.go:3:2: undefined: Q', '<go-cache>/mod/github.com/x/y@v1.2.3/z.go:3:2: undefined: Q'],
     ['open /tmp/gated-go-run-Ab12Cd/gremlins.json: permission denied', 'open <go-run>/gremlins.json: permission denied'],
     ['fatal: not a git repository: /srv/main/.git/modules/gateway-go', 'fatal: not a git repository: <git>/modules/gateway-go'],
-    ['bind source path does not exist: /Users/ana/x', 'bind source path does not exist: ~/x'],
+    ['bind source path does not exist: /Users/sam/x', 'bind source path does not exist: ~/x'],
     ['GOMODCACHE=/root/.cache/gated-go/mod', 'GOMODCACHE=<go-cache>/mod'],
     [`FAIL ${root}/gateway-go/pkg/a/x.go:4\n\t${root}/gateway-go/pkg/a/x_test.go:9`, 'FAIL ./gateway-go/pkg/a/x.go:4\n\t./gateway-go/pkg/a/x_test.go:9'],
   ];
@@ -284,7 +284,7 @@ function nestedFixture() {
   sh(sub, 'commit', '-q', '-m', 'nested');
   sh(root, 'add', 'gateway-go');
   sh(root, 'commit', '-q', '-m', 'gitlink nested');
-  const marks = mkdtempSync(join(tmpdir(), 'go-fiacao-marks-'));
+  const marks = mkdtempSync(join(tmpdir(), 'go-wiring-marks-'));
   temps.push(marks);
   const ran = join(marks, 'RAN');
   const driver = join(marks, 'driver.sh');

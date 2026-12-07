@@ -115,44 +115,44 @@ function fixture(tracked) {
 
 // The submodule state a row's prose describes.
 function buildAc2(row) {
-  const prose = colOf(row, 'estado');
+  const prose = colOf(row, 'state');
   const sp = spans(prose);
   const goFiles = sp.filter((x) => x.endsWith('.go'));
-  const created = /cria|novo não rastreado/.test(prose) ? goFiles : /renomeia/.test(prose) ? goFiles.slice(1) : [];
+  const created = /creates|new untracked/.test(prose) ? goFiles : /renames/.test(prose) ? goFiles.slice(1) : [];
   const f = fixture(goFiles.filter((x) => !created.includes(x)));
   const { sub } = f;
-  if (/cópia sem git/.test(prose)) {
+  if (/copy without git/.test(prose)) {
     f.dropGit();
-  } else if (/vazio/.test(prose)) {
+  } else if (/empty/.test(prose)) {
     rmSync(sub, { recursive: true, force: true });
     mkdirSync(sub);
-  } else if (/não existe/.test(prose)) {
+  } else if (/does not exist/.test(prose)) {
     f.setGitlink(SHA_ABSENT);
-  } else if (/ignorado/.test(prose)) {
+  } else if (/ignored/.test(prose)) {
     put(sub, sp[0]);
-  } else if (/commit novo/.test(prose)) {
-    if (/apaga/.test(prose)) rmSync(join(sub, sp[0]));
-    else if (/renomeia/.test(prose)) renameSync(join(sub, sp[0]), join(sub, sp[1]));
-    else if (/gitlink aninhado/.test(prose)) git(sub, 'update-index', '--cacheinfo', `160000,${'b'.repeat(40)},${sp[0]}`);
-    else if (/cria/.test(prose)) put(sub, sp[0]);
+  } else if (/new commit/.test(prose)) {
+    if (/deletes/.test(prose)) rmSync(join(sub, sp[0]));
+    else if (/renames/.test(prose)) renameSync(join(sub, sp[0]), join(sub, sp[1]));
+    else if (/nested gitlink/.test(prose)) git(sub, 'update-index', '--cacheinfo', `160000,${'b'.repeat(40)},${sp[0]}`);
+    else if (/creates/.test(prose)) put(sub, sp[0]);
     else appendFileSync(join(sub, sp[0]), '// commit\n');
     const sha = f.commitSub();
     f.setGitlink(sha);
-    if (/segue editado/.test(prose)) appendFileSync(join(sub, sp[0]), '// edit\n');
-  } else if (/editado sem commit/.test(prose)) {
+    if (/stays edited/.test(prose)) appendFileSync(join(sub, sp[0]), '// edit\n');
+  } else if (/edited without a commit/.test(prose)) {
     appendFileSync(join(sub, sp[0]), '// edit\n');
-  } else if (/não rastreado/.test(prose)) {
+  } else if (/untracked/.test(prose)) {
     put(sub, sp[0]);
-  } // 'intocado': nothing
+  } // 'untouched': nothing
   return f;
 }
 
 const inside = (files) => files.filter((p) => p === 'gateway-go' || p.startsWith('gateway-go/'));
 
 for (const row of specRows('gate-roda-go-submodulo', 'AC-2')) {
-  test(`AC-2.${row.ex}: ${colOf(row, 'estado')}`, () => {
+  test(`AC-2.${row.ex}: ${colOf(row, 'state')}`, () => {
     const f = buildAc2(row);
-    const expected = spans(row['esperado: arquivos `gateway-go…` na lista']).filter((p) => p.startsWith('gateway-go')).sort();
+    const expected = spans(row['expected: `gateway-go…` files in the list']).filter((p) => p.startsWith('gateway-go')).sort();
     assert.deepEqual(inside(changedFiles(f.parent, 'development')), expected);
   });
 }
@@ -161,7 +161,7 @@ test('AC-2: submoduleChanges is exported, sorted, unique, and changedFiles carri
   const row = specRows('gate-roda-go-submodulo', 'AC-2').find((r) => r.ex === 'f');
   const f = buildAc2(row);
   const direct = submoduleChanges(f.parent, 'development');
-  const expected = spans(row['esperado: arquivos `gateway-go…` na lista']).filter((p) => p.startsWith('gateway-go')).sort();
+  const expected = spans(row['expected: `gateway-go…` files in the list']).filter((p) => p.startsWith('gateway-go')).sort();
   assert.deepEqual(direct, expected);
   assert.deepEqual([...new Set(direct)].sort(), direct);
   const all = changedFiles(f.parent, 'development');
@@ -183,48 +183,48 @@ const optsOf = (f, o = {}) => ({
 });
 
 // Fixtures (as option objects) a row's prose describes; "—" means both values
-// of "item toca", and a variant list covers the prose's "ou"/"e".
+// of "item touches", and a variant list covers the prose's "or"/"and".
 function cases6(row) {
-  const prose = colOf(row, 'estado');
-  const touchCell = colOf(row, 'item toca');
-  const touches = touchCell === '—' ? [true, false] : [/^sim/.test(touchCell)];
+  const prose = colOf(row, 'state');
+  const touchCell = colOf(row, 'item touches');
+  const touches = touchCell === '—' ? [true, false] : [/^yes/.test(touchCell)];
   const X = 'pkg/a/x.go';
   const out = [];
   const add = (f, o = {}) => touches.forEach((t) => out.push({ ctx: f, opts: optsOf(f, { touchesGo: t, ...o }) }));
   const real = () => fixture([X]);
-  if (/depois de um passo Go/.test(prose)) {
-    const variants = /só `logs/.test(prose)
+  if (/after a Go step/.test(prose)) {
+    const variants = /only a new `logs/.test(prose)
       ? [(f) => put(f.sub, 'logs/run.log', 'x')]
-      : [(f) => appendFileSync(join(f.sub, X), '// step\n'), (f) => put(f.sub, 'pkg/a/novo.go')];
+      : [(f) => appendFileSync(join(f.sub, X), '// step\n'), (f) => put(f.sub, 'pkg/a/new.go')];
     for (const v of variants) {
       const f = real();
       v(f);
       add(f, { phase: 'after' });
     }
-  } else if (/cópia sem git/.test(prose)) {
+  } else if (/copy without git/.test(prose)) {
     const mk = (mutate, o) => {
       const f = real();
       f.dropGit();
       mutate?.(f);
       add(f, o);
     };
-    if (/igual ao gitlink/.test(prose)) mk();
-    else if (/ausente ou ilegível/.test(prose)) {
-      mk(null, { mainGitDir: join(tempDir(), 'inexistente') });
+    if (/equal to the item's gitlink/.test(prose)) mk();
+    else if (/missing or unreadable/.test(prose)) {
+      mk(null, { mainGitDir: join(tempDir(), 'nonexistent') });
       const garbage = tempDir();
       mkdirSync(join(garbage, 'modules'));
       writeFileSync(join(garbage, 'modules', 'gateway-go'), 'not a repository');
       mk(null, { mainGitDir: garbage });
     } else {
       mk((f) => appendFileSync(join(f.sub, X), '// diff\n'));
-      mk((f) => put(f.sub, 'pkg/a/solto.go'));
+      mk((f) => put(f.sub, 'pkg/a/loose.go'));
     }
-  } else if (/diretório vazio/.test(prose)) {
+  } else if (/empty directory/.test(prose)) {
     const f = real();
     rmSync(f.sub, { recursive: true, force: true });
     mkdirSync(f.sub);
     add(f);
-  } else if (/ausente no repositório/.test(prose)) {
+  } else if (/missing from the submodule repository/.test(prose)) {
     const item = real();
     item.setGitlink(SHA_ABSENT);
     add(item);
@@ -237,7 +237,7 @@ function cases6(row) {
     git(base.parent, 'checkout', '-q', '-B', 'item');
     base.setGitlink(base.s0, 'item back to a real gitlink');
     add(base);
-  } else if (/à frente ou atrás/.test(prose)) {
+  } else if (/ahead of or behind/.test(prose)) {
     const ahead = real();
     appendFileSync(join(ahead.sub, X), '// ahead\n');
     ahead.commitSub();
@@ -248,26 +248,26 @@ function cases6(row) {
     behind.setGitlink(c1);
     git(behind.sub, 'reset', '-q', '--hard', behind.s0);
     add(behind);
-  } else if (/b e e ao mesmo tempo/.test(prose)) {
+  } else if (/b and e at the same time/.test(prose)) {
     const f = real();
     appendFileSync(join(f.sub, X), '// ahead\n');
     f.commitSub();
     appendFileSync(join(f.sub, X), '// dirty\n');
     add(f);
-  } else if (/Dockerfile.*recusado/.test(row.estado ?? prose)) {
+  } else if (/Dockerfile.*refused/.test(prose)) {
     const f = real();
     writeFileSync(join(f.sub, 'Dockerfile'), 'FROM golang:latest\n');
     git(f.sub, 'add', '-A');
     git(f.sub, 'commit', '-q', '-m', 'bad dockerfile');
     f.setGitlink(git(f.sub, 'rev-parse', 'HEAD'));
     add(f);
-  } else if (/docker info. falha/.test(prose)) {
+  } else if (/docker info. fails/.test(prose)) {
     add(real(), { docker: failDocker });
   } else {
     const f = real();
-    if (/editado sem commit/.test(prose)) appendFileSync(join(f.sub, X), '// edit\n');
-    else if (/não rastreado/.test(prose)) put(f.sub, 'pkg/a/n_test.go');
-    else if (/ignorado/.test(prose)) put(f.sub, 'logs/run.log', 'x');
+    if (/edited without a commit/.test(prose)) appendFileSync(join(f.sub, X), '// edit\n');
+    else if (/untracked/.test(prose)) put(f.sub, 'pkg/a/n_test.go');
+    else if (/ignored/.test(prose)) put(f.sub, 'logs/run.log', 'x');
     add(f);
   }
   return out;
@@ -275,7 +275,7 @@ function cases6(row) {
 
 // The reasons a row expects (as a sorted list); null for the goImage message.
 function expected6(row, rows, opts) {
-  const cell = row['esperado'].trim();
+  const cell = row['expected'].trim();
   if (/^ok$/.test(cell)) return [];
   if (/goImage/.test(cell)) {
     let msg = '';
@@ -286,7 +286,7 @@ function expected6(row, rows, opts) {
     }
     return [msg];
   }
-  if (/os dois motivos/.test(cell)) {
+  if (/both reasons/.test(cell)) {
     return ['b', 'e'].flatMap((ex) => expected6(rows.find((r) => r.ex === ex), rows, opts)).sort();
   }
   return spans(cell).sort();
@@ -294,7 +294,7 @@ function expected6(row, rows, opts) {
 
 const ROWS6 = specRows('gate-roda-go-submodulo', 'AC-6');
 for (const row of ROWS6) {
-  test(`AC-6.${row.ex}: ${colOf(row, 'estado')} (${colOf(row, 'item toca')})`, () => {
+  test(`AC-6.${row.ex}: ${colOf(row, 'state')} (${colOf(row, 'item touches')})`, () => {
     const cases = cases6(row);
     assert.ok(cases.length > 0);
     for (const { opts } of cases) {
@@ -389,7 +389,7 @@ test('gate-roda-go-submodulo AC-6: the item gitlink is the commit in the parent 
   assert.deepEqual(goPreconditions(optsOf(f)), []);
   // the index moved past the submodule HEAD: the pointer is not the item's
   git(f.parent, 'update-index', '--cacheinfo', `160000,${f.s0},gateway-go`);
-  assert.deepEqual(goPreconditions(optsOf(f)), ['ponteiro de gateway-go não adicionado no repositório pai']);
+  assert.deepEqual(goPreconditions(optsOf(f)), ['gateway-go pointer not added in the parent repository']);
 });
 
 // ------------------------------------------------------------------ AC-6 wiring in the mechanic
@@ -412,7 +412,7 @@ const cleanFacts = (go) => ({
 
 test('gate-roda-go-submodulo AC-6: each Go reason is its own `Go: FAIL <reason>` line of the FACTS and any one fails the mechanic', async () => {
   const { renderFacts, mechanicFailed } = await import('./gate-mechanic.mjs');
-  const reasons = ['gateway-go vazio — inicialize o submódulo', 'docker indisponível para Go'];
+  const reasons = ['gateway-go empty — initialize the submodule', 'docker unavailable for Go'];
   const text = renderFacts(cleanFacts(reasons));
   for (const r of reasons) assert.ok(text.split('\n').includes(`Go: FAIL ${r}`), `${r}\n${text}`);
   assert.equal(mechanicFailed(cleanFacts([reasons[1]])), true);
@@ -420,7 +420,7 @@ test('gate-roda-go-submodulo AC-6: each Go reason is its own `Go: FAIL <reason>`
   assert.ok(!renderFacts(cleanFacts([])).includes('Go: FAIL'));
 });
 
-test('gate-roda-go-submodulo AC-6: gate-mechanic on an item whose gateway-go/ is an empty directory prints `Go: FAIL gateway-go vazio — inicialize o submódulo`, runs no Go step and exits 1', { timeout: 240000 }, async () => {
+test('gate-roda-go-submodulo AC-6: gate-mechanic on an item whose gateway-go/ is an empty directory prints `Go: FAIL gateway-go empty — initialize the submodule`, runs no Go step and exits 1', { timeout: 240000 }, async () => {
   const { spawn } = await import('node:child_process');
   const kit = await import('./test-kit.mjs');
   const { scrubEnv, childEnv, tmp, legacyItem } = await import('./heavy-kit.mjs');
@@ -430,7 +430,7 @@ test('gate-roda-go-submodulo AC-6: gate-mechanic on an item whose gateway-go/ is
   const started = kit.wf(root, ['start', 'x', 'fix', 'auto']);
   assert.equal(started.status, 0, started.stderr);
   legacyItem(root);
-  kit.write(root, started.json.artifacts.doc, kit.featureDoc({ extra: '**Mutantes de spec:** não\n' }));
+  kit.write(root, started.json.artifacts.doc, kit.featureDoc({ extra: '**Spec mutants:** no\n' }));
   for (const args of [['stage', 'tests'], ['stage', 'implementation', '--no-red-check', 'fixture']]) {
     const r = kit.wf(root, args);
     assert.equal(r.status, 0, r.stderr);
@@ -454,7 +454,7 @@ test('gate-roda-go-submodulo AC-6: gate-mechanic on an item whose gateway-go/ is
     child.stderr.on('data', (d) => (err += d));
     child.once('exit', (status) => done({ status, out, err }));
   });
-  assert.match(res.out, /^Go: FAIL gateway-go vazio — inicialize o submódulo$/m, `${res.out}\n${res.err}`);
+  assert.match(res.out, /^Go: FAIL gateway-go empty — initialize the submodule$/m, `${res.out}\n${res.err}`);
   assert.doesNotMatch(res.out, /go-run\.mjs[^\n]*→ exit 0/, `no Go step runs: ${res.out}`);
   assert.equal(res.status, 1, `${res.out}\n${res.err}`);
 });
@@ -478,7 +478,7 @@ async function mechanicOnGo({ info = 0, rewrite = 'none', hooks = null, env: ext
   const started = kit.wf(root, ['start', 'x', 'fix', 'auto']);
   assert.equal(started.status, 0, started.stderr);
   legacyItem(root);
-  kit.write(root, started.json.artifacts.doc, kit.featureDoc({ extra: '**Mutantes de spec:** não\n' }));
+  kit.write(root, started.json.artifacts.doc, kit.featureDoc({ extra: '**Spec mutants:** no\n' }));
   for (const args of [['stage', 'tests'], ['stage', 'implementation', '--no-red-check', 'fixture']]) {
     const r = kit.wf(root, args);
     assert.equal(r.status, 0, r.stderr);
@@ -548,23 +548,23 @@ async function mechanicOnGo({ info = 0, rewrite = 'none', hooks = null, env: ext
 
 test('gate-roda-go-submodulo AC-6: a failing Go precondition skips every Go step of a real Go change — docker never runs a container, the FACTS carry `Go: FAIL`', { timeout: 240000 }, async () => {
   const res = await mechanicOnGo({ info: 1 });
-  assert.match(res.out, /^Go: FAIL docker indisponível para Go$/m, `${res.out}\n${res.err}`);
+  assert.match(res.out, /^Go: FAIL docker unavailable for Go$/m, `${res.out}\n${res.err}`);
   assert.deepEqual(res.runs, [], `no Go step reaches docker run (vet, build, test): ${res.runs.join('\n')}`);
   assert.equal(res.status, 1, `${res.out}\n${res.err}`);
 });
 
-test('gate-roda-go-submodulo AC-6.o: the pre-phase vet that rewrites the fork adds `passo Go alterou gateway-go`, and no later Go step runs', { timeout: 240000 }, async () => {
+test('gate-roda-go-submodulo AC-6.o: the pre-phase vet that rewrites the fork adds `Go step changed gateway-go`, and no later Go step runs', { timeout: 240000 }, async () => {
   const res = await mechanicOnGo({ rewrite: 'vet' });
-  assert.match(res.out, /^Go: FAIL passo Go alterou gateway-go$/m, `${res.out}\n${res.err}`);
+  assert.match(res.out, /^Go: FAIL Go step changed gateway-go$/m, `${res.out}\n${res.err}`);
   assert.equal(res.runs.length, 1, `only vet ran: ${res.runs.join('\n')}`);
   assert.match(res.runs[0], / go vet /);
   assert.equal(res.status, 1, `${res.out}\n${res.err}`);
 });
 
-test('gate-roda-go-submodulo AC-6.o: the Go test step of the slot that rewrites the fork adds `passo Go alterou gateway-go` and fails the mechanic', { timeout: 240000 }, async () => {
+test('gate-roda-go-submodulo AC-6.o: the Go test step of the slot that rewrites the fork adds `Go step changed gateway-go` and fails the mechanic', { timeout: 240000 }, async () => {
   const res = await mechanicOnGo({ rewrite: 'test' });
   assert.ok(res.runs.some((l) => / go test /.test(l)), `fixture: the Go test step ran: ${res.runs.join('\n')}\n${res.out}`);
-  assert.match(res.out, /^Go: FAIL passo Go alterou gateway-go$/m, `${res.out}\n${res.err}`);
+  assert.match(res.out, /^Go: FAIL Go step changed gateway-go$/m, `${res.out}\n${res.err}`);
   assert.equal(res.status, 1, `${res.out}\n${res.err}`);
 });
 
@@ -632,6 +632,6 @@ test('escape-transferir-e-fork-velho-e2e AC-1: a copy prepareEnv materialized at
   assert.equal(readFileSync(join(tree, 'gateway-go', '.worktree-gitlink'), 'utf8'), `${A}\n`);
   const check = () => goPreconditions({ root: tree, mainGitDir, touchesGo: false, docker: okDocker });
   assert.deepEqual(check(), []);
-  put(join(tree, 'gateway-go'), 'solto.go');
-  assert.deepEqual(check(), ['gateway-go é cópia sem git com edições — inicialize o submódulo real']);
+  put(join(tree, 'gateway-go'), 'loose.go');
+  assert.deepEqual(check(), ['gateway-go is a copy without git with edits — initialize the real submodule']);
 });
