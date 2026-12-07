@@ -70,7 +70,7 @@ function toImplementation(root, docExtra = '') {
   legacyItem(root);
   const doc = started.json?.artifacts?.doc;
   assert.ok(doc, 'wf start names the item doc');
-  write(root, doc, featureDoc({ extra: `**Mutantes de spec:** não\n\n${docExtra}` }));
+  write(root, doc, featureDoc({ extra: `**Spec mutants:** no\n\n${docExtra}` }));
   ok(w(root, ['stage', 'tests']), 'stage tests');
   ok(w(root, ['stage', 'implementation', '--no-red-check', 'fixture', '--no-spec-mutants', 'fixture']), 'stage implementation');
   return doc;
@@ -309,11 +309,11 @@ test('AC-4: phantom + real survivor → exit 2, the real one stays in survivors/
 
 // ---------------------------------------------------------------------- AC-5
 
-test('AC-5: a phantom listed under ## Mutantes equivalentes still exits 2 and is not justified', () => {
+test('AC-5: a phantom listed under ## Equivalent mutants still exits 2 and is not justified', () => {
   const equivalents = [
-    '## Mutantes equivalentes',
-    '- `server/src/a.ts:2` — `v2` nunca é lido; trocar o valor não muda nada observável',
-    '- `server/src/a.ts:3` — `v3` nunca é lido; trocar o valor não muda nada observável',
+    '## Equivalent mutants',
+    '- `server/src/a.ts:2` — `v2` is never read; changing the value changes nothing observable',
+    '- `server/src/a.ts:3` — `v3` is never read; changing the value changes nothing observable',
     '',
   ].join('\n');
   const { root } = pendingRepo(equivalents);

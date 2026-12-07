@@ -36,7 +36,7 @@ function implementationRepo() {
   // pipeline-exemplos-autonomia: the fixture only needs to reach `implementation`,
   // so the item is one from before flow 2 (no published and approved spec asked).
   legacyItem(root);
-  write(root, doc, featureDoc({ extra: '**Mutantes de spec:** não\n' }));
+  write(root, doc, featureDoc({ extra: '**Spec mutants:** no\n' }));
   ok(w(root, ['stage', 'tests']), 'stage tests');
   ok(w(root, ['stage', 'implementation', '--no-red-check', 'fixture', '--no-spec-mutants', 'fixture']), 'stage implementation');
   return root;

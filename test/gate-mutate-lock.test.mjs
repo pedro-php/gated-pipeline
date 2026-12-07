@@ -111,7 +111,7 @@ const SCENARIOS = {
     const s = liveHolder(ctx.root, '--pending');
     const before = snap(ctx);
     const res = roundRun(ctx, KILLED);
-    const text = spans(row['esperado'])[0].replace('4242', String(s.pid));
+    const text = spans(row['expected'])[0].replace('4242', String(s.pid));
     refused(ctx, res, text, before);
     assert.equal(read(ctx.root, PROGRESS), SEEDED_PROGRESS, 'the progress of the live run is intact');
   },
@@ -220,7 +220,7 @@ const SCENARIOS = {
     assert.ok(JSON.stringify(res.json?.errors).includes(head), `the message of the lock names the waiting pid and mode: ${JSON.stringify(res.json?.errors)}`);
     assert.match(JSON.stringify(res.json?.errors), /wait for it to finish; nothing was restored or mutated/);
     assert.deepEqual(snap(ctx), before, 'nothing was restored');
-    assert.equal(row['esperado: exit'], '2');
+    assert.equal(row['expected: exit'], '2');
     holder.release();
     await waiting.exited;
   },
@@ -229,12 +229,12 @@ const SCENARIOS = {
     const s = liveHolder(ctx.root, 'round 2');
     const before = snap(ctx);
     const res = gateMutate(ctx.root, PENDING, { spec: KILLED });
-    refused(ctx, res, spans(row['esperado'])[0].replace('4242', String(s.pid)), before);
+    refused(ctx, res, spans(row['expected'])[0].replace('4242', String(s.pid)), before);
   },
 };
 
 for (const row of specRows('premutate-server-rapido', 'AC-15')) {
-  test(`${SLUG} AC-15.${row.ex}: ${row['trava encontrada']} · ${row['comando novo']} → exit ${row['esperado: exit']}`, { timeout: 300000 }, async () => {
+  test(`${SLUG} AC-15.${row.ex}: ${row['lock found']} · ${row['new command']} → exit ${row['expected: exit']}`, { timeout: 300000 }, async () => {
     assert.equal(typeof SCENARIOS[row.ex], 'function', `a scenario for the row ${row.ex}`);
     await SCENARIOS[row.ex](row);
   });
