@@ -2,8 +2,8 @@
 // spec-rows/retire-r1-prova-por-clean.json).
 //
 // `collectFacts` of a `retire` item whose `retireProblems` call throws does not throw: it records
-// `retireProblems: ["retire.mjs check falhou"]` (a fixed text, never the error message) and the
-// decision is NÃO MERGEAR with the rules unproved. Only that call is guarded.
+// `retireProblems: ["retire.mjs check failed"]` (a fixed text, never the error message) and the
+// decision is DO NOT MERGE with the rules unproved. Only that call is guarded.
 //
 // Each row builds a throwaway git repo with a started retire and a doc with rule R-1, then runs
 // `collectFacts` in-process; row a swaps `retireDeps.git` for a function that throws an error whose
@@ -23,7 +23,7 @@ after(() => {
   for (const d of temps) rmSync(d, { recursive: true, force: true });
 });
 
-const MARKER = '/tmp/marcador-absoluto';
+const MARKER = '/tmp/absolute-marker';
 
 // A started retire whose doc has rule R-1, on a branch with no change against its base. The plan's
 // candidate (P-1, untouched in its test file) is recorded in `kept`, as `restore` leaves it: a
@@ -34,10 +34,10 @@ function retireItem() {
   temps.push(root);
   const s = startRetire(root);
   assert.equal(s.status, 0, `fixture: wf start retire: ${s.stderr}`);
-  write(root, retireDocPath(), `${retireDoc()}\n## Regras\n- **R-1** — a faixa só apaga testes\n`);
+  write(root, retireDocPath(), `${retireDoc()}\n## Rules\n- **R-1** — the lane only deletes tests\n`);
   writeFileSync(
     retireEvidencePath(root),
-    JSON.stringify({ slug: 'limpa-demo', batches: {}, verdicts: {}, kept: [{ id: 'P-1', reason: 'portão' }], testLines: {} }),
+    JSON.stringify({ slug: 'demo-cleanup', batches: {}, verdicts: {}, kept: [{ id: 'P-1', reason: 'gate' }], testLines: {} }),
   );
   return root;
 }
@@ -63,27 +63,27 @@ function collect(root) {
 }
 
 for (const row of specRows('retire-r1-prova-por-clean', 'AC-2')) {
-  test(`AC-2.${row.ex}: ${row['situação do check']} → ${row['esperado: `retireProblems`']}`, () => {
+  test(`AC-2.${row.ex}: ${row['check situation']} → ${row['expected: `retireProblems`']}`, () => {
     const root = retireItem();
-    const throws = /lança/.test(row['situação do check']);
+    const throws = /throws/.test(row['check situation']);
     const facts = throws
       ? withGit(() => {
-          throw new Error(`git quebrou em ${MARKER}/x`);
+          throw new Error(`git broke at ${MARKER}/x`);
         }, () => collect(root))
       : collect(root);
 
-    // `esperado: retireProblems` is a JSON list in one code span.
-    assert.deepEqual(facts.retireProblems, JSON.parse(codes(row['esperado: `retireProblems`'])[0]));
-    assert.match(row['esperado: texto do erro na saída'], throws ? /marcador ausente/ : /^—$/);
+    // `expected: retireProblems` is a JSON list in one code span.
+    assert.deepEqual(facts.retireProblems, JSON.parse(codes(row['expected: `retireProblems`'])[0]));
+    assert.match(row['expected: error text in the output'], throws ? /marker absent/ : /^—$/);
 
     const reasons = facts.decision.reasons;
     if (throws) {
-      const wanted = codes(row['esperado: motivos']);
+      const wanted = codes(row['expected: reasons']);
       assert.ok(wanted.length >= 2, 'fixture: the row names the reasons');
       for (const reason of wanted) assert.ok(reasons.includes(reason), `${reason} in ${JSON.stringify(reasons)}`);
-      assert.equal(facts.decision.verdict, 'NÃO MERGEAR');
+      assert.equal(facts.decision.verdict, 'DO NOT MERGE');
       // The error text never reaches the facts that become the published page.
-      assert.ok(!JSON.stringify(facts).includes('marcador-absoluto'), 'the absolute path of the error is not in the facts');
+      assert.ok(!JSON.stringify(facts).includes('absolute-marker'), 'the absolute path of the error is not in the facts');
     } else {
       assert.deepEqual(reasons.filter(isRuleReason), [], JSON.stringify(reasons));
     }
@@ -95,7 +95,7 @@ test('AC-2: only the retireProblems call is guarded — retireFacts still runs a
   // A readable evidence file, so retireFacts has facts to give (it gives null with no evidence).
   writeFileSync(
     retireEvidencePath(root),
-    JSON.stringify({ slug: 'limpa-demo', batches: {}, verdicts: {}, kept: [], testLines: { before: 10, after: 7 } }),
+    JSON.stringify({ slug: 'demo-cleanup', batches: {}, verdicts: {}, kept: [], testLines: { before: 10, after: 7 } }),
   );
   const facts = withGit(() => {
     throw new Error(MARKER);
@@ -103,5 +103,5 @@ test('AC-2: only the retireProblems call is guarded — retireFacts still runs a
   assert.equal(facts.type, 'retire');
   assert.ok(facts.retire && typeof facts.retire === 'object', 'retireFacts still ran');
   assert.deepEqual(facts.retire.testLines, { before: 10, after: 7 }, 'the retire facts come from the evidence');
-  assert.deepEqual(facts.retireProblems, ['retire.mjs check falhou']);
+  assert.deepEqual(facts.retireProblems, ['retire.mjs check failed']);
 });

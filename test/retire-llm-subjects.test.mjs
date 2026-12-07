@@ -39,8 +39,8 @@ const ENDS = (s) => s.slice(1, -1);
 
 const DEMO_SPEC = 'server/src/demo/demo.service.spec.ts';
 const DEMO_SRC = 'server/src/demo/demo.service.ts';
-const DEMO_BODY = "import { soma } from './demo.service';\ndescribe('DemoService', () => {\n  it('soma dois valores', () => { soma(1, 2); });\n});\n";
-const SRC_BODY = 'export const soma = (a: number, b: number) => a + b;\n';
+const DEMO_BODY = "import { sum } from './demo.service';\ndescribe('DemoService', () => {\n  it('adds two values', () => { sum(1, 2); });\n});\n";
+const SRC_BODY = 'export const sum = (a: number, b: number) => a + b;\n';
 
 // ------------------------------------------------------------------ AC-1
 
@@ -48,15 +48,15 @@ function subjectsFiles(ex) {
   const files = {
     [DEMO_SPEC]: DEMO_BODY,
     [DEMO_SRC]: SRC_BODY,
-    'server/src/util/formata.ts': 'export const formata = (s: string) => s;\n',
-    'server/src/outro/outro.ts': 'export const outro = 1;\n',
+    'server/src/util/format.ts': 'export const format = (s: string) => s;\n',
+    'server/src/other/other.ts': 'export const other = 1;\n',
     'server/package.json': '{}\n',
     '.claude/test-harness.json': '{}\n',
     'docs/knowledge/pipeline.md': '# pipeline\n',
   };
-  if (ex === 'b') files['server/src/demo/demo.extra.spec.ts'] = "import { formata } from '../util/formata';\ndescribe('Extra', () => { it('faz', () => { formata('a'); }); });\n";
-  if (ex === 'c') files['server/src/demo/demo.db-spec.ts'] = "describe('DemoDb', () => { it('grava', () => {}); });\n";
-  if (ex === 'h') files['server/src/demo/extra.db-spec.ts'] = "describe('ExtraDb', () => { it('grava', () => {}); });\n";
+  if (ex === 'b') files['server/src/demo/demo.extra.spec.ts'] = "import { format } from '../util/format';\ndescribe('Extra', () => { it('works', () => { format('a'); }); });\n";
+  if (ex === 'c') files['server/src/demo/demo.db-spec.ts'] = "describe('DemoDb', () => { it('saves', () => {}); });\n";
+  if (ex === 'h') files['server/src/demo/extra.db-spec.ts'] = "describe('ExtraDb', () => { it('saves', () => {}); });\n";
   return files;
 }
 
@@ -88,7 +88,7 @@ async function subjectsFor(ex) {
   }
   state.root = makeRepo(subjectsFiles(ex));
   temps.push(state.root);
-  const s = ex === 'g' ? wf(state.root, ['start', 'x', 'fix']) : wf(state.root, ['start', 'limpa-demo', 'retire', 'server/src/demo/**']);
+  const s = ex === 'g' ? wf(state.root, ['start', 'x', 'fix']) : wf(state.root, ['start', 'demo-cleanup', 'retire', 'server/src/demo/**']);
   assert.equal(s.status, 0, `wf start: ${s.stderr}`);
   if (ex === 'f') write(state.root, retireDocPath(), scopeSection({ batches: [{ id: 'L-1', pkg: 'server', minutes: 5, subjects: ['server/src/demo/demo'] }] }));
   if (ex === 'j') rmSync(join(state.root, DEMO_SPEC));
@@ -98,7 +98,7 @@ async function subjectsFor(ex) {
     state.second = await runSubjects(state.root, deps);
   }
   if (ex === 'e') {
-    write(state.root, 'server/src/outro/outro.ts', 'export const outro = 2;\n');
+    write(state.root, 'server/src/other/other.ts', 'export const other = 2;\n');
     state.second = await runSubjects(state.root, deps);
   }
   return state;
@@ -110,13 +110,13 @@ const listOf = (segments, name) => {
 };
 
 for (const row of specRows('retire-lane-llm-speedup', 'AC-1')) {
-  test(`${SLUG} AC-1.${row.ex}: ${String(row['árvore']).slice(0, 70)}`, async () => {
+  test(`${SLUG} AC-1.${row.ex}: ${String(row.tree).slice(0, 70)}`, async () => {
     const st = await subjectsFor(row.ex);
-    const want = String(row['esperado: saída']);
+    const want = String(row['expected: output']);
     const segs = want.split(' · ');
     const code = Number(want.match(/exit (\d)/)?.[1] ?? 0);
     assert.equal(st.first.code, code, outputOf(st.first));
-    assert.equal(st.calls.runMutation + st.calls.runCoverage + st.calls.runTests, Number(row['esperado: chamadas de `retireDeps`']));
+    assert.equal(st.calls.runMutation + st.calls.runCoverage + st.calls.runTests, Number(row['expected: `retireDeps` calls']));
     if (code !== 0) {
       assert.ok(outputOf(st.first).includes(frags(want)[0]), `message ${frags(want)[0]}`);
       return;
@@ -126,28 +126,28 @@ for (const row of specRows('retire-lane-llm-speedup', 'AC-1')) {
       assert.deepEqual(out, { subjects: [] });
       return;
     }
-    if (/um assunto/.test(want)) {
+    if (/(?:one|a single) subject/.test(want)) {
       assert.equal(out.subjects.length, 1);
-      const name = want.match(/um assunto(?: só)?,? `([^`]+)`/)?.[1];
+      const name = want.match(/(?:one|a single) subject,? `([^`]+)`/)?.[1];
       if (name) assert.equal(out.subjects[0].subject, name);
     }
     const one = out.subjects[0];
     const tests = listOf(segs, 'tests');
     if (tests) assert.deepEqual([...one.tests].sort(), [...tests].sort());
-    const n = want.match(/com os (\d+) arquivos/)?.[1];
+    const n = want.match(/with the (\d+) files/)?.[1];
     if (n) assert.equal(one.tests.length, Number(n));
     const source = listOf(segs, 'source');
     if (source) assert.deepEqual([...one.source].sort(), [...source].sort());
     if (/64 hex/.test(want)) assert.match(one.fingerprint, /^[0-9a-f]{64}$/);
-    for (const m of want.matchAll(/nenhum `([^`]+)`/g)) assert.ok(!out.subjects.some((s) => s.subject === m[1]), `no ${m[1]}`);
-    if (/diferente/.test(want)) {
+    for (const m of want.matchAll(/\bno `([^`]+)`/g)) assert.ok(!out.subjects.some((s) => s.subject === m[1]), `no ${m[1]}`);
+    if (/different/.test(want)) {
       const again = JSON.parse(st.second.stdout);
       assert.notEqual(again.subjects[0].fingerprint, one.fingerprint);
-    } else if (/igual/.test(want)) {
+    } else if (/same `fingerprint`/.test(want)) {
       const again = JSON.parse(st.second.stdout);
       assert.equal(again.subjects[0].fingerprint, one.fingerprint);
     }
-    if (/a mesma saída de a/.test(want)) {
+    if (/the same output as a/.test(want)) {
       const a = await subjectsFor('a');
       assert.equal(st.first.stdout, a.first.stdout);
     }
@@ -156,7 +156,7 @@ for (const row of specRows('retire-lane-llm-speedup', 'AC-1')) {
 
 // ------------------------------------------------------------------ AC-2
 
-const PIX_SERVICE = 'export const pix = 1;\n';
+const BILLING_SERVICE = 'export const billing = 1;\n';
 const bodyOf = (title, extra = '') => {
   const [d, ...rest] = title.split(' ');
   return `describe('${d}', () => {\n  it('${rest.join(' ')}', () => {${extra}});\n});\n`;
@@ -165,73 +165,73 @@ const bodyOf = (title, extra = '') => {
 // Setup keyed by `ex`: { file, header, files, title | harness }. Titles and paths come from the row cells.
 function riskSetup(ex, cell) {
   const spans = frags(cell);
-  const title = spans.find((f) => /^(DemoService|PixService) /.test(f));
+  const title = spans.find((f) => /^(DemoService|BillingService) /.test(f));
   const base = { [DEMO_SRC]: SRC_BODY, 'server/package.json': '{}\n' };
-  const pix = { 'server/src/pix/pix.service.ts': PIX_SERVICE, 'server/src/pix/index.ts': "export * from './pix.service';\n" };
-  const demo = (header, t = title, extra = '') => ({ file: DEMO_SPEC, title: t, files: { ...base, ...pix, [DEMO_SPEC]: `${header}${bodyOf(t ?? 'DemoService soma dois valores', extra)}` } });
+  const billing = { 'server/src/billing/billing.service.ts': BILLING_SERVICE, 'server/src/billing/index.ts': "export * from './billing.service';\n" };
+  const demo = (header, t = title, extra = '') => ({ file: DEMO_SPEC, title: t, files: { ...base, ...billing, [DEMO_SPEC]: `${header}${bodyOf(t ?? 'DemoService adds two values', extra)}` } });
   const harness = spans.find((f) => /\.harness\.ts$/.test(f));
   switch (ex) {
     case 'a':
-      return demo("import { soma } from './demo.service';\n");
+      return demo("import { sum } from './demo.service';\n");
     case 'b':
-      return { file: 'server/src/pix/pix.service.spec.ts', title, files: { ...base, ...pix, 'server/src/pix/pix.service.spec.ts': `import { pix } from './pix.service';\n${bodyOf(title)}` } };
+      return { file: 'server/src/billing/billing.service.spec.ts', title, files: { ...base, ...billing, 'server/src/billing/billing.service.spec.ts': `import { billing } from './billing.service';\n${bodyOf(title)}` } };
     case 'c':
-      return demo("import { pix } from '../pix/pix.service';\n");
+      return demo("import { billing } from '../billing/billing.service';\n");
     case 'd': {
-      const s = demo("import { ponte } from './ponte';\n", 'DemoService soma dois valores');
-      s.files['server/src/demo/ponte.ts'] = "import { pix } from '../pix/pix.service';\nexport const ponte = pix;\n";
+      const s = demo("import { bridge } from './bridge';\n", 'DemoService adds two values');
+      s.files['server/src/demo/bridge.ts'] = "import { billing } from '../billing/billing.service';\nexport const bridge = billing;\n";
       return s;
     }
     case 'e':
-      return demo("import { x } from './nao-existe';\n", 'DemoService soma dois valores');
+      return demo("import { x } from './does-not-exist';\n", 'DemoService adds two values');
     case 'f':
-      return demo("const nome = './' + 'x';\nconst m = await import(nome);\n", 'DemoService soma dois valores');
+      return demo("const name = './' + 'x';\nconst m = await import(name);\n", 'DemoService adds two values');
     case 'g':
-      return demo("import { Injectable } from '@nestjs/common';\nimport { soma } from './demo.service';\n", 'DemoService soma dois valores');
+      return demo("import { Injectable } from '@nestjs/common';\nimport { sum } from './demo.service';\n", 'DemoService adds two values');
     case 'h':
-      return demo("import { soma } from './demo.service';\n");
+      return demo("import { sum } from './demo.service';\n");
     case 'i': {
       const t = `${cell.match(/describe\('([^']+)'\)/)[1]} ${spans[spans.length - 1]}`;
-      const s = demo("import { soma } from './demo.service';\n", 'x y');
+      const s = demo("import { sum } from './demo.service';\n", 'x y');
       s.title = t;
-      s.files[DEMO_SPEC] = `import { soma } from './demo.service';\ndescribe('${cell.match(/describe\('([^']+)'\)/)[1]}', () => {\n  it('${spans[spans.length - 1]}', () => {});\n});\n`;
+      s.files[DEMO_SPEC] = `import { sum } from './demo.service';\ndescribe('${cell.match(/describe\('([^']+)'\)/)[1]}', () => {\n  it('${spans[spans.length - 1]}', () => {});\n});\n`;
       return s;
     }
     case 'j':
-      return demo("import { pix } from 'src/pix/pix.service';\n", 'DemoService soma dois valores');
+      return demo("import { billing } from 'src/billing/billing.service';\n", 'DemoService adds two values');
     case 'k':
-      return demo("jest.mock('../pix/pix.service');\n");
+      return demo("jest.mock('../billing/billing.service');\n");
     case 'l':
-      return demo("const { pix } = require('../pix/pix.service');\n");
+      return demo("const { billing } = require('../billing/billing.service');\n");
     case 'm':
-      return demo("import type { Pix } from '../pix/pix.service';\n");
+      return demo("import type { Billing } from '../billing/billing.service';\n");
     case 'n':
-      return demo("import { pix } from '../pix';\n");
+      return demo("import { billing } from '../billing';\n");
     case 'o':
-      return { file: 'server/src/pix/pix.service.spec.ts', harness, files: { ...base, ...pix, 'server/src/pix/pix.harness.ts': 'export const h = 1;\n', 'server/src/pix/pix.service.spec.ts': `import { pix } from './pix.service';\n${bodyOf('PixService soma')}` } };
+      return { file: 'server/src/billing/billing.service.spec.ts', harness, files: { ...base, ...billing, 'server/src/billing/billing.harness.ts': 'export const h = 1;\n', 'server/src/billing/billing.service.spec.ts': `import { billing } from './billing.service';\n${bodyOf('BillingService adds')}` } };
     case 'p':
-      return { file: DEMO_SPEC, harness, files: { ...base, ...pix, 'server/src/pix/pix.harness.ts': 'export const h = 1;\n', [DEMO_SPEC]: `import { soma } from './demo.service';\n${bodyOf('DemoService soma dois valores')}` } };
+      return { file: DEMO_SPEC, harness, files: { ...base, ...billing, 'server/src/billing/billing.harness.ts': 'export const h = 1;\n', [DEMO_SPEC]: `import { sum } from './demo.service';\n${bodyOf('DemoService adds two values')}` } };
     case 'q':
-      return { file: DEMO_SPEC, harness, files: { ...base, ...pix, 'server/src/demo/demo.harness.ts': 'export const h = 1;\n', [DEMO_SPEC]: `import { soma } from './demo.service';\ndescribe('DemoService', () => {\n  it('soma dois valores', () => {});\n  it('recusa outra conta', () => {});\n});\n` } };
+      return { file: DEMO_SPEC, harness, files: { ...base, ...billing, 'server/src/demo/demo.harness.ts': 'export const h = 1;\n', [DEMO_SPEC]: `import { sum } from './demo.service';\ndescribe('DemoService', () => {\n  it('adds two values', () => {});\n  it('refuses another tenant', () => {});\n});\n` } };
     case 'r':
-      return { file: DEMO_SPEC, harness, files: { ...base, ...pix, 'server/src/demo/demo.harness.ts': 'export const h = 1;\n', [DEMO_SPEC]: `import { soma } from './demo.service';\ndescribe('DemoService', () => {\n  it('soma dois valores', () => {});\n  it('soma três valores', () => {});\n  it('soma quatro valores', () => {});\n});\n` } };
+      return { file: DEMO_SPEC, harness, files: { ...base, ...billing, 'server/src/demo/demo.harness.ts': 'export const h = 1;\n', [DEMO_SPEC]: `import { sum } from './demo.service';\ndescribe('DemoService', () => {\n  it('adds two values', () => {});\n  it('adds three values', () => {});\n  it('adds four values', () => {});\n});\n` } };
     case 's':
-      return demo("import { soma } from './demo.service';\n", 'DemoService soma dois valores', " const contaId = 'a'; const outra = 'contaId';");
+      return demo("import { sum } from './demo.service';\n", 'DemoService adds two values', " const contaId = 'a'; const other = 'contaId';");
     default:
       throw new Error(`no setup for AC-2.${ex}`);
   }
 }
 
 for (const row of specRows('retire-lane-llm-speedup', 'AC-2')) {
-  test(`${SLUG} AC-2.${row.ex}: ${String(row['imports e título']).slice(0, 70)}`, () => {
+  test(`${SLUG} AC-2.${row.ex}: ${String(row['imports and title']).slice(0, 70)}`, () => {
     const candidateRisk = need('candidateRisk');
     const root = tempRoot();
-    const setup = riskSetup(row.ex, String(row['imports e título']));
+    const setup = riskSetup(row.ex, String(row['imports and title']));
     for (const [p, c] of Object.entries(setup.files)) write(root, p, c);
     const arg = setup.harness ? { root, file: setup.file, harness: setup.harness } : { root, file: setup.file, title: setup.title };
     const got = candidateRisk(arg);
-    assert.equal(got.risk, frags(row['esperado: `risk`'])[0] === 'true');
-    const why = frags(row['esperado: `why`'])[0];
+    assert.equal(got.risk, frags(row['expected: `risk`'])[0] === 'true');
+    const why = frags(row['expected: `why`'])[0];
     assert.equal(got.why, why === 'null' ? null : why);
   });
 }
@@ -240,13 +240,13 @@ for (const row of specRows('retire-lane-llm-speedup', 'AC-2')) {
 
 const textOf = (cell) => {
   const c = String(cell);
-  return /vazio/.test(c) ? '' : c.slice(1, -1);
+  return /empty/.test(c) ? '' : c.slice(1, -1);
 };
 
 for (const row of specRows('retire-lane-llm-speedup', 'AC-3')) {
-  test(`${SLUG} AC-3.${row.ex}: ${textOf(row['texto (caminho e título)']).slice(0, 70) || '(vazio)'}`, () => {
+  test(`${SLUG} AC-3.${row.ex}: ${textOf(row['text (path and title)']).slice(0, 70) || '(empty)'}`, () => {
     const tenancyMatch = need('tenancyMatch');
-    assert.equal(tenancyMatch(textOf(row['texto (caminho e título)'])), frags(row['esperado'])[0] === 'true');
+    assert.equal(tenancyMatch(textOf(row['text (path and title)'])), frags(row.expected)[0] === 'true');
   });
 }
 
@@ -263,11 +263,11 @@ function agentParts() {
 }
 
 for (const row of specRows('retire-lane-llm-speedup', 'AC-4')) {
-  test(`${SLUG} AC-4.${row.ex}: ${row['o que se lê']}`, () => {
+  test(`${SLUG} AC-4.${row.ex}: ${row['what is read']}`, () => {
     const { fm, body } = agentParts();
-    const what = String(row['o que se lê']);
-    const want = String(row['esperado']);
-    const key = what.match(/^`(\w+)`/)?.[1];
+    const what = String(row['what is read']);
+    const want = String(row.expected);
+    const key = what.match(/^frontmatter `(\w+)`/)?.[1];
     if (key) {
       assert.equal(fm[key], frags(want)[0]);
       if (key === 'tools') for (const bad of ['Edit', 'Write', 'Bash']) assert.ok(!fm.tools.split(/,\s*/).includes(bad), `no ${bad}`);
@@ -280,18 +280,18 @@ for (const row of specRows('retire-lane-llm-speedup', 'AC-4')) {
 // ------------------------------------------------------------------ AC-9
 
 const PF = DEMO_SPEC;
-const T1 = 'DemoService soma dois valores';
-const T2 = 'DemoService soma três valores';
+const T1 = 'DemoService adds two values';
+const T2 = 'DemoService adds three values';
 const sp = (s) => need('encodeCodeSpan')(s);
 const key = (f, t) => `${sp(f)} › ${sp(t)}`;
-function pl({ id = 'P-1', action = 'apagar', file = PF, title = T1, reason = 'duplicado', cov = key(PF, T2), origin = 'achado', risk = 'não' } = {}) {
-  return `- **${id}** — ${action} · ${key(file, title)} · ${reason} · coberto por ${cov} · ${origin} · risco: ${risk}`;
+function pl({ id = 'P-1', action = 'delete', file = PF, title = T1, reason = 'duplicate', cov = key(PF, T2), origin = 'found', risk = 'no' } = {}) {
+  return `- **${id}** — ${action} · ${key(file, title)} · ${reason} · covered by ${cov} · ${origin} · risk: ${risk}`;
 }
-const hl = (extra = '') => `- **P-1** — harness ${sp('server/src/demo/demo.harness.ts')} · ${sp(PF)} · preparo repetido${extra} · achado · risco: não`;
-const planDoc = (...lines) => `# Item\n\n## Especificações\n\nTexto do plano.\n\n${lines.join('\n')}\n\n## Regras\n\nnada\n`;
+const hl = (extra = '') => `- **P-1** — harness ${sp('server/src/demo/demo.harness.ts')} · ${sp(PF)} · repeated setup${extra} · found · risk: no`;
+const planDoc = (...lines) => `# Item\n\n## Specifications\n\nPlan text.\n\n${lines.join('\n')}\n\n## Rules\n\nnothing\n`;
 
 function planLines(ex) {
-  const fuse = (id, o = {}) => pl({ id, action: 'fundir G-1', reason: 'mesmo ramo, outro dado', cov: 'G-1', ...o });
+  const fuse = (id, o = {}) => pl({ id, action: 'combine G-1', reason: 'same branch, other data', cov: 'G-1', ...o });
   switch (ex) {
     case 'a':
       return [pl()];
@@ -300,27 +300,27 @@ function planLines(ex) {
     case 'c':
       return [hl()];
     case 'd':
-      return [`- **P-1** — apagar · ${key(PF, T1)} · indicado · risco: não — m1 também morto`];
+      return [`- **P-1** — delete · ${key(PF, T1)} · nominated · risk: no — m1 also killed`];
     case 'e':
-      return [pl({ reason: 'subsumido', cov: `${key(PF, T2)}, ${key(PF, 'DemoService soma quatro valores')}` })];
+      return [pl({ reason: 'subsumed', cov: `${key(PF, T2)}, ${key(PF, 'DemoService adds four values')}` })];
     case 'f':
-      return [pl({ reason: 'parecido' })];
+      return [pl({ reason: 'similar' })];
     case 'g':
-      return [pl({ reason: 'preparo repetido' })];
+      return [pl({ reason: 'repeated setup' })];
     case 'h':
-      return [pl({ file: 'server/src/demo/demo.db-spec.ts', title: 'DemoDb grava' })];
+      return [pl({ file: 'server/src/demo/demo.db-spec.ts', title: 'DemoDb saves' })];
     case 'i':
       return [];
     case 'j':
-      return [pl({ title: 'DemoService soma dois valores' })];
+      return [pl({ title: 'DemoService adds two values' })];
     case 'k':
-      return [hl(` · coberto por ${key(PF, T2)}`)];
+      return [hl(` · covered by ${key(PF, T2)}`)];
     case 'l':
       return [fuse('P-1', { cov: key(PF, T2) }), fuse('P-2', { title: T2, cov: key(PF, T1) })];
     case 'm':
-      return [pl({ title: 'DemoService soma › caso · zero' })];
+      return [pl({ title: 'DemoService adds › case · zero' })];
     case 'n':
-      return [fuse('P-1'), fuse('P-2', { file: 'server/src/demo/demo.extra.spec.ts', title: 'Extra faz' })];
+      return [fuse('P-1'), fuse('P-2', { file: 'server/src/demo/demo.extra.spec.ts', title: 'Extra works' })];
     default:
       throw new Error(`no setup for AC-9.${ex}`);
   }
@@ -329,28 +329,28 @@ function planLines(ex) {
 const readCover = (v) => (v.startsWith('[') ? frags(v) : [ENDS(v)]);
 
 for (const row of specRows('retire-lane-llm-speedup', 'AC-9')) {
-  test(`${SLUG} AC-9.${row.ex}: ${String(row['linha(s) em `## Especificações`']).slice(0, 70)}`, () => {
+  test(`${SLUG} AC-9.${row.ex}: ${String(row['line(s) in `## Specifications`']).slice(0, 70)}`, () => {
     need('encodeCodeSpan');
     const got = retire.parsePlan(planDoc(...planLines(row.ex)));
-    const wantProblems = isEmptyCell(row['esperado: problemas']) ? [] : frags(row['esperado: problemas']);
+    const wantProblems = isEmptyCell(row['expected: problems']) ? [] : frags(row['expected: problems']);
     assert.deepEqual(got.problems, wantProblems);
-    const want = String(row['esperado: entrada']);
-    if (want === 'nenhuma') {
+    const want = String(row['expected: entry']);
+    if (want === 'none') {
       assert.deepEqual(got.entries, []);
       return;
     }
-    // `apagar` lines are read back with their full coberto-por keys (AC-9.a) and every entry must carry the new fields.
+    // `delete` lines are read back with their full covered-by keys (AC-9.a) and every entry must carry the new fields.
     const pairs = [...want.matchAll(/`(\w+)` = (`[^`]*`|\[[^\]]*\])/g)].map((m) => [m[1], m[2]]);
-    if (/duas entradas/.test(want)) assert.equal(got.entries.length, 2);
+    if (/two entries/.test(want)) assert.equal(got.entries.length, 2);
     else assert.ok(got.entries.length >= 1, 'an entry');
     for (const e of got.entries) {
       for (const [k, v] of pairs) {
         if (k === 'covers') assert.deepEqual(e.covers, readCover(v));
         else assert.equal(e[k], ENDS(v));
       }
-      if (/covers` com 2 chaves/.test(want)) assert.equal(e.covers.length, 2);
+      if (/covers` with 2 keys/.test(want)) assert.equal(e.covers.length, 2);
     }
-    if (row.ex === 'j') assert.equal(got.entries[0].title, 'DemoService soma dois valores');
+    if (row.ex === 'j') assert.equal(got.entries[0].title, 'DemoService adds two values');
   });
 }
 
@@ -379,8 +379,8 @@ function oracle(t) {
   return new RegExp(`[a-z]P${ci('erm')}(?:${ci('s')})?(?![a-z])`).test(t);
 }
 
-const POOL = ['contaId', 'ContaId', 'minhaContaId', 'outra conta', 'outraConta', 'permiss', 'Permissões', 'minhaPermissao', 'tenant', 'multiTenant', 'forbidden', 'isForbidden', '403', '403abc', 'req-403f', '4031', 'ms403', 'perm', 'perms', 'userPerms', 'hasPermBit', 'minhaPermutation', 'performance', 'permutation', 'permitido', 'descontaid', 'soma', 'dois valores', 'DemoService', 'server/src/demo', 'x.spec.ts', 'acessoPermitido', 'minhaConta'];
-const NEG = ['performance', 'permutation', 'permitido', '4031', 'ms403'];
+const POOL = ['contaId', 'ContaId', 'myContaId', 'outra conta', 'outraConta', 'permiss', 'Permissions', 'myPermission', 'tenant', 'multiTenant', 'forbidden', 'isForbidden', '403', '403abc', 'req-403f', '4031', 'ms403', 'perm', 'perms', 'userPerms', 'hasPermBit', 'myPermutation', 'performance', 'permutation', 'permitted', 'descontaid', 'adds', 'two values', 'DemoService', 'server/src/demo', 'x.spec.ts', 'accessPermitted', 'myConta'];
+const NEG = ['performance', 'permutation', 'permitted', '4031', 'ms403'];
 const SEPS = [' ', '/', ' ', '-', '.'];
 
 function flip(rand, s) {
@@ -409,7 +409,7 @@ test(`${SLUG} R-7 tenancyMatch(t) equals the rule over seeded texts`, () => {
   }
 });
 
-test(`${SLUG} R-7 texts made only of performance, permutation, permitido, 4031 and ms403 never match`, () => {
+test(`${SLUG} R-7 texts made only of performance, permutation, permitted, 4031 and ms403 never match`, () => {
   const tenancyMatch = need('tenancyMatch');
   const rand = rng(11);
   for (let i = 0; i < 1500; i++) {
@@ -433,9 +433,9 @@ function spansOf(cell) {
 }
 
 for (const row of specRows('retire-picker-titulo-completo', 'AC-8')) {
-  test(`retire-picker-titulo-completo AC-8.${row.ex}: ${row['o que se lê']} contém ${row['esperado: contém']}`, () => {
+  test(`retire-picker-titulo-completo AC-8.${row.ex}: ${row['what is read']} contains ${row['expected: contains']}`, () => {
     const { body } = agentParts();
-    const { doubles, singles } = spansOf(row['esperado: contém']);
+    const { doubles, singles } = spansOf(row['expected: contains']);
     const want = [...singles];
     for (const d of doubles) {
       const call = d.match(/^encodeCodeSpan\((".*")\)$/);
@@ -444,7 +444,7 @@ for (const row of specRows('retire-picker-titulo-completo', 'AC-8')) {
     }
     assert.ok(want.length >= 1, 'the row names at least one snippet');
     for (const f of want) assert.ok(body.includes(f), `the contract body has ${f}`);
-    const no = String(row['esperado: não contém']).trim();
+    const no = String(row['expected: does not contain']).trim();
     if (no !== '—') for (const f of frags(no)) assert.ok(!body.includes(f), `the contract body does not have ${f}`);
   });
 }
@@ -458,9 +458,9 @@ test('retire-picker-titulo-completo AC-8: the contract body states the backslash
   const value = 'DemoService literal \\n break lines';
   assert.ok(body.includes(encode(value)), `the contract body has the worked escape ${encode(value)}`);
   const own = [
-    '- <apagar|fundir G-n> · `<arquivo>` › `<título completo>` · <motivo> · coberto por <cobertura>',
-    '- harness `<apoio>` · `<arquivo>` · preparo repetido',
-    'encodeCodeSpan("DemoService lê `x`")',
+    '- <delete|combine G-n> · `<file>` › `<full title>` · <reason> · covered by <cover>',
+    '- harness `<helper>` · `<file>` · repeated setup',
+    'encodeCodeSpan("DemoService reads `x`")',
   ];
   for (const text of own) assert.ok(body.includes(encode(text)), `the contract body fences ${text} as ${encode(text)}`);
 });
@@ -529,10 +529,10 @@ test('retire-picker-titulo-completo AC-8: the contract keeps as written a short 
   assert.ok(section.includes('kept as written'), 'the full-title section says such a short title is kept as written');
 });
 
-test('retire-picker-titulo-completo AC-8: the contract names cobertura não existe for a short cover that matches no test', () => {
+test('retire-picker-titulo-completo AC-8: the contract names cover does not exist for a short cover that matches no test', () => {
   const { body } = agentParts();
   const encode = need('encodeCodeSpan');
-  for (const reason of ['título ambíguo', 'teste não existe', 'cobertura não existe']) assert.ok(body.includes(encode(reason)), `the contract body has ${encode(reason)}`);
+  for (const reason of ['ambiguous title', 'test does not exist', 'cover does not exist']) assert.ok(body.includes(encode(reason)), `the contract body has ${encode(reason)}`);
 });
 
 test("retire-picker-titulo-completo AC-8: the contract gives the store's as the value of the string, with no span of source text the encoder would write otherwise", () => {
