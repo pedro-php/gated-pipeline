@@ -20,16 +20,16 @@ after(async () => {
 const gateJson = (root) => JSON.stringify(stateOf(root).gate ?? null);
 
 for (const row of specRows('heavy-queue-hotfix-priority-preempt', 'AC-17')) {
-  test(`AC-17.${row.ex}: the request arrives ${row['quando o pedido chega']} → exit ${row['esperado: exit']}, stdout ${row['esperado: stdout']}, state.gate ${row['esperado: `state.gate`']}`, async () => {
+  test(`AC-17.${row.ex}: the request arrives ${row['when the request arrives']} → exit ${row['expected: exit']}, stdout ${row['expected: stdout']}, state.gate ${row['expected: `state.gate`']}`, async () => {
     const repo = flowRepo('mechanic');
     const gateBefore = gateJson(repo.root);
-    const when = row['quando o pedido chega'].trim();
+    const when = row['when the request arrives'].trim();
     const ready = join(tmp('heavy-pre-mech-'), 'ready');
     let env = {};
-    if (/^durante a fase de testes$/.test(when)) env = { MECH_BLOCK: 'server-test', MECH_READY: ready };
-    else if (/^durante o `gate-mutate` reentrante$/.test(when)) env = { FAKE_STRYKER_ON_TERM: 'exit-clean', FAKE_BLOCK: '*' };
-    else if (/^nunca; o teste de um pacote sai 75 por conta própria$/.test(when)) env = { MECH_EXITS: JSON.stringify({ 'server-test': 75 }) };
-    else assert.match(when, /^nunca, sem hotfix na fila \(controle\)$/, `AC-17.${row.ex}: no setup for "${when}"`);
+    if (/^during the test phase$/.test(when)) env = { MECH_BLOCK: 'server-test', MECH_READY: ready };
+    else if (/^during the reentrant `gate-mutate`$/.test(when)) env = { FAKE_STRYKER_ON_TERM: 'exit-clean', FAKE_BLOCK: '*' };
+    else if (/^never; a package's test exits 75 on its own$/.test(when)) env = { MECH_EXITS: JSON.stringify({ 'server-test': 75 }) };
+    else assert.match(when, /^never, with no hotfix in the queue \(control\)$/, `AC-17.${row.ex}: no setup for "${when}"`);
     const owner = startOwner(repo, 'mechanic', env);
     try {
       if (env.MECH_BLOCK) {
@@ -41,21 +41,21 @@ for (const row of specRows('heavy-queue-hotfix-priority-preempt', 'AC-17')) {
       }
       const exited = await exitOf(owner, env.MECH_BLOCK || env.FAKE_BLOCK ? 12000 : 60000);
       assert.ok(exited, `the mechanic exits: ${owner.stderr().slice(-1200)}`);
-      assert.equal(owner.code, Number(row['esperado: exit']), `exit: ${owner.stderr().slice(-1200)}`);
+      assert.equal(owner.code, Number(row['expected: exit']), `exit: ${owner.stderr().slice(-1200)}`);
       const out = owner.stdout();
-      const want = row['esperado: stdout'].trim();
-      if (want === 'vazio') assert.equal(out, '', 'no FACTS at all');
-      else if (want === 'FACTS completo') {
+      const want = row['expected: stdout'].trim();
+      if (want === 'empty') assert.equal(out, '', 'no FACTS at all');
+      else if (want === 'complete FACTS') {
         assert.match(out, /^FACTS$/m);
         assert.match(out, /^Commands:$/m);
         assert.match(out, /^- npm --prefix server test.* → exit 0$/m);
         assert.match(out, /^- Mutants: /m, 'down to the mutants');
         assert.match(out, /^Changed files:$/m, 'to the end');
-      } else if (want === 'FACTS com o comando em exit 75') {
+      } else if (want === 'FACTS with the command at exit 75') {
         assert.match(out, /^FACTS$/m);
         assert.match(out, /^- npm --prefix server test.* → exit 75$/m, out);
       } else throw new Error(`AC-17.${row.ex}: no check for "${want}"`);
-      assert.match(row['esperado: `state.gate`'], /^igual ao de antes$/);
+      assert.match(row['expected: `state.gate`'], /^equal to the one before$/);
       // gate-mutate-reuse-speedup AC-11: a round gate-mutate that ends 0 or 1
       // after running Stryker writes `gate.roundMutate` and only that key; a
       // preempted/dead one (75/76/2) or a skipped one leaves state.gate as is.

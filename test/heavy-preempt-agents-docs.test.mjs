@@ -20,7 +20,7 @@ const read = (rel) => {
 // pipeline-essencial AC-7 cut the agent prompts: the rule is now one sentence
 // ("Exit 75 with `heavy: preempted by hotfix <name>, requeued` ... run it again
 // with a new tag"), and validator-depth.md takes its test-run rules from
-// validator-judge.md (inventory › `## Inventário de regras`). The three parts of
+// validator-judge.md (the pipeline-essencial rule inventory). The three parts of
 // the rule must sit together, in the sentence that names exit 75.
 const RERUN = /(?:run it again|run again|re-?run(?: it)?) with a new tag/i;
 const NOT_FAILED = /did not fail|not (?:a )?fail|no finding/i;

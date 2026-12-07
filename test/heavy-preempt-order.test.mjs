@@ -17,9 +17,9 @@ after(async () => {
 
 // "N3: waiting, normal, 3 · H5: waiting, hotfix/incident, 5" → entries.
 function entriesOfCell(cell) {
-  if (/^nenhuma$/.test(cell.trim())) return [];
+  if (/^none$/.test(cell.trim())) return [];
   return cell.split(' · ').map((part) => {
-    const m = /^(\w+): (waiting|running), (normal|hotfix\/incident|hotfix\/small|sem `lane`), (\d+)( \(retomada de ticket\))?$/.exec(part.trim());
+    const m = /^(\w+): (waiting|running), (normal|hotfix\/incident|hotfix\/small|no `lane`), (\d+)( \(resumed from a ticket\))?$/.exec(part.trim());
     if (!m) throw new Error(`AC-3: no setup for entry "${part}"`);
     const e = entry({ id: m[1], state: m[2], seq: Number(m[4]), worktree: `/x/wt-${m[1]}` });
     if (m[2] === 'waiting') e.startedAt = null;
@@ -31,11 +31,11 @@ function entriesOfCell(cell) {
 }
 
 for (const row of specRows('heavy-queue-hotfix-priority-preempt', 'AC-3')) {
-  test(`AC-3.${row.ex}: heavyAdmissionOrder(${row['entradas (id: estado, `lane`/`hotfixKind`, `seq`)']}) → ${row['esperado']}`, async () => {
-    const entries = entriesOfCell(row['entradas (id: estado, `lane`/`hotfixKind`, `seq`)']);
+  test(`AC-3.${row.ex}: heavyAdmissionOrder(${row['entries (id: state, `lane`/`hotfixKind`, `seq`)']}) → ${row.expected}`, async () => {
+    const entries = entriesOfCell(row['entries (id: state, `lane`/`hotfixKind`, `seq`)']);
     const hs = await heavyLib();
     assert.equal(typeof hs.heavyAdmissionOrder, 'function', 'heavy-slot.mjs exports heavyAdmissionOrder');
-    assert.deepEqual(hs.heavyAdmissionOrder(entries), jsonCell(row['esperado']));
+    assert.deepEqual(hs.heavyAdmissionOrder(entries), jsonCell(row.expected));
   });
 }
 
@@ -85,10 +85,10 @@ test('R-1: over 600 seeded queues, every waiting hotfix comes before every waiti
 
 // ---------------------------------------------------------------------- AC-4
 
-// "N1 normal, depois H1 hotfix `incident`" → [{ name, state, env }].
+// "N1 normal, then H1 hotfix `incident`" → [{ name, state, env }].
 function arrivals(cell) {
   const out = [];
-  const re = /([A-Z]\d) (normal|hotfix `(incident|small)`|de worktree `([^`]*)`(?: com `([^`]*)`)?)/g;
+  const re = /([A-Z]\d) (normal|hotfix `(incident|small)`|from (?:a )?(?:worktree )?`([^`]*)`(?: worktree)?(?: with `([^`]*)`)?)/g;
   for (const m of cell.matchAll(re)) {
     let state = FIX_STATE;
     const env = {};
@@ -108,10 +108,10 @@ function arrivals(cell) {
 }
 
 for (const row of specRows('heavy-queue-hotfix-priority-preempt', 'AC-4')) {
-  test(`AC-4.${row.ex}: slots ${row.slots}, running ${row.rodando}, arriving ${row['chegam nesta ordem']}, ${row.evento} → first to start: ${row['esperado: começa primeiro']}`, async () => {
+  test(`AC-4.${row.ex}: slots ${row.slots}, running ${row.running}, arriving ${row['arrive in this order']}, ${row.event} → first to start: ${row['expected: starts first']}`, async () => {
     const slots = Number(row.slots);
-    const fixtures = /^(\d+) fixtures? norma(l|is)$/.exec(row.rodando.trim());
-    if (!fixtures) throw new Error(`AC-4.${row.ex}: no setup for "${row.rodando}"`);
+    const fixtures = /^(\d+) normal fixtures?$/.exec(row.running.trim());
+    if (!fixtures) throw new Error(`AC-4.${row.ex}: no setup for "${row.running}"`);
     const dir = tmp('heavy-ord4-');
     const held = Array.from({ length: Number(fixtures[1]) }, (_, i) =>
       heldEntry({ seq: i + 1, worktree: `/x/fixture-${i}`, lane: 'normal', hotfixKind: null })
@@ -119,7 +119,7 @@ for (const row of specRows('heavy-queue-hotfix-priority-preempt', 'AC-4')) {
     writeQueue(dir, held.map((h) => h.e), held.length);
     const ctl = tmp('heavy-ord4-ctl-');
     const owners = [];
-    for (const a of arrivals(row['chegam nesta ordem'])) {
+    for (const a of arrivals(row['arrive in this order'])) {
       const root = stateRepo(`wt-${a.name}`, a.state);
       const o = spawnPreemptOwner(a.name, {
         cwd: root,
@@ -134,14 +134,14 @@ for (const row of specRows('heavy-queue-hotfix-priority-preempt', 'AC-4')) {
       owners.push(o);
       await until(() => entriesOf(dir).some((e) => e.pid === o.pid) || o.ev('start'), { owners: [o], what: `${a.name} entered` });
     }
-    const expected = row['esperado: começa primeiro'].trim();
+    const expected = row['expected: starts first'].trim();
     const want = /^([A-Z]\d)/.exec(expected)[1];
-    if (/na hora/.test(expected)) {
-      assert.match(row.evento, /^nenhum/);
+    if (/right away/.test(expected)) {
+      assert.match(row.event, /^none/);
       const first = await until(() => owners.find((o) => o.ev('start')), { owners, timeout: 3000, what: 'a free slot is taken at once' });
       assert.equal(first.name, want);
     } else {
-      assert.match(row.evento, /fixture termina/, `AC-4.${row.ex}: no setup for event "${row.evento}"`);
+      assert.match(row.event, /fixture ends/, `AC-4.${row.ex}: no setup for event "${row.event}"`);
       await sleep(300);
       assert.deepEqual(owners.filter((o) => o.ev('start')).map((o) => o.name), [], 'nobody starts while the slots are full');
       await held[0].s.kill();

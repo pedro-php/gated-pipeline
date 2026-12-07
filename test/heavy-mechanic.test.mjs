@@ -91,7 +91,7 @@ function mechRepo() {
   });
   const started = ok(w(root, ['start', 'x', 'fix', 'auto']), 'start');
   legacyItem(root);
-  write(root, started.json.artifacts.doc, featureDoc({ extra: '**Mutantes de spec:** não\n' }));
+  write(root, started.json.artifacts.doc, featureDoc({ extra: '**Spec mutants:** no\n' }));
   ok(w(root, ['stage', 'tests']), 'stage tests');
   ok(w(root, ['stage', 'implementation', '--no-red-check', 'fixture']), 'stage implementation');
   write(root, 'server/src/a.ts', 'export const a = 1;\nexport const z = 2;\nexport const tick = () => setInterval(() => {}, 1000);\n');
@@ -294,6 +294,6 @@ test('AC-30: the FACTS Mutants line shows the RuntimeError reason after the stat
   assert.ok(line, r.stdout + r.stderr);
   const at = line.indexOf('server/src/a.ts:2 — RuntimeError');
   assert.ok(at !== -1, line);
-  const reason = line.indexOf('worker morto por memória/erro de runtime', at);
+  const reason = line.indexOf('worker killed by memory/runtime error', at);
   assert.ok(reason > at, `reason after the status: ${line}`);
 });

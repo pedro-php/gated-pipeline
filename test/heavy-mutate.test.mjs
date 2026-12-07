@@ -119,7 +119,7 @@ function repo(files, docExtra = '') {
   const root = mutationRepo({ ...files, 'fake-stryker.mjs': FAKE });
   const started = ok(w(root, ['start', 'x', 'fix', 'auto']), 'start');
   legacyItem(root);
-  write(root, started.json.artifacts.doc, featureDoc({ extra: `**Mutantes de spec:** não\n\n${docExtra}` }));
+  write(root, started.json.artifacts.doc, featureDoc({ extra: `**Spec mutants:** no\n\n${docExtra}` }));
   ok(w(root, ['stage', 'tests']), 'stage tests');
   ok(w(root, ['stage', 'implementation', '--no-red-check', 'fixture']), 'stage implementation');
   return { root, doc: started.json.artifacts.doc };
@@ -320,7 +320,7 @@ test('AC-30: survivors() keeps RuntimeError; Timeout, Killed and CompileError st
   assert.deepEqual(got, ['server/src/a.ts:2:RuntimeError']);
 });
 
-test('AC-30: a RuntimeError mutant in a risk-axis file is unjustified with reason "worker morto por memória/erro de runtime" and gate-mutate exits 1', () => {
+test('AC-30: a RuntimeError mutant in a risk-axis file is unjustified with reason "worker killed by memory/runtime error" and gate-mutate exits 1', () => {
   const { root } = repo(A5);
   editA5(root);
   const res = mutate(root, ['--pending'], { HEAVY_SLOT_DIR: tmp('heavy-m30-'), FAKE_REPORTS: RUNTIME });
@@ -333,12 +333,12 @@ test('AC-30: a RuntimeError mutant in a risk-axis file is unjustified with reaso
   const [u] = res.json.unjustified;
   assert.equal(`${u.path}:${u.line}`, 'server/src/a.ts:2');
   assert.equal(u.status, 'RuntimeError');
-  assert.equal(u.reason, 'worker morto por memória/erro de runtime');
+  assert.equal(u.reason, 'worker killed by memory/runtime error');
 });
 
-test('AC-30: a RuntimeError justified in ## Mutantes equivalentes is justified, like any survivor', () => {
-  const line = '- `server/src/a.ts:2` — o runner morreu por memória; reproduzido à mão e o teste mata o mutante';
-  const { root } = repo(A5, `## Mutantes equivalentes\n${line}\n`);
+test('AC-30: a RuntimeError justified in ## Equivalent mutants is justified, like any survivor', () => {
+  const line = '- `server/src/a.ts:2` — the runner died of memory; reproduced by hand and the test kills the mutant';
+  const { root } = repo(A5, `## Equivalent mutants\n${line}\n`);
   editA5(root);
   const res = mutate(root, ['--pending'], { HEAVY_SLOT_DIR: tmp('heavy-m30j-'), FAKE_REPORTS: RUNTIME });
   assert.equal(res.status, 0, res.stdout + res.stderr);
