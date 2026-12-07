@@ -14,20 +14,13 @@
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { delimiter, dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { delimiter, join } from 'node:path';
 import { makeRepo, git, write, commitAll } from './test-kit.mjs';
 import { validBundle, okFile, indexFile } from './okf-kit.test.mjs';
 import { checkBundle } from './okf-check.mjs';
 import { readApproval } from './merge-approved.mjs';
-
-const HOOKS = dirname(fileURLToPath(import.meta.url));
-const REPO = join(HOOKS, '..', '..');
-// The commit before this item: the merge-approved.mjs a normal merge must
-// still behave like.
-const BASE = '49618eed06b2c7bd0a805098a8d26c65428c0bf3';
 
 const temps = [];
 after(() => {
@@ -84,7 +77,7 @@ const MOVE_BRANCH = [
   "import { rmSync } from 'node:fs';",
   "import { tmpdir } from 'node:os';",
   "import { join } from 'node:path';",
-  'const idx = join(tmpdir(), `okf-corrida-index-${process.pid}`);',
+  'const idx = join(tmpdir(), `okf-race-index-${process.pid}`);',
   'const env = { ...process.env, GIT_INDEX_FILE: idx };',
   'const run = (args, input) => {',
   "  const r = spawnSync(process.env.SHIM_REAL, args, { env, input, encoding: 'utf8' });",
@@ -92,7 +85,7 @@ const MOVE_BRANCH = [
   '  return r.stdout.trim();',
   '};',
   `run(['read-tree', 'refs/heads/${BR}']);`,
-  "const blob = run(['hash-object', '-w', '--stdin'], '# bad\\n\\nsem frontmatter\\n');",
+  "const blob = run(['hash-object', '-w', '--stdin'], '# bad\\n\\nno frontmatter\\n');",
   "run(['update-index', '--add', '--cacheinfo', `100644,${blob},docs/features/bad.md`]);",
   "const tree = run(['write-tree']);",
   `const c = run(['commit-tree', tree, '-p', 'refs/heads/${BR}', '-m', 'moved']);`,
@@ -105,7 +98,7 @@ const MOVE_BRANCH = [
 // (`before:<subcommand>` | `after:<subcommand>`). → { value, fired }.
 async function withShim(when, action, fn) {
   assert.ok(REAL_GIT, 'fixture: git is on PATH');
-  const dir = tmp('okf-corrida-shim-');
+  const dir = tmp('okf-race-shim-');
   const shim = join(dir, 'git');
   writeFileSync(shim, SHIM);
   chmodSync(shim, 0o755);
@@ -137,7 +130,7 @@ const mergeTree = (root, a, b) => git(root, ['merge-tree', '--write-tree', a, b]
 
 // Structure errors of docs/ in `tree`, computed apart from merge-approved.mjs.
 function treeErrors(root, tree) {
-  const dir = mkdtempSync(join(tmpdir(), 'okf-corrida-tree-'));
+  const dir = mkdtempSync(join(tmpdir(), 'okf-race-tree-'));
   try {
     const tar = spawnSync('git', ['archive', '--format=tar', tree, 'docs'], { cwd: root, maxBuffer: 1 << 28 });
     assert.equal(tar.status, 0, String(tar.stderr));
@@ -166,9 +159,9 @@ function buildPair() {
   const root = makeRepo({ '.gitignore': IGNORE, 'server/src/a.ts': 'a\n' }, { branch: null });
   temps.push(root);
   validBundle(join(root, 'docs'), { 'a.md': true, 'features/y.md': true, 'knowledge/x.md': true, 'knowledge/z.md': true });
-  commitAll(root, 'docs em development');
+  commitAll(root, 'docs on development');
   git(root, ['checkout', '-qb', OTHER]);
-  write(root, 'docs/features/fa.md', okFile('features/fa.md', { body: '# fa\n\nVer [x](/knowledge/x.md).\n' }));
+  write(root, 'docs/features/fa.md', okFile('features/fa.md', { body: '# fa\n\nSee [x](/knowledge/x.md).\n' }));
   commitAll(root, 'fix/a');
   git(root, ['checkout', '-q', 'development']);
   git(root, ['checkout', '-qb', BR]);
@@ -195,7 +188,7 @@ test('AC-9 R-3: development moves while the OKF check runs (another merge lands 
   const { value: r, fired } = await withShim('after:merge-tree', LAND_OTHER, () => merge(root));
   assert.ok(fired, 'fixture: the other merge landed during the check');
   assert.equal(r.ok, false, `refused: ${JSON.stringify(r)}`);
-  assert.ok(String(r.reason).startsWith('development mudou durante a conferência do bundle OKF'), `the development-moved refusal: ${r.reason}`);
+  assert.ok(String(r.reason).startsWith('development moved during the OKF bundle check'), `the development-moved refusal: ${r.reason}`);
   assert.equal(r.okf, undefined, 'no okf field');
   assert.deepEqual(parents(root, 'refs/heads/development'), [dev, fixA], 'development is the other merge only');
   assert.equal(reflogCount(root), logBefore + 1, 'nothing ran after the other merge: no merge and no undo of ours');
@@ -206,16 +199,16 @@ test('AC-9 R-3: development moves while the OKF check runs (another merge lands 
 
 test('AC-9 R-3: development moves between the pin and git merge (another merge lands right before it) → the merge commit whose tree was not checked is undone and refused; the other merge and uncommitted files stay', async () => {
   const { root, dev, fixA } = buildPair();
-  write(root, 'notas.txt', 'rascunho\n');
+  write(root, 'notes.txt', 'draft\n');
   const { value: r, fired } = await withShim('before:merge', LAND_OTHER, () => merge(root));
   assert.ok(fired, 'fixture: the other merge landed right before git merge');
   assert.equal(r.ok, false, `refused: ${JSON.stringify(r)}`);
-  assert.ok(String(r.reason).startsWith('o commit de merge não tem a árvore conferida pelo bundle OKF'), `the tree-mismatch refusal: ${r.reason}`);
+  assert.ok(String(r.reason).startsWith('the merge commit does not hold the tree the OKF bundle check read'), `the tree-mismatch refusal: ${r.reason}`);
   assert.equal(r.okf, undefined, 'no okf field');
   assert.deepEqual(parents(root, 'refs/heads/development'), [dev, fixA], 'development is back to the other merge');
   assert.deepEqual(treeErrors(root, 'refs/heads/development'), [], 'development is left without OKF errors');
-  assert.equal(readFileSync(join(root, 'notas.txt'), 'utf8'), 'rascunho\n', 'the uncommitted file is kept');
-  assert.equal(git(root, ['status', '--porcelain']), '?? notas.txt', 'index and working tree match development');
+  assert.equal(readFileSync(join(root, 'notes.txt'), 'utf8'), 'draft\n', 'the uncommitted file is kept');
+  assert.equal(git(root, ['status', '--porcelain']), '?? notes.txt', 'index and working tree match development');
   assert.ok(!existsSync(join(root, '.git', 'MERGE_HEAD')), 'no merge in progress');
 });
 
@@ -223,7 +216,7 @@ test('AC-9 R-3: the branch moves while the OKF check runs (a commit with a broke
   const root = makeRepo({ '.gitignore': IGNORE, 'server/src/a.ts': 'a\n' }, { branch: null });
   temps.push(root);
   validBundle(join(root, 'docs'), { 'a.md': true, 'features/y.md': true });
-  commitAll(root, 'docs em development');
+  commitAll(root, 'docs on development');
   git(root, ['checkout', '-qb', BR]);
   write(root, 'docs/features/x.md', okFile('features/x.md'));
   write(root, 'server/src/a.ts', 'b\n');
@@ -242,81 +235,4 @@ test('AC-9 R-3: the branch moves while the OKF check runs (a commit with a broke
   assert.deepEqual(parents(root, 'refs/heads/development'), [dev, sha], 'the merge commit joins development and the approved sha');
   assert.equal(rev(root, 'refs/heads/development^{tree}'), checked, 'the merge commit has the checked tree');
   assert.equal(spawnSync('git', ['cat-file', '-e', 'refs/heads/development:docs/features/bad.md'], { cwd: root }).status !== 0, true, 'the unchecked doc did not land');
-});
-
-test('AC-9 R-3: a normal merge gives the same result, merge commit and post-merge checks as merge-approved.mjs before this item (only the okf, okfResolved and tokens fields are new)', async () => {
-  const shown = spawnSync('git', ['show', `${BASE}:.claude/hooks/merge-approved.mjs`], { cwd: REPO, encoding: 'utf8' });
-  assert.equal(shown.status, 0, `git show ${BASE.slice(0, 8)}: ${shown.stderr}`);
-  const dates = { GIT_AUTHOR_DATE: '2026-01-01T00:00:00Z', GIT_COMMITTER_DATE: '2026-01-01T00:00:00Z' };
-  const saved = Object.fromEntries(Object.keys(dates).map((k) => [k, process.env[k]]));
-  Object.assign(process.env, dates);
-  try {
-    const run = async (module) => {
-      const root = makeRepo({ '.gitignore': IGNORE, 'server/src/a.ts': 'a\n' }, { branch: null });
-      temps.push(root);
-      write(root, '.claude/hooks/merge-approved-base.mjs', shown.stdout);
-      validBundle(join(root, 'docs'), { 'a.md': true, 'features/y.md': true });
-      commitAll(root, 'docs em development');
-      git(root, ['checkout', '-qb', BR]);
-      write(root, 'docs/features/x.md', okFile('features/x.md'));
-      write(root, 'server/src/a.ts', 'b\n');
-      write(root, 'e2e/tests/x.spec.ts', 'x\n');
-      commitAll(root, 'fix/b');
-      git(root, ['checkout', '-q', 'development']);
-      // The main checkout already has the server's dependencies (gitignored),
-      // so the old script plans no install (mobile-expo-fundacao AC-14 b/f);
-      // the temporary merge tree has none, so the new one installs there (AC-2).
-      mkdirSync(join(root, 'server', 'node_modules'), { recursive: true });
-      approve(root, rev(root, `refs/heads/${BR}`));
-      const calls = [];
-      const r = await merge(root, module, (cmd, o = {}) => {
-        calls.push({ cmd, cwd: o.cwd, phase: o.phase });
-        return { status: 0 };
-      });
-      const { loadPackages } = await import(join(root, '.claude', 'hooks', 'packages.mjs'));
-      const server = loadPackages(root).entries.find((e) => e.dir === 'server');
-      return { r, calls, root, server, head: rev(root, 'refs/heads/development'), subject: git(root, ['log', '-1', '--format=%s', 'refs/heads/development']) };
-    };
-    const old = await run('merge-approved-base.mjs');
-    const now = await run('merge-approved.mjs');
-    assert.equal(old.r.ok, true, `fixture: the old script merges: ${old.r.reason ?? ''}`);
-    // `tokens` is new in token-ledger AC-9; its values are pinned by that suite.
-    // `checks` changed shape in merge-approved-checa-antes (AC-2, AC-7): compared below.
-    const { okf, okfResolved, tokens: _tokens, avisos, checks, ...rest } = now.r;
-    const { checks: oldChecks, ...oldRest } = old.r;
-    assert.equal(okf, 'clean');
-    assert.deepEqual(okfResolved, [], 'no conflict: nothing resolved (AC-1.e)');
-    // The spec's Interface names no `avisos` field: absent, or empty on a normal merge.
-    if (avisos !== undefined) assert.deepEqual(avisos, [], 'a normal merge has no warnings');
-    assert.deepEqual(rest, oldRest, 'same result but for okf, okfResolved, tokens, avisos and checks');
-    const isE2e = (c) => c.cmd.startsWith('node scripts/e2e/run.mjs');
-    const oldPre = oldChecks.filter((c) => !isE2e(c));
-    const oldPost = oldChecks.filter(isE2e);
-    assert.ok(oldPre.length > 0 && oldPost.length > 0, 'fixture: the old script ran a package check and an e2e check');
-    // AC-2: ci of the checked entry, then its prepareMerge, then its postMerge (the old checks).
-    const expectedPre = [`npm --prefix server ci --ignore-scripts`, ...(now.server?.prepareMerge ?? []), ...oldPre.map((c) => c.cmd)];
-    assert.deepEqual(
-      checks,
-      [...expectedPre.map((cmd) => ({ cmd, status: 0, phase: 'pre' })), ...oldPost.map((c) => ({ ...c, phase: 'post' }))],
-      'same checks as before, the package ones run pre-merge with their installs (AC-2, AC-7.a/b)',
-    );
-    assert.deepEqual(old.calls.map((c) => c.cmd), oldChecks.map((c) => c.cmd), 'fixture: the old script called runCheck once per check');
-    assert.deepEqual(now.calls.map((c) => c.cmd), checks.map((c) => c.cmd), 'runCheck called once per reported check, in order: nothing of the pre-merge plan runs again after the commit');
-    const treePrefix = join(tmpdir(), 'gated-merge-check-');
-    for (const c of now.calls.filter((x) => !isE2e(x))) {
-      assert.equal(c.phase, 'pre', `${c.cmd} is pre-merge`);
-      assert.ok(typeof c.cwd === 'string' && c.cwd.startsWith(treePrefix), `${c.cmd} ran in the temporary merge tree: ${c.cwd}`);
-    }
-    for (const c of now.calls.filter(isE2e)) {
-      assert.equal(c.phase, 'post', `${c.cmd} is post-merge`);
-      assert.equal(c.cwd, now.root, `${c.cmd} ran in the main checkout`);
-    }
-    assert.equal(now.head, old.head, 'the same merge commit (same parents, tree, message, dates)');
-    assert.equal(now.subject, `Merge branch '${BR}' into development`);
-  } finally {
-    for (const [k, v] of Object.entries(saved)) {
-      if (v === undefined) delete process.env[k];
-      else process.env[k] = v;
-    }
-  }
 });

@@ -27,7 +27,7 @@ const unfence = (cell) => {
   return m ? m[1] : cell;
 };
 function helpOf(cell) {
-  const tab = /^tab, depois `([\s\S]*)`$/.exec(cell);
+  const tab = /^tab, then `([\s\S]*)`$/.exec(cell);
   if (tab) return '\t' + tab[1];
   const inner = unfence(cell);
   if (inner === '""') return '';
@@ -36,8 +36,8 @@ function helpOf(cell) {
 
 for (const row of specRows('interview-minors', 'AC-10')) {
   test(`interview-minors AC-10.${row.ex}: valuedFromHelp`, () => {
-    const expected = JSON.parse(unfence(row['esperado']));
-    assert.deepEqual(valuedFromHelp(helpOf(row['texto do help'])), expected);
+    const expected = JSON.parse(unfence(row['expected']));
+    assert.deepEqual(valuedFromHelp(helpOf(row['help text'])), expected);
   });
 }
 
@@ -109,19 +109,19 @@ function fakeHome(version, testExit) {
 
 for (const row of specRows('interview-minors', 'AC-16')) {
   test(`interview-minors AC-16.${row.ex}: runNode24Test`, () => {
-    const binCol = row['binário em `<home>/.nvm/versions/node/v24.18.0/bin/node`'];
+    const binCol = row['binary at `<home>/.nvm/versions/node/v24.18.0/bin/node`'];
     const homeCol = row['`home`'];
-    const code = Number(unfence(row['esperado: `code`']));
+    const code = Number(unfence(row['expected: `code`']));
     const ver = /`--version` → `(v[\d.]+)`/.exec(binCol);
-    const testExit = /`--test` sai `(\d)`/.exec(binCol);
+    const testExit = /`--test` exits `(\d)`/.exec(binCol);
     let home;
-    if (homeCol === 'diretório temporário') home = fakeHome(ver ? ver[1] : null, testExit ? testExit[1] : 0);
+    if (homeCol === 'temporary directory') home = fakeHome(ver ? ver[1] : null, testExit ? testExit[1] : 0);
     else if (unfence(homeCol) === '""') home = '';
     else home = undefined;
     const res = runNode24Test(home === undefined ? { root: ROOT } : { home, root: ROOT });
     assert.equal(res.code, code);
-    const cites = row['esperado: `output` cita'];
-    if (cites.startsWith('a saída')) assert.match(res.output, /FAKE-TEST-OUTPUT/);
+    const cites = row['expected: `output` cites'];
+    if (cites.startsWith('the output')) assert.match(res.output, /FAKE-TEST-OUTPUT/);
     else assert.ok(res.output.includes(BIN_REL));
     if (cites.includes('v24.17.0')) assert.ok(res.output.includes('v24.17.0'));
   });

@@ -40,7 +40,7 @@ async function withBundle(fn) {
 }
 
 const FULL = ['type: Guide', 'title: "A"', 'description: "A"', 'timestamp: 2026-01-01T00:00:00Z'];
-const BODY = '# A\n\nTexto.\n';
+const BODY = '# A\n\nText.\n';
 const of = (res, file) => res.errors.filter((e) => e.file === file);
 const rules = (res, file) => of(res, file).map((e) => e.rule);
 const pairs = (errs) => errs.map((e) => `${e.rule} · ${e.detail}`);
@@ -57,30 +57,30 @@ function withLine(line, fields = FULL) {
 
 function ac14(cell) {
   const s = spans(cell);
-  if (/^bloco válido com `type`/.test(cell)) return block(FULL) + BODY;
-  if (/sem bloco; linha 1/.test(cell)) return `${s[0]}\n\nTexto.\n`;
-  if (/linha em branco e depois o bloco/.test(cell)) return `\n${block(FULL)}${BODY}`;
-  if (/arquivo vazio/.test(cell)) return '';
-  if (/sem `---` de fechamento/.test(cell)) return `---\n${FULL.join('\n')}\n${BODY}`;
-  if (/duas vezes/.test(cell)) return block([...FULL, 'title: "B"']) + BODY;
-  if (/régua/.test(cell)) return `${block(FULL)}# A\n\nUm.\n\n---\n\nDois.\n`;
+  if (/^valid block with `type`/.test(cell)) return block(FULL) + BODY;
+  if (/no block; line 1/.test(cell)) return `${s[0]}\n\nText.\n`;
+  if (/blank line and then the block/.test(cell)) return `\n${block(FULL)}${BODY}`;
+  if (/empty file/.test(cell)) return '';
+  if (/without a closing `---`/.test(cell)) return `---\n${FULL.join('\n')}\n${BODY}`;
+  if (/twice/.test(cell)) return block([...FULL, 'title: "B"']) + BODY;
+  if (/horizontal rule/.test(cell)) return `${block(FULL)}# A\n\nOne.\n\n---\n\nTwo.\n`;
   if (/BOM/.test(cell)) return `﻿${block(FULL)}${BODY}`;
-  if (/fim de linha/.test(cell)) return `${block(FULL)}${BODY}`.replaceAll('\n', '\r\n');
-  if (/linha de fechamento/.test(cell)) return `---\n${FULL.join('\n')}\n${s[0]}\n${BODY}`;
-  if (/indentado com tab/.test(cell)) return block([...FULL, 'tags:', '\t- a']) + BODY;
-  if (/sem bloco e com link/.test(cell)) return `# A\n\nVer ${s[0]} aqui.\n`;
+  if (/line endings/.test(cell)) return `${block(FULL)}${BODY}`.replaceAll('\n', '\r\n');
+  if (/closing line/.test(cell)) return `---\n${FULL.join('\n')}\n${s[0]}\n${BODY}`;
+  if (/indented with a tab/.test(cell)) return block([...FULL, 'tags:', '\t- a']) + BODY;
+  if (/no block and a link/.test(cell)) return `# A\n\nSee ${s[0]} here.\n`;
   return withLine(s[0]) + BODY;
 }
 
 for (const row of specRows('docs-open-knowledge-format', 'AC-14')) {
-  const cell = row['início de `knowledge/a.md` (resto do bundle válido)'];
-  test(`AC-14.${row.ex}: knowledge/a.md opening with ${cell} → ${row['esperado: erros']}`, () =>
+  const cell = row['start of `knowledge/a.md` (rest of the bundle valid)'];
+  test(`AC-14.${row.ex}: knowledge/a.md opening with ${cell} → ${row['expected: errors']}`, () =>
     withBundle(async (root) => {
       const content = ac14(cell);
       validBundle(root, { 'knowledge/a.md': content });
       const res = await check(root);
-      assert.deepEqual(rules(res, 'knowledge/a.md'), ruleList(row['esperado: erros']));
-      const read = /`title` lido como (.*)$/.exec(row['esperado: erros']);
+      assert.deepEqual(rules(res, 'knowledge/a.md'), ruleList(row['expected: errors']));
+      const read = /`title` read as (.*)$/.exec(row['expected: errors']);
       if (read) {
         const { parseFrontmatter } = await okfCheck();
         assert.equal(parseFrontmatter(content).data.title, code(read[1]));
@@ -91,13 +91,13 @@ for (const row of specRows('docs-open-knowledge-format', 'AC-14')) {
 // ------------------------------------------------------------------- AC-15
 
 for (const row of specRows('docs-open-knowledge-format', 'AC-15')) {
-  test(`AC-15.${row.ex}: ${row.arquivo} with type ${row['`type` no bloco']} → ${row['esperado: erros']}`, () =>
+  test(`AC-15.${row.ex}: ${row.file} with type ${row['`type` in the block']} → ${row['expected: errors']}`, () =>
     withBundle(async (root) => {
-      const file = code(row.arquivo);
-      const content = /sem frontmatter/.test(row.arquivo) ? BODY : withLine(`type: ${code(row['`type` no bloco'])}`) + BODY;
+      const file = code(row.file);
+      const content = /without frontmatter/.test(row.file) ? BODY : withLine(`type: ${code(row['`type` in the block'])}`) + BODY;
       validBundle(root, { [file]: content });
       const res = await check(root);
-      assert.deepEqual(rules(res, file), ruleList(row['esperado: erros']));
+      assert.deepEqual(rules(res, file), ruleList(row['expected: errors']));
     }));
 }
 
@@ -108,7 +108,7 @@ for (const row of specRows('docs-open-knowledge-format', 'AC-15')) {
 
 function ac16(cell) {
   let fields = [...FULL];
-  for (const m of cell.matchAll(/sem `([a-z]+)`/g)) fields = fields.filter((l) => !l.startsWith(`${m[1]}:`));
+  for (const m of cell.matchAll(/without `([a-z]+)`/g)) fields = fields.filter((l) => !l.startsWith(`${m[1]}:`));
   for (const line of spans(cell).filter((x) => x.includes(':'))) {
     const key = line.split(':')[0];
     fields = [...fields.filter((l) => !l.startsWith(`${key}:`)), line];
@@ -117,62 +117,62 @@ function ac16(cell) {
 }
 
 for (const row of specRows('docs-open-knowledge-format', 'AC-16')) {
-  test(`AC-16.${row.ex}: block of knowledge/a.md ${row['bloco de `knowledge/a.md`']} → ${row['esperado: erros (rule · detail)']}`, () =>
+  test(`AC-16.${row.ex}: block of knowledge/a.md ${row['block of `knowledge/a.md`']} → ${row['expected: errors (rule · detail)']}`, () =>
     withBundle(async (root) => {
-      validBundle(root, { 'knowledge/a.md': ac16(row['bloco de `knowledge/a.md`']) });
+      validBundle(root, { 'knowledge/a.md': ac16(row['block of `knowledge/a.md`']) });
       const res = await check(root);
-      assert.deepEqual(pairs(of(res, 'knowledge/a.md')), pairList(row['esperado: erros (rule · detail)']));
+      assert.deepEqual(pairs(of(res, 'knowledge/a.md')), pairList(row['expected: errors (rule · detail)']));
     }));
 }
 
 // ------------------------------------------------------------------- AC-17
 
 for (const row of specRows('docs-open-knowledge-format', 'AC-17')) {
-  test(`AC-17.${row.ex}: timestamp ${row['`timestamp`']} → ${row['esperado: erros']}`, () =>
+  test(`AC-17.${row.ex}: timestamp ${row['`timestamp`']} → ${row['expected: errors']}`, () =>
     withBundle(async (root) => {
       validBundle(root, { 'knowledge/a.md': withLine(`timestamp: ${code(row['`timestamp`'])}`) + BODY });
       const res = await check(root);
-      assert.deepEqual(rules(res, 'knowledge/a.md'), ruleList(row['esperado: erros']));
+      assert.deepEqual(rules(res, 'knowledge/a.md'), ruleList(row['expected: errors']));
     }));
 }
 
 // ------------------------------------------------------------------- AC-18
 
 for (const row of specRows('docs-open-knowledge-format', 'AC-18')) {
-  const cell = row['linha(s) no bloco de `knowledge/a.md`'];
-  test(`AC-18.${row.ex}: ${cell} → ${row['esperado: erros']}`, () =>
+  const cell = row['line(s) in the block of `knowledge/a.md`'];
+  test(`AC-18.${row.ex}: ${cell} → ${row['expected: errors']}`, () =>
     withBundle(async (root) => {
       validBundle(root, { 'knowledge/a.md': block([...FULL, ...spans(cell)]) + BODY });
       const res = await check(root);
-      assert.deepEqual(rules(res, 'knowledge/a.md'), ruleList(row['esperado: erros']));
+      assert.deepEqual(rules(res, 'knowledge/a.md'), ruleList(row['expected: errors']));
     }));
 }
 
 // ------------------------------------------------------------------- AC-19
 
 const AC19 = specRows('docs-open-knowledge-format', 'AC-19');
-const AC19_COL = Object.keys(AC19[0]).find((k) => k.startsWith('link em'));
+const AC19_COL = Object.keys(AC19[0]).find((k) => k.startsWith('link in'));
 const [AC19_FILE, ...AC19_EXISTING] = spans(AC19_COL);
 
 function ac19Body(cell) {
   const s = spans(cell);
   const links = s.filter(isLink);
-  if (/código inline/.test(cell)) return `Ver \`${links[0]}\` aqui.\n`;
-  if (/bloco cercado/.test(cell)) return `\`\`\`\n${links[0]}\n\`\`\`\n`;
-  if (/comentário HTML/.test(cell)) return `<!-- ${links[0]} -->\n`;
-  if (/duas linhas/.test(cell)) return `Ver [um\ndois](${s[0]}) aqui.\n`;
-  return `${links.map((l) => `Ver ${l} aqui.`).join('\n\n')}\n`;
+  if (/inline code/.test(cell)) return `See \`${links[0]}\` here.\n`;
+  if (/fenced block/.test(cell)) return `\`\`\`\n${links[0]}\n\`\`\`\n`;
+  if (/HTML comment/.test(cell)) return `<!-- ${links[0]} -->\n`;
+  if (/two lines/.test(cell)) return `See [one\ntwo](${s[0]}) here.\n`;
+  return `${links.map((l) => `See ${l} here.`).join('\n\n')}\n`;
 }
 
 for (const row of AC19) {
-  test(`AC-19.${row.ex}: link ${row[AC19_COL]} in ${AC19_FILE} → ${row['esperado: erros']}`, () =>
+  test(`AC-19.${row.ex}: link ${row[AC19_COL]} in ${AC19_FILE} → ${row['expected: errors']}`, () =>
     withBundle(async (root) => {
       const files = { [AC19_FILE]: okFile(AC19_FILE, { body: `# A\n\n${ac19Body(row[AC19_COL])}` }) };
       for (const f of AC19_EXISTING) files[f] = isConverted(f) ? true : '# R\n';
       validBundle(root, files);
       const res = await check(root);
-      assert.deepEqual(rules(res, AC19_FILE), ruleList(row['esperado: erros']));
-      const order = spans(row['esperado: erros']).filter((x) => x.startsWith('/'));
+      assert.deepEqual(rules(res, AC19_FILE), ruleList(row['expected: errors']));
+      const order = spans(row['expected: errors']).filter((x) => x.startsWith('/'));
       if (order.length) assert.deepEqual(of(res, AC19_FILE).map((e) => e.detail), order);
     }));
 }
@@ -189,9 +189,9 @@ const AC20_ITEM2 = {
 };
 
 for (const row of specRows('docs-open-knowledge-format', 'AC-20')) {
-  const cell = row['árvore do fixture (resto válido)'];
+  const cell = row['fixture tree (rest valid)'];
   const now = AC20_ITEM2[row.ex]?.(spans(cell));
-  const title = now ? `AC-20.${row.ex} (${now.by}): ${cell} → ${now.want.join(' and ')}` : `AC-20.${row.ex}: ${cell} → ${row['esperado: erros (rule · file)']}`;
+  const title = now ? `AC-20.${row.ex} (${now.by}): ${cell} → ${now.want.join(' and ')}` : `AC-20.${row.ex}: ${cell} → ${row['expected: errors (rule · file)']}`;
   test(title, () =>
     withBundle(async (root) => {
       const s = spans(cell);
@@ -205,7 +205,7 @@ for (const row of specRows('docs-open-knowledge-format', 'AC-20')) {
           continue;
         }
         if (x === 'index.md') {
-          if (dir === folder && !/sem `index\.md`/.test(cell)) ownIndex = true;
+          if (dir === folder && !/without `index\.md`/.test(cell)) ownIndex = true;
           continue;
         }
         const rel = dir + x;
@@ -214,7 +214,7 @@ for (const row of specRows('docs-open-knowledge-format', 'AC-20')) {
       validBundle(root, files, { noIndex: ownIndex ? [] : [folder] });
       const res = await check(root);
       const got = res.errors.filter((e) => e.rule === 'index-missing' || e.rule === 'index-legacy').map((e) => `${e.rule} · ${e.file}`);
-      assert.deepEqual(got.sort(), (now ? now.want : pairList(row['esperado: erros (rule · file)'])).sort());
+      assert.deepEqual(got.sort(), (now ? now.want : pairList(row['expected: errors (rule · file)'])).sort());
     }));
 }
 
@@ -230,11 +230,11 @@ const ac21 = {
   c: (s) => [{}, { skip: { 'knowledge/': [s[1]] } }],
   d: (s) => [{ 'knowledge/index.md': indexOf('knowledge/', KNOW.map((t) => (t === s[2] ? s[1] : t))) }, {}],
   e: (s) => [{}, { skip: { '': [s[1]] } }],
-  // Item 2 AC-2: reports/r.md and analise.md are now converted (valid here);
+  // Item 2 AC-2: reports/r.md and analysis.md are now converted (valid here);
   // the root index.md still leaves both out.
   f: (s) => [{ [`${s[1]}r.md`]: true, [s[2]]: true }, { skip: { '': [`/${s[1]}index.md`, `/${s[2]}`] } }],
   g: (s) => [{ 'knowledge/index.md': indexOf('knowledge/', KNOW.filter((t) => t !== `/${s[0]}`), BLOCK(`- [C](/${s[0]}) — Desc C`)) }, {}],
-  h: (s) => [{ 'knowledge/index.md': indexOf('knowledge/', KNOW.filter((t) => t !== s[1]), `\nVer \`[c](${s[1]})\` aqui.\n`) }, {}],
+  h: (s) => [{ 'knowledge/index.md': indexOf('knowledge/', KNOW.filter((t) => t !== s[1]), `\nSee \`[c](${s[1]})\` here.\n`) }, {}],
   i: (s) => [{ 'knowledge/index.md': indexOf('knowledge/', KNOW.filter((t) => !t.endsWith(s[1].slice(1))), `\n- [c](${s[1]})\n`) }, {}],
   j: (s) => [{ [`${s[0]}x.md`]: true }, { noIndex: [s[0]], skip: { 'knowledge/': [`/${s[0]}index.md`] } }],
   k: (s) => [{}, { skip: { '': [s[1]] } }],
@@ -243,33 +243,33 @@ const ac21 = {
 // A curated index of `folder` linking `targets` (and `extra` after them).
 function indexOf(folder, targets, extra = '') {
   return (
-    block(['type: Index', `title: ${JSON.stringify(`Índice ${folder}`)}`, 'description: "Índice curado."', 'timestamp: 2026-01-01T00:00:00Z']) +
-    `# Índice\n\n${targets.map((t) => `- [${t}](${t})`).join('\n')}\n${extra}`
+    block(['type: Index', `title: ${JSON.stringify(`Index ${folder}`)}`, 'description: "Curated index."', 'timestamp: 2026-01-01T00:00:00Z']) +
+    `# Index\n\n${targets.map((t) => `- [${t}](${t})`).join('\n')}\n${extra}`
   );
 }
 
 // Rows whose premise item 2 (pipeline-escreve-okf) replaced. Row f said
-// `reports/` and `analise.md` were "not converted"; item 2 AC-2 (row d) makes the
+// `reports/` and `analysis.md` were "not converted"; item 2 AC-2 (row d) makes the
 // root index.md link `/reports/index.md`, and this AC's own rule (every converted
-// sibling) makes it link `analise.md`, now converted by item 2 AC-1 f.
+// sibling) makes it link `analysis.md`, now converted by item 2 AC-1 f.
 const AC21_ITEM2 = {
   f: (s) => ({ by: 'item 2 AC-2 d', want: [`index-incomplete · ${s[1]}index.md`, `index-incomplete · ${s[2]}`] }),
 };
 
 for (const row of specRows('docs-open-knowledge-format', 'AC-21')) {
-  const now = AC21_ITEM2[row.ex]?.(spans(row.situação));
+  const now = AC21_ITEM2[row.ex]?.(spans(row.situation));
   const title = now
-    ? `AC-21.${row.ex} (${now.by}): ${row.situação.replace(/ \(não convertidos\)$/, '')} → ${now.want.join(' and ')}`
-    : `AC-21.${row.ex}: ${row.situação} → ${row['esperado: erros (rule · detail)']}`;
+    ? `AC-21.${row.ex} (${now.by}): ${row.situation.replace(/ \(not converted\)$/, '')} → ${now.want.join(' and ')}`
+    : `AC-21.${row.ex}: ${row.situation} → ${row['expected: errors (rule · detail)']}`;
   test(title, () =>
     withBundle(async (root) => {
       const build = ac21[row.ex];
       assert.ok(build, `AC-21.${row.ex} has a fixture`);
-      const [extra, opts] = build(spans(row.situação));
+      const [extra, opts] = build(spans(row.situation));
       validBundle(root, { ...BASE21, ...extra }, opts);
       const res = await check(root);
-      const want = now ? now.want : pairList(row['esperado: erros (rule · detail)']);
-      if (!want.length && /todos os índices/.test(row.situação)) assert.deepEqual(res.errors, []);
+      const want = now ? now.want : pairList(row['expected: errors (rule · detail)']);
+      if (!want.length && /every index links all/.test(row.situation)) assert.deepEqual(res.errors, []);
       const got = pairs(res.errors.filter((e) => e.rule === 'index-incomplete' || e.rule === 'link-relative'));
       assert.deepEqual(got.sort(), want.sort());
     }));
@@ -295,27 +295,27 @@ for (const row of specRows('docs-open-knowledge-format', 'AC-22')) {
   const sup = AC22_ITEM2[row.ex];
   const likeRow = sup && AC14.find((r) => r.ex === sup.like);
   const title = sup
-    ? `AC-22.${row.ex} (${sup.by}): ${row['arquivo não convertido']} (${row.conteúdo}), now converted → its errors as AC-14.${sup.like}: ${likeRow?.['esperado: erros']}`
-    : `AC-22.${row.ex}: ${row['arquivo não convertido']} (${row.conteúdo}) → ${row['esperado: erros']}`;
+    ? `AC-22.${row.ex} (${sup.by}): ${row['file not converted']} (${row.content}), now converted → its errors as AC-14.${sup.like}: ${likeRow?.['expected: errors']}`
+    : `AC-22.${row.ex}: ${row['file not converted']} (${row.content}) → ${row['expected: errors']}`;
   test(title, () =>
     withBundle(async (root) => {
       const files = { 'knowledge/a.md': true };
-      const content = /link/.test(row.conteúdo)
-        ? `# R\n\nVer ${spans(row.conteúdo).find(isLink)} aqui.\n`
-        : /inválido/.test(row.conteúdo)
+      const content = /link/.test(row.content)
+        ? `# R\n\nSee ${spans(row.content).find(isLink)} here.\n`
+        : /invalid/.test(row.content)
           ? '---\ntitle "x"\n# X\n'
-          : '# X\n\nTexto.\n';
-      const targets = spans(row['arquivo não convertido']);
+          : '# X\n\nText.\n';
+      const targets = spans(row['file not converted']);
       for (const f of targets) files[f] = content;
       validBundle(root, files);
       const res = await check(root);
       if (sup) {
         assert.ok(likeRow, `AC-14.${sup.like} exists`);
         assert.equal(targets.length, 1, `AC-22.${row.ex} names one file`);
-        assert.deepEqual(rules(res, targets[0]), ruleList(likeRow['esperado: erros']));
+        assert.deepEqual(rules(res, targets[0]), ruleList(likeRow['expected: errors']));
         return;
       }
-      assert.deepEqual(res.errors.map((e) => e.rule), ruleList(row['esperado: erros']));
+      assert.deepEqual(res.errors.map((e) => e.rule), ruleList(row['expected: errors']));
     }));
 }
 
@@ -330,8 +330,8 @@ function ac23Args(cmd, root, base) {
     .map((t) => {
       if (t === '<fixture>') return root;
       if (t.startsWith('<tmp>/')) return join(base, t.slice(6));
-      if (t === '<arquivo-comum>') return put(base, 'arquivo-comum.txt', 'x\n');
-      if (t === '<link-simbólico-para-o-fixture>') {
+      if (t === '<regular-file>') return put(base, 'regular-file.txt', 'x\n');
+      if (t === '<symlink-to-the-fixture>') {
         const link = join(base, 'link');
         symlinkSync(root, link);
         return link;
@@ -341,63 +341,63 @@ function ac23Args(cmd, root, base) {
 }
 
 for (const row of AC23) {
-  test(`AC-23.${row.ex}: okf-check ${row.comando} on ${row.bundle} → exit ${row['esperado: exit']}, ${row['esperado: stdout']}`, () =>
+  test(`AC-23.${row.ex}: okf-check ${row.command} on ${row.bundle} → exit ${row['expected: exit']}, ${row['expected: stdout']}`, () =>
     withBundle(async (root, base) => {
       const bundle = row.bundle;
       const s = spans(bundle);
       let secret = null;
-      if (/^válido$|^—$/.test(bundle.trim())) validBundle(root, { 'knowledge/a.md': true });
-      else if (/com link/.test(bundle)) {
+      if (/^valid$|^—$/.test(bundle.trim())) validBundle(root, { 'knowledge/a.md': true });
+      else if (/with link/.test(bundle)) {
         const [linker, target, noTitle] = s;
         validBundle(root, {
-          [linker]: okFile(linker, { body: `# B\n\nVer [c](${target}) aqui.\n` }),
+          [linker]: okFile(linker, { body: `# B\n\nSee [c](${target}) here.\n` }),
           [noTitle]: block(FULL.filter((l) => !l.startsWith('title:'))) + BODY,
         });
-      } else if (/bundle vazio/.test(bundle)) {
+      } else if (/empty bundle/.test(bundle)) {
         // only the root folder
-      } else if (/^inválido$/.test(bundle.trim())) validBundle(root, { 'knowledge/a.md': BODY });
-      else if (/linha 2 do bloco/.test(bundle)) {
+      } else if (/^invalid$/.test(bundle.trim())) validBundle(root, { 'knowledge/a.md': BODY });
+      else if (/line 2 of the block/.test(bundle)) {
         secret = /"([^"]+)"/.exec(s[1])[1];
         validBundle(root, { [s[0]]: `---\n${s[1]}\n${FULL.join('\n')}\n---\n${BODY}` });
-      } else if (/sem índice/.test(bundle)) {
+      } else if (/without an index/.test(bundle)) {
         validBundle(root, { [`${s[0]}${s[1]}`]: BODY }, { noIndex: [s[0]] });
-      } else if (/sem permissão de leitura/.test(bundle)) {
+      } else if (/without read permission/.test(bundle)) {
         validBundle(root, { [s[0]]: true });
         chmodSync(join(root, s[0]), 0o000);
       } else assert.fail(`AC-23.${row.ex}: no fixture for "${bundle}"`);
 
-      const cmd = code(row.comando);
+      const cmd = code(row.command);
       const args = ac23Args(cmd, root, base);
-      const exit = Number(code(row['esperado: exit']));
-      const unreadable = /sem permissão de leitura/.test(bundle);
+      const exit = Number(code(row['expected: exit']));
+      const unreadable = /without read permission/.test(bundle);
       const before = unreadable ? null : tree(root);
       const r = cli(CHECK, args);
-      const want = row['esperado: stdout'];
+      const want = row['expected: stdout'];
       assert.equal(r.status, exit, `exit ${exit}; stdout ${r.stdout.slice(0, 300)}; stderr ${r.stderr.slice(0, 300)}`);
       if (exit === 2) {
         assert.equal(r.stdout, '', 'stdout empty');
         const cited = spans(bundle).find((x) => x.endsWith('.md'));
-        if (/sem permissão/.test(bundle)) assert.ok(r.stderr.includes(cited), r.stderr);
+        if (/without read permission/.test(bundle)) assert.ok(r.stderr.includes(cited), r.stderr);
         return;
       }
-      if (/^exatamente/.test(want)) {
+      if (/^exactly/.test(want)) {
         const [json, nl] = spans(want);
         assert.equal(r.stdout, json + unescapeNl(nl));
       } else if (/^`\{/.test(want)) {
         assert.equal(r.stdout, `${code(want)}\n`);
       }
       const out = report(r);
-      if (/duas vezes/.test(cmd + row.comando)) {
+      if (/twice/.test(cmd + row.command)) {
         const again = cli(CHECK, args);
         assert.equal(again.status, exit);
         assert.equal(again.stdout, r.stdout, 'same output twice');
         assert.deepEqual(tree(root), before, 'nothing written');
       }
       if (secret) {
-        assert.ok(out.errors.some((e) => e.file === s[0] && e.rule === 'frontmatter-invalid' && e.detail === 'linha 2'), r.stdout);
+        assert.ok(out.errors.some((e) => e.file === s[0] && e.rule === 'frontmatter-invalid' && e.detail === 'line 2'), r.stdout);
         assert.equal(r.stdout.includes(secret) || r.stderr.includes(secret), false, 'the line content stays out of the report');
       }
-      if (/antes de qualquer erro/.test(want)) {
+      if (/before any error/.test(want)) {
         const first = JSON.parse(code(want));
         const at = out.errors.findIndex((e) => e.file === first.file && e.rule === first.rule && e.detail === first.detail);
         const file = `${s[0]}${s[1]}`;
@@ -413,19 +413,19 @@ for (const row of AC23) {
 
 const AC34 = specRows('docs-open-knowledge-format', 'AC-34');
 const a34 = AC34.find((r) => r.ex === 'a');
-const PHONE = spans(a34['arquivo e conteúdo (resto válido)'])[1];
+const PHONE = spans(a34['file and content (rest valid)'])[1];
 // Item 2 (pipeline-escreve-okf) AC-27: an entry carries `max` = the exact count
 // of findPii occurrences in the doc (without it the entry protects nothing).
-const ALLOW = (file, max) => JSON.stringify([{ file, motivo: 'o número é a evidência do bug', max }]);
+const ALLOW = (file, max) => JSON.stringify([{ file, reason: 'the number is the evidence of the bug', max }]);
 
 // knowledge/a.md with `text` on line `n` (frontmatter = lines 1–6).
 function onLine(n, text, { fence = false } = {}) {
   const lines = block(FULL).split('\n').slice(0, -1);
-  while (lines.length < n - 1 - (fence ? 1 : 0)) lines.push(lines.length === 6 ? '# A' : 'Texto.');
+  while (lines.length < n - 1 - (fence ? 1 : 0)) lines.push(lines.length === 6 ? '# A' : 'Text.');
   if (fence) lines.push('```');
   lines.push(text);
   if (fence) lines.push('```');
-  lines.push('Fim.');
+  lines.push('End.');
   return `${lines.join('\n')}\n`;
 }
 
@@ -435,36 +435,36 @@ function onLine(n, text, { fence = false } = {}) {
 const AC34_ITEM2 = { d: 'item 2 AC-27 a: entry with max', e: 'item 2 AC-2 f: reports/ is converted' };
 
 for (const row of AC34) {
-  const cell = row['arquivo e conteúdo (resto válido)'];
+  const cell = row['file and content (rest valid)'];
   const by = AC34_ITEM2[row.ex];
   const reportsRow = /^`reports\//.test(cell);
   const title = by
-    ? `AC-34.${row.ex} (${by}): ${cell} → ${reportsRow ? 'pii-suspect · linha <n of the phone>' : row['esperado: erros (rule · detail)']}`
-    : `AC-34.${row.ex}: ${cell} → ${row['esperado: erros (rule · detail)']}`;
+    ? `AC-34.${row.ex} (${by}): ${cell} → ${reportsRow ? 'pii-suspect · line <n of the phone>' : row['expected: errors (rule · detail)']}`
+    : `AC-34.${row.ex}: ${cell} → ${row['expected: errors (rule · detail)']}`;
   test(title, () =>
     withBundle(async (root) => {
       const s = spans(cell);
-      const lineN = (c) => Number(/linha (\d+)/.exec(c)?.[1] ?? 8);
+      const lineN = (c) => Number(/line (\d+)/.exec(c)?.[1] ?? 8);
       const files = {};
-      let want = pairList(row['esperado: erros (rule · detail)']);
-      if (/^o do exemplo a/.test(cell)) {
-        files['knowledge/a.md'] = onLine(lineN(a34['arquivo e conteúdo (resto válido)']), `Ligue ${PHONE} hoje.`);
+      let want = pairList(row['expected: errors (rule · detail)']);
+      if (/^the bundle of example a/.test(cell)) {
+        files['knowledge/a.md'] = onLine(lineN(a34['file and content (rest valid)']), `Call ${PHONE} today.`);
         if (/pii-allow/.test(cell)) files['.okf-pii-allow.json'] = ALLOW(s[0], 1);
-      } else if (/bloco cercado/.test(cell)) files[s[0]] = onLine(lineN(cell), `Ligue ${PHONE} hoje.`, { fence: true });
-      else if (/do frontmatter/.test(cell)) files[s[0]] = block(['type: Guide', 'title: "A"', s[1], 'timestamp: 2026-01-01T00:00:00Z']) + BODY;
+      } else if (/fenced block/.test(cell)) files[s[0]] = onLine(lineN(cell), `Call ${PHONE} today.`, { fence: true });
+      else if (/of the frontmatter/.test(cell)) files[s[0]] = block(['type: Guide', 'title: "A"', s[1], 'timestamp: 2026-01-01T00:00:00Z']) + BODY;
       else if (reportsRow) {
         files['knowledge/a.md'] = true;
-        files[s[0]] = `# R\n\nLigue ${s[1]} hoje.\n`;
+        files[s[0]] = `# R\n\nCall ${s[1]} today.\n`;
         const at = files[s[0]].split('\n').findIndex((l) => l.includes(s[1])) + 1;
-        want = [`pii-suspect · linha ${at}`];
-      } else files[s[0]] = onLine(lineN(cell), `Contato ${s.slice(1).join(' e ')} hoje.`);
+        want = [`pii-suspect · line ${at}`];
+      } else files[s[0]] = onLine(lineN(cell), `Contact ${s.slice(1).join(' and ')} today.`);
       validBundle(root, files);
 
-      if (/conferindo a saída/.test(cell)) {
+      if (/checking the output/.test(cell)) {
         const r = cli(CHECK, ['--root', root]);
         const out = report(r);
         assert.ok(out.errors.some((e) => e.rule === 'pii-suspect'), r.stdout);
-        const leak = code(row['esperado: erros (rule · detail)']);
+        const leak = code(row['expected: errors (rule · detail)']);
         assert.equal(r.stdout.includes(leak) || r.stderr.includes(leak), false, `${leak} stays out of the output`);
         return;
       }
@@ -487,22 +487,22 @@ const AC35_ITEM2 = {
 };
 
 for (const row of AC35) {
-  const cell = row['conteúdo de `.okf-pii-allow.json`'];
+  const cell = row['content of `.okf-pii-allow.json`'];
   const now = AC35_ITEM2[row.ex]?.(cell);
   const title = now
     ? `AC-35.${row.ex} (${now.by}): .okf-pii-allow.json ${cell} → ${now.want.join(' and ')}`
-    : `AC-35.${row.ex}: .okf-pii-allow.json ${cell} → ${row['esperado: erros (rule · detail)']}`;
+    : `AC-35.${row.ex}: .okf-pii-allow.json ${cell} → ${row['expected: errors (rule · detail)']}`;
   test(title, () =>
     withBundle(async (root) => {
       const files = { 'knowledge/a.md': true, 'reports/r.md': '# R\n' };
-      if (/a mesma entrada de b duas vezes/.test(cell)) {
-        const [entry] = JSON.parse(code(b35['conteúdo de `.okf-pii-allow.json`']));
+      if (/the same entry as b twice/.test(cell)) {
+        const [entry] = JSON.parse(code(b35['content of `.okf-pii-allow.json`']));
         files['.okf-pii-allow.json'] = JSON.stringify([entry, entry]);
-      } else if (!/arquivo ausente/.test(cell)) files['.okf-pii-allow.json'] = code(cell);
+      } else if (!/file absent/.test(cell)) files['.okf-pii-allow.json'] = code(cell);
       validBundle(root, files);
       const res = await check(root);
       const got = res.errors.filter((e) => e.rule === 'pii-allow-invalid');
       for (const e of got) assert.equal(e.file, '.okf-pii-allow.json');
-      assert.deepEqual(pairs(got), now ? now.want : pairList(row['esperado: erros (rule · detail)']));
+      assert.deepEqual(pairs(got), now ? now.want : pairList(row['expected: errors (rule · detail)']));
     }));
 }

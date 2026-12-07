@@ -29,7 +29,7 @@ const STACKED = 'fix/c';
 const OTHER = 'fix/a';
 const IGNORE = '.claude/state/\n.claude/worktrees/\nnode_modules/\n';
 const STATE_DIR = ['.claude', 'state'];
-const NOT_OURS = 'development mudou durante o merge — nada foi desfeito por esta execução';
+const NOT_OURS = 'development moved during the merge — this run undid nothing';
 
 // ------------------------------------------------------------------ the git shim
 
@@ -67,7 +67,7 @@ const action = (...runs) =>
 
 async function withShim(when, script, fn) {
   assert.ok(REAL_GIT, 'fixture: git is on PATH');
-  const dir = mkdtempSync(join(tmpdir(), 'okf-desfazer-shim-'));
+  const dir = mkdtempSync(join(tmpdir(), 'okf-undo-shim-'));
   temps.push(dir);
   const shim = join(dir, 'git');
   writeFileSync(shim, SHIM);
@@ -105,7 +105,7 @@ function build() {
   const root = makeRepo({ '.gitignore': IGNORE, 'server/src/a.ts': 'a\n' }, { branch: null });
   temps.push(root);
   validBundle(join(root, 'docs'), { 'a.md': true, 'features/y.md': true });
-  commitAll(root, 'docs em development');
+  commitAll(root, 'docs on development');
   git(root, ['checkout', '-qb', BR]);
   write(root, 'docs/features/x.md', okFile('features/x.md'));
   commitAll(root, 'fix/b');
@@ -120,7 +120,7 @@ function build() {
   const sha = rev(root, `refs/heads/${BR}`);
   write(root, join(...STATE_DIR, 'approvals', `${BR.replace(/\//g, '__')}.json`), JSON.stringify({ branch: BR, sha, override: null, decision: 'MERGE', at: '2026-01-01T00:00:00Z' }));
   assert.equal(readApproval(root, BR)?.sha, sha, 'fixture: the approval is recorded for the branch head');
-  write(root, 'notas.txt', 'rascunho\n');
+  write(root, 'notes.txt', 'draft\n');
   return { root, dev: rev(root, 'refs/heads/development'), sha, fixC: rev(root, `refs/heads/${STACKED}`), fixA: rev(root, `refs/heads/${OTHER}`) };
 }
 
@@ -143,8 +143,8 @@ function assertForeignKept(root, r, foreign, label) {
     `${label}: nothing was reset`,
   );
   assert.ok(!existsSync(join(root, '.git', 'MERGE_HEAD')), `${label}: no merge in progress`);
-  assert.equal(git(root, ['status', '--porcelain']), '?? notas.txt', `${label}: index and working tree match development`);
-  assert.equal(readFileSync(join(root, 'notas.txt'), 'utf8'), 'rascunho\n', `${label}: the uncommitted file is kept`);
+  assert.equal(git(root, ['status', '--porcelain']), '?? notes.txt', `${label}: index and working tree match development`);
+  assert.equal(readFileSync(join(root, 'notes.txt'), 'utf8'), 'draft\n', `${label}: the uncommitted file is kept`);
 }
 
 // ------------------------------------------------------------------- tests

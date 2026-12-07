@@ -1,6 +1,6 @@
 // Feature docs-open-knowledge-format — the files the script owns (generated
 // index.md and the root log.md) are rewritten whole on every run, frontmatter
-// included ("Arquivos do script"), so a merge conflict in one of them is
+// included ("Script files"), so a merge conflict in one of them is
 // resolved by re-running the script (the procedure of AC-29) instead of being
 // reported as `invalid` and left broken.
 // Run: node --test .claude/hooks/okf-generated.test.mjs
@@ -23,13 +23,13 @@ async function withBundle(fn) {
 function conflicted(text) {
   return text.replace(
     /^timestamp: (.*)$/m,
-    '<<<<<<< HEAD\ntimestamp: $1\n=======\ntimestamp: 2027-01-01T00:00:00Z\n>>>>>>> outro',
+    '<<<<<<< HEAD\ntimestamp: $1\n=======\ntimestamp: 2027-01-01T00:00:00Z\n>>>>>>> other',
   );
 }
 
 test('AC-10: a generated index.md whose frontmatter holds a merge conflict is regenerated, not reported invalid', () =>
   withBundle(async (root) => {
-    put(root, ITEM, '# Feature: A\n\n- **Date:** 2026-01-01\n\nTexto.\n');
+    put(root, ITEM, '# Feature: A\n\n- **Date:** 2026-01-01\n\nText.\n');
     await migrate(root);
     const clean = get(root, 'features/index.md');
     put(root, 'features/index.md', conflicted(clean));
@@ -41,10 +41,10 @@ test('AC-10: a generated index.md whose frontmatter holds a merge conflict is re
 
 test('AC-12: a root log.md whose block never closes is regenerated, not reported invalid', () =>
   withBundle(async (root) => {
-    put(root, ITEM, '# Feature: A\n\n- **Date:** 2026-01-01\n\nTexto.\n');
+    put(root, ITEM, '# Feature: A\n\n- **Date:** 2026-01-01\n\nText.\n');
     await migrate(root);
     const clean = get(root, 'log.md');
-    put(root, 'log.md', `---\ntitle: "Log"\n# escrito à mão\n`);
+    put(root, 'log.md', `---\ntitle: "Log"\n# written by hand\n`);
     const res = await migrate(root);
     assert.deepEqual(res.invalid, []);
     assert.equal(get(root, 'log.md'), clean);
@@ -53,9 +53,9 @@ test('AC-12: a root log.md whose block never closes is regenerated, not reported
 
 test('AC-10: a curated index.md (no marker) with a broken block stays untouched and is reported invalid', () =>
   withBundle(async (root) => {
-    put(root, ITEM, '# Feature: A\n\nTexto.\n');
-    // Its block never closes: the `# Curado` line sits where `---` should be.
-    const curated = '---\ntype: Index\ntitle: "Curado"\n# Curado\n';
+    put(root, ITEM, '# Feature: A\n\nText.\n');
+    // Its block never closes: the `# Curated` line sits where `---` should be.
+    const curated = '---\ntype: Index\ntitle: "Curated"\n# Curated\n';
     put(root, 'features/index.md', curated);
     const res = await migrate(root);
     assert.deepEqual(res.invalid.map((e) => e.file), ['features/index.md']);

@@ -26,23 +26,23 @@ after(() => {
 });
 
 const BR = 'fix/b';
-const OVERRIDE = 'aprovado na pergunta apesar de NÃO MERGEAR';
+const OVERRIDE = 'approved at the question despite DO NOT MERGE';
 const IGNORE = '.claude/state/\n.claude/worktrees/\nnode_modules/\n';
 const noChecks = () => ({ status: 0 });
 const CARD = 'knowledge/c.md';
-const BODY = '# C\n\nlinha um.\n';
+const BODY = '# C\n\nline one.\n';
 const STATE_DIR = ['.claude', 'state'];
 const approvalRel = join(...STATE_DIR, 'approvals', `${BR.replace(/\//g, '__')}.json`);
 
 // Read from the rows, never copied here.
-const gitRefusal = () => code(specRows('okf-estrutura-development', 'AC-10').find((r) => r.ex === 'd')['esperado: reason começa com']);
-const okfRefusal = () => code(specRows('okf-estrutura-development', 'AC-10').find((r) => r.ex === 'c')['esperado: reason começa com']);
+const gitRefusal = () => code(specRows('okf-estrutura-development', 'AC-10').find((r) => r.ex === 'd')['expected: reason starts with']);
+const okfRefusal = () => code(specRows('okf-estrutura-development', 'AC-10').find((r) => r.ex === 'c')['expected: reason starts with']);
 
 const head = (root) => git(root, ['rev-parse', 'refs/heads/development']);
 
 // Structure errors of docs/ in `tree`, computed apart from merge-approved.mjs.
 function treeErrors(root, tree) {
-  const dir = mkdtempSync(join(tmpdir(), 'okf-conflito-tree-'));
+  const dir = mkdtempSync(join(tmpdir(), 'okf-conflict-tree-'));
   try {
     const tar = spawnSync('git', ['archive', '--format=tar', tree, 'docs'], { cwd: root, maxBuffer: 1 << 28 });
     assert.equal(tar.status, 0, String(tar.stderr));
@@ -85,24 +85,24 @@ function buildConflict() {
   temps.push(root);
   validBundle(join(root, 'docs'), { 'a.md': true, [CARD]: okFile(CARD, { title: 'C', body: BODY }) });
   assert.deepEqual(checkBundle(join(root, 'docs'), { mode: 'structure' }).errors, [], 'fixture: development starts clean');
-  commitAll(root, 'docs em development');
+  commitAll(root, 'docs on development');
   git(root, ['checkout', '-qb', BR]);
-  write(root, `docs/${CARD}`, okFile(CARD, { title: 'C na branch', body: BODY }));
-  commitAll(root, 'mudança da branch');
+  write(root, `docs/${CARD}`, okFile(CARD, { title: 'C on the branch', body: BODY }));
+  commitAll(root, 'branch change');
   const sha = git(root, ['rev-parse', `refs/heads/${BR}`]);
   git(root, ['checkout', '-q', 'development']);
-  write(root, `docs/${CARD}`, okFile(CARD, { title: 'C em development', body: BODY }));
-  commitAll(root, 'development anda');
+  write(root, `docs/${CARD}`, okFile(CARD, { title: 'C on development', body: BODY }));
+  commitAll(root, 'development moves');
   // Uncommitted work in the main checkout.
-  write(root, 'notas.txt', 'rascunho\n');
+  write(root, 'notes.txt', 'draft\n');
   return { root, sha };
 }
 
 for (const mode of [
   { label: 'without override', override: null, decision: 'MERGE' },
-  { label: 'with override', override: OVERRIDE, decision: 'NÃO MERGEAR' },
+  { label: 'with override', override: OVERRIDE, decision: 'DO NOT MERGE' },
 ]) {
-  test(`AC-10 AC-13: a text conflict in docs/${CARD} whose conflicted result breaks the OKF structure, ${mode.label} → refused by git merge (desfeito), never by the OKF check; checkout untouched, no okf field`, async () => {
+  test(`AC-10 AC-13: a text conflict in docs/${CARD} whose conflicted result breaks the OKF structure, ${mode.label} → refused by git merge (undone), never by the OKF check; checkout untouched, no okf field`, async () => {
     const { root, sha } = buildConflict();
     const mt = spawnSync('git', ['merge-tree', '--write-tree', 'refs/heads/development', `refs/heads/${BR}`], { cwd: root, encoding: 'utf8' });
     assert.equal(mt.status, 1, `fixture: git merge-tree reports a conflict: ${mt.stdout}${mt.stderr}`);
