@@ -25,7 +25,7 @@ const said = (r) => r.stdout + r.stderr;
 const SPEC_FILE = '.claude/state/spec-approval.json';
 const SCOPE_FILE = '.claude/state/scope-approval.json';
 const EXTRA = 'server/src/demo/extra';
-const COVER = 'DemoService soma três valores';
+const COVER = 'DemoService adds three values';
 const HEX8 = '[0-9a-f]{8}';
 
 // ---- cell parsing: `exit N`, `key` = `value`, and the remaining backtick fragments
@@ -43,43 +43,43 @@ const argsOf = (cell) => cellParts(cell).frags[0].match(/"[^"]*"|\S+/g).map((a) 
 
 // ---- the repo and the doc
 const specOf = (title) => `describe('${title.split(' ')[0]}', () => {\n  it('${title.split(' ').slice(1).join(' ')}', () => {});\n});\n`;
-function repoFiles({ withOutro = true, withExtra = true } = {}) {
+function repoFiles({ withOther = true, withExtra = true } = {}) {
   return {
-    [DEMO_SPEC]: "describe('DemoService', () => {\n  it('soma dois valores', () => {});\n  it('soma três valores', () => {});\n});\n",
-    [DEMO_SRC]: 'export const soma = (a: number, b: number) => a + b;\n',
-    ...(withExtra ? { 'server/src/demo/extra.service.spec.ts': specOf('Extra faz'), 'server/src/demo/extra.service.ts': 'export const extra = 1;\n' } : {}),
-    ...(withOutro ? { 'server/src/demo/outro.service.spec.ts': specOf('Outro faz'), 'server/src/demo/outro.service.ts': 'export const outro = 1;\n' } : {}),
+    [DEMO_SPEC]: "describe('DemoService', () => {\n  it('adds two values', () => {});\n  it('adds three values', () => {});\n});\n",
+    [DEMO_SRC]: 'export const sum = (a: number, b: number) => a + b;\n',
+    ...(withExtra ? { 'server/src/demo/extra.service.spec.ts': specOf('Extra works'), 'server/src/demo/extra.service.ts': 'export const extra = 1;\n' } : {}),
+    ...(withOther ? { 'server/src/demo/other.service.spec.ts': specOf('Other works'), 'server/src/demo/other.service.ts': 'export const other = 1;\n' } : {}),
     'server/package.json': '{}\n',
     '.claude/test-harness.json': '{}\n',
     'docs/knowledge/pipeline.md': '# pipeline\n',
   };
 }
-const canonical = ({ id = 'P-1', action = 'apagar', file = DEMO_SPEC, title = DEMO_TITLE } = {}) =>
-  `- **${id}** — ${action} · \`${file}\` › \`${title}\` · duplicado · coberto por \`${DEMO_SPEC}\` › \`${COVER}\` · achado · risco: não`;
+const canonical = ({ id = 'P-1', action = 'delete', file = DEMO_SPEC, title = DEMO_TITLE } = {}) =>
+  `- **${id}** — ${action} · \`${file}\` › \`${title}\` · duplicate · covered by \`${DEMO_SPEC}\` › \`${COVER}\` · found · risk: no`;
 const docOf = ({ lines = [], link = PLAN_PAGE } = {}) =>
   [
     '---',
     'type: Retire',
     '---',
-    '# Retire: limpa-demo',
+    '# Retire: demo-cleanup',
     '',
-    '## Escopo da aposentadoria',
+    '## Retirement scope',
     '',
-    '**Premissas**',
+    '**Premises**',
     // a premise of the register needs a destination; the source is a file of the fixture repo
-    `- sem mudança de comportamento — resolvido por \`${DEMO_SRC}:1\` → só testes saem`,
+    `- no behaviour change — resolved by \`${DEMO_SRC}:1\` → only tests leave`,
     '',
-    '## Especificações',
+    '## Specifications',
     ...lines,
     '',
-    '## Plano publicado',
+    '## Published plan',
     ...(link ? [`- ${link}`] : []),
     '',
   ].join('\n');
 
 const retireCli = (root, args) => spawnSync('node', [join(root, '.claude/hooks/retire.mjs'), ...args], { cwd: root, encoding: 'utf8' });
 
-// Reads a subject the way the lane does: the picker file holds only `impressão: <fingerprint>`.
+// Reads a subject the way the lane does: the picker file holds only `fingerprint: <fingerprint>`.
 function readSubject(root, subject) {
   const listed = retireCli(root, ['subjects']);
   assert.equal(listed.status, 0, `retire.mjs subjects: ${said(listed)}`);
@@ -89,7 +89,7 @@ function readSubject(root, subject) {
   mkdirSync(dir, { recursive: true });
   temps.push(dir);
   const file = join(dir, 'picker.txt');
-  writeFileSync(file, `impressão: ${entry.fingerprint}\n`);
+  writeFileSync(file, `fingerprint: ${entry.fingerprint}\n`);
   const r = retireCli(root, ['plan', subject, file]);
   assert.equal(r.status, 0, `retire.mjs plan ${subject}: ${said(r)}`);
 }
@@ -98,7 +98,7 @@ function readSubject(root, subject) {
 function retireItem({ files = repoFiles(), unread = [], lines = [], link = PLAN_PAGE } = {}) {
   const root = makeRepo(files);
   temps.push(root);
-  const s = wf(root, ['start', 'limpa-demo', 'retire', 'server/src/demo/**']);
+  const s = wf(root, ['start', 'demo-cleanup', 'retire', 'server/src/demo/**']);
   assert.equal(s.status, 0, `wf start: ${s.stderr}`);
   write(root, retireDocPath(), docOf({ lines: [], link }));
   const listed = retireCli(root, ['subjects']);
@@ -121,7 +121,7 @@ function answer(root, q, label, { sub = false } = {}) {
 // plan-question and its approval, as the user gives it (the escape is used only for the missing interview).
 function approvePlan(root) {
   let q = wf(root, ['plan-question']);
-  if (q.status !== 0 && /entrevista/.test(q.stderr ?? '')) q = wf(root, ['plan-question', '--no-interview', 'fixture']);
+  if (q.status !== 0 && /interview/.test(q.stderr ?? '')) q = wf(root, ['plan-question', '--no-interview', 'fixture']);
   assert.equal(q.status, 0, `wf plan-question: ${said(q)}`);
   answer(root, q.json, q.json.approve);
   return q.json;
@@ -135,7 +135,7 @@ const json = (root, rel) => {
 // ------------------------------------------------------------------ AC-10
 
 for (const row of specRows('retire-lane-llm-speedup', 'AC-10')) {
-  test(`${SLUG} AC-10.${row.ex}: ${row['estado e doc']} · ${row['comando']}`, () => {
+  test(`${SLUG} AC-10.${row.ex}: ${row['state and doc']} · ${row.command}`, () => {
     const ex = row.ex;
     let root;
     if (ex === 'i') {
@@ -143,7 +143,7 @@ for (const row of specRows('retire-lane-llm-speedup', 'AC-10')) {
       temps.push(root);
       walkTo(root, 'specs', 'feature');
     } else {
-      const lines = ex === 'd' ? [] : [ex === 'e' ? canonical({ action: 'sumir' }) : ex === 'k' ? canonical({ file: 'server/src/outro/outro.spec.ts', title: 'Outro faz' }) : canonical()];
+      const lines = ex === 'd' ? [] : [ex === 'e' ? canonical({ action: 'vanish' }) : ex === 'k' ? canonical({ file: 'server/src/other/other.spec.ts', title: 'Other works' }) : canonical()];
       root = retireItem({ unread: ex === 'c' ? [EXTRA] : [], lines, link: ex === 'b' ? null : PLAN_PAGE });
       if (ex === 'f' || ex === 'g') dropInterview(root);
       if (ex === 'h') {
@@ -152,8 +152,8 @@ for (const row of specRows('retire-lane-llm-speedup', 'AC-10')) {
         write(root, '.claude/state/current.json', JSON.stringify(state));
       }
     }
-    const r = wf(root, argsOf(row['comando']));
-    const want = cellParts(row['esperado']);
+    const r = wf(root, argsOf(row.command));
+    const want = cellParts(row.expected);
     assert.equal(r.status, want.exit, said(r));
     if (want.exit === 0) for (const [k, v] of want.pairs) assert.match(String(r.json?.[k]), patternOf(v), `${k}: ${r.stdout}`);
     if (ex === 'j') {
@@ -173,18 +173,18 @@ for (const row of specRows('retire-lane-llm-speedup', 'AC-10')) {
 // ------------------------------------------------------------------ AC-11
 
 for (const row of specRows('retire-lane-llm-speedup', 'AC-11')) {
-  test(`${SLUG} AC-11.${row.ex}: ${row['pergunta']} · ${row['resposta']} · ${row['quem pergunta']}`, () => {
+  test(`${SLUG} AC-11.${row.ex}: ${row.question} · ${row.answer} · ${row['who asks']}`, () => {
     const ex = row.ex;
     const root = retireItem({ lines: [canonical()] });
     if (ex === 'e' || ex === 'f') dropInterview(root);
     let q;
     if (ex === 'f') {
-      q = wf(root, argsOf(row['pergunta']));
+      q = wf(root, argsOf(row.question));
     } else if (ex === 'e') {
-      const esc = wf(root, ['plan-question', '--no-interview', 'retomada']);
+      const esc = wf(root, ['plan-question', '--no-interview', 'resumed']);
       assert.equal(esc.status, 0, said(esc));
       // the escape asked for is not the one the item has now: back to an item with no escape recorded
-      q = { json: { ...esc.json, question: esc.json.question.replace(/ sem entrevista \([^)]*\)/, '') } };
+      q = { json: { ...esc.json, question: esc.json.question.replace(/ without interview \([^)]*\)/, '') } };
       assert.notEqual(q.json.question, esc.json.question, 'the escape clause was in the question');
       rmSync(join(root, SPEC_FILE), { force: true });
       dropInterview(root);
@@ -192,15 +192,15 @@ for (const row of specRows('retire-lane-llm-speedup', 'AC-11')) {
       q = wf(root, ['plan-question']);
     }
     assert.equal(q.status === 0 || ex === 'e', true, said(q));
-    const asked = ex === 'b' ? { question: cellParts(row['pergunta']).frags[0], approve: 'Aprovar escopo', reject: 'Revisar escopo' } : q.json;
-    const label = cellParts(row['resposta']).frags[0];
-    answer(root, asked, label, { sub: /subagente/.test(row['quem pergunta']) });
+    const asked = ex === 'b' ? { question: cellParts(row.question).frags[0], approve: 'Approve scope', reject: 'Revise scope' } : q.json;
+    const label = cellParts(row.answer).frags[0];
+    answer(root, asked, label, { sub: /subagent/.test(row['who asks']) });
     const spec = json(root, SPEC_FILE);
-    if (/nenhum arquivo/.test(row['esperado'])) {
+    if (/no file written/.test(row.expected)) {
       assert.equal(spec, null, 'spec-approval.json not written');
       assert.equal(existsSync(join(root, SCOPE_FILE)), false, 'scope-approval.json not written');
     } else if (ex === 'a') {
-      const [slugPair] = cellParts(row['esperado']).pairs;
+      const [slugPair] = cellParts(row.expected).pairs;
       assert.ok(spec, 'spec-approval.json written');
       assert.equal(spec[slugPair[0]], slugPair[1]);
       assert.equal('scope' in spec, false, JSON.stringify(spec));
@@ -217,23 +217,23 @@ const NIGHT = () => {
   const dir = join(tmpdir(), `llm-night-${process.pid}-${Math.random().toString(36).slice(2)}`);
   mkdirSync(dir, { recursive: true });
   temps.push(dir);
-  return { TZ: 'America/Sao_Paulo', NIGHT_RUN_NOW: '2026-11-03T18:00:00.000Z', NIGHT_QUEUE_DIR: dir };
+  return { TZ: 'Etc/GMT+3', NIGHT_RUN_NOW: '2026-11-03T18:00:00.000Z', NIGHT_QUEUE_DIR: dir };
 };
 
 for (const row of specRows('retire-lane-llm-speedup', 'AC-12')) {
-  test(`${SLUG} AC-12.${row.ex}: ${row['situação']} · ${row['comando']}`, () => {
+  test(`${SLUG} AC-12.${row.ex}: ${row.situation} · ${row.command}`, () => {
     const ex = row.ex;
     const root = retireItem({ lines: [canonical()] });
     const env = NIGHT();
     const approved = !['c', 'f', 'g'].includes(ex);
     if (approved) approvePlan(root);
-    if (ex === 'b') write(root, retireDocPath(), read(root, retireDocPath()).replace(' · achado · ', ' · indicado · '));
+    if (ex === 'b') write(root, retireDocPath(), read(root, retireDocPath()).replace(' · found · ', ' · nominated · '));
     if (ex === 'd') {
       assert.equal(wf(root, ['stage', 'tests']).status, 0, 'fixture: in tests');
-      write(root, retireDocPath(), read(root, retireDocPath()).replace('- sem mudança de comportamento', '- outra premissa'));
+      write(root, retireDocPath(), read(root, retireDocPath()).replace('- no behaviour change', '- another premise'));
     }
-    const r = wf(root, argsOf(row['comando']), env);
-    const want = cellParts(row['esperado']);
+    const r = wf(root, argsOf(row.command), env);
+    const want = cellParts(row.expected);
     if (want.exit !== null) assert.equal(r.status, want.exit, said(r));
     if (ex === 'a') {
       const state = wf(root, ['get']).json;
@@ -242,13 +242,13 @@ for (const row of specRows('retire-lane-llm-speedup', 'AC-12')) {
       return;
     }
     if (ex === 'd') {
-      assert.ok(!said(r).includes('o escopo mudou depois da aprovação'), said(r));
+      assert.ok(!said(r).includes('the scope changed after approval'), said(r));
       return;
     }
     if (ex === 'e') {
       const f = join(env.NIGHT_QUEUE_DIR, 'queue.json');
       const entries = existsSync(f) ? JSON.parse(readFileSync(f, 'utf8')).entries : [];
-      const mine = entries.filter((e) => e.slug === 'limpa-demo');
+      const mine = entries.filter((e) => e.slug === 'demo-cleanup');
       assert.equal(mine.length, 1, said(r));
       assert.equal(mine[0].status, want.frags[0]);
       return;
@@ -275,7 +275,7 @@ function emptyPlanItem(ex) {
     // The tree changed after `start` outside the item (E-1): the only test file leaves on
     // development and development is merged in, so the item's own diff still touches only docs/
     // (AC-13 checks retireProblems before the jump; AC-13.g pins a deletion by the item itself).
-    const root = retireItem({ files: repoFiles({ withOutro: false, withExtra: false }), lines: [] });
+    const root = retireItem({ files: repoFiles({ withOther: false, withExtra: false }), lines: [] });
     git(root, ['checkout', '-q', 'development']);
     git(root, ['rm', '-q', DEMO_SPEC]);
     git(root, ['commit', '-qm', 'drop demo spec']);
@@ -286,25 +286,25 @@ function emptyPlanItem(ex) {
   }
   const root = retireItem({ unread: ex === 'b' ? [EXTRA] : [], lines: ex === 'd' ? [canonical()] : [] });
   if (ex === 'd') approvePlan(root);
-  if (ex === 'g') write(root, DEMO_SPEC, "describe('DemoService', () => {\n  it('soma três valores', () => {});\n});\n");
+  if (ex === 'g') write(root, DEMO_SPEC, "describe('DemoService', () => {\n  it('adds three values', () => {});\n});\n");
   return root;
 }
 
 for (const row of specRows('retire-lane-llm-speedup', 'AC-13')) {
-  test(`${SLUG} AC-13.${row.ex}: ${row['situação']} · ${row['comando']}`, () => {
+  test(`${SLUG} AC-13.${row.ex}: ${row.situation} · ${row.command}`, () => {
     const ex = row.ex;
     const root = emptyPlanItem(ex);
-    const want = cellParts(row['esperado']);
+    const want = cellParts(row.expected);
     if (ex === 'e') {
       const jumped = wf(root, ['stage', 'docs']);
       assert.equal(jumped.status, 0, `fixture: the jump to docs: ${said(jumped)}`);
       const out = spawnSync('node', [join(root, '.claude/hooks/summary-facts.mjs')], { cwd: root, encoding: 'utf8', env: { ...process.env, CLAUDE_CODE_SESSION_ID: 's-1' } });
       assert.equal(out.status, 0, out.stderr);
       const facts = JSON.parse(out.stdout);
-      const counts = [...String(row['esperado']).matchAll(/`retire\.(\w+)` = (\d+)/g)];
+      const counts = [...String(row.expected).matchAll(/`retire\.(\w+)` = (\d+)/g)];
       assert.equal(counts.length, 2, 'the row names two counts');
       for (const [, k, v] of counts) assert.equal(String(facts.retire?.[k]), v, `${k}: ${out.stdout}`);
-      assert.ok(!out.stdout.includes(want.frags.find((f) => /veredito/.test(f))), 'no missing-verdict reason');
+      assert.ok(!out.stdout.includes(want.frags.find((f) => /verdict/.test(f))), 'no missing-verdict reason');
       return;
     }
     if (ex === 'f') {
@@ -313,7 +313,7 @@ for (const row of specRows('retire-lane-llm-speedup', 'AC-13')) {
       assert.equal(r.json?.[want.pairs[0][0]], want.pairs[0][1], r.stdout);
       return;
     }
-    const r = wf(root, argsOf(row['comando']));
+    const r = wf(root, argsOf(row.command));
     assert.equal(r.status, want.exit, said(r));
     for (const f of want.frags) {
       if (f === 'docs') continue;
