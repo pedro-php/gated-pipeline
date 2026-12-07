@@ -689,27 +689,27 @@
       "rows": [
         {
           "ex": "a",
-          "rule": "scope per account",
+          "rule": "scope per tenant",
           "file": "`.claude/agents/implementer.md`",
-          "expected: contains": "`contaId`"
+          "expected: contains": "`tenant key`"
         },
         {
           "ex": "b",
-          "rule": "scope per account",
+          "rule": "scope per tenant",
           "file": "`.claude/agents/spec-questioner.md`",
-          "expected: contains": "`contaId`"
+          "expected: contains": "`tenant key`"
         },
         {
           "ex": "c",
-          "rule": "scope per account",
+          "rule": "scope per tenant",
           "file": "`.claude/agents/validator-judge.md`",
-          "expected: contains": "`contaId`"
+          "expected: contains": "`tenant key`"
         },
         {
           "ex": "d",
-          "rule": "scope per account",
+          "rule": "scope per tenant",
           "file": "`.claude/skills/_pipeline/stages/implementation.md`",
-          "expected: contains": "`contaId`"
+          "expected: contains": "`tenant key`"
         },
         {
           "ex": "e",
