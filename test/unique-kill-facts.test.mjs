@@ -56,7 +56,7 @@ test('test-redundancy-reduce AC-27: a test moved from a file deleted by the fold
   const { root, baseSha, put } = setup();
   try {
     put('server/reports/mutation/mutation.json', report());
-    const lines = uniqueKillFacts(root, ['server/src/x.ts', 'server/src/x.spec.ts'], 'exemplo-item', baseSha);
+    const lines = uniqueKillFacts(root, ['server/src/x.ts', 'server/src/x.spec.ts'], 'example-item', baseSha);
     assert.deepEqual(lines, []);
   } finally {
     rmSync(root, { recursive: true, force: true });
@@ -67,9 +67,9 @@ test('test-redundancy-reduce AC-27: a genuinely new redundant test is still repo
   const { root, baseSha, put } = setup();
   try {
     put('server/reports/mutation/mutation.json', report([{ id: 't2', name: 'brand new' }]));
-    const lines = uniqueKillFacts(root, ['server/src/x.ts', 'server/src/x.spec.ts'], 'exemplo-item', baseSha);
+    const lines = uniqueKillFacts(root, ['server/src/x.ts', 'server/src/x.spec.ts'], 'example-item', baseSha);
     assert.equal(lines.length, 1);
-    assert.match(lines[0], /teste redundante.*brand new/);
+    assert.match(lines[0], /redundant test.*brand new/);
     assert.ok(!lines[0].includes('moved x'));
   } finally {
     rmSync(root, { recursive: true, force: true });
