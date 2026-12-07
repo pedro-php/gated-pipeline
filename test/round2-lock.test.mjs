@@ -1,4 +1,4 @@
-// Feature pipeline-exemplos-autonomia, round 2 ("Adendo da rodada 2"): the
+// Feature pipeline-exemplos-autonomia, round 2 ("Round 2 addendum"): the
 // protected version without the `development` exception (AC-44.m), after a
 // rewind (AC-44.p, AC-44.q) and under a pending unlock request (AC-44.r); the
 // weakened-test check that trusts only what the test-owner wrote (AC-29.b,
@@ -183,12 +183,12 @@ const X_OLD = "it('a', () => {\n  expect(total()).toBe(1);\n});\nit('b', () => {
 const X_OWNER = "it('a', () => {\n  expect(total()).toBe(1);\n});\nit('b', () => {\n});\n";
 const X_TAMPERED = "it('a', () => {\n});\nit('b', () => {\n});\n";
 const DOC = 'docs/features/x.md';
-const REASON = 'AC-3 mudou: o caso b saiu da spec';
+const REASON = 'AC-3 changed: case b left the spec';
 
 // An item at round 1 of the gate: the test-owner weakened X on a recorded
 // request; `after` is what the disk holds when the round is photographed.
 function weakenedRun(after, state = {}, via = 'test-owner') {
-  const root = keep(makeRepo({ [X]: X_OLD, [DOC]: `## Testes alterados entre rodadas\n- \`${X}\` — listed by hand\n` }));
+  const root = keep(makeRepo({ [X]: X_OLD, [DOC]: `## Tests changed between rounds\n- \`${X}\` — listed by hand\n` }));
   const base = { item: 'x', slug: 'x', type: 'feature', flow: 2, stage: 'validation', session: SID, touched: now(), artifacts: { doc: DOC }, ...state };
   const testLock = { files: [X], snapshot: snapshotTree(root) };
   write(root, `${S}/current.json`, JSON.stringify({ ...base, testLock }));
@@ -201,12 +201,12 @@ function weakenedRun(after, state = {}, via = 'test-owner') {
   return { status: r.status, json: JSON.parse(r.stdout), stderr: r.stderr };
 }
 
-test('AC-29.c: flow 2 — a weakening whose content in the compared tree is the version the test-owner wrote is justified as `destravado: <motivo>`', () => {
+test('AC-29.c: flow 2 — a weakening whose content in the compared tree is the version the test-owner wrote is justified as `unlocked: <reason>`', () => {
   const r = weakenedRun(X_OWNER);
   assert.equal(r.status, 0, r.stderr);
   assert.deepEqual(r.json.unjustified, []);
   assert.ok(r.json.justified.length > 0);
-  for (const h of r.json.justified) assert.deepEqual([h.path, h.justification], [X, `destravado: ${REASON}`]);
+  for (const h of r.json.justified) assert.deepEqual([h.path, h.justification], [X, `unlocked: ${REASON}`]);
 });
 
 test('AC-29.b: flow 2 — a weakening in a file of the unlock history whose content is NOT the version the test-owner wrote is unjustified, even listed in the doc', () => {
@@ -227,7 +227,7 @@ test('AC-29: an item without `flow` keeps today\'s rule — the unlock history j
   const r = weakenedRun(X_TAMPERED, { flow: undefined });
   assert.equal(r.status, 0, JSON.stringify(r.json));
   assert.ok(r.json.justified.length > 0);
-  for (const h of r.json.justified) assert.equal(h.justification, `destravado: ${REASON}`);
+  for (const h of r.json.justified) assert.equal(h.justification, `unlocked: ${REASON}`);
 });
 
 // --------------------------------------------------------- AC-14.j, k, l, m

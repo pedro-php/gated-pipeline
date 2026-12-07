@@ -22,20 +22,20 @@ after(() => {
 
 const STATE = '.claude/state/current.json';
 
-// The `## Especificações` / `## Regras` of a doc for the row's "ids na spec do doc" cell.
+// The `## Specifications` / `## Rules` of a doc for the row's "ids in the doc's spec" cell.
 function docOf(cell) {
-  const lines = ['# Item', '', '## Especificações'];
-  if (/citados em títulos `P-n`/.test(cell)) {
-    lines.push('- **P-1** — apagar · `a.spec.ts` › `AC-1: soma` · indicado · risco: não — m1');
-    lines.push('- **P-2** — apagar · `a.spec.ts` › `AC-2: subtrai` · indicado · risco: não — m2');
+  const lines = ['# Item', '', '## Specifications'];
+  if (/quoted in `P-n` titles/.test(cell)) {
+    lines.push('- **P-1** — delete · `a.spec.ts` › `AC-1: adds` · nominated · risk: no — m1');
+    lines.push('- **P-2** — delete · `a.spec.ts` › `AC-2: subtracts` · nominated · risk: no — m2');
   } else if (/^`AC-1`/.test(cell)) {
-    lines.push('- [ ] **AC-1** — primeiro');
+    lines.push('- [ ] **AC-1** — first');
   } else {
-    assert.equal(cell.trim(), 'nenhum', `fixture: unknown ids cell: ${cell}`);
-    lines.push('- prosa sem id');
+    assert.equal(cell.trim(), 'none', `fixture: unknown ids cell: ${cell}`);
+    lines.push('- prose without an id');
   }
   lines.push('');
-  if (/`R-1` em Regras/.test(cell)) lines.push('## Regras', '- **R-1** — a faixa só apaga testes', '');
+  if (/`R-1` in Rules/.test(cell)) lines.push('## Rules', '- **R-1** — the lane only deletes tests', '');
   return lines.join('\n');
 }
 
@@ -44,11 +44,11 @@ function greps(typeCell, idsCell) {
   temps.push(root);
   const [type] = codes(typeCell);
   if (type) write(root, STATE, JSON.stringify({ type, slug: 'x' }));
-  else assert.match(typeCell, /sem estado/, `fixture: unknown state cell: ${typeCell}`);
+  else assert.match(typeCell, /no state/, `fixture: unknown state cell: ${typeCell}`);
   return conventionGreps({ root, files: [], doc: docOf(idsCell), tests: [], added: [] });
 }
 
-// `esperado: acCoverage` is a string in a code span, or `{ covered: […], uncovered: […] }`.
+// `expected: acCoverage` is a string in a code span, or `{ covered: […], uncovered: […] }`.
 function wanted(cell) {
   const [text] = codes(cell);
   const object = /^\{ covered: (\[.*?\]), uncovered: (\[.*?\]) \}$/.exec(text);
@@ -56,9 +56,9 @@ function wanted(cell) {
 }
 
 for (const row of specRows('retire-r1-prova-por-clean', 'AC-4')) {
-  test(`AC-4.${row.ex}: estado ${row['tipo no estado']} · ids ${row['ids na spec do doc']} → ${row['esperado: `acCoverage`']}`, () => {
-    const out = greps(row['tipo no estado'], row['ids na spec do doc']);
-    assert.deepEqual(out.acCoverage, wanted(row['esperado: `acCoverage`']));
+  test(`AC-4.${row.ex}: state ${row['kind in the state']} · ids ${row["ids in the doc's spec"]} → ${row['expected: `acCoverage`']}`, () => {
+    const out = greps(row['kind in the state'], row["ids in the doc's spec"]);
+    assert.deepEqual(out.acCoverage, wanted(row['expected: `acCoverage`']));
   });
 }
 
@@ -66,7 +66,7 @@ test('AC-4: renderFacts prints the skipped retire line as it is', () => {
   const root = makeRepo({});
   temps.push(root);
   write(root, STATE, JSON.stringify({ type: 'retire', slug: 'x' }));
-  const g = conventionGreps({ root, files: [], doc: docOf('`AC-1` e `AC-2` citados em títulos `P-n`'), tests: [], added: [] });
+  const g = conventionGreps({ root, files: [], doc: docOf('`AC-1` and `AC-2` quoted in `P-n` titles'), tests: [], added: [] });
   const text = renderFacts({ scope: 'specific', round: 1, tier: 'reduced', axes: [], commands: [], greps: g, lenses: [], files: [] });
   assert.match(text, /^- AC coverage: skipped \(retire\)$/m);
 });
