@@ -63,7 +63,7 @@ test('e2e-rabbitmq-porta-por-worktree AC-3 a byte that is not valid UTF-8 on a l
 
 test('e2e-rabbitmq-porta-por-worktree AC-3 a .env created from .env.example keeps its non-UTF-8 bytes', () => {
   const root = portWorktree('ports-bytes-example-');
-  const head = Buffer.from('GREETING=ol\xE1', 'latin1');
+  const head = Buffer.from('CITY=Z\xFCrich', 'latin1');
   fs.writeFileSync(path.join(root, '.env.example'), Buffer.concat([head, Buffer.from('\nAPP_PORT=3000\n')]));
   const res = writeWorktreePorts(root, portOpts);
   assert.equal(res.written, true);
