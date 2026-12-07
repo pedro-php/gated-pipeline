@@ -1,5 +1,5 @@
-// Feature pipeline-exemplos-autonomia, round 1 — the PROTECTED VERSION of a
-// locked test (AC-44 "Versão protegida", rows c, j, k, l and the addendum rows
+// Feature pipeline-examples-autonomy, round 1 — the PROTECTED VERSION of a
+// locked test (AC-44 "Protected version", rows c, j, k, l and the addendum rows
 // m, n, o), who may edit a locked test (AC-28), and `current.json` written
 // through a temporary file.
 //
@@ -75,7 +75,7 @@ function ownerWrites(root, file, content, over = {}) {
 }
 const guard = (root, tool, over = {}) => hook(root, 'guard-stage.mjs', { session_id: SID, permission_mode: 'default', ...tool, ...over });
 
-// ------------------------------------------------ AC-44 "Versão protegida"
+// ------------------------------------------------ AC-44 "Protected version"
 
 test('AC-44.c: an unlocked test changed by a Bash command of another agent goes back to the last version the test-owner wrote', () => {
   const root = lockedRepo();
@@ -212,7 +212,7 @@ test('AC-44.j: one locked test and one already edited by the test-owner, both ch
   done(root);
 });
 
-test('AC-44 Versão protegida: unlock-record stores what the test-owner wrote, only for the test-owner and only for a locked test', () => {
+test('AC-44 Protected version: unlock-record stores what the test-owner wrote, only for the test-owner and only for a locked test', () => {
   const root = lockedRepo();
   request(root, A);
   ownerWrites(root, A, 'by an implementer\n', { agent_type: 'implementer' });
@@ -406,7 +406,7 @@ test('AC-28.a: the test-owner edits again a test it unlocked in this session, wi
 
 // ------------------------------------------- the state file is hook-only
 
-test('AC-44 Versão protegida: no tool writes protected-tests.json — Edit, Write and Bash are denied, a plain read passes, and wf start resets it', () => {
+test('AC-44 Protected version: no tool writes protected-tests.json — Edit, Write and Bash are denied, a plain read passes, and wf start resets it', () => {
   const root = lockedRepo();
   const bash = (command) => guard(root, { tool_name: 'Bash', tool_input: { command } });
   assert.equal(guard(root, writeTool(root, PROTECTED, '[]')).decision, 'deny', 'Write');
