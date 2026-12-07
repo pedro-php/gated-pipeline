@@ -25,28 +25,28 @@ const sliceText = (root, id) => {
 // ------------------------------------------------------------------- AC-3
 
 for (const row of specRows('token-diet', 'AC-3')) {
-  test(`AC-3.${row.ex}: wf ${row.argumentos} (ativo: ${row['item ativo']}) → exit ${row['esperado: exit']}`, () => {
+  test(`AC-3.${row.ex}: wf ${row.arguments} (active: ${row['active item']}) → exit ${row['expected: exit']}`, () => {
     const root = fixtureRepo({}, { mutation: false });
-    const active = /^`([a-z0-9-]+)` em `(\w+)`$/.exec(String(row['item ativo']).trim());
+    const active = /^`([a-z0-9-]+)` in `(\w+)`$/.exec(String(row['active item']).trim());
     if (active) {
       ok(wfx(root, ['start', active[1], 'feature']), `wf start ${active[1]}`);
       patchState(root, (s) => {
         s.stage = active[2];
       });
-    } else assert.equal(String(row['item ativo']).trim(), 'nenhum', `"item ativo" understood: ${row['item ativo']}`);
+    } else assert.equal(String(row['active item']).trim(), 'none', `"active item" understood: ${row['active item']}`);
 
-    const r = wfx(root, argv(row.argumentos));
-    assert.equal(r.status, Number(row['esperado: exit']), `exit: ${r.stderr}`);
-    if (!none(row['esperado: stdout começa com'])) {
-      assert.ok(r.stdout.startsWith(unwrap(row['esperado: stdout começa com'])), `stdout starts with ${row['esperado: stdout começa com']}: ${r.stdout.slice(0, 80)}`);
+    const r = wfx(root, argv(row.arguments));
+    assert.equal(r.status, Number(row['expected: exit']), `exit: ${r.stderr}`);
+    if (!none(row['expected: stdout starts with'])) {
+      assert.ok(r.stdout.startsWith(unwrap(row['expected: stdout starts with'])), `stdout starts with ${row['expected: stdout starts with']}: ${r.stdout.slice(0, 80)}`);
       assert.equal(r.json, null, 'plain text, not JSON');
     }
-    if (!none(row['esperado: stderr contém'])) assert.ok(r.stderr.includes(unwrap(row['esperado: stderr contém'])), `stderr: ${r.stderr}`);
-    if (!none(row['esperado: ids marcados com *'])) {
+    if (!none(row['expected: stderr contains'])) assert.ok(r.stderr.includes(unwrap(row['expected: stderr contains'])), `stderr: ${r.stderr}`);
+    if (!none(row['expected: ids marked with *'])) {
       const lines = r.stdout.split('\n').filter(Boolean);
       const marked = lines.filter((l) => l.endsWith(' *')).map((l) => l.split(' ')[0]);
       // The listing follows SLICE_IDS; the cell names the set of marked ids.
-      assert.deepEqual([...marked].sort(), list(row['esperado: ids marcados com *']).sort(), `marked: ${JSON.stringify(marked)}`);
+      assert.deepEqual([...marked].sort(), list(row['expected: ids marked with *']).sort(), `marked: ${JSON.stringify(marked)}`);
       // One line per slice, in SLICE_IDS order: `<id> <bytes> <first line>`.
       const ids = [...(slices.SLICE_IDS ?? [])];
       assert.ok(ids.length > 0, 'SLICE_IDS lists the slices');
@@ -76,14 +76,14 @@ function itemAt(root, type, from, env) {
 // The args of the move `from → to`, with what the row adds.
 function moveArgs(root, row, from, to, env) {
   const run = (args) => wfx(root, args, env);
-  const rewind = /`--rewind "([^"]+)"`/.exec(row.movimento);
+  const rewind = /`--rewind "([^"]+)"`/.exec(row.move);
   if (rewind) return ['stage', to, '--rewind', rewind[1]];
   // agent-split-token-cut AC-7: the move needs the run-split plan of the stage left.
   if (to === 'implementation') {
-    if (row.tipo !== 'hotfix') recordLots(run, 'test-writer', featureDoc());
+    if (row.kind !== 'hotfix') recordLots(run, 'test-writer', featureDoc());
     return ['stage', to, '--no-red-check', 'fixture without tests'];
   }
-  if (to === 'validation' && row.tipo !== 'hotfix') {
+  if (to === 'validation' && row.kind !== 'hotfix') {
     recordLots(run, 'implementer', featureDoc());
     return preValidation(run);
   }
@@ -91,30 +91,30 @@ function moveArgs(root, row, from, to, env) {
 }
 
 for (const row of specRows('token-diet', 'AC-4')) {
-  const move = /^`(\w+)` → `(\w+)`/.exec(String(row.movimento).trim());
-  test(`AC-4.${row.ex}: ${row.tipo} ${row.movimento} → exit ${row['esperado: exit']}, slices ${row['esperado: `protocol.slices`']}, more ${row['esperado: `protocol.more`']}`, () => {
-    assert.ok(move, `"movimento" understood: ${row.movimento}`);
+  const move = /^`(\w+)` → `(\w+)`/.exec(String(row.move).trim());
+  test(`AC-4.${row.ex}: ${row.kind} ${row.move} → exit ${row['expected: exit']}, slices ${row['expected: `protocol.slices`']}, more ${row['expected: `protocol.more`']}`, () => {
+    assert.ok(move, `"move" understood: ${row.move}`);
     const [, from, to] = move;
     const root = fixtureRepo();
     const env = fixtureEnv(root);
-    itemAt(root, row.tipo, from, env);
+    itemAt(root, row.kind, from, env);
     assert.equal(state(root)?.stage, from, `fixture is at ${from}`);
-    const missing = /com `([^`]+)` ausente/.exec(row.movimento);
+    const missing = /with `([^`]+)` absent/.exec(row.move);
     if (missing) rmSync(join(root, '.claude', 'skills', '_pipeline', missing[1]), { force: true });
     const args = moveArgs(root, row, from, to, env);
     const r = wfx(root, args, env);
-    assert.equal(r.status, Number(row['esperado: exit']), `wf ${args.join(' ')}: ${r.stderr}`);
-    if (Number(row['esperado: exit']) !== 0) {
+    assert.equal(r.status, Number(row['expected: exit']), `wf ${args.join(' ')}: ${r.stderr}`);
+    if (Number(row['expected: exit']) !== 0) {
       assert.equal(r.json, null, 'a refused move prints no JSON');
       assert.equal(state(root)?.stage, from, 'state untouched');
-      assert.ok(absent(row['esperado: `protocol.slices`']) && absent(row['esperado: `protocol.more`']));
+      assert.ok(absent(row['expected: `protocol.slices`']) && absent(row['expected: `protocol.more`']));
       return;
     }
     const p = r.json?.protocol;
     assert.ok(p, `the reply carries protocol: ${r.stdout.slice(0, 200)}`);
-    const want = list(row['esperado: `protocol.slices`']);
+    const want = list(row['expected: `protocol.slices`']);
     assert.deepEqual(p.slices, want, 'protocol.slices');
-    assert.deepEqual(p.more, list(row['esperado: `protocol.more`']), 'protocol.more');
+    assert.deepEqual(p.more, list(row['expected: `protocol.more`']), 'protocol.more');
     assert.equal(p.markdown, want.map((id) => sliceText(root, id)).join('\n\n'), 'protocol.markdown = the slices joined by a blank line');
   });
 }
@@ -122,19 +122,19 @@ for (const row of specRows('token-diet', 'AC-4')) {
 // ------------------------------------------------------------------- AC-5
 
 for (const row of specRows('token-diet', 'AC-5')) {
-  test(`AC-5.${row.ex}: wf ${row.comando} (${row.estado}) → exit ${row['esperado: exit']}, slices ${row['esperado: `protocol.slices`']}`, () => {
+  test(`AC-5.${row.ex}: wf ${row.command} (${row.state}) → exit ${row['expected: exit']}, slices ${row['expected: `protocol.slices`']}`, () => {
     const root = fixtureRepo({}, { mutation: false });
-    const st = String(row.estado).trim();
-    const active = /^`([a-z0-9-]+)` ativo$/.exec(st);
+    const st = String(row.state).trim();
+    const active = /^`([a-z0-9-]+)` active$/.exec(st);
     if (active) ok(wfx(root, ['start', active[1], 'feature']), `wf start ${active[1]}`);
-    else assert.equal(st, 'sem item ativo', `estado understood: ${st}`);
-    const r = wfx(root, argv(row.comando));
-    assert.equal(r.status, Number(row['esperado: exit']), r.stderr);
-    if (absent(row['esperado: `protocol.slices`'])) {
+    else assert.equal(st, 'no active item', `state understood: ${st}`);
+    const r = wfx(root, argv(row.command));
+    assert.equal(r.status, Number(row['expected: exit']), r.stderr);
+    if (absent(row['expected: `protocol.slices`'])) {
       assert.equal(r.json?.protocol, undefined, 'no protocol on a refused start');
       return;
     }
-    const want = list(row['esperado: `protocol.slices`']);
+    const want = list(row['expected: `protocol.slices`']);
     assert.deepEqual(r.json?.protocol?.slices, want);
     assert.equal(r.json?.protocol?.markdown, want.map((id) => sliceText(root, id)).join('\n\n'));
   });

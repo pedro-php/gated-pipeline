@@ -12,7 +12,7 @@ const T0 = Date.parse('2026-11-10T10:00:00.000Z');
 const at = (s) => new Date(T0 + s * 1000).toISOString();
 const msOf = (t) => (typeof t === 'number' ? t : Date.parse(t));
 
-function line({ id, s = 0, branch = 'worktree-alfa', usage, model = 'claude-sonnet-5-5', ts }) {
+function line({ id, s = 0, branch = 'worktree-alpha', usage, model = 'claude-sonnet-5-5', ts }) {
   const j = { type: 'assistant', timestamp: ts ?? at(s), message: { id, model, usage } };
   if (branch) j.gitBranch = branch;
   return JSON.stringify(j);
@@ -41,9 +41,9 @@ test('AC-2 readCalls gives a Call with the Interface shape', () => {
     const [c] = readCalls([dir]);
     assert.equal(c.id, 'm1');
     assert.equal(c.session, 'sess1');
-    assert.equal(c.role, 'principal');
+    assert.equal(c.role, 'main');
     assert.equal(c.model, 'claude-sonnet-5-5');
-    assert.equal(c.branch, 'worktree-alfa');
+    assert.equal(c.branch, 'worktree-alpha');
     assert.equal(msOf(c.ts), T0);
     assert.deepEqual([c.input, c.cacheWrite5m, c.cacheWrite1h, c.cacheRead, c.output], [3, 4, 5, 6, 7]);
     assert.ok('speed' in c && 'file' in c);
@@ -55,9 +55,9 @@ test('AC-2 a subagent without gitBranch inherits the branch of the session that 
     const dir = join(root, 'proj');
     put(join(dir, 'sess1.jsonl'), [line({ id: 'main1', usage: usage() })]);
     put(join(dir, 'sess1', 'subagents', 'agent-a.jsonl'), [line({ id: 'sub1', branch: null, s: 5, usage: usage() })]);
-    writeFileSync(join(dir, 'sess1', 'subagents', 'agent-a.meta.json'), JSON.stringify({ agentType: 'test-writer', description: 'Tests for alfa' }));
+    writeFileSync(join(dir, 'sess1', 'subagents', 'agent-a.meta.json'), JSON.stringify({ agentType: 'test-writer', description: 'Tests for alpha' }));
     const sub = readCalls([dir]).find((c) => c.id === 'sub1');
-    assert.equal(sub.branch, 'worktree-alfa');
+    assert.equal(sub.branch, 'worktree-alpha');
     assert.equal(sub.session, 'sess1');
     assert.equal(sub.role, 'test-writer');
   });

@@ -6,12 +6,12 @@ import { createRequire } from 'node:module';
 import { roleOf } from './token-ledger.mjs';
 
 const { specRows } = createRequire(import.meta.url)('../../spec-rows/load.cjs');
-const dash = (v) => (v === '—' || /^\(sem /.test(v) ? undefined : v);
+const dash = (v) => (v === '—' || /^\(no /.test(v) ? undefined : v);
 
 for (const row of specRows('token-ledger', 'AC-6')) {
-  test(`AC-6 ${row.ex}: ${row['arquivo']} ${row.agentType} / ${row.description}`, () => {
-    const input = { main: row['arquivo'] === 'principal', agentType: dash(row.agentType), description: dash(row.description) };
-    assert.equal(roleOf(input), row['esperado: papel']);
+  test(`AC-6 ${row.ex}: ${row['file']} ${row.agentType} / ${row.description}`, () => {
+    const input = { main: row['file'] === 'main', agentType: dash(row.agentType), description: dash(row.description) };
+    assert.equal(roleOf(input), row['expected: role']);
   });
 }
 

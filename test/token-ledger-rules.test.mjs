@@ -4,35 +4,37 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { join } from 'node:path';
 import { buildLedger } from './token-ledger.mjs';
-import { withWorld, callLine, docText, sectionMd, sectionOf, iso, snapshot } from './token-ledger-kit.mjs';
+import { withWorld, callLine as kitCallLine, docText, sectionMd, sectionOf, iso, snapshot } from './token-ledger-kit.mjs';
 
-const CARD = 'docs/knowledge/custo-tokens.md';
-const ALFA = 'docs/features/2026-10-20-alfa.md';
+// Calls without a branch run on the alpha item's worktree.
+const callLine = (o) => kitCallLine({ branch: 'worktree-alpha', ...o });
+const CARD = 'docs/knowledge/token-cost.md';
+const ALPHA = 'docs/features/2026-10-20-alpha.md';
 const BETA = 'docs/fixes/2026-10-22-beta.md';
-const ACTIVE = { slug: 'alfa', doc: ALFA };
+const ACTIVE = { slug: 'alpha', doc: ALPHA };
 
 // ---- scenarios ---------------------------------------------------------------------------------
 
 const calls = (slug, day, base) => [
   callLine({ id: `${slug}1`, ts: iso(day, '10:00'), branch: `worktree-${slug}`, usage: { input_tokens: base, output_tokens: 7 } }),
-  callLine({ id: `${slug}2`, ts: iso(day, '11:00'), branch: `worktree-${slug}`, model: 'modelo-x', usage: { output_tokens: 11, cache_read_input_tokens: 5 } }),
+  callLine({ id: `${slug}2`, ts: iso(day, '11:00'), branch: `worktree-${slug}`, model: 'model-x', usage: { output_tokens: 11, cache_read_input_tokens: 5 } }),
 ];
 const outside = () => [
   callLine({ id: 'o1', ts: '2026-10-21T02:00:00.000Z', branch: 'main', usage: { input_tokens: 250000 } }),
   callLine({ id: 'o2', ts: '2026-10-22T15:00:00.000Z', branch: 'main', usage: { input_tokens: 90000, cache_read_input_tokens: 4 } }),
 ];
-const EVENTS = ['start', 'finish'].map((event, i) => ({ slug: 'alfa', startToken: 't', event, stage: event === 'start' ? 'specs' : null, round: null, at: iso('2026-10-20', i ? '10:30' : '09:00') }));
+const EVENTS = ['start', 'finish'].map((event, i) => ({ slug: 'alpha', startToken: 't', event, stage: event === 'start' ? 'specs' : null, round: null, at: iso('2026-10-20', i ? '10:30' : '09:00') }));
 
 function scenario() {
   return {
-    docs: { [ALFA]: docText(), [BETA]: docText() },
+    docs: { [ALPHA]: docText(), [BETA]: docText() },
     active: ACTIVE,
-    merges: { alfa: '2026-10-21T12:00:00Z' },
+    merges: { alpha: '2026-10-21T12:00:00Z' },
     events: EVENTS,
   };
 }
 function feed(w) {
-  w.transcripts([...calls('alfa', '2026-10-20', 1000), ...calls('beta', '2026-10-22', 2000), ...outside()]);
+  w.transcripts([...calls('alpha', '2026-10-20', 1000), ...calls('beta', '2026-10-22', 2000), ...outside()]);
 }
 
 // ---- R-1 ---------------------------------------------------------------------------------------
@@ -41,19 +43,19 @@ const CANARIES = ['CANARY_MSG_TEXT', 'CANARY_BAIL_REASON', 'CANARYSESSION', 'CAN
 
 function dirty(w) {
   const bash = (i, command) => [
-    JSON.stringify({ type: 'assistant', timestamp: iso('2026-10-20', `10:0${i}`), gitBranch: 'worktree-alfa', cwd: '/home/CANARYUSER/proj', message: { id: `b${i}`, content: [{ type: 'tool_use', id: `tu${i}`, name: 'Bash', input: { command } }] } }),
-    JSON.stringify({ type: 'user', timestamp: iso('2026-10-20', `10:0${i}`), gitBranch: 'worktree-alfa', message: { content: [{ type: 'tool_result', tool_use_id: `tu${i}`, content: 'CANARY_TOOLOUT canary@example.org' }] } }),
+    JSON.stringify({ type: 'assistant', timestamp: iso('2026-10-20', `10:0${i}`), gitBranch: 'worktree-alpha', cwd: '/home/CANARYUSER/proj', message: { id: `b${i}`, content: [{ type: 'tool_use', id: `tu${i}`, name: 'Bash', input: { command } }] } }),
+    JSON.stringify({ type: 'user', timestamp: iso('2026-10-20', `10:0${i}`), gitBranch: 'worktree-alpha', message: { content: [{ type: 'tool_result', tool_use_id: `tu${i}`, content: 'CANARY_TOOLOUT canary@example.org' }] } }),
   ];
   const text = callLine({
     id: 'a1',
     ts: iso('2026-10-20', '10:10'),
     usage: { input_tokens: 1000, output_tokens: 3 },
     extra: { cwd: '/home/CANARYUSER/proj', sessionId: 'CANARYSESSION-1234', userEmail: 'canary@example.org' },
-    content: [{ type: 'text', text: 'CANARY_MSG_TEXT para canary@example.org em /home/CANARY_ABSPATH/x' }],
+    content: [{ type: 'text', text: 'CANARY_MSG_TEXT to canary@example.org at /home/CANARY_ABSPATH/x' }],
   });
   const weird = callLine({ id: 'a2', ts: iso('2026-10-20', '10:20'), model: 'Evil CANARYHOME Model', usage: { output_tokens: 9 } });
   w.transcripts(
-    [...bash(1, 'node .claude/hooks/wf.mjs start alfa'), ...bash(2, 'node .claude/hooks/wf.mjs bail "CANARY_BAIL_REASON /home/CANARY_ABSPATH"'), text, weird],
+    [...bash(1, 'node .claude/hooks/wf.mjs start alpha'), ...bash(2, 'node .claude/hooks/wf.mjs bail "CANARY_BAIL_REASON /home/CANARY_ABSPATH"'), text, weird],
     { proj: '-home-CANARYPROJ', session: 'CANARYSESSION-1234' },
   );
 }
@@ -72,7 +74,7 @@ function leaks(w, r, extraRoots = []) {
 }
 
 test('R-1 item, card and backfill (with and without --write) emit only numbers, slugs, days, models and roles — no canary text, id, cwd, e-mail or path', () => {
-  withWorld({ ...scenario(), docs: { [ALFA]: docText() } }, (w) => {
+  withWorld({ ...scenario(), docs: { [ALPHA]: docText() } }, (w) => {
     dirty(w);
     const env = { HOME: join(w.base, 'CANARYHOME') };
     for (const argv of [['item'], ['item', '--write'], ['card'], ['card', '--write'], ['backfill'], ['backfill', '--write']]) {
@@ -81,15 +83,15 @@ test('R-1 item, card and backfill (with and without --write) emit only numbers, 
       assert.ok(r.stdout.length > 0 || argv.includes('--write'), `${argv.join(' ')} prints`);
       assert.deepEqual(leaks(w, r), [], argv.join(' '));
     }
-    assert.ok(w.read(ALFA).includes('- **Total:**'), 'the doc was written');
-    assert.ok(w.read(ALFA).includes('modelo-inválido'), 'a non-conforming model id is shown as modelo-inválido');
+    assert.ok(w.read(ALPHA).includes('- **Total:**'), 'the doc was written');
+    assert.ok(w.read(ALPHA).includes('invalid-model'), 'a non-conforming model id is shown as invalid-model');
   });
 });
 
 test('R-1 error paths (bad --root, bad --doc, unreadable card line) leak neither paths nor line content', () => {
   withWorld(scenario(), (w) => {
     feed(w);
-    const r1 = w.run(['item', '--root', '/nao/CANARYPATH/existe']);
+    const r1 = w.run(['item', '--root', '/does/not/CANARYPATH/exist']);
     assert.equal(r1.status, 2);
     assert.ok(r1.stderr.length > 0);
     assert.ok(!r1.stderr.includes('CANARYPATH'));
@@ -99,9 +101,9 @@ test('R-1 error paths (bad --root, bad --doc, unreadable card line) leak neither
     assert.ok(!r2.stderr.includes('CANARY_ABSPATH'));
     assert.equal(w.run(['card', '--write']).status, 0);
     const lines = w.read(CARD).split('\n');
-    const fora = lines.findIndex((l) => l.startsWith('## Fora de item'));
-    assert.ok(fora >= 0);
-    const n = lines.findIndex((l, i) => i > fora && l.includes('2026-10-22'));
+    const outsideAt = lines.findIndex((l) => l.startsWith('## Outside items'));
+    assert.ok(outsideAt >= 0);
+    const n = lines.findIndex((l, i) => i > outsideAt && l.includes('2026-10-22'));
     assert.ok(n >= 0);
     lines[n] = lines[n].replace(/(\d+(?:\.\d{3})*,\d{2})(?!.*\d+(?:\.\d{3})*,\d{2})/, 'canary@example.org');
     w.write(CARD, lines.join('\n'));
@@ -109,8 +111,8 @@ test('R-1 error paths (bad --root, bad --doc, unreadable card line) leak neither
     w.transcripts([callLine({ id: 'old', ts: iso('2026-10-30'), branch: 'main', usage: { input_tokens: 1 } })]);
     const r3 = w.run(['card', '--write']);
     assert.equal(r3.status, 1);
-    assert.ok(r3.stderr.includes(`linha ${n + 1} ilegível`));
-    assert.deepEqual(leaks(w, r3).filter((b) => !b.startsWith('custo-tokens') && !b.includes(CARD)), []);
+    assert.ok(r3.stderr.includes(`line ${n + 1} unreadable`));
+    assert.deepEqual(leaks(w, r3).filter((b) => !b.startsWith('token-cost') && !b.includes(CARD)), []);
     assert.ok(!r3.stderr.includes('canary@example.org'));
   });
 });
@@ -131,8 +133,8 @@ const NUM = ['input', 'cacheWrite5m', 'cacheWrite1h', 'cacheRead', 'output'];
 const tokensOf = (o) => NUM.reduce((s, k) => s + o[k], 0);
 
 test('R-2 property: Σ stage counters and Σ exact US$ = total; Σ role lines = the stage line (300 seeded ledgers)', () => {
-  const MODELS = ['claude-opus-5-5', 'claude-sonnet-5-5', 'modelo-x', 'claude-fable-5-1'];
-  const ROLES = ['principal', 'implementer', 'test-writer', 'validator-judge · concurrency', 'spec-writer', 'unknown'];
+  const MODELS = ['claude-opus-5-5', 'claude-sonnet-5-5', 'model-x', 'claude-fable-5-1'];
+  const ROLES = ['main', 'implementer', 'test-writer', 'validator-judge · concurrency', 'spec-writer', 'unknown'];
   for (let seed = 1; seed <= 300; seed += 1) {
     const rand = rng(seed);
     const pick = (a) => a[Math.floor(rand() * a.length)];
@@ -148,7 +150,7 @@ test('R-2 property: Σ stage counters and Σ exact US$ = total; Σ role lines = 
       model: pick(MODELS), speed: null, branch: 'worktree-s',
       input: int(2_000_000), cacheWrite5m: int(500_000), cacheWrite1h: int(500_000), cacheRead: int(3_000_000), output: int(300_000),
     }));
-    const L = buildLedger(cs, events, iso('2026-11-11'), 'página');
+    const L = buildLedger(cs, events, iso('2026-11-11'), 'page');
     const all = cs.reduce((s, c) => s + tokensOf(c), 0);
     const total = typeof L.total === 'number' ? L.total : tokensOf(L.total);
     assert.equal(total, all, `seed ${seed}: total = Σ calls`);
@@ -199,22 +201,22 @@ test('R-4 two independent worlds with the same inputs write the same bytes, and 
   }
   assert.deepEqual(snaps[0], snaps[1]);
   assert.equal(outs[0], outs[1]);
-  assert.ok(outs[0].includes('## Por item'));
+  assert.ok(outs[0].includes('## By item'));
 });
 
 // ---- R-5 ---------------------------------------------------------------------------------------
 
 test('R-5 a doc with a closed (merge) section is never rewritten by item, card or backfill', () => {
   const closed = docText({ section: sectionMd({ label: 'merge', usd: '9,99' }) });
-  withWorld({ ...scenario(), docs: { [ALFA]: closed, [BETA]: docText() } }, (w) => {
+  withWorld({ ...scenario(), docs: { [ALPHA]: closed, [BETA]: docText() } }, (w) => {
     feed(w);
     for (const argv of [['item', '--write'], ['card', '--write'], ['backfill', '--write'], ['item'], ['backfill']]) {
       const r = w.run(argv);
       assert.ok([0, 2].includes(r.status), `${argv.join(' ')}: exit ${r.status} ${r.stderr}`);
-      assert.equal(w.read(ALFA), closed, `${argv.join(' ')} leaves the closed doc byte for byte`);
+      assert.equal(w.read(ALPHA), closed, `${argv.join(' ')} leaves the closed doc byte for byte`);
     }
     assert.ok(w.read(BETA).includes('- **Total:**'), 'backfill did run on the open doc');
-    const item = sectionOf(w.read(CARD), '## Por item');
-    assert.ok(item.some((l) => l.includes('alfa') && l.includes('9,99')), 'the card reads the closed section as it is');
+    const item = sectionOf(w.read(CARD), '## By item');
+    assert.ok(item.some((l) => l.includes('alpha') && l.includes('9,99')), 'the card reads the closed section as it is');
   });
 });

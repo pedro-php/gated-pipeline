@@ -56,7 +56,7 @@ test('AC-27: a FACTS file over 2000 lines — the lean print names its line coun
   write(root, 'server/src/a.ts', 'export const a = 2;\n');
   // 2100 untracked files: the diff itself lives in the per-package files
   // (AC-9), but the FACTS file still lists every changed file, one per line.
-  for (let i = 1; i <= 2100; i += 1) write(root, `notes/n${i}.txt`, `linha ${i}\n`);
+  for (let i = 1; i <= 2100; i += 1) write(root, `notes/n${i}.txt`, `line ${i}\n`);
   ok(openRoundChecked(root, env), 'round start');
   const r = mechanicRun(root, [], env);
   const text = readFileSync(factsFile(root, 1), 'utf8');
@@ -89,30 +89,30 @@ test('AC-27: renderFactsCapped prints `FACTS file: <n> lines` only with a writte
 // The paragraph of an agent text that tells the judge to Read the FACTS file.
 function readParagraph(file) {
   const { body } = frontmatter(readRepo(file));
-  const para = body.split(/\n\s*\n/).find((p) => p.includes('facts-round-') && /\bRead\b/.test(p));
-  assert.ok(para, `${file}: a paragraph says to Read the facts-round file`);
-  return para;
+  const paragraph = body.split(/\n\s*\n/).find((p) => p.includes('facts-round-') && /\bRead\b/.test(p));
+  assert.ok(paragraph, `${file}: a paragraph says to Read the facts-round file`);
+  return paragraph;
 }
 
 // pipeline-essencial AC-7 cut the texts: the paging rule ("tail first, page
 // with limit; every Read of the FACTS carries a limit") now lives only in
-// validator-judge.md (inventory › onde depois), validator-depth.md points to
+// validator-judge.md (inventory › where after), validator-depth.md points to
 // it, and the validation-judges slice only passes the count to the prompt.
 test('AC-27: .claude/agents/validator-judge.md reads the tail first for the end marker, then pages with offset/limit to the end', () => {
   const file = '.claude/agents/validator-judge.md';
-  const para = readParagraph(file);
+  const paragraph = readParagraph(file);
   for (const needle of ['`offset`', '`limit`', 'Every `Read` carries a `limit`', 'tail', 'FACTS file: <n> lines', END, 'FACTS file missing or incomplete']) {
-    assert.ok(para.replace(/\s+/g, ' ').includes(needle), `${file}: the Read paragraph names ${needle}`);
+    assert.ok(paragraph.replace(/\s+/g, ' ').includes(needle), `${file}: the Read paragraph names ${needle}`);
   }
-  assert.ok(para.indexOf('tail') < para.indexOf('`offset` 1'), `${file}: the tail is read before paging from offset 1`);
+  assert.ok(paragraph.indexOf('tail') < paragraph.indexOf('`offset` 1'), `${file}: the tail is read before paging from offset 1`);
 });
 
 test('AC-27: .claude/agents/validator-depth.md reads the FACTS file by the paging rules of validator-judge.md and stops on a missing or unmarked file', () => {
   const file = '.claude/agents/validator-depth.md';
   const { body } = frontmatter(readRepo(file));
-  const para = body.split(/\n\s*\n/).find((p) => p.includes('FACTS file') && p.includes('`Read` paging'));
-  assert.ok(para, `${file}: a paragraph governs the FACTS file and its Read paging`);
-  const flat = para.replace(/\s+/g, ' ');
+  const paragraph = body.split(/\n\s*\n/).find((p) => p.includes('FACTS file') && p.includes('`Read` paging'));
+  assert.ok(paragraph, `${file}: a paragraph governs the FACTS file and its Read paging`);
+  const flat = paragraph.replace(/\s+/g, ' ');
   assert.ok(flat.includes('.claude/agents/validator-judge.md'), `${file}: the paging rules are those of validator-judge.md`);
   assert.ok(flat.includes('FACTS file missing or incomplete'), `${file}: a missing or unmarked FACTS file stops the pass`);
 });

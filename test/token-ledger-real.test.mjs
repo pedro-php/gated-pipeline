@@ -28,15 +28,15 @@ function mergeInto(repo, slug, date) {
 }
 
 test('token-ledger real merge subject with "into development" gives the merge cut, exact slug only', () => {
-  const path = 'docs/features/2026-10-20-alfa.md';
+  const path = 'docs/features/2026-10-20-alpha.md';
   withWorld({ docs: { [path]: docText() } }, (w) => {
-    mergeInto(w.repo, 'alfa', '2026-10-21T12:00:00Z');
-    mergeInto(w.repo, 'alfa-2', '2026-10-22T12:00:00Z');
-    w.transcripts([callLine({ id: 'a1', ts: iso('2026-10-20'), branch: 'worktree-alfa', usage: { input_tokens: 1000 } })]);
+    mergeInto(w.repo, 'alpha', '2026-10-21T12:00:00Z');
+    mergeInto(w.repo, 'alpha-2', '2026-10-22T12:00:00Z');
+    w.transcripts([callLine({ id: 'a1', ts: iso('2026-10-20'), branch: 'worktree-alpha', usage: { input_tokens: 1000 } })]);
     const r = w.run(['backfill', '--write']);
     assert.equal(r.status, 0, r.stderr);
     const line = w.read(path).split('\n').find((l) => l.startsWith('- **Total:**'));
-    assert.match(line, /corte 2026-10-21T12:00:00(?:\.000)?Z \(merge\)$/);
+    assert.match(line, /cut 2026-10-21T12:00:00(?:\.000)?Z \(merge\)$/);
   });
 });
 
@@ -46,23 +46,23 @@ const bash = (command) => [
 ];
 
 test('token-ledger real inferred hotfix start opens at tests, feature start at specs', () => {
-  assert.equal(inferEvents(bash('node .claude/hooks/wf.mjs start alfa hotfix small'), 'alfa')[0].stage, 'tests');
-  assert.equal(inferEvents(bash('node .claude/hooks/wf.mjs start alfa hotfix incident'), 'alfa')[0].stage, 'tests');
-  assert.equal(inferEvents(bash('node .claude/hooks/wf.mjs start alfa feature'), 'alfa')[0].stage, 'specs');
+  assert.equal(inferEvents(bash('node .claude/hooks/wf.mjs start alpha hotfix small'), 'alpha')[0].stage, 'tests');
+  assert.equal(inferEvents(bash('node .claude/hooks/wf.mjs start alpha hotfix incident'), 'alpha')[0].stage, 'tests');
+  assert.equal(inferEvents(bash('node .claude/hooks/wf.mjs start alpha feature'), 'alpha')[0].stage, 'specs');
 });
 
 test('token-ledger real inferred stage accepts only the five stages', () => {
   for (const s of ['specs', 'tests', 'implementation', 'validation', 'docs']) {
-    assert.equal(inferEvents(bash(`node .claude/hooks/wf.mjs stage ${s}`), 'alfa')[0].stage, s);
+    assert.equal(inferEvents(bash(`node .claude/hooks/wf.mjs stage ${s}`), 'alpha')[0].stage, s);
   }
   for (const bad of ['tests`', '<stage>', 'foo']) {
-    assert.deepEqual(inferEvents(bash(`node .claude/hooks/wf.mjs stage ${bad}`), 'alfa'), [], bad);
+    assert.deepEqual(inferEvents(bash(`node .claude/hooks/wf.mjs stage ${bad}`), 'alpha'), [], bad);
   }
 });
 
 const baseFacts = () => {
   const f = { type: 'fix', base: { ref: 'development' }, gate: { verdict: 'PASS', scope: 'all', rows: [] }, acEvidence: [], missing: [], testLock: { blocked: 0, unlocks: [], appends: [] } };
-  return { ...f, item: 'x', flow: 2, decision: decide(f), prose: { summary: 'resumo', changed: ['mudou'], findings: ['achado'] }, integrity: {} };
+  return { ...f, item: 'x', flow: 2, decision: decide(f), prose: { summary: 'summary', changed: ['something changed'], findings: ['a finding'] }, integrity: {} };
 };
 const ledger = (unpriced, cutLabel) => ({
   total: 3000,
@@ -70,31 +70,31 @@ const ledger = (unpriced, cutLabel) => ({
   unpriced,
   cut: '2026-11-11T12:00:00.000Z',
   cutLabel,
-  stages: [{ stage: 'specs', input: 3000, cacheWrite5m: 0, cacheWrite1h: 0, cacheRead: 0, output: 0, usdExact: 12.34, unpriced: unpriced.length > 0, roles: [{ role: 'principal', calls: 1, tokens: 3000, usdExact: 12.34, unpriced: unpriced.length > 0 }] }],
+  stages: [{ stage: 'specs', input: 3000, cacheWrite5m: 0, cacheWrite1h: 0, cacheRead: 0, output: 0, usdExact: 12.34, unpriced: unpriced.length > 0, roles: [{ role: 'main', calls: 1, tokens: 3000, usdExact: 12.34, unpriced: unpriced.length > 0 }] }],
 });
 const totalOf = (html) => /<p>Total:[^<]*<\/p>/.exec(html)?.[0] ?? '';
 
 test('token-ledger real page total shows ≥ only when there are unpriced calls', () => {
-  const unp = renderPage({ ...baseFacts(), tokens: parseSection(renderSection(ledger(['modelo-x'], 'página'))) }, '');
-  assert.match(totalOf(unp), /≥ US\$ 12,34 \(sem preço: modelo-x\)/);
+  const unp = renderPage({ ...baseFacts(), tokens: parseSection(renderSection(ledger(['model-x'], 'page'))) }, '');
+  assert.match(totalOf(unp), /≥ US\$ 12,34 \(unpriced: model-x\)/);
   assert.ok(!totalOf(unp).includes('US$ ?'));
-  const partial = renderPage({ ...baseFacts(), tokens: parseSection(renderSection(ledger([], 'merge, parcial'))) }, '');
+  const partial = renderPage({ ...baseFacts(), tokens: parseSection(renderSection(ledger([], 'merge, partial'))) }, '');
   assert.ok(!totalOf(partial).includes('≥'), totalOf(partial));
   assert.match(totalOf(partial), /US\$ 12,34/);
 });
 
 test('token-ledger real mergeCost picks the doc of the greatest date <= today and returns at once without a doc', () => {
-  const old = 'docs/features/2026-10-01-alfa.md';
-  const cur = 'docs/fixes/2026-11-11-alfa.md';
-  const future = 'docs/hotfixes/2026-12-01-alfa.md';
+  const old = 'docs/features/2026-10-01-alpha.md';
+  const cur = 'docs/fixes/2026-11-11-alpha.md';
+  const future = 'docs/hotfixes/2026-12-01-alpha.md';
   withWorld({ docs: { [old]: docText(), [cur]: docText(), [future]: docText() } }, (w) => {
-    w.transcripts([callLine({ id: 'a1', ts: iso('2026-11-11', '10:00'), branch: 'worktree-alfa', usage: { input_tokens: 1000 } })]);
+    w.transcripts([callLine({ id: 'a1', ts: iso('2026-11-11', '10:00'), branch: 'worktree-alpha', usage: { input_tokens: 1000 } })]);
     const keep = { ...process.env };
     Object.assign(process.env, { GATE_STATS_DIR: w.stats, TOKEN_LEDGER_ROOT: w.root, TOKEN_LEDGER_NOW: '2026-11-11T12:00:00.000Z', HOME: w.home });
     try {
-      assert.equal(mergeCost(w.repo, 'alfa').docPath, cur);
+      assert.equal(mergeCost(w.repo, 'alpha').docPath, cur);
       process.env.TOKEN_LEDGER_ROOT = '/nonexistent-root-must-not-be-read';
-      assert.deepEqual(mergeCost(w.repo, 'sem-doc'), { error: 'doc do item ausente' });
+      assert.deepEqual(mergeCost(w.repo, 'no-doc'), { error: 'item doc missing' });
     } finally {
       for (const k of ['GATE_STATS_DIR', 'TOKEN_LEDGER_ROOT', 'TOKEN_LEDGER_NOW', 'HOME']) {
         if (keep[k] === undefined) delete process.env[k];

@@ -15,33 +15,33 @@ import { argv, cleanup, fixtureEnv, fixtureRepo, ok, openRoundChecked, patchStat
 const { specRows } = createRequire(import.meta.url)('../../spec-rows/load.cjs');
 after(cleanup);
 
-// The stage a command runs from: "(de `x`…)" / "(em `x`)"; `model` runs in
+// The stage a command runs from: "(from `x`…)" / "(in `x`)"; `model` runs in
 // validation; `start` needs no item.
 function stageOf(cmd) {
-  const m = /\((?:de|em) `(\w+)`/.exec(cmd);
+  const m = /\((?:from|in) `(\w+)`/.exec(cmd);
   if (m) return m[1];
   if (/^`(model |get`)/.test(cmd)) return 'validation';
   if (/^`start /.test(cmd)) return null;
   return assert.fail(`stage of ${cmd} understood`);
 }
 
-// "trava de testes no estado" → patch of the lock (+ rounds to open).
+// "test lock in the state" → patch of the lock (+ rounds to open).
 function lockOf(cell) {
   const c = String(cell).trim();
-  if (c === 'sem `testLock`') return { drop: true, rounds: 0 };
-  if (c === '`testLock` com `files` `[]`') return { files: 0, rounds: 0 };
-  const n = /^(\d+) arquivos(?:, (\d+) rodadas)?$/.exec(c);
+  if (c === 'no `testLock`') return { drop: true, rounds: 0 };
+  if (c === '`testLock` with `files` `[]`') return { files: 0, rounds: 0 };
+  const n = /^(\d+) files(?:, (\d+) rounds)?$/.exec(c);
   if (n) return { files: Number(n[1]), rounds: Number(n[2] ?? 0) };
-  return assert.fail(`trava understood: ${c}`);
+  return assert.fail(`lock understood: ${c}`);
 }
 
 const nonEmptyLines = (s) => s.split('\n').filter((l) => l !== '');
 
 for (const row of specRows('token-diet', 'AC-21')) {
-  test(`AC-21.${row.ex}: wf ${row.comando} (${row['trava de testes no estado']}) → ${row['esperado: linhas no stdout']} line(s), ≤ ${row['esperado: caracteres sem `protocol` ≤']} chars, files ${row['esperado: `testLock.files`']}, fileCount ${row['esperado: `testLock.fileCount`']}`, () => {
-    const cmd = String(row.comando).trim();
+  test(`AC-21.${row.ex}: wf ${row.command} (${row['test lock in the state']}) → ${row['expected: stdout lines']} line(s), ≤ ${row['expected: characters without `protocol` ≤']} chars, files ${row['expected: `testLock.files`']}, fileCount ${row['expected: `testLock.fileCount`']}`, () => {
+    const cmd = String(row.command).trim();
     const from = stageOf(cmd);
-    const lock = lockOf(row['trava de testes no estado']);
+    const lock = lockOf(row['test lock in the state']);
     const root = fixtureRepo();
     const env = fixtureEnv(root);
     if (from) {
@@ -60,17 +60,17 @@ for (const row of specRows('token-diet', 'AC-21')) {
     } else assert.ok(lock.drop, 'start runs with no lock');
 
     const r = wfx(root, argv(spanOf(cmd)), env);
-    const want = String(row['esperado: linhas no stdout']).trim();
+    const want = String(row['expected: stdout lines']).trim();
     const lines = nonEmptyLines(r.stdout);
     if (want === '0') {
       assert.notEqual(r.status, 0, 'refused');
       assert.equal(r.stdout, '', 'a refused command prints nothing on stdout');
     } else {
       ok(r, `wf ${spanOf(cmd)}`);
-      if (want === 'mais de 1') assert.ok(lines.length > 1, `${lines.length} lines`);
+      if (want === 'more than 1') assert.ok(lines.length > 1, `${lines.length} lines`);
       else assert.equal(lines.length, Number(want), `${lines.length} line(s) on stdout`);
     }
-    const max = String(row['esperado: caracteres sem `protocol` ≤']).trim();
+    const max = String(row['expected: characters without `protocol` ≤']).trim();
     if (max !== '—') {
       let size = r.stdout.length;
       if (r.json) {
@@ -80,15 +80,15 @@ for (const row of specRows('token-diet', 'AC-21')) {
       }
       assert.ok(size <= Number(max), `${size} characters without protocol ≤ ${max}`);
     }
-    const files = String(row['esperado: `testLock.files`']).trim();
-    if (files === 'ausente') assert.equal(r.json?.testLock?.files, undefined, 'no testLock.files');
+    const files = String(row['expected: `testLock.files`']).trim();
+    if (files === 'absent') assert.equal(r.json?.testLock?.files, undefined, 'no testLock.files');
     else {
-      const n = /^(\d+) caminhos$/.exec(files);
+      const n = /^(\d+) paths$/.exec(files);
       assert.ok(n, `files understood: ${files}`);
       assert.equal(r.json?.testLock?.files?.length, Number(n[1]));
     }
-    const count = String(row['esperado: `testLock.fileCount`']).trim();
-    if (count === 'ausente') assert.equal(r.json?.testLock?.fileCount, undefined, 'no testLock.fileCount');
+    const count = String(row['expected: `testLock.fileCount`']).trim();
+    if (count === 'absent') assert.equal(r.json?.testLock?.fileCount, undefined, 'no testLock.fileCount');
     else assert.equal(r.json?.testLock?.fileCount, Number(count));
     if (from === 'specs' && /await/.test(cmd)) assert.ok(state(root)?.awaitingUser, 'await recorded the question');
   });
