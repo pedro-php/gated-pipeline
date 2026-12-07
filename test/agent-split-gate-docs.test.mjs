@@ -1,5 +1,5 @@
 // Feature agent-split-token-cut — gate findings on the agent and stage texts.
-// (pipeline-essencial AC-1/AC-3: the deep implementer and the depth recheck are
+// (pipeline-essentials AC-1/AC-3: the deep implementer and the depth recheck are
 // launched as `implementer`/`validator-depth` with model + effort, so they have
 // no file of their own; AC-7: `validator-depth.md` takes its test-run rules from
 // `validator-judge.md`, and `implementation.md` points to the `tests` slice for

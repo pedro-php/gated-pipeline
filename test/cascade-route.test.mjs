@@ -1,4 +1,4 @@
-// Item cascata-modelo-barato-primeiro — pure routing functions of cascade.mjs.
+// Item cascade-cheap-model-first — pure routing functions of cascade.mjs.
 //   AC-1 refuteFirst · AC-2 refuteRoute · AC-3 fixRoute · AC-4 runnerModel
 //   R-1 only strict answers are accepted · R-2 round 3 has no Sonnet · R-3 runner falls back to Opus
 // Table cells are strings; `cell` parses them as JSON (null, 1, 1.5, -1, "1" quoted string),
@@ -23,22 +23,22 @@ function check(row, call) {
   else assert.equal(call(), row['expected']);
 }
 
-for (const row of specRows('cascata-modelo-barato-primeiro', 'AC-1')) {
+for (const row of specRows('cascade-cheap-model-first', 'AC-1')) {
   test(`AC-1 ${row.ex}: ${row.lane} round ${row.round} -> ${row.expected}`, () => {
     check(row, () => refuteFirst({ lane: cell(row.lane), round: cell(row.round) }));
   });
 }
-for (const row of specRows('cascata-modelo-barato-primeiro', 'AC-2')) {
+for (const row of specRows('cascade-cheap-model-first', 'AC-2')) {
   test(`AC-2 ${row.ex}: ${row.kind}/${row.answer}/${row.proof} -> ${row.expected}`, () => {
     check(row, () => refuteRoute({ kind: row.kind, answer: row.answer, proof: row.proof }));
   });
 }
-for (const row of specRows('cascata-modelo-barato-primeiro', 'AC-3')) {
+for (const row of specRows('cascade-cheap-model-first', 'AC-3')) {
   test(`AC-3 ${row.ex}: ${row.kind} r${row.round} ${row.sonnet} -> ${row.expected}`, () => {
     check(row, () => fixRoute({ kind: row.kind, round: cell(row.round), sonnet: row.sonnet }));
   });
 }
-for (const row of specRows('cascata-modelo-barato-primeiro', 'AC-4')) {
+for (const row of specRows('cascade-cheap-model-first', 'AC-4')) {
   test(`AC-4 ${row.ex}: ${row.lane}/${row.stage}/${row.launches} -> ${row.expected}`, () => {
     check(row, () => runnerModel({ lane: row.lane, stage: row.stage, launches: cell(row.launches) }));
   });

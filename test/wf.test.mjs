@@ -59,7 +59,7 @@ const start = (root) => {
   return r;
 };
 
-// pipeline-exemplos-autonomia: leaving specs needs the spec page published and
+// pipeline-examples-autonomy: leaving specs needs the spec page published and
 // approved by the user's answer (AC-10). This is an item in a real repo whose
 // spec carries an example table, the published link and that approval — so
 // the tests below keep pinning what `stage tests` does to the state.
@@ -104,7 +104,7 @@ function startApproved() {
   return root;
 }
 
-// --- pipeline-exemplos-autonomia AC-12: the pause/auto modes are gone ---------
+// --- pipeline-examples-autonomy AC-12: the pause/auto modes are gone ---------
 
 for (const type of ['feature', 'fix']) {
   test(`AC-12: start <slug> ${type} works without a fourth argument, and the new state has no mode`, () => {

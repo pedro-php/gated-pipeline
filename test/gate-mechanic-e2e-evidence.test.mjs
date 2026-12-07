@@ -1,4 +1,4 @@
-// Item logout-cliente-morto-e-agenda-e2e AC-3, R-2, R-3, R-5, R-6, R-7: when the e2e step of
+// Item logout-dead-client-e2e AC-3, R-2, R-3, R-5, R-6, R-7: when the e2e step of
 // the mechanic does not end well, the gate saves the whole scrubbed output and a copy of
 // e2e/test-results into its own folder of the state out dir, and the FACTS name the failed
 // tests and the path.
@@ -20,7 +20,7 @@ const require = createRequire(import.meta.url);
 const { specRows } = require('../../spec-rows/load.cjs');
 const HERE = dirname(fileURLToPath(import.meta.url));
 const REAL_ROOT = join(HERE, '..', '..');
-const SLUG = 'logout-cliente-morto-e-agenda-e2e';
+const SLUG = 'logout-dead-client-e2e';
 
 // Names added by this item; imported dynamically, a missing name is an assertion, not a SyntaxError.
 const mech = await import('./gate-mechanic.mjs');
@@ -119,7 +119,7 @@ async function mechanicRun({ output, exit, results, mark, tweak, fresh = true })
 const logOf = (root, rel) => readFileSync(join(evidenceDir(root), rel), 'utf8');
 
 // ---- AC-3: one test per approved row
-for (const row of specRows('logout-cliente-morto-e-agenda-e2e', 'AC-3')) {
+for (const row of specRows('logout-dead-client-e2e', 'AC-3')) {
   test(`${SLUG} AC-3.${row.ex}: ${row['e2e step output']} (${row['run in the round']}, test-results ${row['test-results']})`, { timeout: 600000 }, async () => {
     need('saveE2eEvidence');
     need('failedE2eTests');

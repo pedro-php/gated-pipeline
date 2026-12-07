@@ -1,4 +1,4 @@
-// Feature mutate-so-o-que-mudou — AC-4 · AC-5 · R-2 at the edge of a span: a
+// Feature mutate-only-what-changed — AC-4 · AC-5 · R-2 at the edge of a span: a
 // line inserted right BEFORE the first line, or right AFTER the last line, of
 // a multi-line expression changes the node around it (`a &&\n!b` with a guard
 // `x &&` on top is `(x && a) && !b`: the old `a && !b` is gone). The old

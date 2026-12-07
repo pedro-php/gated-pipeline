@@ -143,7 +143,7 @@ test('AC-33: extractSpec keeps Specifications and Interface and drops the rest',
   assert.doesNotMatch(out, /prose/);
 });
 
-// --- pipeline-exemplos-autonomia AC-6: the extract carries tables and rules ---
+// --- pipeline-examples-autonomy AC-6: the extract carries tables and rules ---
 
 const EXTRACT_PARTS = {
   specs: [

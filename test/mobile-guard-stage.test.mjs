@@ -1,4 +1,4 @@
-// Item mobile-expo-fundacao AC-4 — the stage guard applies the AC-3 class to mobile/.
+// Item mobile-expo-foundation AC-4 — the stage guard applies the AC-3 class to mobile/.
 // Observed like guard-stage.test.mjs: node guard-stage.mjs with the hook JSON payload;
 // the observable is the denial output.
 // Run: node --test .claude/hooks/mobile-guard-stage.test.mjs
@@ -21,7 +21,7 @@ const code = (s) => [...String(s).matchAll(/`([^`]*)`/g)][0]?.[1] ?? String(s).t
 const DECISION = { denied: 'deny', allowed: 'allow' };
 const contentFor = (p) => (/\.(test|spec)\.[jt]sx?$/.test(p) ? "it('a', () => {});\n" : /\.json$/.test(p) ? '{}\n' : 'export const a = 1;\n');
 
-for (const row of specRows('mobile-expo-fundacao', 'AC-4')) {
+for (const row of specRows('mobile-expo-foundation', 'AC-4')) {
   test(`AC-4.${row.ex}: guard-stage in ${row['stage']} — Write ${row['path written (Write)']} is ${row['expected']}`, () => {
     const root = makeRepo();
     temps.push(root);

@@ -149,7 +149,7 @@ test('AC-4: with 2 slots, a 3rd concurrent owner runs fn only after one of the f
   assert.deepEqual(entriesOf(dir), []);
 });
 
-// HEAVY_SLOTS can only tighten the limit (pipeline-exemplos-autonomia AC-51); raising it is pinned in heavy-config.test.mjs.
+// HEAVY_SLOTS can only tighten the limit (pipeline-examples-autonomy AC-51); raising it is pinned in heavy-config.test.mjs.
 test('AC-4: HEAVY_SLOTS tightens the limit — with 1 slot the 2nd owner waits for the 1st', async () => {
   const dir = tmp('heavy-q4b-');
   const root = gitRepo('wt-four-b');

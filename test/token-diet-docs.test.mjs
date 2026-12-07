@@ -108,7 +108,7 @@ test('AC-8: gate.md lists one item per gate slice, each with a relative link tha
 // ------------------------------------------------------------------ AC-10
 
 const LANE = '.claude/agents/e2e-lane.md';
-// Row h: the agent prompt was cut by pipeline-essencial AC-7 and the rule now
+// Row h: the agent prompt was cut by pipeline-essentials AC-7 and the rule now
 // opens a sentence ("Never edit, write or fix anything"; inventory: the
 // never-edit rule is `present` in e2e-lane.md). Same words, any case.
 const LANE_ANY_CASE = new Set(['h']);
@@ -154,11 +154,11 @@ const AC14_MODEL = new Map(
   specRows('agent-split-token-cut', 'AC-14').map((r) => [`${unwrap(r.agent)}.md`, unwrap(r['expected: model'])]),
 );
 
-// Rows whose agent pipeline-essencial AC-1.b deleted (the survivor hunt is
+// Rows whose agent pipeline-essentials AC-1.b deleted (the survivor hunt is
 // gone): SUPERSEDED — the agent file named by the row must now be absent.
 const REMOVED_AGENT = { 'AC-11': new Set(['e']), 'AC-23': new Set(['f']) };
 const agentGone = (ac, row, cell) =>
-  test(`${ac}.${row.ex}: ${cell} is deleted (pipeline-essencial AC-1.b)`, () => {
+  test(`${ac}.${row.ex}: ${cell} is deleted (pipeline-essentials AC-1.b)`, () => {
     const [file] = spans(cell);
     const rel = file.includes('/') ? file : `.claude/agents/${file}`;
     assert.ok(rel.startsWith('.claude/agents/'), `${rel} is an agent file`);
@@ -219,7 +219,7 @@ for (const row of AC23) {
 
 // ------------------------------------------------------------------ AC-27
 
-// pipeline-essencial AC-7 cut the agent prompts: validator-depth now takes the
+// pipeline-essentials AC-7 cut the agent prompts: validator-depth now takes the
 // FACTS-reading rules from validator-judge.md ("exactly the rules of
 // `.claude/agents/validator-judge.md` — `Read` it first"; inventory: "Read the
 // FACTS first with Read" moved validator-depth.md → validator-judge.md).
@@ -253,7 +253,7 @@ test('AC-27: the judges read the FACTS file with the Read tool and stop when it 
   const paragraph = body.split(/\n\s*\n/).find((p) => p.includes('facts-round-') && /\bRead\b/.test(p));
   assert.ok(paragraph, `${JUDGE}: a paragraph says to Read the facts-round file`);
   assert.ok(flat(paragraph).includes('FACTS file missing or incomplete'), `${JUDGE}: that paragraph stops on a missing/unmarked file`);
-  // validator-depth (cut by pipeline-essencial AC-7) takes those rules from
+  // validator-depth (cut by pipeline-essentials AC-7) takes those rules from
   // the judge file: one paragraph points there with `Read`, and keeps the stop.
   const depth = frontmatter(readRepo(DEPTH)).body;
   const ptr = depth.split(/\n\s*\n/).find((p) => p.includes(JUDGE) && /\bRead\b/.test(p) && p.includes('FACTS'));
@@ -263,7 +263,7 @@ test('AC-27: the judges read the FACTS file with the Read tool and stop when it 
 
 // ------------------------------------------------------------------ AC-28
 
-// pipeline-essencial AC-7 cut the card to a ≤ 2,000-word summary; a card row
+// pipeline-essentials AC-7 cut the card to a ≤ 2,000-word summary; a card row
 // whose rule still lives in a slice is re-anchored on that slice (the e2e lane
 // routing in `agents`, the lens measurement in `validation`, the FACTS file the
 // vote reads in `validation-vote`). Rows j/k (the named deferred work) have no

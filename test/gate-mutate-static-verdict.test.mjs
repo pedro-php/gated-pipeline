@@ -1,4 +1,4 @@
-// premutate-server-rapido, run P: AC-5 — the final verdict of a restricted static after pass 2 (own
+// premutate-server-fast, run P: AC-5 — the final verdict of a restricted static after pass 2 (own
 // guards) and pass 3 (full guard). Spawns gate-mutate with the 3-pass fake Stryker of
 // gate-mutate-static-kit.mjs; the fake's mutant carries the verdicts of each pass the row writes.
 // Run: unset NODE_TEST_CONTEXT; node --test .claude/hooks/gate-mutate-static-verdict.test.mjs
@@ -22,7 +22,7 @@ function verdictOf(cell) {
   return out;
 }
 
-for (const row of specRows('premutate-server-rapido', 'AC-5')) {
+for (const row of specRows('premutate-server-fast', 'AC-5')) {
   const own = row['own guards × full guard'];
   const smaller = /^fewer/.test(own);
   const noOwnTest = /without a test of the file/.test(own);

@@ -1,4 +1,4 @@
-// Item cascata-modelo-barato-primeiro — AC-5 (`wf.mjs resume` carries `model` and
+// Item cascade-cheap-model-first — AC-5 (`wf.mjs resume` carries `model` and
 // appends it to state.cascade.runner), the `decide()` part of AC-4, and R-3 at
 // the level of `decide`/`resume`.
 // Run: unset NODE_TEST_CONTEXT; node --test .claude/hooks/cascade-resume.test.mjs
@@ -71,7 +71,7 @@ const parseRunner = (cell) => {
   return { [m[1]]: m[2].split(',').map((x) => x.trim()) };
 };
 
-for (const row of specRows('cascata-modelo-barato-primeiro', 'AC-5')) {
+for (const row of specRows('cascade-cheap-model-first', 'AC-5')) {
   test(`AC-5 ${row.ex}: ${row['state before']} -> ${row['expected: model']}`, () => {
     const root = temp();
     SETUP[row.ex](root);
@@ -126,7 +126,7 @@ test('AC-4 decide: publish-summary with respawn carries model, other actions non
   assert.equal('model' in decide(mk('hotfix', 'validation', 0), { approved: false }), false);
 });
 
-test('cascata-modelo-barato-primeiro AC-5 at docs a repeated publish-summary respawn with no launch between records the runner once', () => {
+test('cascade-cheap-model-first AC-5 at docs a repeated publish-summary respawn with no launch between records the runner once', () => {
   const root = temp();
   walkTo(root, 'tests', 'feature');
   patch(root, (s) => {

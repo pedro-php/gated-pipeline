@@ -1,6 +1,6 @@
-// Fix cascata-seguimento — AC-5 (failedNodeTests), AC-6 (nodeTestsTail),
+// Fix cascade-follow-up — AC-5 (failedNodeTests), AC-6 (nodeTestsTail),
 // AC-7 (nodeTestEnv) and R-1 (titles pass unmodified, error text never appears).
-// Rows come from the approved spec (spec-rows/cascata-seguimento.json); the TAP
+// Rows come from the approved spec (spec-rows/cascade-follow-up.json); the TAP
 // of each row is built here from its description cells, with synthetic data only.
 // Run: node --test .claude/hooks/gate-mechanic-node-tests.test.mjs
 import { test, after } from 'node:test';
@@ -88,7 +88,7 @@ function tapFor(row) {
   }
 }
 
-for (const row of specRows('cascata-seguimento', 'AC-5')) {
+for (const row of specRows('cascade-follow-up', 'AC-5')) {
   test(`AC-5.${row.ex}: ${row['expected']}`, () => {
     need('failedNodeTests');
     const out = gm.failedNodeTests(tapFor(row), ROOT);
@@ -120,7 +120,7 @@ function failuresFor(row) {
   return { items, output: n ? tap(...parts) : 'Error: boom\n' };
 }
 
-for (const row of specRows('cascata-seguimento', 'AC-6')) {
+for (const row of specRows('cascade-follow-up', 'AC-6')) {
   test(`AC-6.${row.ex}: ${row.pkg} exit ${row.exit} → ${row['expected: 1st line']}`, () => {
     need('nodeTestsTail');
     const { items, output } = failuresFor(row);
@@ -149,7 +149,7 @@ for (const row of specRows('cascata-seguimento', 'AC-6')) {
 
 // --------------------------------------------------------------------- AC-7
 
-for (const row of specRows('cascata-seguimento', 'AC-7').filter((r) => 'abcdef'.includes(r.ex))) {
+for (const row of specRows('cascade-follow-up', 'AC-7').filter((r) => 'abcdef'.includes(r.ex))) {
   test(`AC-7.${row.ex}: ${row['environment `NODE_OPTIONS`']} → ${row['expected: `NODE_OPTIONS`']}`, () => {
     need('nodeTestEnv');
     const cell = row['environment `NODE_OPTIONS`'];
@@ -179,7 +179,7 @@ const FIXTURES = {
   },
 };
 
-for (const row of specRows('cascata-seguimento', 'AC-7').filter((r) => 'gh'.includes(r.ex))) {
+for (const row of specRows('cascade-follow-up', 'AC-7').filter((r) => 'gh'.includes(r.ex))) {
   test(`AC-7.${row.ex}: ${row.input} → ${row['expected: `NODE_OPTIONS`']}`, { timeout: 170000 }, () => {
     need('nodeTestEnv');
     const fx = FIXTURES[row.ex];

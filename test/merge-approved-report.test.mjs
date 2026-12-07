@@ -1,4 +1,4 @@
-// Item merge-approved-checa-antes, AC-3 and AC-7 — the refusal lists one line per check that did not
+// Item merge-approved-checks-first, AC-3 and AC-7 — the refusal lists one line per check that did not
 // pass (`red:` / `did not run: … — <reason>`) with the last 20 lines of its output; after the commit
 // only the e2e entries of postMergePlan run (`phase: "post"`, `cwd` = main checkout) and the exit code
 // says what happened. Rows are the cases (specRows).
@@ -25,7 +25,7 @@ const lines = (text) => text.split('\n').map((l) => l.trim());
 // A node:child_process.spawnSync-like result.
 const spawnResult = (o = {}) => ({ status: 0, signal: null, stdout: '', stderr: '', ...o });
 
-for (const row of specRows('merge-approved-checa-antes', 'AC-3')) {
+for (const row of specRows('merge-approved-checks-first', 'AC-3')) {
   test(`${SLUG} AC-3.${row.ex}: ${row['what happens']} → ${row[LINES]}; exit ${row[EXIT]}`, () => {
     const wantExit = Number(row[EXIT]);
     if (row.ex === 'a' || row.ex === 'g') {
@@ -133,7 +133,7 @@ for (const row of specRows('merge-approved-checa-antes', 'AC-3')) {
 const E2E_FILE = { 'e2e/tests/flow.spec.ts': 'export {};\n' };
 const isE2e = (cmd) => cmd.includes('scripts/e2e/run.mjs');
 
-for (const row of specRows('merge-approved-checa-antes', 'AC-7')) {
+for (const row of specRows('merge-approved-checks-first', 'AC-7')) {
   test(`${SLUG} AC-7.${row.ex}: ${row['situation']} → exit ${row[EXIT]}`, () => {
     const wantExit = Number(row[EXIT]);
     const withE2e = /e2e/.test(row['situation']) && !/no e2e/.test(row['situation']);

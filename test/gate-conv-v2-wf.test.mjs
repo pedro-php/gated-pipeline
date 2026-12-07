@@ -1,4 +1,4 @@
-// Fix: gate-convergencia-v2 — wf side: `round premutate`, the premutate and
+// Fix: gate-convergence-v2 — wf side: `round premutate`, the premutate and
 // preflight checks on `stage validation` / `round start`, and `round retry`.
 // Run: node --test .claude/hooks/gate-conv-v2-wf.test.mjs
 import { test } from 'node:test';
@@ -40,7 +40,7 @@ function startWithDoc(root, type = 'fix') {
   const doc = started.json?.artifacts?.doc;
   assert.ok(doc, 'wf start names the item doc');
   write(root, doc, featureDoc());
-  // pipeline-exemplos-autonomia: the spec is approved by the user's answer.
+  // pipeline-examples-autonomy: the spec is approved by the user's answer.
   approveSpec(root, (args) => w(root, args));
   return doc;
 }
@@ -68,7 +68,7 @@ function openRound(root, env = {}) {
   return ok(w(root, ['round', 'start']), 'round start');
 }
 
-// pipeline-exemplos-autonomia AC-41: a survivor only fails the gate in a file
+// pipeline-examples-autonomy AC-41: a survivor only fails the gate in a file
 // with a risk axis, so the fixture source names `contaId` (axis `perms`).
 const A = {
   'server/src/a.ts': 'export const a = 1; // contaId\n',
@@ -222,7 +222,7 @@ test('gate-conv-v2 AC-3: the waiver justifies nothing — round 1 reuses the exi
   rmSync(root, { recursive: true, force: true });
 });
 
-// pipeline-exemplos-autonomia AC-33: the scope `none` is gone (auto-scope.test.mjs);
+// pipeline-examples-autonomy AC-33: the scope `none` is gone (auto-scope.test.mjs);
 // what is left of this exemption is the /hotfix lane.
 test('gate-conv-v2 AC-3: a /hotfix enters validation without a premutate; a fix does not', () => {
   const root = mutationRepo(NO_TEST);

@@ -1,4 +1,4 @@
-// Item cascata-seguimento — AC-4: at stage docs the respawn runner `wf.mjs resume` hands out is
+// Item cascade-follow-up — AC-4: at stage docs the respawn runner `wf.mjs resume` hands out is
 // recorded in state.cascade.runner.docs once per position (launches counted, recipients started).
 // Run: unset NODE_TEST_CONTEXT; node --test .claude/hooks/cascade-docs-runner.test.mjs
 import { test, after } from 'node:test';
@@ -26,7 +26,7 @@ const stepsOf = (cell) =>
     return ['resume'];
   });
 
-for (const row of specRows('cascata-seguimento', 'AC-4')) {
+for (const row of specRows('cascade-follow-up', 'AC-4')) {
   test(`AC-4.${row.ex}: ${row['sequence in docs (feature, no prior record)']}`, () => {
     const root = makeRepo();
     temps.push(root);

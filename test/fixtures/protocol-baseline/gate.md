@@ -488,7 +488,7 @@ checks above apply only where the diff touches them.
 
 ## History — why the gate looks like this
 
-- **Tests that pin nothing.** Feature `funil-conversas` burned **11 gate rounds** on four edits that
+- **Tests that pin nothing.** Feature `board-items` burned **11 gate rounds** on four edits that
   silently never applied while their tests stayed green, and `caixa-no-filtro` round 2 claimed
   reversal proofs that were never run — hence proof by command (`gate-mutate`, `backwards-proof`),
   not by sentence. `backwards-proof.mjs` caught three tests in `hook-stop-loop` passing by accident
@@ -497,7 +497,7 @@ checks above apply only where the diff touches them.
 - **The fix was proven one round late.** Since the hard cap (14/09) 25 of 92 items hit ROUND CAP;
   the commonest round-3 failure was a survivor on round 2's fix lines — mutated only in round 3, with
   no fixer left. Hence `round premutate` (the fix is proven before the round), arid lines, `round retry`
-  for infrastructure, and the preflight judge (gate-convergencia-v2).
+  for infrastructure, and the preflight judge (gate-convergence-v2).
 - **Rounds do not converge by re-review.** In Aug–Sep 2026, 34–41% of the findings in rounds ≥2
   were defects created by the previous round's fix, and 0% of the findings in rounds ≥4 were spec
   gaps. Three FAILs is usually the gate reviewing its own fixes — hence the cap, a fixer with a fresh
@@ -508,7 +508,7 @@ checks above apply only where the diff touches them.
   lens in the vote; the `depth`/`spec-blind` split replaces them with two different inputs.
 - **The run stopped in the middle, waiting for a click.** A justified weakening, a scope asked late,
   a queue wait and the manual checklist each parked a run until the user came back. Since
-  `pipeline-exemplos-autonomia` the user is asked everything in `specs` and at the merge question;
+  `pipeline-examples-autonomy` the user is asked everything in `specs` and at the merge question;
   in between every decision becomes a line of the page (`## Weakened tests`,
   `## Cap warnings`, the warning count) or a `wf.mjs bail`.
 - **A fixer that knows the check aims at the check.** The Opus 5.5 system card reports that naming

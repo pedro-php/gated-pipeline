@@ -1,4 +1,4 @@
-// Fix retire-stryker-sem-guarda-de-texto (AC-6): a Stryker that exits non-zero AND leaves a source
+// Fix retire-stryker-without-text-guard (AC-6): a Stryker that exits non-zero AND leaves a source
 // file mutated still leaves the tail of its output in the log beside the report, and the error names it.
 // Run: unset NODE_TEST_CONTEXT; node --test .claude/hooks/retire-lane-text-left.test.mjs
 import { test, after } from 'node:test';
@@ -67,7 +67,7 @@ test('AC-6: a Stryker that exits 0 but left a source mutated keeps the error wit
   assert.equal(existsSync(join(root, LOG_REL)), false);
 });
 
-test('retire-stryker-sem-guarda-de-texto AC-6: a Stryker that exits 0 deletes the log of an earlier run even when it left a source mutated', async () => {
+test('retire-stryker-without-text-guard AC-6: a Stryker that exits 0 deletes the log of an earlier run even when it left a source mutated', async () => {
   const root = repo();
   write(root, LOG_REL, 'old log of an earlier failed run\n');
   const got = await run(root, 0);

@@ -16,7 +16,7 @@ const para = (...res) => paragraphs.find((p) => res.every((re) => re.test(p)));
 
 // --------------------------------------------------------------------- AC-47
 
-// pipeline-exemplos-autonomia AC-32: `wf.mjs await` only exists in specs, so the
+// pipeline-examples-autonomy AC-32: `wf.mjs await` only exists in specs, so the
 // way out of a queue wait past the ceiling is `wf.mjs bail`.
 test('AC-47 · AC-32: gate.md — the main agent launches the mechanic and round premutate with run_in_background: true, works meanwhile, is woken on exit; past the wait ceiling → wf.mjs bail, never wf.mjs await', () => {
   assert.doesNotMatch(gate, /runs in the \*\*foreground\*\*, never in the background/);
@@ -30,14 +30,14 @@ test('AC-47 · AC-32: gate.md — the main agent launches the mechanic and round
   assert.equal(para(/wf\.mjs await/, /(2 ?h\b|2 hours|two hours)/i), undefined, 'the "2 h → wf.mjs await" paragraph is gone');
   assert.doesNotMatch(ceiling, /\b2 ?h\b|2 hours|two hours/i, 'the 2 h ceiling is gone');
   // What stays: the mechanic runs Stryker (gate-mutate) as its own last step, alone, after every
-  // other command has exited. pipeline-essencial AC-7 cut the "waits for its exit" sentence; the
+  // other command has exited. pipeline-essentials AC-7 cut the "waits for its exit" sentence; the
   // inventory keeps the rule as "gate-mutate runs last and alone" in mechanic-integrity.md.
   const mutation = para(/gate-mutate\.mjs/, /\*\*last and alone\*\*/);
   assert.ok(mutation, 'the Mutation step of the mechanic runs gate-mutate last and alone');
   assert.match(mutation, /after every[\s\S]*?command has\s+exited/);
   const mut = gate.split('\n').find((l) => l.startsWith('- Mutants:'));
   assert.ok(mut, 'FACTS shape carries the Mutants line');
-  // pipeline-essencial AC-7 shortened the FACTS shape; the inventory keeps "RuntimeError never
+  // pipeline-essentials AC-7 shortened the FACTS shape; the inventory keeps "RuntimeError never
   // counts as killed" in mechanic-integrity.md, where the reported survivor carries the reason.
   const runtime = para(/`RuntimeError` never counts as killed/);
   assert.ok(runtime, 'a RuntimeError mutant never counts as killed');
@@ -57,7 +57,7 @@ test('AC-48: gate.md — a subagent running a heavy step launches it in the back
 // --------------------------------------------------------------------- AC-49
 
 test('AC-49: gate.md — heavy-slot.mjs status to see the queue, heavy-slot.mjs run -- <command> for an ad-hoc test, and a waiting step is never killed to unblock it', () => {
-  // pipeline-essencial AC-7 shortened the sentence: the queue paragraph names the script by its
+  // pipeline-essentials AC-7 shortened the sentence: the queue paragraph names the script by its
   // full path once (`.claude/hooks/heavy-slot.mjs`) and then `heavy-slot.mjs status`.
   const p = para(/\.claude\/hooks\/heavy-slot\.mjs/, /heavy-slot\.mjs status/) ?? '';
   assert.match(p, /heavy-slot\.mjs status`? shows the queue/);

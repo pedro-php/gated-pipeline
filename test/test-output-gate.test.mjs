@@ -416,7 +416,7 @@ for (const c of SR_CASES) {
   });
 }
 
-test('stage-runner-sem-espera-longa R-13: wait that gives up still prints `test-output: still running — <log>` and exits 124', async () => {
+test('stage-runner-no-long-wait R-13: wait that gives up still prints `test-output: still running — <log>` and exits 124', async () => {
   const root = temp();
   const bg = runBg(root, 'TEST_TAG=srlong node fake/jest.js', { ...PASSING, sleepMs: 6000 });
   await until(() => logsIn(root).length === 1, 'the run to register');

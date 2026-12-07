@@ -451,22 +451,22 @@ for (const row of specRows('depth-diff-cap-batch-refute', 'AC-3')) {
 const text = (rel) => readFileSync(join(REPO, rel), 'utf8');
 const AGENTS_DIR = join(REPO, '.claude', 'agents');
 const agentFiles = () => readdirSync(AGENTS_DIR).filter((f) => f.endsWith('.md'));
-// The round-2 recheck is no longer its own agent file: pipeline-essencial AC-1.e / AC-3 launch it
+// The round-2 recheck is no longer its own agent file: pipeline-essentials AC-1.e / AC-3 launch it
 // as `validator-depth` at effort high (role `depth-recheck`), so only one depth agent file remains.
 const DEPTH = ['validator-depth.md'];
 const flat = (s) => String(s).replace(/\s+/g, ' ');
 
-// Rows of this older item's tables superseded by the approved pipeline-essencial spec. Each is
+// Rows of this older item's tables superseded by the approved pipeline-essentials spec. Each is
 // replaced by a test below that pins where the rule lives now.
 const SUPERSEDED = new Set([
-  'AC-4.a', // pipeline-essencial AC-7 (inventory): "code only by range" moved to validator-judge.md, which validator-depth.md defers to
-  'AC-4.b', // pipeline-essencial AC-1.e / AC-3: the recheck agent file is deleted, the recheck is validator-depth
-  'AC-5.a', // pipeline-essencial AC-7: the output shape now writes `Status: complete | partial (turn cap)` on one line
-  'AC-5.b', // pipeline-essencial AC-1.e / AC-3: file deleted
-  'AC-6.a', // pipeline-essencial AC-7: the missing-line rule is reworded ("a finding with none → stands")
-  'AC-6.b', // pipeline-essencial AC-7: the validation.md gate diagram was cut; the batch rule lives in validation-vote.md
-  'AC-6.e', // pipeline-essencial AC-1.e / AC-3: file deleted
-  'AC-6.f', // pipeline-essencial AC-7: the survivor row says "new or earlier" instead of the FACTS field name
+  'AC-4.a', // pipeline-essentials AC-7 (inventory): "code only by range" moved to validator-judge.md, which validator-depth.md defers to
+  'AC-4.b', // pipeline-essentials AC-1.e / AC-3: the recheck agent file is deleted, the recheck is validator-depth
+  'AC-5.a', // pipeline-essentials AC-7: the output shape now writes `Status: complete | partial (turn cap)` on one line
+  'AC-5.b', // pipeline-essentials AC-1.e / AC-3: file deleted
+  'AC-6.a', // pipeline-essentials AC-7: the missing-line rule is reworded ("a finding with none → stands")
+  'AC-6.b', // pipeline-essentials AC-7: the validation.md gate diagram was cut; the batch rule lives in validation-vote.md
+  'AC-6.e', // pipeline-essentials AC-1.e / AC-3: file deleted
+  'AC-6.f', // pipeline-essentials AC-7: the survivor row says "new or earlier" instead of the FACTS field name
 ]);
 const live = (ac) => specRows('depth-diff-cap-batch-refute', ac).filter((row) => !SUPERSEDED.has(`${ac}.${row.ex}`));
 
@@ -569,7 +569,7 @@ test('AC-6: validation-vote.md keeps, each on one line with refute, the mandator
 });
 
 test('AC-5: a depth or spec-blind pass that ends `Status: partial (turn cap)` or has no `Status:` line is incomplete — re-run on what its `Not reached:` line names, or the unreviewed part goes to `## Unproven risks`', () => {
-  // The rule lives in the vote; the judges slice points to it (pipeline-essencial inventory).
+  // The rule lives in the vote; the judges slice points to it (pipeline-essentials inventory).
   const p = chunkOf(text(VOTE), 'Status: partial (turn cap)');
   assert.ok(p, `${VOTE} speaks of a partial pass`);
   for (const needle of ['`depth` or `spec-blind` pass', 'no `Status:` line', 'is incomplete', 'never counts the unreviewed part as reviewed', '`Not reached:`', '`## Unproven risks`']) {
@@ -588,7 +588,7 @@ test('AC-5: a depth or spec-blind pass that ends `Status: partial (turn cap)` or
 });
 
 test('AC-6: refutes run in batched runs of at most 6 items, split in order above 6 (validation-vote.md), named by validation-judges.md — never one run per round', () => {
-  // pipeline-essencial AC-7 cut the copy in validation.md; the rule lives in the vote, the judges slice cites it.
+  // pipeline-essentials AC-7 cut the copy in validation.md; the rule lives in the vote, the judges slice cites it.
   assert.ok(flat(text(VOTE)).includes('at most 6 items per run, split in order above 6'), `${VOTE}: at most 6 items per run, split in order above 6`);
   assert.ok(flat(text(JUDGES)).includes('batched runs of at most 6 items'), `${JUDGES}: batched runs of at most 6 items`);
   for (const file of [VALIDATION, JUDGES]) {

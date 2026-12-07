@@ -1,4 +1,4 @@
-// Feature pipeline-exemplos-autonomia — the protocol text the agents follow
+// Feature pipeline-examples-autonomy — the protocol text the agents follow
 // describes the new flow (AC-49) and no longer stops the run for a weakening
 // the test owner made on purpose (AC-29). These files ARE the pipeline's
 // program: a removed command that is still named here is a command an agent

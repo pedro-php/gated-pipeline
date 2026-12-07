@@ -1,4 +1,4 @@
-// Feature pipeline-exemplos-autonomia — what `.claude/settings.json` lets the
+// Feature pipeline-examples-autonomy — what `.claude/settings.json` lets the
 // run do without a permission prompt (AC-35), and the hook modules it removed
 // (AC-55).
 // Run: node --test .claude/hooks/auto-settings.test.mjs
@@ -37,7 +37,7 @@ const ALLOWED = [
   // Feature night-run AC-15: the session agent runs `status` without a
   // permission prompt.
   'node .claude/hooks/night-run.mjs',
-  // Fix stage-runner-sem-espera-longa AC-4.b: the token report runs without a
+  // Fix stage-runner-no-long-wait AC-4.b: the token report runs without a
   // permission prompt.
   'node .claude/hooks/token-report.mjs',
   'node --test .claude/hooks',
@@ -50,12 +50,12 @@ const ALLOWED = [
   'npm --prefix socket run build',
   'npm --prefix frontend run lint',
   'npm --prefix frontend run build',
-  // Fix hooks-pacote-contracts AC-24 (user decision): the package's lint,
+  // Fix hooks-package-contracts AC-24 (user decision): the package's lint,
   // typecheck and build, in the apps' format (no `test` entry, like the apps).
   'npm --prefix packages/contracts run lint',
   'npm --prefix packages/contracts run typecheck',
   'npm --prefix packages/contracts run build',
-  // Feature mobile-expo-fundacao AC-16.a: the mobile app's lint, typecheck and
+  // Feature mobile-expo-foundation AC-16.a: the mobile app's lint, typecheck and
   // build, at the frontend's level (no `test` entry).
   'npm --prefix mobile run lint',
   'npm --prefix mobile run typecheck',

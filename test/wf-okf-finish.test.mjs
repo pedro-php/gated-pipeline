@@ -1,4 +1,4 @@
-// Feature pipeline-escreve-okf — `wf.mjs finish` checks the full OKF state
+// Feature pipeline-writes-okf — `wf.mjs finish` checks the full OKF state
 // (AC-17) and accepts the recorded escape `--no-okf "<reason>"`, which never
 // covers pii-suspect (AC-18). Fixtures: a git repository with a valid bundle
 // (unless the row drops it), hooks and scripts copied in, an item in `docs`
@@ -58,7 +58,7 @@ function assertOutcome(r, dir, want) {
 
 // ------------------------------------------------------------------- AC-17
 
-const AC17 = specRows('pipeline-escreve-okf', 'AC-17');
+const AC17 = specRows('pipeline-writes-okf', 'AC-17');
 const COL17 = 'bundle state (rest of `finish` in order)';
 
 for (const row of AC17) {
@@ -88,7 +88,7 @@ for (const row of AC17) {
 
 // ------------------------------------------------------------------- AC-18
 
-const AC18 = specRows('pipeline-escreve-okf', 'AC-18');
+const AC18 = specRows('pipeline-writes-okf', 'AC-18');
 
 // The state cell with every "the same as row X" expanded.
 function state18(row) {

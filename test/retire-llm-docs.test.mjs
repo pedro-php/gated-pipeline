@@ -589,7 +589,7 @@ for (const row of specRows('retire-lane-llm-speedup', 'AC-23').filter((r) => r.e
   });
 }
 
-// ------------------------------------------------------------------ retire-picker-titulo-completo AC-7
+// ------------------------------------------------------------------ retire-picker-full-title AC-7
 // The template and the seeded doc of a /retire carry no P-n line; the first `plan` writes P-1.
 // Setup the prose cannot give is keyed by the row's `ex`; every expected value comes from a cell.
 
@@ -615,8 +615,8 @@ function planOnSeeded(root, lines) {
   return JSON.parse(got.text.slice(got.text.indexOf('{')));
 }
 
-for (const row of specRows('retire-picker-titulo-completo', 'AC-7')) {
-  test(`retire-picker-titulo-completo AC-7.${row.ex}: ${row['what is read']} → ${row.expected}`, () => {
+for (const row of specRows('retire-picker-full-title', 'AC-7')) {
+  test(`retire-picker-full-title AC-7.${row.ex}: ${row['what is read']} → ${row.expected}`, () => {
     const want = codes(row.expected);
     if (row.ex === 'a') {
       for (const l of templateSpecs()) assert.ok(!l.startsWith(want[0]), `no line starts with ${want[0]}: ${l}`);
@@ -665,7 +665,7 @@ for (const row of specRows('retire-picker-titulo-completo', 'AC-7')) {
   });
 }
 
-// ------------------------------------------------------------------ retire-restore-completo AC-7 / AC-11
+// ------------------------------------------------------------------ retire-restore-complete AC-7 / AC-11
 // The common fixture of the item: a base spec of five tests T U V X Y, a retire plan over them, an
 // evidence `kept`, and the old/new texts the row describes. Everything is derived from the row cells.
 const RRC_TITLES = { T: 'adds two values', U: 'adds three values', V: 'adds four values', X: 'adds five values', Y: 'adds six values' };
@@ -720,8 +720,8 @@ function rrcWorld(row, oldCell, newCell) {
   return { root, base, groups, oldText: rrcText(oldCell, groups), newText: rrcText(newCell, groups) };
 }
 
-for (const row of specRows('retire-restore-completo', 'AC-7')) {
-  test(`retire-restore-completo AC-7.${row.ex}: ${row.plan} · ${row.change} → ${row.expected}`, () => {
+for (const row of specRows('retire-restore-complete', 'AC-7')) {
+  test(`retire-restore-complete AC-7.${row.ex}: ${row.plan} · ${row.change} → ${row.expected}`, () => {
     const w = rrcWorld(row, row['old text (previous round)'], row['new text']);
     const state = JSON.parse(read(w.root, '.claude/state/current.json'));
     const oldLines = w.oldText.split('\n');
@@ -750,8 +750,8 @@ for (const row of specRows('retire-restore-completo', 'AC-7')) {
   });
 }
 
-for (const row of specRows('retire-restore-completo', 'AC-11')) {
-  test(`retire-restore-completo AC-11.${row.ex}: ${row.plan} · ${row['new round']} · kept ${row['`kept`']} → ${row.expected}`, () => {
+for (const row of specRows('retire-restore-complete', 'AC-11')) {
+  test(`retire-restore-complete AC-11.${row.ex}: ${row.plan} · ${row['new round']} · kept ${row['`kept`']} → ${row.expected}`, () => {
     const w = rrcWorld(row, row['previous round'], row['new round']);
     const state = JSON.parse(read(w.root, '.claude/state/current.json'));
     const lock = gd.snapshotTree(w.root);

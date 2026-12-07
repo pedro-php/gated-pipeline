@@ -330,8 +330,8 @@ test('AC-16: a witness whose run the slot ends for memory (exit 76) leaves the s
   assert.deepEqual(baseCopiesIn(root), []);
 });
 
-// ------------------------------------------------------------------ retire-restore-completo (fix)
-// SHARED HELPERS of the restore fixture (module-level, reused by every `retire-restore-completo` test below):
+// ------------------------------------------------------------------ retire-restore-complete (fix)
+// SHARED HELPERS of the restore fixture (module-level, reused by every `retire-restore-complete` test below):
 //   fixtureBase()                    the common fixture: base text of DEMO_SPEC (import + T U V X Y, blank line between)
 //   cutBlock(text, title)            the cut rule: block lines + the blank line after it (else the one before)
 //   restoreSetupOf(row)              builds the repo of a row from its `plan` and `current file` cells -> { root, base, ids, seeded }
@@ -422,8 +422,8 @@ function runRestore(root, target) {
   };
 }
 
-for (const row of specRows('retire-restore-completo', 'AC-1')) {
-  test(`retire-restore-completo AC-1.${row.ex}: ${String(row['current file']).slice(0, 60)}`, () => {
+for (const row of specRows('retire-restore-complete', 'AC-1')) {
+  test(`retire-restore-complete AC-1.${row.ex}: ${String(row['current file']).slice(0, 60)}`, () => {
     const { root, base, seeded } = restoreSetupOf(row);
     const res = runRestore(root, String(row['target']));
     assert.equal(res.status, 0, `${res.stdout}${res.stderr}`);
@@ -434,8 +434,8 @@ for (const row of specRows('retire-restore-completo', 'AC-1')) {
   });
 }
 
-test(`retire-restore-completo AC-5: restore swaps the file by rename (new inode), leaves no temporary behind, prints { restored }`, () => {
-  const row = specRows('retire-restore-completo', 'AC-1').find((r) => r.ex === 'd');
+test(`retire-restore-complete AC-5: restore swaps the file by rename (new inode), leaves no temporary behind, prints { restored }`, () => {
+  const row = specRows('retire-restore-complete', 'AC-1').find((r) => r.ex === 'd');
   const { root, base } = restoreSetupOf(row);
   const dir = join(root, dirname(DEMO_SPEC));
   const inoBefore = statSync(join(root, DEMO_SPEC)).ino;
@@ -448,9 +448,9 @@ test(`retire-restore-completo AC-5: restore swaps the file by rename (new inode)
   assert.deepEqual(res.restored, keptIdsOf(row), 'AC-1 stdout holds');
 });
 
-test(`retire-restore-completo R-2: an accepted restore run again changes neither the file nor kept (AC-1 rows and seeded variations)`, () => {
+test(`retire-restore-complete R-2: an accepted restore run again changes neither the file nor kept (AC-1 rows and seeded variations)`, () => {
   const rnd = prng(2026);
-  const cases = specRows('retire-restore-completo', 'AC-1').map((r) => ({ ...r }));
+  const cases = specRows('retire-restore-complete', 'AC-1').map((r) => ({ ...r }));
   const d = cases.find((r) => r.ex === 'd');
   for (let n = 0; n < 4; n++) {
     const extraTop = ['// review', '// other', '// x'][Math.floor(rnd() * 3)];
@@ -647,7 +647,7 @@ for (const row of rows1) {
     if (row.ex === 'e') {
       const e = { ...process.env };
       delete e.NODE_TEST_CONTEXT;
-      const r = spawnSync('node', ['--test', join(dirname(new URL(import.meta.url).pathname), 'hooks-sem-process-exit.test.mjs')], { encoding: 'utf8', env: e, timeout: 120000 });
+      const r = spawnSync('node', ['--test', join(dirname(new URL(import.meta.url).pathname), 'hooks-no-process-exit.test.mjs')], { encoding: 'utf8', env: e, timeout: 120000 });
       const hits = outputOf(r).split('\n').filter((l) => /retire\.mjs:\d+: /.test(l));
       assert.deepEqual(hits, [], 'retire.mjs has no process.exit in code');
       return;
@@ -711,7 +711,7 @@ for (const row of rows1) {
   });
 }
 
-// ------------------------------------------------------------------ retire-restore-completo AC-2, AC-3, R-1
+// ------------------------------------------------------------------ retire-restore-complete AC-2, AC-3, R-1
 // Setup of the AC-2/AC-3 rows: several candidates, groups (`combine G-n`), a `harness` line, kept seeds,
 // a base with a title twice. Returns the repo plus what the expected file is built from.
 const HARNESS_RR = 'server/src/demo/test-utils/demo-harness.ts';
@@ -813,8 +813,8 @@ const runRestoreCmd = (root, target, reason = 'gate') => {
 };
 const fragmentOf = (cell) => String(cell).match(/`([^`]+)`/)?.[1] ?? String(cell);
 
-for (const row of specRows('retire-restore-completo', 'AC-2')) {
-  test(`retire-restore-completo AC-2.${row.ex}: ${String(row['current file']).slice(0, 60)}`, () => {
+for (const row of specRows('retire-restore-complete', 'AC-2')) {
+  test(`retire-restore-complete AC-2.${row.ex}: ${String(row['current file']).slice(0, 60)}`, () => {
     const s = setupRR(row);
     const before = read(s.root, DEMO_SPEC);
     const target = String(row['target']);
@@ -835,8 +835,8 @@ for (const row of specRows('retire-restore-completo', 'AC-2')) {
   });
 }
 
-for (const row of specRows('retire-restore-completo', 'AC-3')) {
-  test(`retire-restore-completo AC-3.${row.ex}: ${String(row['command']).slice(0, 60)}`, () => {
+for (const row of specRows('retire-restore-complete', 'AC-3')) {
+  test(`retire-restore-complete AC-3.${row.ex}: ${String(row['command']).slice(0, 60)}`, () => {
     const s = setupRR(row);
     const [, target, reason] = String(row['command']).match(/restore (\S+) --reason "([^"]*)"/);
     const cell = expectCellOf(row, 'output');
@@ -875,16 +875,16 @@ const titlesIn = (text) => {
   return count;
 };
 
-test(`retire-restore-completo R-1: after an accepted restore no test title appears twice in the file unless the base has it twice (AC-2 rows and varied targets)`, () => {
+test(`retire-restore-complete R-1: after an accepted restore no test title appears twice in the file unless the base has it twice (AC-2 rows and varied targets)`, () => {
   const rnd = prng(31);
-  const cases = specRows('retire-restore-completo', 'AC-2').map((r) => ({ ...r }));
+  const cases = specRows('retire-restore-complete', 'AC-2').map((r) => ({ ...r }));
   const e = cases.find((r) => r.ex === 'e');
   for (let n = 0; n < 3; n++) cases.push({ ...e, ex: `e~${n}`, 'current file': String(e['current file']).replace('// review', ['// a', '// b', '// c'][Math.floor(rnd() * 3)]) });
   cases.push({ ...cases.find((r) => r.ex === 'b'), ex: 'b~G-2', target: 'G-2' });
   cases.push({ ...cases.find((r) => r.ex === 'c'), ex: 'c~G-1', target: 'G-1' });
   for (const target of ['P-1', 'P-3']) cases.push({ ...cases.find((r) => r.ex === 'h'), ex: `h~${target}`, target });
   // the AC-3 rows: a group with only part of its members kept, restored over its table (row g)
-  for (const r of specRows('retire-restore-completo', 'AC-3')) {
+  for (const r of specRows('retire-restore-complete', 'AC-3')) {
     const [, target, reason] = String(r['command']).match(/restore (\S+) --reason "([^"]*)"/);
     if (reason === 'gate') cases.push({ ...r, ex: `AC-3.${r.ex}`, target });
   }
@@ -898,7 +898,7 @@ test(`retire-restore-completo R-1: after an accepted restore no test title appea
     for (const [title, n] of titlesIn(res.fileText)) assert.ok(n <= Math.max(1, baseCount.get(title) ?? 0), `${row.ex}: "${title}" appears ${n} times`);
   }
   // the AC-1 rows too: a group restored over its own table (rows b, f) is where a title used to come back twice
-  for (const row of specRows('retire-restore-completo', 'AC-1')) {
+  for (const row of specRows('retire-restore-complete', 'AC-1')) {
     const { root, base } = restoreSetupOf(row);
     const res = runRestore(root, String(row['target']));
     if (res.status !== 0) continue;
@@ -914,7 +914,7 @@ test(`retire-restore-completo R-1: after an accepted restore no test title appea
   assert.ok(accepted.size >= 14, `the restores of the AC-1, AC-2 and AC-3 rows are accepted (${accepted.size})`);
 });
 
-// ------------------------------------------------------------------ retire-restore-completo: the replacement search of restore
+// ------------------------------------------------------------------ retire-restore-complete: the replacement search of restore
 // Every call of the current file stands for one group at most — the restored group's own table included —
 // and a group still out whose replacement cannot be found, or cannot stand in the rebuilt file, is refused.
 function replacementRepo(plan, cur, base = fixtureBase()) {
@@ -928,7 +928,7 @@ const lineRR = (id, l, action = 'delete') => planLine({ id, action, title: title
 const withTables = (text, tables) => text.replace("describe('DemoService', () => {\n", `describe('DemoService', () => {\n${tables.map((t) => `${t}\n`).join('')}`);
 const cutAll = (text, letters) => letters.reduce((t, l) => cutBlock(t, shortTitle(l)), text);
 
-test(`retire-restore-completo R-1 restore of a fused group takes its own table out and leaves the other group's table where that group's first member stood`, () => {
+test(`retire-restore-complete R-1 restore of a fused group takes its own table out and leaves the other group's table where that group's first member stood`, () => {
   // spelled rows whose titles are not the members', and tables the lane cannot spell (titles only at run time)
   const styles = {
     spelled: (ls) => `  it.each([${ls.map((l) => `['${SUM_WORD[l]}']`).join(', ')}])('table ${ls.join('')} %s', () => {});\n`,
@@ -948,7 +948,7 @@ test(`retire-restore-completo R-1 restore of a fused group takes its own table o
   }
 });
 
-test(`retire-restore-completo AC-2 restore of another candidate keeps a fused group whose merged test is the base block of a member`, () => {
+test(`retire-restore-complete AC-2 restore of another candidate keeps a fused group whose merged test is the base block of a member`, () => {
   const base = fixtureBase();
   const plan = [lineRR('P-1', 'T', 'combine G-1'), lineRR('P-2', 'U', 'combine G-1'), lineRR('P-3', 'V')];
   for (const [merged, gone] of [['T', 'U'], ['U', 'T']]) {
@@ -960,7 +960,7 @@ test(`retire-restore-completo AC-2 restore of another candidate keeps a fused gr
   }
 });
 
-test(`retire-restore-completo AC-2 restore refuses, writing nothing, a fused group whose merged test reads a top-level name the base does not have`, () => {
+test(`retire-restore-complete AC-2 restore refuses, writing nothing, a fused group whose merged test reads a top-level name the base does not have`, () => {
   const plan = [lineRR('P-1', 'T'), lineRR('P-2', 'U', 'combine G-1'), lineRR('P-3', 'V', 'combine G-1')];
   for (const title of ['%s', 'case %#']) {
     const cases = "const CASES = [['adds three values'], ['adds four values']];\n";
@@ -974,7 +974,7 @@ test(`retire-restore-completo AC-2 restore refuses, writing nothing, a fused gro
   }
 });
 
-test(`retire-restore-completo AC-2 restore refuses, writing nothing, a fused group still out whose replacement the current file does not show`, () => {
+test(`retire-restore-complete AC-2 restore refuses, writing nothing, a fused group still out whose replacement the current file does not show`, () => {
   const plan = [lineRR('P-1', 'T'), lineRR('P-2', 'U', 'combine G-1'), lineRR('P-3', 'V', 'combine G-1')];
   const gone = cutAll(fixtureBase(), ['T', 'U', 'V']);
   // no test in the group's place; the group merged into X, a test of the base outside the plan
@@ -988,7 +988,7 @@ test(`retire-restore-completo AC-2 restore refuses, writing nothing, a fused gro
   }
 });
 
-test(`retire-restore-completo R-1 restore refuses, writing nothing, a fused group whose table also renders a title the base keeps`, () => {
+test(`retire-restore-complete R-1 restore refuses, writing nothing, a fused group whose table also renders a title the base keeps`, () => {
   const plan = [lineRR('P-1', 'T'), lineRR('P-2', 'U', 'combine G-1'), lineRR('P-3', 'V', 'combine G-1')];
   const cur = withTables(cutAll(fixtureBase(), ['T', 'U', 'V', 'X']), [tableOf(['U', 'V', 'X'].map(titleRR))]);
   const root = replacementRepo(plan, cur);
@@ -999,7 +999,7 @@ test(`retire-restore-completo R-1 restore refuses, writing nothing, a fused grou
   assert.deepEqual(res.kept, [], 'nothing kept');
 });
 
-// ------------------------------------------------------------------ retire-restore-completo: a table is tied to its group by what it names
+// ------------------------------------------------------------------ retire-restore-complete: a table is tied to its group by what it names
 // Tables whose rendered titles are not the members' (spelled rows) or cannot be spelled (`.map`): which group
 // a table is comes from the titles and words it carries, never from where it stands in the file.
 const fusedStyles = {
@@ -1008,7 +1008,7 @@ const fusedStyles = {
 };
 const crossPlan = () => [lineRR('P-1', 'T', 'combine G-1'), lineRR('P-2', 'U', 'combine G-2'), lineRR('P-3', 'V', 'combine G-1'), lineRR('P-4', 'X', 'combine G-2')];
 
-test(`retire-restore-completo R-1 restore of a fused group whose members are back by hand next to its lingering table keeps the other group's table, not its own`, () => {
+test(`retire-restore-complete R-1 restore of a fused group whose members are back by hand next to its lingering table keeps the other group's table, not its own`, () => {
   const base = fixtureBase();
   const fails = [];
   for (const s of ['spelled', 'mapped']) {
@@ -1025,7 +1025,7 @@ test(`retire-restore-completo R-1 restore of a fused group whose members are bac
   assert.deepEqual(fails, []);
 });
 
-test(`retire-restore-completo R-1 restore of a fused group keeps the other group's table and drops its own when the other group's table comes first in the file`, () => {
+test(`retire-restore-complete R-1 restore of a fused group keeps the other group's table and drops its own when the other group's table comes first in the file`, () => {
   const base = fixtureBase();
   const fails = [];
   for (const s of ['spelled', 'mapped']) {
@@ -1038,7 +1038,7 @@ test(`retire-restore-completo R-1 restore of a fused group keeps the other group
   assert.deepEqual(fails, []);
 });
 
-test(`retire-restore-completo R-1 restore of a fused group keeps the other group's table when each table stands where a member other than its group's first stood`, () => {
+test(`retire-restore-complete R-1 restore of a fused group keeps the other group's table when each table stands where a member other than its group's first stood`, () => {
   // G-1 = T, X (its table where X stood), G-2 = U, V (its table where U stood)
   const plan = [lineRR('P-1', 'T', 'combine G-1'), lineRR('P-2', 'U', 'combine G-2'), lineRR('P-3', 'V', 'combine G-2'), lineRR('P-4', 'X', 'combine G-1')];
   const base = fixtureBase();
@@ -1050,7 +1050,7 @@ test(`retire-restore-completo R-1 restore of a fused group keeps the other group
   assert.ok(res.status === 1 || (res.fileText.includes(g2) && !res.fileText.includes(g1)), `cur:\n${cur}\nexit ${res.status}\n${res.fileText}`);
 });
 
-test(`retire-restore-completo AC-2 restore refuses, writing nothing, a fused group whose table reads a top-level name only inside a template interpolation`, () => {
+test(`retire-restore-complete AC-2 restore refuses, writing nothing, a fused group whose table reads a top-level name only inside a template interpolation`, () => {
   const plan = [lineRR('P-1', 'T'), lineRR('P-2', 'U', 'combine G-1'), lineRR('P-3', 'V', 'combine G-1')];
   const table = "  it.each([['adds three values'], ['adds four values']])('%s', (n) => { expect(`${n}${SUFFIX}`).toContain('!'); });\n";
   const cur = withTables(cutAll(fixtureBase(), ['T', 'U', 'V']), [table]).replace("from './extra';\n", "from './extra';\nconst SUFFIX = '!';\n");
@@ -1062,14 +1062,14 @@ test(`retire-restore-completo AC-2 restore refuses, writing nothing, a fused gro
   assert.deepEqual(res.kept, [], 'nothing kept');
 });
 
-// ------------------------------------------------------------------ retire-restore-completo: what a fused table reads
+// ------------------------------------------------------------------ retire-restore-complete: what a fused table reads
 // A top-level name a table holds as text — a template's text, a string inside a `${…}`, a comment, a regex — is
 // not read; the same name in code — past a nested brace, a regex, a comment, a division — is.
 const uvPlan = () => [lineRR('P-1', 'T'), lineRR('P-2', 'U', 'combine G-1'), lineRR('P-3', 'V', 'combine G-1')];
 const suffixTable = (body) => `  it.each([['adds three values'], ['adds four values']])('%s', (n) => {\n${body}\n  });\n`;
 const suffixCur = (table, decl = "const SUFFIX = '!';\n") => withTables(cutAll(fixtureBase(), ['T', 'U', 'V']), [table]).replace("from './extra';\n", `from './extra';\n${decl}`);
 
-test(`retire-restore-completo AC-2 restore keeps a fused group whose table holds a top-level name only as text: template text, a string inside an interpolation, a comment, a regex`, () => {
+test(`retire-restore-complete AC-2 restore keeps a fused group whose table holds a top-level name only as text: template text, a string inside an interpolation, a comment, a regex`, () => {
   const table = suffixTable([
     '    // SUFFIX',
     '    /* SUFFIX */',
@@ -1084,7 +1084,7 @@ test(`retire-restore-completo AC-2 restore keeps a fused group whose table holds
   assert.deepEqual(res.kept, ['P-1']);
 });
 
-test(`retire-restore-completo AC-2 restore refuses, writing nothing, a fused group whose table reads a top-level name in code past a nested brace, a regex, a comment or a division`, () => {
+test(`retire-restore-complete AC-2 restore refuses, writing nothing, a fused group whose table reads a top-level name in code past a nested brace, a regex, a comment or a division`, () => {
   const bodies = [
     '    expect(`${{ k: 1 }.k + SUFFIX}`).toBeTruthy();',
     '    expect(`${n}`).toBe(n + SUFFIX);',
@@ -1106,7 +1106,7 @@ test(`retire-restore-completo AC-2 restore refuses, writing nothing, a fused gro
   assert.deepEqual(fails, []);
 });
 
-test(`retire-restore-completo AC-2 restore refuses, writing nothing, a fused group whose table reads a top-level name declared after a template whose interpolation holds a backtick`, () => {
+test(`retire-restore-complete AC-2 restore refuses, writing nothing, a fused group whose table reads a top-level name declared after a template whose interpolation holds a backtick`, () => {
   const cur = suffixCur(suffixTable('    expect(n + SUFFIX).toBeTruthy();'), "const TICK = `${'`'}`; const SUFFIX = '!';\n");
   const root = replacementRepo(uvPlan(), cur);
   const res = runRestoreCmd(root, 'P-1');
@@ -1116,12 +1116,12 @@ test(`retire-restore-completo AC-2 restore refuses, writing nothing, a fused gro
   assert.deepEqual(res.kept, [], 'nothing kept');
 });
 
-// ------------------------------------------------------------------ retire-restore-completo: whose call it is
+// ------------------------------------------------------------------ retire-restore-complete: whose call it is
 // A call is a group's when it names its members (or carries a word of each) and no other group's; a call no group
 // claims stands in only for the one group that lacks a call, when nothing else could be that group's.
 const caseTable = (title, rows) => `  it.each([${rows.join(', ')}])('${title} %s', () => {});\n`;
 
-test(`retire-restore-completo R-1 restore puts a fused group's table in place of the member block left next to it, so the member's title is there once`, () => {
+test(`retire-restore-complete R-1 restore puts a fused group's table in place of the member block left next to it, so the member's title is there once`, () => {
   const base = fixtureBase();
   const table = tableOf(['U', 'V'].map(titleRR));
   const root = replacementRepo(uvPlan(), withTables(cutAll(base, ['T', 'V']), [table]), base);
@@ -1131,7 +1131,7 @@ test(`retire-restore-completo R-1 restore puts a fused group's table in place of
   assert.deepEqual(res.kept, ['P-1']);
 });
 
-test(`retire-restore-completo R-1 restore puts back the one new table no group names for the one fused group that lacks a call`, () => {
+test(`retire-restore-complete R-1 restore puts back the one new table no group names for the one fused group that lacks a call`, () => {
   const base = fixtureBase();
   const table = caseTable('case', ['[1]', '[2]']);
   const root = replacementRepo(uvPlan(), withTables(cutAll(base, ['T', 'U', 'V']), [table]), base);
@@ -1141,7 +1141,7 @@ test(`retire-restore-completo R-1 restore puts back the one new table no group n
   assert.deepEqual(res.kept, ['P-1']);
 });
 
-test(`retire-restore-completo AC-2 restore of another candidate keeps a fused group whose merged test bears a member's title over a new body`, () => {
+test(`retire-restore-complete AC-2 restore of another candidate keeps a fused group whose merged test bears a member's title over a new body`, () => {
   const base = fixtureBase();
   const plan = [lineRR('P-1', 'T', 'combine G-1'), lineRR('P-2', 'U', 'combine G-1'), lineRR('P-3', 'V')];
   const merged = "  it('adds two values', () => { expect(2).toBe(2); expect(3).toBe(3); });\n";
@@ -1152,7 +1152,7 @@ test(`retire-restore-completo AC-2 restore of another candidate keeps a fused gr
   assert.deepEqual(res.kept, ['P-3']);
 });
 
-test(`retire-restore-completo R-1 restore refuses, writing nothing, a fused group still out that more than one call of the file could stand for`, () => {
+test(`retire-restore-complete R-1 restore refuses, writing nothing, a fused group still out that more than one call of the file could stand for`, () => {
   const base = fixtureBase();
   const tuPlan = [lineRR('P-1', 'T', 'combine G-1'), lineRR('P-2', 'U', 'combine G-1'), lineRR('P-3', 'V')];
   const allOut = cutAll(base, ['T', 'U', 'V', 'X']);
@@ -1173,7 +1173,7 @@ test(`retire-restore-completo R-1 restore refuses, writing nothing, a fused grou
   assert.deepEqual(fails, []);
 });
 
-test(`retire-restore-completo R-1 restore refuses a fused group with no call of its own rather than take a base test whose body carries a member's word`, () => {
+test(`retire-restore-complete R-1 restore refuses a fused group with no call of its own rather than take a base test whose body carries a member's word`, () => {
   const base = fixtureBase().replace("it('adds six values', () => {});", "it('adds six values', () => { expect('two').toBeTruthy(); });");
   const plan = [lineRR('P-1', 'T', 'combine G-1'), lineRR('P-2', 'U', 'combine G-1'), lineRR('P-3', 'V')];
   const cur = cutAll(base, ['T', 'U', 'V']);
@@ -1185,7 +1185,7 @@ test(`retire-restore-completo R-1 restore refuses a fused group with no call of 
   assert.deepEqual(res.kept, [], 'nothing kept');
 });
 
-test(`retire-restore-completo R-1 restore of a fused group keeps the other group's table whose rows share with every title the words they all have`, () => {
+test(`retire-restore-complete R-1 restore of a fused group keeps the other group's table whose rows share with every title the words they all have`, () => {
   const plan = [lineRR('P-1', 'T', 'combine G-1'), lineRR('P-2', 'V', 'combine G-1'), lineRR('P-3', 'X', 'combine G-2'), lineRR('P-4', 'Y', 'combine G-2')];
   const base = fixtureBase();
   const g1 = fusedStyles.mapped(['T', 'V']);
@@ -1197,7 +1197,7 @@ test(`retire-restore-completo R-1 restore of a fused group keeps the other group
   assert.deepEqual(res.kept, ['P-3', 'P-4']);
 });
 
-test(`retire-restore-completo R-1 restore refuses, writing nothing, a fused group still out whose only lead is a test outside the plan changed to carry a member's word`, () => {
+test(`retire-restore-complete R-1 restore refuses, writing nothing, a fused group still out whose only lead is a test outside the plan changed to carry a member's word`, () => {
   const base = fixtureBase();
   const changed = "  it('adds five values', () => { expect('three').toBeTruthy(); });\n";
   const fails = [];
@@ -1210,7 +1210,7 @@ test(`retire-restore-completo R-1 restore refuses, writing nothing, a fused grou
   assert.deepEqual(fails, []);
 });
 
-test(`retire-restore-completo R-1 restore of a fused group keeps the other group's table whose code, not its text, holds a word of the restored group's member`, () => {
+test(`retire-restore-complete R-1 restore of a fused group keeps the other group's table whose code, not its text, holds a word of the restored group's member`, () => {
   const base = fixtureBase();
   const g1 = fusedStyles.spelled(['T', 'V']);
   const g2 = "  it.each([['three'], ['five']])('table UX %s', (n) => { const two = n; expect(two).toBe(n); });\n";

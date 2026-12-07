@@ -78,7 +78,7 @@ const moduleText = ({ specifiers, statements }, tail) =>
   [...specifiers.map((s, i) => `import * as m${i} from '${s}';`), ...statements.map((s) => `${s};`), tail].join('\n') + '\n';
 
 // The text of a test that reads a mutated source as text (AC-17 of
-// gate-convergencia: such a test is left out, `excludedTests`).
+// gate-convergence: such a test is left out, `excludedTests`).
 const READS_TEXT = [
   "import { readFileSync } from 'node:fs';",
   "import { join } from 'node:path';",

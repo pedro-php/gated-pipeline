@@ -1,4 +1,4 @@
-// Item merge-approved-checa-antes, AC-1, AC-5, R-1, R-3 — the pre-merge checks run on a temporary
+// Item merge-approved-checks-first, AC-1, AC-5, R-1, R-3 — the pre-merge checks run on a temporary
 // tree holding the exact merge result, before `development` moves; a red (or not-run) check refuses
 // and leaves development and the main checkout as they were; development moving during the checks
 // refuses without a refusal record and keeps the approval. Rows are the cases (specRows).
@@ -78,7 +78,7 @@ function fixtureOf(row) {
   });
 }
 
-for (const row of specRows('merge-approved-checa-antes', 'AC-1')) {
+for (const row of specRows('merge-approved-checks-first', 'AC-1')) {
   test(`${SLUG} AC-1.${row.ex}: ${row[CHANGE]} / ${row[CHECKS]} → development ${row[DEVCOL]}; ${row[OUTPUT]}`, () => {
     const fx = fixtureOf(row);
     const wanted = statusMap(row[CHECKS]);
@@ -150,7 +150,7 @@ const REG5 = 'expected: refusal record';
 const APR5 = 'expected: approval';
 const MOVED = 'development moved during the checks — redo';
 
-for (const row of specRows('merge-approved-checa-antes', 'AC-5')) {
+for (const row of specRows('merge-approved-checks-first', 'AC-5')) {
   test(`${SLUG} AC-5.${row.ex}: development moves ${row[WHEN]} / ${row[RESULT]} → ${row[DEV5]}; ${row[REASON5]}`, () => {
     const during = /during/.test(row[WHEN]);
     const before = /before the run/.test(row[WHEN]);
@@ -298,7 +298,7 @@ function branchFixture(base, onBranch) {
 }
 
 // Gate round 2 (refute R3): with rename detection git lists only the destination of a move.
-test('merge-approved-checa-antes AC-2: a file moved from package a to package b plans the checks of a as well as b', () => {
+test('merge-approved-checks-first AC-2: a file moved from package a to package b plans the checks of a as well as b', () => {
   const content = 'export const x = 1;\nexport const y = 2;\nexport const z = 3;\nexport const w = 4;\n';
   const fx = branchFixture({ 'a/src/x.ts': content, 'a/src/keep.ts': 'k\n', 'b/src/y.ts': 'y\n', 'docs/note.md': 'n\n' }, (root) => {
     rmSync(join(root, 'a/src/x.ts'));
@@ -317,7 +317,7 @@ test('merge-approved-checa-antes AC-2: a file moved from package a to package b 
 
 // Without -z git quotes a path holding a double quote, whatever core.quotePath says: read as `"a/src/…"`, it would
 // match no package and plan nothing.
-test('merge-approved-checa-antes AC-2: a branch file whose name git quotes (double quotes, spaces) plans the checks of its package', () => {
+test('merge-approved-checks-first AC-2: a branch file whose name git quotes (double quotes, spaces) plans the checks of its package', () => {
   const fx = branchFixture({ 'a/src/x.ts': 'x\n', 'b/src/y.ts': 'y\n' }, (root) => write(root, 'a/src/name "with" quotes.ts', 'q\n'));
   try {
     const { calls, runCheck } = recorder();
@@ -331,7 +331,7 @@ test('merge-approved-checa-antes AC-2: a branch file whose name git quotes (doub
 
 // A `git merge-base` or `git diff` that fails while the branch's files are listed refuses the run: an empty list
 // would plan no check and merge unchecked. git is a wrapper, first on PATH, that fails that one subcommand.
-test('merge-approved-checa-antes AC-2: a failed git merge-base or git diff while listing the branch files refuses the merge, nothing checked', () => {
+test('merge-approved-checks-first AC-2: a failed git merge-base or git diff while listing the branch files refuses the merge, nothing checked', () => {
   const realGit = spawnSync('sh', ['-c', 'command -v git'], { encoding: 'utf8' }).stdout.trim();
   assert.ok(realGit, 'git on PATH');
   for (const sub of ['merge-base', 'diff']) {
@@ -358,7 +358,7 @@ test('merge-approved-checa-antes AC-2: a failed git merge-base or git diff while
 
 // The pre-merge plan reads both sides of a move; after the merge the e2e runs the specs the merge holds — the old
 // path of a moved spec is gone and would fail the e2e for nothing.
-test('merge-approved-checa-antes AC-7: a moved e2e spec runs after the merge at its new path only', () => {
+test('merge-approved-checks-first AC-7: a moved e2e spec runs after the merge at its new path only', () => {
   const spec = "import { test } from '@playwright/test';\ntest('x', () => {});\n";
   const fx = branchFixture({ 'a/src/x.ts': 'x\n', 'e2e/tests/old.spec.ts': spec }, (root) => {
     rmSync(join(root, 'e2e/tests/old.spec.ts'));
@@ -383,7 +383,7 @@ test('merge-approved-checa-antes AC-7: a moved e2e spec runs after the merge at 
 // docs/ with the repository's scripts/okf-migrate.mjs: a copy of the hooks alone has none and skips
 // (backwards-proof.mjs links scripts/ into its copy).
 const NO_MIGRATE = !existsSync(new URL('../../scripts/okf-migrate.mjs', import.meta.url)) && 'no scripts/okf-migrate.mjs beside these hooks (a copy of the hooks alone)';
-test('merge-approved-checa-antes AC-2: a resolved file whose stat changes with the same bytes during the pre-merge checks still merges', { skip: NO_MIGRATE }, async () => {
+test('merge-approved-checks-first AC-2: a resolved file whose stat changes with the same bytes during the pre-merge checks still merges', { skip: NO_MIGRATE }, async () => {
   const kit = await import('./merge-question-asked-twice-kit.test.mjs');
   try {
     const plan = {

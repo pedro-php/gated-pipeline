@@ -1,4 +1,4 @@
-// Shared harness of the cascata-seguimento wait tests (AC-14..16, AC-23): an
+// Shared harness of the cascade-follow-up wait tests (AC-14..16, AC-23): an
 // item at validation with a fake Stryker, a fake "other live gate-mutate run"
 // (a sleeper process plus its liveness mark) and async child runners.
 // Not a test file itself: `node --test` only picks up `*.test.mjs`.

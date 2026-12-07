@@ -53,8 +53,8 @@ test(`${SLUG} AC-8: isPipelineStep is exported from test-output.mjs`, () => {
   assert.equal(typeof testOutput.isPipelineStep, 'function');
 });
 
-// Rows of this older table superseded by pipeline-essencial:
-//   i — pipeline-essencial AC-5: bashOutputRewrite now returns testOutputRewrite's own
+// Rows of this older table superseded by pipeline-essentials:
+//   i — pipeline-essentials AC-5: bashOutputRewrite now returns testOutputRewrite's own
 //       rewrite for a test command (one hook filters Bash output), so this row's
 //       "not rewritten" no longer holds. It still must NOT become a pipeline step.
 const SUPERSEDED = new Set(['i']);
@@ -67,7 +67,7 @@ for (const row of rows8) {
     const root = noMarker ? capRoot({ marker: false }) : stepRoot();
     const res = filter.bashOutputRewrite(command, hookInput(command, { root }));
     if (SUPERSEDED.has(row.ex)) {
-      // pipeline-essencial AC-5: exactly the testOutputRewrite command, never a `step`.
+      // pipeline-essentials AC-5: exactly the testOutputRewrite command, never a `step`.
       const own = testOutput.testOutputRewrite(command, process.env);
       assert.equal(own?.rewrite, true, `${command} is a test command`);
       assert.equal(res?.rewrite, true, `${command} is rewritten by bash-output-filter`);

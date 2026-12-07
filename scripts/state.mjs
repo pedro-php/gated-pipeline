@@ -19,7 +19,7 @@ export const STAGES = ["specs", "tests", "implementation", "validation", "docs",
 // Gate rounds per item. Hard: there is deliberately no extension — rounds
 // past the third mostly reviewed the previous round's own fixes (Aug–Sep
 // 2026). Single source for `wf`, `gate-mutate` and `gate-mechanic`
-// (gate-convergencia-v2 AC-7); /hotfix runs one round.
+// (gate-convergence-v2 AC-7); /hotfix runs one round.
 export const ROUND_CAP = 3;
 export const capFor = (type) => (type === "hotfix" ? 1 : ROUND_CAP);
 
@@ -128,7 +128,7 @@ export function writeState(root, state) {
   return state;
 }
 
-// ------------------------------------ feature pipeline-exemplos-autonomia
+// ------------------------------------ feature pipeline-examples-autonomy
 // An item started before the new flow has no `flow`: it keeps the rules it was
 // started under (its `mode`, no spec approval, no freeze, no mandatory page
 // sections). `wf.mjs start` stamps `flow: 2`; such an item never falls back.
@@ -309,7 +309,7 @@ export function classifyPath(root, filePath) {
 
   if (rel.startsWith("docs/")) return "docs";
 
-  // The Go fork (fix gate-roda-go-submodulo): decided by its own rules.
+  // The Go fork (fix gate-runs-go-submodule): decided by its own rules.
   const fork = goFork(root);
   if (fork && (rel === fork.dir || rel.startsWith(`${fork.dir}/`))) {
     const inner = rel.slice(fork.dir.length + 1);
@@ -341,7 +341,7 @@ export function classifyPath(root, filePath) {
   // gated "test".
   // The package is read from the path alone (packages.mjs › packageDirOf): an
   // app, or any packages/<x> — registered or not, so an unregistered package's
-  // src/ is still gated (fix hooks-pacote-contracts, fail closed).
+  // src/ is still gated (fix hooks-package-contracts, fail closed).
   // The names are matched below src/ only: a package may itself be called
   // `fixtures` or `test-utils`.
   const pkg = packageDirOf(rel);
@@ -353,7 +353,7 @@ export function classifyPath(root, filePath) {
 
   // Implementation source of each separate package: the dirs its registry
   // entry gates (packages.mjs › sourceDirsOf — src/ everywhere, plus a
-  // public/ whose static pages are product, fix landing-no-registro). The
+  // public/ whose static pages are product, fix landing-in-registry). The
   // directory itself counts: `cp x server/src/` writes into gated ground, and
   // a bare `server/src` target used to classify as "other" and slip through.
   const gated = pkg ? sourceDirsOf(pkg).map((d) => `${pkg}/${d}`) : [];
@@ -363,7 +363,7 @@ export function classifyPath(root, filePath) {
 }
 
 // ------------------------------------------------ prose of the summary page
-// The summary page is rendered from the item doc (resumo-publicado-decisao):
+// The summary page is rendered from the item doc (summary-published-decision):
 // the agent writes prose into these sections and nowhere else. `wf finish` and
 // `summary-facts` share these readers so "empty" means the same to both.
 
@@ -398,11 +398,11 @@ export function labeled(text, label) {
   return m && !isPlaceholder(m[1]) ? m[1].trim() : null;
 }
 
-// `## In short` is a paragraph, not bullets (resumo-curto-no-topo): the
+// `## In short` is a paragraph, not bullets (summary-short-on-top): the
 // second thing the page shows, right after the decision. "Short" needs a
 // ruler or it grows into three paragraphs on the first long run.
 export const SUMMARY_MAX = 600;
-// The summary page's fourth section (gate-convergencia-v2 AC-14).
+// The summary page's fourth section (gate-convergence-v2 AC-14).
 export const FINDINGS_SECTION = "Findings and next steps";
 export const SUMMARY_TOO_LONG = `## In short (max. ${SUMMARY_MAX} characters)`;
 
@@ -410,7 +410,7 @@ export const SUMMARY_TOO_LONG = `## In short (max. ${SUMMARY_MAX} characters)`;
 // section is absent or holds only template placeholders. Placeholders are
 // dropped line by line, like `proseBullets` does per bullet: the template's
 // `<…>` sits on its own line, and prose written under it instead of over it
-// used to publish a literal `<…>` (resumo-placeholder-residual).
+// used to publish a literal `<…>` (summary-placeholder-residual).
 export function summaryText(doc) {
   const text = (docSection(doc, "In short") ?? "")
     .split("\n")
@@ -428,7 +428,7 @@ export function missingProse(doc) {
   if (!summary) missing.push("## In short");
   else if (summary.length > SUMMARY_MAX) missing.push(SUMMARY_TOO_LONG);
   if (!proseBullets(docSection(doc, "What changed")).length) missing.push("## What changed");
-  // gate-convergencia-v2 AC-15: the page explains what the gate found and
+  // gate-convergence-v2 AC-15: the page explains what the gate found and
   // what comes next; the generated gate line alone does not.
   if (!proseBullets(docSection(doc, FINDINGS_SECTION)).length) missing.push(`## ${FINDINGS_SECTION}`);
   if (!proseBullets(docSection(doc, "Pre-mortem")).length) missing.push("## Pre-mortem");

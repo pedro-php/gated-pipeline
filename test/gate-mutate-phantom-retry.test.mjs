@@ -126,7 +126,7 @@ function ok(r, what) {
 const retryRepo = (files) => mutationRepo({ 'fake-stryker.mjs': RETRY_STRYKER, ...files });
 
 // start → specs → tests → implementation, with a doc that passes the checks.
-// pipeline-exemplos-autonomia: the fixture only needs to reach a later stage,
+// pipeline-examples-autonomy: the fixture only needs to reach a later stage,
 // so the item is one from before flow 2 (no published and approved spec asked).
 function toImplementation(root, docExtra = '') {
   const started = ok(w(root, ['start', 'x', 'fix', 'auto']), 'start');
@@ -156,7 +156,7 @@ function toRound1(root) {
 
 // A repo at `implementation` whose fix window holds lines 1–8 of server/src/a.ts.
 const A_BASE = { 'server/src/a.ts': 'export const a = 1;\n', 'server/src/a.spec.ts': "it('a', () => {});\n" };
-// pipeline-exemplos-autonomia AC-41: a survivor only fails the run in a file
+// pipeline-examples-autonomy AC-41: a survivor only fails the run in a file
 // with a risk axis, so line 1 names `contaId` (axis `perms`).
 const A_CHANGED = Array.from({ length: 8 }, (_, i) => `export const v${i + 1} = ${i + 1};${i === 0 ? ' // contaId' : ''}`).join('\n') + '\n';
 function pendingRepo(docExtra = '') {

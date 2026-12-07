@@ -1,8 +1,8 @@
-// Feature pipeline-exemplos-autonomia — the "Round 2 addendum" rows of parts
+// Feature pipeline-examples-autonomy — the "Round 2 addendum" rows of parts
 // M and N (mutant sampling): AC-56.h, AC-57.h, AC-58.i, AC-59.k, AC-59.l, and
 // no `target` segment in the mechanic's FACTS.
 //
-// Feature pipeline-essencial AC-1 (row g) removed the targeted hunt: no
+// Feature pipeline-essentials AC-1 (row g) removed the targeted hunt: no
 // `gate-mutate --target`, no prediction parsing, no hunt record on the page.
 // The hunt rows of AC-59.j, AC-59.l, AC-60.d and the hunt-ordering paragraph
 // are superseded; the rules that outlive the hunt (one live gate-mutate run per
@@ -247,14 +247,14 @@ test('AC-58.i: 8 live mutants on 6 lines — the highlighted line shows 5 and `(
   assert.ok(p.text.includes(`Live mutants (warning): ${[1, 2, 3, 4, 5].map(at).join(', ')} (+3)`), p.text);
 });
 
-// pipeline-essencial AC-1.g: the page no longer records a hunt — a hunt record
+// pipeline-essentials AC-1.g: the page no longer records a hunt — a hunt record
 // left in the package (well-formed or not) adds nothing: `(+K)` counts only the
 // sampled report's mutants, no `targeted hunt` text, no gap in `missing`.
 for (const [what, target] of [
   ['well-formed', { tree: 't1', pkg: 'server', predicted: 9, accepted: [], mutants: 9, killed: 6, survivors: [{ path: PLAIN, line: 11, column: 1, status: 'Survived', mutator: 'ArithmeticOperator', replacement: 'a - b' }] }],
   ['wrong shape', { tree: 't1', pkg: 'server', predicted: 40, accepted: 7, mutants: 9, killed: 9, survivors: 'none' }],
 ]) {
-  test(`AC-58.i (pipeline-essencial AC-1.g): a leftover hunt record (${what}) changes nothing on the page — \`(+K)\` counts the sampled mutants only`, () => {
+  test(`AC-58.i (pipeline-essentials AC-1.g): a leftover hunt record (${what}) changes nothing on the page — \`(+K)\` counts the sampled mutants only`, () => {
     const lines = [1, 2, 3, 4, 5, 6];
     const plain = pageItem({ lines });
     const p = pageItem({ lines, target });
@@ -354,10 +354,10 @@ test('AC-59.l: after a draw gate-sample.json also holds the lines left out (`lef
 });
 
 // ------------------------------------------------------------------ AC-60.d
-// With the hunt record gone from the page (pipeline-essencial AC-1.g), the
+// With the hunt record gone from the page (pipeline-essentials AC-1.g), the
 // sampled condition carries only the sample's estimate, never hunt text.
 
-test('AC-60.d (pipeline-essencial AC-1.g): the sampled condition ends at the package — no hunt text', () => {
+test('AC-60.d (pipeline-essentials AC-1.g): the sampled condition ends at the package — no hunt text', () => {
   const p = pageItem({ lines: [1, 2, 3, 4, 5] });
   assert.ok(p.condition.endsWith('in server'), p.condition);
   assert.ok(p.condition.includes('estimate of ~20 in total'), p.condition);
@@ -376,7 +376,7 @@ test('Addendum 2: the mechanic\'s FACTS never carry a `target <pkg>: …` segmen
   assert.doesNotMatch(text(join(REPO, '.claude', 'hooks', 'gate-mechanic.mjs')), /target <pkg>:/);
 });
 
-test('Addendum 2 (pipeline-essencial AC-1.g): the targeted hunt is gone — the gate text never orders `--target`, and gate-mutate.mjs has no `--target` flag', () => {
+test('Addendum 2 (pipeline-essentials AC-1.g): the targeted hunt is gone — the gate text never orders `--target`, and gate-mutate.mjs has no `--target` flag', () => {
   assert.doesNotMatch(gateText(), /--target/);
   assert.doesNotMatch(text(join(REPO, '.claude', 'hooks', 'gate-mutate.mjs')), /--target/);
 });

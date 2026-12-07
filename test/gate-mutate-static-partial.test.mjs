@@ -1,4 +1,4 @@
-// premutate-server-rapido, run OUT: AC-18 (`partialKilledBy` in the final mutation.json of the gate,
+// premutate-server-fast, run OUT: AC-18 (`partialKilledBy` in the final mutation.json of the gate,
 // end to end with the 3-pass fake Stryker, plus a resume that reads the mark from the progress) and
 // AC-19 (uniqueKills / uniqueKillLine do not let a partial kill make a test `useful`).
 // Run: unset NODE_TEST_CONTEXT; node --test .claude/hooks/gate-mutate-static-partial.test.mjs
@@ -34,7 +34,7 @@ const SCENARIO = {
   },
 };
 
-for (const row of specRows('premutate-server-rapido', 'AC-18')) {
+for (const row of specRows('premutate-server-fast', 'AC-18')) {
   const sc = SCENARIO[row.ex];
   const want = row['expected: `partialKilledBy`'];
   test(`${SLUG} AC-18.${row.ex}: ${row.mutant} / ${row['where it died']} / ${row['tests of that run × full guard']} → ${want}`, () => {
@@ -124,7 +124,7 @@ function scenario(row) {
 }
 const readFile = (rel) => (rel === PERMS ? 'const contaId = 1;\n' : 'export const x = 1;\n');
 
-for (const row of specRows('premutate-server-rapido', 'AC-19')) {
+for (const row of specRows('premutate-server-fast', 'AC-19')) {
   test(`${SLUG} AC-19.${row.ex}: ${row['non-partial mutants the new test kills']} / partial ${row['partial mutants the new test kills']} → ${row['expected: class']}`, () => {
     const { report, name, opts } = scenario(row);
     const out = uniqueKills(report, opts);

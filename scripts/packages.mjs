@@ -1,4 +1,4 @@
-// The one registry of packages (fix hooks-pacote-contracts). Every hook that
+// The one registry of packages (fix hooks-package-contracts). Every hook that
 // decides by package — the stage guard and the test lock (path class), the
 // gate mechanic, gate-mutate, the red check, the risk axes, the page facts,
 // the Interface search and the post-merge checks — reads it from here, so a
@@ -7,7 +7,7 @@
 //
 // The apps are DECLARED below — server, socket and frontend with the exact
 // commands the gate ran before this registry existed, the landing (fix
-// landing-no-registro) with the frontend's kit — the same even with no
+// landing-in-registry) with the frontend's kit — the same even with no
 // directory on disk.
 // Every `packages/<nome>/` that is a real directory holding a package.json is
 // DISCOVERED, with commands derived from its `scripts`.
@@ -77,7 +77,7 @@ const DEPENDENCY_FIELDS = ["dependencies", "devDependencies"];
 //                     and a `.spec` file is source
 //   prepareMerge      commands the pre-merge check runs on the temporary merge tree
 //                     after its `ci --ignore-scripts` and before its `postMerge`
-//                     (merge-approved-checa-antes AC-2), e.g. a code generator the
+//                     (merge-approved-checks-first AC-2), e.g. a code generator the
 //                     typecheck needs; [] = none
 //   nestedModules     a Go submodule package (`kind: "submodule"`, `runner:
 //                     "go"`) only: dirs under it holding a module of their own
@@ -85,7 +85,7 @@ const DEPENDENCY_FIELDS = ["dependencies", "devDependencies"];
 //                     and a change there runs the whole module; [] = none
 //   companionTests    tests of its own that a change of some of its files needs
 //                     even when the item's tests do not name them (fix
-//                     usuario-css-gate-swal-teardown): `{ when, test }` — `when`
+//                     user-css-gate-swal-teardown): `{ when, test }` — `when`
 //                     a RegExp over the changed path relative to it, `test` the
 //                     file relative to it that the gate mechanic appends, last
 //                     and once, to its test command in `specific` scope; [] = none

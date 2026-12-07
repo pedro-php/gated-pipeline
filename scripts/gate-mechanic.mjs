@@ -8,7 +8,7 @@
 // judges read. It never opens a round or moves a stage — only the main agent
 // does that.
 //
-// OKF (feature pipeline-escreve-okf): every round checks the structure of the
+// OKF (feature pipeline-writes-okf): every round checks the structure of the
 // docs/ bundle (okf-check.mjs › okfStatus, mode structure — frontmatter,
 // types, links, personal data) and fails mechanically on a problem. The
 // indexes, the stamp and the description are left to `wf.mjs finish`: the
@@ -34,7 +34,7 @@
 // exists — never a plain `lint` that is `eslint --fix` and rewrites the tree
 // under review. Mechanical failures of gate-mutate are reported by quoting
 // every errors[].reason it printed. Every command runs by argv, never through
-// a shell (fix hooks-pacote-contracts): `npm` is the login shell's, `node` is
+// a shell (fix hooks-package-contracts): `npm` is the login shell's, `node` is
 // the Node running this script.
 //
 // test:db (fix gate-followups, Defeito 1) runs whenever the item's diff holds
@@ -77,7 +77,7 @@ import { llmMutantsLine, recoverBackup } from "./llm-mutants.mjs";
 //   - every consumer of a changed package of packages/ (a `file:` dependency,
 //     direct or not) is planned whole — lint, build, typecheck, whole suite —
 //     after the package, and the changed package runs its whole suite too,
-//     in `specific` as well (fix hooks-pacote-contracts);
+//     in `specific` as well (fix hooks-package-contracts);
 //   - the hook suites (`node --test`), which no package script covers — the
 //     pipeline's own tests went unrun while the gate reviewed the pipeline;
 //   - the specs of the packages that read the knowledge cards
@@ -95,7 +95,7 @@ const E2E_TIMEOUT_MS = HEAVY_E2E_TIMEOUT_MS;
 // killed for memory: the e2e did not fail, it did not run.
 const QUEUE_EXITS = new Set([HEAVY_PREEMPTED_EXIT, HEAVY_MEM_KILLED_EXIT]);
 
-// Fix gate-roda-go-submodulo (AC-6, R-4, R-5): what must hold before a Go step
+// Fix gate-runs-go-submodule (AC-6, R-4, R-5): what must hold before a Go step
 // runs (and after it). Short reasons, never a host path or raw output.
 // The Go module's directory is its registry id (packages.mjs names it, no other module does).
 // A project without a Go module has none: nothing of Go to check.
@@ -200,7 +200,7 @@ const GO_PACKAGE_CAP = 50;
 const GO_WHOLE_MODULE = /^(go\.mod|go\.sum|Dockerfile)$/;
 
 // The Go `test` command of the fork for the item's files (fix
-// gate-roda-go-submodulo AC-5), or null when none is due.
+// gate-runs-go-submodule AC-5), or null when none is due.
 function goTestCommand({ entry, scope, files, root }) {
   if (scope === "none") return null;
   const run = entry.commands.test;
@@ -457,7 +457,7 @@ function program(cmd) {
   }
 }
 
-// Fix gate-roda-go-submodulo (R-5): no host path reaches the FACTS. The Go
+// Fix gate-runs-go-submodule (R-5): no host path reaches the FACTS. The Go
 // container mounts host paths as themselves (go-run.mjs › goArgv), so a Go
 // step's tail may name the root (→ `.`), a go-run dir `…/gated-go-run-<id>`
 // (→ `<go-run>`), the Go cache `…/gated-go` (→ `<go-cache>`), the parent's
@@ -529,7 +529,7 @@ export function runPlannedCommand(root, c, { registry = hookRegistry(), spawn = 
   }
 }
 
-// Item logout-cliente-morto-e-agenda-e2e AC-3: names of the failed tests in a
+// Item logout-dead-client-e2e AC-3: names of the failed tests in a
 // Playwright `list` reporter output — `✘` lines and the numbered `N failed`
 // summary, no repeats; flaky and skipped never count. Names only, no error text.
 export function failedE2eTests(output) {
@@ -694,7 +694,7 @@ function withoutSpecifiers(line) {
   return out;
 }
 
-// mobile-expo-fundacao AC-13: the code of a line — strings blanked and a `//`
+// mobile-expo-foundation AC-13: the code of a line — strings blanked and a `//`
 // comment cut — plus the module specifiers (`from`, `require(`, `import(`).
 // A line that starts a comment (`//`, `/*`, `*`) has neither.
 function codeAndSpecifiers(line) {
@@ -741,7 +741,7 @@ function webApiHits(root, added, registry) {
     .map((l) => `${l.file}:${l.line}`);
 }
 
-// mobile-api-client-sessao AC-19: a line ADDED to a `src`-class file of
+// mobile-api-client-session AC-19: a line ADDED to a `src`-class file of
 // `mobile/src` (tests and mocks are another class) that breaks the session
 // rules. Comments never count; string text counts only for the token and
 // header-literal rules; there is no escape.
@@ -778,7 +778,7 @@ function mobileSessionHits(root, added) {
         (!isClient && /\bfetch\s*\(/.test(code)) ||
         (/\b(?:console|logger)\s*\./.test(code) && /token|Authorization|refreshToken/.test(live)) ||
         (inDir && /\bconsole\s*\./.test(code)) ||
-        (!isClient && /x-acme-cliente|authorization/i.test(live))
+        (!isClient && /x-acme-client|authorization/i.test(live))
       );
     })
     .map((l) => `${l.file}:${l.line}`);
@@ -850,7 +850,7 @@ export function conventionGreps({ root, files, doc, tests, added, registry = hoo
   const out = {};
   // 1. AC coverage
   const acs = specAcIds(doc ?? "");
-  // retire-r1-prova-por-clean AC-4: a retire's `AC-n` mentions are other items' ids, not its own.
+  // retire-r1-proof-by-clean AC-4: a retire's `AC-n` mentions are other items' ids, not its own.
   if (readState(root)?.type === "retire") out.acCoverage = "skipped (retire)";
   else if (!acs.length) out.acCoverage = "skipped (no AC IDs)";
   else {
@@ -1068,7 +1068,7 @@ export function okfFact(status) {
 export function renderFacts(f) {
   const lines = ["FACTS", `Scope: ${f.scope} · Round: ${f.round} · Tier: ${f.tier} (${f.axes.join(", ") || "no risk axis"})`, "Commands:"];
   for (const c of f.commands) lines.push(`- ${c.cmd} → exit ${c.exit}${c.exit ? `\n  ${c.tail.split("\n").join("\n  ")}` : ""}`);
-  // Fix gate-roda-go-submodulo (AC-6): one FAIL line per precondition reason.
+  // Fix gate-runs-go-submodule (AC-6): one FAIL line per precondition reason.
   if (Array.isArray(f.go)) for (const reason of f.go) lines.push(`Go: FAIL ${reason}`);
   const g = f.greps;
   lines.push("Convention greps:");
@@ -1086,7 +1086,7 @@ export function renderFacts(f) {
   // Test-redundancy-reduce AC-11: new test files in a module that has tests.
   if (Array.isArray(g.fold)) lines.push(`- Fold: ${list(g.fold)}`);
   for (const j of Array.isArray(g.foldJustified) ? g.foldJustified : []) lines.push(`- fold justified: ${j.file}${j.reason ? ` — ${j.reason}` : ""}`);
-  // mobile-expo-fundacao AC-13: a non-empty webApis fails the mechanic, so the
+  // mobile-expo-foundation AC-13: a non-empty webApis fails the mechanic, so the
   // FACTS name each hit; facts of an older round have no key and no line.
   if (Array.isArray(g.webApis)) lines.push(`- Web APIs: ${list(g.webApis)}`);
   if (Array.isArray(g.mobileSession)) lines.push(`- Mobile session: ${list(g.mobileSession)}`);
@@ -1475,7 +1475,7 @@ function summarizeWeakened(res) {
   return [hits.join(" · "), just.length ? `justified ${just.join(" · ")}` : ""].filter(Boolean).join(" · ");
 }
 
-// feature mutate-so-o-que-mudou AC-11: whether the premutate proof was of the
+// feature mutate-only-what-changed AC-11: whether the premutate proof was of the
 // whole window or carried — `incremental: …` or `full run: <reason>`. A
 // malformed field (gate-mutate › carryMode) adds nothing.
 function carrySegment(j) {
@@ -1489,9 +1489,9 @@ function carrySegment(j) {
   return `incremental: ${c.remutated} remutated, ${c.carried} carried, base ${c.baseTree.slice(0, 8)}${resets}`;
 }
 
-// Segment order (gate-convergencia-v2 AC-8): unjustified · justified · arid ·
+// Segment order (gate-convergence-v2 AC-8): unjustified · justified · arid ·
 // warning · sample · notMutated · phantom retry · reused premutate, then the
-// carry segment (mutate-so-o-que-mudou AC-11), never on exit 2.
+// carry segment (mutate-only-what-changed AC-11), never on exit 2.
 export function summarizeMutants(res) {
   const line = mutantsLine(res);
   const progress = progressSegment(res?.json?.progress);
@@ -1500,7 +1500,7 @@ export function summarizeMutants(res) {
   return [line, ...segs].join(" · ");
 }
 
-// Hotfix stryker-um-por-linha-e-mutante-llm: `line cap <pkg>: <kept>/<candidates> mutants` per package whose
+// Hotfix stryker-one-per-line-and-llm-mutant: `line cap <pkg>: <kept>/<candidates> mutants` per package whose
 // Stryker counted (one mutant per line), or `line cap off (GATE_MUTATE_PER_LINE=off)` for a run of every mutant.
 function lineCapSegments(c) {
   if (!c || typeof c !== "object") return [];
@@ -1512,7 +1512,7 @@ function lineCapSegments(c) {
     .map((pkg) => `line cap ${pkg}: ${packages[pkg].kept}/${packages[pkg].candidates} mutants`);
 }
 
-// premutate-server-rapido AC-7: `static <pkg>: R restricted, S full guard, K killed in full guard`.
+// premutate-server-fast AC-7: `static <pkg>: R restricted, S full guard, K killed in full guard`.
 function staticSegments(s) {
   if (!s || typeof s !== "object") return [];
   return Object.keys(s)
@@ -1520,7 +1520,7 @@ function staticSegments(s) {
     .map((pkg) => `static ${pkg}: ${s[pkg]?.restricted ?? 0} restricted, ${s[pkg]?.fullGuard ?? 0} full guard, ${s[pkg]?.killedInFullGuard ?? 0} killed in full guard`);
 }
 
-// premutate-server-rapido AC-7: what a resume reused and what it threw away.
+// premutate-server-fast AC-7: what a resume reused and what it threw away.
 function progressSegment(p) {
   if (!p || typeof p !== "object") return "";
   const resumed = Number(p.resumed) > 0 ? Number(p.resumed) : 0;
@@ -1549,7 +1549,7 @@ function mutantsLine(res) {
     return `phantom retry ${r.pkg}: ${k + s + p} retried → ${k} killed, ${s} survived, ${p} phantom${r.error ? ` — failed: ${r.error}` : ""}`;
   });
   // Exit 2 may still carry real survivors next to the error (a phantom in the
-  // same report — fix gate-mutate-survivor-zero-testes AC-4): keep them.
+  // same report — fix gate-mutate-survivor-zero-tests AC-4): keep them.
   // Any other run with no verdict (exit 76 out of memory, a crash, no JSON) reads
   // the same way: `exit <n> <reason>`, never clean.
   if (!gaveVerdict(res)) {
@@ -1582,7 +1582,7 @@ function mutantsLine(res) {
   return [...parts, reused].filter(Boolean).join(" · ");
 }
 
-// pipeline-exemplos-autonomia AC-23: the rows file the tests read must be what
+// pipeline-examples-autonomy AC-23: the rows file the tests read must be what
 // the approved spec generates. A doc without tables needs no file; a check
 // that cannot run is drift, never clean.
 export function specRowsFact(root, state) {
@@ -1665,7 +1665,7 @@ function failureWhere(location, root) {
   return `${path}${at[2] ? `:${at[2]}` : ""} › `;
 }
 
-// Fix cascata-seguimento (AC-5): the failed tests of a `node --test` TAP output,
+// Fix cascade-follow-up (AC-5): the failed tests of a `node --test` TAP output,
 // as `<file>:<line> › <name>`. Every `not ok` counts but a parent that only
 // failed through its subtests (`failureType: 'subtestsFailed'`, a suite or a
 // test with `t.test` children), a test cancelled by its parent and TODO/SKIP —
@@ -1928,7 +1928,7 @@ export async function collectMechanicFacts(root, { scope: scopeFlag } = {}) {
   // unreadable one, a bad name, a cycle) fails the mechanic: its packages
   // would otherwise pass without anything of them running.
   const registryProblems = registryFact(root, files);
-  // Fix gate-roda-go-submodulo (AC-6): the Go preconditions hold before any
+  // Fix gate-runs-go-submodule (AC-6): the Go preconditions hold before any
   // step; one that fails keeps every Go step from running, and a Go step that
   // rewrites the fork is caught right after it.
   const touchesGo = files.some((f) => f === GO_DIR || f.startsWith(`${GO_DIR}/`));
@@ -1942,7 +1942,7 @@ export async function collectMechanicFacts(root, { scope: scopeFlag } = {}) {
   // heavy queue: ended there by a preemption (75) or a memory kill (76), they
   // did not fail — they did not run. The mechanic stops at the first one and
   // ends as its own preempted or memory-killed slot does: that exit, the
-  // queue's lines on stderr, no FACTS, no state (fix gate-roda-go-submodulo
+  // queue's lines on stderr, no FACTS, no state (fix gate-runs-go-submodule
   // round 2, AC-6). go-run.mjs maps a container's own 75/76 to 1, so its 75/76
   // is always the queue's.
   const queuedStep = (c) => c.kind === "e2e" || isGoStep(c);
@@ -1976,7 +1976,7 @@ export async function collectMechanicFacts(root, { scope: scopeFlag } = {}) {
   const rows = specRowsFact(root, item);
   // retire-lane AC-19: the gate of a retire is this mechanic, with the proof of the lane as a fact.
   const retire = item?.type === "retire" ? retireProblems(root, item, retireDeps) : undefined;
-  // pipeline-escreve-okf AC-15: the bundle's structure, every round.
+  // pipeline-writes-okf AC-15: the bundle's structure, every round.
   const okfBundle = okfFact(okfStatus(root, { mode: "structure" }));
   let mutants = "not run";
   let mutateRun = null;
@@ -2022,7 +2022,7 @@ export async function collectMechanicFacts(root, { scope: scopeFlag } = {}) {
     { root },
   );
   // A gate-mutate out of memory with a single mutated file (exit 76,
-  // premutate-server-rapido AC-9) did not finish: the mechanic ends as on a
+  // premutate-server-fast AC-9) did not finish: the mechanic ends as on a
   // queue exit — that exit, its stderr, no FACTS, no state. The same command,
   // after `heavy-slot.mjs wait-mem`, resumes from the progress file.
   if (mutateRun?.exit === HEAVY_MEM_KILLED_EXIT) {
@@ -2065,7 +2065,7 @@ export async function collectMechanicFacts(root, { scope: scopeFlag } = {}) {
 // The mechanic fails on a command that did not exit 0, a failed test:db run
 // or a test:db whose database could not come up, spec rows that drifted, a
 // registry that is not clean, or an OKF bundle whose structure fails (no vote:
-// AC-15 of pipeline-escreve-okf), a test that skips its module's harness or a
+// AC-15 of pipeline-writes-okf), a test that skips its module's harness or a
 // new `*.mutants.*` test file (fix test-weight-reduce, AC-7).
 export function mechanicFailed(facts) {
   const hits = (key) => Array.isArray(facts.greps?.[key]) && facts.greps[key].length > 0;

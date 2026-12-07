@@ -1,4 +1,4 @@
-// Feature pipeline-exemplos-autonomia AC-50 — an item that was already running
+// Feature pipeline-examples-autonomy AC-50 — an item that was already running
 // when the new flow landed keeps working (rows a–c: the fixed legacy state of
 // fixtures/legacy-state.json), and a new item (`flow: 2`) never falls back to
 // the old rules (rows d–e).

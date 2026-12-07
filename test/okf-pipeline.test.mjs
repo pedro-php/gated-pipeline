@@ -175,7 +175,7 @@ for (const row of specRows('docs-open-knowledge-format', 'AC-25').filter((r) => 
 // socket/src/read-card.docs.spec.ts.
 
 // AC-27 and AC-28 are permanent tests over the real docs/. Item 2
-// (pipeline-escreve-okf, AC-20, user answer 8) cuts them to what the gate
+// (pipeline-writes-okf, AC-20, user answer 8) cuts them to what the gate
 // checks: okf-check --structure, and okf-migrate --check --anonymize with
 // anonymized: [] and nothing broken, outside or invalid. The full fixed point
 // (okf-check without flags, --check / --check --stamp with changed: 0) is

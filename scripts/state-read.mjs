@@ -1,4 +1,4 @@
-// pipeline-essencial AC-6 / R-1: the strict read list for a Bash command that names
+// pipeline-essentials AC-6 / R-1: the strict read list for a Bash command that names
 // the pipeline state directory (.claude/state). Pure helpers, no dependencies beyond
 // node:path / node:fs / git: guard-stage.mjs calls `stateReadVerdict(command, cwd, env)`.
 //

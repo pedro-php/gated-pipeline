@@ -1,4 +1,4 @@
-// premutate-server-rapido AC-11 / R-2: every judged mutant is durable the moment it is reported, also in a
+// premutate-server-fast AC-11 / R-2: every judged mutant is durable the moment it is reported, also in a
 // later Stryker process that loads the file (pass 2 group, next package), and an in-place write that fails
 // halfway leaves the file whole. Spec: "writes to the file, on every judged mutant"; Failure "a half-written
 // file breaks the resume".
@@ -62,7 +62,7 @@ const child = (count, end) => `
   }
   ${end}`;
 
-test('premutate-server-rapido AC-11: a later Stryker process that loads the file keeps each mutant it judges through a SIGKILL', () => {
+test('premutate-server-fast AC-11: a later Stryker process that loads the file keeps each mutant it judges through a SIGKILL', () => {
   const file = join(dir(), 'mutate-progress.json');
   writeFileSync(file, JSON.stringify({ ...HEADER, entries: Array.from({ length: 490 }, (_, i) => entry(i)) }));
   const p = spawnSync(process.execPath, ['--input-type=module', '-e', child(5, "process.kill(process.pid, 'SIGKILL');")], {
@@ -76,7 +76,7 @@ test('premutate-server-rapido AC-11: a later Stryker process that loads the file
   assert.deepEqual(got.slice(490).map((e) => [e.replacement, e.pass]), [0, 1, 2, 3, 4].map((i) => ['x' + i, 2]));
 });
 
-test('premutate-server-rapido AC-11: an in-place write cut short (file size limit) leaves the file whole with the entries written before it', () => {
+test('premutate-server-fast AC-11: an in-place write cut short (file size limit) leaves the file whole with the entries written before it', () => {
   const file = join(dir(), 'mutate-progress.json');
   writeFileSync(file, JSON.stringify({ ...HEADER, entries: [] }));
   // Room for about 3.5 entries past the header: the 4th in-place write is cut halfway by RLIMIT_FSIZE.
@@ -167,7 +167,7 @@ const cutChild = (k) => `
   process.stderr.write('done\\n');
   process.kill(process.pid, 'SIGKILL');`;
 
-test('premutate-server-rapido AC-11: a SIGKILL that cuts any write halfway leaves the file whole, with every mutant whose report returned', () => {
+test('premutate-server-fast AC-11: a SIGKILL that cuts any write halfway leaves the file whole, with every mutant whose report returned', () => {
   const seeded = [0, 1, 2].map((i) => entry(i));
   let cuts = 0;
   for (let k = 1; k <= 14; k++) {
@@ -192,7 +192,7 @@ test('premutate-server-rapido AC-11: a SIGKILL that cuts any write halfway leave
   assert.ok(cuts >= 5, `the kill cut a write of the reporter in ${cuts} children`);
 });
 
-test('premutate-server-rapido AC-11: a file another writer changed, or whose companions went, is written whole again with every mutant this process judged', async () => {
+test('premutate-server-fast AC-11: a file another writer changed, or whose companions went, is written whole again with every mutant this process judged', async () => {
   const { strykerPlugins } = await import(REPORTER);
   const C = strykerPlugins.find((p) => p.name === 'gate-progress').injectableClass;
   const other = JSON.stringify({ ...HEADER, entries: [entry(900)] });
@@ -226,7 +226,7 @@ test('premutate-server-rapido AC-11: a file another writer changed, or whose com
   }
 });
 
-test('premutate-server-rapido AC-11: what a killed writer left beside the file is replaced on the first write, and the end of the run leaves the file alone', async () => {
+test('premutate-server-fast AC-11: what a killed writer left beside the file is replaced on the first write, and the end of the run leaves the file alone', async () => {
   const { strykerPlugins } = await import(REPORTER);
   const C = strykerPlugins.find((p) => p.name === 'gate-progress').injectableClass;
   const d = dir();
@@ -269,7 +269,7 @@ test('premutate-server-rapido AC-11: what a killed writer left beside the file i
   }
 });
 
-test('premutate-server-rapido AC-12: a gate-mutate run that ends with exit 0 or 1 removes, with the progress file, the shadows a killed reporter left beside it', async (t) => {
+test('premutate-server-fast AC-12: a gate-mutate run that ends with exit 0 or 1 removes, with the progress file, the shadows a killed reporter left beside it', async (t) => {
   const kit = await import(join(HERE, 'gate-mutate-resume-kit.mjs'));
   const { cleanupAll } = await import(join(HERE, 'gate-mutate-split-kit.mjs'));
   t.after(() => {

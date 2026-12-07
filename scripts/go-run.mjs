@@ -150,7 +150,7 @@ export async function runGo(subcommand, args, { root, timeoutMs = TIMEOUT_MS } =
   const dropRunDir = () => rmSync(runDir, { recursive: true, force: true });
   const { withHeavySlot, HEAVY_PREEMPTED_EXIT, HEAVY_MEM_KILLED_EXIT } = await import('./heavy-slot.mjs');
   // 75/76 out of go-run mean the queue (a hotfix preemption, a memory kill) and
-  // nothing else: its callers stop on them (fix gate-roda-go-submodulo round 2,
+  // nothing else: its callers stop on them (fix gate-runs-go-submodule round 2,
   // AC-6). A container that exits 75/76 by itself failed — that is a 1.
   const QUEUE = new Set([HEAVY_PREEMPTED_EXIT, HEAVY_MEM_KILLED_EXIT]);
   // Under an ancestor's slot (the mechanic's) a signal reaches this process.

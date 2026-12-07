@@ -89,7 +89,7 @@ function locked() {
   return root;
 }
 
-// pipeline-exemplos-autonomia: Bash is no longer denied for the test lock (the
+// pipeline-examples-autonomy: Bash is no longer denied for the test lock (the
 // PostToolUse hook restores a locked test); a state file is still off limits.
 test('AC-16: an inline script is denied when it names a state file, not for reading or running other files', () => {
   const root = locked();

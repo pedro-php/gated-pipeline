@@ -35,7 +35,7 @@
         },
         {
           "ex": "e",
-          "signal received in the `outside` phase": "none (`hooks-sem-process-exit` scan over `retire.mjs`)",
+          "signal received in the `outside` phase": "none (`hooks-no-process-exit` scan over `retire.mjs`)",
           "expected: exit code": "—",
           "expected: source": "no `process.exit` call in code"
         }

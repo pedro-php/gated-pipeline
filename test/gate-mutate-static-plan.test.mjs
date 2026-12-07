@@ -1,4 +1,4 @@
-// premutate-server-rapido, run P: AC-3 (the restricted set), AC-4 (pass 2 groups and ranges) and R-1
+// premutate-server-fast, run P: AC-3 (the restricted set), AC-4 (pass 2 groups and ranges) and R-1
 // (a static is killed in the end iff the full guard kills it). The pure part imports staticPlan
 // dynamically; the end-to-end part spawns gate-mutate with the 3-pass fake Stryker of
 // gate-mutate-static-kit.mjs. Run: unset NODE_TEST_CONTEXT; node --test .claude/hooks/gate-mutate-static-plan.test.mjs
@@ -40,7 +40,7 @@ function pass1Of(cell) {
 
 const restrictedRows = (row) => /enters the restricted set/.test(row['expected']);
 
-for (const row of specRows('premutate-server-rapido', 'AC-3')) {
+for (const row of specRows('premutate-server-fast', 'AC-3')) {
   const hasStatic = row['`static`'] !== '—';
   const isStatic = clean(row['`static`']) === 'true';
   const p1 = hasStatic ? pass1Of(row['result in pass 1']) : null;
@@ -86,7 +86,7 @@ for (const row of specRows('premutate-server-rapido', 'AC-3')) {
 const A3_FILES = [{ rel: 'src/a.ts' }, { rel: 'src/b.ts' }];
 const A3_TESTS = { 'src/a.spec.ts': ['t1'], 'src/b.spec.ts': ['t2'] };
 
-for (const row of specRows('premutate-server-rapido', 'AC-3')) {
+for (const row of specRows('premutate-server-fast', 'AC-3')) {
   if (row['`static`'] === '—') {
     test(`${SLUG} AC-3.${row.ex} (run): no static mutant → no pass 2`, () => {
       const { root } = staticRepo(A3_FILES);
@@ -138,7 +138,7 @@ function fixtureOf(row) {
   return { counts, own, loc: loc ? loc.slice(1).map(Number) : null };
 }
 
-for (const row of specRows('premutate-server-rapido', 'AC-4')) {
+for (const row of specRows('premutate-server-fast', 'AC-4')) {
   const cell = row['expected: pass 2 runs'];
   test(`${SLUG} AC-4.${row.ex}: ${cell}`, () => {
     const { counts, own, loc } = fixtureOf(row);

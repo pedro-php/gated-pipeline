@@ -1,4 +1,4 @@
-// Item merge-approved-checa-antes, AC-4 — a refusal by a red (or not-run) check records
+// Item merge-approved-checks-first, AC-4 — a refusal by a red (or not-run) check records
 // { branch, sha, dev, red }; `mergeQuestionFor` asks once, citing it; the answer `Merge anyway`
 // stores `checksOverride { dev, red }` only when the record is still the one the question showed; the
 // merge passes over the check only for the exact dev and exact red lines. Rows are the cases (specRows).
@@ -122,7 +122,7 @@ function itemRepoNoPage() {
   return root;
 }
 
-for (const row of specRows('merge-approved-checa-antes', 'AC-4')) {
+for (const row of specRows('merge-approved-checks-first', 'AC-4')) {
   test(`${SLUG} AC-4.${row.ex}: ${row['situation of this run']} / ${row['recorded approval']} → ${row[COL_M]}`, () => {
     if (row.ex === 'p') return rowP();
     if (row.ex === 'n' || row.ex === 'o') return rowNO(row);
@@ -265,7 +265,7 @@ test(`${SLUG} AC-4.p: a record rewritten with the same development but other red
   assert.equal(a.checksOverride, undefined, 'no checksOverride: the red lines differ from the ones shown');
 });
 
-test('merge-approved-checa-antes AC-4.b: the report over a red check says fail (override)', () => {
+test('merge-approved-checks-first AC-4.b: the report over a red check says fail (override)', () => {
   const fx = preFixture({ branchFiles: { 'a/src/x.ts': 'export const x = 2;\n' }, checksOverride: (f) => ({ dev: f.devBefore, red: ['red: ' + CMD_A] }) });
   const { runCheck } = recorder((cmd) => (cmd === CMD_A ? 2 : 0));
   const { r } = runMerge(fx, { runCheck });

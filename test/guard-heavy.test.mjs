@@ -139,7 +139,7 @@ test('AC-41: settings.json registers guard-heavy.mjs on PreToolUse with matcher 
   assert.equal(reg.hooks.find((h) => h.command === want).type, 'command');
   const all = JSON.stringify(settings);
   // prompt-gate.mjs left with the typed /unlock and /approve (feature
-  // pipeline-exemplos-autonomia): it is no longer one of the hooks to keep.
+  // pipeline-examples-autonomy): it is no longer one of the hooks to keep.
   for (const kept of ['guard-stage.mjs', 'guard-worktree-path.mjs', 'unlock-record.mjs', 'guard-completion.mjs']) {
     assert.ok(all.includes(`.claude/hooks/${kept}`), `${kept} still registered`);
   }

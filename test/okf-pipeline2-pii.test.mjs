@@ -1,8 +1,8 @@
-// Feature pipeline-escreve-okf — personal data: the synthetic phone and e-mail
+// Feature pipeline-writes-okf — personal data: the synthetic phone and e-mail
 // forms findPii accepts (AC-4, AC-5), CPF and CNPJ (AC-29), the exception
 // list with `max` in okf-check (AC-27) and in `okf-migrate --anonymize`
 // (AC-28), the CPF/CNPJ swap (AC-30), and the properties R-3 and R-6.
-// Every table case is an approved row (spec-rows/pipeline-escreve-okf.json).
+// Every table case is an approved row (spec-rows/pipeline-writes-okf.json).
 // Run: node --test .claude/hooks/okf-pipeline2-pii.test.mjs
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -60,7 +60,7 @@ const findPiiOf = async () => {
 
 // ------------------------------------------------------------------- AC-4
 
-const AC4 = specRows('pipeline-escreve-okf', 'AC-4');
+const AC4 = specRows('pipeline-writes-okf', 'AC-4');
 const phoneOfRow = (row) => phoneOf(row.form, code(row.DDD), code(row.subscriber));
 
 for (const row of AC4) {
@@ -73,7 +73,7 @@ for (const row of AC4) {
 
 // ------------------------------------------------------------------- AC-5
 
-const AC5 = specRows('pipeline-escreve-okf', 'AC-5');
+const AC5 = specRows('pipeline-writes-okf', 'AC-5');
 const emailOfRow = (row) => `${code(row['local part'])}@${code(row['domain'])}`;
 
 for (const row of AC5) {
@@ -86,7 +86,7 @@ for (const row of AC5) {
 
 // ------------------------------------------------------------------- AC-29
 
-const AC29 = specRows('pipeline-escreve-okf', 'AC-29');
+const AC29 = specRows('pipeline-writes-okf', 'AC-29');
 const BASE_COL = 'base digits (without the check digits)';
 const numberOfRow = (row) => docNumber(row.form, code(row[BASE_COL]), /^right/.test(row['check digits'].trim()));
 
@@ -100,7 +100,7 @@ for (const row of AC29) {
 
 // ------------------------------------------------------------------- AC-27
 
-const AC27 = specRows('pipeline-escreve-okf', 'AC-27');
+const AC27 = specRows('pipeline-writes-okf', 'AC-27');
 const ENTRY_COL = 'entry of `knowledge/a.md` in the list';
 const OCC_COL = 'occurrences in `knowledge/a.md` (phone numbers built as in AC-4 f)';
 const ERRORS_COL = 'expected: errors (file · rule · detail)';
@@ -140,7 +140,7 @@ for (const row of AC27) {
 
 // ------------------------------------------------------------------- AC-28
 
-const AC28 = specRows('pipeline-escreve-okf', 'AC-28');
+const AC28 = specRows('pipeline-writes-okf', 'AC-28');
 
 for (const row of AC28) {
   const cell = row['list and doc `knowledge/a.md`'];
@@ -169,7 +169,7 @@ for (const row of AC28) {
 
 // ------------------------------------------------------------------- AC-30
 
-const AC30 = specRows('pipeline-escreve-okf', 'AC-30');
+const AC30 = specRows('pipeline-writes-okf', 'AC-30');
 const AC30_COL = 'text in the file before (built from the parts of AC-29)';
 const rowA30 = AC30.find((r) => r.ex === 'a');
 const A_FORM = /^(formatted|unformatted) (CPF|CNPJ)/.exec(rowA30[AC30_COL])[0];

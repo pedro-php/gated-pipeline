@@ -1,4 +1,4 @@
-// Feature pipeline-escreve-okf — the OKF state in the gate FACTS
+// Feature pipeline-writes-okf — the OKF state in the gate FACTS
 // (gate-mechanic: okfFact, the `- OKF (structure):` line, mechanicFailed —
 // AC-15) and on the summary page (summary-facts: okfBundle,
 // escapesPl.okfWaived, decide; merge-approved: pageDecision — AC-19).
@@ -65,9 +65,9 @@ function mechanicFacts(dir) {
   return r.json;
 }
 
-const AC15 = specRows('pipeline-escreve-okf', 'AC-15');
+const AC15 = specRows('pipeline-writes-okf', 'AC-15');
 const COL15 = 'state of the bundle or of the facts';
-const AC13_I = specRows('pipeline-escreve-okf', 'AC-13').find((r) => r.ex === 'i')['state (rest of the bundle valid)'];
+const AC13_I = specRows('pipeline-writes-okf', 'AC-13').find((r) => r.ex === 'i')['state (rest of the bundle valid)'];
 
 // Package stubs in the base commit whose scripts pass: a change under
 // docs/knowledge/** makes the gate plan the whole server and socket suites
@@ -208,7 +208,7 @@ function writeItem(dir) {
   commitItem(dir);
 }
 
-const AC19 = specRows('pipeline-escreve-okf', 'AC-19');
+const AC19 = specRows('pipeline-writes-okf', 'AC-19');
 const okfMention = (s) => /OKF/.test(s);
 
 for (const row of AC19) {

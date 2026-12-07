@@ -1,4 +1,4 @@
-// Item premutate-server-rapido — AC-17: the protocol stages describe the 3 static passes, the partial
+// Item premutate-server-fast — AC-17: the protocol stages describe the 3 static passes, the partial
 // progress and the worktree lock, without breaking today's pins. One test per row; the files are docs,
 // read as text. Each file also stays within the 8192 bytes of a protocol slice. Row d
 // (`docs/knowledge/pipeline.md`) checked a card of the source repository, not this plugin, so it is
@@ -13,11 +13,11 @@ import { HOOKS } from './test-kit.mjs';
 
 const { specRows } = createRequire(import.meta.url)('../../spec-rows/load.cjs');
 const REPO = join(HOOKS, '..', '..');
-const SLUG = 'premutate-server-rapido';
+const SLUG = 'premutate-server-fast';
 const SLICE_LIMIT = 8192;
 const spans = (cell) => [...String(cell).matchAll(/`([^`]+)`/g)].map((m) => m[1]);
 
-for (const row of specRows('premutate-server-rapido', 'AC-17').filter((r) => r.ex !== 'd')) {
+for (const row of specRows('premutate-server-fast', 'AC-17').filter((r) => r.ex !== 'd')) {
   test(`${SLUG} AC-17.${row.ex}: ${row['file']} says the 3 passes, the progress and the lock`, () => {
     const rel = spans(row['file'])[0];
     assert.ok(rel, `"file" names a file: ${row['file']}`);
@@ -34,7 +34,7 @@ for (const row of specRows('premutate-server-rapido', 'AC-17').filter((r) => r.e
 }
 
 // "each slice stays within 8192 bytes": the three protocol stages are slices.
-for (const row of specRows('premutate-server-rapido', 'AC-17').filter((r) => spans(r['file'])[0].startsWith('.claude/skills/'))) {
+for (const row of specRows('premutate-server-fast', 'AC-17').filter((r) => spans(r['file'])[0].startsWith('.claude/skills/'))) {
   test(`${SLUG} AC-17.${row.ex}: ${row['file']} stays within ${SLICE_LIMIT} bytes`, () => {
     const rel = spans(row['file'])[0];
     const size = Buffer.byteLength(readFileSync(join(REPO, rel), 'utf8'));

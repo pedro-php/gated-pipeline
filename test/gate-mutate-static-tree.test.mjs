@@ -1,4 +1,4 @@
-// premutate-server-rapido, run OUT: AC-8 — the content hash of every target file and guard test is
+// premutate-server-fast, run OUT: AC-8 — the content hash of every target file and guard test is
 // taken before pass 1 and checked before each pass-2 group and pass 3; a difference stops with exit 2
 // and `the tree changed mid-run: <paths>`, keeping the verdicts already in the progress file. The fake
 // Stryker (gate-mutate-out-kit.mjs) edits a file at the end of the pass the row names.
@@ -17,7 +17,7 @@ const spans = (cell) => [...String(cell).matchAll(/`([^`]*)`/g)].map((m) => m[1]
 // A repo path of a row cell → the path from the package dir the fake edits from.
 const fromPackage = (p) => (p.startsWith('server/') ? p.slice('server/'.length) : `../${p}`);
 
-for (const row of specRows('premutate-server-rapido', 'AC-8')) {
+for (const row of specRows('premutate-server-fast', 'AC-8')) {
   const wantExit = Number(row['expected: exit']);
   const when = row.when;
   const changed = spans(row['what changes'])[0];

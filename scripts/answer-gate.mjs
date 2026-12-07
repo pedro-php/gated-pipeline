@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// PostToolUse hook of AskUserQuestion (feature pipeline-exemplos-autonomia).
+// PostToolUse hook of AskUserQuestion (feature pipeline-examples-autonomy).
 // Records the four decisions that belong to the USER, from the answer Claude
 // Code hands over in `tool_response.answers` (question text → chosen label):
 //
@@ -118,7 +118,7 @@ function approveMerge(cwd, question, answer) {
   if (!sha) return;
   const decision = pageDecision(cwd, branch);
   const verdict = decision ?? "unavailable";
-  // A question that cites red checks (merge-approved-checa-antes AC-4) is rebuilt from what it shows.
+  // A question that cites red checks (merge-approved-checks-first AC-4) is rebuilt from what it shows.
   const shown = CHECKS_SHOWN.exec(question);
   const shownRefusal = shown ? { dev: shown[1], red: shown[2].split(" · ") } : null;
   if (!asked(mergeQuestionFor(branch, sha, verdict, shownRefusal), question, answer)) return;

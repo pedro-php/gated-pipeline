@@ -58,16 +58,16 @@ function item(rel, { title, description = `Desc ${title}`, timestamp = '2026-01-
 const lineOf = (lines, needle) => lines.findIndex((l) => l.includes(needle));
 const firstBodyLine = (body) => body.split('\n').find((l) => l.trim() !== '');
 
-// Item 2 (`pipeline-escreve-okf`) grew the bundle to every `.md` of `docs/`
+// Item 2 (`pipeline-writes-okf`) grew the bundle to every `.md` of `docs/`
 // (its AC-1 and AC-3). The item-1 rows below pinned the old scope ("reports/,
 // qa/, root `.md` not converted"); their premise still exists, so each keeps
 // its fixture and asserts the NEW expected result, citing the item-2 row that
 // replaces it.
 const SUPERSEDED = {
-  'AC-1.q': { by: 'pipeline-escreve-okf AC-1.a', type: 'Report' },
-  'AC-9.e': { by: 'pipeline-escreve-okf AC-3.d', want: '`reports/index.md`, curated (original body)' },
-  'AC-10.h': { by: 'pipeline-escreve-okf AC-3.c', alsoListed: ['/reports/index.md', '/analysis.md'] },
-  'AC-10.i': { by: 'pipeline-escreve-okf AC-3 (a, c)' },
+  'AC-1.q': { by: 'pipeline-writes-okf AC-1.a', type: 'Report' },
+  'AC-9.e': { by: 'pipeline-writes-okf AC-3.d', want: '`reports/index.md`, curated (original body)' },
+  'AC-10.h': { by: 'pipeline-writes-okf AC-3.c', alsoListed: ['/reports/index.md', '/analysis.md'] },
+  'AC-10.i': { by: 'pipeline-writes-okf AC-3 (a, c)' },
 };
 const supersededNote = (id) => (SUPERSEDED[id] ? ` [superseded by ${SUPERSEDED[id].by}]` : '');
 

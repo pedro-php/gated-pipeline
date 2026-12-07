@@ -1,4 +1,4 @@
-// Preflight regressions of escape-transferir-e-fork-velho-e2e: AC-4 R-3 (nested checkout survives a swap)
+// Preflight regressions of escape-transfer-and-old-fork-e2e: AC-4 R-3 (nested checkout survives a swap)
 // and AC-1 R-9 (a `.worktree-gitlink` entry in the commit is an unsafe path).
 // Run: node --test .claude/hooks/worktree-env-preflight.test.mjs
 import { test } from 'node:test';

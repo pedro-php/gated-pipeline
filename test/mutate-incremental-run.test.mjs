@@ -1,4 +1,4 @@
-// Feature mutate-so-o-que-mudou — `gate-mutate.mjs --pending` incremental
+// Feature mutate-only-what-changed — `gate-mutate.mjs --pending` incremental
 // inside the same window (AC-7) and the run that repeats the record without
 // Stryker when nothing outside docs/ changed (AC-8), through the fake Stryker
 // of the "Run fixture".
@@ -11,7 +11,7 @@ after(cleanup);
 
 // ---------------------------------------------------------------------- AC-7
 
-for (const row of specRows('mutate-so-o-que-mudou', 'AC-7')) {
+for (const row of specRows('mutate-only-what-changed', 'AC-7')) {
   test(`AC-7.${row.ex}: record ${row['previous record']} · change ${row['change since the record']} → ${row['expected: mode']}, exit ${code(row['expected: exit'])}`, () => {
     const ctx = scenario(row);
     const res = runPending(ctx, fakeSpec(row['Stryker returns']));
@@ -25,7 +25,7 @@ for (const row of specRows('mutate-so-o-que-mudou', 'AC-7')) {
 // The rows say what Stryker is handed, not what it reports: when it is called
 // here, every line it mutates is killed.
 
-for (const row of specRows('mutate-so-o-que-mudou', 'AC-8')) {
+for (const row of specRows('mutate-only-what-changed', 'AC-8')) {
   test(`AC-8.${row.ex}: record ${row['previous record']} · change ${row['change since the record']} → Stryker ${row['expected: Stryker']}, exit ${code(row['expected: exit'])}`, () => {
     const ctx = scenario(row);
     const res = runPending(ctx, { default: 'Killed' });

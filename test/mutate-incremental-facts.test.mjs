@@ -1,4 +1,4 @@
-// Feature mutate-so-o-que-mudou — what surrounds the incremental premutate:
+// Feature mutate-only-what-changed — what surrounds the incremental premutate:
 // `wf round premutate` recording `rewinds` (AC-10), the FACTS `Mutants:`
 // segment (AC-11, R-8), the page fact and line (AC-12), the diff parser fix
 // (AC-13), the docs (AC-14) and the never-throw rule for the readers (R-10).
@@ -64,7 +64,7 @@ function plainItem() {
   return root;
 }
 
-for (const row of specRows('mutate-so-o-que-mudou', 'AC-10')) {
+for (const row of specRows('mutate-only-what-changed', 'AC-10')) {
   test(`AC-10.${row.ex}: ${row.situation} → ${row.expected}`, () => {
     const root = plainItem();
     const situation = row.situation;
@@ -100,7 +100,7 @@ for (const row of specRows('mutate-so-o-que-mudou', 'AC-10')) {
 
 // --------------------------------------------------------------------- AC-11
 
-for (const row of specRows('mutate-so-o-que-mudou', 'AC-11')) {
+for (const row of specRows('mutate-only-what-changed', 'AC-11')) {
   test(`AC-11.${row.ex}: summarizeMutants → ${code(row.expected)}`, async () => {
     const summarizeMutants = await fn(mechanicLib, 'summarizeMutants');
     assert.equal(call('summarizeMutants', summarizeMutants, json(row['`res`'])), code(row.expected));
@@ -238,7 +238,7 @@ function factsItem({ premutate: pre, sample = false, survivors = [] }) {
   return root;
 }
 
-for (const row of specRows('mutate-so-o-que-mudou', 'AC-12')) {
+for (const row of specRows('mutate-only-what-changed', 'AC-12')) {
   test(`AC-12.${row.ex}: gate.premutateCarry → ${code(row['expected: `gate.premutateCarry`'])}`, async () => {
     const { collectFacts } = await factsLib();
     const cell = row['`state.gate.premutate`'].trim();
@@ -259,7 +259,7 @@ test('AC-12: the carry line comes right after the gate line and before `Live mut
   const { collectFacts } = await factsLib();
   const { renderPage, visibleText, gateLine } = await pageLib();
   const carryLine = await fn(pageLib, 'carryLine');
-  const incremental = specRows('mutate-so-o-que-mudou', 'AC-12').find((r) => /"incremental"/.test(r['expected: `gate.premutateCarry`']) && !/"fullRun"/.test(r['`state.gate.premutate`']));
+  const incremental = specRows('mutate-only-what-changed', 'AC-12').find((r) => /"incremental"/.test(r['expected: `gate.premutateCarry`']) && !/"fullRun"/.test(r['`state.gate.premutate`']));
   assert.ok(incremental, 'an AC-12 row with an incremental record');
   const root = factsItem({ premutate: json(incremental['`state.gate.premutate`']), survivors: [7, 9] });
   const f = call('collectFacts', collectFacts, { cwd: root });
@@ -339,7 +339,7 @@ function filesOf(cell, names) {
   return Object.fromEntries(names.map((n) => [n, content]));
 }
 
-for (const row of specRows('mutate-so-o-que-mudou', 'AC-13')) {
+for (const row of specRows('mutate-only-what-changed', 'AC-13')) {
   test(`AC-13.${row.ex}: diffLines over ${row['file at base']} → ${row['file in tree']}: ${row['expected: ranges']}`, () => {
     const pair = /^`([\w.]+)` and `([\w.]+)`/.exec(row['file at base'].trim());
     const names = (pair ? [pair[1], pair[2]] : ['a.ts']).map((n) => `server/src/${n}`);
@@ -404,14 +404,14 @@ function region(text, cell) {
   return lines.slice(0, first < 0 ? lines.length : first).join('\n');
 }
 
-// Superseded by pipeline-essencial AC-7: the card `docs/knowledge/pipeline.md`
+// Superseded by pipeline-essentials AC-7: the card `docs/knowledge/pipeline.md`
 // was cut to a summary and lost its `### validation — …` section; the rule
 // those rows pinned (a carried mutant, the window proven by the sum of the
 // runs, `fullRun` with its reason) now lives in the premutate step of
 // `.claude/skills/_pipeline/stages/implementation.md`, pinned below.
 const SUPERSEDED = new Set(['e', 'f']);
 
-for (const row of specRows('mutate-so-o-que-mudou', 'AC-14').filter((r) => !SUPERSEDED.has(r.ex))) {
+for (const row of specRows('mutate-only-what-changed', 'AC-14').filter((r) => !SUPERSEDED.has(r.ex))) {
   test(`AC-14.${row.ex}: ${code(row.file)} › ${row.section} contains ${row['expected: contains']}`, () => {
     const file = join(REPO, code(row.file));
     assert.ok(existsSync(file), `${file} exists`);
@@ -423,7 +423,7 @@ for (const row of specRows('mutate-so-o-que-mudou', 'AC-14').filter((r) => !SUPE
   });
 }
 
-test('AC-14 (re-anchored by pipeline-essencial AC-7): the premutate step of the implementation slice says verdicts are carried, the window is the sum of the runs, and a full run is `fullRun`', () => {
+test('AC-14 (re-anchored by pipeline-essentials AC-7): the premutate step of the implementation slice says verdicts are carried, the window is the sum of the runs, and a full run is `fullRun`', () => {
   const lines = readFileSync(join(REPO, '.claude/skills/_pipeline/stages/implementation.md'), 'utf8').split('\n');
   const start = lines.findIndex((l) => /^\d+\. \*\*Premutate\*\*/.test(l.trim()));
   assert.ok(start >= 0, 'the implementation slice has a Premutate step');

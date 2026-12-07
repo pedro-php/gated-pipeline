@@ -63,7 +63,7 @@ function tailRead(text, where) {
   return text.slice(i, j);
 }
 
-// pipeline-essencial AC-7 cut the paging rule down to one place: the judge
+// pipeline-essentials AC-7 cut the paging rule down to one place: the judge
 // agent (inventory: "every Read of the FACTS carries a limit" — where after:
 // validator-judge.md); validator-depth.md and the validation-judges slice
 // defer to it.

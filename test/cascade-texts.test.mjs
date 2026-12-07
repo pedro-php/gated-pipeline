@@ -1,5 +1,5 @@
-// Item cascata-seguimento — texts run: AC-19..AC-22 (exact wording of agent/protocol markdown).
-// Rows pinning an exact old sentence are superseded by pipeline-essencial (AC-7 text cut, AC-1/AC-3
+// Item cascade-follow-up — texts run: AC-19..AC-22 (exact wording of agent/protocol markdown).
+// Rows pinning an exact old sentence are superseded by pipeline-essentials (AC-7 text cut, AC-1/AC-3
 // agent merge): each one is excluded from its old-row runner and its rule re-anchored on where it lives now.
 // Run: unset NODE_TEST_CONTEXT; node --test .claude/hooks/cascade-texts.test.mjs
 import { test } from 'node:test';
@@ -23,22 +23,22 @@ const count = (text, needle) => text.split(needle).length - 1;
 // The cut slices wrap sentences across lines: compare on whitespace-collapsed text.
 const flat = (md) => md.replace(/\s+/g, ' ');
 
-// Old rows superseded by the approved pipeline-essencial spec (no row values copied).
+// Old rows superseded by the approved pipeline-essentials spec (no row values copied).
 const SUPERSEDED = new Set([
-  'AC-19.a', // pipeline-essencial AC-1.d + AC-3: implementer-deep is no separate agent; description re-anchored below
-  'AC-21.a', // pipeline-essencial AC-7: sentence cut; Sonnet/Opus route rule re-anchored below
-  'AC-21.b', // pipeline-essencial AC-7: sentence cut; answer spelling rule re-anchored below
-  'AC-21.d', // pipeline-essencial AC-1.g: --target gone, `cascade refute --mutant` no longer runs Stryker, so no wait
-  'AC-21.e', // pipeline-essencial AC-7: sentence cut; `cascade fix … untried` rule re-anchored below
-  'AC-21.f', // pipeline-essencial AC-7: sentence cut; `cascade fix … passed|failed` rule re-anchored below
-  'AC-22.a', // pipeline-essencial AC-7: sentence cut; refute cascade line re-anchored below
+  'AC-19.a', // pipeline-essentials AC-1.d + AC-3: implementer-deep is no separate agent; description re-anchored below
+  'AC-21.a', // pipeline-essentials AC-7: sentence cut; Sonnet/Opus route rule re-anchored below
+  'AC-21.b', // pipeline-essentials AC-7: sentence cut; answer spelling rule re-anchored below
+  'AC-21.d', // pipeline-essentials AC-1.g: --target gone, `cascade refute --mutant` no longer runs Stryker, so no wait
+  'AC-21.e', // pipeline-essentials AC-7: sentence cut; `cascade fix … untried` rule re-anchored below
+  'AC-21.f', // pipeline-essentials AC-7: sentence cut; `cascade fix … passed|failed` rule re-anchored below
+  'AC-22.a', // pipeline-essentials AC-7: sentence cut; refute cascade line re-anchored below
 ]);
 
 const OLD_DESC =
   'description: Writes the implementation of a pipeline item from the spec extract, the failing tests and the conventions files, in a context of its own. Never edits an existing test. Spawned by the main agent at stage implementation and for a fix before validation opens; a defect found during validation goes to implementer-deep (the same instructions on Opus at effort xhigh).';
 const OLD_REFUTE = '`spec-blind` and every refute are `validator-depth` (opus, effort `xhigh`).';
 
-for (const row of specRows('cascata-seguimento', 'AC-19')) {
+for (const row of specRows('cascade-follow-up', 'AC-19')) {
   if (SUPERSEDED.has(`AC-19.${row.ex}`)) continue;
   test(`AC-19.${row.ex}: implementer.md description line occurrences`, () => {
     const md = readRepo('.claude/agents/implementer.md');
@@ -46,7 +46,7 @@ for (const row of specRows('cascata-seguimento', 'AC-19')) {
   });
 }
 
-test('AC-19.a (pipeline-essencial AC-3): implementer.md description routes the first survivor/C attempt by cascade fix, and a failed attempt to the same agent on Opus xhigh as role implementer-deep', () => {
+test('AC-19.a (pipeline-essentials AC-3): implementer.md description routes the first survivor/C attempt by cascade fix, and a failed attempt to the same agent on Opus xhigh as role implementer-deep', () => {
   const md = readRepo('.claude/agents/implementer.md');
   const desc = md.split('\n').filter((l) => l.startsWith('description:'));
   assert.equal(desc.length, 1);
@@ -64,7 +64,7 @@ test('AC-19.a (pipeline-essencial AC-3): implementer.md description routes the f
   );
 });
 
-for (const row of specRows('cascata-seguimento', 'AC-20')) {
+for (const row of specRows('cascade-follow-up', 'AC-20')) {
   test(`AC-20.${row.ex}: ${unquote(row.file)} MODEL: ${row.measure}`, () => {
     const md = readRepo(unquote(row.file));
     if (row.ex === 'b') {
@@ -78,7 +78,7 @@ for (const row of specRows('cascata-seguimento', 'AC-20')) {
   });
 }
 
-for (const row of specRows('cascata-seguimento', 'AC-21')) {
+for (const row of specRows('cascade-follow-up', 'AC-21')) {
   if (SUPERSEDED.has(`AC-21.${row.ex}`)) continue;
   test(`AC-21.${row.ex}: ${unquote(row.file).split('/').pop()} phrase ${row['expected']}`, () => {
     const md = readRepo(unquote(row.file));
@@ -93,7 +93,7 @@ for (const row of specRows('cascata-seguimento', 'AC-21')) {
 const VOTE = '.claude/skills/_pipeline/stages/validation-vote.md';
 const FIX = '.claude/skills/_pipeline/stages/validation-fix.md';
 
-test('AC-21.a (pipeline-essencial AC-7): validation-vote.md — the Sonnet settles an item only on route sonnet; only route opus items go to the validator-depth batch', () => {
+test('AC-21.a (pipeline-essentials AC-7): validation-vote.md — the Sonnet settles an item only on route sonnet; only route opus items go to the validator-depth batch', () => {
   assert.ok(
     flat(readRepo(VOTE)).includes(
       'The Sonnet settles an item only when `cascade refute` prints `"route":"sonnet"`; send to the `validator-depth` batch (`LENS: depth`, opus, same batching) only the items that printed `"route":"opus"`.',
@@ -101,20 +101,20 @@ test('AC-21.a (pipeline-essencial AC-7): validation-vote.md — the Sonnet settl
   );
 });
 
-test('AC-21.b (pipeline-essencial AC-7): validation-vote.md — the refuter line and the CLI answer spelling', () => {
+test('AC-21.b (pipeline-essentials AC-7): validation-vote.md — the refuter line and the CLI answer spelling', () => {
   const md = flat(readRepo(VOTE));
   assert.ok(md.includes('`Refute <id>: stands | refuted | real, not reproduced`'));
   assert.ok(md.includes('`<answer>` is `stands`, `refuted`, `real-not-reproduced` or `missing`;'));
 });
 
-test('AC-21.d (pipeline-essencial AC-1.g): validation-vote.md routes a mutant with --mutant and names no --target proof', () => {
+test('AC-21.d (pipeline-essentials AC-1.g): validation-vote.md routes a mutant with --mutant and names no --target proof', () => {
   const md = flat(readRepo(VOTE));
   assert.ok(md.includes('(a mutant also `--mutant <path:line>`)'));
   assert.ok(!md.includes('--target'));
   assert.ok(!md.includes('--exact'));
 });
 
-test('AC-21.e/f (pipeline-essencial AC-7): validation-fix.md — cascade fix untried → implementer; passed → done; failed → implementer-deep', () => {
+test('AC-21.e/f (pipeline-essentials AC-7): validation-fix.md — cascade fix untried → implementer; passed → done; failed → implementer-deep', () => {
   const md = flat(readRepo(FIX));
   assert.ok(
     md.includes(
@@ -123,7 +123,7 @@ test('AC-21.e/f (pipeline-essencial AC-7): validation-fix.md — cascade fix unt
   );
 });
 
-for (const row of specRows('cascata-seguimento', 'AC-22')) {
+for (const row of specRows('cascade-follow-up', 'AC-22')) {
   if (SUPERSEDED.has(`AC-22.${row.ex}`)) continue;
   test(`AC-22.${row.ex}: validation.md refute line occurrences`, () => {
     const md = readRepo('.claude/skills/_pipeline/stages/validation.md');
@@ -131,7 +131,7 @@ for (const row of specRows('cascata-seguimento', 'AC-22')) {
   });
 }
 
-test('AC-22.a (pipeline-essencial AC-7): validation.md — every refute is validator-depth, except rounds 1–2 go first to validator-refute', () => {
+test('AC-22.a (pipeline-essentials AC-7): validation.md — every refute is validator-depth, except rounds 1–2 go first to validator-refute', () => {
   const md = flat(readRepo('.claude/skills/_pipeline/stages/validation.md'));
   assert.equal(
     count(

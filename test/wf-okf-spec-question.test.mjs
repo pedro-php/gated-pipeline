@@ -1,4 +1,4 @@
-// Feature pipeline-escreve-okf — `wf.mjs spec-question` refuses a spec whose
+// Feature pipeline-writes-okf — `wf.mjs spec-question` refuses a spec whose
 // doc the validator, in structure mode, flags with a SPEC_BLOCKING_RULES rule
 // (AC-14). Fixtures: a git repository with a valid bundle (unless the row
 // drops it), the hooks copied in, an item `x` in specs.
@@ -35,7 +35,7 @@ function specBody({ spec = [], rules = [], notes = [], acTable = null } = {}) {
   ].join('\n');
 }
 
-const AC14 = specRows('pipeline-escreve-okf', 'AC-14');
+const AC14 = specRows('pipeline-writes-okf', 'AC-14');
 
 for (const row of AC14) {
   const docCell = row['item doc'];

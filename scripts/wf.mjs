@@ -20,7 +20,7 @@
 //   node .claude/hooks/wf.mjs protocol [<id>]     # one slice of the protocol, plain text; no id: the list
 //   node .claude/hooks/wf.mjs await <question>    # hand back to the user — specs only
 //   node .claude/hooks/wf.mjs bail "<reason>"     # end the run from above: straight to docs, page says DO NOT MERGE
-//   node .claude/hooks/wf.mjs round premutate     # gate-convergencia-v2 AC-2: prove the fix before the round
+//   node .claude/hooks/wf.mjs round premutate     # gate-convergence-v2 AC-2: prove the fix before the round
 //   node .claude/hooks/wf.mjs round start         # begin a gate round: count + photograph; refuses past the cap
 //   node .claude/hooks/wf.mjs round start --survivors "<reason>"  # AC-4: waive premutate survivors to open
 //   node .claude/hooks/wf.mjs round get
@@ -32,7 +32,7 @@
 //   node .claude/hooks/wf.mjs finish --no-okf "<reason>"              # finish over a broken OKF bundle (never over pii-suspect, nor when okf-check cannot run)
 //   node .claude/hooks/wf.mjs abandon       # archive unfinished (only with user approval)
 //
-// OKF (feature pipeline-escreve-okf), only in a repository whose docs/ has an
+// OKF (feature pipeline-writes-okf), only in a repository whose docs/ has an
 // index.md: `start` seeds the item doc from docs/templates/<type>.md
 // (okf-seed.mjs, never over an existing file); `stage docs` runs
 // `scripts/okf-migrate.mjs --root docs --stamp` and reports it as `okfStamp`;
@@ -157,14 +157,14 @@ const root = cwdRoot;
 
 const DOC_DIR = { feature: "features", fix: "fixes", hotfix: "hotfixes", retire: "retires" };
 
-// gate-convergencia-v2 AC-10: what `round retry` accepts as config or
+// gate-convergence-v2 AC-10: what `round retry` accepts as config or
 // environment. Everything else outside docs/ is a fix. Suffixes only after a
 // dot (round 2: `DockerfileGenerator.ts`, `compose-schema.yaml`, `.envelope.ts`
 // passed as config).
 const RETRY_CONFIG =
   /(^|\/)(package(-lock)?\.json|stryker\.config\.[cm]?js|jest\.config\.[cm]?[jt]s|vitest[\w.-]*\.config\.[cm]?[jt]s|\.env(\.[\w-]+)?|(docker-)?compose(\.[\w-]+)*\.ya?ml|Dockerfile(\.[\w-]+)?)$/;
 
-// gate-convergencia-v2 AC-3: the /hotfix lane runs its own one-judge gate and
+// gate-convergence-v2 AC-3: the /hotfix lane runs its own one-judge gate and
 // needs no proof. A stored testScope `none` exempts nothing: the scope is gone.
 function premutateExempt(state) {
   return state.type === "hotfix";
@@ -194,7 +194,7 @@ function roundRoles(round, cap) {
 function out(obj) {
   process.stdout.write(JSON.stringify({ ...obj, root }, null, 2) + "\n");
 }
-// The subcommands of pipeline-exemplos-autonomia print ONE JSON line, exactly
+// The subcommands of pipeline-examples-autonomy print ONE JSON line, exactly
 // the object: the hook compares the question text byte for byte.
 function line(obj) {
   process.stdout.write(JSON.stringify(obj) + "\n");
@@ -326,7 +326,7 @@ function readDoc(state) {
   return existsSync(abs) ? readFileSync(abs, "utf8") : null;
 }
 
-// --- spec approval and freeze (pipeline-exemplos-autonomia) -----------------
+// --- spec approval and freeze (pipeline-examples-autonomy) -----------------
 // The approval answer-gate.mjs recorded from the user's answer; null when
 // absent or unreadable.
 function readSpecApproval() {
@@ -458,7 +458,7 @@ function allTestFiles(root) {
     .filter((f) => classifyPath(root, f) === "test")
     .sort();
 }
-// Fix gate-roda-go-submodulo (AC-9, R-4): the files tracked at the HEAD of the
+// Fix gate-runs-go-submodule (AC-9, R-4): the files tracked at the HEAD of the
 // Go fork submodule (packages.mjs › goFork), as `<fork dir>/<path>`. The fork's own git config
 // must not run anything on the host: no fsmonitor, no hooks, no filter
 // (risk-paths.mjs › forkGit). A copy without git lists nothing.
@@ -590,7 +590,7 @@ function refuseWithoutLots(state, doc, role) {
   if (!v.ok) fail(`the run plan of the ${role} does not hold for the current spec: ${v.error} — record another: wf.mjs lots ${role} <plan.json>`);
 }
 
-// --- OKF (feature pipeline-escreve-okf) -------------------------------------
+// --- OKF (feature pipeline-writes-okf) -------------------------------------
 // A repository has an OKF bundle when docs/index.md is a file; without one
 // nothing below runs (the hook fixtures have none). Checked here, before the
 // lazy imports, so a copy of wf.mjs + state.mjs alone keeps working.
@@ -898,7 +898,7 @@ switch (cmd) {
     const type = b;
     if (!slug || !DOC_DIR[type])
       fail("usage: start <slug> <feature|fix> | start <slug> hotfix <incident|small> | start <slug> retire <path|glob>");
-    // pipeline-escreve-okf AC-26: the slug names the doc's path and seeds its
+    // pipeline-writes-okf AC-26: the slug names the doc's path and seeds its
     // title — `../x` would write outside docs/, a quote or a capital would
     // break the frontmatter.
     if (!SLUG.test(slug))
@@ -992,7 +992,7 @@ switch (cmd) {
       ...(startBranch ? { startBranch } : {}),
       ...(claimed ? { mainlineWaived: { branch: startBranch, at: new Date().toISOString() } } : {}),
     };
-    // pipeline-escreve-okf AC-11: the doc is born with its OKF frontmatter.
+    // pipeline-writes-okf AC-11: the doc is born with its OKF frontmatter.
     let docSeed;
     try {
       docSeed = await seedItemDocFile(state);
@@ -1150,7 +1150,7 @@ switch (cmd) {
         );
     }
 
-    // pipeline-exemplos-autonomia AC-3 / AC-10: the tests are written from
+    // pipeline-examples-autonomy AC-3 / AC-10: the tests are written from
     // rows the user saw and approved. In this order, citing only the first
     // that fails: examples → page link → approval → fingerprint. Nothing
     // waives it (`--no-spec-page` is not read here).
@@ -1234,7 +1234,7 @@ switch (cmd) {
         } catch (e) {
           // The Go tests ended in the heavy queue (hotfix preemption, memory
           // kill): no verdict, nothing written — the move ends with that exit
-          // (fix gate-roda-go-submodulo round 2, AC-3).
+          // (fix gate-runs-go-submodule round 2, AC-3).
           if (!(e instanceof QueueExit)) throw e;
           process.stderr.write(`${e.message}\n`);
           await exitAfterFlush(e.exit);
@@ -1249,7 +1249,7 @@ switch (cmd) {
         }
         redResult = { okAcs: r.okAcs, e2eOnly: r.e2eOnly, dbOnly: r.dbOnly, files: r.files };
       }
-      // pipeline-exemplos-autonomia AC-23 / AC-25: the rows file is what `gen`
+      // pipeline-examples-autonomy AC-23 / AC-25: the rows file is what `gen`
       // writes from the doc, and every table has a test that runs over it.
       // The red check's waiver does not cover these: they read text, not runs.
       if (!isLegacy(state) && state.type !== "hotfix") {
@@ -1290,7 +1290,7 @@ switch (cmd) {
         // lock-restore leave its file alone (AC-44.r) under the new lock.
         writeStateList(root, "unlock-requests.json", []);
       }
-      // Fix gate-roda-go-submodulo round 2 (AC-9): the photograph holds the
+      // Fix gate-runs-go-submodule round 2 (AC-9): the photograph holds the
       // fork as one gitlink, no blob of its files — a locked Go test or
       // testdata file would have nothing to go back to. Each one's version is
       // what is on disk now, kept as a protected version (via "lock").
@@ -1298,7 +1298,7 @@ switch (cmd) {
       if (fork) for (const f of testLock.files) if (f.startsWith(`${fork.dir}/`)) protectVersion(root, f, "lock");
     }
 
-    // gate-convergencia-v2 AC-13 / AC-3: entering validation needs an
+    // gate-convergence-v2 AC-13 / AC-3: entering validation needs an
     // independent preflight judge recorded, and the fix window already
     // measured with `round premutate` (unjustified survivors need
     // --survivors). Only /hotfix is exempt from the premutate requirement;
@@ -1422,7 +1422,7 @@ switch (cmd) {
     delete state.awaitingUser;
     const saved = save(adopt(state));
     await logStageEvent(saved, "stage");
-    // pipeline-escreve-okf AC-16: once the move into docs is accepted, the
+    // pipeline-writes-okf AC-16: once the move into docs is accepted, the
     // bundle is regenerated and stamped; the answer reports it.
     const stamped = a === "docs" ? { okfStamp: okfStampRun() } : {};
     commitSent();
@@ -1509,7 +1509,7 @@ switch (cmd) {
     const doc = state ? readDoc(state) : null;
     const why = specQuestionRefusal(state, doc);
     if (why) fail(`spec-question: ${why}`);
-    // pipeline-escreve-okf AC-14: after the refusals above, a doc the
+    // pipeline-writes-okf AC-14: after the refusals above, a doc the
     // validator would flag with a blocking rule — the `docs` stage would
     // rewrite the approved sections, or the `finish` would refuse what only
     // an edit of them fixes.
@@ -1839,14 +1839,14 @@ switch (cmd) {
       out({ round: gate.round, cap, snapshots: gate.snapshots });
       break;
     }
-    // gate-convergencia-v2 AC-2: the fixer proves its own fix BEFORE the round
+    // gate-convergence-v2 AC-2: the fixer proves its own fix BEFORE the round
     // is opened. Runs gate-mutate.mjs --pending, prints its output verbatim,
     // and records the proof so `stage validation` / `round start` can check it.
     if (a === "premutate") {
       // docs too: a docs → validation rewind needs the proof of that tree.
       if (!["implementation", "validation", "docs"].includes(state.stage))
         fail(`round premutate only runs at stage 'implementation', 'validation' or 'docs' (item is at '${state.stage}')`);
-      // feature mutate-so-o-que-mudou AC-10: the rewind count this proof was
+      // feature mutate-only-what-changed AC-10: the rewind count this proof was
       // made under, read BEFORE gate-mutate runs. A `--rewind` that lands while
       // it runs is then not in the record, and the next premutate is full
       // (gate-mutate › fullRunReason `rewind`) instead of carrying this proof.
@@ -1917,7 +1917,7 @@ switch (cmd) {
       if (!active) process.stderr.write(`item '${state.item}' is no longer active — the premutate result was not recorded\n`);
       await exitAfterFlush(exit);
     }
-    // gate-convergencia-v2 AC-10: a round lost to infrastructure (Stryker
+    // gate-convergence-v2 AC-10: a round lost to infrastructure (Stryker
     // timeout, registry 401, missing env) is re-run in place, once per round.
     // Only config or environment may change (an allow-list, user decision
     // 28/09): anything else outside docs/ — source, tests, hooks, schema,
@@ -1993,7 +1993,7 @@ switch (cmd) {
     // and its HEAD (gate round 2).
     const base = forkBase(root);
     const head = headNow(root);
-    // gate-convergencia-v2 AC-4: opening round N needs `round premutate` of
+    // gate-convergence-v2 AC-4: opening round N needs `round premutate` of
     // THIS window (round N-1, same tree this photograph takes) — the fixer's
     // own proof, checked again because the code can move between `stage
     // validation` and `round start`.
@@ -2048,7 +2048,7 @@ switch (cmd) {
     out({ round, cap, snapshot, previous, ...roundRoles(round, cap), ...(fold ? { fold } : {}) });
     break;
   }
-  // Hotfix sync-development-no-portao: the item receives `development` by a
+  // Hotfix sync-development-at-gate: the item receives `development` by a
   // real merge (sync.mjs). The lock's restore reference takes the tests only
   // `development` changed, the open round's photograph is taken again when it
   // still showed the tree, and every sync is recorded for the page.
@@ -2245,7 +2245,7 @@ switch (cmd) {
     // The item does not end in the transcript, it ends in something the user
     // can open, skim and come back to a week later. Checked before the stage
     // flips: archiving first would leave no active item to fix it against.
-    // The two escapes are read in any position (pipeline-escreve-okf AC-18),
+    // The two escapes are read in any position (pipeline-writes-okf AC-18),
     // each with a value that is present, not empty and not a flag.
     const summaryWaived = flagValue("--no-summary");
     const okfWaived = flagValue("--no-okf");
@@ -2257,7 +2257,7 @@ switch (cmd) {
       );
     }
     // The page is rendered from the doc: a link to a page whose doc has no
-    // prose is a link to a hollow page (resumo-publicado-decisao AC-19).
+    // prose is a link to a hollow page (summary-published-decision AC-19).
     const hollow = summaryWaived ? [] : missingProse(readDoc(state));
     if (hollow.length) {
       fail(
@@ -2276,7 +2276,7 @@ switch (cmd) {
             "Write `- _(none)_` or one line per test: - `<file>` › `<title>` — <reason>"
         );
     }
-    // pipeline-exemplos-autonomia AC-39: a round cap reached and a weakened
+    // pipeline-examples-autonomy AC-39: a round cap reached and a weakened
     // test are explained on the page, each in its own section. What applies is
     // a fact summary-facts computes — its `missing` is the single source.
     if (!summaryWaived && !isLegacy(state)) {
@@ -2290,7 +2290,7 @@ switch (cmd) {
             `${empty.join("; ")}. Write it (ids and paths, never test or log excerpts), re-render and republish to the same link`
         );
     }
-    // pipeline-escreve-okf AC-17 / AC-18: last, the full OKF state — what the
+    // pipeline-writes-okf AC-17 / AC-18: last, the full OKF state — what the
     // gate, structure only, left to this point (indexes, stamp, description).
     // `--no-okf` skips it on the record, except personal data — and a
     // validator that did not run, which checked no personal data either.

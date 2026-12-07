@@ -1,4 +1,4 @@
-// Item merge-approved-checa-antes, AC-2 — preMergePlan (union of the development and the
+// Item merge-approved-checks-first, AC-2 — preMergePlan (union of the development and the
 // merged-tree plans, ci of consumers first, prepareMerge, postMerge; absent dirs skipped),
 // mergedRegistry projecting `prepareMerge`, the real registry's `server` entry, and
 // postMergePlan staying the e2e-only post-commit source. Rows are the cases (specRows).
@@ -16,14 +16,14 @@ import { makeRepo } from './test-kit.mjs';
 
 const { specRows } = createRequire(import.meta.url)('../../spec-rows/load.cjs');
 const REPO = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
-const SLUG = 'merge-approved-checa-antes';
+const SLUG = 'merge-approved-checks-first';
 const need = (n) =>
   M[n] ??
   (() => {
     throw new Error(`NotImplemented: ${n}`);
   });
 
-const ROWS = specRows('merge-approved-checa-antes', 'AC-2');
+const ROWS = specRows('merge-approved-checks-first', 'AC-2');
 const FILES = 'branch files';
 const DEV = 'development registry';
 const MERGED = 'merged tree registry';
@@ -91,7 +91,7 @@ function expectedPlan(row) {
 }
 
 for (const row of ROWS) {
-  test(`merge-approved-checa-antes AC-2.${row.ex}: preMergePlan(${row[FILES]}) → ${row[PLAN]}`, () => {
+  test(`merge-approved-checks-first AC-2.${row.ex}: preMergePlan(${row[FILES]}) → ${row[PLAN]}`, () => {
     const devMap = parseRegistry(row[DEV], new Map());
     const dev = asRegistry(devMap);
     const merged = asRegistry(parseRegistry(row[MERGED], devMap));
@@ -127,13 +127,13 @@ const stub = (entries) => {
 };
 const good = { id: 'server', dir: 'server', kind: 'app', consumers: [], postMerge: ['npm --prefix server run typecheck'] };
 
-test('merge-approved-checa-antes AC-2: mergedRegistry projects prepareMerge, absent = []', () => {
+test('merge-approved-checks-first AC-2: mergedRegistry projects prepareMerge, absent = []', () => {
   const withGen = { ...good, prepareMerge: ['npm --prefix server exec -- gen'] };
   assert.deepEqual(M.mergedRegistry(stub([withGen])), { entries: [withGen] });
   assert.deepEqual(M.mergedRegistry(stub([good])), { entries: [{ ...good, prepareMerge: [] }] });
 });
 
-test('merge-approved-checa-antes AC-2: mergedRegistry rejects a prepareMerge that is not a list of text as `merge registry invalid`', () => {
+test('merge-approved-checks-first AC-2: mergedRegistry rejects a prepareMerge that is not a list of text as `merge registry invalid`', () => {
   for (const bad of ['npm --prefix server exec -- gen', [1], ['ok', null], {}]) {
     const res = M.mergedRegistry(stub([{ ...good, prepareMerge: bad }]));
     assert.equal(res.entries, undefined, JSON.stringify(bad));
@@ -141,7 +141,7 @@ test('merge-approved-checa-antes AC-2: mergedRegistry rejects a prepareMerge tha
   }
 });
 
-test('merge-approved-checa-antes AC-2: the real registry gives server prepareMerge = [prisma generate]', () => {
+test('merge-approved-checks-first AC-2: the real registry gives server prepareMerge = [prisma generate]', () => {
   const server = loadPackages(REPO).entries.find((e) => e.id === 'server');
   assert.ok(server);
   assert.deepEqual(server.prepareMerge, ['npm --prefix server run prisma:generate']);
@@ -155,7 +155,7 @@ import { mkdtempSync, mkdirSync, copyFileSync, symlinkSync, existsSync } from 'n
 import { tmpdir } from 'node:os';
 
 const NO_SERVER = !existsSync(new URL('../../server/package.json', import.meta.url)) && 'no server/ beside these hooks (a copy of the hooks alone)';
-test('merge-approved-checa-antes AC-2: the server prepareMerge command generates the client when run with cwd = the merge tree root', { skip: NO_SERVER }, () => {
+test('merge-approved-checks-first AC-2: the server prepareMerge command generates the client when run with cwd = the merge tree root', { skip: NO_SERVER }, () => {
   const server = loadPackages(REPO).entries.find((e) => e.id === 'server');
   const tree = mkdtempSync(join(tmpdir(), 'r2-prisma-'));
   temps.push(tree);

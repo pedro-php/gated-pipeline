@@ -1,5 +1,5 @@
 // exitAfterFlush(code) — end a hook only once what it wrote reached the reader
-// (fix gate-mutate-stdout-cortado).
+// (fix gate-mutate-stdout-truncated).
 //
 // On a pipe, Node writes stdout and stderr asynchronously: `write(big)` followed
 // by an immediate exit hands the kernel what fits in the pipe and drops the

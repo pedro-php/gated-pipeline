@@ -50,7 +50,7 @@ const factsOf = (stdout) => {
 };
 
 // Row d preempted and reran the directed hunt (`gate-mutate.mjs` with a target
-// file): superseded by pipeline-essencial AC-1.g — the directed hunt and its
+// file): superseded by pipeline-essentials AC-1.g — the directed hunt and its
 // flag are gone from the gate, so that step no longer exists to be preempted.
 // Rows a–c still pin the clean rerun of every surviving step (premutate and
 // mechanic).

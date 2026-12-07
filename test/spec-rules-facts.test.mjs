@@ -1,4 +1,4 @@
-// Feature pipeline-exemplos-autonomia — what the rest of the pipeline does
+// Feature pipeline-examples-autonomy — what the rest of the pipeline does
 // with the new spec parts: a rule `R-n` of `## Rules` is held like an AC by
 // the red check and by the page facts (AC-4), and a contested example row
 // becomes a condition of the merge decision (AC-27).

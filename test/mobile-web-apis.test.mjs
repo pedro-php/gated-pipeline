@@ -1,4 +1,4 @@
-// Item mobile-expo-fundacao, AC-13 — `conventionGreps` flags `webApis`: a DOM /
+// Item mobile-expo-foundation, AC-13 — `conventionGreps` flags `webApis`: a DOM /
 // browser API or a web import on a line ADDED to a `src`-class file of a
 // package with `webApisBanned`; `mechanicFailed` fails on a non-empty `webApis`.
 // The approved example rows are the cases (specRows).
@@ -39,7 +39,7 @@ function hits(files, added) {
   return out.webApis;
 }
 
-for (const row of specRows('mobile-expo-fundacao', 'AC-13')) {
+for (const row of specRows('mobile-expo-foundation', 'AC-13')) {
   test(`AC-13.${row.ex}: webApis ${row.file} ${row[LINE_COL]} → ${row[WANT_COL]}`, () => {
     const want = row[WANT_COL];
     if (row.ex === 'x') {
@@ -80,7 +80,7 @@ const webFacts = (webApis) => ({
   files: ['mobile/src/screens/HomeScreen.tsx'],
 });
 
-test('mobile-expo-fundacao AC-13: FACTS name the webApis hit that fails the mechanic', async () => {
+test('mobile-expo-foundation AC-13: FACTS name the webApis hit that fails the mechanic', async () => {
   const { renderFacts } = await import('./gate-mechanic.mjs');
   const facts = webFacts(['mobile/src/screens/HomeScreen.tsx:12']);
   assert.equal(mechanicFailed(facts), true);
@@ -88,7 +88,7 @@ test('mobile-expo-fundacao AC-13: FACTS name the webApis hit that fails the mech
   assert.match(renderFacts(facts), /^- Web APIs: mobile\/src\/screens\/HomeScreen\.tsx:12$/m);
 });
 
-test('mobile-expo-fundacao AC-13: FACTS print a clean Web APIs line for an empty webApis, none without the key', async () => {
+test('mobile-expo-foundation AC-13: FACTS print a clean Web APIs line for an empty webApis, none without the key', async () => {
   const { renderFacts } = await import('./gate-mechanic.mjs');
   const clean = webFacts([]);
   assert.equal(mechanicFailed(clean), false);
@@ -98,7 +98,7 @@ test('mobile-expo-fundacao AC-13: FACTS print a clean Web APIs line for an empty
   assert.doesNotMatch(renderFacts(old), /Web APIs/);
 });
 
-// mobile-api-client-sessao AC-19 — `mobileSession` session grep on added mobile src lines.
+// mobile-api-client-session AC-19 — `mobileSession` session grep on added mobile src lines.
 function sessionHits(files, added) {
   const root = mkdtempSync(join(tmpdir(), 'mobile-session-'));
   temps.push(root);
@@ -108,8 +108,8 @@ function sessionHits(files, added) {
 }
 const SESSION_WANT = 'expected: `mobileSession`';
 
-for (const row of specRows('mobile-api-client-sessao', 'AC-19')) {
-  test(`mobile-api-client-sessao AC-19.${row.ex}: mobileSession ${row.file} ${row[LINE_COL]} → ${row[SESSION_WANT]}`, async () => {
+for (const row of specRows('mobile-api-client-session', 'AC-19')) {
+  test(`mobile-api-client-session AC-19.${row.ex}: mobileSession ${row.file} ${row[LINE_COL]} → ${row[SESSION_WANT]}`, async () => {
     const want = row[SESSION_WANT];
     if (row.ex === 'x') {
       const { renderFacts } = await import('./gate-mechanic.mjs');

@@ -1,4 +1,4 @@
-// Item stage-runner-sem-espera-longa — `token-report.mjs` (per-agent-type token and cost report).
+// Item stage-runner-no-long-wait — `token-report.mjs` (per-agent-type token and cost report).
 // Run: node --test .claude/hooks/token-report.test.mjs
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -168,10 +168,10 @@ const PRIMARY = {
 };
 
 // token-ledger AC-1 corrects the Sonnet 5.5 cache read price from 0.20 to 0.10 US$/M; the frozen
-// stage-runner-sem-espera-longa row d (2.5 + 0.2 + 10 = 12,70) becomes 2.5 + 0.1 + 10 = 12,60.
+// stage-runner-no-long-wait row d (2.5 + 0.2 + 10 = 12,70) becomes 2.5 + 0.1 + 10 = 12,60.
 const PRICE_FIX = { d: 12.6 };
 
-for (const row of specRows('stage-runner-sem-espera-longa', 'AC-7')) {
+for (const row of specRows('stage-runner-no-long-wait', 'AC-7')) {
   test(`AC-7.${row.ex}: ${row['expected']}`, () =>
     withTmp((home) => {
       const root = join(home, 'root');
@@ -462,7 +462,7 @@ for (const row of specRows('stage-wait-under-180s', 'AC-4')) {
     }));
 }
 
-test('stage-runner-sem-espera-longa AC-7: an agentType of 64 characters is kept, one of 65 is unknown', () =>
+test('stage-runner-no-long-wait AC-7: an agentType of 64 characters is kept, one of 65 is unknown', () =>
   withTmp((home) => {
     const root = join(home, 'root');
     const kept = 'k'.repeat(64);
@@ -472,7 +472,7 @@ test('stage-runner-sem-espera-longa AC-7: an agentType of 64 characters is kept,
     assert.deepEqual(data.map((o) => o.agentType).sort(), [kept, 'unknown'].sort());
   }));
 
-test('stage-runner-sem-espera-longa AC-7: an unpriced call first and a priced call after, in one group, keep the cost null', () =>
+test('stage-runner-no-long-wait AC-7: an unpriced call first and a priced call after, in one group, keep the cost null', () =>
   withTmp((home) => {
     const root = join(home, 'root');
     main(root, [
@@ -487,7 +487,7 @@ test('stage-runner-sem-espera-longa AC-7: an unpriced call first and a priced ca
     assert.equal(textLine(report(args, home).stdout, 'main').at(-1), '?');
   }));
 
-test('stage-runner-sem-espera-longa AC-7: only agent-*.jsonl of subagents/ is read', () =>
+test('stage-runner-no-long-wait AC-7: only agent-*.jsonl of subagents/ is read', () =>
   withTmp((home) => {
     const root = join(home, 'root');
     sub(root, [aline({ id: 'm1', usage: u({ out: 5 }) })], { name: 'agent-1' });
@@ -497,7 +497,7 @@ test('stage-runner-sem-espera-longa AC-7: only agent-*.jsonl of subagents/ is re
     assert.deepEqual(data.map((o) => [o.agentType, o.spawns, o.calls, o.output]), [['pipeline-stage', 1, 1, 5]]);
   }));
 
-test('stage-runner-sem-espera-longa AC-7: a date that does not exist is refused even when the range it rolls into is in order', () =>
+test('stage-runner-no-long-wait AC-7: a date that does not exist is refused even when the range it rolls into is in order', () =>
   withTmp((home) => {
     const root = join(home, 'root');
     mkdirSync(root);
@@ -509,7 +509,7 @@ test('stage-runner-sem-espera-longa AC-7: a date that does not exist is refused 
     }
   }));
 
-test('stage-runner-sem-espera-longa AC-7: each price of the R-9 table sits in its own column, per model', () =>
+test('stage-runner-no-long-wait AC-7: each price of the R-9 table sits in its own column, per model', () =>
   withTmp((home) => {
     const table = {
       'claude-opus-5-5': { input: 4, w5: 5, w1h: 8, read: 0.2, out: 20 },

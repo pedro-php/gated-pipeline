@@ -969,7 +969,7 @@ function readEvidenceFile(root, slug) {
   }
 }
 
-// cascata-modelo-barato-primeiro (the cheap-model-first cascade) AC-7: `wf.mjs cascade witness` routed `pid` to the Opus — the
+// cascade-cheap-model-first (the cheap-model-first cascade) AC-7: `wf.mjs cascade witness` routed `pid` to the Opus — the
 // verdict recorded so far (the Sonnet's attempt) no longer settles the candidate: `check` owes its
 // witness again until `witness` records a new verdict (which rewrites the entry, flag and all).
 // With no verdict recorded yet the route came before the Sonnet's attempt was judged: the verdict

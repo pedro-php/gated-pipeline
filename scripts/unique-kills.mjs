@@ -221,7 +221,7 @@ export function uniqueKills(report, { baseNames = [], slug = "", existing = [], 
     }
     return out;
   }
-  // premutate-server-rapido AC-19: a mutant killed by a run with fewer tests than the full guard
+  // premutate-server-fast AC-19: a mutant killed by a run with fewer tests than the full guard
   // (`partialKilledBy`) has an incomplete `killedBy`: it never makes a new test `useful`.
   const partialKeys = new Set();
   for (const [file, data] of Object.entries(report?.files ?? {})) {

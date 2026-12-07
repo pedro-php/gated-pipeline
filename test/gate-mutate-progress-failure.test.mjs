@@ -1,4 +1,4 @@
-// premutate-server-rapido, run P: AC-9 — a failing or out-of-memory pass keeps every verdict already
+// premutate-server-fast, run P: AC-9 — a failing or out-of-memory pass keeps every verdict already
 // judged in the progress file (state dir). The 3-pass fake Stryker writes one progress entry per mutant
 // (like the `gate-progress` reporter) and dies where the row says.
 // Run: unset NODE_TEST_CONTEXT; node --test .claude/hooks/gate-mutate-progress-failure.test.mjs
@@ -22,7 +22,7 @@ const universe = (n, every = 0) =>
     })
   );
 
-for (const row of specRows('premutate-server-rapido', 'AC-9')) {
+for (const row of specRows('premutate-server-fast', 'AC-9')) {
   const written = row['verdicts recorded before'];
   const wantExit = Number(row['expected: exit']);
   test(`${SLUG} AC-9.${row.ex}: ${row.failure} → exit ${wantExit}, progress kept`, () => {

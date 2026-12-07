@@ -1,4 +1,4 @@
-// Loader of the approved example rows (feature pipeline-exemplos-autonomia).
+// Loader of the approved example rows (feature pipeline-examples-autonomy).
 // A table runner reads its cases from `spec-rows/<slug>.json` — generated from
 // the spec the user approved — instead of copying values into the test file.
 // CommonJS so Jest (server), Vitest and node:test can all require it.

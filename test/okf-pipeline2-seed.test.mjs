@@ -1,4 +1,4 @@
-// Feature pipeline-escreve-okf — seedItemDoc of `.claude/hooks/okf-seed.mjs`:
+// Feature pipeline-writes-okf — seedItemDoc of `.claude/hooks/okf-seed.mjs`:
 // the item doc wf.mjs start writes from a template (AC-12) and the property
 // R-4 over the repository's own templates.
 // Run: node --test .claude/hooks/okf-pipeline2-seed.test.mjs
@@ -97,7 +97,7 @@ function inputOf(cell, templateText) {
   };
 }
 
-for (const row of specRows('pipeline-escreve-okf', 'AC-12')) {
+for (const row of specRows('pipeline-writes-okf', 'AC-12')) {
   const want = row['expected'];
   test(`AC-12.${row.ex}: seedItemDoc(${row['type and slug']}) over a template ${row.template} → ${want}`, async () => {
     const seedItemDoc = await seedFn();

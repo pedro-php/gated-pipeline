@@ -1,4 +1,4 @@
-// pipeline-essencial AC-1.g: the directed hunt is gone. `gate-mutate --target`
+// pipeline-essentials AC-1.g: the directed hunt is gone. `gate-mutate --target`
 // (and `--exact`, which only worked with it) left the code, so the waits, the
 // phantom-retry handling and the report put-back of an --exact run that this file
 // used to pin no longer exist. What stays pinned: the flags are not in the hook nor
@@ -20,14 +20,14 @@ const filesUnder = (dir) =>
     return statSync(p).isDirectory() ? filesUnder(p) : [p];
   });
 
-test('pipeline-essencial AC-1.g: gate-mutate.mjs is present and has no --target and no --exact text', () => {
+test('pipeline-essentials AC-1.g: gate-mutate.mjs is present and has no --target and no --exact text', () => {
   assert.equal(existsSync(GATE_MUTATE), true, 'gate-mutate.mjs is still there');
   const src = readFileSync(GATE_MUTATE, 'utf8');
   assert.equal(src.includes('--target'), false, 'no --target in gate-mutate.mjs');
   assert.equal(src.includes('--exact'), false, 'no --exact in gate-mutate.mjs');
 });
 
-test('pipeline-essencial AC-1.g: no file under .claude/skills/ mentions --target', () => {
+test('pipeline-essentials AC-1.g: no file under .claude/skills/ mentions --target', () => {
   const hits = filesUnder(join(ROOT, '.claude', 'skills')).filter((f) => readFileSync(f, 'utf8').includes('--target'));
   assert.deepEqual(hits, [], `--target still in: ${hits.join(', ')}`);
 });

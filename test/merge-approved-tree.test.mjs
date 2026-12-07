@@ -1,4 +1,4 @@
-// Item merge-approved-checa-antes, AC-6 and R-2 — the temporary merge tree: created under the OS
+// Item merge-approved-checks-first, AC-6 and R-2 — the temporary merge tree: created under the OS
 // tmpdir as `gated-merge-check-<pid>-<random>`, registered as a detached worktree, removed on every
 // way out (green, red, a throwing check, SIGTERM of the CLI), and the start of a run sweeps only the
 // leftovers it may (real dir, current uid, numeric dead pid). Rows are the cases (specRows).
@@ -15,7 +15,7 @@ import * as M from './merge-approved.mjs';
 import { makeRepo, git, write, commitAll } from './test-kit.mjs';
 
 const { specRows } = createRequire(import.meta.url)('../../spec-rows/load.cjs');
-const SLUG = 'merge-approved-checa-antes';
+const SLUG = 'merge-approved-checks-first';
 const need = (n) =>
   M[n] ??
   (() => {
@@ -90,7 +90,7 @@ const boom = () => {
   throw new Error('check exploded');
 };
 
-const ROWS = specRows('merge-approved-checa-antes', 'AC-6');
+const ROWS = specRows('merge-approved-checks-first', 'AC-6');
 const TREE = 'expected: temporary tree';
 const DEVCOL = 'expected: development';
 const EXIT = 'expected: exit';
@@ -364,7 +364,7 @@ async function cliAfterLastCheck(fx, { signal = true } = {}) {
   return { code, sig, out: out.slice(-600), moved: dev(fx.root) !== fx.devBefore, left: trees(fx.tmp) };
 }
 
-test('merge-approved-checa-antes AC-6.d: SIGTERM just after the last green pre-merge check leaves development where it was', async (t) => {
+test('merge-approved-checks-first AC-6.d: SIGTERM just after the last green pre-merge check leaves development where it was', async (t) => {
   if (!existsSync('/proc/self/stat')) return t.skip('the helper reads /proc');
   const control = await cliAfterLastCheck(lastCheckFixture(), { signal: false });
   assert.equal(control.code, 0, `without the signal the fixture merges: ${control.out}`);
@@ -419,15 +419,15 @@ function interruptedRun(at) {
   return { fx, calls: s.calls };
 }
 
-test('merge-approved-checa-antes AC-6.d: a signal before the pre-merge checks start runs none of them and refuses', () => {
+test('merge-approved-checks-first AC-6.d: a signal before the pre-merge checks start runs none of them and refuses', () => {
   assert.deepEqual(interruptedRun('before').calls, []);
 });
 
-test('merge-approved-checa-antes AC-6.d: a signal during a pre-merge check starts no further check and refuses', () => {
+test('merge-approved-checks-first AC-6.d: a signal during a pre-merge check starts no further check and refuses', () => {
   assert.equal(interruptedRun('first').calls.length, 1);
 });
 
-test('merge-approved-checa-antes AC-6.d: a signal after the last green pre-merge check, before the merge, refuses', () => {
+test('merge-approved-checks-first AC-6.d: a signal after the last green pre-merge check, before the merge, refuses', () => {
   const { fx, calls } = interruptedRun('after');
   const reg = need('mergedRegistry')(fx.root);
   const plan = need('preMergePlan')(['packages/p/src/x.ts'], { dev: reg, merged: reg, exists: () => true }).plan;
@@ -435,12 +435,12 @@ test('merge-approved-checa-antes AC-6.d: a signal after the last green pre-merge
   assert.deepEqual(calls, plan, 'every check ran, green');
 });
 
-test('merge-approved-checa-antes AC-6.d: the signal ends the check processes below the CLI, never a git process or what it runs', () => {
+test('merge-approved-checks-first AC-6.d: the signal ends the check processes below the CLI, never a git process or what it runs', () => {
   const ps = ['  100     1 node', '  101   100 npm', '  102   101 sh', '  103   102 node', '  104   100 git', '  105   104 sh', '  200     1 node', '  201   200 npm', ''].join('\n');
   assert.deepEqual([...need('checkProcesses')(ps, 100)].sort((a, b) => a - b), [101, 102, 103]);
 });
 
-test('merge-approved-checa-antes AC-6.d: a signal before the pre-merge checks start makes no temporary tree', () => {
+test('merge-approved-checks-first AC-6.d: a signal before the pre-merge checks start makes no temporary tree', () => {
   const fx = fixture();
   const s = signalAt('before');
   let made = 0;
@@ -451,7 +451,7 @@ test('merge-approved-checa-antes AC-6.d: a signal before the pre-merge checks st
   assert.equal(made, 0, 'no tree is made once the signal came');
 });
 
-test('merge-approved-checa-antes AC-6.d: SIGINT to the CLI during a check prints the refusal naming the signal, exit 1', async () => {
+test('merge-approved-checks-first AC-6.d: SIGINT to the CLI during a check prints the refusal naming the signal, exit 1', async () => {
   const fx = fixture();
   const pidfile = join(fx.tmp, 'check.pid');
   const cli = spawn('node', [join(fx.root, '.claude/hooks/merge-approved.mjs'), BRANCH], {

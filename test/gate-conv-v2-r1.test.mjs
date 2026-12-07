@@ -1,5 +1,5 @@
-// Fix: gate-convergencia-v2 — regression tests for the findings CONFIRMED in
-// gate round 1 (docs/fixes/2026-09-24-gate-convergencia-v2.md › Gate
+// Fix: gate-convergence-v2 — regression tests for the findings CONFIRMED in
+// gate round 1 (docs/fixes/2026-09-24-gate-convergence-v2.md › Gate
 // rounds). Each test is a judge's or refuter's RED repro, named by the AC it
 // defends.
 // Run: node --test .claude/hooks/gate-conv-v2-r1.test.mjs
@@ -44,7 +44,7 @@ const mutate = (root, args = [], env = {}) => {
 
 const NO_TEST = { 'server/src/a.ts': 'export const a = 1;\n', 'notes.txt': 'one\n' };
 
-// pipeline-exemplos-autonomia: these fixtures only need to reach a later stage,
+// pipeline-examples-autonomy: these fixtures only need to reach a later stage,
 // so the item is one from before flow 2 (no published and approved spec asked).
 function toImplementation(root) {
   const doc = ok(w(root, ['start', 'x', 'fix', 'auto']), 'start').json.artifacts.doc;
@@ -124,7 +124,7 @@ test('gate-conv-v2 AC-6: code before the opener on the same line is not arid unl
 });
 
 const B = 'server/src/b.ts';
-// pipeline-exemplos-autonomia AC-41: a survivor only fails the run in a file
+// pipeline-examples-autonomy AC-41: a survivor only fails the run in a file
 // with a risk axis, so the fixture source names `contaId` (axis `perms`).
 const HEAD = 'export function b(x: number, logger: { debug: (m: unknown) => void }) { // contaId';
 

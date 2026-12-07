@@ -1,5 +1,5 @@
 // Feature pipeline-pl-1-33 — guard-stage (PreToolUse): stubs, the test lock,
-// merge approval. Updated by feature pipeline-exemplos-autonomia: the lock no
+// merge approval. Updated by feature pipeline-examples-autonomy: the lock no
 // longer denies Bash (AC-43), prompt-gate and the typed /unlock and /approve
 // are gone, and the heavy-queue config is write-protected (AC-54).
 // Run: node --test .claude/hooks/pl-guard.test.mjs
@@ -77,7 +77,7 @@ test('AC-15: a brand-new test file is allowed, and the lock ends at docs', () =>
   rmSync(root, { recursive: true, force: true });
 });
 
-// --- pipeline-exemplos-autonomia AC-43: Bash is never denied by the test lock ---
+// --- pipeline-examples-autonomy AC-43: Bash is never denied by the test lock ---
 // The list of "commands that write a test" could never be complete; the lock
 // on Bash is now lock-restore.mjs (PostToolUse), which puts the file back.
 
@@ -163,7 +163,7 @@ test('AC-16 AC-27: no tool may write the unlocks or approvals files', () => {
   rmSync(root, { recursive: true, force: true });
 });
 
-// --- pipeline-exemplos-autonomia AC-54: only the user's answer writes the heavy-queue config ---
+// --- pipeline-examples-autonomy AC-54: only the user's answer writes the heavy-queue config ---
 
 // <git-common-dir>/gated-heavy/config.json, as every tool would name it.
 const heavyConfig = (root) => join(root, '.git', 'gated-heavy', 'config.json');
@@ -230,7 +230,7 @@ function mergeRepo() {
 }
 
 // The approval is recorded by the user's answer to the merge question
-// (pipeline-exemplos-autonomia AC-16, pinned in the answer-gate suite). Here it
+// (pipeline-examples-autonomy AC-16, pinned in the answer-gate suite). Here it
 // is a fixture: the guard only reads it.
 test('AC-27: merging needs the recorded approval of that exact branch HEAD', () => {
   const root = mergeRepo();

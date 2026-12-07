@@ -1,4 +1,4 @@
-// Seed of the item doc (feature pipeline-escreve-okf, AC-12). `wf.mjs start`
+// Seed of the item doc (feature pipeline-writes-okf, AC-12). `wf.mjs start`
 // writes the doc of a new item from docs/templates/<feature|fix|hotfix>.md;
 // this module builds its text, purely:
 //

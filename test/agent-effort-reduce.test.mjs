@@ -10,7 +10,7 @@
 //   AC-6  the protocol slices and the pipeline card say who fixes, at what effort
 //   R-1   every agent: effort in {low, medium, high, xhigh}; Sonnet ⇒ medium|high
 //
-// Superseded in part by pipeline-essencial (one role, one launch): the agent
+// Superseded in part by pipeline-essentials (one role, one launch): the agent
 // files of the merged roles are gone, `launchFor(root, role)` gives the launch
 // `{ agent, model, effort }`, and the pinned roles are recorded with an Opus id
 // and `--effort` (its AC-1, AC-3, AC-4). The rows below that pinned a removed
@@ -89,15 +89,15 @@ const AC14 = new Map(
   ]),
 );
 
-// pipeline-essencial AC-1: the agent files that are gone (`.claude/agents/<x>.md` absent).
+// pipeline-essentials AC-1: the agent files that are gone (`.claude/agents/<x>.md` absent).
 const REMOVED = new Set(
-  specRows('pipeline-essencial', 'AC-1')
+  specRows('pipeline-essentials', 'AC-1')
     .map((r) => String(r['expected: file']).match(/^`\.claude\/agents\/([\w-]+)\.md` absent$/)?.[1])
     .filter(Boolean),
 );
-// pipeline-essencial AC-3: the launch of each role (`expected: agent` null = no launch).
-const LAUNCH = new Map(specRows('pipeline-essencial', 'AC-3').map((r) => [spans(r.role)[0], r]));
-// pipeline-essencial AC-4 / R-2: the pinned roles take an id with `opus` and
+// pipeline-essentials AC-3: the launch of each role (`expected: agent` null = no launch).
+const LAUNCH = new Map(specRows('pipeline-essentials', 'AC-3').map((r) => [spans(r.role)[0], r]));
+// pipeline-essentials AC-4 / R-2: the pinned roles take an id with `opus` and
 // `--effort` equal to their pinned effort; `max` is a valid effort.
 const PINNED = new Set(['implementer-deep', 'depth-recheck', 'spec-blind-recheck']);
 const LAUNCH_EFFORTS = ['low', 'medium', 'high', 'xhigh', 'max'];
@@ -114,12 +114,12 @@ function supersede(ac, row) {
     const n = AC14.get(role);
     if (n) r['expected: efforts[role]'] = n.effort;
   } else if (ac === 'AC-4') {
-    // pipeline-essencial AC-4 makes `max` a valid effort: an agent file that
+    // pipeline-essentials AC-4 makes `max` a valid effort: an agent file that
     // declares it is recorded at that effort, no longer as `unknown`.
     const v = spans(r['agent frontmatter'])[0]?.match(/^effort:\s*(\S+)$/)?.[1];
     if (v && LAUNCH_EFFORTS.includes(v)) r['expected: efforts[role]'] = v;
   } else if (ac === 'AC-6' && r.ex === 'a') {
-    // pipeline-essencial AC-3/AC-4: no agent of the role's name is spawned; the
+    // pipeline-essentials AC-3/AC-4: no agent of the role's name is spawned; the
     // slice launches implementer at the role's effort and records the role.
     const d = AC14.get('implementer-deep');
     r.file = `\`${FIX_SLICE}\``;
@@ -150,9 +150,9 @@ for (const row of rowsOf('AC-1')) {
   const l = LAUNCH.get(role);
   const launchAgent = l ? spans(l['expected: agent'])[0] : undefined;
   if (!launchAgent) {
-    // pipeline-essencial AC-1/AC-3: the agent and its role are gone.
-    test(`AC-1.${row.ex}: ${row.agent} has no agent file and no launch (pipeline-essencial AC-1, AC-3)`, () => {
-      assert.ok(l, `pipeline-essencial AC-3 has a row for ${role}`);
+    // pipeline-essentials AC-1/AC-3: the agent and its role are gone.
+    test(`AC-1.${row.ex}: ${row.agent} has no agent file and no launch (pipeline-essentials AC-1, AC-3)`, () => {
+      assert.ok(l, `pipeline-essentials AC-3 has a row for ${role}`);
       assert.equal(String(l['expected: agent']), 'null');
       assert.ok(!existsSync(join(AGENTS, `${role}.md`)), `.claude/agents/${role}.md is gone`);
       assert.equal(launchFor(REPO, role), null, `launchFor(${role})`);
@@ -160,7 +160,7 @@ for (const row of rowsOf('AC-1')) {
     });
     continue;
   }
-  // pipeline-essencial AC-3: the role is launched as another agent, with the
+  // pipeline-essentials AC-3: the role is launched as another agent, with the
   // model and effort this row pins.
   test(`AC-1.${row.ex}: role ${row.agent} launches agent ${launchAgent} on model ${row['expected: model']} at effort ${row['expected: effort']}`, () => {
     assert.ok(!existsSync(join(AGENTS, `${role}.md`)), `.claude/agents/${role}.md is gone`);
@@ -211,7 +211,7 @@ for (const row of rowsOf('AC-2')) {
   });
 }
 
-// pipeline-essencial AC-3 merged the role's own agent file into another one:
+// pipeline-essentials AC-3 merged the role's own agent file into another one:
 // the role launches that agent's file itself (same body, same tools), at its
 // own model and effort. Asserts the file is gone and returns the launch.
 function merged(role, into) {
@@ -269,7 +269,7 @@ for (const row of rowsOf('AC-2')) {
     });
   } else {
     // e: the role is recorded with the row's command, now with its `--effort`,
-    // by the protocol slice that launches it (pipeline-essencial AC-4).
+    // by the protocol slice that launches it (pipeline-essentials AC-4).
     const [marker, command] = spans(expected);
     test(`AC-2.${row.ex}: role ${a} — ${FIX_SLICE} records it with \`${command} --effort <e>\` at the role's effort`, () => {
       assert.equal(marker, 'MODEL:');
@@ -371,7 +371,7 @@ for (const row of rowsOf('AC-4')) {
     const started = wf(root, ['start', 'x', 'fix', 'auto']);
     assert.equal(started.status, 0, started.stderr);
 
-    // pipeline-essencial AC-4: a pinned role is recorded only with an Opus id
+    // pipeline-essentials AC-4: a pinned role is recorded only with an Opus id
     // and `--effort` equal to its pinned effort (any other effort is refused).
     const pinned = PINNED.has(role);
     const ids = (twice ? ['fixture-model-1', 'fixture-model-2'] : ['fixture-model-1']).map((id) =>

@@ -34,7 +34,7 @@ const MAX_STOP_ROUNDS = 3;
 
 // How long one wait episode on a heavy step may release stops before the hook
 // asks for `wf.mjs bail`. Read from the heavy-queue configuration at each
-// check (pipeline-exemplos-autonomia AC-52), 12 h when it cannot be read.
+// check (pipeline-examples-autonomy AC-52), 12 h when it cannot be read.
 function waitCeilingHours(root) {
   try {
     const hours = heavyConfig({ root }).waitCeilingHours;

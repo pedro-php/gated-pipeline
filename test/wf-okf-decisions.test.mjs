@@ -1,4 +1,4 @@
-// Feature pipeline-escreve-okf — choices of the implementation that the
+// Feature pipeline-writes-okf — choices of the implementation that the
 // approved rows leave open (`## Decisions` of the item doc), pinned:
 //   - `stage docs` stamps also when the item is already in docs (AC-16; a
 //     re-run is a fixed point, R-1);

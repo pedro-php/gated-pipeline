@@ -1,4 +1,4 @@
-// Item cascata-modelo-barato-primeiro — AC-8: the cascade line on the summary page.
+// Item cascade-cheap-model-first — AC-8: the cascade line on the summary page.
 //   cascadeLine(cascade)  table runner over the approved rows
 //   collectFacts          exposes `cascade` = the raw state.cascade, or null
 //   summary-page          adds the line to the generated lines of Findings and next steps
@@ -62,7 +62,7 @@ function parseCascade(cell) {
   return out;
 }
 
-for (const row of specRows('cascata-modelo-barato-primeiro', 'AC-8')) {
+for (const row of specRows('cascade-cheap-model-first', 'AC-8')) {
   test(`AC-8 ${row.ex}: cascadeLine renders ${row['expected: line']}`, () => {
     const expected = row['expected: line'] === 'no line' ? null : row['expected: line'];
     assert.equal(cascadeLine(parseCascade(row.cascade)), expected);

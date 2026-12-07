@@ -1,4 +1,4 @@
-// Feature retire-restore-completo — preflight fixes: the `merge undone` justification needs the
+// Feature retire-restore-complete — preflight fixes: the `merge undone` justification needs the
 // base block of every member (AC-7); a present, unkept candidate is accused with no evidence file (AC-4).
 // Run: unset NODE_TEST_CONTEXT; node --test .claude/hooks/retire-restore-preflight.test.mjs
 import { test } from 'node:test';
@@ -10,7 +10,7 @@ import { DEMO_SPEC, planLine, walkRetireTo, measureRepo } from './retire-lane-ki
 
 const stateOf = (root) => wf(root, ['get']).json;
 
-test('retire-restore-completo AC-4 a present unkept candidate is accused with no evidence file', () => {
+test('retire-restore-complete AC-4 a present unkept candidate is accused with no evidence file', () => {
   const root = measureRepo({ [DEMO_SPEC]: "describe('DemoService', () => {\n  it('adds two values', () => {});\n  it('adds three values', () => {});\n});\n" });
   walkRetireTo(root, 'tests', { plan: [planLine({ id: 'P-1' })] });
   rmSync(retire.retireEvidencePath(root), { force: true });
@@ -18,7 +18,7 @@ test('retire-restore-completo AC-4 a present unkept candidate is accused with no
   assert.ok(problems.some((x) => /P-1: in the plan, present and not kept/.test(x)), JSON.stringify(problems));
 });
 
-test('retire-restore-completo AC-7 a restored group whose members were gutted is not justified', () => {
+test('retire-restore-complete AC-7 a restored group whose members were gutted is not justified', () => {
   const base = "describe('DemoService', () => {\n  it('adds two values', () => { expect(1).toBe(1); });\n  it('adds three values', () => { expect(2).toBe(2); });\n});\n";
   const root = measureRepo({ [DEMO_SPEC]: base });
   walkRetireTo(root, 'tests', { plan: [planLine({ id: 'P-1', action: 'combine G-1', title: 'DemoService adds two values' }), planLine({ id: 'P-2', action: 'combine G-1', title: 'DemoService adds three values' })] });

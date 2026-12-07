@@ -38,7 +38,7 @@ function oomStryker() {
   ].join('\n');
 }
 
-test('premutate-server-rapido AC-9: a gate-mutate out of memory with a single mutated file (exit 76) ends the mechanic with 76 — no FACTS, no state', { timeout: 300000 }, async () => {
+test('premutate-server-fast AC-9: a gate-mutate out of memory with a single mutated file (exit 76) ends the mechanic with 76 — no FACTS, no state', { timeout: 300000 }, async () => {
   scrubEnv();
   const repo = flowRepo('mechanic');
   try {

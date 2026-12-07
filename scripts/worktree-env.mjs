@@ -200,7 +200,7 @@ export function checkEnv(root, { main = mainRoot(root), scope } = {}) {
 
 const tempSibling = (target) => join(dirname(target), `.${basename(target)}.tmp-${process.pid}-${randomBytes(3).toString("hex")}`);
 
-// ---- materialization of a submodule's gitlink commit (fix escape-transferir-e-fork-velho-e2e)
+// ---- materialization of a submodule's gitlink commit (fix escape-transfer-and-old-fork-e2e)
 
 export const FETCH_TIMEOUT_MS = 120000;
 
@@ -702,7 +702,7 @@ export function cli(argv) {
   const root = findRoot(process.cwd());
   const out = argv.includes("--prepare") ? prepareEnv(root, { replaceStale: argv.includes("--replace-stale") }) : checkEnv(root, {});
   process.stdout.write(`${JSON.stringify(out)}\n`);
-  // A hook ends by returning (hooks-sem-process-exit): the output drains first.
+  // A hook ends by returning (hooks-no-process-exit): the output drains first.
   process.exitCode = out.missing.length === 0 ? 0 : 1;
 }
 

@@ -251,9 +251,9 @@ for (const row of specRows('gateway-go-worktree-precondition', 'AC-5')) {
   });
 }
 
-// ====================================================== escape-transferir-e-fork-velho-e2e
+// ====================================================== escape-transfer-and-old-fork-e2e
 // AC-5 (wf side): the guards name `--prepare --replace-stale` for an (outdated) copy; `wf start` replaces it.
-const S2 = 'escape-transferir-e-fork-velho-e2e';
+const S2 = 'escape-transfer-and-old-fork-e2e';
 const B40 = 'b'.repeat(40);
 const C40 = 'c'.repeat(40);
 
@@ -301,7 +301,7 @@ function buildS2() {
 }
 const markStale = (tree, lib = false) => write(tree, join('gateway-go', ...(lib ? ['gateway-lib'] : []), '.worktree-gitlink'), `${lib ? C40 : B40}\n`);
 
-for (const row of specRows('escape-transferir-e-fork-velho-e2e', 'AC-5').filter((r) => ['a', 'b', 'c', 'h', 'i'].includes(r.ex))) {
+for (const row of specRows('escape-transfer-and-old-fork-e2e', 'AC-5').filter((r) => ['a', 'b', 'c', 'h', 'i'].includes(r.ex))) {
   test(`${S2} AC-5.${row.ex}: ${row.command} with ${row.environment} → ${row.expected}`, () => {
     const { main, tree, A } = buildS2();
     const why = `${row.command} | ${row.environment} | ${row.expected}`;

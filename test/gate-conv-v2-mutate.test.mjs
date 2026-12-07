@@ -1,6 +1,6 @@
-// Fix: gate-convergencia-v2 — gate-mutate side: `--pending` (the fixer proves
+// Fix: gate-convergence-v2 — gate-mutate side: `--pending` (the fixer proves
 // its own fix), reuse of the premutate, arid lines and the `Mutants:` FACTS line.
-// Feature: pipeline-exemplos-autonomia — AC-41: survivors outside a risk axis
+// Feature: pipeline-examples-autonomy — AC-41: survivors outside a risk axis
 // are `warnings` in every round; the last-round `deferred` bucket is gone.
 // Run: node --test .claude/hooks/gate-conv-v2-mutate.test.mjs
 import { test } from 'node:test';
@@ -61,7 +61,7 @@ function patchState(root, fn) {
   write(root, STATE, `${JSON.stringify(s, null, 2)}\n`);
 }
 
-// pipeline-exemplos-autonomia: the spec stages (published page, approval by
+// pipeline-examples-autonomy: the spec stages (published page, approval by
 // question) are not what this suite pins. The fixture item is an old-flow one
 // (no `flow` in its state) put straight at `implementation`.
 function toImplementation(root, docExtra = '') {
@@ -93,7 +93,7 @@ function openRoundWith(root, env = {}) {
   return ok(r, 'round start');
 }
 
-// pipeline-exemplos-autonomia AC-41: a survivor only fails the run in a file
+// pipeline-examples-autonomy AC-41: a survivor only fails the run in a file
 // with a risk axis, so the fixture source names `contaId` (axis `perms`).
 const A = { 'server/src/a.ts': 'export const a = 1; // contaId\n', 'server/src/a.spec.ts': "it('a', () => {});\n" };
 const KILLED_A2 = reports({ server: { files: { 'src/a.ts': { mutants: [mutantAt(2, 'Killed')] } } } });
@@ -407,14 +407,14 @@ test('gate-conv-v2 AC-6: an arid survivor lands in `arid`, not in `unjustified`,
   rmSync(root, { recursive: true, force: true });
 });
 
-// ------------------------------------------------ AC-7 (gate-convergencia-v2)
+// ------------------------------------------------ AC-7 (gate-convergence-v2)
 
 test('gate-conv-v2 AC-7: ROUND_CAP is exported by state.mjs and is 3', async () => {
   const m = await stateLib();
   assert.equal(m.ROUND_CAP, 3);
 });
 
-// ------------------------------------- pipeline-exemplos-autonomia — AC-41
+// ------------------------------------- pipeline-examples-autonomy — AC-41
 // A survivor without a justification only fails the run in a file with a risk
 // axis. In a file without one it is a warning — in every round and in
 // `--pending` — and the last-round `deferred` bucket is gone.
@@ -671,7 +671,7 @@ test('gate-conv-v2 AC-8: a reused premutate is named last on the Mutants line', 
   write(root, 'lib/tool.mjs', 'export const t = 2;\n');
   toRound1(root, { FAKE_REPORTS: KILLED_A2 });
   const line = mutantsLine(root, { FAKE_REPORTS: KILLED_A2 });
-  // mutate-so-o-que-mudou AC-11: only the premutate-carry segment may follow `reused premutate`.
+  // mutate-only-what-changed AC-11: only the premutate-carry segment may follow `reused premutate`.
   assert.match(
     line,
     /reused premutate(?: · (?:incremental: \d+ remutated, \d+ carried, base [0-9a-f]{8}(?:, reset [^\s,=·]+=[^\s,·]+)*|full run: [^·]+?))?\s*$/

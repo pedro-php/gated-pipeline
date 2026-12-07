@@ -1,4 +1,4 @@
-// Feature mutate-so-o-que-mudou — AC-5: "The `source` of every file is the current
+// Feature mutate-only-what-changed — AC-5: "The `source` of every file is the current
 // text". The merged mutation.json an incremental `--pending` leaves on disk
 // (the one the page reads) carries, for every file, the text of the current
 // tree — never the text of the tree the carried mutants came from.

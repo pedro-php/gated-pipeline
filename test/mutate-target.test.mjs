@@ -1,4 +1,4 @@
-// What is left of the targeted-hunt suite after pipeline-essencial AC-1.g:
+// What is left of the targeted-hunt suite after pipeline-essentials AC-1.g:
 // the directed hunt (`gate-mutate.mjs --target`), its agent and the hunt
 // record on the page are gone. The text pins (no `--target` in gate-mutate.mjs
 // nor in the skills) live in gate-mutate-exact-wait.test.mjs; this file pins

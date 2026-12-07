@@ -1,7 +1,7 @@
 // Fix merge-question-asked-twice — run `race`: the race guarantees of the
 // merge hold in the path that resolves conflicts (AC-4) and the branch ref
 // never moves (R-1). Seam: the pass-through `git` on PATH of
-// okf-estrutura-development-merge-corrida.test.mjs, firing one action once
+// okf-structure-development-merge-race.test.mjs, firing one action once
 // right after the first `git merge-tree` (the verification).
 // Run: node --test .claude/hooks/merge-question-asked-twice-race.test.mjs
 import { test, after } from 'node:test';

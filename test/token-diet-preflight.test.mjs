@@ -94,7 +94,7 @@ function readParagraph(file) {
   return paragraph;
 }
 
-// pipeline-essencial AC-7 cut the texts: the paging rule ("tail first, page
+// pipeline-essentials AC-7 cut the texts: the paging rule ("tail first, page
 // with limit; every Read of the FACTS carries a limit") now lives only in
 // validator-judge.md (inventory › where after), validator-depth.md points to
 // it, and the validation-judges slice only passes the count to the prompt.

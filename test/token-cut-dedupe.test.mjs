@@ -340,7 +340,7 @@ const BOF = 'node "$CLAUDE_PROJECT_DIR/.claude/hooks/bash-output-filter.mjs"';
 const commandsOf = (event, matcher) =>
   (settings.hooks?.[event] ?? []).filter((e) => matcher === undefined || e.matcher === matcher).flatMap((e) => (e.hooks ?? []).map((h) => h.command));
 
-// Rows superseded by pipeline-essencial AC-5 (the test filter hook was merged into
+// Rows superseded by pipeline-essentials AC-5 (the test filter hook was merged into
 // bash-output-filter.mjs; settings.json registers no separate test filter on PreToolUse):
 // a — "after the test filter" no longer has a predecessor to order against;
 // d — the separate test filter is no longer registered.
@@ -355,7 +355,7 @@ for (const row of specRows('token-cut-stage-session-slices-effort', 'AC-17').fil
   });
 }
 
-test(`${SLUG} AC-17 (pipeline-essencial AC-5): PreToolUse Bash registers bash-output-filter.mjs as the only output filter`, () => {
+test(`${SLUG} AC-17 (pipeline-essentials AC-5): PreToolUse Bash registers bash-output-filter.mjs as the only output filter`, () => {
   const listed = commandsOf('PreToolUse', 'Bash');
   assert.ok(listed.includes(BOF), `PreToolUse Bash registers ${BOF}: ${JSON.stringify(listed)}`);
   const filters = commandsOf('PreToolUse').filter((c) => /output-filter/.test(c));
@@ -367,9 +367,9 @@ test(`${SLUG} AC-17: permissions.allow gains no entry`, () => {
   assert.equal(dev.status, 0, dev.stderr);
   // The approved night-run spec (AC-15) adds exactly this allow entry; any other new entry still fails.
   const NIGHT_RUN = 'Bash(node .claude/hooks/night-run.mjs *)';
-  // The approved stage-runner-sem-espera-longa spec (AC-4.b) adds exactly this allow entry.
+  // The approved stage-runner-no-long-wait spec (AC-4.b) adds exactly this allow entry.
   const TOKEN_REPORT = 'Bash(node .claude/hooks/token-report.mjs *)';
-  // The approved mobile-expo-fundacao spec (AC-16.a) adds exactly these three allow entries.
+  // The approved mobile-expo-foundation spec (AC-16.a) adds exactly these three allow entries.
   const MOBILE = ['lint', 'typecheck', 'build'].map((s) => `Bash(npm --prefix mobile run ${s} *)`);
   const without = (list) => list.filter((p) => p !== NIGHT_RUN && p !== TOKEN_REPORT && !MOBILE.includes(p));
   assert.deepEqual(without(settings.permissions.allow), without(JSON.parse(dev.stdout).permissions.allow));

@@ -72,7 +72,7 @@ const retireDocs = (root) => {
 
 // The rows were frozen with three target apps; AC-1 builds the refusal from the
 // registry (`<p>/src` joined by `, `, the last by ` or `, registry order), and
-// mobile-expo-fundacao AC-1.p adds `mobile` after `landing` (retire takes it by
+// mobile-expo-foundation AC-1.p adds `mobile` after `landing` (retire takes it by
 // the registry, no extra code). So the refusal row's list gains `mobile/src` as
 // its last element; everything else is the row.
 const withMobileTarget = (text) => text.replace(/^(target outside .*?) or (frontend\/src)$/, '$1, $2 or mobile/src');
@@ -196,9 +196,9 @@ test('R-1: a retire item can only change tests, docs/ and .claude/test-harness.j
   }
 });
 
-// retire-restore-completo AC-10 — step 1 of `## Run` › tests in the retire skill carries three rules.
-for (const row of specRows('retire-restore-completo', 'AC-10')) {
-  test(`retire-restore-completo AC-10.${row.ex}: step 1 of the tests bullet says it`, () => {
+// retire-restore-complete AC-10 — step 1 of `## Run` › tests in the retire skill carries three rules.
+for (const row of specRows('retire-restore-complete', 'AC-10')) {
+  test(`retire-restore-complete AC-10.${row.ex}: step 1 of the tests bullet says it`, () => {
     const skill = readFileSync(new URL('../skills/retire/SKILL.md', import.meta.url), 'utf8');
     const step1 = skill.match(/^ {2}1\. one `test-owner` per file[\s\S]*?(?=^ {2}2\. )/m);
     assert.ok(step1, 'step 1 of the tests bullet exists');

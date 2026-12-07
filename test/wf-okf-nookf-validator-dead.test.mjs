@@ -1,4 +1,4 @@
-// Feature pipeline-escreve-okf, gate round 1, defect A — `finish --no-okf`
+// Feature pipeline-writes-okf, gate round 1, defect A — `finish --no-okf`
 // never covers personal data (AC-18), and that holds only while the validator
 // actually ran: `pii-suspect` is a finding of okf-check. When okf-check cannot
 // run (exit 2: an unreadable doc, an unreadable docs/.okf-pii-allow.json),

@@ -1,4 +1,4 @@
-// Feature mutate-so-o-que-mudou — the mark `<pkg>/reports/mutation/gate-carry.json`
+// Feature mutate-only-what-changed — the mark `<pkg>/reports/mutation/gate-carry.json`
 // beside the merged report (AC-9) and the run-level rules: the survivor that
 // moved is remutated (R-3), what the mark covers (R-4), a full run is the run
 // without a record (R-5), a second run over the same tree repeats the first
@@ -336,7 +336,7 @@ function execute(row) {
 // their fixture stays, the assertion is the new contract (`replaced`).
 const REPLACED_BY = { c: 'AC-12', d: 'AC-10/AC-3' };
 
-for (const row of specRows('mutate-so-o-que-mudou', 'AC-9')) {
+for (const row of specRows('mutate-only-what-changed', 'AC-9')) {
   const title = REPLACED_BY[row.ex]
     ? `AC-9.${row.ex} (replaced by ${REPLACED_BY[row.ex]}): ${row['run']}`
     : `AC-9.${row.ex}: ${row['run']} → ${row['expected']}`;

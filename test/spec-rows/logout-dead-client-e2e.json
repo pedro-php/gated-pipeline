@@ -1,0 +1,177 @@
+{
+  "slug": "logout-dead-client-e2e",
+  "fingerprint": "24fb5e4f1665bed7e16f6d9d0f93a6951e04493d4715fcb100471212fb901e93",
+  "acs": {
+    "AC-1": {
+      "columns": [
+        "stored session id",
+        "client in the registry",
+        "expected: response",
+        "expected: registry",
+        "expected: stop signal"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "stored session id": "empty",
+          "client in the registry": "registered, not connected",
+          "expected: response": "success",
+          "expected: registry": "removed",
+          "expected: stop signal": "sent"
+        },
+        {
+          "ex": "b",
+          "stored session id": "empty",
+          "client in the registry": "absent",
+          "expected: response": "success",
+          "expected: registry": "absent",
+          "expected: stop signal": "none"
+        },
+        {
+          "ex": "c",
+          "stored session id": "stored",
+          "client in the registry": "registered, not connected",
+          "expected: response": "error `client disconnected`",
+          "expected: registry": "kept",
+          "expected: stop signal": "none"
+        },
+        {
+          "ex": "d",
+          "stored session id": "stored",
+          "client in the registry": "absent, start fails",
+          "expected: response": "error `no active session found`",
+          "expected: registry": "absent",
+          "expected: stop signal": "none"
+        },
+        {
+          "ex": "e",
+          "stored session id": "empty",
+          "client in the registry": "registered, not connected, `Logout` called twice",
+          "expected: response": "success on both",
+          "expected: registry": "removed",
+          "expected: stop signal": "sent once"
+        }
+      ]
+    },
+    "AC-2": {
+      "columns": [
+        "poll",
+        "expected: minimum timeout (ms)",
+        "expected: printed line"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "poll": "materialization, more than 300 rows",
+          "expected: minimum timeout (ms)": "120000",
+          "expected: printed line": "`[schedule-timing] materialization=<ms>`"
+        },
+        {
+          "ex": "b",
+          "poll": "cancelled row, equal to 1",
+          "expected: minimum timeout (ms)": "30000",
+          "expected: printed line": "none"
+        },
+        {
+          "ex": "c",
+          "poll": "deletion, pending equal to 0",
+          "expected: minimum timeout (ms)": "120000",
+          "expected: printed line": "`[schedule-timing] deletion=<ms>`"
+        }
+      ]
+    },
+    "AC-3": {
+      "columns": [
+        "e2e step output",
+        "run in the round",
+        "test-results",
+        "expected: log",
+        "expected: copy",
+        "expected: FACTS"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "e2e step output": "exit 1, one `failed` test in the output",
+          "run in the round": "1st",
+          "test-results": "from this run",
+          "expected: log": "`r1-1/output.log`",
+          "expected: copy": "yes",
+          "expected: FACTS": "test name and path"
+        },
+        {
+          "ex": "b",
+          "e2e step output": "exit 0",
+          "run in the round": "1st",
+          "test-results": "from this run",
+          "expected: log": "none",
+          "expected: copy": "no",
+          "expected: FACTS": "no evidence line"
+        },
+        {
+          "ex": "c",
+          "e2e step output": "exit 1, one `failed` test",
+          "run in the round": "2nd",
+          "test-results": "from this run",
+          "expected: log": "`r1-2/output.log`, `r1-1` intact",
+          "expected: copy": "yes",
+          "expected: FACTS": "test name and `r1-2` path"
+        },
+        {
+          "ex": "d",
+          "e2e step output": "exit 1, no `failed` (build failure)",
+          "run in the round": "1st",
+          "test-results": "from an earlier run",
+          "expected: log": "`r1-1/output.log`",
+          "expected: copy": "no",
+          "expected: FACTS": "`no test named` and path"
+        },
+        {
+          "ex": "e",
+          "e2e step output": "killed by timeout, no `failed` in the partial output",
+          "run in the round": "1st",
+          "test-results": "absent",
+          "expected: log": "`r1-1/output.log` with the partial output",
+          "expected: copy": "no",
+          "expected: FACTS": "`no test named` and path"
+        },
+        {
+          "ex": "f",
+          "e2e step output": "killed by timeout, one `✘` in the partial output",
+          "run in the round": "1st",
+          "test-results": "from this run",
+          "expected: log": "`r1-1/output.log` with the partial output",
+          "expected: copy": "yes",
+          "expected: FACTS": "test name and path"
+        },
+        {
+          "ex": "g",
+          "e2e step output": "exit 76, killed for memory",
+          "run in the round": "1st",
+          "test-results": "absent",
+          "expected: log": "none",
+          "expected: copy": "no",
+          "expected: FACTS": "as today: the e2e did not run"
+        },
+        {
+          "ex": "h",
+          "e2e step output": "exit 1, 25 `failed` tests",
+          "run in the round": "1st",
+          "test-results": "from this run",
+          "expected: log": "`r1-1/output.log`",
+          "expected: copy": "yes",
+          "expected: FACTS": "20 names, `+5` and path"
+        },
+        {
+          "ex": "i",
+          "e2e step output": "exit 1, saving the evidence fails",
+          "run in the round": "1st",
+          "test-results": "from this run",
+          "expected: log": "none",
+          "expected: copy": "no",
+          "expected: FACTS": "`evidence not saved: <reason>`, and the e2e stays failed"
+        }
+      ]
+    }
+  }
+}

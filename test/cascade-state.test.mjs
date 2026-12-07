@@ -1,4 +1,4 @@
-// Item cascata-seguimento — AC-3 (cascade.lock atomic record), AC-10 (stillActive with
+// Item cascade-follow-up — AC-3 (cascade.lock atomic record), AC-10 (stillActive with
 // startToken), AC-11 (startToken written by `wf.mjs start`).
 // Run: unset NODE_TEST_CONTEXT; node --test .claude/hooks/cascade-state.test.mjs
 import { test, after } from 'node:test';
@@ -79,7 +79,7 @@ const recorded = (root) => {
 };
 const lockAbsent = (root) => !existsSync(join(root, LOCK));
 
-for (const row of specRows('cascata-seguimento', 'AC-3')) {
+for (const row of specRows('cascade-follow-up', 'AC-3')) {
   test(`AC-3.${row.ex}: ${row.calls}`, async () => {
     const wantExit = Number.parseInt(row['expected: exit'], 10);
     const wantKeys = row['expected: keys written'].startsWith('none') ? {} : expectedKeys(row['expected: keys written']);
@@ -173,7 +173,7 @@ const tokenOf = (text) => {
   return m ? m[1] : undefined;
 };
 
-for (const row of specRows('cascata-seguimento', 'AC-10')) {
+for (const row of specRows('cascade-follow-up', 'AC-10')) {
   test(`AC-10.${row.ex}: ${row['state at start']} -> ${row['state when writing']}`, () => {
     const root = feature();
     const start = tokenOf(row['state at start']);
@@ -212,7 +212,7 @@ const archived = (root) => {
   return JSON.parse(read(root, `.claude/state/archive/${f[0]}`));
 };
 
-for (const row of specRows('cascata-seguimento', 'AC-11')) {
+for (const row of specRows('cascade-follow-up', 'AC-11')) {
   test(`AC-11.${row.ex}: ${row['sequence']} -> ${row['expected: `startToken`']}`, () => {
     const root = makeRepo({ 'server/package.json': '{}\n' });
     temps.push(root);

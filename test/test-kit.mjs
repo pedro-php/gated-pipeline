@@ -122,7 +122,7 @@ export function hook(root, name, payload) {
 }
 
 // A feature doc that passes every specs→tests check; pieces overridable.
-// pipeline-exemplos-autonomia: the default AC carries `**No table:**` (an AC
+// pipeline-examples-autonomy: the default AC carries `**No table:**` (an AC
 // needs an example table or that marker) and the doc links its published spec
 // page — `specPage: null` drops the section.
 export const SPEC_PAGE = 'https://claude.ai/public/artifacts/fixture-spec';
@@ -151,7 +151,7 @@ export function featureDoc({
   ].join('\n');
 }
 
-// pipeline-exemplos-autonomia: the spec is approved by the user answering the
+// pipeline-examples-autonomy: the spec is approved by the user answering the
 // question `wf.mjs spec-question` builds; the PostToolUse hook `answer-gate.mjs`
 // records the answer. Fixtures approve the same way — the question wf prints,
 // answered with its `approve` label through the hook. Returns the
@@ -223,7 +223,7 @@ export function walkTo(root, stage, type = 'fix', env = {}) {
 // fixtures have no tests to run).
 // `wfRun(args)` is the suite's own wf runner; a stuck stage fails as an
 // assertion, so it can never masquerade as the behaviour under test.
-// gate-convergencia-v2 AC-3/AC-13: feature/fix enter validation only after the
+// gate-convergence-v2 AC-3/AC-13: feature/fix enter validation only after the
 // preflight judge is recorded and `round premutate` measured the tree.
 export function walkToValidation(root, wfRun, docRel, type = 'fix') {
   write(root, docRel, featureDoc());
@@ -257,7 +257,7 @@ export function recordLots(wfRun, role, docText) {
   assert.equal(r.status ?? r.code, 0, `wf lots ${role}: ${r.stderr}`);
 }
 
-// gate-convergencia-v2: what a fixture runs in `implementation` before
+// gate-convergence-v2: what a fixture runs in `implementation` before
 // `stage validation` — record the preflight judge and measure the tree with
 // `round premutate`. Returns the `stage validation` args: a premutate with
 // survivors (exit 1) needs `--survivors "<reason>"` to open.
@@ -284,7 +284,7 @@ function premutate(wfRun) {
   return st;
 }
 
-// gate-convergencia-v2 AC-4: every round opens on a premutate of the current
+// gate-convergence-v2 AC-4: every round opens on a premutate of the current
 // tree; survivors (exit 1) are waived with `--survivors`. Returns the
 // `round start` result unchecked: callers assert on it.
 export function openRound(wfRun, reason = FIXTURE_WAIVER) {
@@ -345,7 +345,7 @@ export function mutantAt(line, status, mutatorName = 'ConditionalExpression', re
 // Every non-test hook module, for suites that build their own temp trees.
 export const HOOK_MODULES = readdirSync(HOOKS).filter((f) => f.endsWith('.mjs') && !f.endsWith('.test.mjs'));
 
-// pipeline-exemplos-autonomia AC-50: the state of an item started before the
+// pipeline-examples-autonomy AC-50: the state of an item started before the
 // new flow — a fixed JSON (fixtures/legacy-state.json: `mode`, `specMutants`,
 // `specPageWaived`, no `flow`), as `wf` wrote it then. Only `touched` is
 // refreshed, so the item is live; `over` replaces top-level fields. The item

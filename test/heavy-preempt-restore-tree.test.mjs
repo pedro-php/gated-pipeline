@@ -32,9 +32,9 @@ function ownerOf(cell) {
 // FAKE_STRYKER_ON_TERM → the mode, or null when Stryker never runs.
 const modeOf = (cell) => (/^does not run$/.test(cell.trim()) ? null : unticked(cell));
 
-// Rows of the older item superseded by the approved pipeline-essencial spec.
+// Rows of the older item superseded by the approved pipeline-essentials spec.
 // e: its owner is the directed hunt (`gate-mutate.mjs --target`), removed by
-//    pipeline-essencial AC-1.g — the step no longer exists. Tree restore after
+//    pipeline-essentials AC-1.g — the step no longer exists. Tree restore after
 //    preemption stays pinned by rows a–d, f, g.
 const SUPERSEDED = new Set(['e']);
 

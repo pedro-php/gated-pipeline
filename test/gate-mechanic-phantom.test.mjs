@@ -1,4 +1,4 @@
-// Fix: gate-mutate-survivor-zero-testes (preflight) — the FACTS `Mutants:`
+// Fix: gate-mutate-survivor-zero-tests (preflight) — the FACTS `Mutants:`
 // line of an exit-2 run keeps the real survivors gate-mutate reports beside
 // a phantom's error, so the fixer does not re-run blind.
 // Run: node --test .claude/hooks/gate-mechanic-phantom.test.mjs

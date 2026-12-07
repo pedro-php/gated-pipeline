@@ -1,4 +1,4 @@
-// Fix gate-mutate-stdout-cortado — the hooks that end from deep inside a guard
+// Fix gate-mutate-stdout-truncated — the hooks that end from deep inside a guard
 // or a CLI command. With process.exit the call never returned; with
 // exitAfterFlush it returns while the output is still on its way, so these
 // callers must stop by themselves: once the decision or the refusal is made,

@@ -11,7 +11,7 @@ const { specRows } = createRequire(import.meta.url)('../../spec-rows/load.cjs');
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const tick = (cell) => /`([^`]+)`/.exec(cell)[1];
 
-// pipeline-essencial AC-7 cut the merge slice; its inventory row "Fix the conflict in the worktree
+// pipeline-essentials AC-7 cut the merge slice; its inventory row "Fix the conflict in the worktree
 // BEFORE the approval; never merge development after approving" keeps the rule in the same file,
 // reworded ("BEFORE the approval — never merge development into the branch after it").
 // Re-anchored per row: same rule, new wording, still an exact substring.

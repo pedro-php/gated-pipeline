@@ -1,4 +1,4 @@
-// Feature pipeline-exemplos-autonomia, round 2 ("Round 2 addendum"): the
+// Feature pipeline-examples-autonomy, round 2 ("Round 2 addendum"): the
 // protected version without the `development` exception (AC-44.m), after a
 // rewind (AC-44.p, AC-44.q) and under a pending unlock request (AC-44.r); the
 // weakened-test check that trusts only what the test-owner wrote (AC-29.b,
@@ -292,7 +292,7 @@ test('AC-14.j: a directory reached through a symlink is read as what the disk re
 });
 
 // The old "the way out is a plain read" (`cd ../..` allowed inside the state
-// directory) is replaced by pipeline-essencial AC-6: `cd` is not a read verb.
+// directory) is replaced by pipeline-essentials AC-6: `cd` is not a read verb.
 test('AC-14.j: a session already inside the state directory runs only plain readers there', () => {
   const root = guardRepo();
   const cwd = join(root, S);
@@ -320,7 +320,7 @@ test('AC-14.k: cd, pushd or env -C to a destination that is not a literal path, 
 });
 
 // A command that names the state directory (here by glob) is read by the strict
-// list of pipeline-essencial AC-6: a `cd` segment is no read, so it is denied.
+// list of pipeline-essentials AC-6: a `cd` segment is no read, so it is denied.
 // The other destinations do not name the state directory and still pass.
 test('AC-14.k: the same destinations followed only by plain reads pass, unless they name the state directory (AC-6)', () => {
   assert.deepEqual(judged(guardRepo(), ['cd $D && ls', 'cd "$(ls -d server)" && cat a.ts | head -3'], 'allow'), []);

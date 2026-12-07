@@ -1,4 +1,4 @@
-// Feature pipeline-exemplos-autonomia AC-33 — the test scope `none` is gone:
+// Feature pipeline-examples-autonomy AC-33 — the test scope `none` is gone:
 // it cannot be set any more, and a `none` that is already stored counts as
 // `specific` (the mechanic runs the tests, the premutate is still required).
 // Run: node --test .claude/hooks/auto-scope.test.mjs

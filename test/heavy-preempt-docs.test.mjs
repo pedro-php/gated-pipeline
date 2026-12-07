@@ -62,8 +62,8 @@ function scope(file, where) {
   throw new Error(`AC-19: no setup for "${where}"`);
 }
 
-// Rows superseded by pipeline-essencial AC-7 (card cut to <= 2,000 words, protocol slices cut;
-// rule inventory in the pipeline-essencial feature doc). Each protocol rule is re-pinned
+// Rows superseded by pipeline-essentials AC-7 (card cut to <= 2,000 words, protocol slices cut;
+// rule inventory in the pipeline-essentials feature doc). Each protocol rule is re-pinned
 // below where it lives now.
 const SUPERSEDED = new Set([
   'a', // card paragraph cut (AC-7) — "only the queue preempts, the agent never kills": "The queue." paragraph
@@ -94,7 +94,7 @@ for (const row of specRows('heavy-queue-hotfix-priority-preempt', 'AC-19')) {
   });
 }
 
-// Re-pins of the superseded rows, where pipeline-essencial AC-7 left each rule.
+// Re-pins of the superseded rows, where pipeline-essentials AC-7 left each rule.
 const flat = (s) => s.replace(/\s+/g, ' ');
 const startsWith = (file, head) => {
   const p = paragraphs(read(file)).find((x) => x.trimStart().startsWith(head));
@@ -103,7 +103,7 @@ const startsWith = (file, head) => {
 };
 const has = (text, needle, label) => assert.ok(text.includes(needle), `${label} contains ${JSON.stringify(needle)}`);
 
-test('AC-19 (re-pinned, pipeline-essencial AC-7): gate protocol "Exit 75" paragraph — EX_TEMPFAIL, the preemption stderr, keeps its place, re-run, never round retry/start', () => {
+test('AC-19 (re-pinned, pipeline-essentials AC-7): gate protocol "Exit 75" paragraph — EX_TEMPFAIL, the preemption stderr, keeps its place, re-run, never round retry/start', () => {
   const p = startsWith(GATE, '**Exit 75');
   const label = `${GATE} › **Exit 75**`;
   has(p, 'exit 75 (`EX_TEMPFAIL`)', label);
@@ -114,7 +114,7 @@ test('AC-19 (re-pinned, pipeline-essencial AC-7): gate protocol "Exit 75" paragr
   has(p, 'never `round retry` for it, never `round start` to get past it', label);
 });
 
-test('AC-19 (re-pinned, pipeline-essencial AC-7): gate protocol "The queue." paragraph — hotfix lane first, preemptGraceMinutes, 2 slots by default, the agent never kills, preemption is the queue\'s alone', () => {
+test('AC-19 (re-pinned, pipeline-essentials AC-7): gate protocol "The queue." paragraph — hotfix lane first, preemptGraceMinutes, 2 slots by default, the agent never kills, preemption is the queue\'s alone', () => {
   const p = startsWith(GATE, '**The queue.**');
   const label = `${GATE} › **The queue.**`;
   has(p, 'the steps of an active `/hotfix` are admitted before every normal one', label);

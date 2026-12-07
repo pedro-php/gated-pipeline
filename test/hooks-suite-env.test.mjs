@@ -59,12 +59,12 @@ for (const row of specRows('hooks-tests-red-development', 'AC-1')) {
   });
 }
 
-// hooks-tests-vermelhos AC-3 and R-1: every child `node --test` whose output is read as TAP asks for the tap reporter.
+// hooks-tests-red AC-3 and R-1: every child `node --test` whose output is read as TAP asks for the tap reporter.
 const HOOKS_DIR = join(ROOT, '.claude', 'hooks');
 const textOf = (file) => readFileSync(join(HOOKS_DIR, file), 'utf8');
-for (const row of specRows('hooks-tests-vermelhos', 'AC-3')) {
+for (const row of specRows('hooks-tests-red', 'AC-3')) {
   const file = row.file.match(/`([^`]+\.mjs)`/)[1];
-  test(`hooks-tests-vermelhos AC-3.${row.ex}: ${file} child args carry the tap reporter`, () => {
+  test(`hooks-tests-red AC-3.${row.ex}: ${file} child args carry the tap reporter`, () => {
     const text = textOf(file);
     assert.ok(row['expected: child arguments'].includes('--test-reporter=tap'), 'the row asks for the tap reporter');
     assert.ok(row['expected: result'].length > 0, 'the row states a result');
@@ -79,7 +79,7 @@ for (const row of specRows('hooks-tests-vermelhos', 'AC-3')) {
   });
 }
 
-test('hooks-tests-vermelhos R-1: every hooks test file that spawns node --test and reads TAP passes --test-reporter=tap', () => {
+test('hooks-tests-red R-1: every hooks test file that spawns node --test and reads TAP passes --test-reporter=tap', () => {
   const offenders = readdirSync(HOOKS_DIR)
     .filter((f) => f.endsWith('.test.mjs'))
     .filter((f) => {
@@ -89,14 +89,14 @@ test('hooks-tests-vermelhos R-1: every hooks test file that spawns node --test a
   assert.deepEqual(offenders, []);
 });
 
-// hooks-tests-vermelhos AC-5: the gate runs the hook suite as `node --test <files>` with env
+// hooks-tests-red AC-5: the gate runs the hook suite as `node --test <files>` with env
 // nodeTestEnv(process.env) (gate-mechanic.mjs), so the tap reporter comes from NODE_OPTIONS and every
 // nested `node --test` inherits it. Each file whose nested child names `--test-reporter=tap` runs here
 // the same way and must end with exit 0 and `# fail 0`. This file runs itself with its own AC-5 tests
 // skipped, so the check does not recurse, and only AC-1.e and AC-1.k (the same child file, with and
 // without FULL_OUTPUT) plus AC-3 and R-1: enough to prove runChild under the gate env without
 // re-running every AC-1 row against the kill timer.
-const AC5 = 'hooks-tests-vermelhos AC-5';
+const AC5 = 'hooks-tests-red AC-5';
 const lastCount = (out, name) => {
   const all = [...out.matchAll(new RegExp(`^# ${name} (\\d+)$`, 'gm'))];
   return all.length ? Number(all.at(-1)[1]) : null;
@@ -104,7 +104,7 @@ const lastCount = (out, name) => {
 function runUnderGateEnv(file, env) {
   const args = ['--test'];
   if (file === 'hooks-suite-env.test.mjs') {
-    args.push(`--test-skip-pattern=${AC5}`, '--test-name-pattern=^AC-1\\.[ek]: ', '--test-name-pattern=^hooks-tests-vermelhos (AC-3|R-1)');
+    args.push(`--test-skip-pattern=${AC5}`, '--test-name-pattern=^AC-1\\.[ek]: ', '--test-name-pattern=^hooks-tests-red (AC-3|R-1)');
   }
   if (file === 'test-output.test.mjs') args.push('--test-name-pattern=^AC-2\\.d: ');
   args.push(`.claude/hooks/${file}`);

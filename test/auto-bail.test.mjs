@@ -1,4 +1,4 @@
-// Feature pipeline-exemplos-autonomia — the run never stops in the middle:
+// Feature pipeline-examples-autonomy — the run never stops in the middle:
 // `wf.mjs await` exists only in specs (AC-30), `wf.mjs bail` ends a run from
 // above (AC-31) and the spec is not reopened after its approval (AC-34).
 // Run: node --test .claude/hooks/auto-bail.test.mjs

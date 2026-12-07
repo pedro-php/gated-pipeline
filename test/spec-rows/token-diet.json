@@ -659,7 +659,7 @@
         },
         {
           "ex": "h",
-          "test file": "`resumo-curto.test.mjs`",
+          "test file": "`summary-short.test.mjs`",
           "reads today": "`pipeline.md`",
           "expected: reads via `protocolText`": "yes",
           "expected: reads `gate.md` as a rule source": "no"
@@ -694,22 +694,22 @@
         },
         {
           "ex": "o",
-          "test file": "`pacote-docs.test.mjs`",
-          "reads today": "row path (`hooks-pacote-contracts`)",
+          "test file": "`package-docs.test.mjs`",
+          "reads today": "row path (`hooks-package-contracts`)",
           "expected: reads via `protocolText`": "yes",
           "expected: reads `gate.md` as a rule source": "no"
         },
         {
           "ex": "p",
           "test file": "`mutate-incremental-facts.test.mjs`",
-          "reads today": "row path (`mutate-so-o-que-mudou`)",
+          "reads today": "row path (`mutate-only-what-changed`)",
           "expected: reads via `protocolText`": "yes",
           "expected: reads `gate.md` as a rule source": "no"
         },
         {
           "ex": "q",
           "test file": "`okf-pipeline2-real.test.mjs`",
-          "reads today": "row path (`pipeline-escreve-okf`)",
+          "reads today": "row path (`pipeline-writes-okf`)",
           "expected: reads via `protocolText`": "yes",
           "expected: reads `gate.md` as a rule source": "no"
         },

@@ -1,5 +1,5 @@
-// Item premutate-server-rapido — AC-14: progress that is not valid is discarded with a
-// warning and the run starts from zero. Rows: spec-rows/premutate-server-rapido.json.
+// Item premutate-server-fast — AC-14: progress that is not valid is discarded with a
+// warning and the run starts from zero. Rows: spec-rows/premutate-server-fast.json.
 // The decision goes through readProgress(root) + progressPlan({ progress, current })
 // (`current` = the header fields of the progress file for the run of now, with `plan`);
 // rows whose file does not depend on the run of now also go through the CLI (the
@@ -101,7 +101,7 @@ const fileCases = {
 
 const cellObject = (text) => (/`(\{.*\})`/.exec(text) ? JSON.parse(/`(\{.*\})`/.exec(text)[1]) : undefined);
 
-for (const row of specRows('premutate-server-rapido', 'AC-14')) {
+for (const row of specRows('premutate-server-fast', 'AC-14')) {
   const want = cellObject(row['expected: `progress`']);
   const title = `AC-14.${row.ex}: ${row['recorded progress']} / ${row['current run']} — ${row['expected: `progress`']}`;
 

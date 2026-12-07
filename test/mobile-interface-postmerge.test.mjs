@@ -1,7 +1,7 @@
-// Item mobile-expo-fundacao, AC-10/AC-14/AC-15 — the Interface search reads
+// Item mobile-expo-foundation, AC-10/AC-14/AC-15 — the Interface search reads
 // mobile/src and postMergePlan installs a merged app's node_modules. Rows are
 // the cases (specRows). AC-15 (duplication ratchet) is superseded by
-// pipeline-essencial AC-1.a/AC-2.
+// pipeline-essentials AC-1.a/AC-2.
 // Run: node --test .claude/hooks/mobile-interface-postmerge.test.mjs
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
@@ -17,7 +17,7 @@ import { makeRepo, commitAll } from './test-kit.mjs';
 
 const { specRows } = createRequire(import.meta.url)('../../spec-rows/load.cjs');
 const REPO = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
-const SLUG = 'mobile-expo-fundacao';
+const SLUG = 'mobile-expo-foundation';
 
 const temps = [];
 after(() => {
@@ -42,7 +42,7 @@ const IN10 = 'Interface entry';
 const WHERE10 = 'where the text exists';
 const tsOf = (token) => `export const ${token} = 1;\n`;
 
-for (const row of specRows('mobile-expo-fundacao', 'AC-10')) {
+for (const row of specRows('mobile-expo-foundation', 'AC-10')) {
   test(`AC-10.${row.ex}: checkInterface(${row[IN10]}) with the text ${row[WHERE10]} → ${row['expected']}`, () => {
     const [kind, ...rest] = code(row[IN10]).split(': ');
     const name = rest.join(': ');
@@ -70,7 +70,7 @@ for (const row of specRows('mobile-expo-fundacao', 'AC-10')) {
 const FILES14 = 'merged files';
 const NM14 = '`node_modules` in the main checkout';
 const WANT14 = 'expected: plan';
-const ROWS14 = specRows('mobile-expo-fundacao', 'AC-14');
+const ROWS14 = specRows('mobile-expo-foundation', 'AC-14');
 const ciOf = (dir) => `npm --prefix ${dir} ci --ignore-scripts`;
 
 for (const row of ROWS14) {
@@ -126,9 +126,9 @@ for (const row of ROWS14) {
 
 // ------------------------------------------------------------------ AC-15
 // Every AC-15 row (jscpdGlobs/jscpdPackages of the duplication ratchet) is
-// SUPERSEDED by pipeline-essencial AC-1.a/AC-2: the ratchet module is deleted
+// SUPERSEDED by pipeline-essentials AC-1.a/AC-2: the ratchet module is deleted
 // and the gate no longer depends on it. The new rule is pinned instead.
 
-test('AC-15: superseded by pipeline-essencial AC-1.a/AC-2 — the duplication ratchet module no longer exists', () => {
+test('AC-15: superseded by pipeline-essentials AC-1.a/AC-2 — the duplication ratchet module no longer exists', () => {
   assert.equal(existsSync(join(REPO, '.claude', 'hooks', 'jscpd-ratchet.mjs')), false);
 });

@@ -1,4 +1,4 @@
-// Hotfix conhecimento-pendentes (pending knowledge) — `test-weight.mjs check` and the test-owner.
+// Hotfix knowledge-pending (pending knowledge) — `test-weight.mjs check` and the test-owner.
 // A pilot test file the test-owner edited during the item (recorded in
 // `.claude/state/unlock-history.jsonl`, shown on the summary page) is a
 // justified change, not a refactor that lost what it pins: `check` must not

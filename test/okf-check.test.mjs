@@ -179,7 +179,7 @@ for (const row of AC19) {
 
 // ------------------------------------------------------------------- AC-20
 
-// Rows whose premise item 2 (pipeline-escreve-okf) replaced. AC-2 of item 2:
+// Rows whose premise item 2 (pipeline-writes-okf) replaced. AC-2 of item 2:
 // every `.md` outside dot names is converted, so `reports/README.md` (row g, once
 // "not converted") now makes `reports/` need an index and is itself a legacy
 // name — this AC's own rule, as in row d: index-legacy for it, index-missing for
@@ -248,7 +248,7 @@ function indexOf(folder, targets, extra = '') {
   );
 }
 
-// Rows whose premise item 2 (pipeline-escreve-okf) replaced. Row f said
+// Rows whose premise item 2 (pipeline-writes-okf) replaced. Row f said
 // `reports/` and `analysis.md` were "not converted"; item 2 AC-2 (row d) makes the
 // root index.md link `/reports/index.md`, and this AC's own rule (every converted
 // sibling) makes it link `analysis.md`, now converted by item 2 AC-1 f.
@@ -277,7 +277,7 @@ for (const row of specRows('docs-open-knowledge-format', 'AC-21')) {
 
 // ------------------------------------------------------------------- AC-22
 
-// Rows whose premise item 2 (pipeline-escreve-okf) replaced. Item 2 AC-1/AC-2:
+// Rows whose premise item 2 (pipeline-writes-okf) replaced. Item 2 AC-1/AC-2:
 // every `.md` outside dot names is now converted and validated like any converted
 // file, so these files are no longer "not converted". Each now carries the errors
 // of the item-1 AC-14 row with the same opening (b: no block; e: block never
@@ -414,7 +414,7 @@ for (const row of AC23) {
 const AC34 = specRows('docs-open-knowledge-format', 'AC-34');
 const a34 = AC34.find((r) => r.ex === 'a');
 const PHONE = spans(a34['file and content (rest valid)'])[1];
-// Item 2 (pipeline-escreve-okf) AC-27: an entry carries `max` = the exact count
+// Item 2 (pipeline-writes-okf) AC-27: an entry carries `max` = the exact count
 // of findPii occurrences in the doc (without it the entry protects nothing).
 const ALLOW = (file, max) => JSON.stringify([{ file, reason: 'the number is the evidence of the bug', max }]);
 
@@ -429,7 +429,7 @@ function onLine(n, text, { fence = false } = {}) {
   return `${lines.join('\n')}\n`;
 }
 
-// Rows whose premise item 2 (pipeline-escreve-okf) replaced: d's list entry now
+// Rows whose premise item 2 (pipeline-writes-okf) replaced: d's list entry now
 // needs `max` (AC-27 a: the doc carries the phone of row a once, so max 1); e's
 // `reports/r.md` is now converted, so its phone is flagged (AC-2 f).
 const AC34_ITEM2 = { d: 'item 2 AC-27 a: entry with max', e: 'item 2 AC-2 f: reports/ is converted' };
@@ -480,7 +480,7 @@ for (const row of AC34) {
 const AC35 = specRows('docs-open-knowledge-format', 'AC-35');
 const b35 = AC35.find((r) => r.ex === 'b');
 
-// Rows whose premise item 2 (pipeline-escreve-okf) replaced: b's entry has no
+// Rows whose premise item 2 (pipeline-writes-okf) replaced: b's entry has no
 // `max`, which AC-27 d makes `pii-allow-invalid` with the entry's path.
 const AC35_ITEM2 = {
   b: (cell) => ({ by: 'item 2 AC-27 d: entry without max', want: JSON.parse(code(cell)).map((e) => `pii-allow-invalid · ${e.file}`) }),

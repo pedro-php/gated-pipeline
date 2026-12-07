@@ -524,7 +524,7 @@
           "difference at the round": "`--target server/src/a.ts`",
           "expected: Stryker calls": "only the target's Stryker",
           "expected: output": "no `reused`",
-          "contested": "`--target`/`--exact` removed in development by pipeline-essencial AC-1.g; user's decision at merge."
+          "contested": "`--target`/`--exact` removed in development by pipeline-essentials AC-1.g; user's decision at merge."
         },
         {
           "ex": "l",
@@ -825,7 +825,7 @@
           "what changed since the base": "`--target server/src/a.ts`",
           "expected: output": "neither `incremental` nor `fullRun`",
           "expected: Stryker": "only the target",
-          "contested": "`--target`/`--exact` removed in development by pipeline-essencial AC-1.g; user's decision at merge."
+          "contested": "`--target`/`--exact` removed in development by pipeline-essentials AC-1.g; user's decision at merge."
         }
       ]
     },
@@ -889,7 +889,7 @@
           "round run": "`--target server/src/a.ts`",
           "`gate.roundMutate` before": "absent",
           "expected: `gate.roundMutate`": "absent",
-          "contested": "`--target`/`--exact` removed in development by pipeline-essencial AC-1.g; user's decision at merge."
+          "contested": "`--target`/`--exact` removed in development by pipeline-essentials AC-1.g; user's decision at merge."
         },
         {
           "ex": "j",
@@ -1173,7 +1173,7 @@
           "guard tests per mutated file": "`--target` with accepted lines in `a.ts`, `b.ts` and `c.ts`, 30 tests each (disjoint)",
           "expected: chunks run": "`{a}`, `{b}`, `{c}`, each with its own tests",
           "expected: `split.reason`": "`target.split.reason` = `\"remembered\"`",
-          "contested": "`--target`/`--exact` removed in development by pipeline-essencial AC-1.g; user's decision at merge."
+          "contested": "`--target`/`--exact` removed in development by pipeline-essentials AC-1.g; user's decision at merge."
         },
         {
           "ex": "k",
@@ -1181,7 +1181,7 @@
           "guard tests per mutated file": "`--target` with accepted lines only in `a.ts`, 30 tests",
           "expected: chunks run": "the whole target, as today",
           "expected: `split.reason`": "no `target.split`",
-          "contested": "`--target`/`--exact` removed in development by pipeline-essencial AC-1.g; user's decision at merge."
+          "contested": "`--target`/`--exact` removed in development by pipeline-essentials AC-1.g; user's decision at merge."
         },
         {
           "ex": "l",
@@ -1189,7 +1189,7 @@
           "guard tests per mutated file": "`--target` with `a.ts` 30, `b.ts` 30; the `{a}` chunk overflows",
           "expected: chunks run": "`{a}` `out-of-memory`, error `ran out of memory with a single mutated file`, exit 2, `gate.mutateChunks` unchanged",
           "expected: `split.reason`": "`target.split.reason` = `\"remembered\"`",
-          "contested": "`--target`/`--exact` removed in development by pipeline-essencial AC-1.g; user's decision at merge."
+          "contested": "`--target`/`--exact` removed in development by pipeline-essentials AC-1.g; user's decision at merge."
         },
         {
           "ex": "m",
@@ -1197,7 +1197,7 @@
           "guard tests per mutated file": "`--target` with `a.ts` 60, `b.ts` 60",
           "expected: chunks run": "the whole target, as today",
           "expected: `split.reason`": "no `target.split`",
-          "contested": "`--target`/`--exact` removed in development by pipeline-essencial AC-1.g; user's decision at merge."
+          "contested": "`--target`/`--exact` removed in development by pipeline-essentials AC-1.g; user's decision at merge."
         },
         {
           "ex": "n",
@@ -1205,7 +1205,7 @@
           "guard tests per mutated file": "`--target --exact` with lines in `a.ts` 60, `b.ts` 60",
           "expected: chunks run": "as today, no split",
           "expected: `split.reason`": "no `split`",
-          "contested": "`--target`/`--exact` removed in development by pipeline-essencial AC-1.g; user's decision at merge."
+          "contested": "`--target`/`--exact` removed in development by pipeline-essentials AC-1.g; user's decision at merge."
         }
       ]
     },

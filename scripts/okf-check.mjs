@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// OKF validator (features docs-open-knowledge-format and pipeline-escreve-okf).
+// OKF validator (features docs-open-knowledge-format and pipeline-writes-okf).
 // Checks that `docs/` is an Open Knowledge Format bundle: a YAML frontmatter
 // on every converted file (`type`, `title`, `description`, `timestamp`,
 // optional `tags`/`resource`), root-absolute internal links that resolve, an

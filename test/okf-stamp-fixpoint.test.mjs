@@ -1,4 +1,4 @@
-// Feature pipeline-escreve-okf — one `okf-migrate --stamp` run is a fixed
+// Feature pipeline-writes-okf — one `okf-migrate --stamp` run is a fixed
 // point (AC-8, R-1) also when the run itself changes a doc beyond its
 // timestamp and link targets: a curated index that gains the `okf:index`
 // block for a doc the item added, and a legacy INDEX.md the run renames.

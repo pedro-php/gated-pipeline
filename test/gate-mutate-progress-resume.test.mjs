@@ -1,4 +1,4 @@
-// premutate-server-rapido, run RES: AC-12 — the next gate-mutate of the same window resumes from the
+// premutate-server-fast, run RES: AC-12 — the next gate-mutate of the same window resumes from the
 // per-mutant progress. Every row: the first command is interrupted mid-pass (the fake Stryker of
 // gate-mutate-resume-kit.mjs judges k mutants, writes their progress entries and parks; the test sends the
 // signal), then the second command resumes. Run: unset NODE_TEST_CONTEXT; node --test .claude/hooks/gate-mutate-progress-resume.test.mjs
@@ -44,7 +44,7 @@ after(() => {
   cleanupAll();
 });
 
-const rows = Object.fromEntries(specRows('premutate-server-rapido', 'AC-12').map((r) => [r.ex, r]));
+const rows = Object.fromEntries(specRows('premutate-server-fast', 'AC-12').map((r) => [r.ex, r]));
 const A = 'src/a.ts';
 const B = 'src/b.ts';
 const RESUMED = 'expected: `progress`';

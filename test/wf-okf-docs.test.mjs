@@ -1,4 +1,4 @@
-// Feature pipeline-escreve-okf — entering `docs` by `wf.mjs stage docs` runs
+// Feature pipeline-writes-okf — entering `docs` by `wf.mjs stage docs` runs
 // `okf-migrate --root docs --stamp` and reports it as `okfStamp`, never
 // refusing the stage (AC-16). Fixtures: a git repository with a valid bundle
 // (unless the row drops it), hooks and scripts copied in, an item in
@@ -17,7 +17,7 @@ const appendBody = (root, rel) => put(root, rel, `${get(root, rel)}\nNew paragra
 // `{ exit: 2, changed: 0, … }` as written in a cell → object.
 const objectOf = (s) => JSON.parse(s.replace(/([{,]\s*)(\w+):/g, '$1"$2":'));
 
-const AC16 = specRows('pipeline-escreve-okf', 'AC-16');
+const AC16 = specRows('pipeline-writes-okf', 'AC-16');
 const COL = 'state on entering `docs`';
 
 for (const row of AC16) {

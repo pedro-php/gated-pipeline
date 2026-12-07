@@ -420,7 +420,7 @@ test(`${SLUG} R-7 texts made only of performance, permutation, permitted, 4031 a
   }
 });
 
-// ------------------------------------------------------------------ retire-picker-titulo-completo AC-8
+// ------------------------------------------------------------------ retire-picker-full-title AC-8
 // The body of the picker contract defines the full title, the code-span fence and the cover rules.
 // Every snippet comes from the row's cells.
 
@@ -432,8 +432,8 @@ function spansOf(cell) {
   return { doubles, singles };
 }
 
-for (const row of specRows('retire-picker-titulo-completo', 'AC-8')) {
-  test(`retire-picker-titulo-completo AC-8.${row.ex}: ${row['what is read']} contains ${row['expected: contains']}`, () => {
+for (const row of specRows('retire-picker-full-title', 'AC-8')) {
+  test(`retire-picker-full-title AC-8.${row.ex}: ${row['what is read']} contains ${row['expected: contains']}`, () => {
     const { body } = agentParts();
     const { doubles, singles } = spansOf(row['expected: contains']);
     const want = [...singles];
@@ -451,7 +451,7 @@ for (const row of specRows('retire-picker-titulo-completo', 'AC-8')) {
 
 // The escape `plan` undoes inside a span (`\\`, `\n`, `\r`) is stated, and the contract's own spans are
 // written as the lane's encoder writes them. Every expected span comes from encodeCodeSpan.
-test('retire-picker-titulo-completo AC-8: the contract body states the backslash and line-break escape and fences its own spans as encodeCodeSpan does', () => {
+test('retire-picker-full-title AC-8: the contract body states the backslash and line-break escape and fences its own spans as encodeCodeSpan does', () => {
   const { body } = agentParts();
   const encode = need('encodeCodeSpan');
   for (const c of ['\\', '\n', '\r']) assert.ok(body.includes(encode(c)), `the contract body writes ${JSON.stringify(c)} as ${encode(c)}`);
@@ -505,7 +505,7 @@ function codeSpansOf(text) {
   return spans;
 }
 
-test('retire-picker-titulo-completo AC-8: every code span of the contract body round-trips through decodeCodeSpan and encodeCodeSpan, with no backslash before a backtick', () => {
+test('retire-picker-full-title AC-8: every code span of the contract body round-trips through decodeCodeSpan and encodeCodeSpan, with no backslash before a backtick', () => {
   const { body } = agentParts();
   const encode = need('encodeCodeSpan');
   const decode = need('decodeCodeSpan');
@@ -518,7 +518,7 @@ test('retire-picker-titulo-completo AC-8: every code span of the contract body r
   }
 });
 
-test('retire-picker-titulo-completo AC-8: the contract keeps as written a short title that the full name of an .each or template test can be, as completeTitle does', () => {
+test('retire-picker-full-title AC-8: the contract keeps as written a short title that the full name of an .each or template test can be, as completeTitle does', () => {
   const { body } = agentParts();
   const completeTitle = need('completeTitle');
   const literal = "describe('A', () => {\n  it('y x', () => {});\n});\n";
@@ -529,13 +529,13 @@ test('retire-picker-titulo-completo AC-8: the contract keeps as written a short 
   assert.ok(section.includes('kept as written'), 'the full-title section says such a short title is kept as written');
 });
 
-test('retire-picker-titulo-completo AC-8: the contract names cover does not exist for a short cover that matches no test', () => {
+test('retire-picker-full-title AC-8: the contract names cover does not exist for a short cover that matches no test', () => {
   const { body } = agentParts();
   const encode = need('encodeCodeSpan');
   for (const reason of ['ambiguous title', 'test does not exist', 'cover does not exist']) assert.ok(body.includes(encode(reason)), `the contract body has ${encode(reason)}`);
 });
 
-test("retire-picker-titulo-completo AC-8: the contract gives the store's as the value of the string, with no span of source text the encoder would write otherwise", () => {
+test("retire-picker-full-title AC-8: the contract gives the store's as the value of the string, with no span of source text the encoder would write otherwise", () => {
   const { body } = agentParts();
   const encode = need('encodeCodeSpan');
   const decode = need('decodeCodeSpan');
@@ -544,7 +544,7 @@ test("retire-picker-titulo-completo AC-8: the contract gives the store's as the 
   for (const s of codeSpansOf(body).filter((x) => x.includes('store'))) assert.equal(encode(decode(s)), s, `${s} is written as encodeCodeSpan writes its text`);
 });
 
-test('retire-picker-titulo-completo AC-8: the contract says a text made only of spaces gets no space inside the fence, as encodeCodeSpan writes it', () => {
+test('retire-picker-full-title AC-8: the contract says a text made only of spaces gets no space inside the fence, as encodeCodeSpan writes it', () => {
   const { body } = agentParts();
   const encode = need('encodeCodeSpan');
   assert.equal(encode('  '), '`  `');
@@ -552,14 +552,14 @@ test('retire-picker-titulo-completo AC-8: the contract says a text made only of 
   assert.ok(body.includes('only spaces'), 'the contract body states the all-spaces exception');
 });
 
-test('retire-picker-titulo-completo AC-8: the worked backslash example is no span that decodes to a line feed', () => {
+test('retire-picker-full-title AC-8: the worked backslash example is no span that decodes to a line feed', () => {
   const { body } = agentParts();
   const decode = need('decodeCodeSpan');
   const worked = codeSpansOf(body).map(decode).filter((t) => t !== null && t.includes('DemoService literal'));
   assert.deepEqual(worked, ['DemoService literal \\n break lines']);
 });
 
-test('retire-picker-titulo-completo AC-8: no code span of the contract body has a backslash before a backtick inside its fence', () => {
+test('retire-picker-full-title AC-8: no code span of the contract body has a backslash before a backtick inside its fence', () => {
   const { body } = agentParts();
   const spans = codeSpansOf(body);
   assert.ok(spans.length >= 10, 'the contract body has its spans');

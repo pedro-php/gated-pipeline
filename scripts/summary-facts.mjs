@@ -14,7 +14,7 @@
 // renders as a gap instead of filling in from recollection.
 //
 // The page itself is rendered by `summary-page.mjs` from `collectFacts()`, and
-// its verdict comes from `decide()` — never from the agent (resumo-publicado-decisao).
+// its verdict comes from `decide()` — never from the agent (summary-published-decision).
 //
 // It never writes state and never fails the pipeline: it prints facts, exit 0,
 // with `missing` telling the caller what could not be established.
@@ -61,12 +61,12 @@ const CODE = /\.(?:[cm]?[jt]sx?|go)$/;
 // gate-mechanic.mjs counts. Without it, an AC pinned only by a db-spec read as
 // "no test names it" and the page decided DO NOT MERGE (feature db-indices).
 // `*_test.go`: the Go fork's own tests, reached through the
-// submodule expansion below (fix summary-facts-evidencia-go-each-submodulo).
+// submodule expansion below (fix summary-facts-evidence-go-each-submodule).
 export const isTest = (p) => /\.(spec|test|db-spec)\.[cm]?[jt]sx?$|^e2e\/|\.e2e-spec\.ts$|[^/]_test\.go$/.test(p);
 // The AC line of a criterion only the gate can prove: green before the change
 // exists, so no test can go RED for it (e.g. "every existing spec passes").
 export const GATE_PROOF_MARKER = "**Proof:** gate (whole suite)";
-// pipeline-exemplos-autonomia AC-37/39: the two warnings a flow 2 item must
+// pipeline-examples-autonomy AC-37/39: the two warnings a flow 2 item must
 // explain in its doc when they apply.
 export const CAP_SECTION = "Cap warnings";
 export const WEAKENED_TESTS_SECTION = "Weakened tests";
@@ -88,7 +88,7 @@ const isProductIn = (registry) => (p) => entryOf(p, registry) !== null;
  * `https://…`, or the Artifact asset store's own url: the store serves an
  * upload at a RELATIVE `/_blob/<32 lowercase hex>` on the page's origin and
  * says to use it verbatim — which is exactly what the pipeline tells the agent
- * to paste (fix prova-visual-asset-artifact). Nothing else relative: not any
+ * to paste (fix visual-proof-asset-artifact). Nothing else relative: not any
  * path, not `..`, not protocol-relative `//host`.
  */
 export const isProofImageUrl = (u) =>
@@ -425,7 +425,7 @@ export function collectFacts({ cwd = process.cwd(), docFlag = null, baseFlag = n
     ...packagesTouched(paths, registry),
     ...AREAS.filter(([, re]) => paths.some((f) => re.test(f))).map(([name]) => name),
   ];
-  // A registry that does not close is a gap on the page (fix hooks-pacote-contracts).
+  // A registry that does not close is a gap on the page (fix hooks-package-contracts).
   missing.push(...registryProblems(root, paths));
   const testFiles = files.filter((f) => isTest(f.path)).map((f) => f.path);
   const sourceFiles = files.filter((f) => !isTest(f.path) && !/^docs\//.test(f.path)).map((f) => f.path);
@@ -536,11 +536,11 @@ export function collectFacts({ cwd = process.cwd(), docFlag = null, baseFlag = n
     roundCap,
     // The cap was reached: said by the verdict, or the last round did not pass.
     capReached: /^ROUND CAP/i.test(verdict ?? "") || (rounds > 0 && rounds >= roundCap && !/^PASS\b/i.test(verdict ?? "")),
-    // gate-convergencia-v2 AC-10/11/13: escapes the page must show.
+    // gate-convergence-v2 AC-10/11/13: escapes the page must show.
     retries: state?.gate?.retries ?? [],
     premutateWaivers: state?.gate?.premutateWaivers ?? [],
     preflightWaived: state?.gate?.preflightWaived ?? null,
-    // feature mutate-so-o-que-mudou AC-12: whether the last premutate proved
+    // feature mutate-only-what-changed AC-12: whether the last premutate proved
     // the whole window or carried part of it (the page's carry line).
     premutateCarry: premutateCarry(state?.gate?.premutate),
     // feature token-diet AC-20: the lenses the round-1 fold kept off the panel.
@@ -677,11 +677,11 @@ export function collectFacts({ cwd = process.cwd(), docFlag = null, baseFlag = n
     [...(section("Equivalent mutants") ?? "").matchAll(/`([^`]+)`/g)].map((m) => m[1].trim())
   );
   let mutation = null;
-  // gate-convergencia-v2 AC-9: an arid survivor (log call, @Api* text) is
+  // gate-convergence-v2 AC-9: an arid survivor (log call, @Api* text) is
   // not a missing justification — the gate itself does not count it.
   const sourceText = new Map();
   // With the mutant's column, as gate-mutate calls it: one ruler (round 2).
-  // pipeline-exemplos-autonomia AC-42: a survivor weighs by its file's risk
+  // pipeline-examples-autonomy AC-42: a survivor weighs by its file's risk
   // axis, read from the content on disk — the rule gate-mutate applies.
   const readFile = fileReader(root);
   const onAxis = new Map();
@@ -1036,7 +1036,7 @@ export function collectFacts({ cwd = process.cwd(), docFlag = null, baseFlag = n
     // token-ledger AC-8: the doc's `## Token cost`, or { unavailable }; never in `missing`.
     tokens: tokensOf(doc),
     rewinds: state?.rewinds ?? [],
-    // Hotfix sync-development-no-portao: every `wf.mjs sync` of the item.
+    // Hotfix sync-development-at-gate: every `wf.mjs sync` of the item.
     syncs: Array.isArray(state?.syncs) ? state.syncs : [],
     redCheck: state?.redCheck || state?.redCheckWaived ? { ...(state?.redCheck ?? {}), waived: state?.redCheckWaived ?? null } : null,
     escapesPl: {
@@ -1046,7 +1046,7 @@ export function collectFacts({ cwd = process.cwd(), docFlag = null, baseFlag = n
       // specs-ask-many-questions AC-21: only while the recorded interview does not open the lock itself.
       interviewWaived: effectiveWaiver(state, root),
     },
-    // pipeline-escreve-okf AC-19: the full OKF state `wf finish` checks
+    // pipeline-writes-okf AC-19: the full OKF state `wf finish` checks
     // (every validator rule plus `okf-migrate --check --stamp`).
     okfBundle: okfStatus(root),
   };
@@ -1055,7 +1055,7 @@ export function collectFacts({ cwd = process.cwd(), docFlag = null, baseFlag = n
   if (state?.type === "retire") {
     facts.retire = retireFacts(root, state, doc);
     facts.retireEmpty = Boolean(state.retireEmpty);
-    // retire-r1-prova-por-clean AC-2: a failing check is a problem with a fixed text, never the error message.
+    // retire-r1-proof-by-clean AC-2: a failing check is a problem with a fixed text, never the error message.
     try {
       facts.retireProblems = retireProblems(root, state, retireDeps);
     } catch (e) {
@@ -1208,7 +1208,7 @@ export function decide(f) {
   const gateProven = [];
   const retireTroubled = f.type === "retire" && (f.retireProblems ?? []).length > 0;
   for (const ac of f.acEvidence ?? []) {
-    // retire-r1-prova-por-clean AC-1: a retire's R-n stands on the check, not on a test naming it.
+    // retire-r1-proof-by-clean AC-1: a retire's R-n stands on the check, not on a test naming it.
     if (f.type === "retire" && /^R-\d+$/.test(ac.id)) {
       if (retireTroubled) reasons.push(`${ac.id} not proven: retire has a problem`);
       continue;
@@ -1229,7 +1229,7 @@ export function decide(f) {
   // never merges as it stands.
   const retireTrouble = f.retireProblems ?? [];
   if (retireTrouble.length) reasons.push(`retire has a problem: ${retireTrouble[0]}${retireTrouble.length > 1 ? ` (+${retireTrouble.length - 1})` : ""}`);
-  // pipeline-escreve-okf AC-19: a bundle `finish` would refuse never merges as
+  // pipeline-writes-okf AC-19: a bundle `finish` would refuse never merges as
   // it stands — unless the finish skipped the check on the record (below).
   // Without a bundle nothing is said.
   const okf = f.okfBundle;
@@ -1296,13 +1296,13 @@ export function decide(f) {
   for (const r of f.removedTests ?? []) conditions.push(`test removed by the spec: ${r.path} — ${r.reason}`);
   // A stage that went back skipped nothing on paper but re-ran on new ground.
   for (const r of f.rewinds ?? []) conditions.push(`stage went back from ${r.from} to ${r.to}: ${r.reason}`);
-  // Hotfix sync-development-no-portao: a locked test both sides changed kept
+  // Hotfix sync-development-at-gate: a locked test both sides changed kept
   // the item's version — development's change waits for the test owner.
   for (const s of f.syncs ?? [])
     for (const file of s.kept ?? [])
       conditions.push(`development sync: a locked test changed on both sides kept the item's version, pending the test owner: ${file}`);
   for (const r of f.unprovenRisks ?? []) conditions.push(`unproven risk: ${r}`);
-  // gate-convergencia-v2 AC-11/13: a round re-run, survivors let through a
+  // gate-convergence-v2 AC-11/13: a round re-run, survivors let through a
   // round's door, and a skipped preflight judge are the reader's to weigh.
   for (const r of f.gate?.retries ?? []) conditions.push(`round ${r.round} re-run after an infrastructure failure: ${r.reason}`);
   for (const w of f.gate?.premutateWaivers ?? []) {

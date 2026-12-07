@@ -1,4 +1,4 @@
-// sync — the work behind `wf.mjs sync` (hotfix sync-development-no-portao).
+// sync — the work behind `wf.mjs sync` (hotfix sync-development-at-gate).
 //
 // After `tests`, an item could not receive `development`: lock-restore puts
 // back every locked test a `git merge development` brings (AC-44.m treats

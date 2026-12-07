@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Example tables of a spec (feature pipeline-exemplos-autonomia). The user
+// Example tables of a spec (feature pipeline-examples-autonomy). The user
 // approves rows, not prose: each AC of `## Specifications` carries a markdown
 // table whose first column is `ex`, and the approved rows become the data the
 // item's tests run over (`spec-rows/<slug>.json`, read by `spec-rows/load.cjs`).

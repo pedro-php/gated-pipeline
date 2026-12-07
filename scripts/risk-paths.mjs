@@ -16,7 +16,7 @@ import { engineProject } from "./plugin-root.mjs";
 // Order is the order axes are reported in. These globs hold anywhere in the
 // tree; the paths that belong to one package (the server's Prisma schema, the
 // socket's source…) live in its registry entry (packages.mjs › riskAxes,
-// relative to the package) — fix hooks-pacote-contracts.
+// relative to the package) — fix hooks-package-contracts.
 // The axes, their path globs, and the content tokens come from the project's
 // gated.config.json (config.mjs › DEFAULTS when it has none). RISK_AXES is
 // the list of the project this process serves.
@@ -92,7 +92,7 @@ export function changedFiles(root, base = "development") {
 
 // Every git command run inside a fork's checkout disarms its own config: no
 // fsmonitor, no hooks — the fork's config must not execute anything on the
-// host (fix gate-roda-go-submodulo, R-4).
+// host (fix gate-runs-go-submodule, R-4).
 export const SUB_GIT_FLAGS = ["-c", "core.fsmonitor=false", "-c", "core.hooksPath=/dev/null"];
 
 // Default git runner: (args, { cwd, env }) → { status, stdout }.
@@ -157,7 +157,7 @@ function filterOverrides(listing) {
 // --ignore-submodules=dirty: a nested submodule (of the Go fork) counts by the
 // commit it points at, never by its work tree — reading that would run a
 // status inside it, under ITS own config, whose filters this runner never
-// read (fix gate-roda-go-submodulo round 2, R-4). On the command line, so no
+// read (fix gate-runs-go-submodule round 2, R-4). On the command line, so no
 // `diff.ignoreSubmodules` nor `submodule.<x>.ignore` of the fork overrides it.
 const DIFF_DISARMED = ["--no-textconv", "--no-ext-diff", "--ignore-submodules=dirty"];
 function withoutDiffDrivers(args) {

@@ -38,7 +38,7 @@ function gateAsRuleSource(text) {
 
 // Rows whose "reads via protocolText" column is SUPERSEDED by a later approved
 // spec; the rest of the row (file kept, gate.md never a rule source) still holds.
-// - f: pipeline-essencial AC-1.g removed the directed hunt; that file's protocol
+// - f: pipeline-essentials AC-1.g removed the directed hunt; that file's protocol
 //   text test (gate.md hunt rules) is listed in its `## Replaces` as replaced
 //   by AC-1, so the file no longer reads protocol text at all.
 const SUPERSEDED_PROTOCOL_READ = new Set(['f']);

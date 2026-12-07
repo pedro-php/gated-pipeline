@@ -1,4 +1,4 @@
-// Feature pipeline-escreve-okf — the repository's own docs/ and instructions
+// Feature pipeline-writes-okf — the repository's own docs/ and instructions
 // at the item's final commit: the bundle in the gate's cut (AC-20), templates,
 // protocol and skills (AC-21) and agents (AC-22).
 // Run: node --test .claude/hooks/okf-pipeline2-real.test.mjs
@@ -38,7 +38,7 @@ test('AC-20: the real docs/ passes okf-check --structure and --check --anonymize
 // ------------------------------------------------------------------- AC-21 / AC-22
 
 for (const ac of ['AC-21', 'AC-22']) {
-  const rows = ac === 'AC-21' ? specRows('pipeline-escreve-okf', 'AC-21') : specRows('pipeline-escreve-okf', 'AC-22');
+  const rows = ac === 'AC-21' ? specRows('pipeline-writes-okf', 'AC-21') : specRows('pipeline-writes-okf', 'AC-22');
   for (const row of rows) {
     const file = code(row.file);
     const want = row['expected: contains'];

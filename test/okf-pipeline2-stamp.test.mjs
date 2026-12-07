@@ -1,4 +1,4 @@
-// Feature pipeline-escreve-okf — "changed in the item" and the stamp: the stamp
+// Feature pipeline-writes-okf — "changed in the item" and the stamp: the stamp
 // rule of `okf-migrate --stamp` (AC-8), its command line (AC-9), the rule
 // description-mechanical (AC-10), changedSinceBase (AC-24) and the properties
 // R-1 (fixed point) and R-2 (the stamp only touches timestamp lines).
@@ -66,7 +66,7 @@ async function withFixture(opts, fn) {
 
 // ------------------------------------------------------------------- AC-8
 
-const AC8 = specRows('pipeline-escreve-okf', 'AC-8');
+const AC8 = specRows('pipeline-writes-okf', 'AC-8');
 const AC8_COL = 'situation of `knowledge/a.md` (default fixture)';
 
 // The git fixture of an AC-8 situation; returns { fx, file } where `file` is
@@ -116,7 +116,7 @@ for (const row of AC8) {
 
 // ------------------------------------------------------------------- AC-9
 
-const AC9 = specRows('pipeline-escreve-okf', 'AC-9');
+const AC9 = specRows('pipeline-writes-okf', 'AC-9');
 const AC8_A = AC8.find((r) => r.ex === 'a')[AC8_COL];
 
 for (const row of AC9) {
@@ -178,7 +178,7 @@ for (const row of AC9) {
 
 const AC10_DESC = '`description` of `knowledge/a.md` (rest of the bundle valid)';
 
-for (const row of specRows('pipeline-escreve-okf', 'AC-10')) {
+for (const row of specRows('pipeline-writes-okf', 'AC-10')) {
   const sit = row.situation;
   test(`AC-10.${row.ex}: description ${row[AC10_DESC]} when ${sit} → ${row['expected: errors']}`, async () => {
     const desc = await descriptionOf(row[AC10_DESC]);
@@ -237,7 +237,7 @@ const ac24 = {
   i: { extra: { 'server/notes.md': '# Notes\n' }, change: (root, s, dir) => put(dir, s[0], '# Notes\n\nChanged in the item.\n') },
 };
 
-for (const row of specRows('pipeline-escreve-okf', 'AC-24')) {
+for (const row of specRows('pipeline-writes-okf', 'AC-24')) {
   const cell = row[AC24_COL];
   const want = row['expected'];
   test(`AC-24.${row.ex}: ${cell} → ${want}`, async () => {

@@ -20,7 +20,7 @@ function fragments(cell) {
 const paragraphOf = (text) => text.split(/\n\s*\n/).find((p) => p.startsWith(MARKER)) ?? '';
 
 // Row d listed the `target` step (`gate-mutate.mjs --target`): superseded by
-// pipeline-essencial AC-1.g (the directed hunt and `--target` are gone from the
+// pipeline-essentials AC-1.g (the directed hunt and `--target` are gone from the
 // gate and from `.claude/skills/**`). Replaced by the AC-11.d test below.
 const SUPERSEDED = new Set(['d']);
 
@@ -43,7 +43,7 @@ for (const row of specRows('heavy-step-oom-auto-resume', 'AC-11')) {
 }
 
 // Replaces superseded row AC-11 d: the paragraph still names every surviving
-// step kind, and no longer the removed `target` step (pipeline-essencial AC-1.g).
+// step kind, and no longer the removed `target` step (pipeline-essentials AC-1.g).
 test('AC-11.d: memory-kill paragraph names the step kinds without the removed target step', () => {
   const paragraph = paragraphOf(readFileSync(join(PIPE, 'stages', 'validation-mechanic.md'), 'utf8'));
   assert.ok(paragraph, 'a paragraph starts with the Exit 76 marker');

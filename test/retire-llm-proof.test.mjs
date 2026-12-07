@@ -499,7 +499,7 @@ async function problems20(ex) {
       ev.verdicts[id] = { verdict: 'no witness', subject: name };
     });
   let b;
-  // P-1 kept while still in the tree with its base block: `retire-restore-completo` AC-4 does not
+  // P-1 kept while still in the tree with its base block: `retire-restore-complete` AC-4 does not
   // accuse it, so rows d and f show only their own message.
   const keepP1 = (root) =>
     editEv(root, (ev) => {
@@ -518,7 +518,7 @@ async function problems20(ex) {
     commitAll(b.root, 'docs only');
   } else if (ex === 'c') {
     // P-2 stays out (deleted, proved, `no witness`), so the changed spec has a candidate out and
-    // `retire-restore-completo` AC-6 does not apply; P-1 is the row's kept-but-deleted line.
+    // `retire-restore-complete` AC-6 does not apply; P-1 is the row's kept-but-deleted line.
     const T3 = 'adds four values';
     b = build({ plan: [planOf('P-1', T1), planOf('P-2', T2)], files: { [DEMO_SPEC]: demoSpec([T1, T2, T3]) } });
     write(b.root, DEMO_SPEC, demoSpec([T3]));
@@ -737,7 +737,7 @@ test('retire-lane-llm-speedup AC-15 a target narrower than its subject: the witn
   assert.ok(!rest.some((t) => t.includes('demo.extra.') || t.includes('demo.db-spec')), `a test outside the target is no file of the subject: ${JSON.stringify(rest)}`);
 });
 
-// ------------------------------------------------------------------ retire-restore-completo AC-8
+// ------------------------------------------------------------------ retire-restore-complete AC-8
 // The witness runs the base copy filtered by the title, and — when that passes — the whole base copy.
 // `runTests` answers are scripted per row (call order = run order); `failedTitles` are fullNames.
 const RETIRED_FULL = 'DemoService adds two values';
@@ -755,8 +755,8 @@ const ANSWERS_8 = {
   g: () => [passing8(), answer8({ status: 1, failed: 0, failedTitles: [] })],
 };
 
-for (const row of specRows('retire-restore-completo', 'AC-8')) {
-  test(`retire-restore-completo AC-8.${row.ex}: filtered ${row['filtered run']} · whole ${row['whole run']}`, async () => {
+for (const row of specRows('retire-restore-complete', 'AC-8')) {
+  test(`retire-restore-complete AC-8.${row.ex}: filtered ${row['filtered run']} · whole ${row['whole run']}`, async () => {
     const w = await witnessWith(ANSWERS_8[row.ex]());
     const runs = String(row['expected: runs']).split(',').map((s) => s.trim());
     assert.equal(w.calls.length, runs.length, `runTests calls (${runs.join(', ')}): ${w.calls.length} ${w.out.res.stderr}`);
@@ -779,7 +779,7 @@ for (const row of specRows('retire-restore-completo', 'AC-8')) {
   });
 }
 
-test(`retire-restore-completo AC-8 runTests carries failedTitles: the fullName of every failed test, null when the report is unreadable`, async () => {
+test(`retire-restore-complete AC-8 runTests carries failedTitles: the fullName of every failed test, null when the report is unreadable`, async () => {
   const x = PK.buildWorld({ kind: 'demo', tests: [{ k: 'a', title: 'adds two values', lines: [3] }], plan: [{ id: 'P-1', key: 'a', action: 'delete', risk: false }], removed: ['a'] });
   try {
     const runTests = retire.runTests ?? retire.retireDeps.runTests;
@@ -830,7 +830,7 @@ test(`retire-restore-completo AC-8 runTests carries failedTitles: the fullName o
   }
 });
 
-test('retire-restore-completo AC-8 the whole run runs the .retire-base. copy, not the live subject files', async () => {
+test('retire-restore-complete AC-8 the whole run runs the .retire-base. copy, not the live subject files', async () => {
   const RETIRED_FULL_R3 = 'DemoService adds two values';
   const result = ({ status = 0, failed = 0, failedTitles = [] } = {}) => ({ ok: status === 0, status, code: status, exitCode: status, failed, timedOut: false, failedTitles, stdout: '', stderr: '' });
   const x = PK.buildWorld({ kind: 'demo', tests: [{ k: 'a', title: 'adds two values', lines: [3] }, { k: 'b', title: 'adds three values', lines: [3] }], plan: [{ id: 'P-1', key: 'a', action: 'delete', risk: false }], removed: ['a'] });

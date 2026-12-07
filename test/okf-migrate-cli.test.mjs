@@ -134,7 +134,7 @@ const aState = (root) => {
   put(root, A_FILE, `# A\n\nCall ${PHONE} today.\n`);
   cli(MIGRATE, ['--root', root]);
 };
-// Item 2 (pipeline-escreve-okf) AC-27: every entry carries `max`, an integer
+// Item 2 (pipeline-writes-okf) AC-27: every entry carries `max`, an integer
 // ≥ 1; without it the list is out of format and `--anonymize` exits 2 (AC-28 d).
 // `max` = the doc's count of the fixture's only PII (PHONE). A listed doc with
 // no occurrence gets `max: 1` — a stale count, which AC-28 says is not a

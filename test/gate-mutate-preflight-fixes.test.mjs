@@ -1,4 +1,4 @@
-// premutate-server-rapido: fixes found by the preflight review.
+// premutate-server-fast: fixes found by the preflight review.
 //   AC-11.j  the gate-mutate output carries the note `progress write failed: <code>`
 //   AC-12.o  the reporter keeps a key that appears twice in the plan, so gate-mutate never reuses it
 //   AC-18    a resume with nothing left to judge marks a hybrid from the entry (pass + coveredBy) against the guard

@@ -85,7 +85,7 @@ test('AC-21: judges may run code in a read-only sandbox and deliver findings as 
   assert.doesNotMatch(md, /never\*\* run `npm run lint\|build\|test`/);
 });
 
-// pipeline-exemplos-autonomia AC-47: validator-judge keeps the routed lenses;
+// pipeline-examples-autonomy AC-47: validator-judge keeps the routed lenses;
 // depth and spec-blind moved to validator-depth (pinned in auto-agents.test.mjs).
 test('AC-22: the judge carries the routed lenses as short checklists', () => {
   const md = judge();

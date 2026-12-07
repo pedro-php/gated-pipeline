@@ -25,7 +25,7 @@
 // entry leaves the queue on a preemption (75), a memory kill (76) or a
 // SIGINT/SIGTERM that found the entry running; reason: preempted|memory|signal.
 //
-// Limits: <dir>/config.json, one per machine (pipeline-exemplos-autonomia
+// Limits: <dir>/config.json, one per machine (pipeline-examples-autonomy
 // AC-51): slots, memHigh, memMax, mutateConcurrency, waitCeilingHours,
 // warnMinutes, mutateSample (AC-56) and preemptGraceMinutes. The file wins over
 // the default; an environment variable can only tighten a limit, and none

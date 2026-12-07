@@ -1,4 +1,4 @@
-// Feature pipeline-exemplos-autonomia, part M — mutant sampling outside risk
+// Feature pipeline-examples-autonomy, part M — mutant sampling outside risk
 // paths: the `mutateSample` key of the heavy-queue config (AC-56), the sampled
 // mutation plan (AC-57), the estimate on FACTS and on the page and the
 // highlighted survivors line (AC-58). Plus two round-1 addendum rows that live

@@ -1,4 +1,4 @@
-// premutate-server-rapido, run ENV: R-3 (strykerChildEnv over generated envs). The AC-1 rows
+// premutate-server-fast, run ENV: R-3 (strykerChildEnv over generated envs). The AC-1 rows
 // (ignoreStatic of the source repository's own stryker.config.mjs files) are not run here; the
 // AC-2 runner was replaced by retire-lane-llm-speedup AC-16
 // (docs/fixes/2026-11-23-retire-lane-llm-speedup.md › ## Replaces).

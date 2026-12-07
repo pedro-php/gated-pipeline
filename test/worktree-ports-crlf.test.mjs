@@ -1,4 +1,4 @@
-// Fix e2e-rabbitmq-porta-por-worktree — CRLF .env without a final newline (AC-3.b, AC-3.d).
+// Fix e2e-rabbitmq-port-per-worktree — CRLF .env without a final newline (AC-3.b, AC-3.d).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -45,7 +45,7 @@ function portWorktree(prefix) {
 
 const portOpts = { main: '/nonexist', isBound: () => false, listWorktrees: () => [] };
 
-test('e2e-rabbitmq-porta-por-worktree AC-3 a byte that is not valid UTF-8 on a line left alone is written back unchanged', () => {
+test('e2e-rabbitmq-port-per-worktree AC-3 a byte that is not valid UTF-8 on a line left alone is written back unchanged', () => {
   const root = portWorktree('ports-bytes-env-');
   const head = Buffer.from('SECRET=caf\xE9', 'latin1');
   const tail = Buffer.from('NOTE=\xFF\xFEok\x80', 'latin1');
@@ -61,7 +61,7 @@ test('e2e-rabbitmq-porta-por-worktree AC-3 a byte that is not valid UTF-8 on a l
   assert.equal(lines[11].length, 0);
 });
 
-test('e2e-rabbitmq-porta-por-worktree AC-3 a .env created from .env.example keeps its non-UTF-8 bytes', () => {
+test('e2e-rabbitmq-port-per-worktree AC-3 a .env created from .env.example keeps its non-UTF-8 bytes', () => {
   const root = portWorktree('ports-bytes-example-');
   const head = Buffer.from('CITY=Z\xFCrich', 'latin1');
   fs.writeFileSync(path.join(root, '.env.example'), Buffer.concat([head, Buffer.from('\nAPP_PORT=3000\n')]));
@@ -74,7 +74,7 @@ test('e2e-rabbitmq-porta-por-worktree AC-3 a .env created from .env.example keep
   assert.equal(lines[10].length, 0);
 });
 
-test('e2e-rabbitmq-porta-por-worktree AC-3 valid multi-byte UTF-8 on a line left alone still round-trips', () => {
+test('e2e-rabbitmq-port-per-worktree AC-3 valid multi-byte UTF-8 on a line left alone still round-trips', () => {
   const root = portWorktree('ports-bytes-utf8-');
   const head = Buffer.from('SECRET=café ✓ 😀', 'utf8');
   fs.writeFileSync(path.join(root, '.env'), Buffer.concat([head, Buffer.from('\nAPP_PORT=3000\n')]));

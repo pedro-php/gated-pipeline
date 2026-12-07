@@ -1,5 +1,5 @@
 // Cascade module: pure routing functions of the "cheap model first" cascade
-// (item cascata-modelo-barato-primeiro; AC-1 refuteFirst, AC-2 refuteRoute, AC-3 fixRoute, R-1, R-2).
+// (item cascade-cheap-model-first; AC-1 refuteFirst, AC-2 refuteRoute, AC-3 fixRoute, R-1, R-2).
 //   refuteFirst({lane, round})         -> 'sonnet' | 'opus'  who makes the first refutation attempt
 //   refuteRoute({kind, answer, proof}) -> 'accept' | 'opus'  accept only on a strict answer confirmed by proof
 //   fixRoute({kind, round, sonnet})    -> 'implementer' | 'implementer-deep' | 'done' | 'none'

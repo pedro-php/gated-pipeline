@@ -4,7 +4,7 @@
 // before a spec and tests exist. When no work item is active, edits are free.
 // Bash is gated too, so the stage order cannot be bypassed with shell
 // redirects (`>`/`>>`), `tee`, `sed -i`, `mv`/`cp`, or `touch`.
-// The TEST LOCK gates Edit/Write only (pipeline-exemplos-autonomia AC-43): a
+// The TEST LOCK gates Edit/Write only (pipeline-examples-autonomy AC-43): a
 // list of "commands that write a test" is never complete, so Bash is not
 // denied for it — lock-restore.mjs puts a locked test back after the command.
 //
@@ -1629,7 +1629,7 @@ if (input.tool_name === "Bash") {
   // A `cd` into a directory that does not exist yet (a package not created
   // yet, `mkdir -p d && cd d`) leaves `dir` where it was: the shell then stops
   // (`&&`) or writes where it stands (`;`). A relative write target is judged
-  // in both places — fail closed (fix hooks-pacote-contracts).
+  // in both places — fail closed (fix hooks-package-contracts).
   const at = (t) => (isAbsolute(t) || dir === base ? t : resolve(dir, t));
   const write = (t) => {
     targets.add(at(t));
@@ -1675,7 +1675,7 @@ if (input.tool_name === "Bash") {
   const bound = [];
   let readsInput = false;
 
-  // pipeline-essencial AC-6: a command that names the pipeline state directory is
+  // pipeline-essentials AC-6: a command that names the pipeline state directory is
   // allowed only as a strict read (a list of verbs and options, `state-read.mjs`).
   const stateRead = stateReadVerdict(cmd, base, process.env);
   const denyStateRead = () =>

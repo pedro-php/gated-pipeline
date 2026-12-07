@@ -1,4 +1,4 @@
-// Feature pipeline-exemplos-autonomia — the approved example rows as data:
+// Feature pipeline-examples-autonomy — the approved example rows as data:
 // `spec-rows.mjs gen | check | runners` (AC-21, AC-22, AC-25), the loader
 // `spec-rows/load.cjs` (AC-24), the rule R-1, and the places that enforce them
 // (`wf.mjs stage tests` AC-3, `wf.mjs stage implementation` and the mechanic

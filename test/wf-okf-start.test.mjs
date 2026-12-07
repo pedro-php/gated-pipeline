@@ -1,4 +1,4 @@
-// Feature pipeline-escreve-okf — `wf.mjs start` seeds the item doc from the
+// Feature pipeline-writes-okf — `wf.mjs start` seeds the item doc from the
 // template (AC-11) and refuses a slug outside kebab-case or a hotfix kind
 // outside incident/small (AC-26). Fixtures: a git repository in os.tmpdir()
 // with the repository's hooks and templates copied in.
@@ -21,7 +21,7 @@ async function startRepo({ noFeatures = false } = {}) {
 
 // ------------------------------------------------------------------- AC-11
 
-for (const row of specRows('pipeline-escreve-okf', 'AC-11')) {
+for (const row of specRows('pipeline-writes-okf', 'AC-11')) {
   const repo = row['repository state'];
   const wantFile = row['expected: file'];
   const wantSeed = row['expected: `docSeed`'];
@@ -64,7 +64,7 @@ for (const row of specRows('pipeline-escreve-okf', 'AC-11')) {
 
 // ------------------------------------------------------------------- AC-26
 
-for (const row of specRows('pipeline-escreve-okf', 'AC-26')) {
+for (const row of specRows('pipeline-writes-okf', 'AC-26')) {
   const want = row['expected'];
   test(`AC-26.${row.ex}: ${row.command} → ${want}`, async () => {
     const dir = await startRepo();

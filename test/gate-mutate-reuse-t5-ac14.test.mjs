@@ -66,11 +66,11 @@ function plan(row) {
   return { limit, target, exact, counts, shared, whole: whole && !overflowSet, overflowSet, socket: Boolean(socket), out };
 }
 
-// --target removed by pipeline-essencial AC-1.g: rows j–n ran `--target`/`--exact`, which no longer exist.
+// --target removed by pipeline-essentials AC-1.g: rows j–n ran `--target`/`--exact`, which no longer exist.
 const TARGET_ROWS = new Set(['j', 'k', 'l', 'm', 'n']);
 
 for (const row of specRows('gate-mutate-reuse-speedup', 'AC-14')) {
-  const skip = TARGET_ROWS.has(row.ex) ? '--target removed by pipeline-essencial AC-1.g' : false;
+  const skip = TARGET_ROWS.has(row.ex) ? '--target removed by pipeline-essentials AC-1.g' : false;
   test(`AC-14.${row.ex}: limit ${row['remembered limit (`server`)']}, ${row['guard tests per mutated file']} — ${row['expected: chunks run']}, ${row['expected: `split.reason`']}`, { skip }, () => {
     const p = plan(row);
     const pkg = p.socket ? 'socket' : PKG;

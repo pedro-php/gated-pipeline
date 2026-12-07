@@ -218,7 +218,7 @@ test('AC-1: a `dir/**/*.spec.ts` target holds the specs directly in dir too — 
 
 // The rows were frozen with three target apps; the rule of the same AC builds
 // the refusal from the registry (`<p>/src` joined by `, `, the last by ` or `,
-// registry order), and mobile-expo-fundacao AC-1.p adds `mobile` after
+// registry order), and mobile-expo-foundation AC-1.p adds `mobile` after
 // `landing` (retire takes it "by the registry, with no change"). So the refusal
 // row's list gains `mobile/src` as its last element; everything else is the row.
 const withMobileTarget = (text) => text?.replace(/^(target outside .*?) or (frontend\/src)$/, '$1, $2 or mobile/src');
@@ -243,10 +243,10 @@ for (const row of specRows('retire-lane-hooks-red', 'AC-2').filter((r) => !isSco
   });
 }
 
-test('retire-lane-hooks-red AC-2: retire.mjs names at most one app as a path, regex alternative or whole string (pacote-docs R-1 guard)', () => {
+test('retire-lane-hooks-red AC-2: retire.mjs names at most one app as a path, regex alternative or whole string (package-docs R-1 guard)', () => {
   const e = { ...process.env };
   delete e.NODE_TEST_CONTEXT;
-  const r = spawnSync(process.execPath, ['--test', '--test-name-pattern', '^R-1:', join(import.meta.dirname, 'pacote-docs.test.mjs')], { encoding: 'utf8', env: e, timeout: 120000 });
+  const r = spawnSync(process.execPath, ['--test', '--test-name-pattern', '^R-1:', join(import.meta.dirname, 'package-docs.test.mjs')], { encoding: 'utf8', env: e, timeout: 120000 });
   const out = `${r.stdout}\n${r.stderr}`;
   const hits = out.split('\n').filter((l) => /retire\.mjs: names /.test(l));
   assert.deepEqual(hits, [], 'retire.mjs offends the R-1 scan');
@@ -256,7 +256,7 @@ test('retire-lane-hooks-red AC-2: retire.mjs names at most one app as a path, re
 const BT = '`';
 const BS = '\\';
 const NASTY = [BT, BT + BT, BT + BT + BT, BS, BS + BS, BS + 'n', BS + 'r', '\n', '\r', '\r\n', ' ', '  ', 'a', 'Z9', '·', '›', ' ', ' ', '\u0085', '\u000b', '\u000c', 'çã'];
-test('retire-pick-titulo-com-crase R-1: decodeCodeSpan(encodeCodeSpan(s)) === s and the span holds no LF/CR (seeded)', () => {
+test('retire-pick-title-with-backtick R-1: decodeCodeSpan(encodeCodeSpan(s)) === s and the span holds no LF/CR (seeded)', () => {
   let seed = 20261111;
   const rnd = () => (seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648;
   for (let n = 0; n < 1500; n++) {
@@ -286,17 +286,17 @@ const ENCODINGS = [
   ['U+2028 passes unchanged', 'a b', '`a b`'],
 ];
 for (const [what, input, want] of ENCODINGS) {
-  test(`retire-pick-titulo-com-crase R-1: encodeCodeSpan — ${what}`, () => {
+  test(`retire-pick-title-with-backtick R-1: encodeCodeSpan — ${what}`, () => {
     assert.equal(retire.encodeCodeSpan(input), want);
     assert.equal(retire.decodeCodeSpan(want), input);
   });
 }
 
-// ------------------------------------------------------------------ Fix retire-picker-titulo-completo AC-6
+// ------------------------------------------------------------------ Fix retire-picker-full-title AC-6
 // collectNominations does not complete a short title (Q-6): the nomination stays skipped.
 
-for (const row of specRows('retire-picker-titulo-completo', 'AC-6')) {
-  test(`retire-picker-titulo-completo AC-6.${row.ex}: ${row['nomination in `docs/fixes/2026-11-01-demo.md`']} · ${row['expected']}`, () => {
+for (const row of specRows('retire-picker-full-title', 'AC-6')) {
+  test(`retire-picker-full-title AC-6.${row.ex}: ${row['nomination in `docs/fixes/2026-11-01-demo.md`']} · ${row['expected']}`, () => {
     const [file, title] = frags(row['nomination in `docs/fixes/2026-11-01-demo.md`']);
     const ambiguous = row.ex === 'c';
     const source = `describe('DemoService', () => {\n  it('adds two values', () => {});\n});\n${ambiguous ? "describe('OtherService', () => {\n  it('adds two values', () => {});\n});\n" : ''}`;

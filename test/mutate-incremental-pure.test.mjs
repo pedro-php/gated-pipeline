@@ -1,4 +1,4 @@
-// Feature mutate-so-o-que-mudou — the pure functions of the incremental
+// Feature mutate-only-what-changed — the pure functions of the incremental
 // premutate: fullRunReason (AC-1), packageReset (AC-2), mapOldLine (AC-3),
 // incrementalWindow (AC-4), mergeCarriedReport (AC-5), carriedSampling (AC-6),
 // and the rules that are properties over them (R-1, R-2, R-3, R-7, R-10).
@@ -11,7 +11,7 @@ const CASES = 200;
 
 // ---------------------------------------------------------------------- AC-1
 
-for (const row of specRows('mutate-so-o-que-mudou', 'AC-1')) {
+for (const row of specRows('mutate-only-what-changed', 'AC-1')) {
   test(`AC-1.${row.ex}: fullRunReason(record, window) → ${row['expected']}`, async () => {
     const fullRunReason = await fn(mutateLib, 'fullRunReason');
     const got = call('fullRunReason', fullRunReason, json(row['previous record']), json(row['current window']));
@@ -56,7 +56,7 @@ function rowMark(row) {
   return JSON.stringify({ ...JSON.parse(mark), strykerVersion: INSTALLED_STRYKER });
 }
 
-for (const row of specRows('mutate-so-o-que-mudou', 'AC-2')) {
+for (const row of specRows('mutate-only-what-changed', 'AC-2')) {
   test(`AC-2.${row.ex}: packageReset → ${row['expected']}`, async () => {
     const packageReset = await fn(mutateLib, 'packageReset');
     const window = row.window.trim() === 'default' ? WINDOW : json(row.window);
@@ -75,7 +75,7 @@ for (const row of specRows('mutate-so-o-que-mudou', 'AC-2')) {
 
 // ---------------------------------------------------------------------- AC-3
 
-for (const row of specRows('mutate-so-o-que-mudou', 'AC-3')) {
+for (const row of specRows('mutate-only-what-changed', 'AC-3')) {
   test(`AC-3.${row.ex}: mapOldLine(${code(row.headers)}, ${code(row.line)}) → ${code(row['expected'])}`, async () => {
     const mapOldLine = await fn(diffLib, 'mapOldLine');
     assert.equal(call('mapOldLine', mapOldLine, json(row.headers), json(row.line)), json(row['expected']));
@@ -84,7 +84,7 @@ for (const row of specRows('mutate-so-o-que-mudou', 'AC-3')) {
 
 // ---------------------------------------------------------------------- AC-4
 
-for (const row of specRows('mutate-so-o-que-mudou', 'AC-4')) {
+for (const row of specRows('mutate-only-what-changed', 'AC-4')) {
   test(`AC-4.${row.ex}: incrementalWindow → remutate ${code(row['expected: remutate'])}, carried ${code(row['expected: carried'])}`, async () => {
     const incrementalWindow = await fn(mutateLib, 'incrementalWindow');
     const got = call('incrementalWindow', incrementalWindow, {
@@ -136,7 +136,7 @@ function notation(rep, withMutator) {
     .sort();
 }
 
-for (const row of specRows('mutate-so-o-que-mudou', 'AC-5')) {
+for (const row of specRows('mutate-only-what-changed', 'AC-5')) {
   test(`AC-5.${row.ex}: mergeCarriedReport → ${code(row['expected'])}`, async () => {
     const mergeCarriedReport = await fn(mutateLib, 'mergeCarriedReport');
     const prev = json(row['previous report']);
@@ -155,7 +155,7 @@ for (const row of specRows('mutate-so-o-que-mudou', 'AC-5')) {
 
 // ---------------------------------------------------------------------- AC-6
 
-for (const row of specRows('mutate-so-o-que-mudou', 'AC-6')) {
+for (const row of specRows('mutate-only-what-changed', 'AC-6')) {
   test(`AC-6.${row.ex}: carriedSampling(${code(row.pkg)}, population ${code(row.population)}, leftOut ${code(row.leftOut)}) → ${code(row['expected'])}`, async () => {
     const carriedSampling = await fn(mutateLib, 'carriedSampling');
     const got = call('carriedSampling', carriedSampling, {

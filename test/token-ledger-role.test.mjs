@@ -35,7 +35,7 @@ test('AC-6 other agent types never take a lens suffix', () => {
   assert.equal(roleOf({ main: false, agentType: 'test-writer', description: 'preflight lens' }), 'test-writer');
 });
 
-// pipeline-essencial AC-3: the depth recheck is launched as `validator-depth` (merged agent),
+// pipeline-essentials AC-3: the depth recheck is launched as `validator-depth` (merged agent),
 // so the ledger labels it by that agent type plus the lens named in the description.
 test('AC-6 a depth recheck launched as validator-depth takes the lens suffix', () => {
   assert.equal(roleOf({ main: false, agentType: 'validator-depth', description: 'depth recheck' }), 'validator-depth · depth');

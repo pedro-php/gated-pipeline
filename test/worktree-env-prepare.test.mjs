@@ -165,7 +165,7 @@ for (const row of specRows('gateway-go-worktree-precondition', 'AC-2')) {
         assert.ok(res.missing.includes('gateway-go'), JSON.stringify(res.missing));
         break;
       case 'e': {
-        // Superseded by escape-transferir-e-fork-velho-e2e AC-1/AC-2: the gitlink commit is materialized
+        // Superseded by escape-transfer-and-old-fork-e2e AC-1/AC-2: the gitlink commit is materialized
         // from git objects, never the main checkout's working tree, and the gitlink × HEAD divergence warning
         // is gone. The fake gitlink `A` does not exist in the main checkout's submodule repo, which has no
         // `origin` → commit unavailable (`no origin remote`), nothing materialized.
@@ -430,13 +430,13 @@ test('R-3: no file of the main checkout changes across prepareEnv and checkEnv',
   assert.ok(existsSync(tmpdir()));
 });
 
-// ================================================================ escape-transferir-e-fork-velho-e2e
+// ================================================================ escape-transfer-and-old-fork-e2e
 // AC-1 (materialize the gitlink commit), AC-2 (fetch once, safe warnings), AC-16 (fetchEnv), R-1 R-2 R-5 R-9.
 import * as env from './worktree-env.mjs';
 import { createServer } from 'node:net';
 import { statSync, chmodSync, unlinkSync, appendFileSync } from 'node:fs';
 
-const S2 = 'escape-transferir-e-fork-velho-e2e';
+const S2 = 'escape-transfer-and-old-fork-e2e';
 const A40 = 'a'.repeat(40);
 const sha1 = (cwd, ref = 'HEAD') => git(cwd, 'rev-parse', ref).stdout.trim();
 const commitAll = (dir, msg = 'c') => {
@@ -538,7 +538,7 @@ const prep = (w, opts = {}) => prepareEnv(w.tree, { main: w.main, run: mkRun().r
 const noTmp = (w) => readdirSync(w.tree).filter((n) => n.includes('.tmp-'));
 
 // ---------------------------------------------------------------- AC-1
-for (const row of specRows('escape-transferir-e-fork-velho-e2e', 'AC-1')) {
+for (const row of specRows('escape-transfer-and-old-fork-e2e', 'AC-1')) {
   test(`${S2} AC-1.${row.ex}: prepareEnv materializes the gitlink — ${row['expected: return']}`, () => {
     const why = `${row['expected: tree after']} | ${row['expected: return']}`;
     const evo = (w) => join(w.tree, 'gateway-go');
@@ -722,7 +722,7 @@ const freePort = () => new Promise((resolve) => {
   s.listen(0, '127.0.0.1', () => { const { port } = s.address(); s.close(() => resolve(port)); });
 });
 
-for (const row of specRows('escape-transferir-e-fork-velho-e2e', 'AC-2')) {
+for (const row of specRows('escape-transfer-and-old-fork-e2e', 'AC-2')) {
   test(`${S2} AC-2.${row.ex}: prepareEnv fetch — ${row['expected: return']}`, async () => {
     const why = `${row['expected: tree after']} | ${row['expected: return']} | ${row['expected: main checkout']}`;
     const w = emptyWorld();
@@ -879,7 +879,7 @@ test(`${S2} AC-16: fetchEnv and FETCH_TIMEOUT_MS are exported`, () => {
   assert.equal(typeof env.FETCH_TIMEOUT_MS, 'number');
 });
 const lit = (text) => new Function(`return (${text})`)();
-for (const row of specRows('escape-transferir-e-fork-velho-e2e', 'AC-16')) {
+for (const row of specRows('escape-transfer-and-old-fork-e2e', 'AC-16')) {
   test(`${S2} AC-16.${row.ex}: ${row.call}`, () => {
     const expected = lit(ticks(row['expected'])[0]);
     if (row.ex === 'f') {
@@ -1022,7 +1022,7 @@ const failRename = (pred) => (from, to) => {
 const topNames = (dir) => readdirSync(dir).sort();
 const stripMarker = (dir) => Object.fromEntries(Object.entries(snap(dir)).filter(([k]) => k !== '.worktree-gitlink'));
 
-for (const row of specRows('escape-transferir-e-fork-velho-e2e', 'AC-4')) {
+for (const row of specRows('escape-transfer-and-old-fork-e2e', 'AC-4')) {
   test(`${S2} AC-4.${row.ex}: prepareEnv replaceStale — ${row['expected: return']}`, () => {
     const why = `${row['tree before']} | ${row['option']} | ${row['expected: tree after']} | ${row['expected: return']}`;
     const rs = { replaceStale: true };
@@ -1333,8 +1333,8 @@ test(`${S2} R-9: a forged tree listing one path twice (a symlink out, then a blo
   assert.ok(res.warnings.some((x) => x.startsWith('gateway-go: unsafe path')), JSON.stringify(res.warnings));
 });
 
-// ---------------------------------------------------------------- e2e-rabbitmq-porta-por-worktree AC-4
-const PORT_SLUG = 'e2e-rabbitmq-porta-por-worktree';
+// ---------------------------------------------------------------- e2e-rabbitmq-port-per-worktree AC-4
+const PORT_SLUG = 'e2e-rabbitmq-port-per-worktree';
 const envWarnings = (res) => res.warnings.filter((x) => x.includes('.env'));
 const PORT_KEYS = ['APP_PORT', 'FRONTEND_PORT', 'SOCKET_PORT', 'POSTGRES_PORT', 'REDIS_PORT', 'RABBITMQ_PORT', 'RABBITMQ_MGMT_PORT', 'EVOLUTION_PORT', 'LANDING_PORT'];
 
@@ -1354,9 +1354,9 @@ function checkPortsRow(row, res) {
   else assert.ok(envWarnings(res).length > 0, `warnings: ${JSON.stringify(res.warnings)}`);
 }
 
-for (const row of specRows('e2e-rabbitmq-porta-por-worktree', 'AC-4')) {
+for (const row of specRows('e2e-rabbitmq-port-per-worktree', 'AC-4')) {
   if (row.ex === 'a') {
-    test('e2e-rabbitmq-porta-por-worktree AC-4.a: worktree without .env — done contains .env, no .env warning', () => {
+    test('e2e-rabbitmq-port-per-worktree AC-4.a: worktree without .env — done contains .env, no .env warning', () => {
       const w = portWorld();
       const { run } = mkRun();
       const res = prepareEnv(w.tree, { main: w.main, run });
@@ -1366,7 +1366,7 @@ for (const row of specRows('e2e-rabbitmq-porta-por-worktree', 'AC-4')) {
     });
   }
   if (row.ex === 'b') {
-    test('e2e-rabbitmq-porta-por-worktree AC-4.b: worktree with the 9 derived ones — done without .env, no .env warning', () => {
+    test('e2e-rabbitmq-port-per-worktree AC-4.b: worktree with the 9 derived ones — done without .env, no .env warning', () => {
       const w = portWorld();
       const { run } = mkRun();
       prepareEnv(w.tree, { main: w.main, run });
@@ -1378,7 +1378,7 @@ for (const row of specRows('e2e-rabbitmq-porta-por-worktree', 'AC-4')) {
     });
   }
   if (row.ex === 'c') {
-    test('e2e-rabbitmq-porta-por-worktree AC-4.c: .env symlink — done without .env, warning names .env', () => {
+    test('e2e-rabbitmq-port-per-worktree AC-4.c: .env symlink — done without .env, warning names .env', () => {
       const w = portWorld();
       const target = join(w.base, 'target.env');
       writeFileSync(target, 'APP_PORT=3000\n');
@@ -1390,7 +1390,7 @@ for (const row of specRows('e2e-rabbitmq-porta-por-worktree', 'AC-4')) {
     });
   }
   if (row.ex === 'd') {
-    test('e2e-rabbitmq-porta-por-worktree AC-4.d: main checkout — done without .env, no .env warning, .env not created', () => {
+    test('e2e-rabbitmq-port-per-worktree AC-4.d: main checkout — done without .env, no .env warning, .env not created', () => {
       const w = portWorld();
       const { run } = mkRun();
       const res = prepareEnv(w.main, { main: w.main, run });
@@ -1400,7 +1400,7 @@ for (const row of specRows('e2e-rabbitmq-porta-por-worktree', 'AC-4')) {
   }
 }
 
-test('e2e-rabbitmq-porta-por-worktree AC-4: a thrown port-writer exception becomes a warning and prepareEnv still returns', () => {
+test('e2e-rabbitmq-port-per-worktree AC-4: a thrown port-writer exception becomes a warning and prepareEnv still returns', () => {
   const w = portWorld();
   const { run } = mkRun();
   const res = prepareEnv(w.tree, { main: w.main, run, writePorts: () => { throw new Error('boom'); } });

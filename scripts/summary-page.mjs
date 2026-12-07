@@ -4,7 +4,7 @@
 //   node .claude/hooks/summary-page.mjs --out <scratchpad>/summary.html
 //   node .claude/hooks/summary-page.mjs --doc <path> --base <ref> --out <file>
 //
-// The page is generated, not hand-filled (resumo-publicado-decisao): the agent
+// The page is generated, not hand-filled (summary-published-decision): the agent
 // used to copy the shell and write the page from memory, which is where a
 // published page drifted from its contract, leaked the shell's instruction
 // comment and replaced the per-AC proof with "all 25 have a test". Here every
@@ -51,10 +51,10 @@ function stylesheet(root) {
 }
 
 // ------------------------------------------------------------------ budget
-// resumo-tres-secoes (user decision 22/09): Decision, In short and What changed
+// summary-three-sections (user decision 22/09): Decision, In short and What changed
 // share PAGE_TEXT_MAX visible characters. A fourth section, Findings and next
-// steps, has its own ACHADOS_TEXT_MAX (gate-convergencia-v2, 24/09). Both
-// limits and the reserves doubled in pipeline-exemplos-autonomia (AC-36).
+// steps, has its own ACHADOS_TEXT_MAX (gate-convergence-v2, 24/09). Both
+// limits and the reserves doubled in pipeline-examples-autonomy (AC-36).
 // Every other fact still weighs on the verdict through `decide()`; it just is
 // not painted. Each fragment costs its length plus one — the space its tag
 // becomes when read — so the count never undershoots what a reader sees.
@@ -66,10 +66,10 @@ const MISSING = "missing";
 const DECISION_ROOM = 400;
 const SUMMARY_RESERVE = 300;
 const CHANGED_RESERVE = 240;
-// gate-convergencia-v2 AC-14 (user decision 24/09): a fourth section with its
+// gate-convergence-v2 AC-14 (user decision 24/09): a fourth section with its
 // own budget, so explaining the findings never eats the decision's budget.
 export const ACHADOS_TEXT_MAX = 1000;
-// pipeline-exemplos-autonomia AC-37: the two mandatory warnings — what the
+// pipeline-examples-autonomy AC-37: the two mandatory warnings — what the
 // round cap left unproven, which tests were weakened — get a section each,
 // with its own budget, painted only when it applies.
 export const WARN_TEXT_MAX = 500;
@@ -192,7 +192,7 @@ export function gateLine(f) {
   );
 }
 
-// pipeline-exemplos-autonomia AC-58: the live mutants outside a risk axis are a
+// pipeline-examples-autonomy AC-58: the live mutants outside a risk axis are a
 // warning, but never just a number nobody opens — up to SURVIVORS_SHOWN of
 // them by `path:line`, then `(+K)`. K counts the live MUTANTS not shown — the
 // number the condition gives minus the entries listed — so two mutants on one
@@ -207,7 +207,7 @@ export function survivorsLine(f) {
   return `Live mutants (warning): ${shown.join(", ")}${more > 0 ? ` (+${more})` : ""}`;
 }
 
-// feature mutate-so-o-que-mudou AC-12: the proof (and the estimate) the last
+// feature mutate-only-what-changed AC-12: the proof (and the estimate) the last
 // premutate carried instead of re-proving — counts and a tree prefix only, no
 // file name. Null unless the premutate was incremental. Never a decision
 // condition: the accepted risk, written where whoever approves the merge reads.
@@ -269,7 +269,7 @@ export function justifiedFilesLine(f) {
   return [`New test files justified: ${valid.length} (files and reasons in "New test files" in the doc)`];
 }
 
-// retire-r1-prova-por-clean AC-3: information for whoever approves the merge, never a condition of
+// retire-r1-proof-by-clean AC-3: information for whoever approves the merge, never a condition of
 // decide(). One line per `R-n` of a retire whose check found no problem.
 export function retireRuleLines(f) {
   if (f?.type !== "retire" || (Array.isArray(f.retireProblems) && f.retireProblems.length)) return [];

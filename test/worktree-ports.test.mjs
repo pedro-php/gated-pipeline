@@ -1,4 +1,4 @@
-// Fix e2e-rabbitmq-porta-por-worktree — deriveWorktreePorts (AC-2, R-1..R-4).
+// Fix e2e-rabbitmq-port-per-worktree — deriveWorktreePorts (AC-2, R-1..R-4).
 // Run: unset NODE_TEST_CONTEXT; node --test .claude/hooks/worktree-ports.test.mjs
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -19,7 +19,7 @@ const none = () => false;
 // --- cell parsers (the rows are the source of the values) ---
 const pairs = (s) => [...s.matchAll(/([A-Z_]+)=(\d+|[a-z]+)/g)].map((m) => [m[1], /^\d+$/.test(m[2]) ? Number(m[2]) : m[2]]);
 function rowA() {
-  const a = specRows('e2e-rabbitmq-porta-por-worktree', 'AC-2').find((r) => r.ex === 'a');
+  const a = specRows('e2e-rabbitmq-port-per-worktree', 'AC-2').find((r) => r.ex === 'a');
   return Object.fromEntries(pairs(a.expected));
 }
 function expandRange(txt) {
@@ -77,7 +77,7 @@ function parseExpected(cell, a) {
   return expected;
 }
 
-for (const row of specRows('e2e-rabbitmq-porta-por-worktree', 'AC-2')) {
+for (const row of specRows('e2e-rabbitmq-port-per-worktree', 'AC-2')) {
   test(`AC-2.${row.ex}: ${row.name} current=${row.current} claimed=${row.claimed} → ${row.expected}`, () => {
     const a = rowA();
     const bound = parseBound(row['isBound true for'], a);
@@ -152,7 +152,7 @@ test('R-2: no port is in claimed; every port not kept from current is not bound'
 const baseOf = (name) => LO + 16 * (createHash('sha256').update(name).digest().readUInt32BE(0) % 798);
 
 test('R-3: with nothing claimed or bound the ports are base+i, base from sha256', () => {
-  for (const name of ['wt-alfa', 'wt-beta', 'wt-847', 'x', 'e2e-rabbitmq-porta-por-worktree', 'help-screenshots-distinct', 'ü-ø']) {
+  for (const name of ['wt-alfa', 'wt-beta', 'wt-847', 'x', 'e2e-rabbitmq-port-per-worktree', 'help-screenshots-distinct', 'ü-ø']) {
     const base = baseOf(name);
     const got = deriveWorktreePorts({ name, current: {}, claimed: new Set(), isBound: none });
     assert.deepEqual(
@@ -286,7 +286,7 @@ function checkReturn(row, ret) {
   else if (/no warning/.test(row['expected: return'])) assert.equal(ret.warning, undefined);
 }
 
-for (const row of specRows('e2e-rabbitmq-porta-por-worktree', 'AC-3')) {
+for (const row of specRows('e2e-rabbitmq-port-per-worktree', 'AC-3')) {
   test(`AC-3.${row.ex}: ${row['state']} → ${row['expected: return']}`, () => {
     const a = rowA();
     const f = fx();

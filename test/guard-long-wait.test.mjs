@@ -1,4 +1,4 @@
-// Item stage-runner-sem-espera-longa — `guard-long-wait.mjs` (PreToolUse Bash),
+// Item stage-runner-no-long-wait — `guard-long-wait.mjs` (PreToolUse Bash),
 // its registration, the agent texts that feed it and the wait cap.
 // Run: node --test .claude/hooks/guard-long-wait.test.mjs
 import { test } from 'node:test';
@@ -16,7 +16,7 @@ const { specRows } = createRequire(import.meta.url)('../../spec-rows/load.cjs');
 
 const ticks = (cell) => [...String(cell).matchAll(/`([^`]+)`/g)].map((m) => m[1]);
 
-// The frozen rows of stage-runner-sem-espera-longa carry the limit that
+// The frozen rows of stage-runner-no-long-wait carry the limit that
 // stage-wait-under-180s replaced: the new limit comes from the rows of the new
 // spec, and every other fact of the old rows still holds.
 const DENY_ROW_TOKENS = ticks(specRows('stage-wait-under-180s', 'AC-2').find((r) => r.ex === 'a')['expected']);
@@ -77,7 +77,7 @@ const bool = (cell) => {
 
 // Row b allowed the old limit itself; stage-wait-under-180s AC-2.b and AC-2.c
 // pin the new boundary and deny that value.
-for (const row of specRows('stage-runner-sem-espera-longa', 'AC-3').filter((r) => r.ex !== 'b')) {
+for (const row of specRows('stage-runner-no-long-wait', 'AC-3').filter((r) => r.ex !== 'b')) {
   test(`AC-3.${row.ex}: ${row.who} timeout=${row.timeout} bg=${row.run_in_background} -> ${row['expected']}`, () => {
     let input;
     if (row.who.startsWith('stdin that is not JSON')) {
@@ -145,21 +145,21 @@ function walk(dir) {
 }
 const agentFiles = () => readdirSync(join(REPO, '.claude/agents')).filter((n) => n.endsWith('.md')).map((n) => join(REPO, '.claude/agents', n));
 
-// Rows superseded by pipeline-essencial:
-// - c, g: the two merged agent files are gone (pipeline-essencial AC-1.d, AC-1.e, AC-8.w, AC-8.x);
+// Rows superseded by pipeline-essentials:
+// - c, g: the two merged agent files are gone (pipeline-essentials AC-1.d, AC-1.e, AC-8.w, AC-8.x);
 //   their wait rule lives in the base agents (rows b and f, and validator-judge.md of row e).
-// - f: the cut (pipeline-essencial AC-7) moved validator-depth's test-run rules to
+// - f: the cut (pipeline-essentials AC-7) moved validator-depth's test-run rules to
 //   validator-judge.md, which validator-depth must read; row e pins the limit there.
 const SUPERSEDED_AC2_GONE = new Set(['c', 'g']);
 const AC2_RULE_IN_JUDGE = 'f';
 
-for (const row of specRows('stage-runner-sem-espera-longa', 'AC-2')) {
+for (const row of specRows('stage-runner-no-long-wait', 'AC-2')) {
   test(`AC-2.${row.ex}: ${row.file}`, () => {
     const parts = row['expected'].split(/\bno /);
     const must = ticks(parts[0]).map(currentLimit);
     const banned = ticks(parts.slice(1).join(' '));
     if (SUPERSEDED_AC2_GONE.has(row.ex)) {
-      assert.ok(!existsSync(join(REPO, ticks(row.file)[0])), 'merged agent file is gone (pipeline-essencial AC-1)');
+      assert.ok(!existsSync(join(REPO, ticks(row.file)[0])), 'merged agent file is gone (pipeline-essentials AC-1)');
     } else if (row.ex === AC2_RULE_IN_JUDGE) {
       const text = read(ticks(row.file)[0]);
       assert.ok(text.includes('`.claude/agents/validator-judge.md`'), 'validator-depth defers test runs to validator-judge.md');
@@ -185,7 +185,7 @@ for (const row of specRows('stage-runner-sem-espera-longa', 'AC-2')) {
 const settings = () => JSON.parse(read('.claude/settings.json'));
 const preCommands = () => (settings().hooks.PreToolUse ?? []).flatMap((e) => (e.hooks ?? []).map((h) => ({ matcher: e.matcher, command: h.command })));
 
-for (const row of specRows('stage-runner-sem-espera-longa', 'AC-4')) {
+for (const row of specRows('stage-runner-no-long-wait', 'AC-4')) {
   test(`AC-4.${row.ex}: ${row.where}`, () => {
     const t = ticks(row['expected']);
     if (row.ex === 'a') {
@@ -193,7 +193,7 @@ for (const row of specRows('stage-runner-sem-espera-longa', 'AC-4')) {
     } else if (row.ex === 'b') {
       assert.ok(settings().permissions.allow.includes(t[0]));
     } else {
-      // pipeline-essencial AC-5 merged the separate test filter into bash-output-filter.mjs and
+      // pipeline-essentials AC-5 merged the separate test filter into bash-output-filter.mjs and
       // deleted its file (AC-1.c): a named hook whose file is gone must no longer be registered.
       const live = t.filter((name) => existsSync(join(HOOKS, name)));
       assert.ok(live.length > 0);
@@ -205,7 +205,7 @@ for (const row of specRows('stage-runner-sem-espera-longa', 'AC-4')) {
   });
 }
 
-test('pipeline-essencial AC-5: guard-long-wait runs in a PreToolUse group before the Bash group of bash-output-filter', () => {
+test('pipeline-essentials AC-5: guard-long-wait runs in a PreToolUse group before the Bash group of bash-output-filter', () => {
   const groups = settings().hooks.PreToolUse;
   const at = (name, matcher) => groups.findIndex((e) => (matcher === undefined || e.matcher === matcher) && (e.hooks ?? []).some((h) => h.command.includes(name)));
   const filter = at('bash-output-filter.mjs', 'Bash');
@@ -216,7 +216,7 @@ test('pipeline-essencial AC-5: guard-long-wait runs in a PreToolUse group before
   }
 });
 
-for (const row of specRows('stage-runner-sem-espera-longa', 'AC-8')) {
+for (const row of specRows('stage-runner-no-long-wait', 'AC-8')) {
   test(`AC-8.${row.ex}: ${row.where}`, () => {
     const token = currentLimit(ticks(row['expected']).at(-1));
     const text = read(ticks(row.where)[0]);
@@ -254,7 +254,7 @@ for (const row of specRows('stage-wait-under-180s', 'AC-2')) {
   });
 }
 
-// pipeline-essencial AC-7 cut the card `docs/knowledge/pipeline.md` to a short card (<= 2,000 words):
+// pipeline-essentials AC-7 cut the card `docs/knowledge/pipeline.md` to a short card (<= 2,000 words):
 // the wait-agent exit 3 of AC-7.c now lives only in the slice the agents read, `validation-mechanic.md`.
 // Row AC-3.e checked the card itself, a file of the source repository: it is not run here.
 const CARD = 'docs/knowledge/pipeline.md';
@@ -300,14 +300,14 @@ for (const row of specRows('stage-wait-under-180s', 'AC-7')) {
   });
 }
 
-test('stage-runner-sem-espera-longa AC-3: an agent_id that is not text is no subagent, whatever its truthiness', () => {
+test('stage-runner-no-long-wait AC-3: an agent_id that is not text is no subagent, whatever its truthiness', () => {
   for (const agent of [123, true, { id: 'a-1' }, ['a-1']]) {
     expectAllow(run(JSON.stringify(event({ agent, timeout: 300000 }))));
   }
   expectDeny(run(JSON.stringify(event({ agent: 'a-1', timeout: 300000 }))));
 });
 
-test('stage-runner-sem-espera-longa AC-3: a timeout that parses to Infinity is not a number that counts', () => {
+test('stage-runner-no-long-wait AC-3: a timeout that parses to Infinity is not a number that counts', () => {
   const raw = JSON.stringify(event({ timeout: 'OVERFLOW' })).replace('"OVERFLOW"', '1e999');
   assert.equal(JSON.parse(raw).tool_input.timeout, Infinity);
   expectAllow(run(raw));
@@ -334,5 +334,5 @@ test('stage-wait-under-180s AC-3: the texts give wait-agent its Bash timeout and
   const heavy = flat(mechanic.split(/\n\s*\n/).find((p) => p.startsWith('**Subagents poll.**')));
   for (const w of ['TEST_TAG=<tag>', 'test-output.mjs wait --tag <tag>', AGENT_LIMIT_TOKEN, 'cannot rely on a notice']) assert.ok(heavy.includes(w), w);
   // The card's paragraph on how wait-agent reads a paused worker went with the cut of the card
-  // (pipeline-essencial AC-7, card <= 2,000 words).
+  // (pipeline-essentials AC-7, card <= 2,000 words).
 });

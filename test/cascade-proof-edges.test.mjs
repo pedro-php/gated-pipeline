@@ -1,6 +1,6 @@
-// Item cascata-seguimento — AC-12 (a test file that does not load is proof wrong-reason),
+// Item cascade-follow-up — AC-12 (a test file that does not load is proof wrong-reason),
 // AC-13 (a QueueExit of go-run does not take `cascade refute` down), AC-17 (rows a–c superseded
-// by pipeline-essencial AC-1.g: the directed hunt is gone, a mutant refute goes to Opus).
+// by pipeline-essentials AC-1.g: the directed hunt is gone, a mutant refute goes to Opus).
 // Run: unset NODE_TEST_CONTEXT; node --test .claude/hooks/cascade-proof-edges.test.mjs
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
@@ -42,7 +42,7 @@ function item(src) {
 }
 
 // ------------------------------------------------------------------ AC-12
-for (const row of specRows('cascata-seguimento', 'AC-12')) {
+for (const row of specRows('cascade-follow-up', 'AC-12')) {
   test(`AC-12.${row.ex}: ${row['`--test`']} mutant ${row['`--mutant`']} -> ${row['expected']}`, () => {
     const root = item('target.ts');
     const broken = row['`--test`'].includes('broken');
@@ -83,7 +83,7 @@ const GO_RUN_STUB = [
   '',
 ].join('\n');
 
-for (const row of specRows('cascata-seguimento', 'AC-13')) {
+for (const row of specRows('cascade-follow-up', 'AC-13')) {
   test(`AC-13.${row.ex}: go-run exit ${row['`go-run.mjs` exit']} -> ${row['expected: output']}`, () => {
     const root = item('plain.ts');
     mkdirSync(join(root, 'gateway-go', 'pkg', 'a'), { recursive: true });
@@ -124,15 +124,15 @@ function fakeNpx(root) {
   return bin;
 }
 
-// Rows of cascata-seguimento AC-17 superseded by pipeline-essencial AC-1.g: the directed hunt
+// Rows of cascade-follow-up AC-17 superseded by pipeline-essentials AC-1.g: the directed hunt
 // (`gate-mutate --target … --exact --with-test`) is removed, so a mutant refute has no
 // mutant-only proof and no hunt notes any more.
 const SUPERSEDED_AC17 = new Set([
-  'a', // pipeline-essencial AC-1.g — no hunt, so no `--with-test` note
-  'b', // pipeline-essencial AC-1.g — no hunt, so no `--with-test` note
-  'c', // pipeline-essencial AC-1.g — no mutant-only proof, so no Sonnet route
+  'a', // pipeline-essentials AC-1.g — no hunt, so no `--with-test` note
+  'b', // pipeline-essentials AC-1.g — no hunt, so no `--with-test` note
+  'c', // pipeline-essentials AC-1.g — no mutant-only proof, so no Sonnet route
 ]);
-const ac17 = specRows('cascata-seguimento', 'AC-17');
+const ac17 = specRows('cascade-follow-up', 'AC-17');
 const runAc17 = (row) => {
   const root = item('a.ts');
   const testFile = unticked(row['`--test`']).split(' ')[0];
@@ -153,10 +153,10 @@ for (const row of ac17.filter((x) => !SUPERSEDED_AC17.has(x.ex))) {
   });
 }
 
-// pipeline-essencial AC-1.g: with the directed hunt gone, a refute with --mutant whose named test
+// pipeline-essentials AC-1.g: with the directed hunt gone, a refute with --mutant whose named test
 // passes has no proof — it goes to Opus, starts no Stryker run and carries no hunt notes.
 for (const row of ac17.filter((x) => SUPERSEDED_AC17.has(x.ex))) {
-  test(`pipeline-essencial AC-1.g: cascata-seguimento AC-17.${row.ex} inputs (${row['`--test`']}, mutant ${row['`--mutant`']}) -> opus, no proof, no hunt`, () => {
+  test(`pipeline-essentials AC-1.g: cascade-follow-up AC-17.${row.ex} inputs (${row['`--test`']}, mutant ${row['`--mutant`']}) -> opus, no proof, no hunt`, () => {
     const { root, r, before } = runAc17(row);
     assert.equal(r.status, 0, r.stderr + r.stdout);
     assert.equal(r.stdout.trim(), '{"route":"opus","proof":"none"}');
@@ -170,7 +170,7 @@ for (const row of ac17.filter((x) => SUPERSEDED_AC17.has(x.ex))) {
 // (AC-7). A measure inside such a run inherits it, and a nested
 // `node --test --test-reporter=tap` with the reporter in NODE_OPTIONS too
 // crashes before any test runs. The measure is the same as without it.
-test('cascata-seguimento AC-7: with NODE_OPTIONS=--test-reporter=tap inherited, a named failing test still measures red', () => {
+test('cascade-follow-up AC-7: with NODE_OPTIONS=--test-reporter=tap inherited, a named failing test still measures red', () => {
   const root = item('target.ts');
   const file = '.claude/hooks/ok.test.mjs';
   write(root, file, FAILING);
@@ -181,7 +181,7 @@ test('cascata-seguimento AC-7: with NODE_OPTIONS=--test-reporter=tap inherited, 
 });
 
 // Jest and Vitest report a spec that does not load under its absolute name.
-test('cascata-seguimento AC-12: a Jest spec that fails to load, reported under its absolute name, is wrong-reason', () => {
+test('cascade-follow-up AC-12: a Jest spec that fails to load, reported under its absolute name, is wrong-reason', () => {
   const root = item('a.ts');
   const bin = join(root, 'fake-bin-load');
   mkdirSync(bin, { recursive: true });
@@ -206,7 +206,7 @@ test('cascata-seguimento AC-12: a Jest spec that fails to load, reported under i
 });
 
 // A queued measure (go-run exit 75) measures nothing: with --mutant no mutant hunt starts.
-test('cascata-seguimento AC-13: a queued measure with --mutant starts no mutant hunt', () => {
+test('cascade-follow-up AC-13: a queued measure with --mutant starts no mutant hunt', () => {
   const root = item('plain.ts');
   mkdirSync(join(root, 'gateway-go', 'pkg', 'a'), { recursive: true });
   writeFileSync(join(root, 'gateway-go', 'pkg', 'a', 'x.go'), 'package a\n');

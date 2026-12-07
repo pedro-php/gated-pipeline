@@ -19,14 +19,14 @@
 //   - the merge result (`git merge-tree --write-tree`, computed before the
 //     merge commit and without touching the checkout) holds a `docs/` that
 //     fails `okf-check --structure` and the approval carries no override (fix
-//     okf-estrutura-development). With the override the check does not block;
+//     okf-structure-development). With the override the check does not block;
 //     every merge reports it in the `okf` field;
 //   - development moved while that check ran, or during the merge (HEAD is
 //     not the merge commit this run made: nothing is reset), or the merge
 //     commit does not hold the tree the check read (then it is undone): the
 //     check and the merge use the same pinned commits — development as it was
 //     and the approved sha, which is what gets merged, never the branch ref.
-// Before the merge commit the typecheck/build checks run (merge-approved-checa-antes): on a
+// Before the merge commit the typecheck/build checks run (merge-approved-checks-first): on a
 // temporary detached worktree holding the exact merge commit (the tree the OKF check read, the
 // two pinned parents), for each merged package and each consumer of a merged package of packages/
 // (preMergePlan: `ci --ignore-scripts`, `prepareMerge`, `postMerge`), never in the main checkout.
@@ -39,7 +39,7 @@
 // the run ends as it decides, a merge reported as a merge (see runStop).
 // It merges LOCALLY (`git merge --no-ff`) and never pushes — pushing stays the
 // user's own step. Then only the item's e2e specs run (the pre-merge plan never
-// runs twice) — every check by argv, never through a shell (fix hooks-pacote-contracts).
+// runs twice) — every check by argv, never through a shell (fix hooks-package-contracts).
 //
 //   node .claude/hooks/merge-approved.mjs <branch>   (run from the main checkout, on development)
 //
@@ -96,7 +96,7 @@ function git(root, args) {
 
 // The files the branch changed since it forked from development (`merge-base..tip`), read so that the plan
 // sees every one: no rename detection — a file moved out of a package counts for the package it left as well
-// as for the one it entered (merge-approved-checa-antes AC-2) — and NUL-separated, so a path with a space, a
+// as for the one it entered (merge-approved-checks-first AC-2) — and NUL-separated, so a path with a space, a
 // quote or a non-ASCII byte comes as it is, never quoted. A git that fails refuses the run: an empty list would
 // plan no check and merge unchecked. → { files, kept } (kept: the paths the merge holds — not deleted by the
 // branch: a move's destination, never its source) or { error }.
@@ -236,7 +236,7 @@ export function mergedRegistry(root) {
   if (!Array.isArray(parsed?.entries)) return { error: "merge registry invalid" };
   if (!parsed.entries.every(wellFormed))
     return { error: "merge registry invalid: every entry needs id and dir (non-empty text) and consumers and postMerge (lists of text)" };
-  // prepareMerge: absent = [], else a list of text (merge-approved-checa-antes AC-2).
+  // prepareMerge: absent = [], else a list of text (merge-approved-checks-first AC-2).
   if (!parsed.entries.every((e) => e.prepareMerge === undefined || strings(e.prepareMerge))) return { error: PREPARE_INVALID };
   return { entries: parsed.entries.map((e) => ({ ...e, prepareMerge: e.prepareMerge ?? [] })) };
 }

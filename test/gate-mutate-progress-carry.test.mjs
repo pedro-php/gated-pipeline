@@ -1,4 +1,4 @@
-// premutate-server-rapido, run RES: AC-13 — a resume over a tree that is not the recorded one (`--pending`
+// premutate-server-fast, run RES: AC-13 — a resume over a tree that is not the recorded one (`--pending`
 // only) follows today's carry rules per verdict. Each row stops the first command mid-pass-1 (fake Stryker of
 // gate-mutate-resume-kit.mjs, SIGTERM), changes the tree as the row says, and resumes with a plan whose mutants
 // sit where the new source puts them. Run: unset NODE_TEST_CONTEXT; node --test .claude/hooks/gate-mutate-progress-carry.test.mjs
@@ -32,7 +32,7 @@ after(() => {
   cleanupAll();
 });
 
-const rows = Object.fromEntries(specRows('premutate-server-rapido', 'AC-13').map((r) => [r.ex, r]));
+const rows = Object.fromEntries(specRows('premutate-server-fast', 'AC-13').map((r) => [r.ex, r]));
 const A = 'src/a.ts';
 const A_ABS = 'server/src/a.ts';
 const K = 300; // verdicts in the progress

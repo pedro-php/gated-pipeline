@@ -711,7 +711,7 @@ test('retire-lane-llm-speedup AC-6 a cover in a test file the subject listing do
   }
 });
 
-// ------------------------------------------------------------------ Fix retire-picker-titulo-completo
+// ------------------------------------------------------------------ Fix retire-picker-full-title
 // AC-1 / AC-2: `plan` reads the candidate title and each cover key with the new title reader (a short
 // title that names one literal test is completed and written whole). R-1: that reader as a property.
 // Setup the prose cannot give is keyed by the row's `ex`; every expected value is read from the row.
@@ -780,8 +780,8 @@ function ptCandidateTitle(ex, cell) {
   return unspan(cell);
 }
 
-for (const row of specRows('retire-picker-titulo-completo', 'AC-1')) {
-  test(`retire-picker-titulo-completo AC-1.${row.ex}: ${row["file's tests"]} · ${row['candidate title']}`, () => {
+for (const row of specRows('retire-picker-full-title', 'AC-1')) {
+  test(`retire-picker-full-title AC-1.${row.ex}: ${row["file's tests"]} · ${row['candidate title']}`, () => {
     const ex = row.ex;
     const prelude = ex === 'v' || ex === 'w' ? 'const n = 2;\n' : '';
     const source = ptSource([...PT_AC1_TESTS[ex], PT_THREE], { prelude });
@@ -824,13 +824,13 @@ const PT_AC2_TESTS = {
 };
 const PT_OTHER_FILE = 'server/src/other/other.service.spec.ts';
 
-for (const row of specRows('retire-picker-titulo-completo', 'AC-2')) {
-  test(`retire-picker-titulo-completo AC-2.${row.ex}: ${row.cover} · ${row['expected: refusal']}`, () => {
+for (const row of specRows('retire-picker-full-title', 'AC-2')) {
+  test(`retire-picker-full-title AC-2.${row.ex}: ${row.cover} · ${row['expected: refusal']}`, () => {
     const ex = row.ex;
     const coverCell = row.cover;
     const candidate = unspan(frags(row.candidate)[0]);
     const base = ptSource([PT_D, ...PT_AC2_TESTS[ex]]);
-    const source = ex === 'j' ? `${base}const rows = specRows('retire-picker-titulo-completo', 'AC-1');\n` : base;
+    const source = ex === 'j' ? `${base}const rows = specRows('retire-picker-full-title', 'AC-1');\n` : base;
     const files = { [DEMO]: source };
     if (ex === 'i') files[PT_OTHER_FILE] = ptSource([ptLit('OtherService', 'counts items')]);
     const { root, fp } = itemRepo({ files });
@@ -899,7 +899,7 @@ function ptOracle(tests, t) {
   return { status: 'missing', title: t };
 }
 
-test('retire-picker-titulo-completo R-1: completeTitle over generated trees of describe/it follows the oracle of the tree (seeded)', () => {
+test('retire-picker-full-title R-1: completeTitle over generated trees of describe/it follows the oracle of the tree (seeded)', () => {
   assert.equal(typeof retire.completeTitle, 'function', 'retire.mjs exports completeTitle(source, file, title)');
   const r = rng(11);
   const seen = new Set();
@@ -965,8 +965,8 @@ const PT_AC3_FILES = (ex, middle) => {
   return { [DEMO]: ptSource(tests) };
 };
 
-for (const row of specRows('retire-picker-titulo-completo', 'AC-3')) {
-  test(`retire-picker-titulo-completo AC-3.${row.ex}: ${row['picker lines']} · ${row.expected}`, () => {
+for (const row of specRows('retire-picker-full-title', 'AC-3')) {
+  test(`retire-picker-full-title AC-3.${row.ex}: ${row['picker lines']} · ${row.expected}`, () => {
     const ex = row.ex;
     const lines = ptPickerLines(row['picker lines']);
     let docs = {};
@@ -1010,8 +1010,8 @@ const PT_AC4_TESTS = [PT_D, PT_THREE, PT_FOUR, PT_FIVE, PT_SIX];
 const ptNumbers = (cell) => [...String(cell).matchAll(/\d+/g)].map((m) => Number(m[0]));
 const ptRefusedCell = (cell) => [...String(cell).matchAll(/line:\s*(\d+),\s*reason:\s*"([^"]+)"/g)].map((m) => ({ line: Number(m[1]), reason: m[2] }));
 
-for (const row of specRows('retire-picker-titulo-completo', 'AC-4')) {
-  test(`retire-picker-titulo-completo AC-4.${row.ex}: ${row['picker lines']} · ${row['expected: `completed`']}`, () => {
+for (const row of specRows('retire-picker-full-title', 'AC-4')) {
+  test(`retire-picker-full-title AC-4.${row.ex}: ${row['picker lines']} · ${row['expected: `completed`']}`, () => {
     const ex = row.ex;
     const lines = ptPickerLines(row['picker lines']);
     const tests = ex === 'h' ? [...PT_AC4_TESTS, PT_O] : PT_AC4_TESTS;
@@ -1024,8 +1024,8 @@ for (const row of specRows('retire-picker-titulo-completo', 'AC-4')) {
   });
 }
 
-for (const row of specRows('retire-picker-titulo-completo', 'AC-5')) {
-  test(`retire-picker-titulo-completo AC-5.${row.ex}: ${row['picker file']} · ${row['what is read']}`, () => {
+for (const row of specRows('retire-picker-full-title', 'AC-5')) {
+  test(`retire-picker-full-title AC-5.${row.ex}: ${row['picker file']} · ${row['what is read']}`, () => {
     const ex = row.ex;
     const empty = ex === 'c';
     const lines = empty ? [] : ptPickerLines(row['picker file'].replace('`fingerprint:` + ', ''));
@@ -1060,7 +1060,7 @@ const PT_R2_SHORT = ['adds two values', 'adds three values', 'adds four values',
 const PT_R2_FULL = PT_R2_SHORT.slice(0, 5).map((t) => `DemoService ${t}`);
 const PT_R2_STRIP = / · (found|nominated) · risk: (yes|no)$/;
 
-test('retire-picker-titulo-completo R-2: completed is strictly increasing, inside the accepted lines, and holds the lines whose written title differs (seeded)', () => {
+test('retire-picker-full-title R-2: completed is strictly increasing, inside the accepted lines, and holds the lines whose written title differs (seeded)', () => {
   const r = rng(23);
   const pick = (xs) => xs[Math.floor(r() * xs.length)];
   const title = () => (r() < 0.55 ? pick(PT_R2_SHORT) : pick(PT_R2_FULL));

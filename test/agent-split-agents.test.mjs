@@ -3,7 +3,7 @@
 // round-2 recheck and its effort (AC-10), the protocol slices that name the
 // split and the recheck roles (AC-11), the `## Calls` rules of the code and
 // test writers (AC-12) and the models of the split runs (AC-14).
-// Since pipeline-essencial (AC-1, AC-3) the round-2 recheck and the deep fixer
+// Since pipeline-essentials (AC-1, AC-3) the round-2 recheck and the deep fixer
 // are no agent files of their own: they are ROLES (`depth-recheck`,
 // `spec-blind-recheck`, `implementer-deep`) launched as an existing agent with
 // a model and an effort, given by `launchFor(root, role)`.
@@ -25,14 +25,14 @@ const readIf = (rel) => {
 const agentFile = (name) => join('.claude', 'agents', `${name}.md`);
 
 // Rows of the older item agent-split-token-cut that the approved
-// pipeline-essencial spec supersedes; their new rule is pinned below instead.
-//   AC-10.c — pipeline-essencial AC-3: a `lens:` role is only a real lens; the
+// pipeline-essentials spec supersedes; their new rule is pinned below instead.
+//   AC-10.c — pipeline-essentials AC-3: a `lens:` role is only a real lens; the
 //             recheck is the role `depth-recheck`, so `lens:depth-recheck` is unknown.
-//   AC-11.a, AC-11.f — pipeline-essencial AC-1.e: the recheck agent name is gone
+//   AC-11.a, AC-11.f — pipeline-essentials AC-1.e: the recheck agent name is gone
 //             from `.claude/**`; the slices name the role `depth-recheck` (AC-11 test).
-//   AC-12.b — pipeline-essencial AC-1.d: the deep fixer has no agent file; it runs
+//   AC-12.b — pipeline-essentials AC-1.d: the deep fixer has no agent file; it runs
 //             the implementer agent, whose `## Calls` AC-12.a pins.
-//   AC-14.d — pipeline-essencial AC-1.e, AC-3: no recheck agent file; the role
+//   AC-14.d — pipeline-essentials AC-1.e, AC-3: no recheck agent file; the role
 //             `depth-recheck` launches validator-depth on opus at high (AC-10 test).
 const SUPERSEDED = new Set(['AC-10.c', 'AC-11.a', 'AC-11.f', 'AC-12.b', 'AC-14.d']);
 const live = (ac) => specRows('agent-split-token-cut', ac).filter((row) => !SUPERSEDED.has(`${ac}.${row.ex}`));
@@ -57,7 +57,7 @@ for (const row of specRows('agent-split-token-cut', 'AC-1')) {
 
 // ------------------------------------------------------------------ AC-10
 
-test('AC-10: the round-2 recheck roles depth-recheck and spec-blind-recheck launch the validator-depth agent on opus at effort high (pipeline-essencial AC-3)', () => {
+test('AC-10: the round-2 recheck roles depth-recheck and spec-blind-recheck launch the validator-depth agent on opus at effort high (pipeline-essentials AC-3)', () => {
   const depth = frontmatter(readIf(agentFile('validator-depth'))).fm;
   assert.equal(depth.model, 'opus', 'validator-depth: model');
   for (const role of ['depth-recheck', 'spec-blind-recheck']) {
@@ -65,7 +65,7 @@ test('AC-10: the round-2 recheck roles depth-recheck and spec-blind-recheck laun
   }
 });
 
-test('AC-10: the recheck is no lens and has no agent file — lens:depth-recheck is unknown and no agent file is a recheck (pipeline-essencial AC-1.e, AC-3)', () => {
+test('AC-10: the recheck is no lens and has no agent file — lens:depth-recheck is unknown and no agent file is a recheck (pipeline-essentials AC-1.e, AC-3)', () => {
   assert.equal(launchFor(REPO, 'lens:depth-recheck'), null, 'launchFor(lens:depth-recheck)');
   assert.equal(effortOf(REPO, 'lens:depth-recheck'), 'unknown', 'effortOf(lens:depth-recheck)');
   const recheckFiles = readdirSync(join(REPO, '.claude', 'agents')).filter((f) => /recheck/.test(f));
@@ -129,7 +129,7 @@ test('AC-12: the ## Calls section of implementer and test-writer carries the cal
 // ------------------------------------------------------------------ AC-14
 
 // An agent that still has its own file is read from its frontmatter; a name
-// whose file pipeline-essencial AC-1 removed is a role now, read from
+// whose file pipeline-essentials AC-1 removed is a role now, read from
 // `launchFor` (the file must be gone, and the role must launch at the row's
 // model and effort).
 for (const row of live('AC-14')) {
@@ -143,7 +143,7 @@ for (const row of live('AC-14')) {
   });
 }
 
-test('AC-14: the deep fixer is the implementer agent launched on opus at effort xhigh, with no agent file of its own (pipeline-essencial AC-1, AC-3)', () => {
+test('AC-14: the deep fixer is the implementer agent launched on opus at effort xhigh, with no agent file of its own (pipeline-essentials AC-1, AC-3)', () => {
   assert.equal(readIf(agentFile('implementer-deep')), null, 'no separate agent file for the deep fixer');
   assert.deepEqual(launchFor(REPO, 'implementer-deep'), { agent: 'implementer', model: 'opus', effort: 'xhigh' });
 });
@@ -151,7 +151,7 @@ test('AC-14: the deep fixer is the implementer agent launched on opus at effort 
 test('AC-14: the agents slice lists as Opus spec-writer, test-owner, validator-depth and the roles implementer-deep, depth-recheck and spec-blind-recheck, and names implementer and test-writer as Sonnet by user decision', () => {
   const text = readIf(join('.claude', 'skills', '_pipeline', 'stages', 'agents.md'));
   assert.ok(text !== null, 'agents slice exists');
-  // The numbered item that pins the models (AC-10 of cascata-modelo-barato-primeiro removed the
+  // The numbered item that pins the models (AC-10 of cascade-cheap-model-first removed the
   // "Never move a reasoning role to Sonnet" sentence, so the item is found by its own heading).
   const item = text.split(/\n(?=\d+\. |#)/).find((chunk) => /^\d+\. \*\*Models are pinned/.test(chunk));
   assert.ok(item, 'the numbered item "Models are pinned in each agent\'s frontmatter" is there');

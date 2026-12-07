@@ -1,4 +1,4 @@
-// Fix gate-mutate-stdout-cortado — `exitAfterFlush(code)` ends a hook only
+// Fix gate-mutate-stdout-truncated — `exitAfterFlush(code)` ends a hook only
 // after stdout and stderr reached the reader (AC-1, R-1), never hangs on a
 // reader that closed (AC-2) or stalled (AC-3), and keeps the first code (AC-4).
 // Every case runs a child process that imports the helper and writes; the test
@@ -182,7 +182,7 @@ const tail = (s) => (s.length > 600 ? `…${s.slice(-600)}` : s);
 
 // ---------------------------------------------------------------------- AC-1
 
-for (const row of specRows('gate-mutate-stdout-cortado', 'AC-1')) {
+for (const row of specRows('gate-mutate-stdout-truncated', 'AC-1')) {
   test(`AC-1.${row.ex}: ${row['bytes on stdout']} B stdout + ${row['bytes on stderr']} B stderr to "${row.destination}", exitAfterFlush(${row['requested code']})`, async () => {
     const env = {
       OUT_BYTES: num(row['bytes on stdout']),
@@ -221,7 +221,7 @@ function destination(text) {
   throw new Error(`AC-2: no setup for destination "${text}"`);
 }
 
-for (const row of specRows('gate-mutate-stdout-cortado', 'AC-2')) {
+for (const row of specRows('gate-mutate-stdout-truncated', 'AC-2')) {
   test(`AC-2.${row.ex}: ${row['what the destination does']} — exitAfterFlush(${row['requested code']}) neither hangs nor crashes`, async () => {
     const dest = destination(row['what the destination does']);
     // The bound lives in the column name: "expected: ends within 10 s".
@@ -261,7 +261,7 @@ function reader(text) {
   throw new Error(`AC-3: no setup for reader "${text}"`);
 }
 
-for (const row of specRows('gate-mutate-stdout-cortado', 'AC-3')) {
+for (const row of specRows('gate-mutate-stdout-truncated', 'AC-3')) {
   const timeout = row['`HOOK_FLUSH_TIMEOUT_MS`'].replace(/`/g, '');
   const win = window(row['expected: time until exit']);
   const slow = win.min >= 10000 ? ' (slow: waits the 30 s default)' : '';
@@ -291,7 +291,7 @@ for (const row of specRows('gate-mutate-stdout-cortado', 'AC-3')) {
 
 // ---------------------------------------------------------------------- AC-4
 
-for (const row of specRows('gate-mutate-stdout-cortado', 'AC-4')) {
+for (const row of specRows('gate-mutate-stdout-truncated', 'AC-4')) {
   test(`AC-4.${row.ex}: exitAfterFlush(${row['first call']}) then exitAfterFlush(${row['second call']}) — the first code wins, the second writes nothing`, async () => {
     const late = scratch('late-mark');
     const r = await runChild({

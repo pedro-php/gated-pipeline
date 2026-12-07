@@ -1,4 +1,4 @@
-// Fix: gate-rodadas-convergencia — `wf round` counts gate rounds, enforces the
+// Fix: gate-rounds-convergence — `wf round` counts gate rounds, enforces the
 // hard cap (no extension) and photographs the tree so later rounds can review
 // only the fix diff.
 // Run: node --test .claude/hooks/wf-round.test.mjs
@@ -31,7 +31,7 @@ function makeRepo() {
   }
   writeFileSync(join(root, '.gitignore'), '.claude/state/\nignored.txt\n');
   writeFileSync(join(root, 'a.txt'), 'one\n');
-  // gate-convergencia-v2: `round premutate` at round 0 diffs from the fork
+  // gate-convergence-v2: `round premutate` at round 0 diffs from the fork
   // point with `development`, so the fixture has one, like a real worktree.
   git(root, 'init', '-q', '-b', 'development');
   git(root, 'add', '-A');
@@ -41,10 +41,10 @@ function makeRepo() {
 }
 
 function wf(root, args, { bump = true, premutate = true } = {}) {
-  // A later round needs a changed tree (gate-adiados AC-8 refuses an identical
+  // A later round needs a changed tree (gate-deferred AC-8 refuses an identical
   // photograph), so the round-counting tests edit a scratch file before every
   // round after the first. AC-8 itself passes { bump: false }.
-  // gate-convergencia-v2 AC-4: every round opens on a premutate of the tree it
+  // gate-convergence-v2 AC-4: every round opens on a premutate of the tree it
   // photographs, so the helper runs `round premutate` right before it (a.txt
   // and bump.txt sit outside the packages: the premutate is clean).
   if (args[0] === 'round' && args[1] === 'start') {
@@ -72,7 +72,7 @@ function toValidation(root, type = 'fix') {
   const started = wf(root, type === 'hotfix' ? ['start', 'x', 'hotfix', 'incident'] : ['start', 'x', type, 'auto']);
   // pipeline-pl-1-33: leaving specs needs a complete spec, and entering
   // implementation runs the red check — this fixture has no tests to run.
-  // pipeline-exemplos-autonomia: and the spec is approved by the user's answer.
+  // pipeline-examples-autonomy: and the spec is approved by the user's answer.
   const doc = join(root, started.json.artifacts.doc);
   mkdirSync(dirname(doc), { recursive: true });
   writeFileSync(doc, featureDoc());
@@ -83,7 +83,7 @@ function toValidation(root, type = 'fix') {
     // validation the implementer's (a hotfix is exempt).
     if (type !== 'hotfix' && s === 'implementation') recordLots((args) => wf(root, args), 'test-writer', featureDoc());
     if (type !== 'hotfix' && s === 'validation') recordLots((args) => wf(root, args), 'implementer', featureDoc());
-    // gate-convergencia-v2 AC-3/AC-13: feature/fix enter validation with the
+    // gate-convergence-v2 AC-3/AC-13: feature/fix enter validation with the
     // preflight judge recorded and a premutate of the current tree.
     if (s === 'validation' && type !== 'hotfix') {
       for (const pre of [['model', 'preflight', 'fixture-model'], ['round', 'premutate']]) {
@@ -99,7 +99,7 @@ function toValidation(root, type = 'fix') {
 
 const SHA = /^[0-9a-f]{40}$/;
 
-test('gate-rodadas AC-1: round start is refused outside the validation stage', () => {
+test('gate-rounds AC-1: round start is refused outside the validation stage', () => {
   const root = makeRepo();
   wf(root, ['start', 'x', 'fix', 'auto']);
   const res = wf(root, ['round', 'start'], { premutate: false });
@@ -109,7 +109,7 @@ test('gate-rodadas AC-1: round start is refused outside the validation stage', (
   rmSync(root, { recursive: true, force: true });
 });
 
-test('gate-rodadas AC-1: round start counts, photographs and links to the previous round', () => {
+test('gate-rounds AC-1: round start counts, photographs and links to the previous round', () => {
   const root = makeRepo();
   toValidation(root);
   const r1 = wf(root, ['round', 'start']);
@@ -134,11 +134,11 @@ test('gate-rodadas AC-1: round start counts, photographs and links to the previo
   rmSync(root, { recursive: true, force: true });
 });
 
-test('gate-rodadas AC-2: the fourth round of a fix is refused and changes nothing', () => {
+test('gate-rounds AC-2: the fourth round of a fix is refused and changes nothing', () => {
   const root = makeRepo();
   toValidation(root);
   for (let i = 1; i <= 3; i++) assert.equal(wf(root, ['round', 'start']).status, 0);
-  // gate-convergencia-v2: the 4th round's premutate is recorded first, so the
+  // gate-convergence-v2: the 4th round's premutate is recorded first, so the
   // only reason left to refuse is the cap.
   writeFileSync(join(root, 'bump.txt'), 'round 4\n');
   assert.equal(wf(root, ['round', 'premutate']).status, 0);
@@ -150,7 +150,7 @@ test('gate-rodadas AC-2: the fourth round of a fix is refused and changes nothin
   rmSync(root, { recursive: true, force: true });
 });
 
-test('gate-rodadas AC-2: a hotfix is capped at one round', () => {
+test('gate-rounds AC-2: a hotfix is capped at one round', () => {
   const root = makeRepo();
   toValidation(root, 'hotfix');
   const r1 = wf(root, ['round', 'start']);
@@ -162,10 +162,10 @@ test('gate-rodadas AC-2: a hotfix is capped at one round', () => {
   rmSync(root, { recursive: true, force: true });
 });
 
-// gate-convergencia-v2 AC-4: `--survivors "<motivo>"` is now the one argument
+// gate-convergence-v2 AC-4: `--survivors "<motivo>"` is now the one argument
 // round start accepts; nothing extends the cap. The premutate recorded by
 // toValidation matches the tree, so each refusal here is the argument's.
-test('gate-rodadas AC-2: there is no way to extend the cap', () => {
+test('gate-rounds AC-2: there is no way to extend the cap', () => {
   const root = makeRepo();
   toValidation(root);
   for (const extra of [['--extend'], ['--extend', 'user asked'], ['4'], ['--survivors', 'ok', '--extend']]) {
@@ -177,7 +177,7 @@ test('gate-rodadas AC-2: there is no way to extend the cap', () => {
   rmSync(root, { recursive: true, force: true });
 });
 
-// pipeline-exemplos-autonomia AC-48: the main agent read the gate, so it never
+// pipeline-examples-autonomy AC-48: the main agent read the gate, so it never
 // fixes — every FAIL below the cap goes to an implementer agent.
 // agent-effort-reduce AC-3: that agent is now `implementer-deep` (Opus xhigh).
 for (const type of ['fix', 'feature']) {
@@ -221,7 +221,7 @@ test('AC-48: the values `main` and `fresh-subagent` no longer exist — round re
   rmSync(root, { recursive: true, force: true });
 });
 
-test('gate-rodadas AC-4: the photograph holds untracked files, skips ignored ones, leaves the index alone', () => {
+test('gate-rounds AC-4: the photograph holds untracked files, skips ignored ones, leaves the index alone', () => {
   const root = makeRepo();
   toValidation(root);
   writeFileSync(join(root, 'a.txt'), 'staged\n');
@@ -243,12 +243,12 @@ test('gate-rodadas AC-4: the photograph holds untracked files, skips ignored one
   rmSync(root, { recursive: true, force: true });
 });
 
-test('gate-adiados AC-8: a round whose photograph equals the previous one is refused', () => {
+test('gate-deferred AC-8: a round whose photograph equals the previous one is refused', () => {
   const root = makeRepo();
   toValidation(root);
   assert.equal(wf(root, ['round', 'start'], { bump: false }).status, 0);
   const file = join(root, '.claude', 'state', 'current.json');
-  // gate-convergencia-v2: the round-1 premutate of this same tree is recorded
+  // gate-convergence-v2: the round-1 premutate of this same tree is recorded
   // first, so the only reason left to refuse is the identical photograph.
   assert.equal(wf(root, ['round', 'premutate']).status, 0);
   const before = readFileSync(file, 'utf8');
@@ -260,7 +260,7 @@ test('gate-adiados AC-8: a round whose photograph equals the previous one is ref
   rmSync(root, { recursive: true, force: true });
 });
 
-test('gate-rodadas AC-5: round get reports without writing', () => {
+test('gate-rounds AC-5: round get reports without writing', () => {
   const root = makeRepo();
   toValidation(root);
   const r1 = wf(root, ['round', 'start']).json;

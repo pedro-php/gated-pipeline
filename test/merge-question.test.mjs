@@ -1,4 +1,4 @@
-// Feature pipeline-exemplos-autonomia — the merge is approved by a question in
+// Feature pipeline-examples-autonomy — the merge is approved by a question in
 // the chat: `wf.mjs merge-question` builds it (AC-15), the `answer-gate.mjs`
 // PostToolUse hook records the answer in the main checkout (AC-16) and
 // `merge-approved.mjs` merges from that record (AC-18).

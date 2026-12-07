@@ -54,7 +54,7 @@ function approvedRepo({ override } = {}) {
   return { root, sha };
 }
 
-// pipeline-exemplos-autonomia AC-18: the refusal asks for the merge question,
+// pipeline-examples-autonomy AC-18: the refusal asks for the merge question,
 // the `/approve` command is gone.
 test('AC-18: without an approval nothing merges, and the refusal asks for the merge question', () => {
   const { root } = approvedRepo();
@@ -125,7 +125,7 @@ const base = {
   missing: [],
 };
 
-// pipeline-exemplos-autonomia AC-40: the test owner edits the test, not the
+// pipeline-examples-autonomy AC-40: the test owner edits the test, not the
 // user through `/unlock` — the condition says so.
 test('AC-40: an unlocked test is the merge condition `test changed by the test owner: <file>`', () => {
   const d = decide({ ...base, testLock: { blocked: 2, unlocks: [{ file: 'lib/a.test.mjs' }] } });

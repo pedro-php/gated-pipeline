@@ -298,9 +298,9 @@ function expectOut(ctx, cell, res) {
   assert.ok(n > 0, `"expected: output" understood: ${cell}`);
 }
 
-// --target removed by pipeline-essencial AC-1.g: row AC-7.k ran `--target`, which no longer exists.
+// --target removed by pipeline-essentials AC-1.g: row AC-7.k ran `--target`, which no longer exists.
 for (const row of specRows('gate-mutate-reuse-speedup', 'AC-7')) {
-  test(`AC-7.${row.ex}: ${row['premutate record']} · ${row['difference at the round']}`, { skip: row.ex === 'k' ? '--target removed by pipeline-essencial AC-1.g' : false }, () => {
+  test(`AC-7.${row.ex}: ${row['premutate record']} · ${row['difference at the round']}`, { skip: row.ex === 'k' ? '--target removed by pipeline-essentials AC-1.g' : false }, () => {
     const ctx = scenario(row);
     const res = runRound(ctx);
     expectCalls(ctx, row['expected: Stryker calls']);

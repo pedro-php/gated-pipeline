@@ -1,9 +1,9 @@
-// Fix retire-stryker-sem-guarda-de-texto — every Stryker run `retire.mjs` starts (`batches` dry run,
+// Fix retire-stryker-without-text-guard — every Stryker run `retire.mjs` starts (`batches` dry run,
 // `measure`, `verify`) gets only the test files of the batch whose current text does not read source
 // as text (AC-1..AC-3, AC-5, R-1), an empty list never runs the suite (AC-4), and a failed Stryker
 // leaves the tail of its output in a log beside the report (AC-6).
 // Every AC with an example table is a runner over the approved rows
-// (spec-rows/retire-stryker-sem-guarda-de-texto.json); the setup is derived from the row's cells
+// (spec-rows/retire-stryker-without-text-guard.json); the setup is derived from the row's cells
 // (`n.spec.ts` = ordinary spec, `g.spec.ts` = reads a `.ts` of src/ as text, `m.spec.ts` = reads only
 // a migration, `gm.spec.ts` = both) and every expected value is read from the row's cells.
 // The CLI runs in kit repos with a fake Stryker that logs GATE_MUTATE_TESTS and fails like the real
@@ -169,7 +169,7 @@ const RUN = { mutate: ['src/fx/fx.service.ts'], reportRel: REPORT_REL };
 const LOG_REL = `server/${REPORT_REL.replace(/\.json$/, '')}.stryker.log`;
 const OK_REPORT = fullReport(['n.spec.ts']);
 
-for (const row of specRows('retire-stryker-sem-guarda-de-texto', 'AC-4')) {
+for (const row of specRows('retire-stryker-without-text-guard', 'AC-4')) {
   test(`AC-4.${row.ex}: runMutation with tests ${row['`tests`']}`, async () => {
     const root = mutationRepo();
     const tests = frags(row['`tests`']).map(pkgPath);
@@ -189,7 +189,7 @@ for (const row of specRows('retire-stryker-sem-guarda-de-texto', 'AC-4')) {
   });
 }
 
-for (const row of specRows('retire-stryker-sem-guarda-de-texto', 'AC-6')) {
+for (const row of specRows('retire-stryker-without-text-guard', 'AC-6')) {
   test(`AC-6.${row.ex}: runMutation — ${row['Stryker output']}`, async () => {
     const root = mutationRepo();
     const out = row['Stryker output'];

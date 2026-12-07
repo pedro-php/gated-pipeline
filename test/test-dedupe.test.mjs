@@ -29,7 +29,7 @@ import {
   testIds,
 } from './test-dedupe.mjs';
 // The directed-hunt report names (target file/report) left gate-mutate with
-// the hunt (pipeline-essencial AC-1.g); R-1 checks the reports it still writes.
+// the hunt (pipeline-essentials AC-1.g); R-1 checks the reports it still writes.
 import { REPORT, RETRY_REPORT, CARRY_FILE, SAMPLE_FILE } from './gate-mutate.mjs';
 
 const { specRows } = createRequire(import.meta.url)('../../spec-rows/load.cjs');

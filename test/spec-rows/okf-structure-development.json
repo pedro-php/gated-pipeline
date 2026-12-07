@@ -1,0 +1,670 @@
+{
+  "slug": "okf-structure-development",
+  "fingerprint": "5577bf859e7a1d66eaf6ea569efa6fa9f58695b7dec8ab2c0f1543d4aec4c25f",
+  "acs": {
+    "AC-1": {
+      "columns": [
+        "file",
+        "state at the base",
+        "expected: structure errors"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "file": "`features/2026-09-30-file-storage-m1-m5.md`",
+          "state at the base": "no frontmatter",
+          "expected: structure errors": "0"
+        },
+        {
+          "ex": "b",
+          "file": "`fixes/2026-10-05-file-revalidation-and-races.md`",
+          "state at the base": "no frontmatter",
+          "expected: structure errors": "0"
+        },
+        {
+          "ex": "c",
+          "file": "`knowledge/modules/files/thumbnails-preview-and-cold-storage-feature-file-storage.md`",
+          "state at the base": "no frontmatter and 6 relative links",
+          "expected: structure errors": "0"
+        },
+        {
+          "ex": "d",
+          "file": "`knowledge/contracts/rest-api/endpoints.md`",
+          "state at the base": "6 relative links",
+          "expected: structure errors": "0"
+        },
+        {
+          "ex": "e",
+          "file": "`knowledge/contracts/socket-events/socket-http-surface-default-port-4000.md`",
+          "state at the base": "2 relative links",
+          "expected: structure errors": "0"
+        },
+        {
+          "ex": "f",
+          "file": "`knowledge/modules/projects.md`",
+          "state at the base": "1 relative link",
+          "expected: structure errors": "0"
+        },
+        {
+          "ex": "g",
+          "file": "`knowledge/modules/files/folder-sharing-feature-folder-sharing.md`",
+          "state at the base": "1 relative link",
+          "expected: structure errors": "0"
+        },
+        {
+          "ex": "h",
+          "file": "`knowledge/modules/files/auto-download-cap-feature-auto-download-cap.md`",
+          "state at the base": "2 relative links",
+          "expected: structure errors": "0"
+        },
+        {
+          "ex": "i",
+          "file": "`knowledge/modules/accounts.md`",
+          "state at the base": "1 relative link",
+          "expected: structure errors": "0"
+        },
+        {
+          "ex": "j",
+          "file": "`knowledge/modules/gateway-go.md`",
+          "state at the base": "1 relative link",
+          "expected: structure errors": "0"
+        },
+        {
+          "ex": "k",
+          "file": "`knowledge/modules/search.md`",
+          "state at the base": "1 relative link",
+          "expected: structure errors": "0"
+        },
+        {
+          "ex": "l",
+          "file": "`knowledge/okf.md`",
+          "state at the base": "already clean",
+          "expected: structure errors": "0"
+        },
+        {
+          "ex": "m",
+          "file": "the whole `docs/`",
+          "state at the base": "24 errors in 11 files",
+          "expected: structure errors": "0"
+        },
+        {
+          "ex": "n",
+          "file": "the whole `docs/`, temporary copy with `knowledge/modules/projects.md` from the base",
+          "state at the base": "1 relative link brought back",
+          "expected: structure errors": "1"
+        }
+      ]
+    },
+    "AC-2": {
+      "columns": [
+        "command",
+        "tree",
+        "expected: changed",
+        "expected: broken, outside, invalid",
+        "expected: exit"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "command": "`okf-migrate --check`",
+          "tree": "temporary copy of the fix tree",
+          "expected: changed": "0",
+          "expected: broken, outside, invalid": "`[]`",
+          "expected: exit": "0"
+        },
+        {
+          "ex": "b",
+          "command": "`okf-migrate --check`",
+          "tree": "temporary copy with `knowledge/modules/projects.md` from the base",
+          "expected: changed": "1",
+          "expected: broken, outside, invalid": "`[]`",
+          "expected: exit": "1"
+        }
+      ]
+    },
+    "AC-3": {
+      "columns": [
+        "file",
+        "target at the base",
+        "expected: target in the item"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "file": "`knowledge/modules/projects.md`",
+          "target at the base": "`../../features/2026-09-30-file-storage-m1-m5.md`",
+          "expected: target in the item": "`/features/2026-09-30-file-storage-m1-m5.md`"
+        },
+        {
+          "ex": "b",
+          "file": "`knowledge/contracts/socket-events/socket-http-surface-default-port-4000.md`",
+          "target at the base": "`../rest-api/endpoints.md`",
+          "expected: target in the item": "`/knowledge/contracts/rest-api/endpoints.md`"
+        },
+        {
+          "ex": "c",
+          "file": "`knowledge/modules/files/thumbnails-preview-and-cold-storage-feature-file-storage.md`",
+          "target at the base": "`../projects.md`",
+          "expected: target in the item": "`/knowledge/modules/projects.md`"
+        },
+        {
+          "ex": "d",
+          "file": "`knowledge/modules/files/thumbnails-preview-and-cold-storage-feature-file-storage.md`",
+          "target at the base": "`./folder-sharing-feature-folder-sharing.md`",
+          "expected: target in the item": "`/knowledge/modules/files/folder-sharing-feature-folder-sharing.md`"
+        },
+        {
+          "ex": "e",
+          "file": "`knowledge/modules/files/thumbnails-preview-and-cold-storage-feature-file-storage.md`",
+          "target at the base": "`../../contracts/socket-events/project-events-asyncapi.md`",
+          "expected: target in the item": "`/knowledge/contracts/socket-events/project-events-asyncapi.md`"
+        },
+        {
+          "ex": "f",
+          "file": "`knowledge/modules/gateway-go.md`",
+          "target at the base": "`./files/thumbnails-preview-and-cold-storage-feature-file-storage.md#cold-storage-and-naïve-expiry-of-file_keys`",
+          "expected: target in the item": "`/knowledge/modules/files/thumbnails-preview-and-cold-storage-feature-file-storage.md#cold-storage-and-naïve-expiry-of-file_keys`"
+        },
+        {
+          "ex": "g",
+          "file": "`knowledge/contracts/rest-api/endpoints.md`",
+          "target at the base": "`../../modules/files/auto-download-cap-feature-auto-download-cap.md`",
+          "expected: target in the item": "`/knowledge/modules/files/auto-download-cap-feature-auto-download-cap.md`"
+        },
+        {
+          "ex": "h",
+          "file": "`knowledge/modules/search.md`",
+          "target at the base": "`/features/2026-07-28-sso-embedded-signup.md`",
+          "expected: target in the item": "`/features/2026-07-28-sso-embedded-signup.md`"
+        }
+      ]
+    },
+    "AC-4": {
+      "columns": [
+        "file",
+        "expected: body except the link targets",
+        "expected: frontmatter"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "file": "`features/2026-09-30-file-storage-m1-m5.md`",
+          "expected: body except the link targets": "same as the base",
+          "expected: frontmatter": "new, with valid `type`, `title`, `description` and `timestamp`"
+        },
+        {
+          "ex": "b",
+          "file": "`fixes/2026-10-05-file-revalidation-and-races.md`",
+          "expected: body except the link targets": "same as the base",
+          "expected: frontmatter": "new, with valid `type`, `title`, `description` and `timestamp`"
+        },
+        {
+          "ex": "c",
+          "file": "`knowledge/modules/files/thumbnails-preview-and-cold-storage-feature-file-storage.md`",
+          "expected: body except the link targets": "same as the base",
+          "expected: frontmatter": "new, with valid `type`, `title`, `description` and `timestamp`"
+        },
+        {
+          "ex": "d",
+          "file": "`knowledge/contracts/rest-api/endpoints.md`",
+          "expected: body except the link targets": "same as the base",
+          "expected: frontmatter": "same as the base except `timestamp`"
+        },
+        {
+          "ex": "e",
+          "file": "`knowledge/contracts/socket-events/socket-http-surface-default-port-4000.md`",
+          "expected: body except the link targets": "same as the base",
+          "expected: frontmatter": "same as the base except `timestamp`"
+        },
+        {
+          "ex": "f",
+          "file": "`knowledge/modules/projects.md`",
+          "expected: body except the link targets": "same as the base",
+          "expected: frontmatter": "same as the base except `timestamp`"
+        },
+        {
+          "ex": "g",
+          "file": "`knowledge/modules/files/folder-sharing-feature-folder-sharing.md`",
+          "expected: body except the link targets": "same as the base",
+          "expected: frontmatter": "same as the base except `timestamp`"
+        },
+        {
+          "ex": "h",
+          "file": "`knowledge/modules/files/auto-download-cap-feature-auto-download-cap.md`",
+          "expected: body except the link targets": "same as the base",
+          "expected: frontmatter": "same as the base except `timestamp`"
+        },
+        {
+          "ex": "i",
+          "file": "`knowledge/modules/accounts.md`",
+          "expected: body except the link targets": "same as the base",
+          "expected: frontmatter": "same as the base except `timestamp`"
+        },
+        {
+          "ex": "j",
+          "file": "`knowledge/modules/gateway-go.md`",
+          "expected: body except the link targets": "same as the base",
+          "expected: frontmatter": "same as the base except `timestamp`"
+        },
+        {
+          "ex": "k",
+          "file": "`knowledge/modules/search.md`",
+          "expected: body except the link targets": "same as the base",
+          "expected: frontmatter": "same as the base except `timestamp`"
+        }
+      ]
+    },
+    "AC-5": {
+      "columns": [
+        "file",
+        "looks for",
+        "expected"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "file": "`features/index.md`",
+          "looks for": "line with `/features/2026-09-30-file-storage-m1-m5.md`",
+          "expected": "present"
+        },
+        {
+          "ex": "b",
+          "file": "`fixes/index.md`",
+          "looks for": "line with `/fixes/2026-10-05-file-revalidation-and-races.md`",
+          "expected": "present"
+        },
+        {
+          "ex": "c",
+          "file": "`log.md`",
+          "looks for": "line `2026-09-30 · Feature` with `/features/2026-09-30-file-storage-m1-m5.md`",
+          "expected": "present"
+        },
+        {
+          "ex": "d",
+          "file": "`log.md`",
+          "looks for": "line `2026-10-05 · Fix` with `/fixes/2026-10-05-file-revalidation-and-races.md`",
+          "expected": "present"
+        },
+        {
+          "ex": "e",
+          "file": "`log.md`",
+          "looks for": "number of item lines",
+          "expected": "200"
+        },
+        {
+          "ex": "f",
+          "file": "`log.md`",
+          "looks for": "line with `/fixes/2026-09-02-time-input-minutes-cut.md`",
+          "expected": "absent"
+        },
+        {
+          "ex": "g",
+          "file": "`fixes/index.md`",
+          "looks for": "line with `/fixes/2026-09-02-time-input-minutes-cut.md`",
+          "expected": "present"
+        },
+        {
+          "ex": "h",
+          "file": "`knowledge/modules/files/index.md`",
+          "looks for": "whole file",
+          "expected": "same as the base"
+        }
+      ]
+    },
+    "AC-6": {
+      "columns": [
+        "file",
+        "field",
+        "expected"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "file": "`features/2026-09-30-file-storage-m1-m5.md`",
+          "field": "`description`",
+          "expected": "`Lighter, safer files: uploads converted without running out of memory, one copy per content in the bucket, thumbnails in the folder and cold storage that never deletes.`"
+        },
+        {
+          "ex": "b",
+          "file": "`fixes/2026-10-05-file-revalidation-and-races.md`",
+          "field": "`description`",
+          "expected": "`Revalidation of files M1–M5 on development and a fix for the three races in which an HTTP response or Download undid a thumbnail or preview already delivered.`"
+        },
+        {
+          "ex": "c",
+          "file": "`knowledge/modules/files/thumbnails-preview-and-cold-storage-feature-file-storage.md`",
+          "field": "`title`",
+          "expected": "`Thumbnails, preview and cold storage`"
+        },
+        {
+          "ex": "d",
+          "file": "`knowledge/modules/files/thumbnails-preview-and-cold-storage-feature-file-storage.md`",
+          "field": "`description`",
+          "expected": "`WebP thumbnails and video previews of files, the daily cold storage that never deletes and the expiry of file_keys (feature file-storage-m1-m5).`"
+        },
+        {
+          "ex": "e",
+          "file": "`features/2026-09-30-file-storage-m1-m5.md`",
+          "field": "`descriptionProblems` of the `description`",
+          "expected": "`[]`"
+        },
+        {
+          "ex": "f",
+          "file": "`fixes/2026-10-05-file-revalidation-and-races.md`",
+          "field": "`descriptionProblems` of the `description`",
+          "expected": "`[]`"
+        },
+        {
+          "ex": "g",
+          "file": "`knowledge/modules/files/thumbnails-preview-and-cold-storage-feature-file-storage.md`",
+          "field": "`descriptionProblems` of the `description`",
+          "expected": "`[]`"
+        }
+      ]
+    },
+    "AC-7": {
+      "columns": [
+        "target",
+        "expected"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "target": "`pii-suspect` rule of the full `checkBundle` of the fix tree copy, filtered to the 15 files of the problem",
+          "expected": "0"
+        },
+        {
+          "ex": "b",
+          "target": "`findPii` occurrences in the 4 hand-written frontmatter fields, which must exist",
+          "expected": "0"
+        },
+        {
+          "ex": "c",
+          "target": "`anonymized` field of `okf-migrate --check` on the fix tree copy",
+          "expected": "`[]`"
+        },
+        {
+          "ex": "d",
+          "target": "`anonymizeSkipped` field of the same run",
+          "expected": "`[]`"
+        },
+        {
+          "ex": "e",
+          "target": "`docs/.okf-pii-allow.json`",
+          "expected": "same as the base"
+        }
+      ]
+    },
+    "AC-8": {
+      "columns": [
+        "path",
+        "expected"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "path": "`scripts/okf-migrate.mjs`",
+          "expected": "same as the base"
+        },
+        {
+          "ex": "b",
+          "path": "`.claude/hooks/okf-check.mjs`",
+          "expected": "same as the base"
+        },
+        {
+          "ex": "c",
+          "path": "`.claude/hooks/gate-mechanic.mjs`",
+          "expected": "same as the base"
+        },
+        {
+          "ex": "d",
+          "path": "`.claude/hooks/wf.mjs`",
+          "expected": "same as the base"
+        },
+        {
+          "ex": "e",
+          "path": "`.claude/hooks/summary-facts.mjs`",
+          "expected": "same as the base"
+        },
+        {
+          "ex": "f",
+          "path": "files outside `docs/` that change, except `spec-rows/okf-structure-development.json`, new `*.test.mjs` and `.claude/hooks/merge-approved.mjs`",
+          "expected": "none"
+        },
+        {
+          "ex": "g",
+          "path": "files of `docs/` that change",
+          "expected": "the 15 files of the problem and `fixes/2026-10-07-okf-structure-development.md`"
+        }
+      ]
+    },
+    "AC-9": {
+      "columns": [
+        "`docs/` on development",
+        "branch change",
+        "expected: ok",
+        "expected: development"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "`docs/` on development": "clean",
+          "branch change": "new `docs/features/x.md`, with frontmatter",
+          "expected: ok": "`true`",
+          "expected: development": "with the merge commit"
+        },
+        {
+          "ex": "b",
+          "`docs/` on development": "clean",
+          "branch change": "new `docs/features/x.md`, no frontmatter",
+          "expected: ok": "`false`",
+          "expected: development": "unchanged"
+        },
+        {
+          "ex": "c",
+          "`docs/` on development": "clean",
+          "branch change": "card with the relative link `../a.md`",
+          "expected: ok": "`false`",
+          "expected: development": "unchanged"
+        },
+        {
+          "ex": "d",
+          "`docs/` on development": "clean",
+          "branch change": "card with a link to `/knowledge/does-not-exist.md`",
+          "expected: ok": "`false`",
+          "expected: development": "unchanged"
+        },
+        {
+          "ex": "e",
+          "`docs/` on development": "`docs/features/y.md` without frontmatter",
+          "branch change": "adds frontmatter to `docs/features/y.md`",
+          "expected: ok": "`true`",
+          "expected: development": "with the merge commit"
+        },
+        {
+          "ex": "f",
+          "`docs/` on development": "`docs/features/y.md` without frontmatter",
+          "branch change": "only `server/src/a.ts`",
+          "expected: ok": "`false`",
+          "expected: development": "unchanged"
+        },
+        {
+          "ex": "g",
+          "`docs/` on development": "no `docs/index.md`",
+          "branch change": "new `docs/x.md`, no frontmatter",
+          "expected: ok": "`true`",
+          "expected: development": "with the merge commit"
+        },
+        {
+          "ex": "h",
+          "`docs/` on development": "clean",
+          "branch change": "only `server/src/a.ts`",
+          "expected: ok": "`true`",
+          "expected: development": "with the merge commit"
+        }
+      ]
+    },
+    "AC-10": {
+      "columns": [
+        "merge result",
+        "expected: reason starts with",
+        "expected: reason contains",
+        "expected: exit"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "merge result": "`docs/features/x.md` without frontmatter",
+          "expected: reason starts with": "`OKF bundle invalid in the merge result — 1 problem(s)`",
+          "expected: reason contains": "`features/x.md frontmatter-missing`",
+          "expected: exit": "1"
+        },
+        {
+          "ex": "b",
+          "merge result": "12 relative links in `docs/knowledge/c.md`",
+          "expected: reason starts with": "`OKF bundle invalid in the merge result — 12 problem(s)`",
+          "expected: reason contains": "`(+2)`",
+          "expected: exit": "1"
+        },
+        {
+          "ex": "c",
+          "merge result": "`docs/features/x.md` without frontmatter",
+          "expected: reason starts with": "`OKF bundle invalid in the merge result`",
+          "expected: reason contains": "`node scripts/okf-migrate.mjs --stamp`",
+          "expected: exit": "1"
+        },
+        {
+          "ex": "d",
+          "merge result": "text conflict in `docs/knowledge/c.md`, which both branches edit",
+          "expected: reason starts with": "`git merge failed (undone)`",
+          "expected: reason contains": "`docs/knowledge/c.md`",
+          "expected: exit": "1"
+        }
+      ]
+    },
+    "AC-11": {
+      "columns": [
+        "main checkout before",
+        "expected: development HEAD",
+        "expected: state after"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "main checkout before": "clean",
+          "expected: development HEAD": "same as before",
+          "expected: state after": "empty `git status --porcelain`"
+        },
+        {
+          "ex": "b",
+          "main checkout before": "uncommitted `notes.txt`, with `draft`",
+          "expected: development HEAD": "same as before",
+          "expected: state after": "`notes.txt` with `draft`"
+        },
+        {
+          "ex": "c",
+          "main checkout before": "clean",
+          "expected: development HEAD": "same as before",
+          "expected: state after": "no `.git/MERGE_HEAD`"
+        },
+        {
+          "ex": "d",
+          "main checkout before": "clean",
+          "expected: development HEAD": "same as before",
+          "expected: state after": "the branch's approval file byte for byte identical"
+        }
+      ]
+    },
+    "AC-12": {
+      "columns": [
+        "`docs/` committed on development",
+        "working tree of the main checkout",
+        "branch change",
+        "expected: ok"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "`docs/` committed on development": "clean",
+          "working tree of the main checkout": "`docs/draft.md` without frontmatter, uncommitted",
+          "branch change": "only `server/src/a.ts`",
+          "expected: ok": "`true`"
+        },
+        {
+          "ex": "b",
+          "`docs/` committed on development": "`docs/features/y.md` without frontmatter",
+          "working tree of the main checkout": "`docs/features/y.md` with frontmatter, uncommitted",
+          "branch change": "only `server/src/a.ts`",
+          "expected: ok": "`false`"
+        }
+      ]
+    },
+    "AC-13": {
+      "columns": [
+        "approval",
+        "page decision",
+        "merge result",
+        "expected: ok",
+        "expected: okf"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "approval": "`override` recorded",
+          "page decision": "`DO NOT MERGE`",
+          "merge result": "`docs/features/x.md` without frontmatter",
+          "expected: ok": "`true`",
+          "expected: okf": "`fail (override) — 1 problem(s)` followed by `features/x.md frontmatter-missing`"
+        },
+        {
+          "ex": "b",
+          "approval": "`override` recorded",
+          "page decision": "`DO NOT MERGE`",
+          "merge result": "clean",
+          "expected: ok": "`true`",
+          "expected: okf": "`clean (override)`"
+        },
+        {
+          "ex": "c",
+          "approval": "no override",
+          "page decision": "`MERGE`",
+          "merge result": "`docs/features/x.md` without frontmatter",
+          "expected: ok": "`false`",
+          "expected: okf": "absent"
+        },
+        {
+          "ex": "d",
+          "approval": "no override",
+          "page decision": "`MERGE`",
+          "merge result": "clean",
+          "expected: ok": "`true`",
+          "expected: okf": "`clean`"
+        },
+        {
+          "ex": "e",
+          "approval": "no override",
+          "page decision": "`MERGE`",
+          "merge result": "no `docs/index.md`",
+          "expected: ok": "`true`",
+          "expected: okf": "`skipped (docs/index.md missing)`"
+        },
+        {
+          "ex": "f",
+          "approval": "`override` recorded",
+          "page decision": "`DO NOT MERGE`",
+          "merge result": "text conflict in `docs/knowledge/c.md`",
+          "expected: ok": "`false`",
+          "expected: okf": "absent"
+        },
+        {
+          "ex": "g",
+          "approval": "`override` recorded",
+          "page decision": "`DO NOT MERGE`",
+          "merge result": "12 relative links in `docs/knowledge/c.md`",
+          "expected: ok": "`true`",
+          "expected: okf": "`fail (override) — 12 problem(s)` with 10 lines and `(+2)`"
+        }
+      ]
+    }
+  }
+}

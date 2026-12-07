@@ -1,4 +1,4 @@
-// Line cap of the gate's Stryker (hotfix stryker-um-por-linha-e-mutante-llm):
+// Line cap of the gate's Stryker (hotfix stryker-one-per-line-and-llm-mutant):
 // ONE mutant per changed line.
 //
 // Stryker has no option to pick which mutants of a line run, so this module —

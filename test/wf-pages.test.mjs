@@ -12,8 +12,8 @@ import { fileURLToPath } from 'node:url';
 
 const HOOKS = dirname(fileURLToPath(import.meta.url));
 const LINK = 'https://claude.ai/public/artifacts/abc-123';
-// The prose the summary page is rendered from (resumo-publicado-decisao AC-19):
-// `finish` refuses a linked page whose doc has none of it (gate-convergencia-v2
+// The prose the summary page is rendered from (summary-published-decision AC-19):
+// `finish` refuses a linked page whose doc has none of it (gate-convergence-v2
 // AC-15: Findings and next steps included).
 const PROSE = `
 ## In short
@@ -70,7 +70,7 @@ function writeDoc(root, docPath, body = '') {
   return abs;
 }
 
-// pipeline-exemplos-autonomia: the spec page is no longer gated by a mode —
+// pipeline-examples-autonomy: the spec page is no longer gated by a mode —
 // it is always published and approved by a question. Those guards (AC-8 to
 // AC-11) are pinned in spec-approval.test.mjs; this file keeps the summary page.
 

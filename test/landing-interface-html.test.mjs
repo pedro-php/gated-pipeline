@@ -1,8 +1,8 @@
-// Fix landing-no-registro, AC-10 — `.html` counts as a file name in
+// Fix landing-in-registry, AC-10 — `.html` counts as a file name in
 // checkInterface. Before the fix, `existing: terms.html` was read as a dotted
 // name and looked up by its last segment, the token `html`, which every static
 // page of the landing carries (`<!doctype html>`): an invented page name was
-// approved. The spec rows of AC-10 (landing-registro.test.mjs) never meet that
+// approved. The spec rows of AC-10 (landing-registry.test.mjs) never meet that
 // case — row c's page exists, row d is `new` — so it is pinned here.
 // Run: node --test .claude/hooks/landing-interface-html.test.mjs
 import { test, after } from 'node:test';

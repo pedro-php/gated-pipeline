@@ -1,8 +1,8 @@
 // Shared helpers of the mutate-incremental-*.test.mjs files (feature
-// mutate-so-o-que-mudou). It holds no test of its own; it is named *.test.mjs
+// mutate-only-what-changed). It holds no test of its own; it is named *.test.mjs
 // so it sits under the test lock with the files that use it.
 //
-// The example rows come from spec-rows/mutate-so-o-que-mudou.json (specRows);
+// The example rows come from spec-rows/mutate-only-what-changed.json (specRows);
 // no row value is copied here. The prose cells of the run tables (AC-7, AC-8,
 // AC-9) are read clause by clause: a clause no helper understands fails the
 // test as an assertion, so a row is never silently skipped.
@@ -29,7 +29,7 @@ export { specRows };
 scrubEnv();
 delete process.env.GATE_MUTATE_SAMPLE;
 
-export const SLUG = 'mutate-so-o-que-mudou';
+export const SLUG = 'mutate-only-what-changed';
 export const REPO = join(HOOKS, '..', '..');
 
 // Vocabulary › Mark: `<pkg>/reports/mutation/gate-carry.json`.

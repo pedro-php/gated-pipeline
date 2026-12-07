@@ -2,7 +2,7 @@
 // one file per id of SLICE_IDS (AC-2), the only four lines whose text changes
 // (AC-6) and the rules over the moved text: every slice is 1..8192 bytes (R-2),
 // and a line of 40 characters or more lives in one slice only (R-3). The old
-// "every line of today reaches a slice" (R-1) is superseded by pipeline-essencial
+// "every line of today reaches a slice" (R-1) is superseded by pipeline-essentials
 // AC-7/AC-9 (hard cut + rule inventory).
 //
 // Today's text is the fixture `.claude/hooks/fixtures/protocol-baseline/`
@@ -35,18 +35,18 @@ function requireModule() {
 
 // ------------------------------------------------------------------- AC-2
 
-// Rows of token-diet AC-2 whose `expected: contains` the approved pipeline-essencial
+// Rows of token-diet AC-2 whose `expected: contains` the approved pipeline-essentials
 // spec supersedes (the first-line check of the row still runs):
-// - h: the anchor is the removed agent's name; pipeline-essencial AC-1.b wants
+// - h: the anchor is the removed agent's name; pipeline-essentials AC-1.b wants
 //   zero occurrences of it under `.claude/**`, so the slice must NOT contain it.
 // - r: the anchor was an anecdote (a feature name) of the History slice, cut by
-//   pipeline-essencial AC-7; its rule ("tests that pin nothing", inventory AC-9,
+//   pipeline-essentials AC-7; its rule ("tests that pin nothing", inventory AC-9,
 //   `present` in history.md) is what the slice must still carry.
-const PE_AC1 = specRows('pipeline-essencial', 'AC-1');
+const PE_AC1 = specRows('pipeline-essentials', 'AC-1');
 const removedName = (ex) => unwrap(PE_AC1.find((r) => r.ex === ex)['name searched']);
 const SUPERSEDED_AC2 = new Map([
-  ['h', { why: 'pipeline-essencial AC-1.b', check: (text) => assert.ok(!text.includes(removedName('b')), 'slice no longer names the removed agent (pipeline-essencial AC-1.b)') }],
-  ['r', { why: 'pipeline-essencial AC-7/AC-9', check: (text) => assert.ok(text.includes('**Tests that pin nothing**'), 'History slice keeps the rule "Tests that pin nothing" (inventory, pipeline-essencial AC-9)') }],
+  ['h', { why: 'pipeline-essentials AC-1.b', check: (text) => assert.ok(!text.includes(removedName('b')), 'slice no longer names the removed agent (pipeline-essentials AC-1.b)') }],
+  ['r', { why: 'pipeline-essentials AC-7/AC-9', check: (text) => assert.ok(text.includes('**Tests that pin nothing**'), 'History slice keeps the rule "Tests that pin nothing" (inventory, pipeline-essentials AC-9)') }],
 ]);
 
 for (const row of AC2) {
@@ -139,9 +139,9 @@ const LATER = [
   { item: 'merge-question-asked-twice', ac: 'AC-5.a', file: 'pipeline.md', prefix: "changed packages and the item's e2e specs. `Do not merge` → stop." },
   { item: 'stage-wait-under-180s', ac: 'AC-3', file: 'gate.md', prefix: '`heavy-slot.mjs run --`), the preflight judge, a refuter — launches it in the background and then polls' },
   { item: 'stage-wait-under-180s', ac: 'AC-3', file: 'gate.md', prefix: 'until the process exits, never ending its turn while the step still runs: a subagent is not woken by' },
-  { item: 'cascata-seguimento', ac: 'AC-22', file: 'gate.md', prefix: '`spec-blind` and every refute are `validator-depth`' },
-  { item: 'mobile-expo-fundacao', ac: 'AC-16', file: 'pipeline.md', prefix: '- `server/` → Jest `*.spec.ts` (Postgres repository specs: `*.db-spec.ts`' },
-  { item: 'mobile-expo-fundacao', ac: 'AC-16', file: 'pipeline.md', prefix: '- It may create **stubs** so tests compile.' },
+  { item: 'cascade-follow-up', ac: 'AC-22', file: 'gate.md', prefix: '`spec-blind` and every refute are `validator-depth`' },
+  { item: 'mobile-expo-foundation', ac: 'AC-16', file: 'pipeline.md', prefix: '- `server/` → Jest `*.spec.ts` (Postgres repository specs: `*.db-spec.ts`' },
+  { item: 'mobile-expo-foundation', ac: 'AC-16', file: 'pipeline.md', prefix: '- It may create **stubs** so tests compile.' },
   { item: 'gate-mutate-reuse-speedup', ac: 'AC-21', file: 'gate.md', prefix: '   outside the remutated lines. Nothing changed outside `docs/`' },
   { item: 'gate-mutate-reuse-speedup', ac: 'AC-21', file: 'gate.md', prefix: '   survivors classified again (justifying one costs no Stryker)' },
   { item: 'gate-mutate-reuse-speedup', ac: 'AC-21', file: 'gate.md', prefix: '   **excuses nothing** — the round re-runs Stryker' },
@@ -165,8 +165,8 @@ test('R-1: each later-item exception matches exactly one baseline line, and that
 // ------------------------------------------------------------------- rules
 
 // token-diet R-1 "every line of today reaches a slice unchanged" is superseded
-// by pipeline-essencial AC-7 (hard word cap on slices + agents) and AC-9 (a rule
-// inventory, pinned in pipeline-essencial.test.mjs, replaces the line check).
+// by pipeline-essentials AC-7 (hard word cap on slices + agents) and AC-9 (a rule
+// inventory, pinned in pipeline-essentials.test.mjs, replaces the line check).
 
 test('R-2: every slice has 1..PROTOCOL_SLICE_MAX (8192) bytes', () => {
   requireModule();
@@ -215,7 +215,7 @@ const AC3 = specRows('retire-lane-hooks-red', 'AC-3');
 const AC3_WAIT_ITEM = 'stage-wait-under-180s';
 const ac3Slices = () => new Set(EXPECTED_IDS.flatMap((id) => slices.sliceText(REPO, id).split('\n').map(normLine)));
 
-// Superseded rows: d ("no line lost") — pipeline-essencial AC-7 cuts the text
+// Superseded rows: d ("no line lost") — pipeline-essentials AC-7 cuts the text
 // hard and AC-9's rule inventory replaces the line check.
 const SUPERSEDED_AC3 = new Set(['d']);
 

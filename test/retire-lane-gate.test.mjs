@@ -27,14 +27,14 @@ const track = (root) => {
   return root;
 };
 
-// ------------------------------------------------------------------ retire-pick-titulo-com-crase AC-3, line ends
+// ------------------------------------------------------------------ retire-pick-title-with-backtick AC-3, line ends
 // `.` and the `m` flag of JavaScript stop at U+2028 and U+2029, which the doc does not break lines on.
 // (Placed above the helpers they call — SECTION, NONE, sectionLines: they run when the tests run,
 // after the file has loaded.)
 const JS_LINE_ENDS = [0x2028, 0x2029].map((c) => String.fromCharCode(c));
 
 // A nomination line whose file, title or reason holds one is one line of the doc.
-test('retire-pick-titulo-com-crase AC-3: a nomination line holding U+2028 or U+2029 round-trips through mergeNominations and parseNominations', () => {
+test('retire-pick-title-with-backtick AC-3: a nomination line holding U+2028 or U+2029 round-trips through mergeNominations and parseNominations', () => {
   for (const ch of JS_LINE_ENDS) {
     const file = `server/src/demo/demo${ch}x.spec.ts`;
     const name = `DemoService${ch}adds`;
@@ -61,7 +61,7 @@ test('retire-pick-titulo-com-crase AC-3: a nomination line holding U+2028 or U+2
 
 // `finish` finds the section where parseNominations reads it — a heading only on a line of its own, so
 // a `## Retirement candidates` after a U+2028 or U+2029 on the same line is no section.
-test('retire-pick-titulo-com-crase AC-3: nominationProblems reads the section heading as parseNominations does, never after a U+2028 or U+2029 on the same line', () => {
+test('retire-pick-title-with-backtick AC-3: nominationProblems reads the section heading as parseNominations does, never after a U+2028 or U+2029 on the same line', () => {
   for (const ch of JS_LINE_ENDS) {
     const doc = `# Fix\n\ntext${ch}${SECTION}\n\n- line out of format\n`;
     assert.deepEqual(retire.parseNominations(doc), { entries: [], problems: [] });
@@ -164,7 +164,7 @@ const sectionLines = (text) => {
   return (end < 0 ? rest : rest.slice(0, end)).filter((l) => l.trim());
 };
 
-// Row i (title with a backtick is not nominated) is replaced by retire-pick-titulo-com-crase AC-3.
+// Row i (title with a backtick is not nominated) is replaced by retire-pick-title-with-backtick AC-3.
 for (const row of rows22.filter((r) => r.ex !== 'i')) {
   test(`AC-22.${row.ex}: ${String(row['gate report']).slice(0, 60)} · ${String(row['section before']).slice(0, 30)}`, () => {
     const { root, doc, lineA, agent } = docs22(row);
@@ -218,11 +218,11 @@ test('R-2: no test outside the approved plan changes without an `outside the pla
   }
 });
 
-// ------------------------------------------------------------------ retire-pick-titulo-com-crase AC-3
-// Rows of the fix `retire-pick-titulo-com-crase`: the nominations line carries file and title in a
+// ------------------------------------------------------------------ retire-pick-title-with-backtick AC-3
+// Rows of the fix `retire-pick-title-with-backtick`: the nominations line carries file and title in a
 // variable-fence code span with a `\n` escape. Setup comes from the row's cells; the cell reader
 // below is an independent CommonMark-style code span reader (never the code under test).
-const rows3 = specRows('retire-pick-titulo-com-crase', 'AC-3');
+const rows3 = specRows('retire-pick-title-with-backtick', 'AC-3');
 
 // First CommonMark code span of a cell: an opening run of N backticks, the next run of exactly N
 // closes it; one space on each side is stripped when both exist and the content is not all spaces.
@@ -292,7 +292,7 @@ function nominated(title, line) {
 }
 
 for (const row of rows3) {
-  test(`retire-pick-titulo-com-crase AC-3.${row.ex}: ${String(row['situation']).slice(0, 60)}`, () => {
+  test(`retire-pick-title-with-backtick AC-3.${row.ex}: ${String(row['situation']).slice(0, 60)}`, () => {
     const ex = row.ex;
     const situation = String(row['situation']);
     const noNotNominated = frags(row['expected: output'])[0];
@@ -343,7 +343,7 @@ function got3a(row) {
   return firstSpan(row['expected: line in the section']);
 }
 
-// ------------------------------------------------------------------ retire-restore-completo AC-4, AC-6
+// ------------------------------------------------------------------ retire-restore-complete AC-4, AC-6
 // `check` (retireProblems) accuses a planned candidate still present with the base block and not in
 // `kept` (AC-4), and a test file that differs from the base while no candidate stays out (AC-6).
 // Setup is keyed by the row's `ex`; the expected accusations come from the `expected: new reports`
@@ -366,7 +366,7 @@ async function rrcProblems(root, { kept = [], verdicts = {} }) {
   return retire.retireProblems(root, state, retire.retireDeps);
 }
 
-const rows4 = specRows('retire-restore-completo', 'AC-4');
+const rows4 = specRows('retire-restore-complete', 'AC-4');
 const setup4 = {
   a: { plan: [rrcLine('P-1', 1), rrcLine('P-2', 2)], tree: rrcSpec([1, 3]), kept: [['P-2', 2]] },
   b: { plan: [rrcLine('P-1', 1)] },
@@ -379,7 +379,7 @@ const setup4 = {
   i: { plan: [rrcLine('P-1', 1)], tree: rrcSpec([1, 2, 3], { empty: [1] }) },
 };
 for (const row of rows4) {
-  test(`retire-restore-completo AC-4.${row.ex}: ${String(row['plan']).slice(0, 50)} · ${String(row['current file']).slice(0, 40)}`, async () => {
+  test(`retire-restore-complete AC-4.${row.ex}: ${String(row['plan']).slice(0, 50)} · ${String(row['current file']).slice(0, 40)}`, async () => {
     const s = setup4[row.ex];
     const root = track(retireRepo({ [DEMO_SPEC]: rrcSpec([1, 2, 3]), [RRC_HARNESS]: 'export const h = 1;\n' }));
     const doc = walkRetireTo(root, 'tests', { plan: s.plan.length ? s.plan : [rrcLine('P-1', 1)] });
@@ -394,7 +394,7 @@ for (const row of rows4) {
   });
 }
 
-const rows6 = specRows('retire-restore-completo', 'AC-6');
+const rows6 = specRows('retire-restore-complete', 'AC-6');
 const spec6 = DEMO_SPEC;
 const setup6 = {
   a: { plan: [rrcLine('P-1', 1)], kept: [['P-1', 1]], apply: (r) => write(r, spec6, rrcSpec([1, 2, 3]).replace("  it('t2'", "\n  it('t2'")) },
@@ -408,7 +408,7 @@ const setup6 = {
   i: { plan: [rrcLine('P-1', 1), planLine({ id: 'P-2', action: 'harness', harness: RRC_HARNESS, file: DEMO_SPEC })], kept: [['P-1', 1]], apply: (r) => write(r, spec6, `import { h } from './test-utils/demo-harness';\n${rrcSpec([2, 3])}`) },
 };
 for (const row of rows6) {
-  test(`retire-restore-completo AC-6.${row.ex}: ${String(row['plan']).slice(0, 50)} · ${String(row['current file']).slice(0, 40)}`, async () => {
+  test(`retire-restore-complete AC-6.${row.ex}: ${String(row['plan']).slice(0, 50)} · ${String(row['current file']).slice(0, 40)}`, async () => {
     const s = setup6[row.ex];
     const root = track(retireRepo({ [DEMO_SPEC]: s.base ?? rrcSpec([1, 2, 3]), [RRC_OTHER]: rrcSpec([1]), [RRC_HARNESS]: 'export const h = 1;\n' }));
     walkRetireTo(root, 'tests', { plan: s.plan });

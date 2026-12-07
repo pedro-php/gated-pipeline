@@ -39,7 +39,7 @@ export function parseInterface(doc) {
 export function checkInterface(entries, search) {
   const problems = [];
   for (const e of entries) {
-    // `.html` too (fix landing-no-registro): a static page is a file, and read
+    // `.html` too (fix landing-in-registry): a static page is a file, and read
     // as a dotted name `terms.html` was looked up by its token `html`.
     const isFile = /\.(m?[jt]sx?|cjs|json|md|sql|prisma|css|ya?ml|html)$/i.test(e.name);
     const dotted = e.name.includes(".") && !isFile;
@@ -59,12 +59,12 @@ export function checkInterface(entries, search) {
 // the second holds whole copies of the repo.
 const SEARCH_DIRS = ["shared", "e2e", ".claude"];
 const SKIP = new Set(["node_modules", "state", "worktrees", "dist", "coverage", "reports", ".git"]);
-// Inside a package of packages/ (fix hooks-pacote-contracts): its build,
+// Inside a package of packages/ (fix hooks-package-contracts): its build,
 // install and mutation output, at any depth — and no symlink is followed out.
 const PACKAGE_SKIP = new Set(["node_modules", "dist", "coverage", "reports", ".stryker-tmp"]);
 const TEXT = /\.(m?[jt]sx?|cjs|json|md|prisma|sql|ya?ml|css|go)$/;
 // HTML is read only inside an entry whose searchDirs hold product pages
-// (packages.mjs › searchHtml, fix landing-no-registro). Anywhere else it is
+// (packages.mjs › searchHtml, fix landing-in-registry). Anywhere else it is
 // generated output — a Playwright report copies every test's text — and would
 // approve a name the code never had. Such an entry is walked like a package of
 // packages/: its output dirs skipped and no symlink followed, so no HTML from

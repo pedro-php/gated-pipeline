@@ -1,4 +1,4 @@
-// Fix: gate-convergencia-v2 — preflight finding on AC-17. Real text guards
+// Fix: gate-convergence-v2 — preflight finding on AC-17. Real text guards
 // build the path with join(...) or keep it in a variable; a detector that only
 // sees a bare string literal lets them reach Stryker's in-place dry run.
 // Run: node --test .claude/hooks/gate-conv-v2-textguard.test.mjs

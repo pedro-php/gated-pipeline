@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// OKF migration (features docs-open-knowledge-format and pipeline-escreve-okf).
+// OKF migration (features docs-open-knowledge-format and pipeline-writes-okf).
 // Turns `docs/` into an Open Knowledge Format bundle and keeps it one:
 // idempotent, re-runnable.
 //
@@ -84,7 +84,7 @@ const LOG_DESCRIPTION = "The 200 most recent items (features, fixes, hotfixes), 
 const LOG_MAX = 200;
 const DESCRIPTION_MAX = 200;
 const ITEM_TYPES = { features: "Feature", fixes: "Fix", hotfixes: "Hotfix", retires: "Retire" };
-// The type of the other first-level folders (AC-1 of pipeline-escreve-okf);
+// The type of the other first-level folders (AC-1 of pipeline-writes-okf);
 // reports/ is Report or, for a `prompt-` file name, Prompt.
 const FOLDER_TYPES = new Map([
   ["qa", "Prompt"],

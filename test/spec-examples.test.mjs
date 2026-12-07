@@ -1,4 +1,4 @@
-// Feature pipeline-exemplos-autonomia — the example tables of a spec, as pure
+// Feature pipeline-examples-autonomy — the example tables of a spec, as pure
 // functions: parseExamples (AC-1), checkExamples (AC-2), rowsFingerprint
 // (AC-7) and the rule R-2.
 // Run: node --test .claude/hooks/spec-examples.test.mjs

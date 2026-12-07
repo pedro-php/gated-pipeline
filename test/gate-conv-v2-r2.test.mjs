@@ -1,5 +1,5 @@
-// Fix: gate-convergencia-v2 — regression tests for the findings CONFIRMED in
-// gate round 2 (docs/fixes/2026-09-24-gate-convergencia-v2.md › Gate
+// Fix: gate-convergence-v2 — regression tests for the findings CONFIRMED in
+// gate round 2 (docs/fixes/2026-09-24-gate-convergence-v2.md › Gate
 // rounds). Each test is a judge's or refuter's RED repro, named by the AC it
 // defends.
 // Run: node --test .claude/hooks/gate-conv-v2-r2.test.mjs
@@ -22,7 +22,7 @@ const ok = (r, what) => {
 };
 const childEnv = (extra = {}) => ({ ...process.env, CLAUDE_CODE_SESSION_ID: 's-1', CLAUDE_CODE_CHILD_SESSION: '', ...extra });
 
-// pipeline-exemplos-autonomia: these fixtures only need to reach a later stage,
+// pipeline-examples-autonomy: these fixtures only need to reach a later stage,
 // so the item is one from before flow 2 (no published and approved spec asked).
 function toImplementation(root) {
   const doc = ok(w(root, ['start', 'x', 'fix', 'auto']), 'start').json.artifacts.doc;
@@ -88,7 +88,7 @@ test('gate-conv-v2 AC-6: division is not a regex — the call still closes where
 test('gate-conv-v2 AC-6: a live survivor sharing a line with an arid one still fails the proof', () => {
   const B = 'server/src/b.ts';
   const line = "    if (user == null) this.logger.warn('no user');";
-  // pipeline-exemplos-autonomia AC-41: a survivor only fails the run in a file
+  // pipeline-examples-autonomy AC-41: a survivor only fails the run in a file
   // with a risk axis, so the fixture source names `contaId` (axis `perms`).
   const src1 = ['export class B { // contaId', '  run(user: unknown) {', line, '  }', '}', ''].join(NL);
   const root = mutationRepo({ [B]: 'export class B { // contaId\n  run(user: unknown) {\n  }\n}\n', 'server/src/b.spec.ts': 'it(1)\n' });

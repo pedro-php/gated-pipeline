@@ -24,14 +24,14 @@ delete process.env.FULL_OUTPUT; // AC-10.j sets it on purpose, per test
 
 const first = (cell) => spans(cell)[0];
 
-// Rows of this older item that pipeline-essencial AC-5 supersedes: one hook
+// Rows of this older item that pipeline-essentials AC-5 supersedes: one hook
 // filters Bash output, and `bashOutputRewrite` now returns the
 // `testOutputRewrite` command itself for a test command (the old rows expected
 // no rewrite there, since a separate test filter did it). Those rows run the
 // AC-5 rule instead.
 const SUPERSEDED = new Set([
-  'AC-10.i', // pipeline-essencial AC-5: a test command gets the test-output rewrite
-  'AC-11.b', // pipeline-essencial AC-5: the hook prints the test-output rewrite
+  'AC-10.i', // pipeline-essentials AC-5: a test command gets the test-output rewrite
+  'AC-11.b', // pipeline-essentials AC-5: the hook prints the test-output rewrite
 ]);
 const testRewriteOf = (cmd, env = {}) => {
   const t = testOutputRewrite(cmd, env);
@@ -68,7 +68,7 @@ for (const row of specRows('token-cut-stage-session-slices-effort', 'AC-10')) {
     const v = bashOutputRewrite(cmd, hookInput(cmd, { root: cwd, sessionId, agentId, background }));
     const want = String(row['expected: `kind`']).trim();
     if (SUPERSEDED.has(`AC-10.${row.ex}`)) {
-      assert.equal(v.rewrite, true, `pipeline-essencial AC-5: ${cmd} is rewritten`);
+      assert.equal(v.rewrite, true, `pipeline-essentials AC-5: ${cmd} is rewritten`);
       assert.equal(v.command, testRewriteOf(cmd, process.env), 'exactly the test-output rewrite');
       return;
     }
@@ -121,7 +121,7 @@ for (const row of specRows('token-cut-stage-session-slices-effort', 'AC-11')) {
       assert.ok(r.json, `one JSON object: ${r.stdout}`);
       assert.deepEqual(Object.keys(r.json), ['hookSpecificOutput']);
       assert.equal(r.json.hookSpecificOutput.hookEventName, 'PreToolUse');
-      assert.equal(r.json.hookSpecificOutput.updatedInput.command, testRewriteOf(sp[0]), 'pipeline-essencial AC-5: the test-output rewrite');
+      assert.equal(r.json.hookSpecificOutput.updatedInput.command, testRewriteOf(sp[0]), 'pipeline-essentials AC-5: the test-output rewrite');
       assert.ok(!r.stdout.includes('permissionDecision'));
       return;
     }
@@ -489,9 +489,9 @@ test('R-6: any stdin → exit 0, at most one updatedInput, never permissionDecis
 
 // ------------------------------------------------------------------- R-7
 
-// R-7 ("never both filters") is superseded by pipeline-essencial AC-5: there is
+// R-7 ("never both filters") is superseded by pipeline-essentials AC-5: there is
 // one filter now, and for a test command it returns the test-output rewrite.
-test('R-7 (as pipeline-essencial AC-5): a command testOutputRewrite rewrites gets exactly that command from bashOutputRewrite, never the cap', () => {
+test('R-7 (as pipeline-essentials AC-5): a command testOutputRewrite rewrites gets exactly that command from bashOutputRewrite, never the cap', () => {
   const root = capRoot();
   const r = rng(707);
   const pieces = ['npm test', 'npm run test:db', 'npx vitest run', 'npx jest', 'npm --prefix server test', 'node --test x.test.mjs', 'ls', 'git status', 'npm run lint', 'echo hi'];

@@ -1,4 +1,4 @@
-// Fix: gate-convergencia-v2 — the protocol text the agents follow must say
+// Fix: gate-convergence-v2 — the protocol text the agents follow must say
 // what the code now does (premutate, retry, arid, last-round deferral,
 // preflight, the frozen scope of round 2 and the fourth page section).
 // Run: node --test .claude/hooks/gate-conv-v2-protocol.test.mjs
@@ -45,7 +45,7 @@ test('gate-conv-v2 AC-13: validator-judge.md defines LENS: preflight — one Son
   const block = judge.slice(i, i + 1500);
   assert.match(block, /sonnet/i);
   assert.match(block, /stage validation/);
-  // pipeline-essencial AC-7 rewrapped the prompt: the phrase may break across lines and bold markers.
+  // pipeline-essentials AC-7 rewrapped the prompt: the phrase may break across lines and bold markers.
   assert.match(block, /(does\W+not|never)\W+vote|no vote/i);
   assert.match(block, /(combined|all)[^\n]*lenses|lenses[^\n]*combined/i);
   const format = judge.slice(judge.lastIndexOf('LENS: <'));
@@ -76,7 +76,7 @@ test('gate-conv-v2 AC-16: gate.md describes round premutate, round retry, arid l
   assert.match(gate, /--no-preflight/);
   const mut = gate.split('\n').find((l) => l.startsWith('- Mutants:'));
   assert.ok(mut, 'FACTS shape carries the Mutants line');
-  // pipeline-essencial AC-7 shortened the FACTS shape to its field names; the arid rule itself
+  // pipeline-essentials AC-7 shortened the FACTS shape to its field names; the arid rule itself
   // (never counts, listed under `arid` in FACTS) is pinned on the vote table row.
   assert.match(mut, /· arid ·/);
   assert.match(mut, /reused premutate/);

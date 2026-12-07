@@ -1,0 +1,638 @@
+{
+  "slug": "retire-restore-complete",
+  "fingerprint": "e7128f119054c3b5345a6dcecad2f2d8d86e19c17efc00995df7eb5e5ffb9015",
+  "acs": {
+    "AC-1": {
+      "columns": [
+        "plan",
+        "current file",
+        "target",
+        "expected: file",
+        "expected: `kept`"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "plan": "T `delete` P-1",
+          "current file": "without T, without the import, without the blank line after U",
+          "target": "P-1",
+          "expected: file": "same as the base",
+          "expected: `kept`": "P-1"
+        },
+        {
+          "ex": "b",
+          "plan": "T and U `combine G-1` (P-1, P-2)",
+          "current file": "without T and U, with the table of G-1",
+          "target": "G-1",
+          "expected: file": "same as the base",
+          "expected: `kept`": "P-1, P-2"
+        },
+        {
+          "ex": "c",
+          "plan": "T `delete` P-1 and U `delete` P-2, P-2 already in `kept`",
+          "current file": "without T; U back but with two blank lines before it",
+          "target": "P-1",
+          "expected: file": "same as the base",
+          "expected: `kept`": "P-2, P-1"
+        },
+        {
+          "ex": "d",
+          "plan": "T `delete` P-1",
+          "current file": "without T and with a new comment `// review` at the top",
+          "target": "P-1",
+          "expected: file": "same as the base",
+          "expected: `kept`": "P-1"
+        },
+        {
+          "ex": "e",
+          "plan": "all five `delete` (P-1 to P-5), P-2 to P-5 already in `kept`",
+          "current file": "file deleted",
+          "target": "P-1",
+          "expected: file": "recreated same as the base",
+          "expected: `kept`": "P-2, P-3, P-4, P-5, P-1"
+        },
+        {
+          "ex": "f",
+          "plan": "T and U `combine G-1` (P-1, P-2)",
+          "current file": "T and U back, and the table of G-1 still there",
+          "target": "G-1",
+          "expected: file": "same as the base, without the table",
+          "expected: `kept`": "P-1, P-2"
+        }
+      ]
+    },
+    "AC-2": {
+      "columns": [
+        "plan",
+        "current file",
+        "target",
+        "expected: file",
+        "expected: `kept`"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "plan": "T `delete` P-1, V `delete` P-2",
+          "current file": "without T and V, without the import",
+          "target": "P-1",
+          "expected: file": "base without V (the import stays)",
+          "expected: `kept`": "P-1"
+        },
+        {
+          "ex": "b",
+          "plan": "T and U `combine G-1` (P-1, P-2), X and Y `combine G-2` (P-3, P-4)",
+          "current file": "without T, U, X and Y; tables of G-1 and G-2",
+          "target": "G-1",
+          "expected: file": "base without X and Y, with the table of G-2 where X was; without the table of G-1",
+          "expected: `kept`": "P-1, P-2"
+        },
+        {
+          "ex": "c",
+          "plan": "T `delete` P-1, X and Y `combine G-1` (P-2, P-3)",
+          "current file": "without T, X and Y; table of G-1",
+          "target": "P-1",
+          "expected: file": "base without X and Y, with the table of G-1 where X was",
+          "expected: `kept`": "P-1"
+        },
+        {
+          "ex": "d",
+          "plan": "T `delete` P-1, U `delete` P-2",
+          "current file": "without T; U emptied (without the `expect`)",
+          "target": "P-1",
+          "expected: file": "base with the block of U from the current file",
+          "expected: `kept`": "P-1"
+        },
+        {
+          "ex": "e",
+          "plan": "T `delete` P-1, U `delete` P-2",
+          "current file": "without T and U; a new comment `// review` at the top",
+          "target": "P-1",
+          "expected: file": "base without U (the comment goes)",
+          "expected: `kept`": "P-1"
+        },
+        {
+          "ex": "f",
+          "plan": "T `delete` P-1, U `delete` P-2; after `wf.mjs sync` the base has U twice",
+          "current file": "without T and without one of the U",
+          "target": "P-1",
+          "expected: file": "exit 1 · `restore refused: P-2 does not cut out in server/src/demo/demo.service.spec.ts` · file unchanged",
+          "expected: `kept`": "unchanged"
+        },
+        {
+          "ex": "g",
+          "plan": "T `delete` P-1, `harness` line P-2 on the file",
+          "current file": "without T; repeated setup extracted into a `beforeEach`",
+          "target": "P-1",
+          "expected: file": "exit 1 · `restore refused: P-1 shares the file with harness P-2 out` · file unchanged",
+          "expected: `kept`": "unchanged"
+        },
+        {
+          "ex": "h",
+          "plan": "T `delete` P-1, U `delete` P-2, V `delete` P-3",
+          "current file": "without T, U and V",
+          "target": "P-2",
+          "expected: file": "base without T and V",
+          "expected: `kept`": "P-2"
+        }
+      ]
+    },
+    "AC-3": {
+      "columns": [
+        "plan",
+        "current file",
+        "`kept` before",
+        "command",
+        "expected: output",
+        "expected: `kept`"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "plan": "T `delete` P-1",
+          "current file": "same as the base",
+          "`kept` before": "empty",
+          "command": "`restore P-1 --reason \"gate\"`",
+          "expected: output": "exit 0 · `restored` = [P-1] · file untouched",
+          "expected: `kept`": "P-1"
+        },
+        {
+          "ex": "b",
+          "plan": "T and U `combine G-1` (P-1, P-2)",
+          "current file": "same as the base",
+          "`kept` before": "empty",
+          "command": "`restore G-1 --reason \"gate\"`",
+          "expected: output": "exit 0 · `restored` = [P-1, P-2] · file untouched",
+          "expected: `kept`": "P-1, P-2"
+        },
+        {
+          "ex": "c",
+          "plan": "T `delete` P-1",
+          "current file": "same as the base",
+          "`kept` before": "P-1",
+          "command": "`restore P-1 --reason \"gate\"`",
+          "expected: output": "exit 0 · `restored` = [] · `alreadyKept` = [P-1] · file untouched",
+          "expected: `kept`": "P-1, once"
+        },
+        {
+          "ex": "d",
+          "plan": "T `delete` P-1, U `delete` P-2",
+          "current file": "base without U",
+          "`kept` before": "empty",
+          "command": "`restore P-1 --reason \"gate\"`",
+          "expected: output": "exit 0 · `restored` = [P-1] · file untouched",
+          "expected: `kept`": "P-1"
+        },
+        {
+          "ex": "e",
+          "plan": "T `delete` P-1",
+          "current file": "without T",
+          "`kept` before": "empty",
+          "command": "`restore P-9 --reason \"gate\"`",
+          "expected: output": "exit 1 · `P-9 is not in the plan` · file untouched",
+          "expected: `kept`": "empty"
+        },
+        {
+          "ex": "f",
+          "plan": "T `delete` P-1",
+          "current file": "without T",
+          "`kept` before": "empty",
+          "command": "`restore P-1 --reason \"free text\"`",
+          "expected: output": "exit 1 · `reason not in the list` · file untouched",
+          "expected: `kept`": "empty"
+        },
+        {
+          "ex": "g",
+          "plan": "T and U `combine G-1` (P-1, P-2)",
+          "current file": "without T and U, with the table of G-1",
+          "`kept` before": "P-1",
+          "command": "`restore G-1 --reason \"gate\"`",
+          "expected: output": "exit 0 · `restored` = [P-2] · `alreadyKept` = [P-1] · file same as the base",
+          "expected: `kept`": "P-1, P-2"
+        }
+      ]
+    },
+    "AC-4": {
+      "columns": [
+        "plan",
+        "current file",
+        "`kept`",
+        "expected: new reports"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "plan": "T `delete` P-1, U `delete` P-2",
+          "current file": "without U; T same as the base",
+          "`kept`": "P-2",
+          "expected: new reports": "`P-1: in the plan, present and not kept`"
+        },
+        {
+          "ex": "b",
+          "plan": "T `delete` P-1",
+          "current file": "same as the base",
+          "`kept`": "empty",
+          "expected: new reports": "`P-1: in the plan, present and not kept`"
+        },
+        {
+          "ex": "c",
+          "plan": "T `delete` P-1",
+          "current file": "same as the base",
+          "`kept`": "P-1",
+          "expected: new reports": "none"
+        },
+        {
+          "ex": "d",
+          "plan": "T `delete` P-1",
+          "current file": "without T, with verdict `not reproduced`",
+          "`kept`": "empty",
+          "expected: new reports": "none"
+        },
+        {
+          "ex": "e",
+          "plan": "T and U `combine G-1` (P-1, P-2)",
+          "current file": "same as the base",
+          "`kept`": "empty",
+          "expected: new reports": "`P-1: in the plan, present and not kept` and `P-2: in the plan, present and not kept`"
+        },
+        {
+          "ex": "f",
+          "plan": "`harness` line P-1 on the file",
+          "current file": "same as the base",
+          "`kept`": "empty",
+          "expected: new reports": "none"
+        },
+        {
+          "ex": "g",
+          "plan": "empty plan",
+          "current file": "same as the base",
+          "`kept`": "empty",
+          "expected: new reports": "none"
+        },
+        {
+          "ex": "h",
+          "plan": "T `delete` P-1",
+          "current file": "same as the base, with verdict `not reproduced` of P-1",
+          "`kept`": "empty",
+          "expected: new reports": "`P-1: in the plan, present and not kept`"
+        },
+        {
+          "ex": "i",
+          "plan": "T `delete` P-1",
+          "current file": "T emptied (without the `expect`)",
+          "`kept`": "empty",
+          "expected: new reports": "none"
+        }
+      ]
+    },
+    "AC-6": {
+      "columns": [
+        "plan",
+        "current file",
+        "`kept`",
+        "expected: new reports"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "plan": "T `delete` P-1",
+          "current file": "same as the base plus a blank line before U",
+          "`kept`": "P-1",
+          "expected: new reports": "`differs from the base with no candidate out: server/src/demo/demo.service.spec.ts`"
+        },
+        {
+          "ex": "b",
+          "plan": "no line on the file; plan on `server/src/demo/other.service.spec.ts`",
+          "current file": "same as the base plus a blank line before U",
+          "`kept`": "empty",
+          "expected: new reports": "`differs from the base with no candidate out: server/src/demo/demo.service.spec.ts`"
+        },
+        {
+          "ex": "c",
+          "plan": "T `delete` P-1, U `delete` P-2",
+          "current file": "without T and with one extra blank line before V",
+          "`kept`": "P-2",
+          "expected: new reports": "none"
+        },
+        {
+          "ex": "d",
+          "plan": "T `delete` P-1",
+          "current file": "same as the base",
+          "`kept`": "P-1",
+          "expected: new reports": "none"
+        },
+        {
+          "ex": "e",
+          "plan": "T `delete` P-1",
+          "current file": "same as the base with CRLF line endings",
+          "`kept`": "P-1",
+          "expected: new reports": "`differs from the base with no candidate out: server/src/demo/demo.service.spec.ts`"
+        },
+        {
+          "ex": "f",
+          "plan": "T `delete` P-1",
+          "current file": "same as the base; `docs/fixes/2026-11-01-demo.md` changed",
+          "`kept`": "P-1",
+          "expected: new reports": "none"
+        },
+        {
+          "ex": "g",
+          "plan": "T `delete` P-1",
+          "current file": "same as the base; new file `server/src/demo/new.spec.ts` with no version in the base",
+          "`kept`": "P-1",
+          "expected: new reports": "`differs from the base with no candidate out: server/src/demo/new.spec.ts`"
+        },
+        {
+          "ex": "h",
+          "plan": "all five `delete` (P-1 to P-5)",
+          "current file": "file deleted",
+          "`kept`": "P-1, P-2, P-3, P-4, P-5",
+          "expected: new reports": "`differs from the base with no candidate out: server/src/demo/demo.service.spec.ts`"
+        },
+        {
+          "ex": "i",
+          "plan": "T `delete` P-1, `harness` line P-2 on the file",
+          "current file": "without T and with the setup extracted",
+          "`kept`": "P-1",
+          "expected: new reports": "none"
+        }
+      ]
+    },
+    "AC-7": {
+      "columns": [
+        "plan",
+        "old text (previous round)",
+        "new text",
+        "`kept`",
+        "change",
+        "expected"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "plan": "T and U `combine G-1` (P-1, P-2)",
+          "old text (previous round)": "without T and U, with the table of G-1",
+          "new text": "same as the base",
+          "`kept`": "P-1, P-2",
+          "change": "test removed in the row of the G-1 table",
+          "expected": "`merge undone: G-1`"
+        },
+        {
+          "ex": "b",
+          "plan": "T and U `combine G-1` (P-1, P-2)",
+          "old text (previous round)": "without T and U, with the table of G-1",
+          "new text": "same as the base",
+          "`kept`": "P-1, P-2",
+          "change": "assertion removed inside the G-1 table",
+          "expected": "`merge undone: G-1`"
+        },
+        {
+          "ex": "c",
+          "plan": "T and U `combine G-1` (P-1, P-2)",
+          "old text (previous round)": "without T and U, with the table of G-1",
+          "new text": "base without U",
+          "`kept`": "P-1, P-2",
+          "change": "test removed in the row of the G-1 table",
+          "expected": "not justified"
+        },
+        {
+          "ex": "d",
+          "plan": "T and U `combine G-1` (P-1, P-2)",
+          "old text (previous round)": "without T and U, with the table of G-1",
+          "new text": "same as the base",
+          "`kept`": "empty",
+          "change": "test removed in the row of the G-1 table",
+          "expected": "not justified"
+        },
+        {
+          "ex": "e",
+          "plan": "T and U `combine G-1` (P-1, P-2), X and Y `combine G-2` (P-3, P-4)",
+          "old text (previous round)": "without T, U, X and Y; tables of G-1 and G-2",
+          "new text": "base without X and Y, with the table of G-2",
+          "`kept`": "P-1, P-2",
+          "change": "test removed in the row of the G-1 table",
+          "expected": "`merge undone: G-1`"
+        },
+        {
+          "ex": "f",
+          "plan": "T and U `combine G-1` (P-1, P-2)",
+          "old text (previous round)": "without T and U, with the table of G-1",
+          "new text": "no argument",
+          "`kept`": "P-1, P-2",
+          "change": "test removed in the row of the G-1 table",
+          "expected": "not justified"
+        },
+        {
+          "ex": "g",
+          "plan": "V `delete` P-1",
+          "old text (previous round)": "same as the base",
+          "new text": "without V",
+          "`kept`": "empty",
+          "change": "test removed in the line of V",
+          "expected": "`retired by the plan: P-1`"
+        },
+        {
+          "ex": "h",
+          "plan": "V `delete` P-1",
+          "old text (previous round)": "same as the base",
+          "new text": "without X",
+          "`kept`": "empty",
+          "change": "test removed in the line of X",
+          "expected": "not justified"
+        },
+        {
+          "ex": "i",
+          "plan": "T and U `combine G-1` (P-1, P-2)",
+          "old text (previous round)": "without T and U, with the table of G-1",
+          "new text": "`null` (file deleted at the new tip)",
+          "`kept`": "P-1, P-2",
+          "change": "test removed in the row of the G-1 table",
+          "expected": "not justified"
+        },
+        {
+          "ex": "j",
+          "plan": "T and U `combine G-1` (P-1, P-2)",
+          "old text (previous round)": "without T and U, with the table of G-1",
+          "new text": "same as the base",
+          "`kept`": "P-1",
+          "change": "test removed in the row of the G-1 table",
+          "expected": "not justified"
+        }
+      ]
+    },
+    "AC-8": {
+      "columns": [
+        "filtered run",
+        "whole run",
+        "expected: verdict",
+        "expected: runs"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "filtered run": "retired test fails",
+          "whole run": "—",
+          "expected: verdict": "`witness`",
+          "expected: runs": "filtered, rest"
+        },
+        {
+          "ex": "b",
+          "filtered run": "passes",
+          "whole run": "retired test fails (and another test too)",
+          "expected: verdict": "`witness`",
+          "expected: runs": "filtered, whole, rest"
+        },
+        {
+          "ex": "c",
+          "filtered run": "passes",
+          "whole run": "passes",
+          "expected: verdict": "`not reproduced`",
+          "expected: runs": "filtered, whole"
+        },
+        {
+          "ex": "d",
+          "filtered run": "passes",
+          "whole run": "only another test fails",
+          "expected: verdict": "none · `restored` = `witness failed`",
+          "expected: runs": "filtered, whole"
+        },
+        {
+          "ex": "e",
+          "filtered run": "passes",
+          "whole run": "timed out",
+          "expected: verdict": "none · `restored` = `witness failed`",
+          "expected: runs": "filtered, whole"
+        },
+        {
+          "ex": "f",
+          "filtered run": "passes",
+          "whole run": "fails without a report of names (`failedTitles` = `null`)",
+          "expected: verdict": "none · `restored` = `witness failed`",
+          "expected: runs": "filtered, whole"
+        },
+        {
+          "ex": "g",
+          "filtered run": "passes",
+          "whole run": "the file fails on an import error, with no failed test in the report (`failedTitles` = [])",
+          "expected: verdict": "none · `restored` = `witness failed`",
+          "expected: runs": "filtered, whole"
+        }
+      ]
+    },
+    "AC-9": {
+      "columns": [
+        "line (literal text in the block below)",
+        "expected"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "line (literal text in the block below)": "line `a` of the block: title in double backticks on a plan `P-n` line",
+          "expected": "not reported"
+        },
+        {
+          "ex": "b",
+          "line (literal text in the block below)": "line `b`: English prose in single backticks",
+          "expected": "not reported"
+        },
+        {
+          "ex": "c",
+          "line (literal text in the block below)": "line `c`: English prose between two runs of three backticks",
+          "expected": "not reported"
+        },
+        {
+          "ex": "d",
+          "line (literal text in the block below)": "line `d`: two backticks that do not close, then English prose",
+          "expected": "reported"
+        },
+        {
+          "ex": "e",
+          "line (literal text in the block below)": "line `e`: closed single backtick, then four English words outside it",
+          "expected": "reported"
+        },
+        {
+          "ex": "f",
+          "line (literal text in the block below)": "line `f`: English prose without backticks",
+          "expected": "reported"
+        },
+        {
+          "ex": "g",
+          "line (literal text in the block below)": "line `g`: open single backtick, English prose, two backticks (none closes)",
+          "expected": "reported"
+        },
+        {
+          "ex": "h",
+          "line (literal text in the block below)": "line `h`: single backtick, two backticks, prose, two backticks, single backtick (the single closes on the single)",
+          "expected": "not reported"
+        },
+        {
+          "ex": "i",
+          "line (literal text in the block below)": "line `i`: backtick escaped by a backslash, prose, unpaired single backtick",
+          "expected": "reported"
+        },
+        {
+          "ex": "j",
+          "line (literal text in the block below)": "line `j`: two open backticks that only close on the next line (the rule is per line)",
+          "expected": "reported"
+        }
+      ]
+    },
+    "AC-10": {
+      "columns": [
+        "rule",
+        "expected: step 1 says"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "rule": "last test",
+          "expected: step 1 says": "`the whole file goes` when `delete` leaves the file without a test"
+        },
+        {
+          "ex": "b",
+          "rule": "merge title",
+          "expected: step 1 says": "`renders the exact original title` of each member, with the example `'%s'`"
+        },
+        {
+          "ex": "c",
+          "rule": "parallel",
+          "expected: step 1 says": "`never run two restore commands at once`"
+        }
+      ]
+    },
+    "AC-11": {
+      "columns": [
+        "plan",
+        "previous round",
+        "new round",
+        "`kept`",
+        "expected"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "plan": "T and U `combine G-1` (P-1, P-2)",
+          "previous round": "without T and U, with the table of G-1",
+          "new round": "same as the base",
+          "`kept`": "P-1, P-2",
+          "expected": "exit 0 · the removed test comes out justified `merge undone: G-1`"
+        },
+        {
+          "ex": "b",
+          "plan": "T and U `combine G-1` (P-1, P-2)",
+          "previous round": "without T and U, with the table of G-1",
+          "new round": "same as the base",
+          "`kept`": "empty",
+          "expected": "exit 1 · the removed test comes out not justified"
+        },
+        {
+          "ex": "c",
+          "plan": "T and U `combine G-1` (P-1, P-2)",
+          "previous round": "without T and U, with the table of G-1",
+          "new round": "file deleted",
+          "`kept`": "P-1, P-2",
+          "expected": "exit 1 · the removal comes out not justified"
+        }
+      ]
+    }
+  }
+}

@@ -164,9 +164,9 @@ const SCENARIOS = {
   },
 };
 
-// --target removed by pipeline-essencial AC-1.g: row AC-10.i ran `--target`, which no longer exists.
+// --target removed by pipeline-essentials AC-1.g: row AC-10.i ran `--target`, which no longer exists.
 for (const row of specRows('gate-mutate-reuse-speedup', 'AC-10')) {
-  test(`AC-10.${row.ex}: ${row['records (newest last)']} · ${row['what changed since the base']} → ${row['expected: output']} · Stryker ${row['expected: Stryker']}`, { skip: row.ex === 'i' ? '--target removed by pipeline-essencial AC-1.g' : false }, () => {
+  test(`AC-10.${row.ex}: ${row['records (newest last)']} · ${row['what changed since the base']} → ${row['expected: output']} · Stryker ${row['expected: Stryker']}`, { skip: row.ex === 'i' ? '--target removed by pipeline-essentials AC-1.g' : false }, () => {
     const scenario = SCENARIOS[row.ex];
     assert.equal(typeof scenario, 'function', `a scenario for the row ${row.ex}`);
     const { ctx, res } = scenario(row);

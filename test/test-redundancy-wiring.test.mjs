@@ -250,12 +250,12 @@ function submoduleCase(row) {
 
 // ------------------------------------------------------------------- AC-15
 
-// Rows superseded by pipeline-essencial (its `## Substitui` lists this runner,
+// Rows superseded by pipeline-essentials (its `## Substitui` lists this runner,
 // replaced by AC-7), each re-pinned by the tests right below:
-//   f, g — the deep implementer's own agent file is gone (pipeline-essencial
+//   f, g — the deep implementer's own agent file is gone (pipeline-essentials
 //          AC-1.d, AC-3: the role launches as `implementer`); f is row h, g is
 //          re-pinned on implementer.md.
-//   i, j — the card was cut to a short summary (pipeline-essencial AC-7); the
+//   i, j — the card was cut to a short summary (pipeline-essentials AC-7); the
 //          new-test-file rule lives in validation-fix.md (row b), test-writer.md
 //          (row e) and implementer.md.
 // Rows k and l checked the source repository's own convention docs.
@@ -275,7 +275,7 @@ for (const row of specRows('test-redundancy-reduce', 'AC-15').filter((r) => !SUP
   });
 }
 
-test('pipeline-essencial AC-7 (replaces AC-15.f/g): implementer.md carries the deep fixer rules — existing test file, append-only to a locked file, new file only under ## New test files', () => {
+test('pipeline-essentials AC-7 (replaces AC-15.f/g): implementer.md carries the deep fixer rules — existing test file, append-only to a locked file, new file only under ## New test files', () => {
   const text = flat(readFileSync(join(REPO, '.claude/agents/implementer.md'), 'utf8'));
   assert.ok(text.includes('existing test file'), 'existing test file first');
   assert.ok(text.includes('append'), 'a locked test file accepts an append');

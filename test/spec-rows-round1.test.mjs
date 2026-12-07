@@ -1,4 +1,4 @@
-// Feature pipeline-exemplos-autonomia — round 1 addendum rows of the example
+// Feature pipeline-examples-autonomy — round 1 addendum rows of the example
 // reader: AC-2.h to AC-2.m (no AC of the spec may be invisible to
 // `checkExamples`) and AC-24.b (a server runner that imports the loader lints
 // clean), plus what AC-26 now prescribes to the test writer.

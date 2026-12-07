@@ -1,4 +1,4 @@
-// Feature mutate-so-o-que-mudou — R-3 and AC-4 under sampling: when an
+// Feature mutate-only-what-changed — R-3 and AC-4 under sampling: when an
 // incremental run's `remutate` is larger than mutateSample / 2 lines, the draw
 // may only leave out lines with no history. A previous survivor's line, and
 // the whole span of a dead mutant the change touched, are handed to Stryker

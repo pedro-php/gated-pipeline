@@ -1,4 +1,4 @@
-// Shared fixtures of the merge-approved-checa-antes pre-merge tests. Holds no test of its own
+// Shared fixtures of the merge-approved-checks-first pre-merge tests. Holds no test of its own
 // (`node --test` only runs *.test.mjs). A fixture is a throwaway repo (makeRepo) whose registry
 // is a stub `packages.mjs` with the apps `a` (typecheck) and `b` (build), `development` checked
 // out, the branch `fix/b` carrying the work, and an approval recorded for it.
@@ -8,7 +8,7 @@ import { join } from 'node:path';
 import * as M from './merge-approved.mjs';
 import { makeRepo, git, write, commitAll } from './test-kit.mjs';
 
-export const SLUG = 'merge-approved-checa-antes';
+export const SLUG = 'merge-approved-checks-first';
 export const BR = 'fix/b';
 export const PREFIX = M.MERGE_TREE_PREFIX ?? 'gated-merge-check-';
 export const OVERRIDE = 'approved in the question despite DO NOT MERGE';

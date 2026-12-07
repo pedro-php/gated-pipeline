@@ -27,7 +27,7 @@ export const HEAVY_CLI = HEAVY_LIB;
 export const NO_SYSTEMD = '/nonexistent/heavy-test/systemd-run';
 
 // The variables that can tighten the heavy-queue configuration
-// (pipeline-exemplos-autonomia AC-51), besides every HEAVY_*.
+// (pipeline-examples-autonomy AC-51), besides every HEAVY_*.
 const LIMIT_ENV = ['GATE_MEM_HIGH', 'GATE_MEM_MAX', 'GATE_MUTATE_CONCURRENCY'];
 
 // A roomy fake meminfo (256 GiB available), the default HEAVY_MEMINFO of every
@@ -84,7 +84,7 @@ export function readConfig(dir) {
 }
 
 // Turn the item `wf.mjs start` just created into one from before flow 2
-// (pipeline-exemplos-autonomia, "New flow × old item"): a fixture that
+// (pipeline-examples-autonomy, "New flow × old item"): a fixture that
 // only needs to reach a later stage is not asked for a published and approved
 // spec. Call it right after `start`.
 export function legacyItem(root) {

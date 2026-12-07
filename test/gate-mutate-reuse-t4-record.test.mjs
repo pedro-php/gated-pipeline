@@ -202,9 +202,9 @@ const SCENARIOS = {
   },
 };
 
-// --target removed by pipeline-essencial AC-1.g: row AC-11.i ran `--target`, which no longer exists.
+// --target removed by pipeline-essentials AC-1.g: row AC-11.i ran `--target`, which no longer exists.
 for (const row of specRows('gate-mutate-reuse-speedup', 'AC-11')) {
-  test(`AC-11.${row.ex}: ${row['round run']} · before ${row['`gate.roundMutate` before']} → ${row['expected: `gate.roundMutate`']}`, { skip: row.ex === 'i' ? '--target removed by pipeline-essencial AC-1.g' : false }, async () => {
+  test(`AC-11.${row.ex}: ${row['round run']} · before ${row['`gate.roundMutate` before']} → ${row['expected: `gate.roundMutate`']}`, { skip: row.ex === 'i' ? '--target removed by pipeline-essentials AC-1.g' : false }, async () => {
     const scenario = SCENARIOS[row.ex];
     assert.equal(typeof scenario, 'function', `a scenario for the row ${row.ex}`);
     const { ctx, before } = await scenario(row);

@@ -218,9 +218,9 @@ test('R-4: no item of missing/warnings holds the absolute path of the main check
   assert.ok(items > 0, 'vacuous: no item was checked');
 });
 
-// ================================================================ escape-transferir-e-fork-velho-e2e
+// ================================================================ escape-transfer-and-old-fork-e2e
 // AC-3 (checkEnv accuses stale copies), R-4 (tree = main checkout is never stale), R-5 (no leaks).
-const S2 = 'escape-transferir-e-fork-velho-e2e';
+const S2 = 'escape-transfer-and-old-fork-e2e';
 const A3 = 'a'.repeat(40);
 const B3 = 'b'.repeat(40);
 const head3 = (dir) => git(dir, 'rev-parse', 'HEAD').stdout.trim();
@@ -271,7 +271,7 @@ function world3(ex) {
   return { ...w, A, L1, evoT };
 }
 
-for (const row of specRows('escape-transferir-e-fork-velho-e2e', 'AC-3')) {
+for (const row of specRows('escape-transfer-and-old-fork-e2e', 'AC-3')) {
   test(`${S2} AC-3.${row.ex}: checkEnv stale copies — ${row['expected: `missing`']} / ok ${row['expected: `ok`']}`, () => {
     const w = world3(row.ex);
     const scope = row.scope.replaceAll('`', '') === 'e2e' ? 'e2e' : undefined;
@@ -456,7 +456,7 @@ function linkSwapWorld({ nested, oldLinks = {}, oldFiles = {}, newLinks = {}, ar
   return { dir, main, tree, evoT: join(tree, 'gateway-go'), prep, L1 };
 }
 
-test('escape-transferir-e-fork-velho-e2e R-9: a stale swap never moves a folder reached through a symlinked parent of the old copy, outside the tree or in the main checkout', () => {
+test('escape-transfer-and-old-fork-e2e R-9: a stale swap never moves a folder reached through a symlinked parent of the old copy, outside the tree or in the main checkout', () => {
   for (const to of ['outside/victim', 'main/keep']) {
     const w = linkSwapWorld({ nested: 'a/lib', oldLinks: { a: to }, around: { [`${to}/lib/secret.txt`]: 'keep me' } });
     try {
@@ -478,7 +478,7 @@ test('escape-transferir-e-fork-velho-e2e R-9: a stale swap never moves a folder 
   }
 });
 
-test('escape-transferir-e-fork-velho-e2e R-9: a symlink of the old copy at a nested submodule path is not carried — the submodule is filled from its gitlink, and what a link replaces or hides is named among the discarded', () => {
+test('escape-transfer-and-old-fork-e2e R-9: a symlink of the old copy at a nested submodule path is not carried — the submodule is filled from its gitlink, and what a link replaces or hides is named among the discarded', () => {
   const w = linkSwapWorld({
     nested: 'lib',
     oldLinks: { lib: 'outside/victim' },

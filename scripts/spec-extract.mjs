@@ -16,7 +16,7 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { exitAfterFlush } from "./exit-after-flush.mjs";
 
-// `Rules` (pipeline-exemplos-autonomia AC-6): the test writer pins each `R-n`.
+// `Rules` (pipeline-examples-autonomy AC-6): the test writer pins each `R-n`.
 const KEEP = ["Specifications", "Rules", "Interface", "Sample questions"];
 
 // A heading outside a code fence: { level, title } or null.

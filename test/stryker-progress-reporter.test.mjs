@@ -1,7 +1,7 @@
-// Item premutate-server-rapido — AC-11: the `gate-progress` Stryker reporter
+// Item premutate-server-fast — AC-11: the `gate-progress` Stryker reporter
 // (.claude/hooks/stryker-progress-reporter.mjs) records every judged mutant in
 // GATE_MUTATE_PROGRESS, atomically (temp copy + rename).
-// Rows come from spec-rows/premutate-server-rapido.json.
+// Rows come from spec-rows/premutate-server-fast.json.
 // Assumptions the spec leaves open (reported as Interface gaps): the pass comes from
 // env GATE_MUTATE_PASS ('1'|'2'|'3'); test names come from the `onDryRunCompleted`
 // tests (id -> `<fileName> › <name>`); the temp copy is `<progress file>.tmp`; the class
@@ -130,7 +130,7 @@ const jsonCell = (text, name) => {
   return m ? JSON.parse(m[1]) : undefined;
 };
 
-for (const row of specRows('premutate-server-rapido', 'AC-11')) {
+for (const row of specRows('premutate-server-fast', 'AC-11')) {
   const title = `AC-11.${row.ex}: ${row.event} — ${row['file state']}`;
   const ev = row.event;
   const before = row['file state'];
@@ -307,7 +307,7 @@ test('AC-11 key: an entry has the key its plan listed (same identity)', async ()
   assert.deepEqual(Object.values(got.plan).flat(), [got.entries[0].key]);
 });
 
-test('premutate-server-rapido AC-11: with GATE_MUTATE_PROGRESS set the Stryker options carry the gate-progress reporter and its plugin', async () => {
+test('premutate-server-fast AC-11: with GATE_MUTATE_PROGRESS set the Stryker options carry the gate-progress reporter and its plugin', async () => {
   const { gateReporterOptions } = await import(join(HERE, 'stryker-gate-options.mjs'));
   const on = gateReporterOptions({ GATE_MUTATE_PROGRESS: '/tmp/x/mutate-progress.json' });
   assert.deepEqual(on.reporters, ['json', 'clear-text', 'gate-progress']);
@@ -317,7 +317,7 @@ test('premutate-server-rapido AC-11: with GATE_MUTATE_PROGRESS set the Stryker o
   assert.ok(!('appendPlugins' in off), 'no plugin without the progress file');
 });
 
-test('premutate-server-rapido AC-11: a mutant reported twice in one pass leaves one entry for that key and pass', async () => {
+test('premutate-server-fast AC-11: a mutant reported twice in one pass leaves one entry for that key and pass', async () => {
   const file = join(dir(), 'mutate-progress.json');
   const names = ['src/a.spec.ts › tag'];
   await judge(file, 1, { status: 'Survived', killed: [], names });
@@ -330,11 +330,11 @@ test('premutate-server-rapido AC-11: a mutant reported twice in one pass leaves 
   assert.deepEqual(both.map((e) => e.pass).sort(), [1, 2], 'another pass keeps its own entry');
 });
 
-// ------------------------------------------- premutate-server-rapido: the forms Stryker 10.1.1 really uses
+// ------------------------------------------- premutate-server-fast: the forms Stryker 10.1.1 really uses
 // The dry run names test files by absolute path, while the report's `testFiles` keys are package-relative.
 import { spawnSync } from 'node:child_process';
 
-test('premutate-server-rapido AC-11: killedBy and coveredBy name a test by its package-relative file, as the report testFiles key it', async () => {
+test('premutate-server-fast AC-11: killedBy and coveredBy name a test by its package-relative file, as the report testFiles key it', async () => {
   const file = join(dir(), 'mutate-progress.json');
   const Reporter = await pluginClass();
   await withEnv({ GATE_MUTATE_PROGRESS: file, GATE_MUTATE_PASS: '1' }, async () => {
@@ -347,7 +347,7 @@ test('premutate-server-rapido AC-11: killedBy and coveredBy name a test by its p
   assert.deepEqual(e.coveredBy, ['src/a.spec.ts › tag']);
 });
 
-test('premutate-server-rapido AC-11: mutants reported in one burst are all in the file once wrapUp resolves', async () => {
+test('premutate-server-fast AC-11: mutants reported in one burst are all in the file once wrapUp resolves', async () => {
   const file = join(dir(), 'mutate-progress.json');
   seed(file, 3);
   const Reporter = await pluginClass();
@@ -363,7 +363,7 @@ test('premutate-server-rapido AC-11: mutants reported in one burst are all in th
   assert.equal(new Set(got.slice(3).map((e) => e.replacement)).size, 400, 'one entry per mutant');
 });
 
-test('premutate-server-rapido AC-11: a Stryker ended by a stop (process.exit from its signal handler) keeps every mutant it reported', () => {
+test('premutate-server-fast AC-11: a Stryker ended by a stop (process.exit from its signal handler) keeps every mutant it reported', () => {
   const file = join(dir(), 'mutate-progress.json');
   seed(file, 2);
   const child = `

@@ -1,4 +1,4 @@
-// Feature pipeline-exemplos-autonomia — approvals are written by the
+// Feature pipeline-examples-autonomy — approvals are written by the
 // answer-gate hook only. AC-14: no tool writes `.claude/state/spec-approval.json`
 // or `.claude/state/approvals/`, and no Bash command may run `answer-gate`.
 // AC-17: the typed `/approve` and `/unlock` (prompt-gate, the two skills, the

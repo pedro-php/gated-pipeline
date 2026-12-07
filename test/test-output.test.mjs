@@ -3,7 +3,7 @@
 //         output to stdout, the command's exit code, logs in out/test-output
 //   AC-3  testOutputRewrite(command, env): which Bash commands are rewritten
 //   AC-4  the PreToolUse(Bash) test-output rewrite, now done by bash-output-filter.mjs
-//         (merged there by pipeline-essencial AC-5)
+//         (merged there by pipeline-essentials AC-5)
 //   AC-5  `test-output.mjs wait [--tag] [--max]`: blocks on the newest run
 //   R-1   ∀ exit e ∈ 0..255: `run` exits with e
 //   R-2   ∀ output: ≤ 200 failure lines + 1 omitted + summary + the log line,
@@ -431,7 +431,7 @@ test('AC-2: only the 20 newest logs are kept', () => {
   assert.deepEqual(kept.filter((f) => f !== newest).sort(), seeded.slice(-19).sort(), 'the oldest are the ones removed');
 });
 
-// stage-runner-sem-espera-longa: the settle and the budget of `wait-agent`. These
+// stage-runner-no-long-wait: the settle and the budget of `wait-agent`. These
 // sit here, not with the other wait-agent tests at the end of the file, because
 // the test lock's line scanner reads the regex of envOf below as a bracket left
 // open up to the end of the file, and so refuses any line inserted after it.
@@ -475,7 +475,7 @@ const swFile = (...lines) => {
 };
 const swAppendAt = (file, steps) => steps.map(([ms, line]) => setTimeout(() => writeFileSync(file, swLines(line), { flag: 'a' }), ms));
 
-test('stage-runner-sem-espera-longa AC-5: a draft by end_turn followed by a reminder, tool calls and a handback gives the handback, not the draft', async () => {
+test('stage-runner-no-long-wait AC-5: a draft by end_turn followed by a reminder, tool calls and a handback gives the handback, not the draft', async () => {
   const file = swFile(SW_TOOL, swDraft('draft'));
   const timers = swAppendAt(file, [[400, SW_REMINDER], [800, SW_TOOL], [1200, SW_RESULT], [1600, swHandback('final')], [1650, SW_MARK]]);
   const r = await swWait(file, ['--max', '20']);
@@ -484,7 +484,7 @@ test('stage-runner-sem-espera-longa AC-5: a draft by end_turn followed by a remi
   assert.equal(r.stdout, 'final\n');
 });
 
-test('stage-runner-sem-espera-longa AC-5: an end by stop_reason waits 2 wait seconds of an unchanged file; the mark of toolEndsTurn waits for nothing', async () => {
+test('stage-runner-no-long-wait AC-5: an end by stop_reason waits 2 wait seconds of an unchanged file; the mark of toolEndsTurn waits for nothing', async () => {
   const soft = swFile(SW_TOOL, swDraft('R'));
   const hard = swFile(SW_TOOL, swHandback('R'), SW_MARK);
   // A 5 s clock: a settle of the mark would show as 10 s, far above any startup.
@@ -497,7 +497,7 @@ test('stage-runner-sem-espera-longa AC-5: an end by stop_reason waits 2 wait sec
   assert.ok(marked.ms < 10_000, `marked after ${marked.ms} ms`);
 });
 
-test('stage-runner-sem-espera-longa AC-6: a settle open at the deadline finishes past it, and a line after the deadline that reopens the worker is 124 without the draft', async () => {
+test('stage-runner-no-long-wait AC-6: a settle open at the deadline finishes past it, and a line after the deadline that reopens the worker is 124 without the draft', async () => {
   const quiet = swFile(SW_TOOL, swDraft('draft'));
   const reopened = swFile(SW_TOOL, swDraft('draft'));
   const timers = swAppendAt(reopened, [[1500, SW_TOOL]]);
@@ -511,7 +511,7 @@ test('stage-runner-sem-espera-longa AC-6: a settle open at the deadline finishes
   assert.ok(!o.stdout.includes('draft'));
 });
 
-test('stage-runner-sem-espera-longa AC-6: a file that keeps growing on stop_reason lines cannot extend the wait past deadline + settle', async () => {
+test('stage-runner-no-long-wait AC-6: a file that keeps growing on stop_reason lines cannot extend the wait past deadline + settle', async () => {
   const file = swFile(SW_TOOL, swDraft('draft'));
   const grow = setInterval(() => writeFileSync(file, swLines(swDraft('draft')), { flag: 'a' }), 100);
   const r = await swWait(file, ['--max', '1'], 1000);
@@ -624,7 +624,7 @@ test('AC-3: separators inside quotes do not split segments', () => {
 // ---------------------------------------------------------------------- AC-4
 
 // The test-output rewrite of PreToolUse(Bash) lives in bash-output-filter.mjs
-// (pipeline-essencial AC-5): the rows of AC-4 are run against that hook.
+// (pipeline-essentials AC-5): the rows of AC-4 are run against that hook.
 function filterHook(input) {
   const cwd = mkdtempSync(join(tmpdir(), 'to-hook-'));
   temps.push(cwd);
@@ -685,8 +685,8 @@ for (const row of specRows('agent-split-token-cut', 'AC-4').filter((r) => r.ex !
   });
 }
 
-// The registration order against the guards is pipeline-essencial AC-5, in
-// pipeline-essencial.test.mjs; here only that the hook runs on Bash and the
+// The registration order against the guards is pipeline-essentials AC-5, in
+// pipeline-essentials.test.mjs; here only that the hook runs on Bash and the
 // wrapper it rewrites to is allowed.
 test('AC-4: settings.json registers bash-output-filter.mjs on PreToolUse(Bash) and allows test-output.mjs', () => {
   const settings = JSON.parse(readFileSync(join(REPO, '.claude', 'settings.json'), 'utf8'));
@@ -896,7 +896,7 @@ test('R-2: for any output, stdout has ≤ 200 failure lines + 1 omitted + the su
   }
 });
 
-// ------------------------------------------- stage-runner-sem-espera-longa
+// ------------------------------------------- stage-runner-no-long-wait
 // `wait-agent <file> [--max <s>]`: AC-5, AC-6, R-3, R-4, R-6, R-7, R-8.
 // Black box: the CLI is spawned over transcript fixtures in OS temp dirs.
 
@@ -990,8 +990,8 @@ function waExpectedText(cell, rel, fx) {
   return (m ? m[1] : cell).replaceAll('<file>', rel);
 }
 
-for (const row of specRows('stage-runner-sem-espera-longa', 'AC-5')) {
-  test(`stage-runner-sem-espera-longa AC-5.${row.ex}: ${row['end of the transcript']} → exit ${row['expected: exit']}`, () => {
+for (const row of specRows('stage-runner-no-long-wait', 'AC-5')) {
+  test(`stage-runner-no-long-wait AC-5.${row.ex}: ${row['end of the transcript']} → exit ${row['expected: exit']}`, () => {
     const fx = WA_AC5[row.ex];
     assert.ok(fx, `fixture for row ${row.ex}`);
     const dir = waDir();
@@ -1062,8 +1062,8 @@ for (const [ex, name] of [['inside-default', 'without --max, inside the default 
   });
 }
 
-for (const row of specRows('stage-runner-sem-espera-longa', 'AC-6').filter((r) => !WA_AC6_REPLACED.has(r.ex))) {
-  test(`stage-runner-sem-espera-longa AC-6.${row.ex}: ${row['file state']}, ${row['arguments']} → exit ${row['expected: exit']}`, async () => {
+for (const row of specRows('stage-runner-no-long-wait', 'AC-6').filter((r) => !WA_AC6_REPLACED.has(r.ex))) {
+  test(`stage-runner-no-long-wait AC-6.${row.ex}: ${row['file state']}, ${row['arguments']} → exit ${row['expected: exit']}`, async () => {
     const cell = row['expected: output'];
     let r;
     if (WA_AC6_LONG[row.ex]) {
@@ -1089,7 +1089,7 @@ for (const row of specRows('stage-runner-sem-espera-longa', 'AC-6').filter((r) =
 }
 
 // R-3: while running, exactly one line, no transcript text, the path as passed.
-test('stage-runner-sem-espera-longa R-3: a running transcript prints one line without any of its text, with the path as passed', () => {
+test('stage-runner-no-long-wait R-3: a running transcript prints one line without any of its text, with the path as passed', () => {
   const SECRET = 'SECRET-of-the-user-';
   const variants = [
     [waEnd([SECRET + 1], 'max_tokens')],
@@ -1134,7 +1134,7 @@ function waSnapshot(root) {
   return out;
 }
 
-test('stage-runner-sem-espera-longa R-4: wait-agent leaves the tree it reads identical (list and bytes), ended, running or failing', () => {
+test('stage-runner-no-long-wait R-4: wait-agent leaves the tree it reads identical (list and bytes), ended, running or failing', () => {
   const cases = [
     { exit: 0, lines: [WA_TOOL, waHandback('R'), WA_MARK], args: [WA_REL, '--max', '1'] },
     { exit: 124, lines: [WA_TOOL], args: [WA_REL, '--max', '1'] },
@@ -1195,7 +1195,7 @@ function waOracle(events) {
   return { ended: true, text: null, skip: events.some((e) => e.kind === 'end') };
 }
 
-test('stage-runner-sem-espera-longa R-6: ∀ transcript, the last complete assistant/user line decides and the last handback (else the final text) is the report; noise and a cut last line are ignored', () => {
+test('stage-runner-no-long-wait R-6: ∀ transcript, the last complete assistant/user line decides and the last handback (else the final text) is the report; noise and a cut last line are ignored', () => {
   const rand = waPrng(0x5eed);
   for (let n = 0; n < 40; n++) {
     const events = waGenerate(rand, n);
@@ -1219,7 +1219,7 @@ test('stage-runner-sem-espera-longa R-6: ∀ transcript, the last complete assis
 
 // R-7: idle = whole minutes, floored, between the real clock and the mtime;
 // never negative; always `min`; TEST_OUTPUT_SECOND_MS only counts the deadline.
-test('stage-runner-sem-espera-longa R-7: idle is floor(real minutes since mtime), never negative, always in `min`, whatever the TEST_OUTPUT_SECOND_MS unit', () => {
+test('stage-runner-no-long-wait R-7: idle is floor(real minutes since mtime), never negative, always in `min`, whatever the TEST_OUTPUT_SECOND_MS unit', () => {
   const cases = [
     [5, 0],
     [61, 1],
@@ -1244,7 +1244,7 @@ test('stage-runner-sem-espera-longa R-7: idle is floor(real minutes since mtime)
 
 // R-8: --max takes only a positive integer in digits; above the cap it is
 // cut silently; a missing, unreadable or vanishing file is exit 2.
-test('stage-runner-sem-espera-longa R-8: --max other than a positive integer in ASCII digits is exit 2 `invalid --max`, nothing on stdout', () => {
+test('stage-runner-no-long-wait R-8: --max other than a positive integer in ASCII digits is exit 2 `invalid --max`, nothing on stdout', () => {
   for (const bad of ['0', 'abc', '1.5', '-5', '+5', '1e3', ' 5', '5 ', '0x10', '٥', '']) {
     const dir = waDir();
     waFile(dir, WA_RUN_LINES);
@@ -1255,7 +1255,7 @@ test('stage-runner-sem-espera-longa R-8: --max other than a positive integer in 
   }
 });
 
-test('stage-runner-sem-espera-longa R-8: a valid --max is accepted, and one above the cap is reduced in silence (still 124 at the cap, empty stderr)', () => {
+test('stage-runner-no-long-wait R-8: a valid --max is accepted, and one above the cap is reduced in silence (still 124 at the cap, empty stderr)', () => {
   const dir = waDir();
   waFile(dir, WA_RUN_LINES);
   for (const ok of ['1', '2']) {
@@ -1269,7 +1269,7 @@ test('stage-runner-sem-espera-longa R-8: a valid --max is accepted, and one abov
   assert.equal(big.stdout, waRunning() + '\n');
 });
 
-test('stage-runner-sem-espera-longa R-8: a file that vanishes during the wait is exit 2 with `worker without a file — <file>`', async () => {
+test('stage-runner-no-long-wait R-8: a file that vanishes during the wait is exit 2 with `worker without a file — <file>`', async () => {
   const dir = waDir();
   waFile(dir, WA_RUN_LINES);
   setTimeout(() => rmSync(join(dir, WA_REL), { force: true }), 200);
@@ -1278,7 +1278,7 @@ test('stage-runner-sem-espera-longa R-8: a file that vanishes during the wait is
   assert.ok(r.stderr.includes(`test-output: worker without a file — ${WA_REL}`), r.stderr);
 });
 
-test('stage-runner-sem-espera-longa R-8: an unreadable file is exit 2 with `worker without a file — <file>`', { skip: typeof process.getuid === 'function' && process.getuid() === 0 }, () => {
+test('stage-runner-no-long-wait R-8: an unreadable file is exit 2 with `worker without a file — <file>`', { skip: typeof process.getuid === 'function' && process.getuid() === 0 }, () => {
   const dir = waDir();
   waFile(dir, WA_RUN_LINES);
   chmodSync(join(dir, WA_REL), 0o000);

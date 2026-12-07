@@ -1,4 +1,4 @@
-// premutate-server-rapido, run OUT: AC-6 (the `static` field of the gate-mutate output), AC-7 (the
+// premutate-server-fast, run OUT: AC-6 (the `static` field of the gate-mutate output), AC-7 (the
 // `Mutants:` line of the FACTS: summarizeMutants) and AC-10 (the per-package `timing`: mutationTiming).
 // AC-6 and the end-to-end part of AC-10 spawn gate-mutate with the 3-pass fake Stryker of
 // gate-mutate-static-kit.mjs (+ gate-mutate-out-kit.mjs: durations, logs); AC-7 and the pure rows of
@@ -35,7 +35,7 @@ function staticUniverse(restricted, full, killed) {
 }
 const files6 = (n) => [{ rel: 'src/a.ts', lines: n + 2 }, { rel: 'src/b.ts' }];
 
-for (const row of specRows('premutate-server-rapido', 'AC-6')) {
+for (const row of specRows('premutate-server-fast', 'AC-6')) {
   const cell = row['statics per package'];
   const wantExit = Number(row.exit);
   const wantCell = row['expected: `static`'];
@@ -81,7 +81,7 @@ const jsonCell = (cell, key) => {
   return m ? JSON.parse(m[1]) : undefined;
 };
 
-for (const row of specRows('premutate-server-rapido', 'AC-7')) {
+for (const row of specRows('premutate-server-fast', 'AC-7')) {
   const cell = row['`gate-mutate` output'];
   const exit = Number(row.exit);
   const want = row['expected: end of the `Mutants:` line'];
@@ -137,7 +137,7 @@ const reportOf = (count, from, ignored = 0) => {
   return { files: { 'src/a.ts': { language: 'typescript', source: '', mutants } } };
 };
 
-const timingRows = specRows('premutate-server-rapido', 'AC-10');
+const timingRows = specRows('premutate-server-fast', 'AC-10');
 const LOG_RE = /net (\d+) ms, overhead (\d+) ms/;
 // A pass segment with no log text (row b) runs on the pass-1 log of row a, taken from the table.
 const defaultPass1Log = LOG_RE.exec(timingRows.find((r) => r.ex === 'a')['package reports and logs']);

@@ -1,4 +1,4 @@
-// Item cascata-modelo-barato-primeiro — AC-6 (`wf.mjs cascade refute`: the wf
+// Item cascade-cheap-model-first — AC-6 (`wf.mjs cascade refute`: the wf
 // measures the proof itself), and R-1 / R-2 seen through that CLI.
 // Run: unset NODE_TEST_CONTEXT; node --test .claude/hooks/cascade-refute.test.mjs
 import { test, after } from 'node:test';
@@ -91,12 +91,12 @@ const parseMap = (cell) =>
       .map((p) => p.split(/:\s*/)),
   );
 
-// Rows of cascata-modelo-barato-primeiro AC-6 superseded by pipeline-essencial AC-1.g: the directed
+// Rows of cascade-cheap-model-first AC-6 superseded by pipeline-essentials AC-1.g: the directed
 // hunt (`gate-mutate --target … --exact`) is removed, so a killed mutant is no mutant-only proof.
 const SUPERSEDED_AC6 = new Set([
-  'd', // pipeline-essencial AC-1.g — no mutant-only proof, so no Sonnet route
+  'd', // pipeline-essentials AC-1.g — no mutant-only proof, so no Sonnet route
 ]);
-const ac6 = specRows('cascata-modelo-barato-primeiro', 'AC-6');
+const ac6 = specRows('cascade-cheap-model-first', 'AC-6');
 
 for (const row of ac6.filter((x) => !SUPERSEDED_AC6.has(x.ex))) {
   test(`AC-6 ${row.ex}: ${row.command} (${row.state}; test: ${row.test})`, () => {
@@ -112,10 +112,10 @@ for (const row of ac6.filter((x) => !SUPERSEDED_AC6.has(x.ex))) {
   });
 }
 
-// pipeline-essencial AC-1.g: with the directed hunt gone, a refute with --mutant whose named test
+// pipeline-essentials AC-1.g: with the directed hunt gone, a refute with --mutant whose named test
 // passes goes to Opus with proof none and starts no Stryker run, even when the mutant is killed.
 for (const row of ac6.filter((x) => SUPERSEDED_AC6.has(x.ex))) {
-  test(`pipeline-essencial AC-1.g: cascata-modelo-barato-primeiro AC-6 ${row.ex} inputs (${row.command}; test: ${row.test}) -> opus, proof none, no hunt`, () => {
+  test(`pipeline-essentials AC-1.g: cascade-cheap-model-first AC-6 ${row.ex} inputs (${row.command}; test: ${row.test}) -> opus, proof none, no hunt`, () => {
     const root = item(setupOf(row.state));
     const before = strykerCalls(root).length;
     const r = run(root, row.command, row.test);
@@ -177,7 +177,7 @@ test('R-2 through the CLI: round 3 never records sonnet, in any answer', () => {
   }
 });
 
-test('cascata-modelo-barato-primeiro AC-6 cascade refute outside validation (round >= 1, rewound to implementation) exits 1 and writes nothing', () => {
+test('cascade-cheap-model-first AC-6 cascade refute outside validation (round >= 1, rewound to implementation) exits 1 and writes nothing', () => {
   const root = item({});
   write(root, TEST_FILE, TESTS.assertion);
   patch(root, (s) => (s.stage = 'implementation'));
@@ -187,7 +187,7 @@ test('cascata-modelo-barato-primeiro AC-6 cascade refute outside validation (rou
   assert.equal(JSON.stringify(stateOf(root).cascade ?? null), before);
 });
 
-test('cascata-modelo-barato-primeiro AC-6 cascade refute --test pointing to an existing file outside the tree exits 1 and writes nothing', async () => {
+test('cascade-cheap-model-first AC-6 cascade refute --test pointing to an existing file outside the tree exits 1 and writes nothing', async () => {
   const { mkdtempSync, writeFileSync } = await import('node:fs');
   const { tmpdir } = await import('node:os');
   const { join } = await import('node:path');

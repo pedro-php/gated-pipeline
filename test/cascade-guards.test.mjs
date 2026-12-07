@@ -1,4 +1,4 @@
-// Item cascata-seguimento (run guards) — AC-1, AC-2, AC-8, AC-9, AC-18: the guards of `wf.mjs cascade`.
+// Item cascade-follow-up (run guards) — AC-1, AC-2, AC-8, AC-9, AC-18: the guards of `wf.mjs cascade`.
 // Run: unset NODE_TEST_CONTEXT; node --test .claude/hooks/cascade-guards.test.mjs
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
@@ -13,7 +13,7 @@ import { refuteFirst } from './cascade.mjs';
 
 const { specRows } = createRequire(import.meta.url)('../../spec-rows/load.cjs');
 scrubEnv();
-const SLUG = 'cascata-seguimento';
+const SLUG = 'cascade-follow-up';
 const STATE = '.claude/state/current.json';
 const EVIDENCE = '.claude/state/retire-evidence.json';
 const SRC = 'server/src/plain.ts';
@@ -98,7 +98,7 @@ function laneRow(row) {
   checkState(root, before, row['expected: state.cascade']);
 }
 
-for (const row of specRows('cascata-seguimento', 'AC-1')) {
+for (const row of specRows('cascade-follow-up', 'AC-1')) {
   test(`AC-1.${row.ex}: ${row.command} (${row.state})`, () => {
     if (row.ex === 'a') {
       assert.equal(refuteFirst({ lane: 'hotfix', round: 2 }), span(row['expected: exit']));
@@ -110,12 +110,12 @@ for (const row of specRows('cascata-seguimento', 'AC-1')) {
   });
 }
 
-for (const row of specRows('cascata-seguimento', 'AC-2')) {
+for (const row of specRows('cascade-follow-up', 'AC-2')) {
   test(`AC-2.${row.ex}: ${row.command} (${row.state})`, () => laneRow(row));
 }
 
 // ---- AC-8: the <P-n> rule ----
-for (const row of specRows('cascata-seguimento', 'AC-8')) {
+for (const row of specRows('cascade-follow-up', 'AC-8')) {
   test(`AC-8.${row.ex}: ${row['`<P-n>`']}`, () => {
     const root = retire('tests');
     const id = span(row['`<P-n>`']);
@@ -133,7 +133,7 @@ for (const row of specRows('cascata-seguimento', 'AC-8')) {
 }
 
 // ---- AC-9: evidence slug ----
-for (const row of specRows('cascata-seguimento', 'AC-9')) {
+for (const row of specRows('cascade-follow-up', 'AC-9')) {
   const slugCell = row['evidence `slug`'];
   const verdict = span(row['recorded verdict of `P-2`']);
   test(`AC-9.${row.ex}: ${slugCell} (verdict ${verdict ?? 'none'})`, () => {
@@ -159,7 +159,7 @@ for (const row of specRows('cascata-seguimento', 'AC-9')) {
 const TITLE = 'sum';
 const FAILING = `import { test } from 'node:test';\nimport assert from 'node:assert/strict';\ntest('${TITLE}', () => {\n  assert.equal(1, 2);\n});\n`;
 const PATH_KEY = '`<path>`';
-for (const row of specRows('cascata-seguimento', 'AC-18')) {
+for (const row of specRows('cascade-follow-up', 'AC-18')) {
   test(`AC-18.${row.ex}: ${row[PATH_KEY]}`, () => {
     const root = item({});
     const cell = row[PATH_KEY];
@@ -192,7 +192,7 @@ for (const row of specRows('cascata-seguimento', 'AC-18')) {
 }
 
 // The lane is checked before the stage: a retire item that is also at the wrong stage gets the lane message.
-test('cascata-seguimento AC-2: an item in the wrong lane and at the wrong stage gets the lane message', () => {
+test('cascade-follow-up AC-2: an item in the wrong lane and at the wrong stage gets the lane message', () => {
   const root = retire('tests');
   const before = cascadeOf(root);
   const r = wf(root, ['cascade', 'fix', 'S-1', 'survivor', 'passed']);

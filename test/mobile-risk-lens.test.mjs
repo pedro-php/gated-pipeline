@@ -1,4 +1,4 @@
-// Item mobile-expo-fundacao, ACs 11 and 12 — the pipeline sees the `native` risk
+// Item mobile-expo-foundation, ACs 11 and 12 — the pipeline sees the `native` risk
 // axis (by path, by the entry's riskAxes, by content through contentAxes) and
 // routes the `mobile-platform` lens (never foldable). The approved example rows
 // are the cases (specRows); each cell is read by a small interpreter.
@@ -28,7 +28,7 @@ const registry = () => {
 
 // ------------------------------------------------------------------ AC-11
 
-const ownRows = specRows('mobile-expo-fundacao', 'AC-11');
+const ownRows = specRows('mobile-expo-foundation', 'AC-11');
 const row11 = (ex) => ownRows.find((r) => r.ex === ex);
 
 for (const row of ownRows) {
@@ -67,7 +67,7 @@ for (const row of ownRows) {
 
 // ------------------------------------------------------------------ AC-12
 
-for (const row of specRows('mobile-expo-fundacao', 'AC-12')) {
+for (const row of specRows('mobile-expo-foundation', 'AC-12')) {
   test(`AC-12.${row.ex}: lensesFor ${row.files} [${row['axes']}] ${row.tier} → ${row['expected: lenses']}`, () => {
     const want = list(spans(row['expected: lenses'])[0]);
     if (row.ex === 'h') {
@@ -82,7 +82,7 @@ for (const row of specRows('mobile-expo-fundacao', 'AC-12')) {
   });
 }
 
-test('mobile-expo-fundacao AC-11: a subpath import of a device module raises the native axis', () => {
+test('mobile-expo-foundation AC-11: a subpath import of a device module raises the native axis', () => {
   const reg = registry();
   for (const text of [
     'import * as FS from "expo-file-system/legacy";\n',
@@ -96,7 +96,7 @@ test('mobile-expo-fundacao AC-11: a subpath import of a device module raises the
   }
 });
 
-test('mobile-expo-fundacao AC-11: a module whose name only starts with a listed one raises no axis', () => {
+test('mobile-expo-foundation AC-11: a module whose name only starts with a listed one raises no axis', () => {
   const reg = registry();
   for (const text of [
     "import x from 'expo-file-system-extra';\n",

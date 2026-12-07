@@ -305,7 +305,7 @@ const RUNTIME = JSON.stringify({
   },
 });
 // server/src/a.ts carries a risk axis (`setInterval` → concurrency): outside
-// every risk axis a survivor is only a warning (pipeline-exemplos-autonomia
+// every risk axis a survivor is only a warning (pipeline-examples-autonomy
 // AC-41), and these tests pin what happens to one that still fails the gate.
 const A5 = {
   'server/src/a.ts': 'export const a = 1;\nexport const tick = () => setInterval(() => {}, 1000);\n',

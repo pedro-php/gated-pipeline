@@ -67,7 +67,7 @@ test('AC-8: no unlock is recorded where guard-stage never asked (stale lock in a
 // Gate round 2, spec-blind + input-validation: a DIRECTORY source (cp -r,
 // rsync, `src/.`, `src/` for rsync) or a glued target flag lands files the
 // one-level `<dir>/<basename>` check never names.
-// pipeline-exemplos-autonomia: the rows that pinned a Bash denial for a LOCKED
+// pipeline-examples-autonomy: the rows that pinned a Bash denial for a LOCKED
 // TEST are gone — the guard no longer denies Bash because of the test lock
 // (lock-restore.mjs puts the file back instead). The `.claude/state/` rows stay.
 const dirCases = [

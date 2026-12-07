@@ -1,4 +1,4 @@
-// Feature pipeline-exemplos-autonomia, part L — the heavy-queue configuration:
+// Feature pipeline-examples-autonomy, part L — the heavy-queue configuration:
 // `heavy-slot.mjs config` (AC-51), its consumers (AC-52), `config-question`
 // and the answer that writes the file (AC-53), and the user-only skill (AC-54).
 //

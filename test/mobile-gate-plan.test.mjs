@@ -1,4 +1,4 @@
-// Item mobile-expo-fundacao, AC-5/AC-6/AC-7 — the gate planners see `mobile/`:
+// Item mobile-expo-foundation, AC-5/AC-6/AC-7 — the gate planners see `mobile/`:
 // planCommands (mechanic), planRuns (red-check), planMutation (gate-mutate).
 // The approved example rows are the cases (specRows); cells are read by a small
 // interpreter, never copied here.
@@ -16,7 +16,7 @@ import { planMutation } from './gate-mutate.mjs';
 
 const { specRows } = createRequire(import.meta.url)('../../spec-rows/load.cjs');
 const REPO = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
-const SLUG = 'mobile-expo-fundacao';
+const SLUG = 'mobile-expo-foundation';
 
 const spans = (s) => [...String(s).matchAll(/`([^`]*)`/g)].map((m) => m[1]);
 const code = (s) => spans(s)[0] ?? String(s).trim();
@@ -54,7 +54,7 @@ const LANDING_CMD = /--prefix landing(\s|$)/;
 const WANT5 = 'expected: mobile commands';
 const filesOf = (cell) => (cell.trim() === '—' ? [] : spans(cell).map((s) => (s.endsWith('/') ? `${s}card.md` : s)));
 
-for (const row of specRows('mobile-expo-fundacao', 'AC-5')) {
+for (const row of specRows('mobile-expo-foundation', 'AC-5')) {
   test(`AC-5.${row.ex}: planCommands packages ${row.packages} scope ${row.scope} tests ${row.tests} files ${row.files} → ${row[WANT5]}`, () => {
     const registry = repoRegistry();
     const mobile = mobileEntry(registry);
@@ -95,7 +95,7 @@ for (const row of specRows('mobile-expo-fundacao', 'AC-5')) {
 
 // ------------------------------------------------------------------- AC-6
 
-for (const row of specRows('mobile-expo-fundacao', 'AC-6')) {
+for (const row of specRows('mobile-expo-foundation', 'AC-6')) {
   test(`AC-6.${row.ex}: planRuns(${row.files}) → ${row['expected']}`, () => {
     const registry = repoRegistry();
     mobileEntry(registry);
@@ -137,7 +137,7 @@ function mutationEntry(part) {
   return { path, class: cls, status: deleted ? 'deleted' : 'modified', ranges };
 }
 
-for (const row of specRows('mobile-expo-fundacao', 'AC-7')) {
+for (const row of specRows('mobile-expo-foundation', 'AC-7')) {
   test(`AC-7.${row.ex}: planMutation ${row[COL7]} → ${row['expected']}`, () => {
     const registry = repoRegistry();
     mobileEntry(registry);

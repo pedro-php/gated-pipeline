@@ -1,8 +1,8 @@
-// Feature pipeline-escreve-okf — the bundle covers every `.md` of docs/: the
+// Feature pipeline-writes-okf — the bundle covers every `.md` of docs/: the
 // type mapping of the migration (AC-1), the validator over the new converted
 // files (AC-2), the indexes of the new folders (AC-3), the structure mode of
 // the validator (AC-13), descriptionProblems (AC-25) and the property R-5.
-// Every table case is an approved row (spec-rows/pipeline-escreve-okf.json).
+// Every table case is an approved row (spec-rows/pipeline-writes-okf.json).
 // Run: node --test .claude/hooks/okf-pipeline2-scope.test.mjs
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -61,7 +61,7 @@ const firstLine = (body) => body.split('\n').find((l) => l.trim() !== '') ?? '';
 
 // ------------------------------------------------------------------- AC-1
 
-for (const row of specRows('pipeline-escreve-okf', 'AC-1')) {
+for (const row of specRows('pipeline-writes-okf', 'AC-1')) {
   const cell = row['path in the bundle'];
   test(`AC-1.${row.ex}: migration of ${cell} (${row['state before']}) → type ${row['expected: type']}`, () =>
     withBundle(async (root) => {
@@ -137,7 +137,7 @@ const ac2 = {
 
 const ERRORS_COL = 'expected: errors (file · rule · detail)';
 
-for (const row of specRows('pipeline-escreve-okf', 'AC-2')) {
+for (const row of specRows('pipeline-writes-okf', 'AC-2')) {
   const cell = row['file and content (rest of the bundle valid)'];
   test(`AC-2.${row.ex}: ${cell} → ${row[ERRORS_COL]}`, () =>
     withBundle(async (root) => {
@@ -164,7 +164,7 @@ const ac3 = {
   e: (root, s) => put(root, s[0], `# R\n\n${s[1]}\n\nText.\n`),
 };
 
-for (const row of specRows('pipeline-escreve-okf', 'AC-3')) {
+for (const row of specRows('pipeline-writes-okf', 'AC-3')) {
   const cell = row['bundle (besides a valid `knowledge/a.md`)'];
   const want = row['expected'];
   test(`AC-3.${row.ex}: ${cell} → ${want}`, () =>
@@ -208,7 +208,7 @@ for (const row of specRows('pipeline-escreve-okf', 'AC-3')) {
 const STATE_COL = 'state (rest of the bundle valid)';
 async function ac13(row) {
   const same = /^the same as row (\w)/.exec(row[STATE_COL]);
-  const cell = same ? specRows('pipeline-escreve-okf', 'AC-13').find((r) => r.ex === same[1])[STATE_COL] : row[STATE_COL];
+  const cell = same ? specRows('pipeline-writes-okf', 'AC-13').find((r) => r.ex === same[1])[STATE_COL] : row[STATE_COL];
   const s = spans(cell);
   const fx = await gitFixture();
   const { root } = fx;
@@ -232,7 +232,7 @@ async function ac13(row) {
   return fx;
 }
 
-for (const row of specRows('pipeline-escreve-okf', 'AC-13')) {
+for (const row of specRows('pipeline-writes-okf', 'AC-13')) {
   const want = row[ERRORS_COL];
   test(`AC-13.${row.ex}: ${row[STATE_COL]} in mode ${row.mode} → ${want}`, async () => {
     const fx = await ac13(row);
@@ -272,7 +272,7 @@ test('AC-13: FINISH_ONLY_RULES and SPEC_BLOCKING_RULES are the lists of the Inte
 
 // ------------------------------------------------------------------- AC-25
 
-for (const row of specRows('pipeline-escreve-okf', 'AC-25')) {
+for (const row of specRows('pipeline-writes-okf', 'AC-25')) {
   test(`AC-25.${row.ex}: descriptionProblems(${row.description}) → ${row['expected']}`, async () => {
     const m = await okfCheck();
     assert.equal(typeof m.descriptionProblems, 'function', 'okf-check.mjs exports descriptionProblems()');

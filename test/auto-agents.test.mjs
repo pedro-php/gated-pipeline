@@ -1,4 +1,4 @@
-// Feature pipeline-exemplos-autonomia — the agent definitions: the isolated
+// Feature pipeline-examples-autonomy — the agent definitions: the isolated
 // implementer (AC-46), the effort pinned per agent (AC-47) and the row types
 // the spec-questioner hunts for now that spec mutants are gone (AC-20).
 // Run: node --test .claude/hooks/auto-agents.test.mjs

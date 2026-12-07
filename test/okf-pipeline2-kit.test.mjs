@@ -1,5 +1,5 @@
 // Shared helpers of the okf-pipeline2-*.test.mjs and wf-okf-*.test.mjs files
-// (feature pipeline-escreve-okf). It holds no test of its own; it is named
+// (feature pipeline-writes-okf). It holds no test of its own; it is named
 // *.test.mjs so it sits under the test lock with the files that use it.
 // Fixtures live in os.tmpdir(). A git fixture is `<dir>` with the bundle at
 // `<dir>/docs`: branch `development` holds the base commit (committer date
@@ -16,7 +16,7 @@ import { HOOKS, REPO, MIGRATE, CHECK, NOW, NOW_ISO, block, get, git, gitCommit, 
 export { HOOKS, REPO, MIGRATE, CHECK, NOW, NOW_ISO, block, get, git, gitCommit, put, readFm, spans, code, tree, cli, report };
 export { mulberry32, int, pick, word, drop, tmpBundle, genBundle, writeBundle, specRows } from './okf-kit.test.mjs';
 
-export const SLUG = 'pipeline-escreve-okf';
+export const SLUG = 'pipeline-writes-okf';
 
 // Common conventions: the base commit's committer date.
 export const BASE_DATE = '2026-03-01T10:00:00Z';

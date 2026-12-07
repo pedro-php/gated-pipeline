@@ -1,4 +1,4 @@
-// Item premutate-server-rapido — AC-15 and R-4: the worktree lock `mutate-lock.json`
+// Item premutate-server-fast — AC-15 and R-4: the worktree lock `mutate-lock.json`
 // (`takeWorktreeLock`). A live holder is a real sleeping process (heavy-kit `sleeper`), a dead one a
 // reaped pid; the end-to-end rows run gate-mutate over the fake Stryker of the t4 kit and look at the
 // exit, the message, the lock file and the bytes the refused run must not touch.
@@ -34,7 +34,7 @@ import { sleeper, deadPid, procStart, killAll, gitRepo, tmp } from './heavy-kit.
 import { until, readQueueFile } from './heavy-preempt-kit.mjs';
 
 const { specRows } = createRequire(import.meta.url)('../../spec-rows/load.cjs');
-const SLUG = 'premutate-server-rapido';
+const SLUG = 'premutate-server-fast';
 const LOCK = '.claude/state/mutate-lock.json';
 const PROGRESS = '.claude/state/mutate-progress.json';
 const SINCE = '2026-11-18T10:00:00Z';
@@ -233,7 +233,7 @@ const SCENARIOS = {
   },
 };
 
-for (const row of specRows('premutate-server-rapido', 'AC-15')) {
+for (const row of specRows('premutate-server-fast', 'AC-15')) {
   test(`${SLUG} AC-15.${row.ex}: ${row['lock found']} · ${row['new command']} → exit ${row['expected: exit']}`, { timeout: 300000 }, async () => {
     assert.equal(typeof SCENARIOS[row.ex], 'function', `a scenario for the row ${row.ex}`);
     await SCENARIOS[row.ex](row);

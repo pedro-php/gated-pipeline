@@ -23,7 +23,7 @@ test('AC-64: scope all with server and socket changed plans both whole suites (n
 
 // --------------------------------------------------------------------- AC-66
 
-// Scope `none` is gone (pipeline-exemplos-autonomia AC-33): only the scopes that remain are planned here.
+// Scope `none` is gone (pipeline-examples-autonomy AC-33): only the scopes that remain are planned here.
 test('AC-66: planCommands plans npm --prefix socket run typecheck (kind typecheck) when socket changed, in specific and all — after its build, before its test — and not without socket', () => {
   for (const scope of ['specific', 'all']) {
     const cmds = planCommands({ packages: ['socket'], scope, tests: ['socket/src/a.spec.ts'] });

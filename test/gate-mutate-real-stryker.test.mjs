@@ -1,4 +1,4 @@
-// Item gate-mutate-reuse-speedup — AC-20, and premutate-server-rapido — AC-16: realStrykerFrom finds the
+// Item gate-mutate-reuse-speedup — AC-20, and premutate-server-fast — AC-16: realStrykerFrom finds the
 // REAL Stryker 10.1.1 (core, jest-runner and jest) under a directory's node_modules, and a directory
 // without it makes the test go red with the reason, never a skip.
 // Run: node --test .claude/hooks/gate-mutate-real-stryker.test.mjs
@@ -41,9 +41,9 @@ test(title('f'), () => {
   }
 });
 
-// ------------------------------------------------- premutate-server-rapido AC-16
-const SLUG16 = 'premutate-server-rapido';
-const rows16 = Object.fromEntries(specRows('premutate-server-rapido', 'AC-16').map((r) => [r.ex, r]));
+// ------------------------------------------------- premutate-server-fast AC-16
+const SLUG16 = 'premutate-server-fast';
+const rows16 = Object.fromEntries(specRows('premutate-server-fast', 'AC-16').map((r) => [r.ex, r]));
 const title16 = (ex) => `${SLUG16} AC-16.${ex}: ${rows16[ex]?.['fixture']} → ${rows16[ex]?.['expected: comparison with the full run']} (${rows16[ex]?.['expected: verdict of the static']}; ${rows16[ex]?.['expected: restricted run']})`;
 
 test(title16('d'), () => {

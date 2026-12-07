@@ -1,6 +1,6 @@
-// Fix cascata-seguimento — AC-15 (cascade refute --mutant inherits the exact
+// Fix cascade-follow-up — AC-15 (cascade refute --mutant inherits the exact
 // wait) and AC-23 (the measurement runs outside cascade.lock).
-// pipeline-essencial AC-1.g removed the directed hunt (`gate-mutate --target`
+// pipeline-essentials AC-1.g removed the directed hunt (`gate-mutate --target`
 // / `--exact`): a mutant refute no longer runs Stryker nor waits for another
 // live run; it always answers {"route":"opus","proof":"none"}. Old rows that
 // expected the Sonnet mutant-only route are SUPERSEDED and pinned to the new
@@ -21,18 +21,18 @@ after(() => {
 const stateOf = (root) => JSON.parse(read(root, STATE));
 const SLEEPY = `import { test } from 'node:test';\nimport assert from 'node:assert/strict';\ntest('sum', async () => {\n  await new Promise((r) => setTimeout(r, 5000));\n  assert.equal(1, 2);\n});\n`;
 const MUTANT_ARGS = ['--test', 'server/proof.test.mjs', '--name', TITLE, '--mutant', `${SRC}:9`];
-// pipeline-essencial AC-1.g — no directed hunt, so a mutant refute is never mutant-only/Sonnet.
+// pipeline-essentials AC-1.g — no directed hunt, so a mutant refute is never mutant-only/Sonnet.
 const OPUS_NONE = { route: 'opus', proof: 'none' };
 
 const SUPERSEDED_AC15 = new Set([
-  'a', // pipeline-essencial AC-1.g — no hunt to wait for; mutant refute -> opus/none
-  'c', // pipeline-essencial AC-1.g — no hunt to run; mutant refute -> opus/none
+  'a', // pipeline-essentials AC-1.g — no hunt to wait for; mutant refute -> opus/none
+  'c', // pipeline-essentials AC-1.g — no hunt to run; mutant refute -> opus/none
 ]);
 
-for (const row of specRows('cascata-seguimento', 'AC-15')) {
+for (const row of specRows('cascade-follow-up', 'AC-15')) {
   const superseded = SUPERSEDED_AC15.has(row.ex);
   const title = superseded
-    ? `pipeline-essencial AC-1.g: cascata-seguimento AC-15.${row.ex} inputs (live run "${row['other live run']}") -> opus, proof none, no hunt`
+    ? `pipeline-essentials AC-1.g: cascade-follow-up AC-15.${row.ex} inputs (live run "${row['other live run']}") -> opus, proof none, no hunt`
     : `AC-15.${row.ex}: refute --mutant with live run "${row['other live run']}"`;
   test(title, async () => {
     const root = item(temps);
@@ -63,14 +63,14 @@ for (const row of specRows('cascata-seguimento', 'AC-15')) {
 }
 
 const SUPERSEDED_AC23 = new Set([
-  'b', // pipeline-essencial AC-1.g — the parallel mutant refute is recorded as opus, not sonnet
+  'b', // pipeline-essentials AC-1.g — the parallel mutant refute is recorded as opus, not sonnet
 ]);
 
-for (const row of specRows('cascata-seguimento', 'AC-23')) {
+for (const row of specRows('cascade-follow-up', 'AC-23')) {
   const superseded = SUPERSEDED_AC23.has(row.ex);
   const label = clean(row['in parallel']).slice(0, 40);
   const title = superseded
-    ? `pipeline-essencial AC-1.g: cascata-seguimento AC-23.${row.ex} a parallel cascade fix does not wait (${label}); mutant refute -> opus`
+    ? `pipeline-essentials AC-1.g: cascade-follow-up AC-23.${row.ex} a parallel cascade fix does not wait (${label}); mutant refute -> opus`
     : `AC-23.${row.ex}: a parallel cascade fix does not wait for the measurement (${label})`;
   test(title, async () => {
     const root = item(temps);

@@ -1,7 +1,7 @@
-// Fix: gate-convergencia-v2 — what reaches the summary page: arid survivors,
+// Fix: gate-convergence-v2 — what reaches the summary page: arid survivors,
 // retries and waivers as conditions, and the fourth section
 // `Findings and next steps` with its own budget.
-// Feature: pipeline-exemplos-autonomia — AC-36 doubles the budgets (2000 for
+// Feature: pipeline-examples-autonomy — AC-36 doubles the budgets (2000 for
 // the three first sections, 1000 for Findings); AC-42 keeps `without justification`
 // for survivors in a risk-axis file only, so the fixtures here name `contaId`.
 // Run: node --test .claude/hooks/gate-conv-v2-page.test.mjs
@@ -32,7 +32,7 @@ function patchState(root, fn) {
   fn(s);
   write(root, STATE, `${JSON.stringify(s, null, 2)}\n`);
 }
-// pipeline-exemplos-autonomia: the spec stages are not what this suite pins.
+// pipeline-examples-autonomy: the spec stages are not what this suite pins.
 // Its fixture items are old-flow ones (no `flow` in the state); `stage` puts
 // one straight at a later stage without walking specs → tests.
 function oldFlow(root, stage = null) {
@@ -79,7 +79,7 @@ function page(root) {
   return { json: r.json, html: readFileSync(out, 'utf8') };
 }
 
-// What a reader sees (same rule as resumo-tres-secoes.test.mjs).
+// What a reader sees (same rule as summary-three-sections.test.mjs).
 function visible(html) {
   return html
     .replace(/<title>[\s\S]*?<\/title>/g, ' ')

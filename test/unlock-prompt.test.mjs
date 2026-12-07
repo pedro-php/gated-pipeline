@@ -1,5 +1,5 @@
 // Fix unlock-by-permission-prompt, as changed by feature
-// pipeline-exemplos-autonomia (AC-28): a locked test is unlocked without a
+// pipeline-examples-autonomy (AC-28): a locked test is unlocked without a
 // prompt — `wf.mjs unlock-request` records why, the `test-owner` agent's
 // Edit/Write/MultiEdit is allowed in any permission mode, and the PostToolUse
 // hook `unlock-record.mjs` records the unlock (`via: "test-owner"`), scoped to
@@ -492,7 +492,7 @@ test('AC-12: a request made in implementation still holds in validation; stage d
   request(root, B, 'for b');
   // The test-owner used the request of B: that unlock is in the history.
   assert.equal(record(root, editTool(root, B)).status, 0);
-  // gate-convergencia-v2 AC-3/AC-13: preflight + premutate before validation.
+  // gate-convergence-v2 AC-3/AC-13: preflight + premutate before validation.
   const val = wf(root, preValidation((a) => wf(root, a)));
   assert.equal(val.status, 0, val.stderr);
   assert.deepEqual(json(root, REQ).map((q) => q.file), [A], 'the request survives implementation → validation');

@@ -77,7 +77,7 @@ const KILLED = JSON.stringify({
 // package's mutation.json is rewritten after it, so the premutate is not
 // reused and the mechanic's own gate-mutate runs Stryker. server/src/a.ts carries a risk axis
 // (`setInterval` → concurrency): a survivor outside every risk axis is only a
-// warning (pipeline-exemplos-autonomia AC-41) and would leave the premutate clean.
+// warning (pipeline-examples-autonomy AC-41) and would leave the premutate clean.
 function mechRepo() {
   const root = mutationRepo({
     'fake-stryker.mjs': FAKE,
@@ -221,7 +221,7 @@ test('AC-24: with both slots taken, the mechanic finishes lint/build/typecheck, 
 
 // --------------------------------------------------------------------- AC-25
 
-// Scope `none` is gone (pipeline-exemplos-autonomia AC-33): what is left of
+// Scope `none` is gone (pipeline-examples-autonomy AC-33): what is left of
 // this AC is that the scopes that remain wait for a slot.
 test('AC-25: with both slots taken, scope specific waits in the queue and runs no test meanwhile', async () => {
   const root = mechRepo();

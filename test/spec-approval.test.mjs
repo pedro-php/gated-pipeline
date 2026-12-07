@@ -1,4 +1,4 @@
-// Feature pipeline-exemplos-autonomia — the spec page is always published and
+// Feature pipeline-examples-autonomy — the spec page is always published and
 // approved by a question in the chat: `wf.mjs spec-question` builds the
 // question (AC-8), the `answer-gate.mjs` PostToolUse hook records the answer
 // (AC-9), `wf.mjs stage tests` needs that approval (AC-10) and the approved

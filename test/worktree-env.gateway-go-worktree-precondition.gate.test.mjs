@@ -40,7 +40,7 @@ const put = (file, text = 'x') => {
 };
 const isLink = (p) => lstatSync(p).isSymbolicLink();
 const isRealDir = (p) => lstatSync(p).isDirectory();
-// prepareEnv's result without the `.env` port-block warnings (e2e-rabbitmq-porta-por-worktree
+// prepareEnv's result without the `.env` port-block warnings (e2e-rabbitmq-port-per-worktree
 // AC-3.i/AC-4: a fixture tree without `.env`/`.env.example` warns) — out of these tests' concern.
 const withoutEnvWarnings = (res) => ({ ...res, warnings: res.warnings.filter((x) => !x.includes('.env')) });
 // A runner that records each call and what `look()` saw at that moment.

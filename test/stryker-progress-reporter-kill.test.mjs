@@ -1,4 +1,4 @@
-// premutate-server-rapido AC-11: a mutant judged is on disk even when the Stryker process is SIGKILLed
+// premutate-server-fast AC-11: a mutant judged is on disk even when the Stryker process is SIGKILLed
 // right after (no exit listener runs). Spec: "on every judged mutant"; Failure "a stop midway loses what was judged".
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -29,7 +29,7 @@ const CHILD = [
 ].join('\n');
 
 const PREFIX = 'process.env.GATE_MUTATE_PROGRESS = process.env.PROGRESS_FILE;\n';
-test('premutate-server-rapido AC-11: judged mutants are on disk after a SIGKILL right after the verdicts', () => {
+test('premutate-server-fast AC-11: judged mutants are on disk after a SIGKILL right after the verdicts', () => {
   const root = mkdtempSync(join(tmpdir(), 'progress-kill-'));
   const pkg = join(root, 'server');
   mkdirSync(join(root, 'a', 'b'), { recursive: true });

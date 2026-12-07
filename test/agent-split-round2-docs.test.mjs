@@ -39,7 +39,7 @@ function blocks(md) {
   return out;
 }
 
-// The agents whose own prompt tags a test launch. pipeline-essencial AC-3/AC-8
+// The agents whose own prompt tags a test launch. pipeline-essentials AC-3/AC-8
 // merged the deep twins into their base agents (the roles stay, launched as
 // implementer / validator-depth with model + effort), so their rules are read
 // here; validator-depth takes its test-run rules from validator-judge.md.
