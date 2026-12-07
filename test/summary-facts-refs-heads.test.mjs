@@ -20,48 +20,48 @@ const MIGRATION = 'server/prisma/migrations/20260101000000_x/migration.sql';
 // gaps and the decision is a plain MERGE — so any extra condition shows.
 const DOC = `# Fix: x
 
-## Especificações
-- [x] **AC-1** — a página cita a base certa
+## Specifications
+- [x] **AC-1** — the page cites the right base
 
-## Validação
-- Escopo: specific · **Nível do gate: reduced** — só hook
-- Resultado: PASS
+## Validation
+- Scope: specific · **Gate tier: reduced** — hook only
+- Result: PASS
 
-### Rodadas do portão
+### Gate rounds
 
-| rodada | achado | lente | categoria | teste RED | resultado |
+| round | finding | lens | category | RED test | result |
 |---|---|---|---|---|---|
 
-## Testes alterados entre rodadas
-- _(nenhum)_
+## Tests changed between rounds
+- _(none)_
 
-## Mutantes equivalentes
-- _(nenhum)_
+## Equivalent mutants
+- _(none)_
 
-## Em resumo
-A página cita a base certa.
+## In short
+The page cites the right base.
 
-## O que mudou
-- a base é a branch
+## What changed
+- the base is the branch
 
-## Achados e próximos passos
-- nenhum achado; próximo passo: publicar a página
+## Findings and next steps
+- no findings; next step: publish the page
 
-## Pré-mortem
-- tag velha → base errada
+## Pre-mortem
+- stale tag → wrong base
 
-## Reversão
-- **Sinal:** página com base errada
-- **Limiar:** uma ocorrência
+## Rollback
+- **Signal:** page with the wrong base
+- **Threshold:** one occurrence
 
-## Não testado
-- _(nenhum)_
+## Not tested
+- _(none)_
 
-## Decisões
-- ref por refs/heads — tag homônima — nenhuma
+## Decisions
+- ref by refs/heads — same-named tag — none
 
-## Resultado e próximos passos
-- **Cobertura e2e:** NÃO ganhou — mudança de pipeline
+## Outcome and next steps
+- **E2E coverage:** NO — pipeline change
 `;
 
 // Runs the collector exactly as merge-approved's pageDecision does: the
@@ -87,15 +87,15 @@ function repoWithStaleBaseTag(baseName, { withTest = false } = {}) {
   if (baseName !== 'development') git(root, ['branch', '-m', 'development', baseName]);
   const oldTip = git(root, ['rev-parse', 'HEAD']);
   git(root, ['tag', baseName, oldTip]);
-  write(root, MIGRATION, 'CREATE TABLE "ja_mergeada" (id int);\n');
+  write(root, MIGRATION, 'CREATE TABLE "already_merged" (id int);\n');
   commitAll(root, 'already merged migration');
   git(root, ['checkout', '-q', '-b', 'fix/b', `refs/heads/${baseName}`]);
   const s = wf(root, ['start', 'x', 'fix', 'auto']);
   assert.equal(s.status, 0, s.stderr);
   const doc = s.json.artifacts.doc;
   write(root, doc, DOC);
-  write(root, 'docs/notas.md', 'notas do item\n');
-  if (withTest) write(root, 'tools/a.test.mjs', "test('AC-1: cita a base', () => {});\n");
+  write(root, 'docs/notes.md', 'item notes\n');
+  if (withTest) write(root, 'tools/a.test.mjs', "test('AC-1: cites the base', () => {});\n");
   commitAll(root, 'item');
   return { root, doc, oldTip };
 }
@@ -110,7 +110,7 @@ for (const baseName of ['development', 'main']) {
     assert.equal(f.base.commit, git(root, ['merge-base', 'HEAD', `refs/heads/${baseName}`]));
     assert.deepEqual(
       f.diff.files.map((x) => x.path).sort(),
-      [doc, 'docs/notas.md'].sort(),
+      [doc, 'docs/notes.md'].sort(),
       'only the files the item changed'
     );
     assert.deepEqual(f.risk.migrations, [], 'a migration merged before the item is not in its facts');
@@ -124,7 +124,7 @@ for (const baseName of ['development', 'main']) {
 test('AC-2: a tag named like the item branch leaves stamp.branch as the branch name; detached HEAD stays "HEAD"', () => {
   const root = makeRepo({ 'README.md': 'base\n' }, { branch: 'fix/b' });
   roots.push(root);
-  write(root, 'docs/notas.md', 'n\n');
+  write(root, 'docs/notes.md', 'n\n');
   commitAll(root, 'item');
 
   git(root, ['checkout', '-q', '--detach']);
@@ -142,7 +142,7 @@ test('AC-3: stamp.merged reads the development BRANCH — a development tag cont
   const root = makeRepo({ 'README.md': 'base\n' }, { branch: 'fix/b' });
   roots.push(root);
   const devTip = git(root, ['rev-parse', 'refs/heads/development']);
-  write(root, 'docs/notas.md', 'n\n');
+  write(root, 'docs/notes.md', 'n\n');
   commitAll(root, 'item');
   const head = git(root, ['rev-parse', 'HEAD']);
   // A commit on top of the item, reachable only from a TAG named development.

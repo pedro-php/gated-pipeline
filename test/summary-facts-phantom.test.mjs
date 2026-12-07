@@ -1,6 +1,6 @@
 // Fix: gate-mutate-phantom-rerun — the summary page never calls a phantom
-// (`Survived` with `testsCompleted: 0`: no test ran) a survivor "sem
-// justificativa": summary-facts counts it apart and lists it in `missing`.
+// (`Survived` with `testsCompleted: 0`: no test ran) a survivor "without
+// justification": summary-facts counts it apart and lists it in `missing`.
 // Run: node --test .claude/hooks/summary-facts-phantom.test.mjs
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -34,18 +34,18 @@ function facts(root) {
 }
 
 const PROSE = `
-## Em resumo
-O portão re-roda só os fantasmas.
+## In short
+The gate re-runs only the phantoms.
 
-## O que mudou
-- o Stryker roda de novo só nos fantasmas
+## What changed
+- Stryker runs again only on the phantoms
 
-## Pré-mortem
-- retry lento → rodada atrasa
+## Pre-mortem
+- slow retry → round runs late
 
-## Reversão
-- **Sinal:** ROUND CAP em itens pequenos
-- **Limiar:** 2 seguidos
+## Rollback
+- **Signal:** ROUND CAP on small items
+- **Threshold:** 2 in a row
 `;
 
 // An item with a plain service file (no arid line) and a doc with a result.
@@ -53,9 +53,9 @@ function item() {
   const root = makeRepo({ 'server/src/a.ts': 'export {};\n' });
   const started = node(root, 'wf.mjs', ['start', 'x', 'fix', 'auto']);
   assert.equal(started.status, 0, started.stderr);
-  write(root, started.json?.artifacts?.doc ?? 'docs/fixes/x.md', `# Fix: x\n\n## Validação\n- Resultado: PASS\n${PROSE}`);
-  // pipeline-exemplos-autonomia AC-42: only a survivor on a risk axis is "sem
-  // justificativa", so the last line names `contaId` (axis `perms`).
+  write(root, started.json?.artifacts?.doc ?? 'docs/fixes/x.md', `# Fix: x\n\n## Validation\n- Result: PASS\n${PROSE}`);
+  // pipeline-exemplos-autonomia AC-42: only a survivor on a risk axis is "without
+  // justification", so the last line names `contaId` (axis `perms`).
   write(root, 'server/src/a.ts', Array.from({ length: 8 }, (_, i) => `export const v${i + 1} = ${i + 1} > 0;`).join('\n') + '\n// contaId\n');
   return root;
 }
@@ -66,8 +66,8 @@ function mutant(line, status, testsCompleted) {
   return m;
 }
 const report = (mutants) => JSON.stringify({ files: { 'src/a.ts': { mutants } } });
-const phantomMissing = (f) => (f.missing ?? []).filter((m) => m.includes(REPORT) && m.includes('fantasma'));
-const noJustification = (f) => (f.decision?.conditions ?? []).filter((c) => /sem justificativa/.test(c));
+const phantomMissing = (f) => (f.missing ?? []).filter((m) => m.includes(REPORT) && m.includes('phantom mutant'));
+const noJustification = (f) => (f.decision?.conditions ?? []).filter((c) => /without justification/.test(c));
 
 test('AC-10: a Survived with testsCompleted 0 is not a survivor; it counts in phantoms and in missing', () => {
   const root = item();
@@ -82,7 +82,7 @@ test('AC-10: a Survived with testsCompleted 0 is not a survivor; it counts in ph
   rmSync(root, { recursive: true, force: true });
 });
 
-test('AC-10: a phantom alone never makes the page say "sem justificativa"', () => {
+test('AC-10: a phantom alone never makes the page say "without justification"', () => {
   const root = item();
   write(root, REPORT, report([mutant(2, 'Survived', 0), mutant(5, 'Killed', 2)]));
   const f = facts(root);
@@ -94,7 +94,7 @@ test('AC-10: a phantom alone never makes the page say "sem justificativa"', () =
   rmSync(root, { recursive: true, force: true });
 });
 
-test('AC-10: without phantom, phantoms is 0 and no fantasma entry in missing; real survivors still count', () => {
+test('AC-10: without phantom, phantoms is 0 and no phantom entry in missing; real survivors still count', () => {
   const root = item();
   write(root, REPORT, report([mutant(3, 'Survived', 1), mutant(4, 'Survived', undefined), mutant(5, 'Killed', 2)]));
   const f = facts(root);
@@ -102,7 +102,7 @@ test('AC-10: without phantom, phantoms is 0 and no fantasma entry in missing; re
   assert.equal(m?.phantoms, 0, JSON.stringify(m));
   assert.equal(m.survived, 2);
   assert.deepEqual(phantomMissing(f), []);
-  assert.ok(noJustification(f).length > 0, `a real survivor stays "sem justificativa": ${JSON.stringify(f.decision)}`);
+  assert.ok(noJustification(f).length > 0, `a real survivor stays "without justification": ${JSON.stringify(f.decision)}`);
   rmSync(root, { recursive: true, force: true });
 });
 
@@ -116,6 +116,6 @@ test('AC-10: mutation-phantom-retry.json beside mutation.json is never read', ()
   assert.equal(m.survived, 0);
   assert.equal(m.killed, 2);
   assert.deepEqual(m.survivors, []);
-  assert.deepEqual((f.missing ?? []).filter((x) => /fantasma/.test(x)), []);
+  assert.deepEqual((f.missing ?? []).filter((x) => /phantom mutant/.test(x)), []);
   rmSync(root, { recursive: true, force: true });
 });

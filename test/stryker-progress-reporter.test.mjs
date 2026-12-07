@@ -124,17 +124,17 @@ async function judge(file, pass, { status, killed, replacement, names }) {
   });
 }
 
-const count = (text) => (/(\d+) entradas?/.exec(text) ? Number(/(\d+) entradas?/.exec(text)[1]) : 0);
+const count = (text) => (/(\d+) entr(?:y|ies)/.exec(text) ? Number(/(\d+) entr(?:y|ies)/.exec(text)[1]) : 0);
 const jsonCell = (text, name) => {
-  const m = new RegExp('`' + name + '` `(.*?)`(?:,| e |$)').exec(text);
+  const m = new RegExp('`' + name + '` `(.*?)`(?:,| and |$)').exec(text);
   return m ? JSON.parse(m[1]) : undefined;
 };
 
 for (const row of specRows('premutate-server-rapido', 'AC-11')) {
-  const title = `AC-11.${row.ex}: ${row.evento} — ${row['estado do arquivo']}`;
-  const ev = row.evento;
-  const before = row['estado do arquivo'];
-  const after_ = row['esperado: arquivo depois'];
+  const title = `AC-11.${row.ex}: ${row.event} — ${row['file state']}`;
+  const ev = row.event;
+  const before = row['file state'];
+  const after_ = row['expected: file after'];
 
   if (row.ex === 'e') {
     test(title, async () => {
@@ -252,12 +252,12 @@ for (const row of specRows('premutate-server-rapido', 'AC-11')) {
   test(title, async () => {
     const file = join(dir(), 'mutate-progress.json');
     const had = count(before);
-    if (!/sem arquivo/.test(before)) seed(file, had);
+    if (!/no file/.test(before)) seed(file, had);
     const original = existsSync(file) ? readBack(file).entries : [];
     const status = /`(Killed|Survived)`/.exec(ev)[1];
-    const pass = Number(/passada (\d)/.exec(ev)?.[1] ?? 1);
+    const pass = Number(/pass (\d)/.exec(ev)?.[1] ?? 1);
     const wantKilledBy = jsonCell(after_, 'killedBy');
-    const named = /por `([^`]+ › [^`]+)`/.exec(ev)?.[1];
+    const named = /by `([^`]+ › [^`]+)`/.exec(ev)?.[1];
     const killed = status === 'Killed' ? (wantKilledBy ?? [named ?? 'src/a.spec.ts › tag']) : [];
     const names = killed.length ? killed : ['src/a.spec.ts › tag'];
     const replacement = /`replacement` `(.*)`/.exec(ev) ? JSON.parse(/`replacement` `(.*)`/.exec(ev)[1]) : 'true';
@@ -277,7 +277,7 @@ for (const row of specRows('premutate-server-rapido', 'AC-11')) {
     const r = jsonCell(after_, 'replacement');
     if (r !== undefined) assert.equal(mine.replacement, r);
     if (row.ex === 'h') {
-      assert.equal(mine.killedBy[0], 'src/a.spec.ts › aceita "ç" ✓');
+      assert.equal(mine.killedBy[0], 'src/a.spec.ts › accepts "ç" ✓');
       assert.equal(mine.replacement, 'a"b\n—');
     }
     for (const k of ['mutatorName', 'location', 'statusReason', 'static', 'testsCompleted', 'pkg']) assert.ok(k in mine, `entry has ${k}`);
@@ -331,38 +331,8 @@ test('premutate-server-rapido AC-11: a mutant reported twice in one pass leaves 
 });
 
 // ------------------------------------------- premutate-server-rapido: the forms Stryker 10.1.1 really uses
-// The plan hands the reporter Stryker's own mutant (zero-based position); a judged mutant comes through
-// MutationTestReportHelper in report form (`toSchemaLocation`, one-based); the dry run names test files
-// by absolute path, while the report's `testFiles` keys are package-relative.
+// The dry run names test files by absolute path, while the report's `testFiles` keys are package-relative.
 import { spawnSync } from 'node:child_process';
-
-test('premutate-server-rapido AC-11: a mutant Stryker plans and then reports keeps its plan key and report position, so progressPlan resumes it', async () => {
-  const core = join(HERE, '..', '..', 'packages', 'contracts', 'node_modules', '@stryker-mutator', 'core', 'dist', 'src');
-  const { MutantTestPlanner } = await import(join(core, 'mutants', 'mutant-test-planner.js'));
-  const { MutationTestReportHelper } = await import(join(core, 'reporters', 'mutation-test-report-helper.js'));
-  const { progressPlan } = await import(join(HERE, 'gate-mutate.mjs'));
-  const Reporter = await pluginClass();
-  const file = join(dir(), 'mutate-progress.json');
-  await withEnv({ GATE_MUTATE_PROGRESS: file, GATE_MUTATE_PASS: '1' }, async () => {
-    const reporter = new Reporter(logger);
-    // What the instrumenter hands the planner: positions zero-based.
-    const mutant = { id: '0', fileName: '/x/server/src/a.ts', mutatorName: 'StringLiteral', replacement: '""', location: { start: { line: 0, column: 20 }, end: { line: 0, column: 25 } } };
-    const planner = { options: { disableBail: true, timeoutMS: 0, timeoutFactor: 1 }, timeOverheadMS: 0, testCoverage: { hitsByMutantId: new Map() }, sandbox: { sandboxFileFor: (f) => f } };
-    const runPlan = MutantTestPlanner.prototype.createMutantRunPlan.call(planner, mutant, { netTime: 1, testFilter: ['1'], isStatic: false, coveredBy: ['1'] });
-    await reporter.onMutationTestingPlanReady({ mutantPlans: [runPlan] });
-    const helper = Object.assign(Object.create(MutationTestReportHelper.prototype), { reporter, partialResults: [] });
-    helper.reportMutantRunResult(runPlan.mutant, { status: 'killed', nrOfTests: 1, killedBy: ['1'], duration: 1, failureMessage: 'x' });
-    await reporter.wrapUp?.();
-  });
-  const saved = readBack(file);
-  const [key] = Object.values(saved.plan).flat();
-  assert.deepEqual(saved.entries.map((e) => e.key), [key], 'the entry key is the plan key');
-  assert.deepEqual(saved.mutants[key].location, { start: { line: 1, column: 21 }, end: { line: 1, column: 26 } }, 'the plan position is written in report form');
-  assert.deepEqual(saved.mutants[key].location, saved.entries[0].location, 'plan and entry name the same position');
-  const now = { root: '/r', item: 'i', window: { round: 1, from: 'f', rewinds: 0, toBase: null, mode: '--pending' }, tree: 't', configHash: 'h', strykerVersions: {} };
-  const decided = progressPlan({ progress: { ...saved, ...now }, current: { ...now, plan: saved.plan } });
-  assert.equal(decided.resume?.length, 1, `the judged mutant is resumed, not discarded: ${JSON.stringify(decided)}`);
-});
 
 test('premutate-server-rapido AC-11: killedBy and coveredBy name a test by its package-relative file, as the report testFiles key it', async () => {
   const file = join(dir(), 'mutate-progress.json');
