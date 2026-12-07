@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.4.0 — 2026-12-07
 
 Breaking: the engine, its protocol, templates, agents and item docs are English
 only; a doc written in the Portuguese format no longer parses.
@@ -30,6 +30,9 @@ only; a doc written in the Portuguese format no longer parses.
   in `bin/`; `claude plugin validate --strict` fails on it). The SessionStart
   hook puts `cli/` first on the Bash PATH through `CLAUDE_ENV_FILE`, beside
   `GATED_ENGINE`; start a new session after updating.
+- Ready for the claude.ai plugin directory: an icon (`.claude-plugin/icon.png`),
+  `homepage`, and `network.hosts: []` (the plugin reaches no host of its own).
+  Requires Claude Code 2.1.328 or later.
 
 ## 0.3.1 — 2026-12-02
 

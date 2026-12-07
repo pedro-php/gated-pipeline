@@ -23,14 +23,14 @@ Pin a release in a team repository's `.claude/settings.json`:
 ```json
 {
   "extraKnownMarketplaces": {
-    "pedro-php-gated": { "source": { "source": "github", "repo": "pedro-php/gated-pipeline", "ref": "v0.3.1" } }
+    "pedro-php-gated": { "source": { "source": "github", "repo": "pedro-php/gated-pipeline", "ref": "v0.4.0" } }
   },
   "enabledPlugins": { "gated-pipeline@pedro-php-gated": true },
   "permissions": { "allow": ["Bash(gated *)"] }
 }
 ```
 
-Requires Node.js 24 and Claude Code 2.1.323 or later.
+Requires Node.js 24 and Claude Code 2.1.328 or later.
 
 ## Set up a repository
 
