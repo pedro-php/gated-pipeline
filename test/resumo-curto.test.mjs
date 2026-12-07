@@ -19,7 +19,7 @@ const HOOKS = dirname(fileURLToPath(import.meta.url));
 const REPO = join(HOOKS, '..', '..');
 const ENV = { ...process.env, CLAUDE_CODE_SESSION_ID: 's-1' };
 const LINK = 'https://claude.ai/artifact/Fx7exampleLinkFixture0';
-const SUMMARY = 'O atendente passa a ver o valor do Pix antes de mandar a cobrança; o `pix.service` calcula em centavos.';
+const SUMMARY = 'The editor now sees the word count before publishing the draft; the `count.service` counts in characters.';
 
 function sh(cwd, cmd, args) {
   const r = spawnSync(cmd, args, { cwd, encoding: 'utf8' });
@@ -32,14 +32,14 @@ function put(root, path, text) {
 }
 
 function makeRepo() {
-  const root = mkdtempSync(join(tmpdir(), 'wt-resumo-'));
+  const root = mkdtempSync(join(tmpdir(), 'wt-summary-'));
   mkdirSync(join(root, '.claude', 'hooks'), { recursive: true });
-  // gate-convergencia-v2: summary-facts may import its gate siblings now.
+  // gate-convergence-v2: summary-facts may import its gate siblings now.
   for (const f of HOOK_MODULES) {
     copyFileSync(join(HOOKS, f), join(root, '.claude', 'hooks', f));
   }
   mkdirSync(join(root, 'docs', 'templates'), { recursive: true });
-  copyFileSync(join(REPO, 'docs', 'templates', 'artifact-pagina.html'), join(root, 'docs', 'templates', 'artifact-pagina.html'));
+  copyFileSync(join(REPO, 'docs', 'templates', 'artifact-page.html'), join(root, 'docs', 'templates', 'artifact-page.html'));
   sh(root, 'git', ['init', '-q', '-b', 'development']);
   sh(root, 'git', ['config', 'user.email', 't@t']);
   sh(root, 'git', ['config', 'user.name', 't']);
@@ -59,39 +59,39 @@ function run(root, script, args = []) {
   return { ...r, json };
 }
 
-// `resumo` is the raw body of `## Em resumo`; null leaves the heading out.
-function doc(resumo) {
+// `summary` is the raw body of `## In short`; null leaves the heading out.
+function doc(summary) {
   return [
     '# Feature: item x',
     '',
-    '## Especificações',
-    '- [x] **AC-1** — primeiro',
+    '## Specifications',
+    '- [x] **AC-1** — first',
     '',
-    ...(resumo === null ? [] : ['## Em resumo', resumo, '']),
-    '## O que mudou',
-    '- o atendente vê o valor',
+    ...(summary === null ? [] : ['## In short', summary, '']),
+    '## What changed',
+    '- the editor sees the count',
     '',
-    '## Pré-mortem',
-    '- valor errado → reclamação',
+    '## Pre-mortem',
+    '- wrong count → complaint',
     '',
-    '## Reversão',
-    '- **Sinal:** 5xx em /pix',
-    '- **Limiar:** 1% por 10 min',
+    '## Rollback',
+    '- **Signal:** 5xx on /count',
+    '- **Threshold:** 1% for 10 min',
     '',
-    // gate-convergencia-v2 AC-15: finish also asks for this section.
-    '## Achados e próximos passos',
-    '- medir o valor em produção',
+    // gate-convergence-v2 AC-15: finish also asks for this section.
+    '## Findings and next steps',
+    '- measure the count in production',
     '',
-    '## Resumo publicado',
+    '## Published summary',
     `- ${LINK}`,
     '',
   ].join('\n');
 }
 
-function item(resumo) {
+function item(summary) {
   const root = makeRepo();
   const { json } = run(root, 'wf.mjs', ['start', 'item-x', 'feature', 'auto']);
-  put(root, json.artifacts.doc, doc(resumo));
+  put(root, json.artifacts.doc, doc(summary));
   return root;
 }
 
@@ -102,7 +102,7 @@ function facts(root) {
 }
 
 function page(root) {
-  const out = join(mkdtempSync(join(tmpdir(), 'wt-resumo-out-')), 'resumo.html');
+  const out = join(mkdtempSync(join(tmpdir(), 'wt-summary-out-')), 'summary.html');
   const r = run(root, 'summary-page.mjs', ['--out', out]);
   assert.equal(r.status, 0, r.stderr);
   return readFileSync(out, 'utf8');
@@ -117,100 +117,100 @@ function sectionOf(html, title) {
 }
 
 // ------------------------------------------------------------------- AC-1
-test('resumo-curto AC-1: prose.summary is the paragraph under ## Em resumo, lines joined, comments out', () => {
-  const f = facts(item(`<!-- instrução do template -->\nO atendente passa a ver o valor\ndo Pix antes de mandar.`));
-  assert.equal(f.prose.summary, 'O atendente passa a ver o valor do Pix antes de mandar.');
-  assert.ok(!f.missing.some((m) => /Em resumo/.test(m)), JSON.stringify(f.missing));
+test('resumo-curto AC-1: prose.summary is the paragraph under ## In short, lines joined, comments out', () => {
+  const f = facts(item(`<!-- template instruction -->\nThe editor now sees the word count\nbefore publishing.`));
+  assert.equal(f.prose.summary, 'The editor now sees the word count before publishing.');
+  assert.ok(!f.missing.some((m) => /In short/.test(m)), JSON.stringify(f.missing));
 });
 
-test('resumo-curto AC-1: ## Resumo publicado is never read as the summary', () => {
+test('resumo-curto AC-1: ## Published summary is never read as the summary', () => {
   const f = facts(item(null));
   assert.equal(f.prose.summary, null);
 });
 
 for (const [label, body] of [
   ['absent', null],
-  ['angle placeholder', '<2–4 frases: o que foi feito>'],
-  ['italic placeholder', '_(escreva o resumo)_'],
-  ['only a comment', '<!-- só instrução -->'],
+  ['angle placeholder', '<2–4 sentences: what was done>'],
+  ['italic placeholder', '_(write the summary)_'],
+  ['only a comment', '<!-- instruction only -->'],
 ]) {
   test(`resumo-curto AC-1 AC-3: ${label} → prose.summary null and a gap in missing`, () => {
     const f = facts(item(body));
     assert.equal(f.prose.summary, null);
-    assert.ok(f.missing.some((m) => /Em resumo/.test(m)), JSON.stringify(f.missing));
+    assert.ok(f.missing.some((m) => /In short/.test(m)), JSON.stringify(f.missing));
   });
 }
 
 // ------------------------------------------------------------------- AC-2
-test('resumo-curto AC-2: Em resumo is the second section of <main>, between Decisão and O que mudou', () => {
+test('resumo-curto AC-2: In short is the second section of <main>, between Decision and What changed', () => {
   const html = page(item(SUMMARY));
   const main = html.slice(html.indexOf('<main>'));
   const seen = h2s(main);
-  assert.deepEqual(seen.slice(0, 3), ['Decisão', 'Em resumo', 'O que mudou'], `order was ${seen}`);
-  const sec = sectionOf(html, 'Em resumo');
-  assert.match(sec, /O atendente passa a ver o valor do Pix antes de mandar a cobrança/);
-  assert.match(sec, /<code>pix\.service<\/code>/);
+  assert.deepEqual(seen.slice(0, 3), ['Decision', 'In short', 'What changed'], `order was ${seen}`);
+  const sec = sectionOf(html, 'In short');
+  assert.match(sec, /The editor now sees the word count before publishing the draft/);
+  assert.match(sec, /<code>count\.service<\/code>/);
 });
 
 test('resumo-curto AC-2: summary text is escaped — HTML in it is text, never an element', () => {
-  const f = { ...baseFacts(), prose: { ...baseFacts().prose, summary: 'faz <img src=x onerror=alert(1)> e `a<b`' } };
-  const sec = sectionOf(renderPage(f), 'Em resumo');
+  const f = { ...baseFacts(), prose: { ...baseFacts().prose, summary: 'does <img src=x onerror=alert(1)> and `a<b`' } };
+  const sec = sectionOf(renderPage(f), 'In short');
   assert.ok(!sec.includes('<img'), sec);
   assert.ok(sec.includes('&lt;img src=x onerror=alert(1)&gt;'));
   assert.ok(sec.includes('<code>a&lt;b</code>'));
 });
 
 // ------------------------------------------------------------------- AC-3
-test('resumo-curto AC-3: no summary → the section is still rendered, marked faltando', () => {
-  const sec = sectionOf(renderPage(baseFacts()), 'Em resumo');
-  assert.match(sec, /faltando/);
+test('resumo-curto AC-3: no summary → the section is still rendered, marked missing', () => {
+  const sec = sectionOf(renderPage(baseFacts()), 'In short');
+  assert.match(sec, /missing/);
 });
 
 // ------------------------------------------------------------------- AC-4
 test('resumo-curto AC-4: 600 characters is short enough; 601 is not', () => {
   const at = 'a'.repeat(600);
   const over = 'a'.repeat(601);
-  assert.ok(!missingProse(doc(at)).some((m) => /Em resumo/.test(m)));
+  assert.ok(!missingProse(doc(at)).some((m) => /In short/.test(m)));
   const miss = missingProse(doc(over));
-  assert.ok(miss.includes('## Em resumo (máx. 600 caracteres)'), JSON.stringify(miss));
+  assert.ok(miss.includes('## In short (max. 600 characters)'), JSON.stringify(miss));
 });
 
 test('resumo-curto AC-4: the limit counts the joined paragraph, not a single line', () => {
   const twoLines = `${'a'.repeat(400)}\n${'b'.repeat(400)}`;
-  assert.ok(missingProse(doc(twoLines)).includes('## Em resumo (máx. 600 caracteres)'));
+  assert.ok(missingProse(doc(twoLines)).includes('## In short (max. 600 characters)'));
 });
 
 // resumo-tres-secoes (user decision 22/09; hotfix summary-page-1000): the whole page fits in 1000
 // characters, so the page now cuts an over-long summary; `finish` still refuses it.
-// pipeline-exemplos-autonomia AC-36: the page budget is 2000 visible characters now, so the
+// pipeline-examples-autonomy AC-36: the page budget is 2000 visible characters now, so the
 // fixture has to overflow that (2403 characters) for the cut to be the page's doing.
 test('resumo-curto AC-4: an over-long summary lands in missing and is cut on the page', () => {
-  const long = `${'palavra '.repeat(300)}fim`;
+  const long = `${'word '.repeat(480)}end`;
   const root = item(long);
   const f = facts(root);
   assert.equal(f.prose.summary, long);
-  assert.ok(f.missing.some((m) => /Em resumo/.test(m) && /600/.test(m)), JSON.stringify(f.missing));
-  const sec = sectionOf(page(root), 'Em resumo');
+  assert.ok(f.missing.some((m) => /In short/.test(m) && /600/.test(m)), JSON.stringify(f.missing));
+  const sec = sectionOf(page(root), 'In short');
   assert.ok(!sec.includes(long), 'the text is cut');
   assert.match(sec, /…/);
 });
 
 test('resumo-curto AC-4: a summary within the limit carries no warning', () => {
-  const sec = sectionOf(page(item(SUMMARY)), 'Em resumo');
-  assert.doesNotMatch(sec, /600 caracteres|faltando/);
+  const sec = sectionOf(page(item(SUMMARY)), 'In short');
+  assert.doesNotMatch(sec, /600 characters|missing/);
 });
 
 // ------------------------------------------------------------------- AC-5
 for (const [label, body] of [
   ['absent', null],
-  ['placeholder', '<2–4 frases>'],
+  ['placeholder', '<2–4 sentences>'],
   ['over 600 characters', 'x'.repeat(601)],
 ]) {
-  test(`resumo-curto AC-5: finish refuses a linked page whose ## Em resumo is ${label}`, () => {
+  test(`resumo-curto AC-5: finish refuses a linked page whose ## In short is ${label}`, () => {
     const root = item(body);
     const r = run(root, 'wf.mjs', ['finish']);
     assert.equal(r.status, 1, r.stdout);
-    assert.match(r.stderr, /Em resumo/);
+    assert.match(r.stderr, /In short/);
     assert.equal(run(root, 'wf.mjs', ['get']).json.item, 'item-x', 'refusing does not archive');
   });
 }
@@ -222,17 +222,17 @@ test('resumo-curto AC-5: finish goes through with a short summary', () => {
 });
 
 test('resumo-curto AC-5: finish --no-summary still passes without it', () => {
-  const r = run(item(null), 'wf.mjs', ['finish', '--no-summary', 'incidente']);
+  const r = run(item(null), 'wf.mjs', ['finish', '--no-summary', 'incident']);
   assert.equal(r.status, 0, r.stderr);
 });
 
 // ------------------------------------------------------------------- AC-6
 for (const t of ['feature', 'fix', 'hotfix']) {
-  test(`resumo-curto AC-6: ${t}.md asks for ## Em resumo with the limit, before ## O que mudou`, () => {
+  test(`resumo-curto AC-6: ${t}.md asks for ## In short with the limit, before ## What changed`, () => {
     const md = readFileSync(join(REPO, 'docs', 'templates', `${t}.md`), 'utf8');
-    const i = md.search(/^## Em resumo\s*$/m);
-    assert.ok(i !== -1, `${t}.md lacks ## Em resumo`);
-    assert.ok(i < md.search(/^## O que mudou\s*$/m), 'Em resumo comes first, like on the page');
+    const i = md.search(/^## In short\s*$/m);
+    assert.ok(i !== -1, `${t}.md lacks ## In short`);
+    assert.ok(i < md.search(/^## What changed\s*$/m), 'In short comes first, like on the page');
     const body = md.slice(i, md.indexOf('\n## ', i + 1));
     assert.match(body, /600/);
   });
@@ -243,9 +243,9 @@ test('resumo-curto AC-6: pipeline.md and the hotfix skill name the section', () 
   // protocol slices (token-diet AC-9): read it from there.
   const pipeline = protocolText(REPO);
   const hotfix = readFileSync(join(REPO, '.claude', 'skills', 'hotfix', 'SKILL.md'), 'utf8');
-  assert.match(pipeline, /\*\*Decisão\*\*[^|]*·\s*\*\*Em resumo\*\*[^|]*·\s*\*\*O que mudou\*\*/, 'contract order in the Resumo row');
-  assert.match(pipeline, /`## Em resumo`/);
-  assert.match(hotfix, /Em resumo/);
+  assert.match(pipeline, /\*\*Decision\*\*[^|]*·\s*\*\*In short\*\*[^|]*·\s*\*\*What changed\*\*/, 'contract order in the Summary row');
+  assert.match(pipeline, /`## In short`/);
+  assert.match(hotfix, /In short/);
 });
 
 // The smallest facts object renderPage accepts.
@@ -258,7 +258,7 @@ function baseFacts() {
     doc: 'docs/features/x.md',
     base: { ref: 'development' },
     stamp: { branch: 'work', head: 'abc1234', dirty: false, merged: false, generatedAt: '2026-09-21T00:00:00.000Z' },
-    decision: { verdict: 'MERGE', action: 'mergear', reasons: [], conditions: [] },
+    decision: { verdict: 'MERGE', action: 'merge', reasons: [], conditions: [] },
     gate: { verdict: 'PASS', tier: 'reduced', scope: 'specific', rounds: 1, roundCap: 3, rows: [] },
     deltas: { testFilesAdded: 0, testFilesChanged: 0, testCasesAdded: 0, testCasesRemoved: 0 },
     acEvidence: [],

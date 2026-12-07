@@ -24,7 +24,7 @@ import { measureRepo } from './retire-lane-kit.mjs';
 
 const { specRows } = createRequire(import.meta.url)('../../spec-rows/load.cjs');
 
-const RETIRE = 'limpa-demo';
+const RETIRE = 'demo-cleanup';
 const FX_SRC = 'server/src/fx/fx.service.ts';
 const REPORT_REL = `reports/mutation/dedupe/${RETIRE}/L-1.json`;
 
@@ -175,14 +175,14 @@ for (const row of specRows('retire-stryker-sem-guarda-de-texto', 'AC-4')) {
     const tests = frags(row['`tests`']).map(pkgPath);
     const slot = slotWith({ FAKE_LOG: join(root, 'fake.log'), FAKE_REPORT: OK_REPORT });
     const got = await retire.retireDeps.runMutation(root, { dir: 'server' }, { ...RUN, tests }, slot);
-    if (row['esperado: Stryker chamado'] === 'não') {
-      assert.deepEqual(got, { error: /error: "([^"]+)"/.exec(row['esperado: retorno'])[1] });
+    if (row['expected: Stryker called'] === 'no') {
+      assert.deepEqual(got, { error: /error: "([^"]+)"/.exec(row['expected: return'])[1] });
       assert.equal(slot.calls, 0, 'no process was started');
       assert.deepEqual(strykerRuns(root), [], 'the Stryker did not run');
       assert.equal(existsSync(join(root, 'server/.stryker-tmp')), false, 'no backup of the sources either (its folder is never made)');
     } else {
       assert.equal(slot.calls, 1);
-      assert.notEqual(got.error, 'sem teste para o Stryker');
+      assert.notEqual(got.error, 'no test for Stryker');
       assert.deepEqual(strykerRuns(root).map((x) => x.tests), [tests]);
       assert.ok(got.report, 'the run result');
     }
@@ -190,27 +190,27 @@ for (const row of specRows('retire-stryker-sem-guarda-de-texto', 'AC-4')) {
 }
 
 for (const row of specRows('retire-stryker-sem-guarda-de-texto', 'AC-6')) {
-  test(`AC-6.${row.ex}: runMutation — ${row['saída do Stryker']}`, async () => {
+  test(`AC-6.${row.ex}: runMutation — ${row['Stryker output']}`, async () => {
     const root = mutationRepo();
-    const out = row['saída do Stryker'];
+    const out = row['Stryker output'];
     const env = { FAKE_LOG: join(root, 'fake.log'), FAKE_EXIT: String(/exit (\d+)/.exec(out)?.[1] ?? 0) };
     if (env.FAKE_EXIT === '0') env.FAKE_REPORT = OK_REPORT;
-    const signal = /sinal `(\w+)`/.exec(out)?.[1];
+    const signal = /signal `(\w+)`/.exec(out)?.[1];
     if (signal) env.FAKE_SIGNAL = signal;
     const stdout = /stdout `([^`]+)`/.exec(out)?.[1];
     if (stdout) env.FAKE_STDOUT = stdout;
     const stderr = /stderr `([^`]+)`/.exec(out)?.[1];
     if (stderr) env.FAKE_STDERR = stderr;
-    const lines = /stdout de (\d+) linhas/.exec(out)?.[1];
+    const lines = /(\d+)-line stdout/.exec(out)?.[1];
     if (lines) env.FAKE_STDOUT_LINES = lines;
-    if (row['log anterior'] === 'existe') write(root, LOG_REL, 'old log of another run\n');
+    if (row['previous log'] === 'exists') write(root, LOG_REL, 'old log of another run\n');
     const got = await retire.retireDeps.runMutation(root, { dir: 'server' }, { ...RUN, tests: [pkgPath('n.spec.ts')] }, slotWith(env));
-    const wantError = row['esperado: erro'];
-    if (/^nenhum/.test(wantError)) assert.equal(got.error, undefined, 'no error');
-    else assert.equal(got.error, frags(wantError)[0].replace('«relatório do lote sem .json».stryker.log', LOG_REL).replace('…', LOG_REL));
-    const want = row['esperado: log'];
+    const wantError = row['expected: error'];
+    if (/^none/.test(wantError)) assert.equal(got.error, undefined, 'no error');
+    else assert.equal(got.error, frags(wantError)[0].replace('«batch report without .json».stryker.log', LOG_REL).replace('…', LOG_REL));
+    const want = row['expected: log'];
     const logFile = join(root, LOG_REL);
-    if (/apagado/.test(want)) {
+    if (/deleted/.test(want)) {
       assert.equal(existsSync(logFile), false, 'the log of the earlier run is gone');
       return;
     }
@@ -218,7 +218,7 @@ for (const row of specRows('retire-stryker-sem-guarda-de-texto', 'AC-6')) {
     const log = readFileSync(logFile, 'utf8');
     const named = frags(want);
     if (named.length === 2) assert.ok(log.indexOf(named[0]) >= 0 && log.indexOf(named[0]) < log.indexOf(named[1]), `${named[0]} before ${named[1]}`);
-    if (/últimas 200/.test(want)) {
+    if (/last 200/.test(want)) {
       const kept = log.split('\n').filter((l) => l.startsWith('OUT-'));
       assert.equal(kept.length, 200, 'the last 200 lines of stdout');
       assert.ok(log.includes('OUT-500') && log.includes('OUT-301'), 'the tail');
@@ -232,7 +232,7 @@ test('AC-6: the log is capped at 64 KB, keeping the end of the output', async ()
   const root = mutationRepo();
   const env = { FAKE_LOG: join(root, 'fake.log'), FAKE_EXIT: '1', FAKE_STDOUT_LINES: '500', FAKE_LINE_WIDTH: '600' };
   const got = await retire.retireDeps.runMutation(root, { dir: 'server' }, { ...RUN, tests: [pkgPath('n.spec.ts')] }, slotWith(env));
-  assert.equal(got.error, `Stryker saiu 1 (log: ${LOG_REL})`);
+  assert.equal(got.error, `Stryker exited 1 (log: ${LOG_REL})`);
   const logFile = join(root, LOG_REL);
   assert.ok(existsSync(logFile), 'the log exists');
   assert.ok(statSync(logFile).size <= 64 * 1024, '64 KB at most');

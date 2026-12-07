@@ -1,4 +1,4 @@
-// Feature pipeline-exemplos-autonomia — defects found before the first gate
+// Feature pipeline-examples-autonomy — defects found before the first gate
 // round: Bash wrappers the guard never looked inside (AC-14, AC-54), the
 // redirected limits file (AC-51), the wait ceiling that an idle item never
 // reached (AC-32), a test-owner edit undone after a resumed session (AC-44),
@@ -68,7 +68,7 @@ test('AC-14: a command behind `heavy-slot.mjs run --` is judged like a top-level
     assert.equal(r.status, 0, r.stderr);
     assert.equal(r.decision, 'allow', `wrapped, harmless: ${inner} — ${r.reason}`);
   }
-  // pipeline-essencial AC-6 / R-1: a read of the state dir is a strict allow-list —
+  // pipeline-essential AC-6 / R-1: a read of the state dir is a strict allow-list —
   // every segment starts with a literal read verb, so a wrapped read is now denied
   // even though the same read at the top level passes.
   assert.equal(bash(root, `cat ${SPEC}`).decision, 'allow', `top level: cat ${SPEC}`);
@@ -119,7 +119,7 @@ test('AC-14.d: a plain read of a protected file stays allowed — cat, grep, ls,
     assert.equal(r.status, 0, `${command}: ${r.stderr}`);
     assert.equal(r.decision, 'allow', `${command} — ${r.reason}`);
   }
-  // pipeline-essencial AC-6 / R-1 supersede the old wrapped/`cd` reads: a segment
+  // pipeline-essential AC-6 / R-1 supersede the old wrapped/`cd` reads: a segment
   // that does not start with a literal read verb (`timeout`, `sh -c`) is denied.
   // (`cd .claude && cat state/…` is not pinned here: AC-6 does not say whether a
   // path relative to a `cd` target "names" the state dir — open question.)
@@ -217,14 +217,14 @@ async function heavyStep(root) {
   return c;
 }
 
-test('AC-32: an item waiting on a live heavy step is not abandoned — untouched for 12.5 h, past the ceiling, the stop blocks and asks for `wf.mjs bail "fila pesada há 12h"`', async () => {
+test('AC-32: an item waiting on a live heavy step is not abandoned — untouched for 12.5 h, past the ceiling, the stop blocks and asks for `wf.mjs bail "heavy queue for 12h"`', async () => {
   const waiting = { stage: 'implementation', touched: hoursAgo(12.5), heavyWait: { stage: 'implementation', since: hoursAgo(12.3) } };
   const root = repo(waiting);
   const step = await heavyStep(root);
   const r = runStop(root);
   assert.equal(r.status, 0, r.stderr);
   assert.equal(r.out.decision, 'block', `stdout: ${r.stdout}`);
-  assert.ok(r.out.reason.includes('node .claude/hooks/wf.mjs bail "fila pesada há 12h"'), r.out.reason);
+  assert.ok(r.out.reason.includes('node .claude/hooks/wf.mjs bail "heavy queue for 12h"'), r.out.reason);
   step.kill('SIGKILL');
 
   // Control: the same idle item with NO heavy step is abandoned, as before.
@@ -292,21 +292,21 @@ test('AC-44: a locked test the test-owner edited is protected at the version it 
 
 // -------------------------------------------------------------------- AC-2
 
-const specDoc = (ac) => ['# Feature: x', '', '## Especificações', ac, '', '## Interface', '- _(nenhum)_', ''].join('\n');
+const specDoc = (ac) => ['# Feature: x', '', '## Specifications', ac, '', '## Interface', '- _(none)_', ''].join('\n');
 
-test('AC-2: `**Sem tabela:**` inside a code span is prose, not the label — the AC still has no table and no reason', () => {
-  const quoted = specDoc('- [ ] **AC-1** — o template traz o marcador `**Sem tabela:**` e a seção de regras · **Falha:** o escritor não o usa');
-  assert.deepEqual(checkExamples(quoted), [{ ac: 'AC-1', problem: 'sem-tabela' }]);
+test('AC-2: `**No table:**` inside a code span is prose, not the label — the AC still has no table and no reason', () => {
+  const quoted = specDoc('- [ ] **AC-1** — the template carries the marker `**No table:**` and the rules section · **Failure:** the writer does not use it');
+  assert.deepEqual(checkExamples(quoted), [{ ac: 'AC-1', problem: 'no-table' }]);
   assert.deepEqual(noTableAcs(quoted), []);
 
-  const wrapped = specDoc('- [ ] **AC-1** — faz X\n  e cita `**Sem tabela:** texto` na segunda linha · **Falha:** nada');
-  assert.deepEqual(checkExamples(wrapped), [{ ac: 'AC-1', problem: 'sem-tabela' }]);
+  const wrapped = specDoc('- [ ] **AC-1** — does X\n  and quotes `**No table:** text` on the second line · **Failure:** nothing');
+  assert.deepEqual(checkExamples(wrapped), [{ ac: 'AC-1', problem: 'no-table' }]);
 
   // The real label still counts — also after a quoted one, and with a code span in its reason.
-  const real = specDoc('- [ ] **AC-1** — cita `**Sem tabela:**` no texto · **Sem tabela:** texto de `UI` sem entradas · **Falha:** nada');
+  const real = specDoc('- [ ] **AC-1** — quotes `**No table:**` in the text · **No table:** `UI` text without inputs · **Failure:** nothing');
   assert.deepEqual(checkExamples(real), []);
   assert.deepEqual(noTableAcs(real), ['AC-1']);
-  const onlyCode = specDoc('- [ ] **AC-1** — faz X · **Sem tabela:** `copy` · **Falha:** nada');
+  const onlyCode = specDoc('- [ ] **AC-1** — does X · **No table:** `copy` · **Failure:** nothing');
   assert.deepEqual(checkExamples(onlyCode), [], 'a reason that is a code span is a reason');
 });
 
