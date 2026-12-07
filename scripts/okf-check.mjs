@@ -290,7 +290,7 @@ export function decodeUtf8(bytes) {
 // The earliest of some `line <n>` details (null ones skipped), or null.
 export function earliestLine(...details) {
   let best = null;
-  for (const d of details) if (d && (best === null || Number(d.slice(6)) < Number(best.slice(6)))) best = d;
+  for (const d of details) if (d && (best === null || Number(d.match(/\d+$/)) < Number(best.match(/\d+$/)))) best = d;
   return best;
 }
 

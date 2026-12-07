@@ -29,7 +29,7 @@ import { makeRepo, wf, write } from './test-kit.mjs';
 import { approvePlan, planLine, readAllSubjects, retireDoc, retireDocPath, writeSpent } from './retire-lane-kit.mjs';
 import { ROOMY_MEMINFO } from './heavy-kit.mjs';
 
-export const SLUG = 'demo-cleanup';
+export const SLUG = 'cleanup-demo';
 export const COVERAGE_TIMEOUT = 1200000;
 
 export const KINDS = {

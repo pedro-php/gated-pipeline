@@ -50,7 +50,7 @@ export function retireDoc({ target = 'server/src/demo/**', batches, plan = [plan
     '---',
     'type: Retire',
     '---',
-    '# Retire: demo-cleanup',
+    '# Retire: cleanup-demo',
     '',
     ...(scope ? [scopeSection({ target, batches })] : []),
     '## Published scope',
@@ -66,7 +66,7 @@ export function retireDoc({ target = 'server/src/demo/**', batches, plan = [plan
 }
 
 export const today = () => new Date().toISOString().slice(0, 10);
-export const retireDocPath = (slug = 'demo-cleanup') => `docs/retires/${today()}-${slug}.md`;
+export const retireDocPath = (slug = 'cleanup-demo') => `docs/retires/${today()}-${slug}.md`;
 
 // A repo with the demo tests/sources committed on `development`, ready for a retire.
 export function retireRepo(extra = {}) {
@@ -82,7 +82,7 @@ export function retireRepo(extra = {}) {
   });
 }
 
-export function startRetire(root, target = 'server/src/demo/**', slug = 'demo-cleanup') {
+export function startRetire(root, target = 'server/src/demo/**', slug = 'cleanup-demo') {
   return wf(root, ['start', slug, 'retire', target]);
 }
 
@@ -131,7 +131,7 @@ export function readAllSubjects(root) {
 // retireProblems = []; right after the stage the evidence is put back byte for byte (or removed).
 // Returns the doc path, relative to root.
 // `batches` (optional) overrides the scope section's L-n lines (see scopeSection).
-export function walkRetireTo(root, stage, { plan = [planLine()], target = 'server/src/demo/**', slug = 'demo-cleanup', batches } = {}) {
+export function walkRetireTo(root, stage, { plan = [planLine()], target = 'server/src/demo/**', slug = 'cleanup-demo', batches } = {}) {
   const order = ['specs', 'tests', 'validation', 'docs'];
   assert.ok(order.includes(stage), `walkRetireTo: unknown stage ${stage}`);
   const s = startRetire(root, target, slug);

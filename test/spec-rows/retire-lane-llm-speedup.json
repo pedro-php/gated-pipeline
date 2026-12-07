@@ -924,7 +924,7 @@
           "ex": "a",
           "state and doc": "retire in `specs`; every subject read; valid `P-1`; link in `## Published plan`; interview recorded; no `scope-approval.json`",
           "command": "`plan-question`",
-          "expected": "exit 0 · `question` = `Approve the retirement plan of demo-cleanup? (fingerprint <8 hex>)` · `approve` = `Approve plan` · `reject` = `Revise plan`"
+          "expected": "exit 0 · `question` = `Approve the retirement plan of cleanup-demo? (fingerprint <8 hex>)` · `approve` = `Approve plan` · `reject` = `Revise plan`"
         },
         {
           "ex": "b",
@@ -1003,11 +1003,11 @@
           "answer": "`Approve plan`",
           "who asks": "main session",
           "item": "retire in `specs`, with everything `plan-question` asks for",
-          "expected": "`spec-approval.json` with `slug` = `demo-cleanup` and no `scope`"
+          "expected": "`spec-approval.json` with `slug` = `cleanup-demo` and no `scope`"
         },
         {
           "ex": "b",
-          "question": "`Approve the retirement scope of demo-cleanup? (fingerprint 1a2b3c4d)`",
+          "question": "`Approve the retirement scope of cleanup-demo? (fingerprint 1a2b3c4d)`",
           "answer": "`Approve scope`",
           "who asks": "main session",
           "item": "same as a",
@@ -1070,7 +1070,7 @@
           "ex": "c",
           "situation": "plan without approval",
           "command": "`stage tests`",
-          "expected": "exit 1 · `no spec approval of demo-cleanup`"
+          "expected": "exit 1 · `no spec approval of cleanup-demo`"
         },
         {
           "ex": "d",
@@ -1359,14 +1359,14 @@
         },
         {
           "ex": "e",
-          "situation": "spend of `demo-cleanup` = 1800",
+          "situation": "spend of `cleanup-demo` = 1800",
           "expected: `runMutation` calls": "0",
           "expected: `mutate`": "—",
           "expected: restored": "`P-1` `budget exhausted`"
         },
         {
           "ex": "f",
-          "situation": "spend of `other-retire` = 1800 and of `demo-cleanup` = 0; only `delete`",
+          "situation": "spend of `other-retire` = 1800 and of `cleanup-demo` = 0; only `delete`",
           "expected: `runMutation` calls": "1",
           "expected: `mutate`": "same as a",
           "expected: restored": "none"
@@ -1971,7 +1971,7 @@
         {
           "ex": "k",
           "rule": "keys only",
-          "situation in the new flow": "`git check-ignore server/reports/mutation/dedupe/demo-cleanup/mutation.json`",
+          "situation in the new flow": "`git check-ignore server/reports/mutation/dedupe/cleanup-demo/mutation.json`",
           "expected": "exit 0 (ignored)"
         }
       ]
@@ -2015,7 +2015,7 @@
         },
         {
           "ex": "f",
-          "file": "doc seeded by `wf.mjs start demo-cleanup retire server/src/demo/**`",
+          "file": "doc seeded by `wf.mjs start cleanup-demo retire server/src/demo/**`",
           "expected: contains": "`## Retirement scope` · `## Published plan`",
           "expected: does not contain": "`## Published scope`"
         }

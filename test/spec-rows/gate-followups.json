@@ -894,7 +894,7 @@
           "ex": "d",
           "file": "`.claude/skills/_pipeline/pipeline.md`",
           "expected: contains": "—",
-          "expected: does not contain": "`test:db` skipped"
+          "expected: does not contain": "`test:db` was skipped"
         },
         {
           "ex": "e",

@@ -52,7 +52,7 @@ function retire(stage, pid, verdict) {
     write(
       root,
       EVIDENCE,
-      JSON.stringify({ slug: 'demo-cleanup', batches: {}, verdicts: { [pid]: { verdict, batch: 'L-1' } }, kept: [], testLines: { before: 0, after: 0 } }),
+      JSON.stringify({ slug: 'cleanup-demo', batches: {}, verdicts: { [pid]: { verdict, batch: 'L-1' } }, kept: [], testLines: { before: 0, after: 0 } }),
     );
   }
   return root;
