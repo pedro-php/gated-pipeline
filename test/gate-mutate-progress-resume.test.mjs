@@ -47,8 +47,8 @@ after(() => {
 const rows = Object.fromEntries(specRows('premutate-server-rapido', 'AC-12').map((r) => [r.ex, r]));
 const A = 'src/a.ts';
 const B = 'src/b.ts';
-const RESUMED = 'esperado: `progress`';
-const STRYKER = 'esperado: Stryker roda';
+const RESUMED = 'expected: `progress`';
+const STRYKER = 'expected: Stryker runs';
 
 const mutantsMap = (T, { aLines, bLines = [], over = {}, statics = {}, survive2 = [] }) => ({
   [A]: mutantsOf(aLines, { T, over, statics: statics[A] ?? [], survive2 }),
@@ -67,7 +67,7 @@ const noProgressFile = (root) => assert.ok(!existsSync(progressPath(root)), 'the
 
 // The usual pass-1 scene: a.ts with N mutants (b.ts optional), the first command parked after k verdicts.
 async function pass1Stop(row, { how, aLines, bLines = [], over1 = {}, plan1Extra = {}, ghost = false, dup = false, counts } = {}) {
-  const [N, k] = counts ?? nums(row['progresso gravado']);
+  const [N, k] = counts ?? nums(row['recorded progress']);
   const lines = aLines ?? range(1, N);
   const aN = Math.max(...lines);
   const sc = scene({ a: aN, b: bLines.length ? Math.max(...bLines) : 0 });
@@ -98,7 +98,7 @@ function checkPass1Resume(res, s, row, { reused = s.judged, rejudged = [] } = {}
 }
 
 const sigRow = (ex, how) =>
-  test(`${SLUG} AC-12.${ex}: ${rows[ex]['interrupção']} → ${rows[ex][STRYKER]}`, async () => {
+  test(`${SLUG} AC-12.${ex}: ${rows[ex]['interruption']} → ${rows[ex][STRYKER]}`, async () => {
     const row = rows[ex];
     const s = await pass1Stop(row, { how });
     if (how !== 'SIGKILL') assert.ok(!instrumented(s.root), 'the source is put back after the stop');
@@ -109,7 +109,7 @@ const sigRow = (ex, how) =>
 sigRow('a', 'SIGTERM');
 sigRow('b', 'SIGINT');
 
-test(`${SLUG} AC-12.c: ${rows.c['interrupção']} → ${rows.c[STRYKER]}`, async () => {
+test(`${SLUG} AC-12.c: ${rows.c['interruption']} → ${rows.c[STRYKER]}`, async () => {
   const row = rows.c;
   const s = await pass1Stop(row, { how: 'SIGKILL' });
   assert.ok(instrumented(s.root), 'fixture: the source is still instrumented after SIGKILL');
@@ -124,11 +124,11 @@ test(`${SLUG} AC-12.c: ${rows.c['interrupção']} → ${rows.c[STRYKER]}`, async
   checkPass1Resume(second, s, row);
 });
 
-test(`${SLUG} AC-12.d: ${rows.d['interrupção']} → ${rows.d[STRYKER]}`, async () => {
+test(`${SLUG} AC-12.d: ${rows.d['interruption']} → ${rows.d[STRYKER]}`, async () => {
   const row = rows.d;
-  const N = Number(/\((\d+)\)/.exec(row['progresso gravado'])[1]);
-  const g1 = Number(/\((\d+) estáticos\)/.exec(row['interrupção'])[1]);
-  const [done2, all2] = /com (\d+) de (\d+)/.exec(row['interrupção']).slice(1).map(Number);
+  const N = Number(/\((\d+)\)/.exec(row['recorded progress'])[1]);
+  const g1 = Number(/\((\d+) statics\)/.exec(row['interruption'])[1]);
+  const [done2, all2] = /with (\d+) of (\d+)/.exec(row['interruption']).slice(1).map(Number);
   const aN = N - all2;
   const statics = { [A]: range(1, g1), [B]: range(1, all2) };
   const sc = scene({ a: aN, b: all2 });
@@ -166,11 +166,11 @@ async function staticStop(row, { key, after, survivors, statics, N }) {
   return { ...sc, uni, plan2: plan({ mutants: m2, tests: TESTS_2 }), survivors: uni.filter((m) => m.static).slice(0, survivors) };
 }
 
-test(`${SLUG} AC-12.e: ${rows.e['interrupção']} → ${rows.e[STRYKER]}`, async () => {
+test(`${SLUG} AC-12.e: ${rows.e['interruption']} → ${rows.e[STRYKER]}`, async () => {
   const row = rows.e;
-  const N = Number(/passada 1 \((\d+)\)/.exec(row['progresso gravado'])[1]);
-  const statics = Number(/passada 2 \((\d+)\)/.exec(row['progresso gravado'])[1]);
-  const [done, survivors] = /(\d+) de (\d+) julgados/.exec(row['interrupção']).slice(1).map(Number);
+  const N = Number(/pass 1 \((\d+)\)/.exec(row['recorded progress'])[1]);
+  const statics = Number(/pass 2 \((\d+)\)/.exec(row['recorded progress'])[1]);
+  const [done, survivors] = /(\d+) of (\d+) judged/.exec(row['interruption']).slice(1).map(Number);
   const s = await staticStop(row, { key: 'server:3#1', after: done, survivors, statics, N });
   assert.equal(entriesOf(s.root, 3).length, done, 'pass 3 has its judged mutants in the progress');
   const res = runGate(s.root, s.plan2);
@@ -183,11 +183,11 @@ test(`${SLUG} AC-12.e: ${rows.e['interrupção']} → ${rows.e[STRYKER]}`, async
   noProgressFile(s.root);
 });
 
-test(`${SLUG} AC-12.l: ${rows.l['interrupção']} → ${rows.l[STRYKER]}`, async () => {
+test(`${SLUG} AC-12.l: ${rows.l['interruption']} → ${rows.l[STRYKER]}`, async () => {
   const row = rows.l;
-  const N = Number(/passada 1 \((\d+),/.exec(row['progresso gravado'])[1]);
-  const statics = Number(/passada 2 \((\d+)\)/.exec(row['progresso gravado'])[1]);
-  const survivors = Number(/(\d+) sobreviventes/.exec(row['progresso gravado'])[1]);
+  const N = Number(/pass 1 \((\d+),/.exec(row['recorded progress'])[1]);
+  const statics = Number(/pass 2 \((\d+)\)/.exec(row['recorded progress'])[1]);
+  const survivors = Number(/(\d+) survivors/.exec(row['recorded progress'])[1]);
   const s = await staticStop(row, { key: 'server:3#1', after: 0, survivors, statics, N });
   const res = runGate(s.root, s.plan2);
   ended01(res);
@@ -199,10 +199,10 @@ test(`${SLUG} AC-12.l: ${rows.l['interrupção']} → ${rows.l[STRYKER]}`, async
   noProgressFile(s.root);
 });
 
-test(`${SLUG} AC-12.q: ${rows.q['interrupção']} → ${rows.q[STRYKER]}`, async () => {
+test(`${SLUG} AC-12.q: ${rows.q['interruption']} → ${rows.q[STRYKER]}`, async () => {
   const row = rows.q;
-  const N = Number(/passada 1 \((\d+)\)/.exec(row['progresso gravado'])[1]);
-  const g1 = Number(/grupo 1 \((\d+)\)/.exec(row['progresso gravado'])[1]);
+  const N = Number(/pass 1 \((\d+)\)/.exec(row['recorded progress'])[1]);
+  const g1 = Number(/group 1 \((\d+)\)/.exec(row['recorded progress'])[1]);
   const g2 = 2;
   const aN = N - g2;
   const statics = { [A]: range(1, g1), [B]: range(1, g2) };
@@ -234,9 +234,9 @@ test(`${SLUG} AC-12.q: ${rows.q['interrupção']} → ${rows.q[STRYKER]}`, async
   noProgressFile(sc.root);
 });
 
-test(`${SLUG} AC-12.f: ${rows.f['interrupção']} → ${rows.f[STRYKER]}`, async () => {
+test(`${SLUG} AC-12.f: ${rows.f['interruption']} → ${rows.f[STRYKER]}`, async () => {
   const row = rows.f;
-  const [N, k] = nums(row['progresso gravado']);
+  const [N, k] = nums(row['recorded progress']);
   const sc = scene({ a: N });
   const m1 = mutantsMap(7, { aLines: range(1, N) });
   const m2 = mutantsMap(2, { aLines: range(1, N) });
@@ -249,9 +249,9 @@ test(`${SLUG} AC-12.f: ${rows.f['interrupção']} → ${rows.f[STRYKER]}`, async
   checkPass1Resume(runGate(sc.root, plan({ mutants: m2, tests: TESTS_2 })), s, row);
 });
 
-test(`${SLUG} AC-12.g: ${rows.g['interrupção']} → ${rows.g[STRYKER]}`, async () => {
+test(`${SLUG} AC-12.g: ${rows.g['interruption']} → ${rows.g[STRYKER]}`, async () => {
   const row = rows.g;
-  const [N, k] = nums(row['progresso gravado']);
+  const [N, k] = nums(row['recorded progress']);
   const aN = k + 100;
   const bN = N - aN;
   const sc = scene({ a: aN, b: bN });
@@ -278,9 +278,9 @@ test(`${SLUG} AC-12.g: ${rows.g['interrupção']} → ${rows.g[STRYKER]}`, async
   noProgressFile(sc.root);
 });
 
-test(`${SLUG} AC-12.h: ${rows.h['interrupção']} → ${rows.h[STRYKER]}`, async () => {
+test(`${SLUG} AC-12.h: ${rows.h['interruption']} → ${rows.h[STRYKER]}`, async () => {
   const row = rows.h;
-  const [N, k] = nums(row['progresso gravado']);
+  const [N, k] = nums(row['recorded progress']);
   const sc = scene({ a: N });
   const m1 = mutantsMap(7, { aLines: range(1, N) });
   const m2 = mutantsMap(2, { aLines: range(1, N) });
@@ -294,7 +294,7 @@ test(`${SLUG} AC-12.h: ${rows.h['interrupção']} → ${rows.h[STRYKER]}`, async
   checkPass1Resume(runGate(sc.root, plan({ mutants: m2, tests: TESTS_2 })), s, row);
 });
 
-test(`${SLUG} AC-12.i: ${rows.i['interrupção']} → ${rows.i[STRYKER]}`, async () => {
+test(`${SLUG} AC-12.i: ${rows.i['interruption']} → ${rows.i[STRYKER]}`, async () => {
   const row = rows.i;
   const sc = scene({ a: 40 });
   const m1 = mutantsMap(7, { aLines: range(1, 40) });
@@ -305,14 +305,14 @@ test(`${SLUG} AC-12.i: ${rows.i['interrupção']} → ${rows.i[STRYKER]}`, async
   assert.ok(callsOf(sc.root).length > 0 && callsOf(sc.root).every((c) => c.progress), 'the stopped run gave Stryker the progress file (GATE_MUTATE_PROGRESS)');
   const res = runGate(sc.root, plan({ mutants: m2, tests: TESTS_2 }));
   ended01(res);
-  assert.match(row[STRYKER], /a janela inteira/);
+  assert.match(row[STRYKER], /the whole window/);
   assert.deepEqual(keySet(askedKeys(callsOfPass(res.calls, 1), uni)), keySet(uni.map((m) => m.key)), 'the whole window runs');
   expectProgressField(res, row);
   expectFinal(sc.root, uni, { reused: new Set() });
   noProgressFile(sc.root);
 });
 
-test(`${SLUG} AC-12.j: ${rows.j['interrupção']} → ${rows.j[STRYKER]}`, () => {
+test(`${SLUG} AC-12.j: ${rows.j['interruption']} → ${rows.j[STRYKER]}`, () => {
   const row = rows.j;
   const sc = scene({ a: 20 });
   const m1 = mutantsMap(7, { aLines: range(1, 20), over: { 5: { p1: survived(7) } } });
@@ -326,7 +326,7 @@ test(`${SLUG} AC-12.j: ${rows.j['interrupção']} → ${rows.j[STRYKER]}`, () =>
   assert.ok(!existsSync(progressPath(sc.root)), 'no progress file is left');
 });
 
-test(`${SLUG} AC-12.k: ${rows.k['interrupção']} → ${rows.k[STRYKER]}`, async () => {
+test(`${SLUG} AC-12.k: ${rows.k['interruption']} → ${rows.k[STRYKER]}`, async () => {
   const row = rows.k;
   const s = await pass1Stop(row, { how: 'SIGTERM' });
   const before = progressBytes(s.root);
@@ -337,9 +337,9 @@ test(`${SLUG} AC-12.k: ${rows.k['interrupção']} → ${rows.k[STRYKER]}`, async
   assert.equal(progressBytes(s.root), before, 'the progress is intact');
 });
 
-test(`${SLUG} AC-12.m: ${rows.m['interrupção']} → ${rows.m[STRYKER]}`, async () => {
+test(`${SLUG} AC-12.m: ${rows.m['interruption']} → ${rows.m[STRYKER]}`, async () => {
   const row = rows.m;
-  const [N] = nums(row['progresso gravado']);
+  const [N] = nums(row['recorded progress']);
   const sc = scene({ a: N });
   const m1 = mutantsMap(7, { aLines: range(1, N) });
   const m2 = mutantsMap(2, { aLines: range(1, N) });
@@ -356,7 +356,7 @@ test(`${SLUG} AC-12.m: ${rows.m['interrupção']} → ${rows.m[STRYKER]}`, async
   noProgressFile(sc.root);
 });
 
-test(`${SLUG} AC-12.n: ${rows.n['interrupção']} → ${rows.n[STRYKER]}`, async () => {
+test(`${SLUG} AC-12.n: ${rows.n['interruption']} → ${rows.n[STRYKER]}`, async () => {
   const row = rows.n;
   const s = await pass1Stop(row, { how: 'SIGTERM', ghost: true });
   const ghost = s.uni[0].key;
@@ -365,12 +365,12 @@ test(`${SLUG} AC-12.n: ${rows.n['interrupção']} → ${rows.n[STRYKER]}`, async
   checkPass1Resume(res, s, row, { rejudged: [ghost] });
 });
 
-test(`${SLUG} AC-12.o: ${rows.o['interrupção']} → ${rows.o[STRYKER]}`, async () => {
+test(`${SLUG} AC-12.o: ${rows.o['interruption']} → ${rows.o[STRYKER]}`, async () => {
   const row = rows.o;
-  // The cell names the plan size (`plano N`) and the verdicts on disk (`K vereditos`); the "2" of the duplicated
+  // The cell names the plan size (`plan N`) and the verdicts on disk (`K verdicts`); the "2" of the duplicated
   // key are 2 of those K, not the count of verdicts.
-  const N = Number(/plano (\d+)/.exec(row['progresso gravado'])[1]);
-  const k = Number(/(\d+) vereditos/.exec(row['progresso gravado'])[1]);
+  const N = Number(/plan (\d+)/.exec(row['recorded progress'])[1]);
+  const k = Number(/(\d+) verdicts/.exec(row['recorded progress'])[1]);
   const lines = [1, 1, ...range(2, N - 1)];
   const s = await pass1Stop(row, { how: 'SIGTERM', aLines: lines, dup: true, counts: [N, k] });
   assert.equal(s.judged.size, k - 1, 'fixture: the K judged mutants hold the 2 of the duplicated key');
@@ -384,7 +384,7 @@ test(`${SLUG} AC-12.o: ${rows.o['interrupção']} → ${rows.o[STRYKER]}`, async
   checkPass1Resume(res, s, row, { rejudged: [dupKey] });
 });
 
-test(`${SLUG} AC-12.p: ${rows.p['interrupção']} → ${rows.p[STRYKER]}`, async () => {
+test(`${SLUG} AC-12.p: ${rows.p['interruption']} → ${rows.p[STRYKER]}`, async () => {
   const row = rows.p;
   const s = await pass1Stop(row, { how: 'SIGTERM' });
   const res = runGate(s.root, s.plan2);
@@ -397,9 +397,9 @@ test(`${SLUG} AC-12.p: ${rows.p['interrupção']} → ${rows.p[STRYKER]}`, async
   assert.deepEqual(first.killedBy, [id], 'the reused mutant is killed by the id of the test in the report of now');
 });
 
-test(`${SLUG} AC-12.r: ${rows.r['interrupção']} → ${rows.r[RESUMED]}`, () => {
+test(`${SLUG} AC-12.r: ${rows.r['interruption']} → ${rows.r[RESUMED]}`, () => {
   const row = rows.r;
-  const [N] = nums(row['progresso gravado']);
+  const [N] = nums(row['recorded progress']);
   const sc = scene({ a: N });
   const tracer = writeTracer();
   const res = runGate(sc.root, plan({ mutants: mutantsMap(7, { aLines: range(1, N) }), tests: TESTS }), {
@@ -420,7 +420,7 @@ test(`${SLUG} AC-12.r: ${rows.r['interrupção']} → ${rows.r[RESUMED]}`, () =>
   assert.ok(lastMark < removed, `the carry mark is written before the progress is deleted (${lastMark} < ${removed})`);
   assert.equal(at('/.claude/state/mutate-progress.json').filter((i) => i > removed).length, 0, 'nothing touches the progress after it is deleted');
   assert.ok(!existsSync(join(sc.root, '.claude/state/mutate-progress.json')), 'the file is gone at the end');
-  assert.match(row[RESUMED], /mutation\.json.*marca do carry.*progresso apagado/);
+  assert.match(row[RESUMED], /mutation\.json.*carry mark.*progress deleted/);
 });
 
 test(`${SLUG} AC-12: mergeProgress takes the entry of the highest pass of a mutant, whatever the order of the entries`, async () => {

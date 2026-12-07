@@ -30,12 +30,12 @@ after(cleanup);
 
 const rewindEntry = (i) => ({ from: 'validation', to: 'implementation', reason: `fixture ${i}`, at: '2026-10-06T00:00:00.000Z' });
 
-// "registro do premutate" cell → what the record is made of and what is done to it.
+// "premutate record" cell → what the record is made of and what is done to it.
 function planRecord(cell) {
   const t = String(cell).trim();
   const p = { exit: 0, line: null, env: {}, testScope: null, installed: null, stripVersions: false, rewinds: 0, dropSurvivors: false, socket: false, otherWindow: false, none: false, roundMutate: false, incAndTiming: false, noConfigHash: false };
   let n = 0;
-  if (/^nenhum\b/.test(t)) {
+  if (/^none\b/.test(t)) {
     p.none = true;
     n++;
   }
@@ -44,12 +44,12 @@ function planRecord(cell) {
     p.exit = Number(exit[1]);
     n++;
   }
-  const sv = /sobrevivente sem justificativa `server\/src\/a\.ts:(\d+)`/.exec(t);
+  const sv = /unjustified survivor `server\/src\/a\.ts:(\d+)`/.exec(t);
   if (sv) {
     p.line = Number(sv[1]);
     n++;
   }
-  if (/`result\.survivors` ausente/.test(t)) {
+  if (/`result\.survivors` absent/.test(t)) {
     p.dropSurvivors = true;
     p.line = 2;
     n++;
@@ -70,7 +70,7 @@ function planRecord(cell) {
     p.socket = 'socket' in p.installed;
     n++;
   }
-  if (/sem `strykerVersions`/.test(t)) {
+  if (/no `strykerVersions`/.test(t)) {
     p.stripVersions = true;
     n++;
   }
@@ -79,7 +79,7 @@ function planRecord(cell) {
     p.rewinds = Number(rewinds[1]);
     n++;
   }
-  if (/outra janela/.test(t)) {
+  if (/another window/.test(t)) {
     p.otherWindow = true;
     n++;
   }
@@ -87,46 +87,46 @@ function planRecord(cell) {
     p.roundMutate = true;
     n++;
   }
-  if (/`result` com `incremental` e `timing`/.test(t)) {
+  if (/`result` with .*`incremental` and `timing`/.test(t)) {
     p.incAndTiming = true;
     n++;
   }
-  if (/sem `configHash`/.test(t)) {
+  if (/no `configHash`/.test(t)) {
     p.noConfigHash = true;
     n++;
   }
-  if (/marca com `strykerVersion`/.test(t) || /árvore `T1`|em `T1`/.test(t)) n++;
-  assert.ok(n > 0, `"registro do premutate" understood: ${cell}`);
+  if (/a mark with `strykerVersion`/.test(t) || /tree `T1`|on `T1`/.test(t)) n++;
+  assert.ok(n > 0, `"premutate record" understood: ${cell}`);
   return p;
 }
 
-// "diferença para a rodada" cell → what is different when the round runs.
+// "difference at the round" cell → what is different when the round runs.
 function planDiff(cell) {
   const t = String(cell).trim();
   const d = { sample: null, scope: null, installed: {}, rewinds: null, flags: [], doc: null, citedDoc: null, rewriteReport: false, dropMark: false };
   let n = 0;
-  if (/^nenhuma$/.test(t)) n++;
-  const sample = /`mutateSample` agora (\d+)/.exec(t);
+  if (/^none$/.test(t)) n++;
+  const sample = /`mutateSample` now (\d+)/.exec(t);
   if (sample) {
     d.sample = sample[1];
     n++;
   }
-  const scope = /`testScope` agora `(\w+)`/.exec(t);
+  const scope = /`testScope` now `(\w+)`/.exec(t);
   if (scope) {
     d.scope = scope[1];
     n++;
   }
-  const inst = /^instalada `"([^"]+)"`$/.exec(t);
+  const inst = /^installed `"([^"]+)"`$/.exec(t);
   if (inst) {
     d.installed.server = inst[1];
     n++;
   }
-  const sock = /`socket` instalada agora `"([^"]+)"`/.exec(t);
+  const sock = /`socket` installed is now `"([^"]+)"`/.exec(t);
   if (sock) {
     d.installed.socket = sock[1];
     n++;
   }
-  const rw = /`rewinds` agora (\d+)/.exec(t);
+  const rw = /`rewinds` now (\d+)/.exec(t);
   if (rw) {
     d.rewinds = Number(rw[1]);
     n++;
@@ -140,29 +140,29 @@ function planDiff(cell) {
     d.flags.push('--dry-run');
     n++;
   }
-  const cited = /difere em `([^`]+)`, citado por `([^`]+)`/.exec(t);
+  const cited = /differs in `([^`]+)`, cited by `([^`]+)`/.exec(t);
   if (cited) {
     d.citedDoc = cited[1];
     n++;
-  } else if (/difere de `T1` só no doc do item/.test(t)) {
+  } else if (/differs from `T1` only in the item's doc/.test(t)) {
     d.doc = true;
     n++;
   }
-  if (/`server\/reports\/mutation\/mutation\.json` reescrito/.test(t)) {
+  if (/`server\/reports\/mutation\/mutation\.json` rewritten/.test(t)) {
     d.rewriteReport = true;
     n++;
   }
-  if (/marca de `server` apagada/.test(t)) {
+  if (/`server` mark deleted/.test(t)) {
     d.dropMark = true;
     n++;
   }
-  assert.ok(n > 0, `"diferença para a rodada" understood: ${cell}`);
+  assert.ok(n > 0, `"difference at the round" understood: ${cell}`);
   return d;
 }
 
 function scenario(row) {
-  const rec = planRecord(row['registro do premutate']);
-  const diff = planDiff(row['diferença para a rodada']);
+  const rec = planRecord(row['premutate record']);
+  const diff = planDiff(row['difference at the round']);
   const ctx = makeItem({ files: [{ name: 'a', lines: 100, risk: true }], socket: rec.socket, cited: Boolean(diff.citedDoc) });
   ctx.rec = rec;
   ctx.diff = diff;
@@ -214,8 +214,8 @@ function afterOpen(ctx) {
   if (diff.rewinds) patchState(root, (s) => (s.rewinds = Array.from({ length: diff.rewinds }, (_, i) => rewindEntry(i))));
   if (diff.sample) ctx.env.GATE_MUTATE_SAMPLE = diff.sample;
   ctx.flags.push(...diff.flags);
-  if (diff.doc) photographWithDoc(ctx, ctx.doc, `${read(root, ctx.doc)}\nUma linha nova de prosa.\n`);
-  if (diff.citedDoc) photographWithDoc(ctx, diff.citedDoc, '# Eventos\nmudou\n');
+  if (diff.doc) photographWithDoc(ctx, ctx.doc, `${read(root, ctx.doc)}\nA new line of prose.\n`);
+  if (diff.citedDoc) photographWithDoc(ctx, diff.citedDoc, '# Events\nchanged\n');
   if (diff.rewriteReport) {
     const text = read(root, 'server/reports/mutation/mutation.json');
     assert.ok(text, 'fixture: the premutate left server/reports/mutation/mutation.json');
@@ -227,7 +227,7 @@ function afterOpen(ctx) {
 
 const get = (obj, path) => path.split('.').reduce((o, k) => (o == null ? undefined : o[k]), obj);
 
-// "esperado: chamadas ao Stryker" cell.
+// "expected: Stryker calls" cell.
 function expectCalls(ctx, cell) {
   const t = String(cell).trim();
   const calls = strykerCalls(ctx.root);
@@ -236,7 +236,7 @@ function expectCalls(ctx, cell) {
     assert.equal(calls.length, Number(num[1]), `Stryker calls: ${JSON.stringify(calls.map((c) => c.args))}`);
     return;
   }
-  assert.match(t, /^só o Stryker do alvo$/, `calls cell understood: ${cell}`);
+  assert.match(t, /^only the target's Stryker$/, `calls cell understood: ${cell}`);
   // `--target` takes a prediction file and runs only with a sample recorded for the window: the
   // fixture has none, so what is pinned is that nothing but the target ever reaches Stryker.
   for (const c of calls) {
@@ -245,7 +245,7 @@ function expectCalls(ctx, cell) {
   }
 }
 
-// "esperado: saída" cell, clause by clause.
+// "expected: output" cell, clause by clause.
 function expectOut(ctx, cell, res) {
   const t = String(cell);
   const out = res.json;
@@ -255,7 +255,7 @@ function expectOut(ctx, cell, res) {
     assert.equal(out.reused, 'premutate', `reused: ${JSON.stringify({ reused: out.reused, fullRun: out.fullRun, incremental: out.incremental })}`);
     n++;
   }
-  if (/sem `reused`/.test(t)) {
+  if (/no `reused`/.test(t)) {
     assert.equal(out.reused, undefined, 'the premutate is not reused');
     n++;
   }
@@ -287,24 +287,24 @@ function expectOut(ctx, cell, res) {
     assert.equal(out.dryRun, true, 'dryRun');
     n++;
   }
-  if (/o `incremental` do premutate mantido/.test(t)) {
+  if (/the premutate's `incremental` kept/.test(t)) {
     assert.deepEqual(out.incremental, ctx.inc, 'the incremental of the premutate is kept as it was');
     n++;
   }
-  if (/sem `timing`/.test(t)) {
+  if (/no `timing`/.test(t)) {
     assert.equal('timing' in out, false, 'no timing in the output');
     n++;
   }
-  assert.ok(n > 0, `"esperado: saída" understood: ${cell}`);
+  assert.ok(n > 0, `"expected: output" understood: ${cell}`);
 }
 
 // --target removed by pipeline-essencial AC-1.g: row AC-7.k ran `--target`, which no longer exists.
 for (const row of specRows('gate-mutate-reuse-speedup', 'AC-7')) {
-  test(`AC-7.${row.ex}: ${row['registro do premutate']} · ${row['diferença para a rodada']}`, { skip: row.ex === 'k' ? '--target removed by pipeline-essencial AC-1.g' : false }, () => {
+  test(`AC-7.${row.ex}: ${row['premutate record']} · ${row['difference at the round']}`, { skip: row.ex === 'k' ? '--target removed by pipeline-essencial AC-1.g' : false }, () => {
     const ctx = scenario(row);
     const res = runRound(ctx);
-    expectCalls(ctx, row['esperado: chamadas ao Stryker']);
-    expectOut(ctx, row['esperado: saída'], res);
+    expectCalls(ctx, row['expected: Stryker calls']);
+    expectOut(ctx, row['expected: output'], res);
   });
 }
 

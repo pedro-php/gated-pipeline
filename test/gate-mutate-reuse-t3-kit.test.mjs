@@ -46,7 +46,7 @@ function sourceText({ lines, risk, arid }) {
 // An item in `implementation` with its source files written on the branch.
 // files: [{ name, lines, risk, guarded, arid }] under server/src; `socket`
 // adds a guarded socket/src/s.ts; `cited` puts a socket spec that names the
-// contract doc on `development`; `bullets` are the `## Mutantes equivalentes`
+// contract doc on `development`; `bullets` are the `## Equivalent mutants`
 // lines the doc has when the premutate is recorded.
 export function makeItem({ files, socket = false, cited = false, bullets = [] }) {
   const dev = { 'fake-stryker.mjs': FAKE };
@@ -54,7 +54,7 @@ export function makeItem({ files, socket = false, cited = false, bullets = [] })
   if (socket) dev['socket/src/s.spec.ts'] = "it('guard', () => {});\n";
   if (cited) {
     dev['socket/src/x.spec.ts'] = "// see docs/knowledge/contracts/socket-events.md\nit('x', () => {});\n";
-    dev['docs/knowledge/contracts/socket-events.md'] = '# Eventos\n';
+    dev['docs/knowledge/contracts/socket-events.md'] = '# Events\n';
   }
   const root = mutationRepo(dev);
   temps.push(root);
@@ -69,7 +69,7 @@ export function makeItem({ files, socket = false, cited = false, bullets = [] })
   setInstalled(root, 'server', VERSION);
   if (socket) setInstalled(root, 'socket', VERSION);
   const baseDoc = read(root, doc);
-  const section = (b) => `${baseDoc}\n## Mutantes equivalentes\n${b}\n`;
+  const section = (b) => `${baseDoc}\n## Equivalent mutants\n${b}\n`;
   if (bullets.length) write(root, doc, section(bullets.join('\n')));
   return { root, doc, baseDoc, section, flags: [], env: {}, spec: null, socket };
 }
