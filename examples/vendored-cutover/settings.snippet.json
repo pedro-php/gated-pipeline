@@ -1,7 +1,7 @@
 {
   "extraKnownMarketplaces": {
     "pedro-php-gated": {
-      "source": { "source": "github", "repo": "pedro-php/gated-pipeline", "ref": "v0.4.0" }
+      "source": { "source": "github", "repo": "pedro-php/gated-pipeline", "ref": "v0.4.1" }
     }
   },
   "enabledPlugins": { "gated-pipeline@pedro-php-gated": true },
