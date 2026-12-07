@@ -71,7 +71,7 @@ function destinations(root, rel, re) {
   });
 }
 
-const item = (rel, title, date) => okFile(rel, { title, body: `# ${title}\n\n- **Date:** ${date}\n\nTexto.\n` });
+const item = (rel, title, date) => okFile(rel, { title, body: `# ${title}\n\n- **Date:** ${date}\n\nText.\n` });
 
 test('AC-10, AC-12: items named with an unbalanced `)` and `(` — migrate exits 0, okf-check passes, index.md and log.md link both files', () =>
   withBundle(async (root) => {
@@ -100,7 +100,8 @@ test('AC-10 l, AC-12: a balanced name keeps its parentheses as written, next to 
     put(root, 'features/b(.md', item('features/b(.md', 'B', '2026-01-02'));
     await migrate(root);
     const index = entries(fmOf(root, 'features/index.md').body);
-    assert.ok(index.includes('- [C](/features/2026-01-03-c%20(v2).md) — Descrição de C.'), index.join('\n'));
+    const desc = fmOf(root, 'features/2026-01-03-c (v2).md').data.description;
+    assert.ok(index.includes(`- [C](/features/2026-01-03-c%20(v2).md) — ${desc}`), index.join('\n'));
     const log = entries(fmOf(root, 'log.md').body);
     assert.ok(log.includes('- 2026-01-03 · Feature · [C](/features/2026-01-03-c%20(v2).md)'), log.join('\n'));
     assert.deepEqual(destinations(root, 'features/index.md', INDEX_LINE).map(fileOf), ['features/2026-01-03-c (v2).md', 'features/b(.md']);
@@ -109,8 +110,8 @@ test('AC-10 l, AC-12: a balanced name keeps its parentheses as written, next to 
 
 test('AC-7, AC-10: a folder named `x(` — its index, its files and the links rewritten inside it stay links; a second run changes nothing', () =>
   withBundle(async (root) => {
-    put(root, 'knowledge/x(/y.md', '# Y\n\nVer [z](./z.md) e [q](?v=1).\n');
-    put(root, 'knowledge/x(/z.md', '# Z\n\nTexto.\n');
+    put(root, 'knowledge/x(/y.md', '# Y\n\nSee [z](./z.md) and [q](?v=1).\n');
+    put(root, 'knowledge/x(/z.md', '# Z\n\nText.\n');
     const res = await migrate(root);
     assert.deepEqual(res.broken, []);
     assert.deepEqual(res.invalid, []);
@@ -137,8 +138,8 @@ test('AC-11: the block a curated index gets for a missing sibling named `d)` lin
     put(
       root,
       'knowledge/index.md',
-      block(['type: Index', 'title: "Conhecimento"', 'description: "Curado."', 'timestamp: 2026-01-01T00:00:00Z']) +
-        '# Conhecimento\n\n- [C](/knowledge/c.md)\n',
+      block(['type: Index', 'title: "Knowledge"', 'description: "Curated."', 'timestamp: 2026-01-01T00:00:00Z']) +
+        '# Knowledge\n\n- [C](/knowledge/c.md)\n',
     );
     await migrate(root);
     const lines = entries(fmOf(root, 'knowledge/index.md').body);

@@ -61,78 +61,80 @@ const findPiiOf = async () => {
 // ------------------------------------------------------------------- AC-4
 
 const AC4 = specRows('pipeline-escreve-okf', 'AC-4');
-const phoneOfRow = (row) => phoneOf(row.forma, code(row.DDD), code(row.assinante));
+const phoneOfRow = (row) => phoneOf(row.form, code(row.DDD), code(row.subscriber));
 
 for (const row of AC4) {
-  test(`AC-4.${row.ex}: findPii of the phone ${row.forma} DDD ${row.DDD} assinante ${row.assinante} → ${row['esperado']}`, async () => {
+  test(`AC-4.${row.ex}: findPii of the phone ${row.form} DDD ${row.DDD} subscriber ${row.subscriber} → ${row['expected']}`, async () => {
     const findPii = await findPiiOf();
-    const text = `Ligue ${phoneOfRow(row)} hoje`;
-    assert.deepEqual(findPii(text), piiList(row['esperado']));
+    const text = `Call ${phoneOfRow(row)} today`;
+    assert.deepEqual(findPii(text), piiList(row['expected']));
   });
 }
 
 // ------------------------------------------------------------------- AC-5
 
 const AC5 = specRows('pipeline-escreve-okf', 'AC-5');
-const emailOfRow = (row) => `${code(row['parte local'])}@${code(row['domínio'])}`;
+const emailOfRow = (row) => `${code(row['local part'])}@${code(row['domain'])}`;
 
 for (const row of AC5) {
-  test(`AC-5.${row.ex}: findPii of ${row['parte local']}@${row['domínio']} → ${row['esperado']}`, async () => {
+  test(`AC-5.${row.ex}: findPii of ${row['local part']}@${row['domain']} → ${row['expected']}`, async () => {
     const findPii = await findPiiOf();
-    const text = `Escreva para ${emailOfRow(row)} hoje`;
-    assert.deepEqual(findPii(text), piiList(row['esperado']));
+    const text = `Write to ${emailOfRow(row)} today`;
+    assert.deepEqual(findPii(text), piiList(row['expected']));
   });
 }
 
 // ------------------------------------------------------------------- AC-29
 
 const AC29 = specRows('pipeline-escreve-okf', 'AC-29');
-const numberOfRow = (row) => docNumber(row.forma, code(row['dígitos-base (sem os verificadores)']), /certos/.test(row.verificadores));
+const BASE_COL = 'base digits (without the check digits)';
+const numberOfRow = (row) => docNumber(row.form, code(row[BASE_COL]), /^right/.test(row['check digits'].trim()));
 
 for (const row of AC29) {
-  test(`AC-29.${row.ex}: findPii of ${row.forma} ${row['dígitos-base (sem os verificadores)']} with verifiers ${row.verificadores} → ${row['esperado']}`, async () => {
+  test(`AC-29.${row.ex}: findPii of ${row.form} ${row[BASE_COL]} with check digits ${row['check digits']} → ${row['expected']}`, async () => {
     const findPii = await findPiiOf();
-    const text = `Documento ${numberOfRow(row)} aqui`;
-    assert.deepEqual(findPii(text), piiList(row['esperado']));
+    const text = `Document ${numberOfRow(row)} here`;
+    assert.deepEqual(findPii(text), piiList(row['expected']));
   });
 }
 
 // ------------------------------------------------------------------- AC-27
 
 const AC27 = specRows('pipeline-escreve-okf', 'AC-27');
-const ENTRY_COL = 'entrada de `knowledge/a.md` na lista';
-const OCC_COL = 'ocorrências em `knowledge/a.md` (telefones montados como em AC-4 f)';
+const ENTRY_COL = 'entry of `knowledge/a.md` in the list';
+const OCC_COL = 'occurrences in `knowledge/a.md` (phone numbers built as in AC-4 f)';
+const ERRORS_COL = 'expected: errors (file · rule · detail)';
 const PHONE_F = phoneOfRow(AC4.find((r) => r.ex === 'f'));
 const EMAIL_H = emailOfRow(AC5.find((r) => r.ex === 'h'));
 const CNPJ_F = numberOfRow(AC29.find((r) => r.ex === 'f'));
 
-// The allow-list entry of knowledge/a.md a cell describes (`max: 2`, `sem max`, `max: "2"`).
+// The allow-list entry of knowledge/a.md a cell describes (`max: 2`, `no max`, `max: "2"`).
 function entryOf(cell) {
-  const entry = { file: 'knowledge/a.md', motivo: 'o valor exato é a evidência do caso' };
+  const entry = { file: 'knowledge/a.md', reason: 'the exact value is the evidence of the case' };
   const m = /`max: ([^`]+)`/.exec(cell);
-  if (m && !/sem `max`/.test(cell)) entry.max = JSON.parse(m[1]);
+  if (m && !/\b(no|without) `max`/.test(cell)) entry.max = JSON.parse(m[1]);
   return entry;
 }
 
 // knowledge/a.md with the occurrences a cell describes, line by line.
 function occurrencesDoc(cell) {
-  if (/^nenhuma/.test(cell.trim())) return docWithLines('knowledge/a.md', {});
-  if (/telefone, 1 e-mail/.test(cell)) return docWithLines('knowledge/a.md', { 9: `Ligue ${PHONE_F} hoje`, 10: `Escreva para ${EMAIL_H} hoje`, 11: `Empresa ${CNPJ_F} aqui` });
-  const lines = /linhas? ([\d, e]+)$/.exec(cell.trim())?.[1];
+  if (/^none/.test(cell.trim())) return docWithLines('knowledge/a.md', {});
+  if (/phone number, 1 e-mail/.test(cell)) return docWithLines('knowledge/a.md', { 9: `Call ${PHONE_F} today`, 10: `Write to ${EMAIL_H} today`, 11: `Company ${CNPJ_F} here` });
+  const lines = /lines? ([\d, and]+)$/.exec(cell.trim())?.[1];
   assert.ok(lines, `cell names the lines: ${cell}`);
   const ns = [...lines.matchAll(/\d+/g)].map((x) => Number(x[0]));
   assert.equal(ns.length, Number(/^(\d+)/.exec(cell.trim())[1]), `cell counts its lines: ${cell}`);
-  return docWithLines('knowledge/a.md', Object.fromEntries(ns.map((n) => [n, `Ligue ${PHONE_F} hoje`])));
+  return docWithLines('knowledge/a.md', Object.fromEntries(ns.map((n) => [n, `Call ${PHONE_F} today`])));
 }
 
 for (const row of AC27) {
-  test(`AC-27.${row.ex}: allow entry ${row[ENTRY_COL]} with ${row[OCC_COL]} → ${row['esperado: erros (file · rule · detail)']}`, () =>
+  test(`AC-27.${row.ex}: allow entry ${row[ENTRY_COL]} with ${row[OCC_COL]} → ${row[ERRORS_COL]}`, () =>
     withBundle(async (root) => {
       await writeBundle2(root, { 'knowledge/a.md': occurrencesDoc(row[OCC_COL]) });
       put(root, '.okf-pii-allow.json', JSON.stringify([entryOf(row[ENTRY_COL])], null, 2));
       const { checkBundle } = await okfCheck();
       const res = checkBundle(root);
-      assert.deepEqual(sorted(asTriples(res.errors)), sorted(triples(row['esperado: erros (file · rule · detail)'])));
+      assert.deepEqual(sorted(asTriples(res.errors)), sorted(triples(row[ERRORS_COL])));
     }));
 }
 
@@ -141,26 +143,26 @@ for (const row of AC27) {
 const AC28 = specRows('pipeline-escreve-okf', 'AC-28');
 
 for (const row of AC28) {
-  const cell = row['lista e doc `knowledge/a.md`'];
-  test(`AC-28.${row.ex}: --anonymize with ${cell} → exit ${row['esperado: exit']}, ${row['esperado: disco e saída']}`, () =>
+  const cell = row['list and doc `knowledge/a.md`'];
+  test(`AC-28.${row.ex}: --anonymize with ${cell} → exit ${row['expected: exit']}, ${row['expected: disk and output']}`, () =>
     withBundle(async (root) => {
-      const n = Number(/e (\d+) telefones?/.exec(cell)?.[1] ?? 2);
-      const lines = Object.fromEntries(Array.from({ length: n }, (_, i) => [9 + i, `Ligue ${PHONE_F} hoje`]));
+      const n = Number(/and (\d+) phone numbers?/.exec(cell)?.[1] ?? 2);
+      const lines = Object.fromEntries(Array.from({ length: n }, (_, i) => [9 + i, `Call ${PHONE_F} today`]));
       await writeBundle2(root, { 'knowledge/a.md': docWithLines('knowledge/a.md', lines) });
       put(root, '.okf-pii-allow.json', JSON.stringify([entryOf(cell)], null, 2));
-      const want = row['esperado: disco e saída'];
+      const want = row['expected: disk and output'];
       // An unmigrated file: a run that writes anything would touch it.
-      if (/nada escrito/.test(want)) put(root, 'knowledge/c.md', '# C\n\nTexto.\n');
+      if (/nothing written/.test(want)) put(root, 'knowledge/c.md', '# C\n\nText.\n');
       const before = tree(root);
       const a = get(root, 'knowledge/a.md');
       const r = cli(MIGRATE, ['--root', root, '--anonymize']);
-      assert.equal(r.status, Number(code(row['esperado: exit'])), `exit; stdout ${r.stdout.slice(0, 300)}; stderr ${r.stderr.slice(0, 300)}`);
-      if (/stdout vazio/.test(want)) assert.equal(r.stdout, '');
-      const cited = /stderr cita `([^`]+)`/.exec(want)?.[1];
+      assert.equal(r.status, Number(code(row['expected: exit'])), `exit; stdout ${r.stdout.slice(0, 300)}; stderr ${r.stderr.slice(0, 300)}`);
+      if (/empty stdout/.test(want)) assert.equal(r.stdout, '');
+      const cited = /stderr names `([^`]+)`/.exec(want)?.[1];
       if (cited) assert.ok(r.stderr.includes(cited), `stderr cites ${cited}: ${r.stderr}`);
-      if (/nada escrito/.test(want)) assert.deepEqual(tree(root), before, 'nothing written');
-      if (/`knowledge\/a\.md` intocado/.test(want)) assert.equal(get(root, 'knowledge/a.md'), a, 'knowledge/a.md untouched');
-      const skipped = /`anonymizeSkipped` contém `([^`]+)`/.exec(want)?.[1];
+      if (/nothing written/.test(want)) assert.deepEqual(tree(root), before, 'nothing written');
+      if (/`knowledge\/a\.md` untouched/.test(want)) assert.equal(get(root, 'knowledge/a.md'), a, 'knowledge/a.md untouched');
+      const skipped = /`anonymizeSkipped` contains `([^`]+)`/.exec(want)?.[1];
       if (skipped) assert.ok(report(r).anonymizeSkipped.includes(skipped), `anonymizeSkipped has ${skipped}: ${r.stdout}`);
     }));
 }
@@ -168,33 +170,33 @@ for (const row of AC28) {
 // ------------------------------------------------------------------- AC-30
 
 const AC30 = specRows('pipeline-escreve-okf', 'AC-30');
-const AC30_COL = 'texto no arquivo antes (montado das partes de AC-29)';
+const AC30_COL = 'text in the file before (built from the parts of AC-29)';
 const rowA30 = AC30.find((r) => r.ex === 'a');
-const A_FORM = /^(CPF|CNPJ) (formatado|corrido)/.exec(rowA30[AC30_COL])[0];
+const A_FORM = /^(formatted|unformatted) (CPF|CNPJ)/.exec(rowA30[AC30_COL])[0];
 const A_BASE = code(rowA30[AC30_COL]);
 
 // The numbers a cell puts in the file, in order.
 function numbersOf(cell) {
   const own = (s) => {
-    const m = /(CPF|CNPJ) (formatado|corrido) de base `(\d+)`/.exec(s);
+    const m = /(formatted|unformatted) (CPF|CNPJ) with base `(\d+)`/.exec(s);
     return m ? docNumber(`${m[1]} ${m[2]}`, m[3]) : null;
   };
-  if (/^o mesmo CPF corrido/.test(cell)) return [docNumber('CPF corrido', A_BASE)];
-  if (/^o CPF da linha a formatado e depois corrido/.test(cell)) return [docNumber('CPF formatado', A_BASE), docNumber('CPF corrido', A_BASE)];
-  if (/^o CPF da linha a e depois/.test(cell)) return [docNumber(A_FORM, A_BASE), own(cell)];
+  if (/^the same CPF unformatted/.test(cell)) return [docNumber('unformatted CPF', A_BASE)];
+  if (/^the CPF of row a formatted and then unformatted/.test(cell)) return [docNumber('formatted CPF', A_BASE), docNumber('unformatted CPF', A_BASE)];
+  if (/^the CPF of row a and then/.test(cell)) return [docNumber(A_FORM, A_BASE), own(cell)];
   const n = own(cell);
   assert.ok(n, `cell describes a number: ${cell}`);
   return [n];
 }
 
 for (const row of AC30) {
-  test(`AC-30.${row.ex}: --anonymize over ${row[AC30_COL]} → ${row['esperado: depois']}`, () =>
+  test(`AC-30.${row.ex}: --anonymize over ${row[AC30_COL]} → ${row['expected: after']}`, () =>
     withBundle(async (root) => {
       const nums = numbersOf(row[AC30_COL]);
-      const line = (xs) => `Doc ${xs.join(' e ')} fim.`;
+      const line = (xs) => `Doc ${xs.join(' and ')} end.`;
       put(root, 'knowledge/a.md', okDoc('knowledge/a.md', { body: `# A\n\n${line(nums)}\n` }));
       await migrateOnce(root, { anonymize: true });
-      const want = /^igual/.test(row['esperado: depois'].trim()) ? nums : spans(row['esperado: depois']);
+      const want = /^unchanged/.test(row['expected: after'].trim()) ? nums : spans(row['expected: after']);
       assert.equal(readFm(get(root, 'knowledge/a.md'))?.body, `# A\n\n${line(want)}\n`);
     }));
 }
@@ -224,15 +226,16 @@ function syntheticPhone(rng) {
   }
 }
 
+// `exemplo` is one of the engine's example labels, next to `example`.
 function exemptEmail(rng) {
   const label = pick(rng, ['exemplo', 'example', 'Exemplo', 'EXAMPLE']);
   return pick(rng, [
-    `${word(rng)}@${label}.com.br`,
+    `${word(rng)}@${label}.co.uk`,
     `${word(rng)}@mail.${label}.org`,
     `${word(rng)}@${label}.${word(rng)}.com`,
     `${word(rng)}@${word(rng)}.test`,
     `${word(rng)}@${word(rng)}.example`,
-    'pn@s.whatsapp.net',
+    'pn@c.us',
   ]);
 }
 

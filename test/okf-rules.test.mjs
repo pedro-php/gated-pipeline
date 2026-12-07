@@ -1,4 +1,4 @@
-// Feature docs-open-knowledge-format — the rules (`## Regras`) of the
+// Feature docs-open-knowledge-format — the rules (`## Rules`) of the
 // migration and the validator as properties over 200 seeded synthetic bundles
 // (mulberry32, seed 20261005; `now` fixed, root outside git): R-1 to R-10.
 // R-11 and R-12 (the phone/e-mail swap) live in okf-pii.test.mjs.
@@ -188,7 +188,7 @@ test('R-7: the H1 `# Feature: ` + t becomes title t.trim(), read back by parseFr
     while (!t.trim()) t = randText(rng);
     await withBundle(async (root) => {
       const rel = 'features/2026-01-01-x.md';
-      put(root, rel, `# Feature: ${t}\n\nTexto.\n`);
+      put(root, rel, `# Feature: ${t}\n\nText.\n`);
       await migrate(root);
       const parsed = parseFrontmatter(get(root, rel));
       assert.equal(parsed.error, null, `case ${c}: ${JSON.stringify(t)}`);
@@ -244,16 +244,17 @@ const sentinelOf = (rng) => `S${Array.from({ length: int(rng, 12, 16) }, () => p
 test('R-10: no sentinel, phone or e-mail of the files reaches the output of okf-check or okf-migrate (200 seeded bundles)', async () => {
   // A second stream of the same seed for the phones and e-mails.
   const rng = mulberry32(SEED);
+  // The sentinel genBundle planted in this case's bundle.
+  let sentinel = null;
   await forBundles(
     async (g, root, c) => {
-      const sentinel = g.files['knowledge/quebrado.md'].split('\n')[1].slice('title: "'.length, -1);
       const phone = `(2${int(rng, 1, 9)}) 9${String(int(rng, 1000, 9999))}-${String(int(rng, 1000, 9999))}`;
-      const email = `${word(rng)}@${word(rng)}-ficticia.com.br`;
+      const email = `${word(rng)}@${word(rng)}-fictional.co.uk`;
       put(
         root,
-        'knowledge/sentinela.md',
+        'knowledge/sentinel.md',
         block([`title: ${JSON.stringify(`T ${sentinel}`)}`, `description: ${JSON.stringify(`D ${sentinel}`)}`]) +
-          `# ${sentinel}\n\nLigue ${phone} ou escreva para ${email}; ${sentinel}.\n`,
+          `# ${sentinel}\n\nCall ${phone} or write to ${email}; ${sentinel}.\n`,
       );
       const secrets = [sentinel, phone, email];
       for (const [label, r] of [
@@ -268,6 +269,6 @@ test('R-10: no sentinel, phone or e-mail of the files reaches the output of okf-
         }
       }
     },
-    { sentinel: sentinelOf },
+    { sentinel: (r) => (sentinel = sentinelOf(r)) },
   );
 });

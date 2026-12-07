@@ -30,10 +30,10 @@ const FILE = 'knowledge/a.md';
 // ------------------------------------------------------------------- AC-31
 
 for (const row of specRows('docs-open-knowledge-format', 'AC-31')) {
-  test(`AC-31.${row.ex}: findPii(${row.texto}) → ${row['esperado']}`, async () => {
+  test(`AC-31.${row.ex}: findPii(${row.text}) → ${row['expected']}`, async () => {
     const { findPii } = await okfCheck();
-    const text = (/linha 1 vazia/.test(row.texto) ? '\n' : '') + spans(row.texto).join(' e ');
-    const want = [...row['esperado'].matchAll(/line: (\d+), kind: "(\w+)"/g)].map((m) => ({ line: Number(m[1]), kind: m[2] }));
+    const text = (/line 1 empty/.test(row.text) ? '\n' : '') + spans(row.text).join(' and ');
+    const want = [...row['expected'].matchAll(/line: (\d+), kind: "(\w+)"/g)].map((m) => ({ line: Number(m[1]), kind: m[2] }));
     assert.deepEqual(findPii(text), want);
   });
 }
@@ -55,24 +55,24 @@ async function anonymizeFile(body, fields = FULL) {
 }
 
 for (const row of specRows('docs-open-knowledge-format', 'AC-32')) {
-  test(`AC-32.${row.ex}: ${row['texto no arquivo antes']} → ${row['esperado: depois']}`, async () => {
-    const cell = row['texto no arquivo antes'];
-    const want = row['esperado: depois'];
+  test(`AC-32.${row.ex}: ${row['text in the file before']} → ${row['expected: after']}`, async () => {
+    const cell = row['text in the file before'];
+    const want = row['expected: after'];
     const s = spans(cell);
-    const same = /^igual|^iguais/.test(want);
+    const same = /^unchanged/.test(want);
     const w = same ? s : spans(want);
-    if (/sem telefone nem e-mail/.test(cell)) {
-      const { before, after } = await anonymizeFile('# A\n\nTexto sem dados pessoais.\n');
+    if (/no phone nor e-mail/.test(cell)) {
+      const { before, after } = await anonymizeFile('# A\n\nText without personal data.\n');
       assert.equal(after, before, 'byte for byte');
       return;
     }
-    if (/no frontmatter/.test(cell)) {
+    if (/in the frontmatter/.test(cell)) {
       const fields = FULL.map((l) => (l.startsWith('description:') ? s[0] : l));
-      const { after } = await anonymizeFile('# A\n\nTexto.\n', fields);
+      const { after } = await anonymizeFile('# A\n\nText.\n', fields);
       assert.ok(readFm(after)?.block.includes(w[0]), `frontmatter has ${w[0]}:\n${after}`);
       return;
     }
-    const wrap = (parts) => (/bloco cercado/.test(cell) ? `\`\`\`\n${parts[0]}\n\`\`\`\n` : `Texto ${parts.join(' e ')} fim.\n`);
+    const wrap = (parts) => (/fenced block/.test(cell) ? `\`\`\`\n${parts[0]}\n\`\`\`\n` : `Text ${parts.join(' and ')} end.\n`);
     const { after } = await anonymizeFile(`# A\n\n${wrap(s)}`);
     assert.equal(readFm(after)?.body, `# A\n\n${wrap(w)}`);
   });
@@ -104,9 +104,10 @@ function realPhone(rng) {
 const syntheticPhone = (rng) =>
   pick(rng, [`(11) 99999-${digits(rng, 4)}`, `5511999990${digits(rng, 3)}`, `+55 11 9999-${digits(rng, 4)}`]);
 
-const realEmail = (rng) => pick(rng, [`${word(rng)}@${word(rng)}-ficticia.com.br`, `${word(rng)}.${word(rng)}@${word(rng)}.com`]);
+const realEmail = (rng) => pick(rng, [`${word(rng)}@${word(rng)}-fictional.co.uk`, `${word(rng)}.${word(rng)}@${word(rng)}.com`]);
+// `exemplo.com` is one of the engine's reserved example domains.
 const technicalEmail = (rng) =>
-  pick(rng, ['pn@s.whatsapp.net', 'grupo@g.us', 'x@c.us', 'alguem@example.com', 'user@1000.service', `${word(rng)}@exemplo.com`]);
+  pick(rng, ['pn@c.us', 'group@g.us', 'x@c.us', 'someone@example.com', 'user@1000.service', `${word(rng)}@exemplo.com`]);
 
 // Digit noise that is not a phone: short runs glued to letters, or long runs.
 function digitNoise(rng) {
@@ -128,12 +129,12 @@ function genPii(rng) {
   const segs = [{ kind: 'noise', text: `P ${words(rng)} ` }];
   const n = int(rng, 1, 7);
   for (let i = 0; i < n; i++) {
-    const k = pick(rng, ['phone', 'phone', 'email', 'tech', 'synthetic', 'digits', 'whatsapp']);
+    const k = pick(rng, ['phone', 'phone', 'email', 'tech', 'synthetic', 'digits', 'chat-id']);
     if (k === 'phone') segs.push({ kind: 'phone', text: realPhone(rng) });
     else if (k === 'email') segs.push({ kind: 'email', text: realEmail(rng) });
-    else if (k === 'whatsapp') {
+    else if (k === 'chat-id') {
       segs.push({ kind: 'phone', text: `${pick(rng, ['+', ''])}55${int(rng, 1, 9)}${int(rng, 1, 9)}9${digits(rng, 8)}` });
-      segs.push({ kind: 'noise', text: '@s.whatsapp.net' });
+      segs.push({ kind: 'noise', text: '@c.us' });
     } else if (k === 'tech') segs.push({ kind: 'noise', text: technicalEmail(rng) });
     else if (k === 'synthetic') segs.push({ kind: 'noise', text: syntheticPhone(rng) });
     else segs.push({ kind: 'noise', text: digitNoise(rng) });

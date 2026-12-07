@@ -21,7 +21,7 @@ test('AC-8 / R-1: a curated index that the stamp run extends with the okf:index 
   try {
     const before = get(fx.root, 'knowledge/index.md');
     assert.ok(!before.includes('okf:index'), 'fixture: the curated index links every doc at the base');
-    put(fx.root, 'knowledge/novo.md', okDoc('knowledge/novo.md'));
+    put(fx.root, 'knowledge/new.md', okDoc('knowledge/new.md'));
     migrateBundle({ root: fx.root, stamp: true, now: NOW });
     assert.ok(get(fx.root, 'knowledge/index.md').includes('<!-- okf:index:start -->'), 'the run added the okf:index block');
     assert.equal(tsOf(fx.root, 'knowledge/index.md'), NOW_ISO, 'the curated index the run changed is stamped');

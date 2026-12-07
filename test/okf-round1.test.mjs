@@ -5,7 +5,7 @@
 //     its brackets so a path with a space stays one destination;
 //  B. a converted file whose bytes are not UTF-8 is never decoded with U+FFFD
 //     and written back: the migration leaves it byte for byte and reports it
-//     in `invalid` with `linha <n>` (the first bad line, AC-6), the validator
+//     in `invalid` with `line <n>` (the first bad line, AC-6), the validator
 //     reports `frontmatter-invalid` with the same line (AC-14); the files the
 //     script owns (log.md, a generated index.md) are regenerated as always;
 //  C. `anonymized` names only files the run writes (AC-33): a generated index
@@ -65,9 +65,9 @@ test('AC-7, AC-19, R-3: angle-bracket destinations — relative ones become root
       'features/2026-01-01-a.md',
       '# Feature: A\n\nSee [x](<../knowledge/a b.md>) and [y](<./2026-01-02-b.md>) and [s](<https://example.com/x>) and [d](</knowledge/b c.md>).\n',
     );
-    put(root, 'features/2026-01-02-b.md', '# Feature: B\n\nTexto.\n');
-    put(root, 'knowledge/a b.md', '# A B\n\nTexto.\n');
-    put(root, 'knowledge/b c.md', '# B C\n\nTexto.\n');
+    put(root, 'features/2026-01-02-b.md', '# Feature: B\n\nText.\n');
+    put(root, 'knowledge/a b.md', '# A B\n\nText.\n');
+    put(root, 'knowledge/b c.md', '# B C\n\nText.\n');
 
     const res = await migrate(root);
     assert.deepEqual(res.broken, []);
@@ -96,22 +96,22 @@ test('AC-19: okf-check reads the destination between `<` and `>` — external, a
       'features/2026-01-01-a.md': okFile('features/2026-01-01-a.md', {
         body:
           '# A\n\n' +
-          '[s](<https://example.com/x>) [m](<mailto:alguem@example.com>) [h](<#secao>) [z](<>)\n\n' +
-          '[a](</knowledge/a.md>) [ab](</knowledge/A B.md#topo> "dica") [q](</knowledge/a.md?v=1>)\n\n' +
-          '[r](<./b.md>) [n](</knowledge/nao existe.md>)\n',
+          '[s](<https://example.com/x>) [m](<mailto:someone@example.com>) [h](<#section>) [z](<>)\n\n' +
+          '[a](</knowledge/a.md>) [ab](</knowledge/A B.md#top> "hint") [q](</knowledge/a.md?v=1>)\n\n' +
+          '[r](<./b.md>) [n](</knowledge/missing file.md>)\n',
       }),
     });
     const c = cli(CHECK, ['--root', root]);
     assert.equal(c.status, 1, c.stderr);
     assert.deepEqual(report(c).errors, [
-      { file: 'features/2026-01-01-a.md', rule: 'link-broken', detail: '/knowledge/nao existe.md' },
+      { file: 'features/2026-01-01-a.md', rule: 'link-broken', detail: '/knowledge/missing file.md' },
       { file: 'features/2026-01-01-a.md', rule: 'link-relative', detail: './b.md' },
     ]);
   }));
 
 test('findLinks: the href of `<…>` is the text between the brackets; destStart/destEnd still span the brackets', async () => {
   const { findLinks } = await okfCheck();
-  const text = 'Ver [x](<a b.md> "t") e [y](<https://example.com/x>).';
+  const text = 'See [x](<a b.md> "t") and [y](<https://example.com/x>).';
   const links = findLinks(text);
   assert.deepEqual(
     links.map((l) => l.href),
@@ -126,8 +126,8 @@ test('findLinks: the href of `<…>` is the text between the brackets; destStart
 test('AC-21, AC-11: a curated index that links a sibling through `<…>` counts it as linked — no index-incomplete, no okf:index block', () =>
   withBundle(async (root) => {
     const index =
-      block(['type: Index', 'title: "Conhecimento"', 'description: "Curado."', 'timestamp: 2026-01-01T00:00:00Z']) +
-      '# Conhecimento\n\n- [AB](</knowledge/a b.md>)\n';
+      block(['type: Index', 'title: "Knowledge"', 'description: "Curated."', 'timestamp: 2026-01-01T00:00:00Z']) +
+      '# Knowledge\n\n- [AB](</knowledge/a b.md>)\n';
     validBundle(root, { 'knowledge/a b.md': true, 'knowledge/index.md': index });
     assert.deepEqual((await check(root)).errors, []);
     await migrate(root);
@@ -139,41 +139,41 @@ test('AC-8: a `<…>` link that leaves the bundle to an existing repo file becom
   withBundle(async (root, base) => {
     mkdirSync(join(base, 'deploy'), { recursive: true });
     writeFileSync(join(base, 'deploy', 'README.md'), '# Deploy\n');
-    put(root, 'features/2026-01-01-a.md', '# Feature: A\n\nVer [d](<../../deploy/README.md>) e [n](<./nao existe.md>).\n');
+    put(root, 'features/2026-01-01-a.md', '# Feature: A\n\nSee [d](<../../deploy/README.md>) and [n](<./missing file.md>).\n');
     const res = await migrate(root);
     assert.deepEqual(res.outside, [{ file: 'features/2026-01-01-a.md', href: '../../deploy/README.md' }]);
-    assert.deepEqual(res.broken, [{ file: 'features/2026-01-01-a.md', href: './nao existe.md' }]);
+    assert.deepEqual(res.broken, [{ file: 'features/2026-01-01-a.md', href: './missing file.md' }]);
     const fm = fmOf(root, 'features/2026-01-01-a.md');
     assert.equal(fm.data.resource, 'deploy/README.md');
-    assert.ok(fm.body.includes('Ver d (`deploy/README.md`) e [n](<./nao existe.md>).'), fm.body);
+    assert.ok(fm.body.includes('See d (`deploy/README.md`) and [n](<./missing file.md>).'), fm.body);
   }));
 
 // ------------------------------------------------------------------ B. bytes that are not UTF-8
 
-// `# Config` / blank / `Texto com a<ç><ã>o.` — Latin-1 bytes on line 3.
-const LATIN1_LINE3 = latin1('# Config\n\nTexto com a\xe7\xe3o.\n');
-// A valid block, then a Latin-1 byte on line 7 (`# B<é>`).
-const LATIN1_LINE7 = latin1('---\ntype: Guide\ntitle: "B"\ndescription: "B."\ntimestamp: 2026-01-01T00:00:00Z\n---\n# B\xe9\n\nTexto.\n');
+// `# Config` / blank / `Text with` and the Latin-1 bytes E7 E3 — on line 3.
+const LATIN1_LINE3 = latin1('# Config\n\nText with a\xe7\xe3o.\n');
+// A valid block, then a Latin-1 byte on line 7 (`# B` and the byte E9).
+const LATIN1_LINE7 = latin1('---\ntype: Guide\ntitle: "B"\ndescription: "B."\ntimestamp: 2026-01-01T00:00:00Z\n---\n# B\xe9\n\nText.\n');
 // A `\r` (line 2) before a Latin-1 byte (line 4): the first bad line wins.
-const CR_THEN_LATIN1 = latin1('# C\n\r\nTexto.\n\xe9\n');
+const CR_THEN_LATIN1 = latin1('# C\n\r\nText.\n\xe9\n');
 
 test('AC-6, AC-13: a converted file that is not UTF-8 stays byte for byte, is reported in `invalid` with the line of its first bad byte (or an earlier bad line), is listed by no index; exit 1; no content in the report', () =>
   withBundle(async (root) => {
     put(root, 'knowledge/a.md', LATIN1_LINE3);
     put(root, 'knowledge/b.md', LATIN1_LINE7);
     put(root, 'knowledge/c.md', CR_THEN_LATIN1);
-    put(root, 'knowledge/d.md', '# D\n\nTexto.\n');
+    put(root, 'knowledge/d.md', '# D\n\nText.\n');
 
     const m = cli(MIGRATE, ['--root', root]);
     assert.equal(m.status, 1, m.stderr);
     const res = report(m);
     assert.deepEqual(res.invalid, [
-      { file: 'knowledge/a.md', detail: 'linha 3' },
-      { file: 'knowledge/b.md', detail: 'linha 7' },
-      { file: 'knowledge/c.md', detail: 'linha 2' },
+      { file: 'knowledge/a.md', detail: 'line 3' },
+      { file: 'knowledge/b.md', detail: 'line 7' },
+      { file: 'knowledge/c.md', detail: 'line 2' },
     ]);
     assert.ok(!res.files.includes('knowledge/a.md') && !res.files.includes('knowledge/b.md') && !res.files.includes('knowledge/c.md'), res.files.join());
-    assert.ok(!/Config|Texto|�/.test(m.stdout + m.stderr), m.stdout + m.stderr);
+    assert.ok(!/Config|Text|�/.test(m.stdout + m.stderr), m.stdout + m.stderr);
     assert.deepEqual(bytesOf(root, 'knowledge/a.md'), LATIN1_LINE3);
     assert.deepEqual(bytesOf(root, 'knowledge/b.md'), LATIN1_LINE7);
     assert.deepEqual(bytesOf(root, 'knowledge/c.md'), CR_THEN_LATIN1);
@@ -189,10 +189,10 @@ test('AC-6, AC-13: a converted file that is not UTF-8 stays byte for byte, is re
 
 test('AC-33: --anonymize never touches a converted file that is not UTF-8, even with a phone in it', () =>
   withBundle(async (root) => {
-    const bytes = latin1('# Contato\n\nLigue (21) 98888-1234, a\xe7\xe3o.\n');
+    const bytes = latin1('# Contact\n\nCall (21) 98888-1234, a\xe7\xe3o.\n');
     put(root, 'knowledge/a.md', bytes);
     const res = await migrate(root, { anonymize: true });
-    assert.deepEqual(res.invalid, [{ file: 'knowledge/a.md', detail: 'linha 3' }]);
+    assert.deepEqual(res.invalid, [{ file: 'knowledge/a.md', detail: 'line 3' }]);
     assert.deepEqual(res.anonymized.filter((f) => f === 'knowledge/a.md'), []);
     assert.deepEqual(bytesOf(root, 'knowledge/a.md'), bytes);
   }));
@@ -207,15 +207,15 @@ test('AC-14, AC-23: okf-check reports `frontmatter-invalid` with the first bad l
     });
     // Item 2 (AC-1, AC-2): every `.md` is converted, so a non-converted file
     // is one under a hidden folder (AC-1 k) or one that is not `.md` (AC-2 e).
-    put(root, '.rascunhos/r.md', latin1('# R\xe9\n'));
-    put(root, 'templates/artifact-pagina.html', latin1('<p>R\xe9</p>\n'));
+    put(root, '.drafts/r.md', latin1('# R\xe9\n'));
+    put(root, 'templates/artifact-page.html', latin1('<p>R\xe9</p>\n'));
     const c = cli(CHECK, ['--root', root]);
     assert.equal(c.status, 1, c.stderr);
     assert.deepEqual(report(c).errors, [
-      { file: 'knowledge/a.md', rule: 'frontmatter-invalid', detail: 'linha 3' },
-      { file: 'knowledge/b.md', rule: 'frontmatter-invalid', detail: 'linha 7' },
-      { file: 'knowledge/c.md', rule: 'frontmatter-invalid', detail: 'linha 2' },
-      { file: 'knowledge/e.md', rule: 'frontmatter-invalid', detail: 'linha 1' },
+      { file: 'knowledge/a.md', rule: 'frontmatter-invalid', detail: 'line 3' },
+      { file: 'knowledge/b.md', rule: 'frontmatter-invalid', detail: 'line 7' },
+      { file: 'knowledge/c.md', rule: 'frontmatter-invalid', detail: 'line 2' },
+      { file: 'knowledge/e.md', rule: 'frontmatter-invalid', detail: 'line 1' },
       { file: 'knowledge/e.md', rule: 'link-relative', detail: './d.md' },
     ]);
   }));
@@ -224,9 +224,9 @@ test('AC-6 l, AC-14 n: reading bytes keeps a BOM in sight — a UTF-8 file with 
   withBundle(async (root) => {
     const bom = Buffer.concat([Buffer.from([0xef, 0xbb, 0xbf]), Buffer.from(okFile('knowledge/a.md'))]);
     validBundle(root, { 'knowledge/a.md': bom });
-    assert.deepEqual((await check(root)).errors, [{ file: 'knowledge/a.md', rule: 'frontmatter-invalid', detail: 'linha 1' }]);
+    assert.deepEqual((await check(root)).errors, [{ file: 'knowledge/a.md', rule: 'frontmatter-invalid', detail: 'line 1' }]);
     const res = await migrate(root);
-    assert.deepEqual(res.invalid, [{ file: 'knowledge/a.md', detail: 'linha 1' }]);
+    assert.deepEqual(res.invalid, [{ file: 'knowledge/a.md', detail: 'line 1' }]);
     assert.deepEqual(bytesOf(root, 'knowledge/a.md'), bom);
   }));
 
@@ -234,8 +234,8 @@ test('AC-10, AC-12, R-3: log.md and a generated index.md with a byte that is not
   withBundle(async (root) => {
     // A title holding U+FFFD makes the index and the log carry EF BF BD; on
     // disk it is then swapped for the lone byte FF, which reads back as U+FFFD.
-    put(root, 'features/2026-01-01-a.md', '# Feature: A�\n\n- **Date:** 2026-01-01\n\nTexto.\n');
-    put(root, 'knowledge/c.md', '# C\n\nTexto.\n');
+    put(root, 'features/2026-01-01-a.md', '# Feature: A�\n\n- **Date:** 2026-01-01\n\nText.\n');
+    put(root, 'knowledge/c.md', '# C\n\nText.\n');
     await migrate(root);
     const fffd = Buffer.from('�', 'utf8');
     for (const rel of ['features/index.md', 'log.md']) {
@@ -263,9 +263,9 @@ test('AC-10, AC-12, R-3: log.md and a generated index.md with a byte that is not
 test('AC-33: a generated index copying a phone from an allow-listed child — `anonymized` ⊆ `files` on every run, the second run gives changed 0 and anonymized [], `--check --anonymize` exits 0', () =>
   withBundle(async (root) => {
     const DOC = 'fixes/2026-01-01-a.md';
-    put(root, DOC, '# Fix: A\n\n- **Date:** 2026-01-01\n\n**Objetivo:** o CTA ligava para (21) 98888-1234.\n');
+    put(root, DOC, '# Fix: A\n\n- **Date:** 2026-01-01\n\n**Goal:** the CTA called (21) 98888-1234.\n');
     // AC-27, AC-28: every entry carries `max` (an integer >= 1); without it the run exits 2.
-    put(root, '.okf-pii-allow.json', JSON.stringify([{ file: DOC, motivo: 'evidencia', max: 1 }]));
+    put(root, '.okf-pii-allow.json', JSON.stringify([{ file: DOC, reason: 'evidence', max: 1 }]));
 
     const first = await migrate(root, { anonymize: true });
     assert.ok(first.anonymized.includes('fixes/index.md'), JSON.stringify(first));
@@ -292,9 +292,9 @@ test('AC-33: a generated index copying a phone from an allow-listed child — `a
 test('AC-33: `anonymized` lists a file the swap alters and the run writes — a stale phone back in the generated index is swapped again and reported', () =>
   withBundle(async (root) => {
     const DOC = 'fixes/2026-01-01-a.md';
-    put(root, DOC, '# Fix: A\n\n- **Date:** 2026-01-01\n\n**Objetivo:** o CTA ligava para (21) 98888-1234.\n');
+    put(root, DOC, '# Fix: A\n\n- **Date:** 2026-01-01\n\n**Goal:** the CTA called (21) 98888-1234.\n');
     // AC-27, AC-28: every entry carries `max` (an integer >= 1); without it the run exits 2.
-    put(root, '.okf-pii-allow.json', JSON.stringify([{ file: DOC, motivo: 'evidencia', max: 1 }]));
+    put(root, '.okf-pii-allow.json', JSON.stringify([{ file: DOC, reason: 'evidence', max: 1 }]));
     await migrate(root, { anonymize: true });
     // A plain run regenerates the index with the child's phone.
     await migrate(root);
