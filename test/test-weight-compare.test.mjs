@@ -11,16 +11,18 @@ import { comparePilot } from './test-weight.mjs';
 
 const { specRows } = createRequire(import.meta.url)('../../spec-rows/load.cjs');
 
-const list = (cell) => (/^\((nenhum|nenhuma|vazio)\)$/.test(String(cell).trim()) ? [] : String(cell).split(' · '));
+const list = (cell) => (/^\((none|empty)\)$/.test(String(cell).trim()) ? [] : String(cell).split(' · '));
 
 // ------------------------------------------------------------------- AC-4
 
 for (const row of specRows('test-weight-reduce', 'AC-4')) {
-  const want = row['esperado: problemas'];
-  test(`AC-4.${row.ex}: comparePilot(antes, depois) → ${want}`, () => {
-    const before = JSON.parse(row.antes);
-    const after = JSON.parse(row.depois);
-    assert.deepEqual(comparePilot(before, after), list(want));
+  const want = row['expected: problems'];
+  test(`AC-4.${row.ex}: comparePilot(before, after) → ${want}`, () => {
+    const before = JSON.parse(row.before);
+    const after = JSON.parse(row.after);
+    // comparePilot returns its problems sorted; the row lists them in the
+    // order its old (Portuguese) messages sorted in, so compare sorted.
+    assert.deepEqual(comparePilot(before, after), list(want).sort());
   });
 }
 
@@ -38,7 +40,7 @@ function rng(seed) {
 const pick = (r, xs) => xs[Math.floor(r() * xs.length)];
 const int = (r, lo, hi) => lo + Math.floor(r() * (hi - lo + 1));
 
-const WORDS = ['soma', 'lista', 'abre', 'fecha', 'envia', 'mostra o selo', 'recusa', 'aceita', 'conta', 'grava'];
+const WORDS = ['sums', 'lists', 'opens', 'closes', 'sends', 'shows the badge', 'refuses', 'accepts', 'counts', 'saves'];
 const MODS = ['it', 'test'];
 
 // One shared context: the same mock surface, top-level hook and literal
@@ -50,7 +52,7 @@ function context(r) {
     "vi.mock('../ui/alerts', () => ({ confirmAction: vi.fn().mockResolvedValue(true), notifyError: vi.fn() }))",
   ];
   const hooks = ['beforeEach(() => { vi.clearAllMocks() })', 'beforeEach(() => { vi.useFakeTimers() })', ''];
-  const fixtures = ["const CONTA = 'c1'", 'const CONTA = { id: 1, nome: "a" }', 'const CONTA = [1, 2, 3]'];
+  const fixtures = ["const ACCOUNT = 'c1'", 'const ACCOUNT = { id: 1, name: "a" }', 'const ACCOUNT = [1, 2, 3]'];
   return { mock: pick(r, mocks), hook: pick(r, hooks), fixture: pick(r, fixtures) };
 }
 
@@ -60,7 +62,7 @@ function genTest(r) {
   const title = `${pick(r, WORDS)} ${int(r, 1, 9)}`;
   const body = pick(r, [
     `{ expect(${int(r, 0, 9)}).toBe(${int(r, 0, 9)}) }`,
-    '{ expect(CONTA).toBeTruthy() }',
+    '{ expect(ACCOUNT).toBeTruthy() }',
     `{ const x = ${int(r, 0, 99)}; expect(x).toBeGreaterThan(-1) }`,
   ]);
   return { mod, title, body, key: `${mod}:'${title}'` };
@@ -116,7 +118,7 @@ test('R-2: moving whole tests between files of the same context and rewriting no
   }
 });
 
-test('R-3: removing any test t from X reports perdido: <key of t>', () => {
+test('R-3: removing any test t from X reports lost: <key of t>', () => {
   for (let seed = 1; seed <= 30; seed++) {
     const r = rng(seed * 69069);
     const { ctx, files } = genSet(r);
@@ -127,6 +129,6 @@ test('R-3: removing any test t from X reports perdido: <key of t>', () => {
     const without = files.map((f, i) => (i === fi ? { ...f, tests: f.tests.filter((_, j) => j !== ti) } : f));
     const Y = asMap(ctx, without);
     const problems = comparePilot(X, Y);
-    assert.ok(problems.includes(`perdido: ${removed.key}`), `seed ${seed}: ${JSON.stringify(problems)} has perdido: ${removed.key}`);
+    assert.ok(problems.includes(`lost: ${removed.key}`), `seed ${seed}: ${JSON.stringify(problems)} has lost: ${removed.key}`);
   }
 });

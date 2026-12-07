@@ -12,7 +12,7 @@ import { appendOnlyProblems } from './test-fold.mjs';
 import { conventionGreps, mechanicFailed } from './gate-mechanic.mjs';
 import { makeRepo, write, wf, git, commitAll } from './test-kit.mjs';
 
-const SPEC = 'server/src/chat/x.spec.ts';
+const SPEC = 'server/src/orders/x.spec.ts';
 const BASE_D = 'describe("d",()=>{\n  it("a",()=>{\n    expect(1).toBe(2)\n  })\n})\n';
 const withInserted = (before, after) => `describe("d",()=>{\n${before}  it("a",()=>{\n    expect(1).toBe(2)\n  })\n${after}})\n`;
 
@@ -43,7 +43,7 @@ test('test-redundancy-reduce AC-16: a statement inserted inside a describe chang
 
 test('test-redundancy-reduce AC-16: a harness file only takes new declarations and exports', () => {
   const ref = 'export function fakeRepo(rows) {\n  return { find: () => rows }\n}\n';
-  const rel = 'server/src/chat/test-utils/h.ts';
+  const rel = 'server/src/orders/test-utils/h.ts';
   for (const stmt of ['fakeRepo.extra = () => null', 'Object.assign(fakeRepo, {})', "vi.mock('./x')", 'vi.useFakeTimers()']) {
     assert.ok(appendOnlyProblems(ref, `${ref}${stmt}\n`, rel).length > 0, stmt);
   }
@@ -65,11 +65,11 @@ test('test-redundancy-reduce AC-19: wf start clears the previous item lock-appen
 });
 
 test('test-redundancy-reduce AC-14: the fold grep fails when the merge-base cannot be read', () => {
-  const chat = 'server/src/chat';
-  const fork = `${chat}/send.service.fork.spec.ts`;
+  const dir = 'server/src/orders';
+  const fork = `${dir}/order.service.fork.spec.ts`;
   const root = makeRepo({
-    [`${chat}/send.service.ts`]: 'export const s = 1;\n',
-    [`${chat}/send.service.spec.ts`]: "it('a', () => {})\n",
+    [`${dir}/order.service.ts`]: 'export const s = 1;\n',
+    [`${dir}/order.service.spec.ts`]: "it('a', () => {})\n",
   });
   write(root, fork, "it('b', () => {})\n");
   commitAll(root, 'item');

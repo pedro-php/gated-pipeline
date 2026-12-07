@@ -1,6 +1,6 @@
 // Fix test-redundancy-reduce, gate round 1 — regression tests for renamed test
 // files (AC-9 row i, AC-12): a test file the item renamed is a new file, for the
-// fold and for the `*.mutantes.*` name check, whether the rename is committed,
+// fold and for the `*.mutants.*` name check, whether the rename is committed,
 // only staged or only on disk. A pure rename has no added line.
 // Run: node --test .claude/hooks/test-redundancy-rename.test.mjs
 import { test } from 'node:test';
@@ -13,9 +13,9 @@ import { join } from 'node:path';
 import { addedLines, conventionGreps } from './gate-mechanic.mjs';
 
 const VCS = '/usr/bin/git';
-const OLD = 'server/src/chat/send.service.provider.spec.ts';
-const NEW = 'server/src/chat/send.service.provedor.spec.ts';
-const hit = (n) => `arquivo de teste novo em módulo com testes: ${NEW} → server/src/chat/send.service (${n} existentes)`;
+const OLD = 'server/src/orders/order.service.provider.spec.ts';
+const NEW = 'server/src/orders/order.service.supplier.spec.ts';
+const hit = (n) => `new test file in a module with tests: ${NEW} → server/src/orders/order.service (${n} existing)`;
 
 function repo() {
   const root = mkdtempSync(join(tmpdir(), 'rename-fold-'));
@@ -23,9 +23,9 @@ function repo() {
   g('init', '-q', '-b', 'development');
   g('config', 'user.email', 't@t');
   g('config', 'user.name', 't');
-  mkdirSync(join(root, 'server/src/chat'), { recursive: true });
-  writeFileSync(join(root, 'server/src/chat/send.service.ts'), 'export const x = 1;\n');
-  writeFileSync(join(root, 'server/src/chat/send.service.spec.ts'), 'it("base", () => { expect(1).toBe(1); });\n');
+  mkdirSync(join(root, 'server/src/orders'), { recursive: true });
+  writeFileSync(join(root, 'server/src/orders/order.service.ts'), 'export const x = 1;\n');
+  writeFileSync(join(root, 'server/src/orders/order.service.spec.ts'), 'it("base", () => { expect(1).toBe(1); });\n');
   writeFileSync(join(root, OLD), ['it("p1", () => { expect(1).toBe(1); });', 'it("p2", () => { expect(2).toBe(2); });', ''].join('\n'));
   g('add', '-A');
   g('commit', '-qm', 'base');
@@ -80,24 +80,24 @@ test('test-redundancy-reduce AC-9.i (control): a pure rename only on disk (the n
     assert.deepEqual(greps(root).fold, [hit(1)]);
   }));
 
-test('test-redundancy-reduce AC-12: a test file renamed to a `*.mutantes.*` name is a mutant-name hit', () =>
+test('test-redundancy-reduce AC-12: a test file renamed to a `*.mutants.*` name is a mutant-name hit', () =>
   withRepo(({ root, g }) => {
-    const MUT = 'server/src/chat/send.service.mutantes.spec.ts';
+    const MUT = 'server/src/orders/order.service.mutants.spec.ts';
     g('mv', OLD, MUT);
-    g('commit', '-qm', 'rename to mutantes');
-    assert.deepEqual(greps(root, [MUT]).mutantNames, [`nome mutants: ${MUT}`]);
+    g('commit', '-qm', 'rename to mutants');
+    assert.deepEqual(greps(root, [MUT]).mutantNames, [`mutants name: ${MUT}`]);
   }));
 
-test('test-redundancy-reduce AC-12: a `*.mutantes.*` file of the merge-base the item edits is no hit; the one it renamed in is', () =>
+test('test-redundancy-reduce AC-12: a `*.mutants.*` file of the merge-base the item edits is no hit; the one it renamed in is', () =>
   withRepo(({ root, g }) => {
-    const KEPT = 'server/src/chat/send.service.mutantes.spec.ts';
-    const MUT = 'server/src/chat/send.service.outro-mutantes.spec.ts';
+    const KEPT = 'server/src/orders/order.service.mutants.spec.ts';
+    const MUT = 'server/src/orders/order.service.other-mutants.spec.ts';
     writeFileSync(join(root, KEPT), 'it("k", () => { expect(1).toBe(1); });\n');
     g('add', '-A');
-    g('commit', '-qm', 'base mutantes');
+    g('commit', '-qm', 'base mutants');
     g('branch', '-f', 'development', 'HEAD');
     appendFileSync(join(root, KEPT), 'it("k2", () => { expect(2).toBe(2); });\n');
     g('mv', OLD, MUT);
     g('commit', '-qam', 'edit + rename');
-    assert.deepEqual(greps(root, [KEPT, MUT]).mutantNames, [`nome mutants: ${MUT}`]);
+    assert.deepEqual(greps(root, [KEPT, MUT]).mutantNames, [`mutants name: ${MUT}`]);
   }));
