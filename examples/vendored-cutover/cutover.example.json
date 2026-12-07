@@ -1,0 +1,27 @@
+{
+  "strykerConfigs": [
+    "api/stryker.config.mjs",
+    "web/stryker.config.mjs"
+  ],
+  "edits": [
+    {
+      "file": "web/vitest.stryker.config.mjs",
+      "from": ".claude/hooks/gate-mutate.mjs",
+      "to": "`gated gate-mutate`"
+    },
+    {
+      "file": ".claude/skills/deploy/SKILL.md",
+      "from": "`node .claude/hooks/worktree-env.mjs --prepare`",
+      "to": "`gated worktree-env --prepare`"
+    }
+  ],
+  "inlineRunAsMain": [
+    "scripts/ci/find-tested-ancestor.mjs"
+  ],
+  "moveToHooks": [
+    "scripts/e2e/run-queue.test.mjs"
+  ],
+  "keptTests": [
+    "own-docs.test.mjs"
+  ]
+}

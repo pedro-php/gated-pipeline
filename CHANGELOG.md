@@ -1,5 +1,24 @@
 # Changelog
 
+## Unreleased
+
+Breaking: the engine, its protocol, templates, agents and item docs are English
+only; a doc written in the Portuguese format no longer parses.
+
+- Engine messages, doc headings and labels, spec-row columns and CLI words are
+  English. The mechanic's "Docs language" check flags Portuguese.
+- The Go fork submodule is read from `gated.config.json`: the package with
+  `kind: "submodule"` and `runner: "go"` (its `dir`, default its id) and its new
+  `nestedModules` list. Nothing names `gateway-go` any more.
+- `test/not-run.txt` and the skip logic of `run-tests` are gone: the suite runs
+  every test it has. `gated hook-tests` runs a project's `.claude/hooks` test
+  files whole.
+- `examples/vendored-cutover/cutover.mjs` reads the project's own edits from a
+  plan (`cutover.json`, see `cutover.example.json`); `CUTOVER.md` is a generic
+  guide.
+- The agent prompts' tenancy and privacy rules are generic (the tenant key,
+  privacy law).
+
 ## 0.3.1 — 2026-12-02
 
 Ports the one engine change the source monorepo made after the 0.3.0 snapshot; nothing else.
