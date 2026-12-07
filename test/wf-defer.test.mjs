@@ -13,7 +13,7 @@ import { makeRepo, write, wf, featureDoc, approveSpec } from './test-kit.mjs';
 
 const { specRows } = createRequire(import.meta.url)('../../spec-rows/load.cjs');
 const HERE = dirname(fileURLToPath(import.meta.url));
-const NOW = '2026-10-28T18:00:00.000Z'; // 2026-10-28 15:00 America/Sao_Paulo
+const NOW = '2026-10-28T18:00:00.000Z'; // 2026-10-28 15:00 at UTC-03:00
 const STATE = join('.claude', 'state', 'current.json');
 
 const temps = [];
@@ -30,7 +30,7 @@ const spans = (s) => [...s.matchAll(/`([^`]+)`/g)].map((m) => m[1]);
 const local = (d, t) => new Date(`${d}T${t}:00-03:00`).toISOString();
 
 function env(extra = {}) {
-  return { TZ: 'America/Sao_Paulo', NIGHT_RUN_NOW: NOW, NIGHT_QUEUE_DIR: join(tmp('q'), 'night'), ...extra };
+  return { TZ: 'Etc/GMT+3', NIGHT_RUN_NOW: NOW, NIGHT_QUEUE_DIR: join(tmp('q'), 'night'), ...extra };
 }
 const qfile = (e) => join(e.NIGHT_QUEUE_DIR, 'queue.json');
 function writeQ(e, entries) {
@@ -49,7 +49,7 @@ const badQ = (e, text) => {
 };
 
 // An item `slug` in specs; `approved` records the spec approval like the user does.
-function item(slug = 'alfa', type = 'feature', { approved = true } = {}) {
+function item(slug = 'alpha', type = 'feature', { approved = true } = {}) {
   const root = makeRepo();
   temps.push(root);
   const s = wf(root, ['start', slug, type]);
@@ -65,15 +65,15 @@ const rootsOf = (root) => [root, realpathSync(root)];
 
 const atKey = (row) => Object.keys(row).find((k) => k.includes('--at'));
 for (const row of specRows('night-run', 'AC-1')) {
-  test(`night-run AC-1.${row.ex}: --at ${clean(row[atKey(row)])} at ${clean(row.agora)}`, () => {
-    const e = env({ NIGHT_RUN_NOW: local(...clean(row.agora).split(' ')) });
+  test(`night-run AC-1.${row.ex}: --at ${clean(row[atKey(row)])} at ${clean(row.now)}`, () => {
+    const e = env({ NIGHT_RUN_NOW: local(...clean(row.now).split(' ')) });
     const { root } = item();
     const atCell = row[atKey(row)];
     const args = ['defer'];
-    if (!/^\(sem/.test(atCell)) args.push('--at', clean(atCell));
+    if (!/^\(no/.test(atCell)) args.push('--at', clean(atCell));
     const r = wf(root, args, e);
-    const exp = row['esperado'];
-    if (/^recusa/.test(exp)) {
+    const exp = row['expected'];
+    if (/^refusal/.test(exp)) {
       assert.equal(r.status, 1, said(r));
       const want = spans(exp)[0].replaceAll('\\|', '|');
       assert.ok(said(r).includes(want), `${want} in ${said(r)}`);
@@ -93,42 +93,42 @@ for (const row of specRows('night-run', 'AC-1')) {
 // ---------------------------------------------------------------------- AC-2
 
 for (const row of specRows('night-run', 'AC-2')) {
-  test(`night-run AC-2.${row.ex}: ${row.tipo} in ${row['estágio']}, approval ${row['aprovação']}`, () => {
+  test(`night-run AC-2.${row.ex}: ${row.kind} in ${row.stage}, approval ${row.approval}`, () => {
     const e = env();
-    const tipo = row.tipo;
+    const kind = row.kind;
     let root;
-    if (/nenhum item/.test(tipo)) {
+    if (/no active item/.test(kind)) {
       root = makeRepo();
       temps.push(root);
-    } else if (/hotfix/.test(tipo)) {
+    } else if (/hotfix/.test(kind)) {
       root = makeRepo();
       temps.push(root);
-      const s = wf(root, ['start', 'alfa', 'hotfix', 'small']);
+      const s = wf(root, ['start', 'alpha', 'hotfix', 'small']);
       assert.equal(s.status, 0, s.stderr);
       patchState(root, { stage: 'implementation' });
     } else {
-      const ok = /gravada e vale/.test(row['aprovação']) || /outra impressão/.test(row['aprovação']);
-      const made = item('alfa', /^fix/.test(tipo) ? 'fix' : 'feature', { approved: ok });
+      const ok = /recorded and valid/.test(row.approval) || /another fingerprint/.test(row.approval);
+      const made = item('alpha', /^fix/.test(kind) ? 'fix' : 'feature', { approved: ok });
       root = made.root;
-      if (/outra impressão/.test(row['aprovação'])) {
-        write(root, made.doc, featureDoc({ acs: ['- [ ] **AC-1** — faz Y · **Sem tabela:** outro · **Falha:** Y não acontece'] }));
+      if (/another fingerprint/.test(row.approval)) {
+        write(root, made.doc, featureDoc({ acs: ['- [ ] **AC-1** — does Y · **No table:** other · **Failure:** Y does not happen'] }));
       }
-      if (/antigo/.test(tipo)) {
+      if (/old flow/.test(kind)) {
         const st = state(root);
         delete st.flow;
         writeFileSync(join(root, STATE), JSON.stringify(st, null, 2));
       }
-      if (row['estágio'] !== 'specs') patchState(root, { stage: row['estágio'] });
+      if (row.stage !== 'specs') patchState(root, { stage: row.stage });
     }
     const r = wf(root, ['defer', '--at', '02:30'], e);
-    if (/^aceito/.test(row['esperado'])) {
+    if (/^accepted/.test(row['expected'])) {
       assert.equal(r.status, 0, said(r));
-      assert.deepEqual(readQ(e).map((x) => x.slug), ['alfa']);
+      assert.deepEqual(readQ(e).map((x) => x.slug), ['alpha']);
       assert.equal(readQ(e)[0].status, 'queued');
       return;
     }
     assert.equal(r.status, 1, said(r));
-    assert.ok(said(r).includes(spans(row['esperado'])[0]), said(r));
+    assert.ok(said(r).includes(spans(row['expected'])[0]), said(r));
     assert.equal(rawQ(e), null);
   });
 }
@@ -141,24 +141,24 @@ const parseQ = (cell, rootOf) =>
   );
 
 for (const row of specRows('night-run', 'AC-3')) {
-  test(`night-run AC-3.${row.ex}: ${clean(row['fila antes'])} → ${clean(row.comando)}`, () => {
+  test(`night-run AC-3.${row.ex}: ${clean(row['queue before'])} → ${clean(row.command)}`, () => {
     const e = env();
     const { root } = item();
-    const rootOf = (slug) => (slug === 'alfa' ? realpathSync(root) : join(tmp('other'), slug));
-    const before = clean(row['fila antes']);
-    if (/^vazia|^sem arquivo/.test(before)) {
+    const rootOf = (slug) => (slug === 'alpha' ? realpathSync(root) : join(tmp('other'), slug));
+    const before = clean(row['queue before']);
+    if (/^empty|^no file/.test(before)) {
       /* no file */
-    } else if (/não é JSON/.test(before)) badQ(e, '{not json');
-    else if (/^arquivo \[\]/.test(before)) badQ(e, '[]');
-    else writeQ(e, parseQ(row['fila antes'], rootOf));
+    } else if (/not JSON/.test(before)) badQ(e, '{not json');
+    else if (/^file \[\]/.test(before)) badQ(e, '[]');
+    else writeQ(e, parseQ(row['queue before'], rootOf));
     const raw = rawQ(e);
-    const at = /--at (\S+)/.exec(clean(row.comando))[1];
+    const at = /--at (\S+)/.exec(clean(row.command))[1];
     const r = wf(root, ['defer', '--at', at], e);
-    const depois = row['esperado: fila depois'];
-    const resp = row['esperado: resposta'];
-    if (/^recusa/.test(resp)) {
+    const after = row['expected: queue after'];
+    const resp = row['expected: response'];
+    if (/^refusal/.test(resp)) {
       assert.equal(r.status, 1, said(r));
-      const want = spans(resp)[0].replace('<caminho>', qfile(e));
+      const want = spans(resp)[0].replace('<path>', qfile(e));
       assert.ok(said(r).includes(want), `${want} in ${said(r)}`);
       assert.equal(rawQ(e), raw, 'queue unchanged');
       assert.equal(state(root).deferred, undefined);
@@ -168,15 +168,15 @@ for (const row of specRows('night-run', 'AC-3')) {
     assert.equal(r.json.position, Number(/position: (\d+)/.exec(resp)[1]));
     assert.ok('deferred' in r.json);
     const got = readQ(e);
-    const slugs = clean(depois).replace(/\(.*\)/, '').match(/\b(alfa|beta|gama)\b/g);
+    const slugs = clean(after).replace(/\(.*\)/, '').match(/\b(alpha|beta|gamma)\b/g);
     assert.deepEqual(got.map((x) => x.slug), slugs);
-    const mine = got.find((x) => x.slug === 'alfa');
+    const mine = got.find((x) => x.slug === 'alpha');
     assert.equal(mine.status, 'queued');
     assert.equal(mine.nudges, 0);
     assert.equal(mine.at, r.json.at);
     assert.ok(rootsOf(root).includes(mine.root), `root ${mine.root}`);
     assert.deepEqual(state(root).deferred, { at: mine.at });
-    const withDate = /alfa queued (\d{4}-\d{2}-\d{2}) (\d{2}:\d{2})/.exec(depois);
+    const withDate = /alpha queued (\d{4}-\d{2}-\d{2}) (\d{2}:\d{2})/.exec(after);
     if (withDate) assert.equal(mine.at, local(withDate[1], withDate[2]));
     if (row.ex === 'h') {
       assert.equal(statSync(e.NIGHT_QUEUE_DIR).mode & 0o777, 0o700);
@@ -189,22 +189,22 @@ for (const row of specRows('night-run', 'AC-3')) {
 
 for (const row of specRows('night-run', 'AC-4')) {
   const dk = Object.keys(row).find((k) => k.includes('deferred'));
-  test(`night-run AC-4.${row.ex}: deferred ${row[dk]}, queue ${clean(row['entrada na fila'])}, ${clean(row.comando)}`, () => {
+  test(`night-run AC-4.${row.ex}: deferred ${row[dk]}, queue ${clean(row['queue entry'])}, ${clean(row.command)}`, () => {
     const e = env();
     const { root } = item();
     const at = local('2026-10-29', '02:30');
-    const fila = row['entrada na fila'];
-    const hasDeferred = row[dk] === 'sim';
+    const queued = row['queue entry'];
+    const hasDeferred = row[dk] === 'yes';
     if (hasDeferred) patchState(root, { deferred: { at } });
-    if (/^`?queued/.test(fila)) writeQ(e, [entry('alfa', 'queued', realpathSync(root), at)]);
-    else if (/^`?running/.test(fila)) writeQ(e, [entry('alfa', 'running', realpathSync(root), at)]);
-    else if (/não é JSON/.test(fila)) badQ(e, '{not json');
-    else if (/tirada por/.test(fila)) writeQ(e, []);
-    const cmd = clean(row.comando);
-    const exp = row['esperado'];
-    const refusal = /^recusa/.test(exp) ? spans(exp)[0].replace('<caminho>', qfile(e)) : null;
+    if (/^`?queued/.test(queued)) writeQ(e, [entry('alpha', 'queued', realpathSync(root), at)]);
+    else if (/^`?running/.test(queued)) writeQ(e, [entry('alpha', 'running', realpathSync(root), at)]);
+    else if (/not JSON/.test(queued)) badQ(e, '{not json');
+    else if (/taken out by/.test(queued)) writeQ(e, []);
+    const cmd = clean(row.command);
+    const exp = row['expected'];
+    const refusal = /^refusal/.test(exp) ? spans(exp)[0].replace('<path>', qfile(e)) : null;
     const stage = () => wf(root, ['get']).json.stage;
-    if (/^defer --cancel e depois/.test(cmd)) {
+    if (/^defer --cancel and then/.test(cmd)) {
       const c = wf(root, ['defer', '--cancel'], e);
       assert.equal(c.status, 0, said(c));
       assert.deepEqual(readQ(e), []);
@@ -231,15 +231,15 @@ for (const row of specRows('night-run', 'AC-4')) {
 
 // ------------------------------------------------- AC-11.f, second half
 
-test('night-run AC-11.f: after `queue cancel alfa` empties the queue, stage tests in alfa advances although the state still has deferred', () => {
+test('night-run AC-11.f: after `queue cancel alpha` empties the queue, stage tests in alpha advances although the state still has deferred', () => {
   const e = env({ HOME: tmp('home') });
   const { root } = item();
   const at = local('2026-10-29', '02:30');
   patchState(root, { deferred: { at } });
-  writeQ(e, [entry('alfa', 'queued', realpathSync(root), at)]);
+  writeQ(e, [entry('alpha', 'queued', realpathSync(root), at)]);
   const blocked = wf(root, ['stage', 'tests'], e);
   assert.equal(blocked.status, 1, `control: a queued entry blocks: ${said(blocked)}`);
-  const c = spawnSync('node', [join(HERE, 'night-run.mjs'), 'queue', 'cancel', 'alfa'], {
+  const c = spawnSync('node', [join(HERE, 'night-run.mjs'), 'queue', 'cancel', 'alpha'], {
     cwd: root,
     env: { PATH: process.env.PATH, ...e },
     encoding: 'utf8',

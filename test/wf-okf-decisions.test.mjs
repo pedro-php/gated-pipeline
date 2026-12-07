@@ -1,5 +1,5 @@
 // Feature pipeline-escreve-okf — choices of the implementation that the
-// approved rows leave open (`## Decisões` of the item doc), pinned:
+// approved rows leave open (`## Decisions` of the item doc), pinned:
 //   - `stage docs` stamps also when the item is already in docs (AC-16; a
 //     re-run is a fixed point, R-1);
 //   - `spec-question` refuses when the validator cannot run at all (AC-14,
@@ -30,7 +30,7 @@ test('AC-16: stage docs on an item already in docs runs the stamp again — okfS
   }
 });
 
-test('AC-14: spec-question refuses with "bundle OKF inválido" when the validator cannot read the bundle — and names no content', async () => {
+test('AC-14: spec-question refuses with "invalid OKF bundle" when the validator cannot read the bundle — and names no content', async () => {
   const fx = await gitFixture({ hooks: true });
   const unreadable = join(fx.root, 'knowledge', 'b.md');
   try {
@@ -40,23 +40,23 @@ test('AC-14: spec-question refuses with "bundle OKF inválido" when the validato
     const body = [
       '# Feature: x',
       '',
-      '## Especificações',
-      '- [ ] **AC-1** — faz X · **Sem tabela:** fixture sem exemplos · **Falha:** X não acontece',
+      '## Specifications',
+      '- [ ] **AC-1** — does X · **No table:** fixture without examples · **Failure:** X does not happen',
       '',
-      '## Regras',
-      '- **R-1** — vale sempre.',
+      '## Rules',
+      '- **R-1** — always holds.',
       '',
       '## Interface',
-      '- _(nenhum)_',
+      '- _(none)_',
       '',
-      '## Perguntas das amostras',
-      '- _(nenhuma)_',
+      '## Sample questions',
+      '- _(none)_',
       '',
-      '## Spec publicada',
+      '## Published spec',
       '- https://claude.ai/public/artifacts/fixture-spec',
       '',
     ].join('\n');
-    put(fx.dir, docRel, okDoc(docRel.slice('docs/'.length), { title: 'x', description: 'Faz o envio agendado escolher o horário certo.', body }));
+    put(fx.dir, docRel, okDoc(docRel.slice('docs/'.length), { title: 'x', description: 'Makes the scheduled job pick the right time.', body }));
     // The control: with the bundle readable the question is printed. A new
     // feature is marked `interview: 1`; the escape skips only that check.
     const ok = wf(fx.dir, ['spec-question', '--no-interview', 'fixture']);
@@ -64,7 +64,7 @@ test('AC-14: spec-question refuses with "bundle OKF inválido" when the validato
     chmodSync(unreadable, 0o000);
     const r = wf(fx.dir, ['spec-question']);
     assert.equal(r.status, 1, `refused: ${r.stdout}`);
-    assert.match(r.stderr, /bundle OKF inválido/);
+    assert.match(r.stderr, /invalid OKF bundle/);
     assert.match(r.stderr, /knowledge\/b\.md/, 'the refusal names the file the validator could not read');
   } finally {
     chmodSync(unreadable, 0o644);

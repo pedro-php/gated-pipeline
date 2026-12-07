@@ -14,7 +14,7 @@ import { chmodSync } from 'node:fs';
 import { join } from 'node:path';
 import { archived, get, gitFixture, itemDoc, phoneOf, plainWithLines, put, readState, rm, runNode, stampFixture, wf, writeState } from './okf-pipeline2-kit.test.mjs';
 
-const PHONE = phoneOf('(DD) assinante', '21', '98888-1234');
+const PHONE = phoneOf('(DD) subscriber', '21', '98888-1234');
 // chmod 000 denies nothing to root: the dead-validator fixtures need a user.
 const AS_ROOT = typeof process.getuid === 'function' && process.getuid() === 0 ? 'chmod 000 does not deny root' : false;
 
@@ -38,7 +38,7 @@ function assertValidatorDead(dir) {
 function assertRefusedValidatorDead(r, dir) {
   assert.notEqual(r.status, 0, `finish --no-okf must not conclude when the validator did not run:\n${r.stdout.slice(0, 300)}`);
   assert.equal(r.status, 1, `exit 1:\n${r.stderr}`);
-  assert.match(r.stderr, /bundle OKF inválido/, `the OKF refusal:\n${r.stderr}`);
+  assert.match(r.stderr, /invalid OKF bundle/, `the OKF refusal:\n${r.stderr}`);
   assert.match(r.stderr, /okf-check exit 2/, `the dead validator is listed:\n${r.stderr}`);
   assert.match(r.stderr, /validator did not run/, `stderr says the validator did not run:\n${r.stderr}`);
   const state = readState(dir);
@@ -51,7 +51,7 @@ test('AC-18 (validator dead): a real phone in knowledge/b.md and an unreadable s
   const { dir, root } = await itemFixture();
   const sibling = join(root, 'knowledge', 'c.md');
   try {
-    put(root, 'knowledge/b.md', `${get(root, 'knowledge/b.md')}\nLigue ${PHONE} agora.\n`);
+    put(root, 'knowledge/b.md', `${get(root, 'knowledge/b.md')}\nCall ${PHONE} now.\n`);
     put(root, 'knowledge/c.md', get(root, 'knowledge/a.md'));
     chmodSync(sibling, 0o000);
     assertValidatorDead(dir);
@@ -70,7 +70,7 @@ test('AC-18 (validator dead): a real phone in knowledge/a.md line 6 and an unrea
   const { dir, root } = await itemFixture();
   const allow = join(root, '.okf-pii-allow.json');
   try {
-    put(root, 'knowledge/a.md', plainWithLines({ 6: `Ligue ${PHONE} hoje` }));
+    put(root, 'knowledge/a.md', plainWithLines({ 6: `Call ${PHONE} today` }));
     put(root, '.okf-pii-allow.json', '[]\n');
     chmodSync(allow, 0o000);
     assertValidatorDead(dir);

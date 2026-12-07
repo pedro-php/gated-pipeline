@@ -4,31 +4,27 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
-import { pathToFileURL, fileURLToPath } from 'node:url';
-import { resolve, dirname } from 'node:path';
 
 import { gateStrykerOptions } from './stryker-gate-options.mjs';
 import { mechanicFailed } from './gate-mechanic.mjs';
 import { uniqueKills, uniqueKillLine } from './unique-kills.mjs';
 
 const { specRows } = createRequire(import.meta.url)('../../spec-rows/load.cjs');
-const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
-const none = (cell) => /^\((nenhum|nenhuma)/.test(String(cell).trim());
+const none = (cell) => /^\((none|no new test)/.test(String(cell).trim());
 
 // ------------------------------------------------------------------- AC-26
 
-for (const row of specRows('test-redundancy-reduce', 'AC-26')) {
-  test(`AC-26.${row.ex}: ${row.config} → disableBail ${row['esperado: disableBail']}`, async () => {
-    const resolved = row.config.startsWith('gateStrykerOptions')
-      ? gateStrykerOptions({})
-      : (await import(pathToFileURL(resolve(ROOT, row.config)).href)).default;
-    assert.equal(String(resolved.disableBail), row['esperado: disableBail']);
+// Only the engine's own options: the other rows read the source repository's
+// per-app Stryker configs.
+for (const row of specRows('test-redundancy-reduce', 'AC-26').filter((r) => r.config.startsWith('gateStrykerOptions'))) {
+  test(`AC-26.${row.ex}: ${row.config} → disableBail ${row['expected: disableBail']}`, () => {
+    assert.equal(String(gateStrykerOptions({}).disableBail), row['expected: disableBail']);
   });
 }
 
 // ------------------------------------------------------------------- AC-27
 
-const SLUG = 'exemplo-item';
+const SLUG = 'example-item';
 const OLD_FILE = 'old.test.js';
 const NEW_FILE = 'new.test.js';
 const mids = (cell) => (none(cell) ? [] : (String(cell).match(/m\d/g) ?? []));
@@ -42,22 +38,22 @@ const mutantOf = (id, i, status, killedBy, coveredBy) => ({
   coveredBy,
 });
 
-// A synthetic report from the cells: one old test ('velho') kills the old set;
-// the new tests (named by the `teste novo` cell) kill the `mata` set.
+// A synthetic report from the cells: one old test ('old') kills the old set;
+// the new tests (named by the `new test` cell) kill the `kills` set.
 function scenario(row) {
-  const cell = row['teste novo'];
+  const cell = row['new test'];
   const noNew = none(cell);
   const names = [...cell.matchAll(/`([^`]+)`/g)].map((m) => m[1]);
-  const moved = cell.includes('movido');
-  const baseNames = ['velho', ...(moved ? ['soma zero'] : [])];
-  const oldKills = mids(row['mortos pelos antigos']);
-  const newKills = mids(row.mata);
-  const tests = [{ id: 't0', name: 'velho' }];
+  const moved = cell.includes('moved');
+  const baseNames = ['old', ...(moved ? ['sum zero'] : [])];
+  const oldKills = mids(row['killed by the old ones']);
+  const newKills = mids(row.kills);
+  const tests = [{ id: 't0', name: 'old' }];
   const newTests = noNew ? [] : names.map((name, i) => ({ id: `t${i + 1}`, name }));
   const newIds = newTests.map((t) => t.id);
-  const status = /Timeout/.test(row.mata) ? 'Timeout' : 'Killed';
-  const noKilledBy = row.mata.includes('sem killedBy');
-  const all = [...new Set([...oldKills, ...newKills, ...(cell.includes('cobre m1') ? ['m1'] : [])])];
+  const status = /Timeout/.test(row.kills) ? 'Timeout' : 'Killed';
+  const noKilledBy = row.kills.includes('without killedBy');
+  const all = [...new Set([...oldKills, ...newKills, ...(cell.includes('covers m1') ? ['m1'] : [])])];
   const mutants = all.map((id, i) => {
     const oldK = oldKills.includes(id);
     const newK = newKills.includes(id);
@@ -71,19 +67,19 @@ function scenario(row) {
     ...(newTests.length ? { [NEW_FILE]: { tests: newTests } } : {}),
   };
   return {
-    report: { schemaVersion: '2', thresholds: { high: 80, low: 60 }, files: { 'src/soma.js': { language: 'javascript', source: '', mutants } }, testFiles },
-    opts: { baseNames, slug: SLUG, existing: cell.includes('já existia') || moved ? [OLD_FILE, NEW_FILE] : [OLD_FILE] },
-    names: cell.startsWith('título') ? ['${row.ex} soma'] : names,
+    report: { schemaVersion: '2', thresholds: { high: 80, low: 60 }, files: { 'src/sum.js': { language: 'javascript', source: '', mutants } }, testFiles },
+    opts: { baseNames, slug: SLUG, existing: cell.includes('already existed') || moved ? [OLD_FILE, NEW_FILE] : [OLD_FILE] },
+    names: cell.startsWith('title') ? ['${row.ex} sum'] : names,
     noNew,
   };
 }
 
 for (const row of specRows('test-redundancy-reduce', 'AC-27')) {
-  test(`AC-27.${row.ex}: ${row['teste novo']} → ${row['esperado: classe']}`, () => {
+  test(`AC-27.${row.ex}: ${row['new test']} → ${row['expected: class']}`, () => {
     const { report, opts, names, noNew } = scenario(row);
     const out = uniqueKills(report, opts);
     assert.ok(Array.isArray(out));
-    const want = row['esperado: classe'];
+    const want = row['expected: class'];
     if (none(want)) {
       assert.deepEqual(out, []);
       return;
@@ -92,7 +88,7 @@ for (const row of specRows('test-redundancy-reduce', 'AC-27')) {
     for (const name of names) {
       const e = out.find((x) => x.name === name);
       assert.ok(e, `entry for ${name}`);
-      assert.equal(e.classe, want);
+      assert.equal(e.class, want);
       assert.equal(e.file, NEW_FILE);
     }
   });
@@ -100,7 +96,7 @@ for (const row of specRows('test-redundancy-reduce', 'AC-27')) {
 
 // --------------------------------------------------------------------- R-4
 
-test('R-4: a new test killing a mutant outside the old union is never redundante', () => {
+test('R-4: a new test killing a mutant outside the old union is never redundant', () => {
   let seed = 7;
   const rnd = () => (seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648;
   for (let n = 0; n < 200; n++) {
@@ -109,35 +105,35 @@ test('R-4: a new test killing a mutant outside the old union is never redundante
     const newKills = pick();
     const row = {
       ex: 'r',
-      'teste novo': '`soma zero`',
-      mata: newKills.length ? newKills.join(' · ') : '(nenhum)',
-      'mortos pelos antigos': oldKills.length ? oldKills.join(' · ') : '(nenhum)',
+      'new test': '`sum zero`',
+      kills: newKills.length ? newKills.join(' · ') : '(none)',
+      'killed by the old ones': oldKills.length ? oldKills.join(' · ') : '(none)',
     };
     const { report, opts } = scenario(row);
     const [e] = uniqueKills(report, opts);
     const outside = newKills.some((k) => !oldKills.includes(k));
-    if (outside) assert.notEqual(e.classe, 'redundante', `${oldKills} / ${newKills}`);
-    else if (newKills.length) assert.equal(e.classe, 'redundante', `${oldKills} / ${newKills}`);
+    if (outside) assert.notEqual(e.class, 'redundant', `${oldKills} / ${newKills}`);
+    else if (newKills.length) assert.equal(e.class, 'redundant', `${oldKills} / ${newKills}`);
   }
 });
 
 // ------------------------------------------------------------------- AC-28
 
-// Entry shape (Interface gap, see the report): { file, name, classe, mutantFiles }
+// Entry shape (Interface gap, see the report): { file, name, class, mutantFiles }
 // with the repo files of the mutants the test kills; `readFile(rel)` feeds riskAxes.
 for (const row of specRows('test-redundancy-reduce', 'AC-28')) {
-  test(`AC-28.${row.ex}: ${row.classe} → ${row['esperado: FATOS contém']}`, () => {
-    const absent = row.classe.startsWith('(relatório');
-    const killed = none(row['arquivo do mutante morto']) ? null : row['arquivo do mutante morto'].split(',')[0];
-    const withConta = String(row['arquivo do mutante morto']).includes('com `contaId`');
+  test(`AC-28.${row.ex}: ${row.class} → ${row['expected: FACTS contains']}`, () => {
+    const absent = row.class.startsWith('(Stryker report');
+    const killed = none(row['file of the killed mutant']) ? null : row['file of the killed mutant'].split(',')[0];
+    const withConta = String(row['file of the killed mutant']).includes('with `contaId`');
     const readFile = (rel) => (rel === killed && withConta ? 'const contaId = 1;' : 'export const x = 1;');
-    const entry = absent ? null : { file: 'server/src/x.spec.ts', name: 'soma zero', classe: row.classe, mutantFiles: [killed] };
+    const entry = absent ? null : { file: 'server/src/x.spec.ts', name: 'sum zero', class: row.class, mutantFiles: [killed] };
     const line = uniqueKillLine(entry, readFile);
-    const want = row['esperado: FATOS contém'];
+    const want = row['expected: FACTS contains'];
     if (none(want)) assert.ok(!line, `no line, got ${line}`);
     else assert.ok(String(line).includes(want), `${line} should contain ${want}`);
     const lines = line ? [line] : [];
     const failed = mechanicFailed({ commands: [], greps: {}, uniqueKills: lines });
-    assert.equal(failed, row['esperado: mechanicFailed'] === 'sim');
+    assert.equal(failed, row['expected: mechanicFailed'] === 'yes');
   });
 }

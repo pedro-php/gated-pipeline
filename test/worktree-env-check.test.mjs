@@ -31,7 +31,7 @@ function fillSub(dir, nested) {
     mkdirSync(join(dir, 'gateway-lib'), { recursive: true });
   }
 }
-// The principal's submodule as a real git repo whose content is tracked (`git ls-files`), as
+// The main checkout's submodule as a real git repo whose content is tracked (`git ls-files`), as
 // `prepareEnv` copies only tracked files (AC-2.g); `gateway-lib` is a nested repo, tracked
 // by `gateway-go` as a gitlink, like a real nested submodule.
 function repoSub(dir, paths) {
@@ -58,7 +58,7 @@ function fillModules(root, { without = {}, extra = [] } = {}) {
   }
 }
 
-// Principal (a real git repo) and, unless `asMain`, a real `git worktree` of it, built from the row's columns.
+// The main checkout (a real git repo) and, unless `asMain`, a real `git worktree` of it, built from the row's columns.
 function build({ treeText, mainText, asMain = false, evoTree, libTree = 'full', evoMain = 'full' }) {
   const dir = realpathSync(mkdtempSync(join(tmpdir(), 'wenv-')));
   const main = join(dir, 'main');
@@ -68,8 +68,8 @@ function build({ treeText, mainText, asMain = false, evoTree, libTree = 'full', 
   for (const m of ['server', 'socket', 'landing', 'e2e']) put(join(main, m, 'package.json'), '{"name":"' + m + '"}');
   git(main, 'add', '.');
   git(main, 'commit', '-q', '-m', 'init');
-  const noPrisma = /sem `\.prisma`/.test(mainText);
-  const hasX = /com `x`/.test(mainText);
+  const noPrisma = /without `\.prisma`/.test(mainText);
+  const hasX = /with `x`/.test(mainText);
   const extra = hasX ? [{ mod: 'socket', name: 'x' }] : [];
   fillEvo(main, asMain ? evoTree : evoMain, asMain ? libTree : 'full', !asMain);
   fillModules(main, { without: noPrisma ? { server: ['.prisma'] } : {}, extra });
@@ -78,25 +78,25 @@ function build({ treeText, mainText, asMain = false, evoTree, libTree = 'full', 
     tree = join(dir, 'tree');
     git(main, 'worktree', 'add', '-q', '-b', 'item', tree);
     fillEvo(tree, evoTree, libTree);
-    const lacksX = /sem a entrada `x`/.test(treeText);
+    const lacksX = /without the entry `x`/.test(treeText);
     fillModules(tree, { without: { ...(lacksX ? { socket: ['x'] } : {}), ...(noPrisma ? { server: ['.prisma'] } : {}) }, extra });
   }
   return { main, tree, dir };
 }
 
 function applyTree(tree, text) {
-  if (/dir de módulos `socket` sem `node_modules`/.test(text)) rmSync(join(tree, 'socket', 'node_modules'), { recursive: true });
-  if (/`server\/node_modules` é symlink/.test(text)) {
+  if (/module dir `socket` without `node_modules`/.test(text)) rmSync(join(tree, 'socket', 'node_modules'), { recursive: true });
+  if (/`server\/node_modules` is a symlink/.test(text)) {
     rmSync(join(tree, 'server', 'node_modules'), { recursive: true });
     symlinkSync(join(tree, '..', 'nowhere-at-all'), join(tree, 'server', 'node_modules'));
   }
-  if (/`\.prisma` é symlink/.test(text)) {
+  if (/`\.prisma` is a symlink/.test(text)) {
     const p = join(tree, 'server', 'node_modules', '.prisma');
     rmSync(p, { recursive: true });
     mkdirSync(join(tree, '..', 'elsewhere'), { recursive: true });
     symlinkSync(join(tree, '..', 'elsewhere'), p);
   }
-  if (/`server\/node_modules` ausente, `e2e\/node_modules` ausente/.test(text)) {
+  if (/`server\/node_modules` absent, `e2e\/node_modules` absent/.test(text)) {
     rmSync(join(tree, 'server', 'node_modules'), { recursive: true });
     rmSync(join(tree, 'e2e', 'node_modules'), { recursive: true });
   }
@@ -104,22 +104,22 @@ function applyTree(tree, text) {
 
 function evoState(text) {
   return {
-    evoTree: /`gateway-go\/` vazio/.test(text) ? 'empty' : 'full',
-    libTree: /`gateway-lib` vazio/.test(text) ? 'empty' : 'full',
+    evoTree: /`gateway-go\/` empty/.test(text) ? 'empty' : 'full',
+    libTree: /`gateway-lib` empty/.test(text) ? 'empty' : 'full',
   };
 }
-const isMainTree = (text) => /^árvore = principal/.test(text);
+const isMainTree = (text) => /^tree = main checkout/.test(text);
 const scopeOf = (text) => (/scope: "e2e"/.test(text) ? 'e2e' : undefined);
 
 for (const row of specRows('gateway-go-worktree-precondition', 'AC-1')) {
-  test(`AC-1.${row.ex}: checkEnv missing — ${row['esperado: missing']}`, () => {
-    const t = row['árvore'];
-    const { main, tree } = build({ treeText: t, mainText: row.principal, asMain: isMainTree(t), ...evoState(t) });
+  test(`AC-1.${row.ex}: checkEnv missing — ${row['expected: missing']}`, () => {
+    const t = row.tree;
+    const { main, tree } = build({ treeText: t, mainText: row['main checkout'], asMain: isMainTree(t), ...evoState(t) });
     applyTree(tree, t);
     const res = checkEnv(tree, { main, scope: scopeOf(t) });
     assert.equal(res.ok, res.missing.length === 0);
     const m = res.missing;
-    const e = row['esperado: missing'];
+    const e = row['expected: missing'];
     switch (row.ex) {
       case 'a':
         assert.ok(m.includes('gateway-go'), JSON.stringify(m));
@@ -148,7 +148,7 @@ for (const row of specRows('gateway-go-worktree-precondition', 'AC-1')) {
         assert.ok(!m.some((x) => x.includes('.prisma')), JSON.stringify(m));
         break;
       case 'l':
-        assert.ok(!m.some((x) => x.includes('(compartilhado)')), JSON.stringify(m));
+        assert.ok(!m.some((x) => x.includes('(shared)')), JSON.stringify(m));
         break;
       case 'm':
         assert.deepEqual(m, ['e2e/node_modules']);
@@ -160,20 +160,20 @@ for (const row of specRows('gateway-go-worktree-precondition', 'AC-1')) {
 }
 
 for (const row of specRows('gateway-go-worktree-precondition', 'AC-6')) {
-  test(`AC-6.${row.ex}: CLI ${row.argv} → exit ${row['esperado: exit']}, ${row['esperado: stdout']}`, () => {
-    const env = row['ambiente'];
+  test(`AC-6.${row.ex}: CLI ${row.argv} → exit ${row['expected: exit']}, ${row['expected: stdout']}`, () => {
+    const env = row.environment;
     const prepare = /--prepare/.test(row.argv);
     const { main, tree } = build({
       treeText: env,
       mainText: '',
       asMain: !prepare,
-      evoTree: /`gateway-go\/` vazio/.test(env) ? 'empty' : 'full',
-      evoMain: /principal vazio/.test(env) ? 'empty' : 'full',
+      evoTree: /`gateway-go\/` empty/.test(env) ? 'empty' : 'full',
+      evoMain: /main checkout empty/.test(env) ? 'empty' : 'full',
     });
     void main;
     const r = spawnSync(process.execPath, [CLI, ...(prepare ? ['--prepare'] : [])], { cwd: tree, encoding: 'utf8' });
     const detail = `stdout=${r.stdout} stderr=${r.stderr}`;
-    assert.equal(r.status, Number(row['esperado: exit']), detail);
+    assert.equal(r.status, Number(row['expected: exit']), detail);
     let out;
     assert.doesNotThrow(() => (out = JSON.parse(r.stdout)), detail);
     switch (row.ex) {
@@ -197,15 +197,15 @@ for (const row of specRows('gateway-go-worktree-precondition', 'AC-6')) {
   });
 }
 
-test('R-4: no item of missing/warnings holds the absolute path of the principal or of the tree', () => {
+test('R-4: no item of missing/warnings holds the absolute path of the main checkout or of the tree', () => {
   let items = 0;
   const clean = (item, paths, label) => {
     items += 1;
     for (const p of paths) assert.ok(!item.includes(p), `${label}: ${item}`);
   };
   for (const row of specRows('gateway-go-worktree-precondition', 'AC-1')) {
-    const t = row['árvore'];
-    const { main, tree, dir } = build({ treeText: t, mainText: row.principal, asMain: isMainTree(t), ...evoState(t) });
+    const t = row.tree;
+    const { main, tree, dir } = build({ treeText: t, mainText: row['main checkout'], asMain: isMainTree(t), ...evoState(t) });
     applyTree(tree, t);
     const res = checkEnv(tree, { main, scope: scopeOf(t) });
     for (const item of res.missing) clean(item, [main, tree, dir], row.ex);
@@ -219,19 +219,19 @@ test('R-4: no item of missing/warnings holds the absolute path of the principal 
 });
 
 // ================================================================ escape-transferir-e-fork-velho-e2e
-// AC-3 (checkEnv accuses stale copies), R-4 (tree = principal is never stale), R-5 (no leaks).
+// AC-3 (checkEnv accuses stale copies), R-4 (tree = main checkout is never stale), R-5 (no leaks).
 const S2 = 'escape-transferir-e-fork-velho-e2e';
 const A3 = 'a'.repeat(40);
 const B3 = 'b'.repeat(40);
 const head3 = (dir) => git(dir, 'rev-parse', 'HEAD').stdout.trim();
 const ticks3 = (text) => [...text.matchAll(/`([^`]+)`/g)].map((m) => m[1]);
 
-// A principal with a real `gateway-go` repo (commit A, nested lib at L1) and a worktree whose copy
+// A main checkout with a real `gateway-go` repo (commit A, nested lib at L1) and a worktree whose copy
 // is built from the row letter. Returns the sha of A and L1 too.
 function world3(ex) {
   const asMain = ex === 'i';
   const w = build({
-    treeText: asMain ? 'árvore = principal' : '',
+    treeText: asMain ? 'tree = main checkout' : '',
     mainText: '',
     asMain,
     evoTree: ex === 'j' ? 'empty' : 'full',
@@ -272,28 +272,28 @@ function world3(ex) {
 }
 
 for (const row of specRows('escape-transferir-e-fork-velho-e2e', 'AC-3')) {
-  test(`${S2} AC-3.${row.ex}: checkEnv stale copies — ${row['esperado: `missing`']} / ok ${row['esperado: `ok`']}`, () => {
+  test(`${S2} AC-3.${row.ex}: checkEnv stale copies — ${row['expected: `missing`']} / ok ${row['expected: `ok`']}`, () => {
     const w = world3(row.ex);
-    const scope = row.escopo === 'e2e' ? 'e2e' : undefined;
+    const scope = row.scope.replaceAll('`', '') === 'e2e' ? 'e2e' : undefined;
     const res = checkEnv(row.ex === 'i' ? w.main : w.tree, { main: w.main, scope });
     const m = res.missing;
-    const e = row['esperado: `missing`'];
+    const e = row['expected: `missing`'];
     const detail = `${e} :: ${JSON.stringify(m)}`;
     const t = ticks3(e);
-    if (/^sem item com/.test(e)) assert.ok(!m.some((x) => x.includes('gateway-go')), detail);
-    else if (/^nenhum item termina/.test(e)) assert.ok(!m.some((x) => x.endsWith('(desatualizado)')), detail);
+    if (/^no item with/.test(e)) assert.ok(!m.some((x) => x.includes('gateway-go')), detail);
+    else if (/^no item ends/.test(e)) assert.ok(!m.some((x) => x.endsWith('(outdated)')), detail);
     else {
       assert.ok(m.includes(t[0]), detail);
-      if (/e não contém/.test(e)) assert.ok(!m.includes(t[1]), detail);
+      if (/does not contain/.test(e)) assert.ok(!m.includes(t[1]), detail);
     }
-    assert.equal(res.ok, row['esperado: `ok`'] === 'true', `ok :: ${detail}`);
+    assert.equal(res.ok, row['expected: `ok`'] === 'true', `ok :: ${detail}`);
   });
 }
 
-test(`${S2} R-4: a tree equal to the principal never has a (desatualizado) item`, () => {
+test(`${S2} R-4: a tree equal to the main checkout never has an (outdated) item`, () => {
   // not vacuous: the very same copy in a worktree IS accused
   const stale = world3('b');
-  assert.ok(checkEnv(stale.tree, { main: stale.main }).missing.includes('gateway-go (desatualizado)'));
+  assert.ok(checkEnv(stale.tree, { main: stale.main }).missing.includes('gateway-go (outdated)'));
   const variants = [
     () => {},
     (w) => put(join(w.evoT, '.worktree-gitlink'), `${B3}\n`),
@@ -306,7 +306,7 @@ test(`${S2} R-4: a tree equal to the principal never has a (desatualizado) item`
     mut(w);
     for (const scope of [undefined, 'e2e']) {
       const res = checkEnv(w.main, { main: w.main, scope });
-      assert.ok(!res.missing.some((x) => x.endsWith('(desatualizado)')), `variant ${i}: ${JSON.stringify(res.missing)}`);
+      assert.ok(!res.missing.some((x) => x.endsWith('(outdated)')), `variant ${i}: ${JSON.stringify(res.missing)}`);
     }
   }
 });
@@ -317,7 +317,7 @@ test(`${S2} R-5: stale labels carry no absolute path, URL, credential or git out
     const w = world3(ex);
     const res = checkEnv(w.tree, { main: w.main });
     for (const x of [...res.missing, ...(res.warnings ?? [])]) {
-      if (x.endsWith('(desatualizado)')) accused += 1;
+      if (x.endsWith('(outdated)')) accused += 1;
       for (const bad of [w.main, w.tree, w.dir, 'example.invalid', 'fatal:', 'error:', '@']) assert.ok(!x.includes(bad), `${ex}: ${x}`);
     }
   }
@@ -334,7 +334,7 @@ const commit4 = (cwd, msg, ...paths) => {
   git(cwd, 'commit', '-q', '-m', msg);
   return head3(cwd);
 };
-// The principal's gateway-go at A0 (lib at L1), then A (lib at L1, or at L2 with `libMoves`); the tree
+// The main checkout's gateway-go at A0 (lib at L1), then A (lib at L1, or at L2 with `libMoves`); the tree
 // prepared at A0, a local `.env` put in its lib copy, then pointed at A.
 function nestedSwapWorld(libMoves) {
   const dir = realpathSync(mkdtempSync(join(tmpdir(), 'wenv-nested-')));
@@ -370,7 +370,7 @@ function nestedSwapWorld(libMoves) {
   assert.equal(readFileSync(join(libT, '.worktree-gitlink'), 'utf8'), `${L1}\n`);
   put(join(libT, '.env'), 'SECRET=local');
   link(A);
-  assert.ok(checkEnv(tree, { main }).missing.includes('gateway-go (desatualizado)'));
+  assert.ok(checkEnv(tree, { main }).missing.includes('gateway-go (outdated)'));
   return { dir, main, tree, libT, prep, L1, L2 };
 }
 const tmpLeft = (dir) => readdirSync(dir).filter((n) => n.includes('.tmp-'));
@@ -383,7 +383,7 @@ test(`${S2} AC-4: swapping a stale parent keeps the local files of its nested co
     assert.equal(readFileSync(join(w.tree, 'gateway-go', 'v.txt'), 'utf8'), 'A');
     assert.equal(existsSync(join(w.libT, '.env')) && readFileSync(join(w.libT, '.env'), 'utf8'), 'SECRET=local', JSON.stringify(res));
     assert.equal(readFileSync(join(w.libT, '.worktree-gitlink'), 'utf8'), `${w.L1}\n`);
-    assert.ok(!res.warnings.some((x) => x.includes('descartados na troca')), JSON.stringify(res.warnings));
+    assert.ok(!res.warnings.some((x) => x.includes('discarded in the swap')), JSON.stringify(res.warnings));
     assert.deepEqual([...tmpLeft(w.tree), ...tmpLeft(join(w.tree, 'gateway-go'))], []);
     assert.deepEqual(checkEnv(w.tree, { main: w.main }).missing, []);
   } finally {
@@ -399,7 +399,7 @@ test(`${S2} AC-4: swapping a stale parent names the local files of its nested co
     assert.equal(readFileSync(join(w.libT, 'lib.txt'), 'utf8'), 'lib L2');
     assert.equal(readFileSync(join(w.libT, '.worktree-gitlink'), 'utf8'), `${w.L2}\n`);
     assert.equal(existsSync(join(w.libT, '.env')), false);
-    assert.ok(res.warnings.includes('gateway-go/gateway-lib: descartados na troca: .env'), JSON.stringify(res.warnings));
+    assert.ok(res.warnings.includes('gateway-go/gateway-lib: discarded in the swap: .env'), JSON.stringify(res.warnings));
     assert.deepEqual([...tmpLeft(w.tree), ...tmpLeft(join(w.tree, 'gateway-go'))], []);
     assert.deepEqual(checkEnv(w.tree, { main: w.main }).missing, []);
   } finally {
@@ -410,7 +410,7 @@ test(`${S2} AC-4: swapping a stale parent names the local files of its nested co
 // ---------------------------------------------------------------- symlinks of the old copy across a stale swap (R-9, R-1)
 import { lstatSync } from 'node:fs';
 
-// The principal's gateway-go at A0 (`oldFiles`, plus `oldLinks`: path → absolute link to `<dir>/<to>`),
+// The main checkout's gateway-go at A0 (`oldFiles`, plus `oldLinks`: path → absolute link to `<dir>/<to>`),
 // then at A, where those are gone and `nested` is a submodule (lib at L1, in A's `.gitmodules`) next to
 // `newLinks`. `around` = files written under the temp dir first (the folders the links lead to). The tree
 // is prepared at A0, then pointed at A; the swap is the test's.
@@ -452,11 +452,11 @@ function linkSwapWorld({ nested, oldLinks = {}, oldFiles = {}, newLinks = {}, ar
   prep();
   for (const rel of Object.keys(oldLinks)) assert.ok(lstatSync(join(tree, 'gateway-go', rel)).isSymbolicLink(), rel);
   link(A);
-  assert.ok(checkEnv(tree, { main }).missing.includes('gateway-go (desatualizado)'));
+  assert.ok(checkEnv(tree, { main }).missing.includes('gateway-go (outdated)'));
   return { dir, main, tree, evoT: join(tree, 'gateway-go'), prep, L1 };
 }
 
-test('escape-transferir-e-fork-velho-e2e R-9: a stale swap never moves a folder reached through a symlinked parent of the old copy, outside the tree or in the principal', () => {
+test('escape-transferir-e-fork-velho-e2e R-9: a stale swap never moves a folder reached through a symlinked parent of the old copy, outside the tree or in the main checkout', () => {
   for (const to of ['outside/victim', 'main/keep']) {
     const w = linkSwapWorld({ nested: 'a/lib', oldLinks: { a: to }, around: { [`${to}/lib/secret.txt`]: 'keep me' } });
     try {
@@ -469,7 +469,7 @@ test('escape-transferir-e-fork-velho-e2e R-9: a stale swap never moves a folder 
       assert.equal(readFileSync(join(w.evoT, 'a', 'lib', 'lib.txt'), 'utf8'), 'lib L1', detail);
       assert.equal(readFileSync(join(w.evoT, 'a', 'lib', '.worktree-gitlink'), 'utf8'), `${w.L1}\n`, detail);
       assert.equal(existsSync(join(w.evoT, 'a', 'lib', 'secret.txt')), false, detail);
-      assert.ok(res.warnings.includes('gateway-go: descartados na troca: a'), detail);
+      assert.ok(res.warnings.includes('gateway-go: discarded in the swap: a'), detail);
       assert.deepEqual([...tmpLeft(w.tree), ...tmpLeft(w.evoT), ...tmpLeft(join(w.evoT, 'a'))], [], detail);
       assert.deepEqual(checkEnv(w.tree, { main: w.main }).missing, [], detail);
     } finally {
@@ -496,7 +496,7 @@ test('escape-transferir-e-fork-velho-e2e R-9: a symlink of the old copy at a nes
     assert.ok(lstatSync(join(w.evoT, 'd')).isSymbolicLink(), detail);
     assert.equal(readFileSync(join(w.dir, 'outside', 'victim', 'lib.txt'), 'utf8'), 'outside', detail);
     assert.equal(readFileSync(join(w.dir, 'outside', 'other', 'x.txt'), 'utf8'), 'other', detail);
-    assert.ok(res.warnings.includes('gateway-go: descartados na troca: d/x.txt, lib'), detail);
+    assert.ok(res.warnings.includes('gateway-go: discarded in the swap: d/x.txt, lib'), detail);
     assert.deepEqual([...tmpLeft(w.tree), ...tmpLeft(w.evoT)], [], detail);
     assert.deepEqual(checkEnv(w.tree, { main: w.main }).missing, [], detail);
   } finally {
