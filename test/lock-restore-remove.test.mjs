@@ -2,7 +2,7 @@
 // spec-rows/a1-a2-follow-ups.json).
 //
 // `restoreLocked` leaves a deleted locked test ABSENT when the approved spec
-// lists its path under `## Regras` as `- **Remove** `<path>` — <reason>` AND
+// lists its path under `## Rules` as `- **Remove** `<path>` — <reason>` AND
 // the doc's current `rowsFingerprint` equals `state.specApproved.fingerprint`.
 // Format (`specRemovals`, new export of state.mjs): one bullet per file,
 // separator `—` or `-`, a reason with at least one non-blank character, the
@@ -40,56 +40,56 @@ const A_OLD = "import { test } from 'node:test';\ntest('a', () => {});\n";
 const B_OLD = "import { test } from 'node:test';\ntest('b', () => {});\n";
 const DOC = 'docs/fixes/2026-10-05-x.md';
 const STATE = '.claude/state/current.json';
-const REASON = 'o AC-9 foi aposentado pela spec';
+const REASON = 'AC-9 was retired by the spec';
 
-// The `## Regras` / `## Decisões` bodies a row's "caminho listado em Regras"
+// The `## Rules` / `## Decisions` bodies a row's "path listed in Rules"
 // cell describes. An unknown cell throws: a typo never runs a vacuous case.
 function listingOf(cell) {
   const bullet = (path, sep = '—', reason = REASON) => `- **Remove** \`${path}\` ${sep} ${reason}`;
-  const plainRule = '- R-1: a soma é comutativa';
-  if (cell === 'sim, com motivo') return { regras: [plainRule, bullet(A)], decisoes: [] };
-  if (cell === 'não') return { regras: [plainRule], decisoes: [] };
-  if (cell.includes('motivo só com espaços')) return { regras: [plainRule, bullet(A, '—', '   ')], decisoes: [] };
-  if (cell.includes('fora de Regras')) return { regras: [plainRule], decisoes: [bullet(A)] };
-  if (cell === 'outro arquivo listado') return { regras: [plainRule, bullet(B)], decisoes: [] };
-  if (cell.includes('`./`')) return { regras: [plainRule, bullet(`./${A}`)], decisoes: [] };
-  if (cell.includes('separador `-`')) return { regras: [plainRule, bullet(A, '-')], decisoes: [] };
-  if (cell.includes('bloco de código')) return { regras: [plainRule, '```text', bullet(A), '```'], decisoes: [] };
+  const plainRule = '- R-1: addition is commutative';
+  if (cell === 'yes, with a reason') return { rules: [plainRule, bullet(A)], decisions: [] };
+  if (cell === 'no') return { rules: [plainRule], decisions: [] };
+  if (cell.includes('reason with only spaces')) return { rules: [plainRule, bullet(A, '—', '   ')], decisions: [] };
+  if (cell.includes('outside Rules')) return { rules: [plainRule], decisions: [bullet(A)] };
+  if (cell === 'another file listed') return { rules: [plainRule, bullet(B)], decisions: [] };
+  if (cell.includes('`./`')) return { rules: [plainRule, bullet(`./${A}`)], decisions: [] };
+  if (cell.includes('`-` separator')) return { rules: [plainRule, bullet(A, '-')], decisions: [] };
+  if (cell.includes('code block')) return { rules: [plainRule, '```text', bullet(A), '```'], decisions: [] };
   throw new Error(`AC-3: unknown listing cell: ${cell}`);
 }
 
 // A spec doc with one AC example table (`cell` is one of its cells, so the
-// rows fingerprint can be made to differ) and the row's Regras / Decisões.
-function specDoc({ regras, decisoes }, cell = '3') {
+// rows fingerprint can be made to differ) and the row's Rules / Decisions.
+function specDoc({ rules, decisions }, cell = '3') {
   return [
     '# Fix: x',
     '',
-    '## Especificações',
-    '**Critérios de aceitação**',
-    '- [ ] **AC-1** — soma dois números · **Falha:** a conta sai errada',
+    '## Specifications',
+    '**Acceptance criteria**',
+    '- [ ] **AC-1** — adds two numbers · **Failure:** the sum comes out wrong',
     '',
-    '  | ex | a | b | esperado |',
+    '  | ex | a | b | expected |',
     '  |---|---|---|---|',
     `  | a | 1 | 2 | ${cell} |`,
     '  | b | 2 | 2 | 4 |',
     '',
-    '## Regras',
-    ...regras,
+    '## Rules',
+    ...rules,
     '',
     '## Interface',
-    '- _(nenhum)_',
+    '- _(none)_',
     '',
-    '## Decisões',
-    ...(decisoes.length ? decisoes : ['- _(nenhuma)_']),
+    '## Decisions',
+    ...(decisions.length ? decisions : ['- _(no entries)_']),
     '',
   ].join('\n');
 }
 
 // The approval a row's "spec" cell describes, for the doc as it is now.
 function approvalOf(cell, listing, doc) {
-  if (cell === 'aprovada, igual') return { fingerprint: rowsFingerprint(doc), interface: '0'.repeat(64) };
-  if (cell === 'sem aprovação') return undefined;
-  if (cell === 'mudou depois da aprovação') {
+  if (cell === 'approved, unchanged') return { fingerprint: rowsFingerprint(doc), interface: '0'.repeat(64) };
+  if (cell === 'not approved') return undefined;
+  if (cell === 'changed after approval') {
     const approved = rowsFingerprint(specDoc(listing, '99'));
     assert.notEqual(approved, rowsFingerprint(doc), 'fixture: the approved doc and the current doc have different fingerprints');
     return { fingerprint: approved, interface: '0'.repeat(64) };
@@ -97,13 +97,13 @@ function approvalOf(cell, listing, doc) {
   throw new Error(`AC-3: unknown spec cell: ${cell}`);
 }
 
-// Plays the row's "estado do arquivo" on A.
+// Plays the row's "file state" on A.
 function playFileState(root, cell) {
-  if (cell === 'apagado' || cell === 'este apagado') {
+  if (cell === 'deleted' || cell === 'this one deleted') {
     unlinkSync(join(root, A));
     return;
   }
-  if (cell === 'alterado') {
+  if (cell === 'modified') {
     write(root, A, "test('a', () => { /* weakened */ });\n");
     return;
   }
@@ -131,24 +131,24 @@ function lockedItem(doc, specApproved) {
   return { root, state };
 }
 
-// The rows whose listing is a well-formed Remove of A inside `## Regras`.
-const LISTS_A = new Set(['sim, com motivo', 'sim, separador `-`']);
+// The rows whose listing is a well-formed Remove of A inside `## Rules`.
+const LISTS_A = new Set(['yes, with a reason', 'yes, `-` separator']);
 
 for (const row of specRows('a1-a2-follow-ups', 'AC-3')) {
-  const listingCell = row['caminho listado em Regras'];
-  test(`AC-3.${row.ex}: listado ${listingCell} · arquivo ${row['estado do arquivo']} · spec ${row['spec']} → ${row['esperado: arquivo']}`, () => {
+  const listingCell = row['path listed in Rules'];
+  test(`AC-3.${row.ex}: listed ${listingCell} · file ${row['file state']} · spec ${row['spec']} → ${row['expected: file']}`, () => {
     const listing = listingOf(listingCell);
     const doc = specDoc(listing);
     const { root, state } = lockedItem(doc, approvalOf(row['spec'], listing, doc));
-    playFileState(root, row['estado do arquivo']);
+    playFileState(root, row['file state']);
 
     stateModule.restoreLocked(root, state, 'Bash');
 
-    const esperado = row['esperado: arquivo'];
-    if (esperado === 'continua apagado') {
+    const expected = row['expected: file'];
+    if (expected === 'stays deleted') {
       assert.equal(existsSync(join(root, A)), false, `${A} stays deleted: the approved spec removed it`);
     } else {
-      assert.equal(esperado, 'restaurado', `AC-3: unknown expectation ${esperado}`);
+      assert.equal(expected, 'restored', `AC-3: unknown expectation ${expected}`);
       assert.equal(read(root, A), A_OLD, `${A} is back to its locked content`);
     }
     assert.equal(read(root, B), B_OLD, `${B} (untouched) stays as it was`);

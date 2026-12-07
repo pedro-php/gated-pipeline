@@ -18,25 +18,25 @@ const { specRows } = createRequire(import.meta.url)('../../spec-rows/load.cjs');
 after(cleanup);
 
 const SLUG = 'merge-question-asked-twice';
-const isOverride = (cell) => /mesmo assim/.test(cell);
+const isOverride = (cell) => /anyway/.test(cell);
 const approveFor = (root, sha, cell) =>
-  isOverride(cell) ? approve(root, sha, { override: OVERRIDE, decision: 'NÃO MERGEAR' }) : approve(root, sha);
+  isOverride(cell) ? approve(root, sha, { override: OVERRIDE, decision: 'DO NOT MERGE' }) : approve(root, sha);
 
 // ------------------------------------------------------------------- AC-1
 
 for (const row of specRows('merge-question-asked-twice', 'AC-1')) {
-  test(`AC-1.${row.ex}: ${row['conflito no merge']} → ok ${row['esperado: ok']}, okfResolved ${row['esperado: okfResolved']}`, async () => {
-    const wantOk = JSON.parse(row['esperado: ok']);
-    const wantResolved = /^vazio/.test(row['esperado: okfResolved']) ? [] : spans(row['esperado: okfResolved']);
+  test(`AC-1.${row.ex}: ${row['merge conflict']} → ok ${row['expected: ok']}, okfResolved ${row['expected: okfResolved']}`, async () => {
+    const wantOk = JSON.parse(row['expected: ok']);
+    const wantResolved = /^empty/.test(row['expected: okfResolved']) ? [] : spans(row['expected: okfResolved']);
     const { root, sha } = build(ac1[row.ex]);
-    approveFor(root, sha, row['aprovação']);
+    approveFor(root, sha, row['approval']);
     const devBefore = head(root);
     const branchBefore = head(root, BR);
     const baseIndex = readDoc(root, 'docs/index.md');
 
-    const r = await merge(root, isOverride(row['aprovação']) ? 'NÃO MERGEAR' : 'MERGE');
+    const r = await merge(root, isOverride(row['approval']) ? 'DO NOT MERGE' : 'MERGE');
 
-    assert.deepEqual(r.okfResolved, wantResolved, `okfResolved (${row['esperado: conteúdo']}): ${r.reason ?? ''}`);
+    assert.deepEqual(r.okfResolved, wantResolved, `okfResolved (${row['expected: content']}): ${r.reason ?? ''}`);
     assert.equal(r.ok, wantOk, `ok: ${r.reason ?? ''}`);
     // development gets a --no-ff merge commit [development pinned, X]; the branch stays at X.
     const now = head(root);
@@ -69,11 +69,11 @@ for (const row of specRows('merge-question-asked-twice', 'AC-1')) {
         const dev = /timestamp: (.*)\n/.exec(git(root, ['show', `${devBefore}:${CARD}`]))[1];
         const br = /timestamp: (.*)\n/.exec(git(root, ['show', `${sha}:${CARD}`]))[1];
         const want = stampWinner(dev, br);
-        assert.equal(stampOf(root), want, `timestamp: ${row['esperado: conteúdo']}`);
+        assert.equal(stampOf(root), want, `timestamp: ${row['expected: content']}`);
         if (row.ex === 'g') assert.equal(stampOf(root), dev, 'same instant: the development side');
         if (row.ex !== 'g') {
           const body = readDoc(root, CARD);
-          assert.ok(body.includes('linha um, na branch.') && body.includes('linha quatro, em development.'), 'body has the changes of both sides');
+          assert.ok(body.includes('line one, on the branch.') && body.includes('line four, on development.'), 'body has the changes of both sides');
         }
         break;
       }
@@ -81,7 +81,7 @@ for (const row of specRows('merge-question-asked-twice', 'AC-1')) {
         assert.equal(readDoc(root, 'server/src/x.ts'), 'd\n');
         break;
       case 'f': {
-        const want = spans(row['esperado: conteúdo'])[1];
+        const want = spans(row['expected: content'])[1];
         assert.equal(want, 'clean (override)');
         assert.equal(r.okf, want, 'okf field');
         break;
@@ -95,18 +95,18 @@ for (const row of specRows('merge-question-asked-twice', 'AC-1')) {
 // ------------------------------------------------------------------- AC-2
 
 for (const row of specRows('merge-question-asked-twice', 'AC-2')) {
-  test(`AC-2.${row.ex}: ${row['conflito no merge']} → ok ${row['esperado: ok']}, reason starts with ${row['esperado: reason começa com']}`, async () => {
+  test(`AC-2.${row.ex}: ${row['merge conflict']} → ok ${row['expected: ok']}, reason starts with ${row['expected: reason starts with']}`, async () => {
     const plan = ac2[row.ex];
     const { root, sha } = build(plan);
-    if (row.ex === 'j') approve(root, sha, { override: OVERRIDE, decision: 'NÃO MERGEAR' });
+    if (row.ex === 'j') approve(root, sha, { override: OVERRIDE, decision: 'DO NOT MERGE' });
     else approve(root, sha);
     const before = snapshot(root);
 
-    const r = await merge(root, row.ex === 'j' ? 'NÃO MERGEAR' : 'MERGE');
+    const r = await merge(root, row.ex === 'j' ? 'DO NOT MERGE' : 'MERGE');
 
     assert.deepEqual(r.okfUnresolved, plan.unresolved, `okfUnresolved: ${r.reason ?? ''}`);
-    assert.equal(r.ok, JSON.parse(row['esperado: ok']), 'refused');
-    assert.ok(String(r.reason).startsWith(row['esperado: reason começa com']), `reason: ${r.reason}`);
+    assert.equal(r.ok, JSON.parse(row['expected: ok']), 'refused');
+    assert.ok(String(r.reason).startsWith(row['expected: reason starts with']), `reason: ${r.reason}`);
     assert.deepEqual(snapshot(root), before, 'development, branch, index and working tree are as they were');
     assert.equal(head(root, BR), sha);
   });
@@ -131,9 +131,9 @@ function randomResolvable(rnd) {
   const kind = int(rnd, 5);
   if (kind < 2) {
     const base = Date.parse('2026-02-01T00:00:00Z') + int(rnd, 20) * 86400_000;
-    return { plan: stampPlan(randStamp(rnd, base), randStamp(rnd, base), { diff3: rnd() < 0.5, bodies: rnd() < 0.5 }), label: 'carimbo' };
+    return { plan: stampPlan(randStamp(rnd, base), randStamp(rnd, base), { diff3: rnd() < 0.5, bodies: rnd() < 0.5 }), label: 'stamp' };
   }
-  return { plan: ac1[pickOf(rnd, ['a', 'b', 'e', 'f'])], label: 'regenerado' };
+  return { plan: ac1[pickOf(rnd, ['a', 'b', 'e', 'f'])], label: 'regenerated' };
 }
 
 test('R-1: for every mergeApproved run (merged or refused) refs/heads/<branch> is the same before and after', async () => {
@@ -166,7 +166,7 @@ test('R-2: every merge commit mergeApproved creates has parents [development pin
     const now = head(root);
     assert.deepEqual(parents(root, now), [devBefore, sha], `case ${k}: parents`);
     assert.deepEqual(markerHits(root), [], `case ${k}: no conflict marker in docs/`);
-    if (label === 'carimbo') {
+    if (label === 'stamp') {
       const dev = /timestamp: (.*)\n/.exec(git(root, ['show', `${devBefore}:${CARD}`]))[1];
       const br = /timestamp: (.*)\n/.exec(git(root, ['show', `${sha}:${CARD}`]))[1];
       assert.equal(stampOf(root), stampWinner(dev, br), `case ${k}: later instant wins, tie to development`);
@@ -213,14 +213,14 @@ test('merge-question-asked-twice AC-4 — resolving path still refuses a resolve
   const devBefore = head(root);
   // One resolved file only touched (refreshable), the other really changed.
   touch(root, 'docs/fixes/index.md');
-  write(root, 'docs/log.md', readDoc(root, 'docs/log.md') + '\nrascunho local\n');
+  write(root, 'docs/log.md', readDoc(root, 'docs/log.md') + '\nlocal draft\n');
   const localBytes = readFileSync(join(root, 'docs/log.md'));
   const before = snapshot(root);
 
   const r = await merge(root);
 
   assert.equal(r.ok, false, `refused: ${JSON.stringify(r)}`);
-  assert.ok(String(r.reason).startsWith('git merge falhou'), `reason: ${r.reason}`);
+  assert.ok(String(r.reason).startsWith('git merge failed'), `reason: ${r.reason}`);
   assert.equal(head(root), devBefore, 'development unchanged');
   assert.equal(head(root, BR), sha, 'the branch stays at the approved sha');
   assert.deepEqual(snapshot(root), before, 'head, index, status and local files unchanged');

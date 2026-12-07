@@ -91,16 +91,16 @@ const boom = () => {
 };
 
 const ROWS = specRows('merge-approved-checa-antes', 'AC-6');
-const TREE = 'esperado: árvore temporária';
-const DEVCOL = 'esperado: development';
-const EXIT = 'esperado: exit';
-const expectAdvance = (row) => !/não anda/.test(row[DEVCOL]);
+const TREE = 'expected: temporary tree';
+const DEVCOL = 'expected: development';
+const EXIT = 'expected: exit';
+const expectAdvance = (row) => !/does not move/.test(row[DEVCOL]);
 
 // --- AC-6 a-c: execution outcomes -------------------------------------------------------------
 
 const RUNS = { a: ok, b: red, c: boom };
 for (const row of ROWS.filter((r) => RUNS[r.ex])) {
-  test(`${SLUG} AC-6.${row.ex}: ${row.situação} → tree gone at the end, development ${row[DEVCOL]}, exit ${row[EXIT]}`, () => {
+  test(`${SLUG} AC-6.${row.ex}: ${row.situation} → tree gone at the end, development ${row[DEVCOL]}, exit ${row[EXIT]}`, () => {
     const fx = fixture();
     const seen = [];
     const runCheck = (cmd, o) => {
@@ -125,7 +125,7 @@ for (const row of ROWS.filter((r) => RUNS[r.ex])) {
 // --- AC-6 d: SIGTERM to the real CLI during a check ---------------------------------------------
 
 for (const row of ROWS.filter((r) => r.ex === 'd')) {
-  test(`${SLUG} AC-6.d: ${row.situação} → child check ended, tree gone, development ${row[DEVCOL]}, exit ${row[EXIT]}`, async () => {
+  test(`${SLUG} AC-6.d: ${row.situation} → child check ended, tree gone, development ${row[DEVCOL]}, exit ${row[EXIT]}`, async () => {
     const fx = fixture();
     const pidfile = join(fx.tmp, 'check.pid');
     const cli = spawn('node', [join(fx.root, '.claude/hooks/merge-approved.mjs'), BRANCH], {
@@ -180,7 +180,7 @@ function plant(ex, tmp) {
     live.unref();
     return { path: file(join(tmp, `${PREFIX}${live.pid}-y`)), removed: false };
   }
-  if (ex === 'g') return { path: file(join(tmp, 'outro-prefixo-1-z')), removed: false };
+  if (ex === 'g') return { path: file(join(tmp, 'other-prefix-1-z')), removed: false };
   if (ex === 'h') {
     const p = join(tmp, `${PREFIX}${deadPid()}-s`);
     symlinkSync(outside, p);
@@ -192,7 +192,7 @@ function plant(ex, tmp) {
 }
 
 for (const row of ROWS.filter((r) => 'efghij'.includes(r.ex))) {
-  test(`${SLUG} AC-6.${row.ex}: ${row.situação} → ${row[TREE]}`, (t) => {
+  test(`${SLUG} AC-6.${row.ex}: ${row.situation} → ${row[TREE]}`, (t) => {
     if (row.ex === 'j' && process.getuid?.() === 0) return t.skip('root: kill(1, 0) is not EPERM');
     const fx = fixture();
     const planted = plant(row.ex, fx.tmp);
@@ -222,7 +222,7 @@ test(`${SLUG} AC-6.e: pruneMergeTrees reports what it removed and runs with an i
 // --- AC-6 k: the removal at the end fails -------------------------------------------------------
 
 for (const row of ROWS.filter((r) => r.ex === 'k')) {
-  test(`${SLUG} AC-6.k: ${row.situação} → ${row[TREE]}`, () => {
+  test(`${SLUG} AC-6.k: ${row.situation} → ${row[TREE]}`, () => {
     const fx = fixture();
     let treeDir = null;
     const prepareTree = (root, commit) => {
@@ -249,7 +249,7 @@ for (const row of ROWS.filter((r) => r.ex === 'k')) {
     assert.ok(treeDir, 'a tree was prepared');
     assert.ok(existsSync(treeDir), row[TREE]);
     const text = captured.join('') + JSON.stringify(r);
-    assert.ok(text.includes(`aviso: árvore temporária não removida: ${treeDir}`), text);
+    assert.ok(text.includes(`warning: temporary tree not removed: ${treeDir}`), text);
     assert.equal(exitOf(r), Number(row[EXIT]));
     assert.equal(dev(fx.root) !== fx.devBefore, expectAdvance(row), row[DEVCOL]);
     spawnSync('git', ['worktree', 'remove', '--force', treeDir], { cwd: fx.root });
@@ -412,7 +412,7 @@ function interruptedRun(at) {
   const { r, threw } = run(fx, { runCheck: s.runCheck, stop: s.stop });
   assert.ok(r, `mergeApproved returned: ${threw?.message}`);
   assert.equal(exitOf(r), 1, String(r.reason));
-  assert.match(String(r.reason), /interrompida por SIG(INT|TERM)/);
+  assert.match(String(r.reason), /interrupted by SIG(INT|TERM)/);
   assert.equal(dev(fx.root), fx.devBefore, 'development stays where it was');
   assert.deepEqual(trees(fx.tmp), [], 'no temporary tree left');
   assert.ok(!existsSync(need('checksRefusalPath')(fx.root, BRANCH)), 'an interrupted run records no refusal of the checks');
@@ -470,7 +470,7 @@ test('merge-approved-checa-antes AC-6.d: SIGINT to the CLI during a check prints
     assert.equal(await closed, 1, `nothing merged, exit 1: ${out}`);
     const res = JSON.parse(out);
     assert.equal(res.ok, false);
-    assert.match(res.reason, /interrompida por SIGINT antes do merge \(nada foi mergeado\)/);
+    assert.match(res.reason, /interrupted by SIGINT before the merge \(nothing was merged\)/);
   } finally {
     cli.kill('SIGKILL');
     if (existsSync(pidfile)) {
