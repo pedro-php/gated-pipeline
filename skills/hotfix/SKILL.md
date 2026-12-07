@@ -1,6 +1,6 @@
 ---
 name: hotfix
-description: Light lane for a change describable in one sentence — an incident (something broken now) or a small change. No specs stage: regression test + minimal fix, one parallel gate round, short changelog doc. Invoke with /gated-pipeline:hotfix <what is broken>.
+description: "Light lane for a change describable in one sentence — an incident (something broken now) or a small change. No specs stage: regression test + minimal fix, one parallel gate round, short changelog doc. Invoke with /gated-pipeline:hotfix <what is broken>."
 disable-model-invocation: true
 allowed-tools: Bash(gated *)
 argument-hint: "[what is broken]"

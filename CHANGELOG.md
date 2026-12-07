@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.1 — 2026-12-07
+
+- `plugin.json` drops `engines` and `network`: the claude.ai directory refuses
+  fields Claude Code does not read. Claude Code 2.1.328 or later is still
+  required (README).
+- The `hotfix` skill's description is quoted YAML (it holds a `: `).
+
 ## 0.4.0 — 2026-12-07
 
 Breaking: the engine, its protocol, templates, agents and item docs are English
