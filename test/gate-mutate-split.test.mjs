@@ -47,10 +47,10 @@ function fn(name) {
 // Output Stryker prints on a failure that is not memory.
 const NOISE = 'Stryker failed: initial test run did not pass';
 
-// "a.ts, b.ts" / "a, b, c" → package-relative paths, sorted.
+// "a.ts, b.ts" / "a, b, c" / "a and b" → package-relative paths, sorted.
 const names = (cell) =>
   String(cell)
-    .split(/,|\s+e\s+/)
+    .split(/,|\s+and\s+/)
     .map((s) => s.trim())
     .filter(Boolean)
     .map(src)
@@ -64,19 +64,19 @@ const reasonsOf = (res) => errorsOf(res).map((e) => String(e.reason ?? ''));
 const survivorPaths = (res) => (res.json?.survivors ?? []).map((s) => s.path).sort();
 const diffEntry = (rel, cls) => ({ path: repoPath(rel), class: cls, status: 'modified', ranges: [[1, 3]] });
 
-// "1º run do pacote" → the fake's behaviour for the whole-package call and
+// "package's 1st run" → the fake's behaviour for the whole-package call and
 // the `{ status, signal, stdout, stderr }` record isOutOfMemory() reads.
 function firstRun(cell) {
   const c = String(cell);
-  const signal = /morto por (SIG[A-Z]+)/.exec(c)?.[1] ?? null;
-  const exitM = /\bsai (\d+)/.exec(c);
-  assert.ok(signal || exitM, `"1º run do pacote" understood: ${cell}`);
+  const signal = /killed by (SIG[A-Z]+)/.exec(c)?.[1] ?? null;
+  const exitM = /\bexits (\d+)/.exec(c);
+  assert.ok(signal || exitM, `"package's 1st run" understood: ${cell}`);
   const exit = exitM ? Number(exitM[1]) : null;
   const quoted = /`([^`]+)`/.exec(c)?.[1];
-  const hasPhrase = !/sem a frase/.test(c) && (quoted !== undefined || /com a frase/.test(c));
+  const hasPhrase = !/without the phrase/.test(c) && (quoted !== undefined || /with the phrase/.test(c));
   const line = quoted !== undefined ? OOM_LINE.replace(/ran out of memory$/, quoted) : OOM_LINE;
-  const out = hasPhrase ? line : /sem a frase/.test(c) ? NOISE : '';
-  const onStderr = /só stderr/.test(c);
+  const out = hasPhrase ? line : /without the phrase/.test(c) ? NOISE : '';
+  const onStderr = /only stderr/.test(c);
   const stdout = onStderr ? '' : out;
   const stderr = onStderr ? out : '';
   const behaviour = { stdout, stderr, ...(signal ? { signal } : { exit }), noReport: hasPhrase && exit !== 0 };
@@ -86,16 +86,16 @@ function firstRun(cell) {
 // ---------------------------------------------------------------------- AC-1
 
 for (const row of specRows('stryker-split-chunks', 'AC-1')) {
-  test(`AC-1.${row.ex}: first run "${row['1º run do pacote']}" over ${row['arquivos mutados']} — ${row['esperado: runs do Stryker']} Stryker run(s), exit ${row['esperado: exit']}`, () => {
-    const files = names(row['arquivos mutados']);
-    const first = firstRun(row['1º run do pacote']);
+  test(`AC-1.${row.ex}: first run "${row["package's 1st run"]}" over ${row['mutated files']} — ${row['expected: Stryker runs']} Stryker run(s), exit ${row['expected: exit']}`, () => {
+    const files = names(row['mutated files']);
+    const first = firstRun(row["package's 1st run"]);
     const { root, before } = splitRepo(files.map((rel) => ({ rel })));
     const res = runSplit(root, { by: { [keyOf(files)]: first.behaviour } });
 
-    const runs = Number(/^\d+/.exec(row['esperado: runs do Stryker'])?.[0]);
+    const runs = Number(/^\d+/.exec(row['expected: Stryker runs'])?.[0]);
     assert.equal(res.calls.length, runs, `Stryker runs: ${show(res)}`);
 
-    const exitCell = row['esperado: exit'];
+    const exitCell = row['expected: exit'];
     if (first.record.signal === 'SIGKILL') {
       // A SIGKILL is read as "killed by memory, not failed" (exit 76,
       // pipeline.md; fix hooks-tests-red-development): no verdict JSON is
@@ -108,13 +108,13 @@ for (const row of specRows('stryker-split-chunks', 'AC-1')) {
       for (const rel of files) assert.equal(readFileSync(join(root, repoPath(rel)), 'utf8'), before[rel], `${repoPath(rel)} restored`);
       assert.deepEqual(instrumented(root), [], 'no Stryker instrumentation left behind');
       assert.equal(backupLeft(root), false, 'no gate backup left behind');
-    } else if (/^regra do AC-5/.test(exitCell)) {
+    } else if (/^AC-5 rule/.test(exitCell)) {
       // Every chunk's mutants die (the fake's default): the AC-5 rule gives 0.
       assert.deepEqual(errorsOf(res), [], `no error: ${show(res)}`);
       assert.equal(res.status, 0, show(res));
     } else {
-      const m = /^(\d+)(?:, erro `([^`]+)`)?$/.exec(exitCell);
-      assert.ok(m, `"esperado: exit" understood: ${exitCell}`);
+      const m = /^(\d+)(?:, error `([^`]+)`)?$/.exec(exitCell);
+      assert.ok(m, `"expected: exit" understood: ${exitCell}`);
       assert.equal(res.status, Number(m[1]), show(res));
       if (m[2]) {
         const expected = mapPaths(m[2]);
@@ -135,36 +135,36 @@ for (const row of specRows('stryker-split-chunks', 'AC-1')) {
 // ---------------------------------------------------------------------- AC-2
 
 for (const row of specRows('stryker-split-chunks', 'AC-2')) {
-  test(`AC-2.${row.ex}: ${row.arquivos} — ${row['quem estoura / falha']} → chunks ${row['esperado: fatias rodadas (em ordem)']}, errors ${row['esperado: erros']}`, () => {
-    const files = names(row.arquivos);
+  test(`AC-2.${row.ex}: ${row.files} — ${row['who overflows / fails']} → chunks ${row['expected: chunks run (in order)']}, errors ${row['expected: errors']}`, () => {
+    const files = names(row.files);
     const by = {};
-    for (const clause of row['quem estoura / falha'].split(';').map((s) => s.trim())) {
-      if (clause === 'inteiro') {
+    for (const clause of row['who overflows / fails'].split(';').map((s) => s.trim())) {
+      if (clause === 'whole') {
         by[keyOf(files)] = { oom: 'stdout' };
         continue;
       }
       const sets = setsIn(clause);
-      const exitM = /sai (\d+) sem a frase/.exec(clause);
-      assert.ok(sets.length && (/estoura/.test(clause) || exitM), `"quem estoura / falha" understood: ${clause}`);
+      const exitM = /exits (\d+) without the phrase/.exec(clause);
+      assert.ok(sets.length && (/overflow/.test(clause) || exitM), `"who overflows / fails" understood: ${clause}`);
       for (const s of sets) by[keyOf(s)] = exitM ? { exit: Number(exitM[1]), stdout: NOISE, noReport: true } : { oom: 'stdout' };
     }
     const { root } = splitRepo(files.map((rel) => ({ rel })));
     const res = runSplit(root, { by });
 
-    const expected = row['esperado: fatias rodadas (em ordem)'].split('→').map((s) => setsIn(s)[0]);
+    const expected = row['expected: chunks run (in order)'].split('→').map((s) => setsIn(s)[0]);
     assert.deepEqual(
       chunkRuns(res.calls).map((c) => c.files),
       expected,
       `chunks run, in order: ${show(res)}`
     );
 
-    const errCell = row['esperado: erros'];
-    if (errCell === 'nenhum') {
+    const errCell = row['expected: errors'];
+    if (errCell === 'none') {
       assert.deepEqual(errorsOf(res), [], show(res));
     } else {
-      const named = /^(\d+), nomeia `([^`]+)`$/.exec(errCell);
+      const named = /^(\d+), names `([^`]+)`$/.exec(errCell);
       const quoted = /^(\d+), `([^`]+)`$/.exec(errCell);
-      assert.ok(named || quoted, `"esperado: erros" understood: ${errCell}`);
+      assert.ok(named || quoted, `"expected: errors" understood: ${errCell}`);
       const m = named ?? quoted;
       assert.equal(errorsOf(res).length, Number(m[1]), show(res));
       const text = named ? repoPath(src(named[2])) : quoted[2];
@@ -181,16 +181,16 @@ for (const row of specRows('stryker-split-chunks', 'AC-2')) {
 // ---------------------------------------------------------------------- AC-4
 
 for (const row of specRows('stryker-split-chunks', 'AC-4')) {
-  test(`AC-4.${row.ex}: chunks ${row.fatias}, tests ${row.testes} — Stryker runs on ${row['esperado: Stryker roda em']}, exit ${row['esperado: exit']}`, () => {
-    const chunks = setsIn(row.fatias);
+  test(`AC-4.${row.ex}: chunks ${row.chunks}, tests ${row.tests} — Stryker runs on ${row['expected: Stryker runs on']}, exit ${row['expected: exit']}`, () => {
+    const chunks = setsIn(row.chunks);
     const files = chunks.flat().sort();
     const specs = new Map(files.map((f) => [f, []]));
-    if (row.testes !== 'nenhum em nenhuma') {
-      for (const part of row.testes.split(';')) {
+    if (row.tests !== 'none in either') {
+      for (const part of row.tests.split(';')) {
         const m = /\{([^}]*)\}:\s*(.+)$/.exec(part.trim());
-        assert.ok(m, `"testes" understood: ${part}`);
+        assert.ok(m, `"tests" understood: ${part}`);
         const set = names(m[1]);
-        if (m[2].trim() === 'nenhum') continue;
+        if (m[2].trim() === 'none') continue;
         for (const t of [...m[2].matchAll(/`([^`]+)`/g)].map((x) => src(x[1]))) {
           const owner = set.find((f) => specOf(f) === t);
           assert.ok(owner, `${t} is the sibling spec of a file of {${set}}`);
@@ -201,8 +201,8 @@ for (const row of specRows('stryker-split-chunks', 'AC-4')) {
     const { root } = splitRepo(files.map((rel) => ({ rel, spec: specs.get(rel).length > 0 })));
     const res = runSplit(root, { by: { [keyOf(files)]: { oom: 'stdout' } } });
 
-    const runsOn = row['esperado: Stryker roda em'];
-    if (runsOn === 'nenhuma') {
+    const runsOn = row['expected: Stryker runs on'];
+    if (runsOn === 'none') {
       assert.deepEqual(res.calls, [], `Stryker never runs: ${show(res)}`);
     } else {
       assert.deepEqual(
@@ -212,8 +212,8 @@ for (const row of specRows('stryker-split-chunks', 'AC-4')) {
       );
     }
 
-    const m = /^(\d+) \(`NoTest` em (.+)\)$/.exec(row['esperado: exit']);
-    assert.ok(m, `"esperado: exit" understood: ${row['esperado: exit']}`);
+    const m = /^(\d+) \(`NoTest` in (.+)\)$/.exec(row['expected: exit']);
+    assert.ok(m, `"expected: exit" understood: ${row['expected: exit']}`);
     assert.equal(res.status, Number(m[1]), show(res));
     const noTest = (res.json?.survivors ?? []).filter((s) => s.status === 'NoTest').map((s) => s.path);
     assert.deepEqual([...new Set(noTest)].sort(), names(m[2]).map(repoPath), `NoTest survivors: ${JSON.stringify(res.json?.survivors)}`);
@@ -231,21 +231,21 @@ for (const row of specRows('stryker-split-chunks', 'AC-4')) {
 // survivor must sit outside a risk axis.
 function chunkBehaviour(cell, files, axisOff) {
   const c = String(cell).trim();
-  if (c === 'tudo morto') return {};
-  if (c === 'estoura sozinho') return { oom: 'stdout' };
-  if (c === 'relatório ilegível') return { raw: '{"schemaVersion":"1.0","files":{"src/' };
-  const m = /^1 sobrevivente (em eixo de risco|fora de risco)$/.exec(c);
+  if (c === 'all killed') return {};
+  if (c === 'overflows on its own') return { oom: 'stdout' };
+  if (c === 'unreadable report') return { raw: '{"schemaVersion":"1.0","files":{"src/' };
+  const m = /^1 survivor (on a risk axis|outside risk)$/.exec(c);
   assert.ok(m, `chunk cell understood: ${cell}`);
-  if (m[1] === 'fora de risco') axisOff.add(files[0]);
+  if (m[1] === 'outside risk') axisOff.add(files[0]);
   return { mutants: { [files[0]]: [survivor(1)] } };
 }
 
 // The two chunk columns name the chunks themselves.
-const COL_AB = 'fatia {a,b}';
-const COL_C = 'fatia {c}';
+const COL_AB = 'chunk {a,b}';
+const COL_C = 'chunk {c}';
 
 for (const row of specRows('stryker-split-chunks', 'AC-5')) {
-  test(`AC-5.${row.ex}: {a,b} ${row['fatia {a,b}']}, {c} ${row['fatia {c}']} — survivors ${row['esperado: sobreviventes']}, mutation.json files ${row['esperado: `files` do mutation.json']}, exit ${row['esperado: exit']}`, () => {
+  test(`AC-5.${row.ex}: {a,b} ${row['chunk {a,b}']}, {c} ${row['chunk {c}']} — survivors ${row['expected: survivors']}, mutation.json files ${row['expected: mutation.json `files`']}, exit ${row['expected: exit']}`, () => {
     const [ab, c] = [setsIn(COL_AB)[0], setsIn(COL_C)[0]];
     const files = [...ab, ...c].sort();
     const axisOff = new Set();
@@ -263,12 +263,12 @@ for (const row of specRows('stryker-split-chunks', 'AC-5')) {
       `the package is split in {a,b} and {c}: ${show(res)}`
     );
 
-    const surv = row['esperado: sobreviventes'];
-    if (surv === 'nenhum') {
+    const surv = row['expected: survivors'];
+    if (surv === 'none') {
       assert.deepEqual(survivorPaths(res), [], show(res));
     } else {
-      const m = /^o de (.+)$/.exec(surv);
-      assert.ok(m, `"esperado: sobreviventes" understood: ${surv}`);
+      const m = /^the one from (.+)$/.exec(surv);
+      assert.ok(m, `"expected: survivors" understood: ${surv}`);
       const allowed = names(m[1].replace(/\//g, ',')).map(repoPath);
       const got = survivorPaths(res);
       assert.equal(got.length, 1, `one survivor: ${JSON.stringify(res.json?.survivors)}`);
@@ -278,11 +278,11 @@ for (const row of specRows('stryker-split-chunks', 'AC-5')) {
     const report = mutationJson(root);
     assert.deepEqual(
       Object.keys(report?.files ?? {}).sort(),
-      names(row['esperado: `files` do mutation.json']),
+      names(row['expected: mutation.json `files`']),
       `files of ${PKG}/reports/mutation/mutation.json`
     );
 
-    const exit = Number(row['esperado: exit']);
+    const exit = Number(row['expected: exit']);
     assert.equal(res.status, exit, show(res));
     if (exit === 2) {
       assert.ok(errorsOf(res).length >= 1, `the chunk's error is in errors[]: ${show(res)}`);

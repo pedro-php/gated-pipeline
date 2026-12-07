@@ -24,36 +24,36 @@ const OPTS = {
 
 const ticks = (cell) => [...cell.matchAll(/`([^`]*)`/g)].map((m) => m[1]);
 const argsOf = (cell) => {
-  if (cell === 'nenhum') return [];
-  if (cell === 'texto vazio') return [''];
+  if (cell === 'none') return [];
+  if (cell === 'empty text') return [''];
   const t = ticks(cell);
   return t.length ? t[0].split(' ') : [];
 };
-const refusal = (cell) => (cell.startsWith('recusa:') ? ticks(cell)[0] : null);
+const refusal = (cell) => (cell.startsWith('refusal:') ? ticks(cell)[0] : null);
 const after = (argv, flag) => argv.flatMap((a, k) => (argv[k - 1] === flag ? [a] : []));
 const pathOpt = (cell) => {
-  if (cell === 'ausente') return undefined;
-  if (cell === 'texto vazio') return '';
+  if (cell === 'absent') return undefined;
+  if (cell === 'empty text') return '';
   const t = ticks(cell);
-  return cell.includes('quebra de linha') ? t.join('\n') : t[0];
+  return cell.includes('line break') ? t.join('\n') : t[0];
 };
 const DATA_SUFFIXES = [':/gated/spec-rows:ro', ':/gated/shared:ro'];
 const isDataMount = (v) => DATA_SUFFIXES.some((s) => v.endsWith(s));
 const dataVols = (argv) => after(argv, '-v').filter(isDataMount);
 
 for (const row of specRows('gate-go-spec-rows', 'AC-1')) {
-  test(`AC-1.${row.ex}: ${row.subcomando} ${row.argumentos}`, () => {
-    const sub = ticks(row.subcomando)[0];
-    const args = argsOf(row.argumentos);
+  test(`AC-1.${row.ex}: ${row.subcommand} ${row.arguments}`, () => {
+    const sub = ticks(row.subcommand)[0];
+    const args = argsOf(row.arguments);
     const options = { ...OPTS };
     const sr = pathOpt(row["`specRowsPath`"]);
     const sh = pathOpt(row["`sharedPath`"]);
     if (sr !== undefined) options.specRowsPath = sr;
     if (sh !== undefined) options.sharedPath = sh;
-    const expected = row['esperado: GOFLAGS'];
+    const expected = row['expected: GOFLAGS'];
     const msg = refusal(expected);
     if (msg) {
-      assert.equal(row['esperado: montagens de dados'], 'nenhum argv');
+      assert.equal(row['expected: data mounts'], 'no argv');
       assert.throws(
         () => goArgv(sub, args, options),
         (e) => e instanceof Error && e.message.includes(msg),
@@ -63,8 +63,8 @@ for (const row of specRows('gate-go-spec-rows', 'AC-1')) {
     const argv = goArgv(sub, args, options);
     const flags = after(argv, '-e').filter((e) => e.startsWith('GOFLAGS='));
     assert.deepEqual(flags, [`GOFLAGS=${ticks(expected)[0]}`]);
-    const cell = row['esperado: montagens de dados'];
-    const wanted = cell === 'nenhuma' ? [] : ticks(cell);
+    const cell = row['expected: data mounts'];
+    const wanted = cell === 'none' ? [] : ticks(cell);
     assert.deepEqual(dataVols(argv).sort(), [...wanted].sort());
     // the Go command at the tail does not change
     const bare = goArgv(sub, args, OPTS);
@@ -84,19 +84,19 @@ const mkTop = () => {
 const names = (d) => (existsSync(d) ? readdirSync(d).sort() : null);
 
 function lay(cell, where, outside) {
-  if (cell.startsWith('ausente')) return;
-  if (cell.startsWith('link simbólico')) {
+  if (cell.startsWith('absent')) return;
+  if (cell.startsWith('symbolic link')) {
     symlinkSync(outside, where);
-  } else if (cell.startsWith('arquivo comum')) {
+  } else if (cell.startsWith('regular file')) {
     writeFileSync(where, 'x');
-  } else if (cell.startsWith('diretório')) {
+  } else if (cell.startsWith('directory')) {
     mkdirSync(where);
-    if (cell.includes('sem permissão')) chmodSync(where, 0o000);
+    if (cell.includes('without read permission')) chmodSync(where, 0o000);
   }
 }
 
 for (const row of specRows('gate-go-spec-rows', 'AC-2')) {
-  test(`AC-2.${row.ex}: spec-rows ${row["`spec-rows/` na raiz"]} / shared ${row["`shared/` na raiz"]}`, (t) => {
+  test(`AC-2.${row.ex}: spec-rows ${row["`spec-rows/` at the root"]} / shared ${row["`shared/` at the root"]}`, (t) => {
     const top = mkTop();
     const root = join(top, 'root');
     t.after(() => {
@@ -109,17 +109,17 @@ for (const row of specRows('gate-go-spec-rows', 'AC-2')) {
     });
     const outside = join(top, 'outside');
     mkdirSync(outside);
-    const srCell = row["`spec-rows/` na raiz"];
-    const shCell = row["`shared/` na raiz"];
-    const missing = srCell.startsWith('raiz inexistente');
+    const srCell = row["`spec-rows/` at the root"];
+    const shCell = row["`shared/` at the root"];
+    const missing = srCell.startsWith('nonexistent root');
     if (!missing) {
       mkdirSync(root);
       lay(srCell, join(root, 'spec-rows'), outside);
       lay(shCell, join(root, 'shared'), outside);
     }
     let arg = root;
-    if (srCell.includes('barra final')) arg = `${root}/`;
-    if (srCell.includes('por um link simbólico')) {
+    if (srCell.includes('trailing slash')) arg = `${root}/`;
+    if (srCell.includes('through a symbolic link')) {
       arg = join(top, 'linkroot');
       symlinkSync(root, arg);
     }
@@ -128,10 +128,10 @@ for (const row of specRows('gate-go-spec-rows', 'AC-2')) {
     const beforeOutside = names(outside);
     const got = dataMounts(arg);
     const real = missing ? root : realpathSync(root);
-    const want = (cell) => (cell === "ausente" ? undefined : ticks(cell)[0].replace("<raiz>", real));
-    assert.equal(got.specRowsPath, want(row['esperado: specRowsPath']));
-    assert.equal(got.sharedPath, want(row['esperado: sharedPath']));
-    assert.equal(row['esperado: criado no disco'], 'nada');
+    const want = (cell) => (cell === "absent" ? undefined : ticks(cell)[0].replace("<root>", real));
+    assert.equal(got.specRowsPath, want(row['expected: specRowsPath']));
+    assert.equal(got.sharedPath, want(row['expected: sharedPath']));
+    assert.equal(row['expected: created on disk'], 'nothing');
     assert.deepEqual(names(top), beforeTop);
     assert.deepEqual(names(root), beforeRoot);
     assert.deepEqual(names(outside), beforeOutside);
@@ -152,7 +152,7 @@ test('R-1: for any root state, subcommand and host GOFLAGS the data mounts are a
     else process.env.GOFLAGS = savedFlags;
     for (const d of tops) rmSync(d, { recursive: true, force: true });
   });
-  const cells = ['diretório', 'ausente', 'arquivo comum', 'link simbólico'];
+  const cells = ['directory', 'absent', 'regular file', 'symbolic link'];
   const subs = [
     ['vet', []],
     ['build', ['pkg/a']],

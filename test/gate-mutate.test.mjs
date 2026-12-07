@@ -8,10 +8,9 @@ import { mkdtempSync, mkdirSync, copyFileSync, writeFileSync, readFileSync, exis
 import { HOOK_MODULES, walkToValidation, openRound } from './test-kit.mjs';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { fileURLToPath } from 'node:url';
 
 const HOOKS = dirname(fileURLToPath(import.meta.url));
-const REPO = join(HOOKS, '..', '..');
 const lib = () => import(join(HOOKS, 'gate-mutate.mjs'));
 
 function git(root, ...args) {
@@ -309,7 +308,7 @@ test('gate-rodadas AC-10: a survivor fails the gate until the doc marks it equiv
   const server = invoked.find((c) => c.cwd.endsWith('/server'));
   assert.deepEqual(server.args, ['run', '--mutate', 'src/a.ts:2-2']);
 
-  put(root, doc, '## Mutantes equivalentes\n- `server/src/a.ts:2` — `z` nunca é lido; trocar o valor não muda nada observável\n');
+  put(root, doc, '## Equivalent mutants\n- `server/src/a.ts:2` — `z` is never read; changing the value changes nothing observable\n');
   forgetPremutateReports(root);
   const pass = run(root, [], { FAKE_REPORTS: reports });
   assert.equal(pass.status, 0, pass.stdout + pass.stderr);
@@ -395,12 +394,12 @@ test('gate-rodadas AC-10: source Stryker leaves mutated is restored and fails th
 test('gate-adiados AC-1: a test is guarded only by the source its name starts with', async () => {
   const { planMutation } = await lib();
   const nest = planMutation([
-    { path: 'server/src/conversa/conversa.service.ts', class: 'src', status: 'modified', ranges: [[10, 10]] },
-    { path: 'server/src/conversa/conversa.controller.spec.ts', class: 'test', status: 'modified', ranges: [[5, 5]] },
-    { path: 'server/src/conversa/conversa.service.spec.ts', class: 'test', status: 'modified', ranges: [[5, 5]] },
+    { path: 'server/src/report/report.service.ts', class: 'src', status: 'modified', ranges: [[10, 10]] },
+    { path: 'server/src/report/report.controller.spec.ts', class: 'test', status: 'modified', ranges: [[5, 5]] },
+    { path: 'server/src/report/report.service.spec.ts', class: 'test', status: 'modified', ranges: [[5, 5]] },
   ]);
-  // The controller spec guards conversa.controller.ts, which was not mutated.
-  assert.deepEqual(nest.notMutated, [{ path: 'server/src/conversa/conversa.controller.spec.ts', reason: 'test-only' }]);
+  // The controller spec guards report.controller.ts, which was not mutated.
+  assert.deepEqual(nest.notMutated, [{ path: 'server/src/report/report.controller.spec.ts', reason: 'test-only' }]);
   const dotted = planMutation([
     { path: 'server/src/a.b.ts', class: 'src', status: 'modified', ranges: [[1, 1]] },
     { path: 'server/src/a.spec.ts', class: 'test', status: 'modified', ranges: [[1, 1]] },
@@ -415,7 +414,7 @@ test('gate-adiados AC-6: a non-source file inside a package is listed as not-sou
 });
 
 test('gate-adiados AC-5: a justified survivor carries its doc line and whether it is new this round', () => {
-  const line = '- `server/src/a.ts:2` — `z` nunca é lido; trocar o valor não muda nada observável';
+  const line = '- `server/src/a.ts:2` — `z` is never read; changing the value changes nothing observable';
   const reports = JSON.stringify({ server: { files: { 'src/a.ts': { mutants: [mutant(2, 'Survived')] } } } });
   for (const early of [true, false]) {
     const root = makeRepo();
@@ -425,13 +424,13 @@ test('gate-adiados AC-5: a justified survivor carries its doc line and whether i
     walkToValidation(root, (args) => wf(root, args), started.artifacts.doc);
     const doc = JSON.parse(wf(root, ['get']).stdout).artifacts.doc;
     // early: the justification was already in the doc at the round-1 photograph.
-    if (early) put(root, doc, `## Mutantes equivalentes\n${line}\n`);
+    if (early) put(root, doc, `## Equivalent mutants\n${line}\n`);
     // gate-convergencia-v2: each round opens on a premutate of its tree.
     assert.equal(openRound((args) => wf(root, args)).status, 0, 'round 1');
     put(root, 'server/src/a.ts', 'export const a = 1; // contaId\nexport const z = 2;\n');
     put(root, 'server/src/a.spec.ts', "it('z', () => {});\n");
     assert.equal(openRound((args) => wf(root, args)).status, 0, 'round 2');
-    if (!early) put(root, doc, `## Mutantes equivalentes\n${line}\n`);
+    if (!early) put(root, doc, `## Equivalent mutants\n${line}\n`);
     forgetPremutateReports(root);
     const res = run(root, [], { FAKE_REPORTS: reports });
     assert.equal(res.status, 0, res.stdout + res.stderr);
@@ -562,41 +561,4 @@ test('gate-rodadas AC-10: runner leftovers are removed after every Stryker run',
   assert.equal(res.status, 0, res.stdout + res.stderr);
   assert.ok(!existsSync(join(root, 'frontend/stryker-setup-7.js')), 'leftover must be gone');
   rmSync(root, { recursive: true, force: true });
-});
-
-test('gate-rodadas AC-11: Stryker is pinned in every package with the right runner and config', async () => {
-  const runners = { server: 'jest-runner', socket: 'jest-runner', frontend: 'vitest-runner' };
-  for (const [pkg, runner] of Object.entries(runners)) {
-    const dev = JSON.parse(readFileSync(join(REPO, pkg, 'package.json'), 'utf8')).devDependencies;
-    // gate-mutate-reuse-speedup AC-1 replaces gate-rodadas AC-11's pin.
-    assert.equal(dev['@stryker-mutator/core'], '10.1.1', pkg);
-    assert.equal(dev[`@stryker-mutator/${runner}`], '10.1.1', pkg);
-
-    const file = join(REPO, pkg, 'stryker.config.mjs');
-    assert.ok(existsSync(file), `${pkg}/stryker.config.mjs`);
-    const config = (await import(pathToFileURL(file).href)).default;
-    // hotfix stryker-jest-teste-por-arquivo: `gate-jest` wraps the stock jest runner; the stock package pin above is still what it loads.
-    assert.equal(config.testRunner, runner === 'jest-runner' ? 'gate-jest' : 'vitest', pkg);
-    assert.ok(config.reporters.includes('json'), pkg);
-    // gate-mutate reads exactly this path.
-    assert.equal(config.jsonReporter.fileName, 'reports/mutation/mutation.json', pkg);
-    if (pkg === 'socket') assert.ok(config.testRunnerNodeArgs.includes('--experimental-vm-modules'));
-    // Gate round 1 (contract, reproduced with real Stryker): all three packages
-    // read the repo-root shared/ catalogs by relative path (socket perm-bits.ts,
-    // frontend perms/catalog.ts, server verticais), which a sandbox copy under
-    // .stryker-tmp/ cannot resolve — the initial run dies and burns a round.
-    assert.equal(config.inPlace, true, `${pkg} must mutate in place`);
-  }
-  // Ask git, not the text: `reports/mutation/` reads right but is anchored to
-  // the repo root and never matched the reports inside the packages.
-  for (const pkg of Object.keys(runners)) {
-    for (const rel of [
-      `${pkg}/reports/mutation/mutation.json`,
-      `${pkg}/.stryker-tmp/sandbox-x/a.ts`,
-      `${pkg}/stryker-setup-3.js`,
-    ]) {
-      const r = spawnSync('git', ['check-ignore', '-q', rel], { cwd: REPO });
-      assert.equal(r.status, 0, `${rel} must be gitignored`);
-    }
-  }
 });

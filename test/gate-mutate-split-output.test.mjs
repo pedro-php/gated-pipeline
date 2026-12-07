@@ -40,13 +40,13 @@ function fn(name) {
 
 const names = (cell) =>
   String(cell)
-    .split(/,|\s+e\s+/)
+    .split(/,|\s+and\s+/)
     .map((s) => s.trim())
     .filter(Boolean)
     .map(src)
     .sort();
 const setsIn = (cell) => [...String(cell).matchAll(/\{([^}]*)\}/g)].map((m) => names(m[1]));
-// The package behind a row that names a single chunk ("{c} sem testes"): the
+// The package behind a row that names a single chunk ("{c} without tests"): the
 // split of AC-8.a, {a,b} and {c}.
 const BACKDROP = [src('a'), src('b'), src('c')];
 // Stryker's own output never reaches the JSON: the fake's OOM line carries
@@ -55,7 +55,7 @@ const RAW_MARK = /\[\d+\]/.exec(OOM_LINE)[0];
 
 // ---------------------------------------------------------------------- AC-8
 
-// "caso" → { files, oom: [sets], noSpec: Set, overflow }.
+// "case" → { files, oom: [sets], noSpec: Set, overflow }.
 function caseOf(cell) {
   const c = String(cell);
   const sets = [];
@@ -64,11 +64,11 @@ function caseOf(cell) {
   for (const m of c.matchAll(/\{([^}]*)\}([^{]*)/g)) {
     const set = names(m[1]);
     sets.push(set);
-    if (/^\s*estoura/.test(m[2])) oom.push(set);
-    if (/^\s*sem testes/.test(m[2])) for (const f of set) noSpec.add(f);
+    if (/^\s*overflows/.test(m[2])) oom.push(set);
+    if (/^\s*without tests/.test(m[2])) for (const f of set) noSpec.add(f);
   }
-  const overflow = !/nenhum pacote estourou/.test(c);
-  assert.ok(sets.length || !overflow, `"caso" understood: ${cell}`);
+  const overflow = !/no package overflowed/.test(c);
+  assert.ok(sets.length || !overflow, `"case" understood: ${cell}`);
   let files = [...new Set(sets.flat())].sort();
   if (files.length < 2) files = [...new Set([...BACKDROP, ...files])].sort();
   return { files, oom, noSpec, overflow };
@@ -86,8 +86,8 @@ function literal(text) {
 const pick = (obj, keys) => Object.fromEntries(keys.map((k) => [k, obj?.[k]]));
 
 for (const row of specRows('stryker-split-chunks', 'AC-8')) {
-  test(`AC-8.${row.ex}: ${row.caso} — split ${row['esperado: `split`']}`, () => {
-    const k = caseOf(row.caso);
+  test(`AC-8.${row.ex}: ${row.case} — split ${row['expected: `split`']}`, () => {
+    const k = caseOf(row.case);
     const { root } = splitRepo(k.files.map((rel) => ({ rel, spec: !k.noSpec.has(rel) })));
     const by = k.overflow ? { [keyOf(k.files)]: { oom: 'stdout' } } : {};
     for (const set of k.oom) by[keyOf(set)] = { oom: 'stdout' };
@@ -95,8 +95,8 @@ for (const row of specRows('stryker-split-chunks', 'AC-8')) {
     assert.ok(res.json, `JSON output: ${show(res)}`);
     assert.ok(!res.stdout.includes(RAW_MARK), 'no raw Stryker output in the JSON');
 
-    const exp = row['esperado: `split`'].trim();
-    if (exp === 'ausente') {
+    const exp = row['expected: `split`'].trim();
+    if (exp === 'absent') {
       assert.equal('split' in res.json, false, `no split field: ${JSON.stringify(res.json.split)}`);
       // The same package, overflowing, does carry it: the absence is the rule,
       // not a field that never exists.
@@ -120,7 +120,7 @@ for (const row of specRows('stryker-split-chunks', 'AC-8')) {
       want.forEach((w, i) => assert.deepEqual(pick(chunks[i], Object.keys(w)), w, `chunk ${i}`));
     } else if ((m = /^chunks: (.+)$/.exec(exp))) {
       const want = [...m[1].matchAll(/\{([^}]*)\} `([\w-]+)`/g)].map((x) => ({ files: names(x[1]), status: x[2] }));
-      assert.ok(want.length, `"esperado: split" understood: ${exp}`);
+      assert.ok(want.length, `"expected: split" understood: ${exp}`);
       assert.deepEqual(
         chunks.map((ch) => pick(ch, ['files', 'status'])),
         want
@@ -132,7 +132,7 @@ for (const row of specRows('stryker-split-chunks', 'AC-8')) {
         `a chunk ${JSON.stringify(want)}: ${JSON.stringify(chunks)}`
       );
     } else {
-      assert.fail(`"esperado: split" understood: ${exp}`);
+      assert.fail(`"expected: split" understood: ${exp}`);
     }
   });
 }
@@ -140,16 +140,16 @@ for (const row of specRows('stryker-split-chunks', 'AC-8')) {
 // ---------------------------------------------------------------------- AC-9
 
 for (const row of specRows('stryker-split-chunks', 'AC-9')) {
-  test(`AC-9.${row.ex}: ${row.desfecho} — sources ${row['esperado: fontes ao fim']}, next chunk ${row['esperado: próxima fatia']}`, () => {
+  test(`AC-9.${row.ex}: ${row.outcome} — sources ${row['expected: sources at the end']}, next chunk ${row['expected: next chunk']}`, () => {
     // The whole-package run that overflows leaves its targets instrumented in
     // both rows (an out-of-memory Stryker never undoes its in-place mutation):
     // every chunk must start from restored sources.
     const files = [src('a'), src('b')];
     const plan = { by: { [keyOf(files)]: { oom: 'stdout', instrument: true } } };
-    const d = row.desfecho.trim();
-    const left = /^fatia \{(.+)\} estoura deixando (.+) instrumentado$/.exec(d);
-    if (d !== 'fatias ok') {
-      assert.ok(left, `"desfecho" understood: ${d}`);
+    const d = row.outcome.trim();
+    const left = /^chunk \{(.+)\} overflows leaving (.+) instrumented$/.exec(d);
+    if (d !== 'chunks ok') {
+      assert.ok(left, `"outcome" understood: ${d}`);
       assert.deepEqual(names(left[2]), names(left[1]), 'the chunk leaves its own file instrumented');
       plan.by[keyOf(names(left[1]))] = { oom: 'stdout', instrument: true };
     }
@@ -158,9 +158,9 @@ for (const row of specRows('stryker-split-chunks', 'AC-9')) {
 
     const chunks = chunkRuns(res.calls);
     assert.ok(chunks.length >= 2, `the package was split: ${show(res)}`);
-    const next = row['esperado: próxima fatia'].trim();
-    const over = /^roda sobre (.+) restaurado$/.exec(next);
-    assert.ok(next === 'roda' || over, `"próxima fatia" understood: ${next}`);
+    const next = row['expected: next chunk'].trim();
+    const over = /^runs on the restored (.+)$/.exec(next);
+    assert.ok(next === 'runs' || over, `"next chunk" understood: ${next}`);
     for (const c of chunks) {
       assert.deepEqual(c.dirty, [], `chunk {${c.files}} starts on restored sources: ${show(res)}`);
     }
@@ -172,7 +172,7 @@ for (const row of specRows('stryker-split-chunks', 'AC-9')) {
       );
     }
 
-    assert.match(row['esperado: fontes ao fim'], /^iguais/, '"fontes ao fim" understood');
+    assert.match(row['expected: sources at the end'], /^same as before$/, '"sources at the end" understood');
     for (const f of files) assert.equal(read(root, repoPath(f)), before[f], `${repoPath(f)} ends as before`);
     assert.deepEqual(instrumented(root), [], 'no stryMutAct_ left in the package');
     assert.equal(backupLeft(root), false, 'no .stryker-tmp/gate-backup.json left');

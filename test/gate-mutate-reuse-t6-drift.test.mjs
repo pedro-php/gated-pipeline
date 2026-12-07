@@ -12,12 +12,12 @@ import {
   A2, SURVIVED_A2, WAIVER,
 } from './gate-mutate-reuse-t6-kit.test.mjs';
 
-// "blob de `X` faltando no repositório": the kit's `post` deletes X's loose object, but any later
+// "blob of `X` missing from the repository": the kit's `post` deletes X's loose object, but any later
 // snapshot of the working tree (`git add -A`) hashes X from disk and writes it back. Leaving an
 // empty file in its place keeps the object unreadable: git sees the object file and does not
 // rewrite it, while `git cat-file` cannot unpack it.
 function keepBlobUnreadable(root, cell) {
-  const rel = /blob de `([^`]+)` faltando no repositório/.exec(String(cell))?.[1];
+  const rel = /blob of `([^`]+)` missing from the repository/.exec(String(cell))?.[1];
   if (!rel) return;
   const oid = git(root, ['rev-parse', `HEAD:${rel}`]);
   const file = join(root, '.git', 'objects', oid.slice(0, 2), oid.slice(2));
@@ -33,8 +33,8 @@ after(() => {
 // ---------------------------------------------------------------------- AC-17
 
 for (const row of specRows('gate-mutate-reuse-speedup', 'AC-17')) {
-  test(`AC-17.${row.ex}: driftSince and the round's gate-mutate — ${row['mudança depois do `round start`']}`, async () => {
-    const change = changeOf(row['mudança depois do `round start`']);
+  test(`AC-17.${row.ex}: driftSince and the round's gate-mutate — ${row['change after `round start`']}`, async () => {
+    const change = changeOf(row['change after `round start`']);
     const root = itemRepo();
     roots.push(root);
     const w = runner(root);
@@ -44,7 +44,7 @@ for (const row of specRows('gate-mutate-reuse-speedup', 'AC-17')) {
     step(w(['round', 'start']), 'round start');
     const to = stateOf(root).gate.snapshots.at(-1);
     change.post(root, doc);
-    keepBlobUnreadable(root, row['mudança depois do `round start`']);
+    keepBlobUnreadable(root, row['change after `round start`']);
 
     const driftSince = await fn(diffLib, 'driftSince');
     let drift;
@@ -53,12 +53,12 @@ for (const row of specRows('gate-mutate-reuse-speedup', 'AC-17')) {
     } catch (e) {
       assert.fail(`driftSince threw ${e?.name}: ${e?.message}`);
     }
-    assert.deepEqual(drift, json(row['esperado: `driftSince`']), `driftSince: ${JSON.stringify(drift)}`);
+    assert.deepEqual(drift, json(row['expected: `driftSince`']), `driftSince: ${JSON.stringify(drift)}`);
 
-    const want = String(row['esperado: `gate-mutate.mjs` da rodada']).trim();
+    const want = String(row["expected: the round's `gate-mutate.mjs`"]).trim();
     const res = gateMutate(root, [], {});
     const reasons = (res.json?.errors ?? []).map((e) => e.reason ?? String(e));
-    if (/^segue$/.test(want)) {
+    if (/^proceeds$/.test(want)) {
       assert.ok(!reasons.some((r) => /tree changed after round start/.test(r)), `the round goes on: ${res.stderr}${res.stdout}`);
       assert.notEqual(res.status, 2, `the round goes on (exit): ${res.stderr}${res.stdout}`);
       return;
@@ -68,12 +68,12 @@ for (const row of specRows('gate-mutate-reuse-speedup', 'AC-17')) {
       assert.equal(res.status, 2, `exit 2: ${res.stderr}${res.stdout}`);
       n++;
     }
-    const ends = /erro termina em `([^`]+)`/.exec(want);
+    const ends = /error ends in `([^`]+)`/.exec(want);
     if (ends) {
       assert.ok(reasons.some((r) => r.endsWith(ends[1])), `an error ends in "${ends[1]}": ${JSON.stringify(reasons)}`);
       n++;
     }
-    const without = /erro sem `([^`]+)`/.exec(want);
+    const without = /error without `([^`]+)`/.exec(want);
     if (without) {
       assert.ok(reasons.length > 0 && reasons.every((r) => !r.includes(without[1])), `errors lack "${without[1]}": ${JSON.stringify(reasons)}`);
       n++;
@@ -90,19 +90,19 @@ for (const row of specRows('gate-mutate-reuse-speedup', 'AC-17')) {
 
 // What the row's two cells ask for, read clause by clause.
 function plan(row) {
-  const cmd = String(row['comando']);
+  const cmd = String(row['command']);
   const kind = /^`stage validation`/.test(cmd) ? 'stage' : /^`round start`/.test(cmd) ? 'round' : null;
-  assert.ok(kind, `"comando" understood: ${cmd}`);
+  assert.ok(kind, `"command" understood: ${cmd}`);
   const exit1 = /premutate exit 1/.test(cmd);
-  const waiver = /waiver na árvore do premutate/.test(cmd) ? true : /sem waiver/.test(cmd) ? false : null;
-  assert.ok(!exit1 || waiver !== null, `"comando" says which waiver: ${cmd}`);
+  const waiver = /waiver on the premutate's tree/.test(cmd) ? true : /no waiver/.test(cmd) ? false : null;
+  assert.ok(!exit1 || waiver !== null, `"command" says which waiver: ${cmd}`);
   return { kind, exit1, waiver };
 }
 
 for (const row of specRows('gate-mutate-reuse-speedup', 'AC-18')) {
-  test(`AC-18.${row.ex}: ${row['comando']} — ${row['diferença entre a árvore do premutate e a de agora']}`, () => {
+  test(`AC-18.${row.ex}: ${row['command']} — ${row['difference between the premutate tree and the current one']}`, () => {
     const { kind, exit1, waiver } = plan(row);
-    const change = changeOf(row['diferença entre a árvore do premutate e a de agora']);
+    const change = changeOf(row['difference between the premutate tree and the current one']);
     const root = itemRepo();
     roots.push(root);
     const w = runner(root);
@@ -135,20 +135,20 @@ for (const row of specRows('gate-mutate-reuse-speedup', 'AC-18')) {
       assert.equal(w(['round', 'premutate'], reports).status, 1, 'fixture: the premutate finds a survivor');
     }
     change.post(root, doc);
-    keepBlobUnreadable(root, row['diferença entre a árvore do premutate e a de agora']);
+    keepBlobUnreadable(root, row['difference between the premutate tree and the current one']);
     const r = kind === 'stage' ? w(['stage', 'validation']) : w(['round', 'start']);
 
-    const status = String(row['esperado: status']).trim();
+    const status = String(row['expected: status']).trim();
     if (/^`0`$/.test(status)) assert.equal(r.status, 0, `exit 0: ${r.stderr}${r.stdout}`);
-    else if (/^diferente de 0$/.test(status)) assert.notEqual(r.status, 0, `exit != 0: ${r.stderr}${r.stdout}`);
-    else assert.fail(`"esperado: status" understood: ${status}`);
+    else if (/^non-zero$/.test(status)) assert.notEqual(r.status, 0, `exit != 0: ${r.stderr}${r.stdout}`);
+    else assert.fail(`"expected: status" understood: ${status}`);
 
-    const err = String(row['esperado: stderr']).trim();
-    if (err === 'vazio') assert.equal(r.stderr.trim(), '', `stderr is empty: ${r.stderr}`);
-    else if (/^contém /.test(err)) {
+    const err = String(row['expected: stderr']).trim();
+    if (err === 'empty') assert.equal(r.stderr.trim(), '', `stderr is empty: ${r.stderr}`);
+    else if (/^contains /.test(err)) {
       const needles = spans(err);
-      assert.ok(needles.length > 0, `"esperado: stderr" names what it holds: ${err}`);
+      assert.ok(needles.length > 0, `"expected: stderr" names what it holds: ${err}`);
       for (const s of needles) assert.ok(r.stderr.includes(s), `stderr holds "${s}": ${r.stderr}`);
-    } else assert.fail(`"esperado: stderr" understood: ${err}`);
+    } else assert.fail(`"expected: stderr" understood: ${err}`);
   });
 }

@@ -18,12 +18,12 @@ const spans = (cell) => [...String(cell).matchAll(/`([^`]*)`/g)].map((m) => m[1]
 const fromPackage = (p) => (p.startsWith('server/') ? p.slice('server/'.length) : `../${p}`);
 
 for (const row of specRows('premutate-server-rapido', 'AC-8')) {
-  const wantExit = Number(row['esperado: exit']);
-  const when = row.quando;
-  const changed = spans(row['o que muda'])[0];
-  const wantError = spans(row['esperado: erro'])[0] ?? null;
+  const wantExit = Number(row['expected: exit']);
+  const when = row.when;
+  const changed = spans(row['what changes'])[0];
+  const wantError = spans(row['expected: error'])[0] ?? null;
 
-  test(`${SLUG} AC-8.${row.ex}: ${row['o que muda']} ${when} → exit ${wantExit}`, () => {
+  test(`${SLUG} AC-8.${row.ex}: ${row['what changes']} ${when} → exit ${wantExit}`, () => {
     const { root } = outRepo([{ rel: 'src/a.ts' }, { rel: 'src/b.ts' }]);
     let mutants;
     let edit = null;
@@ -58,8 +58,8 @@ for (const row of specRows('premutate-server-rapido', 'AC-8')) {
     const errors = JSON.stringify(res.json.errors ?? []);
     const pass = (n) => res.calls.filter((c) => c.pass === n).length;
 
-    const keepsProgress = /mantidos?/.test(row['esperado: progresso']);
-    assert.equal(keepsProgress, wantError !== null, `the progress column says what is kept: ${row['esperado: progresso']}`);
+    const keepsProgress = /\bkept\b/.test(row['expected: progress']);
+    assert.equal(keepsProgress, wantError !== null, `the progress column says what is kept: ${row['expected: progress']}`);
     if (wantError === null) {
       assert.ok(!errors.includes('the tree changed mid-run'), errors);
       assert.ok(pass(2) >= 1, `the run goes on to pass 2: ${show(res)}`);

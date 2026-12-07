@@ -38,14 +38,14 @@ function pass1Of(cell) {
   return out;
 }
 
-const restrictedRows = (row) => /entra no conjunto restrito/.test(row['esperado']);
+const restrictedRows = (row) => /enters the restricted set/.test(row['expected']);
 
 for (const row of specRows('premutate-server-rapido', 'AC-3')) {
   const hasStatic = row['`static`'] !== '—';
   const isStatic = clean(row['`static`']) === 'true';
-  const p1 = hasStatic ? pass1Of(row['resultado na passada 1']) : null;
+  const p1 = hasStatic ? pass1Of(row['result in pass 1']) : null;
 
-  test(`${SLUG} AC-3.${row.ex}: staticPlan ${restrictedRows(row) ? 'restricts' : 'leaves out'} the mutant (${row['esperado']})`, () => {
+  test(`${SLUG} AC-3.${row.ex}: staticPlan ${restrictedRows(row) ? 'restricts' : 'leaves out'} the mutant (${row['expected']})`, () => {
     assert.equal(typeof gm.staticPlan, 'function', 'gate-mutate exports staticPlan()');
     const mutants = hasStatic
       ? [
@@ -98,10 +98,10 @@ for (const row of specRows('premutate-server-rapido', 'AC-3')) {
     continue;
   }
   const isStatic = clean(row['`static`']) === 'true';
-  const p1 = pass1Of(row['resultado na passada 1']);
+  const p1 = pass1Of(row['result in pass 1']);
   const restricted = restrictedRows(row);
 
-  test(`${SLUG} AC-3.${row.ex} (run): ${row['esperado']}`, () => {
+  test(`${SLUG} AC-3.${row.ex} (run): ${row['expected']}`, () => {
     const { root } = staticRepo(A3_FILES);
     const mutants = { 'src/a.ts': [mut({ line: 3, static: isStatic, hybrid: p1.status === 'Survived' && isStatic, coveredBy: p1.coveredBy, p1 })] };
     const res = runStatic(root, plan({ mutants, tests: A3_TESTS }));
@@ -113,33 +113,33 @@ for (const row of specRows('premutate-server-rapido', 'AC-3')) {
     if (!restricted) {
       assert.equal(final.status, p1.status, 'the verdict of pass 1 stays');
     }
-    if (/Killed. final|Timeout. final/.test(row['esperado'])) {
-      assert.equal(final.status, ticks(row['esperado'])[0]);
+    if (/final `(Killed|Timeout)`/.test(row['expected'])) {
+      assert.equal(final.status, ticks(row['expected'])[0]);
       assert.equal(res.status, 0, show(res));
     }
-    if (/sobrevivente/.test(row['esperado'])) {
+    if (/survivor/.test(row['expected'])) {
       assert.ok(res.json?.survivors?.some((s) => `${s.path}:${s.line}` === 'server/src/a.ts:3' && s.status === p1.status), `survivor as today: ${show(res)}`);
     }
-    if (/fantasma/.test(row['esperado'])) assert.equal(res.calls.filter((c) => c.retry).length, 1, `phantom retry as today: ${show(res)}`);
+    if (/phantom/.test(row['expected'])) assert.equal(res.calls.filter((c) => c.retry).length, 1, `phantom retry as today: ${show(res)}`);
   });
 }
 
 // ------------------------------------------------------------------ AC-4
-// Row cells → fixture: `N em file` counts, the own guards, the optional location.
+// Row cells → fixture: `N in file` counts, the own guards, the optional location.
 function fixtureOf(row) {
-  const counts = [...row['estáticos do conjunto restrito'].matchAll(/(\d+) em `([^`]+)`/g)].map((m) => ({ n: Number(m[1]), file: m[2] }));
-  if (counts.length === 0 && /^1 estático/.test(row['estáticos do conjunto restrito'])) counts.push({ n: 1, file: 'src/a.ts' });
-  const guardCell = row['guardas próprias (`testsByFile`)'];
+  const counts = [...row['statics of the restricted set'].matchAll(/(\d+) in `([^`]+)`/g)].map((m) => ({ n: Number(m[1]), file: m[2] }));
+  if (counts.length === 0 && /^1 static/.test(row['statics of the restricted set'])) counts.push({ n: 1, file: 'src/a.ts' });
+  const guardCell = row['own guards (`testsByFile`)'];
   const own = {};
   for (const m of guardCell.matchAll(/`(src\/[\w.]+)` → `(\[[^\]]*\])`/g)) own[m[1]] = JSON.parse(m[2]);
-  const all = /ambos → `(\[[^\]]*\])`/.exec(guardCell);
+  const all = /both → `(\[[^\]]*\])`/.exec(guardCell);
   if (all) for (const c of counts) own[c.file] = JSON.parse(all[1]);
-  const loc = /início `(\d+):(\d+)`, fim `(\d+):(\d+)`/.exec(row['estáticos do conjunto restrito']);
+  const loc = /start `(\d+):(\d+)`, end `(\d+):(\d+)`/.exec(row['statics of the restricted set']);
   return { counts, own, loc: loc ? loc.slice(1).map(Number) : null };
 }
 
 for (const row of specRows('premutate-server-rapido', 'AC-4')) {
-  const cell = row['esperado: execuções da passada 2'];
+  const cell = row['expected: pass 2 runs'];
   test(`${SLUG} AC-4.${row.ex}: ${cell}`, () => {
     const { counts, own, loc } = fixtureOf(row);
     const files = [];
@@ -171,7 +171,7 @@ for (const row of specRows('premutate-server-rapido', 'AC-4')) {
         return mut(loc ? { line: loc[0], col: loc[1], endLine: loc[2], endCol: loc[3], static: true, kills: everyName } : { line, static: true, kills: everyName });
       });
     }
-    if (/aninhado/.test(row['estáticos do conjunto restrito'])) {
+    if (/nested/.test(row['statics of the restricted set'])) {
       mutants['src/a.ts'].push(
         mut({ line: 3, col: 2, endCol: 4, mutatorName: 'StringLiteral', p1: { status: 'Survived', testsCompleted: 2 }, p2: { status: 'Killed', testsCompleted: 1, killedBy: ['src/a.spec.ts › t'] } })
       );
@@ -190,24 +190,24 @@ for (const row of specRows('premutate-server-rapido', 'AC-4')) {
       assert.ok(JSON.stringify(res.json?.errors ?? []).includes(cell.match(/`(static mutant missing[^`]*)`/)[1]), show(res));
       return;
     }
-    const expected = /^(\d+) execu/.exec(cell);
-    if (expected) assert.equal(second.length, Number(expected[1]), `executions of pass 2: ${show(res)}`);
-    if (/série/.test(cell)) assert.equal(new Set(second.map((c) => JSON.stringify(c.tests))).size, second.length, 'one call per set of guards');
+    const expected = /^(\d+) runs?\b/.exec(cell);
+    if (expected) assert.equal(second.length, Number(expected[1]), `runs of pass 2: ${show(res)}`);
+    if (/in series/.test(cell)) assert.equal(new Set(second.map((c) => JSON.stringify(c.tests))).size, second.length, 'one call per set of guards');
     for (const c of second) assert.equal(c.staticEnv, null, 'pass 2 runs without ignoreStatic');
     const want = /GATE_MUTATE_TESTS=(\[[^\]]*\])/.exec(cell);
     if (want) for (const c of second) assert.deepEqual(c.tests, JSON.parse(want[1]), 'the own guards of the group');
-    if (/guarda completa/.test(cell)) for (const c of second) assert.deepEqual([...c.tests].sort(), [...p1.tests].sort(), 'the full guard');
-    const ranged = /(\d+) faixas?/.exec(cell);
+    if (/full guard/.test(cell)) for (const c of second) assert.deepEqual([...c.tests].sort(), [...p1.tests].sort(), 'the full guard');
+    const ranged = /(\d+) ranges?/.exec(cell);
     if (ranged && second.length === 1) assert.equal(colRanges(second[0]).length, Number(ranged[1]), `ranges: ${JSON.stringify(second[0].ranges)}`);
     const flag = /--mutate (\S+)`/.exec(cell);
     if (flag) assert.deepEqual(second[0].ranges, [flag[1]]);
-    if (/aninhado/.test(row['estáticos do conjunto restrito'])) {
+    if (/nested/.test(row['statics of the restricted set'])) {
       const inner = reportMutants(root).find((m) => m.mutatorName === 'StringLiteral');
       assert.equal(inner?.status, 'Survived', 'the nested mutant keeps its pass-1 verdict');
       const outer = reportMutants(root).find((m) => m.static);
       assert.equal(outer?.status, 'Killed', 'the static gets the verdict of pass 2');
     }
-    if (second.length > 0 && !/aninhado/.test(row['estáticos do conjunto restrito'])) {
+    if (second.length > 0 && !/nested/.test(row['statics of the restricted set'])) {
       for (const m of reportMutants(root).filter((x) => x.static)) assert.equal(m.status, 'Killed', 'a static killed by its own guard is final');
     }
   });
