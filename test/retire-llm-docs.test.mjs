@@ -48,54 +48,54 @@ function runRetire(root, args) {
 
 // The usage line of the new flow, as AC-21 writes it.
 const USAGE =
-  'uso: node .claude/hooks/retire.mjs collect | subjects | plan <assunto> <arquivo> | prove <assunto> | witness <P-n> <patch> | restore <P-n|G-n> --reason <motivo> | check';
+  'usage: node .claude/hooks/retire.mjs collect | subjects | plan <subject> <file> | prove <subject> | witness <P-n> <patch> | restore <P-n|G-n> --reason <reason> | check';
 
 // ------------------------------------------------------------------ AC-21
 for (const row of specRows('retire-lane-llm-speedup', 'AC-21')) {
-  test(`retire-lane-llm-speedup AC-21.${row.ex}: ${row.comando} → ${row['esperado']}`, async () => {
-    const [first] = codes(row.comando);
+  test(`retire-lane-llm-speedup AC-21.${row.ex}: ${row.command} → ${row.expected}`, async () => {
+    const [first] = codes(row.command);
     if ('abcd'.includes(row.ex)) {
       const root = track(retireRepo());
       assert.equal(startRetire(root).status, 0);
       const args = first.replace(/^retire\.mjs\s*/, '').split(/\s+/);
       const r = runRetire(root, args);
-      assert.match(row['esperado'], /exit 2/);
+      assert.match(row.expected, /exit 2/);
       assert.equal(r.status, 2, r.text);
       assert.ok(r.text.includes(USAGE), `the new usage line is printed: ${r.text}`);
       return;
     }
     if (row.ex === 'e' || row.ex === 'i') {
-      const names = codes(row.comando).filter((c) => /^[a-z]+[A-Z]\w*$/.test(c) && c !== 'import');
+      const names = codes(row.command).filter((c) => /^[a-z]+[A-Z]\w*$/.test(c) && c !== 'import');
       assert.ok(names.length >= 1);
       const ns = row.ex === 'e' ? await import('./retire.mjs') : await import('./state.mjs');
       assert.ok(Object.keys(ns).length > 3, 'guard: the module loaded');
       for (const name of names) assert.equal(ns[name], undefined, `${name} is gone from the exports`);
-      assert.match(row['esperado'], /undefined/);
+      assert.match(row.expected, /undefined/);
       return;
     }
     if (row.ex === 'f') {
       const root = track(retireRepo());
       assert.equal(startRetire(root).status, 0);
       write(root, retireDocPath(), retireDoc());
-      const args = codes(row.comando)[1].replace(/^retire\.mjs\s*/, '').split(/\s+/);
+      const args = codes(row.command)[1].replace(/^retire\.mjs\s*/, '').split(/\s+/);
       const r = runRetire(root, args);
       assert.equal(r.status, 1, r.text);
-      assert.ok(r.text.includes(codes(row['esperado'])[0]), r.text);
+      assert.ok(r.text.includes(codes(row.expected)[0]), r.text);
       return;
     }
     if (row.ex === 'g') {
       const root = track(retireRepo());
       assert.equal(startRetire(root).status, 0);
       write(root, retireDocPath(), retireDoc());
-      const r = wf(root, [codes(row.comando)[1].replace(/^wf\.mjs\s*/, '')]);
+      const r = wf(root, [codes(row.command)[1].replace(/^wf\.mjs\s*/, '')]);
       assert.equal(r.status, 1, `${r.stdout}${r.stderr}`);
-      assert.ok(`${r.stdout}${r.stderr}`.includes(codes(row['esperado'])[0]), `${r.stdout}${r.stderr}`);
+      assert.ok(`${r.stdout}${r.stderr}`.includes(codes(row.expected)[0]), `${r.stdout}${r.stderr}`);
       return;
     }
     assert.equal(row.ex, 'h');
     const ns = await import('./retire.mjs');
     assert.equal(typeof ns.parseScope, 'function');
-    const doc = ['## Escopo da aposentadoria', '', 'Alvo: `server/src/demo/**`', '', '<!--', '- **L-1** — server · 5 min · `server/src/demo/a.spec.ts`', '-->', '', '## Plano publicado', ''].join('\n');
+    const doc = ['## Retirement scope', '', 'Target: `server/src/demo/**`', '', '<!--', '- **L-1** — server · 5 min · `server/src/demo/a.spec.ts`', '-->', '', '## Published plan', ''].join('\n');
     const got = ns.parseScope(doc);
     assert.deepEqual(got.problems, []);
     assert.equal(got.target, 'server/src/demo/**');
@@ -103,11 +103,11 @@ for (const row of specRows('retire-lane-llm-speedup', 'AC-21')) {
 }
 
 // ------------------------------------------------------------------ AC-22
-const SUBJECTS = ['demo', 'outro', 'terceiro'].map((n) => ({ name: `server/src/${n}/${n}`, spec: `server/src/${n}/${n}.service.spec.ts` }));
-const WORDS = { um: 1, dois: 2, três: 3 };
+const SUBJECTS = ['demo', 'other', 'third'].map((n) => ({ name: `server/src/${n}/${n}`, spec: `server/src/${n}/${n}.service.spec.ts` }));
+const WORDS = { one: 1, two: 2, three: 3 };
 
 function subjectCount(cell) {
-  const m = String(cell).match(/(\d+|dois|três) assuntos?/);
+  const m = String(cell).match(/(\d+|one|two|three) (?:no-risk |risk )?subjects?/);
   if (!m) return 1;
   return WORDS[m[1]] ?? Number(m[1]);
 }
@@ -115,14 +115,14 @@ function subjectCount(cell) {
 // [{ minutes, slug }] lines of `@spent.json` the cell describes.
 function spentLines(cell) {
   const text = String(cell).replace(/`/g, '');
-  const slug = /outro-retire/.test(text) ? 'outro-retire' : 'limpa-demo';
-  const each = text.match(/cada linha de ([\d.]+) min/);
+  const slug = /other-retire/.test(text) ? 'other-retire' : 'demo-cleanup';
+  const each = text.match(/each line of ([\d.]+) min/);
   if (each) {
-    const n = [...text.matchAll(/(\d+) linhas?/g)].reduce((s, m) => s + Number(m[1]), 0);
+    const n = [...text.matchAll(/(\d+) lines?/g)].reduce((s, m) => s + Number(m[1]), 0);
     return Array.from({ length: n }, () => ({ slug, minutes: Number(each[1]) }));
   }
   const out = [];
-  for (const m of text.matchAll(/(\d+) linhas? (?:em @spent\.json )?de ([\d.]+)(?: e ([\d.]+))? min/g)) {
+  for (const m of text.matchAll(/(\d+) lines? (?:in @spent\.json )?of ([\d.]+)(?: and ([\d.]+))? min/g)) {
     const mins = [m[2], m[3]].filter(Boolean).map(Number);
     for (let i = 0; i < Number(m[1]); i += 1) out.push({ slug, minutes: mins[i % mins.length] });
   }
@@ -130,35 +130,35 @@ function spentLines(cell) {
 }
 
 function retireItem(row) {
-  const cell = row['evidência e gasto'];
+  const cell = row['evidence and spend'];
   const n = subjectCount(cell);
-  const emptyPlan = /plano vazio/.test(cell);
-  const risk = /risco/.test(cell) ? 'sim' : 'não';
+  const emptyPlan = /empty plan/.test(cell);
+  const risk = /(?<!no-)risk/.test(cell) ? 'yes' : 'no';
   const subs = SUBJECTS.slice(0, n);
   const files = {};
-  for (const s of subs) files[s.spec] = "describe('S', () => {\n  it('soma dois valores', () => {});\n  it('soma três valores', () => {});\n});\n";
+  for (const s of subs) files[s.spec] = "describe('S', () => {\n  it('adds two values', () => {});\n  it('adds three values', () => {});\n});\n";
   const root = track(retireRepo(files));
   assert.equal(startRetire(root).status, 0);
   const lines = emptyPlan
     ? []
     : subs.map((s, i) => {
         const id = `P-${i + 1}`;
-        if (/harness/.test(cell) && i === 1) return planLine({ id, action: 'harness', harness: 'server/src/outro/test-utils/h.ts', file: s.spec, origin: 'achado', risk });
-        if (/fundir/.test(cell) && i === 0) return planLine({ id, action: 'fundir G-1', file: s.spec, title: 'S soma dois valores', risk });
-        return planLine({ id, file: s.spec, title: 'S soma dois valores', risk });
+        if (/harness/.test(cell) && i === 1) return planLine({ id, action: 'harness', harness: 'server/src/other/test-utils/h.ts', file: s.spec, origin: 'found', risk });
+        if (/combine/.test(cell) && i === 0) return planLine({ id, action: 'combine G-1', file: s.spec, title: 'S adds two values', risk });
+        return planLine({ id, file: s.spec, title: 'S adds two values', risk });
       });
-  const doc = ['---', 'type: Retire', '---', '# Retire: limpa-demo', '', '## Escopo da aposentadoria', '', 'Alvo: `server/src/**`', '', '## Especificações', ...lines, '', '## Plano publicado', '- https://claude.ai/public/artifacts/fixture-plan', ''].join('\n');
+  const doc = ['---', 'type: Retire', '---', '# Retire: demo-cleanup', '', '## Retirement scope', '', 'Target: `server/src/**`', '', '## Specifications', ...lines, '', '## Published plan', '- https://claude.ai/public/artifacts/fixture-plan', ''].join('\n');
   write(root, retireDocPath(), doc);
-  const kept = /em `kept`/.test(cell) ? [{ id: codes(cell)[0], key: `${subs[0].spec} › S soma dois valores`, reason: codes(cell)[2] }] : [];
-  if (/apagado/.test(cell)) {
-    write(root, subs[0].spec, "describe('S', () => {\n  it('soma três valores', () => {});\n});\n");
+  const kept = /in `kept`/.test(cell) ? [{ id: codes(cell)[0], key: `${subs[0].spec} › S adds two values`, reason: codes(cell)[2] }] : [];
+  if (/deleted/.test(cell)) {
+    write(root, subs[0].spec, "describe('S', () => {\n  it('adds three values', () => {});\n});\n");
     commitAll(root);
   }
   const subjects = Object.fromEntries(
-    subs.map((s, i) => [s.name, { fingerprint: 'a'.repeat(64), accepted: lines.length ? 1 : 0, refused: 0, testLines: { before: 10 * (i + 1), after: 7 * (i + 1) }, proof: { tree: 'b'.repeat(40), route: 'cobertura', strykerRuns: 0 } }]),
+    subs.map((s, i) => [s.name, { fingerprint: 'a'.repeat(64), accepted: lines.length ? 1 : 0, refused: 0, testLines: { before: 10 * (i + 1), after: 7 * (i + 1) }, proof: { tree: 'b'.repeat(40), route: 'coverage', strykerRuns: 0 } }]),
   );
-  const verdicts = Object.fromEntries(lines.map((_, i) => [`P-${i + 1}`, { verdict: 'sem testemunha', subject: subs[i].name }]).filter(([id]) => !kept.some((k) => k.id === id)));
-  return { root, evidence: { slug: 'limpa-demo', subjects, verdicts, kept, testLines: { before: 10 * n, after: 7 * n } } };
+  const verdicts = Object.fromEntries(lines.map((_, i) => [`P-${i + 1}`, { verdict: 'no witness', subject: subs[i].name }]).filter(([id]) => !kept.some((k) => k.id === id)));
+  return { root, evidence: { slug: 'demo-cleanup', subjects, verdicts, kept, testLines: { before: 10 * n, after: 7 * n } } };
 }
 
 function placeEvidence(root, evidence) {
@@ -170,7 +170,7 @@ function facts(root) {
 }
 
 for (const row of specRows('retire-lane-llm-speedup', 'AC-22')) {
-  test(`retire-lane-llm-speedup AC-22.${row.ex}: ${row['evidência e gasto']} → ${row['esperado: `retire`']}`, () => {
+  test(`retire-lane-llm-speedup AC-22.${row.ex}: ${row['evidence and spend']} → ${row['expected: `retire`']}`, () => {
     if (row.ex === 'f') {
       const root = track(makeRepo());
       const s = wf(root, ['start', 'x', 'feature']);
@@ -179,12 +179,12 @@ for (const row of specRows('retire-lane-llm-speedup', 'AC-22')) {
       const f = facts(root);
       assert.equal('retire' in f, false);
       assert.equal(typeof page.retireCostLine, 'function', 'summary-page.mjs exports retireCostLine');
-      assert.ok(!page.visibleText(page.renderPage(f)).includes('Assuntos lidos'), 'no cost line for a feature');
+      assert.ok(!page.visibleText(page.renderPage(f)).includes('Subjects read'), 'no cost line for a feature');
       return;
     }
     const { root, evidence } = retireItem(row);
     placeEvidence(root, evidence);
-    for (const l of spentLines(row['evidência e gasto'])) {
+    for (const l of spentLines(row['evidence and spend'])) {
       const file = `server/reports/mutation/dedupe/${l.slug}/@spent.json`;
       const prev = read(root, file);
       const lines = prev ? JSON.parse(prev) : [];
@@ -194,19 +194,19 @@ for (const row of specRows('retire-lane-llm-speedup', 'AC-22')) {
     const f = facts(root);
     assert.equal(typeof f.retire, 'object');
     assert.equal(typeof page.retireCostLine, 'function', 'summary-page.mjs exports retireCostLine');
-    const want = Object.fromEntries([...row['esperado: `retire`'].matchAll(/`(\w+)` (-?[\d.]+)/g)].map((m) => [m[1], Number(m[2])]));
+    const want = Object.fromEntries([...row['expected: `retire`'].matchAll(/`(\w+)` (-?[\d.]+)/g)].map((m) => [m[1], Number(m[2])]));
     for (const [k, v] of Object.entries(want)) {
       if (k === 'testLines') continue;
       assert.equal(f.retire[k], v, `${k} in ${JSON.stringify(f.retire)}`);
     }
     if (row.ex === 'e') {
-      const [id, reason] = codes(row['esperado: `retire`']).slice(1, 3);
+      const [id, reason] = codes(row['expected: `retire`']).slice(1, 3);
       assert.deepEqual(f.retire.kept, [{ id, reason }]);
     }
     if (row.ex === 'g') {
       assert.deepEqual(f.retire.testLines, { before: 30, after: 21 });
     }
-    const cell = row['esperado: linha da página'];
+    const cell = row['expected: page line'];
     if (cell !== '—') {
       // `…` in the cell stands for the elided rest of the line: a leading one leaves a tail the line
       // ends with, a trailing one leaves a piece the line holds in the middle.
@@ -238,22 +238,23 @@ function sectionOf(text, title) {
   return lines.slice(at, end).join('\n');
 }
 
-for (const row of specRows('retire-lane-llm-speedup', 'AC-24')) {
-  test(`retire-lane-llm-speedup AC-24.${row.ex}: ${row.arquivo}`, () => {
+// Rows b and e read docs of the source project, not the plugin's: not run here (test/not-run.txt).
+for (const row of specRows('retire-lane-llm-speedup', 'AC-24').filter((r) => r.ex !== 'b' && r.ex !== 'e')) {
+  test(`retire-lane-llm-speedup AC-24.${row.ex}: ${row.file}`, () => {
     let text;
     if (row.ex === 'f') {
       const root = track(retireRepo({ 'docs/templates/retire.md': readFileSync(join(REPO, 'docs/templates/retire.md'), 'utf8') }));
-      const s = startRetire(root, 'server/src/demo/**', 'limpa-demo');
+      const s = startRetire(root, 'server/src/demo/**', 'demo-cleanup');
       assert.equal(s.status, 0, s.stderr);
       text = read(root, s.json.artifacts.doc);
       assert.ok(text, 'start seeds the doc');
     } else {
-      const [file, section] = codes(row.arquivo);
+      const [file, section] = codes(row.file);
       text = readFileSync(join(REPO, file), 'utf8');
       if (section) text = sectionOf(text, section);
     }
-    const contains = codes(row['esperado: contém']);
-    const lacks = row['esperado: não contém'] === '—' ? [] : codes(row['esperado: não contém']);
+    const contains = codes(row['expected: contains']);
+    const lacks = row['expected: does not contain'] === '—' ? [] : codes(row['expected: does not contain']);
     assert.ok(contains.length >= 1);
     for (const c of contains) assert.ok(text.includes(c), `contains ${c}`);
     for (const c of lacks) assert.ok(!text.includes(c), `does not contain ${c}`);
@@ -261,16 +262,16 @@ for (const row of specRows('retire-lane-llm-speedup', 'AC-24')) {
 }
 
 // ------------------------------------------------------------------ AC-23
-// The inherited retire-lane rules (escopo do diff, só o plano, cobertura, arquivo com teste, testemunha
-// limpa, só chaves, justificativa do portão) hold on `prove`, `witness` and `check` of the new flow.
+// The inherited retire-lane rules (diff scope, only the plan, coverage, file with a test, clean
+// witness, keys only, gate justification) hold on `prove`, `witness` and `check` of the new flow.
 // Worlds come from the prove kit (fake jest / stryker, doc with plan lines, applied tree).
 const tidy23 = [];
 after(() => {
   for (const x of tidy23) cleanWorld(x);
 });
 const T23 = (k, title, lines, extra = {}) => ({ k, title, lines, ...extra });
-const apagar23 = (n, key, risk = false) => ({ id: `P-${n}`, key, action: 'apagar', risk });
-const fundir23 = (n, key, risk = false) => ({ id: `P-${n}`, key, action: 'fundir G-1', risk });
+const delete23 = (n, key, risk = false) => ({ id: `P-${n}`, key, action: 'delete', risk });
+const combine23 = (n, key, risk = false) => ({ id: `P-${n}`, key, action: 'combine G-1', risk });
 const out23 = (r) => `${r.stdout ?? ''}${r.stderr ?? ''}`;
 const state23 = (root) => JSON.parse(read(root, '.claude/state/current.json'));
 const world23 = (x) => {
@@ -279,8 +280,8 @@ const world23 = (x) => {
 };
 const demoWorld23 = (over = {}) => ({
   kind: 'demo',
-  tests: [T23('P1', 'soma dois valores', [1, 2]), T23('T3', 'soma três valores', [1, 2, 3])],
-  plan: [apagar23(1, 'P1')],
+  tests: [T23('P1', 'adds two values', [1, 2]), T23('T3', 'adds three values', [1, 2, 3])],
+  plan: [delete23(1, 'P1')],
   removed: ['P1'],
   ...over,
 });
@@ -405,7 +406,7 @@ async function proveLeaking23(world, secret, failTree) {
   }
 }
 
-const PIX_TESTS23 = (line) => [T23('P1', 'estorna cobrança', [3, 4, 5, line]), T23('T2', 'cobra com sucesso', [3, 4, 5]), T23('T3', 'lista cobranças', [3, 4, 5])];
+const BILLING_TESTS23 = (line) => [T23('P1', 'archives a record', [3, 4, 5, line]), T23('T2', 'saves a record', [3, 4, 5]), T23('T3', 'lists records', [3, 4, 5])];
 
 // weakened (gate-diff) over a proved world: the base snapshot is the committed base tree.
 function weakened23(x, spec) {
@@ -426,10 +427,11 @@ function weakened23(x, spec) {
   }
 }
 
-for (const row of specRows('retire-lane-llm-speedup', 'AC-23')) {
-  const sit = row['situação no fluxo novo'];
-  test(`retire-lane-llm-speedup AC-23.${row.ex}: (${row['regra']}) ${sit} → ${row['esperado']}`, async () => {
-    const wanted = codes(row['esperado']);
+// Row k checks the source project's .gitignore, not the plugin: not run here (test/not-run.txt).
+for (const row of specRows('retire-lane-llm-speedup', 'AC-23').filter((r) => r.ex !== 'k')) {
+  const sit = row['situation in the new flow'];
+  test(`retire-lane-llm-speedup AC-23.${row.ex}: (${row.rule}) ${sit} → ${row.expected}`, async () => {
+    const wanted = codes(row.expected);
     if (row.ex === 'a') {
       const touched = codes(sit)[0];
       const { got } = await problems23(demoWorld23(), (x) => write(x.root, touched, `${read(x.root, touched)}// touched\n`));
@@ -439,7 +441,7 @@ for (const row of specRows('retire-lane-llm-speedup', 'AC-23')) {
     if (row.ex === 'b') {
       const [file, name] = wanted[1].replace(/^[^:]+: /, '').split(' › ');
       const title = name.replace(/^DemoService /, '');
-      const world = demoWorld23({ tests: [T23('P1', 'soma dois valores', [1, 2]), T23('X', title, [1]), T23('T3', 'soma três valores', [1, 2, 3])], removed: ['P1', 'X'] });
+      const world = demoWorld23({ tests: [T23('P1', 'adds two values', [1, 2]), T23('X', title, [1]), T23('T3', 'adds three values', [1, 2, 3])], removed: ['P1', 'X'] });
       const { x, got } = await problems23(world);
       assert.equal(x.mainSpec, file, 'the fixture file is the one of the row');
       assert.ok(got.includes(wanted[1]), `${wanted[1]} in ${JSON.stringify(got)}`);
@@ -448,7 +450,7 @@ for (const row of specRows('retire-lane-llm-speedup', 'AC-23')) {
     if (row.ex === 'c') {
       needCommand();
       const line = Number(codes(sit)[1].split(':')[1]);
-      const x = world23(buildWorld({ kind: 'pix', tests: PIX_TESTS23(line), plan: [apagar23(1, 'P1', true)], removed: ['P1'], killsBase: { m1: ['P1', 'T2', 'T3'] }, mutLine: 4 }));
+      const x = world23(buildWorld({ kind: 'billing', tests: BILLING_TESTS23(line), plan: [delete23(1, 'P1', true)], removed: ['P1'], killsBase: { m1: ['P1', 'T2', 'T3'] }, mutLine: 4 }));
       const p = await runProve(x);
       const back = restoredOf23(p).find((e) => e.id === wanted[0]);
       assert.ok(back, `${wanted[0]} goes back: ${out23(p.res)}`);
@@ -457,19 +459,19 @@ for (const row of specRows('retire-lane-llm-speedup', 'AC-23')) {
     }
     if (row.ex === 'd') {
       needCommand();
-      // A test of another file of the subject keeps lines 1-2 covered: nothing is lost (cobertura), so
-      // only the emptied file can bring a test back, not a `perda sem dono` of both (AC-15.f).
-      const x = world23(buildWorld({ kind: 'demo', tests: [T23('P1', 'soma dois valores', [1, 2]), T23('P2', 'soma quatro valores', [1, 2]), T23('E1', 'estende valores', [1, 2], { file: 'extra' })], plan: [apagar23(1, 'P1'), apagar23(2, 'P2')], removed: ['P1', 'P2'] }));
+      // A test of another file of the subject keeps lines 1-2 covered: nothing is lost (coverage), so
+      // only the emptied file can bring a test back, not an `unowned loss` of both (AC-15.f).
+      const x = world23(buildWorld({ kind: 'demo', tests: [T23('P1', 'adds two values', [1, 2]), T23('P2', 'adds four values', [1, 2]), T23('E1', 'extends values', [1, 2], { file: 'extra' })], plan: [delete23(1, 'P1'), delete23(2, 'P2')], removed: ['P1', 'P2'] }));
       const p = await runProve(x);
       assert.equal(p.res.code, 0, out23(p.res));
       assert.equal(restoredOf23(p).length, 1, 'one goes back');
-      assert.equal((read(x.root, x.mainSpec).match(/\bit\(/g) ?? []).length, Number(String(row['esperado']).match(/(\d+) teste/)[1]), 'the file keeps one test');
+      assert.equal((read(x.root, x.mainSpec).match(/\bit\(/g) ?? []).length, Number(String(row.expected).match(/(\d+) test/)[1]), 'the file keeps one test');
       return;
     }
     if (row.ex === 'e') {
       needCommand();
       const id = codes(sit)[1];
-      const x = world23(buildWorld({ kind: 'demo', tests: [T23('P1', `${id} soma dois valores`, [1, 2]), T23('T3', 'soma três valores', [1, 2, 3])], plan: [apagar23(1, 'P1')], removed: ['P1'] }));
+      const x = world23(buildWorld({ kind: 'demo', tests: [T23('P1', `${id} adds two values`, [1, 2]), T23('T3', 'adds three values', [1, 2, 3])], plan: [delete23(1, 'P1')], removed: ['P1'] }));
       const p = await runProve(x);
       const back = restoredOf23(p).find((e) => e.id === wanted[0]);
       assert.ok(back, `${wanted[0]} goes back: ${out23(p.res)}`);
@@ -490,14 +492,14 @@ for (const row of specRows('retire-lane-llm-speedup', 'AC-23')) {
           if (variant === 'sigterm') return runnerResult23({ sigterm: true });
           return runnerResult23({ fail: variant === 'fails' || retiredRun });
         };
-        const target = variant === 'refused' ? 'server/src/outro/outro.ts' : x.srcFile;
+        const target = variant === 'refused' ? 'server/src/other/other.ts' : x.srcFile;
         const r = await witness23(x, 'P-1', patch23(target), runTests);
         assert.equal(typeof r.res.code, 'number', `${variant}: the command returns`);
         if (variant === 'refused') assert.equal(r.res.code, 1, out23(r.res));
         else assert.ok(applied, `${variant}: the patch was applied while the runner ran`);
-        assert.match(row['esperado'], /byte a byte/);
+        assert.match(row.expected, /byte for byte/);
         assert.deepEqual(srcSnapshot23(x.root), before, `${variant}: src/ byte for byte equal`);
-        assert.match(row['esperado'], /nenhuma cópia/);
+        assert.match(row.expected, /no base copy/);
         assert.deepEqual(baseCopies23(x.root), [], `${variant}: no base copy is left`);
       }
       return;
@@ -505,11 +507,11 @@ for (const row of specRows('retire-lane-llm-speedup', 'AC-23')) {
     if (row.ex === 'g') {
       needCommand();
       const secret = codes(sit)[0];
-      const body = ` const dado = '${secret}'; `;
+      const body = ` const data = '${secret}'; `;
       const outputs = [];
       // plan runs in `specs` (before the plan question): an item of its own, still in `specs`, whose doc
       // has no line yet; the picker's lines come from a file with the fingerprint `subjects` printed.
-      const planRoot = track(retireRepo({ [DEMO_SPEC]: `describe('DemoService', () => {\n  it('soma dois valores', () => {${body}});\n  it('soma três valores', () => {});\n});\n` }));
+      const planRoot = track(retireRepo({ [DEMO_SPEC]: `describe('DemoService', () => {\n  it('adds two values', () => {${body}});\n  it('adds three values', () => {});\n});\n` }));
       assert.ok(read(planRoot, DEMO_SPEC).includes(secret), 'guard: the body of the test carries the secret (plan)');
       assert.equal(startRetire(planRoot).status, 0);
       write(planRoot, retireDocPath(), retireDoc({ plan: [], scope: false }));
@@ -524,7 +526,7 @@ for (const row of specRows('retire-lane-llm-speedup', 'AC-23')) {
         assert.ok(demo, `the demo subject is listed: ${listed.stdout}`);
         const linesFile = join(pickerDir, 'picker.md');
         // the picker's form (AC-4, AC-5.a): no id, no origin, no risk — `plan` adds them
-        writeFileSync(linesFile, `impressão: ${demo.fingerprint}\n- apagar · \`${DEMO_SPEC}\` › \`DemoService soma dois valores\` · duplicado · coberto por \`${DEMO_SPEC}\` › \`DemoService soma três valores\`\n`);
+        writeFileSync(linesFile, `fingerprint: ${demo.fingerprint}\n- delete · \`${DEMO_SPEC}\` › \`DemoService adds two values\` · duplicate · covered by \`${DEMO_SPEC}\` › \`DemoService adds three values\`\n`);
         const pl = await retireMod.retireCommand(planRoot, ['plan', demo.subject, linesFile], retireMod.retireDeps);
         outputs.push(out23(pl));
         assert.equal(pl.code, 0, `plan: ${out23(pl)}`);
@@ -533,7 +535,7 @@ for (const row of specRows('retire-lane-llm-speedup', 'AC-23')) {
       }
       assert.ok(read(planRoot, retireDocPath()).includes('**P-1**'), 'guard: plan wrote the line into the doc');
       // prove and witness run in `tests`: the kit's world, whose base tree carries the secret in P1's body.
-      const x = world23(buildWorld(demoWorld23({ tests: [T23('P1', 'soma dois valores', [1, 2], { body }), T23('T3', 'soma três valores', [1, 2, 3])] })));
+      const x = world23(buildWorld(demoWorld23({ tests: [T23('P1', 'adds two values', [1, 2], { body }), T23('T3', 'adds three values', [1, 2, 3])] })));
       assert.ok(git(x.root, ['show', `HEAD:${x.mainSpec}`]).includes(secret), 'guard: the body of the test carries the secret (base tree)');
       const p = await runProve(x);
       outputs.push(out23(p.res));
@@ -547,7 +549,7 @@ for (const row of specRows('retire-lane-llm-speedup', 'AC-23')) {
       needCommand();
       const fused = row.ex === 'i';
       const world = fused
-        ? { kind: 'demo', tests: [T23('P1', 'AC-1 a', [1, 2]), T23('P2', 'AC-1 b', [3, 4]), T23('T3', 'soma três valores', [1, 2, 3, 4])], plan: [fundir23(1, 'P1'), fundir23(2, 'P2')], removed: ['P1', 'P2'], fuse: T23('W', 'AC-1 W', [1, 2, 3, 4]) }
+        ? { kind: 'demo', tests: [T23('P1', 'AC-1 a', [1, 2]), T23('P2', 'AC-1 b', [3, 4]), T23('T3', 'adds three values', [1, 2, 3, 4])], plan: [combine23(1, 'P1'), combine23(2, 'P2')], removed: ['P1', 'P2'], fuse: T23('W', 'AC-1 W', [1, 2, 3, 4]) }
         : demoWorld23();
       const x = world23(buildWorld(world));
       const p = await runProve(x);
@@ -561,13 +563,13 @@ for (const row of specRows('retire-lane-llm-speedup', 'AC-23')) {
     if (row.ex === 'j') {
       const secret = codes(sit)[0];
       const outputs = [];
-      const jestRun = await proveLeaking23(demoWorld23({ tests: [T23('P1', 'soma dois valores', [1, 2]), T23('T3', 'soma três valores', [1, 2, 3], { body: ` const dado = '${secret}'; ` })] }), secret, true);
+      const jestRun = await proveLeaking23(demoWorld23({ tests: [T23('P1', 'adds two values', [1, 2]), T23('T3', 'adds three values', [1, 2, 3], { body: ` const data = '${secret}'; ` })] }), secret, true);
       assert.ok(jestRun.ran, 'guard: the wrapped runner ran');
       outputs.push(out23(jestRun.p.res));
       const back = restoredOf23(jestRun.p).find((e) => e.id === wanted[0]);
       assert.ok(back, `${wanted[0]} goes back: ${out23(jestRun.p.res)}`);
       assert.ok(String(back.reason).includes(wanted[1]), `${back.reason} has ${wanted[1]}`);
-      const strykerRun = await proveLeaking23({ kind: 'pix', tests: PIX_TESTS23(9), plan: [apagar23(1, 'P1', true)], removed: ['P1'], killsBase: { m1: ['P1', 'T2', 'T3'] }, mutLine: 4, stryker: [{ exit: 1 }] }, secret, false);
+      const strykerRun = await proveLeaking23({ kind: 'billing', tests: BILLING_TESTS23(9), plan: [delete23(1, 'P1', true)], removed: ['P1'], killsBase: { m1: ['P1', 'T2', 'T3'] }, mutLine: 4, stryker: [{ exit: 1 }] }, secret, false);
       assert.ok(strykerRun.ran, 'guard: a wrapped runner ran on the Stryker route');
       outputs.push(out23(strykerRun.p.res));
       const clean = world23(buildWorld(demoWorld23()));
@@ -583,11 +585,7 @@ for (const row of specRows('retire-lane-llm-speedup', 'AC-23')) {
       }
       return;
     }
-    assert.equal(row.ex, 'k');
-    const [, ...args] = codes(sit)[0].split(/\s+/);
-    const r = spawnSync('git', args, { cwd: REPO, encoding: 'utf8' });
-    assert.match(row['esperado'], /exit 0/);
-    assert.equal(r.status, 0, `${r.stdout}${r.stderr}`);
+    assert.fail(`no runner for row ${row.ex}`);
   });
 }
 
@@ -597,8 +595,8 @@ for (const row of specRows('retire-lane-llm-speedup', 'AC-23')) {
 
 function templateSpecs() {
   const lines = readFileSync(join(REPO, 'docs/templates/retire.md'), 'utf8').split('\n');
-  const start = lines.indexOf('## Especificações');
-  assert.ok(start >= 0, 'the template has ## Especificações');
+  const start = lines.indexOf('## Specifications');
+  assert.ok(start >= 0, 'the template has ## Specifications');
   const rest = lines.slice(start + 1);
   const end = rest.findIndex((l) => /^## /.test(l));
   return (end === -1 ? rest : rest.slice(0, end)).map((l) => l.trim());
@@ -609,17 +607,17 @@ function planOnSeeded(root, lines) {
   assert.equal(listed.status, 0, listed.text);
   const subject = JSON.parse(listed.text.slice(listed.text.indexOf('{'))).subjects.find((s) => s.subject === 'server/src/demo/demo');
   assert.ok(subject, `subject server/src/demo/demo listed: ${listed.text}`);
-  const dir = track(mkdtempSync(join(tmpdir(), 'retire-titulo-')));
+  const dir = track(mkdtempSync(join(tmpdir(), 'retire-title-')));
   const file = join(dir, 'picker.txt');
-  writeFileSync(file, [`impressão: ${subject.fingerprint}`, ...lines].join('\n') + '\n');
+  writeFileSync(file, [`fingerprint: ${subject.fingerprint}`, ...lines].join('\n') + '\n');
   const got = runRetire(root, ['plan', subject.subject, file]);
   assert.equal(got.status, 0, got.text);
   return JSON.parse(got.text.slice(got.text.indexOf('{')));
 }
 
 for (const row of specRows('retire-picker-titulo-completo', 'AC-7')) {
-  test(`retire-picker-titulo-completo AC-7.${row.ex}: ${row['o que se lê']} → ${row['esperado']}`, () => {
-    const want = codes(row['esperado']);
+  test(`retire-picker-titulo-completo AC-7.${row.ex}: ${row['what is read']} → ${row.expected}`, () => {
+    const want = codes(row.expected);
     if (row.ex === 'a') {
       for (const l of templateSpecs()) assert.ok(!l.startsWith(want[0]), `no line starts with ${want[0]}: ${l}`);
       return;
@@ -642,21 +640,21 @@ for (const row of specRows('retire-picker-titulo-completo', 'AC-7')) {
     }
     if (row.ex === 'e') {
       const r = wf(root, ['plan-question']);
-      assert.match(row['esperado'], /exit 1/);
+      assert.match(row.expected, /exit 1/);
       assert.equal(r.status, 1, `${r.stdout}${r.stderr}`);
       assert.ok(`${r.stdout}${r.stderr}`.includes(want[0]), `${r.stdout}${r.stderr}`);
       return;
     }
     const spec = 'server/src/demo/demo.service.spec.ts';
     const k = (t) => `\`${spec}\` › \`${t}\``;
-    const DOIS = 'DemoService soma dois valores';
-    const TRES = 'DemoService soma três valores';
+    const TWO = 'DemoService adds two values';
+    const THREE = 'DemoService adds three values';
     const lines =
       row.ex === 'f'
-        ? [`- apagar · ${k(DOIS)} · duplicado · coberto por ${k(TRES)}`]
-        : [`- fundir G-1 · ${k(DOIS)} · mesmo ramo, outro dado · coberto por G-1`, `- fundir G-1 · ${k(TRES)} · mesmo ramo, outro dado · coberto por G-1`];
+        ? [`- delete · ${k(TWO)} · duplicate · covered by ${k(THREE)}`]
+        : [`- combine G-1 · ${k(TWO)} · same branch, other data · covered by G-1`, `- combine G-1 · ${k(THREE)} · same branch, other data · covered by G-1`];
     const out = planOnSeeded(root, lines);
-    const ids = JSON.parse(String(row['esperado']).match(/added: (\[[^\]]*\])/)[1]);
+    const ids = JSON.parse(String(row.expected).match(/added: (\[[^\]]*\])/)[1]);
     assert.deepEqual(out.added, ids);
     const doc = read(root, retireDocPath());
     if (row.ex === 'f') assert.deepEqual(retireMod.parsePlan(doc).problems, []);
@@ -670,7 +668,7 @@ for (const row of specRows('retire-picker-titulo-completo', 'AC-7')) {
 // ------------------------------------------------------------------ retire-restore-completo AC-7 / AC-11
 // The common fixture of the item: a base spec of five tests T U V X Y, a retire plan over them, an
 // evidence `kept`, and the old/new texts the row describes. Everything is derived from the row cells.
-const RRC_TITLES = { T: 'soma dois valores', U: 'soma três valores', V: 'soma quatro valores', X: 'soma cinco valores', Y: 'soma seis valores' };
+const RRC_TITLES = { T: 'adds two values', U: 'adds three values', V: 'adds four values', X: 'adds five values', Y: 'adds six values' };
 const RRC_ORDER = ['T', 'U', 'V', 'X', 'Y'];
 const rrcBlock = (k) => (k === 'V' ? `  it('${RRC_TITLES.V}', () => {\n    extra();\n  });\n` : `  it('${RRC_TITLES[k]}', () => {});\n`);
 const rrcTable = (members) => `  it.each([\n${members.map((k) => `    '${RRC_TITLES[k]}',\n`).join('')}  ])('%s', (t) => {\n    expect(t).toBeTruthy();\n  });\n`;
@@ -680,24 +678,24 @@ const rrcLetters = (s) => String(s).match(/\b[A-Z]\b/g) ?? [];
 function rrcPlan(cell) {
   const groups = {};
   const lines = [];
-  for (const m of String(cell).matchAll(/([A-Z](?: e [A-Z])*) `fundir (G-\d+)` \(([^)]*)\)/g)) {
+  for (const m of String(cell).matchAll(/([A-Z](?: and [A-Z])*) `combine (G-\d+)` \(([^)]*)\)/g)) {
     const ids = m[3].match(/P-\d+/g);
     const ks = rrcLetters(m[1]);
     groups[m[2]] = ks;
-    ks.forEach((k, i) => lines.push(planLine({ id: ids[i], action: `fundir ${m[2]}`, title: `DemoService ${RRC_TITLES[k]}` })));
+    ks.forEach((k, i) => lines.push(planLine({ id: ids[i], action: `combine ${m[2]}`, title: `DemoService ${RRC_TITLES[k]}` })));
   }
-  for (const m of String(cell).matchAll(/([A-Z]) `apagar` (P-\d+)/g)) lines.push(planLine({ id: m[2], title: `DemoService ${RRC_TITLES[m[1]]}` }));
+  for (const m of String(cell).matchAll(/([A-Z]) `delete` (P-\d+)/g)) lines.push(planLine({ id: m[2], title: `DemoService ${RRC_TITLES[m[1]]}` }));
   return { groups, lines };
 }
 
-// "sem T e U, com a tabela de G-1" / "sem T, U, X e Y; tabelas de G-1 e G-2" / "igual à base" / "base sem U".
+// "without T and U, with the table of G-1" / "without T, U, X and Y; tables of G-1 and G-2" / "same as the base" / "base without U".
 function rrcText(cell, groups) {
   const text = String(cell);
-  if (/sem argumento/.test(text)) return undefined;
-  if (/null|apagado/.test(text)) return null;
-  const seg = text.match(/sem ([^;]*?)(?:,\s*com|;|$)/)?.[1] ?? '';
-  const gone = new Set(/^igual/.test(text) ? [] : rrcLetters(seg));
-  const tables = text.match(/tabelas? de ((?:G-\d+(?: e )?)+)/)?.[1].match(/G-\d+/g) ?? [];
+  if (/no argument/.test(text)) return undefined;
+  if (/null|deleted/.test(text)) return null;
+  const seg = text.match(/without ([^;]*?)(?:,\s*with|;|$)/)?.[1] ?? '';
+  const gone = new Set(/^same/.test(text) ? [] : rrcLetters(seg));
+  const tables = text.match(/tables? of ((?:G-\d+(?: and )?)+)/)?.[1].match(/G-\d+/g) ?? [];
   const parts = [];
   const placed = new Set();
   for (const k of RRC_ORDER) {
@@ -712,34 +710,34 @@ function rrcText(cell, groups) {
 }
 
 function rrcWorld(row, oldCell, newCell) {
-  const { groups, lines } = rrcPlan(row.plano);
+  const { groups, lines } = rrcPlan(row.plan);
   const base = rrcSpec(RRC_ORDER.map(rrcBlock));
   const root = track(retireRepo({ [DEMO_SPEC]: base }));
   walkRetireTo(root, 'tests', { plan: lines });
-  const kept = (String(row['`kept`']).match(/P-\d+/g) ?? []).map((id) => ({ id, key: `${DEMO_SPEC} › ${id}`, reason: 'portão' }));
+  const kept = (String(row['`kept`']).match(/P-\d+/g) ?? []).map((id) => ({ id, key: `${DEMO_SPEC} › ${id}`, reason: 'gate' }));
   mkdirSync(dirname(retireEvidencePath(root)), { recursive: true });
-  writeFileSync(retireEvidencePath(root), JSON.stringify({ slug: 'limpa-demo', subjects: {}, verdicts: {}, kept }, null, 2));
+  writeFileSync(retireEvidencePath(root), JSON.stringify({ slug: 'demo-cleanup', subjects: {}, verdicts: {}, kept }, null, 2));
   return { root, base, groups, oldText: rrcText(oldCell, groups), newText: rrcText(newCell, groups) };
 }
 
 for (const row of specRows('retire-restore-completo', 'AC-7')) {
-  test(`retire-restore-completo AC-7.${row.ex}: ${row.plano} · ${row.acerto} → ${row['esperado']}`, () => {
-    const w = rrcWorld(row, row['texto antigo (rodada anterior)'], row['texto novo']);
+  test(`retire-restore-completo AC-7.${row.ex}: ${row.plan} · ${row.change} → ${row.expected}`, () => {
+    const w = rrcWorld(row, row['old text (previous round)'], row['new text']);
     const state = JSON.parse(read(w.root, '.claude/state/current.json'));
     const oldLines = w.oldText.split('\n');
-    const acerto = String(row.acerto);
-    const table = acerto.match(/tabela de (G-\d+)/)?.[1];
-    const letter = acerto.match(/linha de ([A-Z])\b/)?.[1];
+    const change = String(row.change);
+    const table = change.match(/the (G-\d+) table/)?.[1];
+    const letter = change.match(/line of ([A-Z])\b/)?.[1];
     let line;
     if (table) {
       const first = w.groups[table][0];
       const eachAt = oldLines.findIndex((l, i) => l.includes('it.each(') && oldLines[i + 1]?.includes(RRC_TITLES[first]));
-      line = /asserção/.test(acerto) ? oldLines.findIndex((l, i) => i > eachAt && l.includes('expect(')) + 1 : eachAt + 1;
+      line = /assertion/.test(change) ? oldLines.findIndex((l, i) => i > eachAt && l.includes('expect(')) + 1 : eachAt + 1;
     } else {
       line = oldLines.findIndex((l) => l.includes(`it('${RRC_TITLES[letter]}'`)) + 1;
     }
-    assert.ok(line > 0, `the fixture finds the line of "${acerto}" in the old text`);
-    const hit = { path: DEMO_SPEC, kind: /asserção/.test(acerto) ? 'assertion-removed' : 'test-removed', line, text: oldLines[line - 1].trim() };
+    assert.ok(line > 0, `the fixture finds the line of "${change}" in the old text`);
+    const hit = { path: DEMO_SPEC, kind: /assertion/.test(change) ? 'assertion-removed' : 'test-removed', line, text: oldLines[line - 1].trim() };
     let got;
     try {
       const justify = retireMod.retireJustifier(w.root, state);
@@ -747,14 +745,14 @@ for (const row of specRows('retire-restore-completo', 'AC-7')) {
     } catch (e) {
       assert.fail(`retireJustifier threw: ${e?.message}`);
     }
-    const want = codes(row['esperado'])[0] ?? null;
-    assert.equal(got || null, want, `${JSON.stringify(got)} for ${row.esperado}`);
+    const want = codes(row.expected)[0] ?? null;
+    assert.equal(got || null, want, `${JSON.stringify(got)} for ${row.expected}`);
   });
 }
 
 for (const row of specRows('retire-restore-completo', 'AC-11')) {
-  test(`retire-restore-completo AC-11.${row.ex}: ${row.plano} · ${row['rodada nova']} · kept ${row['`kept`']} → ${row['esperado']}`, () => {
-    const w = rrcWorld(row, row['rodada anterior'], row['rodada nova']);
+  test(`retire-restore-completo AC-11.${row.ex}: ${row.plan} · ${row['new round']} · kept ${row['`kept`']} → ${row.expected}`, () => {
+    const w = rrcWorld(row, row['previous round'], row['new round']);
     const state = JSON.parse(read(w.root, '.claude/state/current.json'));
     const lock = gd.snapshotTree(w.root);
     write(w.root, DEMO_SPEC, w.oldText);
@@ -773,15 +771,15 @@ for (const row of specRows('retire-restore-completo', 'AC-11')) {
     } catch {
       return assert.fail(`gate-diff printed no JSON (exit ${r.status}): ${r.stderr}`);
     }
-    const wantExit = Number(String(row.esperado).match(/exit (\d)/)[1]);
+    const wantExit = Number(String(row.expected).match(/exit (\d)/)[1]);
     assert.equal(r.status, wantExit, `exit in ${JSON.stringify(out)}`);
-    const merged = codes(row['esperado'])[0];
+    const merged = codes(row.expected)[0];
     if (merged) {
       assert.ok(out.justified.some((h) => h.justification === merged), `${merged} in ${JSON.stringify(out.justified)}`);
       assert.deepEqual(out.unjustified.filter((h) => h.kind === 'test-removed'), [], 'no unjustified removal');
     } else {
       assert.ok(out.unjustified.length > 0, `an unjustified removal in ${JSON.stringify(out)}`);
-      assert.ok(!out.justified.some((h) => String(h.justification).startsWith('fusão desfeita')), 'no merge-undone justification');
+      assert.ok(!out.justified.some((h) => String(h.justification).startsWith('merge undone')), 'no merge-undone justification');
     }
   });
 }
