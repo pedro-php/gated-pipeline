@@ -148,7 +148,7 @@ function envOf(sc, extra = {}) {
   return {
     PATH: process.env.PATH,
     HOME: sc.home,
-    TZ: 'America/Sao_Paulo',
+    TZ: 'America/Argentina/Buenos_Aires',
     NIGHT_RUN_NOW: NOW_ISO,
     NIGHT_QUEUE_DIR: sc.qdir,
     NIGHT_RUN_CLAUDE: join(sc.fake, 'claude'),
@@ -191,7 +191,7 @@ function transcriptFile(sc, root, sessionId, mtimeDate) {
   return f;
 }
 
-// "alfa q 02:00, beta running" -> [{ slug, status, at }]
+// "alpha q 02:00, beta running" -> [{ slug, status, at }]
 function parseQueueCell(cell) {
   const out = [];
   for (const piece of clean(cell).split(', ')) {
@@ -200,7 +200,7 @@ function parseQueueCell(cell) {
   }
   return out;
 }
-const slugsOf = (cell) => (/nenhuma/.test(cell) ? [] : clean(cell).replace(/\(.*\)/, '').split(',').map((s) => s.trim()).filter(Boolean));
+const slugsOf = (cell) => (/^none$/.test(cell.trim()) ? [] : clean(cell).replace(/\(.*\)/, '').split(',').map((s) => s.trim()).filter(Boolean));
 
 const snapshotState = (roots) => {
   const out = {};
@@ -224,19 +224,19 @@ const snapshotState = (roots) => {
 const col = (row, prefix) => row[Object.keys(row).find((k) => k.startsWith(prefix))];
 
 for (const row of specRows('night-run', 'AC-5')) {
-  test(`night-run AC-5.${row.ex}: ${clean(col(row, 'fila'))} -> ${clean(row['esperado: depois'])}`, () => {
-    const filaCell = col(row, 'fila');
+  test(`night-run AC-5.${row.ex}: ${clean(col(row, 'queue'))} -> ${clean(row['expected: after'])}`, () => {
+    const queueCell = col(row, 'queue');
     const parallel = Number(clean(col(row, '`parallel`') ?? row.parallel ?? Object.values(row)[1]));
     const cfg = {};
-    if (/sai ≠ 0/.test(filaCell)) cfg.bgExit = 1;
-    if (/sem id na saída/.test(filaCell)) cfg.noId = true;
-    if (/sem o id/.test(filaCell)) cfg.hideLaunched = true;
+    if (/exits ≠ 0/.test(queueCell)) cfg.bgExit = 1;
+    if (/with no id in the output/.test(queueCell)) cfg.noId = true;
+    if (/without the id/.test(queueCell)) cfg.hideLaunched = true;
     const sc = newScenario({ parallel, cfg });
-    const items = parseQueueCell(filaCell);
+    const items = parseQueueCell(queueCell);
     const entries = [];
     const agents = [];
     const roots = [];
-    const itemOverride = filaCell.match(/item ativo do `root` é `(\w+)`/)?.[1];
+    const itemOverride = queueCell.match(/the active item of `root` is `(\w+)`/)?.[1];
     for (const it of items) {
       const root = makeWt(it.slug, { item: itemOverride ?? it.slug });
       roots.push(root);
@@ -253,41 +253,43 @@ for (const row of specRows('night-run', 'AC-5')) {
     setCfg(sc, { ...cfg, agents });
     let lockFile = null;
     let deadPid = null;
-    if (/worktree removido/.test(filaCell)) rmSync(entries[0].root, { recursive: true, force: true });
-    if (/fora de `git worktree list`/.test(filaCell)) {
+    if (/worktree removed/.test(queueCell)) rmSync(entries[0].root, { recursive: true, force: true });
+    if (/not in `git worktree list`/.test(queueCell)) {
       const sub = join(mainRepo(), `sub-${++_n}`);
       mkdirSync(sub, { recursive: true });
       entries[0].root = sub;
     }
-    if (/de um processo vivo/.test(filaCell)) {
+    if (/of a live process/.test(queueCell)) {
       lockFile = join(sc.qdir, 'dispatch.lock');
       writeFileSync(lockFile, String(process.pid));
     }
-    if (/de um pid morto/.test(filaCell)) {
+    if (/of a dead pid/.test(queueCell)) {
       const p = spawnSync('node', ['-e', 'process.stdout.write(String(process.pid))'], { encoding: 'utf8' });
       deadPid = p.stdout.trim();
       lockFile = join(sc.qdir, 'dispatch.lock');
       writeFileSync(lockFile, deadPid);
     }
-    const corrupt = /não é JSON/.test(filaCell);
+    const corrupt = /is not JSON/.test(queueCell);
     const queueFile = join(sc.qdir, 'queue.json');
     if (corrupt) writeFileSync(queueFile, 'not json {{{');
     else if (entries.length) writeQ(sc, entries);
 
     const r = dispatch(sc);
     const after = corrupt || !existsSync(queueFile) ? null : readQ(sc);
-    const expDepois = row['esperado: depois'];
-    const launchedExp = slugsOf(row['esperado: lançadas']);
+    const expAfter = row['expected: after'];
+    const launchedExp = slugsOf(row['expected: launched']);
 
-    // "lançadas" = entries that became running. A row whose `depois` is `falha ao lançar`
+    // "launched" = entries that became running. A row whose `after` is `launch failed`
     // still requires the `--bg` attempt (that is how the failure is learnt), so the attempts
     // the fake saw = the launched slugs plus the slugs that failed to launch, in queue order.
     const launchCalls = actionCalls(sc).filter((c) => c.argv[0] === '--bg');
-    const failedToLaunch = /falha ao lançar/.test(expDepois)
-      ? [...clean(expDepois).matchAll(/\b([a-z][\w-]*) failed\b/g)].map((m) => m[1])
+    // The reason ("reason: launch failed") is not a slug and its status: drop it first.
+    const statusText = clean(expAfter).replace(/reason: [^;,]+/g, '');
+    const failedToLaunch = /launch failed/.test(expAfter)
+      ? [...statusText.matchAll(/\b([a-z][\w-]*) failed\b/g)].map((m) => m[1])
       : [];
     const attemptsExp = [...launchedExp, ...failedToLaunch];
-    if (!/pid morto|processo vivo|não é JSON/.test(filaCell) || launchedExp.length || corrupt || /vivo/.test(filaCell)) {
+    if (!/dead pid|live process|is not JSON/.test(queueCell) || launchedExp.length || corrupt || /live process/.test(queueCell)) {
       assert.deepEqual(
         launchCalls.map((c) => c.argv[c.argv.indexOf('-n') + 1]),
         attemptsExp.map((s) => `gated-${s}`),
@@ -303,7 +305,7 @@ for (const row of specRows('night-run', 'AC-5')) {
     }
     if (corrupt) {
       assert.equal(r.code, 1);
-      assert.ok(r.err.includes('fila ilegível:') && r.err.includes(queueFile), r.err);
+      assert.ok(r.err.includes('unreadable queue:') && r.err.includes(queueFile), r.err);
       assert.equal(readFileSync(queueFile, 'utf8'), 'not json {{{');
       return;
     }
@@ -312,9 +314,9 @@ for (const row of specRows('night-run', 'AC-5')) {
       assert.equal(existsSync(queueFile), false, 'no queue file is created');
       return;
     }
-    if (/exit 0/.test(expDepois)) {
+    if (/exit 0/.test(expAfter)) {
       assert.equal(r.code, 0, r.err);
-      assert.ok(r.err.includes('tique em andamento'), r.err);
+      assert.ok(r.err.includes('tick in progress'), r.err);
     } else {
       assert.equal(r.code, 0, r.err);
     }
@@ -323,22 +325,22 @@ for (const row of specRows('night-run', 'AC-5')) {
       assert.equal(e.status, 'running', `${s} running`);
       assert.match(e.bgId, /^[0-9a-f]{8}$/);
       assert.ok(e.launchedAt, 'launchedAt');
-      if (/sessionId: null/.test(expDepois)) assert.equal(e.sessionId, null);
+      if (/sessionId: null/.test(expAfter)) assert.equal(e.sessionId, null);
       else assert.equal(typeof e.sessionId, 'string');
     }
-    for (const m of clean(expDepois).matchAll(/\b([a-z][\w-]*) (queued|running|done|failed)\b/g)) {
+    for (const m of statusText.matchAll(/\b([a-z][\w-]*) (queued|running|done|failed)\b/g)) {
       assert.equal(byslug(after, m[1]).status, m[2], `${m[1]} ${m[2]}`);
     }
-    const reason = clean(expDepois).match(/reason: ([^;]+?)(?:;|$)/)?.[1];
-    if (reason) assert.equal(byslug(after, 'alfa').reason, reason);
-    if (/done`\/`failed/.test(expDepois)) {
-      assert.equal(byslug(after, 'alfa').status, 'done');
+    const reason = clean(expAfter).match(/reason: ([^;]+?)(?:;|$)/)?.[1];
+    if (reason) assert.equal(byslug(after, 'alpha').reason, reason);
+    if (/done`\/`failed/.test(expAfter)) {
+      assert.equal(byslug(after, 'alpha').status, 'done');
       assert.equal(byslug(after, 'beta').status, 'failed');
     }
-    if (/trava tomada de volta/.test(expDepois)) {
+    if (/lock taken back/.test(expAfter)) {
       assert.ok(!existsSync(lockFile) || readFileSync(lockFile, 'utf8').trim() !== deadPid, 'stale lock reclaimed');
     }
-    if (/de um processo vivo/.test(filaCell)) assert.equal(readFileSync(lockFile, 'utf8').trim(), String(process.pid));
+    if (/of a live process/.test(queueCell)) assert.equal(readFileSync(lockFile, 'utf8').trim(), String(process.pid));
   });
 }
 
@@ -347,7 +349,7 @@ for (const row of specRows('night-run', 'AC-5')) {
 for (const row of specRows('night-run', 'AC-6')) {
   test(`night-run AC-6.${row.ex}: ${clean(row.slug)} launches with the right argv and cwd`, () => {
     const slug = clean(row.slug);
-    const want = clean(row['esperado: argv']).split(/\s+/);
+    const want = clean(row['expected: argv']).split(/\s+/);
     const argv = nightRun.launchArgs(slug, 'THE-PROMPT');
     assert.deepEqual(argv, want.map((t) => (t === '<prompt>' ? 'THE-PROMPT' : t)));
 
@@ -358,8 +360,8 @@ for (const row of specRows('night-run', 'AC-6')) {
     assert.equal(r.code, 0, r.err);
     const launch = calls(sc).find((c) => c.argv[0] === '--bg');
     assert.ok(launch, 'claude --bg was run');
-    assert.equal(clean(row['esperado: cwd']), clean(row.root), 'expected cwd is the row root');
-    assert.equal(basename(clean(row['esperado: cwd'])), basename(root), 'fixture worktree stands for the row root');
+    assert.equal(clean(row['expected: cwd']), clean(row.root), 'expected cwd is the row root');
+    assert.equal(basename(clean(row['expected: cwd'])), basename(root), 'fixture worktree stands for the row root');
     assert.equal(launch.cwd, root, 'cwd = entry root');
     assert.deepEqual(launch.argv, want.map((t) => (t === '<prompt>' ? nightRun.runPrompt(slug) : t)));
     const e = byslug(readQ(sc), slug);
@@ -371,15 +373,15 @@ for (const row of specRows('night-run', 'AC-6')) {
 // ===================================================================== AC-7
 
 test('night-run AC-7: runPrompt(slug) carries every instruction of the run', () => {
-  const p = nightRun.runPrompt('alfa');
+  const p = nightRun.runPrompt('alpha');
   assert.ok(p.includes('node .claude/hooks/wf.mjs resume'), 'resume command');
   assert.ok(/finish/.test(p), 'follow the pipeline until finish');
   assert.ok(p.includes('merge-approved.mjs'), 'names merge-approved.mjs (to forbid it)');
-  assert.ok(/merge/i.test(p) && /(nunca|never|não|do not|don't)/i.test(p), 'forbids the merge question');
+  assert.ok(/merge/i.test(p) && /(never|do not|don't)/i.test(p), 'forbids the merge question');
   assert.ok(p.includes('wf.mjs bail'), 'bail when stuck');
   assert.ok(p.includes('PushNotification'), 'push after finish');
-  for (const d of ['MERGEAR', 'MERGE COM CONDIÇÕES', 'NÃO MERGEAR']) assert.ok(p.includes(d), d);
-  assert.ok(p.includes('alfa'), 'slug in the push');
+  for (const d of ['MERGE', 'MERGE WITH CONDITIONS', 'DO NOT MERGE']) assert.ok(p.includes(d), d);
+  assert.ok(p.includes('alpha'), 'slug in the push');
   assert.notEqual(nightRun.runPrompt('beta-2'), p, 'prompt is per slug');
   assert.ok(nightRun.runPrompt('beta-2').includes('beta-2'));
 });
@@ -387,29 +389,29 @@ test('night-run AC-7: runPrompt(slug) carries every instruction of the run', () 
 // ============================================================== AC-8 (tick)
 
 for (const row of specRows('night-run', 'AC-8')) {
-  test(`night-run AC-8.${row.ex}: ${row.worktree} / ${row['estado do item']} -> ${clean(row['esperado'])}`, () => {
+  test(`night-run AC-8.${row.ex}: ${row.worktree} / ${row['item state']} -> ${clean(row.expected)}`, () => {
     const sc = newScenario({ parallel: 3 });
-    const state = row['estado do item'];
+    const state = row['item state'];
     let root;
-    if (row.worktree === 'existe') {
-      root = makeWt('alfa', {
-        noState: /sem item ativo/.test(state),
-        stage: /estágio `(\w+)`/.exec(state)?.[1] ?? 'specs',
+    if (row.worktree === 'exists') {
+      root = makeWt('alpha', {
+        noState: /no active item/.test(state),
+        stage: /stage `(\w+)`/.exec(state)?.[1] ?? 'specs',
       });
     } else {
-      root = makeWt('alfa');
+      root = makeWt('alpha');
       rmSync(root, { recursive: true, force: true });
     }
-    const e = runningEntry(sc, 'alfa', root);
+    const e = runningEntry(sc, 'alpha', root);
     setCfg(sc, { agents: [workingAgent(e)] });
     writeQ(sc, [e]);
     const before = snapshotState([root]);
     const r = dispatch(sc);
     assert.equal(r.code, 0, r.err);
     const got = readQ(sc)[0];
-    const want = clean(row['esperado']);
-    const status = want.match(/^(done|failed)|^segue (running)/);
-    if (/segue running/.test(want)) assert.equal(got.status, 'running');
+    const want = clean(row.expected);
+    const status = want.match(/^(done|failed)|^stays (running)/);
+    if (/stays running/.test(want)) assert.equal(got.status, 'running');
     else assert.equal(got.status, status[1]);
     if (/finishedAt/.test(want)) assert.ok(!Number.isNaN(Date.parse(got.finishedAt)), 'finishedAt');
     const reason = want.match(/reason: (.+)$/)?.[1];
@@ -422,34 +424,34 @@ for (const row of specRows('night-run', 'AC-8')) {
 // ================================================================ AC-9
 
 const toMs = (txt, fallback) => {
-  if (/futuro/.test(txt)) return 0;
+  if (/future/.test(txt)) return 0;
   const m = txt.match(/(\d+) min(?: (\d+) s)?/);
   return m ? Number(m[1]) * MIN + Number(m[2] ?? 0) * 1000 : fallback;
 };
 const parseRow9 = (row) => {
-  const sessCell = clean(row['sessão']);
-  const since = toMs(row['último cutucão/lançamento há'], 0);
-  const sessionState = /^ausente/.test(sessCell) ? null : sessCell.match(/^(\w+)/)[1];
+  const sessCell = clean(row.session);
+  const since = toMs(row['last nudge/launch ago'], 0);
+  const sessionState = /^absent/.test(sessCell) ? null : sessCell.match(/^(\w+)/)[1];
   return {
     sessionState,
-    nullSession: /sessionId nulo/.test(sessCell),
-    heavyAlive: row['passo pesado vivo'] === 'sim',
-    silentMs: toMs(row['transcript sem escrita há'], since),
-    noTranscript: /inexistente/.test(row['transcript sem escrita há']),
-    unreadable: /ilegível/.test(row['transcript sem escrita há']),
-    future: /futuro/.test(row['transcript sem escrita há']),
+    nullSession: /sessionId null/.test(sessCell),
+    heavyAlive: row['live heavy step'] === 'yes',
+    silentMs: toMs(row['transcript unwritten for'], since),
+    noTranscript: /transcript missing/.test(row['transcript unwritten for']),
+    unreadable: /unreadable/.test(row['transcript unwritten for']),
+    future: /future/.test(row['transcript unwritten for']),
     sinceNudgeMs: since,
-    nudges: Number(row['cutucões']),
-    want: clean(row['esperado']),
+    nudges: Number(row.nudges),
+    want: clean(row.expected),
   };
 };
 
 for (const row of specRows('night-run', 'AC-9')) {
   const p = parseRow9(row);
-  const expectedKind = /^cutuca/.test(p.want) ? 'nudge' : /^`?failed|^failed/.test(p.want) ? 'fail' : 'none';
+  const expectedKind = /^nudge/.test(p.want) ? 'nudge' : /^`?failed|^failed/.test(p.want) ? 'fail' : 'none';
 
   if (!p.nullSession) {
-    test(`night-run AC-9.${row.ex}: nudgeDecision ${p.sessionState ?? 'ausente'} heavy=${row['passo pesado vivo']} nudges=${p.nudges} -> ${expectedKind}`, () => {
+    test(`night-run AC-9.${row.ex}: nudgeDecision ${p.sessionState ?? 'absent'} heavy=${row['live heavy step']} nudges=${p.nudges} -> ${expectedKind}`, () => {
       const got = nightRun.nudgeDecision({
         sessionState: p.sessionState,
         heavyAlive: p.heavyAlive,
@@ -463,21 +465,21 @@ for (const row of specRows('night-run', 'AC-9')) {
 
   test(`night-run AC-9.${row.ex}: tick — ${p.want}`, async () => {
     const sc = newScenario({ parallel: 3 });
-    const root = makeWt('alfa');
-    const e = runningEntry(sc, 'alfa', root, {
+    const root = makeWt('alpha');
+    const e = runningEntry(sc, 'alpha', root, {
       bgId: 'aa11',
-      sessionId: p.nullSession ? null : 'sess-alfa',
+      sessionId: p.nullSession ? null : 'sess-alpha',
       nudges: p.nudges,
       launchedAt: p.nudges ? ago(600 * MIN) : ago(p.sinceNudgeMs),
       ...(p.nudges ? { lastNudgeAt: ago(p.sinceNudgeMs) } : {}),
     });
     const agents = [];
-    if (p.sessionState && !p.nullSession) agents.push({ id: 'aa11', sessionId: 'sess-alfa', state: p.sessionState, cwd: root });
+    if (p.sessionState && !p.nullSession) agents.push({ id: 'aa11', sessionId: 'sess-alpha', state: p.sessionState, cwd: root });
     setCfg(sc, { agents });
     writeQ(sc, [e]);
     if (!p.noTranscript) {
       const mt = p.future ? new Date(NOW.getTime() + 10 * MIN) : new Date(NOW.getTime() - p.silentMs);
-      const f = transcriptFile(sc, root, 'sess-alfa', mt);
+      const f = transcriptFile(sc, root, 'sess-alpha', mt);
       if (p.unreadable) chmodSync(f, 0o000);
     }
     let step = null;
@@ -521,12 +523,12 @@ test('night-run AC-9: transcriptDir encodes every non-alphanumeric of cwd with "
 
 test('night-run AC-9: a newer file under <sessionId>/ keeps the transcript fresh (nudge held back)', () => {
   const sc = newScenario({ parallel: 3 });
-  const root = makeWt('alfa');
-  const e = runningEntry(sc, 'alfa', root, { bgId: 'aa11', launchedAt: ago(120 * MIN) });
-  setCfg(sc, { agents: [{ id: 'aa11', sessionId: 'sess-alfa', state: 'blocked', cwd: root }] });
+  const root = makeWt('alpha');
+  const e = runningEntry(sc, 'alpha', root, { bgId: 'aa11', launchedAt: ago(120 * MIN) });
+  setCfg(sc, { agents: [{ id: 'aa11', sessionId: 'sess-alpha', state: 'blocked', cwd: root }] });
   writeQ(sc, [e]);
-  transcriptFile(sc, root, 'sess-alfa', new Date(NOW.getTime() - 120 * MIN));
-  const sub = join(sc.home, '.claude', 'projects', encodeCwd(root), 'sess-alfa', 'subagents');
+  transcriptFile(sc, root, 'sess-alpha', new Date(NOW.getTime() - 120 * MIN));
+  const sub = join(sc.home, '.claude', 'projects', encodeCwd(root), 'sess-alpha', 'subagents');
   mkdirSync(sub, { recursive: true });
   const f = join(sub, 'agent.jsonl');
   writeFileSync(f, '{}\n');
@@ -541,37 +543,37 @@ test('night-run AC-9: a newer file under <sessionId>/ keeps the transcript fresh
 // ================================================================ AC-10
 
 test('night-run AC-10: resumeArgs and nudgePrompt', () => {
-  assert.deepEqual(nightRun.resumeArgs('alfa', 'sess-1', 'P'), [
+  assert.deepEqual(nightRun.resumeArgs('alpha', 'sess-1', 'P'), [
     '--bg',
     '--resume',
     'sess-1',
     '--remote-control',
-    'gated-alfa',
+    'gated-alpha',
     '--permission-mode',
     'auto',
     'P',
   ]);
-  const p = nightRun.nudgePrompt('alfa');
+  const p = nightRun.nudgePrompt('alpha');
   assert.ok(p.includes('wf.mjs resume'));
   assert.ok(p.includes('wf.mjs bail'));
   assert.ok(p.includes('merge-approved.mjs'));
-  assert.ok(/(nunca|never|não|do not|don't)/i.test(p));
+  assert.ok(/(never|do not|don't)/i.test(p));
   assert.ok(p.includes('PushNotification'));
 });
 
 for (const row of specRows('night-run', 'AC-10')) {
-  test(`night-run AC-10.${row.ex}: ${row['sessão na lista']} -> ${clean(row['esperado: entrada'])}`, () => {
-    const cell = row['sessão na lista'];
-    const listed = /^sim/.test(cell);
+  test(`night-run AC-10.${row.ex}: ${row['session in the list']} -> ${clean(row['expected: entry'])}`, () => {
+    const cell = row['session in the list'];
+    const listed = /^yes/.test(cell);
     const bgId = clean(cell).match(/bgId (\w+)/)?.[1] ?? 'aa11';
     const sc = newScenario({ parallel: 3 });
-    const root = makeWt('alfa');
-    const e = runningEntry(sc, 'alfa', root, { bgId, launchedAt: ago(31 * MIN) });
+    const root = makeWt('alpha');
+    const e = runningEntry(sc, 'alpha', root, { bgId, launchedAt: ago(31 * MIN) });
     const cfg = {};
-    if (/sai ≠ 0/.test(cell)) cfg.resumeExit = 1;
+    if (/exits ≠ 0/.test(cell)) cfg.resumeExit = 1;
     if (listed) {
       cfg.agents = [
-        { id: bgId, sessionId: 'sess-alfa', state: 'blocked', cwd: /outro diretório/.test(cell) ? tmp('other') : root },
+        { id: bgId, sessionId: 'sess-alpha', state: 'blocked', cwd: /another directory/.test(cell) ? tmp('other') : root },
       ];
     } else {
       cfg.agents = [];
@@ -580,20 +582,20 @@ for (const row of specRows('night-run', 'AC-10')) {
     writeQ(sc, [e]);
     const r = dispatch(sc);
     assert.equal(r.code, 0, r.err);
-    // The cell is literal only in row a; b–d are prose ("só o --bg --resume …", "stop, --bg --resume",
-    // "(nenhum stop)"). Meaning: a `stop <bgId>` when the cell names one (and not "nenhum stop"),
+    // The cell is literal only in row a; b–d are prose ("only the --bg --resume …", "stop, --bg --resume",
+    // "(no stop)"). Meaning: a `stop <bgId>` when the cell names one (and not "no stop"),
     // then always the full resume argv of the AC-10 statement.
-    const cmdCell = clean(row['esperado: comandos, em ordem']);
-    const wantStop = /\bstop\b/.test(cmdCell) && !/nenhum stop/.test(cmdCell);
+    const cmdCell = clean(row['expected: commands, in order']);
+    const wantStop = /\bstop\b/.test(cmdCell) && !/no stop/.test(cmdCell);
     const resumeArgv = [
       '--bg',
       '--resume',
-      'sess-alfa',
+      'sess-alpha',
       '--remote-control',
-      'gated-alfa',
+      'gated-alpha',
       '--permission-mode',
       'auto',
-      nightRun.nudgePrompt('alfa'),
+      nightRun.nudgePrompt('alpha'),
     ];
     const norm = [...(wantStop ? [['stop', bgId]] : []), resumeArgv];
     const acts = actionCalls(sc);
@@ -602,7 +604,7 @@ for (const row of specRows('night-run', 'AC-10')) {
     const got = readQ(sc)[0];
     assert.equal(got.nudges, 1);
     assert.equal(got.lastNudgeAt, NOW_ISO);
-    if (/antigo mantido/.test(row['esperado: entrada'])) assert.equal(got.bgId, bgId);
+    if (/old `bgId` kept/.test(row['expected: entry'])) assert.equal(got.bgId, bgId);
     else assert.match(got.bgId, /^cafe[0-9a-f]{4}$/);
     assert.equal(got.status, 'running');
   });
@@ -658,16 +660,16 @@ test('night-run R-3: dispatch writes nothing under <root>/.claude/state/ and nev
   writeFileSync(join(shim, 'git'), `#!/bin/sh\necho "$@" >> "${gitLog}"\nexec ${realGit} "$@"\n`);
   chmodSync(join(shim, 'git'), 0o755);
 
-  const launchRoot = makeWt('alfa');
+  const launchRoot = makeWt('alpha');
   const nudgeRoot = makeWt('beta');
-  const doneRoot = makeWt('gama', { noState: true });
+  const doneRoot = makeWt('gamma', { noState: true });
   const roots = [launchRoot, nudgeRoot, doneRoot];
   const marker = join(tmp('marker'), 'merge-approved-ran');
   for (const r of roots) writeFileSync(join(r, '.claude', 'hooks', 'merge-approved.mjs'), `require('fs').writeFileSync(${JSON.stringify(marker)}, 'x');\n`);
   const nudgeE = runningEntry(sc, 'beta', nudgeRoot, { bgId: 'aa11', launchedAt: ago(90 * MIN) });
-  const doneE = runningEntry(sc, 'gama', doneRoot);
+  const doneE = runningEntry(sc, 'gamma', doneRoot);
   setCfg(sc, { agents: [{ id: 'aa11', sessionId: 'sess-beta', state: 'blocked', cwd: nudgeRoot }, workingAgent(doneE)] });
-  writeQ(sc, [baseEntry('alfa', 'queued', launchRoot), nudgeE, doneE]);
+  writeQ(sc, [baseEntry('alpha', 'queued', launchRoot), nudgeE, doneE]);
   const before = snapshotState(roots);
   const r = dispatch(sc, { PATH: `${shim}:${process.env.PATH}` });
   assert.equal(r.code, 0, r.err);
@@ -685,11 +687,11 @@ test('night-run R-3: dispatch writes nothing under <root>/.claude/state/ and nev
 
 test('night-run R-4: every reason is a fixed text; tool output never reaches the queue', () => {
   const FIXED = [
-    'falha ao lançar',
-    'worktree sumiu',
-    'worktree não confere',
-    'parada após 6 cutucões',
-    'sessão não encontrada',
+    'launch failed',
+    'worktree gone',
+    'worktree does not match',
+    'stopped after 6 nudges',
+    'session not found',
   ];
   const sc = newScenario({ parallel: 9, cfg: { bgExit: 1, resumeExit: 1 } });
   const launchFail = makeWt('l1');
@@ -741,8 +743,8 @@ setTimeout(() => {}, 3600e3);
 `,
   );
   chmodSync(join(sc.fake, 'claude'), 0o755);
-  const root = makeWt('hang-alfa');
-  writeQ(sc, [baseEntry('hang-alfa', 'queued', root, { at: local('02:00') })]);
+  const root = makeWt('hang-alpha');
+  writeQ(sc, [baseEntry('hang-alpha', 'queued', root, { at: local('02:00') })]);
   const r = spawnSync('node', [SCRIPT, 'dispatch'], {
     cwd: mainRepo(),
     env: envOf(sc, { NIGHT_RUN_CLAUDE_TIMEOUT_MS: '1000' }),
@@ -751,15 +753,15 @@ setTimeout(() => {}, 3600e3);
   });
   assert.equal(r.signal, null, 'dispatch was killed by the test timeout: the tick hung on claude');
   assert.equal(r.status, 0, r.stderr);
-  const e = byslug(readQ(sc), 'hang-alfa');
+  const e = byslug(readQ(sc), 'hang-alpha');
   assert.equal(e.status, 'failed');
-  assert.equal(e.reason, 'falha ao lançar');
+  assert.equal(e.reason, 'launch failed');
   assert.equal(existsSync(join(sc.qdir, 'dispatch.lock')), false, 'dispatch.lock left behind');
 });
 
 test('night-run AC-5: every claude call is bounded — 120 s for --bg, 60 s for agents and stop, NIGHT_RUN_CLAUDE_TIMEOUT_MS overrides', () => {
-  assert.equal(nightRun.claudeTimeoutMs(nightRun.launchArgs('alfa', 'P'), {}), 120e3);
-  assert.equal(nightRun.claudeTimeoutMs(nightRun.resumeArgs('alfa', 'sess-1', 'P'), {}), 120e3);
+  assert.equal(nightRun.claudeTimeoutMs(nightRun.launchArgs('alpha', 'P'), {}), 120e3);
+  assert.equal(nightRun.claudeTimeoutMs(nightRun.resumeArgs('alpha', 'sess-1', 'P'), {}), 120e3);
   assert.equal(nightRun.claudeTimeoutMs(['agents', '--json', '--all'], {}), 60e3);
   assert.equal(nightRun.claudeTimeoutMs(['stop', 'aa11'], {}), 60e3);
   assert.equal(nightRun.claudeTimeoutMs(['--bg'], { NIGHT_RUN_CLAUDE_TIMEOUT_MS: '1500' }), 1500);
@@ -776,14 +778,14 @@ test('night-run AC-5: every claude call is bounded — 120 s for --bg, 60 s for 
 test('night-run AC-5: a root in another repo whose active item has the slug is refused (not in git worktree list)', () => {
   const sc = newScenario({ parallel: 3 });
   const other = realpathSync(makeRepo());
-  setItem(other, { item: 'guard-alfa', stage: 'specs' });
-  writeQ(sc, [baseEntry('guard-alfa', 'queued', other)]);
+  setItem(other, { item: 'guard-alpha', stage: 'specs' });
+  writeQ(sc, [baseEntry('guard-alpha', 'queued', other)]);
   const r = dispatch(sc);
   assert.equal(r.code, 0, r.err);
   assert.deepEqual(actionCalls(sc), [], 'claude ran in a directory that is not a worktree of the queue repo');
-  const e = byslug(readQ(sc), 'guard-alfa');
+  const e = byslug(readQ(sc), 'guard-alpha');
   assert.equal(e.status, 'failed');
-  assert.equal(e.reason, 'worktree não confere');
+  assert.equal(e.reason, 'worktree does not match');
 });
 
 test('night-run AC-5: a slug outside [a-z0-9][a-z0-9-]* is refused even when the active item carries it', () => {
@@ -795,14 +797,14 @@ test('night-run AC-5: a slug outside [a-z0-9][a-z0-9-]* is refused even when the
   assert.deepEqual(actionCalls(sc), [], 'launched with an invalid slug');
   const e = byslug(readQ(sc), 'Bad_Slug');
   assert.equal(e.status, 'failed');
-  assert.equal(e.reason, 'worktree não confere');
+  assert.equal(e.reason, 'worktree does not match');
 });
 
 // ------------------------------------------------- night-run AC-10: stop that fails
 test('night-run AC-10: a nudge whose claude stop fails does not resume the live session and keeps bgId and sessionId', () => {
   const sc = newScenario({ parallel: 3 });
-  const root = makeWt('stopfail-alfa');
-  const e = runningEntry(sc, 'stopfail-alfa', root, {
+  const root = makeWt('stopfail-alpha');
+  const e = runningEntry(sc, 'stopfail-alpha', root, {
     bgId: 'aa11aa11',
     sessionId: 'sess-stopfail',
     launchedAt: ago(40 * MIN),
@@ -831,8 +833,8 @@ test('night-run AC-10: a nudge whose claude stop fails does not resume the live 
 // ------------------------------------------------- night-run AC-10: stop of an exited session
 test('night-run AC-10: a session listed as done (exited) is resumed even when its claude stop fails', () => {
   const sc = newScenario({ parallel: 3 });
-  const root = makeWt('stopdone-alfa');
-  const e = runningEntry(sc, 'stopdone-alfa', root, {
+  const root = makeWt('stopdone-alpha');
+  const e = runningEntry(sc, 'stopdone-alpha', root, {
     bgId: 'aa22aa22',
     sessionId: 'sess-stopdone',
     launchedAt: ago(40 * MIN),
@@ -851,7 +853,7 @@ test('night-run AC-10: a session listed as done (exited) is resumed even when it
     acts.some((a) => a.includes('--resume')),
     `never resumed: an exited session has no live copy to fear (calls: ${JSON.stringify(acts)})`,
   );
-  assert.deepEqual(acts.at(-1), nightRun.resumeArgs('stopdone-alfa', 'sess-stopdone', nightRun.nudgePrompt('stopdone-alfa')));
+  assert.deepEqual(acts.at(-1), nightRun.resumeArgs('stopdone-alpha', 'sess-stopdone', nightRun.nudgePrompt('stopdone-alpha')));
   const resume = actionCalls(sc).find((c) => c.argv.includes('--resume'));
   assert.equal(resume.cwd, root, 'resume runs in root');
   const got = readQ(sc)[0];
