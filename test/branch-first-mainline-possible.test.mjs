@@ -76,15 +76,15 @@ function tree({ path = ['feature-a'], elsewhere, unmerged, remotes = {}, stash =
 // The item the guard reads: started on the tree's branch, no waiver.
 function withItem(root) {
   const state = {
-    item: 'meu-item',
-    slug: 'meu-item',
+    item: 'my-item',
+    slug: 'my-item',
     type: 'fix',
     flow: 2,
     stage: 'tests',
     session: SESSION,
     touched: new Date().toISOString(),
     created: new Date().toISOString().slice(0, 10),
-    artifacts: { doc: 'docs/fixes/x-meu-item.md', tests: [] },
+    artifacts: { doc: 'docs/fixes/x-my-item.md', tests: [] },
     startBranch: git(root, ['branch', '--show-current']),
   };
   write(root, '.claude/state/current.json', JSON.stringify(state, null, 2) + '\n');

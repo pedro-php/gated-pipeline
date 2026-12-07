@@ -24,16 +24,16 @@ after(() => {
 const STATE = '.claude/state/current.json';
 // The spec's definition: `mainlineWaiverPath(root)` = <root>/.claude/state/mainline-waiver.json.
 const WAIVER = '.claude/state/mainline-waiver.json';
-// The item the rows talk about ("meu-item" in every waiver cell).
-const MY_SLUG = 'meu-item';
+// The item the rows talk about ("my-item" in every waiver cell).
+const MY_SLUG = 'my-item';
 const ISO = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z$/;
 
 const spans = (cell) => [...String(cell).matchAll(/`([^`]*)`/g)].map((m) => m[1]);
 
 // A repo whose current branch is the row's: `development`, `main`,
-// `worktree-x`, or `(HEAD destacado)` (detached at the base commit).
+// `worktree-x`, or `(detached HEAD)` (detached at the base commit).
 function repoOn(cell) {
-  const detached = cell === '(HEAD destacado)';
+  const detached = cell === '(detached HEAD)';
   const root = makeRepo({ 'a.txt': 'a\n' }, { branch: detached || cell === 'development' ? null : cell });
   temps.push(root);
   if (detached) git(root, ['checkout', '-q', '--detach']);
@@ -43,8 +43,8 @@ function repoOn(cell) {
 // wf with the session id the row gives; '' means no id at all.
 const wfAs = (root, args, session) => wf(root, args, { CLAUDE_CODE_SESSION_ID: session, CLAUDE_SESSION_ID: '' });
 
-// "s1" → "s1"; "(sem id)" → ''.
-const sessionOf = (cell) => (cell === '(sem id)' ? '' : cell);
+// "s1" → "s1"; "(no id)" → ''.
+const sessionOf = (cell) => (cell === '(no id)' ? '' : cell);
 
 // "fix" → ['fix']; "hotfix small" → ['hotfix', 'small'].
 const typeArgs = (cell) => String(cell).split(/\s+/);
@@ -55,14 +55,14 @@ function writeWaiver(root, w) {
   return read(root, WAIVER);
 }
 
-// "{ meu-item, development, s1 }" → { slug, branch, session }; "sem campo
-// session" drops the field; "com slug pedido `X`" is the slug the start asks for.
+// "{ my-item, development, s1 }" → { slug, branch, session }; "no session
+// field" drops the field; "with requested slug `X`" is the slug the start asks for.
 function waiverOf(cell) {
-  if (cell === 'nenhum') return { waiver: null, requested: MY_SLUG };
+  if (cell === 'none') return { waiver: null, requested: MY_SLUG };
   const m = String(cell).match(/^\{ ([^,]+), ([^,]+), ([^}]+?) \}/);
   assert.ok(m, `AC-1: unreadable waiver cell: ${cell}`);
-  const session = m[3] === 'sem campo session' ? undefined : m[3];
-  const asked = String(cell).match(/slug pedido `([^`]+)`/);
+  const session = m[3] === 'no session field' ? undefined : m[3];
+  const asked = String(cell).match(/requested slug `([^`]+)`/);
   return { waiver: { slug: m[1], branch: m[2], session }, requested: asked ? asked[1] : MY_SLUG };
 }
 
@@ -84,29 +84,29 @@ function assertWaived(state, branch) {
   assert.match(String(state.mainlineWaived.at), ISO);
 }
 
-// One assertion per `;`-separated piece of "esperado: estado"; an unknown
+// One assertion per `;`-separated piece of "expected: state"; an unknown
 // piece is a failure, never a silent pass.
 function assertState(root, cell, { before, branch }) {
   const state = stateOf(root);
   for (const piece of String(cell).split(/;\s*/)) {
-    if (/^nenhum item/.test(piece)) {
+    if (/^no item/.test(piece)) {
       assert.equal(state, null, 'no item was created');
-      if (/nenhum doc criado/.test(piece)) assert.deepEqual(docsCreated(root), [], 'no item doc was created');
+      if (/no doc created/.test(piece)) assert.deepEqual(docsCreated(root), [], 'no item doc was created');
     } else if (/^`startBranch` = /.test(piece)) {
       assert.equal(state?.startBranch, piece.replace(/^`startBranch` = /, '').trim());
-    } else if (/^sem `mainlineWaived`/.test(piece)) {
+    } else if (/^no `mainlineWaived`/.test(piece)) {
       assert.ok(state, 'the item was created');
       assert.equal(state.mainlineWaived, undefined, 'no mainlineWaived off the mainline');
     } else if (/^`mainlineWaived` = \{ branch: /.test(piece)) {
       const b = piece.match(/branch: ([\w-]+)/)[1];
       assert.equal(b, branch, 'fixture: the row waives the branch it runs on');
       assertWaived(state, b);
-    } else if (/^aviso apagado/.test(piece)) {
+    } else if (/^notice deleted/.test(piece)) {
       assert.equal(existsSync(join(root, WAIVER)), false, 'the waiver was consumed');
-    } else if (/^aviso continua lá/.test(piece)) {
+    } else if (/^notice still there/.test(piece)) {
       assert.equal(read(root, WAIVER), before, 'the waiver is untouched, byte for byte');
     } else {
-      assert.fail(`AC-1: unknown "esperado: estado" piece: ${piece}`);
+      assert.fail(`AC-1: unknown "expected: state" piece: ${piece}`);
     }
   }
 }
@@ -114,39 +114,39 @@ function assertState(root, cell, { before, branch }) {
 // ---------------------------------------------------------------------- AC-1
 
 for (const row of specRows('branch-first-mainline', 'AC-1')) {
-  test(`AC-1.${row.ex}: start ${row.tipo} on ${row['branch atual']} with waiver ${row['aviso de dispensa']}, session ${row['sessão atual']} → ${row.esperado}`, () => {
-    const branch = row['branch atual'];
+  test(`AC-1.${row.ex}: start ${row.kind} on ${row['current branch']} with waiver ${row['waiver notice']}, session ${row['current session']} → ${row.expected}`, () => {
+    const branch = row['current branch'];
     const root = repoOn(branch);
-    const { waiver, requested } = waiverOf(row['aviso de dispensa']);
+    const { waiver, requested } = waiverOf(row['waiver notice']);
     const before = waiver ? writeWaiver(root, waiver) : null;
-    const session = sessionOf(row['sessão atual']);
+    const session = sessionOf(row['current session']);
 
-    const r = wfAs(root, ['start', requested, ...typeArgs(row.tipo)], session);
+    const r = wfAs(root, ['start', requested, ...typeArgs(row.kind)], session);
     const out = `${r.stderr}${r.stdout}`;
-    const esperado = String(row.esperado);
+    const expected = String(row.expected);
 
-    if (/^recusa/.test(esperado)) {
+    if (/^refusal/.test(expected)) {
       assert.notEqual(r.status, 0, `start must refuse: ${out}`);
-      const [must, mustNot = ''] = esperado.split('não contém');
+      const [must, mustNot = ''] = expected.split('does not contain');
       for (const s of spans(must)) assert.ok(out.includes(s), `the refusal names \`${s}\`: ${out}`);
       for (const s of spans(mustNot)) assert.ok(!out.includes(s), `the refusal does not name \`${s}\`: ${out}`);
-      if (/por slug/.test(esperado)) {
+      if (/by slug/.test(expected)) {
         assert.match(r.stderr, /slug/, 'refused for the slug');
         // Control: the same waiver, asked with its own slug, is accepted — so
         // the refusal above came from the slug, and the waiver is alive.
-        const ok = wfAs(root, ['start', waiver.slug, ...typeArgs(row.tipo)], session);
+        const ok = wfAs(root, ['start', waiver.slug, ...typeArgs(row.kind)], session);
         assert.equal(ok.status, 0, `control start ${waiver.slug}: ${ok.stderr}`);
         assertWaived(stateOf(root), branch);
-        return assertState(root, 'aviso apagado', { before, branch });
+        return assertState(root, 'notice deleted', { before, branch });
       }
-    } else if (esperado === 'inicia') {
+    } else if (expected === 'starts') {
       assert.equal(r.status, 0, `start must accept: ${out}`);
       // AC-1: an accepted start records the branch it started on.
       assert.equal(stateOf(root)?.startBranch, branch, 'startBranch = the branch the start ran on');
     } else {
-      assert.fail(`AC-1: unknown "esperado": ${esperado}`);
+      assert.fail(`AC-1: unknown "expected": ${expected}`);
     }
-    assertState(root, row['esperado: estado'], { before, branch });
+    assertState(root, row['expected: state'], { before, branch });
   });
 }
 
@@ -228,7 +228,7 @@ const REFUSALS = {
     slug: w.slug,
     session: w.session,
     setup: (root) =>
-      write(root, STATE, JSON.stringify({ item: 'outro', slug: 'outro', type: 'fix', flow: 2, stage: 'tests', session: w.session, touched: new Date().toISOString() }) + '\n'),
+      write(root, STATE, JSON.stringify({ item: 'other', slug: 'other', type: 'fix', flow: 2, stage: 'tests', session: w.session, touched: new Date().toISOString() }) + '\n'),
   }),
   'the waiver names the other mainline': (r, w) => ({ slug: w.slug, session: w.session, waiverBranch: w.branch === 'development' ? 'main' : 'development' }),
 };

@@ -16,18 +16,18 @@ after(() => {
 });
 const stateOf = (root) => JSON.parse(read(root, STATE));
 
-// "resume, resume, início r1, resume" -> argv lists for wf.mjs.
+// "resume, resume, start r1, resume" -> argv lists for wf.mjs.
 const stepsOf = (cell) =>
   cell.split(',').map((raw) => {
     const t = raw.trim();
-    const m = /^início (r\d+)$/.exec(t);
+    const m = /^start (r\d+)$/.exec(t);
     if (m) return ['resume', '--slices', '--recipient', m[1]];
     assert.equal(t, 'resume', `unknown step ${t}`);
     return ['resume'];
   });
 
 for (const row of specRows('cascata-seguimento', 'AC-4')) {
-  test(`AC-4.${row.ex}: ${row['sequência em docs (feature, sem registro antes)']}`, () => {
+  test(`AC-4.${row.ex}: ${row['sequence in docs (feature, no prior record)']}`, () => {
     const root = makeRepo();
     temps.push(root);
     walkTo(root, 'tests', 'feature');
@@ -36,11 +36,11 @@ for (const row of specRows('cascata-seguimento', 'AC-4')) {
     delete s.stageAgents;
     delete s.cascade;
     write(root, STATE, `${JSON.stringify(s, null, 2)}\n`);
-    for (const args of stepsOf(row['sequência em docs (feature, sem registro antes)'])) {
+    for (const args of stepsOf(row['sequence in docs (feature, no prior record)'])) {
       const r = wf(root, args);
       assert.equal(r.status, 0, `wf ${args.join(' ')}: ${r.stderr}`);
     }
-    const want = JSON.parse(row['esperado: state.cascade.runner.docs'].replaceAll('`', ''));
+    const want = JSON.parse(row['expected: state.cascade.runner.docs'].replaceAll('`', ''));
     assert.deepEqual(stateOf(root).cascade?.runner?.docs, want);
   });
 }

@@ -33,25 +33,25 @@ function readRepo(rel) {
 // ---------------------------------------------------------------------- AC-9
 
 for (const row of specRows('cascata-modelo-barato-primeiro', 'AC-9')) {
-  test(`AC-9 ${row.ex}: validator-refute.md ${row.campo} — ${row.esperado}`, () => {
+  test(`AC-9 ${row.ex}: validator-refute.md ${row.field} — ${row.expected}`, () => {
     const md = readRepo('.claude/agents/validator-refute.md');
     const fm = frontmatter(md);
-    if (row.campo === 'model' || row.campo === 'effort') {
-      assert.equal(fm[row.campo], row['esperado']);
+    if (row.field === 'model' || row.field === 'effort') {
+      assert.equal(fm[row.field], row['expected']);
       return;
     }
-    if (row.campo === 'tools') {
-      // "igual ao de `validator-depth.md`": read that agent's tools at test time.
-      const [ref] = spans(row.esperado);
+    if (row.field === 'tools') {
+      // "same as in `validator-depth.md`": read that agent's tools at test time.
+      const [ref] = spans(row.expected);
       assert.equal(ref, 'validator-depth.md');
       const depth = frontmatter(readRepo(`.claude/agents/${ref}`));
       assert.ok(depth.tools, 'validator-depth.md declares tools');
       assert.equal(fm.tools, depth.tools);
       return;
     }
-    assert.equal(row.campo, 'corpo contém');
+    assert.equal(row.field, 'body contains');
     const body = md.replace(/^---\n[\s\S]*?\n---\n?/, '');
-    const needles = spans(row.esperado);
+    const needles = spans(row.expected);
     assert.ok(needles.length > 0, 'the row lists code spans');
     for (const n of needles) assert.ok(body.includes(n), `body contains ${n}`);
   });
@@ -62,27 +62,27 @@ for (const row of specRows('cascata-modelo-barato-primeiro', 'AC-9')) {
 // Cells hold items separated by ` · `; `—` = nothing. Backticks are stripped
 // from both the item and the file text (the protocol may or may not wrap a
 // phrase in a code span); the comparison is a case-sensitive substring one.
-// Row e's "não contém" is a Portuguese literal checked as-is on the cell value.
 const items = (cell) => {
   const c = String(cell).trim();
   return c === '—' ? [] : c.split(' · ').map((s) => s.replaceAll('`', ''));
 };
 
 // Rows superseded by item pipeline-essencial (its AC-7 cut the protocol text hard; its
-// "Contradições" note rewrote the CLAUDE.md fix line to name the `implementer-deep` role, not an
+// "Contradictions" note rewrote the CLAUDE.md fix line to name the `implementer-deep` role, not an
 // agent). The rule of each row is still written, in other words: pinned by the tests below.
 //   c — validation-vote.md: the refute-routing sentence was shortened (pipeline-essencial AC-7).
-//   f — CLAUDE.md: the fix order line was rewritten (pipeline-essencial AC-7 + Contradições).
+//   f — CLAUDE.md: the fix order line was rewritten (pipeline-essencial AC-7 + Contradictions).
+//       It checks the source repository's own CLAUDE.md, so it has no replacement here.
 const SUPERSEDED = new Set(['c', 'f']);
 
 for (const row of specRows('cascata-modelo-barato-primeiro', 'AC-10')) {
   if (SUPERSEDED.has(row.ex)) continue;
-  test(`AC-10 ${row.ex}: ${spans(row.arquivo)[0]}`, () => {
-    const [rel] = spans(row.arquivo);
-    assert.ok(rel, 'the arquivo cell names a path');
+  test(`AC-10 ${row.ex}: ${spans(row.file)[0]}`, () => {
+    const [rel] = spans(row.file);
+    assert.ok(rel, 'the file cell names a path');
     const text = readRepo(rel).replaceAll('`', '');
-    for (const n of items(row['esperado: contém'])) assert.ok(text.includes(n), `${rel} contains "${n}"`);
-    for (const n of items(row['esperado: não contém'])) assert.ok(!text.includes(n), `${rel} does not contain "${n}"`);
+    for (const n of items(row['expected: contains'])) assert.ok(text.includes(n), `${rel} contains "${n}"`);
+    for (const n of items(row['expected: does not contain'])) assert.ok(!text.includes(n), `${rel} does not contain "${n}"`);
   });
 }
 
@@ -169,14 +169,4 @@ test('cascata-modelo-barato-primeiro AC-10 c validation-vote.md: the refute batc
   assert.ok(p.includes('The Sonnet settles an item only when ' + code('cascade refute') + ' prints ' + code('"route":"sonnet"')), 'only route sonnet settles: ' + p);
   assert.ok(p.includes('only the items that printed ' + code('"route":"opus"')), 'route opus goes on to validator-depth: ' + p);
   assert.ok(p.includes(code('missing')), 'missing is an answer: ' + p);
-});
-
-// Replaces superseded row AC-10 f (see SUPERSEDED): CLAUDE.md still sends a FAIL to the
-// `implementer` first, then to the `implementer` on Opus xhigh under the role `implementer-deep`.
-test('cascata-modelo-barato-primeiro AC-10 f CLAUDE.md: a FAIL goes to the implementer first, then to the implementer on Opus xhigh (role implementer-deep)', () => {
-  const text = flat(readRepo('CLAUDE.md'));
-  assert.ok(
-    text.includes(code('survivor') + '/' + code('C') + ' to ' + code('implementer') + ', then ' + code('implementer') + ' on Opus xhigh (role ' + code('implementer-deep') + ')'),
-    'CLAUDE.md states the fix order',
-  );
 });

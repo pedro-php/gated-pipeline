@@ -42,7 +42,7 @@ for (const row of specRows('cascata-seguimento', 'AC-19')) {
   if (SUPERSEDED.has(`AC-19.${row.ex}`)) continue;
   test(`AC-19.${row.ex}: implementer.md description line occurrences`, () => {
     const md = readRepo('.claude/agents/implementer.md');
-    assert.equal(lineCount(md, OLD_DESC), Number(row['esperado: ocorrências']));
+    assert.equal(lineCount(md, OLD_DESC), Number(row['expected: occurrences']));
   });
 }
 
@@ -65,27 +65,27 @@ test('AC-19.a (pipeline-essencial AC-3): implementer.md description routes the f
 });
 
 for (const row of specRows('cascata-seguimento', 'AC-20')) {
-  test(`AC-20.${row.ex}: ${unquote(row.arquivo)} MODEL: ${row.medida}`, () => {
-    const md = readRepo(unquote(row.arquivo));
+  test(`AC-20.${row.ex}: ${unquote(row.file)} MODEL: ${row.measure}`, () => {
+    const md = readRepo(unquote(row.file));
     if (row.ex === 'b') {
       const lines = md.split('\n').filter((l) => l.includes('MODEL:'));
       assert.ok(lines.length > 0, 'a line has MODEL:');
-      const start = unquote(row['esperado'].replace(/^começa com /, ''));
+      const start = unquote(row['expected'].replace(/^starts with /, ''));
       for (const l of lines) assert.ok(l.startsWith(start), `line: ${l}`);
     } else {
-      assert.equal(count(md, 'MODEL:'), Number(row['esperado']));
+      assert.equal(count(md, 'MODEL:'), Number(row['expected']));
     }
   });
 }
 
 for (const row of specRows('cascata-seguimento', 'AC-21')) {
   if (SUPERSEDED.has(`AC-21.${row.ex}`)) continue;
-  test(`AC-21.${row.ex}: ${unquote(row.arquivo).split('/').pop()} phrase ${row['esperado']}`, () => {
-    const md = readRepo(unquote(row.arquivo));
-    if (row['esperado'] === 'presente') assert.ok(md.includes(row.frase), 'phrase present');
+  test(`AC-21.${row.ex}: ${unquote(row.file).split('/').pop()} phrase ${row['expected']}`, () => {
+    const md = readRepo(unquote(row.file));
+    if (row['expected'] === 'present') assert.ok(md.includes(row.phrase), 'phrase present');
     else {
-      assert.equal(row['esperado'], 'ausente');
-      assert.ok(!md.includes(row.frase), 'phrase absent');
+      assert.equal(row['expected'], 'absent');
+      assert.ok(!md.includes(row.phrase), 'phrase absent');
     }
   });
 }
@@ -127,7 +127,7 @@ for (const row of specRows('cascata-seguimento', 'AC-22')) {
   if (SUPERSEDED.has(`AC-22.${row.ex}`)) continue;
   test(`AC-22.${row.ex}: validation.md refute line occurrences`, () => {
     const md = readRepo('.claude/skills/_pipeline/stages/validation.md');
-    assert.equal(lineCount(md, OLD_REFUTE), Number(row['esperado: ocorrências']));
+    assert.equal(lineCount(md, OLD_REFUTE), Number(row['expected: occurrences']));
   });
 }
 

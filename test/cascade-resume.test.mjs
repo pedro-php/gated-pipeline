@@ -72,23 +72,23 @@ const parseRunner = (cell) => {
 };
 
 for (const row of specRows('cascata-modelo-barato-primeiro', 'AC-5')) {
-  test(`AC-5 ${row.ex}: ${row['estado antes']} -> ${row['esperado: model']}`, () => {
+  test(`AC-5 ${row.ex}: ${row['state before']} -> ${row['expected: model']}`, () => {
     const root = temp();
     SETUP[row.ex](root);
     const before = stateOf(root).cascade;
     const r = wf(root, ['resume']);
     assert.equal(r.status, 0, r.stderr);
     assert.ok(r.json, `one JSON line: ${r.stdout}`);
-    const wantModel = row['esperado: model'];
-    if (wantModel === 'ausente') {
+    const wantModel = row['expected: model'];
+    if (wantModel === 'absent') {
       assert.equal('model' in r.json, false, 'no model key');
     } else {
       assert.equal(r.json.model, wantModel);
       assert.ok(r.json.agent && r.json.brief, 'agent and brief next to model');
     }
     const after = stateOf(root).cascade;
-    const wantRunner = row['esperado: state.cascade.runner'];
-    if (wantRunner === 'inalterado') {
+    const wantRunner = row['expected: state.cascade.runner'];
+    if (wantRunner === 'unchanged') {
       assert.deepEqual(after, before);
     } else {
       assert.deepEqual(after?.runner, parseRunner(wantRunner));

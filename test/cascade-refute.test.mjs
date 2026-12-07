@@ -45,39 +45,39 @@ function item({ type = 'feature', round = 1, stage = 'validation' }) {
   return root;
 }
 
-// The test file (`t`) of the `teste` column.
+// The test file (`t`) of the `test` column.
 const TESTS = {
   assertion: `import { test } from 'node:test';\nimport assert from 'node:assert/strict';\ntest('${TITLE}', () => {\n  assert.equal(1, 2);\n});\n`,
   passes: `import { test } from 'node:test';\nimport assert from 'node:assert/strict';\ntest('${TITLE}', () => {\n  assert.equal(1, 1);\n});\n`,
   import: `import './does-not-exist.mjs';\nimport { test } from 'node:test';\ntest('${TITLE}', () => {});\n`,
 };
-const testKind = (teste) => (teste.includes('asserção') ? 'assertion' : teste.includes('import') ? 'import' : teste.startsWith('passa') ? 'passes' : null);
+const testKind = (cell) => (cell.includes('assertion') ? 'assertion' : cell.includes('import') ? 'import' : cell.startsWith('passes') ? 'passes' : null);
 
-// `estado` column -> fixture options.
-function setupOf(estado) {
-  const type = estado.startsWith('hotfix') ? 'hotfix' : 'feature';
-  if (estado.includes('implementation')) return { type, stage: 'implementation' };
-  const round = Number(/rodada (\d)/.exec(estado)[1]);
+// `state` column -> fixture options.
+function setupOf(state) {
+  const type = state.startsWith('hotfix') ? 'hotfix' : 'feature';
+  if (state.includes('implementation')) return { type, stage: 'implementation' };
+  const round = Number(/round (\d)/.exec(state)[1]);
   return { type, round };
 }
 
-// Placeholders of the `comando` column: `t` -> the test file, `n` -> its
+// Placeholders of the `command` column: `t` -> the test file, `n` -> its
 // title, `p:9` -> the changed source line. Everything else is literal.
-function argvOf(comando) {
+function argvOf(command) {
   const swap = { t: TEST_FILE, n: TITLE, 'p:9': `${SRC}:9` };
   const flags = ['--test', '--name', '--mutant'];
-  return comando
+  return command
     .trim()
     .split(/\s+/)
     .map((tok, i, all) => (flags.includes(all[i - 1]) ? (swap[tok] ?? tok) : tok));
 }
 
 const mutantEnv = (status) => ({ FAKE_REPORTS: JSON.stringify({ server: { files: { 'src/plain.ts': { mutants: [mutantAt(9, status)] } } } }) });
-function run(root, comando, teste) {
-  const kind = testKind(teste);
+function run(root, command, testCell) {
+  const kind = testKind(testCell);
   if (kind) write(root, TEST_FILE, TESTS[kind]);
-  const env = teste.includes('mutante morto') ? mutantEnv('Killed') : teste.includes('mutante vivo') ? mutantEnv('Survived') : {};
-  return wf(root, ['cascade', ...argvOf(comando)], strykerEnv(root, env));
+  const env = testCell.includes('mutant killed') ? mutantEnv('Killed') : testCell.includes('mutant survived') ? mutantEnv('Survived') : {};
+  return wf(root, ['cascade', ...argvOf(command)], strykerEnv(root, env));
 }
 
 // `{1/R1: sonnet, 2/R2: opus}` -> object.
@@ -99,15 +99,15 @@ const SUPERSEDED_AC6 = new Set([
 const ac6 = specRows('cascata-modelo-barato-primeiro', 'AC-6');
 
 for (const row of ac6.filter((x) => !SUPERSEDED_AC6.has(x.ex))) {
-  test(`AC-6 ${row.ex}: ${row.comando} (${row.estado}; teste: ${row.teste})`, () => {
-    const root = item(setupOf(row.estado));
-    if (row.estado.includes('{1/R1: sonnet}')) patch(root, (s) => (s.cascade = { ...(s.cascade ?? {}), refute: { '1/R1': 'sonnet' } }));
+  test(`AC-6 ${row.ex}: ${row.command} (${row.state}; test: ${row.test})`, () => {
+    const root = item(setupOf(row.state));
+    if (row.state.includes('{1/R1: sonnet}')) patch(root, (s) => (s.cascade = { ...(s.cascade ?? {}), refute: { '1/R1': 'sonnet' } }));
     const before = JSON.stringify(stateOf(root).cascade ?? null);
-    const r = run(root, row.comando, row.teste);
-    assert.equal(r.status, Number(row['esperado: exit']), `exit: ${r.stderr}${r.stdout}`);
+    const r = run(root, row.command, row.test);
+    assert.equal(r.status, Number(row['expected: exit']), `exit: ${r.stderr}${r.stdout}`);
     const after = stateOf(root).cascade ?? null;
-    const expected = row['esperado: state.cascade.refute'];
-    if (expected === 'inalterado') assert.equal(JSON.stringify(after), before, 'state.cascade untouched');
+    const expected = row['expected: state.cascade.refute'];
+    if (expected === 'unchanged') assert.equal(JSON.stringify(after), before, 'state.cascade untouched');
     else assert.deepEqual(after?.refute, parseMap(expected));
   });
 }
@@ -115,13 +115,13 @@ for (const row of ac6.filter((x) => !SUPERSEDED_AC6.has(x.ex))) {
 // pipeline-essencial AC-1.g: with the directed hunt gone, a refute with --mutant whose named test
 // passes goes to Opus with proof none and starts no Stryker run, even when the mutant is killed.
 for (const row of ac6.filter((x) => SUPERSEDED_AC6.has(x.ex))) {
-  test(`pipeline-essencial AC-1.g: cascata-modelo-barato-primeiro AC-6 ${row.ex} inputs (${row.comando}; teste: ${row.teste}) -> opus, proof none, no hunt`, () => {
-    const root = item(setupOf(row.estado));
+  test(`pipeline-essencial AC-1.g: cascata-modelo-barato-primeiro AC-6 ${row.ex} inputs (${row.command}; test: ${row.test}) -> opus, proof none, no hunt`, () => {
+    const root = item(setupOf(row.state));
     const before = strykerCalls(root).length;
-    const r = run(root, row.comando, row.teste);
+    const r = run(root, row.command, row.test);
     assert.equal(r.status, 0, `exit: ${r.stderr}${r.stdout}`);
     assert.deepEqual(r.json, { route: 'opus', proof: 'none' });
-    const key = `${stateOf(root).gate.round}/${argvOf(row.comando)[1]}`;
+    const key = `${stateOf(root).gate.round}/${argvOf(row.command)[1]}`;
     assert.deepEqual(stateOf(root).cascade?.refute, { [key]: 'opus' });
     assert.equal(strykerCalls(root).length, before, 'no directed mutant hunt runs');
   });

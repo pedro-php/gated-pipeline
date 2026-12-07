@@ -31,21 +31,21 @@ function payload(root, tool, target) {
 }
 
 for (const row of specRows('branch-first-guard-hardening', 'AC-4')) {
-  test(`AC-4.${row.ex}: ${row.ferramenta} ${row.alvo} → ${row.esperado}`, () => {
+  test(`AC-4.${row.ex}: ${row.tool} ${row.target} → ${row.expected}`, () => {
     // A tree without an active item.
     const root = makeRepo({ 'a.txt': 'a\n' }, { branch: 'feature-a' });
     temps.push(root);
-    const [target] = spans(row.alvo);
-    assert.ok(target, `AC-4.${row.ex}: no target in: ${row.alvo}`);
-    const res = hook(root, 'guard-stage.mjs', { ...payload(root, String(row.ferramenta), target), cwd: root, session_id: SESSION });
-    const e = String(row.esperado);
-    if (/^nega/.test(e)) {
-      assert.equal(res.decision, 'deny', `must deny: ${row.ferramenta} ${target} — ${res.reason}`);
-      assert.match(e, /^nega; mensagem contém /, `AC-4.${row.ex}: unreadable "esperado": ${e}`);
+    const [target] = spans(row.target);
+    assert.ok(target, `AC-4.${row.ex}: no target in: ${row.target}`);
+    const res = hook(root, 'guard-stage.mjs', { ...payload(root, String(row.tool), target), cwd: root, session_id: SESSION });
+    const e = String(row.expected);
+    if (/^deny/.test(e)) {
+      assert.equal(res.decision, 'deny', `must deny: ${row.tool} ${target} — ${res.reason}`);
+      assert.match(e, /^deny; message contains /, `AC-4.${row.ex}: unreadable "expected": ${e}`);
       for (const s of spans(e)) assert.ok(res.reason.includes(s), `the denial contains \`${s}\`: ${res.reason}`);
     } else {
-      assert.match(e, /^permite$/, `AC-4.${row.ex}: unreadable "esperado": ${e}`);
-      assert.equal(res.decision, 'allow', `must allow: ${row.ferramenta} ${target} — ${res.reason}`);
+      assert.match(e, /^allow$/, `AC-4.${row.ex}: unreadable "expected": ${e}`);
+      assert.equal(res.decision, 'allow', `must allow: ${row.tool} ${target} — ${res.reason}`);
     }
   });
 }

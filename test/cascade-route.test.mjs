@@ -19,27 +19,27 @@ function cell(text) {
   }
 }
 function check(row, call) {
-  if (row['esperado'] === 'erro') assert.throws(call);
-  else assert.equal(call(), row['esperado']);
+  if (row['expected'] === 'error') assert.throws(call);
+  else assert.equal(call(), row['expected']);
 }
 
 for (const row of specRows('cascata-modelo-barato-primeiro', 'AC-1')) {
-  test(`AC-1 ${row.ex}: ${row.lane} round ${row.round} -> ${row.esperado}`, () => {
+  test(`AC-1 ${row.ex}: ${row.lane} round ${row.round} -> ${row.expected}`, () => {
     check(row, () => refuteFirst({ lane: cell(row.lane), round: cell(row.round) }));
   });
 }
 for (const row of specRows('cascata-modelo-barato-primeiro', 'AC-2')) {
-  test(`AC-2 ${row.ex}: ${row.kind}/${row.answer}/${row.proof} -> ${row.esperado}`, () => {
+  test(`AC-2 ${row.ex}: ${row.kind}/${row.answer}/${row.proof} -> ${row.expected}`, () => {
     check(row, () => refuteRoute({ kind: row.kind, answer: row.answer, proof: row.proof }));
   });
 }
 for (const row of specRows('cascata-modelo-barato-primeiro', 'AC-3')) {
-  test(`AC-3 ${row.ex}: ${row.kind} r${row.round} ${row.sonnet} -> ${row.esperado}`, () => {
+  test(`AC-3 ${row.ex}: ${row.kind} r${row.round} ${row.sonnet} -> ${row.expected}`, () => {
     check(row, () => fixRoute({ kind: row.kind, round: cell(row.round), sonnet: row.sonnet }));
   });
 }
 for (const row of specRows('cascata-modelo-barato-primeiro', 'AC-4')) {
-  test(`AC-4 ${row.ex}: ${row.lane}/${row.stage}/${row.launches} -> ${row.esperado}`, () => {
+  test(`AC-4 ${row.ex}: ${row.lane}/${row.stage}/${row.launches} -> ${row.expected}`, () => {
     check(row, () => runnerModel({ lane: row.lane, stage: row.stage, launches: cell(row.launches) }));
   });
 }
