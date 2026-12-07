@@ -157,14 +157,14 @@ function renameRepo(seed) {
 }
 
 for (const [name, from, to, how] of [
-  ['a repository renamed to a non-repository name, committed', 'server/src/o/pedido.repository.ts', 'server/src/o/pedido.store.ts', 'commit'],
-  ['a repository renamed, staged only (git mv)', 'server/src/o/pedido.repository.ts', 'server/src/o/pedido.store.ts', 'stage'],
-  ['a db-spec renamed to a plain spec, committed', 'server/src/o/pedido.has-pending.db-spec.ts', 'server/src/o/pedido.has-pending.spec.ts', 'commit'],
+  ['a repository renamed to a non-repository name, committed', 'server/src/o/order.repository.ts', 'server/src/o/order.store.ts', 'commit'],
+  ['a repository renamed, staged only (git mv)', 'server/src/o/order.repository.ts', 'server/src/o/order.store.ts', 'stage'],
+  ['a db-spec renamed to a plain spec, committed', 'server/src/o/order.has-pending.db-spec.ts', 'server/src/o/order.has-pending.spec.ts', 'commit'],
   ['a server/test/db file moved out, committed', 'server/test/db/global-setup.ts', 'server/test/global-setup.ts', 'commit'],
   ['a server/prisma file moved out, committed', 'server/prisma/seed.ts', 'server/scripts/seed.ts', 'commit'],
 ]) {
   test(`AC-1 (deleted files count): ${name} — the old path is in the diff and test:db runs`, () => {
-    const { root, git } = renameRepo({ [from]: BODY, 'server/src/o/pedido.service.ts': 'export {};\n' });
+    const { root, git } = renameRepo({ [from]: BODY, 'server/src/o/order.service.ts': 'export {};\n' });
     mkdirSync(dirname(join(root, to)), { recursive: true });
     git('mv', from, to);
     if (how === 'commit') git('commit', '-qm', 'rename');
@@ -178,11 +178,11 @@ for (const [name, from, to, how] of [
 // Without a `development` to fork from, only the uncommitted diff (against
 // HEAD) lists the item's changes: a staged rename there counts the same.
 test('AC-1 (deleted files count): with no development branch, a staged rename of a repository still lists the old path and runs test:db', () => {
-  const { root, git } = renameRepo({ 'server/src/o/pedido.repository.ts': BODY });
+  const { root, git } = renameRepo({ 'server/src/o/order.repository.ts': BODY });
   git('branch', '-D', 'development');
-  git('mv', 'server/src/o/pedido.repository.ts', 'server/src/o/pedido.store.ts');
+  git('mv', 'server/src/o/order.repository.ts', 'server/src/o/order.store.ts');
   const files = changedFiles(root);
-  assert.deepEqual(files, ['server/src/o/pedido.repository.ts', 'server/src/o/pedido.store.ts']);
+  assert.deepEqual(files, ['server/src/o/order.repository.ts', 'server/src/o/order.store.ts']);
   assert.deepEqual(dbTestDecision({ files }), { run: true, reason: null });
 });
 

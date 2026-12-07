@@ -48,7 +48,7 @@ const PREVIOUS = {
 };
 
 for (const row of specRows('gate-diff-owner-append', 'AC-1')) {
-  test(`${SLUG} AC-1 ${row.ex}: ${row['entrada protegida anterior do arquivo']} + ${row['gravação nova']}`, () => {
+  test(`${SLUG} AC-1 ${row.ex}: ${row['previous protected entry of the file']} + ${row['new write']}`, () => {
     const root = makeRepo({ [F]: DISK });
     temps.push(root);
     const prev = PREVIOUS[row.ex];
@@ -61,10 +61,10 @@ for (const row of specRows('gate-diff-owner-append', 'AC-1')) {
     if (row.ex === 'k') unlinkSync(join(root, F));
 
     const via = row.ex === 'j' ? 'test-owner' : 'append';
-    const expected = row['esperado: `owner` da entrada nova'];
+    const expected = row['expected: `owner` of the new entry'];
     const ok = protectVersion(root, F, via);
 
-    if (/^nada gravado/.test(expected)) {
+    if (/^nothing recorded/.test(expected)) {
       assert.equal(ok, false);
       assert.deepEqual(JSON.parse(read(root, PROTECTED)), [before], 'the previous entry stays intact');
       return;
@@ -81,7 +81,7 @@ for (const row of specRows('gate-diff-owner-append', 'AC-1')) {
       entry = again;
       assert.equal(JSON.parse(read(root, PROTECTED)).filter((e) => e.file === F).length, 1, 'one entry for the file');
     }
-    if (/^ausente/.test(expected)) assert.equal(Object.hasOwn(entry, 'owner'), false, JSON.stringify(entry));
+    if (/^absent/.test(expected)) assert.equal(Object.hasOwn(entry, 'owner'), false, JSON.stringify(entry));
     else {
       assert.ok(expected.includes('`S1`'), expected);
       assert.equal(entry.owner, S1);
@@ -180,26 +180,26 @@ const verdictOf = (out, path) => {
   const j = out.justified.filter((h) => h.path === path);
   const u = out.unjustified.filter((h) => h.path === path);
   assert.ok(j.length + u.length > 0, `the weakened file ${path} shows up as a hit`);
-  if (u.length === 0) return 'justificado';
+  if (u.length === 0) return 'justified';
   assert.equal(j.length, 0, `the verdict is per file: ${path}`);
-  return 'adulterado';
+  return 'tampered';
 };
 
 for (const row of specRows('gate-diff-owner-append', 'AC-2')) {
-  test(`${SLUG} AC-2 ${row.ex}: ${row['sequência gravada']} → ${row['esperado']}`, () => {
+  test(`${SLUG} AC-2 ${row.ex}: ${row['recorded sequence']} → ${row['expected']}`, () => {
     const build = ROWS[row.ex];
     assert.ok(build, `a builder for row ${row.ex}`);
     const files = build();
     const out = weakened(files, { legacy: row.ex === 'n' });
-    const parts = row['esperado'].split(';').map((p) => p.trim());
+    const parts = row['expected'].split(';').map((p) => p.trim());
     files.forEach((f, i) => {
       const label = f.path === X ? 'X' : 'Y';
       const text = parts.length > 1 ? parts.find((p) => p.startsWith(`${label} `)) : parts[0];
       assert.ok(text, `an expectation for ${label}`);
-      const want = /adulterado/.test(text) ? 'adulterado' : 'justificado';
+      const want = /tampered/.test(text) ? 'tampered' : 'justified';
       assert.equal(verdictOf(out, f.path), want, `${label} (${i}): ${text}`);
-      if (want === 'justificado') {
-        for (const h of out.justified.filter((x) => x.path === f.path)) assert.match(h.justification, /^destravado: /);
+      if (want === 'justified') {
+        for (const h of out.justified.filter((x) => x.path === f.path)) assert.match(h.justification, /^unlocked: /);
       }
     });
   });
