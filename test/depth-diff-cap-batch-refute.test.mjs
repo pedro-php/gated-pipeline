@@ -1,5 +1,5 @@
 // Fix depth-diff-cap-batch-refute — cut the cost of `validator-depth`:
-//   AC-1  rounds 0/1: `facts-round-<n>.diff-<pacote>.md` carries the change with 20 lines of context
+//   AC-1  rounds 0/1: `facts-round-<n>.diff-<package>.md` carries the change with 20 lines of context
 //   AC-2  `diffHunks(root, from, to, { context = 20 })` and the `gate-diff.mjs hunks` subcommand
 //   AC-3  rounds >= 2: gate-mechanic calls `hunks` once and splits the blocks by package
 //   AC-4  text pin: the depth agents read code only by range; the judges slice says 20 lines of context
@@ -64,10 +64,10 @@ function deleteLines(root, rel, from, to) {
   write(root, rel, lines.join('\n'));
 }
 
-// "30 a 49 e 51 a 70" / "1–2 e 4–23" → the expanded numbers; the ranges too.
+// "30 to 49 and 51 to 70" / "1–2 and 4–23" → the expanded numbers; the ranges too.
 function rangesOf(cell) {
   const out = [];
-  for (const m of String(cell).matchAll(/(\d+)\s*(?:a|–)\s*(\d+)/g)) out.push([Number(m[1]), Number(m[2])]);
+  for (const m of String(cell).matchAll(/(\d+)\s*(?:to|–)\s*(\d+)/g)) out.push([Number(m[1]), Number(m[2])]);
   return out;
 }
 const expand = (ranges) => ranges.flatMap(([a, b]) => Array.from({ length: b - a + 1 }, (_, i) => a + i));
@@ -119,17 +119,17 @@ function breakHunks(root) {
 // ------------------------------------------------------------------ AC-1
 
 for (const row of specRows('depth-diff-cap-batch-refute', 'AC-1')) {
-  test(`AC-1.${row.ex}: ${row['arquivo em `development`']} · ${row['mudança no item']} → in ${row['esperado: no arquivo de diff']} · out ${row['esperado: fora do arquivo de diff']}`, () => {
-    const fileCell = row['arquivo em `development`'];
-    const wantIn = row['esperado: no arquivo de diff'];
-    const wantOut = row['esperado: fora do arquivo de diff'];
+  test(`AC-1.${row.ex}: ${row['file on `development`']} · ${row['change in the item']} → in ${row['expected: in the diff file']} · out ${row['expected: outside the diff file']}`, () => {
+    const fileCell = row['file on `development`'];
+    const wantIn = row['expected: in the diff file'];
+    const wantOut = row['expected: outside the diff file'];
     let path;
     let env;
     let root;
-    if (/não rastreado/.test(fileCell)) {
+    if (/untracked/.test(fileCell)) {
       path = phrases(fileCell)[0];
       ({ root, env } = newItem({}));
-      const n = Number(/(\d+) linhas/.exec(fileCell)[1]);
+      const n = Number(/(\d+) lines/.exec(fileCell)[1]);
       write(root, path, Array.from({ length: n }, (_, i) => `export const n${i} = ${i};`).join('\n') + '\n');
       mechanicRun(root, [], env);
       const diff = readIf(mechanic.factsDiffPath(root, 0, 'server'));
@@ -154,7 +154,7 @@ for (const row of specRows('depth-diff-cap-batch-refute', 'AC-1')) {
     }
     path = phrases(fileCell)[0];
     ({ root, env } = newItem({ [path]: hundred() }));
-    const changed = nums(row['mudança no item']);
+    const changed = nums(row['change in the item']);
     replaceLines(root, path, changed);
     mechanicRun(root, [], env);
     const diff = readIf(mechanic.factsDiffPath(root, 0, 'server'));
@@ -171,7 +171,7 @@ for (const row of specRows('depth-diff-cap-batch-refute', 'AC-1')) {
       assert.ok(block.includes(`\n+${changedLine(n)}`), `line ${n} as +`);
       assert.ok(block.includes(`\n-${origLine(n)}`), `line ${n} as -`);
     }
-    if (/um só hunk/.test(wantIn)) {
+    if (/a single `@@` hunk/.test(wantIn)) {
       assert.equal((block.match(/^@@/gm) ?? []).length, 1, 'a single hunk');
       const [a, b] = ranges[0];
       assert.ok(block.includes(`@@ -${a},${b - a + 1} +${a},${b - a + 1} @@`), `the hunk spans ${a}..${b}`);
@@ -183,17 +183,17 @@ for (const row of specRows('depth-diff-cap-batch-refute', 'AC-1')) {
 test('AC-1: round 1 carries the same 20 lines of context as round 0', () => {
   const rows = specRows('depth-diff-cap-batch-refute', 'AC-1');
   const a = rows.find((r) => r.ex === 'a');
-  const path = phrases(a['arquivo em `development`'])[0];
+  const path = phrases(a['file on `development`'])[0];
   const { root, env } = newItem({ [path]: hundred() });
-  replaceLines(root, path, nums(a['mudança no item']));
+  replaceLines(root, path, nums(a['change in the item']));
   ok(openRoundChecked(root, env), 'round start 1');
   mechanicRun(root, [], env);
   const block = blockOf(readIf(mechanic.factsDiffPath(root, 1, 'server')) ?? '', path);
   assert.ok(block, 'round 1 block');
-  for (const n of expand(rangesOf(a['esperado: no arquivo de diff']))) {
-    if (!nums(a['mudança no item']).includes(n)) assert.ok(block.includes(`\n ${origLine(n)}`), `line ${n} as context`);
+  for (const n of expand(rangesOf(a['expected: in the diff file']))) {
+    if (!nums(a['change in the item']).includes(n)) assert.ok(block.includes(`\n ${origLine(n)}`), `line ${n} as context`);
   }
-  for (const n of nums(a['esperado: fora do arquivo de diff'])) assert.ok(!block.includes(`export const l${n} = `), `line ${n} outside`);
+  for (const n of nums(a['expected: outside the diff file'])) assert.ok(!block.includes(`export const l${n} = `), `line ${n} outside`);
 });
 
 // ------------------------------------------------------------------ AC-2
@@ -201,10 +201,10 @@ test('AC-1: round 1 carries the same 20 lines of context as round 0', () => {
 const B_FILES = () => ({ 'server/src/b.ts': hundred(), 'server/src/dev.ts': hundred(20) });
 
 for (const row of specRows('depth-diff-cap-batch-refute', 'AC-2')) {
-  test(`AC-2.${row.ex}: ${row['situação']} → stdout ${row['esperado: stdout']}, exit ${row['esperado: exit']}`, () => {
-    const sit = String(row['situação']);
-    const wantOut = String(row['esperado: stdout']);
-    const wantExit = String(row['esperado: exit']);
+  test(`AC-2.${row.ex}: ${row['situation']} → stdout ${row['expected: stdout']}, exit ${row['expected: exit']}`, () => {
+    const sit = String(row['situation']);
+    const wantOut = String(row['expected: stdout']);
+    const wantExit = String(row['expected: exit']);
 
     if (/diffHunks\(/.test(sit)) {
       assert.equal(typeof gd.diffHunks, 'function', 'gate-diff.mjs exports diffHunks');
@@ -215,7 +215,7 @@ for (const row of specRows('depth-diff-cap-batch-refute', 'AC-2')) {
       return;
     }
 
-    if (/^sem item ativo$/.test(sit)) {
+    if (/^no active item$/.test(sit)) {
       const root = fixtureRepo(B_FILES());
       const r = runHook(root, 'gate-diff.mjs', ['hunks'], fixtureEnv(root));
       assert.equal(r.stdout.trim(), '', 'stdout empty');
@@ -224,7 +224,7 @@ for (const row of specRows('depth-diff-cap-batch-refute', 'AC-2')) {
       return;
     }
 
-    if (/^rodada 1$/.test(sit)) {
+    if (/^round 1$/.test(sit)) {
       const { root, env } = newItem(B_FILES());
       ok(openRoundChecked(root, env), 'round start 1');
       write(root, 'server/src/b.ts', hundred(100, { 50: changedLine(50) }));
@@ -234,16 +234,16 @@ for (const row of specRows('depth-diff-cap-batch-refute', 'AC-2')) {
       return;
     }
 
-    const edited = /de `([^`]+)`/.exec(sit)?.[1] ?? 'server/src/b.ts';
+    const edited = /of `([^`]+)`/.exec(sit)?.[1] ?? 'server/src/b.ts';
 
-    if (/o `development` avançou/.test(sit)) {
-      const devPath = /mudou `([^`]+)`/.exec(sit)[1];
+    if (/`development` moved ahead/.test(sit)) {
+      const devPath = /changed `([^`]+)`/.exec(sit)[1];
       const { root, env } = newItem(B_FILES());
       ok(openRoundChecked(root, env), 'round start 1');
       const bf = mergeBase(root);
       advanceDev(root, (r) => {
         write(r, devPath, hundred(20, { 5: 'export const l5 = 555;' }));
-        write(r, 'docs/nota-de-development.md', '# nota\n');
+        write(r, 'docs/development-note.md', '# note\n');
       });
       mergeDev(root);
       replaceLines(root, 'server/src/b.ts', [50]);
@@ -257,12 +257,12 @@ for (const row of specRows('depth-diff-cap-batch-refute', 'AC-2')) {
       assert.equal(r.status, Number(wantExit), r.stderr);
       assert.ok(r.stdout.includes('diff --git a/server/src/b.ts'), 'the item change is shown');
       assert.equal(r.stdout.includes(`diff --git a/${devPath}`), false, `no block of ${devPath}`);
-      assert.ok(wantOut.includes('sem bloco'), 'row says no block');
+      assert.ok(wantOut.includes('no `'), 'row says no block');
       return;
     }
 
     const { root, env } = newItem(B_FILES());
-    if (/a árvore mudou fora de `docs\/`/.test(sit)) {
+    if (/the tree changed outside `docs\/`/.test(sit)) {
       toRound2(root, env, () => replaceLines(root, 'server/src/b.ts', [50]));
       write(root, 'server/src/b.ts', hundred(100, { 51: 'export const drift = true;' }));
       const r = runHook(root, 'gate-diff.mjs', ['hunks'], env);
@@ -272,8 +272,8 @@ for (const row of specRows('depth-diff-cap-batch-refute', 'AC-2')) {
       return;
     }
 
-    if (/trocou a linha (\d+)/.test(sit)) {
-      const line = Number(/trocou a linha (\d+)/.exec(sit)[1]);
+    if (/replaced line (\d+)/.test(sit)) {
+      const line = Number(/replaced line (\d+)/.exec(sit)[1]);
       toRound2(root, env, () => replaceLines(root, edited, [line]));
       const r = runHook(root, 'gate-diff.mjs', ['hunks'], env);
       assert.equal(r.status, Number(wantExit), r.stderr);
@@ -285,7 +285,7 @@ for (const row of specRows('depth-diff-cap-batch-refute', 'AC-2')) {
       return;
     }
 
-    if (/só apagou linhas/.test(sit)) {
+    if (/only deleted lines/.test(sit)) {
       toRound2(root, env, () => deleteLines(root, edited, 10, 12));
       const r = runHook(root, 'gate-diff.mjs', ['hunks'], env);
       assert.equal(r.status, Number(wantExit), r.stderr);
@@ -295,8 +295,8 @@ for (const row of specRows('depth-diff-cap-batch-refute', 'AC-2')) {
       return;
     }
 
-    if (/criou o arquivo não rastreado/.test(sit)) {
-      const fresh = /não rastreado `([^`]+)`/.exec(sit)[1];
+    if (/created the untracked file/.test(sit)) {
+      const fresh = /untracked file `([^`]+)`/.exec(sit)[1];
       toRound2(root, env, () => write(root, fresh, 'export const n0 = 0;\nexport const n1 = 1;\nexport const n2 = 2;\n'));
       const r = runHook(root, 'gate-diff.mjs', ['hunks'], env);
       assert.equal(r.status, Number(wantExit), r.stderr);
@@ -305,7 +305,7 @@ for (const row of specRows('depth-diff-cap-batch-refute', 'AC-2')) {
       for (let i = 0; i < 3; i++) assert.ok(block.includes(`\n+export const n${i} = ${i};`), `line ${i} as +`);
       return;
     }
-    assert.fail(`situação understood: ${sit}`);
+    assert.fail(`situation understood: ${sit}`);
   });
 }
 
@@ -335,24 +335,24 @@ function ac3Base(extra = {}) {
   };
 }
 const ENV_VALUE = 'fixture-env-value-5521';
-const DOC_MARK = 'Frase do doc do item que nenhum juiz pode ler 9134.';
-const SPEC_MARK = '<omitido: spec>';
+const DOC_MARK = 'A sentence of the item doc that no judge may read 9134.';
+const SPEC_MARK = '<omitted: spec>';
 
 for (const row of specRows('depth-diff-cap-batch-refute', 'AC-3')) {
-  test(`AC-3.${row.ex}: ${row['correção da rodada 2']} → file ${row['esperado: arquivo de diff']} · index ${row['esperado: índice `## Diff`']}`, () => {
-    const fix = String(row['correção da rodada 2']);
-    const wantFile = String(row['esperado: arquivo de diff']);
-    const wantIndex = String(row['esperado: índice `## Diff`']);
-    const urlCell = /tem `([^`]+)`/.exec(fix)?.[1];
+  test(`AC-3.${row.ex}: ${row['round 2 fix']} → file ${row['expected: diff file']} · index ${row['expected: `## Diff` index']}`, () => {
+    const fix = String(row['round 2 fix']);
+    const wantFile = String(row['expected: diff file']);
+    const wantIndex = String(row['expected: `## Diff` index']);
+    const urlCell = /has `([^`]+)`/.exec(fix)?.[1];
     const files = urlCell ? ac3Base({ 'server/src/b.ts': hundred(100, { [URL_LINE]: `export const url = '${urlCell}';` }) }) : ac3Base();
     const { root, env, docRel } = newItem(files);
-    if (/hunks` sai com exit/.test(fix)) breakHunks(root);
+    if (/`hunks` exits with exit/.test(fix)) breakHunks(root);
 
     const touched = [];
     const doFix = () => {
-      if (/^só apaga linhas/.test(fix)) return deleteLines(root, 'server/src/b.ts', 10, 12);
-      if (/apaga linhas de `([^`]+)`/.test(fix)) deleteLines(root, /apaga linhas de `([^`]+)`/.exec(fix)[1], 10, 12);
-      if (/troca o doc do item/.test(fix)) {
+      if (/^only deletes lines/.test(fix)) return deleteLines(root, 'server/src/b.ts', 10, 12);
+      if (/deletes lines of `([^`]+)`/.test(fix)) deleteLines(root, /deletes lines of `([^`]+)`/.exec(fix)[1], 10, 12);
+      if (/changes the item doc/.test(fix)) {
         appendFileSync(join(root, docRel), `\n${DOC_MARK}\n`);
         const rowsFile = `spec-rows/${state(root).slug ?? 'item-a'}.json`;
         appendFileSync(join(root, rowsFile), `\n${DOC_MARK}\n`);
@@ -360,7 +360,7 @@ for (const row of specRows('depth-diff-cap-batch-refute', 'AC-3')) {
       }
       if (/\.env\.test/.test(fix)) write(root, 'server/.env.test', `SECRET=${ENV_VALUE}\n`);
       if (/\.claude\/hooks\/x\.mjs/.test(fix)) replaceLines(root, '.claude/hooks/x.mjs', [3]);
-      if (/b\.ts/.test(fix) && !/apaga linhas de `server\/src\/b\.ts`/.test(fix)) replaceLines(root, 'server/src/b.ts', [Number(/linha (\d+) de `server\/src\/b\.ts`/.exec(fix)?.[1] ?? 50)]);
+      if (/b\.ts/.test(fix) && !/deletes lines of `server\/src\/b\.ts`/.test(fix)) replaceLines(root, 'server/src/b.ts', [Number(/line (\d+) of `server\/src\/b\.ts`/.exec(fix)?.[1] ?? 50)]);
     };
     toRound2(root, env, doFix);
     const r = mechanicRun(root, [], env);
@@ -379,7 +379,7 @@ for (const row of specRows('depth-diff-cap-batch-refute', 'AC-3')) {
     if (idxPhrase === '(empty)') {
       assert.equal(body, '(empty)', 'the index is (empty)');
       assert.deepEqual(pkgs, [], 'no diff file');
-      assert.ok(wantFile.includes('nenhum'), 'row says no file');
+      assert.ok(wantFile.includes('none'), 'row says no file');
       return;
     }
     if (/^- \S+:/.test(idxPhrase)) assert.ok(body.split('\n').some((l) => l.startsWith(idxPhrase.replace(/ …$/, ''))), `index has ${idxPhrase}: ${body}`);
@@ -414,7 +414,7 @@ for (const row of specRows('depth-diff-cap-batch-refute', 'AC-3')) {
       }
       case 'e': {
         assert.ok(!joined.includes(ENV_VALUE), 'the .env value never shows');
-        assert.ok(joined.includes(phrases(wantFile).find((p) => p.startsWith('(omitido')) ?? '(omitido: .env)'), 'the omission marker');
+        assert.ok(joined.includes(phrases(wantFile).find((p) => p.startsWith('(omitted')) ?? '(omitted: .env)'), 'the omission marker');
         assert.ok(blockOf(server, 'server/src/b.ts'), 'the b.ts block is there');
         break;
       }
@@ -471,10 +471,10 @@ const SUPERSEDED = new Set([
 const live = (ac) => specRows('depth-diff-cap-batch-refute', ac).filter((row) => !SUPERSEDED.has(`${ac}.${row.ex}`));
 
 for (const row of live('AC-4')) {
-  test(`AC-4.${row.ex}: ${row.arquivo} contains ${row['esperado: o corpo contém']}`, () => {
-    const file = phrases(row.arquivo)[0];
+  test(`AC-4.${row.ex}: ${row.file} contains ${row['expected: the body contains']}`, () => {
+    const file = phrases(row.file)[0];
     const { body } = frontmatter(text(file));
-    for (const p of phrases(row['esperado: o corpo contém'])) assert.ok(body.includes(p), `${file} has ${JSON.stringify(p)}`);
+    for (const p of phrases(row['expected: the body contains'])) assert.ok(body.includes(p), `${file} has ${JSON.stringify(p)}`);
   });
 }
 
@@ -486,13 +486,13 @@ test('AC-4: validator-depth.md takes its reading rules from validator-judge.md, 
 });
 
 for (const row of live('AC-5')) {
-  test(`AC-5.${row.ex}: ${row.arquivo} · maxTurns ${row['esperado: `maxTurns` no frontmatter']} · body ${row['esperado: o corpo contém']}`, () => {
-    const fmCell = String(row['esperado: `maxTurns` no frontmatter']);
-    const bodyCell = String(row['esperado: o corpo contém']);
+  test(`AC-5.${row.ex}: ${row.file} · maxTurns ${row['expected: `maxTurns` in the frontmatter']} · body ${row['expected: the body contains']}`, () => {
+    const fmCell = String(row['expected: `maxTurns` in the frontmatter']);
+    const bodyCell = String(row['expected: the body contains']);
     if (row.ex === 'c') {
       const others = agentFiles().filter((f) => !DEPTH.includes(f));
       assert.ok(others.length > 0, 'other agents exist');
-      assert.equal(fmCell.trim(), 'ausente');
+      assert.equal(fmCell.trim(), 'absent');
       for (const f of others) assert.ok(!('maxTurns' in frontmatter(text(`.claude/agents/${f}`)).fm), `${f} has no maxTurns`);
       return;
     }
@@ -503,7 +503,7 @@ for (const row of live('AC-5')) {
       for (const f of agentFiles()) assert.ok(!(key in frontmatter(text(`.claude/agents/${f}`)).fm), `${f} has no ${key}`);
       return;
     }
-    const file = phrases(row.arquivo)[0];
+    const file = phrases(row.file)[0];
     const { fm, body } = frontmatter(text(file));
     if (row.ex !== 'e') {
       assert.equal(fm.maxTurns, phrases(fmCell)[0], `${file} frontmatter maxTurns`);
@@ -522,10 +522,10 @@ test('AC-5: validator-depth.md has maxTurns 80, no autoCompactWindow, and the ou
 });
 
 for (const row of live('AC-6')) {
-  test(`AC-6.${row.ex}: ${row.arquivo} contains ${row['esperado: contém']}`, () => {
-    const file = phrases(row.arquivo)[0];
+  test(`AC-6.${row.ex}: ${row.file} contains ${row['expected: contains']}`, () => {
+    const file = phrases(row.file)[0];
     const t = text(file);
-    for (const p of phrases(String(row['esperado: contém']))) assert.ok(t.includes(p), `${file} has ${JSON.stringify(p)}`);
+    for (const p of phrases(String(row['expected: contains']))) assert.ok(t.includes(p), `${file} has ${JSON.stringify(p)}`);
   });
 }
 
@@ -568,11 +568,11 @@ test('AC-6: validation-vote.md keeps, each on one line with refute, the mandator
   assert.ok(lines.some((l) => l.includes('Any `justified` survivor') && l.includes('new or earlier')), 'every justified survivor, new or earlier, goes to the refute batch');
 });
 
-test('AC-5: a depth or spec-blind pass that ends `Status: partial (turn cap)` or has no `Status:` line is incomplete — re-run on what its `Not reached:` line names, or the unreviewed part goes to `## Riscos não provados`', () => {
+test('AC-5: a depth or spec-blind pass that ends `Status: partial (turn cap)` or has no `Status:` line is incomplete — re-run on what its `Not reached:` line names, or the unreviewed part goes to `## Unproven risks`', () => {
   // The rule lives in the vote; the judges slice points to it (pipeline-essencial inventory).
   const p = chunkOf(text(VOTE), 'Status: partial (turn cap)');
   assert.ok(p, `${VOTE} speaks of a partial pass`);
-  for (const needle of ['`depth` or `spec-blind` pass', 'no `Status:` line', 'is incomplete', 'never counts the unreviewed part as reviewed', '`Not reached:`', '`## Riscos não provados`']) {
+  for (const needle of ['`depth` or `spec-blind` pass', 'no `Status:` line', 'is incomplete', 'never counts the unreviewed part as reviewed', '`Not reached:`', '`## Unproven risks`']) {
     assert.ok(p.includes(needle), `${VOTE}: the partial-pass rule has ${JSON.stringify(needle)}: ${p}`);
   }
   assert.ok(/\bre-run /i.test(p), `${VOTE}: the pass is re-run on what it did not reach`);

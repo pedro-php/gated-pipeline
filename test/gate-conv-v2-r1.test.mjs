@@ -1,6 +1,6 @@
 // Fix: gate-convergencia-v2 — regression tests for the findings CONFIRMED in
-// gate round 1 (docs/fixes/2026-09-24-gate-convergencia-v2.md › Rodadas do
-// portão). Each test is a judge's or refuter's RED repro, named by the AC it
+// gate round 1 (docs/fixes/2026-09-24-gate-convergencia-v2.md › Gate
+// rounds). Each test is a judge's or refuter's RED repro, named by the AC it
 // defends.
 // Run: node --test .claude/hooks/gate-conv-v2-r1.test.mjs
 import { test } from 'node:test';
@@ -13,7 +13,7 @@ import { legacyItem } from './heavy-kit.mjs';
 import { isAridLine, guardingTests } from './gate-mutate.mjs';
 
 const { mutationRepo, strykerEnv, wf, write, featureDoc, FAKE_STRYKER, mutantAt, strykerCalls } = kit;
-const SPEC_MUTANTS = '**Mutantes de spec:** não';
+const SPEC_MUTANTS = '**Spec mutants:** no';
 const RF = ['readFile', 'Sync'].join('');
 const w = (root, args, env = {}) => wf(root, args, strykerEnv(root, env));
 const state = (root) => w(root, ['get']).json;
@@ -68,7 +68,7 @@ function toRound1(root) {
 test('gate-conv-v2 AC-3: after a rewind from an open round, a fresh premutate lets the item back into validation', () => {
   const root = mutationRepo(NO_TEST);
   toRound1(root);
-  ok(w(root, ['stage', 'implementation', '--rewind', 'lacuna de spec aceita']), 'rewind');
+  ok(w(root, ['stage', 'implementation', '--rewind', 'spec gap accepted']), 'rewind');
   write(root, 'server/src/a.ts', 'export const a = 2;\n');
   const pre = w(root, ['round', 'premutate']);
   assert.ok([0, 1].includes(pre.status), pre.stderr);
@@ -87,7 +87,7 @@ test('gate-conv-v2 AC-3: docs → validation after the docs stage wrote docs re-
   ok(w(root, ['stage', 'docs']), 'stage docs');
   write(root, 'docs/knowledge/card.md', '# card\n');
   ok(w(root, ['round', 'premutate']), 'round premutate at docs');
-  const back = w(root, ['stage', 'validation', '--rewind', 'usuário achou problema']);
+  const back = w(root, ['stage', 'validation', '--rewind', 'the user found a problem']);
   assert.equal(back.status, 0, back.stderr);
   rmSync(root, { recursive: true, force: true });
 });
@@ -204,7 +204,7 @@ test('gate-conv-v2 AC-10: retry accepts only config or environment changes', () 
     toRound1(root);
     const before = JSON.stringify(state(root)?.gate);
     write(root, rel, text);
-    const r = w(root, ['round', 'retry', 'timeout do Stryker']);
+    const r = w(root, ['round', 'retry', 'Stryker timeout']);
     assert.notEqual(r.status, 0, `${rel} is a fix, not a retry`);
     assert.equal(JSON.stringify(state(root)?.gate), before, rel);
     rmSync(root, { recursive: true, force: true });
@@ -232,7 +232,7 @@ test('gate-conv-v2 AC-4: --survivors on a clean premutate records no waiver', ()
   write(root, 'notes.txt', 'two\n');
   ok(w(root, ['round', 'premutate']), 'premutate clean');
   ok(w(root, ['stage', 'validation']), 'stage validation');
-  ok(w(root, ['round', 'start', '--survivors', 'nada a dispensar']), 'round start');
+  ok(w(root, ['round', 'start', '--survivors', 'nothing to waive']), 'round start');
   assert.deepEqual(state(root)?.gate?.premutateWaivers ?? [], []);
   rmSync(root, { recursive: true, force: true });
 });

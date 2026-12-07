@@ -170,7 +170,7 @@ test('gate-conv-v2 AC-3: a premutate that failed mechanically (exit 2) is refuse
   write(root, 'server/src/a.ts', A2);
   const pre = w(root, ['round', 'premutate'], { FAKE_REPORTS: KILLED_A2, FAKE_EXIT: '1' });
   assert.equal(pre.status, 2, pre.stderr + pre.stdout);
-  const r = w(root, ['stage', 'validation', '--survivors', 'quero seguir']);
+  const r = w(root, ['stage', 'validation', '--survivors', 'I want to go on']);
   assert.notEqual(r.status, 0);
   assert.match(r.stderr, /round premutate/);
   assert.equal(state(root)?.stage, 'implementation');
@@ -189,7 +189,7 @@ test('gate-conv-v2 AC-3: survivors (exit 1) open validation only with --survivor
   assert.match(refused.stderr, /round premutate/);
   assert.equal(state(root)?.stage, 'implementation');
 
-  const reason = 'teste de regressão vem na rodada 1';
+  const reason = 'the regression test comes in round 1';
   ok(w(root, ['stage', 'validation', '--survivors', reason]), 'stage validation --survivors');
   const tree = state(root)?.gate?.premutate?.tree;
   assert.ok(tree);
@@ -199,7 +199,7 @@ test('gate-conv-v2 AC-3: survivors (exit 1) open validation only with --survivor
 
 // gate-mutate-reuse-speedup AC-7/AC-8 replace "round 1 runs Stryker again": the
 // exit-1 premutate is reused, its survivor reclassified by the current
-// `## Mutantes equivalentes` — the waiver is not a justification.
+// `## Equivalent mutants` — the waiver is not a justification.
 test('gate-conv-v2 AC-3: the waiver justifies nothing — round 1 reuses the exit-1 premutate and the survivor still fails', () => {
   const root = mutationRepo(A);
   toImplementation(root);
@@ -207,7 +207,7 @@ test('gate-conv-v2 AC-3: the waiver justifies nothing — round 1 reuses the exi
   write(root, 'server/src/a.ts', A2);
   assert.equal(w(root, ['round', 'premutate'], { FAKE_REPORTS: SURVIVED_A2 }).status, 1);
   assert.equal(state(root)?.gate?.premutate?.exit, 1);
-  ok(w(root, ['stage', 'validation', '--survivors', 'aceito na abertura']), 'stage validation --survivors');
+  ok(w(root, ['stage', 'validation', '--survivors', 'accepted at the opening']), 'stage validation --survivors');
   assert.equal(state(root)?.gate?.premutateWaivers?.length, 1);
   // The recorded waiver matches round 0 and this tree: round 1 opens.
   ok(w(root, ['round', 'start']), 'round start');
@@ -290,10 +290,10 @@ test('gate-conv-v2 AC-4: survivors of the fix window open round 2 only with --su
   assert.match(refused.stderr, /round premutate/);
   assert.equal(state(root)?.gate?.round, 1);
 
-  ok(w(root, ['round', 'start', '--survivors', 'motivo da rodada 2']), 'round start --survivors');
+  ok(w(root, ['round', 'start', '--survivors', 'reason for round 2']), 'round start --survivors');
   const tree = state(root)?.gate?.premutate?.tree;
   assert.equal(state(root)?.gate?.round, 2);
-  assert.ok((state(root)?.gate?.premutateWaivers ?? []).some((x) => x.round === 1 && x.tree === tree && x.reason === 'motivo da rodada 2'));
+  assert.ok((state(root)?.gate?.premutateWaivers ?? []).some((x) => x.round === 1 && x.tree === tree && x.reason === 'reason for round 2'));
   rmSync(root, { recursive: true, force: true });
 });
 
@@ -303,7 +303,7 @@ test('gate-conv-v2 AC-4: a premutate with exit 2 never opens a round, even with 
   openRound(root);
   write(root, 'server/src/a.ts', A2);
   assert.equal(w(root, ['round', 'premutate'], { FAKE_REPORTS: KILLED_A2, FAKE_EXIT: '1' }).status, 2);
-  const r = w(root, ['round', 'start', '--survivors', 'quero seguir']);
+  const r = w(root, ['round', 'start', '--survivors', 'I want to go on']);
   assert.notEqual(r.status, 0);
   assert.match(r.stderr, /round premutate/);
   assert.equal(state(root)?.gate?.round, 1);
@@ -316,7 +316,7 @@ test('gate-conv-v2 AC-4: a waiver given for an earlier tree does not open the ro
   ok(w(root, ['model', 'preflight', 'fixture-model']), 'model preflight');
   write(root, 'server/src/a.ts', A2);
   assert.equal(w(root, ['round', 'premutate']).status, 1);
-  ok(w(root, ['stage', 'validation', '--survivors', 'dispensa da árvore antiga']), 'stage validation --survivors');
+  ok(w(root, ['stage', 'validation', '--survivors', 'waiver for the old tree']), 'stage validation --survivors');
 
   // The code changes again: a new premutate of round 0, still with survivors.
   write(root, 'server/src/a.ts', `${A2}export const y = 3;\n`);
@@ -326,7 +326,7 @@ test('gate-conv-v2 AC-4: a waiver given for an earlier tree does not open the ro
   assert.match(refused.stderr, /round premutate/);
   noRound(root);
 
-  ok(w(root, ['round', 'start', '--survivors', 'dispensa desta árvore']), 'round start --survivors');
+  ok(w(root, ['round', 'start', '--survivors', 'waiver for this tree']), 'round start --survivors');
   assert.equal(state(root)?.gate?.round, 1);
   rmSync(root, { recursive: true, force: true });
 });
@@ -334,12 +334,12 @@ test('gate-conv-v2 AC-4: a waiver given for an earlier tree does not open the ro
 test('gate-conv-v2 AC-4: --survivors is the only argument round start accepts', () => {
   const root = mutationRepo(A);
   toValidation(root);
-  for (const extra of [['--extend', 'usuário pediu'], ['4'], ['--force']]) {
+  for (const extra of [['--extend', 'the user asked'], ['4'], ['--force']]) {
     const r = w(root, ['round', 'start', ...extra]);
     assert.notEqual(r.status, 0, `round start ${extra.join(' ')} must be refused`);
   }
   noRound(root);
-  const r = w(root, ['round', 'start', '--survivors', 'nenhum sobrevivente, dispensa inócua']);
+  const r = w(root, ['round', 'start', '--survivors', 'no survivor, harmless waiver']);
   assert.equal(r.status, 0, r.stderr);
   assert.equal(state(root)?.gate?.round, 1);
   rmSync(root, { recursive: true, force: true });
@@ -351,7 +351,7 @@ test('gate-conv-v2 AC-10: round retry needs a reason and an open round', () => {
   const root = mutationRepo(A);
   toValidation(root);
   const before = rawState(root);
-  const atZero = w(root, ['round', 'retry', 'timeout do Stryker']);
+  const atZero = w(root, ['round', 'retry', 'Stryker timeout']);
   assert.notEqual(atZero.status, 0, 'no round open yet');
   assert.equal(rawState(root), before);
 
@@ -367,7 +367,7 @@ test('gate-conv-v2 AC-10 · AC-48: a retry re-photographs the round in place —
   const root = mutationRepo(A);
   toValidation(root);
   const r1 = openRound(root);
-  const reason = 'Stryker estourou o timeout';
+  const reason = 'Stryker hit the timeout';
   const retry = w(root, ['round', 'retry', reason]);
   assert.equal(retry.status, 0, retry.stderr);
   // every wf reply echoes `root` by protocol; AC-10's field list is the round payload
@@ -387,7 +387,7 @@ test('gate-conv-v2 AC-10 · AC-48: a retry re-photographs the round in place —
   assert.deepEqual(state(root)?.gate?.retries, [{ round: 1, reason }]);
 
   const before = rawState(root);
-  const again = w(root, ['round', 'retry', 'de novo']);
+  const again = w(root, ['round', 'retry', 'again']);
   assert.notEqual(again.status, 0, 'one retry per round');
   assert.equal(rawState(root), before);
   rmSync(root, { recursive: true, force: true });
@@ -413,7 +413,7 @@ test('gate-conv-v2 AC-10: only config or environment may change — src, test an
   }
 
   write(root, 'server/package.json', '{ "name": "server" }\n');
-  const retry = w(root, ['round', 'retry', 'registry devolveu 401']);
+  const retry = w(root, ['round', 'retry', 'registry returned 401']);
   assert.equal(retry.status, 0, retry.stderr);
   assert.notEqual(retry.json?.snapshot, r1.json?.snapshot);
   assert.equal(retry.json?.snapshot, snapshotTree(root));
@@ -426,11 +426,11 @@ test('gate-conv-v2 AC-10 · AC-48: each round gets its own retry, and round 2 st
   const root = mutationRepo(A);
   toValidation(root);
   const r1 = openRound(root);
-  ok(w(root, ['round', 'retry', 'timeout na rodada 1']), 'retry round 1');
+  ok(w(root, ['round', 'retry', 'timeout in round 1']), 'retry round 1');
   write(root, 'notes.txt', 'fix of round 1\n');
   const r2 = openRound(root);
   assert.equal(r2.json?.round, 2);
-  const retry = w(root, ['round', 'retry', 'env ausente na rodada 2']);
+  const retry = w(root, ['round', 'retry', 'env missing in round 2']);
   assert.equal(retry.status, 0, retry.stderr);
   assert.equal(retry.json?.round, 2);
   assert.equal(retry.json?.previous, r1.json?.snapshot);
@@ -467,12 +467,12 @@ test('gate-conv-v2 AC-13: stage validation refuses a fix or feature without the 
   }
 });
 
-test('gate-conv-v2 AC-13: --no-preflight "<motivo>" opens validation, is recorded and becomes a page condition', () => {
+test('gate-conv-v2 AC-13: --no-preflight "<reason>" opens validation, is recorded and becomes a page condition', () => {
   const root = mutationRepo(A);
   toImplementation(root);
   ok(w(root, ['round', 'premutate']), 'round premutate');
   assert.notEqual(w(root, ['stage', 'validation', '--no-preflight']).status, 0, 'the escape needs a reason');
-  const reason = 'Sonnet fora do ar';
+  const reason = 'Sonnet is down';
   ok(w(root, ['stage', 'validation', '--no-preflight', reason]), 'stage validation --no-preflight');
   assert.equal(state(root)?.gate?.preflightWaived, reason);
 
@@ -483,6 +483,6 @@ test('gate-conv-v2 AC-13: --no-preflight "<motivo>" opens validation, is recorde
   });
   assert.equal(facts.status, 0, facts.stderr);
   const conditions = JSON.parse(facts.stdout).decision?.conditions ?? [];
-  assert.ok(conditions.includes(`preflight pulado: ${reason}`), JSON.stringify(conditions));
+  assert.ok(conditions.includes(`preflight skipped: ${reason}`), JSON.stringify(conditions));
   rmSync(root, { recursive: true, force: true });
 });

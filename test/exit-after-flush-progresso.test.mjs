@@ -292,9 +292,9 @@ function ac4Child(when) {
 }
 
 for (const row of specRows('gate-mutate-stdout-cortado', 'AC-4')) {
-  const first = num(row['primeira chamada']);
-  const second = num(row['segunda chamada']);
-  const expected = num(row['esperado: código de saída']);
+  const first = num(row['first call']);
+  const second = num(row['second call']);
+  const expected = num(row['expected: exit code']);
 
   test(`AC-4.${row.ex} (output still on its way, reader stalled): exitAfterFlush(${first}) then exitAfterFlush(${second}) → exit ${expected}, the second writes nothing`, { timeout: 60000 }, async () => {
     const reached = scratch('reached');
