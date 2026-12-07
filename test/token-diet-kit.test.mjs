@@ -3,9 +3,9 @@
 // test-kit copies into every fixture repo.
 //
 // Cells of the approved rows (spec-rows/token-diet.json) are read the way the
-// spec says ("Como ler as tabelas"): a code span is the literal text without
+// spec says ("How to read the tables"): a code span is the literal text without
 // the backticks (double backticks: without the outer pair and the edge
-// space), `(vazio)` is the empty string, `ausente` means "does not exist", a
+// space), `(empty)` is the empty string, `absent` means "does not exist", a
 // list is separated by ` · `.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
@@ -27,7 +27,7 @@ export const spans = (cell) => [...String(cell ?? '').matchAll(/`([^`]*)`/g)].ma
 // The literal value of a cell.
 export function unwrap(cell) {
   const c = String(cell ?? '').trim();
-  if (c === '(vazio)') return '';
+  if (c === '(empty)') return '';
   const dbl = /^``\s?([\s\S]*?)\s?``$/.exec(c);
   if (dbl) return dbl[1];
   const one = /^`([^`]*)`$/.exec(c);
@@ -36,7 +36,7 @@ export function unwrap(cell) {
 }
 
 export const none = (cell) => String(cell ?? '').trim() === '—';
-export const absent = (cell) => String(cell ?? '').trim() === 'ausente';
+export const absent = (cell) => String(cell ?? '').trim() === 'absent';
 
 // A list cell: `[]` → [], else the ` · `-separated items, each unwrapped.
 export function list(cell) {
@@ -48,11 +48,11 @@ export function list(cell) {
     .filter((s) => s !== '');
 }
 
-// `sim` / `não` → true / false; anything else fails the row.
+// `yes` / `no` (or `present` / `absent`) → true / false; anything else fails the row.
 export function yes(cell) {
   const c = String(cell ?? '').trim();
-  if (c === 'sim' || c === 'presente') return true;
-  if (c === 'não' || c === 'ausente') return false;
+  if (c === 'yes' || c === 'present') return true;
+  if (c === 'no' || c === 'absent') return false;
   return assert.fail(`yes/no cell understood: ${cell}`);
 }
 
@@ -228,18 +228,20 @@ export const rel = (root, abs) => relative(root, abs);
 export const ledgerFile = (root) => join(root, '.git', 'gated-gate', 'lens-runs.jsonl');
 export const ledgerLines = (abs) => (existsSync(abs) ? readFileSync(abs, 'utf8').split('\n').filter(Boolean) : []);
 
-// An item doc with a `Rodadas do portão` table (the six columns lensStats reads).
+// An item doc with a `Gate rounds` table (the six columns lensStats reads).
+// A row is { round?, finding, lens, result }. The Portuguese keys
+// (achado, lente, resultado) are still read, for callers not yet translated.
 export function roundsDoc(slug, rows) {
   return [
     `# Feature: ${slug}`,
     '',
-    '## Validação',
+    '## Validation',
     '',
-    '### Rodadas do portão',
+    '### Gate rounds',
     '',
-    '| rodada | achado | lente | categoria | teste RED | resultado |',
+    '| round | finding | lens | category | RED test | result |',
     '|---|---|---|---|---|---|',
-    ...rows.map((r) => `| ${r.round ?? 1} | ${r.achado} | ${r.lente} | A | — | ${r.resultado} |`),
+    ...rows.map((r) => `| ${r.round ?? 1} | ${r.finding ?? r.achado} | ${r.lens ?? r.lente} | A | — | ${r.result ?? r.resultado} |`),
     '',
   ].join('\n');
 }

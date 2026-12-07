@@ -67,7 +67,7 @@ function writeWindowLedger(root) {
 // not the item's tree.
 function growLedger(root) {
   appendFileSync(join(root, '.git', 'info', 'exclude'), '/docs/features/2026-01-21-item-21.md\n');
-  write(root, 'docs/features/2026-01-21-item-21.md', roundsDoc('item-21', [{ achado: '[major] c.ts:1 — contrato quebrado', lente: 'contract', resultado: 'CONFIRMED' }]));
+  write(root, 'docs/features/2026-01-21-item-21.md', roundsDoc('item-21', [{ finding: '[major] c.ts:1 — contract broken', lens: 'contract', result: 'CONFIRMED' }]));
   appendFileSync(ledgerFile(root), `${ledgerLine('item-21', 'contract', 100)}\n`);
 }
 
@@ -87,16 +87,16 @@ function foldItem({ full = false, noLedger = false } = {}) {
 }
 
 for (const row of specRows('token-diet', 'AC-18')) {
-  test(`AC-18.${row.ex}: ${row.momento} — ${row['tier e eixos do diff']} · ${row['estatística']} · preflight ${row.preflight} → folded ${row['esperado: `gate.fold.folded`']}, recalculou ${row['esperado: recalculou']}`, () => {
+  test(`AC-18.${row.ex}: ${row.moment} — ${row['diff tier and axes']} · ${row.statistic} · preflight ${row.preflight} → folded ${row['expected: `gate.fold.folded`']}, recomputed ${row['expected: recomputed']}`, () => {
     assert.equal(unwrap(row.preflight), 'ran', 'every row has the preflight recorded (walkItem runs wf model preflight)');
-    const tierCell = String(row['tier e eixos do diff']);
+    const tierCell = String(row['diff tier and axes']);
     const full = /`full`/.test(tierCell);
-    const noLedger = /sem ledger/.test(String(row['estatística']));
+    const noLedger = /no ledger/.test(String(row.statistic));
     const { root, env } = foldItem({ full, noLedger });
-    const momento = String(row.momento);
-    const startRound = /^`round start` rodada (\d)/.exec(momento);
-    const retry = /^`round retry "([^"]+)"` na rodada 1$/.exec(momento);
-    assert.ok(startRound || retry, `momento understood: ${momento}`);
+    const moment = String(row.moment);
+    const startRound = /^`round start` round (\d)/.exec(moment);
+    const retry = /^`round retry "([^"]+)"` in round 1$/.exec(moment);
+    assert.ok(startRound || retry, `moment understood: ${moment}`);
     const n = startRound ? Number(startRound[1]) : 1;
 
     // Round 1 decides; the rounds before the one under test open first.
@@ -106,25 +106,25 @@ for (const row of specRows('token-diet', 'AC-18')) {
       ok(openRoundChecked(root, env), `round start ${k}`);
     }
     const before = state(root)?.gate?.fold;
-    if (/ledger mudou/.test(momento) || retry) growLedger(root);
+    if (/ledger changed/.test(moment) || retry) growLedger(root);
     if (startRound && n >= 2) write(root, 'server/src/a.ts', `export const a = ${n + 10};\n`);
 
     const r = retry ? wfx(root, ['round', 'retry', retry[1]], env) : openRoundChecked(root, env);
-    ok(r, momento);
+    ok(r, moment);
     const fold = state(root)?.gate?.fold;
     assert.ok(fold && Array.isArray(fold.folded), `gate.fold recorded: ${JSON.stringify(state(root)?.gate)?.slice(0, 300)}`);
     if (!retry) assert.deepEqual(r.json?.fold, fold, 'the round start reply carries fold');
-    const recalc = row['esperado: recalculou'];
-    if (recalc === 'sim') {
+    const recalc = row['expected: recomputed'];
+    if (recalc === 'yes') {
       assert.equal(before, undefined, 'no decision before round 1');
       assert.equal(fold.round, 1, 'decided at round 1');
     } else {
-      assert.equal(recalc, 'não', `recalculou understood: ${recalc}`);
+      assert.equal(recalc, 'no', `recomputed understood: ${recalc}`);
       assert.ok(before, 'a decision was recorded at round 1');
       assert.deepEqual(fold, before, 'gate.fold reused, not recalculated');
     }
-    const want = String(row['esperado: `gate.fold.folded`']).trim();
-    if (want === 'igual ao gravado') assert.deepEqual(fold, before);
+    const want = String(row['expected: `gate.fold.folded`']).trim();
+    if (want === 'equal to the written one') assert.deepEqual(fold, before);
     else assert.deepEqual(fold.folded.map((f) => f.lens), list(want));
   });
 }
@@ -151,12 +151,12 @@ function routeFor(routed, axes, docRel) {
 }
 
 for (const row of specRows('token-diet', 'AC-19')) {
-  test(`AC-19.${row.ex}: gate.fold ${row['`gate.fold.folded`']} · routed ${row['lentes roteadas']} · axes ${row['eixos agora']} → ${row['esperado: linha `Lenses:`']} · ${row['esperado: linha `Folded:`']}`, () => {
+  test(`AC-19.${row.ex}: gate.fold ${row['`gate.fold.folded`']} · routed ${row['routed lenses']} · axes ${row['axes now']} → ${row['expected: `Lenses:` line']} · ${row['expected: `Folded:` line']}`, () => {
     const root = fixtureRepo();
     const env = fixtureEnv(root);
     const docRel = walkItem(root, { stage: 'validation', env });
-    const routed = list(row['lentes roteadas']);
-    const axes = list(row['eixos agora']);
+    const routed = list(row['routed lenses']);
+    const axes = list(row['axes now']);
     for (const [rel, content] of Object.entries(routeFor(routed, axes, docRel))) write(root, rel, content);
     ok(openRoundChecked(root, env), 'round start');
     const folded = absent(row['`gate.fold.folded`']) ? null : foldedOf(row['`gate.fold.folded`']);
@@ -168,9 +168,9 @@ for (const row of specRows('token-diet', 'AC-19')) {
     const text = mechanicRun(root, [], env);
     const lines = text.stdout.split('\n');
     assert.ok(lines.some((l) => l.startsWith('Tier:') || l.includes('Tier:')), `FACTS printed: ${text.stderr.slice(-300)}`);
-    assert.deepEqual(lines.filter((l) => l.startsWith('Lenses:')), [unwrap(row['esperado: linha `Lenses:`'])]);
+    assert.deepEqual(lines.filter((l) => l.startsWith('Lenses:')), [unwrap(row['expected: `Lenses:` line'])]);
     const foldedLines = lines.filter((l) => l.startsWith('Folded:'));
-    const wantFolded = row['esperado: linha `Folded:`'];
+    const wantFolded = row['expected: `Folded:` line'];
     if (absent(wantFolded)) assert.deepEqual(foldedLines, []);
     else assert.deepEqual(foldedLines, [unwrap(wantFolded)]);
 
@@ -187,51 +187,51 @@ for (const row of specRows('token-diet', 'AC-19')) {
 // ------------------------------------------------------------------ AC-20
 
 const PROSE = `
-## Em resumo
-O portão dobra uma lente sem achado no tier reduced.
+## In short
+The gate folds a lens with no finding on the reduced tier.
 
-## O que mudou
-- a lente contract não roda quando a janela mostra 0 achados só dela
+## What changed
+- the contract lens does not run when the window shows 0 findings of its own
 
-## Pré-mortem
-- lente dobrada esconde achado → o mecânico e a mutação continuam
+## Pre-mortem
+- a folded lens hides a finding → the mechanic and the mutation still run
 
-## Reversão
-- **Sinal:** achado de contrato depois do merge
-- **Limiar:** 1
+## Rollback
+- **Signal:** a contract finding after the merge
+- **Threshold:** 1
 
-## Achados e próximos passos
-- medir o ganho nos próximos itens
+## Findings and next steps
+- measure the gain on the next items
 `;
 
 const visible = (html) => html.replace(/<style[\s\S]*?<\/style>/g, ' ').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ');
 
 const AC20 = specRows('token-diet', 'AC-20');
 // The fixed head of the generated line, from the row that shows it.
-const HEAD = unwrap(AC20.find((r) => !absent(r['esperado: trecho na página']))?.['esperado: trecho na página'] ?? '').split(':')[0];
+const HEAD = unwrap(AC20.find((r) => !absent(r['expected: page excerpt']))?.['expected: page excerpt'] ?? '').split(':')[0];
 
 for (const row of AC20) {
-  test(`AC-20.${row.ex}: gate.fold.folded ${row['`gate.fold.folded` no estado']} → facts gate.folded ${row['esperado: `gate.folded` nos fatos']}, page ${row['esperado: trecho na página']}`, () => {
-    const root = fixtureRepo({ 'docs/templates/artifact-pagina.html': readFileSync(join(REPO, 'docs', 'templates', 'artifact-pagina.html'), 'utf8') }, { protocol: false, mutation: false });
+  test(`AC-20.${row.ex}: gate.fold.folded ${row['`gate.fold.folded` in the state']} → facts gate.folded ${row['expected: `gate.folded` in the facts']}, page ${row['expected: page excerpt']}`, () => {
+    const root = fixtureRepo({ 'docs/templates/artifact-page.html': readFileSync(join(REPO, 'docs', 'templates', 'artifact-page.html'), 'utf8') }, { protocol: false, mutation: false });
     const started = ok(wfx(root, ['start', 'x', 'fix']), 'wf start');
     write(root, started.json?.artifacts?.doc ?? state(root).artifacts.doc, featureDoc({ extra: PROSE }));
-    const cell = String(row['`gate.fold.folded` no estado']).trim();
+    const cell = String(row['`gate.fold.folded` in the state']).trim();
     patchState(root, (s) => {
       s.gate = { ...(s.gate ?? {}) };
-      if (cell === 'ausente') delete s.gate.fold;
+      if (cell === 'absent') delete s.gate.fold;
       else s.gate.fold = { round: 1, folded: unwrap(cell) === '[]' ? [] : foldedOf(cell) };
     });
     const f = runHook(root, 'summary-facts.mjs');
     assert.equal(f.status, 0, f.stderr);
     const got = f.json?.gate?.folded;
     assert.ok(Array.isArray(got), `facts gate.folded is a list: ${JSON.stringify(f.json?.gate)?.slice(0, 200)}`);
-    assert.deepEqual(got.map((x) => (typeof x === 'string' ? x : x?.lens)), list(row['esperado: `gate.folded` nos fatos']));
+    assert.deepEqual(got.map((x) => (typeof x === 'string' ? x : x?.lens)), list(row['expected: `gate.folded` in the facts']));
 
-    const out = join(scratch('token-diet-page-'), 'resumo.html');
+    const out = join(scratch('token-diet-page-'), 'summary.html');
     const p = runHook(root, 'summary-page.mjs', ['--out', out]);
     assert.equal(p.status, 0, p.stderr);
     const text = visible(readFileSync(out, 'utf8'));
-    const want = row['esperado: trecho na página'];
+    const want = row['expected: page excerpt'];
     if (absent(want)) {
       assert.ok(HEAD.length > 0, 'the generated head is known from the table');
       assert.ok(!text.includes(HEAD), `no "${HEAD}" on the page`);

@@ -20,14 +20,14 @@ const LENSES = ['tenancy-perms', 'concurrency', 'input-validation', 'contract', 
 const KEYS = ['at', 'lens', 'round', 'slug', 'tier'];
 const isIso = (s) => typeof s === 'string' && !Number.isNaN(Date.parse(s)) && new Date(s).toISOString() === s;
 
-// "estado do item": `item-a`, rodada n, tier `t` | sem rodada, sem tier | sem item ativo.
+// "item state": `item-a`, round n, tier `t` | no round, no tier | no active item.
 function setItem(root, cell) {
   const c = String(cell).trim();
-  if (c === 'sem item ativo') return null;
+  if (c === 'no active item') return null;
   const [slug] = spans(c);
-  assert.ok(slug, `estado understood: ${c}`);
+  assert.ok(slug, `item state understood: ${c}`);
   ok(wfx(root, ['start', slug, 'feature']), `wf start ${slug}`);
-  const round = /rodada (\d+)/.exec(c);
+  const round = /round (\d+)/.exec(c);
   const tier = /tier `(\w+)`/.exec(c);
   patchState(root, (s) => {
     s.gate = { ...(s.gate ?? {}) };
@@ -43,21 +43,21 @@ function setItem(root, cell) {
 function setLedger(root, cell) {
   const c = String(cell).trim();
   const def = ledgerFile(root);
-  if (c === 'diretório padrão inexistente') {
+  if (c === 'default directory does not exist') {
     // token-ledger AC-4: `wf start` (in setItem) now creates this dir for stage-events.jsonl.
     rmSync(dirname(def), { recursive: true, force: true });
     assert.ok(!existsSync(dirname(def)), 'fixture: the default ledger dir does not exist');
     return { env: {}, file: def, others: [] };
   }
-  if (c === 'gravável') return { env: {}, file: def, others: [] };
-  if (c === 'diretório não gravável') {
+  if (c === 'writable') return { env: {}, file: def, others: [] };
+  if (c === 'directory not writable') {
     mkdirSync(dirname(def), { recursive: true });
     chmodSync(dirname(def), 0o500);
     return { env: {}, file: def, others: [] };
   }
-  const relDir = /^`GATE_STATS_DIR` relativo \(`([^`]+)`\)$/.exec(c);
+  const relDir = /^relative `GATE_STATS_DIR` \(`([^`]+)`\)$/.exec(c);
   if (relDir) return { env: { GATE_STATS_DIR: relDir[1] }, file: def, others: [join(root, relDir[1], 'lens-runs.jsonl')] };
-  if (c === '`GATE_STATS_DIR` dentro do repo') {
+  if (c === '`GATE_STATS_DIR` inside the repo') {
     const inside = join(root, 'ledger-in-repo');
     return { env: { GATE_STATS_DIR: inside }, file: def, others: [join(inside, 'lens-runs.jsonl')] };
   }
@@ -65,19 +65,19 @@ function setLedger(root, cell) {
 }
 
 for (const row of specRows('token-diet', 'AC-13')) {
-  test(`AC-13.${row.ex}: wf model ${row.papel} m-1 (${row['estado do item']}; ledger ${row.ledger}) → exit ${row['esperado: exit']}, linha ${row['esperado: linha nova no ledger']}`, () => {
+  test(`AC-13.${row.ex}: wf model ${row.role} m-1 (${row['item state']}; ledger ${row.ledger}) → exit ${row['expected: exit']}, line ${row['expected: new ledger line']}`, () => {
     const root = fixtureRepo({}, { protocol: false, mutation: false });
-    const slug = setItem(root, row['estado do item']);
+    const slug = setItem(root, row['item state']);
     const ledger = setLedger(root, row.ledger);
     const before = ledgerLines(ledger.file).length;
     try {
-      const r = wfx(root, ['model', spans(row.papel)[0], 'm-1'], ledger.env);
-      assert.equal(r.status, Number(row['esperado: exit']), `exit: ${r.stderr}`);
-      if (!none(row['esperado: stderr contém'])) assert.ok(r.stderr.includes(spans(row['esperado: stderr contém'])[0] ?? row['esperado: stderr contém']), `stderr: ${r.stderr}`);
+      const r = wfx(root, ['model', spans(row.role)[0], 'm-1'], ledger.env);
+      assert.equal(r.status, Number(row['expected: exit']), `exit: ${r.stderr}`);
+      if (!none(row['expected: stderr contains'])) assert.ok(r.stderr.includes(spans(row['expected: stderr contains'])[0] ?? row['expected: stderr contains']), `stderr: ${r.stderr}`);
       for (const other of ledger.others) assert.ok(!existsSync(other), `no ledger written at ${other}`);
       const fresh = ledgerLines(ledger.file).slice(before);
-      const want = row['esperado: linha nova no ledger'];
-      if (String(want).trim() === 'ausente') {
+      const want = row['expected: new ledger line'];
+      if (String(want).trim() === 'absent') {
         assert.deepEqual(fresh, [], 'no new ledger line');
         return;
       }

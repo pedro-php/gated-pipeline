@@ -47,13 +47,13 @@ const resume = (root, env, args = []) => wfx(root, ['resume', ...args], env);
 // ------------------------------------------------------------------ AC-4
 
 for (const row of specRows('token-cut-stage-session-slices-effort', 'AC-4')) {
-  test(`${SLUG} AC-4.${row.ex}: ${row['estado do item']} [${row['registro do estágio (`recipients`/`launches`)']}] → ${row['esperado: `action`']}`, () => {
-    const cell = row['estado do item'];
-    const reg = /^(\d+)\/(\d+)$/.exec(String(row['registro do estágio (`recipients`/`launches`)']).trim());
+  test(`${SLUG} AC-4.${row.ex}: ${row['item state']} [${row['stage record (`recipients`/`launches`)']}] → ${row['expected: `action`']}`, () => {
+    const cell = row['item state'];
+    const reg = /^(\d+)\/(\d+)$/.exec(String(row['stage record (`recipients`/`launches`)']).trim());
     const root = fixtureRepo();
     const env = fixtureEnv(root);
-    const wantExit = Number(row['esperado: exit']);
-    if (/^nenhum item/.test(cell)) {
+    const wantExit = Number(row['expected: exit']);
+    if (/^no active item/.test(cell)) {
       const r = resume(root, env);
       assert.equal(r.status, wantExit);
       assert.equal(r.stdout, '');
@@ -62,19 +62,19 @@ for (const row of specRows('token-cut-stage-session-slices-effort', 'AC-4')) {
     }
     const stage = stageIn(cell);
     item(root, env, { type: typeOf(cell), stage });
-    if (stage === 'specs' && /aprovação/.test(cell)) {
-      if (/rowsFingerprint. de uma versão anterior/.test(cell)) approve(root, { rowsFingerprint: 'old'.repeat(21) });
-      else if (/interfaceFingerprint. de uma versão anterior/.test(cell)) approve(root, { interfaceFingerprint: 'old'.repeat(21) });
+    if (stage === 'specs' && /, approval with/.test(cell)) {
+      if (/rowsFingerprint. of an earlier version/.test(cell)) approve(root, { rowsFingerprint: 'old'.repeat(21) });
+      else if (/interfaceFingerprint. of an earlier version/.test(cell)) approve(root, { interfaceFingerprint: 'old'.repeat(21) });
       else approve(root);
     }
-    const recStage = /registro de `(\w+)`/.exec(cell)?.[1] ?? stage;
+    const recStage = /record of `(\w+)`/.exec(cell)?.[1] ?? stage;
     if (reg) record(root, recStage, Number(reg[1]), Number(reg[2]));
     const r = resume(root, env);
     assert.equal(r.status, wantExit, r.stderr);
     assert.ok(r.json, `one JSON line: ${r.stdout}`);
-    assert.equal(r.json.action, spans(row['esperado: `action`'])[0]);
-    const wantResp = String(row['esperado: `respawn`']).trim();
-    if (wantResp === 'ausente') assert.ok(!('respawn' in r.json), 'respawn absent');
+    assert.equal(r.json.action, spans(row['expected: `action`'])[0]);
+    const wantResp = String(row['expected: `respawn`']).trim();
+    if (wantResp === 'absent') assert.ok(!('respawn' in r.json), 'respawn absent');
     else assert.equal(r.json.respawn, spans(wantResp)[0] === 'true');
     if (r.json.action === 'spawn-stage' && reg) {
       const s = state(root);
@@ -100,8 +100,8 @@ const KEYS = ['item', 'type', 'stage', 'root', 'doc', 'round', 'action', 'recipi
 const long = (n) => 'a'.repeat(n);
 
 for (const row of specRows('token-cut-stage-session-slices-effort', 'AC-5')) {
-  test(`${SLUG} AC-5.${row.ex}: ${row['estado / ambiente']} → ${row['esperado']}`, () => {
-    const want = row['esperado'];
+  test(`${SLUG} AC-5.${row.ex}: ${row['state / environment']} → ${row.expected}`, () => {
+    const want = row.expected;
     let root;
     let env;
     let r;
@@ -114,7 +114,7 @@ for (const row of specRows('token-cut-stage-session-slices-effort', 'AC-5')) {
         item(root, env, { slug: 'item-x', stage: 'tests' });
         let doc = state(root).artifacts.doc;
         if (row.ex === 'c') {
-          doc = spans(row['estado / ambiente']).find((s) => s.endsWith('.md'));
+          doc = spans(row['state / environment']).find((s) => s.endsWith('.md'));
           write(root, doc, '# Fix: item-x\n');
           patchState(root, (s) => (s.artifacts.doc = doc));
         }
@@ -247,24 +247,24 @@ const callerOf = (who) => /--recipient\s+(agent-\w+)/.exec(who)?.[1];
 const argsOf = (who) => ['--slices', ...(callerOf(who) ? ['--recipient', callerOf(who)] : [])];
 function envOf(env, who) {
   const e = { ...env };
-  const envSess = /ambiente `(sess-\w)`/.exec(who)?.[1];
+  const envSess = /environment `(sess-\w)`/.exec(who)?.[1];
   if (envSess) e.CLAUDE_CODE_SESSION_ID = envSess;
-  if (/ambiente sem sessão/.test(who)) e.CLAUDE_CODE_SESSION_ID = undefined;
+  if (/environment without a session/.test(who)) e.CLAUDE_CODE_SESSION_ID = undefined;
   return e;
 }
 
 for (const row of AC6) {
-  test(`${SLUG} AC-6.${row.ex}: ${row.estado} / ${row['quem chama']} → exit ${row['esperado: exit']}`, () => {
+  test(`${SLUG} AC-6.${row.ex}: ${row.state} / ${row.caller} → exit ${row['expected: exit']}`, () => {
     const root = fixtureRepo();
     const env = fixtureEnv(root);
-    // "o de a, depois de a": row a's state, then row a's call; this row's call
+    // "a's, after a": row a's state, then row a's call; this row's call
     // runs in row a's environment (same conversation) unless it names its own.
-    const rowA = /depois de a/.test(row.estado) ? AC6.find((x) => x.ex === 'a') : null;
-    const cell = rowA ? rowA.estado : row.estado;
-    const who = row['quem chama'];
-    const callEnv = envOf(rowA && !/ambiente/.test(who) ? envOf(env, rowA['quem chama']) : env, who);
+    const rowA = /after a/.test(row.state) ? AC6.find((x) => x.ex === 'a') : null;
+    const cell = rowA ? rowA.state : row.state;
+    const who = row.caller;
+    const callEnv = envOf(rowA && !/environment/.test(who) ? envOf(env, rowA.caller) : env, who);
     const args = argsOf(who);
-    if (/^nenhum item/.test(cell)) {
+    if (/^no active item/.test(cell)) {
       const r = resume(root, callEnv, args);
       assert.equal(r.status, 1);
       assert.equal(r.stdout, '');
@@ -273,19 +273,19 @@ for (const row of AC6) {
     }
     const stage = stageIn(cell);
     item(root, env, { type: typeOf(cell), stage });
-    const sess = /sessão `(sess-\w)`/.exec(cell)?.[1];
+    const sess = /session `(sess-\w)`/.exec(cell)?.[1];
     if (sess) patchState(root, (s) => (s.session = sess));
     if (/launches. 1/.test(cell)) record(root, 'tests', 0, 1);
-    if (/registro de `tests`/.test(cell)) record(root, 'tests', 2, 2);
+    if (/record of `tests`/.test(cell)) record(root, 'tests', 2, 2);
     if (rowA) {
-      const first = resume(root, envOf(env, rowA['quem chama']), argsOf(rowA['quem chama']));
+      const first = resume(root, envOf(env, rowA.caller), argsOf(rowA.caller));
       assert.equal(first.status, 0, first.stderr);
     }
     const before = JSON.stringify(state(root).stageAgents ?? null);
     const r = resume(root, callEnv, args);
-    const wantExit = Number(row['esperado: exit']);
+    const wantExit = Number(row['expected: exit']);
     assert.equal(r.status, wantExit, r.stderr);
-    const outCell = String(row['esperado: stdout']);
+    const outCell = String(row['expected: stdout']);
     if (wantExit === 1) {
       assert.equal(r.stdout, '', 'nothing on stdout');
       assert.ok(r.stderr.includes(spans(outCell)[0]), `stderr has ${spans(outCell)[0]}: ${r.stderr}`);
@@ -295,7 +295,7 @@ for (const row of AC6) {
     assert.ok(r.json, `JSON line: ${r.stdout.slice(0, 200)}`);
     assert.deepEqual(r.json.protocol, stageProtocol(root, typeOf(cell), stage));
     const sa = state(root).stageAgents;
-    const wantCell = String(row['esperado: `stageAgents`']);
+    const wantCell = String(row['expected: `stageAgents`']);
     assert.equal(sa.stage, spans(wantCell)[0]);
     assert.deepEqual(sa.recipients, listOf(wantCell));
     assert.equal(sa.launches, Number(/launches` (\d+)/.exec(wantCell)[1]));
