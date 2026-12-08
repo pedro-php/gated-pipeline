@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.5.4 — 2026-12-08
 
 - A late session (the plugin loaded after the session started) is told at
   its first prompt, not at its first Bash call: `late-start.mjs` also runs as

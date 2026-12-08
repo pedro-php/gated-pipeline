@@ -23,7 +23,7 @@ Pin a release in a team repository's `.claude/settings.json`:
 ```json
 {
   "extraKnownMarketplaces": {
-    "pedro-php-gated": { "source": { "source": "github", "repo": "pedro-php/gated-pipeline", "ref": "v0.5.3" } }
+    "pedro-php-gated": { "source": { "source": "github", "repo": "pedro-php/gated-pipeline", "ref": "v0.5.4" } }
   },
   "enabledPlugins": { "gated-pipeline@pedro-php-gated": true },
   "permissions": { "allow": ["Bash(gated *)"] }
