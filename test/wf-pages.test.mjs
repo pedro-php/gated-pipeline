@@ -56,6 +56,18 @@ function wf(root, args) {
   return { ...r, json };
 }
 
+// defect-origin-trace AC-5.e: a fix started here drops the `origin` mark, so
+// finish skips the `## Origin` check (pinned in wf.test.mjs) and these tests keep
+// pinning the summary page.
+function startFix(root) {
+  const started = wf(root, ['start', 'x', 'fix', 'auto']);
+  const statePath = join(root, '.claude', 'state', 'current.json');
+  const state = JSON.parse(readFileSync(statePath, 'utf8'));
+  delete state.origin;
+  writeFileSync(statePath, `${JSON.stringify(state, null, 2)}\n`);
+  return started;
+}
+
 // The doc the guards read. `body` is appended after the skeleton so each test
 // controls exactly which published section exists.
 function writeDoc(root, docPath, body = '') {
@@ -76,14 +88,14 @@ function writeDoc(root, docPath, body = '') {
 
 test('the URL shape the Artifact tool actually returns is accepted', () => {
   const root = makeTree();
-  const { json } = wf(root, ['start', 'x', 'fix', 'auto']);
+  const { json } = startFix(root);
   writeDoc(root, json.artifacts.doc, `${PROSE}\n## Published summary\n- https://claude.ai/artifact/Fx7exampleLinkFixture0\n`);
   assert.equal(wf(root, ['finish']).status, 0);
 });
 
 test('finish refuses while no summary page is linked', () => {
   const root = makeTree();
-  const { json } = wf(root, ['start', 'x', 'fix', 'auto']);
+  const { json } = startFix(root);
   writeDoc(root, json.artifacts.doc);
   const r = wf(root, ['finish']);
   assert.equal(r.status, 1);
@@ -94,7 +106,7 @@ test('finish refuses while no summary page is linked', () => {
 
 test('finish goes through once the summary link is in the doc', () => {
   const root = makeTree();
-  const { json } = wf(root, ['start', 'x', 'fix', 'auto']);
+  const { json } = startFix(root);
   writeDoc(root, json.artifacts.doc, `${PROSE}\n## Published summary\n- ${LINK}\n`);
   const r = wf(root, ['finish']);
   assert.equal(r.status, 0);
@@ -103,7 +115,7 @@ test('finish goes through once the summary link is in the doc', () => {
 
 test('finish --no-summary needs a reason, and the waiver is archived with the item', () => {
   const root = makeTree();
-  const { json } = wf(root, ['start', 'x', 'fix', 'auto']);
+  const { json } = startFix(root);
   writeDoc(root, json.artifacts.doc);
   assert.equal(wf(root, ['finish', '--no-summary']).status, 1);
   const r = wf(root, ['finish', '--no-summary', 'no network']);

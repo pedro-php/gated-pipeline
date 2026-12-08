@@ -125,6 +125,8 @@ for (const row of specRows('gate-mutate-reuse-speedup', 'AC-15')) {
         patchState(root, {});
         const st = stateOf(root);
         st.stage = 'docs';
+        // Not about the `## Origin` check (defect-origin-trace AC-5): drop the mark.
+        delete st.origin;
         writeFileSync(join(root, STATE), JSON.stringify(st, null, 2) + '\n');
       }
       const end = runWf(root, kind === 'finish' ? ['finish', '--no-summary', 'fixture: no page'] : ['abandon']);

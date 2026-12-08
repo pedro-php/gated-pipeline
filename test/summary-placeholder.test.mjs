@@ -67,6 +67,12 @@ function item(text) {
   sh(root, 'git', ['checkout', '-qb', 'work']);
   const r = spawnSync('node', [join(root, '.claude', 'hooks', 'wf.mjs'), 'start', 'item-x', 'fix', 'auto'], { cwd: root, encoding: 'utf8', env: ENV });
   const path = join(root, JSON.parse(r.stdout).artifacts.doc);
+  // defect-origin-trace AC-5.e: without the `origin` mark finish skips the
+  // `## Origin` check, which is not what this file pins (wf.test.mjs does).
+  const statePath = join(root, '.claude', 'state', 'current.json');
+  const state = JSON.parse(readFileSync(statePath, 'utf8'));
+  delete state.origin;
+  writeFileSync(statePath, `${JSON.stringify(state, null, 2)}\n`);
   mkdirSync(dirname(path), { recursive: true });
   writeFileSync(path, text);
   return root;

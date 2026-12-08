@@ -23,6 +23,7 @@ import { readFileSync, existsSync, readdirSync, statSync, realpathSync } from "n
 import { join, isAbsolute } from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
+import { parseOrigin, finalOrigin, originProblems, originContext, originConditions } from "./origin.mjs";
 import {
   findRoot,
   readState,
@@ -990,10 +991,22 @@ export function collectFacts({ cwd = process.cwd(), docFlag = null, baseFlag = n
       !dirty && !!baseTip && headFull !== baseTip && git.ok(["merge-base", "--is-ancestor", "HEAD", baseGit]),
   };
 
+  // defect-origin-trace AC-7: the `## Origin` section as facts, and the raw text of the kind label.
+  const originParsed = parseOrigin(doc);
+  const originFinal = finalOrigin(originParsed.entries);
+  const origin = {
+    final: originFinal.final,
+    divergences: originFinal.divergences,
+    problems: originParsed.present ? originProblems(doc, { ...originContext({ cwd: root }), selfSlug: state?.slug }) : [],
+  };
+  const kind = new RegExp(`^(?:- )?\\*\\*${reEsc(L("label.fixKind"))}:\\*\\*[ \\t]*(.*)$`, "m").exec(doc)?.[1]?.trim() ?? null;
+
   const facts = {
     root,
     item: state?.item ?? null,
     type: state?.type ?? null,
+    origin,
+    kind,
     stage: state?.stage ?? null,
     mode: state?.mode ?? null,
     flow: state?.flow ?? null,
@@ -1321,6 +1334,8 @@ export function decide(f) {
     for (const file of s.kept ?? [])
       conditions.push(`development sync: a locked test changed on both sides kept the item's version, pending the test owner: ${file}`);
   for (const r of f.unprovenRisks ?? []) conditions.push(`unproven risk: ${r}`);
+  // defect-origin-trace AC-7: a weak origin is a condition, never a reason.
+  conditions.push(...originConditions(f));
   // gate-convergence-v2 AC-11/13: a round re-run, survivors let through a
   // round's door, and a skipped preflight judge are the reader's to weigh.
   for (const r of f.gate?.retries ?? []) conditions.push(`round ${r.round} re-run after an infrastructure failure: ${r.reason}`);

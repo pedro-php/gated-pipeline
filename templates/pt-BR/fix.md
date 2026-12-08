@@ -2,7 +2,7 @@
 type: Template
 title: "Template do doc de fix"
 description: "Modelo de que wf.mjs start semeia o doc de um /fix: problema observado, especificações com tabelas de exemplos, interface, validação e a prosa da página de resumo."
-timestamp: 2026-11-12T17:12:19Z
+timestamp: 2026-12-07T13:17:15Z
 ---
 <!-- Template para docs de /fix (correção de bug ou refactor). Prosa concisa + Mermaid. -->
 <!-- Regras OKF deste doc (docs/knowledge/okf.md):
@@ -171,6 +171,13 @@ a página de resumo recusa mergear com `[blocker]` adiado ou aberto; categorias 
 <!-- Prosa da página de resumo (`summary-page.mjs`); ver feature.md. `gated wf finish` recusa com
      "Em resumo" vazio ou acima de 600 caracteres, e com "O que mudou", "Pré-mortem" ou o **Sinal:**
      de "Reversão" vazios. -->
+
+## Origem
+<!-- Preenchida pelo agente `origin-tracer` via `gated origin write` (nunca à mão);
+     fica fora de `## Especificações`/`## Regras`. Formato de cada linha (≤ 200 caracteres no motivo):
+     `- **<specs|docs|correção|backfill>:** <classe> · origem: `<slug do item>` · confiança: <alta|média|baixa> · evidência: <sha curto> · motivo: <texto>`
+     Classes: lacuna-de-spec, implementação, regressão, externa, desconhecida, não-determinada, não-se-aplica. -->
+- _(preenchido pelo origin-tracer)_
 
 ## Em resumo
 <!-- 2–4 frases, um parágrafo, até 600 caracteres: o que foi feito e por quê, para quem só vai ler

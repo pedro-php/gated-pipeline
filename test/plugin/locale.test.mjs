@@ -225,3 +225,65 @@ test('the same pt-BR doc read as en has no spec section: a project must not swit
   assert.deepEqual(inLocale('pt-BR', code).json, []);
   assert.ok(inLocale('en', code).json.includes('no-acs'));
 });
+
+// defect-origin-trace under pt-BR: the `## Origem` line keeps the source monorepo's words;
+// the engine reads them back to its canonical (en) values and writes and shows the doc's.
+test('origin: a pt-BR `## Origem` parses to canonical values, and write, format and the page speak pt-BR', () => {
+  const code = `
+    const o = await import(${JSON.stringify(join(SCRIPTS, 'origin.mjs'))});
+    const p = await import(${JSON.stringify(join(SCRIPTS, 'summary-page.mjs'))});
+    const doc = '# Fix: x\\n\\n## Origem\\n- **specs:** regressão · origem: \`item-a\` · confiança: média · evidência: 1234567 · motivo: o item a quebrou o critério antigo\\n- **correção:** lacuna-de-spec · origem: \`pré-pipeline\` · confiança: alta · evidência: — · motivo: a spec não tinha o critério de borda\\n\\n## Em resumo\\nx\\n';
+    const parsed = o.parseOrigin(doc);
+    const fin = o.finalOrigin(parsed.entries);
+    const en = '- **docs:** regression · origin: \`item-a\` · confidence: high · evidence: — · reason: an English line is out of format here';
+    console.log(JSON.stringify({
+      parsed,
+      final: fin.final,
+      line: o.originLine(fin.divergences[0]),
+      written: o.writeOrigin('# y\\n\\n## Em resumo\\nz\\n', o.originLine(parsed.entries[0])),
+      english: o.parseOrigin('## Origem\\n' + en + '\\n').invalid.length,
+      page: p.originPageLines({ origin: fin }),
+    }));`;
+  const r = inLocale('pt-BR', code);
+  assert.equal(r.status, 0, r.stderr);
+  const { parsed, final, line, written, english, page } = r.json;
+  assert.deepEqual(parsed.invalid, []);
+  assert.deepEqual(parsed.entries.map((e) => [e.source, e.class, e.confidence, e.origins]), [
+    ['specs', 'regression', 'medium', ['item-a']],
+    ['correction', 'spec-gap', 'high', ['pre-pipeline']],
+  ]);
+  assert.equal(final.source, 'correction');
+  assert.equal(line, '- **specs:** regressão · origem: `item-a` · confiança: média · evidência: 1234567 · motivo: o item a quebrou o critério antigo');
+  assert.match(written, /^## Origem\n- \*\*specs:\*\* regressão .*\n\n## Em resumo$/m);
+  assert.equal(english, 1);
+  assert.deepEqual(page, ['Origem: lacuna-de-spec · pré-pipeline · confiança alta', 'diverge de specs: regressão · item-a']);
+
+  const fmt = spawnSync(process.execPath, [join(SCRIPTS, 'origin.mjs'), 'format'], { env: { ...process.env, GATED_LOCALE: 'pt-BR' }, encoding: 'utf8' });
+  assert.equal(fmt.status, 0, fmt.stderr);
+  assert.match(fmt.stdout, /^Section: ## Origem$/m);
+  assert.match(fmt.stdout, /· origem: `<item slug>` · confiança: <confidence> · evidência: <short sha> · motivo: <text>$/m);
+  assert.match(fmt.stdout, /^Classes: `regressão`, `implementação`, `lacuna-de-spec`, `externa`, `desconhecida`, `não-determinada`, `não-se-aplica`$/m);
+});
+
+test('origin: pipelineStart and timeZone come from the config; without them no commit is pre-pipeline', () => {
+  const root = mkdtempSync(join(tmpdir(), 'gp-origin-'));
+  const git = (...a) => spawnSync('git', a, { cwd: root, encoding: 'utf8', env: { ...process.env, GIT_AUTHOR_DATE: '2026-09-30T12:00:00Z', GIT_COMMITTER_DATE: '2026-09-30T12:00:00Z' } });
+  git('init', '-q', '-b', 'main');
+  git('config', 'user.name', 'T');
+  git('config', 'user.email', 't@example.test');
+  writeFileSync(join(root, 'a.txt'), 'a\n');
+  git('add', '.');
+  git('commit', '-qm', 'old');
+  const sha = git('rev-parse', 'HEAD').stdout.trim();
+  const resolve = () => {
+    const env = { ...process.env };
+    delete env.GATED_DEFAULT_CONFIG;
+    delete env.GATED_LOCALE;
+    return spawnSync(process.execPath, [join(SCRIPTS, 'origin.mjs'), 'resolve', sha], { cwd: root, env, encoding: 'utf8' }).stdout.trim();
+  };
+  assert.equal(resolve(), 'null');
+  writeFileSync(join(root, 'gated.config.json'), JSON.stringify({ origin: { pipelineStart: '2026-10-01', timeZone: 'America/Sao_Paulo' } }));
+  assert.equal(resolve(), 'pre-pipeline');
+  writeFileSync(join(root, 'gated.config.json'), JSON.stringify({ origin: { pipelineStart: '2026-09-30' } }));
+  assert.equal(resolve(), 'null');
+});

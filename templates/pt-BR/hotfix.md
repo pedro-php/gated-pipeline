@@ -2,7 +2,7 @@
 type: Template
 title: "Template do doc de hotfix"
 description: "Modelo de que wf.mjs start semeia o doc de um /hotfix: o que quebrou, o conserto mínimo, o teste de regressão, a validação e a prosa da página de resumo."
-timestamp: 2026-11-12T16:31:52Z
+timestamp: 2026-12-07T13:17:15Z
 ---
 <!-- Template para docs de /hotfix — faixa leve (incident | small). Corpo ≤ ~15 linhas, sem Mermaid. -->
 <!-- Regras OKF deste doc (docs/knowledge/okf.md):
@@ -40,6 +40,13 @@ lint <…> · build <…> · test <…> · juiz `depth` <sem blocker | blocker c
      "Em resumo" vazio ou acima de 600 caracteres, e com "O que mudou", "Pré-mortem" ou **Sinal:**
      vazios — ou `finish --no-summary "<motivo>"`. "Testes enfraquecidos" e "Avisos do teto" são
      obrigatórias quando se aplicam (até 500 caracteres cada na página). -->
+
+## Origem
+<!-- Preenchida pelo agente `origin-tracer` via `gated origin write` (nunca à mão);
+     fica fora de `## Especificações`/`## Regras`. Formato de cada linha (≤ 200 caracteres no motivo):
+     `- **<specs|docs|correção|backfill>:** <classe> · origem: `<slug do item>` · confiança: <alta|média|baixa> · evidência: <sha curto> · motivo: <texto>`
+     Classes: lacuna-de-spec, implementação, regressão, externa, desconhecida, não-determinada, não-se-aplica. -->
+- _(preenchido pelo origin-tracer)_
 
 ## Em resumo
 <!-- 1–2 frases, até 600 caracteres: o que foi feito. -->

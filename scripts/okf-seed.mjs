@@ -54,7 +54,7 @@ export function seedItemDoc({ templateText, type, slug, date, now, hotfixKind })
   const title = titleOf(slug);
   swap((l) => l.startsWith("# "), "<name>", title);
   swap((l) => l.startsWith("- **Slug:**"), "<slug>", slug);
-  swap((l) => l.startsWith("- **Date:**"), "<YYYY-MM-DD>", date);
+  swap((l) => l.startsWith(`- **${L("label.date")}:**`), "<YYYY-MM-DD>", date);
   if (type === "hotfix") swap((l) => l.startsWith(`- **${L("label.hotfixKind")}:**`), "<incident | small>", hotfixKind);
 
   const frontmatter = [

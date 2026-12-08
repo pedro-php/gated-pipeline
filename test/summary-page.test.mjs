@@ -171,3 +171,65 @@ test('AC-5 AC-6: the decision block shows the computed verdict, its reasons and 
   assert.match(sec, /DO NOT MERGE/);
   assert.match(sec, /AC-2/);
 });
+
+// ---------------------------------------------------------------------------
+// defect-origin-trace AC-8 — the origin lines in "Findings and next steps".
+import { createRequire as originCreateRequire } from 'node:module';
+
+const specRows = originCreateRequire(import.meta.url)('../../spec-rows/load.cjs').specRows;
+const ORIGIN_PRECEDENCE = ['correction', 'docs', 'backfill', 'specs'];
+
+// "docs regression [`item-a`] medium" -> the `## Origin` line of the contract.
+function originLine(text) {
+  const m = text.match(/^(specs|docs|backfill|correction)\s+(\S+)\s+\[([^\]]*)\](?:\s+(high|medium|low))?$/);
+  assert.ok(m, `row part not understood: ${text}`);
+  const slugs = [...m[3].matchAll(/`([^`]+)`/g)].map((s) => `\`${s[1]}\``);
+  const conf = m[1] === 'correction' ? 'high' : (m[4] ?? 'high');
+  return {
+    source: m[1],
+    line: `- **${m[1]}:** ${m[2]} · origin: ${slugs.length ? slugs.join(', ') : '—'} · confidence: ${conf} · evidence: — · reason: the tracer pointed at the item through the code history`,
+  };
+}
+function originDoc(lines) {
+  if (/without a section/.test(lines)) return DOC;
+  const entries = lines.split(' · ').map(originLine);
+  entries.sort((a, b) => ORIGIN_PRECEDENCE.indexOf(a.source) - ORIGIN_PRECEDENCE.indexOf(b.source));
+  return DOC.replace('## In short\n', `## Origin\n${entries.map((e) => e.line).join('\n')}\n\n## In short\n`);
+}
+function originRender(doc) {
+  const root = makeRepo();
+  const state = start(root);
+  put(root, state.artifacts.doc, doc);
+  put(root, 'server/src/a.spec.ts', "it('AC-1: first', () => {});\n");
+  return render(root);
+}
+const originQuoted = (s) => [...s.matchAll(/"([^"]+)"/g)].map((m) => m[1]);
+
+for (const row of specRows('defect-origin-trace', 'AC-8')) {
+  test(`defect-origin-trace AC-8.${row.ex}: origin lines in Findings — ${row.lines}`, () => {
+    const html = originRender(originDoc(row.lines));
+    const findings = sectionOf(html, 'Findings and next steps').replace(/<[^>]+>/g, ' ').replace(/&middot;/g, '·').replace(/\s+/g, ' ');
+    const want = row['expected: on the page'];
+    if (/^no origin line/.test(want)) {
+      assert.ok(!/Origin:/.test(findings), findings);
+      assert.ok(!/diverges from/.test(findings), findings);
+      return;
+    }
+    for (const q of originQuoted(want)) assert.ok(findings.includes(q), `${q} missing in: ${findings}`);
+    if (/the final's line/.test(want)) assert.match(findings, /Origin: regression · item-a · confidence \S+/);
+    if (!/diverges from/.test(want)) assert.ok(!/diverges from/.test(findings), findings);
+  });
+}
+
+test('defect-origin-trace AC-8.g: the origin lines count toward the 1000-character cap of Findings', () => {
+  const doc = originDoc('specs spec-gap [`item-b`] · docs regression [`item-a`] medium').replace(
+    '## Outcome and next steps\n',
+    `## Outcome and next steps\n${Array.from({ length: 30 }, (_, i) => `- finding number ${i} with a fairly long text to fill the findings section up to its thousand-character cap`).join('\n')}\n`,
+  );
+  const html = originRender(doc);
+  const text = sectionOf(html, 'Findings and next steps').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+  assert.ok(text.includes('Origin: regression · item-a · confidence medium'), text);
+  assert.ok(text.includes('diverges from specs: spec-gap · item-b'), text);
+  // the heading is part of the section the page is measured by; the cap is on its visible text.
+  assert.ok(Array.from(text).length <= 1000 + 'Findings and next steps'.length + 2, `${Array.from(text).length} chars`);
+});

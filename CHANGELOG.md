@@ -30,6 +30,42 @@
   line (`delete · … · covered by … · found · risk: no`), which the engine
   writes and parses itself.
 
+### Defect origin trace (imported from the source monorepo)
+
+- Every `/fix` and `/hotfix` doc gets a `## Origin` section: which earlier
+  item the defect came from and how. One line per source,
+  `- **<source>:** <class> · origin: `<slug>` · confidence: <c> · evidence: <e> · reason: <text>`;
+  the final line goes by precedence `correction` > `docs` > `backfill` > `specs`.
+- New read-only agent `gated-pipeline:origin-tracer` (sonnet). The specs stage
+  of `/fix` runs it for a hypothesis, the docs stage of `/fix` and `/hotfix`
+  runs it again on the real diff; a user correction in chat is written with the
+  source `correction`.
+- New tool `gated origin`: `format` (the line format in the doc language, for
+  the tracer's prompt), `write <doc> --entry "<line>"` | `--undetermined
+  <source> <cap|time|format>`, `git` (a filtered, author-free git wrapper),
+  `resolve <sha>`, `report [--json]` and `backfill next|release`.
+- A PreToolUse hook (`guard-origin-tracer.mjs`) holds the tracer to
+  `gated origin git|resolve` and away from secrets, the state directory and
+  `origin-denied-names.txt`.
+- `gated wf finish` refuses a fix or hotfix whose `## Origin` is missing or
+  invalid. The summary page shows the final origin and every line that
+  diverges from it; an `unknown`, `undetermined`, low-confidence or (outside a
+  refactor) `not-applicable` origin makes the verdict MERGE WITH CONDITIONS.
+- Config: `origin.pipelineStart` (YYYY-MM-DD) and `origin.timeZone` (IANA,
+  default UTC). A commit dated before `pipelineStart` resolves to
+  `pre-pipeline`, and the backfill skips docs older than it; without it,
+  neither. The resolver follows the worktree merges into `branches.base`.
+- Under `pt-BR` the section, its fields and its words are Portuguese
+  (`## Origem`, `regressão`, `confiança: alta`…), as in the source monorepo.
+- Known issues, carried over as imported (one `/fix` each):
+  - the 2,000-line cut of `gated origin git` counts blank lines;
+  - a `## Origin` line inside a fenced code block is read as the section;
+  - the skills and the protocol pass `--entry "<line>"` in double quotes, so
+    the backticks around a slug run as command substitution in the shell
+    (pass the line in single quotes);
+  - the guard denies every path under a directory whose name holds `secret`;
+  - `..` in the guard's excluded-path check has no test.
+
 ## 0.4.1 — 2026-12-07
 
 - `plugin.json` drops `engines` and `network`: the claude.ai directory refuses
