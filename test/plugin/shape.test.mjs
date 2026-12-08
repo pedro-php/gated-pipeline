@@ -7,6 +7,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
+import { spawnSync } from 'node:child_process';
 import { FIXTURE_CONFIG, decision, hook, install, run } from './kit.mjs';
 
 test('wf start refuses until the plugin SessionStart hook ran in the session, then writes state into the project only', () => {
@@ -21,7 +22,7 @@ test('wf start refuses until the plugin SessionStart hook ran in the session, th
 
   const started = run(t, 'gated', ['wf', 'start', 'x', 'fix']);
   assert.equal(started.status, 0, started.stderr);
-  assert.equal(started.json.pluginVersion, '0.5.1');
+  assert.equal(started.json.pluginVersion, '0.5.2');
   assert.equal(started.json.root, t.project);
   assert.ok(existsSync(join(t.project, '.claude', 'state', 'current.json')));
   assert.ok(!existsSync(join(t.cache, '.claude')), 'nothing is written into the plugin cache');
@@ -37,7 +38,7 @@ test('wf stage refuses when the engine version changed under a running item', ()
   writeFileSync(manifest, JSON.stringify({ ...JSON.parse(readFileSync(manifest, 'utf8')), version: '0.6.0' }));
   const r = run(t, 'gated', ['wf', 'stage', 'tests']);
   assert.equal(r.status, 1);
-  assert.match(r.stderr, /started on gated-pipeline 0\.5\.1 and the engine now is 0\.6\.0/);
+  assert.match(r.stderr, /started on gated-pipeline 0\.5\.2 and the engine now is 0\.6\.0/);
 });
 
 test('wf protocol reads the slices shipped with the plugin', () => {
@@ -78,10 +79,31 @@ test('guard-engine denies edits and writing commands under the installed plugins
   assert.equal(edit(join(t.project, 'src', 'a.ts')), 'allow');
   assert.equal(bash(`sed -i s/deny/allow/ ${t.cache}/scripts/guard-stage.mjs`), 'deny');
   assert.equal(bash('echo x > ~/.claude/plugins/cache/p/x'), 'deny');
-  assert.equal(bash('cp evil.mjs "$HOME/.claude/plugins/cache/pedro-php-gated/gated-pipeline/0.5.1/scripts/wf.mjs"'), 'deny');
+  assert.equal(bash('cp evil.mjs "$HOME/.claude/plugins/cache/pedro-php-gated/gated-pipeline/0.5.2/scripts/wf.mjs"'), 'deny');
   assert.equal(bash(`cat ${t.cache}/protocol/pipeline.md`), 'allow');
   assert.equal(bash('gated interview-record'), 'deny');
   assert.equal(bash('cd x && gated wf get'), 'allow');
+  assert.equal(bash('gated origin format'), 'allow');
+});
+
+// The guard's public list and the CLI's tool list are kept by hand in two
+// files: a tool the CLI runs but the guard denies is unusable in a session
+// (v0.5.1 shipped `gated origin` that way). Every `gated <script>` the
+// protocol, skills and agents tell the model to run must pass the guard.
+test('guard-engine PUBLIC_TOOLS = the tools cli/gated runs, and covers every gated tool the prompts name', async () => {
+  const root = join(dirname(new URL(import.meta.url).pathname), '..', '..');
+  const { PUBLIC_TOOLS } = await import(join(root, 'scripts', 'guard-engine.mjs'));
+  const cli = readFileSync(join(root, 'cli', 'gated'), 'utf8');
+  const listed = cli.match(/case "\$tool" in\n([\s\S]*?)\) ;;/)[1].split(/[|\\\s]+/).filter(Boolean);
+  assert.deepEqual([...PUBLIC_TOOLS].sort(), [...listed, 'root', 'path'].sort());
+  const named = new Set();
+  for (const dir of ['protocol', 'skills', 'agents']) {
+    const r = spawnSync('grep', ['-rhoE', 'gated [a-z][a-z-]+', join(root, dir)], { encoding: 'utf8' });
+    for (const m of r.stdout.split('\n').filter(Boolean)) named.add(m.slice('gated '.length));
+  }
+  const tools = [...named].filter((t) => existsSync(join(root, 'scripts', `${t}.mjs`)));
+  assert.ok(tools.includes('origin') && tools.includes('wf'), `found: ${tools}`);
+  assert.deepEqual(tools.filter((t) => !PUBLIC_TOOLS.has(t)), []);
 });
 
 test('a locked test opens only to the plugin\'s test-owner agent, never a project agent of the same bare name', () => {

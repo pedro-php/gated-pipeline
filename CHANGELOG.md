@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.5.2 — unreleased
+
+Found by the live smoke run of `/fix` on the source monorepo:
+
+- `gated origin` passes the engine guard. 0.5.0 added the tool to `cli/gated`
+  but not to the guard's public list, so in an installed plugin every
+  `gated origin …` (the orchestrator's `format` and `write`, the tracer's
+  `git` and `resolve`) was denied and no `## Origin` could be written. A test
+  now keeps the two lists equal and checks every `gated <tool>` the protocol,
+  skills and agents name.
+
 ## 0.5.1 — 2026-12-08
 
 Found by the cut-over rehearsal of the source monorepo (pt-BR docs):

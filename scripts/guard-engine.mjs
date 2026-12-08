@@ -25,7 +25,7 @@ export const PUBLIC_TOOLS = new Set([
   "wf", "backwards-proof", "gate-diff", "gate-mechanic", "gate-mutate", "gate-stats", "go-run", "heavy-slot",
   "interface-check", "llm-mutants", "merge-approved", "night-run", "node-options", "okf-check", "red-check",
   "retire", "spec-extract", "spec-rows", "summary-facts", "summary-page", "test-dedupe", "test-output",
-  "test-weight", "token-ledger", "token-report", "worktree-env", "config", "okf-migrate", "hook-tests", "root", "path",
+  "test-weight", "token-ledger", "token-report", "worktree-env", "config", "okf-migrate", "hook-tests", "origin", "root", "path",
 ]);
 const READERS = new Set(["cat", "grep", "ls", "head", "tail", "wc", "diff", "stat"]);
 
