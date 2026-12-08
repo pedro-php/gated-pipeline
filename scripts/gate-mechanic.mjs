@@ -70,6 +70,7 @@ import { nameMatches, testNames, uniqueKills, uniqueKillLine } from "./unique-ki
 import { bareHunkHeaders, forkBase } from "./gate-diff.mjs";
 import { retireDeps, retireProblems } from "./retire.mjs";
 import { llmMutantsLine, recoverBackup } from "./llm-mutants.mjs";
+import { locale } from "./locale.mjs";
 
 // ---------------------------------------------------------------- planning
 
@@ -931,10 +932,18 @@ export function conventionGreps({ root, files, doc, tests, added, registry = hoo
     }
     return fenced.get(l.file).has(l.line);
   };
-  out.docsLanguage = docLines
-    .filter((l) => !/^\s*(```|\||<!--)/.test(l.text) && !inFence(l))
-    .filter((l) => (stripCodeSpans(l.text).match(PT) ?? []).length >= 4)
-    .map((l) => `${l.file}:${l.line}`);
+  // The docs match the locale: a pt-BR project writes Portuguese docs (an
+  // English line there is common — code, identifiers), so nothing is flagged
+  // and the FACTS say why.
+  if (locale() === "en")
+    out.docsLanguage = docLines
+      .filter((l) => !/^\s*(```|\||<!--)/.test(l.text) && !inFence(l))
+      .filter((l) => (stripCodeSpans(l.text).match(PT) ?? []).length >= 4)
+      .map((l) => `${l.file}:${l.line}`);
+  else {
+    out.docsLanguage = [];
+    out.docsLocale = locale();
+  }
   out.webApis = webApiHits(root, added, registry);
   const session = mobileSessionHits(root, added);
   if (session) out.mobileSession = session;
@@ -1091,7 +1100,7 @@ export function renderFacts(f) {
   lines.push(`- Swagger: ${list(g.swagger)}`);
   lines.push(`- AsyncAPI: ${list(g.asyncApi)}`);
   lines.push(`- Pinned versions: ${list(g.pinned)}`);
-  lines.push(`- Docs language: ${list(g.docsLanguage)}`);
+  lines.push(`- Docs language: ${g.docsLocale ? `off (locale ${g.docsLocale})` : list(g.docsLanguage)}`);
   // Fix test-weight-reduce: facts of an older round have neither key.
   if (Array.isArray(g.harness)) lines.push(`- Harness: ${list(g.harness)}`);
   if (Array.isArray(g.mutantNames)) lines.push(`- Mutant names: ${list(g.mutantNames)}`);

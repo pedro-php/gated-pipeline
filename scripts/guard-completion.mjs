@@ -16,6 +16,7 @@
 import { cli as gcli, cliShort as gcliShort } from "./plugin-root.mjs";
 import { readHookInput, findRoot, ownRoot, readState, writeState, isLive, isLegacy, stamp } from "./state.mjs";
 import { exitAfterFlush } from "./exit-after-flush.mjs";
+import { L } from "./locale.mjs";
 
 // Loaded lazily: a tree whose hooks predate heavy-slot.mjs (or a copy of this
 // hook without it) must still gate stops — with no heavy step to see.
@@ -126,7 +127,7 @@ if (rounds[state.stage] > MAX_STOP_ROUNDS) await exitAfterFlush(0);
 // docs — there the way out is the page and `finish`.
 const inDocs = state.stage === "docs";
 const next = inDocs
-  ? `Docs is the last stage: publish the summary page, paste its link under '## Published summary' in the item doc, then complete the item with \`${gcli("wf")} finish\` — that is the only way to reach 'done'.`
+  ? `Docs is the last stage: publish the summary page, paste its link under '## ${L("heading.publishedSummary")}' in the item doc, then complete the item with \`${gcli("wf")} finish\` — that is the only way to reach 'done'.`
   : `Advance with \`${gcli("wf")} stage <next>\` and keep going.`;
 const waited =
   ceilingHit === null

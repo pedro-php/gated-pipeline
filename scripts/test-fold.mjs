@@ -10,6 +10,7 @@
 //   existingTestFiles   baseTestFiles plus submoduleBaseTests
 import { execFileSync } from 'node:child_process';
 import { join } from 'node:path';
+import { L, reEsc } from "./locale.mjs";
 
 import { goFork, hookRegistry } from './packages.mjs';
 import { forkGit } from './risk-paths.mjs';
@@ -61,7 +62,8 @@ export function foldHits({ added, before, exists, registry = [], justified = [] 
 
 export function justifiedTestFiles(doc) {
   const lines = String(doc).split(/\r?\n/);
-  const start = lines.findIndex((l) => /^##\s+New test files\s*$/.test(l));
+  const heading = new RegExp(`^##\\s+${reEsc(L("heading.newTestFiles"))}\\s*$`);
+  const start = lines.findIndex((l) => heading.test(l));
   if (start === -1) return [];
   const out = [];
   const seen = new Set();

@@ -13,6 +13,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { VENDORED, PLUGIN_ROOT } from "./plugin-root.mjs";
+import { TABLE, locale } from "./locale.mjs";
 
 // In the order of the spec's map (AC-2): the core, the cross-stage rules,
 // then the stages from specs to the merge, the gate's slices in between.
@@ -140,5 +141,25 @@ export function stageProtocol(root, type, stage) {
   if (!entry) return null;
   const texts = entry.slices.map((id) => sliceText(root, id));
   for (const id of entry.more) sliceText(root, id);
-  return { slices: entry.slices, more: entry.more, markdown: texts.join("\n\n") };
+  const glossary = docGlossary();
+  return { slices: entry.slices, more: entry.more, markdown: [...texts, ...(glossary ? [glossary] : [])].join("\n\n") };
+}
+
+// The protocol names the item doc's headings and labels in English. A project
+// whose docs are in another language (`locale` in gated.config.json) gets the
+// pairs with every stage's slices: the doc and its template use the right
+// column, and so does every heading an agent writes. null for `en`.
+export function docGlossary(loc = locale()) {
+  if (loc === "en") return null;
+  const rows = Object.entries(TABLE)
+    .filter(([key, row]) => (key.startsWith("heading.") || key.startsWith("label.") || key.startsWith("column.")) && !key.endsWith("Re") && row.en !== row[loc])
+    .map(([, row]) => `| ${row.en} | ${row[loc]} |`);
+  return [
+    `### Doc language: ${loc}`,
+    `This project's item docs are written in ${loc}: every heading, label and column the protocol names in English is written as below, and so is the prose.`,
+    "",
+    `| protocol | ${loc} |`,
+    "|---|---|",
+    ...rows,
+  ].join("\n");
 }

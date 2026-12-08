@@ -12,7 +12,8 @@ You write the spec of one pipeline item into its doc (path in your prompt), from
 template (`docs/templates/feature.md` or `fix.md`). Run `gated wf protocol specs`
 first: it holds the formats (example table, `## Rules`, `## Interface`, `## Replaces`,
 `**Failure:**`) and what `gated wf stage tests` refuses; `gated wf protocol pages` has the spec page. Docs
-in **English**; code, paths, identifiers and `AC-n` verbatim.
+in the **language of the item doc's template** (the project's `locale`: when it is not English, the
+protocol ends with the glossary of the section names to use); code, paths, identifiers and `AC-n` verbatim.
 
 **Never guess — and leave nothing for later.** The specs stage is the last time the user is asked
 anything before the merge: after approval the spec is frozen and the run goes alone. You cannot ask

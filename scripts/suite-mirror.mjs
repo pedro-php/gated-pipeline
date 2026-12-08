@@ -193,14 +193,15 @@ export function buildMirror({ project = null } = {}) {
   if (!existsSync(join(mirror, "scripts", "okf-migrate.mjs")))
     writeFileSync(
       join(mirror, "scripts", "okf-migrate.mjs"),
-      readFileSync(at("scripts", "okf-migrate.mjs"), "utf8").replace(/from "\.\/(okf-check|run-as-main)\.mjs"/g, 'from "../.claude/hooks/$1.mjs"'),
+      readFileSync(at("scripts", "okf-migrate.mjs"), "utf8").replace(/from "\.\/(okf-check|run-as-main|locale)\.mjs"/g, 'from "../.claude/hooks/$1.mjs"'),
     );
   for (const f of readdirSync(at("test"))) if (f.endsWith(".mjs")) lay(at("test", f), join(hooks, f));
   lay(at("test", "fixtures"), join(hooks, "fixtures"));
   copy(at("agents"), join(claude, "agents"));
   copy(at("skills"), join(claude, "skills"));
   copy(at("protocol"), join(claude, "skills", "_pipeline"));
-  if (!existsSync(join(mirror, "docs", "templates"))) copy(at("templates"), join(mirror, "docs", "templates"));
+  // The suite is the English one: the en templates stand in for a project's own.
+  if (!existsSync(join(mirror, "docs", "templates"))) copy(at("templates", "en"), join(mirror, "docs", "templates"));
   // The md the plugin ships names its tools `gated <tool>` and its agents
   // `gated-pipeline:<agent>`; the vendored layout named them by path
   // (`node .claude/hooks/<tool>.mjs`, or `<tool>.mjs` in short) and bare. The
@@ -225,7 +226,7 @@ export function buildMirror({ project = null } = {}) {
     [at("agents"), join(claude, "agents")],
     [at("skills"), join(claude, "skills")],
     [at("protocol"), join(claude, "skills", "_pipeline")],
-    [at("templates"), join(mirror, "docs", "templates")],
+    [at("templates", "en"), join(mirror, "docs", "templates")],
   ];
   for (const [src, dir] of shipped) {
     if (lstatSync(dir).isSymbolicLink()) continue;

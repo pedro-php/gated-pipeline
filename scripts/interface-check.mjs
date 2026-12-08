@@ -15,15 +15,19 @@ import { fileURLToPath } from "node:url";
 import { docSection, findRoot } from "./state.mjs";
 import { loadPackages } from "./packages.mjs";
 import { exitAfterFlush } from "./exit-after-flush.mjs";
+import { L, reEsc } from "./locale.mjs";
 
 // Entries of the section; [] for an explicit placeholder; null when absent.
 export function parseInterface(doc) {
-  const body = docSection(doc, "Interface");
+  const body = docSection(doc, L("heading.interface"));
   if (body === null) return null;
   const entries = [];
+  // The kind is the English word whatever the doc's language.
+  const kinds = new Map([[L("iface.new").toLowerCase(), "new"], [L("iface.existing").toLowerCase(), "existing"]]);
+  const re = new RegExp(`^\\s*[-*]\\s+(${[...kinds.keys()].map(reEsc).join("|")}):\\s*\`([^\`]+)\``, "i");
   for (const line of body.split("\n")) {
-    const m = line.match(/^\s*[-*]\s+(new|existing):\s*`([^`]+)`/i);
-    if (m) entries.push({ kind: m[1].toLowerCase(), name: m[2].trim() });
+    const m = line.match(re);
+    if (m) entries.push({ kind: kinds.get(m[1].toLowerCase()), name: m[2].trim() });
   }
   return entries;
 }
@@ -112,7 +116,7 @@ if (runAsMain(mainArgv1, mainUrl)) {
   const root = findRoot(process.cwd());
   const doc = process.argv[2] ? readFileSync(process.argv[2], "utf8") : "";
   const entries = parseInterface(doc);
-  const res = entries === null ? { ok: false, entries: null, problems: [{ reason: "## Interface missing" }] } : { entries, ...checkInterface(entries, repoSearch(root)) };
+  const res = entries === null ? { ok: false, entries: null, problems: [{ reason: `## ${L("heading.interface")} missing` }] } : { entries, ...checkInterface(entries, repoSearch(root)) };
   process.stdout.write(JSON.stringify(res, null, 2) + "\n");
   exitAfterFlush(res.ok ? 0 : 1);
 }

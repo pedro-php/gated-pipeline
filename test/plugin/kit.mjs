@@ -32,7 +32,7 @@ export function install({ tests = false } = {}) {
 export function run(t, cmd, args, { cwd = t.project, input, env = {} } = {}) {
   const e = { ...process.env, HOME: t.home, PATH: `${join(t.cache, 'cli')}:${process.env.PATH}`, CLAUDE_CODE_SESSION_ID: 's-1' };
   // Only what the install itself sets: nothing of the session running the suite.
-  for (const k of ['NODE_TEST_CONTEXT', 'GATED_DEFAULT_CONFIG', 'CLAUDE_PLUGIN_DATA', 'GATED_ENGINE', 'CLAUDE_ENV_FILE']) delete e[k];
+  for (const k of ['NODE_TEST_CONTEXT', 'GATED_DEFAULT_CONFIG', 'CLAUDE_PLUGIN_DATA', 'GATED_ENGINE', 'CLAUDE_ENV_FILE', 'GATED_LOCALE']) delete e[k];
   Object.assign(e, env);
   const r = spawnSync(cmd, args, { cwd, encoding: 'utf8', input, env: e });
   let json = null;

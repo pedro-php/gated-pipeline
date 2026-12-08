@@ -85,6 +85,9 @@ export function releaseCommit(plugin = PLUGIN, { allowUntagged = false } = {}) {
 //                    (default: this plugin's IMPORTED_FROM)
 //   config           a gated.config.json to copy to the project root, relative
 //                    to the plan; without it the project must have one
+//   locale           the language of the project's docs, "en" or "pt-BR"
+//                    (default "en"): written to gated.config.json as
+//                    `locale`, and the templates below come from that locale
 //   strykerConfigs   stryker.config.mjs files whose import of the vendored
 //                    stryker-gate-options.mjs loads it through GATED_ENGINE
 //   edits            [{ file, from, to }]: literal replacements, each `from`
@@ -105,12 +108,15 @@ export function readPlan(file) {
     if (!Array.isArray(v)) throw new Error(`plan: ${k} must be a list`);
     return v;
   };
+  const locale = plan.locale ?? "en";
+  if (!["en", "pt-BR"].includes(locale)) throw new Error(`plan: locale must be "en" or "pt-BR", not ${JSON.stringify(locale)}`);
   for (const e of list("edits"))
     if (typeof e?.file !== "string" || typeof e.from !== "string" || typeof e.to !== "string") throw new Error("plan: each edit needs file, from and to (texts)");
   return {
     dir: file ? dirname(resolve(file)) : null,
     importedFrom: plan.importedFrom ?? null,
     config: plan.config ?? null,
+    locale,
     strykerConfigs: list("strykerConfigs"),
     edits: list("edits"),
     inlineRunAsMain: list("inlineRunAsMain"),
@@ -197,6 +203,12 @@ function main() {
     if (!DRY) cpSync(resolve(plan.dir, plan.config), join(root, "gated.config.json"));
     log("added gated.config.json");
   }
+  if (plan.locale !== "en") {
+    const cfg = JSON.parse(DRY && plan.config ? readFileSync(resolve(plan.dir, plan.config), "utf8") : read("gated.config.json"));
+    cfg.locale = plan.locale;
+    write("gated.config.json", JSON.stringify(cfg, null, 2) + "\n");
+    log(`set locale ${plan.locale} in gated.config.json`);
+  }
 
   // 2. .claude/settings.json: the plugin pinned, its hooks instead of the vendored ones.
   {
@@ -230,8 +242,8 @@ function main() {
   }
   for (const t of plan.templates) {
     if (!existsSync(join(root, "docs", "templates", t))) continue;
-    if (!DRY) cpSync(join(PLUGIN, "templates", t), join(root, "docs", "templates", t));
-    log(`replaced docs/templates/${t} with the plugin's`);
+    if (!DRY) cpSync(join(PLUGIN, "templates", plan.locale, t), join(root, "docs", "templates", t));
+    log(`replaced docs/templates/${t} with the plugin's (${plan.locale})`);
   }
 
   // 5. Scripts that also run where the plugin is not: runAsMain inlined.

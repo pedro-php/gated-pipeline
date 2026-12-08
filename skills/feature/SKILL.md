@@ -22,7 +22,7 @@ From `tests` on, each stage runs in a `gated-pipeline:pipeline-stage` agent: see
 - **tests** — `gated-pipeline:test-writer` agent from `spec-extract.mjs`: one `specRows` runner per AC with a table, hand-written tests for `No table` ACs and `R-n`. `gated wf stage implementation` runs `red-check.mjs` and `gated spec-rows check|runners`.
 - **implementation** — by the `gated-pipeline:implementer` agent, briefed with the spec extract, the tests and the conventions only. Existing tests are locked; a conflicting test → `gated wf unlock-request <file> "<why>"`, then the `test-owner` edits it (recorded, shown on the page). A wrong example row → `## Contested rows`, and the run continues.
 - **validation** — the gate slices: `validation` in the reply of `gated wf stage validation`, the rest by `gated wf protocol <id>` when its step comes. Fixes go to the `implementer` on Opus xhigh (role `implementer-deep`), never to you.
-- **docs** — `gated wf stage docs` regenerates and stamps the bundle (`okfStamp`). Replace the provisional `description` with one English sentence; after the last edit in `docs/`, `gated okf-migrate --stamp` and commit. `finish` checks the full OKF bundle; escape `finish --no-okf "<reason>"` (never covers `pii-suspect`).
+- **docs** — `gated wf stage docs` regenerates and stamps the bundle (`okfStamp`). Replace the provisional `description` with one sentence in the docs' language; after the last edit in `docs/`, `gated okf-migrate --stamp` and commit. `finish` checks the full OKF bundle; escape `finish --no-okf "<reason>"` (never covers `pii-suspect`).
 
 After specs the run never stops for the user: no way forward → `gated wf bail "<reason>"`, which still ends in a published page.
 

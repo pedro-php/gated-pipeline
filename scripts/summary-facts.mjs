@@ -49,6 +49,7 @@ import { parseSection } from "./token-ledger.mjs";
 import { retireDeps, retireFacts, retireProblems } from "./retire.mjs";
 import { effectiveWaiver } from "./interview.mjs";
 import { itemIdsIn, baseTestFiles, existingTestFiles, justifiedTestFiles } from "./test-fold.mjs";
+import { L, reEsc } from "./locale.mjs";
 
 // `diff.packages`: the registry's entries (packages.mjs, in registry order),
 // then these areas of the tree.
@@ -66,11 +67,15 @@ const CODE = /\.(?:[cm]?[jt]sx?|go)$/;
 export const isTest = (p) => /\.(spec|test|db-spec)\.[cm]?[jt]sx?$|^e2e\/|\.e2e-spec\.ts$|[^/]_test\.go$/.test(p);
 // The AC line of a criterion only the gate can prove: green before the change
 // exists, so no test can go RED for it (e.g. "every existing spec passes").
-export const GATE_PROOF_MARKER = "**Proof:** gate (whole suite)";
+export const GATE_PROOF_MARKER = L("marker.gateProof");
 // pipeline-examples-autonomy AC-37/39: the two warnings a flow 2 item must
 // explain in its doc when they apply.
-export const CAP_SECTION = "Cap warnings";
-export const WEAKENED_TESTS_SECTION = "Weakened tests";
+export const CAP_SECTION = L("heading.capWarnings");
+export const WEAKENED_TESTS_SECTION = L("heading.weakenedTests");
+// A `_(none)_` placeholder bullet, in the doc's language.
+const NONE_BULLET = new RegExp(`^_?\\(${reEsc(L("placeholder.none"))}\\)_?$`, "i");
+// A labelled value: `**<label>:** <value>` (`label` a RegExp source).
+const labelRe = (label) => new RegExp(`\\*\\*${label}:\\*\\*\\s*(.+)$`, "m");
 // git's empty tree: the "old" side of a submodule the item adds.
 const EMPTY_TREE = "4b825dc642cb6eb9a060e54bf8d69288fbee4904";
 // A test file whose text can be read: e2e/ also holds screenshots and stubs.
@@ -454,7 +459,7 @@ export function collectFacts({ cwd = process.cwd(), docFlag = null, baseFlag = n
       .split("\n")
       .filter((l) => /^\s*[-*]\s+/.test(l))
       .map((l) => l.replace(/^\s*[-*]\s+/, "").trim())
-      .filter((l) => l && !/^_?\(none\)_?$/i.test(l));
+      .filter((l) => l && !NONE_BULLET.test(l));
   }
 
   // `**AC-7**`, `**AC-7b**` and the titled `**AC-7 — Title.** body` (F7).
@@ -472,7 +477,7 @@ export function collectFacts({ cwd = process.cwd(), docFlag = null, baseFlag = n
   }
   if (!acs.length && state?.type === "feature") missing.push("no AC-n lines in the doc");
   // `## Rules`: an invariant `R-n` is held like an AC — a test must name it.
-  const rules = [...(section("Rules") ?? "").matchAll(/^\s*[-*]\s*\*\*(R-\d+)\*\*\s*[—-]?\s*(.*)$/gm)].map((m) => ({
+  const rules = [...(section(L("heading.rules")) ?? "").matchAll(/^\s*[-*]\s*\*\*(R-\d+)\*\*\s*[—-]?\s*(.*)$/gm)].map((m) => ({
     id: m[1],
     text: m[2].trim(),
     proof: null,
@@ -522,27 +527,27 @@ export function collectFacts({ cwd = process.cwd(), docFlag = null, baseFlag = n
     if (label) missing.push(label);
     return null;
   }
-  const equivalent = bullets(section("Equivalent mutants"));
+  const equivalent = bullets(section(L("heading.equivMutants")));
   // Docs write `Result: **PASS** (validator)` far more often than the bare
   // form; the bold markup must not hide the verdict — the decision reads it.
   // The template's own `<PASS/FAIL>` is no verdict at all.
   // Read from `## Validation` first: the spec above it quotes these labels in
   // prose and examples, and the first match in the doc was that text (F1, F9).
-  const validation = section("Validation");
+  const validation = section(L("heading.validation"));
   // When the section exists it is the only source: prose above it is never a
   // fallback for a label the section writes in another form (F11).
   const fromValidation = (re) =>
     validation !== null ? (validation.match(re)?.[1]?.trim() ?? null) : firstMatch(re);
   // `Result: X` and the bold-label `**Result**: X` alike.
-  const verdictRaw = fromValidation(/Result\**:\s*\**\s*([^·*\n]+)/i);
+  const verdictRaw = fromValidation(new RegExp(`${reEsc(L("label.result"))}\\**:\\s*\\**\\s*([^·*\\n]+)`, "i"));
   const verdict = verdictRaw && !/^<.*>$/.test(verdictRaw) ? verdictRaw : null;
   // retire-lane-llm-speedup AC-13: an empty plan jumped to docs and no gate ran: no verdict is owed.
-  if (!verdict && !(state?.type === "retire" && state.retireEmpty)) missing.push("gate verdict (`Result:`) not in the doc");
+  if (!verdict && !(state?.type === "retire" && state.retireEmpty)) missing.push(`gate verdict (\`${L("label.result")}:\`) not in the doc`);
   const rounds = state?.gate?.round ?? 0;
   const roundCap = capFor(state?.type);
   const gate = {
-    tier: fromValidation(/Gate tier:\s*([^*·\n]+)/i),
-    scope: fromValidation(/Scope:\s*\**\s*([^·*\n]+)/i),
+    tier: fromValidation(new RegExp(`${L("label.gateTierRe")}:\\s*([^*·\\n]+)`, "i")),
+    scope: fromValidation(new RegExp(`${reEsc(L("label.scope"))}:\\s*\\**\\s*([^·*\\n]+)`, "i")),
     verdict,
     rounds,
     roundCap,
@@ -558,37 +563,38 @@ export function collectFacts({ cwd = process.cwd(), docFlag = null, baseFlag = n
     // feature token-diet AC-20: the lenses the round-1 fold kept off the panel.
     folded: foldedLenses(state?.gate?.fold),
     rows: roundRows,
-    weakenedTests: bullets(section("Tests changed between rounds")),
+    weakenedTests: bullets(section(L("heading.testsChanged"))),
     equivalentMutants: equivalent,
   };
 
   const outcomeText =
-    section("Outcome and next steps") || section("Prevention and next steps") || section("Impact");
-  const e2eLine = firstMatch(/\*\*E2E coverage:\*\*\s*(.+)$/m);
-  if (!e2eLine && state?.type === "feature") missing.push("no `**E2E coverage:**` line in the doc");
+    section(L("heading.outcome")) || section(L("heading.prevention")) || section(L("heading.impact"));
+  const e2eLine = firstMatch(labelRe(reEsc(L("label.e2eCoverage"))));
+  if (!e2eLine && state?.type === "feature") missing.push(`no \`**${L("label.e2eCoverage")}:**\` line in the doc`);
   const deferred = (() => {
-    const m = doc.match(/\*\*Deferred work\*\*[^:]*:\s*(.+(?:\n\s*[-*]\s+.+)*)/);
+    const m = doc.match(new RegExp(`\\*\\*${reEsc(L("label.deferredWork"))}\\*\\*[^:]*:\\s*(.+(?:\\n\\s*[-*]\\s+.+)*)`));
     if (m) return [m[1].split("\n")[0].trim(), ...bullets(m[1])].filter(Boolean);
-    return bullets(section("Deferred"));
+    return bullets(section(L("heading.deferred")));
   })();
 
   // The published pages themselves: `wf` refuses to leave specs (pause mode) or
   // to finish without these links, so the collector reports whether they are
   // already there — a re-run republishes to the same URL instead of orphaning it.
-  const publishedUrl = firstMatch(/^##\s+Published summary[\s\S]*?(https:\/\/claude\.ai\/\S+)/m);
-  const specUrl = firstMatch(/^##\s+Published spec[\s\S]*?(https:\/\/claude\.ai\/\S+)/m);
+  const linkUnder = (key) => new RegExp(`^##\\s+${reEsc(L(key))}[\\s\\S]*?(https:\\/\\/claude\\.ai\\/\\S+)`, "m");
+  const publishedUrl = firstMatch(linkUnder("heading.publishedSummary"));
+  const specUrl = firstMatch(linkUnder("heading.publishedSpec"));
 
   // What the specs-stage page shows. Kept in the same collector so the two pages
   // never disagree about the item: one parse, one set of facts, two renderings.
   const specs = {
-    objective: firstMatch(/\*\*Goal \/ user value:\*\*\s*(.+)$/m),
-    scope: firstMatch(/\*\*Scope:\*\*\s*(.+)$/m),
+    objective: firstMatch(labelRe(L("label.goalValueRe"))),
+    scope: firstMatch(labelRe(reEsc(L("label.scope")))),
     openQuestions: bullets(
-      (doc.match(/\*\*Premises and open questions\*\*[^\n]*\n([\s\S]*?)(?=\n\*\*|\n#{2,3}\s|$)/) ||
+      (doc.match(new RegExp(`\\*\\*${L("label.premisesOpenRe")}\\*\\*[^\\n]*\\n([\\s\\S]*?)(?=\\n\\*\\*|\\n#{2,3}\\s|$)`)) ||
         [])[1] ?? null
     ),
-    contradictions: firstMatch(/\*\*Contradictions \/ drift checked:\*\*\s*(.+)$/m),
-    problem: firstMatch(/\*\*Observed:\*\*\s*(.+)$/m),
+    contradictions: firstMatch(labelRe(L("label.contradictionsRe"))),
+    problem: firstMatch(labelRe(reEsc(L("label.observed")))),
     url: specUrl,
   };
 
@@ -686,7 +692,7 @@ export function collectFacts({ cwd = process.cwd(), docFlag = null, baseFlag = n
     }
   }
   const justifiedTokens = new Set(
-    [...(section("Equivalent mutants") ?? "").matchAll(/`([^`]+)`/g)].map((m) => m[1].trim())
+    [...(section(L("heading.equivMutants")) ?? "").matchAll(/`([^`]+)`/g)].map((m) => m[1].trim())
   );
   let mutation = null;
   // gate-convergence-v2 AC-9: an arid survivor (log call, @Api* text) is
@@ -825,7 +831,7 @@ export function collectFacts({ cwd = process.cwd(), docFlag = null, baseFlag = n
   };
 
   // --------------------------------------------------- prose of the page (AC-18)
-  const visualText = section("Visual proof");
+  const visualText = section(L("heading.visualProof"));
   const visualBullets = proseBullets(visualText);
   const images = [];
   let declared = null;
@@ -839,10 +845,10 @@ export function collectFacts({ cwd = process.cwd(), docFlag = null, baseFlag = n
     }
     for (const m of imgs) {
       if (isProofImageUrl(m[2])) images.push({ caption: m[1].trim(), url: m[2] });
-      else missing.push(`image in ## Visual proof is not https nor an Artifact asset (/_blob/<id>): ${m[2]}`);
+      else missing.push(`image in ## ${L("heading.visualProof")} is not https nor an Artifact asset (/_blob/<id>): ${m[2]}`);
     }
   }
-  const reversal = section("Rollback");
+  const reversal = section(L("heading.rollback"));
   // Bullets or paragraphs of a warning section; a placeholder is no answer,
   // `_(none)_` included.
   const warnItems = (text) =>
@@ -852,20 +858,20 @@ export function collectFacts({ cwd = process.cwd(), docFlag = null, baseFlag = n
       .filter((l) => !isPlaceholder(l));
   const prose = {
     summary: summaryText(doc),
-    changed: proseBullets(section("What changed")),
+    changed: proseBullets(section(L("heading.whatChanged"))),
     findings: proseBullets(section(FINDINGS_SECTION)),
     capWarnings: warnItems(section(CAP_SECTION)),
     weakenedTests: warnItems(section(WEAKENED_TESTS_SECTION)),
     visual: { images, declared },
-    premortem: proseBullets(section("Pre-mortem")).map((b) => {
+    premortem: proseBullets(section(L("heading.preMortem"))).map((b) => {
       const i = b.indexOf("→");
       if (i === -1) return { cause: b, signal: null };
       const signal = b.slice(i + 1).trim();
       return { cause: b.slice(0, i).trim(), signal: isPlaceholder(signal) ? null : signal };
     }),
-    rollback: { signal: labeled(reversal, "Signal"), threshold: labeled(reversal, "Threshold") },
-    notTested: proseBullets(section("Not tested")).filter((b) => !/^_?\(none\)_?$/i.test(b)),
-    decisions: proseBullets(section("Decisions")).map((b) => {
+    rollback: { signal: labeled(reversal, L("label.signal")), threshold: labeled(reversal, L("label.threshold")) },
+    notTested: proseBullets(section(L("heading.notTested"))).filter((b) => !NONE_BULLET.test(b)),
+    decisions: proseBullets(section(L("heading.decisions"))).map((b) => {
       const [decision, why = null, consequence = null] = b.split(/\s+—\s+/);
       return { decision, why, consequence };
     }),
@@ -877,9 +883,9 @@ export function collectFacts({ cwd = process.cwd(), docFlag = null, baseFlag = n
   }
 
   // -------------------------------------------------------- doubts (AC-9)
-  const notReproduced = roundRows.filter((r) => /not reproduced/i.test(r.result));
+  const notReproduced = roundRows.filter((r) => new RegExp(L("rounds.notReproducedRe"), "i").test(r.result));
   const refuted = roundRows.filter(
-    (r) => !notReproduced.includes(r) && (/refuted/i.test(r.result) || r.category.trim() === "E")
+    (r) => !notReproduced.includes(r) && (new RegExp(L("rounds.refutedRe"), "i").test(r.result) || r.category.trim() === "E")
   );
   const doubts = { refuted, notReproduced, notTested: prose.notTested };
 
@@ -950,7 +956,7 @@ export function collectFacts({ cwd = process.cwd(), docFlag = null, baseFlag = n
       .filter((l) => /^\s*[-*]\s+/.test(l))
       .some((l) => !/^<[^]*>$/.test(l.replace(/^\s*[-*]\s+/, "").trim()));
   if (doc) {
-    for (const s of ["Not tested", "Decisions", ...(visual.frontendTouched ? ["Visual proof"] : [])]) {
+    for (const s of ["heading.notTested", "heading.decisions", ...(visual.frontendTouched ? ["heading.visualProof"] : [])].map((k) => L(k))) {
       if (!answered(section(s))) missing.push(`## ${s} is empty in the doc`);
     }
   }
@@ -1037,7 +1043,7 @@ export function collectFacts({ cwd = process.cwd(), docFlag = null, baseFlag = n
     // only, never a condition of decide()).
     justifiedFiles: justifiedTestFiles(doc).filter((j) => testFiles.includes(j.file)),
     removedTests,
-    unprovenRisks: proseBullets(docSection(doc, "Unproven risks")),
+    unprovenRisks: proseBullets(docSection(doc, L("heading.unprovenRisks"))),
     models: state?.models ?? {},
     // Fix agent-effort-reduce AC-5: the effort each role ran at, recorded by
     // `wf.mjs model`; anything but an object (absent, null, a list) is {}.
@@ -1201,7 +1207,7 @@ export function decide(f) {
   const baseRef = f.base?.ref ?? "development";
   const verdict = f.gate?.verdict ?? null;
   const rows = f.gate?.rows ?? [];
-  const open = (r) => /deferred|open/i.test(r.result ?? "");
+  const open = (r) => new RegExp(L("rounds.openRe"), "i").test(r.result ?? "");
   const isBlocker = (r) => /^\s*\[blocker\]/i.test(r.finding ?? "");
 
   // Classified by the LEADING token: "PASS in round 3 (round 1 FAIL)" is a
@@ -1266,7 +1272,7 @@ export function decide(f) {
     conditions.push(`migration \`${m.path}\` must be applied before the server deploy`);
     if (m.irreversible) conditions.push(`migration \`${m.path}\` is irreversible: ${m.statements.join("; ")}`);
   }
-  if (f.type === "feature" && (!f.e2e || /^\s*NO\b/i.test(f.e2e))) {
+  if (f.type === "feature" && (!f.e2e || new RegExp(`^\\s*${L("e2e.noRe")}(?![\\p{L}\\p{N}_])`, "iu").test(f.e2e))) {
     conditions.push(`no e2e coverage: ${f.e2e ?? "line \`E2E coverage\` missing"}`);
   }
   for (const [pkg, m] of Object.entries(f.integrity?.mutation ?? {})) {

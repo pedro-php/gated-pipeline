@@ -22,6 +22,7 @@ import { collectFacts, CAP_SECTION, WEAKENED_TESTS_SECTION } from "./summary-fac
 import { FINDINGS_SECTION } from "./state.mjs";
 import { cascadeLine } from "./cascade.mjs";
 import { defaultDirs } from "./token-report.mjs";
+import { L, locale } from "./locale.mjs";
 
 const SHELL = "docs/templates/artifact-page.html";
 
@@ -37,14 +38,14 @@ const inline = (s) => esc(s).replace(/`([^`]+)`/g, "<code>$1</code>");
 
 const TONE = { MERGE: "ok", "MERGE WITH CONDITIONS": "warn", "DO NOT MERGE": "bad" };
 
-function ul(items, render = inline, empty = '<p class="muted">none</p>') {
+function ul(items, render = inline, empty = `<p class="muted">${L("page.none")}</p>`) {
   if (!items?.length) return empty;
   return `<ul>${items.map((i) => `<li>${render(i)}</li>`).join("")}</ul>`;
 }
 const section = (title, body, cls = "card") => `<section class="${cls}"><h2>${esc(title)}</h2>${body}</section>`;
 
 function stylesheet(root) {
-  const path = templatePath(root, "artifact-page.html");
+  const path = templatePath(root, "artifact-page.html", locale());
   if (!existsSync(path)) return "";
   const m = readFileSync(path, "utf8").match(/<style>([\s\S]*?)<\/style>/);
   return m ? m[1].trim() : "";
@@ -59,8 +60,8 @@ function stylesheet(root) {
 // not painted. Each fragment costs its length plus one — the space its tag
 // becomes when read — so the count never undershoots what a reader sees.
 export const PAGE_TEXT_MAX = 2000;
-const TITLES = ["Decision", "In short", "What changed"];
-const MISSING = "missing";
+const TITLES = [L("page.decision"), L("heading.inShort"), L("heading.whatChanged")];
+const MISSING = L("page.missing");
 // The decision may not eat the prose: past this it gives way, unless the
 // prose is short enough to leave it the room.
 const DECISION_ROOM = 400;
@@ -266,7 +267,7 @@ export function justifiedFilesLine(f) {
   const valid = (Array.isArray(f?.justifiedFiles) ? f.justifiedFiles : []).filter((j) => j && typeof j.file === "string" && j.file);
   if (valid.length === 0) return [];
   if (valid.length === 1) return [`New test file justified: ${valid[0].file} — ${valid[0].reason ?? ""}`];
-  return [`New test files justified: ${valid.length} (files and reasons in "New test files" in the doc)`];
+  return [`New test files justified: ${valid.length} (files and reasons in "${L("heading.newTestFiles")}" in the doc)`];
 }
 
 // retire-r1-proof-by-clean AC-3: information for whoever approves the merge, never a condition of
@@ -315,7 +316,7 @@ const dots = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
 const usdText = (n) => (n === null || n === undefined ? "?" : n.toFixed(2).replace(".", ","));
 function tokensSection(t) {
   if (!t || typeof t !== "object") return "";
-  const title = "Token cost";
+  const title = L("heading.tokenCost");
   if (t.unavailable !== undefined) return section(title, `<p class="muted">${esc(`token cost unavailable — ${t.unavailable}`)}</p>`, "card tokens");
   const stages = Array.isArray(t.stages) ? t.stages : [];
   const sum = (k) => stages.reduce((n, s) => n + (s[k] ?? 0), 0);
@@ -329,7 +330,7 @@ function tokensSection(t) {
   // call) — never the sum of the stage rows, each already rounded to cents (R-2).
   const usdTotal = t.usd;
   const table =
-    "<table><thead><tr><th>stage</th><th>input</th><th>write 5m</th><th>write 1h</th><th>cache read</th><th>output</th><th>US$</th></tr></thead><tbody>" +
+    `<table><thead><tr>${L("page.tokenColumns").split("|").map((c) => `<th>${c}</th>`).join("")}</tr></thead><tbody>` +
     stages.map((s) => row(s.stage, s, s.usd)).join("") +
     row("total", totals, usdTotal) +
     "</tbody></table>";
@@ -345,9 +346,9 @@ function build(f, css) {
   const measure = (h) => chars(visibleText(h)).length;
   const tokens = tokensSection(f.tokens);
   const page = [
-    `<title>Summary — ${esc(f.item ?? "item")}</title>`,
+    `<title>${L("page.summaryTitle")} — ${esc(f.item ?? "item")}</title>`,
     `<style>\n${css}\n</style>`,
-    '<div class="wrap" lang="en">',
+    `<div class="wrap" lang="${locale()}">`,
     "<main>",
     html,
     findings,

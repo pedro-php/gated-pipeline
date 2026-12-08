@@ -13,6 +13,7 @@ import { goFork, packageDirOf, sourceDirsOf, specFilesAreTests } from "./package
 import { exitAfterFlush } from "./exit-after-flush.mjs";
 import { waiverClause } from "./interview.mjs";
 import { findProjectRoot, engineProject } from "./plugin-root.mjs";
+import { L } from "./locale.mjs";
 
 export const STAGES = ["specs", "tests", "implementation", "validation", "docs", "done"];
 
@@ -169,8 +170,8 @@ export function specQuestionRefusal(state, doc) {
   if (!doc) return `the spec doc ${state.artifacts?.doc ?? ""} does not exist`;
   const problems = checkExamples(doc);
   if (problems.length) return `the example tables have problems: ${examplesText(problems)}`;
-  if (!hasPublished(doc, "Published spec"))
-    return `publish the spec page and link it under '## Published spec' in ${state.artifacts?.doc ?? "the item doc"} before asking`;
+  if (!hasPublished(doc, L("heading.publishedSpec")))
+    return `publish the spec page and link it under '## ${L("heading.publishedSpec")}' in ${state.artifacts?.doc ?? "the item doc"} before asking`;
   return null;
 }
 
@@ -403,8 +404,8 @@ export function labeled(text, label) {
 // ruler or it grows into three paragraphs on the first long run.
 export const SUMMARY_MAX = 600;
 // The summary page's fourth section (gate-convergence-v2 AC-14).
-export const FINDINGS_SECTION = "Findings and next steps";
-export const SUMMARY_TOO_LONG = `## In short (max. ${SUMMARY_MAX} characters)`;
+export const FINDINGS_SECTION = L("heading.findings");
+export const SUMMARY_TOO_LONG = `## ${L("heading.inShort")} (max. ${SUMMARY_MAX} characters)`;
 
 // The paragraph under `## In short`, lines joined by one space; null when the
 // section is absent or holds only template placeholders. Placeholders are
@@ -412,7 +413,7 @@ export const SUMMARY_TOO_LONG = `## In short (max. ${SUMMARY_MAX} characters)`;
 // `<…>` sits on its own line, and prose written under it instead of over it
 // used to publish a literal `<…>` (summary-placeholder-residual).
 export function summaryText(doc) {
-  const text = (docSection(doc, "In short") ?? "")
+  const text = (docSection(doc, L("heading.inShort")) ?? "")
     .split("\n")
     .map((l) => l.trim())
     .filter((l) => !isPlaceholder(l))
@@ -425,14 +426,14 @@ export function summaryText(doc) {
 export function missingProse(doc) {
   const missing = [];
   const summary = summaryText(doc);
-  if (!summary) missing.push("## In short");
+  if (!summary) missing.push(`## ${L("heading.inShort")}`);
   else if (summary.length > SUMMARY_MAX) missing.push(SUMMARY_TOO_LONG);
-  if (!proseBullets(docSection(doc, "What changed")).length) missing.push("## What changed");
+  if (!proseBullets(docSection(doc, L("heading.whatChanged"))).length) missing.push(`## ${L("heading.whatChanged")}`);
   // gate-convergence-v2 AC-15: the page explains what the gate found and
   // what comes next; the generated gate line alone does not.
   if (!proseBullets(docSection(doc, FINDINGS_SECTION)).length) missing.push(`## ${FINDINGS_SECTION}`);
-  if (!proseBullets(docSection(doc, "Pre-mortem")).length) missing.push("## Pre-mortem");
-  if (!labeled(docSection(doc, "Rollback"), "Signal")) missing.push("**Signal:** in ## Rollback");
+  if (!proseBullets(docSection(doc, L("heading.preMortem"))).length) missing.push(`## ${L("heading.preMortem")}`);
+  if (!labeled(docSection(doc, L("heading.rollback")), L("label.signal"))) missing.push(`**${L("label.signal")}:** in ## ${L("heading.rollback")}`);
   return missing;
 }
 

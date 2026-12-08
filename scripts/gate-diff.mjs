@@ -30,6 +30,7 @@ import { fileURLToPath } from "node:url";
 import { findRoot, readState, classifyPath, stateDir, isLegacy, protectedVersions, removedBySpec } from "./state.mjs";
 import { exitAfterFlush } from "./exit-after-flush.mjs";
 import { loadPackages, packageDirOf } from "./packages.mjs";
+import { L } from "./locale.mjs";
 
 function git(root, args, env = {}, input = undefined) {
   const r = spawnSync("git", args, {
@@ -1010,7 +1011,7 @@ export function isNewJustification(lines, before = []) {
   return lines.some((l) => !before.includes(l));
 }
 
-export const WEAKENED_SECTION = "Tests changed between rounds";
+export const WEAKENED_SECTION = L("heading.testsChanged");
 
 // pipeline-examples-autonomy AC-29: file → reason of the request behind its
 // latest recorded unlock. Only the history counts: a request nobody used to

@@ -16,6 +16,7 @@ import { parseExamples, noTableAcs, visibleRegrasLines } from "./spec-rows.mjs";
 import { docSection } from "./state.mjs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { L } from "./locale.mjs";
 
 export const MAX_LOTS = 6;
 export const LOT_ROLES = ["implementer", "test-writer"];
@@ -141,7 +142,7 @@ export function specIdsOf(doc) {
   const text = String(doc ?? "");
   const tabled = parseExamples(text).map((e) => e.ac);
   const acs = [...new Set([...tabled, ...noTableAcs(text)])];
-  const lines = visibleRegrasLines(text) ?? (docSection(text, "Rules") ?? "").split("\n");
+  const lines = visibleRegrasLines(text) ?? (docSection(text, L("heading.rules")) ?? "").split("\n");
   const rules = [];
   for (const line of lines) {
     const m = String(line).match(/^\s*[-*]\s+\*\*(R-\d+)\*\*/);

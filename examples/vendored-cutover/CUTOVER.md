@@ -52,10 +52,15 @@ one the plan was written for.
 - **`edits`**: literal replacements in files that name the vendored engine
   (comments, hints such as `node .claude/hooks/worktree-env.mjs --prepare` →
   `gated worktree-env --prepare`). Each `from` must occur exactly once.
+- **`locale`**: the language of the project's item docs, `"en"` (default) or
+  `"pt-BR"`. It is written to `gated.config.json`, and the templates below
+  come from the plugin's `templates/<locale>/`. A repository whose docs are in
+  Portuguese must say `"pt-BR"`: read as English, every section of its earlier
+  docs reads as missing.
 - **`docs/templates`**: the item templates the project keeps override the
   plugin's. Those still equal to the imported commit are replaced with the
-  plugin's (the same text, tools named `gated <tool>`); an edited one is
-  refused, to be renamed by hand.
+  plugin's for the locale (the same text, tools named `gated <tool>`); an
+  edited one is refused, to be renamed by hand.
 - **`inlineRunAsMain`**: scripts that import the vendored `run-as-main.mjs` and
   also run where the plugin is not (CI) get the 12-line helper inlined. A
   script that must behave as the engine does (its heavy queue, its state)

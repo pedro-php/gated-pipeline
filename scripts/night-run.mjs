@@ -42,6 +42,7 @@ import {
   withLockSync as withMutexSync,
 } from './heavy-slot.mjs';
 import { docSection, isPlaceholder, readState } from './state.mjs';
+import { L } from './locale.mjs';
 
 const DEFAULT_PARALLEL = 3;
 const UNIT = 'gated-night';
@@ -297,7 +298,7 @@ function pageOf(entry) {
   try {
     const file = docOf(entry);
     if (!file) return null;
-    const section = docSection(readFileSync(file, 'utf8'), 'Published summary');
+    const section = docSection(readFileSync(file, 'utf8'), L('heading.publishedSummary'));
     if (!section || isPlaceholder(section)) return null;
     const link = section.match(/https?:\/\/claude\.ai\/\S+/)?.[0];
     return link ? link.replace(/[)>\].,;]+$/, '') : null;

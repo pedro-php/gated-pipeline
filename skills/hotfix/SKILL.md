@@ -73,7 +73,7 @@ user says so — `gated wf stage validation --force-lane "<reason>"` (recorded, 
    that section empty).
 6. `gated wf stage docs` — it regenerates and stamps the bundle (`okfStamp`). Finish the template:
    body ≤ ~15 lines, no Mermaid, no knowledge-card edits (a card that is now wrong = one line in
-   **Deferred**). Replace the provisional `description` with one English sentence; after the last edit
+   **Deferred**). Replace the provisional `description` with one sentence in the docs' language; after the last edit
    in `docs/`, `gated okf-migrate --stamp` and commit — `finish` checks the full OKF
    bundle (escape `finish --no-okf "<reason>"`, never over `pii-suspect`). Write the one-line prose sections
    (`In short` — one paragraph, ≤ 600 characters —, `What changed`, `Pre-mortem`, `Rollback` with `**Signal:**`, …; `## Weakened tests` when a test was unlocked or weakened), generate the **summary page** with
