@@ -6,7 +6,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { PLUGIN, hook, install, run } from './kit.mjs';
@@ -325,4 +325,22 @@ test('okf: okfTechDomains in gated.config.json adds chat-id domains the privacy 
   const bad = spawnSync(join(PLUGIN, 'cli', 'gated'), ['config', 'check'], { cwd: root, env, encoding: 'utf8' });
   assert.notEqual(bad.status, 0);
   assert.match(bad.stdout + bad.stderr, /okfTechDomains: expected a list of lower-case domains/);
+});
+
+test('okf-migrate: a generated index.md speaks the doc language (title, description, heading)', () => {
+  for (const [loc, title, description] of [
+    ['en', 'Index of /features/', 'Generated index: one file of /features/ per line.'],
+    ['pt-BR', 'Índice de /features/', 'Índice gerado: um arquivo de /features/ por linha.'],
+  ]) {
+    const root = mkdtempSync(join(tmpdir(), 'gp-okf-index-'));
+    mkdirSync(join(root, 'features'));
+    writeFileSync(join(root, 'features', 'a.md'), '# A\n\nText.\n');
+    const env = { ...process.env, GATED_LOCALE: loc };
+    const r = spawnSync(process.execPath, [join(SCRIPTS, 'okf-migrate.mjs'), '--root', root], { cwd: root, env, encoding: 'utf8' });
+    assert.equal(r.status, 0, r.stdout + r.stderr);
+    const index = readFileSync(join(root, 'features', 'index.md'), 'utf8');
+    assert.match(index, new RegExp(`^title: "${title}"$`, 'm'), `${loc}: ${index}`);
+    assert.match(index, new RegExp(`^description: "${description.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}"$`, 'm'), loc);
+    assert.match(index, new RegExp(`^# ${title}$`, 'm'), loc);
+  }
 });
