@@ -135,6 +135,9 @@ function checkoutProject(project, mirror) {
     }
 }
 
+// Hooks only a plugin install runs (no-ops when vendored): not written back.
+const PLUGIN_ONLY = new Set(["session-marker", "guard-engine", "late-start"]);
+
 // The plugin's hooks/hooks.json as the project hooks of the vendored layout
 // (`$CLAUDE_PROJECT_DIR/.claude/hooks/<hook>.mjs`), less the `skip` hooks.
 function vendoredHooks(skip = new Set()) {
@@ -156,7 +159,7 @@ function vendoredSettings(file) {
   if (!existsSync(file)) return;
   const settings = JSON.parse(readFileSync(file, "utf8"));
   if (settings.hooks) return;
-  settings.hooks = vendoredHooks();
+  settings.hooks = vendoredHooks(PLUGIN_ONLY);
   const allow = settings.permissions?.allow ?? [];
   const i = allow.indexOf("Bash(gated *)");
   if (i !== -1) {
@@ -255,7 +258,7 @@ export function buildMirror({ project = null } = {}) {
   // hooks (no-ops when vendored) are left out.
   const settings = JSON.parse(readFileSync(at("test", "fixtures", "source-settings.json"), "utf8"));
   delete settings.$comment;
-  settings.hooks = vendoredHooks(new Set(["session-marker", "guard-engine"]));
+  settings.hooks = vendoredHooks(PLUGIN_ONLY);
   writeFileSync(join(claude, "settings.json"), JSON.stringify(settings, null, 2) + "\n");
   writeFileSync(join(mirror, ".gitignore"), "node_modules/\n.claude/state/\n.claude/worktrees/\n");
   const git = (...a) => spawnSync("git", a, { cwd: mirror, encoding: "utf8" });
