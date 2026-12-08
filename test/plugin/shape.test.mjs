@@ -148,6 +148,8 @@ test('the registry comes from the project gated.config.json; a malformed file fa
 
 test('bash-output-filter wraps output with the absolute path of the plugin script and keeps `gated wf` for the recipient', () => {
   const t = install();
+  // A session whose SessionStart exported `gated` (no late-start rewrite).
+  run(t, 'node', [join(t.cache, 'scripts', 'session-marker.mjs')], { input: JSON.stringify({ cwd: t.project, session_id: 's-1', hook_event_name: 'SessionStart' }), env: { CLAUDE_ENV_FILE: join(t.home, 'session.env') } });
   const cap = hook(t, 'bash-output-filter', { hook_event_name: 'PreToolUse', tool_name: 'Bash', tool_input: { command: 'git status' } });
   assert.match(cap.json.hookSpecificOutput.updatedInput.command, new RegExp(`\\| node ${join(t.cache, 'scripts', 'test-output.mjs').replace(/[.]/g, '\\.')} cap$`));
   const wf = hook(t, 'bash-output-filter', { hook_event_name: 'PreToolUse', tool_name: 'Bash', tool_input: { command: 'gated wf get' } });
