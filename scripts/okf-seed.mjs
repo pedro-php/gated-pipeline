@@ -20,6 +20,7 @@
 // body.
 
 import { PROVISIONAL_DESCRIPTION, isoSeconds, parseFrontmatter } from "./okf-check.mjs";
+import { L } from "./locale.mjs";
 
 const ITEM_TYPES = { feature: "Feature", fix: "Fix", hotfix: "Hotfix", retire: "Retire" };
 
@@ -54,7 +55,7 @@ export function seedItemDoc({ templateText, type, slug, date, now, hotfixKind })
   swap((l) => l.startsWith("# "), "<name>", title);
   swap((l) => l.startsWith("- **Slug:**"), "<slug>", slug);
   swap((l) => l.startsWith("- **Date:**"), "<YYYY-MM-DD>", date);
-  if (type === "hotfix") swap((l) => l.startsWith("- **Kind:**"), "<incident | small>", hotfixKind);
+  if (type === "hotfix") swap((l) => l.startsWith(`- **${L("label.hotfixKind")}:**`), "<incident | small>", hotfixKind);
 
   const frontmatter = [
     `type: ${ITEM_TYPES[type]}`,

@@ -43,6 +43,7 @@ import { homedir } from "node:os";
 import { spawnSync } from "node:child_process";
 import { approvalPath, approvalAllows } from "./merge-approved.mjs";
 import { stateReadVerdict } from "./state-read.mjs";
+import { L } from "./locale.mjs";
 
 // Fix branch-first-guard-hardening (gate round 2): a hook that crashes decides
 // nothing, and the call runs. So whatever this hook fails on while reading a
@@ -1012,7 +1013,7 @@ function retireDenial(root, state, abs, cls, via) {
   }
   const approved = state.specApproved?.fingerprint;
   if (!approved || rowsFingerprint(doc) !== approved)
-    return `${rel} outside the approved plan: the plan changed after approval ('## Specifications' / '## Rules' are not the approved ones) — put the approved lines back`;
+    return `${rel} outside the approved plan: the plan changed after approval ('## ${L("heading.specs")}' / '## ${L("heading.rules")}' are not the approved ones) — put the approved lines back`;
   const cited = new Set();
   const harnesses = new Set();
   for (const e of parsePlan(doc).entries) {
@@ -1888,7 +1889,7 @@ if (input.tool_name === "Bash") {
           "a subagent (agent_type set) does not skip the interview. The guard sees only the literal form: the option written whole " +
           "on the line (also in a variable, between quotes, in a substitution or through `xargs`) handed to a command that can reach " +
           "`wf.mjs` (node running it or code, a shell, any command not known to only read text). An option the shell assembles from " +
-          "pieces is not blocked (see `## Unproven risks`). Searching for it (`grep`, `rg`, `git grep`, `sed -n`) and `node --test` pass."
+          `pieces is not blocked (see \`## ${L("heading.unprovenRisks")}\`). Searching for it (\`grep\`, \`rg\`, \`git grep\`, \`sed -n\`) and \`node --test\` pass.`
       );
   }
 

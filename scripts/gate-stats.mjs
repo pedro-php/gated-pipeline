@@ -33,18 +33,20 @@ import { isAbsolute, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { findRoot, mainRoot, readState } from "./state.mjs";
 import { exitAfterFlush } from "./exit-after-flush.mjs";
+import { L, reEsc } from "./locale.mjs";
 
+const ROUNDS = L("heading.gateRounds");
 function rowsOf(doc) {
-  return rowsFrom(doc, doc.indexOf("Gate rounds"));
+  return rowsFrom(doc, doc.indexOf(ROUNDS));
 }
 
 // The table under the `Gate rounds` HEADING — a prose mention before it
 // (`see \`Gate rounds\`` on a result line) is not the table. A doc with
 // no such heading falls back to the first mention, as `rowsOf` reads it.
-const ROUNDS_HEADING = /^#{1,6}[ \t]+Gate rounds[ \t]*\r?$/m;
+const ROUNDS_HEADING = new RegExp(`^#{1,6}[ \\t]+${reEsc(ROUNDS)}[ \\t]*\\r?$`, "m");
 function roundRows(doc) {
   const heading = ROUNDS_HEADING.exec(doc);
-  return rowsFrom(doc, heading ? heading.index : doc.indexOf("Gate rounds"));
+  return rowsFrom(doc, heading ? heading.index : doc.indexOf(ROUNDS));
 }
 
 // The six-column rows of the table that follows the line at `start`, up to
@@ -54,7 +56,7 @@ function rowsFrom(doc, start) {
   const rows = [];
   for (const line of doc.slice(start).split("\n").slice(1)) {
     if (/^#{1,3}\s/.test(line)) break;
-    if (!line.startsWith("|") || /^\|\s*-/.test(line) || /\|\s*round\s*\|/i.test(line)) continue;
+    if (!line.startsWith("|") || /^\|\s*-/.test(line) || ROUND_HEADER.test(line)) continue;
     const cells = line.split("|").slice(1, -1).map((c) => c.trim());
     if (cells.length < 6) continue;
     rows.push({ finding: cells[1], lens: cells[2], result: cells[5] });
@@ -70,7 +72,7 @@ export function lensStats(docs) {
       if (!lens || lens.startsWith("<")) continue;
       stats[lens] ??= { total: 0, confirmed: 0, rate: 0 };
       stats[lens].total += 1;
-      if (/CONFIRMED|confirmed/i.test(r.result)) stats[lens].confirmed += 1;
+      if (CONFIRMED_ANY.test(r.result)) stats[lens].confirmed += 1;
     }
   }
   for (const s of Object.values(stats)) s.rate = s.total ? s.confirmed / s.total : 0;
@@ -91,7 +93,8 @@ export const FOLDABLE_LENSES = Object.freeze(["input-validation", "contract"]);
 // in the `lens` column (also the mechanic).
 const LENSES = Object.freeze(["tenancy-perms", "concurrency", "input-validation", "contract", "mobile-platform", "depth", "spec-blind"]);
 const LEDGER_LENSES = Object.freeze([...LENSES, "preflight"]);
-const RAISERS = Object.freeze([...LEDGER_LENSES, "mechanic"]);
+const MECHANIC = L("rounds.mechanic");
+const RAISERS = Object.freeze([...LEDGER_LENSES, MECHANIC]);
 const LEDGER_KEYS = ["at", "lens", "round", "slug", "tier"];
 const LEDGER_FILE = "lens-runs.jsonl";
 const SLUG = /^[a-z0-9-]+$/;
@@ -112,7 +115,7 @@ export function lensRaisers(cell) {
   for (const raw of text.split(/[·+,→/;&]/)) {
     const piece = raw.trim();
     if (!piece || piece.startsWith("refut")) continue;
-    const name = piece;
+    const name = piece === L("rounds.mechanicAscii") ? MECHANIC : piece;
     if (RAISERS.includes(name) && !out.includes(name)) out.push(name);
   }
   return out;
@@ -124,9 +127,9 @@ export function lensRaisers(cell) {
 // confirmed — true is what keeps a lens from being folded.
 export function isConfirmedResult(cell) {
   const text = String(cell ?? "").toLowerCase();
-  for (const m of text.matchAll(/confirmed/g)) {
+  for (const m of text.matchAll(CONFIRMED_WORD)) {
     const before = text.slice(0, m.index);
-    if (!/(?:^|[^\p{L}])(?:not|un)[\s-]*$/u.test(before)) return true;
+    if (!NEGATED.test(before)) return true;
   }
   return false;
 }
@@ -269,7 +272,8 @@ const readText = (abs) => {
 };
 
 // The tier an item doc states (`Gate tier: full|reduced`), or null.
-const docTier = (text) => /Gate tier:\s*\**\s*(full|reduced)/i.exec(text)?.[1]?.toLowerCase() ?? null;
+const TIER = new RegExp(`${L("label.gateTierRe")}:\\s*\\**\\s*(full|reduced)`, "i");
+const docTier = (text) => TIER.exec(text)?.[1]?.toLowerCase() ?? null;
 
 // The `--lens` JSON: `{ runsSource, tier, window, items, lenses,
 // unattributedConfirmed, ledgerErrors }`. The window is the last LENS_WINDOW
@@ -306,7 +310,7 @@ export function lensWindowStats(root, { tier = null, ledgerDir: dirOpt, activeSl
     items = [...docs]
       .filter(([slug]) => slug !== activeSlug)
       .map(([slug, d]) => ({ slug, date: d.date, text: readText(d.abs) }))
-      .filter((d) => d.text.includes("Gate rounds") && (!tier || docTier(d.text) === tier))
+      .filter((d) => d.text.includes(ROUNDS) && (!tier || docTier(d.text) === tier))
       .sort((x, y) => (x.date === y.date ? x.slug.localeCompare(y.slug) : x.date < y.date ? 1 : -1))
       .map((d) => d.slug)
       .slice(0, LENS_WINDOW);
@@ -390,6 +394,13 @@ export function foldLenses({ type, tier, axes, lenses, stats, preflight } = {}) 
 const LENS_USAGE = "usage: gate-stats.mjs --lens [--tier reduced|full]";
 
 import { runAsMain } from './run-as-main.mjs';
+
+// The words of the `Gate rounds` table in the doc's language (the English
+// `confirmed` is read in every locale: the template's own value is CONFIRMED).
+const ROUND_HEADER = new RegExp(`\\|\\s*${L("column.round")}\\s*\\|`, "i");
+const CONFIRMED_WORD = new RegExp(L("rounds.confirmedRe"), "g");
+const CONFIRMED_ANY = new RegExp(`CONFIRMED|${L("rounds.confirmedRe")}`, "i");
+const NEGATED = new RegExp(`(?:^|[^\\p{L}])(?:${L("rounds.negationRe")})[\\s-]*$`, "u");
 const mainArgv1 = process.argv[1];
 const mainUrl = import.meta.url;
 if (runAsMain(mainArgv1, mainUrl)) {

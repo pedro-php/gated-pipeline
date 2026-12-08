@@ -105,6 +105,7 @@ import { exitAfterFlush } from "./exit-after-flush.mjs";
 import { RECIPIENT_RE, clearAllSent, clearSent, dedupe, readSent, sha256, writeSent } from "./protocol-sent.mjs";
 import { validateLots, cleanLots, specIdsOf, LOT_ROLES, LOT_STAGE } from "./lots.mjs";
 import { substituiProblems } from "./test-weight.mjs";
+import { L, locale, reEsc } from "./locale.mjs";
 
 // feature token-diet AC-21: these commands reply with one lean JSON line;
 // `--full`, anywhere after the command, asks for today's whole state instead.
@@ -383,7 +384,7 @@ async function refuseIfFrozen(state) {
   if (isLegacy(state) || state.bail) return;
   if (state.specApproved && rowsFingerprint(readDoc(state) ?? "") !== state.specApproved.fingerprint)
     fail(
-      `${FROZEN}: '## Specifications' / '## Rules' of ${state.artifacts?.doc ?? "the item doc"} are not the ones the user approved. ` +
+      `${FROZEN}: '## ${L("heading.specs")}' / '## ${L("heading.rules")}' of ${state.artifacts?.doc ?? "the item doc"} are not the ones the user approved. ` +
         `Put them back, or end the run: ${gcli("wf")} bail "<reason>"`
     );
 }
@@ -615,7 +616,7 @@ async function seedItemDocFile(state) {
   if (existsSync(abs)) return "exists";
   let templateText;
   try {
-    templateText = readFileSync(templatePath(root, `${state.type}.md`), "utf8");
+    templateText = readFileSync(templatePath(root, `${state.type}.md`, locale()), "utf8");
   } catch {
     // A retire always has its doc (the scope and the plan are written into it): a tree without
     // docs/templates/retire.md gets the bare skeleton of the headings the lane reads.
@@ -1005,7 +1006,7 @@ switch (cmd) {
     // fill it in before `finish`; an item opened without the section (or without a template) is not asked.
     if ((type === "feature" || type === "fix") && docSeed === "created") {
       try {
-        if (/^##\s+Retirement candidates\s*$/m.test(readFileSync(join(root, state.artifacts.doc), "utf8"))) state.nominations = true;
+        if (new RegExp(`^##\\s+${reEsc(L("heading.retireCandidates"))}\\s*$`, "m").test(readFileSync(join(root, state.artifacts.doc), "utf8"))) state.nominations = true;
       } catch {
         // no readable doc: no nominations
       }
@@ -1101,10 +1102,10 @@ switch (cmd) {
     let specPageWaived = null;
     if (isLegacy(state) && state.stage === "specs" && state.mode === "pause" && state.type !== "hotfix") {
       specPageWaived = escapeReason("--no-spec-page", b, c);
-      if (!specPageWaived && !hasPublished(readDoc(state), "Published spec")) {
+      if (!specPageWaived && !hasPublished(readDoc(state), L("heading.publishedSpec"))) {
         fail(
           "pause mode leaves 'specs' through a published spec page: publish the spec artifact " +
-            `and link it under '## Published spec' in ${state.artifacts?.doc ?? "the item doc"} ` +
+            `and link it under '## ${L("heading.publishedSpec")}' in ${state.artifacts?.doc ?? "the item doc"} ` +
             `(see \`${gcliShort("wf")} protocol pages\`). To skip it on purpose: stage tests --no-spec-page "<reason>"`
         );
       }
@@ -1123,30 +1124,34 @@ switch (cmd) {
         const { parseInterface, checkInterface, repoSearch } = await import("./interface-check.mjs");
         const entries = parseInterface(doc);
         if (entries === null)
-          fail('the spec has no "## Interface" section (`- new: `X`` / `- existing: `X``; `- _(none)_` when nothing). Escape: --no-interface "<reason>"');
+          fail(
+            `the spec has no "## ${L("heading.interface")}" section (\`- ${L("iface.new")}: \`X\`\` / \`- ${L("iface.existing")}: \`X\`\`; ` +
+              `\`- _(${L("placeholder.none")})_\` when nothing). Escape: --no-interface "<reason>"`,
+          );
         const res = checkInterface(entries, repoSearch(root));
         if (!res.ok)
           fail(
-            `## Interface does not match the repo:\n${res.problems.map((p) => `  - ${p.reason}`).join("\n")}\n` +
+            `## ${L("heading.interface")} does not match the repo:\n${res.problems.map((p) => `  - ${p.reason}`).join("\n")}\n` +
               'Fix the names, or: --no-interface "<reason>"'
           );
       }
-      const spec = docSection(doc, "Specifications") ?? doc;
+      const spec = docSection(doc, L("heading.specs")) ?? doc;
+      const failureLabel = `**${L("label.failure")}:**`;
       const noFailure = spec
         .split("\n")
-        .filter((l) => /\*\*AC-\d+\*\*/.test(l) && !/\*\*Failure:\*\*/.test(l))
+        .filter((l) => /\*\*AC-\d+\*\*/.test(l) && !l.includes(failureLabel))
         .map((l) => l.match(/\*\*(AC-\d+)\*\*/)[1]);
       if (noFailure.length)
-        fail(`every AC names its failure mode: add "· **Failure:** <what breaks if it is missing>" to ${noFailure.join(", ")}`);
-      const q = docSection(doc, "Sample questions");
+        fail(`every AC names its failure mode: add "· ${failureLabel} <what breaks if it is missing>" to ${noFailure.join(", ")}`);
+      const q = docSection(doc, L("heading.sampleQuestions"));
       const answered = (q ?? "")
         .split("\n")
         .map((l) => l.replace(/^\s*[-*]\s+/, "").trim())
         .some((l) => l && !/^<[^]*>$/.test(l));
       if (!answered)
         fail(
-          '"## Sample questions" is empty: run the spec-questioner samples, answer or ask what they raise, ' +
-            "and record it (`- _(no entries)_` when they raised nothing)"
+          `"## ${L("heading.sampleQuestions")}" is empty: run the spec-questioner samples, answer or ask what they raise, ` +
+            `and record it (\`- _(${L("placeholder.noEntries")})_\` when they raised nothing)`
         );
     }
 
@@ -1166,8 +1171,8 @@ switch (cmd) {
       const plan = planOf(doc);
       if (plan.problems.length) fail(`plan has a problem: ${plan.problems[0]}`);
       if (plan.empty) fail("empty plan: nothing to retire — go on with stage docs");
-      if (!hasPublished(doc, "Published plan"))
-        fail(`the plan leaves 'specs' through its published page: publish it and link it under '## Published plan' in ${state.artifacts?.doc ?? "the item doc"}`);
+      if (!hasPublished(doc, L("heading.publishedPlan")))
+        fail(`the plan leaves 'specs' through its published page: publish it and link it under '## ${L("heading.publishedPlan")}' in ${state.artifacts?.doc ?? "the item doc"}`);
       const planProblem = retirePlanApprovalProblem(state);
       if (planProblem === "missing") fail(`no spec approval of ${state.slug}: ${ask("plan-question")}`);
       if (planProblem === "changed")
@@ -1183,20 +1188,20 @@ switch (cmd) {
       const problems = checkExamples(doc);
       if (problems.length)
         fail(
-          `every AC carries an example table (first column \`ex\`, a column \`expected…\`) or "**No table:** <reason>": ${examplesText(problems)}`
+          `every AC carries an example table (first column \`ex\`, a column \`${L("column.expected")}…\`) or "**${L("label.noTable")}:** <reason>": ${examplesText(problems)}`
         );
       // Fix test-weight-reduce (AC-13): the tests the item replaces are
       // declared, or `- _(none)_`; a doc without the section is an old item.
       const [replaces] = substituiProblems(doc);
       if (replaces)
         fail(
-          `${replaces} — declare each replaced test as \`- \`<path>\` › \`<title>\` — replaced by AC-n\`, ` +
-            "a whole file as `- `<path>` — whole file, replaced by AC-n`, or `- _(none)_`"
+          `${replaces} — declare each replaced test as \`- \`<path>\` › \`<title>\` — ${L("replaces.by")} AC-n\`, ` +
+            `a whole file as \`- \`<path>\` — ${L("replaces.wholeFile")}, ${L("replaces.by")} AC-n\`, or \`- _(${L("placeholder.none")})_\``
         );
-      if (!hasPublished(doc, "Published spec"))
+      if (!hasPublished(doc, L("heading.publishedSpec")))
         fail(
           "the spec leaves 'specs' through its published page: publish the spec artifact and link it " +
-            `under '## Published spec' in ${state.artifacts?.doc ?? "the item doc"} (see \`${gcliShort("wf")} protocol pages\`)`
+            `under '## ${L("heading.publishedSpec")}' in ${state.artifacts?.doc ?? "the item doc"} (see \`${gcliShort("wf")} protocol pages\`)`
         );
       const ask = `ask the user the question \`${gcli("wf")} spec-question\` prints (AskUserQuestion, exact text and labels)`;
       const approval = readSpecApproval();
@@ -1260,7 +1265,7 @@ switch (cmd) {
         if (!runners.ok)
           fail(
             `spec-rows runners: an AC with an example table is tested by a runner over specRows('${state.slug}', '<AC>') ` +
-              `that names every \`expected\` column:\n${list(runners.problems)}`
+              `that names every \`${L("column.expected")}\` column:\n${list(runners.problems)}`
           );
       }
       // agent-split-token-cut AC-7: the plan is the last refusal of this
@@ -1331,7 +1336,7 @@ switch (cmd) {
           premutateWaiverGiven = flagValue("--survivors");
           if (!premutateWaiverGiven)
             fail(
-              '`round premutate` found unjustified survivors — justify them under "## Equivalent mutants", ' +
+              `\`round premutate\` found unjustified survivors — justify them under "## ${L("heading.equivMutants")}", ` +
                 'or open validation anyway: stage validation --survivors "<reason>" (the round reuses this premutate and still fails on the survivor)'
             );
         }
@@ -2013,7 +2018,7 @@ switch (cmd) {
         fail(`the tree changed since \`round premutate\` — run \`${gcliShort("wf")} round premutate\` again before opening the round${treeHeld.note}${PREEMPTED_HINT}`);
       else if (premutate.exit === 1 && !survivorsReason && !waived(premutate))
         fail(
-          '`round premutate` found unjustified survivors — justify them under "## Equivalent mutants", ' +
+          `\`round premutate\` found unjustified survivors — justify them under "## ${L("heading.equivMutants")}", ` +
             'or open the round anyway: round start --survivors "<reason>" (the round reuses this premutate and still fails on the survivor)'
         );
     }
@@ -2249,10 +2254,10 @@ switch (cmd) {
     // each with a value that is present, not empty and not a flag.
     const summaryWaived = flagValue("--no-summary");
     const okfWaived = flagValue("--no-okf");
-    if (!summaryWaived && !hasPublished(readDoc(state), "Published summary")) {
+    if (!summaryWaived && !hasPublished(readDoc(state), L("heading.publishedSummary"))) {
       fail(
         "the docs stage ends with a published summary: publish the summary artifact and link it " +
-          `under '## Published summary' in ${state.artifacts?.doc ?? "the item doc"} ` +
+          `under '## ${L("heading.publishedSummary")}' in ${state.artifacts?.doc ?? "the item doc"} ` +
           `(facts: ${gcli("summary-facts")}). To finish without one: finish --no-summary "<reason>"`
       );
     }
@@ -2272,8 +2277,8 @@ switch (cmd) {
       const bad = nominationProblems(readDoc(state) ?? "");
       if (bad.length)
         fail(
-          `## Retirement candidates in ${state.artifacts?.doc ?? "the item doc"}: ${bad.join("; ")}. ` +
-            "Write `- _(none)_` or one line per test: - `<file>` › `<title>` — <reason>"
+          `## ${L("heading.retireCandidates")} in ${state.artifacts?.doc ?? "the item doc"}: ${bad.join("; ")}. ` +
+            `Write \`- _(${L("placeholder.none")})_\` or one line per test: - \`<file>\` › \`<title>\` — <reason>`
         );
     }
     // pipeline-examples-autonomy AC-39: a round cap reached and a weakened
@@ -2282,7 +2287,7 @@ switch (cmd) {
     if (!summaryWaived && !isLegacy(state)) {
       const { collectFacts } = await import("./summary-facts.mjs");
       const empty = (collectFacts({ cwd: root }).missing ?? []).filter((m) =>
-        ["## Cap warnings", "## Weakened tests"].some((s) => m.includes(s))
+        [`## ${L("heading.capWarnings")}`, `## ${L("heading.weakenedTests")}`].some((s) => m.includes(s))
       );
       if (empty.length)
         fail(

@@ -8,7 +8,7 @@ Failing tests: (omit if none)
 - <suite › test name — assertion message, file:line>
 Convention greps:
 - AC coverage: covered <AC-1,AC-3> · uncovered <AC-2> | skipped (no AC IDs)
-- Repositories | Swagger | AsyncAPI | Pinned versions | Docs language | Source-text tests: clean | <file:line …>
+- Repositories | Swagger | AsyncAPI | Pinned versions | Docs language | Source-text tests: clean | <file:line …> (Docs language: also `off (locale <l>)`)
 - Harness | Mutant names (a new test file named *.mutants.* / *.mutantes.*) | Web APIs (on an added `mobile/src` line): clean | <hits> — any hit fails
 - OKF (structure): clean | skipped (docs/index.md missing) | fail — <file rule detail · …> · +<n>
 - Spec rows: clean | drift <problem …>

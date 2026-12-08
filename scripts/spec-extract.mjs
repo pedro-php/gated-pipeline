@@ -15,9 +15,10 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { exitAfterFlush } from "./exit-after-flush.mjs";
+import { L, reEsc } from "./locale.mjs";
 
 // `Rules` (pipeline-examples-autonomy AC-6): the test writer pins each `R-n`.
-const KEEP = ["Specifications", "Rules", "Interface", "Sample questions"];
+const KEEP = ["heading.specs", "heading.rules", "heading.interface", "heading.sampleQuestions"].map((k) => L(k));
 
 // A heading outside a code fence: { level, title } or null.
 function heading(line) {
@@ -105,20 +106,21 @@ function items(lines, isStart) {
 
 // The AC ids a spec's `## Specifications` declares, in doc order.
 export function sliceAcIds(doc) {
-  const spec = sectionsOf(doc).sections.find((s) => s.title === "Specifications");
+  const spec = sectionsOf(doc).sections.find((s) => s.title === L("heading.specs"));
   return spec ? items(spec.lines, (l) => AC_LINE.test(l)).map((it) => it.start.match(AC_LINE)[1]) : [];
 }
 
 // The R-n ids of `## Rules`, in doc order.
 export function sliceRuleIds(doc) {
-  const rules = sectionsOf(doc).sections.find((s) => s.title === "Rules");
+  const rules = sectionsOf(doc).sections.find((s) => s.title === L("heading.rules"));
   return rules ? items(rules.lines, (l) => RULE_LINE.test(l)).map((it) => it.start.match(RULE_LINE)[1]) : [];
 }
 
 // The **Goal** paragraph of `## Specifications`: its line and the lines
 // up to the next blank one.
 function objective(lines) {
-  const at = lines.findIndex((l) => /^\s*\*\*Goal\b/.test(l));
+  const goal = new RegExp(`^\\s*\\*\\*${reEsc(L("label.goal"))}(?![\\p{L}\\p{N}_])`, "u");
+  const at = lines.findIndex((l) => goal.test(l));
   if (at === -1) return [];
   const out = [];
   for (const line of lines.slice(at)) {
@@ -137,21 +139,21 @@ export function extractSlice(doc, { acs = [], rules = [] } = {}) {
     out.push("", ...block);
   };
   for (const s of sections) {
-    if (s.title === "Specifications") {
+    if (s.title === L("heading.specs")) {
       push([s.head]);
       const obj = objective(s.lines);
       if (obj.length) push(obj);
       for (const it of items(s.lines, (l) => AC_LINE.test(l)))
         if (wantAcs.has(it.start.match(AC_LINE)[1])) push(it.lines);
-    } else if (s.title === "Rules") {
+    } else if (s.title === L("heading.rules")) {
       push([s.head]);
       const kept = items(s.lines, (l) => RULE_LINE.test(l)).filter((it) => wantRules.has(it.start.match(RULE_LINE)[1]));
       if (kept.length) for (const it of kept) out.push(...it.lines);
-      else out.push("- _(none in this run)_");
-    } else if (s.title === "Interface") {
+      else out.push(`- _(${L("placeholder.noneInRun")})_`);
+    } else if (s.title === L("heading.interface")) {
       push([s.head, ...s.lines]);
       while (out.length && out.at(-1).trim() === "") out.pop();
-    } else if (s.title === "Sample questions") {
+    } else if (s.title === L("heading.sampleQuestions")) {
       push([s.head]);
       for (const it of items(s.lines, (l) => BULLET.test(l))) {
         const cited = [...it.lines.join("\n").matchAll(/\bAC-(\d+)/g)].map((m) => `AC-${m[1]}`);

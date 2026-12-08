@@ -75,12 +75,13 @@ import {
   ALLOW_FILE,
   GEN_MARK,
 } from "./okf-check.mjs";
+import { L as tr, reEsc } from "./locale.mjs";
 
 const LABEL = "okf-migrate";
 const BLOCK_START = "<!-- okf:index:start -->";
 const BLOCK_END = "<!-- okf:index:end -->";
-const LOG_TITLE = "Change history";
-const LOG_DESCRIPTION = "The 200 most recent items (features, fixes, hotfixes), newest first.";
+const LOG_TITLE = tr("okf.logTitle");
+const LOG_DESCRIPTION = tr("okf.logDescription");
 const LOG_MAX = 200;
 const DESCRIPTION_MAX = 200;
 const ITEM_TYPES = { features: "Feature", fixes: "Fix", hotfixes: "Hotfix", retires: "Retire" };
@@ -93,9 +94,9 @@ const FOLDER_TYPES = new Map([
 ]);
 const INDEX_NAME = /^(index|readme)\.md$/i;
 const PACKAGES = /(?<![A-Za-z0-9_-])(server|socket|frontend|landing|e2e|shared|contracts|gateway-go)(?![A-Za-z0-9_-])/g;
-const PACKAGES_LABEL = "Affected packages:";
+const PACKAGES_LABEL = `${tr("okf.packagesLabel")}:`;
 const DATE_BULLET = /^- \*\*Date:\*\* (\d{4})-(\d{2})-(\d{2})(?!\d)/;
-const OBJECTIVE = /^ {0,3}(?:[-*+][ \t]+)?\*\*Goal[^*\n]*:\*\*/;
+const OBJECTIVE = new RegExp(`^ {0,3}(?:[-*+][ \\t]+)?\\*\\*${reEsc(tr("label.goal"))}[^*\\n]*:\\*\\*`);
 const HEADING = /^ {0,3}#{1,6}(?:[ \t]|$)/;
 const SETEXT = /^ {0,3}(?:=+|-+)[ \t]*$/;
 const THEMATIC = /^ {0,3}([-*_])(?:[ \t]*\1){2,}[ \t]*$/;
@@ -404,7 +405,7 @@ function anonymizeText(src) {
     p.sub.forEach((at, k) => (chars[at - p.start] = sub[k]));
     edits.push({ start: p.start, end: p.end, text: chars.join("") });
   }
-  for (const e of emails) edits.push({ start: e.start, end: e.end, text: "contact@example.com" });
+  for (const e of emails) edits.push({ start: e.start, end: e.end, text: tr("okf.syntheticEmail") });
   edits.push(...docEdits(src, docs));
   edits.sort((a, b) => b.start - a.start);
   let out = src;
@@ -902,7 +903,7 @@ export function migrateBundle({ root, check = false, anonymize = false, stamp = 
     const lines = listed.map((it) => `- ${it.date} · ${entryText(it.type)} · [${entryText(it.title)}](/${encodePath(it.rel)})`);
     const content = finish(
       "log.md",
-      `---\ntype: Guide\ntitle: ${quoted(LOG_TITLE)}\ndescription: ${quoted(LOG_DESCRIPTION)}\ntimestamp: ${ts}\n---\n# ${LOG_TITLE}\n\n${lines.length ? lines.join("\n") : "_(no items)_"}\n`,
+      `---\ntype: Guide\ntitle: ${quoted(LOG_TITLE)}\ndescription: ${quoted(LOG_DESCRIPTION)}\ntimestamp: ${ts}\n---\n# ${LOG_TITLE}\n\n${lines.length ? lines.join("\n") : `_(${tr("okf.noItems")})_`}\n`,
     );
     const r = byRel.get("log.md");
     if (r) {

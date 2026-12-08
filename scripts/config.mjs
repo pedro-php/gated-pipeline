@@ -37,7 +37,12 @@ export const DEFAULTS = Object.freeze({
   moneyContent: [],
   tenancyWords: [],
   worktreePorts: null,
+  locale: "en",
 });
+
+// The doc languages (locale.mjs keeps the table; it imports this module, so
+// the list is repeated here rather than imported).
+const LOCALES = ["en", "pt-BR"];
 
 const isRecord = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
 
@@ -111,6 +116,7 @@ export function checkConfig(cfg) {
       p.push("riskAxes: expected a list of [axis, [{ \"regex\": … }, …]]");
   }
   if (cfg.okf !== undefined && typeof cfg.okf !== "boolean") p.push("okf: expected true or false");
+  if (cfg.locale !== undefined && !LOCALES.includes(cfg.locale)) p.push(`locale: expected ${LOCALES.map((l) => `"${l}"`).join(" or ")}`);
   for (const k of ["concurrency", "permsContent", "moneyContent"])
     if (cfg[k] !== undefined && !(Array.isArray(cfg[k]) && cfg[k].every(isRegExp))) p.push(`${k}: expected a list of { "regex": … }`);
   if (cfg.sessionClient !== undefined) {

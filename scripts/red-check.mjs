@@ -21,6 +21,7 @@ import { exitAfterFlush } from "./exit-after-flush.mjs";
 import { forkBase } from "./gate-diff.mjs";
 import { HEAVY_MEM_KILLED_EXIT, HEAVY_PREEMPTED_EXIT } from "./heavy-slot.mjs";
 import { itemIdsIn, existingTestFiles } from "./test-fold.mjs";
+import { L } from "./locale.mjs";
 
 const WRONG = [
   /Test suite failed to run/i,
@@ -581,8 +582,8 @@ function runGoTests(root, dir, files, ctx = null) {
 // Ids the item's tests must prove RED: the ACs of the spec section, then the
 // rules declared as `- **R-n** — …` under `## Rules`.
 export function specAcIds(doc) {
-  const acs = acIdsIn(docSection(doc, "Specifications") ?? doc ?? "").filter((id) => id.startsWith("AC-"));
-  return [...acs, ...ruleIdsIn(docSection(doc, "Rules") ?? "")];
+  const acs = acIdsIn(docSection(doc, L("heading.specs")) ?? doc ?? "").filter((id) => id.startsWith("AC-"));
+  return [...acs, ...ruleIdsIn(docSection(doc, L("heading.rules")) ?? "")];
 }
 
 // The item's test files: test-class files the item changed.

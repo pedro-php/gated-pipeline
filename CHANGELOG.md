@@ -1,5 +1,35 @@
 # Changelog
 
+## 0.5.0 — unreleased
+
+### Doc language: `"locale": "en" | "pt-BR"`
+
+- `gated.config.json` takes `"locale"`, the language of the item docs:
+  `"en"` (default) or `"pt-BR"`. `gated config check` refuses any other value,
+  and so does `GATED_LOCALE` (which wins over the config: tests, one-off runs).
+- `scripts/locale.mjs` is the one table of the text that faces the docs:
+  item doc headings, the bold labels and placeholders the engine reads or
+  writes, the spec-row column words, the summary page's labels, the token
+  cost section and card, and the OKF log. Every module reads it through
+  `L(key)`; a test refuses a heading or label literal anywhere else in
+  `scripts/`.
+- Templates are split by locale: `templates/en/` (the 0.4.1 set) and
+  `templates/pt-BR/` (the source monorepo's, as of v0.3.1). A project's own
+  `docs/templates/` still wins.
+- With `pt-BR` the mechanic's docs-language check is off and its FACTS line
+  reads `off (locale pt-BR)`; `gated wf protocol` appends the glossary of
+  headings, labels and columns so agents write the project's language.
+- `examples/vendored-cutover`: the plan takes `"locale"`; the cutover writes it
+  to `gated.config.json` and takes the templates of that locale.
+- With `en` nothing changes. Under `pt-BR` the doc parsers read the Portuguese
+  docs as v0.3.1 did: checked against 1127 real item docs of the source
+  monorepo, the outputs differ only by the engine's own identifiers renamed in
+  0.4.0 (`no-table`, `contested`, `reason`…).
+- Still English under `pt-BR`: engine messages, agent prompts, the protocol,
+  the verdict reasons on the summary page and the grammar of a retire plan
+  line (`delete · … · covered by … · found · risk: no`), which the engine
+  writes and parses itself.
+
 ## 0.4.1 — 2026-12-07
 
 - `plugin.json` drops `engines` and `network`: the claude.ai directory refuses

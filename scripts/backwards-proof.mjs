@@ -2222,7 +2222,7 @@ const MUTATIONS = [
     file: 'spec-rows.mjs',
     test: 'lock-restore-remove-r1.test.mjs',
     pattern: 'not right after',
-    from: '  if (lines.indexOf("## Specifications") + 1 + spec.length !== lines.indexOf("## Rules")) return null;\n',
+    from: '  if (lines.indexOf(`## ${L("heading.specs")}`) + 1 + spec.length !== lines.indexOf(`## ${L("heading.rules")}`)) return null;\n',
     to: '',
   },
   {

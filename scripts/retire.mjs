@@ -34,6 +34,7 @@ import { strykerChildEnv } from "./stryker-gate-options.mjs";
 import { protectionReason, riskReader, subjectOf, testIds, testsWithChain } from "./test-dedupe.mjs";
 import { nameMatches, testNames } from "./unique-kills.mjs";
 import { testTitlePaths } from "./test-weight.mjs";
+import { L, reEsc } from "./locale.mjs";
 
 const SEP = " › ";
 const BUDGET_MINUTES = 1800;
@@ -71,13 +72,13 @@ function sectionsOf(doc, heading) {
 
 // ------------------------------------------------------------------ AC-3 nominations
 
-const NOMINATION_HEADING = "Retirement candidates";
+const NOMINATION_HEADING = L("heading.retireCandidates");
 // The doc breaks lines on LF and CR only, so the readers of its one-line formats (this one, the
 // `P-n` line of the plan) take any other character as text — `[^\n\r]`, never `.`, which in
 // JavaScript also stops at U+2028 and U+2029 (an encodeCodeSpan output and a proof may hold them);
 // and never the `m` flag, whose `^`/`$` treat them as line ends too.
 const NOMINATION_REST = /^ — (\S[^\n\r]*)$/;
-const PLACEHOLDER_LINE = /^- _\(none\)_$/;
+const PLACEHOLDER_LINE = new RegExp(`^- _\\(${reEsc(L("placeholder.none"))}\\)_$`);
 
 // An HTML comment is not a nomination (the templates carry an example line inside one): it is
 // blanked, keeping its line breaks. A `<!--` quoted in a code span opens nothing — the reading of
@@ -567,7 +568,8 @@ export function candidateRisk({ root, file, title, harness } = {}) {
 
 // ------------------------------------------------------------------ scope section
 
-const SCOPE_HEADING = "Retirement scope";
+const SCOPE_HEADING = L("heading.retireScope");
+const TARGET_LINE = new RegExp(`^${reEsc(L("label.target"))}:\\s*\`([^\`]+)\`$`);
 
 // The scope as shown: only `Target:` is read; an `L-n` line (the old flow's batch) is a problem of its own.
 // A line inside an HTML comment or a fenced block is neither.
@@ -578,7 +580,7 @@ export function parseScope(doc) {
   let target = null;
   for (const raw of section[0].split("\n")) {
     const line = raw.trim();
-    const scoped = line.match(/^Target:\s*`([^`]+)`$/);
+    const scoped = line.match(TARGET_LINE);
     if (scoped) target = scoped[1];
     else if (/^- \*\*L-/.test(line) && !problems.includes(OLD_FLOW)) problems.push(OLD_FLOW);
   }
@@ -652,14 +654,14 @@ export function planQuestionRefusal(state, doc, { root = findRoot(process.cwd())
   const inTarget = targetMatcher(state.retireScope);
   const outside = plan.entries.find((e) => !inTarget(e.file));
   if (outside) return `${outside.id}: outside the target`;
-  if (!hasPublished(doc, "Published plan"))
-    return `publish the plan page and link it in '## Published plan' of ${state.artifacts?.doc ?? "the item doc"} before asking`;
+  if (!hasPublished(doc, L("heading.publishedPlan")))
+    return `publish the plan page and link it in '## ${L("heading.publishedPlan")}' of ${state.artifacts?.doc ?? "the item doc"} before asking`;
   return null;
 }
 
 // ------------------------------------------------------------------ AC-7 plan lines
 
-const SPEC_HEADING = "Specifications";
+const SPEC_HEADING = L("heading.specs");
 const TEST_FILE = /\.(?:spec|test|db-spec|e2e-spec)\.[cm]?[jt]sx?$/;
 const SUPPORT_FILE = /\.[cm]?[jt]sx?$/;
 // classifyPath reads a repo-relative path by the path alone; any root resolves it.

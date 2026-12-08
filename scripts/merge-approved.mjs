@@ -63,6 +63,7 @@ import { exitAfterFlush } from "./exit-after-flush.mjs";
 import { runAsMain } from "./run-as-main.mjs";
 import { checkBundle, isGeneratedIndex, timestampInstant } from "./okf-check.mjs";
 import { HEAVY_E2E_TIMEOUT_MS, HEAVY_MEM_KILLED_EXIT, HEAVY_PREEMPTED_EXIT } from "./heavy-slot.mjs";
+import { L, reEsc } from "./locale.mjs";
 
 // `root` may be any checkout of the repo: the file is always the main one's.
 export const approvalPath = (root, branch) => join(approvalsDir(root), `${branch.replace(/[^\w.-]/g, "__")}.json`);
@@ -702,7 +703,7 @@ function mergeRun({ root, branch, decision, runCheck, prepareTree = prepareMerge
 // index as before the child; the reason is from a closed set — never a path, an error message or the child's stderr.
 const TOKENS_TIMEOUT_DEFAULT_MS = 300_000;
 const TOKENS_MAX_BUFFER = 1024 * 1024;
-const CARD_REL = "docs/knowledge/token-cost.md";
+const CARD_REL = `docs/knowledge/${L("ledger.cardFile")}`;
 const NOT_RAN = "token record did not run";
 const TIMED_OUT = "token record timed out";
 const CLOSED_REASONS = [
@@ -748,7 +749,7 @@ function dirtyPaths(root) {
 function cleanAfterChild(root, slug, before) {
   const escaped = slug.replace(/[^a-z0-9-]/g, "");
   const docRe = new RegExp(`^docs/(?:[^/]+/)*\\d{4}-\\d{2}-\\d{2}-${escaped}\\.md$`);
-  const tmpRe = new RegExp(`^docs/(?:[^/]+/)*\\.(?:\\d{4}-\\d{2}-\\d{2}-${escaped}\\.md|token-cost\\.md)\\.\\d+\\.tmp$`);
+  const tmpRe = new RegExp(`^docs/(?:[^/]+/)*\\.(?:\\d{4}-\\d{2}-\\d{2}-${escaped}\\.md|${reEsc(L("ledger.cardFile"))})\\.\\d+\\.tmp$`);
   for (const p of dirtyPaths(root)) {
     if (before.has(p)) continue;
     if (p === CARD_REL || docRe.test(p)) {

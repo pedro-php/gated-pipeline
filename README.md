@@ -62,6 +62,18 @@ words and paths in the config:
 Spec and summary templates come from the plugin; put your own in
 `docs/templates/` to override them.
 
+### Doc language
+
+`"locale"` in `gated.config.json` is the language of the item docs: `"en"`
+(default) or `"pt-BR"`. It picks the templates (`templates/<locale>/`), the
+headings, labels and spec-row column words the engine reads and writes, and the
+summary page's labels. With `pt-BR` the mechanic's docs-language check is off
+(its FACTS say `off (locale pt-BR)`), and `gated wf protocol` ends with the
+glossary of the section names. Engine messages, agent prompts and the protocol
+stay English. Any other value is an error. Do not switch an existing
+repository's locale without migrating its docs: the engine reads earlier item
+docs, and under the other locale their sections read as missing.
+
 ## Use
 
 | Command | For |

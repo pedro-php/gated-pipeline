@@ -67,6 +67,7 @@ import { mkdtempSync as mkTempDir } from "node:fs";
 import { tmpdir } from "node:os";
 import { exitAfterFlush } from "./exit-after-flush.mjs";
 import { progressShadows, schemaIdentity } from "./stryker-progress-reporter.mjs";
+import { L } from "./locale.mjs";
 
 // Which lines get mutated (feature pipeline-pl-1-33, PL-20). Round 1 mutates
 // the WHOLE change against its fork point, so a test that pins nothing is
@@ -124,7 +125,7 @@ export const REPORT = "reports/mutation/mutation.json";
 // The raw report of the phantom retry, kept beside the merged REPORT
 // (fix gate-mutate-phantom-rerun).
 export const RETRY_REPORT = "reports/mutation/mutation-phantom-retry.json";
-export const EQUIVALENT_SECTION = "Equivalent mutants";
+export const EQUIVALENT_SECTION = L("heading.equivMutants");
 // What a sampled run drew — JSON beside the package's report, keyed by the
 // window tree. summary-facts reads it.
 export const SAMPLE_FILE = "reports/mutation/gate-sample.json";

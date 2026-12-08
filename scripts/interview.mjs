@@ -2,6 +2,7 @@
 import { join, resolve, relative, isAbsolute, basename } from 'node:path';
 import { parseConfigQuestion } from './heavy-slot.mjs';
 import { readFileSync, writeFileSync, existsSync, statSync, unlinkSync, realpathSync } from 'node:fs';
+import { L, reEsc } from './locale.mjs';
 
 export const INTERVIEW_CHECKLISTS = ['interview-scope', 'interview-edges', 'interview-tenancy'];
 export const questionsPath = (root) => join(root, '.claude', 'state', 'questions.json');
@@ -107,18 +108,18 @@ export const RETIRE_SKELETON = [
   '- **Slug:** <slug>',
   '- **Date:** <YYYY-MM-DD>',
   '',
-  '## Retirement scope',
+  `## ${L('heading.retireScope')}`,
   '',
-  '**Premises**',
-  '- <premise> — asked Q-<n> → <answer>',
+  `**${L('label.premises')}**`,
+  L('placeholder.premiseAsked'),
   '',
-  '## Published scope',
+  `## ${L('heading.publishedScope')}`,
   '',
-  '## Specifications',
+  `## ${L('heading.specs')}`,
   '',
-  '## Published plan',
+  `## ${L('heading.publishedPlan')}`,
   '',
-  '## Published summary',
+  `## ${L('heading.publishedSummary')}`,
   '',
 ].join('\n');
 
@@ -134,7 +135,7 @@ function section(text, heading) {
 // The spec section of the doc already differs from the template's (AC-5).
 export function specWritten(state, doc, root) {
   const type = state?.type;
-  const heading = type === 'retire' ? 'Retirement scope' : 'Specifications';
+  const heading = type === 'retire' ? L('heading.retireScope') : L('heading.specs');
   let current;
   try {
     current = section(readFileSync(join(root, doc), 'utf8'), heading);
@@ -159,12 +160,15 @@ export function specWritten(state, doc, root) {
 const LINE_CUT = 120;
 const PLACEHOLDER = /^<[^<>]*>$/;
 const Q_ID = 'Q-[1-9]\\d*';
-const ASKED = new RegExp(`^asked (${Q_ID}(?:, ${Q_ID})*) → (\\S.*)$`, 's');
+const ASKED = new RegExp(`^${reEsc(L('premise.asked'))} (${Q_ID}(?:, ${Q_ID})*) → (\\S.*)$`, 's');
+const RESOLVED_BY = L('premise.resolvedBy');
+const ASSUMED = new RegExp(`^${reEsc(L('premise.assumed'))}`, 'i');
+const NO_ENTRIES = `- _(${L('placeholder.noEntries')})_`;
 
 // The lines of the register list: [{ text, raw }] in doc order; null when there is no list.
 function registerLines(doc, type) {
-  const heading = type === 'retire' ? 'Retirement scope' : 'Specifications';
-  const title = type === 'retire' ? '**Premises**' : '**Premises and open questions**';
+  const heading = type === 'retire' ? L('heading.retireScope') : L('heading.specs');
+  const title = type === 'retire' ? `**${L('label.premises')}**` : `**${L('label.premisesOpen')}**`;
   const body = section(doc, heading);
   if (body === null) return null;
   let inFence = false;
@@ -221,7 +225,7 @@ const lineCount = (file) => {
 function sourceProblem(token, root) {
   const link = /^\[[^\]]*\]\(([^)]*)\)$/.exec(token);
   const code = /^`([^`]+)`$/.exec(token);
-  if (!link && !code) return 'resolved by with no source';
+  if (!link && !code) return `${RESOLVED_BY} with no source`;
   let realRoot;
   try {
     realRoot = realpathSync(root);
@@ -279,9 +283,9 @@ export function registerProblems({ doc, type, questions, root }) {
   const add = (fragment, line) => {
     if (!problems.some((p) => p.fragment === fragment && p.line === line)) problems.push({ fragment, line });
   };
-  const alone = lines.length === 1 && lines[0] === '- _(no entries)_';
+  const alone = lines.length === 1 && lines[0] === NO_ENTRIES;
   for (const line of lines) {
-    if (line === '- _(no entries)_') {
+    if (line === NO_ENTRIES) {
       if (!alone) add('premise out of format', line);
       continue;
     }
@@ -297,7 +301,7 @@ export function registerProblems({ doc, type, questions, root }) {
     }
     const premise = body.slice(0, cut).trim();
     const dest = body.slice(cut + 3).trimStart();
-    if (/^assumed/i.test(dest)) {
+    if (ASSUMED.test(dest)) {
       add('premise assumed', line);
       continue;
     }
@@ -318,8 +322,8 @@ export function registerProblems({ doc, type, questions, root }) {
       }
       continue;
     }
-    if (dest === 'resolved by' || dest.startsWith('resolved by ')) {
-      const rest = dest.slice('resolved by'.length);
+    if (dest === RESOLVED_BY || dest.startsWith(`${RESOLVED_BY} `)) {
+      const rest = dest.slice(RESOLVED_BY.length);
       const arrow = rest.indexOf(' → ');
       const conclusion = arrow < 0 ? '' : rest.slice(arrow + 3).trim();
       if (arrow < 0 || conclusion === '' || PLACEHOLDER.test(conclusion)) {
@@ -328,7 +332,7 @@ export function registerProblems({ doc, type, questions, root }) {
       }
       const list = rest.slice(0, arrow).trim();
       if (list === '') {
-        add('resolved by with no source', line);
+        add(`${RESOLVED_BY} with no source`, line);
         continue;
       }
       for (const token of list.split(' · ')) {
@@ -439,7 +443,7 @@ export function interviewReport(state, doc, root) {
     if (asked) {
       const ids = asked[1].split(', ');
       register.push({ line, ids, answers: ids.map((id) => answers.get(id) ?? null) });
-    } else if (dest.startsWith('resolved by ') && !bad.has(line)) resolved += 1;
+    } else if (dest.startsWith(`${RESOLVED_BY} `) && !bad.has(line)) resolved += 1;
   }
   const counts = `${questions.length} asked · ${resolved} resolved by docs`;
   let summary;

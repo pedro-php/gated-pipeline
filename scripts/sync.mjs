@@ -33,6 +33,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { protectedVersions, readStateList, writeStateList, PROTECTED_TESTS } from "./state.mjs";
 import { snapshotTree, driftSince, forkBase, headNow } from "./gate-diff.mjs";
+import { L, reEsc } from "./locale.mjs";
 
 const DEVELOPMENT = "refs/heads/development";
 const NO_BLOB = "0".repeat(40);
@@ -245,7 +246,8 @@ function merge(root, state, from, to) {
 // or null when the doc has no such table (a /hotfix doc).
 export function withSyncRow(doc, row) {
   const lines = String(doc).split("\n");
-  const heading = lines.findIndex((l) => /^#{2,3}\s+Gate rounds\s*$/.test(l));
+  const title = new RegExp(`^#{2,3}\\s+${reEsc(L("heading.gateRounds"))}\\s*$`);
+  const heading = lines.findIndex((l) => title.test(l));
   if (heading === -1) return null;
   let last = -1;
   for (let i = heading + 1; i < lines.length && !/^#{1,3}\s/.test(lines[i]); i++) if (lines[i].trim().startsWith("|")) last = i;

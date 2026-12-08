@@ -153,12 +153,14 @@ export function cliShort(name) {
 }
 
 // The template `name` (`feature.md`, `artifact-page.html`…) for project
-// `root`: the project's own docs/templates/<name> wins; the plugin's default
-// fills in when the project has none. A vendored copy has no defaults.
-export function templatePath(root, name) {
+// `root` in locale `loc` (locale.mjs): the project's own
+// docs/templates/<name> wins; the plugin's default for the locale,
+// templates/<loc>/<name>, fills in when the project has none. A vendored copy
+// has no defaults.
+export function templatePath(root, name, loc) {
   const own = join(root, "docs", "templates", name);
   if (VENDORED || existsSync(own)) return own;
-  return join(TEMPLATES_DIR, name);
+  return join(TEMPLATES_DIR, loc, name);
 }
 
 // The bare name of an agent type as a transcript records it (token

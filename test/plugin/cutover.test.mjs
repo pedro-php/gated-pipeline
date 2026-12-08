@@ -1,7 +1,7 @@
 // examples/vendored-cutover/cutover.mjs: what it writes into a project's stryker.config.mjs,
 // and its refusal when the project's vendored pipeline is not the imported one.
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
@@ -170,4 +170,30 @@ test('readPlan: every field optional, the four item templates by default; a malf
   const bad = join(mkdtempSync(join(tmpdir(), 'gp-plan-')), 'p.json');
   writeFileSync(bad, JSON.stringify({ edits: [{ file: 'a' }] }));
   assert.throws(() => readPlan(bad), /each edit needs file, from and to/);
+  assert.equal(readPlan(null).locale, 'en');
+  writeFileSync(bad, JSON.stringify({ locale: 'fr' }));
+  assert.throws(() => readPlan(bad), /plan: locale must be "en" or "pt-BR", not "fr"/);
+});
+
+test('cutover.mjs with locale pt-BR writes it to gated.config.json and takes the Portuguese templates', () => {
+  const { root, plan, git } = vendoredProject();
+  // The project's templates, unedited since the import.
+  for (const t of ['feature.md', 'fix.md']) {
+    mkdirSync(join(root, 'docs', 'templates'), { recursive: true });
+    writeFileSync(join(root, 'docs', 'templates', t), `# old ${t}\n`);
+  }
+  git('add', '-A');
+  git('commit', '-qm', 'templates');
+  writeFileSync(plan, JSON.stringify({ ...JSON.parse(readFileSync(plan, 'utf8')), importedFrom: git('rev-parse', 'HEAD').stdout.trim(), locale: 'pt-BR' }));
+  const script = join(PLUGIN, 'examples', 'vendored-cutover', 'cutover.mjs');
+  const dry = spawnSync(process.execPath, [script, root, '--plan', plan, '--dry-run'], { encoding: 'utf8' });
+  assert.equal(dry.status, 0, dry.stderr);
+  assert.match(dry.stdout + dry.stderr, /set locale pt-BR in gated\.config\.json/);
+  assert.equal(git('status', '--porcelain').stdout, '');
+  const r = spawnSync(process.execPath, [script, root, '--plan', plan, '--allow-untagged'], { encoding: 'utf8' });
+  assert.equal(r.status, 0, r.stderr);
+  assert.equal(JSON.parse(readFileSync(join(root, 'gated.config.json'), 'utf8')).locale, 'pt-BR');
+  for (const t of ['feature.md', 'fix.md'])
+    assert.equal(readFileSync(join(root, 'docs', 'templates', t), 'utf8'), readFileSync(join(PLUGIN, 'templates', 'pt-BR', t), 'utf8'));
+  assert.ok(!existsSync(join(root, 'docs', 'templates', 'hotfix.md')), 'a template the project did not keep is not added');
 });

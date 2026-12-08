@@ -20,6 +20,7 @@ import { fileURLToPath } from "node:url";
 import { findRoot, isPlaceholder, readState } from "./state.mjs";
 import { itemTestFiles, specAcIds } from "./red-check.mjs";
 import { exitAfterFlush } from "./exit-after-flush.mjs";
+import { L } from "./locale.mjs";
 
 // ------------------------------------------------------------------ sections
 
@@ -197,11 +198,11 @@ function shownLines(lines) {
 // (state.mjs) honours only a removal also read when the approval entered the
 // state.
 export function visibleRegrasLines(doc) {
-  const own = sectionLines(doc, "Rules");
-  const spec = sectionLines(doc, "Specifications");
+  const own = sectionLines(doc, L("heading.rules"));
+  const spec = sectionLines(doc, L("heading.specs"));
   if (own === null || spec === null) return null;
   const lines = cleanLines(doc);
-  if (lines.indexOf("## Specifications") + 1 + spec.length !== lines.indexOf("## Rules")) return null;
+  if (lines.indexOf(`## ${L("heading.specs")}`) + 1 + spec.length !== lines.indexOf(`## ${L("heading.rules")}`)) return null;
   const above = shownLines(spec);
   if (above.fenced || above.open) return null;
   const shown = shownLines(own);
@@ -222,11 +223,14 @@ function normalised(doc, title) {
 const sha256 = (text) => createHash("sha256").update(text, "utf8").digest("hex");
 
 export function rowsFingerprint(doc) {
-  return sha256(`## Specifications\n${normalised(doc, "Specifications")}\n## Rules\n${normalised(doc, "Rules")}\n`);
+  const specs = L("heading.specs");
+  const rules = L("heading.rules");
+  return sha256(`## ${specs}\n${normalised(doc, specs)}\n## ${rules}\n${normalised(doc, rules)}\n`);
 }
 
 export function interfaceFingerprint(doc) {
-  return sha256(`## Interface\n${normalised(doc, "Interface")}\n`);
+  const title = L("heading.interface");
+  return sha256(`## ${title}\n${normalised(doc, title)}\n`);
 }
 
 // -------------------------------------------------------------------- tables
@@ -266,7 +270,7 @@ function exampleTable(block) {
 // A marker quoted in a code span is prose about the marker, not the label:
 // code spans are blanked (same length) to find it, the reason is read from
 // the text as written.
-const NO_TABLE = "**No table:**";
+const NO_TABLE = `**${L("label.noTable")}:**`;
 function noTableReason(text) {
   const at = text.replace(/`[^`\n]*`/g, (span) => " ".repeat(span.length)).indexOf(NO_TABLE);
   if (at === -1) return undefined;
@@ -277,7 +281,7 @@ function noTableReason(text) {
 // Every AC line of `## Specifications`, in doc order, with what sits under it
 // (up to the next AC line or title). Commented-out text is not read.
 function specAcs(doc) {
-  const lines = sectionLines(withoutComments(doc), "Specifications") ?? [];
+  const lines = sectionLines(withoutComments(doc), L("heading.specs")) ?? [];
   const acs = [];
   for (let i = 0; i < lines.length; i++) {
     const m = lines[i].match(AC_LINE);
@@ -307,7 +311,7 @@ export function parseExamples(doc) {
 function tableProblems({ header, body }) {
   const found = [];
   if (header.some((name, i) => header.indexOf(name) !== i)) found.push("duplicate-column");
-  if (!header.slice(1).some((c) => c.startsWith("expected"))) found.push("no-expected");
+  if (!header.slice(1).some((c) => c.startsWith(L("column.expected")))) found.push("no-expected");
   if (!body.length) found.push("empty-table");
   if (body.some((b) => b.length !== header.length)) found.push("cells");
   const ids = body.map((b) => b[0] ?? "");
@@ -325,7 +329,7 @@ function tableProblems({ header, body }) {
 // bold, or under another title is refused — never silently left unchecked.
 function unrecognisedAcs(doc, known) {
   const visible = withoutComments(doc);
-  const cited = (sectionLines(visible, "Specifications") ?? []).join("\n").match(/\bAC-\d+\w*/g) ?? [];
+  const cited = (sectionLines(visible, L("heading.specs")) ?? []).join("\n").match(/\bAC-\d+\w*/g) ?? [];
   const seen = [...specAcIds(visible).filter((id) => id.startsWith("AC-")), ...cited];
   return [...new Set(seen)].filter((id) => !known.has(id));
 }
@@ -334,7 +338,7 @@ export function checkExamples(doc) {
   const acs = specAcs(doc);
   const ids = acs.map((a) => a.ac);
   const problems = [];
-  if (!acs.length) problems.push({ ac: "Specifications", problem: "no-acs" });
+  if (!acs.length) problems.push({ ac: L("heading.specs"), problem: "no-acs" });
   for (const ac of new Set(ids.filter((id, i) => ids.indexOf(id) !== i))) problems.push({ ac, problem: "duplicate-ac" });
   for (const ac of unrecognisedAcs(doc, new Set(ids))) problems.push({ ac, problem: "unrecognized-ac" });
   for (const { ac, table, noTable } of acs) {
@@ -354,7 +358,7 @@ export function noTableAcs(doc) {
 // Bullets of `## Contested rows`: - `AC-n.x` — reason. The template's own
 // example (a placeholder reason, or inside a comment) is not a contested row.
 const CONTESTED = new RegExp(`^\\s*[-*]\\s+\`(AC-\\d+)\\.(${EX_ID})\`\\s+[—–-]\\s+(.*)$`);
-const contestedLines = (doc) => sectionLines(withoutComments(doc), "Contested rows") ?? [];
+const contestedLines = (doc) => sectionLines(withoutComments(doc), L("heading.contestedRows")) ?? [];
 
 export function contestedRows(doc) {
   const out = [];
@@ -395,9 +399,9 @@ function unknownContested(doc) {
 function contestedProblems(doc) {
   return [
     ...malformedContested(doc).map(
-      (b) => `## Contested rows has a bullet that names no row ("${b.slice(0, 80)}") — write it as \`AC-n.<ex>\` — reason`,
+      (b) => `## ${L("heading.contestedRows")} has a bullet that names no row ("${b.slice(0, 80)}") — write it as \`AC-n.<ex>\` — reason`,
     ),
-    ...unknownContested(doc).map((c) => `## Contested rows cites ${c.row}, a row that is not in the doc`),
+    ...unknownContested(doc).map((c) => `## ${L("heading.contestedRows")} cites ${c.row}, a row that is not in the doc`),
   ];
 }
 
@@ -507,7 +511,7 @@ export function runnerProblemsOf(files, tables, slug) {
       problems.push(`${ac}: no test file of the item calls specRows('${slug}', '${ac}')`);
       continue;
     }
-    const expected = columns.filter((c) => c.startsWith("expected"));
+    const expected = columns.filter((c) => c.startsWith(L("column.expected")));
     const missing = (c) => expected.filter((col) => !c.cites(col));
     if (callers.some((c) => c.tagged && !missing(c).length)) continue;
     const best = callers.find((c) => !c.tagged) ?? callers[0];

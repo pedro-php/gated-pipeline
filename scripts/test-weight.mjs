@@ -37,6 +37,7 @@ import { existsSync, readFileSync, statSync } from "node:fs";
 import { posix, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { unlockedFiles } from "./state.mjs";
+import { L, reEsc } from "./locale.mjs";
 
 // ------------------------------------------------------------------ tokenizer
 
@@ -1701,9 +1702,9 @@ export function weighFile(name, text) {
 
 // ---------------------------------------------------------- substituiProblems
 
-const SUBSTITUI_PLACEHOLDER = "- <path> › <title> — replaced by <AC-n>";
-const SUBSTITUI_TEST = /^- `[^`]+` › `.+` — replaced by (AC-\d+)$/;
-const SUBSTITUI_FILE = /^- `[^`]+` — whole file, replaced by (AC-\d+)$/;
+const SUBSTITUI_PLACEHOLDER = L("placeholder.replaces");
+const SUBSTITUI_TEST = new RegExp(`^- \`[^\`]+\` › \`.+\` — ${reEsc(L("replaces.by"))} (AC-\\d+)$`);
+const SUBSTITUI_FILE = new RegExp(`^- \`[^\`]+\` — ${reEsc(L("replaces.wholeFile"))}, ${reEsc(L("replaces.by"))} (AC-\\d+)$`);
 
 function h2Section(doc, title) {
   const lines = String(doc ?? "").split("\n");
@@ -1715,20 +1716,21 @@ function h2Section(doc, title) {
 }
 
 export function substituiProblems(doc) {
-  const section = h2Section(doc, "Replaces");
+  const title = L("heading.replaces");
+  const section = h2Section(doc, title);
   if (section === null) return [];
   const bullets = section
     .split("\n")
     .map((l) => l.trim())
     .filter((l) => /^[-*] /.test(l));
-  if (!bullets.length || bullets.some((l) => l === SUBSTITUI_PLACEHOLDER)) return ["## Replaces has no answer"];
-  if (bullets.length === 1 && bullets[0] === "- _(none)_") return [];
-  const acs = new Set([...(h2Section(doc, "Specifications") ?? "").matchAll(/\*\*(AC-\d+)\*\*/g)].map((m) => m[1]));
+  if (!bullets.length || bullets.some((l) => l === SUBSTITUI_PLACEHOLDER)) return [`## ${title} has no answer`];
+  if (bullets.length === 1 && bullets[0] === `- _(${L("placeholder.none")})_`) return [];
+  const acs = new Set([...(h2Section(doc, L("heading.specs")) ?? "").matchAll(/\*\*(AC-\d+)\*\*/g)].map((m) => m[1]));
   const problems = new Set();
   for (const l of bullets) {
     const m = SUBSTITUI_TEST.exec(l) ?? SUBSTITUI_FILE.exec(l);
-    if (!m) problems.add("## Replaces: line out of format");
-    else if (!acs.has(m[1])) problems.add(`## Replaces: ${m[1]} does not exist`);
+    if (!m) problems.add(`## ${title}: line out of format`);
+    else if (!acs.has(m[1])) problems.add(`## ${title}: ${m[1]} does not exist`);
   }
   return [...problems].sort();
 }

@@ -31,6 +31,8 @@ delete env.NODE_TEST_CONTEXT;
 delete env.CLAUDE_PLUGIN_ROOT;
 delete env.CLAUDE_PLUGIN_DATA;
 delete env.GATED_ENGINE;
+// The suite sets the locale where it tests one; the caller's must not leak in.
+delete env.GATED_LOCALE;
 env.GATED_DEFAULT_CONFIG = at("test", "fixtures", "gated.config.json");
 env.PATH = `${at("cli")}:${env.PATH ?? ""}`;
 
