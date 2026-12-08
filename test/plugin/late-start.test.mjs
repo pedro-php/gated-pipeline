@@ -125,3 +125,23 @@ test('pluginId names the marketplace from the cache layout', () => {
   assert.equal(pluginId('/h/.claude/plugins/cache/mk/gated-pipeline/0.5.2'), 'gated-pipeline@mk');
   assert.equal(pluginId('/home/me/checkout'), 'gated-pipeline');
 });
+
+test('late session: the first prompt gets the warning (UserPromptSubmit), then Bash calls only rewrite', () => {
+  const t = install();
+  const p = hook(t, 'late-start', { hook_event_name: 'UserPromptSubmit', prompt: 'hi' });
+  assert.equal(p.status, 0, p.stderr);
+  assert.match(p.json.systemMessage, /not installed for this project/);
+  assert.equal(p.json.hookSpecificOutput.hookEventName, 'UserPromptSubmit');
+  assert.match(p.json.hookSpecificOutput.additionalContext, /`gated` is not on the Bash PATH/);
+  assert.equal(readMarker(t).late, true);
+  assert.equal(hook(t, 'late-start', { hook_event_name: 'UserPromptSubmit', prompt: 'again' }).stdout, '', 'once');
+  const b = bash(t, 'gated path wf');
+  assert.equal(rewritten(b), `${join(t.cache, 'cli', 'gated')} path wf`);
+  assert.equal(b.json.systemMessage, undefined);
+});
+
+test('a session whose SessionStart exported `gated` gets nothing at its prompts', () => {
+  const t = install();
+  run(t, 'node', [join(t.cache, 'scripts', 'session-marker.mjs')], { input: JSON.stringify({ cwd: t.project, session_id: 's-1', hook_event_name: 'SessionStart' }), env: { CLAUDE_ENV_FILE: join(t.home, 'session.env') } });
+  assert.equal(hook(t, 'late-start', { hook_event_name: 'UserPromptSubmit', prompt: 'hi' }).stdout, '');
+});

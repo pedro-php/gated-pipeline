@@ -1,6 +1,7 @@
 // late-start — what the SessionStart hook (session-marker) does, for a session
 // in which it did not do it. Called by bash-output-filter on every Bash
-// PreToolUse.
+// PreToolUse, and as a UserPromptSubmit hook of its own (main, below), so a
+// late session is told at its first prompt.
 //
 // Two ways a session ends up without `gated` on the Bash PATH:
 //   - late: Claude Code loaded the plugin after the session had started, so
@@ -27,6 +28,7 @@ import { basename, dirname, join } from "node:path";
 import { findRoot, mainRoot } from "./state.mjs";
 import { CLI_DIR, PLUGIN_NAME, PLUGIN_ROOT, VENDORED, pluginVersion, sessionMarkerPath } from "./plugin-root.mjs";
 import { clearSent } from "./protocol-sent.mjs";
+import { runAsMain } from "./run-as-main.mjs";
 
 export const GATED_BIN = join(CLI_DIR, "gated");
 
@@ -169,4 +171,28 @@ export function lateStart(input) {
     /* a marker that cannot be written: the warning comes again next call */
   }
   return { kind, warn };
+}
+
+// As a UserPromptSubmit hook: the first prompt of a late session gets the
+// warning, before any `gated` call is made (SessionStart, the usual place,
+// is what did not run). Prints at most one JSON object, never blocks.
+function main() {
+  let input;
+  try {
+    input = JSON.parse(readFileSync(0, "utf8") || "{}");
+  } catch {
+    return;
+  }
+  if (input?.hook_event_name !== undefined && input.hook_event_name !== "UserPromptSubmit") return;
+  const late = lateStart(input);
+  if (!late?.warn) return;
+  process.stdout.write(JSON.stringify({ systemMessage: late.warn.user, hookSpecificOutput: { hookEventName: "UserPromptSubmit", additionalContext: late.warn.model } }) + "\n");
+}
+
+if (runAsMain(process.argv[1], import.meta.url)) {
+  try {
+    main();
+  } catch {
+    /* never blocks a prompt */
+  }
 }

@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- A late session (the plugin loaded after the session started) is told at
+  its first prompt, not at its first Bash call: `late-start.mjs` also runs as
+  a UserPromptSubmit hook and gives the same one-time warning. Plugin-only
+  hooks (`session-marker`, `guard-engine`, `late-start`) are no longer written
+  back into a vendored project's settings by the suite mirror.
+
 ## 0.5.3 — 2026-12-08
 
 Found when `/gated-pipeline:retire` would not start in a repository freshly cut
