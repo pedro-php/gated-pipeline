@@ -30,7 +30,10 @@ one the plan was written for.
    plus the prose renames below, by hand. `gated hook-tests` cannot run yet in
    that session (the plugin is not enabled there):
    `GATED_ENGINE=/tmp/gp/scripts node /tmp/gp/scripts/hook-tests.mjs`.
-5. Merge, start a new session: `/gated-pipeline:setup` reports
+5. Merge, run `claude plugin install gated-pipeline@pedro-php-gated --scope project`
+   in the repository (settings enable the plugin, they do not install it: without
+   the install Claude Code loads it after the session starts and its SessionStart
+   hook does not run), then start a new session: `/gated-pipeline:setup` reports
    `gated.config.json: ok` and `printenv GATED_ENGINE` names the plugin cache.
 6. Smoke test: `/gated-pipeline:fix` on a one-line change, through to the
    mutation gate.

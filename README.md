@@ -30,6 +30,19 @@ Pin a release in a team repository's `.claude/settings.json`:
 }
 ```
 
+Settings alone enable the plugin but do not install it. Each person then runs,
+once, in the repository:
+
+```
+claude plugin install gated-pipeline@pedro-php-gated --scope project
+```
+
+Without that install record Claude Code loads the plugin after the session has
+started, so its SessionStart hook does not run and `gated` is not on the Bash
+PATH. The plugin notices: it rewrites each `gated` call to its own path for
+that session and says, once, what to run. In the default permission mode the
+rewritten calls ask for approval, since they no longer match `Bash(gated *)`.
+
 Requires Node.js 24 and Claude Code 2.1.328 or later.
 
 ## Set up a repository

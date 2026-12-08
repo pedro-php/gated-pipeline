@@ -915,8 +915,9 @@ switch (cmd) {
       if (!existsSync(sessionMarkerPath(mainRoot(root), sid)))
         fail(
           "start: the gated-pipeline hooks have not run in this session (no SessionStart marker). " +
-            "The guards would not run either. Check that the plugin is enabled (`claude plugin list`), that managed settings do not " +
-            "set allowManagedHooksOnly, then start a new session (or run /reload-plugins) and try again."
+            "The guards would not run either. Check that the plugin is enabled and installed for this project (`claude plugin list`; " +
+            "enabled in .claude/settings.json alone, it loads after the session starts — run `claude plugin install <plugin> --scope project`), " +
+            "that managed settings do not set allowManagedHooksOnly, then start a new session and try again."
         );
     }
     if (type !== "hotfix" && type !== "retire" && c !== undefined && !["pause", "auto"].includes(c))

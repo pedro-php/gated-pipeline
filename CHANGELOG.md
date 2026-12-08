@@ -1,5 +1,25 @@
 # Changelog
 
+## Unreleased
+
+Found when `/gated-pipeline:retire` would not start in a repository freshly cut
+over: `gated` was not on the Bash PATH.
+
+- A plugin enabled in `.claude/settings.json` but not installed for the
+  project is loaded after the session starts: its SessionStart hook never runs,
+  so `gated` never reaches the Bash PATH (nothing said so). Now the first Bash
+  call of such a session — no session marker — writes the marker, forgets the
+  protocol slices as SessionStart would, and from then on each `gated` in
+  command position is rewritten to the plugin's own `cli/gated`. Once per
+  session the user is told the cause and the fix
+  (`claude plugin install gated-pipeline@<marketplace> --scope project`) and
+  the model is told to keep calling `gated` on its own. The same rewrite and
+  warning cover a SessionStart that got no `CLAUDE_ENV_FILE`; the marker now
+  records whether the env file was written.
+- `wf start`'s "no SessionStart marker" refusal names the missing install.
+- README and `examples/vendored-cutover/CUTOVER.md`: the install step after
+  pinning the plugin in settings.
+
 ## 0.5.2 — 2026-12-08
 
 Found by the live smoke run of `/fix` on the source monorepo:

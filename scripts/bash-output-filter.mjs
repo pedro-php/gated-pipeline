@@ -25,7 +25,10 @@
 //
 // As a script it reads the hook payload on stdin and prints at most one
 // `hookSpecificOutput.updatedInput` (the other tool_input fields kept); it
-// never decides permission and always exits 0.
+// never decides permission and always exits 0. It is the plugin's only Bash
+// rewriter (Claude Code applies one updatedInput per call), so it also applies
+// late-start.mjs: in a session where SessionStart did not put `gated` on PATH,
+// each `gated` becomes the plugin's own cli/gated, with a one-time warning.
 import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -34,6 +37,7 @@ import { isPipelineStep, testOutputRewrite } from "./test-output.mjs";
 import { findRoot } from "./state.mjs";
 import { VENDORED, engineCommand, namesScript, scriptPath, SCRIPTS } from "./plugin-root.mjs";
 import { clearSent } from "./protocol-sent.mjs";
+import { lateStart, rewriteGated } from "./late-start.mjs";
 
 const MAX_COMMAND_BYTES = 64 * 1024;
 const CAP_MARKER = "bash-output-filter:cap";
@@ -264,8 +268,21 @@ function main() {
   const toolInput = input.tool_input;
   if (!toolInput || typeof toolInput !== "object" || Array.isArray(toolInput)) return;
   const verdict = bashOutputRewrite(toolInput.command, input);
-  if (!verdict.rewrite) return;
-  const out = { hookSpecificOutput: { hookEventName: "PreToolUse", updatedInput: { ...toolInput, command: (verdict.prefix ?? "") + verdict.command } } };
+  // A session whose SessionStart did not put `gated` on PATH (late-start.mjs).
+  let late = null;
+  try {
+    late = lateStart(input);
+  } catch {
+    /* the hook never blocks a command */
+  }
+  const original = typeof toolInput.command === "string" ? toolInput.command : "";
+  let command = verdict.rewrite ? (verdict.prefix ?? "") + verdict.command : original;
+  if (late) command = rewriteGated(command);
+  if (command === original && !late?.warn) return;
+  const hso = { hookEventName: "PreToolUse" };
+  if (command !== original) hso.updatedInput = { ...toolInput, command };
+  if (late?.warn) hso.additionalContext = late.warn.model;
+  const out = { ...(late?.warn ? { systemMessage: late.warn.user } : {}), hookSpecificOutput: hso };
   process.stdout.write(JSON.stringify(out) + "\n");
 }
 
