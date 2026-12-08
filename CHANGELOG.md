@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.5.3 — 2026-12-08
 
 Found when `/gated-pipeline:retire` would not start in a repository freshly cut
 over: `gated` was not on the Bash PATH.
