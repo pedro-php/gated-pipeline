@@ -2,7 +2,7 @@
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "gated-pipeline",
   "displayName": "Gated pipeline",
-  "version": "0.5.3",
+  "version": "0.5.4",
   "description": "specs → tests → implementation → validation → docs, with hook-enforced stage gates, a test lock, mutation proof, judge lenses and human approval of the spec and of the merge.",
   "author": {
     "name": "pedro-php"
