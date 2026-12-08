@@ -218,6 +218,12 @@ export const TABLE = Object.freeze({
   // The text key of a `.okf-pii-allow.json` entry: { file, <key>, max? }.
   "okf.allowReason": { en: "reason", "pt-BR": "motivo" },
   "okf.noItems": { en: "no items", "pt-BR": "nenhum item" },
+  // A generated index.md: its title is "<indexOf> <where>"; {where} is the folder.
+  "okf.indexOf": { en: "Index of", "pt-BR": "Índice de" },
+  "okf.indexDescription": {
+    en: "Generated index: one file of {where} per line.",
+    "pt-BR": "Índice gerado: um arquivo de {where} por linha.",
+  },
   "okf.syntheticEmail": { en: "contact@example.com", "pt-BR": "contato@exemplo.com" },
 });
 

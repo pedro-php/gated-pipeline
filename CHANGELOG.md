@@ -12,6 +12,9 @@ Found by the cut-over rehearsal of the source monorepo (pt-BR docs):
   privacy check reads as technical ids, not e-mails (built in: `g.us`, `c.us`).
   0.4.0 dropped `s.whatsapp.net` from the built-in list; a project that quotes
   WhatsApp JIDs in its docs sets `"okfTechDomains": ["s.whatsapp.net"]`.
+- `okf-migrate` writes a generated `index.md` (title, description, heading) in
+  the doc language: `Índice de /x/` with `pt-BR`. It always wrote English, so
+  on a pt-BR bundle `--check` reported every generated index as changed.
 
 ## 0.5.0 — 2026-12-08
 

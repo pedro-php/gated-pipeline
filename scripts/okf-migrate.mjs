@@ -82,6 +82,8 @@ const BLOCK_START = "<!-- okf:index:start -->";
 const BLOCK_END = "<!-- okf:index:end -->";
 const LOG_TITLE = tr("okf.logTitle");
 const LOG_DESCRIPTION = tr("okf.logDescription");
+const indexTitle = (where) => `${tr("okf.indexOf")} ${where}`;
+const indexDescription = (where) => tr("okf.indexDescription").replace("{where}", where);
 const LOG_MAX = 200;
 const DESCRIPTION_MAX = 200;
 const ITEM_TYPES = { features: "Feature", fixes: "Fix", hotfixes: "Hotfix", retires: "Retire" };
@@ -820,7 +822,7 @@ export function migrateBundle({ root, check = false, anonymize = false, stamp = 
     }
     for (const sub of needs) {
       if (sub === "" || folderOf(sub) !== dir) continue;
-      const info = indexInfo.get(sub) ?? { title: `Index of /${sub}/`, description: `Index of /${sub}/`, ms: null };
+      const info = indexInfo.get(sub) ?? { title: indexTitle(`/${sub}/`), description: indexTitle(`/${sub}/`), ms: null };
       out.push({ name: baseOf(sub), rel: `${sub}/index.md`, ...info });
     }
     return out.sort((a, b) => byteCompare(a.name, b.name));
@@ -861,12 +863,12 @@ export function migrateBundle({ root, check = false, anonymize = false, stamp = 
     const where = dir ? `/${dir}/` : "/";
     const fm = [
       "type: Index",
-      `title: ${quoted(`Index of ${where}`)}`,
-      `description: ${quoted(`Generated index: one file of ${where} per line.`)}`,
+      `title: ${quoted(indexTitle(where))}`,
+      `description: ${quoted(indexDescription(where))}`,
       `timestamp: ${maxIso(list, nowIso)}`,
     ];
     const lines = list.map(entryLine);
-    return `---\n${fm.join("\n")}\n---\n${GEN_MARK}\n\n# Index of ${where}\n${lines.length ? `\n${lines.join("\n")}\n` : ""}`;
+    return `---\n${fm.join("\n")}\n---\n${GEN_MARK}\n\n# ${indexTitle(where)}\n${lines.length ? `\n${lines.join("\n")}\n` : ""}`;
   };
 
   const created = [];
@@ -921,7 +923,7 @@ export function migrateBundle({ root, check = false, anonymize = false, stamp = 
     const r = byRel.get(dir ? `${dir}/index.md` : "index.md");
     if (r && r.role === "curated") {
       finalizeCurated(r);
-      const info = r.info ?? { title: `Index of /${dir}/`, description: `Index of /${dir}/`, ms: null };
+      const info = r.info ?? { title: indexTitle(`/${dir}/`), description: indexTitle(`/${dir}/`), ms: null };
       indexInfo.set(dir, { title: info.title, description: info.description, ms: info.ms });
     } else finalizeGenerated(dir, r);
   };
