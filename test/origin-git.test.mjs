@@ -1,4 +1,4 @@
-// rastreio-origem-defeito — AC-11 (origem.mjs git wrapper), AC-12 (resolveOriginItem), R-1 (no author leak).
+// defect-origin-trace — AC-11 (origin.mjs git wrapper), AC-12 (resolveOriginItem), R-1 (no author leak).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
@@ -7,15 +7,15 @@ import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
-import { resolveOriginItem } from './origem.mjs';
+import { resolveOriginItem } from './origin.mjs';
 import { existsSync, readFileSync } from 'node:fs';
-import { isExcludedPath, safeGitArgs, origemContext } from './origem.mjs';
+import { isExcludedPath, safeGitArgs, originContext } from './origin.mjs';
 
 const { specRows } = createRequire(import.meta.url)('../../spec-rows/load.cjs');
-const ORIGEM = join(dirname(fileURLToPath(import.meta.url)), 'origem.mjs');
-const SLUG = 'rastreio-origem-defeito';
-const NAME = 'Fulano Teste';
-const MAIL = 'fulano@exemplo.test';
+const ORIGIN = join(dirname(fileURLToPath(import.meta.url)), 'origin.mjs');
+const SLUG = 'defect-origin-trace';
+const NAME = 'Jane Tester';
+const MAIL = 'jane@example.test';
 const BASE_ENV = { ...process.env, GIT_CONFIG_GLOBAL: '/dev/null', GIT_CONFIG_NOSYSTEM: '1' };
 
 function sh(cwd, args, who = {}) {
@@ -47,26 +47,26 @@ function save(cwd, msg, files = {}, who = {}) {
   return sh(cwd, ['rev-parse', 'HEAD']);
 }
 function newRepo() {
-  const cwd = mkdtempSync(join(tmpdir(), 'origem-git-'));
+  const cwd = mkdtempSync(join(tmpdir(), 'origin-git-'));
   sh(cwd, ['init', '-q', '-b', 'development']);
   return cwd;
 }
 function cli(cwd, argv) {
-  const r = spawnSync('node', [ORIGEM, 'git', ...argv], { cwd, encoding: 'utf8', env: BASE_ENV });
+  const r = spawnSync('node', [ORIGIN, 'git', ...argv], { cwd, encoding: 'utf8', env: BASE_ENV });
   return { status: r.status, stdout: r.stdout ?? '', stderr: r.stderr ?? '', out: `${r.stdout ?? ''}${r.stderr ?? ''}` };
 }
-const quoted = (esperado) => (esperado.match(/"([^"]+)"/) ?? [])[1];
+const quoted = (expected) => (expected.match(/"([^"]+)"/) ?? [])[1];
 const noLeak = (out) => {
-  assert.ok(!out.includes('Fulano'), 'output leaks the author name');
-  assert.ok(!out.includes('exemplo.test'), 'output leaks the author e-mail');
+  assert.ok(!out.includes('Jane'), 'output leaks the author name');
+  assert.ok(!out.includes('example.test'), 'output leaks the author e-mail');
 };
 
 // ---------- AC-11 ----------
 function repoA() {
   const cwd = newRepo();
-  const s1 = save(cwd, 'feat: um', { 'arquivo.txt': 'linha1\nlinha2\nlinha3\n', '.env': 'SEGREDO=abc123\n' });
-  const s2 = save(cwd, 'fix: dois', { 'arquivo.txt': 'linha1\nlinha2 b\nlinha3\n' });
-  const s3 = save(cwd, 'fix: tres', { 'arquivo.txt': 'linha1\nlinha2 b\nlinha3 c\n' });
+  const s1 = save(cwd, 'feat: one', { 'file.txt': 'line1\nline2\nline3\n', '.env': 'SECRET=abc123\n' });
+  const s2 = save(cwd, 'fix: two', { 'file.txt': 'line1\nline2 b\nline3\n' });
+  const s3 = save(cwd, 'fix: three', { 'file.txt': 'line1\nline2 b\nline3 c\n' });
   return { cwd, s1, s2, s3 };
 }
 const refuse = (argv) => () => ({ cwd: repoA().cwd, argv });
@@ -74,12 +74,12 @@ const refuse = (argv) => () => ({ cwd: repoA().cwd, argv });
 const ac11 = {
   a() {
     const r = repoA();
-    return { cwd: r.cwd, argv: ['log', '-n', '2', '--', 'arquivo.txt'], check(res) {
+    return { cwd: r.cwd, argv: ['log', '-n', '2', '--', 'file.txt'], check(res) {
       assert.equal(res.status, 0, res.out);
       noLeak(res.out);
       assert.ok(res.out.includes(r.s3.slice(0, 7)) && res.out.includes(r.s2.slice(0, 7)), 'two shas');
-      assert.ok(res.out.includes('fix: tres') && res.out.includes('fix: dois'));
-      assert.ok(!res.out.includes('feat: um'));
+      assert.ok(res.out.includes('fix: three') && res.out.includes('fix: two'));
+      assert.ok(!res.out.includes('feat: one'));
     } };
   },
   b() {
@@ -87,12 +87,12 @@ const ac11 = {
     return { cwd: r.cwd, argv: ['show', r.s3], check(res) {
       assert.equal(res.status, 0, res.out);
       noLeak(res.out);
-      assert.ok(res.out.includes('+linha3 c') && res.out.includes('fix: tres'));
+      assert.ok(res.out.includes('+line3 c') && res.out.includes('fix: three'));
     } };
   },
   c() {
     const r = repoA();
-    return { cwd: r.cwd, argv: ['blame', '-L', '1,3', 'arquivo.txt'], check(res) {
+    return { cwd: r.cwd, argv: ['blame', '-L', '1,3', 'file.txt'], check(res) {
       assert.equal(res.status, 0, res.out);
       noLeak(res.out);
       assert.ok(res.out.includes(r.s1) && res.out.includes(r.s2) && res.out.includes(r.s3), 'sha per line');
@@ -102,87 +102,87 @@ const ac11 = {
   d: refuse(['log', '--format=%an']),
   e: refuse(['push', 'origin']),
   f: refuse(['show', 'HEAD:.env']),
-  g: refuse(['grep', 'senha', '--', '.claude/state/']),
+  g: refuse(['grep', 'password', '--', '.claude/state/']),
   h() {
     const r = repoA();
     sh(r.cwd, ['checkout', '-q', '-b', 'tmp']);
-    const sa = save(r.cwd, 'feat: arquivado', { 'x.txt': 'contem termo aqui\n' });
+    const sa = save(r.cwd, 'feat: archived', { 'x.txt': 'holds term here\n' });
     sh(r.cwd, ['update-ref', 'refs/archive/old', sa]);
     sh(r.cwd, ['checkout', '-q', 'development']);
     sh(r.cwd, ['branch', '-D', 'tmp']);
-    return { cwd: r.cwd, argv: ['log', '--all', '-S', 'termo'], check(res) {
+    return { cwd: r.cwd, argv: ['log', '--all', '-S', 'term'], check(res) {
       assert.equal(res.status, 0, res.out);
       noLeak(res.out);
-      assert.ok(res.out.includes(sa.slice(0, 7)) && res.out.includes('feat: arquivado'));
+      assert.ok(res.out.includes(sa.slice(0, 7)) && res.out.includes('feat: archived'));
     } };
   },
   i() {
     const r = repoA();
-    sh(r.cwd, ['mv', 'arquivo.txt', 'novo-nome.txt']);
-    const sr = save(r.cwd, 'refactor: renomeia');
-    return { cwd: r.cwd, argv: ['log', '-n', '1', '--follow', '-M', '--', 'novo-nome.txt'], check(res) {
+    sh(r.cwd, ['mv', 'file.txt', 'new-name.txt']);
+    const sr = save(r.cwd, 'refactor: rename');
+    return { cwd: r.cwd, argv: ['log', '-n', '1', '--follow', '-M', '--', 'new-name.txt'], check(res) {
       assert.equal(res.status, 0, res.out);
       noLeak(res.out);
-      assert.ok(res.out.includes(sr.slice(0, 7)) && res.out.includes('refactor: renomeia'));
+      assert.ok(res.out.includes(sr.slice(0, 7)) && res.out.includes('refactor: rename'));
     } };
   },
   j() {
     const r = repoA();
-    const sj = save(r.cwd, `feat: com trailer\n\ncorpo livre\n\nCo-Authored-By: ${NAME} <${MAIL}>\nSigned-off-by: ${NAME} <${MAIL}>`, { 'y.txt': 'y\n' });
+    const sj = save(r.cwd, `feat: with trailer\n\nfree body\n\nCo-Authored-By: ${NAME} <${MAIL}>\nSigned-off-by: ${NAME} <${MAIL}>`, { 'y.txt': 'y\n' });
     return { cwd: r.cwd, argv: ['show', sj], check(res) {
       assert.equal(res.status, 0, res.out);
       noLeak(res.out);
       assert.ok(!/co-authored-by/i.test(res.out) && !/signed-off-by/i.test(res.out), 'trailer lines gone');
-      assert.ok(res.out.includes('feat: com trailer') && res.out.includes('corpo livre'));
+      assert.ok(res.out.includes('feat: with trailer') && res.out.includes('free body'));
     } };
   },
   k() {
     const r = repoA();
-    const sk = save(r.cwd, 'docs: nota', { 'nota.txt': `Escrito por ${NAME} ontem\n` });
+    const sk = save(r.cwd, 'docs: note', { 'note.txt': `Written by ${NAME} yesterday\n` });
     return { cwd: r.cwd, argv: ['show', sk], check(res) {
       assert.equal(res.status, 0, res.out);
       noLeak(res.out);
-      assert.ok(res.out.includes('Escrito por [autor] ontem'), 'name replaced by [autor]');
+      assert.ok(res.out.includes('Written by [author] yesterday'), 'name replaced by [author]');
     } };
   },
   l() {
     const r = repoA();
-    const sl = save(r.cwd, 'chore: env e a', { '.env': 'SEGREDO=novo999\n', 'a.txt': 'conteudo-a\n' });
+    const sl = save(r.cwd, 'chore: env and a', { '.env': 'SECRET=new999\n', 'a.txt': 'content-a\n' });
     return { cwd: r.cwd, argv: ['show', sl], check(res) {
       assert.equal(res.status, 0, res.out);
       noLeak(res.out);
-      assert.ok(res.out.includes('+conteudo-a'));
-      assert.ok(!res.out.includes('novo999') && !res.out.includes('SEGREDO') && !/\.env/.test(res.out), '.env diff excluded');
+      assert.ok(res.out.includes('+content-a'));
+      assert.ok(!res.out.includes('new999') && !res.out.includes('SECRET') && !/\.env/.test(res.out), '.env diff excluded');
     } };
   },
   m: refuse(['show', 'HEAD:.ENV']),
   n: refuse(['log', '--output=/tmp/x']),
   o: refuse(['-c', 'core.pager=x', 'log']),
   p: refuse(['diff', '--ext-diff', 'HEAD~1']),
-  q: refuse(['blame', '-e', 'arquivo.txt']),
+  q: refuse(['blame', '-e', 'file.txt']),
   r() {
     const r = repoA();
-    const big = Array.from({ length: 3000 }, (_, i) => `linha-grande-${i}`).join('\n') + '\n';
-    save(r.cwd, 'feat: grande', { 'grande.txt': big });
+    const big = Array.from({ length: 3000 }, (_, i) => `big-line-${i}`).join('\n') + '\n';
+    save(r.cwd, 'feat: big', { 'big.txt': big });
     return { cwd: r.cwd, argv: ['log', '-p'], check(res) {
       assert.equal(res.status, 0, res.out);
-      assert.ok(res.out.includes('saída cortada em 2000 linhas'), 'truncation warning');
-      const body = res.stdout.split('\n').filter((l) => l !== '' && !l.includes('saída cortada'));
+      assert.ok(res.out.includes('output cut at 2000 lines'), 'truncation warning');
+      const body = res.stdout.split('\n').filter((l) => l !== '' && !l.includes('output cut'));
       assert.equal(body.length, 2000);
     } };
   },
 };
 
-for (const row of specRows('rastreio-origem-defeito', 'AC-11')) {
-  test(`AC-11.${row.ex}: ${row.chamada}`, () => {
+for (const row of specRows('defect-origin-trace', 'AC-11')) {
+  test(`AC-11.${row.ex}: ${row.call}`, () => {
     const build = ac11[row.ex];
     assert.ok(build, `no fixture builder for AC-11.${row.ex}`);
     const f = build();
     const res = cli(f.cwd, f.argv);
     if (f.check) return f.check(res);
     assert.equal(res.status, 1, res.out);
-    const msg = quoted(row['esperado']);
-    assert.ok(msg, 'row esperado carries a message');
+    const msg = quoted(row['expected']);
+    assert.ok(msg, 'row expected carries a message');
     assert.ok(res.out.includes(msg), `expected "${msg}" in: ${res.out}`);
   });
 }
@@ -219,12 +219,12 @@ const ac12 = {
   g() { const cwd = repo12([A]); return { cwd, sha: '0'.repeat(40) }; },
   h() {
     const cwd = repo12([A]);
-    const sha = save(cwd, 'fix(frontend): x', { [docOf('fixes', 'item-d')[0]]: '# item-d\n', [A[0]]: '# item-a\nmudou\n' });
+    const sha = save(cwd, 'fix(frontend): x', { [docOf('fixes', 'item-d')[0]]: '# item-d\n', [A[0]]: '# item-a\nchanged\n' });
     return { cwd, sha };
   },
   i() {
     const cwd = repo12([B, E]);
-    const sha = save(cwd, 'fix(frontend): x', { [E[0]]: '# item-e\nmudou\n', [B[0]]: '# item-b\nmudou\n' });
+    const sha = save(cwd, 'fix(frontend): x', { [E[0]]: '# item-e\nchanged\n', [B[0]]: '# item-b\nchanged\n' });
     return { cwd, sha };
   },
   j() {
@@ -244,53 +244,53 @@ const ac12 = {
   l() { const cwd = repo12(); return { cwd, sha: save(cwd, 'chore: x', { 'f.txt': '1\n' }, { date: '2026-10-01T01:00:00-03:00' }) }; },
   m() { const cwd = repo12(); return { cwd, sha: save(cwd, 'chore: x', { 'f.txt': '1\n' }, { date: '2026-09-30T23:30:00-03:00' }) }; },
 };
-const expected = (esperado) => {
-  const m = esperado.match(/^`([^`]+)`/);
+const expected = (want) => {
+  const m = want.match(/^`([^`]+)`/);
   if (m) return m[1];
-  assert.ok(/^null/.test(esperado), `unparsable esperado: ${esperado}`);
+  assert.ok(/^null/.test(want), `unparsable expected: ${want}`);
   return null;
 };
 
-for (const row of specRows('rastreio-origem-defeito', 'AC-12')) {
-  test(`AC-12.${row.ex}: ${row['commit no repo de teste']}`, () => {
+for (const row of specRows('defect-origin-trace', 'AC-12')) {
+  test(`AC-12.${row.ex}: ${row['commit in the test repo']}`, () => {
     const build = ac12[row.ex];
     assert.ok(build, `no fixture builder for AC-12.${row.ex}`);
     const { cwd, sha } = build();
-    assert.equal(resolveOriginItem(sha, { cwd }), expected(row['esperado']));
+    assert.equal(resolveOriginItem(sha, { cwd }), expected(row['expected']));
   });
 }
 
 // ---------- R-1 ----------
-test('R-1: no accepted call of origem.mjs git outputs an author or committer name or e-mail (30+ generated repos)', () => {
+test('R-1: no accepted call of origin.mjs git outputs an author or committer name or e-mail (30+ generated repos)', () => {
   let seed = 7;
   const rnd = (n) => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed % n; };
-  const firsts = ['Fulano', 'Beltrano', 'Ciclana', 'Deltrana', 'Eustaquio'];
-  const lasts = ['Teste', 'Exemplo', 'Silva Demo', 'Ficticio'];
+  const firsts = ['Jane', 'John', 'Alice', 'Robert', 'Eustace'];
+  const lasts = ['Tester', 'Example', 'Smith Demo', 'Fictional'];
   const subs = [
     () => ['log'],
     () => ['log', '-n', String(1 + rnd(3))],
     () => ['log', '-p'],
-    () => ['log', '--all', '-S', 'conteudo'],
-    () => ['log', '--follow', '--', 'arquivo.txt'],
+    () => ['log', '--all', '-S', 'content'],
+    () => ['log', '--follow', '--', 'file.txt'],
     (c) => ['show', c.shas[rnd(c.shas.length)]],
-    () => ['blame', 'arquivo.txt'],
-    () => ['blame', '-L', '1,2', 'arquivo.txt'],
+    () => ['blame', 'file.txt'],
+    () => ['blame', '-L', '1,2', 'file.txt'],
     () => ['diff', 'HEAD~1'],
-    () => ['grep', 'conteudo'],
+    () => ['grep', 'content'],
   ];
   for (let i = 0; i < 32; i++) {
     const cwd = newRepo();
     const people = [0, 1, 2].map((k) => {
       const name = `${firsts[rnd(firsts.length)]} ${lasts[rnd(lasts.length)]}${k}`;
-      return { name, email: `${name.split(' ')[0].toLowerCase()}${i}${k}@exemplo.test` };
+      return { name, email: `${name.split(' ')[0].toLowerCase()}${i}${k}@example.test` };
     });
     const shas = [];
     for (let k = 0; k < 3; k++) {
       const p = people[k];
       const cm = people[(k + 1) % 3];
-      const mention = rnd(2) ? `por ${p.name} <${p.email}>\n` : '';
-      shas.push(save(cwd, `feat: passo ${k}\n\nCo-Authored-By: ${cm.name} <${cm.email}>`, {
-        'arquivo.txt': `conteudo ${k}\nsegunda ${k}\n${mention}`,
+      const mention = rnd(2) ? `by ${p.name} <${p.email}>\n` : '';
+      shas.push(save(cwd, `feat: step ${k}\n\nCo-Authored-By: ${cm.name} <${cm.email}>`, {
+        'file.txt': `content ${k}\nsecond ${k}\n${mention}`,
       }, { name: p.name, email: p.email, cname: cm.name, cemail: cm.email, date: `2026-11-0${k + 1}T12:00:00-03:00` }));
     }
     const ctx = { shas };
@@ -309,28 +309,28 @@ test('R-1: no accepted call of origem.mjs git outputs an author or committer nam
 
 // ---------- gate round 1 (folded) ----------
 for (const sub of ['show', 'diff']) {
-  test(`rastreio-origem-defeito AC-11: git ${sub} -U never hands the next token to git (-U --output writes no file)`, () => {
+  test(`defect-origin-trace AC-11: git ${sub} -U never hands the next token to git (-U --output writes no file)`, () => {
     const { cwd } = repoA();
-    const target = join(cwd, 'escrito-pelo-tracer.txt');
+    const target = join(cwd, 'written-by-the-tracer.txt');
     const res = cli(cwd, [sub, '-U', `--output=${target}`, sub === 'show' ? 'HEAD' : 'HEAD~1']);
     assert.equal(existsSync(target), false, `the read-only wrapper wrote ${target}`);
     assert.equal(res.status, 1, res.out);
   });
 }
 
-test('rastreio-origem-defeito AC-11: git show -U <rev>:.env never prints the excluded blob; -U<n> and --unified=<n> still pass', () => {
+test('defect-origin-trace AC-11: git show -U <rev>:.env never prints the excluded blob; -U<n> and --unified=<n> still pass', () => {
   const { cwd, s3 } = repoA();
   const bare = cli(cwd, ['show', '-U', 'HEAD:.env']);
-  assert.ok(!bare.out.includes('SEGREDO'), `leak: ${bare.out}`);
+  assert.ok(!bare.out.includes('SECRET'), `leak: ${bare.out}`);
   assert.equal(bare.status, 1, bare.out);
   for (const flag of ['-U1', '--unified=0']) {
     const res = cli(cwd, ['show', flag, s3]);
     assert.equal(res.status, 0, res.out);
-    assert.ok(res.out.includes('+linha3 c'), res.out);
+    assert.ok(res.out.includes('+line3 c'), res.out);
   }
 });
 
-test('rastreio-origem-defeito AC-11: a flag value taken from the next token never starts with "-" (git would read it as an option)', () => {
+test('defect-origin-trace AC-11: a flag value taken from the next token never starts with "-" (git would read it as an option)', () => {
   for (const argv of [['log', '-S', '--output=/tmp/x'], ['log', '--grep', '--format=%an'], ['blame', '-L', '--porcelain', 'a.txt'],
     ['show', '--diff-filter', '--output=/tmp/x', 'HEAD'], ['grep', '-e', '--open-files-in-pager']]) {
     assert.equal(safeGitArgs(argv).ok, false, argv.join(' '));
@@ -340,37 +340,37 @@ test('rastreio-origem-defeito AC-11: a flag value taken from the next token neve
   }
 });
 
-test('rastreio-origem-defeito AC-11: log --follow never prints an excluded file through a glob, pathspec magic or a directory', () => {
+test('defect-origin-trace AC-11: log --follow never prints an excluded file through a glob, pathspec magic or a directory', () => {
   const cwd = newRepo();
-  save(cwd, 'feat: um', { 'a.txt': 'um\n', '.env': 'SEGREDO=abc123\n', '.env.example': 'SEGREDO=ex1\n', 'deploy/registry/.env': 'SEGREDO=dir1\n', 'deploy/registry/a.txt': 'a\n' });
-  save(cwd, 'fix: dois', { 'a.txt': 'dois\n', '.env': 'SEGREDO=novo999\n', '.env.example': 'SEGREDO=ex2\n', 'deploy/registry/.env': 'SEGREDO=dir2\n' });
+  save(cwd, 'feat: one', { 'a.txt': 'one\n', '.env': 'SECRET=abc123\n', '.env.example': 'SECRET=ex1\n', 'deploy/registry/.env': 'SECRET=dir1\n', 'deploy/registry/a.txt': 'a\n' });
+  save(cwd, 'fix: two', { 'a.txt': 'two\n', '.env': 'SECRET=new999\n', '.env.example': 'SECRET=ex2\n', 'deploy/registry/.env': 'SECRET=dir2\n' });
   for (const p of ['[.]env', '.e?v', '*env', ':(top).env.example', ':(icase).ENV', 'deploy/registry']) {
     const res = cli(cwd, ['log', '--follow', '-p', '--', p]);
-    assert.ok(!res.out.includes('SEGREDO'), `pathspec ${p} leaks an excluded file:\n${res.out}`);
+    assert.ok(!res.out.includes('SECRET'), `pathspec ${p} leaks an excluded file:\n${res.out}`);
   }
   const plain = cli(cwd, ['log', '--follow', '-p', '--', 'a.txt']);
   assert.equal(plain.status, 0, plain.out);
-  assert.ok(plain.out.includes('+dois') && !plain.out.includes('SEGREDO'), plain.out);
+  assert.ok(plain.out.includes('+two') && !plain.out.includes('SECRET'), plain.out);
 });
 
-test('rastreio-origem-defeito AC-11: isExcludedPath sees through pathspec magic', () => {
+test('defect-origin-trace AC-11: isExcludedPath sees through pathspec magic', () => {
   for (const p of [':(top).env', ':(icase).ENV', ':(top,icase)server/.env.local', ':/.env', ':!.env', ':^.env', ':/:.env', ':(glob).claude/state/x.json']) {
     assert.equal(isExcludedPath(p), true, p);
   }
   for (const p of [':(top)README.md', ':/docs/fixes/x.md']) assert.equal(isExcludedPath(p), false, p);
 });
 
-test('rastreio-origem-defeito AC-12: a commit touching an index.md resolves to the dated item doc, never to index', () => {
+test('defect-origin-trace AC-12: a commit touching an index.md resolves to the dated item doc, never to index', () => {
   const cwd = repo12([B, ['docs/fixes/index.md', '# Fixes\n']]);
-  const both = save(cwd, 'fix(frontend): x', { 'docs/fixes/index.md': '# Fixes\n- item-b\n', [B[0]]: '# item-b\nmudou\n' });
+  const both = save(cwd, 'fix(frontend): x', { 'docs/fixes/index.md': '# Fixes\n- item-b\n', [B[0]]: '# item-b\nchanged\n' });
   assert.equal(resolveOriginItem(both, { cwd }), 'item-b');
-  const onlyIndex = save(cwd, 'docs(index): x', { 'docs/fixes/index.md': '# Fixes\n- item-b\n- outro\n' });
+  const onlyIndex = save(cwd, 'docs(index): x', { 'docs/fixes/index.md': '# Fixes\n- item-b\n- other\n' });
   assert.equal(resolveOriginItem(onlyIndex, { cwd }), null);
 });
 
-test('rastreio-origem-defeito AC-12: origem.mjs resolve <sha> prints the origin item, pré-pipeline or null', () => {
+test('defect-origin-trace AC-12: origin.mjs resolve <sha> prints the origin item, pre-pipeline or null', () => {
   const cwd = repo12([A]);
-  const run = (...argv) => spawnSync('node', [ORIGEM, 'resolve', ...argv], { cwd, encoding: 'utf8', env: BASE_ENV });
+  const run = (...argv) => spawnSync('node', [ORIGIN, 'resolve', ...argv], { cwd, encoding: 'utf8', env: BASE_ENV });
   const sa = save(cwd, 'fix(item-a): x', { 'f.txt': '1\n' });
   for (const sha of [sa, sa.slice(0, 7)]) {
     const r = run(sha);
@@ -378,29 +378,29 @@ test('rastreio-origem-defeito AC-12: origem.mjs resolve <sha> prints the origin 
     assert.equal(r.stdout, 'item-a\n');
   }
   const old = save(cwd, 'chore: x', { 'g.txt': '1\n' }, { date: '2026-09-20T12:00:00-03:00' });
-  assert.equal(run(old).stdout.normalize('NFC'), 'pré-pipeline\n'.normalize('NFC'));
+  assert.equal(run(old).stdout.normalize('NFC'), 'pre-pipeline\n'.normalize('NFC'));
   const ghost = run('0'.repeat(40));
   assert.equal(ghost.status, 0, ghost.stderr);
   assert.equal(ghost.stdout, 'null\n');
   const none = run();
   assert.equal(none.status, 1);
-  assert.match(none.stderr, /uso: origem\.mjs resolve <sha>/);
+  assert.match(none.stderr, /usage: origin\.mjs resolve <sha>/);
 });
 
-test('rastreio-origem-defeito AC-12: the origin-tracer is told to map candidate commits through origem.mjs resolve', () => {
-  const agent = readFileSync(join(dirname(ORIGEM), '..', 'agents', 'origin-tracer.md'), 'utf8');
-  assert.match(agent, /node \.claude\/hooks\/origem\.mjs resolve <sha>/);
+test('defect-origin-trace AC-12: the origin-tracer is told to map candidate commits through gated origin resolve', () => {
+  const agent = readFileSync(join(dirname(ORIGIN), '..', 'agents', 'origin-tracer.md'), 'utf8');
+  assert.match(agent, /gated origin resolve <sha>/);
 });
 
-test('rastreio-origem-defeito AC-4: a human author whose first name is Claude is an author, redacted from the wrapper log', () => {
+test('defect-origin-trace AC-4: a human author whose first name is Claude is an author, redacted from the wrapper log', () => {
   const cwd = newRepo();
-  const who = { name: 'Claude Dupont', email: 'claude.dupont@exemplo.test' };
-  save(cwd, 'fix: Claude Dupont mexeu aqui (claude.dupont@exemplo.test)', { 'a.txt': 'x\n' }, who);
-  save(cwd, 'feat: robo\n\nCo-Authored-By: Claude <noreply@anthropic.com>', { 'b.txt': 'y\n' });
+  const who = { name: 'Claude Dupont', email: 'claude.dupont@example.test' };
+  save(cwd, 'fix: Claude Dupont touched this (claude.dupont@example.test)', { 'a.txt': 'x\n' }, who);
+  save(cwd, 'feat: robot\n\nCo-Authored-By: Claude <noreply@anthropic.com>', { 'b.txt': 'y\n' });
   const out = cli(cwd, ['log', '-n', '2']).out;
   assert.ok(!out.includes('Dupont'), `leaks name: ${out}`);
-  assert.ok(!out.includes('exemplo.test'), `leaks e-mail: ${out}`);
-  const { authors } = origemContext({ cwd });
+  assert.ok(!out.includes('example.test'), `leaks e-mail: ${out}`);
+  const { authors } = originContext({ cwd });
   assert.ok(authors.includes('Claude Dupont'), 'a person named Claude is an author');
   assert.ok(!authors.some((a) => /noreply/.test(a)), 'the Claude co-author robot is not');
 });
