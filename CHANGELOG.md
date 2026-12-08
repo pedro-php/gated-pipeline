@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.5.2 — unreleased
+## 0.5.2 — 2026-12-08
 
 Found by the live smoke run of `/fix` on the source monorepo:
 
