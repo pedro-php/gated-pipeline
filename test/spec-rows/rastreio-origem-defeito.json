@@ -1,0 +1,1290 @@
+{
+  "slug": "rastreio-origem-defeito",
+  "fingerprint": "0bbda077c6120e709fc2515ea4d95af57653a2d420ddb90bc1dce3451ebd2829",
+  "acs": {
+    "AC-1": {
+      "columns": [
+        "seção",
+        "esperado: present",
+        "esperado: entries",
+        "esperado: invalid"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "seção": "uma linha `docs` regressão, origem `item-a`, confiança média, evidência `abc1234`, motivo \"x quebrou y\"",
+          "esperado: present": "true",
+          "esperado: entries": "1 entrada: fonte docs, classe regressão, origens [item-a], confianca média",
+          "esperado: invalid": "0"
+        },
+        {
+          "ex": "b",
+          "seção": "linha `specs` + linha `docs`",
+          "esperado: present": "true",
+          "esperado: entries": "2 entradas, na ordem do doc",
+          "esperado: invalid": "0"
+        },
+        {
+          "ex": "c",
+          "seção": "origem `item-a`, `item-b`",
+          "esperado: present": "true",
+          "esperado: entries": "origens [item-a, item-b]",
+          "esperado: invalid": "0"
+        },
+        {
+          "ex": "d",
+          "seção": "origem `—`, evidência `—`",
+          "esperado: present": "true",
+          "esperado: entries": "origens [], evidencia []",
+          "esperado: invalid": "0"
+        },
+        {
+          "ex": "e",
+          "seção": "linha com classe `bug`",
+          "esperado: present": "true",
+          "esperado: entries": "0",
+          "esperado: invalid": "1, com o número da linha"
+        },
+        {
+          "ex": "f",
+          "seção": "linha sem o campo `motivo:`",
+          "esperado: present": "true",
+          "esperado: entries": "0",
+          "esperado: invalid": "1"
+        },
+        {
+          "ex": "g",
+          "seção": "duas linhas `docs`",
+          "esperado: present": "true",
+          "esperado: entries": "1 (a primeira)",
+          "esperado: invalid": "1 (a segunda, \"fonte repetida\")"
+        },
+        {
+          "ex": "h",
+          "seção": "doc sem `## Origem`",
+          "esperado: present": "false",
+          "esperado: entries": "0",
+          "esperado: invalid": "0"
+        },
+        {
+          "ex": "i",
+          "seção": "`## Origem` só com espaços",
+          "esperado: present": "true",
+          "esperado: entries": "0",
+          "esperado: invalid": "0"
+        },
+        {
+          "ex": "j",
+          "seção": "texto de comentário `<!-- … -->` dentro da seção",
+          "esperado: present": "true",
+          "esperado: entries": "comentário ignorado",
+          "esperado: invalid": "0"
+        },
+        {
+          "ex": "k",
+          "seção": "comentário de 3 linhas + linha docs válida",
+          "esperado: present": "true",
+          "esperado: entries": "1",
+          "esperado: invalid": "0"
+        },
+        {
+          "ex": "l",
+          "seção": "prosa solta \"ver o fix anterior\"",
+          "esperado: present": "true",
+          "esperado: entries": "0",
+          "esperado: invalid": "1, reason \"fora do formato\""
+        },
+        {
+          "ex": "m",
+          "seção": "evidência `abc1234, [okf](/knowledge/okf.md), AC-3`",
+          "esperado: present": "true",
+          "esperado: entries": "evidencia [abc1234, [okf](/knowledge/okf.md), AC-3]",
+          "esperado: invalid": "0"
+        },
+        {
+          "ex": "n",
+          "seção": "motivo com 201 caracteres",
+          "esperado: present": "true",
+          "esperado: entries": "0",
+          "esperado: invalid": "1, reason \"motivo acima de 200\""
+        }
+      ]
+    },
+    "AC-2": {
+      "columns": [
+        "linhas presentes",
+        "esperado: final",
+        "esperado: divergencias"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "linhas presentes": "specs regressão [a]",
+          "esperado: final": "specs",
+          "esperado: divergencias": "0"
+        },
+        {
+          "ex": "b",
+          "linhas presentes": "specs regressão [a] · docs regressão [a]",
+          "esperado: final": "docs",
+          "esperado: divergencias": "0"
+        },
+        {
+          "ex": "c",
+          "linhas presentes": "specs regressão [a] · docs implementação [b]",
+          "esperado: final": "docs",
+          "esperado: divergencias": "1 (specs)"
+        },
+        {
+          "ex": "d",
+          "linhas presentes": "specs regressão [a] · docs implementação [b] · correção lacuna-de-spec [c]",
+          "esperado: final": "correção",
+          "esperado: divergencias": "2 (specs, docs)"
+        },
+        {
+          "ex": "e",
+          "linhas presentes": "docs regressão [a, b] · specs regressão [b, a]",
+          "esperado: final": "docs",
+          "esperado: divergencias": "0"
+        },
+        {
+          "ex": "f",
+          "linhas presentes": "backfill externa [] · correção externa []",
+          "esperado: final": "correção",
+          "esperado: divergencias": "0"
+        },
+        {
+          "ex": "g",
+          "linhas presentes": "nenhuma linha",
+          "esperado: final": "null",
+          "esperado: divergencias": "0"
+        },
+        {
+          "ex": "h",
+          "linhas presentes": "backfill regressão [a] · docs regressão [b]",
+          "esperado: final": "docs",
+          "esperado: divergencias": "1 (backfill)"
+        },
+        {
+          "ex": "i",
+          "linhas presentes": "specs regressão [a] baixa · docs regressão [a] alta",
+          "esperado: final": "docs",
+          "esperado: divergencias": "0"
+        },
+        {
+          "ex": "j",
+          "linhas presentes": "specs regressão [a] válida · linha docs inválida",
+          "esperado: final": "specs",
+          "esperado: divergencias": "0"
+        },
+        {
+          "ex": "k",
+          "linhas presentes": "specs regressão [a] · docs regressão [a] · correção regressão [a]",
+          "esperado: final": "correção",
+          "esperado: divergencias": "0"
+        }
+      ]
+    },
+    "AC-3": {
+      "columns": [
+        "seção",
+        "ctx",
+        "esperado"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "seção": "docs regressão `item-a`, evidência `abc1234`, motivo válido",
+          "ctx": "item-a tem doc, sha existe",
+          "esperado": "[]"
+        },
+        {
+          "ex": "b",
+          "seção": "doc sem `## Origem`",
+          "ctx": "—",
+          "esperado": "[\"seção ## Origem ausente\"]"
+        },
+        {
+          "ex": "c",
+          "seção": "seção vazia ou só espaços",
+          "ctx": "—",
+          "esperado": "[\"seção ## Origem vazia\"]"
+        },
+        {
+          "ex": "d",
+          "seção": "linha em `invalid`",
+          "ctx": "—",
+          "esperado": "1 problema \"linha N fora do formato\""
+        },
+        {
+          "ex": "e",
+          "seção": "regressão `item-z`",
+          "ctx": "item-z sem doc em docs/{features,fixes,hotfixes}",
+          "esperado": "1 problema \"linha N: slug sem doc\""
+        },
+        {
+          "ex": "f",
+          "seção": "lacuna-de-spec `pré-pipeline`",
+          "ctx": "—",
+          "esperado": "[]"
+        },
+        {
+          "ex": "g",
+          "seção": "evidência `deadbee`",
+          "ctx": "sha não existe",
+          "esperado": "1 problema \"linha N: sha inexistente\""
+        },
+        {
+          "ex": "h",
+          "seção": "desconhecida, motivo \"n/a\"",
+          "ctx": "—",
+          "esperado": "1 problema \"linha N: motivo curto ou marcador\""
+        },
+        {
+          "ex": "i",
+          "seção": "não-determinada, motivo \"teto de 40 chamadas atingido\"",
+          "ctx": "—",
+          "esperado": "[]"
+        },
+        {
+          "ex": "j",
+          "seção": "não-se-aplica, motivo com 19 caracteres",
+          "ctx": "—",
+          "esperado": "1 problema \"linha N: motivo curto ou marcador\""
+        },
+        {
+          "ex": "k",
+          "seção": "regressão com origem `—`",
+          "ctx": "—",
+          "esperado": "1 problema \"linha N: classe exige slug\""
+        },
+        {
+          "ex": "l",
+          "seção": "externa com origem `—`",
+          "ctx": "—",
+          "esperado": "[]"
+        },
+        {
+          "ex": "m",
+          "seção": "correção com confiança baixa",
+          "ctx": "—",
+          "esperado": "1 problema \"linha N: correção é sempre alta\""
+        },
+        {
+          "ex": "n",
+          "seção": "slug com caixa alta ou espaço",
+          "ctx": "—",
+          "esperado": "1 problema \"linha N fora do formato\""
+        },
+        {
+          "ex": "o",
+          "seção": "regressão com origem = o slug do próprio doc",
+          "ctx": "selfSlug igual",
+          "esperado": "1 problema \"linha N: origem é o próprio item\""
+        },
+        {
+          "ex": "p",
+          "seção": "seção só com o comentário do template",
+          "ctx": "—",
+          "esperado": "[\"seção ## Origem vazia\"]"
+        }
+      ]
+    },
+    "AC-4": {
+      "columns": [
+        "texto do motivo",
+        "ctx",
+        "esperado"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "texto do motivo": "\"o filtro perdeu o fuso\"",
+          "ctx": "authors [Fulano Teste, fulano@exemplo.test]",
+          "esperado": "[]"
+        },
+        {
+          "ex": "b",
+          "texto do motivo": "\"Fulano Teste errou o filtro\"",
+          "ctx": "authors [Fulano Teste]",
+          "esperado": "1 problema \"linha N: nome de autor do git\" sem o nome"
+        },
+        {
+          "ex": "c",
+          "texto do motivo": "\"ver fulano@exemplo.test\"",
+          "ctx": "authors [fulano@exemplo.test]",
+          "esperado": "1 problema \"linha N: e-mail de autor do git\" sem o e-mail"
+        },
+        {
+          "ex": "d",
+          "texto do motivo": "\"cliente ligou do <telefone>\", com um telefone não sintético montado pelo teste (DDD 21 entre parênteses, assinante 9 + 8 dígitos fora das famílias sintéticas)",
+          "ctx": "—",
+          "esperado": "1 problema \"linha N: pii-suspect (phone)\" sem o número"
+        },
+        {
+          "ex": "e",
+          "texto do motivo": "\"a Loja Sintética Alfa perdeu pedidos\"",
+          "ctx": "denyNames [Loja Sintética Alfa]",
+          "esperado": "1 problema \"linha N: nome da lista negada\" sem o nome"
+        },
+        {
+          "ex": "f",
+          "texto do motivo": "\"o carrinho de outra conta\"",
+          "ctx": "denyNames [] e arquivo ausente",
+          "esperado": "[]"
+        },
+        {
+          "ex": "g",
+          "texto do motivo": "\"Ana mudou\"",
+          "ctx": "authors [Ana] (3 letras)",
+          "esperado": "[]"
+        },
+        {
+          "ex": "h",
+          "texto do motivo": "\"telefone (11) 99999-0000 sintético\"",
+          "ctx": "—",
+          "esperado": "[] (sintético)"
+        },
+        {
+          "ex": "i",
+          "texto do motivo": "\"FULANO TESTE errou\"",
+          "ctx": "authors [Fulano Teste]",
+          "esperado": "1 problema \"nome de autor do git\""
+        },
+        {
+          "ex": "j",
+          "texto do motivo": "\"a loja sintetica alfa perdeu\"",
+          "ctx": "denyNames [Loja Sintética Alfa]",
+          "esperado": "1 problema \"nome da lista negada\""
+        },
+        {
+          "ex": "k",
+          "texto do motivo": "\"o fulanoteste quebrou\"",
+          "ctx": "authors [Fulano Teste]",
+          "esperado": "[] (não é o nome inteiro)"
+        },
+        {
+          "ex": "l",
+          "texto do motivo": "origem `fulano-teste-filtro` e motivo neutro",
+          "ctx": "authors [Fulano Teste]",
+          "esperado": "[] (slug não é conferido)"
+        },
+        {
+          "ex": "m",
+          "texto do motivo": "evidência `1234567890123` (sha só de dígitos)",
+          "ctx": "—",
+          "esperado": "[]"
+        },
+        {
+          "ex": "n",
+          "texto do motivo": "`origemContext` num repo com autor \"Fulano Teste\", coautor \"dependabot[bot]\" e lista com `# comentário` e linha vazia",
+          "ctx": "—",
+          "esperado": "authors tem Fulano Teste e não tem dependabot[bot]; denyNames sem o comentário e sem a vazia"
+        }
+      ]
+    },
+    "AC-5": {
+      "columns": [
+        "tipo",
+        "marca origem",
+        "seção",
+        "flag",
+        "esperado"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "tipo": "fix",
+          "marca origem": "1",
+          "seção": "válida",
+          "flag": "—",
+          "esperado": "finish segue"
+        },
+        {
+          "ex": "b",
+          "tipo": "fix",
+          "marca origem": "1",
+          "seção": "ausente",
+          "flag": "—",
+          "esperado": "recusa citando \"## Origem ausente\""
+        },
+        {
+          "ex": "c",
+          "tipo": "hotfix",
+          "marca origem": "1",
+          "seção": "não-determinada com motivo válido",
+          "flag": "—",
+          "esperado": "finish segue"
+        },
+        {
+          "ex": "d",
+          "tipo": "hotfix",
+          "marca origem": "1",
+          "seção": "linha com slug sem doc",
+          "flag": "—",
+          "esperado": "recusa citando a linha"
+        },
+        {
+          "ex": "e",
+          "tipo": "fix",
+          "marca origem": "ausente",
+          "seção": "ausente",
+          "flag": "—",
+          "esperado": "finish segue (item antigo)"
+        },
+        {
+          "ex": "f",
+          "tipo": "feature",
+          "marca origem": "1",
+          "seção": "ausente",
+          "flag": "—",
+          "esperado": "finish segue"
+        },
+        {
+          "ex": "g",
+          "tipo": "fix",
+          "marca origem": "1",
+          "seção": "ausente",
+          "flag": "`--no-okf \"x\"`",
+          "esperado": "recusa"
+        },
+        {
+          "ex": "h",
+          "tipo": "fix",
+          "marca origem": "1",
+          "seção": "5 problemas",
+          "flag": "—",
+          "esperado": "recusa com 3 listados e \"(+2)\""
+        },
+        {
+          "ex": "i",
+          "tipo": "fix",
+          "marca origem": "1",
+          "seção": "motivo com o nome de um autor do git",
+          "flag": "—",
+          "esperado": "recusa citando \"nome de autor do git\""
+        },
+        {
+          "ex": "j",
+          "tipo": "fix",
+          "marca origem": "1",
+          "seção": "doc do estado apagado",
+          "flag": "—",
+          "esperado": "recusa, \"doc não encontrado\""
+        },
+        {
+          "ex": "k",
+          "tipo": "fix",
+          "marca origem": "1",
+          "seção": "válida, sem `origem-nomes-proibidos.txt`",
+          "flag": "—",
+          "esperado": "finish segue com aviso \"lista negada ausente\""
+        }
+      ]
+    },
+    "AC-6": {
+      "columns": [
+        "tipo",
+        "esperado: origem no estado"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "tipo": "fix",
+          "esperado: origem no estado": "1"
+        },
+        {
+          "ex": "b",
+          "tipo": "hotfix",
+          "esperado: origem no estado": "1"
+        },
+        {
+          "ex": "c",
+          "tipo": "feature",
+          "esperado: origem no estado": "ausente"
+        },
+        {
+          "ex": "d",
+          "tipo": "retire",
+          "esperado: origem no estado": "ausente"
+        }
+      ]
+    },
+    "AC-7": {
+      "columns": [
+        "linha final",
+        "Kind",
+        "esperado: condição"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "linha final": "regressão, alta",
+          "Kind": "bug",
+          "esperado: condição": "nenhuma"
+        },
+        {
+          "ex": "b",
+          "linha final": "regressão, baixa",
+          "Kind": "bug",
+          "esperado: condição": "\"origem de confiança baixa\""
+        },
+        {
+          "ex": "c",
+          "linha final": "desconhecida",
+          "Kind": "bug",
+          "esperado: condição": "\"origem desconhecida: <motivo>\""
+        },
+        {
+          "ex": "d",
+          "linha final": "não-determinada",
+          "Kind": "— (hotfix)",
+          "esperado: condição": "\"origem não determinada: <motivo>\""
+        },
+        {
+          "ex": "e",
+          "linha final": "não-se-aplica",
+          "Kind": "refactor",
+          "esperado: condição": "nenhuma"
+        },
+        {
+          "ex": "f",
+          "linha final": "não-se-aplica",
+          "Kind": "bug",
+          "esperado: condição": "\"origem não se aplica num conserto de bug\""
+        },
+        {
+          "ex": "g",
+          "linha final": "sem seção",
+          "Kind": "bug",
+          "esperado: condição": "nenhuma condição de origem (o `finish` cuida)"
+        },
+        {
+          "ex": "h",
+          "linha final": "qualquer",
+          "Kind": "—",
+          "esperado: condição": "nunca entra em `reasons`"
+        },
+        {
+          "ex": "i",
+          "linha final": "desconhecida, baixa",
+          "Kind": "bug",
+          "esperado: condição": "só \"origem desconhecida: <motivo>\""
+        },
+        {
+          "ex": "j",
+          "linha final": "não-determinada",
+          "Kind": "refactor",
+          "esperado: condição": "\"origem não determinada: <motivo>\""
+        },
+        {
+          "ex": "k",
+          "linha final": "não-se-aplica",
+          "Kind": "Refactor",
+          "esperado: condição": "nenhuma"
+        },
+        {
+          "ex": "l",
+          "linha final": "não-se-aplica",
+          "Kind": "ausente",
+          "esperado: condição": "\"origem não se aplica num conserto de bug\""
+        }
+      ]
+    },
+    "AC-8": {
+      "columns": [
+        "linhas",
+        "esperado: na página"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "linhas": "docs regressão [`item-a`] média",
+          "esperado: na página": "\"Origem: regressão · item-a · confiança média\""
+        },
+        {
+          "ex": "b",
+          "linhas": "specs lacuna-de-spec [`item-b`] · docs regressão [`item-a`]",
+          "esperado: na página": "linha da final + \"diverge de specs: lacuna-de-spec · item-b\""
+        },
+        {
+          "ex": "c",
+          "linhas": "correção externa [] · docs regressão [`item-a`]",
+          "esperado: na página": "\"Origem: externa · — · confiança alta\" + \"diverge de docs: regressão · item-a\""
+        },
+        {
+          "ex": "d",
+          "linhas": "item feature sem seção",
+          "esperado: na página": "nenhuma linha de origem"
+        },
+        {
+          "ex": "e",
+          "linhas": "docs regressão [`item-a`, `item-b`] alta",
+          "esperado: na página": "\"Origem: regressão · item-a, item-b · confiança alta\""
+        },
+        {
+          "ex": "f",
+          "linhas": "docs lacuna-de-spec [`pré-pipeline`] baixa",
+          "esperado: na página": "\"Origem: lacuna-de-spec · pré-pipeline · confiança baixa\""
+        }
+      ]
+    },
+    "AC-9": {
+      "columns": [
+        "doc antes",
+        "entrada",
+        "esperado"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "doc antes": "sem `## Origem`, com `## Em resumo`",
+          "entrada": "docs regressão",
+          "esperado": "seção criada antes de `## Em resumo` com 1 linha"
+        },
+        {
+          "ex": "b",
+          "doc antes": "linha specs",
+          "entrada": "docs regressão",
+          "esperado": "2 linhas: specs intacta + docs"
+        },
+        {
+          "ex": "c",
+          "doc antes": "linha docs antiga",
+          "entrada": "docs implementação",
+          "esperado": "1 linha docs, a nova"
+        },
+        {
+          "ex": "d",
+          "doc antes": "linha correção + linha docs",
+          "entrada": "docs externa",
+          "esperado": "correção intacta, docs trocada"
+        },
+        {
+          "ex": "e",
+          "doc antes": "linha correção",
+          "entrada": "correção lacuna-de-spec",
+          "esperado": "correção trocada"
+        },
+        {
+          "ex": "f",
+          "doc antes": "sem `## Origem` e sem `## Em resumo`",
+          "entrada": "backfill desconhecida",
+          "esperado": "seção criada no fim do doc"
+        },
+        {
+          "ex": "g",
+          "doc antes": "comentário do template + linha specs",
+          "entrada": "docs regressão",
+          "esperado": "comentário e specs intactos; docs depois de specs"
+        },
+        {
+          "ex": "h",
+          "doc antes": "linha docs + linha inválida",
+          "entrada": "specs externa",
+          "esperado": "inválida intacta; specs depois da última entrada"
+        },
+        {
+          "ex": "i",
+          "doc antes": "linha docs X",
+          "entrada": "a mesma linha docs X",
+          "esperado": "doc igual"
+        },
+        {
+          "ex": "j",
+          "doc antes": "qualquer",
+          "entrada": "linha com `\\n` no meio",
+          "esperado": "erro, doc não muda"
+        },
+        {
+          "ex": "k",
+          "doc antes": "specs, docs, correção nessa ordem",
+          "entrada": "docs implementação",
+          "esperado": "docs trocada na 2ª posição"
+        }
+      ]
+    },
+    "AC-10": {
+      "columns": [
+        "linha",
+        "esperado: saída",
+        "esperado: arquivo"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "linha": "válida",
+          "esperado: saída": "exit 0",
+          "esperado: arquivo": "linha gravada"
+        },
+        {
+          "ex": "b",
+          "linha": "classe desconhecida no vocabulário (`bug`)",
+          "esperado: saída": "exit 1, \"fora do formato\"",
+          "esperado: arquivo": "igual"
+        },
+        {
+          "ex": "c",
+          "linha": "slug sem doc",
+          "esperado: saída": "exit 1, \"slug sem doc\"",
+          "esperado: arquivo": "igual"
+        },
+        {
+          "ex": "d",
+          "linha": "motivo com nome de autor do git",
+          "esperado: saída": "exit 1, \"nome de autor do git\"",
+          "esperado: arquivo": "igual"
+        },
+        {
+          "ex": "e",
+          "linha": "vazia",
+          "esperado: saída": "exit 1",
+          "esperado: arquivo": "igual"
+        },
+        {
+          "ex": "f",
+          "linha": "doc inexistente",
+          "esperado: saída": "exit 1, \"doc não encontrado\"",
+          "esperado: arquivo": "nenhum criado"
+        },
+        {
+          "ex": "g",
+          "linha": "válida, doc em docs/features",
+          "esperado: saída": "exit 1, \"só docs de fix ou hotfix\"",
+          "esperado: arquivo": "igual"
+        },
+        {
+          "ex": "h",
+          "linha": "`--nao-determinada docs teto`",
+          "esperado: saída": "exit 0",
+          "esperado: arquivo": "linha docs não-determinada com motivo \"teto de 40 chamadas atingido\""
+        },
+        {
+          "ex": "i",
+          "linha": "`--nao-determinada docs outro`",
+          "esperado: saída": "exit 1, \"código desconhecido\"",
+          "esperado: arquivo": "igual"
+        },
+        {
+          "ex": "j",
+          "linha": "`--nao-determinada correção teto`",
+          "esperado: saída": "exit 1, \"fonte não permitida\" (só specs, docs, backfill)",
+          "esperado: arquivo": "igual"
+        }
+      ]
+    },
+    "AC-11": {
+      "columns": [
+        "chamada",
+        "esperado"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "chamada": "`log -n 2 -- arquivo.txt` no repo de teste de autor \"Fulano Teste <fulano@exemplo.test>\"",
+          "esperado": "2 commits com sha e assunto; sem \"Fulano\" e sem \"exemplo.test\""
+        },
+        {
+          "ex": "b",
+          "chamada": "`show <sha>`",
+          "esperado": "diff do commit, sem nome/e-mail"
+        },
+        {
+          "ex": "c",
+          "chamada": "`blame -L 1,3 arquivo.txt`",
+          "esperado": "sha por linha, sem `author`/`committer`"
+        },
+        {
+          "ex": "d",
+          "chamada": "`log --format=%an`",
+          "esperado": "exit 1, \"formato próprio não permitido\""
+        },
+        {
+          "ex": "e",
+          "chamada": "`push origin`",
+          "esperado": "exit 1, \"subcomando não permitido\""
+        },
+        {
+          "ex": "f",
+          "chamada": "`show HEAD:.env`",
+          "esperado": "exit 1, \"caminho excluído\""
+        },
+        {
+          "ex": "g",
+          "chamada": "`grep senha -- .claude/state/`",
+          "esperado": "exit 1, \"caminho excluído\""
+        },
+        {
+          "ex": "h",
+          "chamada": "`log --all -S termo`",
+          "esperado": "commits de refs/archive/* incluídos, sem autor"
+        },
+        {
+          "ex": "i",
+          "chamada": "`log -n 1 --follow -M -- novo-nome.txt`",
+          "esperado": "segue o renome"
+        },
+        {
+          "ex": "j",
+          "chamada": "`show <sha>` de commit com trailer `Co-Authored-By: Fulano Teste <fulano@exemplo.test>`",
+          "esperado": "sem a linha do trailer"
+        },
+        {
+          "ex": "k",
+          "chamada": "`show <sha>` de commit cujo diff adiciona \"Fulano Teste\" a um arquivo",
+          "esperado": "a linha sai com `[autor]`"
+        },
+        {
+          "ex": "l",
+          "chamada": "`show <sha>` de commit que muda `.env` e `a.txt`",
+          "esperado": "só o diff de `a.txt`"
+        },
+        {
+          "ex": "m",
+          "chamada": "`show HEAD:.ENV`",
+          "esperado": "exit 1, \"caminho excluído\""
+        },
+        {
+          "ex": "n",
+          "chamada": "`log --output=/tmp/x`",
+          "esperado": "exit 1, \"flag não permitida\""
+        },
+        {
+          "ex": "o",
+          "chamada": "`-c core.pager=x log`",
+          "esperado": "exit 1, \"flag não permitida\""
+        },
+        {
+          "ex": "p",
+          "chamada": "`diff --ext-diff HEAD~1`",
+          "esperado": "exit 1, \"flag não permitida\""
+        },
+        {
+          "ex": "q",
+          "chamada": "`blame -e arquivo.txt`",
+          "esperado": "exit 1, \"flag não permitida\""
+        },
+        {
+          "ex": "r",
+          "chamada": "`log -p` num repo com saída de 3.000 linhas",
+          "esperado": "2.000 linhas + aviso \"saída cortada em 2000 linhas\""
+        }
+      ]
+    },
+    "AC-12": {
+      "columns": [
+        "commit no repo de teste",
+        "esperado"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "commit no repo de teste": "`fix(item-a): x`, item-a tem doc",
+          "esperado": "`item-a`"
+        },
+        {
+          "ex": "b",
+          "commit no repo de teste": "`fix(frontend): x` que toca docs/fixes/…-item-b.md",
+          "esperado": "`item-b`"
+        },
+        {
+          "ex": "c",
+          "commit no repo de teste": "`fix(frontend): x`, sem doc tocado, entrou por \"Merge branch 'worktree-item-c'\"",
+          "esperado": "`item-c`"
+        },
+        {
+          "ex": "d",
+          "commit no repo de teste": "`chore: x` de 2026-09-20, sem nada acima",
+          "esperado": "`pré-pipeline`"
+        },
+        {
+          "ex": "e",
+          "commit no repo de teste": "`chore: x` de 2026-11-02, sem nada acima",
+          "esperado": "null"
+        },
+        {
+          "ex": "f",
+          "commit no repo de teste": "`fix(item-z): x`, item-z sem doc, entrou por merge de worktree-item-c",
+          "esperado": "`item-c`"
+        },
+        {
+          "ex": "g",
+          "commit no repo de teste": "sha inexistente",
+          "esperado": "null"
+        },
+        {
+          "ex": "h",
+          "commit no repo de teste": "`fix(frontend): x` que adiciona docs/fixes/…-item-d.md e modifica docs/features/…-item-a.md",
+          "esperado": "`item-d`"
+        },
+        {
+          "ex": "i",
+          "commit no repo de teste": "`fix(frontend): x` que modifica docs de item-e e item-b",
+          "esperado": "`item-b`"
+        },
+        {
+          "ex": "j",
+          "commit no repo de teste": "o próprio commit \"Merge branch 'worktree-item-c' into development\"",
+          "esperado": "`item-c`"
+        },
+        {
+          "ex": "k",
+          "commit no repo de teste": "`chore: x` que entrou só por \"Merge branch 'development' into worktree-item-c\"",
+          "esperado": "null"
+        },
+        {
+          "ex": "l",
+          "commit no repo de teste": "`chore: x` de 2026-10-01T01:00-03:00 (UTC 04:00)",
+          "esperado": "null (já no corte)"
+        },
+        {
+          "ex": "m",
+          "commit no repo de teste": "`chore: x` de 2026-09-30T23:30-03:00 (UTC 10-01 02:30)",
+          "esperado": "`pré-pipeline`"
+        }
+      ]
+    },
+    "AC-13": {
+      "columns": [
+        "docs de teste",
+        "esperado"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "docs de teste": "2 fixes regressão [item-a] na semana 2026-W49 · 1 hotfix externa na 2026-W50",
+          "esperado": "por classe regressão 2, externa 1 · por semana W49 2, W50 1 · por item item-a 2"
+        },
+        {
+          "ex": "b",
+          "docs de teste": "1 fix regressão [item-a, item-b]",
+          "esperado": "por classe regressão 1 · por item item-a 1, item-b 1"
+        },
+        {
+          "ex": "c",
+          "docs de teste": "1 fix não-se-aplica",
+          "esperado": "fora das contagens, listado como \"não se aplica\""
+        },
+        {
+          "ex": "d",
+          "docs de teste": "1 fix com linha inválida",
+          "esperado": "contado em \"inválidas\", com caminho e linha"
+        },
+        {
+          "ex": "e",
+          "docs de teste": "1 fix sem `## Origem`",
+          "esperado": "contado em \"sem Origem\""
+        },
+        {
+          "ex": "f",
+          "docs de teste": "1 fix sem `**Date:**`",
+          "esperado": "por classe conta; semana em \"sem data\""
+        },
+        {
+          "ex": "g",
+          "docs de teste": "specs regressão [a] · correção externa []",
+          "esperado": "conta externa (linha final)"
+        },
+        {
+          "ex": "h",
+          "docs de teste": "nenhum doc",
+          "esperado": "todas as contagens 0, exit 0"
+        },
+        {
+          "ex": "i",
+          "docs de teste": "`--json`",
+          "esperado": "JSON com `porClasse`, `porSemana`, `porItem`, `invalidas`, `semOrigem`, `semData`, `naoSeAplica`"
+        },
+        {
+          "ex": "j",
+          "docs de teste": "fix de 2026-12-27",
+          "esperado": "semana 2026-W52"
+        },
+        {
+          "ex": "k",
+          "docs de teste": "fix de 2026-12-28",
+          "esperado": "semana 2026-W53"
+        },
+        {
+          "ex": "l",
+          "docs de teste": "fix de 2027-01-01",
+          "esperado": "semana 2026-W53"
+        },
+        {
+          "ex": "m",
+          "docs de teste": "fix de 2027-01-04",
+          "esperado": "semana 2027-W01"
+        },
+        {
+          "ex": "n",
+          "docs de teste": "fix com `**Date:** 2026-13-45`",
+          "esperado": "em semData"
+        },
+        {
+          "ex": "o",
+          "docs de teste": "1 fix lacuna-de-spec [pré-pipeline]",
+          "esperado": "porItem pré-pipeline 1"
+        },
+        {
+          "ex": "p",
+          "docs de teste": "docs/hotfixes ausente",
+          "esperado": "só os fixes contados, exit 0"
+        }
+      ]
+    },
+    "AC-14": {
+      "columns": [
+        "estado",
+        "chamada",
+        "esperado"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "estado": "3 docs pendentes, sem trava",
+          "chamada": "`next --batch 2`",
+          "esperado": "os 2 mais antigos; trava criada"
+        },
+        {
+          "ex": "b",
+          "estado": "1 doc com Origem, 1 sem",
+          "chamada": "`next`",
+          "esperado": "só o sem Origem"
+        },
+        {
+          "ex": "c",
+          "estado": "1 doc com Origem",
+          "chamada": "`next --force`",
+          "esperado": "inclui o doc com Origem"
+        },
+        {
+          "ex": "d",
+          "estado": "doc de 2026-09-30 sem Origem",
+          "chamada": "`next`",
+          "esperado": "fora (antes do corte)"
+        },
+        {
+          "ex": "e",
+          "estado": "trava de 1 h atrás",
+          "chamada": "`next`",
+          "esperado": "exit 1, \"backfill já em andamento\""
+        },
+        {
+          "ex": "f",
+          "estado": "trava de 7 h atrás",
+          "chamada": "`next`",
+          "esperado": "segue e retoma a trava"
+        },
+        {
+          "ex": "g",
+          "estado": "trava existente",
+          "chamada": "`release`",
+          "esperado": "trava removida"
+        },
+        {
+          "ex": "h",
+          "estado": "nenhum pendente",
+          "chamada": "`next`",
+          "esperado": "lista vazia, sem trava"
+        },
+        {
+          "ex": "i",
+          "estado": "2 docs na mesma data",
+          "chamada": "`next`",
+          "esperado": "ordem alfabética do caminho"
+        },
+        {
+          "ex": "j",
+          "estado": "doc sem `**Date:**`",
+          "chamada": "`next`",
+          "esperado": "fora"
+        },
+        {
+          "ex": "k",
+          "estado": "doc com seção só de comentário",
+          "chamada": "`next`",
+          "esperado": "incluído"
+        },
+        {
+          "ex": "l",
+          "estado": "doc com só uma linha inválida",
+          "chamada": "`next`",
+          "esperado": "incluído"
+        },
+        {
+          "ex": "m",
+          "estado": "—",
+          "chamada": "`next --batch 0` / `--batch 51` / `--batch x`",
+          "esperado": "exit 1, \"batch entre 1 e 50\""
+        },
+        {
+          "ex": "n",
+          "estado": "trava criada por `next` agora",
+          "chamada": "`next` de novo",
+          "esperado": "exit 1, \"backfill já em andamento\""
+        }
+      ]
+    },
+    "AC-15": {
+      "columns": [
+        "campo do agente",
+        "esperado"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "campo do agente": "`model`",
+          "esperado": "sonnet"
+        },
+        {
+          "ex": "b",
+          "campo do agente": "`effort`",
+          "esperado": "medium"
+        },
+        {
+          "ex": "c",
+          "campo do agente": "`tools`",
+          "esperado": "o conjunto {Read, Grep, Glob, Bash}, em qualquer ordem (sem Edit nem Write)"
+        },
+        {
+          "ex": "d",
+          "campo do agente": "prompt",
+          "esperado": "cita `origem.mjs git` e o teto 40"
+        },
+        {
+          "ex": "e",
+          "campo do agente": "prompt",
+          "esperado": "cita as sete classes e o formato da linha"
+        },
+        {
+          "ex": "f",
+          "campo do agente": "prompt",
+          "esperado": "cita o limite de 200 caracteres do motivo"
+        }
+      ]
+    },
+    "AC-16": {
+      "columns": [
+        "arquivo",
+        "esperado"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "arquivo": "docs/templates/fix.md",
+          "esperado": "`## Origem` antes de `## Em resumo`; o placeholder reprova em `origemProblems`"
+        },
+        {
+          "ex": "b",
+          "arquivo": "docs/templates/hotfix.md",
+          "esperado": "idem"
+        },
+        {
+          "ex": "c",
+          "arquivo": "`wf.mjs protocol specs` com item fix",
+          "esperado": "cita `origin-tracer` e `origem.mjs write`"
+        },
+        {
+          "ex": "d",
+          "arquivo": "`wf.mjs protocol docs`",
+          "esperado": "cita a rechecagem pelo diff, com fonte `docs`"
+        },
+        {
+          "ex": "e",
+          "arquivo": ".claude/skills/hotfix/SKILL.md",
+          "esperado": "passo docs cita `origin-tracer`"
+        },
+        {
+          "ex": "f",
+          "arquivo": ".claude/skills/fix/SKILL.md",
+          "esperado": "cita a correção do usuário como fonte `correção` e `origem.mjs write --entry`"
+        },
+        {
+          "ex": "g",
+          "arquivo": "`wf.mjs protocol pages`",
+          "esperado": "a página da spec do fix mostra `## Origem`"
+        },
+        {
+          "ex": "h",
+          "arquivo": "`wf.mjs protocol specs` com item fix",
+          "esperado": "cita uma nova tentativa e depois `--nao-determinada`"
+        }
+      ]
+    },
+    "AC-18": {
+      "columns": [
+        "agent_type",
+        "ferramenta e entrada",
+        "esperado"
+      ],
+      "rows": [
+        {
+          "ex": "a",
+          "agent_type": "origin-tracer",
+          "ferramenta e entrada": "Bash `node .claude/hooks/origem.mjs git log -n 3`",
+          "esperado": "permitido"
+        },
+        {
+          "ex": "b",
+          "agent_type": "origin-tracer",
+          "ferramenta e entrada": "Bash `git log -n 3`",
+          "esperado": "recusado, \"use origem.mjs\""
+        },
+        {
+          "ex": "c",
+          "agent_type": "origin-tracer",
+          "ferramenta e entrada": "Bash `node .claude/hooks/origem.mjs git log; cat .env`",
+          "esperado": "recusado"
+        },
+        {
+          "ex": "d",
+          "agent_type": "origin-tracer",
+          "ferramenta e entrada": "Bash `node .claude/hooks/origem.mjs git log > /tmp/x`",
+          "esperado": "recusado"
+        },
+        {
+          "ex": "e",
+          "agent_type": "origin-tracer",
+          "ferramenta e entrada": "Read `server/.env.local`",
+          "esperado": "recusado, \"caminho excluído\""
+        },
+        {
+          "ex": "f",
+          "agent_type": "origin-tracer",
+          "ferramenta e entrada": "Read `server/.ENV`",
+          "esperado": "recusado"
+        },
+        {
+          "ex": "g",
+          "agent_type": "origin-tracer",
+          "ferramenta e entrada": "Grep com path `.claude/state`",
+          "esperado": "recusado"
+        },
+        {
+          "ex": "h",
+          "agent_type": "origin-tracer",
+          "ferramenta e entrada": "Glob `**/*.pem`",
+          "esperado": "recusado"
+        },
+        {
+          "ex": "i",
+          "agent_type": "origin-tracer",
+          "ferramenta e entrada": "Read `docs/fixes/2026-11-02-x.md`",
+          "esperado": "permitido"
+        },
+        {
+          "ex": "j",
+          "agent_type": "implementer",
+          "ferramenta e entrada": "Bash `git log -n 3`",
+          "esperado": "passa (hook não se aplica)"
+        },
+        {
+          "ex": "k",
+          "agent_type": "sem agent_type (agente principal)",
+          "ferramenta e entrada": "Read `server/.env`",
+          "esperado": "passa (hook não se aplica)"
+        }
+      ]
+    }
+  }
+}

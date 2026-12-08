@@ -1,0 +1,861 @@
+// Item rastreio-origem-defeito — the `## Origem` section of fix/hotfix docs.
+//   parseOrigem · finalOrigem · origemProblems · origemConditions · origemContext · writeOrigem
+//   CLI: `origem.mjs write <doc> --entry "<line>"` | `write <doc> --nao-determinada <fonte> <código>`
+//   safeGitArgs · resolveOriginItem · originReport · backfillPending · CLI git/report/backfill
+import { spawnSync } from 'node:child_process';
+import { closeSync, existsSync, openSync, readFileSync, readdirSync, renameSync, statSync, writeFileSync, unlinkSync } from 'node:fs';
+import { basename, dirname, join, relative, resolve, sep } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { piiMatches } from './okf-check.mjs';
+
+// ---------------------------------------------------------------- vocabulary
+const FONTES = ['specs', 'docs', 'backfill', 'correção'];
+const PRECEDENCE = ['correção', 'docs', 'backfill', 'specs'];
+const CLASSES = ['regressão', 'implementação', 'lacuna-de-spec', 'externa', 'desconhecida', 'não-determinada', 'não-se-aplica'];
+const NEEDS_SLUG = new Set(['regressão', 'implementação', 'lacuna-de-spec']);
+const NEEDS_LONG_MOTIVO = new Set(['desconhecida', 'não-determinada', 'não-se-aplica']);
+const CONFIANCAS = ['alta', 'média', 'baixa'];
+const MOTIVO_MAX = 200;
+const MOTIVO_MIN_LONG = 20;
+const MOTIVO_MARKERS = /^(n\/a|na|nenhum|nenhuma|tbd|todo|-+|—+|\.+|\?+)$/i;
+const SLUG_RE = /^[\p{Ll}\p{N}][\p{Ll}\p{N}-]*$/u;
+const PRE_PIPELINE = 'pré-pipeline';
+// A hex sha in any case goes through the existence check.
+const SHA_RE = /^[0-9a-f]{7,40}$/i;
+// The evidence forms: sha · `caminho:linha` · `AC-n` · root-absolute link `[x](/…)`.
+const EVIDENCE_RES = [SHA_RE, /^[^\s:]+:\d+(?:-\d+)?$/, /^AC-\d+$/, /^\[[^\]]+\]\(\/[^()\s]*\)$/];
+const isEvidence = (token) => EVIDENCE_RES.some((re) => re.test(token));
+const SOURCE_PREFIX_RE = /^- \*\*(specs|docs|backfill|correção):\*\*/u;
+const ENTRY_RE = /^- \*\*(specs|docs|backfill|correção):\*\* (\S+) · origem: (.+?) · confiança: (\S+) · evidência: (.+?) · motivo:[ \t]*(.*)$/u;
+const ND_MOTIVOS = {
+  teto: 'teto de 40 chamadas atingido',
+  tempo: 'tracer sem resposta no tempo limite',
+  formato: 'tracer falhou: saída fora do formato',
+};
+const ND_FONTES = ['specs', 'docs', 'backfill'];
+
+// ---------------------------------------------------------------- section scan
+// Returns the heading index, the end index (exclusive) and, per section line, the text left once
+// `<!-- … -->` comments (single or multi line) are removed.
+function scanSection(doc) {
+  const lines = String(doc ?? '').split('\n');
+  const start = lines.findIndex((l) => /^## Origem[ \t]*$/.test(l));
+  if (start < 0) return { lines, start: -1, end: -1, rows: [] };
+  let end = lines.length;
+  for (let i = start + 1; i < lines.length; i++) {
+    if (/^#{1,2} /.test(lines[i])) { end = i; break; }
+  }
+  const rows = [];
+  let inComment = false;
+  for (let i = start + 1; i < end; i++) {
+    let rest = lines[i];
+    let clean = '';
+    while (rest.length) {
+      if (inComment) {
+        const close = rest.indexOf('-->');
+        if (close < 0) { rest = ''; break; }
+        rest = rest.slice(close + 3);
+        inComment = false;
+      } else {
+        const open = rest.indexOf('<!--');
+        if (open < 0) { clean += rest; rest = ''; break; }
+        clean += rest.slice(0, open);
+        rest = rest.slice(open + 4);
+        inComment = true;
+      }
+    }
+    rows.push({ index: i, line: i + 1, raw: lines[i], text: clean.trim() });
+  }
+  return { lines, start, end, rows, unclosed: inComment };
+}
+
+function splitOutsideBrackets(text) {
+  const parts = [];
+  let depth = 0;
+  let cur = '';
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (ch === '[') depth++;
+    else if (ch === ']' && depth > 0) depth--;
+    if (depth === 0 && ch === ',' && text[i + 1] === ' ') {
+      parts.push(cur);
+      cur = '';
+      i++;
+      continue;
+    }
+    cur += ch;
+  }
+  parts.push(cur);
+  return parts.map((p) => p.trim()).filter(Boolean);
+}
+
+function parseLine(text) {
+  const m = ENTRY_RE.exec(text.normalize('NFC'));
+  if (!m) return { reason: 'fora do formato' };
+  const [, fonte, classe, origemRaw, confianca, evidRaw, motivoRaw] = m;
+  if (!CLASSES.includes(classe) || !CONFIANCAS.includes(confianca)) return { reason: 'fora do formato' };
+  let origens = [];
+  if (origemRaw.trim() !== '—') {
+    origens = origemRaw.split(', ').map((s) => s.trim());
+    for (const o of origens) {
+      const mm = /^`([^`]+)`$/.exec(o);
+      if (!mm || !SLUG_RE.test(mm[1])) return { reason: 'fora do formato' };
+    }
+    origens = origens.map((o) => o.slice(1, -1));
+  }
+  const evidRawT = evidRaw.trim();
+  const evidencia = evidRawT === '—' ? [] : splitOutsideBrackets(evidRawT);
+  if (!evidencia.every(isEvidence)) return { reason: 'fora do formato' };
+  const motivo = motivoRaw.trim();
+  if (motivo.length > MOTIVO_MAX) return { reason: `motivo acima de ${MOTIVO_MAX}` };
+  return { entry: { fonte, classe, origens, confianca, evidencia, motivo } };
+}
+
+// ---------------------------------------------------------------- AC-1
+export function parseOrigem(doc) {
+  const sec = scanSection(doc);
+  if (sec.start < 0) return { present: false, entries: [], invalid: [] };
+  const entries = [];
+  const invalid = [];
+  const seen = new Set();
+  for (const row of sec.rows) {
+    if (!row.text) continue;
+    const r = parseLine(row.text);
+    if (r.reason) { invalid.push({ line: row.line, text: row.text, reason: r.reason }); continue; }
+    if (seen.has(r.entry.fonte)) { invalid.push({ line: row.line, text: row.text, reason: 'fonte repetida' }); continue; }
+    seen.add(r.entry.fonte);
+    entries.push({ ...r.entry, line: row.line });
+  }
+  return { present: true, entries, invalid };
+}
+
+// ---------------------------------------------------------------- AC-2
+const slugSet = (e) => [...new Set(e.origens ?? [])].sort().join('\u0000');
+
+export function finalOrigem(entries) {
+  const list = Array.isArray(entries) ? entries : [];
+  let final = null;
+  for (const fonte of PRECEDENCE) {
+    final = list.find((e) => e.fonte === fonte) ?? null;
+    if (final) break;
+  }
+  if (!final) return { final: null, divergencias: [] };
+  const divergencias = list.filter((e) => e !== final && (e.classe !== final.classe || slugSet(e) !== slugSet(final)));
+  return { final, divergencias };
+}
+
+// ---------------------------------------------------------------- AC-7 (condition text, used by decide)
+export function origemConditions(facts) {
+  const final = facts?.origem?.final;
+  if (!final) return [];
+  const isRefactor = String(facts.kind ?? '').trim().toLowerCase() === 'refactor';
+  if (final.classe === 'desconhecida') return [`origem desconhecida: ${final.motivo}`];
+  if (final.classe === 'não-determinada') return [`origem não determinada: ${final.motivo}`];
+  if (final.classe === 'não-se-aplica' && !isRefactor) return ['origem não se aplica num conserto de bug'];
+  if (final.confianca === 'baixa') return ['origem de confiança baixa'];
+  return [];
+}
+
+// ---------------------------------------------------------------- AC-3 + AC-4
+const fold = (s) => String(s).normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/\s+/g, ' ').trim();
+const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const letters = (s) => (s.match(/\p{L}/gu) ?? []).length;
+
+function containsName(text, name) {
+  const re = new RegExp(`(?<![\\p{L}\\p{N}_])${escapeRe(name)}(?![\\p{L}\\p{N}_])`, 'u');
+  return re.test(text);
+}
+function containsEmail(text, email) {
+  const re = new RegExp(`(?<![\\w.+-])${escapeRe(email)}(?![\\w-])`);
+  return re.test(text);
+}
+
+function personalData(entry, ctx) {
+  const found = [];
+  const texts = [entry.motivo, ...entry.evidencia];
+  for (const t of texts) {
+    for (const m of piiMatches(t)) {
+      if (!m.synthetic) found.push(`pii-suspect (${m.kind})`);
+    }
+  }
+  const folded = texts.map(fold).join(' | ');
+  for (const a of ctx.authors ?? []) {
+    const f = fold(a);
+    if (!f) continue;
+    if (f.includes('@')) {
+      if (containsEmail(folded, f)) found.push('e-mail de autor do git');
+    } else if (letters(f) >= 4 && containsName(folded, f)) found.push('nome de autor do git');
+  }
+  for (const n of ctx.denyNames ?? []) {
+    const f = fold(n);
+    if (letters(f) >= 4 && containsName(folded, f)) found.push('nome da lista negada');
+  }
+  return [...new Set(found)];
+}
+
+function entryProblems(e, ctx) {
+  const out = [];
+  const motivo = e.motivo;
+  const short = !motivo || MOTIVO_MARKERS.test(motivo) || (NEEDS_LONG_MOTIVO.has(e.classe) && motivo.length < MOTIVO_MIN_LONG);
+  if (short) out.push('motivo curto ou marcador');
+  if (e.fonte === 'correção' && e.confianca !== 'alta') out.push('correção é sempre alta');
+  if (NEEDS_SLUG.has(e.classe) && e.origens.length === 0) out.push('classe exige slug');
+  for (const slug of e.origens) {
+    if (slug === ctx.selfSlug) out.push('origem é o próprio item');
+    else if (slug !== PRE_PIPELINE && !ctx.slugHasDoc?.(slug)) out.push('slug sem doc');
+  }
+  for (const ev of e.evidencia) {
+    if (SHA_RE.test(ev) && !ctx.shaExists?.(ev)) out.push('sha inexistente');
+  }
+  out.push(...personalData(e, ctx));
+  return [...new Set(out)];
+}
+
+export function origemProblems(doc, ctx = {}) {
+  const parsed = parseOrigem(doc);
+  if (!parsed.present) return ['seção ## Origem ausente'];
+  if (!parsed.entries.length && !parsed.invalid.length) return ['seção ## Origem vazia'];
+  const sec = scanSection(doc);
+  const guard = [];
+  for (const row of sec.rows) {
+    if (row.text && /<!--|-->/.test(row.raw)) {
+      guard.push(`linha ${row.line}: comentário HTML na linha de entrada`);
+      if (piiMatches(row.raw).some((m) => !m.synthetic)) guard.push(`linha ${row.line}: pii-suspect (texto bruto)`);
+      const foldedRaw = fold(row.raw);
+      for (const a of ctx.authors ?? []) {
+        const f = fold(a);
+        if (f && (f.includes('@') ? containsEmail(foldedRaw, f) : letters(f) >= 4 && containsName(foldedRaw, f))) guard.push(`linha ${row.line}: autor do git (texto bruto)`);
+      }
+      for (const n of ctx.denyNames ?? []) {
+        const f = fold(n);
+        if (letters(f) >= 4 && containsName(foldedRaw, f)) guard.push(`linha ${row.line}: nome da lista negada (texto bruto)`);
+      }
+    }
+  }
+  if (sec.unclosed) guard.push('comentário HTML não fechado na seção ## Origem');
+  const items = [
+    ...parsed.invalid.map((i) => ({ line: i.line, msgs: [i.reason === 'fora do formato' ? null : i.reason], bad: true })),
+    ...parsed.entries.map((e) => ({ line: e.line, msgs: entryProblems(e, ctx), bad: false })),
+  ].sort((a, b) => a.line - b.line);
+  const out = [];
+  for (const it of items) {
+    if (it.bad) out.push(it.msgs[0] ? `linha ${it.line}: ${it.msgs[0]}` : `linha ${it.line} fora do formato`);
+    else for (const m of it.msgs) out.push(`linha ${it.line}: ${m}`);
+  }
+  return [...out, ...guard];
+}
+
+// ---------------------------------------------------------------- item docs
+// Only a dated item doc (`YYYY-MM-DD-<slug>.md`) is an item: `index.md`, `.gitkeep` and other files of
+// docs/{features,fixes,hotfixes} are not. One rule for slugHasDoc, resolveOriginItem, report and backfill.
+const ITEM_DOC_RE = /^\d{4}-\d{2}-\d{2}-(.+)\.md$/;
+const itemSlugOf = (name) => ITEM_DOC_RE.exec(name)?.[1] ?? null;
+
+function docChecker(top) {
+  return (slug) => {
+    for (const dir of ['features', 'fixes', 'hotfixes']) {
+      let names = [];
+      try { names = readdirSync(join(top, 'docs', dir)); } catch { continue; }
+      if (names.some((n) => itemSlugOf(n) === slug)) return true;
+    }
+    return false;
+  };
+}
+
+// ---------------------------------------------------------------- AC-4 context
+function runGit(args, cwd) {
+  const r = spawnSync('git', args, { cwd, encoding: 'utf8', maxBuffer: 256 * 1024 * 1024 });
+  return r.status === 0 ? r.stdout : null;
+}
+
+// Robots only: a `[bot]` name, a `noreply@` e-mail (the Claude co-author trailer carries one) or the bare
+// trailer name `Claude` with no e-mail. A person whose name merely starts with "Claude" is an author.
+function isRobot(name, email) {
+  return /\[bot\]$/i.test(name) || /^noreply@/i.test(email) || (!email && /^claude$/i.test(name));
+}
+
+function repoAuthors(cwd) {
+  const found = new Set();
+  const add = (name, email) => {
+    const n = (name ?? '').trim();
+    const e = (email ?? '').trim();
+    if (isRobot(n, e)) return;
+    if (n) found.add(n);
+    if (e) found.add(e);
+  };
+  const head = runGit(['log', '--all', '--format=%an%x00%ae%x00%cn%x00%ce'], cwd) ?? '';
+  for (const l of head.split('\n')) {
+    if (!l) continue;
+    const [an, ae, cn, ce] = l.split('\0');
+    add(an, ae);
+    add(cn, ce);
+  }
+  const trailers = runGit(['log', '--all', '--format=%(trailers:key=Co-authored-by,valueonly,unfold)'], cwd) ?? '';
+  for (const l of trailers.split('\n')) {
+    const m = /^\s*(.*?)\s*<([^>]*)>\s*$/.exec(l);
+    if (m) add(m[1], m[2]);
+    else if (l.trim()) add(l.trim(), '');
+  }
+  return [...found];
+}
+
+export function origemContext({ cwd = process.cwd() } = {}) {
+  const warnings = [];
+  const top = (runGit(['rev-parse', '--show-toplevel'], cwd) ?? cwd).trim();
+  const common = (runGit(['rev-parse', '--path-format=absolute', '--git-common-dir'], cwd) ?? '').trim();
+  let denyNames = [];
+  const denyFile = common ? join(common, 'origem-nomes-proibidos.txt') : '';
+  if (denyFile && existsSync(denyFile)) {
+    denyNames = readFileSync(denyFile, 'utf8').split('\n').map((l) => l.trim()).filter((l) => l && !l.startsWith('#'));
+  } else {
+    warnings.push('lista de nomes proibidos ausente: origem-nomes-proibidos.txt (no diretório git comum)');
+  }
+  const shaExists = (sha) => {
+    if (!/^[0-9a-f]{4,64}$/i.test(sha)) return false;
+    return spawnSync('git', ['rev-parse', '--verify', '--quiet', `${sha}^{commit}`], { cwd, encoding: 'utf8' }).status === 0;
+  };
+  return { shaExists, slugHasDoc: docChecker(top), authors: repoAuthors(cwd), denyNames, warnings };
+}
+
+// ---------------------------------------------------------------- AC-9
+const PLACEHOLDER_RE = /^(?:[-*] )?_\([^)]*\)_$/u;
+const isPlaceholder = (r) => r.text !== '' && r.text === r.raw.trim() && PLACEHOLDER_RE.test(r.text);
+
+export function writeOrigem(doc, line) {
+  if (typeof line !== 'string' || /[\r\n]/.test(line)) throw new Error('linha com quebra de linha recusada');
+  if (/<!--|-->/.test(line)) throw new Error('linha com comentário HTML recusada');
+  const sm = SOURCE_PREFIX_RE.exec(line.normalize('NFC'));
+  if (!sm) throw new Error('linha fora do formato: fonte desconhecida');
+  const fonte = sm[1];
+  const prefix = `- **${fonte}:**`;
+  const sec = scanSection(doc);
+  const lines = sec.lines.slice();
+  if (sec.start < 0) {
+    const resumo = lines.findIndex((l) => /^## Em resumo[ \t]*$/.test(l));
+    if (resumo >= 0) {
+      const block = ['## Origem', line, ''];
+      if (resumo > 0 && lines[resumo - 1].trim() !== '') block.unshift('');
+      lines.splice(resumo, 0, ...block);
+    } else {
+      while (lines.length && lines[lines.length - 1] === '') lines.pop();
+      lines.push('', '## Origem', line, '');
+    }
+    return lines.join('\n');
+  }
+  // The template placeholder (`- _(preenchido pelo origin-tracer)_`) is scaffolding: the write takes its
+  // place, so a doc seeded from the template holds no placeholder once a line is written.
+  const holders = sec.rows.filter(isPlaceholder);
+  const content = sec.rows.filter((r) => r.text && !isPlaceholder(r));
+  const own = content.find((r) => r.text.normalize('NFC').startsWith(prefix));
+  const entryRows = content.filter((r) => SOURCE_PREFIX_RE.test(r.text.normalize('NFC')));
+  const anchor = entryRows.length ? entryRows[entryRows.length - 1] : content[content.length - 1];
+  let replaceAt = -1;
+  let insertAfter = -1;
+  if (own) replaceAt = own.index;
+  else if (anchor) insertAfter = anchor.index;
+  else if (holders.length) replaceAt = holders[0].index;
+  else insertAfter = sec.start;
+  const drop = new Set(holders.map((r) => r.index).filter((i) => i !== replaceAt));
+  const out = [];
+  for (let i = 0; i < lines.length; i++) {
+    if (drop.has(i)) continue;
+    out.push(i === replaceAt ? line : lines[i]);
+    if (i === insertAfter) out.push(line);
+  }
+  return out.join('\n');
+}
+
+// ---------------------------------------------------------------- AC-10 CLI
+function atomicWrite(path, text) {
+  const tmp = join(dirname(path), `.${basename(path)}.${process.pid}.tmp`);
+  try {
+    writeFileSync(tmp, text);
+    renameSync(tmp, path);
+  } catch (e) {
+    try { unlinkSync(tmp); } catch { /* temp file already gone */ }
+    throw e;
+  }
+}
+
+const selfSlugOf = (file) => basename(file, '.md').replace(/^\d{4}-\d{2}-\d{2}-/, '');
+
+function fail(lines) {
+  process.stderr.write(`${[].concat(lines).join('\n')}\n`);
+  return 1;
+}
+
+function cmdWrite(argv, cwd) {
+  const [docArg, flag, ...rest] = argv;
+  if (!docArg || !flag) return fail('uso: origem.mjs write <doc> --entry "<linha>" | --nao-determinada <fonte> <teto|tempo|formato>');
+  const file = resolve(cwd, docArg);
+  if (!/(^|\/)docs\/(fixes|hotfixes)\/[^/]+\.md$/.test(file)) return fail('só docs de fix ou hotfix');
+  if (!existsSync(file)) return fail(`doc não encontrado: ${docArg}`);
+  let line;
+  if (flag === '--entry') {
+    line = rest[0] ?? '';
+    if (!line.trim()) return fail('entrada vazia');
+  } else if (flag === '--nao-determinada') {
+    const [fonte, code] = rest;
+    if (!ND_FONTES.includes(fonte)) return fail(`fonte não permitida: ${fonte ?? ''} (só ${ND_FONTES.join(', ')})`);
+    if (!Object.hasOwn(ND_MOTIVOS, code ?? '')) return fail(`código desconhecido: ${code ?? ''} (use ${Object.keys(ND_MOTIVOS).join(', ')})`);
+    line = `- **${fonte}:** não-determinada · origem: — · confiança: baixa · evidência: — · motivo: ${ND_MOTIVOS[code]}`;
+  } else return fail(`opção desconhecida: ${flag}`);
+  if (/[\r\n]/.test(line)) return fail('entrada com quebra de linha');
+  if (/<!--|-->/.test(line)) return fail('entrada com comentário HTML recusada');
+  const ctx = { ...origemContext({ cwd }), selfSlug: selfSlugOf(file) };
+  const mini = `## Origem\n${line}\n`;
+  const problems = origemProblems(mini, ctx).map((p) => p.replace(/^linha 2\b/, 'entrada'));
+  if (problems.length) return fail(problems);
+  let next;
+  try { next = writeOrigem(readFileSync(file, 'utf8'), line); } catch (e) { return fail(e.message); }
+  atomicWrite(file, next);
+  return 0;
+}
+
+// ---------------------------------------------------------------- AC-11 safe git wrapper
+const GIT_LIMIT = 2000;
+const GIT_SUBS = new Set(['log', 'show', 'blame', 'grep', 'diff']);
+const DIFF_FLAGS = ['-M', '--no-renames', '-w', '--stat', '--shortstat', '--numstat', '--name-only', '--name-status'];
+const GIT_FLAGS = {
+  log: {
+    plain: new Set([...DIFF_FLAGS, '-p', '--patch', '--all', '--follow', '--no-merges', '--merges', '--first-parent', '--reverse', '-i',
+      '--regexp-ignore-case', '--all-match', '--topo-order', '--date-order', '--full-history', '--branches', '--tags', '--remotes']),
+    value: new Set(['-n', '--max-count', '--skip', '-S', '-G', '--grep', '--since', '--until', '--after', '--before', '--diff-filter']),
+  },
+  // `-U` takes its value attached only (git reads a bare `-U` as the default and the next token as its own
+  // argument), so only `-U<n>` / `--unified=<n>` pass.
+  show: { plain: new Set([...DIFF_FLAGS, '-p', '--patch']), value: new Set(['--diff-filter']), attached: /^(?:-U|--unified=)\d+$/ },
+  blame: { plain: new Set(['-w', '-M']), value: new Set(['-L']) },
+  grep: { plain: new Set(['-n', '-i', '-w', '-F', '-E', '-l', '-c', '-I', '-v', '--all-match']), value: new Set(['-e', '-m', '--max-count']) },
+  diff: { plain: new Set([...DIFF_FLAGS, '--cached', '--staged']), value: new Set(['--diff-filter']), attached: /^(?:-U|--unified=)\d+$/ },
+};
+const DIFF_OUTPUT = new Set(['-p', '--patch', '--stat', '--shortstat', '--numstat', '--name-only', '--name-status']);
+const LOG_FORMAT = '--format=commit %H%nDate: %aI%nSubject: %s%n%n%b';
+const EXCLUDE_SPECS = [
+  ':(exclude,icase).env*', ':(exclude,icase)*/.env*', ':(exclude).claude/state', ':(exclude)*/.claude/state/*',
+  ':(exclude,icase)*.pem', ':(exclude,icase)*.key', ':(exclude,icase)*secret*', ':(exclude,icase)*credential*',
+];
+const DIFFISH_LOG = new Set(['-p', '--patch', '--stat', '--shortstat', '--numstat', '--name-only', '--name-status', '-S', '-G']);
+
+// Pathspec magic (`:(top)`, `:(icase,glob)`, `:/`, `:!`, `:^`) is stripped first: `:(top).env` is `.env`.
+const stripMagic = (p) => p.replace(/^:(?:\([^)]*\)|[/!^]*:?)/, '');
+
+export function isExcludedPath(p) {
+  const norm = stripMagic(String(p).replace(/\\/g, '/')).toLowerCase();
+  const raw = norm.split('/').filter((s) => s && s !== '.');
+  const segs = [];
+  for (const s of raw) {
+    if (s === '..') { if (segs.length && segs[segs.length - 1] !== '..') segs.pop(); else segs.push(s); } else segs.push(s);
+  }
+  // both the literal and the `..`-resolved segments are checked
+  return excludedSegs(raw, norm) || excludedSegs(segs, norm);
+}
+
+function excludedSegs(segs, norm) {
+  if (segs.some((s) => s.startsWith('.env'))) return true;
+  for (let i = 0; i + 1 < segs.length; i++) if (segs[i] === '.claude' && segs[i + 1] === 'state') return true;
+  if (/\.(pem|key)$/.test(segs[segs.length - 1] ?? '')) return true;
+  return /secret|credential/.test(norm);
+}
+
+// A token may be `REV:path`; every `:`-separated piece is checked as well as the whole.
+const tokenExcluded = (t) => isExcludedPath(t) || String(t).split(':').some((piece) => piece && isExcludedPath(piece));
+
+function isRevision(t) {
+  return spawnSync('git', ['rev-parse', '--verify', '--quiet', `${t}^{object}`], { encoding: 'utf8' }).status === 0;
+}
+function pathExists(t) {
+  try { return existsSync(resolve(process.cwd(), t)); } catch { return false; }
+}
+
+export function safeGitArgs(argv) {
+  const args = Array.isArray(argv) ? argv.map(String) : [];
+  const refuse = (reason) => ({ ok: false, args: [], reason });
+  const sub = args[0];
+  if (sub === undefined) return refuse('subcomando não permitido');
+  if (sub.startsWith('-')) return refuse(`flag não permitida: ${sub}`);
+  if (!GIT_SUBS.has(sub)) return refuse(`subcomando não permitido: ${/^[a-z-]{1,12}$/.test(sub) ? sub : '(valor omitido)'}`);
+  const spec = GIT_FLAGS[sub];
+  const flags = [];
+  const positional = [];
+  const paths = [];
+  let afterDash = false;
+  let hasE = false;
+  for (let i = 1; i < args.length; i++) {
+    const t = args[i];
+    if (afterDash) {
+      if (tokenExcluded(t)) return refuse(`caminho excluído: ${t}`);
+      paths.push(t);
+      continue;
+    }
+    if (t === '--') { afterDash = true; continue; }
+    if (!t.startsWith('-') || t === '-') { positional.push(t); continue; }
+    if (/^--(format|pretty)(=|$)/.test(t)) return refuse('formato próprio não permitido');
+    const eq = t.indexOf('=');
+    const name = t.startsWith('--') && eq > 0 ? t.slice(0, eq) : t;
+    if (spec.plain.has(t) || (sub === 'log' && /^-\d+$/.test(t)) || (/^-M\d*%?$/.test(t) && spec.plain.has('-M'))
+      || spec.attached?.test(t)) { flags.push(t); continue; }
+    let valueKey = null;
+    let attached = false;
+    if (t.startsWith('--')) {
+      if (spec.value.has(name)) { valueKey = name; attached = eq > 0; }
+    } else {
+      for (const key of spec.value) {
+        if (key.length === 2 && t.startsWith(key)) { valueKey = key; attached = t.length > 2; break; }
+      }
+    }
+    if (!valueKey) return refuse(`flag não permitida: ${t}`);
+    flags.push(t);
+    if (!attached) {
+      const next = args[++i];
+      if (next === undefined) return refuse(`flag sem valor: ${t}`);
+      // A separate value never starts with `-`: where git takes the value attached only, that token would
+      // reach git as an option of its own, unchecked. Such a value goes attached (`-S-x`, `--grep=-x`).
+      if (next.startsWith('-')) return refuse(`flag não permitida: valor de ${t} começando com "-" (use a forma colada)`);
+      flags.push(next);
+    }
+    if (valueKey === '-e') hasE = true;
+  }
+  const pattern = sub === 'grep' && !hasE ? positional.shift() : undefined;
+  if (sub === 'grep' && !hasE && pattern === undefined) return refuse('grep exige um padrão');
+  for (const t of positional) if (tokenExcluded(t)) return refuse(`caminho excluído: ${t}`);
+  // A positional that is not a revision but exists as a path in the worktree goes after `--`.
+  const revs = [];
+  for (const t of positional) {
+    if (sub !== 'grep' && sub !== 'blame' && !isRevision(t) && pathExists(t)) paths.push(t);
+    else revs.push(t);
+  }
+  positional.length = 0;
+  positional.push(...revs);
+
+  const out = [sub];
+  if (sub === 'log' || sub === 'show') out.push('--no-color', '--no-ext-diff', '--no-textconv', '--no-show-signature', LOG_FORMAT);
+  else if (sub === 'diff') out.push('--no-color', '--no-ext-diff', '--no-textconv');
+  else if (sub === 'grep') out.push('--no-color');
+  else out.push('--porcelain');
+  out.push(...flags);
+  if (pattern !== undefined) out.push('-e', pattern);
+  out.push(...positional);
+  const follow = flags.includes('--follow');
+  const wantsExclude = sub === 'show' || sub === 'diff' || sub === 'grep'
+    || (sub === 'log' && !follow && (paths.length > 0 || flags.some((f) => DIFFISH_LOG.has(f) || /^-[SG]./.test(f))));
+  if (afterDash || paths.length > 0 || (wantsExclude && !follow)) {
+    out.push('--', ...paths);
+    if (wantsExclude && !follow) out.push(...EXCLUDE_SPECS);
+  }
+  return { ok: true, args: out, reason: '' };
+}
+
+function redactor(names) {
+  const list = [...new Set(names.map((n) => String(n).trim()).filter(Boolean))].sort((a, b) => b.length - a.length);
+  if (!list.length) return (text) => text;
+  const re = new RegExp(`(?<![\\p{L}\\p{N}_])(?:${list.map(escapeRe).join('|')})(?![\\p{L}\\p{N}_])`, 'giu');
+  return (text) => text.replace(re, '[autor]');
+}
+
+function cutLines(text) {
+  const lines = text.split('\n');
+  if (lines[lines.length - 1] === '') lines.pop();
+  const kept = [];
+  let count = 0;
+  for (const l of lines) {
+    if (l !== '') {
+      if (count === GIT_LIMIT) return `${kept.join('\n')}\n[saída cortada em ${GIT_LIMIT} linhas]\n`;
+      count++;
+    }
+    kept.push(l);
+  }
+  return kept.length ? `${kept.join('\n')}\n` : '';
+}
+
+// `log --follow` takes exactly one pathspec, so the exclusion pathspecs cannot ride along. Instead the same
+// walk is run first listing only names (`--name-status`, both sides of a rename): if any path it would show
+// is excluded (a glob, pathspec magic, a directory holding `.env`, a rename from `.env`) the call is refused.
+function followProblem(args, cwd) {
+  const dash = args.indexOf('--');
+  const head = (dash < 0 ? args : args.slice(0, dash)).slice(1).filter((a) => a !== LOG_FORMAT && !DIFF_OUTPUT.has(a));
+  const tail = dash < 0 ? [] : args.slice(dash);
+  const res = spawnSync('git', ['--no-pager', 'log', '-z', '--format=', '--name-status', ...head, ...tail],
+    { cwd, encoding: 'utf8', maxBuffer: 512 * 1024 * 1024 });
+  if (res.error || res.status !== 0) return 'git log --follow falhou ao conferir o histórico seguido';
+  return res.stdout.split(/[\0\n]/).some((p) => p && isExcludedPath(p))
+    ? 'caminho excluído no histórico seguido por --follow (use log sem --follow, que exclui esses caminhos)'
+    : null;
+}
+
+function cmdGit(argv, cwd) {
+  const r = safeGitArgs(argv);
+  if (!r.ok) return fail(r.reason);
+  if (r.args[0] === 'log' && r.args.includes('--follow')) {
+    const why = followProblem(r.args, cwd);
+    if (why) return fail(why);
+  }
+  const ctx = origemContext({ cwd });
+  const redact = redactor([...ctx.authors, ...ctx.denyNames]);
+  const res = spawnSync('git', ['--no-pager', ...r.args], { cwd, encoding: 'utf8', maxBuffer: 512 * 1024 * 1024 });
+  if (res.error) return fail(`git indisponível: ${res.error.message}`);
+  const sub = r.args[0];
+  if (res.status !== 0) {
+    if (sub === 'grep' && res.status === 1 && !res.stderr) return 0;
+    return fail(redact(res.stderr || `git ${sub} falhou`).trimEnd());
+  }
+  let text = res.stdout ?? '';
+  if (sub === 'blame') text = text.split('\n').filter((l) => !/^(author|committer)(-[a-z]+)?( |$)/.test(l)).join('\n');
+  else if (sub === 'log' || sub === 'show') text = text.split('\n').filter((l) => !/^(co-authored-by|signed-off-by):/i.test(l)).join('\n');
+  process.stdout.write(cutLines(redact(text)));
+  return 0;
+}
+
+// ---------------------------------------------------------------- AC-12 resolveOriginItem
+const CUTOFF_DAY = '2026-10-01';
+const MERGE_RE = /^Merge branch 'worktree-(.+)' into development$/;
+const DOC_PATH_RE = /^docs\/(?:features|fixes|hotfixes)\/([^/]+)$/;
+const saoPauloDay = (epochSeconds) => new Intl.DateTimeFormat('en-CA', {
+  timeZone: 'America/Sao_Paulo', year: 'numeric', month: '2-digit', day: '2-digit',
+}).format(new Date(epochSeconds * 1000));
+
+const isAncestor = (a, b, cwd) => spawnSync('git', ['merge-base', '--is-ancestor', a, b], { cwd }).status === 0;
+
+export function resolveOriginItem(sha, { cwd = process.cwd() } = {}) {
+  if (typeof sha !== 'string' || !/^[0-9a-f]{4,64}$/i.test(sha)) return null;
+  const full = (runGit(['rev-parse', '--verify', '--quiet', `${sha}^{commit}`], cwd) ?? '').trim();
+  if (!full) return null;
+  const top = (runGit(['rev-parse', '--show-toplevel'], cwd) ?? cwd).trim();
+  const hasDoc = docChecker(top);
+  const [subject = '', at = '0', parentsRaw = ''] = (runGit(['show', '-s', '--format=%s%x00%at%x00%P', full], cwd) ?? '').replace(/\n$/, '').split('\0');
+  const parents = parentsRaw.split(' ').filter(Boolean);
+
+  // (1) conventional scope that is a slug with a doc
+  const scope = /^[A-Za-z]+\(([^)]+)\)!?:/.exec(subject)?.[1];
+  if (scope) {
+    for (const s of [scope, ...scope.split(',').map((x) => x.trim())]) if (s && hasDoc(s)) return s;
+  }
+  // (2) doc of an item the commit itself touched (added beats modified, then alphabetical)
+  if (parents.length <= 1) {
+    const diff = runGit(['diff-tree', '--root', '--no-commit-id', '-r', '--name-status', '--no-renames', full], cwd) ?? '';
+    const touched = [];
+    for (const l of diff.split('\n')) {
+      const [st, path] = l.split('\t');
+      const slug = itemSlugOf(DOC_PATH_RE.exec(path ?? '')?.[1] ?? '');
+      if (slug && st !== 'D') touched.push({ slug, added: st === 'A' });
+    }
+    touched.sort((a, b) => Number(b.added) - Number(a.added) || (a.slug < b.slug ? -1 : a.slug > b.slug ? 1 : 0));
+    if (touched.length) return touched[0].slug;
+  }
+  // (3) the worktree merge into development that carried the commit
+  const own = MERGE_RE.exec(subject);
+  if (own && hasDoc(own[1])) return own[1];
+  const ref = runGit(['rev-parse', '--verify', '--quiet', 'refs/heads/development'], cwd) ? 'development' : 'HEAD';
+  const merges = runGit(['log', '--merges', '--ancestry-path', '--reverse', '--format=%H%x1f%s%x1f%P', `${full}..${ref}`], cwd) ?? '';
+  for (const l of merges.split('\n')) {
+    const [mh, ms, mp = ''] = l.split('\x1f');
+    const m = ms && MERGE_RE.exec(ms);
+    const [p1, p2] = mp.split(' ').filter(Boolean);
+    if (!m || !p2 || !mh || !hasDoc(m[1])) continue;
+    if (isAncestor(full, p2, cwd) && !isAncestor(full, p1, cwd)) return m[1];
+  }
+  // (4) before the pipeline existed
+  return saoPauloDay(Number(at)) < CUTOFF_DAY ? PRE_PIPELINE : null;
+}
+
+// ---------------------------------------------------------------- AC-13 report
+function validDate(text) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(text ?? '').trim());
+  if (!m) return null;
+  const [y, mo, d] = [Number(m[1]), Number(m[2]), Number(m[3])];
+  const dt = new Date(Date.UTC(y, mo - 1, d));
+  if (dt.getUTCFullYear() !== y || dt.getUTCMonth() !== mo - 1 || dt.getUTCDate() !== d) return null;
+  return { text: `${m[1]}-${m[2]}-${m[3]}`, dt };
+}
+
+function docDate(text) {
+  const m = /^(?:- )?\*\*Date:\*\*[ \t]*(.*)$/m.exec(String(text ?? ''));
+  return m ? validDate(m[1]) : null;
+}
+
+function isoWeek({ dt }) {
+  const day = (dt.getUTCDay() + 6) % 7;
+  const thursday = new Date(dt.getTime() + (3 - day) * 86400000);
+  const year = thursday.getUTCFullYear();
+  const yearStart = Date.UTC(year, 0, 1);
+  const week = Math.floor((thursday.getTime() - yearStart) / 86400000 / 7) + 1;
+  return `${year}-W${String(week).padStart(2, '0')}`;
+}
+
+const bump = (map, key) => { map[key] = (map[key] ?? 0) + 1; };
+
+export function originReport(docs) {
+  const rep = { porClasse: {}, porSemana: {}, porItem: {}, invalidas: [], semOrigem: [], semData: [], naoSeAplica: [] };
+  for (const d of Array.isArray(docs) ? docs : []) {
+    if (!d || typeof d.text !== 'string') continue;
+    const parsed = parseOrigem(d.text);
+    const date = docDate(d.text);
+    for (const inv of parsed.invalid) rep.invalidas.push({ path: d.path, line: inv.line });
+    if (!date) rep.semData.push(d.path);
+    const { final } = finalOrigem(parsed.entries);
+    if (!final) {
+      if (!parsed.invalid.length) rep.semOrigem.push(d.path);
+      continue;
+    }
+    if (final.classe === 'não-se-aplica') { rep.naoSeAplica.push(d.path); continue; }
+    bump(rep.porClasse, final.classe);
+    if (date) bump(rep.porSemana, isoWeek(date));
+    for (const slug of new Set(final.origens)) bump(rep.porItem, slug);
+  }
+  return rep;
+}
+
+function repoTop(cwd) {
+  return (runGit(['rev-parse', '--show-toplevel'], cwd) ?? cwd).trim();
+}
+
+function readFixDocs(docsRoot) {
+  const base = dirname(docsRoot);
+  const docs = [];
+  for (const dir of ['fixes', 'hotfixes']) {
+    let names = [];
+    try { names = readdirSync(join(docsRoot, dir)).filter((n) => itemSlugOf(n) !== null).sort(); } catch { continue; }
+    for (const n of names) {
+      const abs = join(docsRoot, dir, n);
+      try { docs.push({ path: `${relative(base, abs).split(sep).join('/')}`, text: readFileSync(abs, 'utf8') }); } catch { /* unreadable doc is skipped */ }
+    }
+  }
+  return docs;
+}
+
+function cmdReport(argv, cwd) {
+  const rep = originReport(readFixDocs(join(repoTop(cwd), 'docs')));
+  if (argv.includes('--json')) {
+    process.stdout.write(`${JSON.stringify(rep, null, 2)}\n`);
+    return 0;
+  }
+  const out = [];
+  const map = (title, m) => {
+    out.push(`${title}:`);
+    const keys = Object.keys(m).sort();
+    if (!keys.length) out.push('  (nenhum)');
+    for (const k of keys) out.push(`  ${k}: ${m[k]}`);
+  };
+  map('Defeitos por classe', rep.porClasse);
+  map('Defeitos por semana', rep.porSemana);
+  map('Defeitos por item de origem', rep.porItem);
+  out.push(`Linhas inválidas: ${rep.invalidas.length}`);
+  for (const i of rep.invalidas) out.push(`  ${i.path}:${i.line}`);
+  for (const [title, list] of [['Sem Origem', rep.semOrigem], ['Sem data', rep.semData], ['Não se aplica', rep.naoSeAplica]]) {
+    out.push(`${title}: ${list.length}`);
+    for (const p of list) out.push(`  ${p}`);
+  }
+  process.stdout.write(`${out.join('\n')}\n`);
+  return 0;
+}
+
+// ---------------------------------------------------------------- AC-14 backfill
+const BACKFILL_CUTOFF = '2026-10-01';
+const LOCK_MAX_AGE_MS = 6 * 3600 * 1000;
+const LOCK_NAME = 'origem-backfill.lock';
+
+export function backfillPending({ docsRoot, batch = 10, force = false } = {}) {
+  const rows = [];
+  for (const d of readFixDocs(docsRoot)) {
+    const date = docDate(d.text);
+    if (!date || date.text < BACKFILL_CUTOFF) continue;
+    if (!force && finalOrigem(parseOrigem(d.text).entries).final) continue;
+    rows.push({ path: d.path, slug: itemSlugOf(basename(d.path)), date: date.text });
+  }
+  rows.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : a.path < b.path ? -1 : a.path > b.path ? 1 : 0));
+  return rows.slice(0, batch);
+}
+
+function lockPathOf(cwd) {
+  const common = (runGit(['rev-parse', '--path-format=absolute', '--git-common-dir'], cwd) ?? '').trim();
+  return common ? join(common, LOCK_NAME) : null;
+}
+
+const lockStat = (lock) => {
+  try { return statSync(lock); } catch { return null; }
+};
+
+const createExclusive = (path) => {
+  try {
+    closeSync(openSync(path, 'wx'));
+    return true;
+  } catch (e) {
+    if (e.code === 'EEXIST') return false;
+    throw e;
+  }
+};
+
+// Takes the lock. `stale` = the stat of the lock judged stale (null: there was none). Taking over a stale
+// lock is serialized by a claim file named after that lock's identity (inode + mtime), created with O_EXCL:
+// only the claim holder may remove it, and only once it re-reads the same lock, still stale. A fresh lock
+// another session created in between is never removed. The final creation is O_EXCL too: exactly one wins.
+function takeLock(lock, stale, now) {
+  if (stale) {
+    const claim = `${lock}.claim.${stale.ino}.${Math.trunc(stale.mtimeMs)}`;
+    if (!createExclusive(claim)) return false;
+    try {
+      const cur = lockStat(lock);
+      const same = cur && cur.ino === stale.ino && cur.mtimeMs === stale.mtimeMs && now - cur.mtimeMs >= LOCK_MAX_AGE_MS;
+      if (cur && !same) return false;
+      if (cur) unlinkSync(lock);
+    } finally {
+      try { unlinkSync(claim); } catch { /* claim already gone */ }
+    }
+  }
+  return createExclusive(lock);
+}
+
+function cmdBackfill(argv, cwd, opts) {
+  const [sub, ...rest] = argv;
+  const lock = lockPathOf(cwd);
+  if (!lock) return fail('fora de um repositório git');
+  const now = opts.now ?? Date.now();
+  if (sub === 'release') {
+    try { unlinkSync(lock); } catch { /* no lock to release */ }
+    return 0;
+  }
+  if (sub !== 'next') return fail('uso: origem.mjs backfill <next [--batch N] [--force] | release>');
+  let batch = 10;
+  let force = false;
+  for (let i = 0; i < rest.length; i++) {
+    if (rest[i] === '--force') force = true;
+    else if (rest[i] === '--batch') {
+      const v = rest[++i];
+      if (!/^\d+$/.test(v ?? '') || Number(v) < 1 || Number(v) > 50) return fail('batch entre 1 e 50');
+      batch = Number(v);
+    } else return fail(`opção desconhecida: ${rest[i]}`);
+  }
+  const seen = lockStat(lock);
+  if (seen && now - seen.mtimeMs < LOCK_MAX_AGE_MS) return fail('backfill já em andamento');
+  const list = backfillPending({ docsRoot: join(repoTop(cwd), 'docs'), batch, force });
+  if (list.length && !takeLock(lock, seen, now)) return fail('backfill já em andamento');
+  process.stdout.write(`${JSON.stringify(list)}\n`);
+  return 0;
+}
+
+// AC-12 for the origin-tracer: read-only, prints the origin item of a commit — its slug, `pré-pipeline`,
+// or `null` (no item found: the tracer then writes `desconhecida`).
+function cmdResolve(argv, cwd) {
+  if (argv.length !== 1) return fail('uso: origem.mjs resolve <sha>');
+  process.stdout.write(`${resolveOriginItem(argv[0], { cwd }) ?? 'null'}\n`);
+  return 0;
+}
+
+const COMMANDS = {
+  write: (argv, cwd) => cmdWrite(argv, cwd),
+  git: (argv, cwd) => cmdGit(argv, cwd),
+  resolve: (argv, cwd) => cmdResolve(argv, cwd),
+  report: (argv, cwd) => cmdReport(argv, cwd),
+  backfill: (argv, cwd, opts) => cmdBackfill(argv, cwd, opts),
+};
+
+export function main(argv, cwd = process.cwd(), opts = {}) {
+  const [cmd, ...rest] = argv;
+  const run = Object.hasOwn(COMMANDS, cmd) ? COMMANDS[cmd] : null;
+  if (!run) return fail('uso: origem.mjs <write|git|resolve|report|backfill> …');
+  return run(rest, cwd, opts);
+}
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  process.exitCode = main(process.argv.slice(2));
+}
