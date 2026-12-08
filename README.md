@@ -23,7 +23,7 @@ Pin a release in a team repository's `.claude/settings.json`:
 ```json
 {
   "extraKnownMarketplaces": {
-    "pedro-php-gated": { "source": { "source": "github", "repo": "pedro-php/gated-pipeline", "ref": "v0.5.0" } }
+    "pedro-php-gated": { "source": { "source": "github", "repo": "pedro-php/gated-pipeline", "ref": "v0.5.1" } }
   },
   "enabledPlugins": { "gated-pipeline@pedro-php-gated": true },
   "permissions": { "allow": ["Bash(gated *)"] }
@@ -54,6 +54,7 @@ words and paths in the config:
 |---|---|
 | `permsContent` | regexes: content that puts a file on the perms axis and tags the summary's perms risk |
 | `moneyContent` | regexes: content that tags the summary's money risk (default: price, payment, billing, …) |
+| `okfTechDomains` | chat-id domains whose addresses the OKF privacy check reads as technical ids, not e-mails (built in: `g.us`, `c.us`; e.g. `s.whatsapp.net`) |
 | `tenancyWords` | lower-case words of the project's tenant key and phrasing, for `retire`'s tenancy floor (default: accountid, other account, tenant, permiss, forbidden) |
 | `sessionClient` | `{ dir, client, sessionDirs, header }`: the mobile session rule — only `client` may fetch or send the auth headers; nothing under `dir` stores tokens in AsyncStorage or logs them. No key, no rule |
 | `worktreePorts` | the `.env` keys a worktree gets its own port for (default: `APP_PORT`, `FRONTEND_PORT`, … `GATEWAY_PORT`, `LANDING_PORT`) |

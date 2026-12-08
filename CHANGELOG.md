@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.5.1 — unreleased
+
+Found by the cut-over rehearsal of the source monorepo (pt-BR docs):
+
+- `.okf-pii-allow.json` reads each entry's text under the doc language's key:
+  `reason` with `en`, `motivo` with `pt-BR` (as v0.3.1 wrote it). 0.4.0 renamed
+  the key, so a pt-BR bundle's allow-list read as invalid and every doc it
+  covered failed the privacy check.
+- New config key `okfTechDomains`: chat-id domains whose addresses the OKF
+  privacy check reads as technical ids, not e-mails (built in: `g.us`, `c.us`).
+  0.4.0 dropped `s.whatsapp.net` from the built-in list; a project that quotes
+  WhatsApp JIDs in its docs sets `"okfTechDomains": ["s.whatsapp.net"]`.
+
 ## 0.5.0 — 2026-12-08
 
 ### Doc language: `"locale": "en" | "pt-BR"`
