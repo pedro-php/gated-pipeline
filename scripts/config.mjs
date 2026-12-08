@@ -36,6 +36,7 @@ export const DEFAULTS = Object.freeze({
   permsContent: [],
   moneyContent: [],
   tenancyWords: [],
+  okfTechDomains: [],
   worktreePorts: null,
   locale: "en",
 });
@@ -151,6 +152,8 @@ export function checkConfig(cfg) {
     p.push("worktreePorts: expected a non-empty list of env keys");
   if (cfg.tenancyWords !== undefined && !(Array.isArray(cfg.tenancyWords) && cfg.tenancyWords.every((w) => typeof w === "string" && /^[a-z0-9]+(?: [a-z0-9]+)*$/.test(w))))
     p.push("tenancyWords: expected a list of lower-case words");
+  if (cfg.okfTechDomains !== undefined && !(Array.isArray(cfg.okfTechDomains) && cfg.okfTechDomains.every((d) => typeof d === "string" && /^[a-z0-9-]+(?:\.[a-z0-9-]+)+$/.test(d))))
+    p.push("okfTechDomains: expected a list of lower-case domains (e.g. \"s.whatsapp.net\")");
   return p;
 }
 

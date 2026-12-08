@@ -287,3 +287,42 @@ test('origin: pipelineStart and timeZone come from the config; without them no c
   writeFileSync(join(root, 'gated.config.json'), JSON.stringify({ origin: { pipelineStart: '2026-09-30' } }));
   assert.equal(resolve(), 'null');
 });
+
+// The `.okf-pii-allow.json` entries keep the key of the doc language (v0.3.1 docs: `motivo`).
+test('okf: the pii allow-list reads `reason` under en and `motivo` under pt-BR', () => {
+  const code = (key) => `
+    import { mkdtempSync, writeFileSync } from 'node:fs';
+    import { join } from 'node:path';
+    import { tmpdir } from 'node:os';
+    const { readAllowList } = await import(${JSON.stringify(join(SCRIPTS, 'okf-check.mjs'))});
+    const dir = mkdtempSync(join(tmpdir(), 'gp-allow-'));
+    writeFileSync(join(dir, '.okf-pii-allow.json'), JSON.stringify([{ file: 'a.md', ${key}: 'the spec quotes the detector examples', max: 2 }]));
+    console.log(JSON.stringify(readAllowList(dir, 't')));`;
+  const enOk = inLocale('en', code('reason'));
+  assert.equal(enOk.status, 0, enOk.stderr);
+  assert.equal(enOk.json.entries[0].reason, 'the spec quotes the detector examples');
+  assert.equal(inLocale('en', code('motivo')).json.entries, null);
+  const ptOk = inLocale('pt-BR', code('motivo'));
+  assert.equal(ptOk.json.entries[0].reason, 'the spec quotes the detector examples');
+  assert.equal(inLocale('pt-BR', code('reason')).json.entries, null);
+});
+
+test('okf: okfTechDomains in gated.config.json adds chat-id domains the privacy check exempts', () => {
+  const root = mkdtempSync(join(tmpdir(), 'gp-tech-'));
+  const env = { ...process.env, CLAUDE_PROJECT_DIR: root };
+  delete env.GATED_DEFAULT_CONFIG;
+  const check = () => {
+    const r = spawnSync(process.execPath, ['--input-type=module', '-e', `
+      const { piiMatches } = await import(${JSON.stringify(join(SCRIPTS, 'okf-check.mjs'))});
+      console.log(JSON.stringify(piiMatches('jid 5511987650000@s.whatsapp.net and 120363@g.us').map((m) => m.kind)));`], { cwd: root, env, encoding: 'utf8' });
+    assert.equal(r.status, 0, r.stderr);
+    return JSON.parse(r.stdout);
+  };
+  assert.ok(check().includes('email'), 'without the key an s.whatsapp.net address is an e-mail');
+  writeFileSync(join(root, 'gated.config.json'), JSON.stringify({ okfTechDomains: ['s.whatsapp.net'] }));
+  assert.ok(!check().includes('email'), 'with the key it is a technical id');
+  writeFileSync(join(root, 'gated.config.json'), JSON.stringify({ okfTechDomains: ['Not A Domain'] }));
+  const bad = spawnSync(join(PLUGIN, 'cli', 'gated'), ['config', 'check'], { cwd: root, env, encoding: 'utf8' });
+  assert.notEqual(bad.status, 0);
+  assert.match(bad.stdout + bad.stderr, /okfTechDomains: expected a list of lower-case domains/);
+});

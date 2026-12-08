@@ -36,10 +36,12 @@
 // scripts/okf-migrate.mjs, so the migration and the validator read markdown,
 // links, paths, personal data and the base with one ruler.
 
-import { engineScript, okfEnabled, okfMigrateScript } from "./plugin-root.mjs";
+import { engineProject, engineScript, okfEnabled, okfMigrateScript } from "./plugin-root.mjs";
+import { loadConfig } from "./config.mjs";
 import { spawnSync } from "node:child_process";
 import { lstatSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, posix, resolve } from "node:path";
+import { L } from "./locale.mjs";
 import { fileURLToPath } from "node:url";
 
 export const OKF_TYPES = ["Feature", "Fix", "Hotfix", "Retire", "Module", "Contract", "Convention", "Guide", "Index", "Template", "Report", "Prompt", "Minutes", "Analysis"];
@@ -660,7 +662,20 @@ const SYNTHETIC_SUBSCRIBER = /^(?:87654321|12345678|23456789|0000000\d)$/;
 const EMAIL_LOCAL = /[A-Za-z0-9._%+-]/;
 const EMAIL_DOMAIN = /[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?)*\.[A-Za-z]{2,}/y;
 // Chat-id domains of messaging gateways: an address there is a technical id, not a mailbox.
-const TECH_DOMAINS = new Set(["g.us", "c.us"]);
+// A project adds its gateways' own in gated.config.json `okfTechDomains` (e.g. "s.whatsapp.net").
+let techDomains = null;
+function techDomain(d) {
+  if (!techDomains) {
+    let extra = [];
+    try {
+      extra = loadConfig(engineProject()).okfTechDomains ?? [];
+    } catch {
+      // a bad config fails loud where it is read for its own sake
+    }
+    techDomains = new Set(["g.us", "c.us", ...extra]);
+  }
+  return techDomains.has(d);
+}
 const RESERVED_DOMAINS = ["example.com", "example.org", "example.net", "exemplo.com"];
 const RESERVED_TLDS = new Set(["example", "test", "invalid", "localhost", "service"]);
 // A label of the domain, in any position but the last, that marks the
@@ -669,7 +684,7 @@ const EXAMPLE_LABELS = new Set(["example", "exemplo"]);
 
 function emailExempt(domain) {
   const d = domain.toLowerCase();
-  if (TECH_DOMAINS.has(d)) return true;
+  if (techDomain(d)) return true;
   if (RESERVED_DOMAINS.some((r) => d === r || d.endsWith(`.${r}`))) return true;
   const labels = d.split(".");
   if (labels.slice(0, -1).some((l) => EXAMPLE_LABELS.has(l))) return true;
@@ -790,6 +805,7 @@ export function findPii(text) {
 export const allowMaxValid = (entry) => Number.isInteger(entry?.max) && entry.max >= 1;
 
 // The exception list at the bundle root: { entries: [{ file, reason, max? }] }
+// (`reason` is read from the key of the doc language: L("okf.allowReason"))
 // when absent or a JSON array of objects with the two text keys, { entries:
 // null } otherwise (`max` is each reader's to judge). Throws when it cannot be
 // read.
@@ -815,10 +831,11 @@ export function readAllowList(absRoot, label) {
     return { entries: null };
   }
   if (!Array.isArray(parsed)) return { entries: null };
+  const key = L("okf.allowReason");
   for (const e of parsed) {
-    if (!e || typeof e !== "object" || Array.isArray(e) || typeof e.file !== "string" || typeof e.reason !== "string") return { entries: null };
+    if (!e || typeof e !== "object" || Array.isArray(e) || typeof e.file !== "string" || typeof e[key] !== "string") return { entries: null };
   }
-  return { entries: parsed };
+  return { entries: parsed.map((e) => ({ ...e, reason: e[key] })) };
 }
 
 // ------------------------------------------------------------------ description

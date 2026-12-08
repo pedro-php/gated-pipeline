@@ -215,6 +215,8 @@ export const TABLE = Object.freeze({
     "pt-BR": "Os 200 itens mais recentes (features, fixes, hotfixes), do mais novo para o mais antigo.",
   },
   "okf.packagesLabel": { en: "Affected packages", "pt-BR": "Pacotes afetados" },
+  // The text key of a `.okf-pii-allow.json` entry: { file, <key>, max? }.
+  "okf.allowReason": { en: "reason", "pt-BR": "motivo" },
   "okf.noItems": { en: "no items", "pt-BR": "nenhum item" },
   "okf.syntheticEmail": { en: "contact@example.com", "pt-BR": "contato@exemplo.com" },
 });
