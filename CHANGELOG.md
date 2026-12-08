@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.5.1 — unreleased
+## 0.5.1 — 2026-12-08
 
 Found by the cut-over rehearsal of the source monorepo (pt-BR docs):
 
