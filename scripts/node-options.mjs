@@ -1,4 +1,4 @@
-import { engineProject, VENDORED, PLUGIN_ROOT } from './plugin-root.mjs';
+import { engineProject, VENDORED } from './plugin-root.mjs';
 // Node's option sets (what the guard reads of a `node` line), the parser that
 // regenerates the valued list from `node --help`, and the gate step that
 // compares it against node 24.18.0 (interview-minors AC-10, AC-11, AC-12, AC-16).
@@ -54,8 +54,10 @@ export function valuedFromHelp(text) {
 }
 
 // Runs the option test under the node 24.18.0 binary of `home`, or fails citing
-// the path it expected: the comparison must never be skipped silently.
-export function runNode24Test({ home, root } = {}) {
+// the path it expected: the comparison must never be skipped silently. `mirror`:
+// a suite mirror (suite-mirror.mjs) to run it in; the test is written for the
+// vendored layout, so a plugin install cannot run it from its own test/.
+export function runNode24Test({ home, root, mirror = null } = {}) {
   const missing = (extra = '') => ({
     code: 1,
     output: `node 24.18.0 not usable: expected ${GATE_BIN} under HOME${extra}\n`,
@@ -66,7 +68,7 @@ export function runNode24Test({ home, root } = {}) {
   const ver = spawnSync(bin, ['--version'], { encoding: 'utf8' });
   const got = String(ver.stdout || '').trim();
   if (got !== 'v24.18.0') return missing(` (${bin} reports ${got || 'nothing'})`);
-  const r = spawnSync(bin, ['--test', ...(VENDORED ? ['.claude/hooks/node-options.test.mjs'] : [join(PLUGIN_ROOT, 'test', 'node-options.test.mjs')])], { cwd: root, encoding: 'utf8' });
+  const r = spawnSync(bin, ['--test', '.claude/hooks/node-options.test.mjs'], { cwd: mirror ?? root, encoding: 'utf8' });
   return { code: r.status ?? 1, output: `${r.stdout || ''}${r.stderr || ''}` };
 }
 
@@ -75,7 +77,15 @@ const mainArgv1 = process.argv[1];
 const mainUrl = import.meta.url;
 if (process.argv[2] === 'gate' && runAsMain(mainArgv1, mainUrl)) {
   const root = engineProject();
-  const { code, output } = runNode24Test({ home: process.env.HOME, root });
-  process.stdout.write(output);
-  exitAfterFlush(code);
+  // Plugin install: the test runs in a mirror of the plugin's own suite.
+  const kit = VENDORED ? null : await import('./suite-mirror.mjs');
+  const mirror = kit ? kit.buildMirror() : null;
+  let res;
+  try {
+    res = runNode24Test({ home: process.env.HOME, root, mirror });
+  } finally {
+    if (mirror) kit.removeMirror(mirror);
+  }
+  process.stdout.write(res.output);
+  exitAfterFlush(res.code);
 }

@@ -6,7 +6,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { decision, hook, install, run } from './kit.mjs';
 
@@ -258,4 +258,17 @@ test('gated hook-tests runs the project\'s own .claude/hooks tests in the vendor
   assert.equal(one.status, 0, one.stderr);
   assert.match(one.stdout, /^# tests 7$/m);
   assert.equal(run(t, 'gated', ['hook-tests', 'nope.test.mjs']).status, 2);
+});
+
+test('gated node-options gate runs the option test from a plugin install (the mechanic step of a hooks change)', () => {
+  const t = install({ tests: true });
+  // The gate wants node 24.18.0 under HOME: a stand-in that reports it and runs this node.
+  const bin = join(t.home, '.nvm', 'versions', 'node', 'v24.18.0', 'bin');
+  mkdirSync(bin, { recursive: true });
+  writeFileSync(join(bin, 'node'), `#!/bin/sh\n[ "$1" = --version ] && { echo v24.18.0; exit 0; }\nexec "${process.execPath}" "$@"\n`);
+  chmodSync(join(bin, 'node'), 0o755);
+  const r = run(t, 'gated', ['node-options', 'gate']);
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.match(r.stdout, / pass [1-9]/);
+  assert.match(r.stdout, / fail 0\n/);
 });
