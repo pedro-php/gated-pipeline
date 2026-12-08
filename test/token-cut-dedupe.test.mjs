@@ -242,6 +242,9 @@ for (const row of specRows('token-cut-stage-session-slices-effort', 'AC-16')) {
         if (row.ex === 'b') {
           patchState(root, (s) => {
             s.stage = 'docs';
+            // defect-origin-trace AC-5.e: no `origin` mark → finish skips the
+            // `## Origin` check (pinned in wf.test.mjs; this row pins the registry).
+            delete s.origin;
           });
         }
         const r = row.ex === 'b' ? wfx(root, ['finish', '--no-summary', 'fixture', '--no-okf', 'fixture']) : wfx(root, ['abandon']);

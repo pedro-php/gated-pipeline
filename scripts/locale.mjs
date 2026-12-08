@@ -91,6 +91,9 @@ export const TABLE = Object.freeze({
   "label.observed": { en: "Observed", "pt-BR": "Observado" },
   "label.target": { en: "Target", "pt-BR": "Alvo" },
   "label.hotfixKind": { en: "Kind", "pt-BR": "Tipo" },
+  // A fix's kind (bug | refactor) and an item's date: English labels in both templates.
+  "label.fixKind": { en: "Kind", "pt-BR": "Kind" },
+  "label.date": { en: "Date", "pt-BR": "Date" },
 
   // ------------------------------------------------------ spec-row column words
   "column.expected": { en: "expected", "pt-BR": "esperado" },
@@ -126,6 +129,29 @@ export const TABLE = Object.freeze({
   "rounds.openRe": { en: "deferred|open", "pt-BR": "adiad|aberto" },
   "e2e.noRe": { en: "NO", "pt-BR": "N[ÃA]O" },
   "marker.gateProof": { en: "**Proof:** gate (whole suite)", "pt-BR": "**Prova:** portão (suíte inteira)" },
+
+  // ------------------------------------------- a `## Origin` line (origin.mjs)
+  // `- **<source>:** <class> · origin: `<slug>` · confidence: <c> · evidence: <e> · reason: <text>`
+  "origin.source.correction": { en: "correction", "pt-BR": "correção" },
+  "origin.class.regression": { en: "regression", "pt-BR": "regressão" },
+  "origin.class.implementation": { en: "implementation", "pt-BR": "implementação" },
+  "origin.class.specGap": { en: "spec-gap", "pt-BR": "lacuna-de-spec" },
+  "origin.class.external": { en: "external", "pt-BR": "externa" },
+  "origin.class.unknown": { en: "unknown", "pt-BR": "desconhecida" },
+  "origin.class.undetermined": { en: "undetermined", "pt-BR": "não-determinada" },
+  "origin.class.notApplicable": { en: "not-applicable", "pt-BR": "não-se-aplica" },
+  "origin.confidence.high": { en: "high", "pt-BR": "alta" },
+  "origin.confidence.medium": { en: "medium", "pt-BR": "média" },
+  "origin.confidence.low": { en: "low", "pt-BR": "baixa" },
+  "origin.field.origin": { en: "origin", "pt-BR": "origem" },
+  "origin.field.confidence": { en: "confidence", "pt-BR": "confiança" },
+  "origin.field.evidence": { en: "evidence", "pt-BR": "evidência" },
+  "origin.field.reason": { en: "reason", "pt-BR": "motivo" },
+  "origin.prePipeline": { en: "pre-pipeline", "pt-BR": "pré-pipeline" },
+  "origin.nd.cap": { en: "cap of 40 calls reached", "pt-BR": "teto de 40 chamadas atingido" },
+  "origin.nd.time": { en: "tracer gave no answer within the time limit", "pt-BR": "tracer sem resposta no tempo limite" },
+  "origin.nd.format": { en: "tracer failed: output out of format", "pt-BR": "tracer falhou: saída fora do formato" },
+  "origin.diverges": { en: "diverges from", "pt-BR": "diverge de" },
 
   // ---------------------------------------------------------- the summary page
   "page.none": { en: "none", "pt-BR": "nenhum" },

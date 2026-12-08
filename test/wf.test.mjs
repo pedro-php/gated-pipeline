@@ -287,6 +287,12 @@ test('hotfix-fast: a hotfix starts at tests, other types still at specs', () => 
   assert.equal(res.json.stage, 'tests');
   // The summary page is not what this test is about: waive it explicitly
   // rather than teaching the fixture to fake a published link.
+  // Nor is the origin check (defect-origin-trace AC-5, pinned below): drop
+  // the `origin` mark so finish treats it as an item without one (AC-5.e).
+  const statePath = join(root, '.claude', 'state', 'current.json');
+  const s = JSON.parse(readFileSync(statePath, 'utf8'));
+  delete s.origin;
+  writeFileSync(statePath, `${JSON.stringify(s, null, 2)}\n`);
   wf(root, ['finish', '--no-summary', 'fixture']);
   assert.equal(wf(root, ['start', 'y', 'fix', 'auto']).json.stage, 'specs');
   rmSync(root, { recursive: true, force: true });
@@ -302,3 +308,102 @@ test('AC-6: finish archives with stage done and clears current.json', () => {
   assert.equal(wf(root, ['get']).status, 1);
   rmSync(root, { recursive: true, force: true });
 });
+
+// ---- defect-origin-trace AC-5 / AC-6: the `origin: 1` mark and the finish check ----
+import { createRequire as originCreateRequire } from 'node:module';
+import * as originKit from './test-kit.mjs';
+
+const { specRows } = originCreateRequire(import.meta.url)('../../spec-rows/load.cjs');
+const ORIGIN_STATE = (root) => join(root, '.claude', 'state', 'current.json');
+const ORIGIN_AUTHOR = 'Jane Tester';
+
+function originDocWith(section, { sha, reason = 'the code ignored the edge criterion the spec covered' }) {
+  const head = ['# Fix: x', '', '## Specifications', '- _(fix)_', ''];
+  const docLine = (origin, evid, why) =>
+    `- **docs:** implementation · origin: ${origin} · confidence: high · evidence: ${evid} · reason: ${why}`;
+  const body = {
+    valid: ['## Origin', docLine('`old-item`', sha, reason)],
+    'undetermined with a valid reason': [
+      '## Origin',
+      '- **docs:** undetermined · origin: — · confidence: low · evidence: — · reason: the tracer hit the read cap before it reached the origin',
+    ],
+    'line with a slug without a doc': ['## Origin', docLine('`ghost-without-doc`', sha, reason)],
+    '5 problems': ['## Origin', 'loose prose one', 'loose prose two', 'loose prose three', 'loose prose four', 'loose prose five'],
+    'reason with the name of a git author': ['## Origin', docLine('`old-item`', sha, `the code by ${ORIGIN_AUTHOR} ignored the edge criterion`)],
+  }[section];
+  return [...head, ...(body ?? []), ''].join('\n');
+}
+
+for (const row of specRows('defect-origin-trace', 'AC-5')) {
+  test(`defect-origin-trace AC-5.${row.ex}: ${row.type}, mark ${row['origin mark']}, section ${row.section}, flag ${row.flag} → ${row.expected}`, () => {
+    const root = originKit.makeRepo({ 'docs/features/2026-10-05-old-item.md': '# Feature: old-item\n' });
+    try {
+      originKit.git(root, ['config', 'user.name', ORIGIN_AUTHOR]);
+      originKit.git(root, ['config', 'user.email', 'jane@example.test']);
+      originKit.write(root, 'a.txt', 'a\n');
+      originKit.commitAll(root, 'feat: old item');
+      const sha = originKit.git(root, ['rev-parse', '--short=10', 'HEAD']);
+      const started = originKit.wf(root, row.type === 'hotfix' ? ['start', 'x', 'hotfix', 'small'] : ['start', 'x', row.type]);
+      assert.equal(started.status, 0, started.stderr);
+      const docRel = started.json.artifacts.doc;
+      const state = JSON.parse(readFileSync(ORIGIN_STATE(root), 'utf8'));
+      if (row['origin mark'] === '1') state.origin = 1;
+      else delete state.origin;
+      writeFileSync(ORIGIN_STATE(root), JSON.stringify(state, null, 2) + '\n');
+
+      const sec = row.section;
+      const absent = sec === 'absent' || sec === "the state's doc deleted";
+      const docText = originDocWith(absent ? 'absent' : sec.startsWith('valid') ? 'valid' : sec, { sha });
+      if (sec === "the state's doc deleted") rmSync(join(root, docRel), { force: true });
+      else originKit.write(root, docRel, docText);
+      if (!/without `origin-denied-names\.txt`/.test(sec)) {
+        const common = originKit.git(root, ['rev-parse', '--git-common-dir']);
+        writeFileSync(join(root, common, 'origin-denied-names.txt'), 'Synthetic Person\n');
+      }
+
+      const args = ['finish', '--no-summary', 'fixture'];
+      const m = /--no-okf\s+"([^"]*)"/.exec(row.flag);
+      if (m) args.push('--no-okf', m[1]);
+      const r = originKit.wf(root, args);
+      const text = `${r.stdout}${r.stderr}`;
+      if (/^finish goes on/.test(row.expected)) {
+        assert.equal(r.status, 0, text);
+        assert.equal(r.json?.archived, true, text);
+        const warn = /warning "([^"]+)"/.exec(row.expected)?.[1];
+        if (warn) assert.ok(text.includes(warn), text);
+        return;
+      }
+      assert.notEqual(r.status, 0, `finish must refuse: ${text}`);
+      assert.ok(existsSync(ORIGIN_STATE(root)), 'the item stays active');
+      const quoted = /naming "([^"]+)"/.exec(row.expected)?.[1];
+      if (quoted) assert.ok(text.includes(quoted), text);
+      if (sec === "the state's doc deleted") assert.ok(text.includes('doc not found'), text);
+      if (sec === 'line with a slug without a doc') assert.ok(text.includes('ghost-without-doc'), text);
+      if (sec === 'reason with the name of a git author') assert.ok(text.includes('git author name'), text);
+      if (sec === '5 problems') {
+        assert.ok(text.includes('(+2)'), text);
+        const list = /^.*\(\+2\)/m.exec(text)?.[0] ?? '';
+        assert.equal(list.replace(/\s*\(\+2\)$/, '').split('; ').length, 3, `3 listed: ${text}`);
+      }
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+}
+
+for (const row of specRows('defect-origin-trace', 'AC-6')) {
+  test(`defect-origin-trace AC-6.${row.ex}: start of a ${row.type} → origin in state ${row['expected: origin in state']}`, () => {
+    const root = originKit.makeRepo({ 'server/src/a/a.spec.ts': "it('a', () => {});\n" });
+    try {
+      const args = row.type === 'hotfix' ? ['start', 'x', 'hotfix', 'small'] : row.type === 'retire' ? ['start', 'x', 'retire', 'server/src/**'] : ['start', 'x', row.type];
+      const started = originKit.wf(root, args);
+      assert.equal(started.status, 0, started.stderr);
+      const state = JSON.parse(readFileSync(ORIGIN_STATE(root), 'utf8'));
+      const want = row['expected: origin in state'];
+      if (want === 'absent') assert.ok(!('origin' in state), `origin not in state: ${state.origin}`);
+      else assert.equal(String(state.origin), want);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+}

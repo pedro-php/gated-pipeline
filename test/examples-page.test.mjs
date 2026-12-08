@@ -72,6 +72,9 @@ function item(root, { type = 'hotfix', flow = 2 } = {}) {
   const doc = started.json?.artifacts?.doc;
   assert.ok(doc, 'wf start names the item doc');
   patchState(root, (s) => {
+    // defect-origin-trace AC-5.e: an item without the `origin` mark finishes as
+    // before; the `## Origin` check is not what this file pins (wf.test.mjs does).
+    delete s.origin;
     if (flow) {
       s.flow = flow;
       delete s.mode;

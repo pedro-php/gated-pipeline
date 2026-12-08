@@ -23,6 +23,7 @@ import { FINDINGS_SECTION } from "./state.mjs";
 import { cascadeLine } from "./cascade.mjs";
 import { defaultDirs } from "./token-report.mjs";
 import { L, locale } from "./locale.mjs";
+import { originWord } from "./origin.mjs";
 
 const SHELL = "docs/templates/artifact-page.html";
 
@@ -281,6 +282,20 @@ export function retireRuleLines(f) {
 
 // retire-lane-llm-speedup AC-22: what the new flow spent — subjects read, candidates, Stryker runs and
 // minutes (the token cost stays in the generated `## Token cost`). `retire` is `facts.retire`.
+// defect-origin-trace AC-8: the origin of the defect, from the final line of `## Origin`, and
+// each line that diverges from it. Generated, so it is paid from the section's budget.
+export function originPageLines(f) {
+  const final = f?.origin?.final;
+  if (!final) return [];
+  // The doc's own words (locale.mjs): the engine keeps the canonical ones.
+  const slugs = (e) => (Array.isArray(e.origins) && e.origins.length ? e.origins.map((o) => originWord("slug", o)).join(", ") : "—");
+  const cls = (e) => originWord("class", e.class);
+  return [
+    `${L("heading.origin")}: ${cls(final)} · ${slugs(final)} · ${L("origin.field.confidence")} ${originWord("confidence", final.confidence)}`,
+    ...(f.origin.divergences ?? []).map((d) => `${L("origin.diverges")} ${originWord("source", d.source)}: ${cls(d)} · ${slugs(d)}`),
+  ];
+}
+
 export function retireCostLine(retire) {
   const n = (x) => (Number.isFinite(x) ? x : 0);
   return `Subjects read: ${n(retire?.subjects)} · candidates: ${n(retire?.approved)} · Stryker: ${n(retire?.strykerRuns)} runs, ${n(retire?.strykerMinutes)} min`;
@@ -291,7 +306,7 @@ function findingsSection(f) {
   // the survivors, the locked-test appends and justified new test files, then
   // the run-split plans. All are paid from the section's budget; the agent's
   // bullets get what is left.
-  const generated = [gateLine(f), carryLine(f), survivorsLine(f), lockAppendsLine(f), ...justifiedFilesLine(f), ...lotsLines(f), ...retireRuleLines(f), ...(f?.type === "retire" && f.retire ? [retireCostLine(f.retire)] : []), cascadeLine(f.cascade)].filter(Boolean);
+  const generated = [gateLine(f), ...originPageLines(f), carryLine(f), survivorsLine(f), lockAppendsLine(f), ...justifiedFilesLine(f), ...lotsLines(f), ...retireRuleLines(f), ...(f?.type === "retire" && f.retire ? [retireCostLine(f.retire)] : []), cascadeLine(f.cascade)].filter(Boolean);
   const bullets = f.prose?.findings ?? [];
   const room = ACHADOS_TEXT_MAX - cost(FINDINGS_SECTION) - costAll(generated);
   const fitted = bullets.length ? fit(bullets, room) : null;

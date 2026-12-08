@@ -172,6 +172,13 @@ the summary page refuses to merge with a deferred or open `[blocker]`; categorie
      "In short" empty or over 600 characters, and with "What changed", "Pre-mortem" or the **Signal:**
      of "Rollback" empty. -->
 
+## Origin
+<!-- Filled by the `origin-tracer` agent through `gated origin write` (never by hand);
+     it stays outside `## Specifications`/`## Rules`. Format of each line (≤ 200 characters in the reason):
+     `- **<specs|docs|correction|backfill>:** <class> · origin: `<item slug>` · confidence: <high|medium|low> · evidence: <short sha> · reason: <text>`
+     Classes: spec-gap, implementation, regression, external, unknown, undetermined, not-applicable. -->
+- _(filled by the origin-tracer)_
+
 ## In short
 <!-- 2–4 sentences, one paragraph, up to 600 characters: what was done and why, for whoever will only read
      the decision and this section. It shows right below the decision on the page, whose 2000 visible characters

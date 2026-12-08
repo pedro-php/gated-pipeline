@@ -106,7 +106,7 @@ export const RETIRE_SKELETON = [
   '# Retire: <name>',
   '',
   '- **Slug:** <slug>',
-  '- **Date:** <YYYY-MM-DD>',
+  `- **${L('label.date')}:** <YYYY-MM-DD>`,
   '',
   `## ${L('heading.retireScope')}`,
   '',

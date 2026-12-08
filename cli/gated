@@ -23,7 +23,7 @@ case "$tool" in
   wf|backwards-proof|gate-diff|gate-mechanic|gate-mutate|gate-stats|go-run|heavy-slot|\
   interface-check|llm-mutants|merge-approved|night-run|node-options|okf-check|red-check|\
   retire|spec-extract|spec-rows|summary-facts|summary-page|test-dedupe|test-output|\
-  test-weight|token-ledger|token-report|worktree-env|config|okf-migrate|hook-tests) ;;
+  test-weight|token-ledger|token-report|worktree-env|config|okf-migrate|hook-tests|origin) ;;
   root)
     # The plugin's directory: its agents/, protocol/ and templates/ are read from there.
     echo "$root"
@@ -43,7 +43,7 @@ case "$tool" in
     exit 0 ;;
   ""|-h|--help)
     echo "usage: gated <tool> [args…]" >&2
-    echo "tools: wf gate-mechanic gate-mutate gate-diff gate-stats spec-extract spec-rows interface-check red-check summary-facts summary-page heavy-slot night-run test-output token-report token-ledger backwards-proof merge-approved retire llm-mutants okf-check test-dedupe test-weight go-run node-options worktree-env config okf-migrate hook-tests root path" >&2
+    echo "tools: wf gate-mechanic gate-mutate gate-diff gate-stats spec-extract spec-rows interface-check red-check summary-facts summary-page heavy-slot night-run test-output token-report token-ledger backwards-proof merge-approved retire llm-mutants okf-check test-dedupe test-weight go-run node-options worktree-env config okf-migrate hook-tests origin root path" >&2
     exit 64 ;;
   *)
     echo "gated: unknown or private tool \"$tool\" (see gated --help)" >&2

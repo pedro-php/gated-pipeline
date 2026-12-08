@@ -79,6 +79,15 @@
             "command": "node \"${CLAUDE_PLUGIN_ROOT}/scripts/bash-output-filter.mjs\""
           }
         ]
+      },
+      {
+        "matcher": "Bash|Read|Grep|Glob",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/scripts/guard-origin-tracer.mjs\""
+          }
+        ]
       }
     ],
     "PostToolUse": [

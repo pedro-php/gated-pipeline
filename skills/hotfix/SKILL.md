@@ -71,7 +71,7 @@ user says so — `gated wf stage validation --force-lane "<reason>"` (recorded, 
    suggested `/fix <slug>`. **minor** → **Deferred**. Still red after that one fix pass → write it in
    the doc, verdict **ROUND CAP REACHED**, and explain it under `## Cap warnings` (`finish` refuses
    that section empty).
-6. `gated wf stage docs` — it regenerates and stamps the bundle (`okfStamp`). Finish the template:
+6. `gated wf stage docs` — it regenerates and stamps the bundle (`okfStamp`). Run the `gated-pipeline:origin-tracer` agent from the diff (its prompt carries the output of `gated origin format`) and record its line with `gated origin write <doc> --entry "<line>"` into `## Origin` (refused once → retry once with the problems, then `--undetermined docs <format|time|cap>`). Finish the template:
    body ≤ ~15 lines, no Mermaid, no knowledge-card edits (a card that is now wrong = one line in
    **Deferred**). Replace the provisional `description` with one sentence in the docs' language; after the last edit
    in `docs/`, `gated okf-migrate --stamp` and commit — `finish` checks the full OKF

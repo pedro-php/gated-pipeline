@@ -31,7 +31,7 @@ empty **`## Weakened tests`** when a test was weakened or unlocked (file, change
 
 | Page | Sections, in this order |
 |---|---|
-| **Spec** (always, before `tests`) | header (item · kind · date · **awaiting approval**) · **Goal** in one sentence · **Acceptance criteria** `AC-n`, one per line, with the **Failure** and the **example table** — this is what the user approves · **Rules** · **Interface** · **Scope** in/out · **Contradictions checked** · **Sample questions** and what was answered · **Plan**: affected packages and contracts, expected tier |
+| **Spec** (always, before `tests`) | header (item · kind · date · **awaiting approval**) · **Goal** in one sentence · `## Origin` (`/fix` only: the tracer's hypothesis) · **Acceptance criteria** `AC-n`, one per line, with the **Failure** and the **example table** — this is what the user approves · **Rules** · **Interface** · **Scope** in/out · **Contradictions checked** · **Sample questions** and what was answered · **Plan**: affected packages and contracts, expected tier |
 | **Summary** (docs, always — generated) | The first three sections in visible text ≤ 2000 characters (`PAGE_TEXT_MAX`): **Decision** (verdict, action, reasons, conditions) · **In short** · **What changed**. When they do not fit, the generator cuts by priority and marks it with `…`. Then **Findings and next steps** (≤ 1000, `ACHADOS_TEXT_MAX`): generated gate line + the doc's bullets. Last, only when they apply, **Cap warnings** and **Weakened tests** (≤ 500 each, `WARN_TEXT_MAX`). No header or footer |
 
 The spec page also carries the **register of premises** next to the recorded answers (`gated wf questions` prints the summary line: passes, asked, resolved by docs, status).

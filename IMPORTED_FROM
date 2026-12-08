@@ -1,8 +1,1 @@
-Imported from the source monorepo (branch development) at 30d0efec3ed801d591bd6dc3d621db0934492446 (2026-12-01).
-
-.claude/hooks/*.mjs        -> scripts/ (engine) and test/ (*.test.mjs, *-kit.mjs, fixtures/)
-.claude/agents/*.md        -> agents/
-.claude/skills/{feature,fix,hotfix,retire,heavy-config} -> skills/
-.claude/skills/_pipeline/  -> protocol/
-docs/templates/            -> templates/
-spec-rows/ (slugs the tests name) -> test/spec-rows/
+Imported from the source monorepo (branch development) at 9e87b9db088d35b045399d74cc54b030775eb4b7 (2026-12-07).

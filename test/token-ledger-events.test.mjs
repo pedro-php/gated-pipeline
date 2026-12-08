@@ -5,7 +5,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, chmodSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, chmodSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { makeRepo, wf, walkTo, openRound, write } from './test-kit.mjs';
@@ -71,7 +71,14 @@ function setup(ex, env) {
     return root;
   }
   walkTo(root, ex === 'h' || ex === 'i' ? 'validation' : 'implementation', 'hotfix', env);
-  if (ex === 'f') assert.equal(wf(root, ['bail', 'setup'], env).status, 0);
+  if (ex === 'f') {
+    assert.equal(wf(root, ['bail', 'setup'], env).status, 0);
+    // Not about the `## Origin` check (defect-origin-trace AC-5): drop the mark.
+    const statePath = join(root, '.claude', 'state', 'current.json');
+    const state = JSON.parse(readFileSync(statePath, 'utf8'));
+    delete state.origin;
+    writeFileSync(statePath, `${JSON.stringify(state, null, 2)}\n`);
+  }
   return root;
 }
 

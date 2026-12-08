@@ -117,6 +117,24 @@ export function checkConfig(cfg) {
   }
   if (cfg.okf !== undefined && typeof cfg.okf !== "boolean") p.push("okf: expected true or false");
   if (cfg.locale !== undefined && !LOCALES.includes(cfg.locale)) p.push(`locale: expected ${LOCALES.map((l) => `"${l}"`).join(" or ")}`);
+  if (cfg.origin !== undefined) {
+    if (!isRecord(cfg.origin)) p.push("origin: expected an object");
+    else {
+      const day = cfg.origin.pipelineStart;
+      if (day !== undefined && !(typeof day === "string" && /^\d{4}-\d{2}-\d{2}$/.test(day) && !Number.isNaN(Date.parse(`${day}T00:00:00Z`))))
+        p.push("origin.pipelineStart: expected a date YYYY-MM-DD");
+      const tz = cfg.origin.timeZone;
+      let zoneOk = typeof tz === "string";
+      if (zoneOk) {
+        try {
+          new Intl.DateTimeFormat("en-CA", { timeZone: tz });
+        } catch {
+          zoneOk = false;
+        }
+      }
+      if (tz !== undefined && !zoneOk) p.push("origin.timeZone: expected an IANA time zone (e.g. \"America/Sao_Paulo\")");
+    }
+  }
   for (const k of ["concurrency", "permsContent", "moneyContent"])
     if (cfg[k] !== undefined && !(Array.isArray(cfg[k]) && cfg[k].every(isRegExp))) p.push(`${k}: expected a list of { "regex": … }`);
   if (cfg.sessionClient !== undefined) {

@@ -201,6 +201,11 @@ The run was ended before it finished; nothing should be merged.
 
 test('AC-31: after a bail, finish still demands the published summary page — and goes through once it is linked', () => {
   const { root, doc } = itemAt('implementation');
+  // defect-origin-trace AC-5.e: without the `origin` mark finish skips the
+  // `## Origin` check (pinned in wf.test.mjs); this test pins the summary page.
+  const unmarked = state(root);
+  delete unmarked.origin;
+  write(root, STATE, `${JSON.stringify(unmarked, null, 2)}\n`);
   ok(wf(root, ['bail', 'dead end']), 'bail');
   const refused = wf(root, ['finish']);
   assert.equal(refused.status, 1, 'finish without the page must be refused');

@@ -761,3 +761,99 @@ test('visual-proof AC-3: anything that only LOOKS like an asset is still refused
   }
   assert.ok(f.decision.conditions.some((c) => /visual proof/.test(c)));
 });
+
+// ---------------------------------------------------------------------------
+// defect-origin-trace AC-7 — origin conditions in decide(), and the facts.
+// Contract: `facts.origin = { final, divergences, problems }` (final = an entry
+// as parseOrigin returns it: { source, class, origins: [slugs], confidence,
+// evidence: [], reason }, or null) and `facts.kind` = raw text of `**Kind:**`.
+import { createRequire as originCreateRequire } from 'node:module';
+import { decide as originDecide } from './summary-facts.mjs';
+
+const specRows = originCreateRequire(import.meta.url)('../../spec-rows/load.cjs').specRows;
+const ORIGIN_REASON = 'the tracer did not find the origin item';
+
+function originGreen() {
+  return {
+    type: 'fix',
+    gate: { verdict: 'PASS', rows: [] },
+    acEvidence: [{ id: 'AC-1', text: 'something', tests: [{ file: 'a.spec.ts', line: 3, name: 'AC-1: something' }], verified: true }],
+    integrity: { weakenedTests: [], focusSkips: [], mutation: null, escapes: { specPageWaived: null } },
+    risk: { tags: [], migrations: [] },
+    visual: { frontendTouched: false, candidates: [] },
+    prose: { visual: { images: [], declared: null }, notTested: [] },
+    missing: [],
+  };
+}
+function originFacts(row) {
+  const f = originGreen();
+  const lf = row['final line'];
+  const kind = row.Kind;
+  if (!/^(—|absent)/.test(kind)) f.kind = kind;
+  if (lf === 'no section') {
+    f.origin = { final: null, divergences: [], problems: [] };
+  } else {
+    const [cls, confidence = 'high'] = lf === 'any' ? ['undetermined', 'low'] : lf.split(', ');
+    f.origin = {
+      final: { source: 'docs', class: cls, origins: ['item-a'], confidence, evidence: [], reason: ORIGIN_REASON },
+      divergences: [],
+      problems: [],
+    };
+  }
+  return f;
+}
+const originOnly = (list) => list.filter((c) => /^origin /i.test(c));
+
+for (const row of specRows('defect-origin-trace', 'AC-7')) {
+  test(`defect-origin-trace AC-7.${row.ex}: origin condition for "${row['final line']}" / Kind ${row.Kind}`, () => {
+    const d = originDecide(originFacts(row));
+    const want = row['expected: condition'];
+    assert.ok(!d.reasons.some((r) => /origin/i.test(r)), `origin never blocks: ${JSON.stringify(d.reasons)}`);
+    if (/^(none|no origin condition)/.test(want)) {
+      assert.deepEqual(originOnly(d.conditions), []);
+      assert.equal(d.verdict, 'MERGE');
+    } else if (/reasons/.test(want)) {
+      // a weak line adds a condition, never a reason — whatever the line is
+      assert.equal(d.verdict, 'MERGE WITH CONDITIONS');
+      assert.equal(d.reasons.length, 0);
+      assert.equal(originOnly(d.conditions).length, 1);
+    } else {
+      const expected = want.replace(/^only /, '').replace(/^"|"$/g, '').replace('<reason>', ORIGIN_REASON);
+      assert.deepEqual(originOnly(d.conditions), [expected]);
+      assert.equal(d.verdict, 'MERGE WITH CONDITIONS');
+    }
+  });
+}
+
+test('defect-origin-trace AC-7.m: collectFacts exposes origin { final, divergences, problems } and the raw kind', () => {
+  const root = makeRepo();
+  const state = startItem(root);
+  mkdirSync(join(root, 'docs', 'features'), { recursive: true });
+  const doc = FULL_DOC.replace('## Specifications\n', '**Kind:** bug\n\n## Specifications\n').replace(
+    '## Validation\n',
+    '## Origin\n- **docs:** regression · origin: `item-a` · confidence: medium · evidence: — · reason: item a broke the old criterion of item b\n\n## Validation\n',
+  );
+  writeFileSync(join(root, state.artifacts.doc), doc);
+  const f = facts(root);
+  assert.ok(f.origin && typeof f.origin === 'object', 'facts carry origin');
+  assert.deepEqual(Object.keys(f.origin).sort(), ['divergences', 'final', 'problems']);
+  assert.equal(f.origin.final.class, 'regression');
+  assert.deepEqual(f.origin.final.origins, ['item-a']);
+  assert.deepEqual(f.origin.divergences, []);
+  assert.ok(Array.isArray(f.origin.problems));
+  assert.match(f.kind, /bug/);
+});
+
+test('defect-origin-trace AC-7 reads the template bulleted "- **Kind:** refactor": kind is refactor, no not-applicable condition', () => {
+  const root = makeRepo();
+  const NA = '- **docs:** not-applicable · origin: — · confidence: high · evidence: — · reason: a pure refactor, no defect fixed in this item';
+  itemWithDoc(
+    root,
+    `# Fix: item x\n\n- **Date:** 2026-12-01\n- **Kind:** refactor\n\n## Specifications\n- [x] **AC-1** — something\n\n## Origin\n${NA}\n\n## Validation\n- Result: PASS\n`,
+    'fix',
+  );
+  const f = facts(root);
+  assert.equal(f.origin.final.class, 'not-applicable');
+  assert.equal(f.kind, 'refactor');
+  assert.ok(!f.decision.conditions.includes('origin not applicable in a bug fix'), JSON.stringify(f.decision.conditions));
+});

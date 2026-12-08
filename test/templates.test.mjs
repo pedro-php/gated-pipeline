@@ -131,3 +131,67 @@ test('AC-26: test-writer.md keeps a No table AC and an R-n as hand-written tests
     'sends No table ACs and rules to hand-written tests',
   );
 });
+
+// ---------------------------------------------------------------------------
+// defect-origin-trace AC-16 — templates, protocol slices and skills that make
+// every stage run the origin-tracer. Wording is pinned by phrase, not copy.
+// The command is `gated origin …` in the plugin, `node .claude/hooks/origin.mjs …` vendored.
+import { createRequire as originCreateRequire } from 'node:module';
+import { sliceText as originSlice } from './protocol-slices.mjs';
+import { originProblems } from './origin.mjs';
+
+const specRows = originCreateRequire(import.meta.url)('../../spec-rows/load.cjs').specRows;
+const ORIGIN_CTX = { shaExists: () => true, slugHasDoc: () => true, selfSlug: 'item-x', authors: [], denyNames: [] };
+const ORIGIN_CMD = '(?:gated origin|origin\\.mjs)';
+
+function originTemplate(row) {
+  const path = row.file.replace(/`/g, '');
+  const md = read(path);
+  const at = md.search(/^## Origin\s*$/m);
+  assert.notEqual(at, -1, `${path} lacks ## Origin`);
+  assert.ok(at < md.search(/^## In short\s*$/m), `${path}: ## Origin comes before ## In short`);
+  const text = `## Origin\n${section(md, 'Origin')}\n`;
+  const problems = originProblems(text, ORIGIN_CTX);
+  assert.ok(Array.isArray(problems) && problems.length > 0, 'the template placeholder must fail originProblems');
+}
+
+const ORIGIN_CHECKS = {
+  a: originTemplate,
+  b: originTemplate,
+  c: () => {
+    const specs = originSlice(REPO, 'specs');
+    assert.match(specs, /origin-tracer/);
+    assert.match(specs, new RegExp(`${ORIGIN_CMD} write`));
+  },
+  d: () => {
+    const docs = originSlice(REPO, 'docs');
+    assert.match(docs, /origin-tracer/);
+    assert.match(docs, /diff/i);
+    assert.match(docs, /`docs`/);
+  },
+  e: (row) => {
+    const md = read(row.file.replace(/`/g, ''));
+    const step = md.slice(md.search(/(?:gated wf|wf\.mjs) stage docs/));
+    assert.match(step, /origin-tracer/, 'the docs step names origin-tracer');
+  },
+  f: (row) => {
+    const md = read(row.file.replace(/`/g, ''));
+    assert.match(md, /`correction`/);
+    assert.match(md, new RegExp(`${ORIGIN_CMD} write <doc> --entry|${ORIGIN_CMD} write --entry`));
+  },
+  g: () => {
+    assert.match(originSlice(REPO, 'pages'), /## Origin/);
+  },
+  h: () => {
+    const specs = originSlice(REPO, 'specs');
+    assert.match(specs, /(new attempt|one retry|retry once|second attempt)/i);
+    assert.match(specs, /--undetermined/);
+  },
+};
+
+for (const row of specRows('defect-origin-trace', 'AC-16')) {
+  test(`defect-origin-trace AC-16.${row.ex}: ${row.file} — ${row.expected}`, () => {
+    assert.ok(ORIGIN_CHECKS[row.ex], `no check for row ${row.ex}`);
+    ORIGIN_CHECKS[row.ex](row);
+  });
+}

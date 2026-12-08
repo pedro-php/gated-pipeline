@@ -985,6 +985,8 @@ switch (cmd) {
       ...(VENDORED ? {} : { pluginVersion: pluginVersion() }),
       testScope: readPrefs(root).testScope || null,
       ...(type === "hotfix" ? { hotfixKind: c } : {}),
+      // defect-origin-trace AC-6: only a fix or hotfix started now owes a `## Origin` at finish.
+      ...(type === "fix" || type === "hotfix" ? { origin: 1 } : {}),
       ...(retireScope ? { retireScope } : {}),
       created,
       artifacts: { doc: `docs/${DOC_DIR[type]}/${created}-${slug}.md`, tests: [] },
@@ -2254,6 +2256,26 @@ switch (cmd) {
     // each with a value that is present, not empty and not a flag.
     const summaryWaived = flagValue("--no-summary");
     const okfWaived = flagValue("--no-okf");
+    // defect-origin-trace AC-5: a fix or hotfix started with the mark owes a valid `## Origin`;
+    // neither escape skips it. An old item (no mark), a feature and a retire pass as before.
+    if (state.origin === 1 && (state.type === "fix" || state.type === "hotfix")) {
+      const heading = `## ${L("heading.origin")}`;
+      const doc = readDoc(state);
+      if (doc === null) fail(`${heading}: doc not found (${state.artifacts?.doc ?? "no path in the state"})`);
+      const { originProblems, originContext, parseOrigin } = await import("./origin.mjs");
+      const ctx = originContext({ cwd: root });
+      for (const w of ctx.warnings) process.stderr.write(`wf: warning: ${w}\n`);
+      const entries = parseOrigin(doc).entries;
+      // A problem names its line; the slug it is about is quoted so the refusal can be acted on.
+      const problems = originProblems(doc, { ...ctx, selfSlug: state.slug }).map((p) => {
+        const e = entries.find((x) => p.startsWith(`line ${x.line}: slug without a doc`));
+        return e ? `${p} (${e.origins.join(", ")})` : p;
+      });
+      if (problems.length) {
+        const shown = problems.slice(0, 3).join("; ") + (problems.length > 3 ? ` (+${problems.length - 3})` : "");
+        fail(`${heading} invalid in ${state.artifacts?.doc ?? "the item doc"}: ${shown}. Write it with: ${gcli("origin")} write <doc> --entry "<line>"`);
+      }
+    }
     if (!summaryWaived && !hasPublished(readDoc(state), L("heading.publishedSummary"))) {
       fail(
         "the docs stage ends with a published summary: publish the summary artifact and link it " +

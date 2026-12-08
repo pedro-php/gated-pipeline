@@ -2,7 +2,7 @@
 type: Index
 title: "Índice de /templates/"
 description: "Índice gerado: um arquivo de /templates/ por linha."
-timestamp: 2026-11-24T14:38:07Z
+timestamp: 2026-12-07T13:17:15Z
 ---
 <!-- okf:generated -->
 

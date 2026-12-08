@@ -41,6 +41,13 @@ lint <…> · build <…> · test <…> · `depth` judge <no blocker | blocker f
      empty — or `finish --no-summary "<reason>"`. "Weakened tests" and "Cap warnings" are
      mandatory when they apply (up to 500 characters each on the page). -->
 
+## Origin
+<!-- Filled by the `origin-tracer` agent through `gated origin write` (never by hand);
+     it stays outside `## Specifications`/`## Rules`. Format of each line (≤ 200 characters in the reason):
+     `- **<specs|docs|correction|backfill>:** <class> · origin: `<item slug>` · confidence: <high|medium|low> · evidence: <short sha> · reason: <text>`
+     Classes: spec-gap, implementation, regression, external, unknown, undetermined, not-applicable. -->
+- _(filled by the origin-tracer)_
+
 ## In short
 <!-- 1–2 sentences, up to 600 characters: what was done. -->
 <…>

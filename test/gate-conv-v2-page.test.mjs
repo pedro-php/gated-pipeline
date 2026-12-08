@@ -38,6 +38,9 @@ function patchState(root, fn) {
 function oldFlow(root, stage = null) {
   patchState(root, (s) => {
     delete s.flow;
+    // defect-origin-trace AC-5.e: an old item has no `origin` mark either, so
+    // finish skips the `## Origin` check (pinned in wf.test.mjs, not here).
+    delete s.origin;
     if (stage) {
       s.stage = stage;
       s.redCheckWaived = 'fixture';

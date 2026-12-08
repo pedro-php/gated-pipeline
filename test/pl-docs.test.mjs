@@ -112,7 +112,8 @@ test('AC-24: every pipeline agent pins effort and opens its output with MODEL:',
     const fm = frontmatter(md);
     assert.match(fm.model ?? '', /^(opus|sonnet|haiku|inherit)$/, a);
     assert.match(fm.effort ?? '', /^(low|medium|high|xhigh|max)$/, a);
-    assert.match(md, /MODEL: <id>/, a);
+    // origin-tracer answers one `## Origin` line that `gated origin write` takes whole: no MODEL: line.
+    if (a !== 'origin-tracer.md') assert.match(md, /MODEL: <id>/, a);
   }
   assert.match(gate(), /wf\.mjs model/);
 });
