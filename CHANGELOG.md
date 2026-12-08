@@ -10,6 +10,10 @@ Found by the live smoke run of `/fix` on the source monorepo:
   `git` and `resolve`) was denied and no `## Origin` could be written. A test
   now keeps the two lists equal and checks every `gated <tool>` the protocol,
   skills and agents name.
+- `gated node-options gate` (the mechanic's step for a change under
+  `.claude/hooks`) runs its test in a mirror of the plugin's suite. From a
+  plugin install it ran `test/node-options.test.mjs` in place, where its
+  `./node-options.mjs` import does not resolve, so the step always failed.
 
 ## 0.5.1 — 2026-12-08
 
