@@ -30,7 +30,8 @@ so the rows are the test cases:
   `gated spec-rows runners` lists tables still missing a runner.
   **Go item (the Go submodule package of `gated.config.json`):** the runner is `rows := specrows.Rows(t, "<slug>", "AC-n")` (package
   `<fork dir>/pkg/internal/specrows`) in a `*_test.go` whose first line is `//go:build specrows`;
-  the rows come from the gate's read-only mount `/gated/spec-rows`, so run it with
+  the rows come from the gate's read-only mount `/gated/spec-rows` (or the fork's
+  `mounts.specRows` in `gated.config.json`), so run it with
   `gated go-run test <pkg>`, never host Go. Subtest: `t.Run("AC-n "+row["ex"], …)`;
   in a file that already exists at the item's base, `t.Run("<slug> AC-n "+row["ex"], …)` or the
   comment `// <slug> AC-n` on its own line within the 5 lines directly above the top-level

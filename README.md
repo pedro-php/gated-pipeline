@@ -23,7 +23,7 @@ Pin a release in a team repository's `.claude/settings.json`:
 ```json
 {
   "extraKnownMarketplaces": {
-    "pedro-php-gated": { "source": { "source": "github", "repo": "pedro-php/gated-pipeline", "ref": "v0.5.5" } }
+    "pedro-php-gated": { "source": { "source": "github", "repo": "pedro-php/gated-pipeline", "ref": "v0.5.6" } }
   },
   "enabledPlugins": { "gated-pipeline@pedro-php-gated": true },
   "permissions": { "allow": ["Bash(gated *)"] }
@@ -72,6 +72,7 @@ words and paths in the config:
 | `sessionClient` | `{ dir, client, sessionDirs, header }`: the mobile session rule — only `client` may fetch or send the auth headers; nothing under `dir` stores tokens in AsyncStorage or logs them. No key, no rule |
 | `worktreePorts` | the `.env` keys a worktree gets its own port for (default: `APP_PORT`, `FRONTEND_PORT`, … `GATEWAY_PORT`, `LANDING_PORT`) |
 | `packages[].nestedModules` | on the Go submodule package: nested Go modules the gate leaves alone |
+| `packages[].mounts` | on the Go submodule package: `{ "specRows"?, "shared"? }`, the container paths `go-run` mounts the root's `spec-rows/` and `shared/` at, read-only (default `/gated/spec-rows`, `/gated/shared`). Each must be absolute and normalized, without `:`, `,` or control characters, and off the paths the container needs (`/go`, `/src`, `/usr`, … the workdir, the Go cache): anything else is refused as `mount path refused` |
 | `origin.pipelineStart`, `origin.timeZone` | the day the pipeline started (YYYY-MM-DD) and its IANA time zone (default UTC): older commits trace to `pre-pipeline`, older docs are not backfilled |
 
 Spec and summary templates come from the plugin; put your own in

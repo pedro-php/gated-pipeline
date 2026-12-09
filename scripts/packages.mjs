@@ -83,6 +83,9 @@ const DEPENDENCY_FIELDS = ["dependencies", "devDependencies"];
 //                     "go"`) only: dirs under it holding a module of their own
 //                     that the fork vendors — never the fork's source or tests,
 //                     and a change there runs the whole module; [] = none
+//   mounts            the Go submodule package only: `{ specRows?, shared? }`,
+//                     the container paths go-run mounts the root's spec-rows/
+//                     and shared/ at (default /gated/spec-rows, /gated/shared)
 //   companionTests    tests of its own that a change of some of its files needs
 //                     even when the item's tests do not name them (fix
 //                     user-css-gate-swal-teardown): `{ when, test }` — `when`
@@ -357,11 +360,14 @@ export function loadPackages(root) {
 }
 
 // The Go fork: the declared package with `kind: "submodule"` and `runner:
-// "go"` — its `dir` (default its id) and `nestedModules`. null = the project
-// declares none, and no path is the fork's.
+// "go"` — its `dir` (default its id), `nestedModules` and `mounts` (only when
+// set). null = the project declares none, and no path is the fork's.
 export function goForkOf(apps) {
   const e = apps.find((a) => a.kind === "submodule" && a.runner === "go");
-  return e ? { dir: e.dir ?? e.id, nested: e.nestedModules ?? [] } : null;
+  if (!e) return null;
+  const fork = { dir: e.dir ?? e.id, nested: e.nestedModules ?? [] };
+  if (e.mounts !== undefined) fork.mounts = e.mounts;
+  return fork;
 }
 const forks = new Map();
 export function goFork(root) {
