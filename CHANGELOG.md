@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.5.7 — 2026-12-09
+
+- The protocol slices and agent files are cut from 22631 to 19597 words
+  (`wc -w` over `protocol/**/*.md` + `agents/*.md`; as a project sees them,
+  under `.claude/skills/_pipeline` + `.claude/agents`: 22490 → 19443), under the
+  19642 ceiling of hooks-tests-red AC-4.a / pipeline-essentials AC-7.a. Wording
+  only: duplicates said once with a pointer (validator-depth reads
+  validator-judge; slices point at the agent files and at each other),
+  rationale and history prose dropped, phrasing tightened. No rule removed: the
+  inventory (rule, where before, where after, evidence) is in
+  `notes/0.5.6-rule-inventory.md`.
+- Slices now name an agent file as `agents/<name>.md` in the plugin directory
+  (`gated root` prints it); `tests.md` named `.claude/agents/test-writer.md`,
+  a path only the vendored layout has. The suite mirror renders that form back
+  for any agent, not only validator-judge.
+- The suite now runs hooks-tests-red AC-4.a (the word count) instead of
+  skipping it.
+
 ## 0.5.6 — 2026-12-09
 
 - The Go fork's entry in `gated.config.json` takes optional container paths for
