@@ -1,5 +1,30 @@
 # Changelog
 
+## 0.5.8 — 2026-12-09
+
+- llm-mutants no longer crashes with `EISDIR` when the item's diff holds a
+  submodule (a gitlink, mode 160000: a directory on disk). The plan's
+  "judged against" hash reads a submodule as its checked-out commit, through
+  the fork's disarmed git, so a verdict is run again when only that commit
+  moves.
+- Go mutation runs gremlins with a diff of no context (`diff.context=0`
+  through `GIT_CONFIG_*`). gremlins v0.6.0 takes each hunk of its
+  `git diff --merge-base` as a single block of changed lines (new start +
+  leading context, as long as the lines added). With git's default three
+  lines of context, a hunk that merges nearby changes loses the lines of its
+  later blocks, and their mutants come out `SKIPPED`. Measured on a real fork
+  diff: 19 of 35 added lines covered before, 35 of 35 after.
+- The gremlins report parser drops `SKIPPED` mutants (outside `--diff`)
+  instead of listing them as `not-run`. A run used to list every mutant of
+  the whole module, tens of thousands of lines. A `not-run` entry now names
+  its gremlins status, e.g. `not-run (RUNNABLE)`.
+- An empty Go run is never a pass. A `SKIPPED` mutant on a line the plan says
+  changed is an error ("gremlins skipped N changed lines as outside its
+  --diff"). A run that judged nothing (no `KILLED`, `TIMED OUT`, `LIVED` or
+  `NOT COVERED` mutant) while mutants sit on changed lines is an error too
+  ("gremlins judged no changed line"). A planned
+  file with no mutant at all is still `no-mutants`, as before.
+
 ## 0.5.7 — 2026-12-09
 
 - The protocol slices and agent files are cut from 22631 to 19597 words
