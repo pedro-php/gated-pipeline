@@ -50,9 +50,14 @@ function commandOf(subcommand, args, options) {
     if (args.length !== 1 || typeof base !== 'string' || !/^[0-9a-f]{7,40}$/i.test(base)) {
       throw new Error(`base refused: ${JSON.stringify(base)}`);
     }
+    // gremlins v0.6.0 takes each hunk of its `git diff` as one block of
+    // changed lines (start + leading context, as long as the lines added): a
+    // hunk that merges two changes loses the later one's lines, SKIPPED. With
+    // no context every hunk is one block, and the ranges are exact.
     const script =
       `go install github.com/go-gremlins/gremlins/cmd/gremlins@${GREMLINS_VERSION} && ` +
-      `PATH="$GOBIN:$PATH" gremlins unleash --diff ${base} --output ${options.runDir}/gremlins.json .`;
+      `PATH="$GOBIN:$PATH" GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=diff.context GIT_CONFIG_VALUE_0=0 ` +
+      `gremlins unleash --diff ${base} --output ${options.runDir}/gremlins.json .`;
     return ['sh', '-c', script];
   }
   const pkgs = packagesOf(args);

@@ -1406,6 +1406,9 @@ function mutantsOf(report, pkg, pkgDir, keep) {
 
 const GREMLINS_KILLED = new Set(["KILLED", "TIMED OUT"]);
 const GREMLINS_LIVE = new Set(["LIVED", "NOT COVERED"]);
+// SKIPPED: a mutant gremlins found outside `--diff` — not the item's, unless the
+// plan says its line changed (then gremlins' ranges missed that line).
+const GREMLINS_SKIPPED = "SKIPPED";
 
 // A gremlins file name as a path relative to the module: no `./`, no host path.
 function gremlinsRel(name, prefix) {
@@ -1421,9 +1424,11 @@ function gremlinsRel(name, prefix) {
 }
 
 /**
- * parseGremlinsReport(jsonText, prefix) → { survivors, killed, notRun }
+ * parseGremlinsReport(jsonText, prefix) → { survivors, killed, notRun, skipped }
  * fix gate-runs-go-submodule AC-11 (gremlins v0.6.0 report: files[].file_name,
  * mutations[].line/status). Paths come out as `<prefix>/<module-relative>`.
+ * NOT VIABLE is dropped; SKIPPED (outside `--diff`) goes to `skipped`, never
+ * `notRun`; every entry keeps its status.
  * @param {string} jsonText gremlins JSON report
  * @param {string} prefix repo prefix of the module
  */
@@ -1438,7 +1443,8 @@ export function parseGremlinsReport(jsonText, prefix) {
   const survivors = [];
   const killed = [];
   const notRun = [];
-  const seen = { survivors: new Set(), notRun: new Set() };
+  const skipped = [];
+  const seen = { survivors: new Set(), notRun: new Set(), skipped: new Set() };
   for (const file of report.files) {
     const path = `${prefix}/${gremlinsRel(file?.file_name ?? "", prefix)}`;
     for (const m of file?.mutations ?? []) {
@@ -1447,15 +1453,15 @@ export function parseGremlinsReport(jsonText, prefix) {
       if (m.status === "NOT VIABLE") continue;
       if (GREMLINS_KILLED.has(m.status)) killed.push(entry);
       else {
-        const bucket = GREMLINS_LIVE.has(m.status) ? "survivors" : "notRun";
+        const bucket = GREMLINS_LIVE.has(m.status) ? "survivors" : m.status === GREMLINS_SKIPPED ? "skipped" : "notRun";
         const k = `${path}:${line}`;
         if (seen[bucket].has(k)) continue;
         seen[bucket].add(k);
-        (bucket === "survivors" ? survivors : notRun).push(entry);
+        ({ survivors, notRun, skipped })[bucket].push(entry);
       }
     }
   }
-  return { survivors, killed, notRun };
+  return { survivors, killed, notRun, skipped };
 }
 
 // Runs the planned mutation of one Go module: the plan's command, a node
@@ -1470,10 +1476,24 @@ function runGremlins(root, id, command) {
     const text = existsSync(reportFile) ? readFileSync(reportFile, "utf8") : undefined;
     return { ...parseGremlinsReport(text, id), error: null };
   } catch (e) {
-    return { survivors: [], killed: [], notRun: [], error: String(e.message).split("\n")[0].replaceAll(root, ".") };
+    return { survivors: [], killed: [], notRun: [], skipped: [], error: String(e.message).split("\n")[0].replaceAll(root, ".") };
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
+}
+
+// inRanges(id, planned) → (mutant) => bool: whether a parsed gremlins mutant
+// (`<id>/<file>`, line) lies on a line the plan's `<file>:<a>-<b>` entries name.
+function inRanges(id, planned) {
+  const byFile = new Map();
+  for (const r of planned ?? []) {
+    const m = /^(.*):(\d+)-(\d+)$/.exec(r);
+    if (!m) continue;
+    const key = `${id}/${m[1]}`;
+    if (!byFile.has(key)) byFile.set(key, []);
+    byFile.get(key).push([Number(m[2]), Number(m[3])]);
+  }
+  return (mut) => (byFile.get(mut.path) ?? []).some(([a, b]) => mut.line >= a && mut.line <= b);
 }
 
 // The submodule commit `id` points at in `rev` (a commit or a tree), or null.
@@ -3303,12 +3323,26 @@ async function main(argv) {
       errors.push({ pkg: id, reason: g.error });
       continue;
     }
+    // An empty run is never proof: a changed line gremlins skipped was never
+    // mutated (its --diff ranges missed it: go-run gives it a diff of no
+    // context for that); mutants on changed lines with no verdict at all mean
+    // nothing was judged.
+    const changed = inRanges(id, plan.packages[id]);
+    const skippedChanged = g.skipped.filter(changed).length;
+    if (skippedChanged) {
+      errors.push({ pkg: id, reason: `gremlins skipped ${skippedChanged} changed line${skippedChanged === 1 ? "" : "s"} as outside its --diff` });
+      continue;
+    }
+    if (g.survivors.length + g.killed.length === 0 && g.notRun.some(changed)) {
+      errors.push({ pkg: id, reason: "gremlins judged no changed line" });
+      continue;
+    }
     all.push(...g.survivors);
     const seenFiles = new Set([...g.survivors, ...g.killed, ...g.notRun].map((m) => m.path));
     for (const rel of new Set(plan.packages[id].map((r) => r.slice(0, r.lastIndexOf(":"))))) {
       if (!seenFiles.has(`${id}/${rel}`)) plan.notMutated.push({ path: `${id}/${rel}`, reason: "no-mutants" });
     }
-    for (const m of g.notRun) plan.notMutated.push({ path: `${m.path}:${m.line}`, reason: "not-run" });
+    for (const m of g.notRun) plan.notMutated.push({ path: `${m.path}:${m.line}`, reason: `not-run (${m.status})` });
   }
   const phantoms = [];
   const phantomRetry = [];

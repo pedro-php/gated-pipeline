@@ -26,13 +26,13 @@
 // it survives the lines moving; at most MAX_PER_FUNCTION per function.
 
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, isAbsolute, join, resolve, sep } from 'node:path';
 import { findRoot, readState, stateDir } from './state.mjs';
 import { diffLines, forkBase, readItemDoc, sectionTokens, snapshotTree } from './gate-diff.mjs';
 import { EQUIVALENT_SECTION, takeWorktreeLock, testsByFile } from './gate-mutate.mjs';
-import { fileReader, riskAxes } from './risk-paths.mjs';
+import { fileReader, forkGit, riskAxes } from './risk-paths.mjs';
 import { entryOf, loadPackages } from './packages.mjs';
 import { pidAlive, pidStartOf, withHeavySlot } from './heavy-slot.mjs';
 import { RUNNER_ARGS, RUNNER_NODE_FLAGS, withNodeOptions } from './red-check.mjs';
@@ -205,6 +205,19 @@ function writeJson(file, value) {
 
 // ------------------------------------------------------------------ the plan
 
+// The state of one path of the diff. A submodule (a gitlink: a directory on
+// disk) stands for its checked-out commit, read through the fork's disarmed
+// git — its content changes exactly when that commit does.
+function pathState(root, p) {
+  const abs = join(root, p);
+  if (!existsSync(abs)) return null;
+  if (statSync(abs).isDirectory()) {
+    const r = forkGit(abs)(['rev-parse', 'HEAD']);
+    return r.status === 0 ? `gitlink:${r.stdout.trim()}` : null;
+  }
+  return sha(readFileSync(abs));
+}
+
 // The risk-axis sources of the item's diff (fork point with development → the
 // tree as it is now). `targets`: what a package runner can test; `notCovered`:
 // risk-axis code no package runner tests (the pipeline's own hooks), named so it
@@ -237,7 +250,7 @@ export function buildPlan(root) {
   // item doc changes at every justification, and no test reads it.
   const diffState = files
     .filter((f) => !f.path.startsWith('docs/'))
-    .map((f) => [f.path, existsSync(join(root, f.path)) ? sha(readFileSync(join(root, f.path))) : null])
+    .map((f) => [f.path, pathState(root, f.path)])
     .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
   const judgedAgainst = sha(JSON.stringify([base, diffState]));
   const entries = new Map();
