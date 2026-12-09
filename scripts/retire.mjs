@@ -15,7 +15,7 @@
 // the one exception is `<report>.stryker.log`, the tail of a failed Stryker run, kept under `reports/`
 // (outside git) and never printed. Tests that read source as text stay out of the Stryker test set.
 
-import { cli as gcli, cliShort as gcliShort, engineEnv } from "./plugin-root.mjs";
+import { cli as gcli, cliShort as gcliShort, engineEnv, SCRIPTS } from "./plugin-root.mjs";
 import { createHash } from "node:crypto";
 import { spawnSync } from "node:child_process";
 import { existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from "node:fs";
@@ -31,7 +31,7 @@ import { classifyPath, findRoot, hasPublished, readState, stateDir } from "./sta
 import { rowsFingerprint, sectionLines } from "./spec-rows.mjs";
 import { exitAfterFlush } from "./exit-after-flush.mjs";
 import { strykerChildEnv } from "./stryker-gate-options.mjs";
-import { protectionReason, riskReader, subjectOf, testIds, testsWithChain } from "./test-dedupe.mjs";
+import { riskReader, subjectOf, testIds, testsWithChain } from "./test-dedupe.mjs";
 import { nameMatches, testNames } from "./unique-kills.mjs";
 import { testTitlePaths } from "./test-weight.mjs";
 import { L, reEsc } from "./locale.mjs";
@@ -39,7 +39,6 @@ import { L, reEsc } from "./locale.mjs";
 const SEP = " › ";
 const BUDGET_MINUTES = 1800;
 const DEDUPE_DIR = "reports/mutation/dedupe";
-const OUT_OF_SCOPE_APPS = new Set(["landing"]);
 const byBytes = (a, b) => Buffer.compare(Buffer.from(String(a)), Buffer.from(String(b)));
 const isObj = (x) => x !== null && typeof x === "object" && !Array.isArray(x);
 const toPosix = (p) => p.split(sep).join("/");
@@ -48,8 +47,112 @@ const sha256 = (s) => createHash("sha256").update(s).digest("hex");
 
 let registryCache = null;
 const registry = () => (registryCache ??= hookRegistry());
-const scopePackages = () => registry().filter((e) => e.kind === "app" && !OUT_OF_SCOPE_APPS.has(e.id)).map((e) => e.id);
-const entryFor = (pkg) => registry().find((e) => e.id === pkg);
+
+// ------------------------------------------------------------------ owners (feature retire-any-path)
+//
+// The retire lane works on any repo-relative path. A file's owner is the deepest configured package
+// (gated.config.json `packages`, discovered `packages/<x>`) whose dir holds it, else the repo root.
+// The owner gives the runner (jest, jest-esm, vitest, or node's own `node --test`), the dir the runner
+// starts in and the source dirs (`sourceDirs`; the root owner: the whole tree but test and vendor dirs).
+
+const RUNNERS = new Set(["jest", "jest-esm", "vitest", "node"]);
+// Directory names a target never reaches into and a walk never enters.
+const VENDOR_DIRS = new Set(["node_modules", ".git", ".stryker-tmp"]);
+// Directory names whose files are test support, never source.
+const SUPPORT_DIRS = new Set(["test", "tests", "__tests__", "__mocks__", "__fixtures__", "fixtures", "node_modules", ".stryker-tmp"]);
+const DEFAULT_TEST_FILE = /\.(?:spec|test)\.[cm]?[jt]sx?$/;
+const NODE_TEST_IMPORT = /(?:\bfrom\s*|\brequire\s*\(\s*|\bimport\s*\(\s*|\bimport\s+)["']node:test["']/;
+
+const inDir = (dir, file) => dir === "." || file === dir || file.startsWith(`${dir}/`);
+const underDir = (dir, rel) => (dir === "." ? rel : `${dir}/${rel}`);
+const relToDir = (dir, file) => (dir === "." ? file : file.slice(dir.length + 1));
+
+// The engine's own dir, repo-relative, when it sits inside the repo (a vendored copy); else null.
+function engineDirIn(root) {
+  const rel = toPosix(relative(resolve(root), SCRIPTS));
+  return rel && rel !== ".." && !rel.startsWith("../") && !rel.startsWith("/") ? rel : null;
+}
+
+// The runner of the repo root, read off its package.json: vitest, jest, else node's own.
+function rootRunner(root) {
+  let json = null;
+  try {
+    json = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
+  } catch {
+    json = null;
+  }
+  const deps = { ...(isObj(json?.dependencies) ? json.dependencies : {}), ...(isObj(json?.devDependencies) ? json.devDependencies : {}) };
+  if (Object.hasOwn(deps, "vitest")) return "vitest";
+  if (Object.hasOwn(deps, "jest")) return json?.type === "module" ? "jest-esm" : "jest";
+  return "node";
+}
+
+// Every owner, deepest dir first, the root owner last.
+function owners(root) {
+  const configured = registry()
+    .filter((e) => typeof e.dir === "string" && e.dir !== "" && e.dir !== "." && !e.dir.startsWith("/") && !e.dir.split("/").includes(".."))
+    .sort((a, b) => b.dir.split("/").length - a.dir.split("/").length || byBytes(a.dir, b.dir));
+  return [...configured, { id: ".", dir: ".", kind: "root", runner: rootRunner(root), testFile: DEFAULT_TEST_FILE, sourceDirs: ["."] }];
+}
+const ownerOf = (root, file) => owners(root).find((o) => inDir(o.dir, file));
+const testFileRe = (owner) => (owner.testFile instanceof RegExp ? owner.testFile : DEFAULT_TEST_FILE);
+
+// Whether a test file is written for node's own runner (it imports `node:test`).
+function usesNodeTest(root, file) {
+  try {
+    return NODE_TEST_IMPORT.test(readFileSync(join(root, file), "utf8"));
+  } catch {
+    return false;
+  }
+}
+
+// The owner that runs `tests` (repo-relative, one owner): its runner is node's own when every test
+// imports `node:test`, whatever the owner's configured runner is. A root with no jest or vitest has no
+// runner for any other test (a Playwright spec, say): runner null, never a guess.
+function entryFor(root, tests) {
+  const owner = tests.length ? ownerOf(root, tests[0]) : null;
+  if (!owner) return null;
+  if (tests.every((t) => usesNodeTest(root, t))) return { ...owner, runner: "node" };
+  return owner.runner === "node" ? { ...owner, runner: null } : owner;
+}
+
+// Whether a repo-relative file is source of its owner: code in one of its source dirs, no test, no
+// declaration, nothing under a test-support or vendor dir.
+function isSource(root, file) {
+  if (!MUTABLE.test(file) || file.endsWith(".d.ts") || TEST_NAME.test(file)) return false;
+  const owner = ownerOf(root, file);
+  if (!owner) return false;
+  const rel = relToDir(owner.dir, file);
+  if (rel.split("/").slice(0, -1).some((d) => SUPPORT_DIRS.has(d))) return false;
+  const dirs = Array.isArray(owner.sourceDirs) && owner.sourceDirs.length ? owner.sourceDirs : ["src"];
+  return dirs.some((d) => d === "." || rel.startsWith(`${d}/`));
+}
+
+// The owners whose dirs hold the item's Stryker spend (every one, for a tally of the item).
+const ownerDirs = (root) => owners(root).map((o) => o.dir);
+
+// Why the lane never measures a test file, or null: what the path alone says (a db-spec, an e2e-spec,
+// a vendor dir), then — given `root` — what its owner says (a runner the lane does not drive), then
+// what its text says (reads source as text, a specRows runner).
+const DB_SPEC = /\.db-spec\.[cm]?[jt]sx?$/;
+const E2E_SPEC = /\.e2e-spec\.[cm]?[jt]sx?$/;
+export function retireProtection(facts = {}, root = null) {
+  const file = facts?.file;
+  if (typeof file !== "string" || !file) throw new Error("empty test file");
+  if (file.split("/").some((seg) => VENDOR_DIRS.has(seg))) return "vendor dir";
+  if (E2E_SPEC.test(file)) return "e2e-spec outside the runner";
+  if (DB_SPEC.test(file)) return "db-spec outside Stryker";
+  if (root !== null) {
+    const engine = engineDirIn(root);
+    if (engine && inDir(engine, file)) return "engine file";
+    const runner = entryFor(root, [file])?.runner;
+    if (!runner) return "no runner";
+    if (!RUNNERS.has(runner)) return `runner ${runner} not supported`;
+  }
+  if (facts.readsSourceAsText) return "reads source as text";
+  if (facts.callsSpecRows) return "specRows runner";
+  return null;
+}
 
 // ------------------------------------------------------------------ sections of a doc
 
@@ -323,7 +426,7 @@ export function collectNominations(root, target, _deps = {}) {
         }
         let protectedBy = null;
         try {
-          protectedBy = protectionReason({ file: e.file });
+          protectedBy = retireProtection({ file: e.file }, root);
         } catch (err) {
           protectedBy = err.message;
         }
@@ -353,13 +456,17 @@ export function collectNominations(root, target, _deps = {}) {
 
 // ------------------------------------------------------------------ target
 
-const targetRoots = () => new RegExp(`^(?:${scopePackages().map(escapeRe).join("|")})/src(?:/|$)`);
-const refusalList = () => {
-  const roots = scopePackages().map((p) => `${p}/src`);
-  return roots.length < 2 ? roots.join("") : `${roots.slice(0, -1).join(", ")} or ${roots[roots.length - 1]}`;
-};
+// The part of a target before its first glob segment: the dir a walk of it starts from ("." for all).
+function staticBase(target) {
+  const parts = target.split("/");
+  const at = parts.findIndex((p) => /[*?]/.test(p));
+  const base = at === -1 ? parts : parts.slice(0, at);
+  return base.length ? base.join("/") : ".";
+}
 
-export function canonicalTarget(raw) {
+// Any repo-relative path, directory or glob (feature retire-any-path), but none that reaches into a
+// vendor dir (`node_modules`, `.git`, `.stryker-tmp`) or into the engine's own copy in the repo.
+export function canonicalTarget(raw, root = null) {
   if (typeof raw !== "string" || raw.trim() === "") return { error: "target missing" };
   let t = raw.trim();
   if (t.startsWith("/")) return { error: "invalid target: absolute path" };
@@ -368,14 +475,21 @@ export function canonicalTarget(raw) {
   while (t.startsWith("./")) t = t.slice(2);
   t = t.replace(/\/+$/, "");
   if (t.split("/").includes("..")) return { error: "invalid target: .." };
-  if (!targetRoots().test(t)) return { error: `target outside ${refusalList()}` };
+  if (t === "" || t === ".") t = "**";
+  const vendor = t.split("/").find((seg) => VENDOR_DIRS.has(seg));
+  if (vendor) return { error: `invalid target: ${vendor}` };
+  const engine = root ? engineDirIn(root) : null;
+  if (engine && inDir(engine, staticBase(t))) return { error: "invalid target: the engine" };
   return { target: t };
 }
 
-// The runnable test files (`*.spec.*`, `*.test.*`; never db-spec or e2e-spec) of the target: what
-// `wf.mjs start <slug> retire <target>` needs to find before it opens an item. Repo-relative, byte order.
+// The runnable test files of the target: what `wf.mjs start <slug> retire <target>` needs to find
+// before it opens an item. A test file is one its owner's test pattern (`testFile`; the root owner:
+// `*.spec.*`, `*.test.*`) names, never a db-spec or an e2e-spec, run by a runner the lane drives.
+// Vendor dirs and the engine's own copy are never walked. Repo-relative, byte order.
 export function targetTestFiles(root, target) {
   const inTarget = targetMatcher(target);
+  const engine = engineDirIn(root);
   const files = [];
   const walk = (rel) => {
     let dirents = [];
@@ -385,13 +499,25 @@ export function targetTestFiles(root, target) {
       return;
     }
     for (const d of dirents) {
-      const child = `${rel}/${d.name}`;
+      const child = rel === "." ? d.name : `${rel}/${d.name}`;
       if (d.isDirectory()) {
-        if (d.name !== "node_modules") walk(child);
-      } else if (/\.(?:spec|test)\.[cm]?[jt]sx?$/.test(d.name) && inTarget(child)) files.push(child);
+        if (!VENDOR_DIRS.has(d.name) && child !== engine) walk(child);
+      } else if (d.isFile() && TEST_NAME.test(d.name) && !/\.(?:db|e2e)-spec\./.test(d.name) && inTarget(child)) {
+        const owner = ownerOf(root, child);
+        if (owner && testFileRe(owner).test(relToDir(owner.dir, child)) && RUNNERS.has(entryFor(root, [child])?.runner)) files.push(child);
+      }
     }
   };
-  for (const pkg of scopePackages()) walk(`${pkg}/src`);
+  const base = staticBase(target);
+  let start = base;
+  // An exact file: its dir is walked.
+  try {
+    if (base !== "." && !lstatSync(join(root, base)).isDirectory()) start = base.includes("/") ? base.slice(0, base.lastIndexOf("/")) : ".";
+  } catch {
+    return [];
+  }
+  if (start.split("/").some((seg) => VENDOR_DIRS.has(seg)) || (engine && inDir(engine, start))) return [];
+  walk(start);
   return files.sort(byBytes);
 }
 
@@ -399,6 +525,8 @@ export function targetTestFiles(root, target) {
 
 const SOURCE_EXT = [".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs"];
 const TEST_SUFFIX = /\.(?:spec|test)\.[cm]?[jt]sx?$/;
+const MUTABLE = /\.[cm]?[jt]sx?$/;
+const TEST_NAME = /\.(?:spec|test|db-spec|e2e-spec)\.[cm]?[jt]sx?$/;
 
 // The source a test file names (`x.spec.ts` → `x.ts`, repo-relative), or null when none exists.
 function siblingSource(root, testRel) {
@@ -408,13 +536,13 @@ function siblingSource(root, testRel) {
 }
 
 // What a test file imports directly (the forms the gate reads): `files` are the repo-relative files of
-// its package it resolves to, in any folder (`src/`, a `test/` support file, …); `unresolved` is true
+// its owner it resolves to, in any folder (a source dir, a `test/` support file, …); `unresolved` is true
 // when an import cannot be resolved statically. Each reader keeps what it needs: `srcFiles` for the
 // subject's source and the risk (AC-1, AC-2), every file for what a proof stands on (AC-17, AC-20).
 function directImports(root, testRel) {
-  const pkg = testRel.split("/")[0];
-  const pkgRel = testRel.slice(pkg.length + 1);
-  const pkgDir = join(root, pkg);
+  const owner = ownerOf(root, testRel);
+  const pkgRel = relToDir(owner.dir, testRel);
+  const pkgDir = join(root, owner.dir);
   let text = "";
   try {
     text = readFileSync(join(root, testRel), "utf8");
@@ -428,13 +556,13 @@ function directImports(root, testRel) {
     if (!relative && !spec.startsWith("src/")) continue;
     const hit = relative ? resolveRelative(pkgDir, pkgRel, spec) : resolveRelative(pkgDir, "_", `./${spec}`);
     if (hit === null) unresolved = true;
-    else files.add(`${pkg}/${hit}`);
+    else files.add(underDir(owner.dir, hit));
   }
   return { files: [...files].sort(byBytes), unresolved };
 }
 
-// The repo-relative files of a list that sit under their package's `src/`.
-const srcFiles = (files) => files.filter((f) => f.split("/")[1] === "src");
+// The repo-relative files of a list that are source of their owner (isSource).
+const srcFiles = (root, files) => files.filter((f) => isSource(root, f));
 
 // sha256 of the paths and bytes of `tests` ∪ `source`, in byte order.
 export function subjectFingerprint(root, { tests = [], source = [] } = {}) {
@@ -463,12 +591,12 @@ function subjectOfTests(root, subject, tests) {
     const named = siblingSource(root, t);
     if (named) source.add(named);
     const direct = directImports(root, t).files;
-    const inSrc = new Set(srcFiles(direct));
+    const inSrc = new Set(srcFiles(root, direct));
     for (const f of direct) (inSrc.has(f) ? source : support).add(f);
   }
   const own = (set) => [...set].filter((f) => !tests.includes(f)).sort(byBytes);
   const sources = own(source);
-  return { subject, pkg: subject.split("/")[0], tests, source: sources, fingerprint: subjectFingerprint(root, { tests, source: sources }), support: own(support) };
+  return { subject, pkg: ownerOf(root, tests[0]).id, tests, source: sources, fingerprint: subjectFingerprint(root, { tests, source: sources }), support: own(support) };
 }
 
 // The subjects of the target with a runnable test: `[{ subject, pkg, tests, source, fingerprint }]`.
@@ -539,7 +667,7 @@ function fileRiskReason(root, file, isRisk) {
   const named = siblingSource(root, file);
   if (named && isRisk(named)) return "named source";
   const direct = directImports(root, file);
-  if (srcFiles(direct.files).some((f) => isRisk(f))) return "direct import";
+  if (srcFiles(root, direct.files).some((f) => isRisk(f))) return "direct import";
   return direct.unresolved ? "unresolved import" : null;
 }
 
@@ -666,6 +794,15 @@ const TEST_FILE = /\.(?:spec|test|db-spec|e2e-spec)\.[cm]?[jt]sx?$/;
 const SUPPORT_FILE = /\.[cm]?[jt]sx?$/;
 // classifyPath reads a repo-relative path by the path alone; any root resolves it.
 const PATH_ROOT = resolve("/");
+// Where a harness may sit: a test-support or package source path (classifyPath), or a plain file of
+// the test file's own owner outside its source and vendor dirs (a root owner's `test/helpers/…`).
+function harnessPlace(root, testFile, harness) {
+  const cls = classifyPath(PATH_ROOT, harness);
+  if (cls === "test" || cls === "src") return true;
+  if (cls !== "other" || harness.split("/").some((seg) => VENDOR_DIRS.has(seg))) return false;
+  const owner = ownerOf(root, testFile);
+  return Boolean(owner && ownerOf(root, harness)?.dir === owner.dir && !isSource(root, harness));
+}
 // `[^\n\r]`, never `.`: see NOMINATION_REST (U+2028 and U+2029 are text inside a line).
 const ORIGIN_RISK = "(nominated|found) · risk: (yes|no)$";
 // `delete` / `combine`: ` · <reason> · covered by <cover> · <origin> · risk: <risk>`.
@@ -844,9 +981,9 @@ export function parsePlan(doc) {
       bad("not a test file");
       continue;
     }
-    // The same protections as the nominations (a db-spec, an e2e-spec, a file outside a package's
-    // src/): the lane never measures such a file, so no proof could ever cover its line.
-    const shielded = protectionReason({ file });
+    // The same protections as the nominations, by the path (a db-spec, an e2e-spec, a vendor dir):
+    // the lane never measures such a file, so no proof could ever cover its line.
+    const shielded = retireProtection({ file });
     if (shielded) {
       bad(`protected: ${shielded}`);
       continue;
@@ -1095,8 +1232,8 @@ export function retireFacts(root, state, doc) {
   const isKept = new Set(kept.map((k) => k.id));
   const count = (action) => [...lines].filter(([id, a]) => a === action && !isKept.has(id)).length;
   const number = (n) => (Number.isFinite(n) ? n : 0);
-  // The item's Stryker spend: one line per run in the `@spent.json` of its slug, in every package.
-  const spent = scopePackages().flatMap((p) => {
+  // The item's Stryker spend: one line per run in the `@spent.json` of its slug, in every owner.
+  const spent = ownerDirs(root).flatMap((p) => {
     try {
       return spentOf(root, p, state?.slug);
     } catch {
@@ -1397,9 +1534,6 @@ function mergedCalls(before, now, groups, outs, target, inBase) {
 
 // ------------------------------------------------------------------ I/O (retireDeps)
 
-const MUTABLE = /\.[cm]?[jt]sx?$/;
-const TEST_NAME = /\.(?:spec|test|db-spec|e2e-spec)\.[cm]?[jt]sx?$/;
-const isMutable = (pkg, file) => file.startsWith(`${pkg}/src/`) && MUTABLE.test(file) && !file.endsWith(".d.ts") && !TEST_NAME.test(file);
 const repoRel = (root, abs) => toPosix(relative(root, abs));
 
 // The test files (repo-relative) the Stryker may run: those whose current text does not read a source
@@ -1420,6 +1554,54 @@ export function strykerTestSet(root, files) {
   return { tests, excluded };
 }
 
+// node's own runner (`node --test`), started by the lane: the env of the child drops what would make it
+// a child of an outer `node --test` (its events would go to that runner, not to the lane).
+function nodeTestEnv() {
+  const env = { ...process.env };
+  delete env.NODE_TEST_CONTEXT;
+  delete env.NODE_V8_COVERAGE;
+  return env;
+}
+const nodeNamed = (pattern) => (pattern ? [`--test-name-pattern=${pattern}`] : []);
+
+// The repo-relative files and covered lines of an lcov report (`SF:` + `DA:<line>,<count>`).
+export function lcovLines(text, root, pkgDir) {
+  const lines = {};
+  let file = null;
+  for (const raw of String(text ?? "").split("\n")) {
+    const line = raw.trim();
+    if (line.startsWith("SF:")) file = repoRel(root, resolve(pkgDir, line.slice(3)));
+    else if (line === "end_of_record") file = null;
+    else if (file !== null && line.startsWith("DA:")) {
+      const [n, count] = line.slice(3).split(",").map(Number);
+      if (Number.isInteger(n) && count > 0) (lines[file] ??= new Set()).add(n);
+    }
+  }
+  const out = {};
+  for (const f of Object.keys(lines).sort(byBytes)) out[f] = [...lines[f]].sort((a, b) => a - b);
+  return { files: Object.keys(out), lines: out };
+}
+
+// The reporter of a node test run: one JSON line `{ numFailedTests, failed }` — `failed` the full name
+// (ancestor titles and title, joined by a space, as Jest's `fullName`) of every failed test, no suite.
+const NODE_REPORTER = `export default async function* (source) {
+  const stacks = new Map();
+  const failed = [];
+  for await (const ev of source) {
+    const d = ev.data ?? {};
+    const stack = stacks.get(d.file) ?? [];
+    stacks.set(d.file, stack);
+    if (ev.type === "test:start") {
+      stack.length = d.nesting;
+      stack[d.nesting] = d.name;
+    } else if (ev.type === "test:fail" && d.details?.type !== "suite") {
+      failed.push([...stack.slice(0, d.nesting), d.name].join(" "));
+    }
+  }
+  yield JSON.stringify({ numFailedTests: failed.length, failed }) + "\\n";
+}
+`;
+
 // A coverage run of `tests` (package-relative) with the package's own runner: the repo-relative
 // source files they touch. `{ unavailable: true }` when the package has no runner installed.
 async function runCoverage(root, entry, tests, slot, opts = {}) {
@@ -1430,6 +1612,14 @@ async function runCoverage(root, entry, tests, slot, opts = {}) {
   try {
     const covDir = join(tmp, "coverage");
     const named = opts.pattern ? ["-t", opts.pattern] : [];
+    if (entry.runner === "node") {
+      const lcov = join(tmp, "coverage.lcov");
+      const args = ["--test", "--experimental-test-coverage", "--test-reporter=lcov", `--test-reporter-destination=${lcov}`, ...nodeNamed(opts.pattern), ...tests];
+      const r = await slot.run(process.execPath, args, { cwd: pkgDir, env: nodeTestEnv(), ...(opts.timeoutMs ? { timeout: opts.timeoutMs } : {}) });
+      if (r.status !== 0) return { error: `coverage run exited ${r.status ?? r.signal}` };
+      if (!existsSync(lcov)) return { error: "coverage run without a report" };
+      return lcovLines(readFileSync(lcov, "utf8"), root, pkgDir);
+    }
     let args;
     if ((entry.runner === "jest" || entry.runner === "jest-esm") && existsSync(jest)) {
       args = [...(entry.runner === "jest-esm" ? ["--experimental-vm-modules"] : []), jest, "--ci", "--coverage", "--coverageReporters=json", `--coverageDirectory=${covDir}`, ...named, "--runTestsByPath", ...tests];
@@ -1487,6 +1677,8 @@ function dryRunEstimate(log, reportAbs, wallMs) {
 // run with `--dryRunOnly` — { estimate } instead of { report } (AC-5).
 async function runMutation(root, entry, { tests, mutate, reportRel, timeoutMs, dryRun = false }, slot) {
   if (!Array.isArray(tests) || tests.length === 0) return { error: "no test for Stryker" };
+  // Stryker has no runner for node's own `node --test`: a risk candidate there is kept (measurement failed).
+  if (entry.runner === "node") return { error: "Stryker does not run node:test" };
   const pkgDir = join(root, entry.dir);
   const reportAbs = join(pkgDir, reportRel);
   const logAbs = `${reportAbs.replace(/\.json$/, "")}.stryker.log`;
@@ -1585,6 +1777,23 @@ async function runTests(root, entry, { tests, pattern, timeoutMs }, slot) {
   try {
     const out = join(tmp, "out.json");
     const named = pattern ? ["-t", pattern] : [];
+    if (entry.runner === "node") {
+      const reporter = join(tmp, "reporter.mjs");
+      writeFileSync(reporter, NODE_REPORTER);
+      const args = ["--test", `--test-reporter=${pathToFileURL(reporter).href}`, `--test-reporter-destination=${out}`, ...nodeNamed(pattern), ...tests];
+      const t0 = Date.now();
+      const r = await slot.run(process.execPath, args, { cwd: pkgDir, env: nodeTestEnv(), ...(timeoutMs ? { timeout: timeoutMs } : {}) });
+      const timedOut = Boolean(r.timedOut) || (r.status !== 0 && Boolean(timeoutMs) && Date.now() - t0 >= timeoutMs - 1000);
+      let report = null;
+      try {
+        report = JSON.parse(readFileSync(out, "utf8"));
+      } catch {
+        report = null;
+      }
+      const failed = Number.isInteger(report?.numFailedTests) ? report.numFailedTests : null;
+      const titles = Array.isArray(report?.failed) ? report.failed.map(String) : null;
+      return { status: r.status, failed, timedOut, failedTitles: titles };
+    }
     let args;
     if ((entry.runner === "jest" || entry.runner === "jest-esm") && existsSync(jest)) {
       args = [...(entry.runner === "jest-esm" ? ["--experimental-vm-modules"] : []), jest, "--ci", "--json", `--outputFile=${out}`, ...named, "--runTestsByPath", ...tests];
@@ -1667,7 +1876,7 @@ function activeRetire(root) {
   return { state, doc: readFileSync(join(root, rel), "utf8"), docRel: rel };
 }
 
-// ---- the item's spend: <pkg>/reports/mutation/dedupe/<slug>/@spent.json of the three packages
+// ---- the item's spend: <owner dir>/reports/mutation/dedupe/<slug>/@spent.json of every owner
 
 const spentFile = (root, pkg, slug) => join(root, pkg, DEDUPE_DIR, slug, "@spent.json");
 
@@ -1678,7 +1887,7 @@ function spentOf(root, pkg, slug) {
   if (!Array.isArray(list) || !list.every((s) => isObj(s) && Number.isFinite(s.minutes))) throw new Fail(2, "minute tally unreadable");
   return list;
 }
-const spentMinutes = (root, slug) => round2(scopePackages().reduce((sum, p) => sum + spentOf(root, p, slug).reduce((t, x) => t + x.minutes, 0), 0));
+const spentMinutes = (root, slug) => round2(ownerDirs(root).reduce((sum, p) => sum + spentOf(root, p, slug).reduce((t, x) => t + x.minutes, 0), 0));
 
 function editSpent(root, pkg, slug, fn) {
   const file = spentFile(root, pkg, slug);
@@ -2476,7 +2685,7 @@ async function restoreCommand(root, args, deps) {
 
 // One journal per package: the witnesses of a package run one at a time (its run mark), those of two
 // packages side by side, each over its own journal. `{ pid, pidStart, files: { rel: base64|null } }`.
-const journalFile = (root, pkg) => join(stateDir(root), `witness-journal-${pkg}.json`);
+const journalFile = (root, pkg) => join(stateDir(root), `witness-journal-${pkg === "." ? "@root" : pkg.replace(/[^A-Za-z0-9._-]/g, "_")}.json`);
 
 function snapshotOf(root, rels) {
   const snap = new Map();
@@ -2576,7 +2785,7 @@ async function witnessCommand(root, pid, patchArg, deps) {
   const member = unit.members.find((m) => m.id === pid);
   const subject = subjectOf(member.file);
   const listed = subjectFiles(root, subject, state.retireScope);
-  const entry = listed ? entryFor(listed.pkg) : null;
+  const entry = listed ? entryFor(root, listed.tests) : null;
   if (!entry) throw new Fail(1, `subject outside the target: ${subject}`);
   const slug = state.slug;
   const patchFile = resolve(process.cwd(), patchArg);
@@ -2665,7 +2874,7 @@ async function witnessCommand(root, pid, patchArg, deps) {
     let retiredFails = false;
     let restFails = false;
     if (applied) {
-      const strip = (f) => f.slice(entry.dir.length + 1);
+      const strip = (f) => relToDir(entry.dir, f);
       const copy = member.file.replace(/\.(spec|test)(\.[cm]?[jt]sx?)$/, ".retire-base.$1$2");
       const base = baseText(root, deps, baseRef(root, deps), member.file);
       const timeoutMs = WITNESS_LIMIT_MS;
@@ -2856,7 +3065,7 @@ function judgePickerLines(root, entry, target, lines) {
     else {
       const text = textOf(p.file);
       try {
-        shielded = protectionReason({ file: p.file, readsSourceAsText: text !== null && readsSourceAsText(text), callsSpecRows: text !== null && /\bspecRows\s*\(/.test(maskCode(text)) });
+        shielded = retireProtection({ file: p.file, readsSourceAsText: text !== null && readsSourceAsText(text), callsSpecRows: text !== null && /\bspecRows\s*\(/.test(maskCode(text)) }, root);
       } catch (e) {
         shielded = e.message;
       }
@@ -2885,7 +3094,7 @@ function judgePickerLines(root, entry, target, lines) {
     const wasCompleted = own.status === "completed" || coverReads.some((c) => c.status === "completed");
     if (p.action !== "harness") p = { ...p, title: own.title };
     covers = coverReads.map((c) => `${c.f}${SEP}${c.title}`);
-    if (p.action === "harness" && (TEST_FILE.test(p.harness) || !SUPPORT_FILE.test(p.harness) || !["test", "src"].includes(classifyPath(PATH_ROOT, p.harness)))) {
+    if (p.action === "harness" && (TEST_FILE.test(p.harness) || !SUPPORT_FILE.test(p.harness) || !harnessPlace(root, p.file, p.harness))) {
       no("harness is not a support file");
       continue;
     }
@@ -3041,12 +3250,12 @@ function lineRanges(pkgDir, pairs) {
     for (const l of lines) {
       if (a !== null && l === b + 1) b = l;
       else {
-        if (a !== null) out.push(`${file.slice(pkgDir.length + 1)}:${a}-${b}`);
+        if (a !== null) out.push(`${relToDir(pkgDir, file)}:${a}-${b}`);
         a = l;
         b = l;
       }
     }
-    if (a !== null) out.push(`${file.slice(pkgDir.length + 1)}:${a}-${b}`);
+    if (a !== null) out.push(`${relToDir(pkgDir, file)}:${a}-${b}`);
   }
   return out;
 }
@@ -3067,15 +3276,15 @@ async function proveCommand(root, args, deps) {
   if (!planned.length) throw new Fail(1, `subject without a line in the plan: ${subject}`);
   const listed = subjectFiles(root, subject, state.retireScope);
   if (!listed) throw new Fail(1, `subject outside the target: ${subject}`);
-  const entry = entryFor(listed.pkg);
-  if (!entry) throw new Fail(1, `package outside the scope: ${listed.pkg}`);
+  const entry = entryFor(root, listed.tests);
+  if (!entry) throw new Fail(1, `subject outside the target: ${subject}`);
   const slug = state.slug;
   const skipped = (why) => ({ code: 0, stdout: `${JSON.stringify({ subject, skipped: why })}\n`, stderr: "" });
   const recorded = readEvidence(root, slug);
   if (planned.every((e) => recorded.kept.some((k) => k.id === e.id))) return skipped("nothing to prove");
   if (recorded.subjects?.[subject]?.proof?.tree === proofTree(root, subject, planned, listed)) return skipped("already proved");
   const pkgDir = join(root, entry.dir);
-  const strip = (f) => f.slice(entry.dir.length + 1);
+  const strip = (f) => relToDir(entry.dir, f);
   const ref = baseRef(root, deps);
   const baseOf = (f) => baseText(root, deps, ref, f);
   const testFiles = listed.tests;
@@ -3114,7 +3323,7 @@ async function proveCommand(root, args, deps) {
     copies.set(file, rel);
     return rel;
   };
-  const srcOnly = (lines) => Object.fromEntries(Object.entries(lines ?? {}).filter(([f]) => isMutable(entry.dir, f)));
+  const srcOnly = (lines) => Object.fromEntries(Object.entries(lines ?? {}).filter(([f]) => inDir(entry.dir, f) && isSource(root, f)));
   const pairsOf = (lines) => Object.entries(srcOnly(lines)).flatMap(([f, ls]) => ls.map((l) => `${f}:${l}`));
   let strykerRuns = 0;
   let pretestProblem = null;

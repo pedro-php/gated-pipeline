@@ -937,7 +937,7 @@ switch (cmd) {
     let retireScope = null;
     if (type === "retire") {
       const { canonicalTarget, targetTestFiles } = await import("./retire.mjs");
-      const canon = canonicalTarget(c);
+      const canon = canonicalTarget(c, root);
       if (canon.error) fail(`${canon.error} — nothing was started`);
       if (!targetTestFiles(root, canon.target).length) fail(`no test file in the target: ${canon.target} — nothing was started`);
       const docRel = `docs/${DOC_DIR.retire}/${todayISO()}-${slug}.md`;

@@ -11,7 +11,7 @@ The core protocol is `gated wf protocol core`; every `gated wf start` / `gated w
 
 ## Start
 1. Branch first, as in `/feature`.
-2. `gated wf start <slug> retire <path|glob>` — the target is canonical and must hold runnable tests.
+2. `gated wf start <slug> retire <path|glob>` — the target is canonical and must hold runnable tests. Any repo-relative path or glob is taken (not `node_modules`, `.git` or the engine's own copy). Each test file belongs to the deepest configured package holding it, else to the repository root; that owner gives its test pattern and runner (jest, vitest, or `node --test` for a test that imports `node:test` — measured by coverage only: Stryker does not run it, so a risk candidate there stays).
 
 ## Specs (one approval: the plan)
 1. **Interview and scope.** First the interview (`interview-scope`, `interview-edges`, `interview-tenancy` samples until dry, register of premises), which `plan-question` requires. Write `## Retirement scope` of the retire doc: `Target:` and the `**Premises**` register. `gated retire collect` gathers the nominations that the feature/fix docs list under `## Retirement candidates` (it reads them, it never writes there). There is no scope approval and no batch line.

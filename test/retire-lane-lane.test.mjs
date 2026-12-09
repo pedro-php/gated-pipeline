@@ -76,6 +76,11 @@ const retireDocs = (root) => {
 // the registry, no extra code). So the refusal row's list gains `mobile/src` as
 // its last element; everything else is the row.
 const withMobileTarget = (text) => text.replace(/^(target outside .*?) or (frontend\/src)$/, '$1, $2 or mobile/src');
+// Feature retire-any-path takes any repo-relative target: the `target outside …` refusal is gone.
+// Row d's `.claude/hooks` is the engine's own vendored copy here, row h reaches into node_modules:
+// both are still refused, by their own reason.
+const ANY_PATH_REFUSAL = { d: 'invalid target: the engine', h: 'invalid target: node_modules' };
+const anyPath = (ex) => (f) => (ANY_PATH_REFUSAL[ex] && /^target outside /.test(f) ? ANY_PATH_REFUSAL[ex] : withMobileTarget(f));
 
 for (const row of specRows('retire-lane', 'AC-1')) {
   test(`AC-1.${row.ex}: ${row['command']}`, () => {
@@ -101,7 +106,7 @@ for (const row of specRows('retire-lane', 'AC-1')) {
     const r = wf(root, args, nightEnv(tmp('q')));
     const out = row['expected: output'];
     assertExit(out, r);
-    assertFrags(out, r, (f) => f.startsWith('docs/') || f === 'type: Retire', withMobileTarget);
+    assertFrags(out, r, (f) => f.startsWith('docs/') || f === 'type: Retire', anyPath(row.ex));
     const state = row['expected: state'];
     if (/no item/.test(state)) {
       if (row.ex !== 'j') noItem(root);

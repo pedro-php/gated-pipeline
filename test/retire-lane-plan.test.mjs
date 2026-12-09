@@ -147,7 +147,7 @@ test('AC-3: a doc without ## Retirement candidates nominates nothing, and its ot
 test('AC-7: a P-line on a db-spec or an e2e-spec is a plan problem, and plan-question refuses it', async () => {
   const kit = await import('./retire-lane-kit.mjs');
   const { wf } = await import('./test-kit.mjs');
-  for (const [file, why] of [['server/src/demo/demo.db-spec.ts', 'db-spec outside Stryker'], ['server/src/demo/demo.e2e-spec.ts', 'outside src/']]) {
+  for (const [file, why] of [['server/src/demo/demo.db-spec.ts', 'db-spec outside Stryker'], ['server/src/demo/demo.e2e-spec.ts', 'e2e-spec outside the runner']]) {
     const got = retire.parsePlan(retireDoc({ plan: [kit.planLine({ file, title: 'DemoDb saves' })] }));
     assert.deepEqual(got.entries, [], file);
     assert.deepEqual(got.problems, [`P-1: protected: ${why}`], file);
@@ -232,7 +232,10 @@ for (const row of specRows('retire-lane-hooks-red', 'AC-2').filter((r) => !isSco
     const arg = String(row['input']).match(/canonicalTarget\("([^"]*)"\)/)?.[1];
     if (arg !== undefined) {
       const got = retire.canonicalTarget(arg);
-      if (String(row['expected']).startsWith('target')) assert.deepEqual(got, { target: want });
+      // Feature retire-any-path: any repo-relative target is taken as it is (rows c–g named a
+      // package or a dir outside the old `<app>/src` list).
+      if (/^target outside /.test(want)) assert.deepEqual(got, { target: arg });
+      else if (String(row['expected']).startsWith('target')) assert.deepEqual(got, { target: want });
       else assert.deepEqual(got, { error: want });
     } else {
       const root = tempRoot();
