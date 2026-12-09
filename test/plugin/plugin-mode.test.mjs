@@ -192,7 +192,7 @@ test('a dry item through cli/gated: wf start → interview (hook) → spec appro
   assert.equal(staged.status, 0, staged.stderr);
   const state = run(t, 'gated', ['wf', 'get']).json;
   assert.equal(state.stage, 'tests');
-  assert.equal(state.pluginVersion, '0.5.7');
+  assert.equal(state.pluginVersion, '0.5.8');
   assert.ok(!existsSync(join(t.project, '.claude', 'hooks')));
   // Every write stayed in the project: the item doc and the rows of the approved spec.
   const status = spawnSync('git', ['status', '--porcelain', '-uall'], { cwd: t.project, encoding: 'utf8' }).stdout;
