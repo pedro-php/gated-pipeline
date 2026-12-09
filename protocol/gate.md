@@ -1,9 +1,9 @@
 # Validation gate — index of its slices
 
-The gate's rules live in slices under `stages/`: `gated wf stage validation` prints the first,
-`gated wf protocol <id>` any other. Nothing here is a rule.
+Gate slices under `stages/`: `gated wf stage validation` prints the first, `gated wf protocol <id>`
+any other.
 
-- [`validation`](stages/validation.md) — tier, folded lenses, opening a round, scope
+- [`validation`](stages/validation.md) — tier, folded lenses, round opening, scope
 - [`validation-mechanic`](stages/validation-mechanic.md) — the mechanic, the queue
 - [`validation-judges`](stages/validation-judges.md) — the panel, the FACTS file, scopes
 - [`validation-vote`](stages/validation-vote.md) — the vote
@@ -14,5 +14,5 @@ The gate's rules live in slices under `stages/`: `gated wf stage validation` pri
 - [`mechanic-integrity`](stages/mechanic-integrity.md) — weakened tests, mutation, lenses
 - [`mechanic-facts`](stages/mechanic-facts.md) — the FACTS shape and the FACTS file
 - [`hotfix-gate`](stages/hotfix-gate.md) — the `/hotfix` gate
-- [`history`](stages/history.md) — why the gate looks like this
+- [`history`](stages/history.md) — the gate's rationale
 - [`implementation`](stages/implementation.md) — before round 1: preflight and premutate
