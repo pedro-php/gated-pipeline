@@ -1,5 +1,18 @@
 # Changelog
 
+## Unreleased
+
+- `/gated-pipeline:retire` takes any repository path or glob, not only the
+  `<app>/src` dirs of the config (and no longer leaves one app out by name).
+  A test file's owner is the deepest configured package that holds it, else
+  the repository root: the owner gives its test pattern, its runner and its
+  source dirs (`sourceDirs`; the root: everything but test, fixture and vendor
+  dirs). A test that imports `node:test` runs on node's own runner — coverage
+  from `--experimental-test-coverage`, failed tests by full name; Stryker does
+  not run it, so a risk candidate there is kept. Targets inside `node_modules`,
+  `.git`, `.stryker-tmp` or the engine's vendored copy are refused. An
+  e2e-spec in a plan is now refused as `e2e-spec outside the runner`.
+
 ## 0.5.4 — 2026-12-08
 
 - A late session (the plugin loaded after the session started) is told at
