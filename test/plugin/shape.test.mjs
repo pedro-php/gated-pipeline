@@ -22,7 +22,7 @@ test('wf start refuses until the plugin SessionStart hook ran in the session, th
 
   const started = run(t, 'gated', ['wf', 'start', 'x', 'fix']);
   assert.equal(started.status, 0, started.stderr);
-  assert.equal(started.json.pluginVersion, '0.5.4');
+  assert.equal(started.json.pluginVersion, '0.5.5');
   assert.equal(started.json.root, t.project);
   assert.ok(existsSync(join(t.project, '.claude', 'state', 'current.json')));
   assert.ok(!existsSync(join(t.cache, '.claude')), 'nothing is written into the plugin cache');
@@ -38,7 +38,7 @@ test('wf stage refuses when the engine version changed under a running item', ()
   writeFileSync(manifest, JSON.stringify({ ...JSON.parse(readFileSync(manifest, 'utf8')), version: '0.6.0' }));
   const r = run(t, 'gated', ['wf', 'stage', 'tests']);
   assert.equal(r.status, 1);
-  assert.match(r.stderr, /started on gated-pipeline 0\.5\.4 and the engine now is 0\.6\.0/);
+  assert.match(r.stderr, /started on gated-pipeline 0\.5\.5 and the engine now is 0\.6\.0/);
 });
 
 test('wf protocol reads the slices shipped with the plugin', () => {
@@ -79,7 +79,7 @@ test('guard-engine denies edits and writing commands under the installed plugins
   assert.equal(edit(join(t.project, 'src', 'a.ts')), 'allow');
   assert.equal(bash(`sed -i s/deny/allow/ ${t.cache}/scripts/guard-stage.mjs`), 'deny');
   assert.equal(bash('echo x > ~/.claude/plugins/cache/p/x'), 'deny');
-  assert.equal(bash('cp evil.mjs "$HOME/.claude/plugins/cache/pedro-php-gated/gated-pipeline/0.5.4/scripts/wf.mjs"'), 'deny');
+  assert.equal(bash('cp evil.mjs "$HOME/.claude/plugins/cache/pedro-php-gated/gated-pipeline/0.5.5/scripts/wf.mjs"'), 'deny');
   assert.equal(bash(`cat ${t.cache}/protocol/pipeline.md`), 'allow');
   assert.equal(bash('gated interview-record'), 'deny');
   assert.equal(bash('cd x && gated wf get'), 'allow');

@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.5.5 — 2026-12-09
 
 - `/gated-pipeline:retire` takes any repository path or glob, not only the
   `<app>/src` dirs of the config (and no longer leaves one app out by name).
