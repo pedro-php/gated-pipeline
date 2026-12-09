@@ -967,8 +967,8 @@
         },
         {
           "ex": "h",
-          "status in the report": "`RUNNABLE`, `SKIPPED` or an unknown status at `pkg/a/x.go:20`",
-          "expected": "`notRun` `gateway-go/pkg/a/x.go:20` → `notMutated` `not-run`"
+          "status in the report": "`RUNNABLE` or an unknown status at `pkg/a/x.go:20`",
+          "expected": "`notRun` `gateway-go/pkg/a/x.go:20`, its status kept → `notMutated` `not-run (<status>)`"
         },
         {
           "ex": "i",
@@ -984,6 +984,11 @@
           "ex": "k",
           "status in the report": "missing text or invalid JSON",
           "expected": "throws `gremlins wrote no report` → FAIL"
+        },
+        {
+          "ex": "l",
+          "status in the report": "`SKIPPED` at `pkg/a/x.go:20`",
+          "expected": "outside `--diff`: `skipped` `gateway-go/pkg/a/x.go:20`, not `notRun`"
         }
       ]
     }

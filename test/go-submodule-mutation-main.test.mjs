@@ -144,18 +144,70 @@ test('gate-runs-go-submodule AC-11: gate-mutate run — a LIVED Go mutant on pkg
   assert.equal(r.status, 1, r.log);
 });
 
-test('gate-runs-go-submodule AC-11: gate-mutate run — a RUNNABLE Go mutant goes to notMutated not-run, not to the survivors', async () => {
+test('gate-runs-go-submodule AC-11: gate-mutate run — a RUNNABLE Go mutant goes to notMutated not-run with its status, not to the survivors', async () => {
   const f = await mutateFixture();
   f.setRound(1, [f.snap()]);
-  const r = await runMutate(f, { FAKE_GREMLINS: report([{ line: 4, status: 'RUNNABLE', type: 'ARITHMETIC_BASE' }]) });
+  const r = await runMutate(f, {
+    FAKE_GREMLINS: report([
+      { line: 4, status: 'KILLED', type: 'ARITHMETIC_BASE' },
+      { line: 4, status: 'RUNNABLE', type: 'INCREMENT_DECREMENT' },
+    ]),
+  });
   assert.ok(r.json, r.log);
   assert.deepEqual(
     r.json.notMutated.filter((n) => n.path.startsWith('gateway-go/')),
-    [{ path: 'gateway-go/pkg/a/x.go:4', reason: 'not-run' }],
+    [{ path: 'gateway-go/pkg/a/x.go:4', reason: 'not-run (RUNNABLE)' }],
     r.log,
   );
   assert.deepEqual(r.json.survivors, []);
   assert.deepEqual(r.json.errors, []);
+  assert.equal(r.status, 0, r.log);
+});
+
+// An empty run is never proof: mutants on the changed lines that gremlins did
+// not judge (none KILLED, none LIVED) are an error, not a pass.
+test('gate-mutate run — gremlins judging no changed line (only RUNNABLE) is an error, not a pass', async () => {
+  const f = await mutateFixture();
+  f.setRound(1, [f.snap()]);
+  const r = await runMutate(f, { FAKE_GREMLINS: report([{ line: 4, status: 'RUNNABLE', type: 'ARITHMETIC_BASE' }]) });
+  assert.ok(r.json, r.log);
+  assert.deepEqual(r.json.errors, [{ pkg: 'gateway-go', reason: 'gremlins judged no changed line' }], r.log);
+  assert.notEqual(r.status, 0, r.log);
+});
+
+// SKIPPED is gremlins' "outside --diff": on a line the plan says changed, that
+// line was never mutated.
+test('gate-mutate run — a changed line gremlins SKIPPED is an error, not a pass', async () => {
+  const f = await mutateFixture();
+  f.setRound(1, [f.snap()]);
+  const r = await runMutate(f, {
+    FAKE_GREMLINS: JSON.stringify({
+      files: [
+        { file_name: 'pkg/a/x.go', mutations: [{ line: 4, status: 'SKIPPED', type: 'ARITHMETIC_BASE' }] },
+        { file_name: 'pkg/b/untouched.go', mutations: [{ line: 9, status: 'SKIPPED', type: 'CONDITIONALS_NEGATION' }] },
+      ],
+    }),
+  });
+  assert.ok(r.json, r.log);
+  assert.deepEqual(r.json.errors, [{ pkg: 'gateway-go', reason: 'gremlins skipped 1 changed line as outside its --diff' }], r.log);
+  assert.ok(!r.json.notMutated.some((n) => n.path.includes('untouched.go')), 'an out-of-diff SKIPPED mutant is not listed');
+  assert.notEqual(r.status, 0, r.log);
+});
+
+test('gate-mutate run — SKIPPED mutants outside the changed lines are not listed', async () => {
+  const f = await mutateFixture();
+  f.setRound(1, [f.snap()]);
+  const r = await runMutate(f, {
+    FAKE_GREMLINS: JSON.stringify({
+      files: [
+        { file_name: 'pkg/a/x.go', mutations: [{ line: 4, status: 'KILLED', type: 'ARITHMETIC_BASE' }, { line: 2, status: 'SKIPPED', type: 'T' }] },
+        { file_name: 'pkg/b/untouched.go', mutations: [{ line: 9, status: 'SKIPPED', type: 'T' }] },
+      ],
+    }),
+  });
+  assert.ok(r.json, r.log);
+  assert.deepEqual(r.json.notMutated.filter((n) => n.path.startsWith('gateway-go/')), [], r.log);
+  assert.deepEqual(r.json.errors, [], r.log);
   assert.equal(r.status, 0, r.log);
 });
 

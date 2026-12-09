@@ -141,7 +141,11 @@ for (const row of specRows('gate-runs-go-submodule', 'AC-11')) {
         const notRunKey = exp.find((q) => q.startsWith(`${PREFIX}/`));
         assert.ok(notRunKey, 'row names the notRun key');
         assert.deepEqual(names(rep.notRun), [notRunKey], `status ${status}`);
+        assert.equal(rep.notRun[0].status, status, 'the status is kept');
         assert.deepEqual(rep.survivors, [], `status ${status}`);
+      } else if (row.ex === 'l') {
+        assert.deepEqual([rep.survivors, rep.killed, rep.notRun], [[], [], []]);
+        assert.deepEqual(names(rep.skipped), [`${PREFIX}/pkg/a/x.go:20`]);
       } else if (row.ex === 'i' || row.ex === 'j') {
         const listedKey = row.ex === 'i' ? `${PREFIX}/pkg/a/x.go:12` : 'pkg/a/x.go:12';
         const doc = `# Item\n\n## ${EQUIVALENT_SECTION}\n\n- \`${listedKey}\` — equivalent\n`;
@@ -179,7 +183,8 @@ test('R-5: survivors and notRun are repo-relative, with no host path', () => {
   });
   const rep = parseGremlinsReport(json, PREFIX);
   const all = names([...rep.survivors, ...rep.notRun]);
-  assert.ok(all.length >= 4);
+  assert.equal(all.length, 3, 'SKIPPED is neither survivor nor notRun');
+  assert.deepEqual(names(rep.skipped), [`${PREFIX}/pkg/a/x.go:5`]);
   for (const n of all) assert.match(n, /^gateway-go\/[^/].*:\d+$/);
   for (const n of all) assert.ok(!n.includes(MODULE_DIR) && !n.includes('./'));
 });
