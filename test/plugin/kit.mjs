@@ -13,7 +13,7 @@ export const FIXTURE_CONFIG = join(PLUGIN, 'test', 'fixtures', 'gated.config.jso
 // whole repository; `gated hook-tests` lays its kits beside the project's tests).
 export function install({ tests = false } = {}) {
   const home = mkdtempSync(join(tmpdir(), 'gp-home-'));
-  const cache = join(home, '.claude', 'plugins', 'cache', 'pedro-php-gated', 'gated-pipeline', '0.5.5');
+  const cache = join(home, '.claude', 'plugins', 'cache', 'pedro-php-gated', 'gated-pipeline', '0.5.6');
   const dirs = ['scripts', 'protocol', 'agents', 'templates', 'skills', 'cli', 'hooks', '.claude-plugin', ...(tests ? ['test'] : [])];
   for (const d of dirs) cpSync(join(PLUGIN, d), join(cache, d), { recursive: true });
   const project = join(home, 'work', 'proj');

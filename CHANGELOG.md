@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.5.6 — 2026-12-09
+
+- The Go fork's entry in `gated.config.json` takes optional container paths for
+  go-run's read-only data mounts: `"mounts": { "specRows": "…", "shared": "…" }`
+  (default `/gated/spec-rows`, `/gated/shared`, unchanged for everyone else).
+  A fork whose code reads the rows at a path of its own (pinned by a locked
+  test) no longer fails every Go step that reads them. Every subcommand (vet,
+  build, test, test-json, mutate) uses them. A target that is not absolute and
+  normalized, holds `:`, `,` or a control character, or sits on, under or
+  above a path the container needs (`/go`, `/src`, the system dirs, the
+  workdir, the parent git dir, the Go cache, the run dir, the other data
+  mount) is refused as `mount path refused`; the config check refuses a
+  `mounts` that is not an object of `specRows`/`shared` texts.
+
 ## 0.5.5 — 2026-12-09
 
 - `/gated-pipeline:retire` takes any repository path or glob, not only the
