@@ -399,11 +399,20 @@ test('pipeline-essentials AC-3 launchFor is null when the agent frontmatter mode
   assert.deepEqual(launchFor(root, 'fixture-agent'), { agent: 'fixture-agent', model: 'opus', effort: 'high' });
 });
 
-// Row a counted the words of the source repository's own protocol and agents
-// and is not run; row b pins the ceiling in the pipeline-essentials table.
-for (const row of specRows('hooks-tests-red', 'AC-4').filter((r) => r.ex !== 'a')) {
+// Row a counts the words of the protocol slices and agents as a project sees
+// them (.claude/skills/_pipeline + .claude/agents, whole files, split on
+// whitespace like `wc -w`); row b pins the ceiling in the pipeline-essentials table.
+const mdUnder = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
+  e.isDirectory() ? mdUnder(join(dir, e.name)) : e.name.endsWith('.md') ? [join(dir, e.name)] : []);
+for (const row of specRows('hooks-tests-red', 'AC-4')) {
   test(`hooks-tests-red AC-4.${row.ex}: ${row.measure}`, () => {
     const ceiling = Number(/\d+/.exec(row.expected)[0]);
+    if (row.ex === 'a') {
+      const files = [...mdUnder(join(ROOT, '.claude', 'skills', '_pipeline')), ...mdUnder(join(ROOT, '.claude', 'agents'))];
+      const total = files.reduce((s, f) => s + readFileSync(f, 'utf8').split(/\s+/).filter(Boolean).length, 0);
+      assert.ok(total <= ceiling, `${total} should be ≤ ${ceiling}`);
+      return;
+    }
     const wordRow = specRows('pipeline-essentials', 'AC-7').find((r) => r.ex === 'a');
     assert.ok(wordRow, 'AC-7.a row exists');
     assert.equal(limitOf(wordRow.expected).n, ceiling);

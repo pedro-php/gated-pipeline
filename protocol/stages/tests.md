@@ -1,14 +1,13 @@
-**tests** — **Failing** tests that pin the spec, written by the `gated-pipeline:test-writer` agent (sonnet, medium) from the `spec-extract.mjs` output only — never the implementation, never your context:
-- **Split into runs.** Before spawning, split the spec into at most 6 runs
-  `{ id, acs, rules, packages, mode }` — each `AC-n` in exactly one run, each `R-n` in at least one — and
-  choose per run `parallel` or `after:<id>` (a run that needs what another run writes: a stub, a shared fixture), even inside one
+**tests** — **Failing** tests pinning the spec, written by the `gated-pipeline:test-writer` agent (sonnet, medium) from the `spec-extract.mjs` output only — never the implementation, never your context:
+- **Split into runs.** Before spawning, split into ≤ 6 runs
+  `{ id, acs, rules, packages, mode }` — each `AC-n` in exactly one run, each `R-n` in at least one — with
+  `parallel` or `after:<id>` per run (`after` when it needs what another run writes: a stub, a shared fixture), even inside one
   package. Record the plan with `gated wf lots test-writer <plan.json>` (`stage implementation`
   refuses without it). Brief each run with its slice, `gated spec-extract <doc> --ac <acs> --rules <rules>`
   — leave out the flag of an empty list (a run with `acs: []` or `rules: []`): `--ac`/`--rules` with no ids exits 1 —,
-  its run id and its packages' conventions; a run in sequence also gets the summary the run before it
-  returned. Each run tags every test launch `TEST_TAG=<run id>-<n>` (`n` counts its launches: a tag
+  its run id and its packages' conventions; a run in sequence also gets the previous run's summary. Each run tags every test launch `TEST_TAG=<run id>-<n>` (`n` counts its launches: a tag
   is never reused) and waits with `gated test-output wait --tag <run id>-<n>`.
   Spawn the parallel runs in one message; record each with `gated wf model test-writer <id>`.
-- Test kinds by package (`server/` Jest `*.spec.ts` and `*.db-spec.ts`, `socket/`, `packages/<name>/`, `frontend/` Vitest + RTL, `mobile/` Jest + jest-expo + RNTL `*.test.tsx` — never under `src/app/`, where Expo Router turns files into routes — and e2e under `e2e/`), the **Go form** of the row runner (`gateway-go`), stubs, harness and the no-`src/`-as-text rule are in `.claude/agents/test-writer.md`.
-- **Tests come from the rows.** An AC with a table gets a runner over `specRows('<slug>', 'AC-n')`, titled with the `AC-n` and the row's `ex`; row values are never copied into the test file. `No table` ACs and `R-n` rules get hand-written tests that name their id. Record test paths in the doc (they drive "specific" scope).
-- **`gated wf stage implementation`** runs `red-check.mjs` (every AC and `R-n` test must fail on an **assertion** or `NotImplemented` — never `Cannot find module`, `SyntaxError`, `TypeError`/`ReferenceError`, TS error; e2e-only ACs are listed "not checked — e2e"; escape `--no-red-check "<reason>"`), `gated spec-rows check` (the rows file equals what the doc generates) and `gated spec-rows runners` (every AC with a table has its `specRows` runner naming each `expected*` column), then records the **test lock** and the implementation-start snapshot.
+- Test kinds by package (`server/` Jest `*.spec.ts` and `*.db-spec.ts`, `socket/`, `packages/<name>/`, `frontend/` Vitest + RTL, `mobile/` Jest + jest-expo + RNTL `*.test.tsx` — never under `src/app/`, where Expo Router turns files into routes — and e2e under `e2e/`), the **Go form** of the row runner (`gateway-go`), stubs, harness and the no-`src/`-as-text rule are in `agents/test-writer.md` in the plugin directory (`gated root` prints it).
+- **Tests come from the rows** (`specRows` runner per AC with a table, hand-written tests for `No table` ACs and `R-n`), as the test-writer file says. Record test paths in the doc (they drive "specific" scope).
+- **`gated wf stage implementation`** runs `red-check.mjs` (every AC and `R-n` test must fail for the right reason, listed in the test-writer file; e2e-only ACs are listed "not checked — e2e"; escape `--no-red-check "<reason>"`), `gated spec-rows check` (the rows file equals what the doc generates) and `gated spec-rows runners` (every AC with a table has its `specRows` runner naming each `expected*` column), then records the **test lock** and the implementation-start snapshot.

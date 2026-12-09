@@ -47,8 +47,8 @@ const NOT_ENGINE = new Set(["run-tests.mjs", "hook-tests.mjs", "suite-mirror.mjs
 export function renderVendored(text, queue) {
   let out = text
     .replace(/^allowed-tools: Bash\(gated \*\)\n/m, "")
-    .replace(/`agents\/validator-judge\.md` in the plugin directory \(`gated root` prints it\)/g, "`.claude/agents/validator-judge.md`")
-    .replace(/\(rules in `agents\/validator-judge\.md` in the plugin directory, `gated root`\)/g, "(rules in `.claude/agents/validator-judge.md`)")
+    .replace(/`agents\/([a-z-]+\.md)` in the plugin directory \(`gated root` prints it\)/g, "`.claude/agents/$1`")
+    .replace(/\(rules in `agents\/([a-z-]+\.md)` in the plugin directory, `gated root`\)/g, "(rules in `.claude/agents/$1`)")
     .replace(/gated-pipeline:(?=[a-z])/g, "");
   if (queue)
     out = out.replace(/\bgated(\s+)([a-z][\w-]*)/g, (m, ws, tool) => {
