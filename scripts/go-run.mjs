@@ -4,8 +4,10 @@
 // Library (pure): goArgv(subcommand, args, options) → full docker argv;
 //   goImage(dockerfileText) → 'golang:<x.y.z>-trixie'; GREMLINS_VERSION.
 //   options: { name, uid, gid, image, cacheDir, runDir, modulePath, parentGitPath,
-//              specRowsPath?, sharedPath? } — the last two are optional read-only data
-//   mounts (/gated/spec-rows, /gated/shared); GOFLAGS always carries -tags=specrows.
+//              specRowsPath?, sharedPath?, mounts? } — specRowsPath/sharedPath are
+//   optional read-only data mounts, at mounts.specRows / mounts.shared in the
+//   container (default /gated/spec-rows, /gated/shared; the Go fork's `mounts` in
+//   gated.config.json); GOFLAGS always carries -tags=specrows.
 //   dataMounts(root) → { specRowsPath?, sharedPath? } for the real directories of the root.
 // CLI: node .claude/hooks/go-run.mjs <vet|build|test|test-json|mutate> [-- <pkgs>|<base>]
 //   runs goArgv as the command of a heavy-queue slot, names the container and
@@ -60,21 +62,48 @@ function commandOf(subcommand, args, options) {
   return ['go', 'test', '-race', '-json', ...pkgs];
 }
 
+export const DEFAULT_MOUNTS = Object.freeze({ specRows: '/gated/spec-rows', shared: '/gated/shared' });
+
+// Paths of the golang image the container needs (GOPATH, GOROOT, the system):
+// a data mount on, under or above one of them is refused.
+const CONTAINER_PATHS = ['/go', '/src', '/usr', '/bin', '/sbin', '/lib', '/lib64', '/etc', '/dev', '/proc', '/sys', '/root', '/tmp', '/var'];
+
+// eslint-disable-next-line no-control-regex
+const cleanPath = (v) => typeof v === 'string' && isAbsolute(v) && resolve(v) === v && !/[:,\u0000-\u001f\u007f]/.test(v);
+const overlaps = (a, b) => a === b || a.startsWith(`${b}/`) || b.startsWith(`${a}/`) || a === '/' || b === '/';
+
 function dataMountOf(option, value, target) {
   if (value === undefined) return [];
-  // eslint-disable-next-line no-control-regex
-  if (typeof value !== 'string' || !isAbsolute(value) || resolve(value) !== value || /[:,\u0000-\u001f\u007f]/.test(value)) {
-    throw new Error(`mount path refused: ${option}`);
-  }
+  if (!cleanPath(value)) throw new Error(`mount path refused: ${option}`);
   return ['-v', `${value}:${target}:ro`];
+}
+
+// The container targets of the data mounts: the defaults, or the Go fork's
+// `mounts`, checked like a source and kept off every path the container needs
+// (the image's, the workdir and the other mounts) and off each other.
+function mountTargets(options) {
+  const mounts = options.mounts ?? {};
+  const out = { ...DEFAULT_MOUNTS };
+  for (const key of Object.keys(mounts)) {
+    if (!(key in DEFAULT_MOUNTS)) throw new Error(`mount path refused: mounts.${key}`);
+    if (mounts[key] !== undefined) out[key] = mounts[key];
+  }
+  const taken = [...CONTAINER_PATHS, options.modulePath, options.parentGitPath, options.cacheDir, options.runDir].filter((p) => typeof p === 'string');
+  for (const key of Object.keys(DEFAULT_MOUNTS)) {
+    const t = out[key];
+    if (!cleanPath(t) || taken.some((p) => overlaps(t, p))) throw new Error(`mount path refused: mounts.${key}`);
+  }
+  if (overlaps(out.specRows, out.shared)) throw new Error('mount path refused: mounts.shared');
+  return out;
 }
 
 export function goArgv(subcommand, args, options) {
   if (!SUBCOMMANDS.has(subcommand)) throw new Error(`unknown subcommand: ${subcommand}`);
   const { name, uid, gid, image, cacheDir, runDir, modulePath, parentGitPath, specRowsPath, sharedPath } = options;
+  const targets = mountTargets(options);
   const dataVolumes = [
-    ...dataMountOf('specRowsPath', specRowsPath, '/gated/spec-rows'),
-    ...dataMountOf('sharedPath', sharedPath, '/gated/shared'),
+    ...dataMountOf('specRowsPath', specRowsPath, targets.specRows),
+    ...dataMountOf('sharedPath', sharedPath, targets.shared),
   ];
   const command = commandOf(subcommand, args ?? [], options);
   const env = [
@@ -145,6 +174,7 @@ export async function runGo(subcommand, args, { root, timeoutMs = TIMEOUT_MS } =
   const argv = goArgv(subcommand, args, {
     name, uid: process.getuid(), gid: process.getgid(), image, cacheDir, runDir, modulePath, parentGitPath,
     ...dataMounts(root),
+    ...(fork.mounts ? { mounts: fork.mounts } : {}),
   });
   const kill = () => spawnSync('docker', ['kill', name], { stdio: 'ignore' });
   const dropRunDir = () => rmSync(runDir, { recursive: true, force: true });

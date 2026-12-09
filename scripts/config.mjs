@@ -109,6 +109,8 @@ export function checkConfig(cfg) {
         if (!Array.isArray(e.postMerge)) p.push(`${at}.postMerge: expected a list`);
         if (e.nestedModules !== undefined && !(Array.isArray(e.nestedModules) && e.nestedModules.every((d) => typeof d === "string")))
           p.push(`${at}.nestedModules: expected a list of texts`);
+        if (e.mounts !== undefined && !(isRecord(e.mounts) && Object.entries(e.mounts).every(([k, v]) => ["specRows", "shared"].includes(k) && typeof v === "string")))
+          p.push(`${at}.mounts: expected { "specRows"?: text, "shared"?: text }`);
       });
     }
   }
