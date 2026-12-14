@@ -15,7 +15,7 @@ Convention greps:
 - Registry: <problem · …> (only when the registry does not close — a mechanical failure)
 - DB tests: ran → exit <code>[ (throwaway container)] | fail — <reason> | no repository changed
 - Weakened tests: clean | <path — kind — line — text …> · justified <path — kind — line — doc line> (mark each "new this round")
-- Mutants: clean | skipped (nothing to mutate) | FAIL — no gremlins verdict: <pkg> | exit 2 <reason> | <path:line — status — mutator → replacement …> · justified <…> (mark "new this round") · arid · warning · sample <pkg>: <sampled>/<population> lines, score <n>% ±<m> · notMutated <path — reason> · phantom retry · reused premutate · incremental: <r> remutated, <c> carried, base <8 of tree> | full run: <reason>
+- Mutants: clean | skipped (nothing to mutate) | FAIL — no gremlins verdict: <pkg> | exit 2 <reason> | <path:line — status — mutator → replacement …> · justified <…> (mark "new this round") · arid · warning · sample <pkg>: <sampled>/<population> lines, score <n>% ±<m> · notMutated <path — reason> · gremlins <path> — <k> killed (per Go file) · phantom retry · reused premutate · incremental: <r> remutated, <c> carried, base <8 of tree> | full run: <reason>
 Lenses: <routed lenses>
 Folded: <lens> — 0 solo-confirmed in <runs> runs (last 20 reduced items) (only when a routed lens was folded; `Lenses: none` when none is left)
 Changed files:

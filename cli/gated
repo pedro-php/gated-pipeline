@@ -50,4 +50,17 @@ case "$tool" in
     exit 64 ;;
 esac
 shift
+# `gated <tool> … --help` (or -h) prints the tool's usage — the comment at the
+# head of its script — and runs nothing: no tool parses the flag, and before
+# 0.5.10 it was ignored and the tool ran with its side effects. An argument
+# after `--` is the tool's own (go-run hands it on) and is never taken here.
+for arg in "$@"; do
+  case "$arg" in
+    --) break ;;
+    -h|--help)
+      echo "usage: gated $tool [args…]"
+      awk 'NR == 1 && /^#!/ { next } /^\/\// { sub(/^\/\/ ?/, ""); print; next } { exit }' "$root/scripts/$tool.mjs"
+      exit 0 ;;
+  esac
+done
 exec node "$root/scripts/$tool.mjs" "$@"

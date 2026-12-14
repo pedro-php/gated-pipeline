@@ -957,6 +957,24 @@ export function planMutation(files, registry = hookRegistry(), { gitlink = GITLI
   return goIds.size ? { packages, notMutated, commands } : { packages, notMutated };
 }
 
+/**
+ * unaccountedSources(files, { stryker, mutated, notMutated, dirOf }) → paths
+ * Fix go-full-run-coverage (A): the changed sources (class `src`) of `files`
+ * that are neither mutated — a file of Stryker's plan (`stryker`: package id →
+ * `rel:a-b` ranges, `dirOf(id)` its directory) or a key of `mutated` (gremlins
+ * verdicts) — nor in `notMutated` (a `<path>:<line>` not-run entry counts for
+ * its file). Empty when every changed source is accounted for.
+ */
+export function unaccountedSources(files, { stryker = {}, mutated = {}, notMutated = [], dirOf = (id) => id } = {}) {
+  const accounted = new Set(Object.keys(mutated));
+  for (const n of notMutated) {
+    accounted.add(n.path);
+    accounted.add(n.path.replace(/:\d+$/, ""));
+  }
+  for (const [id, ranges] of Object.entries(stryker)) for (const r of ranges ?? []) accounted.add(`${dirOf(id)}/${r.slice(0, r.lastIndexOf(":"))}`);
+  return files.filter((f) => f.class === "src" && !accounted.has(f.path)).map((f) => f.path);
+}
+
 // The tests that guard a fix in one package, package-relative: the test files
 // the fix diff added or changed (where the regression test for each CONFIRMED
 // finding lives) plus the specs next to each mutated file (x.ts → x.spec.ts,
@@ -1424,11 +1442,13 @@ function gremlinsRel(name, prefix) {
 }
 
 /**
- * parseGremlinsReport(jsonText, prefix) → { survivors, killed, notRun, skipped }
+ * parseGremlinsReport(jsonText, prefix) → { survivors, killed, notRun, skipped, reported }
  * fix gate-runs-go-submodule AC-11 (gremlins v0.6.0 report: files[].file_name,
  * mutations[].line/status). Paths come out as `<prefix>/<module-relative>`.
  * NOT VIABLE is dropped; SKIPPED (outside `--diff`) goes to `skipped`, never
- * `notRun`; every entry keeps its status.
+ * `notRun`; every entry keeps its status. `reported`: every file the report
+ * lists a mutant of, whatever its status — the files gremlins analysed
+ * (fix go-full-run-coverage, D).
  * @param {string} jsonText gremlins JSON report
  * @param {string} prefix repo prefix of the module
  */
@@ -1444,10 +1464,12 @@ export function parseGremlinsReport(jsonText, prefix) {
   const killed = [];
   const notRun = [];
   const skipped = [];
+  const reported = new Set();
   const seen = { survivors: new Set(), notRun: new Set(), skipped: new Set() };
   for (const file of report.files) {
     const path = `${prefix}/${gremlinsRel(file?.file_name ?? "", prefix)}`;
     for (const m of file?.mutations ?? []) {
+      reported.add(path);
       const line = m.line ?? null;
       const entry = { path, line, status: m.status, mutator: m.type ?? null, replacement: null };
       if (m.status === "NOT VIABLE") continue;
@@ -1461,7 +1483,7 @@ export function parseGremlinsReport(jsonText, prefix) {
       }
     }
   }
-  return { survivors, killed, notRun, skipped };
+  return { survivors, killed, notRun, skipped, reported: [...reported] };
 }
 
 // Runs the planned mutation of one Go module: the plan's command, a node
@@ -1476,7 +1498,7 @@ function runGremlins(root, id, command) {
     const text = existsSync(reportFile) ? readFileSync(reportFile, "utf8") : undefined;
     return { ...parseGremlinsReport(text, id), error: null };
   } catch (e) {
-    return { survivors: [], killed: [], notRun: [], skipped: [], error: String(e.message).split("\n")[0].replaceAll(root, ".") };
+    return { survivors: [], killed: [], notRun: [], skipped: [], reported: [], error: String(e.message).split("\n")[0].replaceAll(root, ".") };
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
@@ -2900,6 +2922,9 @@ function premutateReusable({ root, state, registry, premutate, current, to, from
   // Fix gate-mutate-repeat-skips-gremlins: a Go module's proof is its gremlins
   // verdict; a record without one (0.5.8 and before) proved nothing about Go.
   if (goPkgs.some((id) => !isPlain(r.gremlins?.[id]))) return false;
+  // Fix go-full-run-coverage: and its per-file verdicts (`mutated`), which a
+  // 0.5.9 record lacks — reused, its killed Go files would vanish again.
+  if (goPkgs.length && !isPlain(r.mutated)) return false;
   // The map names every package with a guarding test (no map: a record from before
   // the versions were kept); a window no test guards has no Stryker run to match.
   const recorded = isPlain(r.strykerVersions) ? r.strykerVersions : {};
@@ -3316,6 +3341,9 @@ async function main(argv) {
   const errors = [];
   // Per Go module, what gremlins judged: the proof a later run may reuse.
   const gremlins = {};
+  // Per Go file, its gremlins verdicts (fix go-full-run-coverage): a file whose
+  // mutants all died is named here — before, it was in no list of the output.
+  const mutated = {};
   // AC-10/AC-11: the Go modules run gremlins; a planned file with no mutant in
   // the report is `no-mutants`, a mutant that did not run `not-run`. Always,
   // also on a repeat or a carried run: no record keeps gremlins' killed and
@@ -3345,12 +3373,36 @@ async function main(argv) {
       errors.push({ pkg: id, reason: "gremlins judged no changed line" });
       continue;
     }
-    all.push(...g.survivors);
+    // Fix go-full-run-coverage (D): a planned file with no verdict is
+    // `no-mutants` only where gremlins analysed it — the report lists the file
+    // (its mutants all off the changed lines), or another file of its Go
+    // package (the file holds no mutant at all). A file of a package the
+    // report never names was not run on: an error, never no-mutants.
     const seenFiles = new Set([...g.survivors, ...g.killed, ...g.notRun].map((m) => m.path));
+    const reported = new Set(g.reported);
+    const reportedDirs = new Set(g.reported.map((p) => splitPath(p)[0]));
+    const plannedFiles = [...new Set(plan.packages[id].map((r) => `${id}/${r.slice(0, r.lastIndexOf(":"))}`))];
+    const unreached = plannedFiles.filter((p) => !seenFiles.has(p) && !reported.has(p) && !reportedDirs.has(splitPath(p)[0]));
+    // An empty report (gremlins' "No results to report") proves nothing: a
+    // module whose changed code has no mutant still lists its other mutants
+    // as SKIPPED; none at all means gremlins analysed nothing.
+    if (g.reported.length === 0) {
+      errors.push({ pkg: id, reason: "gremlins reported no mutant in the module: nothing was judged" });
+      continue;
+    }
+    if (unreached.length) {
+      errors.push({ pkg: id, reason: `gremlins reported nothing of ${unreached.join(", ")}: it never ran on ${unreached.length === 1 ? "its" : "their"} changed lines` });
+      continue;
+    }
+    all.push(...g.survivors);
+    const countOf = (list, path) => list.filter((m) => m.path === path).length;
     let noMutants = 0;
-    for (const rel of new Set(plan.packages[id].map((r) => r.slice(0, r.lastIndexOf(":"))))) {
-      if (seenFiles.has(`${id}/${rel}`)) continue;
-      plan.notMutated.push({ path: `${id}/${rel}`, reason: "no-mutants" });
+    for (const path of plannedFiles) {
+      if (seenFiles.has(path)) {
+        mutated[path] = { killed: countOf(g.killed, path), survived: countOf(g.survivors, path), notRun: countOf(g.notRun, path) };
+        continue;
+      }
+      plan.notMutated.push({ path, reason: "no-mutants" });
       noMutants++;
     }
     for (const m of g.notRun) plan.notMutated.push({ path: `${m.path}:${m.line}`, reason: `not-run (${m.status})` });
@@ -3427,6 +3479,16 @@ async function main(argv) {
     sampling.push(entry);
   }
 
+  // Fix go-full-run-coverage (A): every changed source is mutated — in
+  // Stryker's plan, or with gremlins verdicts of its own — or in notMutated
+  // with a reason. A source in neither fails the run loudly. A Go module that
+  // already failed has its own error: its files are not counted twice.
+  const failedGo = new Set(errors.map((e) => e.pkg).filter((p) => goIds.has(p)));
+  const dirOf = (id) => registry.find((e) => e.id === id)?.dir ?? id;
+  const lost = unaccountedSources(files, { stryker: Object.fromEntries(pkgs.map((p) => [p, plan.packages[p]])), mutated, notMutated: plan.notMutated, dirOf }).filter(
+    (p) => ![...failedGo].some((id) => p.startsWith(`${dirOf(id)}/`)),
+  );
+  if (lost.length) errors.push({ reason: `changed source neither mutated nor in notMutated: ${lost.join(", ")}` });
   const exit = errors.length ? 2 : unjustified.length ? 1 : 0;
   // AC-12: a run that ends with exit 2 gives the base back; exit 0 or 1 drops the copies.
   if (exit === 2) giveBackBase(root, baseKept);
@@ -3462,7 +3524,7 @@ async function main(argv) {
   }
 
   progressNotes(notes);
-  const result = { round, ...shown, tests, excludedTests: excluded, survivors: all, ...(Object.keys(gremlins).length ? { gremlins } : {}), justified, unjustified, arid, warnings, sampling, phantoms, phantomRetry, errors, ...splitField(), notes, ...pendingFields, ...mode, ...strykerVersions, timing: timed, ...(exit !== 2 && Object.keys(staticByPkg).length ? { static: staticByPkg } : {}), ...(Object.keys(resumed.field).length ? { progress: resumed.field } : {}), configHash, lineCap: lineCapField(perLine) };
+  const result = { round, ...shown, tests, excludedTests: excluded, survivors: all, ...(Object.keys(gremlins).length ? { gremlins } : {}), ...(Object.keys(mutated).length ? { mutated } : {}), justified, unjustified, arid, warnings, sampling, phantoms, phantomRetry, errors, ...splitField(), notes, ...pendingFields, ...mode, ...strykerVersions, timing: timed, ...(exit !== 2 && Object.keys(staticByPkg).length ? { static: staticByPkg } : {}), ...(Object.keys(resumed.field).length ? { progress: resumed.field } : {}), configHash, lineCap: lineCapField(perLine) };
   // AC-11: a round run that ended with exit 0 or 1 and ran or carried Stryker is
   // the base of the next one — recorded before the output goes out.
   if (!pending && exit !== 2 && versioned.length) {
