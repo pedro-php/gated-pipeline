@@ -1,3 +1,35 @@
+## 0.5.10 — 2026-12-14
+
+- A Go file whose gremlins mutants were all KILLED is no longer missing from
+  the output. gate-mutate counted gremlins' verdicts per module only
+  (`gremlins: { <module>: { killed, … } }`), and the FACTS Mutants line prints
+  only survivors and notMutated. A fully killed Go source was in neither, so it
+  looked silently dropped (a full run on a fork fix listed main.go as
+  `no-mutants` and said nothing about the source whose three mutants died). The
+  output gains `mutated: { <path>: { killed, survived, notRun } }` for every Go
+  file gremlins judged. The Mutants line gains
+  `gremlins <path> — <k> killed[, <s> survived][, <n> not run]`. A round run
+  reuses a premutate only if it holds `mutated` for its Go modules, so a 0.5.9
+  record is run again.
+- `no-mutants` for a Go file now needs proof that gremlins analysed it: the
+  report lists the file (its mutants all off the changed lines, SKIPPED), or
+  another file of its Go package (the file has no mutant at all). Otherwise
+  the module fails with `gremlins reported nothing of <path>: it never ran on
+  its changed lines`. An empty gremlins report (exit 0, "No results to
+  report") is now an error, `gremlins reported no mutant in the module:
+  nothing was judged`, never `no-mutants`. Gremlins lists the out-of-diff
+  mutants of a module it analysed as SKIPPED, so an empty report means it
+  analysed nothing.
+- Every gate-mutate run checks its own accounting: each changed source is
+  mutated (in Stryker's plan, or with gremlins verdicts) or in notMutated with
+  a reason. A source in neither fails the run with exit 2,
+  `changed source neither mutated nor in notMutated: <paths>`.
+- `gated <tool> … --help` (or `-h`) prints the tool's usage (the comment at
+  the head of its script) and exits 0 without running it. Before, the flag was
+  ignored and the tool ran with its side effects (`gate-mechanic --help` wrote
+  a FACTS file, `wf round premutate --help` ran a premutate). A `--help` after
+  `--` still goes to the tool.
+
 ## 0.5.9 — 2026-12-14
 
 - A `--pending` premutate always runs gremlins for the Go modules of its
