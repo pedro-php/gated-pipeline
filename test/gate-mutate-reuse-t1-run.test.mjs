@@ -138,6 +138,7 @@ for (const row of specRows('gate-mutate-reuse-speedup', 'AC-3')) {
 
     assert.equal(row.ex, 'g', `AC-3 row understood: ${exec}`);
     // The Go module `gateway-go` runs gremlins (a stand-in go-run) beside `server`.
+    // Its report judges the changed line: an empty one is an error since 0.5.10.
     const root = mkdtempSync(join(tmpdir(), 'reuse-go-'));
     temps.push(root);
     const sh = (cwd, ...args) => {
@@ -150,7 +151,7 @@ for (const row of specRows('gate-mutate-reuse-speedup', 'AC-3')) {
     };
     sh(root, 'init', '-q', '-b', 'development');
     write(root, '.gitignore', '.claude/state/\nnode_modules/\nreports/\n.stryker-tmp/\nfake-stryker.mjs\nfake.log\n');
-    write(root, '.claude/hooks/go-run.mjs', "import { writeFileSync } from 'node:fs';\nwriteFileSync(process.env.GO_RUN_REPORT_FILE, JSON.stringify({ files: [] }));\n");
+    write(root, '.claude/hooks/go-run.mjs', "import { writeFileSync } from 'node:fs';\nwriteFileSync(process.env.GO_RUN_REPORT_FILE, JSON.stringify({ files: [{ file_name: 'pkg/a/x.go', mutations: [{ line: 4, status: 'KILLED', type: 'ARITHMETIC_BASE' }] }] }));\n");
     write(root, 'fake-stryker.mjs', FAKE);
     write(root, 'server/src/a.spec.ts', "it('guard', () => {});\n");
     const sub = join(root, 'gateway-go');

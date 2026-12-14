@@ -1084,7 +1084,7 @@ export function okfFact(status) {
 // - OKF (structure): clean | skipped (docs/index.md missing) | fail — <problem · …, at most 10> · +<n>
 // - Spec rows: clean | drift — <problem ...>
 // - Weakened tests: clean | skipped | <path — kind — line — text ...> · justified <path — kind — line — doc line> (mark each "new this round")
-// - Mutants: clean | skipped | FAIL — no gremlins verdict: <pkg ...> | exit 2 <reason> [· <unjustified ...>] | <path:line — status [(worker killed by memory/runtime error)] — mutator → replacement ...> · justified <path:line — mutator → replacement — doc line> (mark each "new this round"; a `NoTest` survivor has no mutator: justified <path:line — doc line>) · arid <path:line — mutator ...> · warning <path:line — mutator → replacement> (one per survivor outside a risk axis) · sample <pkg>: <sampled>/<population> lines, <mutants> mutants, score <n>% ±<m> (only when lines were drawn) · notMutated <path — reason ...> · phantom retry <pkg>: <n> retried → <k> killed, <s> survived, <p> phantom[ — failed: <error>] · reused premutate · incremental: <r> remutated, <c> carried, base <8 of tree>[, reset <pkg>=<reason>] | full run: <reason> (last; never on exit 2)
+// - Mutants: clean | skipped | FAIL — no gremlins verdict: <pkg ...> | exit 2 <reason> [· <unjustified ...>] | <path:line — status [(worker killed by memory/runtime error)] — mutator → replacement ...> · justified <path:line — mutator → replacement — doc line> (mark each "new this round"; a `NoTest` survivor has no mutator: justified <path:line — doc line>) · arid <path:line — mutator ...> · warning <path:line — mutator → replacement> (one per survivor outside a risk axis) · sample <pkg>: <sampled>/<population> lines, <mutants> mutants, score <n>% ±<m> (only when lines were drawn) · notMutated <path — reason ...> · gremlins <path> — <k> killed[, <s> survived][, <n> not run] (one per Go file gremlins judged) · phantom retry <pkg>: <n> retried → <k> killed, <s> survived, <p> phantom[ — failed: <error>] · reused premutate · incremental: <r> remutated, <c> carried, base <8 of tree>[, reset <pkg>=<reason>] | full run: <reason> (last; never on exit 2)
 // - LLM mutants (only with a risk-axis source in the diff): ok — <n> mutants on <f> risk-axis files: <k> killed | off (GATE_LLM_MUTANTS=off) — <f> risk-axis files without LLM mutants | MISSING — no valid mutant for <path, …> | FAIL — <n> unjustified survivors: <path:line — llm:<id> → replacement [(no-test)] …> | FAIL — error: <reason>; then · justified <path:line — llm:<id> — doc line> · rejected <path — reason> · skipped <path — reason> · notCovered <path — no-runner>
 export function renderFacts(f) {
   const lines = ["FACTS", `Scope: ${f.scope} · Round: ${f.round} · Tier: ${f.tier} (${f.axes.join(", ") || "no risk axis"})`, "Commands:"];
@@ -1511,7 +1511,7 @@ function carrySegment(j) {
 }
 
 // Segment order (gate-convergence-v2 AC-8): unjustified · justified · arid ·
-// warning · sample · notMutated · phantom retry · reused premutate, then the
+// warning · sample · notMutated · gremlins · phantom retry · reused premutate, then the
 // carry segment (mutate-only-what-changed AC-11), never on exit 2.
 export function summarizeMutants(res) {
   const line = mutantsLine(res);
@@ -1519,6 +1519,22 @@ export function summarizeMutants(res) {
   if (!gaveVerdict(res)) return progress ? `${line} · ${progress}` : line;
   const segs = [carrySegment(res?.json), ...staticSegments(res?.json?.static), progress, ...lineCapSegments(res?.json?.lineCap)].filter(Boolean);
   return [line, ...segs].join(" · ");
+}
+
+// Fix go-full-run-coverage: `gremlins <path> — <k> killed[, <s> survived][, <n> not run]`
+// per Go file gremlins judged — a file whose mutants all died is named, never
+// left out of the line.
+function goVerdictSegments(m) {
+  if (!m || typeof m !== "object") return [];
+  return Object.keys(m)
+    .sort()
+    .map((path) => {
+      const v = m[path] && typeof m[path] === "object" ? m[path] : {};
+      const bits = [`${Number(v.killed) || 0} killed`];
+      if (Number(v.survived) > 0) bits.push(`${Number(v.survived)} survived`);
+      if (Number(v.notRun) > 0) bits.push(`${Number(v.notRun)} not run`);
+      return `gremlins ${path} — ${bits.join(", ")}`;
+    });
 }
 
 // Hotfix stryker-one-per-line-and-llm-mutant: `line cap <pkg>: <kept>/<candidates> mutants` per package whose
@@ -1613,6 +1629,7 @@ function mutantsLine(res) {
     warnings.join(" · "),
     ...sample,
     nm.length ? `notMutated ${nm.join(" · ")}` : "",
+    ...goVerdictSegments(j.mutated),
     ...retry,
   ].filter(Boolean);
   if (!parts.length) return reused || "clean";
