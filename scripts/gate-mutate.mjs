@@ -2893,10 +2893,13 @@ function treeHolds(root, state, pre, now) {
 // package of the record, a valid mark of the record's tree bound to the report
 // of now for each of them, and a tree equal to the photograph or differing only
 // in docs that are no code. Anything else falls to the carry.
-function premutateReusable({ root, state, registry, premutate, current, to, from, mutateSample, configHash, guardedPkgs }) {
+function premutateReusable({ root, state, registry, premutate, current, to, from, mutateSample, configHash, guardedPkgs, goPkgs = [] }) {
   if (fullRunReason(premutate, current) !== null) return false;
   const r = premutate.result;
   if (!Array.isArray(r.survivors) || typeof r.configHash !== "string" || r.configHash !== configHash) return false;
+  // Fix gate-mutate-repeat-skips-gremlins: a Go module's proof is its gremlins
+  // verdict; a record without one (0.5.8 and before) proved nothing about Go.
+  if (goPkgs.some((id) => !isPlain(r.gremlins?.[id]))) return false;
   // The map names every package with a guarding test (no map: a record from before
   // the versions were kept); a window no test guards has no Stryker run to match.
   const recorded = isPlain(r.strykerVersions) ? r.strykerVersions : {};
@@ -3152,7 +3155,7 @@ async function main(argv) {
     const premutate = gate.premutate;
     const current = { round: round - 1, from, rewinds, ...(bases.fromBase ? { toBase: bases.toBase } : {}) };
     const guardedPkgs = pkgs.filter((p) => tests[p].length > 0);
-    if (isPlain(premutate) && premutateReusable({ root, state, registry, premutate, current, to, from, mutateSample, configHash, guardedPkgs })) {
+    if (isPlain(premutate) && premutateReusable({ root, state, registry, premutate, current, to, from, mutateSample, configHash, guardedPkgs, goPkgs })) {
       const { pending: _p, tree: _t, from: _f, toBase: _tb, round: _r, reused: _ru, timing: _ti, ...rest } = premutate.result;
       const classes = classifySurvivors(rest.survivors, { root, state, from, hasAxis, sourceOf, isGoPath });
       out({ round, ...rest, ...classes, reused: "premutate" });
@@ -3311,9 +3314,14 @@ async function main(argv) {
   }
   const all = [];
   const errors = [];
+  // Per Go module, what gremlins judged: the proof a later run may reuse.
+  const gremlins = {};
   // AC-10/AC-11: the Go modules run gremlins; a planned file with no mutant in
-  // the report is `no-mutants`, a mutant that did not run `not-run`.
-  for (const id of carry?.repeat ? [] : goPkgs) {
+  // the report is `no-mutants`, a mutant that did not run `not-run`. Always,
+  // also on a repeat or a carried run: no record keeps gremlins' killed and
+  // not-run verdicts, so there is nothing about Go to carry (fix
+  // gate-mutate-repeat-skips-gremlins).
+  for (const id of goPkgs) {
     if (!gitlinks[id]) {
       errors.push({ pkg: id, reason: "base gitlink missing" });
       continue;
@@ -3339,18 +3347,23 @@ async function main(argv) {
     }
     all.push(...g.survivors);
     const seenFiles = new Set([...g.survivors, ...g.killed, ...g.notRun].map((m) => m.path));
+    let noMutants = 0;
     for (const rel of new Set(plan.packages[id].map((r) => r.slice(0, r.lastIndexOf(":"))))) {
-      if (!seenFiles.has(`${id}/${rel}`)) plan.notMutated.push({ path: `${id}/${rel}`, reason: "no-mutants" });
+      if (seenFiles.has(`${id}/${rel}`)) continue;
+      plan.notMutated.push({ path: `${id}/${rel}`, reason: "no-mutants" });
+      noMutants++;
     }
     for (const m of g.notRun) plan.notMutated.push({ path: `${m.path}:${m.line}`, reason: `not-run (${m.status})` });
+    gremlins[id] = { killed: g.killed.length, survived: g.survivors.length, notRun: g.notRun.length, noMutants };
   }
   const phantoms = [];
   const phantomRetry = [];
   // AC-6: the restricted statics of each package (no field at exit 2 or without any).
   const staticByPkg = {};
-  // AC-8: nothing outside docs/ changed — the record's survivors stand as
-  // they are, classified again against the doc of now.
-  if (carry?.repeat) all.push(...carry.record.result.survivors);
+  // AC-8: nothing outside docs/ changed — the record's Stryker survivors stand
+  // as they are, classified again against the doc of now. Its Go survivors do
+  // not: gremlins judged the Go lines again above.
+  if (carry?.repeat) all.push(...carry.record.result.survivors.filter((s) => !isGoPath(s.path)));
   for (const pkg of carry?.repeat ? [] : pkgs) {
     if (tests[pkg].length === 0) {
       // No test can kill a mutant here: every fix line is unproven. Say so
@@ -3449,7 +3462,7 @@ async function main(argv) {
   }
 
   progressNotes(notes);
-  const result = { round, ...shown, tests, excludedTests: excluded, survivors: all, justified, unjustified, arid, warnings, sampling, phantoms, phantomRetry, errors, ...splitField(), notes, ...pendingFields, ...mode, ...strykerVersions, timing: timed, ...(exit !== 2 && Object.keys(staticByPkg).length ? { static: staticByPkg } : {}), ...(Object.keys(resumed.field).length ? { progress: resumed.field } : {}), configHash, lineCap: lineCapField(perLine) };
+  const result = { round, ...shown, tests, excludedTests: excluded, survivors: all, ...(Object.keys(gremlins).length ? { gremlins } : {}), justified, unjustified, arid, warnings, sampling, phantoms, phantomRetry, errors, ...splitField(), notes, ...pendingFields, ...mode, ...strykerVersions, timing: timed, ...(exit !== 2 && Object.keys(staticByPkg).length ? { static: staticByPkg } : {}), ...(Object.keys(resumed.field).length ? { progress: resumed.field } : {}), configHash, lineCap: lineCapField(perLine) };
   // AC-11: a round run that ended with exit 0 or 1 and ran or carried Stryker is
   // the base of the next one — recorded before the output goes out.
   if (!pending && exit !== 2 && versioned.length) {
