@@ -1,3 +1,21 @@
+## 0.5.9 — 2026-12-14
+
+- A `--pending` premutate always runs gremlins for the Go modules of its
+  plan. When everything that changed since the previous premutate was under
+  `docs/`, the run took the repeat path (no Stryker) and skipped gremlins too:
+  the repeat was decided from the Stryker packages alone, and gremlins' killed
+  and not-run verdicts were never stored, so nothing about Go was carried. The
+  Go files came out with no verdict and no error, and read as clean. A repeat
+  now replays only the record's Stryker survivors; gremlins judges the Go
+  lines again.
+- The output gains `gremlins: { <module>: { killed, survived, notRun,
+  noMutants } }`. A round run reuses a premutate only when it holds this
+  verdict for every Go module of the plan, so a record from 0.5.8 or before
+  is run again.
+- gate-mechanic: a Go module of the plan with no gremlins verdict and no error
+  makes the Mutants line `FAIL — no gremlins verdict: <module>`, and the
+  mechanic fails.
+
 # Changelog
 
 ## 0.5.8 — 2026-12-09
