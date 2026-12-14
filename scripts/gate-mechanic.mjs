@@ -1084,7 +1084,7 @@ export function okfFact(status) {
 // - OKF (structure): clean | skipped (docs/index.md missing) | fail — <problem · …, at most 10> · +<n>
 // - Spec rows: clean | drift — <problem ...>
 // - Weakened tests: clean | skipped | <path — kind — line — text ...> · justified <path — kind — line — doc line> (mark each "new this round")
-// - Mutants: clean | skipped | exit 2 <reason> [· <unjustified ...>] | <path:line — status [(worker killed by memory/runtime error)] — mutator → replacement ...> · justified <path:line — mutator → replacement — doc line> (mark each "new this round"; a `NoTest` survivor has no mutator: justified <path:line — doc line>) · arid <path:line — mutator ...> · warning <path:line — mutator → replacement> (one per survivor outside a risk axis) · sample <pkg>: <sampled>/<population> lines, <mutants> mutants, score <n>% ±<m> (only when lines were drawn) · notMutated <path — reason ...> · phantom retry <pkg>: <n> retried → <k> killed, <s> survived, <p> phantom[ — failed: <error>] · reused premutate · incremental: <r> remutated, <c> carried, base <8 of tree>[, reset <pkg>=<reason>] | full run: <reason> (last; never on exit 2)
+// - Mutants: clean | skipped | FAIL — no gremlins verdict: <pkg ...> | exit 2 <reason> [· <unjustified ...>] | <path:line — status [(worker killed by memory/runtime error)] — mutator → replacement ...> · justified <path:line — mutator → replacement — doc line> (mark each "new this round"; a `NoTest` survivor has no mutator: justified <path:line — doc line>) · arid <path:line — mutator ...> · warning <path:line — mutator → replacement> (one per survivor outside a risk axis) · sample <pkg>: <sampled>/<population> lines, <mutants> mutants, score <n>% ±<m> (only when lines were drawn) · notMutated <path — reason ...> · phantom retry <pkg>: <n> retried → <k> killed, <s> survived, <p> phantom[ — failed: <error>] · reused premutate · incremental: <r> remutated, <c> carried, base <8 of tree>[, reset <pkg>=<reason>] | full run: <reason> (last; never on exit 2)
 // - LLM mutants (only with a risk-axis source in the diff): ok — <n> mutants on <f> risk-axis files: <k> killed | off (GATE_LLM_MUTANTS=off) — <f> risk-axis files without LLM mutants | MISSING — no valid mutant for <path, …> | FAIL — <n> unjustified survivors: <path:line — llm:<id> → replacement [(no-test)] …> | FAIL — error: <reason>; then · justified <path:line — llm:<id> — doc line> · rejected <path — reason> · skipped <path — reason> · notCovered <path — no-runner>
 export function renderFacts(f) {
   const lines = ["FACTS", `Scope: ${f.scope} · Round: ${f.round} · Tier: ${f.tier} (${f.axes.join(", ") || "no risk axis"})`, "Commands:"];
@@ -1557,6 +1557,18 @@ function progressSegment(p) {
 // (clean) or 1 (survivors); exit 2, 76 or no JSON is a step that never finished.
 const gaveVerdict = (res) => (res?.exit === 0 || res?.exit === 1) && res.json !== null && typeof res.json === "object";
 
+// The packages of a run's plan whose ranges are Go files and that have neither
+// a `gremlins` verdict nor an error of their own.
+function silentGoPackages(j) {
+  const packages = j.packages && typeof j.packages === "object" ? j.packages : {};
+  const judged = j.gremlins && typeof j.gremlins === "object" ? j.gremlins : {};
+  const failed = new Set((Array.isArray(j.errors) ? j.errors : []).map((e) => e?.pkg));
+  return Object.keys(packages)
+    .sort()
+    .filter((pkg) => Array.isArray(packages[pkg]) && packages[pkg].some((r) => /\.go(:|$)/.test(String(r))))
+    .filter((pkg) => !(judged[pkg] && typeof judged[pkg] === "object") && !failed.has(pkg));
+}
+
 function mutantsLine(res) {
   const j = res?.json ?? {};
   // heavy-step-queue AC-30: a RuntimeError survivor carries its reason.
@@ -1578,6 +1590,10 @@ function mutantsLine(res) {
     return [`exit ${res?.exit ?? "?"} ${reason}`, ...sv, ...retry].join(" · ");
   }
   const reused = j.reused === "premutate" ? "reused premutate" : "";
+  // Fix gate-mutate-repeat-skips-gremlins: a Go module in the plan with no
+  // gremlins verdict and no error was never judged — never clean by silence.
+  const blind = silentGoPackages(j);
+  if (blind.length) return [`FAIL — no gremlins verdict: ${blind.join(", ")}`, ...sv, reused].filter(Boolean).join(" · ");
   if (j.note) return [`skipped (${j.note})`, reused].filter(Boolean).join(" · ");
   const just = (j.justified ?? []).map(
     (s) => `${s.path}:${s.line} — ${s.mutator ?? "NoTest"} → ${s.replacement ?? ""} — ${s.justification}${s.newThisRound ? " (new this round)" : ""}`,
@@ -2101,6 +2117,8 @@ export function mechanicFailed(facts) {
     (Array.isArray(facts.uniqueKills) && facts.uniqueKills.some((l) => String(l).includes(" — FAIL ("))) ||
     // A risk-axis file with no valid LLM mutant, an unjustified survivor, or a run that could not happen.
     /^(FAIL|MISSING)/.test(String(facts.llmMutants ?? "")) ||
+    // A Go module of the plan that gremlins never judged (FAIL — no gremlins verdict).
+    /^FAIL/.test(String(facts.mutants ?? "")) ||
     Boolean(facts.db?.run && (facts.db.failure || facts.db.exit !== 0)) ||
     (Array.isArray(facts.retire) && facts.retire.length > 0) ||
     String(facts.specRows ?? "").startsWith("drift") ||
