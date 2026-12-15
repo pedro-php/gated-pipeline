@@ -209,6 +209,23 @@ export function survivorsLine(f) {
   return `Live mutants (warning): ${shown.join(", ")}${more > 0 ? ` (+${more})` : ""}`;
 }
 
+// fix gate-mutate-go-no-mutable-sites: the changed sources the last premutate
+// could not mutate, never in one list — `No mutants` is neutral (no token the
+// tool mutates: struct fields, wiring), `Mutation never reached` is the gate
+// failure (mutable code the tool never ran on). Up to SURVIVORS_SHOWN paths
+// each, then `(+K)`. No line for an empty list; never throws.
+export function mutationReachLines(f) {
+  const r = f && typeof f === "object" ? f.gate?.premutateReach : null;
+  if (!r || typeof r !== "object") return [];
+  const line = (label, list) => {
+    const paths = Array.isArray(list) ? list.filter((p) => typeof p === "string" && p) : [];
+    if (!paths.length) return null;
+    const more = paths.length - SURVIVORS_SHOWN;
+    return `${label}: ${paths.slice(0, SURVIVORS_SHOWN).join(", ")}${more > 0 ? ` (+${more})` : ""}`;
+  };
+  return [line("No mutants (nothing to mutate)", r.noMutants), line("Mutation never reached", r.unreached)].filter(Boolean);
+}
+
 // feature mutate-only-what-changed AC-12: the proof (and the estimate) the last
 // premutate carried instead of re-proving — counts and a tree prefix only, no
 // file name. Null unless the premutate was incremental. Never a decision
@@ -306,7 +323,7 @@ function findingsSection(f) {
   // the survivors, the locked-test appends and justified new test files, then
   // the run-split plans. All are paid from the section's budget; the agent's
   // bullets get what is left.
-  const generated = [gateLine(f), ...originPageLines(f), carryLine(f), survivorsLine(f), lockAppendsLine(f), ...justifiedFilesLine(f), ...lotsLines(f), ...retireRuleLines(f), ...(f?.type === "retire" && f.retire ? [retireCostLine(f.retire)] : []), cascadeLine(f.cascade)].filter(Boolean);
+  const generated = [gateLine(f), ...originPageLines(f), carryLine(f), ...mutationReachLines(f), survivorsLine(f), lockAppendsLine(f), ...justifiedFilesLine(f), ...lotsLines(f), ...retireRuleLines(f), ...(f?.type === "retire" && f.retire ? [retireCostLine(f.retire)] : []), cascadeLine(f.cascade)].filter(Boolean);
   const bullets = f.prose?.findings ?? [];
   const room = ACHADOS_TEXT_MAX - cost(FINDINGS_SECTION) - costAll(generated);
   const fitted = bullets.length ? fit(bullets, room) : null;

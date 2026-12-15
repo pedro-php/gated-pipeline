@@ -247,3 +247,28 @@ test('gate-runs-go-submodule AC-3: a container that exits 75 or 76 by itself is 
     assert.doesNotMatch(r.stderr, /preempted by hotfix|killed for memory/);
   }
 });
+
+// Fix gate-mutate-go-no-mutable-sites: the mutate script builds gremlins-sites
+// from <runDir>/sites and writes its list to <runDir>/sites.json before
+// gremlins runs, on the same tree; a failed build or scan stops it (`&&`).
+test('gate-mutate-go-no-mutable-sites: the mutate script runs gremlins-sites before gremlins unleash, chained by &&', async () => {
+  const script = goArgv('mutate', ['0a1b2c3'], OPTS).at(-1);
+  const build = `(cd ${OPTS.runDir}/sites && go build -o ${OPTS.runDir}/sites/gremlins-sites .) && `;
+  const scan = `${OPTS.runDir}/sites/gremlins-sites > ${OPTS.runDir}/sites.json && `;
+  assert.ok(script.includes(build), script);
+  assert.ok(script.includes(scan), script);
+  assert.ok(script.indexOf('go install') < script.indexOf(build), script);
+  assert.ok(script.indexOf(build) < script.indexOf(scan), script);
+  assert.ok(script.indexOf(scan) < script.indexOf('gremlins unleash'), script);
+  const { writeSitesSource } = await import('./go-run.mjs');
+  const { mkdtempSync, readFileSync, rmSync } = await import('node:fs');
+  const { tmpdir } = await import('node:os');
+  const dir = mkdtempSync(join(tmpdir(), 'go-run-sites-'));
+  try {
+    writeSitesSource(dir);
+    assert.equal(readFileSync(join(dir, 'sites', 'go.mod'), 'utf8'), 'module gatedsites\n\ngo 1.18\n');
+    assert.equal(readFileSync(join(dir, 'sites', 'main.go'), 'utf8'), readFileSync(new URL('./gremlins-sites.go', import.meta.url), 'utf8'));
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});

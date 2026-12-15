@@ -1486,19 +1486,63 @@ export function parseGremlinsReport(jsonText, prefix) {
   return { survivors, killed, notRun, skipped, reported: [...reported] };
 }
 
+// The tokens gremlins v0.6.0 mutates with its default mutators
+// (internal/configuration/mutantenabled.go: arithmetic-base,
+// conditionals-boundary, conditionals-negation, increment-decrement,
+// invert-negatives). The others (bitwise, logical, assignments, loop control)
+// are off unless a `.gremlins.*` file turns them on.
+const GREMLINS_DEFAULT_SITES = new Set(["+", "-", "*", "/", "%", "==", "!=", "<", "<=", ">", ">=", "++", "--"]);
+
+/**
+ * parseGremlinsSites(jsonText, prefix) → { files: Map<path, { sites } | { error }>, config }
+ * Fix gate-mutate-go-no-mutable-sites: the output of gremlins-sites.go, keyed
+ * `<prefix>/<module-relative>` like parseGremlinsReport. `sites` keeps only
+ * the tokens gremlins would mutate in that run: the default ones, or — when
+ * the module holds a gremlins config, which may turn any mutator on — every
+ * token gremlins maps. Throws on anything else.
+ * @param {string} jsonText gremlins-sites output
+ * @param {string} prefix repo prefix of the module
+ */
+export function parseGremlinsSites(jsonText, prefix) {
+  let out;
+  try {
+    out = JSON.parse(jsonText);
+  } catch {
+    out = null;
+  }
+  if (!out || out.version !== 1 || !Array.isArray(out.config) || !out.files || typeof out.files !== "object") throw new Error("gremlins-sites wrote no site list");
+  const anyToken = out.config.length > 0;
+  const files = new Map();
+  for (const [rel, entry] of Object.entries(out.files)) {
+    const path = `${prefix}/${gremlinsRel(rel, prefix)}`;
+    if (typeof entry?.error === "string") {
+      files.set(path, { error: entry.error });
+      continue;
+    }
+    const sites = (Array.isArray(entry?.sites) ? entry.sites : [])
+      .filter(([, tok]) => anyToken || GREMLINS_DEFAULT_SITES.has(tok))
+      .map(([line, tok]) => ({ line, tok }));
+    files.set(path, { sites });
+  }
+  return { files, config: out.config };
+}
+
 // Runs the planned mutation of one Go module: the plan's command, a node
-// command through go-run.mjs; the report comes back by file. The exit code of
-// gremlins is ignored — a valid report decides. Reasons are short (R-5).
+// command through go-run.mjs; the report and the site list come back by file.
+// The exit code of gremlins is ignored — a valid report decides. Reasons are short (R-5).
 function runGremlins(root, id, command) {
   const dir = mkTempDir(join(tmpdir(), "gated-gremlins-"));
   const reportFile = join(dir, "report.json");
+  const sitesFile = join(dir, "sites.json");
   try {
     const { program, args } = commandProgram(command);
-    spawnSync(program, args, { cwd: root, stdio: "ignore", timeout: 35 * 60 * 1000, env: { ...process.env, GO_RUN_REPORT_FILE: reportFile } });
+    spawnSync(program, args, { cwd: root, stdio: "ignore", timeout: 35 * 60 * 1000, env: { ...process.env, GO_RUN_REPORT_FILE: reportFile, GO_RUN_SITES_FILE: sitesFile } });
     const text = existsSync(reportFile) ? readFileSync(reportFile, "utf8") : undefined;
-    return { ...parseGremlinsReport(text, id), error: null };
+    const report = parseGremlinsReport(text, id);
+    const sites = parseGremlinsSites(existsSync(sitesFile) ? readFileSync(sitesFile, "utf8") : undefined, id);
+    return { ...report, sites: sites.files, error: null };
   } catch (e) {
-    return { survivors: [], killed: [], notRun: [], skipped: [], reported: [], error: String(e.message).split("\n")[0].replaceAll(root, ".") };
+    return { survivors: [], killed: [], notRun: [], skipped: [], reported: [], sites: new Map(), error: String(e.message).split("\n")[0].replaceAll(root, ".") };
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
@@ -3373,25 +3417,35 @@ async function main(argv) {
       errors.push({ pkg: id, reason: "gremlins judged no changed line" });
       continue;
     }
-    // Fix go-full-run-coverage (D): a planned file with no verdict is
-    // `no-mutants` only where gremlins analysed it — the report lists the file
-    // (its mutants all off the changed lines), or another file of its Go
-    // package (the file holds no mutant at all). A file of a package the
-    // report never names was not run on: an error, never no-mutants.
+    // A planned file with no verdict is `no-mutants` only with proof
+    // (fix go-full-run-coverage D, fix gate-mutate-go-no-mutable-sites):
+    // - the report lists the file: its mutants are all off the changed lines;
+    // - gremlins-sites, run on the same tree in the same container, found no
+    //   token in it that gremlins mutates: gremlins has nothing to report of
+    //   it (struct fields, config parsing, route wiring), whether or not the
+    //   report names its package — an empty report included.
+    // A file with mutable tokens the report never names was not run on, and
+    // a file gremlins-sites could not parse or never saw is no proof: errors.
     const seenFiles = new Set([...g.survivors, ...g.killed, ...g.notRun].map((m) => m.path));
     const reported = new Set(g.reported);
-    const reportedDirs = new Set(g.reported.map((p) => splitPath(p)[0]));
     const plannedFiles = [...new Set(plan.packages[id].map((r) => `${id}/${r.slice(0, r.lastIndexOf(":"))}`))];
-    const unreached = plannedFiles.filter((p) => !seenFiles.has(p) && !reported.has(p) && !reportedDirs.has(splitPath(p)[0]));
-    // An empty report (gremlins' "No results to report") proves nothing: a
-    // module whose changed code has no mutant still lists its other mutants
-    // as SKIPPED; none at all means gremlins analysed nothing.
-    if (g.reported.length === 0) {
-      errors.push({ pkg: id, reason: "gremlins reported no mutant in the module: nothing was judged" });
+    const unparsed = [];
+    const unscanned = [];
+    const unreached = [];
+    for (const p of plannedFiles) {
+      if (seenFiles.has(p) || reported.has(p)) continue;
+      const site = g.sites.get(p);
+      if (!site) unscanned.push(p);
+      else if (site.error) unparsed.push(`${p} (${site.error})`);
+      else if (site.sites.length) unreached.push(p);
+    }
+    if (unparsed.length || unscanned.length) {
+      const why = [unparsed.length ? `gremlins-sites could not parse ${unparsed.join(", ")}` : "", unscanned.length ? `gremlins-sites never saw ${unscanned.join(", ")}` : ""];
+      errors.push({ pkg: id, reason: why.filter(Boolean).join("; ") });
       continue;
     }
     if (unreached.length) {
-      errors.push({ pkg: id, reason: `gremlins reported nothing of ${unreached.join(", ")}: it never ran on ${unreached.length === 1 ? "its" : "their"} changed lines` });
+      errors.push({ pkg: id, reason: `gremlins reported nothing of ${unreached.join(", ")}: it never ran on ${unreached.length === 1 ? "its" : "their"} changed lines`, unreached });
       continue;
     }
     all.push(...g.survivors);

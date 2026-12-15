@@ -37,6 +37,7 @@ import {
   strykerCalls,
 } from './mutate-incremental-kit.test.mjs';
 import { strykerEnv } from './test-kit.mjs';
+import { fakeSitesLines } from './go-sites-kit.mjs';
 
 const SLUG = 'gate-mutate-reuse-speedup';
 after(cleanup);
@@ -151,7 +152,7 @@ for (const row of specRows('gate-mutate-reuse-speedup', 'AC-3')) {
     };
     sh(root, 'init', '-q', '-b', 'development');
     write(root, '.gitignore', '.claude/state/\nnode_modules/\nreports/\n.stryker-tmp/\nfake-stryker.mjs\nfake.log\n');
-    write(root, '.claude/hooks/go-run.mjs', "import { writeFileSync } from 'node:fs';\nwriteFileSync(process.env.GO_RUN_REPORT_FILE, JSON.stringify({ files: [{ file_name: 'pkg/a/x.go', mutations: [{ line: 4, status: 'KILLED', type: 'ARITHMETIC_BASE' }] }] }));\n");
+    write(root, '.claude/hooks/go-run.mjs', "import { writeFileSync } from 'node:fs';\nwriteFileSync(process.env.GO_RUN_REPORT_FILE, JSON.stringify({ files: [{ file_name: 'pkg/a/x.go', mutations: [{ line: 4, status: 'KILLED', type: 'ARITHMETIC_BASE' }] }] }));\n" + fakeSitesLines().join('\n') + '\n');
     write(root, 'fake-stryker.mjs', FAKE);
     write(root, 'server/src/a.spec.ts', "it('guard', () => {});\n");
     const sub = join(root, 'gateway-go');

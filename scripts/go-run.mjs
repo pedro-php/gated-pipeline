@@ -9,6 +9,8 @@
 //   container (default /gated/spec-rows, /gated/shared; the Go fork's `mounts` in
 //   gated.config.json); GOFLAGS always carries -tags=specrows.
 //   dataMounts(root) → { specRowsPath?, sharedPath? } for the real directories of the root.
+//   mutate: GO_RUN_REPORT_FILE receives the gremlins report, GO_RUN_SITES_FILE
+//   the gremlins-sites output of the same run (gremlins-sites.go).
 // CLI: node .claude/hooks/go-run.mjs <vet|build|test|test-json|mutate> [-- <pkgs>|<base>]
 //   runs goArgv as the command of a heavy-queue slot, names the container and
 //   `docker kill`s it on a signal, a timeout or a hotfix preemption (exit 75).
@@ -54,8 +56,16 @@ function commandOf(subcommand, args, options) {
     // changed lines (start + leading context, as long as the lines added): a
     // hunk that merges two changes loses the later one's lines, SKIPPED. With
     // no context every hunk is one block, and the ranges are exact.
+    // Before gremlins, gremlins-sites (written to <runDir>/sites by runGo) lists
+    // the tokens gremlins could mutate in every source of the same tree: the
+    // proof gate-mutate needs to call a changed file gremlins never reported
+    // `no-mutants` (fix gate-mutate-go-no-mutable-sites). A source that does
+    // not parse, or a scan that fails, stops the run before gremlins.
+    const sites = `${options.runDir}/sites`;
     const script =
       `go install github.com/go-gremlins/gremlins/cmd/gremlins@${GREMLINS_VERSION} && ` +
+      `(cd ${sites} && go build -o ${sites}/gremlins-sites .) && ` +
+      `${sites}/gremlins-sites > ${options.runDir}/sites.json && ` +
       `PATH="$GOBIN:$PATH" GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=diff.context GIT_CONFIG_VALUE_0=0 ` +
       `gremlins unleash --diff ${base} --output ${options.runDir}/gremlins.json .`;
     return ['sh', '-c', script];
@@ -173,6 +183,12 @@ export async function runGo(subcommand, args, { root, timeoutMs = TIMEOUT_MS } =
   mkdirSync(join(cacheDir, 'mod'), { recursive: true });
   mkdirSync(join(cacheDir, 'bin'), { recursive: true });
   const runDir = mkdtempSync(join(tmpdir(), 'gated-go-run-'));
+  try {
+    if (subcommand === 'mutate') writeSitesSource(runDir);
+  } catch (e) {
+    rmSync(runDir, { recursive: true, force: true });
+    throw e;
+  }
   const common = git(root, ['rev-parse', '--path-format=absolute', '--git-common-dir']);
   const parentGitPath = common || join(root, '.git');
   const name = `gate-go-${process.pid}-${Date.now().toString(36)}`;
@@ -218,6 +234,10 @@ export async function runGo(subcommand, args, { root, timeoutMs = TIMEOUT_MS } =
       // that run is an empty report. Without one after a failure, no file.
       else if (status === 0) writeFileSync(copyTo, NO_MUTANT_REPORT);
     }
+    // The sites of the same run, only beside a report: a failed run hands back neither.
+    const sitesTo = process.env.GO_RUN_SITES_FILE;
+    const sites = join(runDir, 'sites.json');
+    if (subcommand === 'mutate' && sitesTo && copyTo && existsSync(copyTo) && existsSync(sites)) copyFileSync(sites, sitesTo);
     process.off('SIGINT', onSignal);
     process.off('SIGTERM', onSignal);
     dropRunDir();
@@ -225,6 +245,15 @@ export async function runGo(subcommand, args, { root, timeoutMs = TIMEOUT_MS } =
 }
 
 const NO_MUTANT_REPORT = `${JSON.stringify({ files: [] })}\n`;
+
+// gremlins-sites as a module of its own in <runDir>/sites: built there, it is
+// no package of the fork (standard library only, no go.sum).
+export function writeSitesSource(runDir) {
+  const dir = join(runDir, 'sites');
+  mkdirSync(dir);
+  writeFileSync(join(dir, 'go.mod'), 'module gatedsites\n\ngo 1.18\n');
+  writeFileSync(join(dir, 'main.go'), readFileSync(fileURLToPath(new URL('./gremlins-sites.go', import.meta.url)), 'utf8'));
+}
 
 import { runAsMain } from './run-as-main.mjs';
 const mainArgv1 = process.argv[1];
