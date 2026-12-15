@@ -561,6 +561,10 @@ export function collectFacts({ cwd = process.cwd(), docFlag = null, baseFlag = n
     // feature mutate-only-what-changed AC-12: whether the last premutate proved
     // the whole window or carried part of it (the page's carry line).
     premutateCarry: premutateCarry(state?.gate?.premutate),
+    // fix gate-mutate-go-no-mutable-sites: what the last premutate could not
+    // mutate, apart — `noMutants` (nothing to mutate: neutral) and `unreached`
+    // (mutable code the mutation tool never ran on: an exit-2 error).
+    premutateReach: premutateReach(state?.gate?.premutate),
     // feature token-diet AC-20: the lenses the round-1 fold kept off the panel.
     folded: foldedLenses(state?.gate?.fold),
     rows: roundRows,
@@ -1132,6 +1136,21 @@ function premutateCarry(record) {
   return c.mode === "full"
     ? { mode: "full", reason: c.reason }
     : { mode: "incremental", baseTree: c.baseTree, remutated: c.remutated, carried: c.carried };
+}
+
+// `{ noMutants, unreached }` (sorted path lists) from a premutate record:
+// notMutated entries of reason `no-mutants`, and the paths gate-mutate's errors
+// name as `unreached`. Null when both are empty or the record is malformed.
+// Never throws.
+function premutateReach(record) {
+  const result = record && typeof record === "object" ? record.result : null;
+  if (!result || typeof result !== "object") return null;
+  const paths = (list) => [...new Set(list.filter((p) => typeof p === "string" && p))].sort();
+  const notMutated = Array.isArray(result.notMutated) ? result.notMutated : [];
+  const errors = Array.isArray(result.errors) ? result.errors : [];
+  const noMutants = paths(notMutated.filter((n) => n?.reason === "no-mutants").map((n) => n.path));
+  const unreached = paths(errors.flatMap((e) => (Array.isArray(e?.unreached) ? e.unreached : [])));
+  return noMutants.length || unreached.length ? { noMutants, unreached } : null;
 }
 
 // A JSON object gate-mutate wrote beside a report, or null.

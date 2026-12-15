@@ -10,6 +10,7 @@ import { join } from 'node:path';
 
 import { write } from './test-kit.mjs';
 import { mutationFiles } from './gate-mutate.mjs';
+import { fakeSitesLines } from './go-sites-kit.mjs';
 
 const temps = [];
 after(() => {
@@ -68,6 +69,7 @@ const FAKE_GO_RUN = [
   "import { appendFileSync, writeFileSync } from 'node:fs';",
   "appendFileSync(process.env.FAKE_GO_ARGV, JSON.stringify(process.argv.slice(2)) + '\\n');",
   'writeFileSync(process.env.GO_RUN_REPORT_FILE, process.env.FAKE_GREMLINS);',
+  ...fakeSitesLines(),
   '',
 ].join('\n');
 
@@ -226,14 +228,35 @@ test('gate-runs-go-submodule AC-10: gate-mutate run — a planned Go file the re
 });
 
 // Fix go-full-run-coverage (D): before 0.5.10 an empty report was no-mutants.
-test('gate-runs-go-submodule AC-10: an empty gremlins report over a planned Go file is an error — gremlins judged nothing', async () => {
+// Fix gate-mutate-go-no-mutable-sites: it is again when gremlins-sites proves
+// the planned file holds no token gremlins mutates — never otherwise.
+test('gate-runs-go-submodule AC-10: an empty gremlins report over a planned Go file with a mutable token is an error — gremlins judged nothing', async () => {
+  const f = await mutateFixture();
+  write(f.sub, 'pkg/a/x.go', 'package a\n\nfunc F() int {\n\treturn 2 * 1\n}\n');
+  sh(f.sub, 'commit', '-q', '-am', 'operator');
+  sh(f.root, 'add', 'gateway-go');
+  sh(f.root, 'commit', '-q', '-m', 'gitlink operator');
+  f.setRound(1, [f.snap()]);
+  const r = await runMutate(f, { FAKE_GREMLINS: report([]) });
+  assert.ok(r.json, r.log);
+  assert.deepEqual(
+    r.json.errors,
+    [{ pkg: 'gateway-go', reason: 'gremlins reported nothing of gateway-go/pkg/a/x.go: it never ran on its changed lines', unreached: ['gateway-go/pkg/a/x.go'] }],
+    r.log,
+  );
+  assert.ok(!r.json.notMutated.some((n) => n.reason === 'no-mutants'), r.log);
+  assert.equal(r.status, 2, r.log);
+});
+
+test('gate-mutate-go-no-mutable-sites: an empty gremlins report over a planned Go file with no mutable token is no-mutants', async () => {
   const f = await mutateFixture();
   f.setRound(1, [f.snap()]);
   const r = await runMutate(f, { FAKE_GREMLINS: report([]) });
   assert.ok(r.json, r.log);
-  assert.deepEqual(r.json.errors, [{ pkg: 'gateway-go', reason: 'gremlins reported no mutant in the module: nothing was judged' }], r.log);
-  assert.ok(!r.json.notMutated.some((n) => n.reason === 'no-mutants'), r.log);
-  assert.equal(r.status, 2, r.log);
+  assert.deepEqual(r.json.errors, [], r.log);
+  assert.deepEqual(r.json.notMutated, [{ path: 'gateway-go/pkg/a/x.go', reason: 'no-mutants' }], r.log);
+  assert.deepEqual(r.json.gremlins, { 'gateway-go': { killed: 0, survived: 0, notRun: 0, noMutants: 1 } }, r.log);
+  assert.equal(r.status, 0, r.log);
 });
 
 test('gate-runs-go-submodule AC-10: gate-mutate round 2 mutates the Go lines of its window only, against the gitlink of the window start', async () => {
@@ -251,7 +274,7 @@ test('gate-runs-go-submodule AC-10: gate-mutate round 2 mutates the Go lines of 
   assert.deepEqual(await argvLog(f), [['mutate', f.item]], 'gremlins diffs from the gitlink of the window start');
 });
 
-test('gate-runs-go-submodule AC-10 AC-11: through go-run, a gremlins run with no mutant (exit 0, no report) is an error, never no-mutants (0.5.10); a failed one without a report stays `gremlins wrote no report`', async () => {
+test('gate-runs-go-submodule AC-10 AC-11: through go-run, a gremlins run with no mutant (exit 0, no report) is no-mutants only beside the site list of the same run; a failed one without a report stays `gremlins wrote no report`', async () => {
   const { writeFileSync, chmodSync } = await import('node:fs');
   const goRunUrl = new URL('./go-run.mjs', import.meta.url).href;
   // The real runGo, with the fixture as its root — the CLI's own call.
@@ -263,20 +286,41 @@ test('gate-runs-go-submodule AC-10 AC-11: through go-run, a gremlins run with no
   ].join('\n');
   const f = await mutateFixture(wrapper);
   f.setRound(1, [f.snap()]);
-  // gremlins v0.6.0 with zero mutants prints this, writes no --output file and exits 0.
+  // gremlins v0.6.0 with zero mutants prints this, writes no --output file and
+  // exits 0. With FAKE_SITES, gremlins-sites wrote its list to <runDir>/sites.json first.
   const bin = join(f.ctl, 'bin');
   mkdirSync(bin);
-  writeFileSync(join(bin, 'docker'), '#!/bin/sh\nif [ "$1" = run ]; then echo "No results to report."; exit "${FAKE_DOCKER_EXIT:-0}"; fi\nexit 0\n');
+  writeFileSync(
+    join(bin, 'docker'),
+    [
+      '#!/bin/sh',
+      'if [ "$1" != run ]; then exit 0; fi',
+      'prev=; for a in "$@"; do if [ "$prev" = -v ]; then case "$a" in */gated-go-run-*) run="${a%%:*}";; esac; fi; prev="$a"; done',
+      'if [ -n "$FAKE_SITES" ]; then printf "%s" "$FAKE_SITES" > "$run/sites.json"; fi',
+      'echo "No results to report."',
+      'exit "${FAKE_DOCKER_EXIT:-0}"',
+      '',
+    ].join('\n'),
+  );
   chmodSync(join(bin, 'docker'), 0o755);
   const PATH = `${bin}:${process.env.PATH}`;
+  const { goSites } = await import('./go-sites-kit.mjs');
+  const sites = goSites(f.sub);
 
-  const empty = await runMutate(f, { PATH, FAKE_DOCKER_EXIT: '0' });
-  assert.ok(empty.json, empty.log);
-  assert.deepEqual(empty.json.errors, [{ pkg: 'gateway-go', reason: 'gremlins reported no mutant in the module: nothing was judged' }], empty.log);
-  assert.ok(!empty.json.notMutated.some((n) => n.reason === 'no-mutants'), empty.log);
-  assert.equal(empty.status, 2, empty.log);
+  const proven = await runMutate(f, { PATH, FAKE_DOCKER_EXIT: '0', FAKE_SITES: sites });
+  assert.ok(proven.json, proven.log);
+  assert.deepEqual(proven.json.errors, [], proven.log);
+  assert.deepEqual(proven.json.notMutated, [{ path: 'gateway-go/pkg/a/x.go', reason: 'no-mutants' }], proven.log);
+  assert.equal(proven.status, 0, proven.log);
 
-  const failed = await runMutate(f, { PATH, FAKE_DOCKER_EXIT: '1' });
+  const unproven = await runMutate(f, { PATH, FAKE_DOCKER_EXIT: '0' });
+  assert.ok(unproven.json, unproven.log);
+  assert.deepEqual(unproven.json.errors, [{ pkg: 'gateway-go', reason: 'gremlins-sites wrote no site list' }], unproven.log);
+  assert.ok(!unproven.json.notMutated.some((n) => n.reason === 'no-mutants'), unproven.log);
+  assert.equal(unproven.status, 2, unproven.log);
+
+  // A failed run hands back neither the report nor the sites it may have written.
+  const failed = await runMutate(f, { PATH, FAKE_DOCKER_EXIT: '1', FAKE_SITES: sites });
   assert.ok(failed.json, failed.log);
   assert.deepEqual(failed.json.errors, [{ pkg: 'gateway-go', reason: 'gremlins wrote no report' }], failed.log);
   assert.equal(failed.status, 2, failed.log);

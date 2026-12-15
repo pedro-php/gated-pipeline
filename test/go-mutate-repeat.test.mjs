@@ -12,6 +12,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import { write } from './test-kit.mjs';
+import { fakeSitesLines } from './go-sites-kit.mjs';
 
 const temps = [];
 after(() => {
@@ -30,6 +31,7 @@ const FAKE_GO_RUN = [
   "import { appendFileSync, writeFileSync } from 'node:fs';",
   "appendFileSync(process.env.FAKE_GO_ARGV, JSON.stringify(process.argv.slice(2)) + '\\n');",
   'writeFileSync(process.env.GO_RUN_REPORT_FILE, process.env.FAKE_GREMLINS);',
+  ...fakeSitesLines(),
   '',
 ].join('\n');
 

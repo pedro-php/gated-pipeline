@@ -188,7 +188,8 @@ export function buildMirror({ project = null } = {}) {
   // plugin's replaces it (its hook tests and kits, its templates, its own
   // okf-migrate). Agents and skills the plugin ships are the plugin's.
   const lay = (from, to) => (project ? cpSync(from, to, { recursive: true, force: false }) : copy(from, to));
-  for (const f of readdirSync(at("scripts"))) if (f.endsWith(".mjs") && !NOT_ENGINE.has(f)) lay(at("scripts", f), join(hooks, f));
+  // gremlins-sites.go goes with go-run.mjs, which builds it from beside itself.
+  for (const f of readdirSync(at("scripts"))) if ((f.endsWith(".mjs") || f.endsWith(".go")) && !NOT_ENGINE.has(f)) lay(at("scripts", f), join(hooks, f));
   // okf-migrate was a script of the project, not of .claude/hooks: it goes to
   // <mirror>/scripts/, importing the engine from .claude/hooks as it did there
   // (unless the project still keeps its own).

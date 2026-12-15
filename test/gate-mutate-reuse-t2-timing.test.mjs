@@ -34,6 +34,7 @@ import {
   spans,
   HOOKS,
 } from './mutate-incremental-kit.test.mjs';
+import { fakeSitesLines } from './go-sites-kit.mjs';
 
 const SLUG = 'gate-mutate-reuse-speedup';
 const temps = [];
@@ -290,6 +291,7 @@ const sh = (cwd, ...args) => {
 const FAKE_GO_RUN = [
   "import { writeFileSync } from 'node:fs';",
   'writeFileSync(process.env.GO_RUN_REPORT_FILE, process.env.FAKE_GREMLINS);',
+  ...fakeSitesLines(),
   '',
 ].join('\n');
 

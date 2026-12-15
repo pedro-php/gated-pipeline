@@ -1,3 +1,30 @@
+## Unreleased
+
+- A changed Go file with nothing gremlins can mutate is `no-mutants` again,
+  not a failure. Struct fields, config parsing and route wiring hold no token
+  gremlins mutates, and gremlins does not list a package with no mutable site
+  in its report. Since 0.5.10 such a file failed the module with
+  `gremlins reported nothing of <path>: it never ran on its changed lines`
+  (exit 2), and a validation round stopped before any judge ran. The proof now
+  comes from `gremlins-sites` (scripts/gremlins-sites.go). go-run builds it and
+  runs it in the same container as gremlins, on the same tree, just before
+  `gremlins unleash`. It parses every non-test Go file with `go/parser` and
+  lists the tokens gremlins v0.6.0 maps to a mutator. A planned file with no
+  verdict is `no-mutants` when the report lists it, or when it has no token
+  of a mutator gremlins runs. With no `.gremlins.*` file those are the default
+  mutators: arithmetic, comparisons, `++`/`--`, unary minus. With a
+  `.gremlins.*` file in the module, every token gremlins maps counts. This also
+  covers an empty report. A file with such a token that the report never names
+  still fails, and its error carries `unreached: [<paths>]`. A file
+  gremlins-sites cannot parse or never saw is an error. So is a run that hands
+  back no site list (`gremlins-sites wrote no site list`). A crash, a timeout
+  or a package that does not compile still leaves no report and fails as
+  before (`gremlins wrote no report`). The 0.5.10 rule "another file of its
+  package is in the report" is gone: the site list decides.
+- The summary facts gain `gate.premutateReach: { noMutants, unreached }`,
+  taken from the last premutate. The page shows them on two separate lines,
+  `No mutants (nothing to mutate): …` and `Mutation never reached: …`.
+
 ## 0.5.10 — 2026-12-14
 
 - A Go file whose gremlins mutants were all KILLED is no longer missing from
