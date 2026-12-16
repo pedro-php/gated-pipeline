@@ -1,4 +1,4 @@
-## Unreleased
+## 0.5.11 — 2026-12-15
 
 - A changed Go file with nothing gremlins can mutate is `no-mutants` again,
   not a failure. Struct fields, config parsing and route wiring hold no token
