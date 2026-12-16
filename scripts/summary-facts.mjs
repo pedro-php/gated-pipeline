@@ -38,6 +38,8 @@ import {
   FINDINGS_SECTION,
   specRemovals,
   readLockAppends,
+  itemBaseProblem,
+  configBase,
 } from "./state.mjs";
 import { isAridLine, SAMPLE_FILE, carryMode } from "./gate-mutate.mjs";
 import { weakenedHits, snapshotTree, windowFrom, forkBase, headNow } from "./gate-diff.mjs";
@@ -385,10 +387,20 @@ export function collectFacts({ cwd = process.cwd(), docFlag = null, baseFlag = n
   // default base goes through `refs/heads/`: a stale tag of the same name wins
   // the short name and drags already-merged work into the diff. An explicit
   // --base is the caller's choice and is used as given.
-  const baseRef = baseFlag || ["development", "main"].find((r) => git.out(["rev-parse", "--verify", `refs/heads/${r}`]));
+  // A /hotfix that recorded its own base (the user's answer, state.mjs › itemBase) is diffed against
+  // that base alone: falling back to another branch would put its commits on the page.
+  let cfg = null;
+  try {
+    cfg = loadConfig(root);
+  } catch {
+    /* an unreadable config: the default base */
+  }
+  const ownBase = state?.base != null && !itemBaseProblem(state, cfg) ? state.base : null;
+  const candidates = ownBase ? [ownBase] : ["development", "main"];
+  const baseRef = baseFlag || candidates.find((r) => git.out(["rev-parse", "--verify", `refs/heads/${r}`]));
   const baseGit = baseFlag || (baseRef ? `refs/heads/${baseRef}` : null);
   const base = baseGit ? git.out(["merge-base", "HEAD", baseGit]) : null;
-  if (!base) missing.push("no diff base (neither 'development' nor 'main' resolves)");
+  if (!base) missing.push(ownBase ? `no diff base ('${ownBase}', the item's base, does not resolve)` : "no diff base (neither 'development' nor 'main' resolves)");
 
   const files = [];
   const status = new Map(); // path → A | M | D | untracked
@@ -1021,7 +1033,13 @@ export function collectFacts({ cwd = process.cwd(), docFlag = null, baseFlag = n
     created: state?.created ?? null,
     doc: docPath,
     title: (doc.match(/^#\s+(?:[^:\n]+:\s*)?(.+)$/m) || [])[1]?.trim() ?? null,
-    base: { ref: baseRef ?? null, commit: base },
+    base: {
+      ref: baseRef ?? null,
+      commit: base,
+      // The base the item recorded (a /hotfix): `item`, and `backTo` when it is not the configured
+      // base — the branch that must receive it after the merge.
+      ...(ownBase ? { item: ownBase, ...(ownBase !== configBase(cfg) ? { backTo: configBase(cfg) } : {}) } : {}),
+    },
     diff: {
       files,
       totals: {

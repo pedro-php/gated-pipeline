@@ -8,6 +8,7 @@ import { ledgerDir } from './gate-stats.mjs';
 import { callCost } from './token-prices.mjs';
 import { defaultDirs } from './token-report.mjs';
 import { L, reEsc } from './locale.mjs';
+import { allBasesOf, loadConfig } from './config.mjs';
 
 const NUM_KEYS = ['input', 'cacheWrite5m', 'cacheWrite1h', 'cacheRead', 'output'];
 const AGENT_TYPE_RE = /^[\w.:-]{1,64}$/;
@@ -634,7 +635,15 @@ function readStageEvents(repo) {
 function mergeCutOf(repo, slug) {
   if (!SLUG_RE.test(slug)) return null;
   const subject = `Merge branch '${WORKTREE}${slug}'`;
-  const r = spawnSync('git', ['-C', repo, 'log', 'development', '--fixed-strings', `--grep=${subject}`, '--format=%ct%x09%s'], { encoding: 'utf8' });
+  // Every branch an item merges into: a /hotfix may have merged into `main`.
+  let bases = ['development'];
+  try {
+    bases = allBasesOf(loadConfig(repo));
+  } catch {
+    /* an unreadable config: the default base */
+  }
+  const refs = bases.filter((b) => spawnSync('git', ['-C', repo, 'rev-parse', '--verify', '--quiet', `refs/heads/${b}`]).status === 0);
+  const r = spawnSync('git', ['-C', repo, 'log', ...(refs.length ? refs : ['development']), '--fixed-strings', `--grep=${subject}`, '--format=%ct%x09%s'], { encoding: 'utf8' });
   if (r.status !== 0) return null;
   // --grep matches substrings (worktree-alpha also matches worktree-alpha-2): keep the newest exact subject.
   for (const line of r.stdout.split('\n')) {

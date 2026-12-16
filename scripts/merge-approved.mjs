@@ -8,7 +8,8 @@
 // MAIN checkout, shared by every worktree (state.mjs › mainRoot). An approval
 // typed the old way (`/approve`, no `via` field) still merges. This script
 // refuses when:
-//   - HEAD is not `development` (merging the branch into itself, or into main);
+//   - HEAD is not the item's base (itemBase: `development`, or the base a /hotfix
+//     recorded from the user's answer — `main` only for a hotfix whose state says so);
 //   - there is no approval for the branch;
 //   - the branch moved after it was approved (the user reviewed another HEAD);
 //   - the summary page decided DO NOT MERGE and the approval carries no override
@@ -56,7 +57,8 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { isMainThread, parentPort, Worker, workerData } from "node:worker_threads";
-import { approvalsDir, findRoot, ALLOWING } from "./state.mjs";
+import { approvalsDir, findRoot, mainRoot, ALLOWING, itemBase, itemBaseProblem, configBase, allBasesOf } from "./state.mjs";
+import { loadConfig } from "./config.mjs";
 import { engineProject, VENDORED, scriptPath, engineCommand, engineScript, okfEnabled, okfMigrateScript, okfMigrateCli } from "./plugin-root.mjs";
 import { commandProgram, hookRegistry, packagesTouched } from "./packages.mjs";
 import { exitAfterFlush } from "./exit-after-flush.mjs";
@@ -494,11 +496,19 @@ function mergeRun({ root, branch, decision, runCheck, prepareTree = prepareMerge
   // tag of the same name wins git's lookup (`heads/development`, a stale sha).
   const current = git(root, ["branch", "--show-current"]).out;
   const ref = `refs/heads/${branch}`;
-  if (current !== "development")
-    return { ok: false, reason: `the approved merge goes only into development: HEAD is on ${current || "?"} — check out development in the main checkout` };
+  // The branch the item merges into: its recorded base (a /hotfix the user sent to main), else the
+  // configured base. A base the item may not have refuses — never a fallback to another branch.
+  const target = branchBase(root, branch);
+  if (target.problem) return { ok: false, reason: `${branch}: ${target.problem} — nothing was merged` };
+  const base = target.base;
+  if (current !== base)
+    return { ok: false, reason: `the approved merge of ${branch} goes only into ${base}: HEAD is on ${current || "?"} — check out ${base} in the main checkout` };
   const approval = readApproval(root, branch);
   const ask = `the merge question (${gcli("wf")} merge-question ${branch})`;
   if (!approval) return { ok: false, reason: `no approval for ${branch}: the user must answer ${ask}` };
+  // The user approved a merge into one branch: an approval for another base merges nothing.
+  if ((approval.base ?? configBase(target.cfg)) !== base)
+    return { ok: false, reason: `the approval of ${branch} is for a merge into ${approval.base ?? configBase(target.cfg)}, not ${base} — the user answers ${ask} again` };
   const head = git(root, ["rev-parse", "--verify", `${ref}^{commit}`]);
   if (!head.ok) return { ok: false, reason: `unknown branch: ${branch}` };
   if (head.out !== approval.sha)
@@ -525,7 +535,7 @@ function mergeRun({ root, branch, decision, runCheck, prepareTree = prepareMerge
   // now and the approved head of the branch — never the refs again: another
   // merge into development, or a commit on the branch, while the check below
   // runs must not land a tree nobody checked (R-3).
-  const dev = git(root, ["rev-parse", "--verify", "refs/heads/development^{commit}"]).out;
+  const dev = git(root, ["rev-parse", "--verify", `refs/heads/${base}^{commit}`]).out;
   const tip = head.out;
 
   // The docs/ the merge would leave in development, checked before the merge
@@ -551,7 +561,7 @@ function mergeRun({ root, branch, decision, runCheck, prepareTree = prepareMerge
   if (okf.errors.length && !forced)
     return {
       ok: false,
-      reason: `OKF bundle invalid in the merge result — ${okfProblems(okf.errors)}\nwhat to do: in the worktree of ${branch}, merge development, run ${okfMigrateCli()} --stamp, fix by hand whatever ${gcli("okf-check")} --structure still reports, commit and redo ${ask}`,
+      reason: `OKF bundle invalid in the merge result — ${okfProblems(okf.errors)}\nwhat to do: in the worktree of ${branch}, merge ${base}, run ${okfMigrateCli()} --stamp, fix by hand whatever ${gcli("okf-check")} --structure still reports, commit and redo ${ask}`,
     };
   let okfReport;
   if (okf.skipped) okfReport = "skipped (docs/index.md missing)";
@@ -561,8 +571,8 @@ function mergeRun({ root, branch, decision, runCheck, prepareTree = prepareMerge
   // development moved while the check ran: the tree checked is not the one
   // the merge would make. Nothing ran yet, so nothing to undo.
   const before = git(root, ["rev-parse", "HEAD"]).out;
-  if (before !== dev || git(root, ["branch", "--show-current"]).out !== "development")
-    return { ok: false, reason: `development moved during the OKF bundle check — redo ${ask}` };
+  if (before !== dev || git(root, ["branch", "--show-current"]).out !== base)
+    return { ok: false, reason: `${base} moved during the OKF bundle check — redo ${ask}` };
   const changes = branchChanges(root, dev, tip);
   if (changes.error) return { ok: false, reason: changes.error };
   const { files } = changes;
@@ -595,9 +605,9 @@ function mergeRun({ root, branch, decision, runCheck, prepareTree = prepareMerge
   const preChecks = pre.checks;
   if (preChecks.length) {
     // development read again after the last check: it must still be the one the tree was made from.
-    const nowDev = git(root, ["rev-parse", "refs/heads/development^{commit}"]).out;
+    const nowDev = git(root, ["rev-parse", `refs/heads/${base}^{commit}`]).out;
     if (nowDev !== dev || git(root, ["rev-parse", "HEAD"]).out !== dev)
-      return { ok: false, reason: `development moved during the checks — redo ${ask}`, checks: preChecks };
+      return { ok: false, reason: `${base} moved during the checks — redo ${ask}`, checks: preChecks };
   }
   const reds = preChecks.filter((c) => c.status !== 0);
   // The red lines the user's checksOverride let through (null: none).
@@ -629,16 +639,16 @@ function mergeRun({ root, branch, decision, runCheck, prepareTree = prepareMerge
   if (okf.okfResolved.length) {
     const commit = mergeCommit();
     if (!commit.ok) return { ok: false, reason: `git merge failed (nothing was merged): ${commit.err || commit.out}` };
-    const moved = git(root, ["update-ref", "-m", `merge: ${subject}`, "refs/heads/development", commit.out, dev]);
-    if (!moved.ok) return { ok: false, reason: `development moved during the merge — this run undid nothing; check development and redo ${ask}` };
+    const moved = git(root, ["update-ref", "-m", `merge: ${subject}`, `refs/heads/${base}`, commit.out, dev]);
+    if (!moved.ok) return { ok: false, reason: `${base} moved during the merge — this run undid nothing; check ${base} and redo ${ask}` };
     const follow = git(root, ["read-tree", "-m", "-u", dev, commit.out]);
     if (!follow.ok) {
-      const back = git(root, ["update-ref", "-m", `merge undone: ${subject}`, "refs/heads/development", dev, commit.out]);
+      const back = git(root, ["update-ref", "-m", `merge undone: ${subject}`, `refs/heads/${base}`, dev, commit.out]);
       return {
         ok: false,
         reason: back.ok
           ? `git merge failed (undone): ${follow.err || follow.out}`
-          : `git merge failed and development moved during the merge (${back.err || back.out}) — check development and redo ${ask}`,
+          : `git merge failed and ${base} moved during the merge (${back.err || back.out}) — check ${base} and redo ${ask}`,
       };
     }
   }
@@ -659,17 +669,17 @@ function mergeRun({ root, branch, decision, runCheck, prepareTree = prepareMerge
   // merge — and nothing is reset: only our own commit is ever undone.
   const orig = okf.okfResolved.length ? dev : git(root, ["rev-parse", "--verify", "--quiet", "ORIG_HEAD"]).out;
   const ours = orig !== "" && git(root, ["rev-list", "--parents", "-n", "1", merged]).out === `${merged} ${orig} ${tip}`;
-  if (!ours) return { ok: false, reason: `development moved during the merge — this run undid nothing; check development and redo ${ask}` };
+  if (!ours) return { ok: false, reason: `${base} moved during the merge — this run undid nothing; check ${base} and redo ${ask}` };
   // The merge commit holds exactly the tree the check read (R-3), or it is
   // undone: development moved between the pin above and `git merge`. Only this
   // merge commit is taken back (to its own first parent, whatever landed
   // before it stays); `--keep` keeps the uncommitted files of the checkout.
   if (git(root, ["rev-parse", `${merged}^{tree}`]).out !== okf.tree) {
-    const undo = git(root, ["rev-parse", "HEAD"]).out === merged ? git(root, ["reset", "-q", "--keep", orig]) : { ok: false, err: "development moved after the merge" };
+    const undo = git(root, ["rev-parse", "HEAD"]).out === merged ? git(root, ["reset", "-q", "--keep", orig]) : { ok: false, err: `${base} moved after the merge` };
     return {
       ok: false,
       reason: undo.ok
-        ? `the merge commit does not hold the tree the OKF bundle check read (development moved during the merge) — undone; redo ${ask}`
+        ? `the merge commit does not hold the tree the OKF bundle check read (${base} moved during the merge) — undone; redo ${ask}`
         : `the merge commit ${merged.slice(0, 8)} does not hold the tree the OKF bundle check read and was not undone (${undo.err || undo.out}) — undo it by hand before redoing ${ask}`,
     };
   }
@@ -680,10 +690,15 @@ function mergeRun({ root, branch, decision, runCheck, prepareTree = prepareMerge
   );
   const checks = [...preChecks, ...post];
   const tokens = recordTokens(root, branch, merged);
+  // A merge into a base other than the configured one (a /hotfix sent to main) leaves that base
+  // ahead of the configured one: the back-merge is the user's next step, and so is the project's
+  // own step after a merge into it (`branches.afterMergeHint`). Printed only, never run.
+  const next = afterMergeSteps(target.cfg, base);
   return {
     ok: true,
     merged: branch,
     into: current,
+    ...(next.length ? { next } : {}),
     sha: approval.sha,
     override: approval.override ?? null,
     okf: okfReport,
@@ -707,7 +722,7 @@ const CARD_REL = `docs/knowledge/${L("ledger.cardFile")}`;
 const NOT_RAN = "token record did not run";
 const TIMED_OUT = "token record timed out";
 const CLOSED_REASONS = [
-  /^development moved after the merge$/,
+  /^[A-Za-z0-9._/-]+ moved after the merge$/,
   /^local change in [^\s/][^\s]*$/,
   /^write failed \(E[A-Z0-9]+\)$/,
   /^commit failed$/,
@@ -806,16 +821,25 @@ export async function recordTokensInProcess(root, branch, merged) {
       else rmSync(join(root, f), { force: true });
     }
   };
-  const moved = () => git(root, ["rev-parse", "HEAD"]).out !== merged || git(root, ["branch", "--show-current"]).out !== "development";
+  // The branch the merge went into: the configured base, or another base the config offers a /hotfix.
+  let bases = ["development"];
   try {
-    if (moved()) return { ok: false, reason: "development moved after the merge" };
+    bases = allBasesOf(loadConfig(root));
+  } catch {
+    /* no readable config: the default base */
+  }
+  const into = git(root, ["branch", "--show-current"]).out;
+  const base = bases.includes(into) ? into : bases[0];
+  const moved = () => git(root, ["rev-parse", "HEAD"]).out !== merged || git(root, ["branch", "--show-current"]).out !== base;
+  try {
+    if (moved()) return { ok: false, reason: `${base} moved after the merge` };
     let plan;
     try {
       plan = mergeCost(root, slug);
     } catch {
       plan = { error: true };
     }
-    if (moved()) return { ok: false, reason: "development moved after the merge" };
+    if (moved()) return { ok: false, reason: `${base} moved after the merge` };
     if (!plan || plan.error) return { ok: false, reason: "cost computation failed" };
     for (const f of [plan.docPath, plan.cardPath]) {
       const dirty = git(root, ["diff", "--name-only", "HEAD", "--", f]).out || git(root, ["ls-files", "--others", "--exclude-standard", "--", f]).out;
@@ -859,10 +883,61 @@ export async function recordTokensInProcess(root, branch, merged) {
 
 // The decision the page shows, from the item's own worktree when it still
 // exists (summary-facts reads the doc and the archived state there).
-export function pageDecision(root, branch) {
+// The worktree that has `branch` checked out, or null.
+function branchWorktree(root, branch) {
   const list = git(root, ["worktree", "list", "--porcelain"]).out.split("\n\n");
-  const wt = list.find((b) => b.includes(`branch refs/heads/${branch}`));
-  const dir = wt?.match(/^worktree (.*)$/m)?.[1];
+  const wt = list.find((b) => b.split("\n").includes(`branch refs/heads/${branch}`));
+  return wt?.match(/^worktree (.*)$/m)?.[1] ?? null;
+}
+// After `finish` the item's state is archived: the newest archive of the tree stands for it.
+function newestArchive(dir) {
+  const archive = join(dir, ".claude/state/archive");
+  if (existsSync(join(dir, ".claude/state/current.json")) || !existsSync(archive)) return null;
+  const newest = readdirSync(archive)
+    .filter((f) => f.endsWith(".json") && !f.startsWith("."))
+    .map((f) => ({ f, t: statSync(join(archive, f)).mtimeMs }))
+    .sort((a, b) => b.t - a.t)[0];
+  return newest ? join(archive, newest.f) : null;
+}
+// The item state of `branch`, read from its worktree: the active one, else the newest archive.
+// null when the branch has no worktree or the tree holds no readable state.
+export function branchItemState(root, branch) {
+  const dir = branchWorktree(root, branch);
+  if (!dir) return null;
+  const file = newestArchive(dir) ?? join(dir, ".claude/state/current.json");
+  try {
+    const s = JSON.parse(readFileSync(file, "utf8"));
+    return s && typeof s === "object" && !Array.isArray(s) ? s : null;
+  } catch {
+    return null;
+  }
+}
+// The branch `branch` merges into: `{ base, problem, cfg }`. The item's own base (itemBase) when its
+// worktree still holds its state, else the configured base. `problem`: the state records a base
+// the item may not have (another lane, or a base the config does not offer) — the merge refuses.
+export function branchBase(root, branch) {
+  let cfg = null;
+  try {
+    cfg = loadConfig(findRoot(mainRoot(root)));
+  } catch {
+    /* an unreadable config: the default base */
+  }
+  const state = branchItemState(root, branch);
+  return { base: itemBase(state, cfg), problem: itemBaseProblem(state, cfg), cfg };
+}
+// What the user does after a merge into `base`: the back-merge into the configured base (when
+// `base` is another one) and the project's hint for `base`. Text only.
+export function afterMergeSteps(cfg, base) {
+  const steps = [];
+  const def = configBase(cfg);
+  if (base !== def) steps.push(`${base} now ahead of ${def}: merge ${base} into ${def} next`);
+  const hint = cfg?.branches?.afterMergeHint?.[base];
+  if (typeof hint === "string" && hint.trim()) steps.push(hint.trim());
+  return steps;
+}
+
+export function pageDecision(root, branch) {
+  const dir = branchWorktree(root, branch);
   const script = dir && engineScript(dir, "summary-facts");
   if (!script || !existsSync(script)) return null;
   // After `finish` the item's state is archived: the facts are computed from
@@ -870,21 +945,14 @@ export function pageDecision(root, branch) {
   // rounds, the spec approval) — so the verdict is the one of the published
   // page instead of "no active item" (AC-15 e/f).
   const args = [script];
-  const archive = join(dir, ".claude/state/archive");
-  if (!existsSync(join(dir, ".claude/state/current.json")) && existsSync(archive)) {
-    const newest = readdirSync(archive)
-      .filter((f) => f.endsWith(".json") && !f.startsWith("."))
-      .map((f) => ({ f, t: statSync(join(archive, f)).mtimeMs }))
-      .sort((a, b) => b.t - a.t)[0];
-    if (newest) {
-      const file = join(archive, newest.f);
-      args.push("--state", file);
-      try {
-        const doc = JSON.parse(readFileSync(file, "utf8")).artifacts?.doc;
-        if (doc) args.push("--doc", doc);
-      } catch {
-        /* an unreadable archive is no state: the facts say "no active item" */
-      }
+  const file = newestArchive(dir);
+  if (file) {
+    args.push("--state", file);
+    try {
+      const doc = JSON.parse(readFileSync(file, "utf8")).artifacts?.doc;
+      if (doc) args.push("--doc", doc);
+    } catch {
+      /* an unreadable archive is no state: the facts say "no active item" */
     }
   }
   const r = spawnSync(process.execPath, args, { cwd: dir, encoding: "utf8" });

@@ -143,7 +143,7 @@ function layout(f) {
   const d = f.decision;
   const summary = f.prose.summary ? [f.prose.summary] : [];
   const changed = f.prose.changed ?? [];
-  const detail = [d.action, ...d.reasons, ...d.conditions].filter(Boolean);
+  const detail = [d.action, baseLine(f), ...d.reasons, ...d.conditions].filter(Boolean);
   const proseCost = (items) => (items.length ? costAll(items) : cost(MISSING));
 
   let avail = PAGE_TEXT_MAX - costAll(TITLES) - cost(d.verdict);
@@ -318,12 +318,26 @@ export function retireCostLine(retire) {
   return `Subjects read: ${n(retire?.subjects)} · candidates: ${n(retire?.approved)} · Stryker: ${n(retire?.strykerRuns)} runs, ${n(retire?.strykerMinutes)} min`;
 }
 
+// The base a /hotfix recorded, on the decision card: null for an item on the configured base path.
+export function baseLine(f) {
+  const b = f?.base;
+  if (!b?.item) return null;
+  return `Base: ${b.item} — ${b.backTo ? "emergency path" : "normal path"}`;
+}
+// A merge into a base other than the configured one leaves that base ahead: the back-merge is a
+// mandatory next step, first in the findings and next steps.
+export function backMergeLine(f) {
+  const b = f?.base;
+  if (!b?.item || !b.backTo) return null;
+  return `Next step (mandatory, after the merge): merge ${b.item} into ${b.backTo} — ${b.item} is then ahead of ${b.backTo}`;
+}
+
 function findingsSection(f) {
   // Generated lines first, never cut: the gate line, the premutate's carry,
   // the survivors, the locked-test appends and justified new test files, then
   // the run-split plans. All are paid from the section's budget; the agent's
   // bullets get what is left.
-  const generated = [gateLine(f), ...originPageLines(f), carryLine(f), ...mutationReachLines(f), survivorsLine(f), lockAppendsLine(f), ...justifiedFilesLine(f), ...lotsLines(f), ...retireRuleLines(f), ...(f?.type === "retire" && f.retire ? [retireCostLine(f.retire)] : []), cascadeLine(f.cascade)].filter(Boolean);
+  const generated = [backMergeLine(f), gateLine(f), ...originPageLines(f), carryLine(f), ...mutationReachLines(f), survivorsLine(f), lockAppendsLine(f), ...justifiedFilesLine(f), ...lotsLines(f), ...retireRuleLines(f), ...(f?.type === "retire" && f.retire ? [retireCostLine(f.retire)] : []), cascadeLine(f.cascade)].filter(Boolean);
   const bullets = f.prose?.findings ?? [];
   const room = ACHADOS_TEXT_MAX - cost(FINDINGS_SECTION) - costAll(generated);
   const fitted = bullets.length ? fit(bullets, room) : null;

@@ -36,8 +36,8 @@
 // scripts/okf-migrate.mjs, so the migration and the validator read markdown,
 // links, paths, personal data and the base with one ruler.
 
-import { engineProject, engineScript, okfEnabled, okfMigrateScript } from "./plugin-root.mjs";
-import { loadConfig } from "./config.mjs";
+import { engineProject, engineScript, findProjectRoot, okfEnabled, okfMigrateScript } from "./plugin-root.mjs";
+import { loadConfig, treeBase } from "./config.mjs";
 import { spawnSync } from "node:child_process";
 import { lstatSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, posix, resolve } from "node:path";
@@ -1058,8 +1058,9 @@ function fieldErrors(rel, data, push) {
 // missing root, a root that is a file or a symbolic link, an unreadable file
 // and an unknown mode.
 export function checkBundle(root, opts = {}) {
-  const { base = "development", mode = "full" } = opts ?? {};
   if (typeof root !== "string" || root === "") throw new Error("okf-check: root not given");
+  // Default base: the one of the item that owns the bundle (a /hotfix may have recorded `main`).
+  const { base = treeBase(findProjectRoot(resolve(root))), mode = "full" } = opts ?? {};
   if (mode !== "full" && mode !== "structure") throw new Error("okf-check: invalid mode (full | structure)");
   const structure = mode === "structure";
   const abs = resolve(root);

@@ -8,7 +8,7 @@
 import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { classifyPath } from "./state.mjs";
+import { classifyPath, baseOf } from "./state.mjs";
 import { entryOf, hookRegistry, loadPackages } from "./packages.mjs";
 import { loadConfig } from "./config.mjs";
 import { engineProject } from "./plugin-root.mjs";
@@ -63,7 +63,7 @@ export function tierFor(axes) {
 // A rename is a deletion and an addition (`--no-renames`): the old path is a
 // file the item changed too — a renamed `*.repository.ts` still runs test:db
 // (fix gate-followups, AC-1: deleted files count).
-export function changedFiles(root, base = "development") {
+export function changedFiles(root, base = baseOf(root)) {
   const git = (args) => {
     const r = spawnSync("git", args, { cwd: root, encoding: "utf8" });
     return r.status === 0 ? r.stdout : "";
@@ -187,7 +187,7 @@ const nulList = (out) => out.split("\0").filter(Boolean);
  * inner file; the reason is re-derived by goPreconditions (gate-mechanic.mjs).
  * A nested submodule is not expanded: its path is one entry.
  */
-export function submoduleChanges(root, base = "development") {
+export function submoduleChanges(root, base = baseOf(root)) {
   const out = new Set();
   const mergeBase = runGit(["merge-base", "HEAD", base], { cwd: root }).stdout.trim();
   for (const path of gitlinkPaths(root)) {
@@ -227,7 +227,7 @@ export function fileReader(root) {
 }
 
 // The whole computation for a tree: files, axes, tier.
-export function tierOf(root, base = "development") {
+export function tierOf(root, base = baseOf(root)) {
   const files = changedFiles(root, base);
   const axes = riskAxes(files, fileReader(root), loadPackages(root).entries);
   return { tier: tierFor(axes), axes, files };

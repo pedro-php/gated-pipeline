@@ -86,6 +86,26 @@ export function checkConfig(cfg) {
       if (cfg.branches.base !== undefined && typeof cfg.branches.base !== "string") p.push("branches.base: expected text");
       if (cfg.branches.mainline !== undefined && !(Array.isArray(cfg.branches.mainline) && cfg.branches.mainline.every((b) => typeof b === "string")))
         p.push("branches.mainline: expected a list of texts");
+      // The branches a /hotfix may fork from and merge back into (asked per item, `wf base-question`),
+      // and the hint printed after a merge into a base. Every name must be a mainline branch.
+      const mainline = Array.isArray(cfg.branches.mainline) ? cfg.branches.mainline : DEFAULTS.branches.mainline;
+      const hb = cfg.branches.hotfixBases;
+      if (hb !== undefined) {
+        if (!(Array.isArray(hb) && hb.length > 0 && hb.every((b) => typeof b === "string"))) p.push("branches.hotfixBases: expected a non-empty list of texts");
+        else {
+          for (const b of hb) if (!mainline.includes(b)) p.push(`branches.hotfixBases: '${b}' is not in branches.mainline`);
+          if (new Set(hb).size !== hb.length) p.push("branches.hotfixBases: a branch is repeated");
+        }
+      }
+      const hint = cfg.branches.afterMergeHint;
+      if (hint !== undefined) {
+        if (!isRecord(hint)) p.push('branches.afterMergeHint: expected an object { "<branch>": "<hint>" }');
+        else
+          for (const [b, text] of Object.entries(hint)) {
+            if (!mainline.includes(b)) p.push(`branches.afterMergeHint: '${b}' is not in branches.mainline`);
+            if (typeof text !== "string" || text.trim() === "") p.push(`branches.afterMergeHint.${b}: expected text`);
+          }
+      }
     }
   }
   if (cfg.packages !== undefined) {
@@ -157,6 +177,48 @@ export function checkConfig(cfg) {
   if (cfg.okfTechDomains !== undefined && !(Array.isArray(cfg.okfTechDomains) && cfg.okfTechDomains.every((d) => typeof d === "string" && /^[a-z0-9-]+(?:\.[a-z0-9-]+)+$/.test(d))))
     p.push("okfTechDomains: expected a list of lower-case domains (e.g. \"s.whatsapp.net\")");
   return p;
+}
+
+// ------------------------------------------------------- hotfix base branch
+// A /hotfix forks from and merges back into one of `branches.hotfixBases` (default: only
+// `branches.base`), chosen per item by the user's answer to `wf.mjs base-question` and recorded
+// in the item state as `base`. Every other item — and a hotfix with no `base` — uses
+// `branches.base`. A `base` on another lane, or one the config does not offer, is never used.
+export const configBase = (cfg) => (typeof cfg?.branches?.base === "string" ? cfg.branches.base : "development");
+export function hotfixBasesOf(cfg) {
+  const hb = cfg?.branches?.hotfixBases;
+  return Array.isArray(hb) && hb.length ? [...hb] : [configBase(cfg)];
+}
+// Every branch an item may merge into: the base, then the other hotfix bases.
+export const allBasesOf = (cfg) => [...new Set([configBase(cfg), ...hotfixBasesOf(cfg)])];
+// Why the `base` recorded in `state` cannot be used; null = it can (or there is none).
+export function itemBaseProblem(state, cfg) {
+  if (!state || state.base === undefined || state.base === null) return null;
+  if (state.type !== "hotfix") return `a ${state.type ?? "?"} item has no base of its own (its state records base '${String(state.base)}') — only a /hotfix chooses one`;
+  if (!hotfixBasesOf(cfg).includes(state.base))
+    return `the base '${String(state.base)}' of this hotfix is not in branches.hotfixBases (${hotfixBasesOf(cfg).join(", ")})`;
+  return null;
+}
+// The branch the item forks from and merges back into.
+export function itemBase(state, cfg) {
+  return state?.base != null && !itemBaseProblem(state, cfg) ? state.base : configBase(cfg);
+}
+// The base the item of tree `top` forks from (its active state, read here so the light modules —
+// okf-check, okf-migrate — need no state module).
+export function treeBase(top) {
+  let cfg = null;
+  try {
+    cfg = loadConfig(top);
+  } catch {
+    /* an unreadable config: the default base */
+  }
+  let state = null;
+  try {
+    state = JSON.parse(readFileSync(join(top, ".claude", "state", "current.json"), "utf8"));
+  } catch {
+    /* no active item */
+  }
+  return itemBase(state, cfg);
 }
 
 const cache = new Map();

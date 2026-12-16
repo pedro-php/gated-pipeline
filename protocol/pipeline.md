@@ -13,8 +13,9 @@ spec + tests exist, no edit of an existing test during `implementation`/`validat
 
 ```
 gated wf start <slug> <feature|fix>
-gated wf start <slug> hotfix <incident|small>
+gated wf start <slug> hotfix <incident|small> [--base <branch>]
 gated wf mainline-question <slug>   # mainline only: the waiver question, as JSON
+gated wf base-question <slug>       # hotfix: which base (development|main), as JSON
 gated wf stage <specs|tests|implementation|validation|docs>
 gated wf stage <next> --<escape> "<reason>"   # escapes, all on the page:
 #   tests: --no-interface · implementation: --no-red-check
@@ -31,7 +32,7 @@ gated wf await "<question>"   # specs only
 gated wf bail "<reason>"      # tests…validation: end a stuck run with a page
 gated wf merge-question [<branch>]
 gated wf round <premutate|start [--survivors "<reason>"]|retry "<reason>"|get>
-gated wf sync                 # tests onward: merge development (never a bare `git merge`)
+gated wf sync                 # tests onward: merge the item's base (never a bare `git merge`)
 gated wf pref-get testScope
 gated wf pref-set testScope <all|specific>
 gated wf finish               # refuses without the published summary link

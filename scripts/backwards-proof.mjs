@@ -753,8 +753,8 @@ const MUTATIONS = [
     file: 'answer-gate.mjs',
     test: 'merge-question.test.mjs',
     pattern: 'AC-16.f|not the approve label',
-    from: `  if (!asked(mergeQuestionFor(branch, sha, verdict, shownRefusal), question, answer)) return;`,
-    to: `  if (mergeQuestionFor(branch, sha, verdict, shownRefusal).question !== question || !answer.startsWith("Mergear")) return;`,
+    from: `  if (!asked(mergeQuestionFor(branch, sha, verdict, shownRefusal, target.base), question, answer)) return;`,
+    to: `  if (mergeQuestionFor(branch, sha, verdict, shownRefusal, target.base).question !== question || !answer.startsWith("Mergear")) return;`,
   },
   {
     name: 'stage tests opens without the spec approval (pipeline-examples-autonomy AC-10)',
@@ -4540,8 +4540,8 @@ const MUTATIONS = [
     name: 'merge-question does not read the refusal record (merge-approved-checks-first AC-4)',
     file: 'wf.mjs',
     test: 'merge-approved-override.test.mjs',
-    from: '"unavailable", readChecksRefusal(root, branch, sha)));',
-    to: '"unavailable", null));',
+    from: '"unavailable", readChecksRefusal(root, branch, sha), base));',
+    to: '"unavailable", null, base));',
   },
   {
     name: 'the server prepareMerge is dropped from the registry (merge-approved-checks-first AC-2)',

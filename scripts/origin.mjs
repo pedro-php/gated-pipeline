@@ -8,7 +8,7 @@ import { basename, dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { piiMatches } from './okf-check.mjs';
 import { L, locale, reEsc } from './locale.mjs';
-import { loadConfig } from './config.mjs';
+import { loadConfig, allBasesOf } from './config.mjs';
 
 // ---------------------------------------------------------------- vocabulary
 const SOURCES = ['specs', 'docs', 'backfill', 'correction'];
@@ -651,16 +651,17 @@ function cmdGit(argv, cwd) {
 }
 
 // ---------------------------------------------------------------- AC-12 resolveOriginItem
-// The project's own: the base branch the worktrees merge into (`branches.base`) and, under `origin`,
+// The project's own: the base branches the worktrees merge into (`branches.base`, then the other
+// `branches.hotfixBases` — a /hotfix may merge into `main`) and, under `origin`,
 // the day the pipeline started (`pipelineStart`, YYYY-MM-DD, in `timeZone`, default UTC). Without
 // `pipelineStart` no commit is `pre-pipeline` and the backfill takes every dated doc.
 function originSettings(top) {
   let cfg;
   try { cfg = loadConfig(top); } catch { cfg = null; }
-  const base = cfg?.branches?.base ?? 'development';
+  const bases = allBasesOf(cfg);
   return {
-    base,
-    mergeRe: new RegExp(`^Merge branch 'worktree-(.+)' into ${reEsc(base)}$`),
+    bases,
+    mergeRe: new RegExp(`^Merge branch 'worktree-(.+)' into (?:${bases.map(reEsc).join('|')})$`),
     pipelineStart: cfg?.origin?.pipelineStart ?? null,
     timeZone: cfg?.origin?.timeZone ?? 'UTC',
   };
@@ -678,7 +679,7 @@ export function resolveOriginItem(sha, { cwd = process.cwd() } = {}) {
   if (!full) return null;
   const top = (runGit(['rev-parse', '--show-toplevel'], cwd) ?? cwd).trim();
   const hasDoc = docChecker(top);
-  const { base, mergeRe: MERGE_RE, pipelineStart, timeZone } = originSettings(top);
+  const { bases, mergeRe: MERGE_RE, pipelineStart, timeZone } = originSettings(top);
   const [subject = '', at = '0', parentsRaw = ''] = (runGit(['show', '-s', '--format=%s%x00%at%x00%P', full], cwd) ?? '').replace(/\n$/, '').split('\0');
   const parents = parentsRaw.split(' ').filter(Boolean);
 
@@ -702,14 +703,18 @@ export function resolveOriginItem(sha, { cwd = process.cwd() } = {}) {
   // (3) the worktree merge into the base branch that carried the commit
   const own = MERGE_RE.exec(subject);
   if (own && hasDoc(own[1])) return own[1];
-  const ref = runGit(['rev-parse', '--verify', '--quiet', `refs/heads/${base}`], cwd) ? base : 'HEAD';
-  const merges = runGit(['log', '--merges', '--ancestry-path', '--reverse', '--format=%H%x1f%s%x1f%P', `${full}..${ref}`], cwd) ?? '';
-  for (const l of merges.split('\n')) {
-    const [mh, ms, mp = ''] = l.split('\x1f');
-    const m = ms && MERGE_RE.exec(ms);
-    const [p1, p2] = mp.split(' ').filter(Boolean);
-    if (!m || !p2 || !mh || !hasDoc(m[1])) continue;
-    if (isAncestor(full, p2, cwd) && !isAncestor(full, p1, cwd)) return m[1];
+  // Each base in turn (the configured one first): a commit a /hotfix took to `main` may not have
+  // reached `development` yet.
+  const refs = bases.filter((b) => runGit(['rev-parse', '--verify', '--quiet', `refs/heads/${b}`], cwd));
+  for (const ref of refs.length ? refs : ['HEAD']) {
+    const merges = runGit(['log', '--merges', '--ancestry-path', '--reverse', '--format=%H%x1f%s%x1f%P', `${full}..${ref}`], cwd) ?? '';
+    for (const l of merges.split('\n')) {
+      const [mh, ms, mp = ''] = l.split('\x1f');
+      const m = ms && MERGE_RE.exec(ms);
+      const [p1, p2] = mp.split(' ').filter(Boolean);
+      if (!m || !p2 || !mh || !hasDoc(m[1])) continue;
+      if (isAncestor(full, p2, cwd) && !isAncestor(full, p1, cwd)) return m[1];
+    }
   }
   // (4) before the pipeline existed
   return pipelineStart && dayIn(Number(at), timeZone) < pipelineStart ? PRE_PIPELINE : null;
