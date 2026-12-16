@@ -242,20 +242,22 @@ const markerOf = (dir) => {
 };
 
 // The gitlink the tree expects for submodule `path` (null = unknown): the one a materialized
-// parent just recorded; for a nested one, the parent's marker commit read in the parent's
-// repository of the principal, the parent's own index (a real, readable checkout), the
-// parent's index in the principal; for a top-level one, the tree's index.
+// parent just recorded; for a top-level one, the tree's index; for a nested one, the parent's
+// own index when the parent is a real, readable checkout, else the parent's marker commit read
+// in the parent's repository of the principal; last, the parent's index in the principal. A
+// real checkout's marker is never read: it is a leftover of its copy days (as `nestedPaths`).
 function expectedGitlink(root, main, path, parent, known) {
   if (known.has(path)) return known.get(path);
   if (!parent) return stagedGitlink(git(root, ["ls-files", "--stage", "--", path]));
   const name = path.slice(parent.length + 1);
-  const marker = markerOf(join(root, parent));
-  const fromMarker = marker ? treeGitlink(git(join(main, parent), ["ls-tree", marker, "--", name])) : null;
-  if (fromMarker) return fromMarker;
   const own = join(root, parent);
-  if (lstat(join(own, ".git")) && ownRepo(own)) {
-    const fromOwn = stagedGitlink(git(own, ["ls-files", "--stage", "--", name]));
+  if (lstat(join(own, ".git"))) {
+    const fromOwn = ownRepo(own) ? stagedGitlink(git(own, ["ls-files", "--stage", "--", name])) : null;
     if (fromOwn) return fromOwn;
+  } else {
+    const marker = markerOf(own);
+    const fromMarker = marker ? treeGitlink(git(join(main, parent), ["ls-tree", marker, "--", name])) : null;
+    if (fromMarker) return fromMarker;
   }
   return stagedGitlink(git(join(main, parent), ["ls-files", "--stage", "--", name]));
 }

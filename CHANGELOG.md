@@ -1,3 +1,16 @@
+## Unreleased
+
+- `worktree-env` no longer reads the `.worktree-gitlink` marker of a parent
+  submodule that is a real checkout (has its own `.git`). A copy that was later
+  turned into a real checkout can keep the marker of its copy days, naming an
+  older parent commit. The nested submodule's expected gitlink was read from
+  that commit before the checkout's own index. `checkEnv` then called a current
+  nested copy `(outdated)`, and `prepareEnv --replace-stale` (run by
+  `gated wf start`) swapped it for the older commit's copy, which broke the
+  build. A real checkout now answers from its own index (then the main
+  checkout's index), the same rule `nestedPaths` already followed. A parent
+  copy without `.git` still answers from its marker.
+
 ## 0.5.11 — 2026-12-15
 
 - A changed Go file with nothing gremlins can mutate is `no-mutants` again,
