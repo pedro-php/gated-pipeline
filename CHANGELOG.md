@@ -1,4 +1,4 @@
-## Unreleased
+## 0.5.12 — 2026-12-16
 
 - `/hotfix` can fork from and merge back into `main` when production is down
   and the fix cannot wait for the next `development` → `main` promotion. The
