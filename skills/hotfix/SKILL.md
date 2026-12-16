@@ -19,6 +19,13 @@ at `tests`.
 one-sentence change, not urgent). The kind decides the majors: `incident` defers them to a
 follow-up `/fix`; `small` fixes them in the same round.
 
+## Base — ask right after the kind
+`gated wf base-question <slug>`. It refuses with "nothing to ask" when the project offers one base
+(`branches.hotfixBases`): then the base is `development` and `start` takes no `--base`. Otherwise
+ask, with `AskUserQuestion`, exactly the printed `question`, `header` and option labels and
+descriptions; the hook records the answer. `<base>` below = the chosen label without
+` (Recommended)`. `main` is the emergency path: the item forks from and merges into `main`.
+
 ## Fit check — enforced
 The lane carries no schema/migration, perms, money, socket, ingestion, concurrency, pipeline or native
 change (the axes of `risk-paths.mjs` and `gated.config.json`, slice `validation` › "Tier"). `gated wf stage validation`
@@ -28,13 +35,14 @@ user says so — `gated wf stage validation --force-lane "<reason>"` (recorded, 
 ## Run — straight through, never stopping for the user
 0. **Branch first.** `gated wf start` refuses on `development`/`main` and on a detached HEAD, whatever
    the kind. Already in an item worktree → step 1. Otherwise, unless the user asked to work on the
-   mainline, do not ask anything: `EnterWorktree` (name = the slug), then
-   `git merge --ff-only development` in it (its base may lag), then start there. Only when the user
+   mainline, do not ask anything: `EnterWorktree` (name = the slug), then in it
+   `git merge --ff-only development` (base `development`: it may lag) or `git reset --keep main`
+   (base `main`: `start` refuses a tree not exactly on `main`), then start there. Only when the user
    asked for the mainline: ask, with `AskUserQuestion`, exactly the `question` and labels
    `gated wf mainline-question <slug>` prints — its approve records a waiver for
    this session and this slug, which `start` consumes; the reject → the worktree way.
-1. `gated wf start <kebab-slug> hotfix <incident|small>` — lands at stage `tests`;
-   the reply carries the doc path.
+1. `gated wf start <kebab-slug> hotfix <incident|small>` (plus `--base <base>` when the base was
+   asked) — lands at stage `tests`; the reply carries the doc path.
 2. Doc seeded by `start` from `docs/templates/hotfix.md`, OKF frontmatter included: fill **What
    broke** now, the rest at the end. Never guess
    the root cause — truly ambiguous → one `AskUserQuestion` **now**, before any code (nothing is
@@ -84,7 +92,8 @@ user says so — `gated wf stage validation --force-lane "<reason>"` (recorded, 
 7. **Merge question.** After `finish`, run `gated wf merge-question` and ask the user with
    `AskUserQuestion` — exactly the printed `question` and labels — next to the page link
    (slice `merge`, "Merge — only the user approves"). Never merge without the recorded answer,
-   never push.
+   never push. Base `main`: the question names `main`, `merge-approved` runs on `main`, and its
+   `next` lines (merge `main` into `development`, the deploy hint) go to the user verbatim.
 
 No way forward (blocked, needs a decision nobody can take mid-run)? `gated wf bail "<reason>"`: it
 jumps to `docs`, and the page says DO NOT MERGE with the reason. There is no `gated wf await` in this

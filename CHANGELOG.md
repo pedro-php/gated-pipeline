@@ -1,3 +1,42 @@
+## Unreleased
+
+- `/hotfix` can fork from and merge back into `main` when production is down
+  and the fix cannot wait for the next `development` → `main` promotion. The
+  project lists the branches a hotfix may use in `branches.hotfixBases` (each
+  one of `branches.mainline`; default: only `branches.base`, so nothing
+  changes). With two or more, the skill asks right after the kind:
+  `gated wf base-question <slug>` prints the fixed question ("Which branch does
+  this hotfix start from and merge back into?", `development (Recommended)` /
+  `main`), and `answer-gate` records the answer for that slug and session, in
+  the main checkout's `.claude/state/base-choice.json` (no tool may write it).
+  `gated wf start <slug> hotfix <kind> --base <branch>` consumes it and stores
+  `base` in the item state. `start` refuses a `--base` with no recorded answer,
+  an answer for another slug, branch or session, a branch outside
+  `hotfixBases`, a `--base` on any other lane, a hotfix with a choice to make
+  and no `--base`, and a `main`-based tree not exactly on `main` (run
+  `git reset --keep main` in the worktree).
+- One accessor decides the item's base (`itemBase`: the hotfix's recorded
+  base, else `branches.base`). The tier and risk-path refusal, the page facts,
+  the OKF stamp and check, the test-lock fork point, `wf sync`, the origin
+  trace and the token ledger's merge lookup now use it instead of a hard-coded
+  `development`. A `main`-based hotfix touching a risk path is still refused
+  unless `--force-lane`.
+- The merge goes into the item's base. `merge-question` names it
+  (`Merge <branch> @ <sha8> into main? Page: …`), the approval records it, and
+  `merge-approved` refuses unless HEAD is that base. `main` is accepted only for
+  a hotfix whose state says `base: main`: a `base` on another lane refuses the
+  question and the merge, and so does an approval for another base. A plain
+  `git merge` on a mainline other than the approved base is denied. After a
+  merge into a base other than `branches.base`, `merge-approved` prints `next`:
+  `main now ahead of development: merge main into development next`, plus the
+  project's `branches.afterMergeHint` for that base. It still never pushes and
+  never runs the hint.
+- The summary page shows `Base: main — emergency path` on the decision card of
+  a hotfix with its own base, and the first line under findings and next steps
+  is the mandatory back-merge.
+- Test suite: `<mirror>/scripts/okf-migrate.mjs` also resolves `config.mjs`
+  and `plugin-root.mjs` from the hooks.
+
 ## 0.5.11 — 2026-12-15
 
 - A changed Go file with nothing gremlins can mutate is `no-mutants` again,

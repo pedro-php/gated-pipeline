@@ -1,13 +1,15 @@
 ## Merge — only the user approves
 
 After `finish`, in every lane: run `gated wf merge-question` and ask the user with `AskUserQuestion`
-**exactly** the printed `question` (`Merge <branch> @ <sha8> into development? Page: <verdict>`),
+**exactly** the printed `question` (`Merge <branch> @ <sha8> into <base>? Page: <verdict>`; `<base>` is
+`development`, or `main` for a hotfix the user based there),
 labels `approve`/`reject`, next to the page link (`approve` = `Merge`, or the override `Merge anyway`
 when the page says DO NOT MERGE or has no decision). `answer-gate.mjs` writes the
 approval (branch, `HEAD`, decision) into the **main checkout's** `.claude/state/approvals/`; other
 text, sha or verdict records nothing. Then, **from the main checkout** (never a worktree session),
-`gated merge-approved <branch>`: a **local** `git merge --no-ff`, never push; refused off
-`development`, when the branch moved or nothing merged. The typecheck/build checks of the changed
+`gated merge-approved <branch>`: a **local** `git merge --no-ff`, never push; refused unless HEAD is
+the item's base, when the branch moved or nothing merged. Into `main`: tell the user the `next` lines
+it prints (merge `main` into `development`, the project's deploy hint) — never run them. The typecheck/build checks of the changed
 packages (and their consumers) run **before** the merge commit, on a temporary worktree holding the
 exact merge result: a red or not-run check refuses (exit 1) and `development` does not move; only the
 item's e2e specs run after the merge. After a red refusal run `gated wf merge-question` again: it

@@ -51,7 +51,7 @@ import { cpSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, re
 import { tmpdir } from "node:os";
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
-import { findRoot, readState, readPrefs, classifyPath } from "./state.mjs";
+import { findRoot, readState, readPrefs, classifyPath, baseOf } from "./state.mjs";
 import { loadConfig } from "./config.mjs";
 import { changedFiles, fileReader, forkGit, riskAxes, runGit, tierFor } from "./risk-paths.mjs";
 import { goImage } from "./go-run.mjs";
@@ -120,7 +120,7 @@ const COPY_MARKER = ".worktree-gitlink";
  * No submodule directory at all → nothing to check (an item that never meets Go).
  */
 export function goPreconditions(options) {
-  const { root, base = "development", touchesGo = false, phase = "before" } = options;
+  const { root, base = baseOf(root), touchesGo = false, phase = "before" } = options;
   const run = options.git ?? runGit;
   const docker = options.docker ?? ((args) => spawnSync("docker", args, { encoding: "utf8" }));
   if (!GO_DIR) return [];
@@ -638,7 +638,7 @@ function git(root, args) {
 }
 
 // Lines the item added, file by file (committed since the fork + working tree).
-export function addedLines(root, base = "refs/heads/development") {
+export function addedLines(root, base = `refs/heads/${baseOf(root)}`) {
   const mb = git(root, ["merge-base", "HEAD", base]).trim();
   const diff = git(root, ["diff", "-U0", mb || "HEAD"]);
   const out = [];
@@ -1376,7 +1376,7 @@ function untrackedBlock(root, path) {
 // order; `--no-renames`, so a move between packages is a removal in one and a
 // creation in the other) or `{ note }` when git could not give the diff.
 function changeDiff(root, doc, registry) {
-  const base = git(root, ["merge-base", "HEAD", "development"]).trim() || "HEAD";
+  const base = git(root, ["merge-base", "HEAD", baseOf(root)]).trim() || "HEAD";
   const d = spawnSync("git", ["-c", "core.quotePath=false", "diff", "--no-renames", "--no-color", "--no-ext-diff", "-U20", base], {
     cwd: root,
     encoding: "utf8",

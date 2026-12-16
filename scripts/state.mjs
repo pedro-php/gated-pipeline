@@ -13,6 +13,7 @@ import { goFork, packageDirOf, sourceDirsOf, specFilesAreTests } from "./package
 import { exitAfterFlush } from "./exit-after-flush.mjs";
 import { waiverClause } from "./interview.mjs";
 import { findProjectRoot, engineProject } from "./plugin-root.mjs";
+import { loadConfig, configBase, hotfixBasesOf, itemBase } from "./config.mjs";
 import { L } from "./locale.mjs";
 
 export const STAGES = ["specs", "tests", "implementation", "validation", "docs", "done"];
@@ -180,15 +181,61 @@ export const ALLOWING = new Set(["MERGE", "MERGE WITH CONDITIONS"]);
 // `verdict` is the page decision, or "unavailable" when none can be computed.
 // `refusal` ({ dev, red }) is the current record of a red pre-merge check: one question names the page and
 // the red lines, and its single approve label is the override.
-export function mergeQuestionFor(branch, sha, verdict, refusal) {
+// `base`: the branch the item merges into (itemBase), `development` when not given.
+export function mergeQuestionFor(branch, sha, verdict, refusal, base = "development") {
   const red = Array.isArray(refusal?.red) && typeof refusal?.dev === "string" ? refusal : null;
-  const checks = red ? ` · red checks (development @ ${red.dev.slice(0, 8)}): ${red.red.join(" · ")}` : "";
+  const checks = red ? ` · red checks (${base} @ ${red.dev.slice(0, 8)}): ${red.red.join(" · ")}` : "";
   return {
-    question: `Merge ${branch} @ ${sha.slice(0, 8)} into development? Page: ${verdict}${checks}`,
+    question: `Merge ${branch} @ ${sha.slice(0, 8)} into ${base}? Page: ${verdict}${checks}`,
     approve: red || !ALLOWING.has(verdict) ? "Merge anyway" : "Merge",
     reject: "Do not merge",
   };
 }
+
+// ------------------------------------------------------- hotfix base branch
+// A /hotfix forks from and merges back into one of `branches.hotfixBases` (default: only
+// `branches.base`), chosen per item by the user's answer to `wf.mjs base-question` and recorded
+// in the item state as `base`. Every other item — and a hotfix with no `base` — uses
+// `branches.base`. A `base` on another lane, or one the config does not offer, is never used.
+export { configBase, hotfixBasesOf, allBasesOf, itemBaseProblem, itemBase } from "./config.mjs";
+const safeConfig = (root) => {
+  try {
+    return loadConfig(root);
+  } catch {
+    return null;
+  }
+};
+// The base of the active item of tree `root` (the configured base when none is active).
+export function baseOf(root) {
+  return itemBase(readState(root), safeConfig(root));
+}
+
+// The base question: asked by the /hotfix skill right after the kind, printed by `wf.mjs
+// base-question <slug>`, rebuilt by answer-gate.mjs at answer time. Each label names one base.
+export const BASE_QUESTION = "Which branch does this hotfix start from and merge back into?";
+export function baseQuestionFor(cfg) {
+  const def = configBase(cfg);
+  const bases = hotfixBasesOf(cfg);
+  const ordered = bases.includes(def) ? [def, ...bases.filter((b) => b !== def)] : bases;
+  const options = ordered.map((b) => ({
+    label: b === def ? `${b} (Recommended)` : b,
+    description:
+      b === def
+        ? `Normal path: forks from ${b}, reaches prod with the next promotion.`
+        : `Emergency: forks from ${b}, merges into ${b}, deploy right after. ${def} must receive ${b} afterwards.`,
+    base: b,
+  }));
+  return { question: BASE_QUESTION, header: "Base", options };
+}
+// The base a label of the base question chooses, or null.
+export function baseOfLabel(cfg, label) {
+  return baseQuestionFor(cfg).options.find((o) => o.label === label)?.base ?? null;
+}
+// `base-question` leaves which item it asked for (`{ slug, session, at }`); the answer hook turns the
+// answer into the choice (`{ slug, base, session, at }`) that `wf.mjs start --base` consumes. Both
+// live in the MAIN checkout: the question is asked before the item's worktree exists.
+export const baseAskedPath = (dir) => join(mainRoot(dir), ".claude", "state", "base-asked.json");
+export const baseChoicePath = (dir) => join(mainRoot(dir), ".claude", "state", "base-choice.json");
 
 export function specApprovalPath(root) {
   return join(stateDir(root), "spec-approval.json");

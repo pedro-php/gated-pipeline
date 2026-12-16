@@ -41,7 +41,7 @@ import { createHash } from "node:crypto";
 import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { join, resolve, relative, isAbsolute, posix, sep, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
-import { findRoot, readState, writeState, stateDir } from "./state.mjs";
+import { findRoot, readState, writeState, stateDir, baseOf } from "./state.mjs";
 import { riskAxes, fileReader, forkGit, runGit } from "./risk-paths.mjs";
 import {
   diffLines,
@@ -91,7 +91,7 @@ export function pendingBase(state, root) {
 }
 
 function forkPoint(root) {
-  const r = spawnSync("git", ["merge-base", "HEAD", "development"], { cwd: root, encoding: "utf8" });
+  const r = spawnSync("git", ["merge-base", "HEAD", baseOf(root)], { cwd: root, encoding: "utf8" });
   return r.status === 0 ? r.stdout.trim() : null;
 }
 

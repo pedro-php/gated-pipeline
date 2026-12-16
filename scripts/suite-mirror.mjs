@@ -197,7 +197,7 @@ export function buildMirror({ project = null } = {}) {
   if (!existsSync(join(mirror, "scripts", "okf-migrate.mjs")))
     writeFileSync(
       join(mirror, "scripts", "okf-migrate.mjs"),
-      readFileSync(at("scripts", "okf-migrate.mjs"), "utf8").replace(/from "\.\/(okf-check|run-as-main|locale)\.mjs"/g, 'from "../.claude/hooks/$1.mjs"'),
+      readFileSync(at("scripts", "okf-migrate.mjs"), "utf8").replace(/from "\.\/(okf-check|run-as-main|locale|config|plugin-root)\.mjs"/g, 'from "../.claude/hooks/$1.mjs"'),
     );
   for (const f of readdirSync(at("test"))) if (f.endsWith(".mjs")) lay(at("test", f), join(hooks, f));
   lay(at("test", "fixtures"), join(hooks, "fixtures"));

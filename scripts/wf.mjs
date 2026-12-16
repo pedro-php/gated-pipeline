@@ -6,7 +6,11 @@
 //   node .claude/hooks/wf.mjs start <slug> hotfix <incident|small>
 //      (refused on development/main or a detached HEAD unless the tree holds the
 //       user's mainline waiver for <slug>, of this session — fix branch-first-mainline)
+//   node .claude/hooks/wf.mjs start <slug> hotfix <incident|small> --base <branch>
+//      (the base the user chose in the question `base-question` prints; asked only when
+//       branches.hotfixBases offers more than one branch)
 //   node .claude/hooks/wf.mjs mainline-question <slug> # the question that waives the item worktree (mainline only)
+//   node .claude/hooks/wf.mjs base-question <slug>     # /hotfix: the question that picks its base branch
 //   node .claude/hooks/wf.mjs spec-question           # the question that approves the spec (specs only)
 //   node .claude/hooks/wf.mjs merge-question [<branch>]  # the question that approves the merge
 //   node .claude/hooks/wf.mjs tier                     # full|reduced from the diff's risk paths
@@ -87,6 +91,12 @@ import {
   mainlineQuestionRefusal,
   mainlineWaiverPath,
   isMainline,
+  baseQuestionFor,
+  baseAskedPath,
+  baseChoicePath,
+  hotfixBasesOf,
+  configBase,
+  baseOf,
   examplesText,
   specApprovalPath,
   specRemovals,
@@ -792,7 +802,7 @@ function mainlineStartWaiver(slug, branch) {
   if (why)
     fail(
       `start: ${branch} is the mainline — an item runs on its own branch. Create the item's worktree (EnterWorktree, ` +
-        "then `git merge --ff-only development` in it) and start there. Only when the user asked to work on " +
+        "then `git merge --ff-only development` in it — a /hotfix based on another branch: `git reset --keep <base>`) and start there. Only when the user asked to work on " +
         `${branch} directly: ask the question \`${gcli("wf")} mainline-question ${slug}\` prints ` +
         `(AskUserQuestion, exact text and labels), then start again. (${why}; nothing was started)`
     );
@@ -893,6 +903,72 @@ function recordWaiver(state, reason) {
   save(adopt(state));
 }
 
+// The project's config (gated.config.json), or the defaults when it cannot be read.
+async function projectConfig() {
+  const { loadConfig } = await import("./config.mjs");
+  try {
+    return loadConfig(root);
+  } catch (e) {
+    fail(`${cmd}: ${e.message}`);
+  }
+}
+// `--base <branch>` of `start`: null when absent.
+function baseFlag() {
+  const i = argvRest.indexOf("--base");
+  if (i === -1) return null;
+  const v = argvRest[i + 1];
+  if (!v || v.startsWith("--")) fail("--base needs a branch: start <slug> hotfix <incident|small> --base <branch>");
+  return v;
+}
+// The base a starting item records, or null (the item uses branches.base). Refuses a --base off the
+// hotfix lane, outside branches.hotfixBases, or without the user's recorded answer for this slug
+// in this session; and a hotfix with a choice to make that names no --base.
+async function chooseStartBase(slug, type) {
+  const flag = baseFlag();
+  if (type !== "hotfix") {
+    if (flag !== null) fail(`start: --base is only for a /hotfix — a ${type} forks from and merges into branches.base. Nothing was started.`);
+    return null;
+  }
+  const cfg = await projectConfig();
+  const bases = hotfixBasesOf(cfg);
+  const ask = `ask the question \`${gcli("wf")} base-question ${slug}\` prints (AskUserQuestion, exact text and labels), then start again with --base <the chosen branch>`;
+  if (flag === null) {
+    if (bases.length > 1) fail(`start: this project offers a hotfix more than one base (${bases.join(", ")}) — ${ask}. Nothing was started.`);
+    return null;
+  }
+  if (!bases.includes(flag)) fail(`start: --base ${flag} is not in branches.hotfixBases (${bases.join(", ")}). Nothing was started.`);
+  let choice = null;
+  try {
+    choice = JSON.parse(readFileSync(baseChoicePath(root), "utf8"));
+  } catch {
+    choice = null;
+  }
+  const session = currentSession();
+  const why = !choice
+    ? "no answer to the base question is recorded"
+    : choice.slug !== slug
+      ? `the recorded answer is for another item ('${String(choice.slug)}')`
+      : !session || choice.session !== session
+        ? "the recorded answer was given in another session"
+        : choice.base !== flag
+          ? `the user chose ${String(choice.base)}, not ${flag}`
+          : null;
+  if (why) fail(`start: --base ${flag} needs the user's answer — ${why}; ${ask}. Nothing was started.`);
+  // A base other than the configured one: the item must sit exactly on it, or its diff would carry
+  // what only the other branch holds.
+  if (flag !== configBase(cfg)) {
+    const head = gitOut(["rev-parse", "--verify", "-q", "HEAD^{commit}"]);
+    const tip = gitOut(["rev-parse", "--verify", "-q", `refs/heads/${flag}^{commit}`]);
+    if (!tip) fail(`start: there is no local branch ${flag} here. Nothing was started.`);
+    if (head !== tip)
+      fail(
+        `start: this tree is not on ${flag} (HEAD ${String(head).slice(0, 8) || "?"}, ${flag} ${tip.slice(0, 8)}) — a hotfix based on ${flag} forks from it: ` +
+          `in the item's worktree run \`git reset --keep ${flag}\`, then start again. Nothing was started.`
+      );
+  }
+  return { base: flag };
+}
+
 switch (cmd) {
   case "start": {
     const slug = a;
@@ -920,6 +996,8 @@ switch (cmd) {
             "that managed settings do not set allowManagedHooksOnly, then start a new session and try again."
         );
     }
+    if (type !== "hotfix" && argvRest.includes("--base"))
+      fail(`start: --base is only for a /hotfix — a ${type} forks from and merges into branches.base. Nothing was started.`);
     if (type !== "hotfix" && type !== "retire" && c !== undefined && !["pause", "auto"].includes(c))
       fail(`start takes no '${c}': start <slug> <feature|fix> (the pause/auto modes were removed)`);
     // PL-1: /hotfix is also the small lane. An incident defers majors to a
@@ -932,6 +1010,9 @@ switch (cmd) {
         `an item is already active: "${existing.item}" at stage '${existing.stage}'. ` +
           "Finish or archive it before starting another (one active item per worktree)."
       );
+    // The branch a /hotfix forks from and merges back into: the user's answer to the base question
+    // (`base-question`), recorded by the answer hook. Every other lane keeps branches.base.
+    const startBase = await chooseStartBase(slug, type);
     // retire-lane AC-1: every check of a retire runs here, before anything is written — the target,
     // the test files it holds, the doc that must not exist yet.
     let retireScope = null;
@@ -986,6 +1067,7 @@ switch (cmd) {
       ...(VENDORED ? {} : { pluginVersion: pluginVersion() }),
       testScope: readPrefs(root).testScope || null,
       ...(type === "hotfix" ? { hotfixKind: c } : {}),
+      ...(startBase ? { base: startBase.base } : {}),
       // defect-origin-trace AC-6: only a fix or hotfix started now owes a `## Origin` at finish.
       ...(type === "fix" || type === "hotfix" ? { origin: 1 } : {}),
       ...(retireScope ? { retireScope } : {}),
@@ -1034,8 +1116,30 @@ switch (cmd) {
       env = { done: [], warnings: [String(e?.message ?? e)], missing };
     }
     commitSent(true);
+    // The choice is used up by the item it chose for.
+    if (startBase) rmSync(baseChoicePath(root), { force: true });
     reply({ ...saved, docSeed, env, ...(protocol ? { protocol } : {}) });
     if (claimed) rmSync(claimed, { force: true });
+    break;
+  }
+  case "base-question": {
+    // The exact question whose answer the hook records as the base of hotfix <slug>. Asked only where
+    // the config offers a choice; the item named here is the one the answer counts for.
+    if (!a) fail("usage: base-question <slug>");
+    if (!SLUG.test(a)) fail(`the slug '${a}' is not kebab-case (^[a-z0-9]+(-[a-z0-9]+)*$)`);
+    const cfg = await projectConfig();
+    const bases = hotfixBasesOf(cfg);
+    if (bases.length < 2)
+      fail(`base-question: branches.hotfixBases offers only ${bases[0]} — there is nothing to ask; start the hotfix without --base (it forks from ${bases[0]})`);
+    const session = currentSession();
+    if (!session) fail("base-question: no session id (CLAUDE_CODE_SESSION_ID) — ask it from the Claude Code session that starts the item");
+    const file = baseAskedPath(root);
+    mkdirSync(dirname(file), { recursive: true });
+    writeFileSync(file, JSON.stringify({ slug: a, session, at: new Date().toISOString() }, null, 2) + "\n");
+    // A choice left by an earlier question no longer counts.
+    rmSync(baseChoicePath(root), { force: true });
+    const q = baseQuestionFor(cfg);
+    line({ question: q.question, header: q.header, options: q.options.map(({ label, description }) => ({ label, description })) });
     break;
   }
   case "mainline-question": {
@@ -1594,24 +1698,28 @@ switch (cmd) {
       fail(`merge-question: ${branch} is where item branches are merged, not an item branch — run it in the item's worktree, or name the branch`);
     const sha = gitOut(["rev-parse", "--verify", "-q", `refs/heads/${branch}^{commit}`]);
     if (!sha) fail(`merge-question: branch "${branch}" not found`);
-    const { pageDecision, mergeResultOkf, readChecksRefusal } = await import("./merge-approved.mjs");
+    const { pageDecision, mergeResultOkf, readChecksRefusal, branchBase } = await import("./merge-approved.mjs");
+    // The branch the item merges into: its recorded base (a /hotfix sent to main), else branches.base.
+    const target = branchBase(root, branch);
+    if (target.problem) fail(`merge-question: ${branch}: ${target.problem}`);
+    const base = target.base;
     // fix merge-question-asked-twice AC-3: refuse to ask for a merge that would
     // conflict where the resolver does not reach. Read-only (merge-tree and
     // the object database): refs, index and work tree stay as they are.
-    if (!gitOut(["rev-parse", "--verify", "-q", "refs/heads/development^{commit}"]))
-      fail("merge-question: no local branch `development` here — the merge cannot be computed against it");
+    if (!gitOut(["rev-parse", "--verify", "-q", `refs/heads/${base}^{commit}`]))
+      fail(`merge-question: no local branch \`${base}\` here — the merge cannot be computed against it`);
     let merged;
     try {
-      merged = mergeResultOkf(root, sha, "development");
+      merged = mergeResultOkf(root, sha, base);
     } catch (e) {
-      fail(`merge-question: the merge of ${branch} into development could not be computed (${String(e.message).split("\n")[0]})`);
+      fail(`merge-question: the merge of ${branch} into ${base} could not be computed (${String(e.message).split("\n")[0]})`);
     }
     if (merged.conflict)
       fail(
-        `merge-question: merging ${branch} into development would conflict in files the resolver does not handle: ${merged.okfUnresolved.join(", ")}. ` +
-          "In the item's worktree: merge `development`, resolve those files, run `" + okfMigrateCli() + " --stamp`, commit, and run `merge-question` again"
+        `merge-question: merging ${branch} into ${base} would conflict in files the resolver does not handle: ${merged.okfUnresolved.join(", ")}. ` +
+          `In the item's worktree: merge \`${base}\`, resolve those files, run \`` + okfMigrateCli() + " --stamp`, commit, and run `merge-question` again"
       );
-    line(mergeQuestionFor(branch, sha, pageDecision(root, branch) ?? "unavailable", readChecksRefusal(root, branch, sha)));
+    line(mergeQuestionFor(branch, sha, pageDecision(root, branch) ?? "unavailable", readChecksRefusal(root, branch, sha), base));
     break;
   }
   case "resume": {
@@ -2063,7 +2171,7 @@ switch (cmd) {
   case "sync": {
     const state = readState(root);
     if (!state) fail("no active item");
-    if (a !== undefined) fail("sync takes no arguments — it merges refs/heads/development into the item's branch");
+    if (a !== undefined) fail(`sync takes no arguments — it merges refs/heads/${baseOf(root)} (the item's base) into the item's branch`);
     const { syncDevelopment, withSyncRow, syncRow } = await import("./sync.mjs");
     const r = await syncDevelopment(root, state);
     if (r.refused) fail(r.refused);

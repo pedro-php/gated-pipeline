@@ -73,6 +73,8 @@ words and paths in the config:
 | `worktreePorts` | the `.env` keys a worktree gets its own port for (default: `APP_PORT`, `FRONTEND_PORT`, … `GATEWAY_PORT`, `LANDING_PORT`) |
 | `packages[].nestedModules` | on the Go submodule package: nested Go modules the gate leaves alone |
 | `packages[].mounts` | on the Go submodule package: `{ "specRows"?, "shared"? }`, the container paths `go-run` mounts the root's `spec-rows/` and `shared/` at, read-only (default `/gated/spec-rows`, `/gated/shared`). Each must be absolute and normalized, without `:`, `,` or control characters, and off the paths the container needs (`/go`, `/src`, `/usr`, … the workdir, the Go cache): anything else is refused as `mount path refused` |
+| `branches.hotfixBases` | the branches a `/hotfix` may fork from and merge back into, each one of `branches.mainline` (default: only `branches.base`). With two or more, `/hotfix` asks per item, right after the kind, and the item's diff, page, OKF stamp and merge all use the chosen base. Example: `["development", "main"]` lets an emergency fix go straight to `main` |
+| `branches.afterMergeHint` | `{ "<branch>": "<text>" }`: a line `merge-approved` prints after a merge into that branch (e.g. the deploy command). Printed only, never run. A merge into a base other than `branches.base` also prints the back-merge (`main now ahead of development: merge main into development next`) |
 | `origin.pipelineStart`, `origin.timeZone` | the day the pipeline started (YYYY-MM-DD) and its IANA time zone (default UTC): older commits trace to `pre-pipeline`, older docs are not backfilled |
 
 Spec and summary templates come from the plugin; put your own in
@@ -96,7 +98,7 @@ docs, and under the other locale their sections read as missing.
 |---|---|
 | `/gated-pipeline:feature <what>` | new behaviour, with an interview and a spec |
 | `/gated-pipeline:fix <what is broken>` | a bug, reproduced by a red test first |
-| `/gated-pipeline:hotfix <incident>` | production incident, shortest safe path |
+| `/gated-pipeline:hotfix <incident>` | production incident, shortest safe path (from `development`, or from `main` when `branches.hotfixBases` offers it) |
 | `/gated-pipeline:retire <what>` | remove dead code or tests with proof |
 | `/gated-pipeline:heavy-config` | tune how many heavy jobs (Stryker, e2e) run at once |
 

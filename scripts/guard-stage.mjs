@@ -92,6 +92,8 @@ const USER_ONLY = [
   // Fix branch-first-mainline: the user's mainline waiver (answer-gate.mjs),
   // and the copy a running `wf.mjs start` took out of its place.
   /^\.claude\/state\/mainline-waiver\.json($|\.)/,
+  // The base of a /hotfix: the item `wf.mjs base-question` asked for, and the user's choice.
+  /^\.claude\/state\/base-(asked|choice)\.json($|\.)/,
   // specs-ask-many-questions AC-18: the interview record (the answer hook writes the questions,
   // interview-record.mjs the runs) and the locks that serialize both.
   /^\.claude\/state\/(questions|interview)\.json(\.lock)?$/,
@@ -373,7 +375,7 @@ function denyUserOnly(p) {
   if (USER_ONLY.some((re) => re.test(rel)))
     deny(
       `Blocked: "${p}" is written only by the pipeline hooks, from what the user answered (wf.mjs spec-question, ` +
-        "wf.mjs merge-question, wf.mjs mainline-question) or from the test-owner's edit. No tool may write or remove it."
+        "wf.mjs merge-question, wf.mjs mainline-question, wf.mjs base-question) or from the test-owner's edit. No tool may write or remove it."
     );
   if (REQUESTS_ONLY.test(rel))
     deny(
@@ -926,6 +928,12 @@ function guardParse({ dir, sub, rest }, elsewhere) {
       } catch {
         approval = null;
       }
+      // The user approved a merge into one base (merge-question names it): not into another one.
+      if (approval && head && approval.sha === head && typeof approval.base === "string" && cur !== MAYBE && approval.base !== cur)
+        deny(
+          `Blocked: the user approved merging "${branch}" into ${approval.base}, not ${cur}. ` +
+            `Check out ${approval.base} in the main checkout and run \`${gcli("merge-approved")} ${branch}\`.`
+        );
       if (!approval || !head || approval.sha !== head)
         deny(
           `Blocked: merging "${branch}" into ${cur} needs the user's approval of its current HEAD. ` +
