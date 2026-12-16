@@ -2,7 +2,9 @@
 
 Two pages reach the **user**, published with the **Artifact** tool and linked from the item doc
 (`wf` enforces both links: `stage tests`, `finish`): the spec (always, before any test) and the
-closing summary (`/hotfix`: summary only).
+closing summary (`/hotfix`: summary only). Both are **temporary**: `merge-approved` names them in
+`temporaryPages` once the item is merged, and the agent deletes them (slice `merge`); the doc keeps
+its links.
 
 **Facts come from a command, never memory**: `gated summary-facts` prints JSON, with the
 **decision** and `missing` (what it could not establish).

@@ -694,11 +694,14 @@ function mergeRun({ root, branch, decision, runCheck, prepareTree = prepareMerge
   // ahead of the configured one: the back-merge is the user's next step, and so is the project's
   // own step after a merge into it (`branches.afterMergeHint`). Printed only, never run.
   const next = afterMergeSteps(target.cfg, base);
+  // The published pages are temporary: merged, they go. Named here, deleted by the agent.
+  const temporaryPages = mergedPages(root, branch, tip, files);
   return {
     ok: true,
     merged: branch,
     into: current,
     ...(next.length ? { next } : {}),
+    ...(temporaryPages.length ? { temporaryPages } : {}),
     sha: approval.sha,
     override: approval.override ?? null,
     okf: okfReport,
@@ -924,6 +927,33 @@ export function branchBase(root, branch) {
   }
   const state = branchItemState(root, branch);
   return { base: itemBase(state, cfg), problem: itemBaseProblem(state, cfg), cfg };
+}
+// The pages the item doc links under `## Published spec` and `## Published summary` (spec first),
+// each url once: `[{ page, url }]`. The pages are temporary — once merged, the agent deletes them.
+const PAGE_LINK = /https:\/\/claude\.ai\/[A-Za-z0-9\-._~:/?#@!$&'*+,;=%]{4,}/g;
+export function publishedPages(doc) {
+  if (typeof doc !== "string" || !doc) return [];
+  const out = [];
+  const seen = new Set();
+  for (const [page, key] of [["spec", "heading.publishedSpec"], ["summary", "heading.publishedSummary"]]) {
+    const m = doc.match(new RegExp(`^##\\s+${reEsc(L(key))}\\s*$([\\s\\S]*?)(?=^##\\s|$(?![\\s\\S]))`, "m"));
+    for (const url of m?.[1].match(PAGE_LINK) ?? []) {
+      if (seen.has(url)) continue;
+      seen.add(url);
+      out.push({ page, url });
+    }
+  }
+  return out;
+}
+// The item doc as merged (commit `tip`): the state's doc path when the worktree still holds it, else
+// the one item doc the merge changed. Its published pages, or [] when there is no such doc.
+function mergedPages(root, branch, tip, files) {
+  const named = branchItemState(root, branch)?.artifacts?.doc;
+  const docs = files.filter((f) => /^docs\/(features|fixes|hotfixes)\/[^/]+\.md$/.test(f));
+  const path = typeof named === "string" ? named : docs.length === 1 ? docs[0] : null;
+  if (!path) return [];
+  const shown = git(root, ["show", `${tip}:${path}`]);
+  return shown.ok ? publishedPages(shown.out) : [];
 }
 // What the user does after a merge into `base`: the back-merge into the configured base (when
 // `base` is another one) and the project's hint for `base`. Text only.

@@ -1,3 +1,15 @@
+## Unreleased
+
+- Published pages are temporary. After a merge that succeeded,
+  `gated merge-approved` names the pages the item doc links under
+  `## Published spec` and `## Published summary` in `temporaryPages`
+  (`[{ page, url }]`, spec first, read from the doc as merged; with the item's
+  worktree gone, from the one item doc the merge changed). The merge protocol
+  and the fix, feature and hotfix skills then delete each one with the
+  claude-artifacts MCP (`get_artifact` for slug and title, then
+  `delete_artifact`; the user confirms each). A refused merge names no page.
+  The engine never deletes anything itself, and the doc keeps its links.
+
 ## 0.5.12 — 2026-12-16
 
 - `/hotfix` can fork from and merge back into `main` when production is down
