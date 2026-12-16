@@ -76,6 +76,8 @@ import {
   GEN_MARK,
 } from "./okf-check.mjs";
 import { L as tr, reEsc } from "./locale.mjs";
+import { treeBase } from "./config.mjs";
+import { findProjectRoot } from "./plugin-root.mjs";
 
 const LABEL = "okf-migrate";
 const BLOCK_START = "<!-- okf:index:start -->";
@@ -491,8 +493,10 @@ function withTimestamp(text, iso) {
 // for a missing root, a root that is a file or a symbolic link, --stamp
 // without a base, a name collision and a bad exception list — before writing
 // anything.
-export function migrateBundle({ root, check = false, anonymize = false, stamp = false, base = "development", now = new Date() } = {}) {
+export function migrateBundle({ root, check = false, anonymize = false, stamp = false, base, now = new Date() } = {}) {
   if (typeof root !== "string" || root === "") throw new Error(`${LABEL}: root not given`);
+  // Default base: the one of the item that owns the bundle (a /hotfix may have recorded `main`).
+  if (base === undefined) base = treeBase(findProjectRoot(resolve(root)));
   const abs = resolve(root);
   assertRoot(abs, LABEL);
   const nowMs = (now instanceof Date ? now : new Date(now)).getTime();

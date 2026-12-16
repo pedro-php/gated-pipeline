@@ -27,7 +27,7 @@ import { mkdtempSync, rmSync, readFileSync, existsSync, copyFileSync, statSync, 
 import { tmpdir } from "node:os";
 import { join, resolve, isAbsolute } from "node:path";
 import { fileURLToPath } from "node:url";
-import { findRoot, readState, classifyPath, stateDir, isLegacy, protectedVersions, removedBySpec } from "./state.mjs";
+import { findRoot, readState, classifyPath, stateDir, isLegacy, protectedVersions, removedBySpec, baseOf } from "./state.mjs";
 import { exitAfterFlush } from "./exit-after-flush.mjs";
 import { loadPackages, packageDirOf } from "./packages.mjs";
 import { L } from "./locale.mjs";
@@ -237,7 +237,7 @@ const NO_BLOB = "0".repeat(40);
 // ancestor). The branch is named by its full ref: a tag called `development`
 // would otherwise win the short name.
 export function forkBase(root) {
-  const r = spawnSync("git", ["merge-base", "HEAD", "refs/heads/development"], { cwd: root, encoding: "utf8" });
+  const r = spawnSync("git", ["merge-base", "HEAD", `refs/heads/${baseOf(root)}`], { cwd: root, encoding: "utf8" });
   const sha = r.status === 0 ? r.stdout.trim() : "";
   return isSha(sha) ? sha : null;
 }
@@ -371,7 +371,7 @@ function loggedOwnCommits(root, fromBase, heads) {
 // null when neither can tell: the caller then compares plainly.
 function ownPathsBeforeBase(root, fromBase, toBase, heads) {
   const lines = (args) => git(root, args).split("\n").filter(Boolean);
-  const devLine = new Set(lines(["rev-list", "--first-parent", `${fromBase}..refs/heads/development`]));
+  const devLine = new Set(lines(["rev-list", "--first-parent", `${fromBase}..refs/heads/${baseOf(root)}`]));
   const walked = lines(["rev-list", "--first-parent", `${fromBase}..HEAD`]).some((sha) => devLine.has(sha))
     ? null
     : lines(["rev-list", "--first-parent", "--no-merges", `${fromBase}..HEAD`]);

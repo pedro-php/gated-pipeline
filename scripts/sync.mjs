@@ -31,11 +31,12 @@ import { spawnSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { protectedVersions, readStateList, writeStateList, PROTECTED_TESTS } from "./state.mjs";
+import { protectedVersions, readStateList, writeStateList, PROTECTED_TESTS, baseOf } from "./state.mjs";
 import { snapshotTree, driftSince, forkBase, headNow } from "./gate-diff.mjs";
 import { L, reEsc } from "./locale.mjs";
 
-const DEVELOPMENT = "refs/heads/development";
+// The branch the item syncs with: its base (state.mjs › itemBase) — `development`, or the base a
+// /hotfix recorded.
 const NO_BLOB = "0".repeat(40);
 const STRYKER_CONFIG = /(^|\/)stryker[^/]*\.config\.[^/]*$/;
 
@@ -152,11 +153,12 @@ const refuse = (refused) => ({ refused });
 // changed), { sync: "up-to-date" }, or what `wf.mjs sync` writes in the state:
 // { sync: "merged", from, to, head, accepted, kept, restoreRef, round, premutateDropped }.
 export async function syncDevelopment(root, state) {
-  const tipRev = run(root, ["rev-parse", "-q", "--verify", `${DEVELOPMENT}^{commit}`]);
-  if (!tipRev.ok) return refuse("sync: there is no branch `development` to merge");
+  const base = baseOf(root);
+  const tipRev = run(root, ["rev-parse", "-q", "--verify", `refs/heads/${base}^{commit}`]);
+  if (!tipRev.ok) return refuse(`sync: there is no branch \`${base}\` to merge`);
   const to = tipRev.out.toString("utf8").trim();
   const from = forkBase(root);
-  if (!from) return refuse("sync: HEAD and `development` share no commit");
+  if (!from) return refuse(`sync: HEAD and \`${base}\` share no commit`);
   if (from === to) return { sync: "up-to-date", from, to };
 
   const itemDoc = state.artifacts?.doc ?? null;
@@ -173,13 +175,13 @@ export async function syncDevelopment(root, state) {
       `sync: gate-mutate is running in this worktree (pid ${lock.holder.pid}, ${lock.holder.mode}, since ${lock.holder.since}) — wait for it to finish; nothing was changed`
     );
   try {
-    return merge(root, state, from, to);
+    return merge(root, state, from, to, base);
   } finally {
     lock.release();
   }
 }
 
-function merge(root, state, from, to) {
+function merge(root, state, from, to, base) {
   const beforeTree = text(root, ["rev-parse", "HEAD^{tree}"]).trim();
   // The open round's photograph is taken again only when it still shows the
   // tree: a fix made after it belongs to the NEXT round's diff.
@@ -196,10 +198,10 @@ function merge(root, state, from, to) {
     run(root, ["merge", "--abort"]);
     return refuse(`${why} — the merge was aborted, nothing was changed`);
   };
-  const merged = run(root, ["merge", "--no-ff", "--no-commit", DEVELOPMENT]);
+  const merged = run(root, ["merge", "--no-ff", "--no-commit", `refs/heads/${base}`]);
   if (!merged.ok) {
     const conflicts = run(root, ["diff", "--name-only", "--diff-filter=U", "-z"]).out.toString("utf8").split("\0").filter(Boolean);
-    return abort(conflicts.length ? `sync: the merge of development conflicts in ${conflicts.join(", ")}` : `sync: git merge failed: ${merged.err}`);
+    return abort(conflicts.length ? `sync: the merge of ${base} conflicts in ${conflicts.join(", ")}` : `sync: git merge failed: ${merged.err}`);
   }
 
   let judged;
@@ -208,7 +210,7 @@ function merge(root, state, from, to) {
     changed = treeChanges(root, beforeTree, text(root, ["write-tree"]).trim());
     judged = judgeLocked(root, state, changed, from, to);
     if (judged.moved.length)
-      return abort(`sync: development moved or deleted a locked test the item changed: ${judged.moved.sort().join(", ")}`);
+      return abort(`sync: ${base} moved or deleted a locked test the item changed: ${judged.moved.sort().join(", ")}`);
     for (const { path, content } of judged.kept) {
       mkdirSync(dirname(join(root, path)), { recursive: true });
       writeFileSync(join(root, path), content);
@@ -231,6 +233,7 @@ function merge(root, state, from, to) {
   const round = roundClean ? { snapshot: snapshotTree(root), base: forkBase(root), head: headNow(root) } : null;
   return {
     sync: "merged",
+    base,
     from,
     to,
     head: headNow(root),
@@ -267,5 +270,5 @@ export function syncRow(r, roundNumber) {
     ...(r.round ? [`round ${roundNumber} re-photographed`] : []),
     ...(r.premutateDropped ? ["premutate dropped"] : []),
   ].join("; ");
-  return `| sync | \`development\` ${short(r.from)}→${short(r.to)} merged at ${short(r.head)} | — | — | — | ${outcome} |`;
+  return `| sync | \`${r.base ?? "development"}\` ${short(r.from)}→${short(r.to)} merged at ${short(r.head)} | — | — | — | ${outcome} |`;
 }

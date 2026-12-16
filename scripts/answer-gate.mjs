@@ -7,6 +7,7 @@
 //   wf.mjs plan-question (a /retire)     → .claude/state/spec-approval.json (this tree)
 //   wf.mjs merge-question                → <main checkout>/.claude/state/approvals/<branch>.json
 //   wf.mjs mainline-question <slug>      → .claude/state/mainline-waiver.json (this tree)
+//   wf.mjs base-question <slug> (hotfix) → <main checkout>/.claude/state/base-choice.json
 //   heavy-slot.mjs config-question       → <git-common-dir>/gated-heavy/config.json
 //
 // Each pair is judged alone. The expected question is REBUILT here, now — the
@@ -36,9 +37,15 @@ import {
   mainlineWaiverPath,
   specApprovalPath,
   ALLOWING,
+  BASE_QUESTION,
+  baseOfLabel,
+  baseAskedPath,
+  baseChoicePath,
+  configBase,
 } from "./state.mjs";
+import { loadConfig } from "./config.mjs";
 import { interfaceFingerprint, rowsFingerprint } from "./spec-rows.mjs";
-import { approvalPath, pageDecision, readChecksRefusal } from "./merge-approved.mjs";
+import { approvalPath, branchBase, pageDecision, readChecksRefusal } from "./merge-approved.mjs";
 import { exitAfterFlush } from "./exit-after-flush.mjs";
 import { interviewRefusal, isApprovalQuestion, questionsPath, withStateLock } from "./interview.mjs";
 
@@ -105,12 +112,16 @@ async function approveRetire(cwd, session, question, answer) {
   });
 }
 
-const MERGE_QUESTION =/^Merge (\S+) @ [0-9a-f]{8} into development\? Page: /;
-const CHECKS_SHOWN = / · red checks \(development @ ([0-9a-f]{8})\): (.+)$/;
+const MERGE_QUESTION =/^Merge (\S+) @ [0-9a-f]{8} into (\S+)\? Page: /;
+const CHECKS_SHOWN = / · red checks \(\S+ @ ([0-9a-f]{8})\): (.+)$/;
 
 function approveMerge(cwd, question, answer) {
   const branch = MERGE_QUESTION.exec(question)?.[1];
   if (!branch || branch === "development" || branch === "main") return;
+  // The base is rebuilt from the item's own state, never read from the text: a question that names
+  // another base than the item's does not match. An item whose base it may not have records nothing.
+  const target = branchBase(cwd, branch);
+  if (target.problem) return;
   // `refs/heads/`, not the bare name: git resolves a same-named tag first, and
   // the approval must record the branch head the user was shown.
   const r = spawnSync("git", ["rev-parse", "--verify", "-q", `refs/heads/${branch}^{commit}`], { cwd, encoding: "utf8" });
@@ -121,7 +132,7 @@ function approveMerge(cwd, question, answer) {
   // A question that cites red checks (merge-approved-checks-first AC-4) is rebuilt from what it shows.
   const shown = CHECKS_SHOWN.exec(question);
   const shownRefusal = shown ? { dev: shown[1], red: shown[2].split(" · ") } : null;
-  if (!asked(mergeQuestionFor(branch, sha, verdict, shownRefusal), question, answer)) return;
+  if (!asked(mergeQuestionFor(branch, sha, verdict, shownRefusal, target.base), question, answer)) return;
   // The override of the checks is stored only when the record now is the one the question showed.
   const current = shownRefusal ? readChecksRefusal(cwd, branch, sha) : null;
   const sameRecord =
@@ -134,6 +145,8 @@ function approveMerge(cwd, question, answer) {
   writeJson(approvalPath(cwd, branch), {
     branch,
     sha,
+    // Only a base other than the configured one is written (absent = branches.base).
+    ...(target.base !== configBase(target.cfg) ? { base: target.base } : {}),
     decision,
     ...(sameRecord ? { checksOverride: { dev: current.dev, red: current.red } } : {}),
     // No allowing verdict was shown: the user's "anyway" is the override.
@@ -159,6 +172,22 @@ function approveMainline(cwd, session, question, answer) {
   if (mainlineQuestionRefusal(slug, branch, readState(root))) return;
   if (!asked(mainlineQuestionFor(slug, branch), question, answer)) return;
   writeJson(mainlineWaiverPath(root), { slug, branch, session, at: new Date().toISOString() });
+}
+
+// The base of a /hotfix: which branch it forks from and merges back into. Only the exact base
+// question, answered in the session `wf.mjs base-question <slug>` asked it for, with a label the
+// config offers now; the choice names that slug, and `wf.mjs start --base` consumes it.
+function readJsonObject(file) {
+  const v = readJson(file);
+  return v && typeof v === "object" && !Array.isArray(v) ? v : null;
+}
+function approveBase(cwd, session, question, answer) {
+  if (question !== BASE_QUESTION || !session) return;
+  const asked = readJsonObject(baseAskedPath(cwd));
+  if (!asked || asked.session !== session || typeof asked.slug !== "string" || !asked.slug) return;
+  const base = baseOfLabel(loadConfig(findRoot(cwd)), answer);
+  if (!base) return;
+  writeJson(baseChoicePath(cwd), { slug: asked.slug, base, session, at: new Date().toISOString() });
 }
 
 async function approveConfig(cwd, question, answer) {
@@ -228,6 +257,7 @@ async function main() {
       () => approveRetire(cwd, session, question, answer),
       () => approveMerge(cwd, question, answer),
       () => approveMainline(cwd, session, question, answer),
+      () => approveBase(cwd, session, question, answer),
       () => approveConfig(cwd, question, answer),
     ]) {
       try {
