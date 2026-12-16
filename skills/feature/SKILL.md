@@ -28,4 +28,4 @@ After specs the run never stops for the user: no way forward → `gated wf bail 
 
 Two pages get published and linked in the doc — the spec page (before the approval question) and the summary page at **docs** (before `finish`). `wf` refuses both steps without the link. Contract + shell: slice `pages` (`gated wf protocol pages`); facts: `gated summary-facts`.
 
-After `finish`, ask the merge question built by `gated wf merge-question` next to the page link (slice `merge`, "Merge — only the user approves"). Never merge without the recorded answer, never push.
+After `finish`, ask the merge question built by `gated wf merge-question` next to the page link (slice `merge`, "Merge — only the user approves"). Never merge without the recorded answer, never push. Merged: the pages are temporary — delete each page of `temporaryPages` (`{ page, url }`) with the claude-artifacts MCP: `get_artifact` on the url gives `slug` and `title`, then `delete_artifact` with both (the user confirms each).

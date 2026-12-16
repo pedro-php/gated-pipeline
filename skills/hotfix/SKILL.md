@@ -94,6 +94,7 @@ user says so — `gated wf stage validation --force-lane "<reason>"` (recorded, 
    (slice `merge`, "Merge — only the user approves"). Never merge without the recorded answer,
    never push. Base `main`: the question names `main`, `merge-approved` runs on `main`, and its
    `next` lines (merge `main` into `development`, the deploy hint) go to the user verbatim.
+   Merged: delete each page of `temporaryPages` (`{ page, url }`) with the claude-artifacts MCP: `get_artifact` on the url gives `slug` and `title`, then `delete_artifact` with both (the user confirms each).
 
 No way forward (blocked, needs a decision nobody can take mid-run)? `gated wf bail "<reason>"`: it
 jumps to `docs`, and the page says DO NOT MERGE with the reason. There is no `gated wf await` in this
