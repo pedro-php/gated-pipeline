@@ -16,6 +16,9 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { exitAfterFlush } from "./exit-after-flush.mjs";
 import { L, reEsc } from "./locale.mjs";
+import { loadConfig } from "./config.mjs";
+import { designSection } from "./design-system.mjs";
+import { findRoot, readState } from "./state.mjs";
 
 // `Rules` (pipeline-examples-autonomy AC-6): the test writer pins each `R-n`.
 const KEEP = ["heading.specs", "heading.rules", "heading.interface", "heading.sampleQuestions"].map((k) => L(k));
@@ -193,6 +196,15 @@ export function parseArgs(argv) {
   return { file, acs: lists["--ac"] ?? null, rules: lists["--rules"] ?? null };
 }
 
+// Every reader of the extract also learns where the design system is, when the
+// project has one and the item brought it (design-system.mjs).
+function withDesign(text) {
+  const root = findRoot(process.cwd());
+  const ds = loadConfig(root).designSystem;
+  const section = ds ? designSection(root, readState(root), ds) : null;
+  return section ? `${text}\n${section}` : text;
+}
+
 import { runAsMain } from './run-as-main.mjs';
 const mainArgv1 = process.argv[1];
 const mainUrl = import.meta.url;
@@ -209,7 +221,7 @@ if (runAsMain(mainArgv1, mainUrl)) {
       process.stderr.write(`spec-extract: ${args.file} not read: ${e?.code ?? e?.message ?? e}\n`);
       exitAfterFlush(1);
     }
-    if (doc !== null && args.acs === null && args.rules === null) process.stdout.write(extractSpec(doc));
+    if (doc !== null && args.acs === null && args.rules === null) process.stdout.write(withDesign(extractSpec(doc)));
     else if (doc !== null) {
       const knownAcs = sliceAcIds(doc);
       const knownRules = sliceRuleIds(doc);
@@ -220,7 +232,7 @@ if (runAsMain(mainArgv1, mainUrl)) {
       if (missing.length) {
         process.stderr.write(`${missing.map((id) => `${id} does not exist in the spec`).join("\n")}\n`);
         exitAfterFlush(1);
-      } else process.stdout.write(extractSpec(doc, { acs: args.acs ?? [], rules: args.rules ?? [] }));
+      } else process.stdout.write(withDesign(extractSpec(doc, { acs: args.acs ?? [], rules: args.rules ?? [] })));
     }
   }
 }

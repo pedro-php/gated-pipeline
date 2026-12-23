@@ -1,3 +1,23 @@
+## Unreleased
+
+- `designSystem` in `gated.config.json` names the design system the UI packages
+  follow. Features and fixes drifted from it because nothing in the pipeline
+  named it. `{ "dir": "design-system", "packages": ["web"] }` points at a
+  committed directory: the unpacked claude.ai export. `{ "artifact":
+  "https://claude.ai/artifact/…", "packages": ["web"] }` names the artifact
+  itself; only the main agent can open one, so it hands the files over with
+  `gated wf design-system import <dir> <version>`, or `use <version>` for a
+  version an earlier item brought. The protocol of each stage names the system,
+  and `gated spec-extract` tells test writers, implementers and judges where
+  its files are and that UI uses their tokens and components.
+- `stage implementation` and `stage validation` refuse a feature or fix that
+  changes a UI package without those files. `--no-design-system "<reason>"`
+  goes on, as a condition on the summary page.
+- New `design-system` lens of `validator-judge`, routed when UI source
+  changed and the item has the system; never folded.
+- `/gated-pipeline:setup` proposes the key.
+- A project without the key sees no change.
+
 ## 0.5.12 — 2026-12-23
 
 - `/hotfix` can fork from and merge back into `main` when production is down

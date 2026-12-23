@@ -1099,6 +1099,7 @@ export function collectFacts({ cwd = process.cwd(), docFlag = null, baseFlag = n
     escapesPl: {
       interfaceWaived: state?.interfaceWaived ?? null,
       laneForced: state?.laneForced ?? null,
+      ...(state?.designSystemWaived ? { designSystemWaived: state.designSystemWaived } : {}),
       okfWaived: state?.okfWaived ?? null,
       // specs-ask-many-questions AC-21: only while the recorded interview does not open the lock itself.
       interviewWaived: effectiveWaiver(state, root),
@@ -1388,6 +1389,7 @@ export function decide(f) {
   if ((rc.dbOnly ?? []).length) conditions.push(`AC without RED check (database only): ${rc.dbOnly.join(", ")}`);
   if (rc.waived) conditions.push(`RED check skipped: ${rc.waived}`);
   if (f.escapesPl?.interfaceWaived) conditions.push(`Interface check skipped: ${f.escapesPl.interfaceWaived}`);
+  if (f.escapesPl?.designSystemWaived) conditions.push(`UI changed without the design system: ${f.escapesPl.designSystemWaived}`);
   if (f.escapesPl?.laneForced) conditions.push(`/hotfix lane forced over a risk path: ${f.escapesPl.laneForced}`);
   if (hasBundle && okfWaived) conditions.push(`OKF check skipped at finish: ${okfWaived}`);
   const notTested = f.prose?.notTested ?? [];

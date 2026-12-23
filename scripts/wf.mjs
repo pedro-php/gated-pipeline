@@ -240,6 +240,16 @@ function reply(obj) {
 // "fresh" (start: the registry is zeroed) or "whole" (resume --slices).
 let sentNext = null;
 async function protocolFor(type, stage, mode = "dedupe") {
+  const p = await slicesFor(type, stage, mode);
+  if (!p || type === "retire" || stage === "docs") return p;
+  // The project's design system, after the slices: never deduped, its text follows the item.
+  const ds = (await projectConfig()).designSystem;
+  if (!ds) return p;
+  const { designNote } = await import("./design-system.mjs");
+  const note = designNote(root, stage === "start" ? null : readState(root), ds);
+  return { ...p, markdown: [p.markdown, note].filter(Boolean).join("\n\n") };
+}
+async function slicesFor(type, stage, mode) {
   const { protocolPresent, stageProtocol, sliceText } = await import("./protocol-slices.mjs");
   if (!protocolPresent(root)) return null;
   let p;
@@ -1453,6 +1463,25 @@ switch (cmd) {
     // and premutate refusals above.
     if (from === "implementation" && a === "validation") refuseWithoutLots(state, doc, "implementer");
 
+    // A feature or fix that changes the UI has the design system at hand: its
+    // UI tests show at the end of `tests`, its source at the end of `implementation`.
+    let designWaived = null;
+    if (((from === "tests" && a === "implementation") || (from === "implementation" && a === "validation")) && ["feature", "fix"].includes(state.type)) {
+      const ds = (await projectConfig()).designSystem;
+      designWaived = flagValue("--no-design-system");
+      if (ds && !designWaived && !state.designSystemWaived) {
+        const { designFiles, designMissing, designSource } = await import("./design-system.mjs");
+        const { changedFiles } = await import("./risk-paths.mjs");
+        const ui = designSource(root, state, ds) ? [] : designFiles(changedFiles(root), ds);
+        if (ui.length)
+          fail(
+            `this item changes the UI (${ui.slice(0, 3).join(", ")}${ui.length > 3 ? `, +${ui.length - 3}` : ""}) without the project's design system: ${designMissing(ds)}, ` +
+              "check the tests and code against it, then move on. " +
+              'Out of reach: --no-design-system "<reason>"'
+          );
+      }
+    }
+
     // PL-1: the light lane cannot carry a risky change.
     let laneForced = null;
     if (state.type === "hotfix" && a === "validation" && from !== "validation") {
@@ -1515,6 +1544,7 @@ switch (cmd) {
     if (redResult) state.redCheck = redResult;
     if (testLock) state.testLock = testLock;
     if (laneForced) state.laneForced = laneForced;
+    if (designWaived) state.designSystemWaived = designWaived;
     if (preflightWaived) state.gate = { ...(state.gate || { round: 0, snapshots: [] }), preflightWaived };
     if (premutateWaiverGiven) {
       const gate = state.gate || { round: 0, snapshots: [] };
@@ -1624,6 +1654,25 @@ switch (cmd) {
     state.pages = { ...(state.pages ?? {}), [a]: b };
     save(state);
     reply({ page: a, url: b });
+    break;
+  }
+  case "design-system": {
+    // The files of the project's design system, handed over by the agent that can open the artifact.
+    const state = readState(root);
+    if (!state) fail("no active item: the design system is brought into an item");
+    const ds = (await projectConfig()).designSystem;
+    if (!ds) fail("gated.config.json names no designSystem");
+    if (ds.dir) fail(`the design system is the directory ${ds.dir}/ of the repository: nothing to bring`);
+    const { DESIGN_DIR, importDesign, useDesign } = await import("./design-system.mjs");
+    let r;
+    if (a === "use" && argvRest.length === 2) r = useDesign(root, ds, b);
+    else if (a === "import" && argvRest.length === 3) r = importDesign(root, ds, b, c);
+    else fail("usage: design-system use <version> | design-system import <dir> <version>");
+    if (r.error) fail(`design-system: ${r.error}`);
+    state.designSystem = r.record;
+    delete state.designSystemWaived;
+    save(state);
+    reply({ designSystem: r.record, dir: DESIGN_DIR });
     break;
   }
   case "spec-question": {
@@ -2697,7 +2746,7 @@ switch (cmd) {
   default:
     // The list of commands starts the output (retire-lane-llm-speedup AC-10.j): no `wf:` prefix.
     failBare(
-      "commands: start <slug> <feature|fix> | start <slug> hotfix <incident|small> | mainline-question <slug> | spec-question [--no-interview \"<reason>\"] | plan-question [--no-interview \"<reason>\"] | questions | merge-question [<branch>] | stage <name> [--no-interface|--no-red-check|--force-lane|--no-preflight|--survivors|--rewind \"<reason>\"] | await <question> (specs only) | bail \"<reason>\" | defer --at <HH:MM | \"YYYY-MM-DD HH:MM\" | now> | defer --cancel | get | resume [--slices [--recipient <name>]] | protocol [<id>] | round <start|get|premutate|retry> [--survivors \"<reason>\"] | sync | cascade refute <id> <answer> [--test <file> --name <title>] [--mutant <path:line>] | cascade witness <P-n> <found|none|missing> | cascade fix <id> <survivor|C|A|B|G> <untried|passed|failed> | tier | model <role> <id> [--effort <e>] | lots <implementer|test-writer> <plan.json> | unlock-request <file> \"<why>\" | test-lock <file> | pref-get <k> | pref-set <k> <v> | finish [--no-summary \"<reason>\"] [--no-okf \"<reason>\"] | abandon — start, stage, model, mode and await take --full"
+      "commands: start <slug> <feature|fix> | start <slug> hotfix <incident|small> | mainline-question <slug> | spec-question [--no-interview \"<reason>\"] | plan-question [--no-interview \"<reason>\"] | questions | merge-question [<branch>] | stage <name> [--no-interface|--no-red-check|--force-lane|--no-design-system|--no-preflight|--survivors|--rewind \"<reason>\"] | design-system <use <version>|import <dir> <version>> | await <question> (specs only) | bail \"<reason>\" | defer --at <HH:MM | \"YYYY-MM-DD HH:MM\" | now> | defer --cancel | get | resume [--slices [--recipient <name>]] | protocol [<id>] | round <start|get|premutate|retry> [--survivors \"<reason>\"] | sync | cascade refute <id> <answer> [--test <file> --name <title>] [--mutant <path:line>] | cascade witness <P-n> <found|none|missing> | cascade fix <id> <survivor|C|A|B|G> <untried|passed|failed> | tier | model <role> <id> [--effort <e>] | lots <implementer|test-writer> <plan.json> | unlock-request <file> \"<why>\" | test-lock <file> | pref-get <k> | pref-set <k> <v> | finish [--no-summary \"<reason>\"] [--no-okf \"<reason>\"] | abandon — start, stage, model, mode and await take --full"
     );
 }
 
