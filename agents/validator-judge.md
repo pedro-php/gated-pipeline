@@ -1,6 +1,6 @@
 ---
 name: validator-judge
-description: Judgement half of the validation gate — the routed Sonnet lenses and the preflight. Reads the spec extract, the diff and the FACTS, may run code in a read-only sandbox, and hunts problems through ONE lens (tenancy-perms | concurrency | input-validation | contract | mobile-platform | preflight); the main agent dedups and votes. The Opus passes (depth, spec-blind, refutes) are validator-depth. Spawned before and during the validation stage of /feature and /fix.
+description: Judgement half of the validation gate — the routed Sonnet lenses and the preflight. Reads the spec extract, the diff and the FACTS, may run code in a read-only sandbox, and hunts problems through ONE lens (tenancy-perms | concurrency | input-validation | contract | mobile-platform | design-system | preflight); the main agent dedups and votes. The Opus passes (depth, spec-blind, refutes) are validator-depth. Spawned before and during the validation stage of /feature and /fix.
 tools: Bash, Read, Grep, Glob
 model: sonnet
 effort: high
@@ -37,7 +37,7 @@ Read the diff per package; code only by range (`offset`/`limit`), never `cat` a 
   or a `Repro:` concrete enough to become one. A decision log is a hint, never proof.
 
 ## Inputs (from the spawning agent)
-- `LENS:` one of `tenancy-perms` | `concurrency` | `input-validation` | `contract` | `mobile-platform` | `preflight` —
+- `LENS:` one of `tenancy-perms` | `concurrency` | `input-validation` | `contract` | `mobile-platform` | `design-system` | `preflight` —
   **do only your lens**
 - `SCOPE:` `full` (default, round 1) | `fix-diff` (round 2)
 - the output of `gated spec-extract <doc>` (Specifications with example tables,
@@ -106,6 +106,20 @@ Only when the diff touches `mobile/` (risk axis `native`). For a native screen:
 - Session: the token only in `expo-secure-store`; no device identifier sent or logged
   (`docs/knowledge/conventions-mobile.md`).
 
+### LENS: design-system
+Only when the spec extract has a `## Design system` section: it names the directory of the project's
+design system. Read its README, its tokens and the components the diff touches or should have used.
+- Hard-coded colour, spacing, radius, shadow, font or z-index where a token exists; a token used
+  against its usage note.
+- A component built by hand, or restyled, where the system has one; props or variants it does not have.
+- States the system defines and the change drops: hover, focus, disabled, loading, empty, error, and
+  each theme.
+- Layout, icons and wording against its guidelines.
+- The system itself edited by the diff while the spec does not ask for it: `blocker`.
+Severity: a departure on a screen the change adds or alters is `major`; its `Repro:` is the diff line
+beside the rule or token of the system (file and name). What the approved spec asks for, and code the
+diff does not touch, are no finding.
+
 ### LENS: preflight
 One **sonnet** judge, run **before** `stage validation`. You get the routed lenses **combined** (the
 `Lenses:` line of a `gate-mechanic.mjs` run plus every lens of its `Folded:` line — a folded lens is
@@ -115,7 +129,7 @@ not vote**, there is no FAIL: the implementer fixes what reproduces. Report firs
 
 ## Output — end with exactly this shape
 ```
-LENS: <tenancy-perms|concurrency|input-validation|contract|mobile-platform|preflight>
+LENS: <tenancy-perms|concurrency|input-validation|contract|mobile-platform|design-system|preflight>
 Findings:
 - [blocker|major|minor] <file:line> — <the defect, stated as one sentence>
   Repro: <failing test (path in scratch dir + failure output) or concrete input/state → concrete wrong output>

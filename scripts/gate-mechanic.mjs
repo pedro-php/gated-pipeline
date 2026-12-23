@@ -53,6 +53,7 @@ import { basename, dirname, isAbsolute, join, relative, resolve, sep } from "nod
 import { fileURLToPath } from "node:url";
 import { findRoot, readState, readPrefs, classifyPath, baseOf } from "./state.mjs";
 import { loadConfig } from "./config.mjs";
+import { designFiles, designSource } from "./design-system.mjs";
 import { changedFiles, fileReader, forkGit, riskAxes, runGit, tierFor } from "./risk-paths.mjs";
 import { goImage } from "./go-run.mjs";
 import { specAcIds, itemTestFiles, withNodeOptions, withoutTestReporter } from "./red-check.mjs";
@@ -375,7 +376,7 @@ function onTenancyPath(file, registry) {
 
 // PL-22: only the lenses whose area the diff touches run. input-validation is
 // the default lens; the two Opus passes are full-tier only.
-export function lensesFor({ axes, files, tier, registry = hookRegistry() }) {
+export function lensesFor({ axes, files, tier, registry = hookRegistry(), design = null }) {
   const lenses = new Set(["input-validation"]);
   const any = (re) => files.some((f) => re.test(f));
   if (axes.some((a) => ["perms", "money", "schema"].includes(a)) || files.some((f) => onTenancyPath(f, registry)))
@@ -390,11 +391,13 @@ export function lensesFor({ axes, files, tier, registry = hookRegistry() }) {
     const entry = entryOf(f, registry);
     if (entry?.platformLens && classifyPath("/", f) === "src") lenses.add(entry.platformLens);
   }
+  // The design system the item works with (design-system.mjs): UI source changed.
+  if (designFiles(files, design).some((f) => classifyPath("/", f) === "src")) lenses.add("design-system");
   if (tier === "full") {
     lenses.add("depth");
     lenses.add("spec-blind");
   }
-  const order = ["tenancy-perms", "concurrency", "input-validation", "contract", "mobile-platform", "depth", "spec-blind"];
+  const order = ["tenancy-perms", "concurrency", "input-validation", "contract", "mobile-platform", "design-system", "depth", "spec-blind"];
   return order.filter((l) => lenses.has(l));
 }
 
@@ -2091,7 +2094,10 @@ export async function collectMechanicFacts(root, { scope: scopeFlag } = {}) {
     .map((r, i) => r ?? { ...plan[i], exit: 1, tail: "not run" })
     .map((c) => (isGoStep(c) || c.kind === "install" ? { ...c, tail: scrubRoot(c.tail, root) } : c));
   // token-diet AC-19: the fold `wf.mjs round start` recorded, read — never decided here.
-  const { lenses, foldedLenses } = applyFold(lensesFor({ axes, files, tier, registry }), state.gate?.fold, axes);
+  // Without the files on disk the lens would have nothing to compare with.
+  const ds = loadConfig(root).designSystem;
+  const design = designSource(root, state, ds) ? ds : null;
+  const { lenses, foldedLenses } = applyFold(lensesFor({ axes, files, tier, registry, design }), state.gate?.fold, axes);
   return masked({
     scope,
     round,

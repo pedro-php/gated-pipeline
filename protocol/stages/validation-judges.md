@@ -35,4 +35,5 @@ with `gated wf model <lens> <id>`. Never let a judge see another judge's output.
 A stored legacy `none` counts as `specific`. Every scope also runs `npm --prefix server run
 typecheck` when `server` changed and `npm --prefix socket run typecheck` when `socket` changed.
 
-Judge `mobile-platform` (validator-judge): `platformLens` apps.
+Judge `mobile-platform` (validator-judge): `platformLens` apps. Judge `design-system` (validator-judge):
+UI source of `designSystem.packages` changed.

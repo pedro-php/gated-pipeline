@@ -38,6 +38,7 @@ export const DEFAULTS = Object.freeze({
   tenancyWords: [],
   okfTechDomains: [],
   worktreePorts: null,
+  designSystem: null,
   locale: "en",
 });
 
@@ -73,6 +74,7 @@ export function serialize(value) {
 }
 
 const ID = /^[a-z0-9-]+$/;
+const ARTIFACT = /^https:\/\/claude\.ai\/(?:public\/|code\/)?artifacts?\/[A-Za-z0-9-]+$/;
 const isRegExp = (v) => v instanceof RegExp;
 const axisList = (v) => Array.isArray(v) && v.every((a) => Array.isArray(a) && a.length === 2 && typeof a[0] === "string" && isRegExp(a[1]));
 
@@ -168,6 +170,28 @@ export function checkConfig(cfg) {
       if (sc.sessionDirs !== undefined && !(Array.isArray(sc.sessionDirs) && sc.sessionDirs.every((d) => typeof d === "string")))
         p.push("sessionClient.sessionDirs: expected a list of texts");
       if (sc.header !== undefined && !isRegExp(sc.header)) p.push('sessionClient.header: expected { "regex": … }');
+    }
+  }
+  // The design system the UI packages follow (design-system.mjs): a directory or a claude.ai artifact.
+  if (cfg.designSystem !== undefined && cfg.designSystem !== null) {
+    const ds = cfg.designSystem;
+    if (!isRecord(ds)) p.push('designSystem: expected { "dir": "<directory>", "packages": ["<id>", …] }, or "artifact": "<claude.ai link>" in place of dir');
+    else {
+      if ((ds.dir === undefined) === (ds.artifact === undefined)) p.push("designSystem: expected one of dir and artifact");
+      if (ds.dir !== undefined) {
+        const parts = typeof ds.dir === "string" ? ds.dir.split("/") : [""];
+        if (parts.some((x) => !/^[\w@ .-]+$/.test(x) || x === "." || x === ".." || x === ".git")) p.push("designSystem.dir: expected a directory of the repository (e.g. \"design-system\")");
+        // The OKF bundle is regenerated and checked: an export's md files would break it.
+        else if (cfg.okf === true && parts[0] === "docs") p.push("designSystem.dir: docs/ is the OKF bundle, keep the design system outside it");
+      }
+      if (ds.artifact !== undefined && (typeof ds.artifact !== "string" || !ARTIFACT.test(ds.artifact))) p.push("designSystem.artifact: expected the link of a claude.ai artifact (https://claude.ai/artifact/…)");
+      if (!(Array.isArray(ds.packages) && ds.packages.length > 0 && ds.packages.every((d) => typeof d === "string"))) p.push("designSystem.packages: expected a non-empty list of package ids");
+      else {
+        // A misspelt id would switch the rule off in silence. A discovered package is known by its directory.
+        const ids = Array.isArray(cfg.packages) ? cfg.packages.map((e) => e?.id) : [];
+        const found = `${cfg.discover?.packagesDir ?? "packages"}/`;
+        for (const d of ds.packages) if (!ids.includes(d) && !(d.startsWith(found) && ID.test(d.slice(found.length)))) p.push(`designSystem.packages: '${d}' is not one of the packages`);
+      }
     }
   }
   if (cfg.worktreePorts !== undefined && !(Array.isArray(cfg.worktreePorts) && cfg.worktreePorts.length > 0 && cfg.worktreePorts.every((k) => typeof k === "string" && /^[A-Z][A-Z0-9_]*$/.test(k))))

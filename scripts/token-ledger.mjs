@@ -13,7 +13,7 @@ import { allBasesOf, loadConfig } from './config.mjs';
 const NUM_KEYS = ['input', 'cacheWrite5m', 'cacheWrite1h', 'cacheRead', 'output'];
 const AGENT_TYPE_RE = /^[\w.:-]{1,64}$/;
 const LENS_ROLES = new Set(['validator-judge', 'validator-depth', 'validator-refute']);
-const LENSES = ['tenancy-perms', 'concurrency', 'input-validation', 'contract', 'mobile-platform', 'preflight', 'depth', 'spec-blind', 'refute'];
+const LENSES = ['tenancy-perms', 'concurrency', 'input-validation', 'contract', 'mobile-platform', 'design-system', 'preflight', 'depth', 'spec-blind', 'refute'];
 const LENS_RES = LENSES.map((l) => [l, new RegExp(`(?<![\\w-])${l}(?![\\w-])`, 'i')]);
 // The subagent type whose wf.mjs commands open windows when the item has no event log (AC-5).
 const STAGE_AGENT = 'pipeline-stage';

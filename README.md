@@ -73,12 +73,50 @@ words and paths in the config:
 | `worktreePorts` | the `.env` keys a worktree gets its own port for (default: `APP_PORT`, `FRONTEND_PORT`, … `GATEWAY_PORT`, `LANDING_PORT`) |
 | `packages[].nestedModules` | on the Go submodule package: nested Go modules the gate leaves alone |
 | `packages[].mounts` | on the Go submodule package: `{ "specRows"?, "shared"? }`, the container paths `go-run` mounts the root's `spec-rows/` and `shared/` at, read-only (default `/gated/spec-rows`, `/gated/shared`). Each must be absolute and normalized, without `:`, `,` or control characters, and off the paths the container needs (`/go`, `/src`, `/usr`, … the workdir, the Go cache): anything else is refused as `mount path refused` |
+| `designSystem` | `{ "dir": "design-system", "packages": ["web"] }`: the design system the UI of those packages follows, a committed directory or, with `artifact` in place of `dir`, a claude.ai artifact ([below](#design-system)). No key, no rule |
 | `branches.hotfixBases` | the branches a `/hotfix` may fork from and merge back into, each one of `branches.mainline` (default: only `branches.base`). With two or more, `/hotfix` asks per item, right after the kind, and the item's diff, page, OKF stamp and merge all use the chosen base. Example: `["development", "main"]` lets an emergency fix go straight to `main` |
 | `branches.afterMergeHint` | `{ "<branch>": "<text>" }`: a line `merge-approved` prints after a merge into that branch (e.g. the deploy command). Printed only, never run. A merge into a base other than `branches.base` also prints the back-merge (`main now ahead of development: merge main into development next`) |
 | `origin.pipelineStart`, `origin.timeZone` | the day the pipeline started (YYYY-MM-DD) and its IANA time zone (default UTC): older commits trace to `pre-pipeline`, older docs are not backfilled |
 
 Spec and summary templates come from the plugin; put your own in
 `docs/templates/` to override them.
+
+### Design system
+
+`designSystem` names the design system the UI packages follow. The simplest
+form is a directory of the repository: export the design system from claude.ai,
+unpack the zip, commit the folder.
+
+```json
+"designSystem": { "dir": "design-system", "packages": ["web"] }
+```
+
+The directory holds a `README.md` (or `project/README.md`, or `index.html`) at
+its top: point `dir` at the folder inside the zip, not at the one around it.
+Every worktree and teammate has it, and a new version of the design system is an
+ordinary commit. Keep it outside `docs/` when `okf` is on.
+
+The other form names the claude.ai artifact itself, always read live:
+
+```json
+"designSystem": { "artifact": "https://claude.ai/artifact/<id>", "packages": ["web"] }
+```
+
+The main agent reads it with the claude-artifacts tools and hands the files over
+with `gated wf design-system import <dir> <version>`; a version is read once per
+machine, later items take it with `gated wf design-system use <version>`.
+Whoever runs an item needs access to the artifact.
+
+With either form:
+
+- The protocol of each stage names the design system, and `gated spec-extract`,
+  which every test writer, implementer and judge with a spec receives, says
+  where its files are and that UI uses their tokens and components.
+- A `/feature` or `/fix` that changes one of those packages cannot enter
+  implementation or validation without the files. `--no-design-system
+  "<reason>"` goes on and becomes a condition on the summary page.
+- In validation, a `design-system` judge compares the changed UI source with
+  the system. A `/hotfix` is told about the system but not held to it.
 
 ### Doc language
 

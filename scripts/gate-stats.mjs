@@ -91,7 +91,7 @@ export const FOLDABLE_LENSES = Object.freeze(["input-validation", "contract"]);
 // The judge lenses (gate-mechanic.mjs › lensesFor), the roles the ledger
 // records (a lens, or the preflight judge), and who may have raised a finding
 // in the `lens` column (also the mechanic).
-const LENSES = Object.freeze(["tenancy-perms", "concurrency", "input-validation", "contract", "mobile-platform", "depth", "spec-blind"]);
+const LENSES = Object.freeze(["tenancy-perms", "concurrency", "input-validation", "contract", "mobile-platform", "design-system", "depth", "spec-blind"]);
 const LEDGER_LENSES = Object.freeze([...LENSES, "preflight"]);
 const MECHANIC = L("rounds.mechanic");
 const RAISERS = Object.freeze([...LEDGER_LENSES, MECHANIC]);
