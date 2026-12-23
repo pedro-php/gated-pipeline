@@ -127,7 +127,7 @@ if (rounds[state.stage] > MAX_STOP_ROUNDS) await exitAfterFlush(0);
 // docs — there the way out is the page and `finish`.
 const inDocs = state.stage === "docs";
 const next = inDocs
-  ? `Docs is the last stage: publish the summary page, paste its link under '## ${L("heading.publishedSummary")}' in the item doc, then complete the item with \`${gcli("wf")} finish\` — that is the only way to reach 'done'.`
+  ? `Docs is the last stage: publish the summary page, record its link with \`${gcli("wf")} page summary <url>\`, then complete the item with \`${gcli("wf")} finish\` — that is the only way to reach 'done'.`
   : `Advance with \`${gcli("wf")} stage <next>\` and keep going.`;
 const waited =
   ceilingHit === null

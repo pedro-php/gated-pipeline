@@ -92,11 +92,6 @@ lint <…> · build <…> · test <…> · juiz `depth` <sem blocker | blocker c
 ## Decisões
 - <decisão — por quê — consequência>
 
-## Resumo publicado
-<!-- Hotfix não tem estágio specs nem modo pause: só a página de resumo, e `gated wf finish` recusa
-     sem o link. Sem rede/sem tempo: `finish --no-summary "<motivo>"` e o motivo fica no arquivo. -->
-- _(publique a página e cole o link aqui)_
-
 ## Custo em tokens
 
 <!-- gerado por token-ledger.mjs; não edite -->

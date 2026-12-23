@@ -11,6 +11,7 @@
 //       branches.hotfixBases offers more than one branch)
 //   node .claude/hooks/wf.mjs mainline-question <slug> # the question that waives the item worktree (mainline only)
 //   node .claude/hooks/wf.mjs base-question <slug>     # /hotfix: the question that picks its base branch
+//   node .claude/hooks/wf.mjs page <spec|plan|summary> <url>  # record a published page's link in the item state (not the doc: pages are deleted after the merge)
 //   node .claude/hooks/wf.mjs spec-question           # the question that approves the spec (specs only)
 //   node .claude/hooks/wf.mjs merge-question [<branch>]  # the question that approves the merge
 //   node .claude/hooks/wf.mjs tier                     # full|reduced from the diff's risk paths
@@ -83,7 +84,10 @@ import {
   STAGES,
   capFor,
   isLegacy,
-  hasPublished,
+  pageUrl,
+  pageMissing,
+  pageKindsOf,
+  isPageUrl,
   specQuestionFor,
   specQuestionRefusal,
   mergeQuestionFor,
@@ -326,8 +330,9 @@ function refuseIncompleteEnv(step) {
 // --- published pages -------------------------------------------------------
 // Two moments of the pipeline end in something the USER reads, not the agent:
 // the spec (before any test is written) and the closing summary. Both are
-// published as Artifacts and linked from the item doc. The link is checked
-// (state.mjs › hasPublished) rather than trusted in prose because "presented
+// published as Artifacts and recorded in the item state (`wf page`; state.mjs › pageUrl), not
+// linked from the doc: they are deleted once the item merges. The record is checked
+// rather than trusted in prose because "presented
 // at the end" is precisely the step an agent drops when a turn runs long — and
 // a dropped one is invisible: the doc still looks complete.
 function readDoc(state) {
@@ -1209,10 +1214,9 @@ switch (cmd) {
     let specPageWaived = null;
     if (isLegacy(state) && state.stage === "specs" && state.mode === "pause" && state.type !== "hotfix") {
       specPageWaived = escapeReason("--no-spec-page", b, c);
-      if (!specPageWaived && !hasPublished(readDoc(state), L("heading.publishedSpec"))) {
+      if (!specPageWaived && !pageUrl(state, readDoc(state), "spec")) {
         fail(
-          "pause mode leaves 'specs' through a published spec page: publish the spec artifact " +
-            `and link it under '## ${L("heading.publishedSpec")}' in ${state.artifacts?.doc ?? "the item doc"} ` +
+          `pause mode leaves 'specs' through a published spec page: ${pageMissing("spec")} ` +
             `(see \`${gcliShort("wf")} protocol pages\`). To skip it on purpose: stage tests --no-spec-page "<reason>"`
         );
       }
@@ -1278,8 +1282,7 @@ switch (cmd) {
       const plan = planOf(doc);
       if (plan.problems.length) fail(`plan has a problem: ${plan.problems[0]}`);
       if (plan.empty) fail("empty plan: nothing to retire — go on with stage docs");
-      if (!hasPublished(doc, L("heading.publishedPlan")))
-        fail(`the plan leaves 'specs' through its published page: publish it and link it under '## ${L("heading.publishedPlan")}' in ${state.artifacts?.doc ?? "the item doc"}`);
+      if (!pageUrl(state, doc, "plan")) fail(`the plan leaves 'specs' through its published page: ${pageMissing("plan")}`);
       const planProblem = retirePlanApprovalProblem(state);
       if (planProblem === "missing") fail(`no spec approval of ${state.slug}: ${ask("plan-question")}`);
       if (planProblem === "changed")
@@ -1305,11 +1308,8 @@ switch (cmd) {
           `${replaces} — declare each replaced test as \`- \`<path>\` › \`<title>\` — ${L("replaces.by")} AC-n\`, ` +
             `a whole file as \`- \`<path>\` — ${L("replaces.wholeFile")}, ${L("replaces.by")} AC-n\`, or \`- _(${L("placeholder.none")})_\``
         );
-      if (!hasPublished(doc, L("heading.publishedSpec")))
-        fail(
-          "the spec leaves 'specs' through its published page: publish the spec artifact and link it " +
-            `under '## ${L("heading.publishedSpec")}' in ${state.artifacts?.doc ?? "the item doc"} (see \`${gcliShort("wf")} protocol pages\`)`
-        );
+      if (!pageUrl(state, doc, "spec"))
+        fail(`the spec leaves 'specs' through its published page: ${pageMissing("spec")} (see \`${gcliShort("wf")} protocol pages\`)`);
       const ask = `ask the user the question \`${gcli("wf")} spec-question\` prints (AskUserQuestion, exact text and labels)`;
       const approval = readSpecApproval();
       if (!approval || approval.slug !== state.slug) fail(`no spec approval of ${state.slug}: ${ask}`);
@@ -1611,6 +1611,19 @@ switch (cmd) {
     }
     commitSent();
     line({ bailed: state.item, ...state.bail, heavyStepsStopped: stopped, ...(protocol ? { protocol } : {}) });
+    break;
+  }
+  case "page": {
+    // A published page is recorded here, never linked from the doc: it is deleted after the merge.
+    const state = readState(root);
+    if (!state) fail("no active item: a page belongs to an item");
+    const kinds = pageKindsOf(state.type);
+    if (!kinds.includes(a)) fail(`page takes ${kinds.join("|")} for a ${state.type} (got '${a ?? ""}')`);
+    if (!isPageUrl(b)) fail(`page needs the claude.ai link of the published page (got '${b ?? ""}')`);
+    if (argvRest.length > 2) fail(`page takes a kind and one link: '${argvRest.slice(2).join(" ")}' is extra`);
+    state.pages = { ...(state.pages ?? {}), [a]: b };
+    save(state);
+    reply({ page: a, url: b });
     break;
   }
   case "spec-question": {
@@ -2385,10 +2398,9 @@ switch (cmd) {
         fail(`${heading} invalid in ${state.artifacts?.doc ?? "the item doc"}: ${shown}. Write it with: ${gcli("origin")} write <doc> --entry "<line>"`);
       }
     }
-    if (!summaryWaived && !hasPublished(readDoc(state), L("heading.publishedSummary"))) {
+    if (!summaryWaived && !pageUrl(state, readDoc(state), "summary")) {
       fail(
-        "the docs stage ends with a published summary: publish the summary artifact and link it " +
-          `under '## ${L("heading.publishedSummary")}' in ${state.artifacts?.doc ?? "the item doc"} ` +
+        `the docs stage ends with a published summary: ${pageMissing("summary")} ` +
           `(facts: ${gcli("summary-facts")}). To finish without one: finish --no-summary "<reason>"`
       );
     }

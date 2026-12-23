@@ -27,7 +27,7 @@ import { commandProgram, hookRegistry } from "./packages.mjs";
 import { loadConfig } from "./config.mjs";
 import { waiverClause } from "./interview.mjs";
 import { pidAlive, pidStartOf, withHeavySlot, withLockSync } from "./heavy-slot.mjs";
-import { classifyPath, findRoot, hasPublished, readState, stateDir } from "./state.mjs";
+import { classifyPath, findRoot, pageUrl, pageMissing, readState, stateDir } from "./state.mjs";
 import { rowsFingerprint, sectionLines } from "./spec-rows.mjs";
 import { exitAfterFlush } from "./exit-after-flush.mjs";
 import { strykerChildEnv } from "./stryker-gate-options.mjs";
@@ -782,8 +782,7 @@ export function planQuestionRefusal(state, doc, { root = findRoot(process.cwd())
   const inTarget = targetMatcher(state.retireScope);
   const outside = plan.entries.find((e) => !inTarget(e.file));
   if (outside) return `${outside.id}: outside the target`;
-  if (!hasPublished(doc, L("heading.publishedPlan")))
-    return `publish the plan page and link it in '## ${L("heading.publishedPlan")}' of ${state.artifacts?.doc ?? "the item doc"} before asking`;
+  if (!pageUrl(state, doc, "plan")) return `${pageMissing("plan")} before asking`;
   return null;
 }
 

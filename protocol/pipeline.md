@@ -35,7 +35,8 @@ gated wf round <premutate|start [--survivors "<reason>"]|retry "<reason>"|get>
 gated wf sync                 # tests onward: merge the item's base (never a bare `git merge`)
 gated wf pref-get testScope
 gated wf pref-set testScope <all|specific>
-gated wf finish               # refuses without the published summary link
+gated wf page <spec|plan|summary> <url>   # record a published page (state, not the doc)
+gated wf finish               # refuses without the recorded summary page
 gated wf finish --no-summary "<reason>"
 gated wf finish --no-okf "<reason>"   # never covers pii-suspect
 gated wf abandon              # only with explicit user approval

@@ -228,15 +228,3 @@ the summary page refuses to merge with a deferred or open `[blocker]`; categorie
 
 - **Total:** no data — no transcript of the item
 
-## Published spec
-<!-- Always: `gated wf spec-question` and `gated wf stage tests` refuse without a claude.ai link here.
-     Page published with the Artifact tool from docs/templates/artifact-page.html
-     (contract in `gated wf protocol pages`). Republish to the SAME
-     link on every spec revision; the user approves by answering in the chat the question from
-     `gated wf spec-question`, and after that `## Specifications` and `## Rules` do not change. -->
-- _(publish the page and paste the link here)_
-
-## Published summary
-<!-- Docs stage: `gated wf finish` refuses without a claude.ai link here. Same shell, the summary's
-     contract. Facts from `gated summary-facts` — nothing from memory. -->
-- _(publish the page and paste the link here)_

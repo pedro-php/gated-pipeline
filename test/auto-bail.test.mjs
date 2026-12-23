@@ -209,7 +209,7 @@ test('AC-31: after a bail, finish still demands the published summary page — a
   ok(wf(root, ['bail', 'dead end']), 'bail');
   const refused = wf(root, ['finish']);
   assert.equal(refused.status, 1, 'finish without the page must be refused');
-  assert.match(refused.stderr, /Published summary/);
+  assert.match(refused.stderr, /page summary <url>/);
   assert.equal(state(root).stage, 'docs', 'the item is still there to be documented');
   appendFileSync(join(root, doc), PAGE);
   const done = wf(root, ['finish']);

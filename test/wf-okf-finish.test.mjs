@@ -50,7 +50,7 @@ function assertOutcome(r, dir, want) {
   const { has, lacks, summary } = stderrParts(want);
   for (const s of has) assert.ok(r.stderr.includes(s), `stderr has ${s}:\n${r.stderr}`);
   for (const s of lacks) assert.ok(!r.stderr.includes(s), `stderr lacks ${s}:\n${r.stderr}`);
-  if (summary) assert.match(r.stderr, /Published summary/, 'the summary refusal');
+  if (summary) assert.match(r.stderr, /page summary <url>/, 'the summary refusal');
   const state = readState(dir);
   assert.equal(state?.stage, 'docs', 'the item stays in docs');
   if (/state without `okfWaived`/.test(want)) assert.ok(!('okfWaived' in state), 'no okfWaived recorded');

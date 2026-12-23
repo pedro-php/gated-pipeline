@@ -29,9 +29,6 @@ Target: `<path or glob>`
 ## Rules
 - **R-1** — only tests, `docs/` and `.claude/test-harness.json` change: no production code is touched.
 
-## Published plan
-- <link to the plan page>
-
 ## Validation
 <!-- The proof runs in the tests stage, subject by subject: `gated retire prove <subject>` (coverage before and after; on a risk path, Stryker only over the lines of the risk candidates); then a validator-depth proposes witnesses that `gated retire witness <P-n> <patch>` judges; a candidate that fails goes back through `gated retire restore`. `stage validation` refuses a subject without a proof of the current tree or a candidate without a verdict. Validation is only the mechanic (gate + `gated retire check`), no judge; a FAIL is fixed only with `gated retire restore <P-n|G-n> --reason <reason>`. -->
 
@@ -49,9 +46,6 @@ Target: `<path or glob>`
 
 ## Rollback
 <how to undo it: reverting the item's commit restores the tests>
-
-## Published summary
-- <link to the summary page>
 
 ## Token cost
 
