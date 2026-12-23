@@ -1998,8 +1998,8 @@
         {
           "ex": "c",
           "file": "`docs/templates/retire.md`",
-          "expected: contains": "`## Retirement scope`, `Target:`, `**Premises**`, `## Published plan`",
-          "expected: does not contain": "`## Published scope`, `**L-1**`"
+          "expected: contains": "`## Retirement scope`, `Target:`, `**Premises**`",
+          "expected: does not contain": "`## Published scope`, `**L-1**`, `## Published plan`"
         },
         {
           "ex": "d",
@@ -2016,8 +2016,8 @@
         {
           "ex": "f",
           "file": "doc seeded by `wf.mjs start cleanup-demo retire server/src/demo/**`",
-          "expected: contains": "`## Retirement scope` · `## Published plan`",
-          "expected: does not contain": "`## Published scope`"
+          "expected: contains": "`## Retirement scope`",
+          "expected: does not contain": "`## Published scope` · `## Published plan`"
         }
       ]
     }

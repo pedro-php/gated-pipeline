@@ -29,9 +29,6 @@ Alvo: `<caminho ou glob>`
 ## Regras
 - **R-1** — só testes, `docs/` e `.claude/test-harness.json` mudam: nenhum código de produção é tocado.
 
-## Plano publicado
-- <link da página do plano>
-
 ## Validação
 <!-- A prova roda no estágio tests, assunto a assunto: `gated retire prove <assunto>` (cobertura antes e depois; em caminho de risco, Stryker só sobre as linhas dos candidatos de risco); depois um validator-depth propõe testemunhas que `gated retire witness <P-n> <patch>` julga; candidato que falha volta por `gated retire restore`. O `stage validation` recusa assunto sem prova da árvore atual ou candidato sem veredito. A validação é só o mecânico (portão + `gated retire check`), sem juiz; um FAIL se conserta só com `gated retire restore <P-n|G-n> --reason <motivo>`. -->
 
@@ -49,9 +46,6 @@ Alvo: `<caminho ou glob>`
 
 ## Reversão
 <como desfazer: reverter o commit do item restaura os testes>
-
-## Resumo publicado
-- <link da página de resumo>
 
 ## Custo em tokens
 

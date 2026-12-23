@@ -377,7 +377,7 @@ for (const [label, published] of [
       write(root, s.json.artifacts.doc, specDoc({ published }));
       const r = wf(root, ['stage', 'tests']);
       assert.equal(r.status, 1, `start ${fourth}`);
-      assert.match(r.stderr, /Published spec/);
+      assert.match(r.stderr, /page spec <url>/);
       assert.equal(wf(root, ['get']).json.stage, 'specs', 'the state did not advance behind the refusal');
     }
   });
@@ -387,7 +387,7 @@ test('AC-10: stage tests refuses a /fix without a published spec page', () => {
   const { root } = item('fix', { published: null });
   const r = wf(root, ['stage', 'tests']);
   assert.equal(r.status, 1);
-  assert.match(r.stderr, /Published spec/);
+  assert.match(r.stderr, /page spec <url>/);
   assert.equal(wf(root, ['get']).json.stage, 'specs');
 });
 

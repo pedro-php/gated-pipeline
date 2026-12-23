@@ -57,7 +57,7 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { isMainThread, parentPort, Worker, workerData } from "node:worker_threads";
-import { approvalsDir, findRoot, mainRoot, ALLOWING, itemBase, itemBaseProblem, configBase, allBasesOf } from "./state.mjs";
+import { approvalsDir, findRoot, mainRoot, ALLOWING, itemBase, itemBaseProblem, configBase, allBasesOf, isPageUrl, publishedLink, PAGE_KINDS } from "./state.mjs";
 import { loadConfig } from "./config.mjs";
 import { engineProject, VENDORED, scriptPath, engineCommand, engineScript, okfEnabled, okfMigrateScript, okfMigrateCli } from "./plugin-root.mjs";
 import { commandProgram, hookRegistry, packagesTouched } from "./packages.mjs";
@@ -695,7 +695,7 @@ function mergeRun({ root, branch, decision, runCheck, prepareTree = prepareMerge
   // own step after a merge into it (`branches.afterMergeHint`). Printed only, never run.
   const next = afterMergeSteps(target.cfg, base);
   // The published pages are temporary: merged, they go. Named here, deleted by the agent.
-  const temporaryPages = mergedPages(root, branch, tip, files);
+  const temporaryPages = mergedPages(root, branch, tip, files, approval);
   return {
     ok: true,
     merged: branch,
@@ -926,34 +926,39 @@ export function branchBase(root, branch) {
     /* an unreadable config: the default base */
   }
   const state = branchItemState(root, branch);
-  return { base: itemBase(state, cfg), problem: itemBaseProblem(state, cfg), cfg };
+  return { base: itemBase(state, cfg), problem: itemBaseProblem(state, cfg), cfg, pages: recordedPages(state?.pages) };
 }
-// The pages the item doc links under `## Published spec` and `## Published summary` (spec first),
-// each url once: `[{ page, url }]`. The pages are temporary — once merged, the agent deletes them.
-const PAGE_LINK = /https:\/\/claude\.ai\/[A-Za-z0-9\-._~:/?#@!$&'*+,;=%]{4,}/g;
-export function publishedPages(doc) {
-  if (typeof doc !== "string" || !doc) return [];
+// The published pages, spec first: `[{ page, url }]`, each url once. Each kind comes from the item's
+// record (`wf page`: the approval's copy, else the item state), else — an item from before the
+// record — from the link under the doc's old heading. The pages are temporary: merged, they go.
+const PAGE_ORDER = ["spec", "plan", "summary"];
+export function recordedPages(pages) {
+  if (!pages || typeof pages !== "object" || Array.isArray(pages)) return null;
+  const out = {};
+  for (const k of PAGE_ORDER) if (isPageUrl(pages[k])) out[k] = pages[k];
+  return Object.keys(out).length ? out : null;
+}
+export function publishedPages(doc, recorded = null) {
   const out = [];
   const seen = new Set();
-  for (const [page, key] of [["spec", "heading.publishedSpec"], ["summary", "heading.publishedSummary"]]) {
-    const m = doc.match(new RegExp(`^##\\s+${reEsc(L(key))}\\s*$([\\s\\S]*?)(?=^##\\s|$(?![\\s\\S]))`, "m"));
-    for (const url of m?.[1].match(PAGE_LINK) ?? []) {
-      if (seen.has(url)) continue;
-      seen.add(url);
-      out.push({ page, url });
-    }
+  for (const page of PAGE_ORDER) {
+    const url = recorded?.[page] ?? (typeof doc === "string" ? publishedLink(doc, reEsc(L(PAGE_KINDS[page]))) : null);
+    if (!url || seen.has(url)) continue;
+    seen.add(url);
+    out.push({ page, url });
   }
   return out;
 }
-// The item doc as merged (commit `tip`): the state's doc path when the worktree still holds it, else
-// the one item doc the merge changed. Its published pages, or [] when there is no such doc.
-function mergedPages(root, branch, tip, files) {
-  const named = branchItemState(root, branch)?.artifacts?.doc;
-  const docs = files.filter((f) => /^docs\/(features|fixes|hotfixes)\/[^/]+\.md$/.test(f));
+// The item's pages at the merge (commit `tip`): the approval's record, else the item state's, each
+// missing kind from the item doc as merged (the state's doc path, else the one item doc the merge changed).
+function mergedPages(root, branch, tip, files, approval) {
+  const state = branchItemState(root, branch);
+  const recorded = { ...(recordedPages(state?.pages) ?? {}), ...(recordedPages(approval?.pages) ?? {}) };
+  const named = state?.artifacts?.doc;
+  const docs = files.filter((f) => /^docs\/(features|fixes|hotfixes|retires)\/[^/]+\.md$/.test(f));
   const path = typeof named === "string" ? named : docs.length === 1 ? docs[0] : null;
-  if (!path) return [];
-  const shown = git(root, ["show", `${tip}:${path}`]);
-  return shown.ok ? publishedPages(shown.out) : [];
+  const shown = path ? git(root, ["show", `${tip}:${path}`]) : null;
+  return publishedPages(shown?.ok ? shown.out : null, recorded);
 }
 // What the user does after a merge into `base`: the back-merge into the configured base (when
 // `base` is another one) and the project's hint for `base`. Text only.

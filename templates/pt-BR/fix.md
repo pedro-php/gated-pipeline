@@ -220,11 +220,3 @@ a página de resumo recusa mergear com `[blocker]` adiado ou aberto; categorias 
 
 - **Total:** sem dados — nenhum transcrito do item
 
-## Spec publicada
-<!-- Sempre: `gated wf spec-question` e `gated wf stage tests` recusam sem um link claude.ai aqui
-     (ver feature.md). -->
-- _(publique a página e cole o link aqui)_
-
-## Resumo publicado
-<!-- Estágio docs: `gated wf finish` recusa sem um link claude.ai aqui. -->
-- _(publique a página e cole o link aqui)_

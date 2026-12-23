@@ -40,6 +40,7 @@ import {
   readLockAppends,
   itemBaseProblem,
   configBase,
+  isPageUrl,
 } from "./state.mjs";
 import { isAridLine, SAMPLE_FILE, carryMode } from "./gate-mutate.mjs";
 import { weakenedHits, snapshotTree, windowFrom, forkBase, headNow } from "./gate-diff.mjs";
@@ -598,8 +599,10 @@ export function collectFacts({ cwd = process.cwd(), docFlag = null, baseFlag = n
   // to finish without these links, so the collector reports whether they are
   // already there — a re-run republishes to the same URL instead of orphaning it.
   const linkUnder = (key) => new RegExp(`^##\\s+${reEsc(L(key))}[\\s\\S]*?(https:\\/\\/claude\\.ai\\/\\S+)`, "m");
-  const publishedUrl = firstMatch(linkUnder("heading.publishedSummary"));
-  const specUrl = firstMatch(linkUnder("heading.publishedSpec"));
+  // Recorded in the item state (`wf page`); the doc's old heading for an item from before.
+  const recordedPage = (kind) => (isPageUrl(state?.pages?.[kind]) ? state.pages[kind] : null);
+  const publishedUrl = recordedPage("summary") ?? firstMatch(linkUnder("heading.publishedSummary"));
+  const specUrl = recordedPage("spec") ?? firstMatch(linkUnder("heading.publishedSpec"));
 
   // What the specs-stage page shows. Kept in the same collector so the two pages
   // never disagree about the item: one parse, one set of facts, two renderings.

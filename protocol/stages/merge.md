@@ -9,9 +9,9 @@ approval (branch, `HEAD`, decision) into the **main checkout's** `.claude/state/
 text, sha or verdict records nothing. Then, **from the main checkout** (never a worktree session),
 `gated merge-approved <branch>`: a **local** `git merge --no-ff`, never push; refused unless HEAD is
 the item's base, when the branch moved or nothing merged. Into `main`: tell the user the `next` lines
-it prints (merge `main` into `development`, the project's deploy hint) — never run them. The published
-pages are **temporary**: after a merge that succeeded, delete each page of `temporaryPages` (`{ page, url }`) with the claude-artifacts MCP: `get_artifact` on the url gives `slug` and `title`, then `delete_artifact` with both (the user confirms each); a delete that fails or is refused is
-reported, never retried. A refused merge names no page: nothing is deleted before the merge. The typecheck/build checks of the changed
+it prints (merge `main` into `development`, the project's deploy hint) — never run them. Merged: delete each
+`temporaryPages` entry (`get_artifact` on its url → `slug`, `title` → `delete_artifact`; the user confirms
+each; a failure is reported, not retried). The typecheck/build checks of the changed
 packages (and their consumers) run **before** the merge commit, on a temporary worktree holding the
 exact merge result: a red or not-run check refuses (exit 1) and `development` does not move; only the
 item's e2e specs run after the merge. After a red refusal run `gated wf merge-question` again: it

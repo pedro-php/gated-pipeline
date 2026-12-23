@@ -12,7 +12,7 @@ import { rowsFingerprint, checkExamples, visibleRegrasLines } from "./spec-rows.
 import { goFork, packageDirOf, sourceDirsOf, specFilesAreTests } from "./packages.mjs";
 import { exitAfterFlush } from "./exit-after-flush.mjs";
 import { waiverClause } from "./interview.mjs";
-import { findProjectRoot, engineProject } from "./plugin-root.mjs";
+import { findProjectRoot, engineProject, cli as gcli } from "./plugin-root.mjs";
 import { loadConfig, configBase, hotfixBasesOf, itemBase } from "./config.mjs";
 import { L } from "./locale.mjs";
 
@@ -144,10 +144,34 @@ const ARTIFACT_LINK = /https:\/\/claude\.ai\/[A-Za-z0-9\-._~:/?#[\]@!$&'()*+,;=%
 // A heading whose section carries a claude.ai link. Anything else — the
 // heading alone, a "TODO", a local path — does not count as published.
 export function hasPublished(doc, heading) {
-  if (!doc) return false;
-  const m = doc.match(new RegExp(`^##\\s+${heading}\\s*$([\\s\\S]*?)(?=^##\\s|$(?![\\s\\S]))`, "m"));
-  return !!(m && ARTIFACT_LINK.test(m[1]));
+  return publishedLink(doc, heading) !== null;
 }
+// The first claude.ai link of the doc section `heading`, or null.
+export function publishedLink(doc, heading) {
+  if (!doc) return null;
+  const m = doc.match(new RegExp(`^##\\s+${heading}\\s*$([\\s\\S]*?)(?=^##\\s|$(?![\\s\\S]))`, "m"));
+  // A markdown link `[t](url)` or `<url>` closes the url: the closing marks are no part of it.
+  return (m && m[1].match(ARTIFACT_LINK)?.[0].replace(/[)\]>.,;]+$/, "")) || null;
+}
+
+// --- published pages: recorded in the item state, not linked from the doc --------------------
+// The pages are temporary (deleted once the item is merged), so a link in the doc would go dead.
+// `gated wf page <kind> <url>` records each one in `state.pages`; the gates read it from there. A
+// link under the doc's old heading still counts, for an item that began before the state did.
+export const PAGE_KINDS = Object.freeze({ spec: "heading.publishedSpec", plan: "heading.publishedPlan", summary: "heading.publishedSummary" });
+const PAGE_URL = new RegExp(`^${ARTIFACT_LINK.source}$`);
+export const isPageUrl = (url) => typeof url === "string" && PAGE_URL.test(url) && !/[()[\]]/.test(url);
+// The page kinds an item of `type` publishes.
+export const pageKindsOf = (type) => (type === "retire" ? ["plan", "summary"] : type === "hotfix" ? ["summary"] : ["spec", "summary"]);
+// The url of the page `kind` of the item: the one recorded in its state, else (an item from before)
+// the doc's link under the old heading. null = not published.
+export function pageUrl(state, doc, kind) {
+  const own = state?.pages?.[kind];
+  if (isPageUrl(own)) return own;
+  return publishedLink(doc, L(PAGE_KINDS[kind]));
+}
+// The refusal text when page `kind` is missing.
+export const pageMissing = (kind) => `publish the ${kind} page and record its link with \`${gcli("wf")} page ${kind} <url>\``;
 
 // The questions whose answer a hook records (answer-gate.mjs). `wf` prints
 // them and the hook rebuilds them from the tree at answer time, so both sides
@@ -171,8 +195,7 @@ export function specQuestionRefusal(state, doc) {
   if (!doc) return `the spec doc ${state.artifacts?.doc ?? ""} does not exist`;
   const problems = checkExamples(doc);
   if (problems.length) return `the example tables have problems: ${examplesText(problems)}`;
-  if (!hasPublished(doc, L("heading.publishedSpec")))
-    return `publish the spec page and link it under '## ${L("heading.publishedSpec")}' in ${state.artifacts?.doc ?? "the item doc"} before asking`;
+  if (!pageUrl(state, doc, "spec")) return `${pageMissing("spec")} before asking`;
   return null;
 }
 

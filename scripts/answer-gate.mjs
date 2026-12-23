@@ -148,6 +148,9 @@ function approveMerge(cwd, question, answer) {
     // Only a base other than the configured one is written (absent = branches.base).
     ...(target.base !== configBase(target.cfg) ? { base: target.base } : {}),
     decision,
+    // The item's published pages (wf page), deleted by the agent once merge-approved merged it: the
+    // approval keeps them for a merge run after the item's worktree is gone.
+    ...(target.pages ? { pages: target.pages } : {}),
     ...(sameRecord ? { checksOverride: { dev: current.dev, red: current.red } } : {}),
     // No allowing verdict was shown: the user's "anyway" is the override.
     override: ALLOWING.has(verdict) ? null : decision ? `approved in the question despite ${decision}` : "approved in the question with the page unavailable",
