@@ -1,14 +1,21 @@
 ## Unreleased
 
-- Published pages are temporary. After a merge that succeeded,
-  `gated merge-approved` names the pages the item doc links under
-  `## Published spec` and `## Published summary` in `temporaryPages`
-  (`[{ page, url }]`, spec first, read from the doc as merged; with the item's
-  worktree gone, from the one item doc the merge changed). The merge protocol
-  and the fix, feature and hotfix skills then delete each one with the
+- Published pages are temporary, and their links live in the item state,
+  not the doc (a link in the doc would go dead). New
+  `gated wf page <spec|plan|summary> <url>` records each page; the spec
+  approval, `stage tests` (spec, plan) and `finish` (summary) refuse without
+  that record and name the command. The merge approval copies the record.
+  After a merge that succeeded, `gated merge-approved` returns
+  `temporaryPages` (`[{ page, url }]`, spec first), and the merge protocol and
+  the fix, feature, hotfix and retire skills delete each page with the
   claude-artifacts MCP (`get_artifact` for slug and title, then
-  `delete_artifact`; the user confirms each). A refused merge names no page.
-  The engine never deletes anything itself, and the doc keeps its links.
+  `delete_artifact`; the user confirms each). A refused merge names no page;
+  the engine itself deletes nothing.
+- The doc templates (en, pt-BR) and the retire skeleton lose their
+  `## Published …` sections. An item begun before this change still counts
+  the link under its doc's old heading, in every gate and in
+  `temporaryPages`; `summary-facts` and the night report read the record
+  first, then that link.
 
 ## 0.5.12 — 2026-12-16
 

@@ -99,7 +99,7 @@ test('finish refuses while no summary page is linked', () => {
   writeDoc(root, json.artifacts.doc);
   const r = wf(root, ['finish']);
   assert.equal(r.status, 1);
-  assert.match(r.stderr, /Published summary/);
+  assert.match(r.stderr, /page summary <url>/);
   // Refusing must not archive: `get` still finds the item to fix.
   assert.equal(wf(root, ['get']).json.item, 'x');
 });

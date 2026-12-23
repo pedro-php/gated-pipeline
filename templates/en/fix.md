@@ -220,11 +220,3 @@ the summary page refuses to merge with a deferred or open `[blocker]`; categorie
 
 - **Total:** no data — no transcript of the item
 
-## Published spec
-<!-- Always: `gated wf spec-question` and `gated wf stage tests` refuse without a claude.ai link here
-     (see feature.md). -->
-- _(publish the page and paste the link here)_
-
-## Published summary
-<!-- Docs stage: `gated wf finish` refuses without a claude.ai link here. -->
-- _(publish the page and paste the link here)_

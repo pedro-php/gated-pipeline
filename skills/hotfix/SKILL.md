@@ -86,8 +86,8 @@ user says so — `gated wf stage validation --force-lane "<reason>"` (recorded, 
    bundle (escape `finish --no-okf "<reason>"`, never over `pii-suspect`). Write the one-line prose sections
    (`In short` — one paragraph, ≤ 600 characters —, `What changed`, `Pre-mortem`, `Rollback` with `**Signal:**`, …; `## Weakened tests` when a test was unlocked or weakened), generate the **summary page** with
    `gated summary-page --out <scratchpad>/summary.html` (contract in
-   slice `pages`), publish it and paste the link under
-   `## Published summary`. Then `gated wf finish`. Incident still hot and the page can wait?
+   slice `pages`), publish it and record its link with
+   `gated wf page summary <url>` (not in the doc: the page is deleted after the merge). Then `gated wf finish`. Incident still hot and the page can wait?
    `gated wf finish --no-summary "<reason>"`, and the follow-up `/fix` publishes it.
 7. **Merge question.** After `finish`, run `gated wf merge-question` and ask the user with
    `AskUserQuestion` — exactly the printed `question` and labels — next to the page link

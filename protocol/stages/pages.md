@@ -1,10 +1,10 @@
 ## Published pages
 
-Two pages reach the **user**, published with the **Artifact** tool and linked from the item doc
-(`wf` enforces both links: `stage tests`, `finish`): the spec (always, before any test) and the
-closing summary (`/hotfix`: summary only). Both are **temporary**: `merge-approved` names them in
-`temporaryPages` once the item is merged, and the agent deletes them (slice `merge`); the doc keeps
-its links.
+Two pages reach the **user**, published with the **Artifact** tool: the spec (always, before any
+test) and the closing summary (`/hotfix`: summary only). Each link goes into the item state with
+`gated wf page <spec|plan|summary> <url>`, **never into the doc**: the pages are **temporary**, deleted
+after the merge (slice `merge`). `wf` enforces both records (`stage tests`, `finish`); an older item's
+doc link still counts.
 
 **Facts come from a command, never memory**: `gated summary-facts` prints JSON, with the
 **decision** and `missing` (what it could not establish).
@@ -43,6 +43,6 @@ as assets of the summary Artifact (`artifact-capabilities` skill, `assets`) and 
 - Summary: publish what `gated summary-page --out …` wrote; never edit the generated HTML.
 - Spec: shell `docs/templates/artifact-page.html` → scratchpad, fill `<main>`, publish.
 - Publishing: **Artifact** (`file_path`, `icon`, `title`); a republish passes the existing `url`.
-- Link in the doc (`## Published spec` / `## Published summary`) **before** `gated wf spec-question` /
-  `gated wf finish`; placeholder does not count. No secret, token, `.env` or customer data.
+- Record the link **before** `gated wf spec-question` / `gated wf finish`; a republish records again.
+  No secret, token, `.env` or customer data.
 - Recorded escape: `gated wf finish --no-summary "<reason>"` (a `/hotfix` incident; the next `/fix` publishes).

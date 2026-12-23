@@ -41,7 +41,7 @@ import {
   pidStartOf,
   withLockSync as withMutexSync,
 } from './heavy-slot.mjs';
-import { docSection, isPlaceholder, readState } from './state.mjs';
+import { docSection, isPageUrl, isPlaceholder, readState } from './state.mjs';
 import { L } from './locale.mjs';
 
 const DEFAULT_PARALLEL = 3;
@@ -294,8 +294,32 @@ function docOf(entry) {
   return hits[0]?.file ?? null;
 }
 
+// The summary page the entry's item recorded (`wf page summary`): its state, or its newest archive.
+function recordedSummary(entry) {
+  const own = readState(entry.root);
+  if (own?.slug === entry.slug) return isPageUrl(own.pages?.summary) ? own.pages.summary : null;
+  const dir = join(entry.root, '.claude', 'state', 'archive');
+  let names = [];
+  try {
+    names = readdirSync(dir).filter((n) => n.endsWith('.json')).sort().reverse();
+  } catch {
+    return null;
+  }
+  for (const name of names) {
+    try {
+      const s = JSON.parse(readFileSync(join(dir, name), 'utf8'));
+      if (s?.slug === entry.slug) return isPageUrl(s.pages?.summary) ? s.pages.summary : null;
+    } catch {
+      /* an unreadable archive: the next one */
+    }
+  }
+  return null;
+}
+
 function pageOf(entry) {
   try {
+    const recorded = recordedSummary(entry);
+    if (recorded) return recorded;
     const file = docOf(entry);
     if (!file) return null;
     const section = docSection(readFileSync(file, 'utf8'), L('heading.publishedSummary'));

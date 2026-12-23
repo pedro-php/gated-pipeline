@@ -228,15 +228,3 @@ a página de resumo recusa mergear com `[blocker]` adiado ou aberto; categorias 
 
 - **Total:** sem dados — nenhum transcrito do item
 
-## Spec publicada
-<!-- Sempre: `gated wf spec-question` e `gated wf stage tests` recusam sem um link claude.ai aqui.
-     Página publicada com a ferramenta Artifact a partir de docs/templates/artifact-pagina.html
-     (contrato em `gated wf protocol pages`). Republique no MESMO
-     link a cada revisão da spec; o usuário aprova respondendo no chat à pergunta de
-     `gated wf spec-question`, e depois disso `## Especificações` e `## Regras` não mudam. -->
-- _(publique a página e cole o link aqui)_
-
-## Resumo publicado
-<!-- Estágio docs: `gated wf finish` recusa sem um link claude.ai aqui. Mesma casca, contrato do
-     resumo. Fatos de `gated summary-facts` — nada de memória. -->
-- _(publique a página e cole o link aqui)_

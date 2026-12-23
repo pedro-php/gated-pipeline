@@ -117,10 +117,6 @@ export const RETIRE_SKELETON = [
   '',
   `## ${L('heading.specs')}`,
   '',
-  `## ${L('heading.publishedPlan')}`,
-  '',
-  `## ${L('heading.publishedSummary')}`,
-  '',
 ].join('\n');
 
 function section(text, heading) {
