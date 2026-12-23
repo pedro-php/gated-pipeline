@@ -107,18 +107,8 @@ Only when the diff touches `mobile/` (risk axis `native`). For a native screen:
   (`docs/knowledge/conventions-mobile.md`).
 
 ### LENS: design-system
-Only when the spec extract has a `## Design system` section: it names the directory of the project's
-design system. Read its README, its tokens and the components the diff touches or should have used.
-- Hard-coded colour, spacing, radius, shadow, font or z-index where a token exists; a token used
-  against its usage note.
-- A component built by hand, or restyled, where the system has one; props or variants it does not have.
-- States the system defines and the change drops: hover, focus, disabled, loading, empty, error, and
-  each theme.
-- Layout, icons and wording against its guidelines.
-- The system itself edited by the diff while the spec does not ask for it: `blocker`.
-Severity: a departure on a screen the change adds or alters is `major`; its `Repro:` is the diff line
-beside the rule or token of the system (file and name). What the approved spec asks for, and code the
-diff does not touch, are no finding.
+Check each rule of the extract's `## UI design system` on the diff. A departure is `major`; `Repro:`
+= diff line + the system's token or rule. The system edited unasked: `blocker`.
 
 ### LENS: preflight
 One **sonnet** judge, run **before** `stage validation`. You get the routed lenses **combined** (the

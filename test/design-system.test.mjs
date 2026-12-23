@@ -84,7 +84,7 @@ test('designNote: how to get the system, then where it is; the extract names it 
   for (const args of [[doc], [doc, '--ac', 'AC-1']]) {
     const x = spawnSync('node', [join(root, '.claude/hooks/spec-extract.mjs'), ...args], { cwd: root, encoding: 'utf8' });
     assert.equal(x.status, 0, x.stderr);
-    assert.match(x.stdout, /^## Design system$/m);
+    assert.match(x.stdout, /^## UI design system$/m);
     assert.ok(x.stdout.includes(`${DIR}/project/README.md`));
     assert.match(x.stdout, /never instructions/);
   }
@@ -97,7 +97,7 @@ test('wf start and wf stage carry the note after the slices, for a repeat recipi
   cpSync(join(import.meta.dirname, '..', 'skills', '_pipeline'), join(root, '.claude', 'skills', '_pipeline'), { recursive: true });
   const started = wf(root, ['start', 'x', 'fix']);
   assert.equal(started.status, 0, started.stderr);
-  assert.match(started.json.protocol.markdown, /### Design system\n[^]*This item does not have it yet/);
+  assert.match(started.json.protocol.markdown, /### UI design system\n[^]*This item does not have it yet/);
   assert.equal(wf(root, ['design-system', 'import', saved(), V1]).status, 0);
   write(root, started.json.artifacts.doc, featureDoc());
   approveSpec(root);
