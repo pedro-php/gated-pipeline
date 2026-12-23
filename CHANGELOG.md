@@ -1,23 +1,4 @@
-## Unreleased
-
-- Published pages are temporary, and their links live in the item state,
-  not the doc (a link in the doc would go dead). New
-  `gated wf page <spec|plan|summary> <url>` records each page; the spec
-  approval, `stage tests` (spec, plan) and `finish` (summary) refuse without
-  that record and name the command. The merge approval copies the record.
-  After a merge that succeeded, `gated merge-approved` returns
-  `temporaryPages` (`[{ page, url }]`, spec first), and the merge protocol and
-  the fix, feature, hotfix and retire skills delete each page with the
-  claude-artifacts MCP (`get_artifact` for slug and title, then
-  `delete_artifact`; the user confirms each). A refused merge names no page;
-  the engine itself deletes nothing.
-- The doc templates (en, pt-BR) and the retire skeleton lose their
-  `## Published …` sections. An item begun before this change still counts
-  the link under its doc's old heading, in every gate and in
-  `temporaryPages`; `summary-facts` and the night report read the record
-  first, then that link.
-
-## 0.5.12 — 2026-12-16
+## 0.5.12 — 2026-12-23
 
 - `/hotfix` can fork from and merge back into `main` when production is down
   and the fix cannot wait for the next `development` → `main` promotion. The
@@ -66,6 +47,23 @@
   build. A real checkout now answers from its own index (then the main
   checkout's index), the same rule `nestedPaths` already followed. A parent
   copy without `.git` still answers from its marker.
+
+- Published pages are temporary, and their links live in the item state,
+  not the doc (a link in the doc would go dead). New
+  `gated wf page <spec|plan|summary> <url>` records each page; the spec
+  approval, `stage tests` (spec, plan) and `finish` (summary) refuse without
+  that record and name the command. The merge approval copies the record.
+  After a merge that succeeded, `gated merge-approved` returns
+  `temporaryPages` (`[{ page, url }]`, spec first), and the merge protocol and
+  the fix, feature, hotfix and retire skills delete each page with the
+  claude-artifacts MCP (`get_artifact` for slug and title, then
+  `delete_artifact`; the user confirms each). A refused merge names no page;
+  the engine itself deletes nothing.
+- The doc templates (en, pt-BR) and the retire skeleton lose their
+  `## Published …` sections. An item begun before this change still counts
+  the link under its doc's old heading, in every gate and in
+  `temporaryPages`; `summary-facts` and the night report read the record
+  first, then that link.
 
 ## 0.5.11 — 2026-12-15
 
