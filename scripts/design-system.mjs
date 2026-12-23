@@ -132,7 +132,7 @@ const where = (ds) => ds.packages.map((p) => `\`${p}/\``).join(", ");
 export function designNote(root, state, ds) {
   const src = designSource(root, state, ds);
   const wf = gcli("wf");
-  const head = `### Design system\nUI under ${where(ds)} follows the project's design system${ds.dir ? "" : ` ${ds.artifact}`}.`;
+  const head = `### UI design system\nUI under ${where(ds)} follows the project's design system${ds.dir ? "" : ` ${ds.artifact}`}.`;
   const spec =
     "A UI spec names the components and tokens each screen uses; what the system does not cover is a question for the user, never an invention.";
   if (src)
@@ -155,10 +155,11 @@ export function designSection(root, state, ds) {
   const src = designSource(root, state, ds);
   if (!src) return null;
   return [
-    "## Design system",
+    "## UI design system",
     "",
     `UI under ${where(ds)} follows the project's design system, in \`${src.dir}/\`. Before any UI work read \`${src.dir}/${src.entry}\`, then the tokens and the components you need.`,
     "- Use its tokens and components: no colour, spacing, radius, shadow or font of your own, no second version of a component it has.",
+    "- Keep every state it defines (hover, focus, disabled, loading, empty, error) and every theme; follow its usage notes, layout, icons and wording.",
     "- Never edit its files, unless the spec says so.",
     "- Something the spec needs and the system lacks → report it, do not invent it. The spec wins where the two disagree; report that too.",
     `- ${RULE}`,
