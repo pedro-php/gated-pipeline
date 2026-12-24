@@ -1,4 +1,4 @@
-## Unreleased
+## 0.5.13 — 2026-12-24
 
 - `designSystem` in `gated.config.json` names the design system the UI packages
   follow. Features and fixes drifted from it because nothing in the pipeline
