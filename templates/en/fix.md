@@ -68,6 +68,15 @@ timestamp: 2026-11-12T17:12:19Z
 - new: `<name>`
 - existing: `<name>`
 
+## Screens
+<!-- What the user will see: each screen this spec adds or changes, one bullet per drawing (a state
+     that looks different is a drawing of its own), naming the ACs it shows
+       - **S-1** — order list, empty · AC-1, AC-3
+     Nothing visible changes → `- _(none)_`, alone. The main agent draws them
+     (`gated wf screens <file.html>`) and the spec page shows them; `spec-question` refuses this
+     placeholder and a listed screen that is not drawn. Frozen with the approval. -->
+- **S-1** — <screen, state> · <AC-n>
+
 ## Replaces
 <!-- The existing tests whose behaviour this spec changes, one bullet per test
        - `<path>` › `<title>` — replaced by AC-n

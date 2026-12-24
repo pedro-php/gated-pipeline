@@ -45,6 +45,7 @@ import {
 } from "./state.mjs";
 import { loadConfig } from "./config.mjs";
 import { interfaceFingerprint, rowsFingerprint } from "./spec-rows.mjs";
+import { screensFingerprint } from "./screens.mjs";
 import { approvalPath, branchBase, pageDecision, readChecksRefusal } from "./merge-approved.mjs";
 import { exitAfterFlush } from "./exit-after-flush.mjs";
 import { interviewRefusal, isApprovalQuestion, questionsPath, withStateLock } from "./interview.mjs";
@@ -64,15 +65,17 @@ function approveSpec(cwd, session, question, answer) {
   const state = readState(root);
   const rel = state?.artifacts?.doc;
   const doc = rel && existsSync(join(root, rel)) ? readFileSync(join(root, rel), "utf8") : null;
-  if (specQuestionRefusal(state, doc)) return;
+  if (specQuestionRefusal(state, doc, root)) return;
   // specs-ask-many-questions AC-14: a marked item is approved only where the interview lock would
   // print the question now; an unreadable state counts as a refusal.
   if (state.interview === 1 && interviewRefusal(state, doc, root) !== null) return;
   if (!asked(specQuestionFor(state, doc, root), question, answer)) return;
+  const screens = screensFingerprint(root, doc);
   writeJson(specApprovalPath(root), {
     slug: state.slug,
     fingerprint: rowsFingerprint(doc),
     interface: interfaceFingerprint(doc),
+    ...(screens ? { screens } : {}),
     at: new Date().toISOString(),
     // For the trail only: never compared with the item's session.
     session,

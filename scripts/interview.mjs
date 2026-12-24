@@ -80,7 +80,7 @@ export function isApprovalQuestion(text, state) {
   const s = escapeRe(slug);
   const waiver = '(?: without interview \\([^()\\n]*\\))?';
   return [
-    `^Approve the spec of ${s}${waiver}\\? \\(fingerprint [0-9a-f]{8}\\)$`,
+    `^Approve the spec of ${s}${waiver}\\? \\(fingerprint [0-9a-f]{8}(?: · screens [0-9a-f]{8})?\\)$`,
     `^Approve the retirement plan of ${s}${waiver}\\? \\(fingerprint [0-9a-f]{8}\\)$`,
     `^Merge ${s} @ [0-9a-f]{8} into \\S+\\? Page: \\S`,
     `^Work item ${s} directly on \\S+, without a worktree\\?$`,

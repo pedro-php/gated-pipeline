@@ -29,7 +29,7 @@ there. Both cite ids and paths, never excerpts.
 
 | Page | Sections, in this order |
 |---|---|
-| **Spec** (always, before `tests`) | header (item · kind · date · **awaiting approval**) · **Goal** in one sentence · `## Origin` (`/fix` only: the tracer's hypothesis) · **Acceptance criteria** `AC-n`, one per line, with **Failure** and **example table** — what the user approves · **Rules** · **Interface** · **Scope** in/out · **Contradictions checked** · **Sample questions** and what was answered · **Plan**: affected packages and contracts, expected tier |
+| **Spec** (always, before `tests`) | header (item · kind · date · **awaiting approval**) · **Goal** (one sentence) · **Screens** (drawn) · `## Origin` (`/fix` only: the tracer's hypothesis) · **Acceptance criteria** `AC-n`, one per line, with **Failure** and **example table** — what the user approves · **Rules** · **Interface** · **Scope** in/out · **Contradictions checked** · **Sample questions** and what was answered · **Plan**: affected packages and contracts, expected tier |
 | **Summary** (docs, always — generated) | First, ≤ 2000 visible characters together (`PAGE_TEXT_MAX`; cut by priority, marked `…`): **Decision** (verdict, action, reasons, conditions) · **In short** · **What changed**. Then **Findings and next steps** (≤ 1000, `ACHADOS_TEXT_MAX`): generated gate line + the doc's bullets. Last, only if they apply, **Cap warnings**, **Weakened tests** (≤ 500 each, `WARN_TEXT_MAX`). No header or footer |
 
 Spec page also carries the **register of premises** beside the recorded answers (summary line from `gated wf questions`: passes, asked, resolved by docs, status).

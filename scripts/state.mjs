@@ -15,6 +15,7 @@ import { waiverClause } from "./interview.mjs";
 import { findProjectRoot, engineProject, cli as gcli } from "./plugin-root.mjs";
 import { loadConfig, configBase, hotfixBasesOf, itemBase } from "./config.mjs";
 import { L } from "./locale.mjs";
+import { screensFingerprint, screensProblem } from "./screens.mjs";
 
 export const STAGES = ["specs", "tests", "implementation", "validation", "docs", "done"];
 
@@ -178,8 +179,12 @@ export const pageMissing = (kind) => `publish the ${kind} page and record its li
 // share these builders: a question put together by hand never matches
 // (mainlineQuestionFor, further down, is one of them too).
 export function specQuestionFor(state, doc, root = findRoot(process.cwd())) {
+  // The drawn screens have a fingerprint of their own (screens.mjs), named only when there are any.
+  const screens = screensFingerprint(root, doc);
   return {
-    question: `Approve the spec of ${state.slug}${waiverClause(state, root)}? (fingerprint ${rowsFingerprint(doc).slice(0, 8)})`,
+    question:
+      `Approve the spec of ${state.slug}${waiverClause(state, root)}? ` +
+      `(fingerprint ${rowsFingerprint(doc).slice(0, 8)}${screens ? ` · screens ${screens.slice(0, 8)}` : ""})`,
     approve: "Approve spec",
     reject: "Revise spec",
   };
@@ -188,13 +193,15 @@ export function specQuestionFor(state, doc, root = findRoot(process.cwd())) {
 export const examplesText = (problems) => problems.map((p) => `${p.ac} (${p.problem})`).join(", ");
 
 // Why the spec of this item cannot be put to the user yet; null = ask.
-export function specQuestionRefusal(state, doc) {
+export function specQuestionRefusal(state, doc, root = findRoot(process.cwd())) {
   if (!state) return "no active item";
   if (state.stage !== "specs" || !["feature", "fix"].includes(state.type))
     return `the spec is approved only in the 'specs' stage of a /feature or /fix (this ${state.type} is at '${state.stage}')`;
   if (!doc) return `the spec doc ${state.artifacts?.doc ?? ""} does not exist`;
   const problems = checkExamples(doc);
   if (problems.length) return `the example tables have problems: ${examplesText(problems)}`;
+  const screens = screensProblem(root, doc);
+  if (screens) return screens;
   if (!pageUrl(state, doc, "spec")) return `${pageMissing("spec")} before asking`;
   return null;
 }
