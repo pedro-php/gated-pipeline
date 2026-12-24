@@ -47,6 +47,7 @@ import { weakenedHits, snapshotTree, windowFrom, forkBase, headNow } from "./gat
 import { riskAxes, fileReader } from "./risk-paths.mjs";
 import { loadConfig } from "./config.mjs";
 import * as specRows from "./spec-rows.mjs";
+import { screensHold } from "./screens.mjs";
 import { entryOf, loadPackages, packagesTouched, registryProblems } from "./packages.mjs";
 import { okfStatus } from "./okf-check.mjs";
 import { parseSection } from "./token-ledger.mjs";
@@ -513,7 +514,7 @@ export function collectFacts({ cwd = process.cwd(), docFlag = null, baseFlag = n
   const noTableAcs = state?.flow === 2 ? fromSpec("noTableAcs", []) : [];
   const approved = state?.specApproved ?? null;
   const specDrift = {
-    rows: approved?.fingerprint ? fromSpec("rowsFingerprint", null) !== approved.fingerprint : false,
+    rows: approved?.fingerprint ? fromSpec("rowsFingerprint", null) !== approved.fingerprint || !screensHold(root, doc, approved) : false,
     interface: approved?.interface ? fromSpec("interfaceFingerprint", null) !== approved.interface : false,
   };
 

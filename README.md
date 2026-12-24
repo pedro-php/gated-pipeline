@@ -118,6 +118,19 @@ With either form:
 - In validation, a `design-system` judge compares the changed UI source with
   the system. A `/hotfix` is told about the system but not held to it.
 
+### Screens in the spec
+
+A `/feature` or `/fix` that changes what the user sees draws it before asking
+for approval. The spec lists each screen under `## Screens` (`- **S-1** — order
+list, empty · AC-1`), or `- _(none)_`; the main agent draws them as static HTML
+in the product's own look (its design system, when `designSystem` names one)
+and the spec page shows them next to the criteria.
+
+`gated wf screens <file.html>` hands the drawings over. The approval question is
+refused while a listed screen is not drawn, and the approval covers the
+drawings: a change after it stops the run like a change to the criteria.
+`gated spec-extract` points test writers, implementers and judges at them.
+
 ### Doc language
 
 `"locale"` in `gated.config.json` is the language of the item docs: `"en"`

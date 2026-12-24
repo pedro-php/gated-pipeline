@@ -17,6 +17,13 @@
   changed and the item has the system; never folded.
 - `/gated-pipeline:setup` proposes the key.
 - A project without the key sees no change.
+- The spec of a `/feature` or `/fix` shows the screens it changes, drawn, and
+  the user approves them with it. The doc lists them under a new `## Screens`
+  section (`## Telas` in pt-BR), `gated wf screens <file.html>` hands the
+  drawings over, and the spec page carries them. `spec-question` refuses a
+  listed screen that is not drawn; the approval holds list and drawings, which
+  are then frozen; `gated spec-extract` names them to whoever builds or judges.
+  A doc without the section (an item already under way) is not asked for it.
 
 ## 0.5.12 — 2026-12-23
 

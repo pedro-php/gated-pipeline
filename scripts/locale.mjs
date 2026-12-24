@@ -26,6 +26,7 @@ export const TABLE = Object.freeze({
   "heading.specs": { en: "Specifications", "pt-BR": "Especificações" },
   "heading.rules": { en: "Rules", "pt-BR": "Regras" },
   "heading.interface": { en: "Interface", "pt-BR": "Interface" },
+  "heading.screens": { en: "Screens", "pt-BR": "Telas" },
   "heading.replaces": { en: "Replaces", "pt-BR": "Substitui" },
   "heading.newTestFiles": { en: "New test files", "pt-BR": "Arquivos de teste novos" },
   "heading.retireCandidates": { en: "Retirement candidates", "pt-BR": "Candidatos a aposentar" },

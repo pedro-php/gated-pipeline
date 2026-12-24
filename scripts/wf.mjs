@@ -12,6 +12,7 @@
 //   node .claude/hooks/wf.mjs mainline-question <slug> # the question that waives the item worktree (mainline only)
 //   node .claude/hooks/wf.mjs base-question <slug>     # /hotfix: the question that picks its base branch
 //   node .claude/hooks/wf.mjs page <spec|plan|summary> <url>  # record a published page's link in the item state (not the doc: pages are deleted after the merge)
+//   node .claude/hooks/wf.mjs screens [<file.html>]   # specs only: hand over the drawings of the doc's Screens section; no file: how to draw them
 //   node .claude/hooks/wf.mjs spec-question           # the question that approves the spec (specs only)
 //   node .claude/hooks/wf.mjs merge-question [<branch>]  # the question that approves the merge
 //   node .claude/hooks/wf.mjs tier                     # full|reduced from the diff's risk paths
@@ -115,6 +116,7 @@ import { RETIRE_SKELETON, interviewRefusal, interviewReport, readInterviewState 
 import { randomBytes } from "node:crypto";
 import { rmSync } from "node:fs";
 import { rowsFingerprint, interfaceFingerprint, checkExamples, checkRows, runnerProblems } from "./spec-rows.mjs";
+import { SCREENS_FILE, saveScreens, screensHold, screensNote, screensProblem } from "./screens.mjs";
 import { exitAfterFlush } from "./exit-after-flush.mjs";
 import { RECIPIENT_RE, clearAllSent, clearSent, dedupe, readSent, sha256, writeSent } from "./protocol-sent.mjs";
 import { validateLots, cleanLots, specIdsOf, LOT_ROLES, LOT_STAGE } from "./lots.mjs";
@@ -371,7 +373,8 @@ function specApprovalHolds(state) {
     !!ap &&
     ap.slug === (state.slug ?? state.item) &&
     (ap.fingerprint ?? ap.rowsFingerprint) === rowsFingerprint(text) &&
-    (ap.interface ?? ap.interfaceFingerprint) === interfaceFingerprint(text)
+    (ap.interface ?? ap.interfaceFingerprint) === interfaceFingerprint(text) &&
+    screensHold(root, text, ap)
   );
 }
 // night-run: the queue entry of this worktree (by real path), or undefined.
@@ -410,6 +413,11 @@ async function refuseIfFrozen(state) {
   if (state.specApproved && rowsFingerprint(readDoc(state) ?? "") !== state.specApproved.fingerprint)
     fail(
       `${FROZEN}: '## ${L("heading.specs")}' / '## ${L("heading.rules")}' of ${state.artifacts?.doc ?? "the item doc"} are not the ones the user approved. ` +
+        `Put them back, or end the run: ${gcli("wf")} bail "<reason>"`
+    );
+  if (state.specApproved && !screensHold(root, readDoc(state) ?? "", state.specApproved))
+    fail(
+      `${FROZEN}: '## ${L("heading.screens")}' or its drawings (${SCREENS_FILE}) are not the ones the user approved. ` +
         `Put them back, or end the run: ${gcli("wf")} bail "<reason>"`
     );
 }
@@ -581,7 +589,7 @@ function clearUnlocks() {
 // clean, and never inherits the spec approval of the one before it, nor the
 // protected versions of its tests.
 function resetLockHistory() {
-  for (const f of ["unlocks.json", "unlock-requests.json", "unlock-history.jsonl", "lock-appends.jsonl", "test-lock.log", "spec-approval.json", "scope-approval.json", "questions.json", "interview.json", PROTECTED_TESTS])
+  for (const f of ["unlocks.json", "unlock-requests.json", "unlock-history.jsonl", "lock-appends.jsonl", "test-lock.log", "spec-approval.json", "screens.html", "scope-approval.json", "questions.json", "interview.json", PROTECTED_TESTS])
     rmSync(join(root, ".claude", "state", f), { force: true });
 }
 
@@ -1318,6 +1326,8 @@ switch (cmd) {
           `${replaces} — declare each replaced test as \`- \`<path>\` › \`<title>\` — ${L("replaces.by")} AC-n\`, ` +
             `a whole file as \`- \`<path>\` — ${L("replaces.wholeFile")}, ${L("replaces.by")} AC-n\`, or \`- _(${L("placeholder.none")})_\``
         );
+      const screens = screensProblem(root, doc);
+      if (screens) fail(screens);
       if (!pageUrl(state, doc, "spec"))
         fail(`the spec leaves 'specs' through its published page: ${pageMissing("spec")} (see \`${gcliShort("wf")} protocol pages\`)`);
       const ask = `ask the user the question \`${gcli("wf")} spec-question\` prints (AskUserQuestion, exact text and labels)`;
@@ -1328,7 +1338,8 @@ switch (cmd) {
           `the approval is of another version of the spec (fingerprint ${String(approval.fingerprint).slice(0, 8)}, ` +
             `the doc now has ${rowsFingerprint(doc).slice(0, 8)}): republish the page and ${ask}`
         );
-      specApproved = { fingerprint: approval.fingerprint, interface: approval.interface };
+      if (!screensHold(root, doc, approval)) fail(`the approval is of other screens than the ones listed and drawn now: republish the page and ${ask}`);
+      specApproved = { fingerprint: approval.fingerprint, interface: approval.interface, ...(approval.screens ? { screens: approval.screens } : {}) };
       // Fix a1-a2-follow-ups (gate round 2): the removals the approved spec
       // shows now, recorded with the approval. What `## Rules` shows depends
       // on one thing the fingerprint does not hold (text between it and
@@ -1656,6 +1667,31 @@ switch (cmd) {
     reply({ page: a, url: b });
     break;
   }
+  case "screens": {
+    // The drawings of the screens the spec lists, kept for the approval and for whoever builds them.
+    const state = readState(root);
+    if (!state) fail("no active item: the screens belong to an item");
+    if (state.stage !== "specs" || !["feature", "fix"].includes(state.type))
+      fail(`the screens are drawn in the 'specs' stage of a /feature or /fix (this ${state.type} is at '${state.stage}')`);
+    // No file: how to draw them. Asked for, so that an item without UI never reads it.
+    if (!argvRest.length) {
+      process.stdout.write(`${screensNote()}\n`);
+      break;
+    }
+    if (argvRest.length !== 1) fail("usage: screens [<file.html>]");
+    const doc = readDoc(state);
+    if (!doc) fail(`the spec doc ${state.artifacts?.doc ?? ""} does not exist`);
+    const r = saveScreens(root, doc, a);
+    if (r.error) fail(`screens: ${r.error}`);
+    // The published page shows older drawings: its link counts again once recorded after a republish.
+    const republish = state.pages?.spec;
+    if (republish) {
+      delete state.pages.spec;
+      save(state);
+    }
+    reply({ screens: r.screens, file: SCREENS_FILE, ...(republish ? { republish } : {}) });
+    break;
+  }
   case "design-system": {
     // The files of the project's design system, handed over by the agent that can open the artifact.
     const state = readState(root);
@@ -1681,7 +1717,7 @@ switch (cmd) {
     const waiverGiven = await noInterviewReason();
     const state = readState(root);
     const doc = state ? readDoc(state) : null;
-    const why = specQuestionRefusal(state, doc);
+    const why = specQuestionRefusal(state, doc, root);
     if (why) fail(`spec-question: ${why}`);
     // pipeline-writes-okf AC-14: after the refusals above, a doc the
     // validator would flag with a blocking rule — the `docs` stage would
@@ -2746,7 +2782,7 @@ switch (cmd) {
   default:
     // The list of commands starts the output (retire-lane-llm-speedup AC-10.j): no `wf:` prefix.
     failBare(
-      "commands: start <slug> <feature|fix> | start <slug> hotfix <incident|small> | mainline-question <slug> | spec-question [--no-interview \"<reason>\"] | plan-question [--no-interview \"<reason>\"] | questions | merge-question [<branch>] | stage <name> [--no-interface|--no-red-check|--force-lane|--no-design-system|--no-preflight|--survivors|--rewind \"<reason>\"] | design-system <use <version>|import <dir> <version>> | await <question> (specs only) | bail \"<reason>\" | defer --at <HH:MM | \"YYYY-MM-DD HH:MM\" | now> | defer --cancel | get | resume [--slices [--recipient <name>]] | protocol [<id>] | round <start|get|premutate|retry> [--survivors \"<reason>\"] | sync | cascade refute <id> <answer> [--test <file> --name <title>] [--mutant <path:line>] | cascade witness <P-n> <found|none|missing> | cascade fix <id> <survivor|C|A|B|G> <untried|passed|failed> | tier | model <role> <id> [--effort <e>] | lots <implementer|test-writer> <plan.json> | unlock-request <file> \"<why>\" | test-lock <file> | pref-get <k> | pref-set <k> <v> | finish [--no-summary \"<reason>\"] [--no-okf \"<reason>\"] | abandon — start, stage, model, mode and await take --full"
+      "commands: start <slug> <feature|fix> | start <slug> hotfix <incident|small> | mainline-question <slug> | screens [<file.html>] (specs only) | spec-question [--no-interview \"<reason>\"] | plan-question [--no-interview \"<reason>\"] | questions | merge-question [<branch>] | stage <name> [--no-interface|--no-red-check|--force-lane|--no-design-system|--no-preflight|--survivors|--rewind \"<reason>\"] | design-system <use <version>|import <dir> <version>> | await <question> (specs only) | bail \"<reason>\" | defer --at <HH:MM | \"YYYY-MM-DD HH:MM\" | now> | defer --cancel | get | resume [--slices [--recipient <name>]] | protocol [<id>] | round <start|get|premutate|retry> [--survivors \"<reason>\"] | sync | cascade refute <id> <answer> [--test <file> --name <title>] [--mutant <path:line>] | cascade witness <P-n> <found|none|missing> | cascade fix <id> <survivor|C|A|B|G> <untried|passed|failed> | tier | model <role> <id> [--effort <e>] | lots <implementer|test-writer> <plan.json> | unlock-request <file> \"<why>\" | test-lock <file> | pref-get <k> | pref-set <k> <v> | finish [--no-summary \"<reason>\"] [--no-okf \"<reason>\"] | abandon — start, stage, model, mode and await take --full"
     );
 }
 

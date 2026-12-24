@@ -68,6 +68,15 @@ timestamp: 2026-12-07T13:17:15Z
 - novo: `<nome>`
 - existente: `<nome>`
 
+## Telas
+<!-- O que o usuário vai ver: cada tela que esta spec cria ou muda, um bullet por desenho (um estado
+     com aparência diferente é um desenho próprio), citando os ACs que ela mostra
+       - **S-1** — lista de pedidos, vazia · AC-1, AC-3
+     Nada visível muda → `- _(nenhum)_`, sozinho. O agente principal desenha as telas
+     (`gated wf screens <arquivo.html>`) e a página da spec as mostra; `spec-question` recusa este
+     placeholder e uma tela listada sem desenho. Congelada com a aprovação. -->
+- **S-1** — <tela, estado> · <AC-n>
+
 ## Substitui
 <!-- Os testes existentes cujo comportamento esta spec muda, um bullet por teste
        - `<caminho>` › `<título>` — substituído por AC-n
